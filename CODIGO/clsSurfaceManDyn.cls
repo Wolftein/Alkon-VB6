@@ -50,13 +50,13 @@ Private Const BYTES_PER_MB As Long = 1048576                        '1Mb = 1024 
 Private Const MIN_MEMORY_TO_USE As Long = 4 * BYTES_PER_MB          '4 Mb
 Private Const DEFAULT_MEMORY_TO_USE As Long = 16 * BYTES_PER_MB     '16 Mb
 
-Private Type SURFACE_ENTRY
+Private Type SURFACE_ENTRY_DYN
     fileIndex As Long
     lastAccess As Long
     surface As DirectDrawSurface7
 End Type
 
-Private surfaceList() As SURFACE_ENTRY
+Private surfaceList() As SURFACE_ENTRY_DYN
 Private surfaceCount As Long
 
 Private DirectDraw As DirectDraw7
@@ -79,7 +79,7 @@ Private Sub Class_Initialize()
 '**************************************************************
     usedBytes = 0
     surfaceCount = 0
-    ReDim surfaceList(0) As SURFACE_ENTRY
+    ReDim surfaceList(0) As SURFACE_ENTRY_DYN
     maxBytesToUse = MIN_MEMORY_TO_USE
 End Sub
 
@@ -100,7 +100,7 @@ Private Sub Class_Terminate()
     Erase surfaceList
 End Sub
 
-Private Sub clsSurfaceManager_Initialize(ByRef DD As DirectDraw7, ByVal videoMemory As Boolean, Optional ByVal maxMemoryUsageInMb As Long = -1)
+Private Sub clsSurfaceManager_Initialize(ByRef DD As DirectDraw7, ByVal videoMemory As Boolean, ByVal graphicPath As String, Optional ByVal maxMemoryUsageInMb As Long = -1)
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero
 'Last Modify Date: 3/06/2006
@@ -109,6 +109,8 @@ Private Sub clsSurfaceManager_Initialize(ByRef DD As DirectDraw7, ByVal videoMem
     Set DirectDraw = DD
     
     useVideoMemory = videoMemory
+    
+    grhPath = graphicPath
     
     If maxMemoryUsageInMb = -1 Then
         maxBytesToUse = DEFAULT_MEMORY_TO_USE   ' 16 Mb by default
@@ -186,7 +188,7 @@ Private Sub LoadSurface(ByVal fileIndex As Long, ByVal listIndex As Long)
 '**************************************************************
 On Error GoTo ErrHandler
 
-    Dim newSurface As SURFACE_ENTRY
+    Dim newSurface As SURFACE_ENTRY_DYN
     Dim ddsd As DDSURFACEDESC2
     Dim ddck As DDCOLORKEY
     Dim filePath As String
@@ -270,20 +272,20 @@ Private Sub GetBMPDimensions(ByVal Archivo As String, ByRef height As Long, ByRe
     width = bmpInfoHead.biWidth
 End Sub
 
-Private Sub InsertSurface(ByRef surface As SURFACE_ENTRY, ByVal listIndex As Long)
+Private Sub InsertSurface(ByRef surface As SURFACE_ENTRY_DYN, ByVal listIndex As Long)
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero
 'Last Modify Date: 3/06/2006
 'Inserts the given surface in the requested position of the surface list
 '**************************************************************
-    Dim tempList() As SURFACE_ENTRY
+    Dim tempList() As SURFACE_ENTRY_DYN
     
     'Move back the list. We do this and not a For going from back to the front
     'since this proved to be almost 6 times as fast in our tests
-    ReDim tempList(surfaceCount - listIndex - 1) As SURFACE_ENTRY
+    ReDim tempList(surfaceCount - listIndex - 1) As SURFACE_ENTRY_DYN
     CopyMemory tempList(0), surfaceList(listIndex), (surfaceCount - listIndex) * LenB(surface)
     
-    ReDim Preserve surfaceList(surfaceCount + 1) As SURFACE_ENTRY
+    ReDim Preserve surfaceList(surfaceCount + 1) As SURFACE_ENTRY_DYN
     CopyMemory surfaceList(listIndex + 1), tempList(0), (surfaceCount - listIndex) * LenB(surface)
     
     'Insert the new surface
