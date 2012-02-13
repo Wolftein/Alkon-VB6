@@ -350,7 +350,7 @@ ErrorHandler:
         CharIndex = UserList(UserIndex).Char.CharIndex
     End If
 
-    Call LogError("Error en EraseUserchar " & Err.Number & ": " & Err.description & _
+    Call LogError("Error en EraseUserchar " & Err.Number & ": " & Err.Description & _
                   ". User: " & UserName & "(UI: " & UserIndex & " - CI: " & CharIndex & ")")
 End Sub
 
@@ -488,7 +488,7 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-    LogError ("MakeUserChar: num: " & Err.Number & " desc: " & Err.description)
+    LogError ("MakeUserChar: num: " & Err.Number & " desc: " & Err.Description)
     'Resume Next
     Call CloseSocket(UserIndex)
 End Sub
@@ -773,7 +773,7 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en la subrutina CheckUserLevel - Error : " & Err.Number & " - Description : " & Err.description)
+    Call LogError("Error en la subrutina CheckUserLevel - Error : " & Err.Number & " - Description : " & Err.Description)
 End Sub
 
 Public Function PuedeAtravesarAgua(ByVal UserIndex As Integer) As Boolean
@@ -1058,7 +1058,7 @@ Public Sub SendUserStatsTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integ
         GuildI = .GuildIndex
         If GuildI > 0 Then
             Call WriteConsoleMsg(sendIndex, "Clan: " & modGuilds.SecGuildName(GuildI), FontTypeNames.FONTTYPE_INFO)
-            If UCase$(modGuilds.GuildLeader(GuildI)) = UCase$(.Name) Then
+            If modGuilds.IsLeaderName(.Name, GuildI) Then
                 Call WriteConsoleMsg(sendIndex, "Status: Líder", FontTypeNames.FONTTYPE_INFO)
             End If
             'guildpts no tienen objeto
@@ -1675,7 +1675,7 @@ On Error GoTo ErrorHandler
 Exit Sub
 
 ErrorHandler:
-    Call LogError("Error en SUB USERDIE. Error: " & Err.Number & " Descripción: " & Err.description)
+    Call LogError("Error en SUB USERDIE. Error: " & Err.Number & " Descripción: " & Err.Description)
 End Sub
 
 Public Sub ContarMuerte(ByVal Muerto As Integer, ByVal Atacante As Integer)
@@ -1767,7 +1767,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error en Tilelibre. Error: " & Err.Number & " - " & Err.description)
+    Call LogError("Error en Tilelibre. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Sub WarpUserChar(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, _
@@ -1931,19 +1931,19 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
     Dim NroPets As Integer
     Dim InvocadosMatados As Integer
     Dim canWarp As Boolean
-    Dim index As Integer
+    Dim Index As Integer
     Dim iMinHP As Integer
     
     NroPets = UserList(UserIndex).NroMascotas
     canWarp = (MapInfo(UserList(UserIndex).Pos.Map).Pk = True)
     
     For i = 1 To MAXMASCOTAS
-        index = UserList(UserIndex).MascotasIndex(i)
+        Index = UserList(UserIndex).MascotasIndex(i)
         
-        If index > 0 Then
+        If Index > 0 Then
             ' si la mascota tiene tiempo de vida > 0 significa q fue invocada => we kill it
-            If Npclist(index).Contadores.TiempoExistencia > 0 Then
-                Call QuitarNPC(index)
+            If Npclist(Index).Contadores.TiempoExistencia > 0 Then
+                Call QuitarNPC(Index)
                 UserList(UserIndex).MascotasIndex(i) = 0
                 InvocadosMatados = InvocadosMatados + 1
                 NroPets = NroPets - 1
@@ -1956,9 +1956,9 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
                 'PetTiempoDeVida = Npclist(index).Contadores.TiempoExistencia
                 
                 ' Guardamos el hp, para restaurarlo uando se cree el npc
-                iMinHP = Npclist(index).Stats.MinHp
+                iMinHP = Npclist(Index).Stats.MinHp
                 
-                Call QuitarNPC(index)
+                Call QuitarNPC(Index)
                 
                 ' Restauramos el valor de la variable
                 UserList(UserIndex).MascotasType(i) = petType
@@ -1981,21 +1981,21 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
             SpawnPos.X = UserList(UserIndex).Pos.X + RandomNumber(-3, 3)
             SpawnPos.Y = UserList(UserIndex).Pos.Y + RandomNumber(-3, 3)
         
-            index = SpawnNpc(petType, SpawnPos, False, PetRespawn)
+            Index = SpawnNpc(petType, SpawnPos, False, PetRespawn)
             
             'Controlamos que se sumoneo OK - should never happen. Continue to allow removal of other pets if not alone
             ' Exception: Pets don't spawn in water if they can't swim
-            If index = 0 Then
+            If Index = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Tus mascotas no pueden transitar este mapa.", FontTypeNames.FONTTYPE_INFO)
             Else
-                UserList(UserIndex).MascotasIndex(i) = index
+                UserList(UserIndex).MascotasIndex(i) = Index
 
                 ' Nos aseguramos de que conserve el hp, si estaba dañado
-                Npclist(index).Stats.MinHp = IIf(iMinHP = 0, Npclist(index).Stats.MinHp, iMinHP)
+                Npclist(Index).Stats.MinHp = IIf(iMinHP = 0, Npclist(Index).Stats.MinHp, iMinHP)
             
-                Npclist(index).MaestroUser = UserIndex
-                Npclist(index).Contadores.TiempoExistencia = PetTiempoDeVida
-                Call FollowAmo(index)
+                Npclist(Index).MaestroUser = UserIndex
+                Npclist(Index).Contadores.TiempoExistencia = PetTiempoDeVida
+                Call FollowAmo(Index)
             End If
         End If
     Next i

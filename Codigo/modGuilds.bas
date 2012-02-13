@@ -214,7 +214,7 @@ End Function
 
 Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description As String, _
     ByRef GuildName As String, ByRef URL As String, ByRef codex() As String, _
-    ByVal Alignment As ALINEACION_GUILD) As Boolean
+    ByVal Alignment As ALINEACION_GUILD, ByRef GuildSpecialName As String) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: 13/11/2010
@@ -224,6 +224,8 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
     Dim GuildIndex As Long
     Dim CodexIndex As Long
     Dim FounderName As String
+    
+    'TODO_ZAMA: Ver que hacer con esto GuildSpecialName
     
     ' Validate guild fundation
     If Not CanCreateGuild(FounderIndex, Alignment) Then Exit Function
@@ -2306,3 +2308,19 @@ Private Function CanChangeRelation(ByVal GuildIndex As Integer, ByVal OtherGuild
     CanChangeRelation = CanChange
     
 End Function
+
+Public Function SecGuildName(ByVal GuildIndex As Integer) As String
+'***************************************************
+'Author: Unknown
+'Last Modification: -
+'
+'***************************************************
+
+    If GuildIndex <= 0 Or GuildIndex > MAX_GUILDS Then _
+        Exit Function
+        
+    SecGuildName = Guilds(GuildIndex).SecGuildName
+    
+End Function
+
+

@@ -50,7 +50,6 @@ Module=mdParty; Codigo\mdParty.bas
 Class=ConsultasPopulares; Codigo\ConsultasPopulares.cls
 Class=clsParty; Codigo\clsParty.cls
 Class=SoundMapInfo; Codigo\clsMapSoundManager.cls
-Class=clsClan; Codigo\clsClan.cls
 Module=modGuilds; Codigo\modGuilds.bas
 Module=SecurityIp; Codigo\SecurityIp.bas
 Class=diccionario; Codigo\clsdicc.cls

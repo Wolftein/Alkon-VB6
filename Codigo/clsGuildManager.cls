@@ -38,6 +38,7 @@ Private Const SEPARATOR As String * 1 = vbNullChar
 ' Basic guild info
 Private GuildIndex As Integer
 Private GuildName As String
+Private GuildNameSec As String
 Private GuildAlignment As ALINEACION_GUILD
 Private GuildFounder As String
 Private GuildLeader As String
@@ -99,29 +100,29 @@ Public Sub Initilize(ByVal Index As Integer)
     
     ' Store basic info
     GuildIndex = Index
-    GuildName = GetVar(GuildInfoFile, "GUILD" & Index, "GuildName")
-    GuildAlignment = String2Alineacion(GetVar(GuildInfoFile, "GUILD" & Index, "Alineacion"))
-    GuildFounder = GetVar(GuildInfoFile, "GUILD" & Index, "Founder")
-    GuildLeader = GetVar(GuildInfoFile, "GUILD" & Index, "Leader")
+    GuildName = GetVar(GUILDINFOFILE, "GUILD" & Index, "GuildName")
+    GuildAlignment = String2Alineacion(GetVar(GUILDINFOFILE, "GUILD" & Index, "Alineacion"))
+    GuildFounder = GetVar(GUILDINFOFILE, "GUILD" & Index, "Founder")
+    GuildLeader = GetVar(GUILDINFOFILE, "GUILD" & Index, "Leader")
     
     ' Files paths
     LoadPaths
     
     For CodexIndex = 1 To 8
-        GuildCodex(CodexIndex) = GetVar(GuildInfoFile, "GUILD" & Index, "Codex" & CodexIndex)
+        GuildCodex(CodexIndex) = GetVar(GUILDINFOFILE, "GUILD" & Index, "Codex" & CodexIndex)
     Next CodexIndex
     
-    GuildDescription = GetVar(GuildInfoFile, "GUILD" & Index, "Desc")
-    GuildNews = GetVar(GuildInfoFile, "GUILD" & Index, "GuildNews")
-    GuildURL = GetVar(GuildInfoFile, "GUILD" & Index, "URL")
-    GuildAntifactions = val(GetVar(GuildInfoFile, "GUILD" & Index, "Antifaccion"))
+    GuildDescription = GetVar(GUILDINFOFILE, "GUILD" & Index, "Desc")
+    GuildNews = GetVar(GUILDINFOFILE, "GUILD" & Index, "GuildNews")
+    GuildURL = GetVar(GUILDINFOFILE, "GUILD" & Index, "URL")
+    GuildAntifactions = val(GetVar(GUILDINFOFILE, "GUILD" & Index, "Antifaccion"))
     GuildMembers = val(GetVar(MembersFile, "INIT", "NroMembers"))
     
     NumAplications = val(GetVar(RequestsFile, "INIT", "CantSolicitudes"))
-    GuildElectionsOpened = (GetVar(GuildInfoFile, "GUILD" & GuildIndex, "EleccionesAbiertas") = "1")
+    GuildElectionsOpened = (GetVar(GUILDINFOFILE, "GUILD" & GuildIndex, "EleccionesAbiertas") = "1")
     If GuildElectionsOpened Then
         NumVotes = val(GetVar(VotationsFile, "INIT", "NumVotos"))
-        ElectionsEndDate = Trim$(GetVar(GuildInfoFile, "GUILD" & GuildIndex, "EleccionesFinalizan"))
+        ElectionsEndDate = Trim$(GetVar(GUILDINFOFILE, "GUILD" & GuildIndex, "EleccionesFinalizan"))
     End If
     
     ' Load Relations and Proposals
@@ -187,10 +188,10 @@ Public Sub CreateGuild(ByVal Index As Integer, ByRef NewFounderName As String, _
     Next ClanIndex
     
     ' Store data in files
-    Call WriteVar(GuildInfoFile, "INIT", "NroGuilds", NroClanes)
+    Call WriteVar(GUILDINFOFILE, "INIT", "NroGuilds", NroClanes)
 
-    Call WriteVar(GuildInfoFile, "GUILD" & Index, "Founder", NewFounderName)
-    Call WriteVar(GuildInfoFile, "GUILD" & Index, "GuildName", NewGuildName)
+    Call WriteVar(GUILDINFOFILE, "GUILD" & Index, "Founder", NewFounderName)
+    Call WriteVar(GUILDINFOFILE, "GUILD" & Index, "GuildName", NewGuildName)
     
 End Sub
 
@@ -201,11 +202,11 @@ Private Sub LoadPaths()
 'Load used files paths info.
 '***************************************************
 
-    RelationsFiles = GuildPath & GuildName & "-relaciones.rel"
-    MembersFile = GuildPath & GuildName & "-members.mem"
-    ProposalsFile = GuildPath & GuildName & "-Propositions.pro"
-    RequestsFile = GuildPath & GuildName & "-solicitudes.sol"
-    VotationsFile = GuildPath & GuildName & "-votaciones.vot"
+    RelationsFiles = GUILDPATH & GuildName & "-relaciones.rel"
+    MembersFile = GUILDPATH & GuildName & "-members.mem"
+    ProposalsFile = GUILDPATH & GuildName & "-Propositions.pro"
+    RequestsFile = GUILDPATH & GuildName & "-solicitudes.sol"
+    VotationsFile = GUILDPATH & GuildName & "-votaciones.vot"
 
 End Sub
 
@@ -216,6 +217,15 @@ Public Property Get Name() As String
 'Returns guild's name.
 '***************************************************
     Name = GuildName
+End Property
+
+Public Property Get SecGuildName() As String
+'***************************************************
+'Author: ZaMa
+'Last Modification: 06/11/2010
+'Returns guild's name.
+'***************************************************
+    SecGuildName = GuildNameSec
 End Property
 
 Public Property Get NumMembers() As String
@@ -243,7 +253,7 @@ Public Property Let Alignment(ByVal NewAlignment As ALINEACION_GUILD)
 'Sets and saves guild's Alignment.
 '***************************************************
     GuildAlignment = NewAlignment
-    Call WriteVar(GuildInfoFile, "GUILD" & GuildIndex, "Alineacion", Alineacion2String(NewAlignment))
+    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "Alineacion", Alineacion2String(NewAlignment))
 End Property
 
 Public Property Get FoundationDate() As String
@@ -262,7 +272,7 @@ Public Property Let FoundationDate(ByVal NewFoundationDate As String)
 'Sets and saves guild's Foundation Date.
 '***************************************************
     GuildFoundationDate = NewFoundationDate
-    Call WriteVar(GuildInfoFile, "GUILD" & GuildIndex, "Date", NewFoundationDate)
+    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "Date", NewFoundationDate)
 End Property
 
 Public Property Get Founder() As String
@@ -290,7 +300,7 @@ Public Property Let leader(ByVal Name As String)
 'Sets and saves guild's Leader.
 '***************************************************
     GuildLeader = Name
-    Call WriteVar(GuildInfoFile, "GUILD" & GuildIndex, "Leader", Name)
+    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "Leader", Name)
 End Property
 
 Public Property Get Description() As String
@@ -310,7 +320,7 @@ Public Property Let Description(ByVal NewDescription As String)
 '***************************************************
     Call ReplaceInvalidChars(NewDescription)
     GuildDescription = Left$(NewDescription, DESC_LENGTH)
-    Call WriteVar(GuildInfoFile, "GUILD" & GuildIndex, "Desc", GuildDescription)
+    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "Desc", GuildDescription)
 End Property
 
 Public Property Get News() As String
@@ -330,7 +340,7 @@ Public Property Let News(ByVal NewGuildNews As String)
 '***************************************************
     GuildNews = Left$(NewGuildNews, NEWS_LENGTH)
     Call ReplaceInvalidChars(GuildNews)
-    Call WriteVar(GuildInfoFile, "GUILD" & GuildIndex, "GuildNews", GuildNews)
+    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "GuildNews", GuildNews)
 End Property
 
 Public Property Get URL() As String
@@ -349,7 +359,7 @@ Public Property Let URL(ByVal NewURL As String)
 'Sets and saves guild's URL.
 '***************************************************
     GuildURL = Left$(NewURL, URL_LENGTH)
-    Call WriteVar(GuildInfoFile, "GUILD" & GuildIndex, "URL", GuildURL)
+    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "URL", GuildURL)
 End Property
 
 Public Property Get Antifactions() As Integer
@@ -368,7 +378,7 @@ Public Property Let Antifactions(ByVal NewAntifactions As Integer)
 'Sets and saves guild's Antifactions.
 '***************************************************
     GuildAntifactions = NewAntifactions
-    Call WriteVar(GuildInfoFile, "GUILD" & GuildIndex, "Antifaccion", NewAntifactions)
+    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "Antifaccion", NewAntifactions)
 End Property
 
 Public Function GetCodex(ByVal Index As Integer) As String
@@ -407,7 +417,7 @@ Public Sub SetCodex(ByVal Index As Integer, ByVal NewCodex As String)
 '***************************************************
     Call ReplaceInvalidChars(NewCodex)
     GuildCodex(Index) = Left$(NewCodex, CODEX_LENGTH)
-    Call WriteVar(GuildInfoFile, "GUILD" & GuildIndex, "Codex" & Index, GuildCodex(Index))
+    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "Codex" & Index, GuildCodex(Index))
 End Sub
 
 Public Property Get Applications() As Integer
@@ -916,8 +926,8 @@ Public Sub OpenElections()
     ElectionsEndDate = CStr(DateAdd("d", 1, Now))
     NumVotes = 0
     
-    Call WriteVar(GuildInfoFile, "GUILD" & GuildIndex, "EleccionesAbiertas", "1")
-    Call WriteVar(GuildInfoFile, "GUILD" & GuildIndex, "EleccionesFinalizan", ElectionsEndDate)
+    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "EleccionesAbiertas", "1")
+    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "EleccionesFinalizan", ElectionsEndDate)
     Call WriteVar(VotationsFile, "INIT", "NumVotos", "0")
     
 End Sub
@@ -1042,8 +1052,8 @@ Private Sub CloseElections()
     GuildElectionsOpened = False
     ElectionsEndDate = vbNullString
     
-    Call WriteVar(GuildInfoFile, "GUILD" & GuildIndex, "EleccionesAbiertas", "0")
-    Call WriteVar(GuildInfoFile, "GUILD" & GuildIndex, "EleccionesFinalizan", ElectionsEndDate)
+    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "EleccionesAbiertas", "0")
+    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "EleccionesFinalizan", ElectionsEndDate)
     Call Kill(VotationsFile)
 End Sub
 
