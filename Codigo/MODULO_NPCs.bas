@@ -191,7 +191,7 @@ On Error GoTo ErrHandler
                     If esCaos(UserIndex) Then Call ExpulsarFaccionCaos(UserIndex)
                 End If
                 
-                Call RefreshCharStatus(UserIndex)
+                Call RefreshCharStatus(UserIndex, True)
             End If
                         
             Call CheckUserLevel(UserIndex)

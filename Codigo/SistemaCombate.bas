@@ -621,7 +621,7 @@ Public Sub RestarCriminalidad(ByVal UserIndex As Integer)
         
             If esCaos(UserIndex) Then Call ExpulsarFaccionCaos(UserIndex)
             
-            Call RefreshCharStatus(UserIndex)
+            Call RefreshCharStatus(UserIndex, True)
         End If
     
     End With
@@ -1433,11 +1433,13 @@ Sub UsuarioAtacadoPorUsuario(ByVal AttackerIndex As Integer, ByVal VictimIndex A
     End If
     
     If criminal(AttackerIndex) Then
-        If UserList(AttackerIndex).Faccion.ArmadaReal = 1 Then Call ExpulsarFaccionReal(AttackerIndex)
+        If UserList(AttackerIndex).Faccion.ArmadaReal = 1 Then _
+            Call ExpulsarFaccionReal(AttackerIndex)
         
-        If Not EraCriminal Then Call RefreshCharStatus(AttackerIndex)
+        If Not EraCriminal Then Call RefreshCharStatus(AttackerIndex, True)
+        
     ElseIf EraCriminal Then
-        Call RefreshCharStatus(AttackerIndex)
+        Call RefreshCharStatus(AttackerIndex, True)
     End If
     
     Call AllMascotasAtacanUser(AttackerIndex, VictimIndex)

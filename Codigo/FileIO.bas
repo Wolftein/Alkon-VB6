@@ -434,7 +434,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    MsgBox "Error cargando hechizos.dat " & Err.Number & ": " & Err.description
+    MsgBox "Error cargando hechizos.dat " & Err.Number & ": " & Err.Description
  
 End Sub
 
@@ -486,7 +486,7 @@ Public Sub DoBackUp()
     
     Call LimpiarMundo
     Call WorldSave
-    Call modGuilds.v_RutinaElecciones
+    Call modGuilds.CheckGuildsElections
     'Call ResetCentinelaInfo     'Reseteamos al centinela 'Lo saco porque ahora el reset lo maneja el modCentinela [C4b3z0n]
     
     
@@ -1066,7 +1066,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    MsgBox "error cargando objetos " & Err.Number & ": " & Err.description
+    MsgBox "error cargando objetos " & Err.Number & ": " & Err.Description
 
 
 End Sub
@@ -1409,7 +1409,7 @@ Sub CargarBackUp()
 
 man:
     MsgBox ("Error durante la carga de mapas, el mapa " & Map & " contiene errores")
-    Call LogError(Date & " " & Err.description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
+    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
  
 End Sub
 
@@ -1453,7 +1453,7 @@ Sub LoadMapData()
 
 man:
     MsgBox ("Error durante la carga de mapas, el mapa " & Map & " contiene errores")
-    Call LogError(Date & " " & Err.description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
+    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
 
 End Sub
 
@@ -1473,7 +1473,7 @@ On Error GoTo errh
     Dim Leer As clsIniManager
     Dim MapReader As clsByteBuffer
     Dim InfReader As clsByteBuffer
-    Dim buff() As Byte
+    Dim Buff() As Byte
     
     Set MapReader = New clsByteBuffer
     Set InfReader = New clsByteBuffer
@@ -1486,23 +1486,23 @@ On Error GoTo errh
     Open MAPFl & ".map" For Binary As #hFile
         Seek hFile, 1
 
-        ReDim buff(LOF(hFile) - 1) As Byte
+        ReDim Buff(LOF(hFile) - 1) As Byte
     
-        Get #hFile, , buff
+        Get #hFile, , Buff
     Close hFile
     
-    Call MapReader.initializeReader(buff)
+    Call MapReader.initializeReader(Buff)
 
     'inf
     Open MAPFl & ".inf" For Binary As #hFile
         Seek hFile, 1
 
-        ReDim buff(LOF(hFile) - 1) As Byte
+        ReDim Buff(LOF(hFile) - 1) As Byte
     
-        Get #hFile, , buff
+        Get #hFile, , Buff
     Close hFile
     
-    Call InfReader.initializeReader(buff)
+    Call InfReader.initializeReader(Buff)
     
     'map Header
     MapInfo(Map).MapVersion = MapReader.getInteger
@@ -1620,11 +1620,11 @@ On Error GoTo errh
     Set InfReader = Nothing
     Set Leer = Nothing
     
-    Erase buff
+    Erase Buff
 Exit Sub
 
 errh:
-    Call LogError("Error cargando mapa: " & Map & " - Pos: " & X & "," & Y & "." & Err.description)
+    Call LogError("Error cargando mapa: " & Map & " - Pos: " & X & "," & Y & "." & Err.Description)
 
     Set MapReader = Nothing
     Set InfReader = Nothing

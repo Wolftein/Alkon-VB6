@@ -210,16 +210,16 @@ Public Sub SolicitarIngresoAParty(ByVal UserIndex As Integer)
                 If Parties(PartyIndex).EsPartyLeader(TargetUserIndex) Then
                     .PartySolicitud = PartyIndex
                     Call WriteConsoleMsg(UserIndex, "El lider decidirá si te acepta en la party.", FontTypeNames.FONTTYPE_PARTY)
-                    Call WriteConsoleMsg(TargetUserIndex, .Name & " solicita ingresar a tu party.", FontTypeNames.FONTTYPE_PARTY)
+                    Call WriteConsoleMsg(TargetUserIndex, .name & " solicita ingresar a tu party.", FontTypeNames.FONTTYPE_PARTY)
                 
                 ' No es lider
                 Else
-                    Call WriteConsoleMsg(UserIndex, UserList(TargetUserIndex).Name & " no es lider de la party.", FontTypeNames.FONTTYPE_PARTY)
+                    Call WriteConsoleMsg(UserIndex, UserList(TargetUserIndex).name & " no es lider de la party.", FontTypeNames.FONTTYPE_PARTY)
                 End If
             
             ' No tiene party
             Else
-                Call WriteConsoleMsg(UserIndex, UserList(TargetUserIndex).Name & " no pertenece a ninguna party.", FontTypeNames.FONTTYPE_PARTY)
+                Call WriteConsoleMsg(UserIndex, UserList(TargetUserIndex).name & " no pertenece a ninguna party.", FontTypeNames.FONTTYPE_PARTY)
                 .PartySolicitud = 0
                 Exit Sub
             End If
@@ -275,7 +275,7 @@ If PI = UserList(OldMember).PartyIndex Then
         UserList(OldMember).PartyIndex = 0
     End If
 Else
-    Call WriteConsoleMsg(leader, LCase(UserList(OldMember).Name) & " no pertenece a tu party.", FontTypeNames.FONTTYPE_INFO)
+    Call WriteConsoleMsg(leader, LCase(UserList(OldMember).name) & " no pertenece a tu party.", FontTypeNames.FONTTYPE_INFO)
 End If
 
 End Sub
@@ -327,8 +327,8 @@ Public Sub AprobarIngresoAParty(ByVal leader As Integer, ByVal NewMember As Inte
                 If .PartyIndex = 0 Then
                     If Parties(PI).PuedeEntrar(NewMember, razon) Then
                         If Parties(PI).NuevoMiembro(NewMember) Then
-                            Call Parties(PI).MandarMensajeAConsola(UserList(leader).Name & _
-                                " ha aceptado a " & .Name & " en la party.", "Servidor")
+                            Call Parties(PI).MandarMensajeAConsola(UserList(leader).name & _
+                                " ha aceptado a " & .name & " en la party.", "Servidor")
                             .PartyIndex = PI
                             .PartySolicitud = 0
                         Else
@@ -344,10 +344,10 @@ Public Sub AprobarIngresoAParty(ByVal leader As Integer, ByVal NewMember As Inte
                     End If
                 Else
                     If .PartyIndex = PI Then
-                        Call WriteConsoleMsg(leader, LCase(.Name) & _
+                        Call WriteConsoleMsg(leader, LCase(.name) & _
                             " ya es miembro de la party.", FontTypeNames.FONTTYPE_PARTY)
                     Else
-                        Call WriteConsoleMsg(leader, .Name & " ya es miembro de otra party.", _
+                        Call WriteConsoleMsg(leader, .name & " ya es miembro de otra party.", _
                             FontTypeNames.FONTTYPE_PARTY)
                     End If
                     
@@ -360,10 +360,10 @@ Public Sub AprobarIngresoAParty(ByVal leader As Integer, ByVal NewMember As Inte
             End If
         Else
             If .PartyIndex = PI Then
-                Call WriteConsoleMsg(leader, LCase(.Name) & _
+                Call WriteConsoleMsg(leader, LCase(.name) & _
                     " ya es miembro de la party.", FontTypeNames.FONTTYPE_PARTY)
             Else
-                Call WriteConsoleMsg(leader, LCase(.Name) & _
+                Call WriteConsoleMsg(leader, LCase(.name) & _
                     " no ha solicitado ingresar a tu party.", FontTypeNames.FONTTYPE_PARTY)
             End If
             
@@ -393,7 +393,7 @@ Dim PI As Integer
     PI = UserList(UserIndex).PartyIndex
     
     If PI > 0 Then
-        Call Parties(PI).MandarMensajeAConsola(texto, UserList(UserIndex).Name)
+        Call Parties(PI).MandarMensajeAConsola(texto, UserList(UserIndex).name)
     End If
 
 End Sub
@@ -416,7 +416,7 @@ Dim MembersOnline(1 To PARTY_MAXMEMBERS) As Integer
         Text = "Nombre(Exp): "
         For i = 1 To PARTY_MAXMEMBERS
             If MembersOnline(i) > 0 Then
-                Text = Text & " - " & UserList(MembersOnline(i)).Name & " (" & Fix(Parties(PI).MiExperiencia(MembersOnline(i))) & ")"
+                Text = Text & " - " & UserList(MembersOnline(i)).name & " (" & Fix(Parties(PI).MiExperiencia(MembersOnline(i))) & ")"
             End If
         Next i
         Text = Text & ". Experiencia total: " & Parties(PI).ObtenerExperienciaTotal
@@ -442,7 +442,7 @@ PI = UserList(OldLeader).PartyIndex
 If PI = UserList(NewLeader).PartyIndex Then
     If UserList(NewLeader).flags.Muerto = 0 Then
         If Parties(PI).HacerLeader(NewLeader) Then
-            Call Parties(PI).MandarMensajeAConsola("El nuevo líder de la party es " & UserList(NewLeader).Name, UserList(OldLeader).Name)
+            Call Parties(PI).MandarMensajeAConsola("El nuevo líder de la party es " & UserList(NewLeader).name, UserList(OldLeader).name)
         Else
             Call WriteConsoleMsg(OldLeader, "¡No se ha hecho el cambio de mando!", FontTypeNames.FONTTYPE_PARTY)
         End If
@@ -450,7 +450,7 @@ If PI = UserList(NewLeader).PartyIndex Then
         Call WriteConsoleMsg(OldLeader, "¡Está muerto!", FontTypeNames.FONTTYPE_INFO)
     End If
 Else
-    Call WriteConsoleMsg(OldLeader, LCase(UserList(NewLeader).Name) & " no pertenece a tu party.", FontTypeNames.FONTTYPE_INFO)
+    Call WriteConsoleMsg(OldLeader, LCase(UserList(NewLeader).name) & " no pertenece a tu party.", FontTypeNames.FONTTYPE_INFO)
 End If
 
 End Sub

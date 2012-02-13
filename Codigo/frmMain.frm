@@ -943,30 +943,6 @@ On Error GoTo ErrHandler
                 Else
                     .Counters.PiqueteC = 0
                 End If
-                
-                'ustedes se preguntaran que hace esto aca?
-                'bueno la respuesta es simple: el codigo de AO es una mierda y encontrar
-                'todos los puntos en los cuales la alineacion puede cambiar es un dolor de
-                'huevos, asi que lo controlo aca, cada 6 segundos, lo cual es razonable
-        
-                GI = .GuildIndex
-                If GI > 0 Then
-                    NuevaA = False
-                   ' NuevoL = False
-                    If Not modGuilds.m_ValidarPermanencia(i, True, NuevaA) Then
-                        Call WriteConsoleMsg(i, "Has sido expulsado del clan. ¡El clan ha sumado un punto de antifacción!", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
-                    End If
-                    If NuevaA Then
-                        Call SendData(SendTarget.ToGuildMembers, GI, PrepareMessageConsoleMsg("¡El clan ha pasado a tener alineación " & GuildAlignment(GI) & "!", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
-                        Call LogClanes("¡El clan cambio de alineación!")
-                    End If
-'                    If NuevoL Then
-'                        Call SendData(SendTarget.ToGuildMembers, GI, PrepareMessageConsoleMsg("¡El clan tiene un nuevo líder!", FontTypeNames.FONTTYPE_GUILD))
-'                        Call LogClanes("¡El clan tiene nuevo lider!")
-'                    End If
-                End If
-                
-                Call FlushBuffer(i)
             End If
         End With
     Next i

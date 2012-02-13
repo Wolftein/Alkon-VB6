@@ -74,7 +74,7 @@ Public Sub ActStats(ByVal VictimIndex As Integer, ByVal AttackerIndex As Integer
                 EsCriminal = criminal(AttackerIndex)
                 
                 If EraCriminal <> EsCriminal Then
-                    Call RefreshCharStatus(AttackerIndex)
+                    Call RefreshCharStatus(AttackerIndex, True)
                 End If
                 
             End If
@@ -354,19 +354,23 @@ ErrorHandler:
                   ". User: " & UserName & "(UI: " & UserIndex & " - CI: " & CharIndex & ")")
 End Sub
 
-Public Sub RefreshCharStatus(ByVal UserIndex As Integer)
+Public Sub RefreshCharStatus(ByVal UserIndex As Integer, ByVal CheckGuildAlignment As Boolean)
 '*************************************************
 'Author: Tararira
-'Last modified: 04/07/2009
+'Last modified: 14/03/2011
 'Refreshes the status and tag of UserIndex.
 '04/07/2009: ZaMa - Ahora mantenes la fragata fantasmal si estas muerto.
+'14/03/2011: ZaMa - Now checks guild alignment.
 '*************************************************
     Dim ClanTag As String
     Dim NickColor As Byte
     
     With UserList(UserIndex)
         If .GuildIndex > 0 Then
-            ClanTag = modGuilds.SecGuildName(.GuildIndex)
+            'First check if user can still remain in guild after changing its stat
+            If CheckGuildAlignment Then Call CheckGuildAlignmentChange(UserIndex, True, True)
+        
+            ClanTag = GuildName(.GuildIndex)
             ClanTag = " <" & ClanTag & ">"
         End If
         
@@ -730,9 +734,13 @@ On Error GoTo ErrHandler
             If .Stats.ELV = 25 Then
                 GI = .GuildIndex
                 If GI > 0 Then
-                    If modGuilds.GuildAlignment(GI) = "Del Mal" Or modGuilds.GuildAlignment(GI) = "Real" Then
+                    
+                    Dim Alignment As String
+                    Alignment = GuildAlignmentString(GI)
+                    
+                    If Alignment = "Del Mal" Or Alignment = "Real" Then
                         'We get here, so guild has factionary alignment, we have to expulse the user
-                        Call modGuilds.m_EcharMiembroDeClan(-1, .Name)
+                        Call modGuilds.ExpellGuildMember(-1, .Name)
                         Call SendData(SendTarget.ToGuildMembers, GI, PrepareMessageConsoleMsg(.Name & " deja el clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
                         Call WriteConsoleMsg(UserIndex, "¡Ya tienes la madurez suficiente como para decidir bajo que estandarte pelearás! Por esta razón, hasta tanto no te enlistes en la facción bajo la cual tu clan está alineado, estarás excluído del mismo.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
                     End If
@@ -1521,7 +1529,7 @@ On Error GoTo ErrorHandler
         '<<<< Atacable >>>>
         If .flags.AtacablePor > 0 Then
             .flags.AtacablePor = 0
-            Call RefreshCharStatus(UserIndex)
+            Call RefreshCharStatus(UserIndex, False)
         End If
         
         '<<<< Paralisis >>>>
@@ -2237,7 +2245,7 @@ Sub VolverCriminal(ByVal UserIndex As Integer)
         End If
     End With
     
-    Call RefreshCharStatus(UserIndex)
+    Call RefreshCharStatus(UserIndex, True)
 End Sub
 
 Sub VolverCiudadano(ByVal UserIndex As Integer)
@@ -2256,7 +2264,7 @@ Sub VolverCiudadano(ByVal UserIndex As Integer)
         If .Reputacion.PlebeRep > MAXREP Then .Reputacion.PlebeRep = MAXREP
     End With
     
-    Call RefreshCharStatus(UserIndex)
+    Call RefreshCharStatus(UserIndex, True)
 End Sub
 
 ''
@@ -2673,7 +2681,7 @@ Public Function ToogleToAtackable(ByVal UserIndex As Integer, ByVal OwnerIndex A
         .flags.AtacablePor = OwnerIndex
     
         ' Actualizar clientes
-        Call RefreshCharStatus(UserIndex)
+        Call RefreshCharStatus(UserIndex, False)
         
         ' Inicializar el timer
         Call IntervaloEstadoAtacable(UserIndex, True)

@@ -236,7 +236,7 @@ With UserList(UserIndex)
     End If
     
     If .GuildIndex > 0 Then
-        If modGuilds.GuildAlignment(.GuildIndex) = "Neutral" Then
+        If GuildAlignmentString(.GuildIndex) = "Neutral" Then
             Call WriteChatOverHead(UserIndex, "¡¡¡Perteneces a un clan neutro, sal de él si quieres unirte a nuestras fuerzas!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
             Exit Sub
         End If
@@ -265,9 +265,9 @@ With UserList(UserIndex)
         
     End If
     
-    If .flags.Navegando Then Call RefreshCharStatus(UserIndex) 'Actualizamos la barca si esta navegando (NicoNZ)
+    If .flags.Navegando Then Call RefreshCharStatus(UserIndex, False)  'Actualizamos la barca si esta navegando (NicoNZ)
     
-    Call LogEjercitoReal(.Name & " ingresó el " & Date & " cuando era nivel " & .Stats.ELV)
+    Call LogEjercitoReal(.name & " ingresó el " & Date & " cuando era nivel " & .Stats.ELV)
 End With
 
 End Sub
@@ -436,7 +436,7 @@ With UserList(UserIndex)
         If ObjData(.Invent.EscudoEqpObjIndex).Real = 1 Then Call Desequipar(UserIndex, .Invent.EscudoEqpSlot)
     End If
     
-    If .flags.Navegando Then Call RefreshCharStatus(UserIndex) 'Actualizamos la barca si esta navegando (NicoNZ)
+    If .flags.Navegando Then Call RefreshCharStatus(UserIndex, False) 'Actualizamos la barca si esta navegando (NicoNZ)
 End With
 
 End Sub
@@ -467,7 +467,7 @@ With UserList(UserIndex)
         If ObjData(.Invent.EscudoEqpObjIndex).Caos = 1 Then Call Desequipar(UserIndex, .Invent.EscudoEqpSlot)
     End If
     
-    If .flags.Navegando Then Call RefreshCharStatus(UserIndex) 'Actualizamos la barca si esta navegando (NicoNZ)
+    If .flags.Navegando Then Call RefreshCharStatus(UserIndex, False) 'Actualizamos la barca si esta navegando (NicoNZ)
 End With
 
 End Sub
@@ -580,7 +580,7 @@ With UserList(UserIndex)
     End If
     
     If .GuildIndex > 0 Then
-        If modGuilds.GuildAlignment(.GuildIndex) = "Neutral" Then
+        If GuildAlignmentString(.GuildIndex) = "Neutral" Then
             Call WriteChatOverHead(UserIndex, "¡¡¡Perteneces a un clan neutro, sal de él si quieres unirte a nuestras fuerzas!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
             Exit Sub
         End If
@@ -615,9 +615,9 @@ With UserList(UserIndex)
         .Faccion.NextRecompensa = 160
     End If
     
-    If .flags.Navegando Then Call RefreshCharStatus(UserIndex) 'Actualizamos la barca si esta navegando (NicoNZ)
+    If .flags.Navegando Then Call RefreshCharStatus(UserIndex, False)  'Actualizamos la barca si esta navegando (NicoNZ)
 
-    Call LogEjercitoCaos(.Name & " ingresó el " & Date & " cuando era nivel " & .Stats.ELV)
+    Call LogEjercitoCaos(.name & " ingresó el " & Date & " cuando era nivel " & .Stats.ELV)
 End With
 
 End Sub

@@ -130,7 +130,7 @@ For i = 1 To PARTY_MAXMEMBERS
         ' Formula: Exp* (Nivel ^ ExponenteNivelParty) / sumadeNivelesElevados
         expThisUser = CDbl(ExpGanada * (UserList(p_members(i).UserIndex).Stats.ELV ^ ExponenteNivelParty) / p_SumaNivelesElevados)
         
-        If mapa = UserList(UI).Pos.Map And UserList(UI).flags.Muerto = 0 Then
+        If mapa = UserList(UI).Pos.map And UserList(UI).flags.Muerto = 0 Then
             If Distance(UserList(UI).Pos.X, UserList(UI).Pos.Y, X, Y) <= PARTY_MAXDISTANCIA Then
                 p_members(i).Experiencia = p_members(i).Experiencia + expThisUser
                 If p_members(i).Experiencia < 0 Then
@@ -230,7 +230,7 @@ Public Function SaleMiembro(ByVal UserIndex As Integer) As Boolean
                     ' No envia el mensaje al lider
                     If j <> 1 Then
                         Call WriteConsoleMsg(.UserIndex, "Abandonas la party liderada por " & _
-                            UserList(p_members(1).UserIndex).Name & ".", FontTypeNames.FONTTYPE_PARTY)
+                            UserList(p_members(1).UserIndex).name & ".", FontTypeNames.FONTTYPE_PARTY)
                     End If
                     
                     Call WriteConsoleMsg(.UserIndex, "Durante la misma has conseguido " & CStr(Fix(.Experiencia)) & " puntos de experiencia.", FontTypeNames.FONTTYPE_PARTY)
@@ -243,7 +243,7 @@ Public Function SaleMiembro(ByVal UserIndex As Integer) As Boolean
                         Call WriteUpdateUserStats(.UserIndex)
                     End If
                     
-                    Call MandarMensajeAConsola(UserList(.UserIndex).Name & " abandona la party.", "Servidor")
+                    Call MandarMensajeAConsola(UserList(.UserIndex).name & " abandona la party.", "Servidor")
                     
                     UserList(.UserIndex).PartyIndex = 0
                     p_CantMiembros = p_CantMiembros - 1
@@ -270,7 +270,7 @@ Public Function SaleMiembro(ByVal UserIndex As Integer) As Boolean
                     Call WriteUpdateUserStats(MemberIndex)
                 End If
                 
-                Call MandarMensajeAConsola(.Name & " abandona la party.", "Servidor")
+                Call MandarMensajeAConsola(.name & " abandona la party.", "Servidor")
                 'TODO: Revisar que esto este bien, y no este faltando/sobrando un mensaje, ahora solo los estoy corrigiendo
                 Call WriteConsoleMsg(MemberIndex, "Durante la misma has conseguido " & _
                     CStr(Fix(p_members(i).Experiencia)) & " puntos de experiencia.", FontTypeNames.FONTTYPE_PARTY)
@@ -424,7 +424,7 @@ If rv Then
     End If
 Else
     '¿Con o sin nombre?
-    razon = "El usuario " & UserList(UserIndex).Name & " se encuentra muy lejos."
+    razon = "El usuario " & UserList(UserIndex).name & " se encuentra muy lejos."
 End If
 
 PuedeEntrar = rv

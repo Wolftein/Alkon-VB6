@@ -233,7 +233,7 @@ Public Const FIONREAD = &H8004667F
 Public Const FIONBIO = &H8004667E
 Public Const FIOASYNC = &H8004667D
 
-'---Windows System Functions
+'---Windows System functions
 Public Declare Function PostMessage Lib "user32" Alias "PostMessageA" (ByVal hWnd As Long, ByVal wMsg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long
 Public Declare Sub MemCopy Lib "kernel32" Alias "RtlMoveMemory" (Dest As Any, Src As Any, ByVal cb As Long)
 Public Declare Function lstrlen Lib "kernel32" Alias "lstrlenA" (ByVal lpString As Any) As Long

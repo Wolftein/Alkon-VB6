@@ -3402,16 +3402,20 @@ On Error GoTo ErrHandler
             GuildName = ReadField(1, GuildName, Asc(vbNullChar))
         Else
             GuildSpecialName = GuildName
-        End If
-        
-        If modGuilds.CrearNuevoClan(UserIndex, desc, GuildName, site, codex, .FundandoGuildAlineacion, errorStr, GuildSpecialName) Then
-            Call SendData(SendTarget.ToAll, UserIndex, PrepareMessageConsoleMsg(.Name & " fundó el clan " & GuildSpecialName & " de alineación " & modGuilds.GuildAlignment(.GuildIndex) & ".", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
-            Call SendData(SendTarget.ToAll, 0, PrepareMessagePlayWave(44, NO_3D_SOUND, NO_3D_SOUND))
+        End If        
 
+
+        If FundateNewGuild(UserIndex, desc, GuildName, site, codex, .FundandoGuildAlineacion, GuildSpecialName) Then
+            
+            Call SendData(SendTarget.ToAll, UserIndex, PrepareMessageConsoleMsg(.Name & _
+                " fundó el clan " & GuildName & " de alineación " & _
+                GuildAlignmentString(.GuildIndex) & ".", FontTypeNames.FONTTYPE_GUILD))
+                
+            Call SendData(SendTarget.ToAll, 0, PrepareMessagePlayWave(44, NO_3D_SOUND, NO_3D_SOUND))
             
             'Update tag
-             Call RefreshCharStatus(UserIndex)
-        Else
+             Call RefreshCharStatus(UserIndex, False)
+		Else
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
         End If
         
@@ -4058,7 +4062,7 @@ On Error GoTo ErrHandler
         desc = buffer.ReadASCIIString()
         codex = Split(buffer.ReadASCIIString(), SEPARATOR)
         
-        Call modGuilds.ChangeCodexAndDesc(desc, codex, .GuildIndex)
+        Call modGuilds.UpdateCodexAndDesc(UserIndex, desc, codex, .GuildIndex)
         
         'If we got here then packet is complete, copy data back to original queue
         Call .incomingData.CopyBuffer(buffer)
@@ -4219,7 +4223,7 @@ On Error GoTo ErrHandler
         
         guild = buffer.ReadASCIIString()
         
-        otherClanIndex = modGuilds.r_AceptarPropuestaDePaz(UserIndex, guild, errorStr)
+        otherClanIndex = AcceptPeaceProposal(UserIndex, guild, errorStr)
         
         If otherClanIndex = 0 Then
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -4275,7 +4279,7 @@ On Error GoTo ErrHandler
         
         guild = buffer.ReadASCIIString()
         
-        otherClanIndex = modGuilds.r_RechazarPropuestaDeAlianza(UserIndex, guild, errorStr)
+        otherClanIndex = modGuilds.RejectAllianceProposal(UserIndex, guild, errorStr)
         
         If otherClanIndex = 0 Then
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -4331,7 +4335,7 @@ On Error GoTo ErrHandler
         
         guild = buffer.ReadASCIIString()
         
-        otherClanIndex = modGuilds.r_RechazarPropuestaDePaz(UserIndex, guild, errorStr)
+        otherClanIndex = modGuilds.RejectPeaceProposal(UserIndex, guild, errorStr)
         
         If otherClanIndex = 0 Then
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -4387,7 +4391,7 @@ On Error GoTo ErrHandler
         
         guild = buffer.ReadASCIIString()
         
-        otherClanIndex = modGuilds.r_AceptarPropuestaDeAlianza(UserIndex, guild, errorStr)
+        otherClanIndex = modGuilds.AcceptAllianceProposal(UserIndex, guild, errorStr)
         
         If otherClanIndex = 0 Then
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -4444,7 +4448,7 @@ On Error GoTo ErrHandler
         guild = buffer.ReadASCIIString()
         proposal = buffer.ReadASCIIString()
         
-        If modGuilds.r_ClanGeneraPropuesta(UserIndex, guild, RELACIONES_GUILD.PAZ, proposal, errorStr) Then
+        If modGuilds.MakeGuildProposal(UserIndex, guild, RELACIONES_GUILD.PAZ, Proposal, errorStr) Then
             Call WriteConsoleMsg(UserIndex, "Propuesta de paz enviada.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
         Else
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -4498,7 +4502,7 @@ On Error GoTo ErrHandler
         guild = buffer.ReadASCIIString()
         proposal = buffer.ReadASCIIString()
         
-        If modGuilds.r_ClanGeneraPropuesta(UserIndex, guild, RELACIONES_GUILD.ALIADOS, proposal, errorStr) Then
+        If modGuilds.MakeGuildProposal(UserIndex, guild, RELACIONES_GUILD.ALIADOS, Proposal, errorStr) Then
             Call WriteConsoleMsg(UserIndex, "Propuesta de alianza enviada.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
         Else
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -4551,7 +4555,7 @@ On Error GoTo ErrHandler
         
         guild = buffer.ReadASCIIString()
         
-        details = modGuilds.r_VerPropuesta(UserIndex, guild, RELACIONES_GUILD.ALIADOS, errorStr)
+        Details = modGuilds.GetProposalDetail(UserIndex, guild, RELACIONES_GUILD.ALIADOS, errorStr)
         
         If LenB(details) = 0 Then
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -4606,7 +4610,7 @@ On Error GoTo ErrHandler
         
         guild = buffer.ReadASCIIString()
         
-        details = modGuilds.r_VerPropuesta(UserIndex, guild, RELACIONES_GUILD.PAZ, errorStr)
+        Details = modGuilds.GetProposalDetail(UserIndex, guild, RELACIONES_GUILD.PAZ, errorStr)
         
         If LenB(details) = 0 Then
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -4657,13 +4661,14 @@ On Error GoTo ErrHandler
         
         Dim User As String
         Dim details As String
+        Dim refError As String
         
         User = buffer.ReadASCIIString()
         
-        details = modGuilds.a_DetallesAspirante(UserIndex, User)
+        Details = modGuilds.GetApplicantDetail(UserIndex, User, refError)
         
         If LenB(details) = 0 Then
-            Call WriteConsoleMsg(UserIndex, "El personaje no ha mandado solicitud, o no estás habilitado para verla.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
+            Call WriteConsoleMsg(UserIndex, refError, FontTypeNames.FONTTYPE_GUILD)
         Else
             Call WriteShowUserRequest(UserIndex, details)
         End If
@@ -4698,7 +4703,7 @@ Private Sub HandleGuildAlliancePropList(ByVal UserIndex As Integer)
     'Remove packet ID
     Call UserList(UserIndex).incomingData.ReadByte
     
-    Call WriteAlianceProposalsList(UserIndex, r_ListaDePropuestas(UserIndex, RELACIONES_GUILD.ALIADOS))
+    Call WriteAlianceProposalsList(UserIndex, GetProposalsList(UserIndex, RELACIONES_GUILD.ALIADOS))
 End Sub
 
 ''
@@ -4715,7 +4720,7 @@ Private Sub HandleGuildPeacePropList(ByVal UserIndex As Integer)
     'Remove packet ID
     Call UserList(UserIndex).incomingData.ReadByte
     
-    Call WritePeaceProposalsList(UserIndex, r_ListaDePropuestas(UserIndex, RELACIONES_GUILD.PAZ))
+    Call WritePeaceProposalsList(UserIndex, GetProposalsList(UserIndex, RELACIONES_GUILD.PAZ))
 End Sub
 
 ''
@@ -4749,7 +4754,7 @@ On Error GoTo ErrHandler
         
         guild = buffer.ReadASCIIString()
         
-        otherGuildIndex = modGuilds.r_DeclararGuerra(UserIndex, guild, errorStr)
+        OtherGuildIndex = modGuilds.DeclareWar(UserIndex, guild, errorStr)
         
         If otherGuildIndex = 0 Then
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -4802,7 +4807,7 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call buffer.ReadByte
         
-        Call modGuilds.ActualizarWebSite(UserIndex, buffer.ReadASCIIString())
+        Call modGuilds.UpdateWebSite(UserIndex, buffer.ReadASCIIString())
         
         'If we got here then packet is complete, copy data back to original queue
         Call .incomingData.CopyBuffer(buffer)
@@ -4851,13 +4856,13 @@ On Error GoTo ErrHandler
         
         UserName = buffer.ReadASCIIString()
         
-        If Not modGuilds.a_AceptarAspirante(UserIndex, UserName, errorStr) Then
-            Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
+        If Not modGuilds.AcceptApplicant(UserIndex, UserName, errorStr) Then
+            Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD)
         Else
             tUser = NameIndex(UserName)
             If tUser > 0 Then
-                Call modGuilds.m_ConectarMiembroAClan(tUser, .GuildIndex)
-                Call RefreshCharStatus(tUser)
+                Call modGuilds.ConnectGuildMember(tUser, .GuildIndex)
+                Call RefreshCharStatus(tUser, False)
             End If
             
             Call SendData(SendTarget.ToGuildMembers, .GuildIndex, PrepareMessageConsoleMsg(UserName & " ha sido aceptado como miembro del clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
@@ -4914,7 +4919,7 @@ On Error GoTo ErrHandler
         UserName = buffer.ReadASCIIString()
         Reason = buffer.ReadASCIIString()
         
-        If Not modGuilds.a_RechazarAspirante(UserIndex, UserName, errorStr) Then
+        If Not modGuilds.RejectApplicant(UserIndex, UserName, errorStr) Then
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
         Else
             tUser = NameIndex(UserName)
@@ -4923,7 +4928,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(tUser, errorStr & " : " & Reason, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
             Else
                 'hay que grabar en el char su rechazo
-                Call modGuilds.a_RechazarAspiranteChar(UserName, .GuildIndex, Reason)
+                Call modGuilds.RejectApplicantChar(UserName, .GuildIndex, reason)
             End If
         End If
         
@@ -4973,7 +4978,7 @@ On Error GoTo ErrHandler
         
         UserName = buffer.ReadASCIIString()
         
-        GuildIndex = modGuilds.m_EcharMiembroDeClan(UserIndex, UserName)
+        GuildIndex = modGuilds.ExpellGuildMember(UserIndex, UserName)
         
         If GuildIndex > 0 Then
             Call SendData(SendTarget.ToGuildMembers, GuildIndex, PrepareMessageConsoleMsg(UserName & " fue expulsado del clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
@@ -5023,7 +5028,7 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call buffer.ReadByte
         
-        Call modGuilds.ActualizarNoticias(UserIndex, buffer.ReadASCIIString())
+        Call modGuilds.UpdateGuildNews(UserIndex, buffer.ReadASCIIString())
         
         'If we got here then packet is complete, copy data back to original queue
         Call .incomingData.CopyBuffer(buffer)
@@ -5066,7 +5071,10 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call buffer.ReadByte
         
-        Call modGuilds.SendDetallesPersonaje(UserIndex, buffer.ReadASCIIString())
+        Dim MemberName As String
+        MemberName = buffer.ReadASCIIString()
+        
+        Call modGuilds.SendCharsDetails(UserIndex, MemberName)
         
         'If we got here then packet is complete, copy data back to original queue
         Call .incomingData.CopyBuffer(buffer)
@@ -5101,10 +5109,11 @@ Private Sub HandleGuildOpenElections(ByVal UserIndex As Integer)
         
         Dim error As String
         
-        If Not modGuilds.v_AbrirElecciones(UserIndex, error) Then
+        If Not modGuilds.OpenElections(UserIndex, error) Then
             Call WriteConsoleMsg(UserIndex, error, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
         Else
-            Call SendData(SendTarget.ToGuildMembers, .GuildIndex, PrepareMessageConsoleMsg("¡Han comenzado las elecciones del clan! Puedes votar escribiendo /VOTO seguido del nombre del personaje, por ejemplo: /VOTO " & .Name, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
+            Call SendData(SendTarget.ToGuildMembers, .GuildIndex, _
+                PrepareMessageConsoleMsg("¡Han comenzado las elecciones del clan! Puedes votar escribiendo /VOTO seguido del nombre del personaje, por ejemplo: /VOTO " & .Name, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
         End If
     End With
 End Sub
@@ -5141,7 +5150,7 @@ On Error GoTo ErrHandler
         guild = buffer.ReadASCIIString()
         application = buffer.ReadASCIIString()
         
-        If Not modGuilds.a_NuevoAspirante(UserIndex, guild, application, errorStr) Then
+        If Not modGuilds.AddApplicantRequest(UserIndex, guild, application, errorStr) Then
            Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
         Else
            Call WriteConsoleMsg(UserIndex, "Tu solicitud ha sido enviada. Espera prontas noticias del líder de " & guild & ".", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -5297,7 +5306,7 @@ Private Sub HandleGuildLeave(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
         
         'obtengo el guildindex
-        GuildIndex = m_EcharMiembroDeClan(UserIndex, .Name)
+        GuildIndex = ExpellGuildMember(UserIndex, .Name)
         
         If GuildIndex > 0 Then
             Call WriteConsoleMsg(UserIndex, "Dejas el clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -6530,7 +6539,7 @@ Private Sub HandleGuildOnline(ByVal UserIndex As Integer)
         
         Dim onlineList As String
         
-        onlineList = modGuilds.m_ListaDeMiembrosOnline(UserIndex, .GuildIndex)
+        onlineList = modGuilds.GetOnlineMembers(UserIndex, .GuildIndex)
         
         If .GuildIndex <> 0 Then
             Call WriteConsoleMsg(UserIndex, "Compañeros de tu clan conectados: " & onlineList, FontTypeNames.FONTTYPE_GUILDMSG, eMessageType.guild)
@@ -6830,7 +6839,7 @@ On Error GoTo ErrHandler
         
         vote = buffer.ReadASCIIString()
         
-        If Not modGuilds.v_UsuarioVota(UserIndex, vote, errorStr) Then
+        If Not modGuilds.AddUserVote(UserIndex, vote, errorStr) Then
             Call WriteConsoleMsg(UserIndex, "Voto NO contabilizado: " & errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
         Else
             Call WriteConsoleMsg(UserIndex, "Voto contabilizado.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -7252,7 +7261,7 @@ Private Sub HandleLeaveFaction(ByVal UserIndex As Integer)
                 End If
                 
                 Call ExpulsarFaccionReal(UserIndex, False)
-                
+                Call RefreshCharStatus(UserIndex, True)
             End If
         
         'Quit the Chaos Legion?
@@ -7269,6 +7278,7 @@ Private Sub HandleLeaveFaction(ByVal UserIndex As Integer)
                 End If
                 
                 Call ExpulsarFaccionCaos(UserIndex, False)
+                Call RefreshCharStatus(UserIndex, True)
             End If
         ' No es faccionario
         Else
@@ -7469,23 +7479,23 @@ Private Sub HandleGuildFundation(ByVal UserIndex As Integer)
         
         Select Case UCase$(Trim(clanType))
             Case eClanType.ct_RoyalArmy
-                .FundandoGuildAlineacion = ALINEACION_ARMADA
+                .FundandoGuildAlineacion = ALINEACION_GUILD.Armada
             Case eClanType.ct_Evil
-                .FundandoGuildAlineacion = ALINEACION_LEGION
+                .FundandoGuildAlineacion = ALINEACION_GUILD.LEGION
             Case eClanType.ct_Neutral
-                .FundandoGuildAlineacion = ALINEACION_NEUTRO
+                .FundandoGuildAlineacion = ALINEACION_GUILD.NEUTRO
             Case eClanType.ct_GM
-                .FundandoGuildAlineacion = ALINEACION_MASTER
+                .FundandoGuildAlineacion = ALINEACION_GUILD.MASTER
             Case eClanType.ct_Legal
-                .FundandoGuildAlineacion = ALINEACION_CIUDA
+                .FundandoGuildAlineacion = ALINEACION_GUILD.CIUDA
             Case eClanType.ct_Criminal
-                .FundandoGuildAlineacion = ALINEACION_CRIMINAL
+                .FundandoGuildAlineacion = ALINEACION_GUILD.ieCriminal
             Case Else
                 Call WriteConsoleMsg(UserIndex, "Alineación inválida.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
                 Exit Sub
         End Select
         
-        If modGuilds.PuedeFundarUnClan(UserIndex, .FundandoGuildAlineacion, error) Then
+        If CanCreateGuild(UserIndex, .FundandoGuildAlineacion) Then
             Call WriteShowGuildFundationForm(UserIndex)
         Else
             .FundandoGuildAlineacion = 0
@@ -7843,7 +7853,7 @@ Private Sub HandleShowName(ByVal UserIndex As Integer)
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.RoleMaster) Then
             .showName = Not .showName 'Show / Hide the name
             
-            Call RefreshCharStatus(UserIndex)
+            Call RefreshCharStatus(UserIndex, False)
         End If
     End With
 End Sub
@@ -9223,17 +9233,19 @@ On Error GoTo ErrHandler
                         ' Chequeamos si puede permanecer en el clan
                         If val(Arg1) >= 25 Then
                             
-                            Dim GI As Integer
+                            Dim GuildIndex As Integer
                             If tUser <= 0 Then
-                                GI = GetVar(UserCharPath, "GUILD", "GUILDINDEX")
+                                GuildIndex = GetVar(UserCharPath, "GUILD", "GUILDINDEX")
                             Else
-                                GI = UserList(tUser).GuildIndex
+                                GuildIndex = UserList(tUser).GuildIndex
                             End If
                             
-                            If GI > 0 Then
-                                If modGuilds.GuildAlignment(GI) = "Del Mal" Or modGuilds.GuildAlignment(GI) = "Real" Then
+                            If GuildIndex > 0 Then
+                                If GuildAlignmentString(GuildIndex) = "Del Mal" Or _
+                                   GuildAlignmentString(GuildIndex) = "Real" Then
+                                    
                                     'We get here, so guild has factionary alignment, we have to expulse the user
-                                    Call modGuilds.m_EcharMiembroDeClan(-1, UserName)
+                                    Call ExpellGuildMember(-1, UserName)
                                     
                                     Call SendData(SendTarget.ToGuildMembers, GI, PrepareMessageConsoleMsg(UserName & " deja el clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
                                     ' Si esta online le avisamos
@@ -10905,11 +10917,11 @@ On Error GoTo ErrHandler
         End If
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
-            tGuild = GuildIndex(GuildName)
+            tGuild = GetGuildIndex(GuildName)
             
             If tGuild > 0 Then
                 Call WriteConsoleMsg(UserIndex, "Clan " & UCase(GuildName) & ": " & _
-                  modGuilds.m_ListaDeMiembrosOnline(UserIndex, tGuild), FontTypeNames.FONTTYPE_GUILDMSG, eMessageType.guild)
+                  modGuilds.GetOnlineMembers(UserIndex, tGuild), FontTypeNames.FONTTYPE_GUILDMSG)
             End If
         End If
         
@@ -12443,6 +12455,7 @@ On Error GoTo ErrHandler
                 UserList(tUser).Faccion.Reenlistadas = 200
                 Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas del caos y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Call WriteConsoleMsg(tUser, .Name & " te ha expulsado en forma definitiva de las fuerzas del caos.", FontTypeNames.FONTTYPE_FIGHT)
+                Call RefreshCharStatus(tUser, True)
                 Call FlushBuffer(tUser)
             Else
                 If FileExist(CharPath & UserName & ".chr") Then
@@ -12521,6 +12534,7 @@ On Error GoTo ErrHandler
                 UserList(tUser).Faccion.Reenlistadas = 200
                 Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas reales y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Call WriteConsoleMsg(tUser, .Name & " te ha expulsado en forma definitiva de las fuerzas reales.", FontTypeNames.FONTTYPE_FIGHT)
+                Call RefreshCharStatus(tUser, True)
                 Call FlushBuffer(tUser)
             Else
                 If FileExist(CharPath & UserName & ".chr") Then
@@ -13784,7 +13798,7 @@ On Error GoTo ErrHandler
         guild = buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
-            Call modGuilds.GMEscuchaClan(UserIndex, guild)
+            Call modGuilds.AddAdminToGuild(UserIndex, guild)
         End If
         
         'If we got here then packet is complete, copy data back to original queue
@@ -14499,7 +14513,7 @@ On Error GoTo ErrHandler
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             Call LogGM(.Name, "/RAJARCLAN " & UserName)
             
-            GuildIndex = modGuilds.m_EcharMiembroDeClan(UserIndex, UserName)
+            GuildIndex = modGuilds.ExpellGuildMember(UserIndex, UserName)
             
             If GuildIndex = 0 Then
                 Call WriteConsoleMsg(UserIndex, "No pertenece a ningún clan o es fundador.", FontTypeNames.FONTTYPE_INFO)
@@ -16031,7 +16045,7 @@ End Sub
 ' @param    GuildList List of guilds to be sent.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteGuildList(ByVal UserIndex As Integer, ByRef guildList() As String)
+Public Sub WriteGuildList(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -16044,15 +16058,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.guildList)
         
-        ' Prepare guild name's list
-        For i = LBound(guildList()) To UBound(guildList())
-            Tmp = Tmp & guildList(i) & SEPARATOR
-        Next i
-        
-        If Len(Tmp) Then _
-            Tmp = Left$(Tmp, Len(Tmp) - 1)
-        
-        Call .WriteASCIIString(Tmp)
+        Call .WriteASCIIString(GuildNameList)
     End With
 Exit Sub
 
@@ -17236,28 +17242,19 @@ End Sub
 ' @param    guilds The list of guilds which propossed an alliance.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteAlianceProposalsList(ByVal UserIndex As Integer, ByRef guilds() As String)
+Public Sub WriteAlianceProposalsList(ByVal UserIndex As Integer, ByRef proposals As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "AlianceProposalsList" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Dim i As Long
-    Dim Tmp As String
     
     With UserList(UserIndex).outgoingData
+        ' Packet
         Call .WriteByte(ServerPacketID.AlianceProposalsList)
-        
-        ' Prepare guild's list
-        For i = LBound(guilds()) To UBound(guilds())
-            Tmp = Tmp & guilds(i) & SEPARATOR
-        Next i
-        
-        If Len(Tmp) Then _
-            Tmp = Left$(Tmp, Len(Tmp) - 1)
-        
-        Call .WriteASCIIString(Tmp)
+        ' Proposal lists
+        Call .WriteASCIIString(proposals)
     End With
 Exit Sub
 
@@ -17275,7 +17272,7 @@ End Sub
 ' @param    guilds The list of guilds which propossed peace.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WritePeaceProposalsList(ByVal UserIndex As Integer, ByRef guilds() As String)
+Public Sub WritePeaceProposalsList(ByVal UserIndex As Integer, ByRef proposals As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -17286,17 +17283,10 @@ On Error GoTo ErrHandler
     Dim Tmp As String
     
     With UserList(UserIndex).outgoingData
+        ' Packet
         Call .WriteByte(ServerPacketID.PeaceProposalsList)
-                
-        ' Prepare guilds' list
-        For i = LBound(guilds()) To UBound(guilds())
-            Tmp = Tmp & guilds(i) & SEPARATOR
-        Next i
-        
-        If Len(Tmp) Then _
-            Tmp = Left$(Tmp, Len(Tmp) - 1)
-        
-        Call .WriteASCIIString(Tmp)
+        ' Proposal lists
+        Call .WriteASCIIString(proposals)
     End With
 Exit Sub
 
@@ -17379,55 +17369,32 @@ End Sub
 ' @param    joinRequests The list of chars which requested to join the clan.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteGuildLeaderInfo(ByVal UserIndex As Integer, ByRef guildList() As String, ByRef MemberList() As String, _
-                            ByVal guildNews As String, ByRef joinRequests() As String)
+Public Sub WriteGuildLeaderInfo(ByVal UserIndex As Integer, ByRef MemberList As String, _
+    ByVal GuildNews As String, ByRef ApplicantsList As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
+'Last Modification: 12/03/2011
 'Writes the "GuildLeaderInfo" message to the given user's outgoing data buffer
+'12/03/2011: ZaMa - Optimizations.
 '***************************************************
 On Error GoTo ErrHandler
     Dim i As Long
     Dim Tmp As String
     
     With UserList(UserIndex).outgoingData
+        
+        ' Packet
         Call .WriteByte(ServerPacketID.GuildLeaderInfo)
-        
-        ' Prepare guild name's list
-        For i = LBound(guildList()) To UBound(guildList())
-            Tmp = Tmp & guildList(i) & SEPARATOR
-        Next i
-        
-        If Len(Tmp) Then _
-            Tmp = Left$(Tmp, Len(Tmp) - 1)
-        
-        Call .WriteASCIIString(Tmp)
-        
-        ' Prepare guild member's list
-        Tmp = vbNullString
-        For i = LBound(MemberList()) To UBound(MemberList())
-            Tmp = Tmp & MemberList(i) & SEPARATOR
-        Next i
-        
-        If Len(Tmp) Then _
-            Tmp = Left$(Tmp, Len(Tmp) - 1)
-        
-        Call .WriteASCIIString(Tmp)
-        
-        ' Store guild news
+        ' Guild names list
+        Call .WriteASCIIString(GuildNameList)
+        ' Members List
+        Call .WriteASCIIString(MemberList)
+        ' Guild news
         Call .WriteASCIIString(guildNews)
-        
-        ' Prepare the join request's list
-        Tmp = vbNullString
-        For i = LBound(joinRequests()) To UBound(joinRequests())
-            Tmp = Tmp & joinRequests(i) & SEPARATOR
-        Next i
-        
-        If Len(Tmp) Then _
-            Tmp = Left$(Tmp, Len(Tmp) - 1)
-        
-        Call .WriteASCIIString(Tmp)
+        ' Applicants List
+        Call .WriteASCIIString(ApplicantsList)
     End With
+    
 Exit Sub
 
 ErrHandler:
@@ -17445,39 +17412,21 @@ End Sub
 ' @param    memberList The list of the guild's members.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteGuildMemberInfo(ByVal UserIndex As Integer, ByRef guildList() As String, ByRef MemberList() As String)
+Public Sub WriteGuildMemberInfo(ByVal UserIndex As Integer, ByRef MemberList As String)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 21/02/2010
 'Writes the "GuildMemberInfo" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Dim i As Long
-    Dim Tmp As String
-    
+
     With UserList(UserIndex).outgoingData
+        ' Packet
         Call .WriteByte(ServerPacketID.GuildMemberInfo)
-        
-        ' Prepare guild name's list
-        For i = LBound(guildList()) To UBound(guildList())
-            Tmp = Tmp & guildList(i) & SEPARATOR
-        Next i
-        
-        If Len(Tmp) Then _
-            Tmp = Left$(Tmp, Len(Tmp) - 1)
-        
-        Call .WriteASCIIString(Tmp)
-        
-        ' Prepare guild member's list
-        Tmp = vbNullString
-        For i = LBound(MemberList()) To UBound(MemberList())
-            Tmp = Tmp & MemberList(i) & SEPARATOR
-        Next i
-        
-        If Len(Tmp) Then _
-            Tmp = Left$(Tmp, Len(Tmp) - 1)
-        
-        Call .WriteASCIIString(Tmp)
+        ' Guild names List
+        Call .WriteASCIIString(GuildNameList)
+        ' Member list
+        Call .WriteASCIIString(MemberList)
     End With
 Exit Sub
 
@@ -17510,7 +17459,7 @@ End Sub
 Public Sub WriteGuildDetails(ByVal UserIndex As Integer, ByVal GuildName As String, ByVal founder As String, ByVal foundationDate As String, _
                             ByVal leader As String, ByVal URL As String, ByVal memberCount As Integer, ByVal electionsOpen As Boolean, _
                             ByVal alignment As String, ByVal enemiesCount As Integer, ByVal AlliesCount As Integer, _
-                            ByVal antifactionPoints As String, ByRef codex() As String, ByVal guildDesc As String)
+                            ByVal antifactionPoints As String, ByRef codex As String, ByVal guildDesc As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -17538,15 +17487,7 @@ On Error GoTo ErrHandler
         Call .WriteInteger(AlliesCount)
         
         Call .WriteASCIIString(antifactionPoints)
-        
-        For i = LBound(codex()) To UBound(codex())
-            temp = temp & codex(i) & SEPARATOR
-        Next i
-        
-        If Len(temp) > 1 Then _
-            temp = Left$(temp, Len(temp) - 1)
-        
-        Call .WriteASCIIString(temp)
+        Call .WriteASCIIString(codex)
         
         Call .WriteASCIIString(guildDesc)
     End With

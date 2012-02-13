@@ -125,13 +125,7 @@ On Error Resume Next
             Exit Sub
         
         Case SendTarget.ToGuildMembers
-            LoopC = modGuilds.m_Iterador_ProximoUserIndex(sndIndex)
-            While LoopC > 0
-                If (UserList(LoopC).ConnID <> -1) Then
-                    Call EnviarDatosASlot(LoopC, sndData)
-                End If
-                LoopC = modGuilds.m_Iterador_ProximoUserIndex(sndIndex)
-            Wend
+            Call SendToGuildMembers(sndIndex, sndData)
             Exit Sub
         
         Case SendTarget.ToDeadArea
@@ -159,22 +153,7 @@ On Error Resume Next
             Exit Sub
         
         Case SendTarget.ToDiosesYclan
-            LoopC = modGuilds.m_Iterador_ProximoUserIndex(sndIndex)
-            While LoopC > 0
-                If (UserList(LoopC).ConnID <> -1) Then
-                    Call EnviarDatosASlot(LoopC, sndData)
-                End If
-                LoopC = modGuilds.m_Iterador_ProximoUserIndex(sndIndex)
-            Wend
-            
-            LoopC = modGuilds.Iterador_ProximoGM(sndIndex)
-            While LoopC > 0
-                If (UserList(LoopC).ConnID <> -1) Then
-                    Call EnviarDatosASlot(LoopC, sndData)
-                End If
-                LoopC = modGuilds.Iterador_ProximoGM(sndIndex)
-            Wend
-            
+            Call SendToDiosesYclan(sndIndex, sndData)
             Exit Sub
         
         Case SendTarget.ToConsejo
@@ -404,7 +383,7 @@ Private Sub SendToDeadUserArea(ByVal UserIndex As Integer, ByVal sdData As Strin
         If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
                 'Dead and admins read
-                If UserList(tempIndex).ConnIDValida And (UserList(tempIndex).flags.Muerto = 1 Or (UserList(tempIndex).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero)) <> 0) Then
+                If UserList(tempIndex).ConnIDValida = True And (UserList(tempIndex).flags.Muerto = 1 Or (UserList(tempIndex).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero)) <> 0) Then
                     Call EnviarDatosASlot(tempIndex, sdData)
                 End If
             End If

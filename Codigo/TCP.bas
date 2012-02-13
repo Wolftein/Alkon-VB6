@@ -541,7 +541,7 @@ ErrHandler:
         
     Call FreeSlot(UserIndex)
     
-    Call LogError("CloseSocket - Error = " & Err.Number & " - Descripción = " & Err.description & " - UserIndex = " & UserIndex)
+    Call LogError("CloseSocket - Error = " & Err.Number & " - Descripción = " & Err.Description & " - UserIndex = " & UserIndex)
 End Sub
 
 '[Alejo-21-5]: Cierra un socket sin limpiar el slot
@@ -1059,7 +1059,7 @@ With UserList(UserIndex)
     
     If .GuildIndex > 0 Then
         'welcome to the show baby...
-        If Not modGuilds.m_ConectarMiembroAClan(UserIndex, .GuildIndex) Then
+        If Not modGuilds.ConnectGuildMember(UserIndex, .GuildIndex) Then
             Call WriteConsoleMsg(UserIndex, "Tu estado no te permite entrar al clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
         End If
     End If
@@ -1077,7 +1077,7 @@ With UserList(UserIndex)
         Call WriteRainToggle(UserIndex)
     End If
     
-    tStr = modGuilds.a_ObtenerRechazoDeChar(.Name)
+    tStr = modGuilds.GetApplicantRejectDetail(.Name)
     
     If LenB(tStr) <> 0 Then
         Call WriteShowMessageBox(UserIndex, "Tu solicitud de ingreso al clan ha sido rechazada. El clan te explica que: " & tStr)
@@ -1295,12 +1295,12 @@ Sub ResetGuildInfo(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-    If UserList(UserIndex).EscucheClan > 0 Then
-        Call modGuilds.GMDejaDeEscucharClan(UserIndex, UserList(UserIndex).EscucheClan)
+    If UserList(UserIndex).EscucheClan <> 0 Then
+        Call modGuilds.RemoveAdminFromGuild(UserIndex, UserList(UserIndex).EscucheClan)
         UserList(UserIndex).EscucheClan = 0
     End If
-    If UserList(UserIndex).GuildIndex > 0 Then
-        Call modGuilds.m_DesconectarMiembroDelClan(UserIndex, UserList(UserIndex).GuildIndex)
+    If UserList(UserIndex).GuildIndex <> 0 Then
+        Call DisconnectGuildMember(UserIndex, UserList(UserIndex).GuildIndex)
     End If
     UserList(UserIndex).GuildIndex = 0
 End Sub
@@ -1594,7 +1594,7 @@ End With
 Exit Sub
 
 ErrHandler:
-Call LogError("Error en CloseUser. Número " & Err.Number & " Descripción: " & Err.description)
+Call LogError("Error en CloseUser. Número " & Err.Number & " Descripción: " & Err.Description)
 
 End Sub
 
@@ -1617,7 +1617,7 @@ On Error GoTo ErrHandler
 
 Exit Sub
 ErrHandler:
-    Call LogError("Error en CheckSocketState " & Err.Number & ": " & Err.description)
+    Call LogError("Error en CheckSocketState " & Err.Number & ": " & Err.Description)
 
 End Sub
 

@@ -1216,7 +1216,7 @@ With UserList(UserIndex)
             End If
             
             If EraCriminal And Not criminal(UserIndex) Then
-                Call RefreshCharStatus(UserIndex)
+                Call RefreshCharStatus(UserIndex, True)
             End If
             
             With UserList(TargetIndex)
@@ -2285,15 +2285,20 @@ Public Sub DisNobAuBan(ByVal UserIndex As Integer, NoblePts As Long, BandidoPts 
             If .Reputacion.BandidoRep > MAXREP Then _
                 .Reputacion.BandidoRep = MAXREP
             Call WriteMultiMessage(UserIndex, eMessages.NobilityLost) 'Call WriteNobilityLost(UserIndex)
-            If criminal(UserIndex) Then If .Faccion.ArmadaReal = 1 Then Call ExpulsarFaccionReal(UserIndex)
+            
+            If criminal(UserIndex) Then
+                If .Faccion.ArmadaReal = 1 Then
+                    Call ExpulsarFaccionReal(UserIndex)
+                    Call RefreshCharStatus(UserIndex, True)
+                End If
+            End If
         End If
         
         If Not EraCriminal And criminal(UserIndex) Then
-            Call RefreshCharStatus(UserIndex)
+            Call RefreshCharStatus(UserIndex, True)
         End If
     End With
 End Sub
-
 Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Integer, _
     ByVal TargetType As Byte) As Boolean
     

@@ -172,7 +172,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error producido en el sub LimpiarMundo: " & Err.description)
+    Call LogError("Error producido en el sub LimpiarMundo: " & Err.Description)
 End Sub
 
 Sub EnviarSpawnList(ByVal UserIndex As Integer)
@@ -478,7 +478,7 @@ On Error Resume Next
     ' Load Records
     Call LoadRecords
     ' Load guilds info
-    Call LoadGuildsDB
+    Call LoadGuilds
     ' Load spawn list
     Call CargarSpawnList
     ' Load forbidden words
@@ -680,7 +680,7 @@ ErrHandler:
 End Sub
 
 
-Public Sub LogIndex(ByVal index As Integer, ByVal desc As String)
+Public Sub LogIndex(ByVal Index As Integer, ByVal desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -691,7 +691,7 @@ On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\" & index & ".log" For Append Shared As #nfile
+    Open App.Path & "\logs\" & Index & ".log" For Append Shared As #nfile
     Print #nfile, Date & " " & time & " " & desc
     Close #nfile
     
@@ -1224,7 +1224,7 @@ Public Sub EfectoEstadoAtacable(ByVal UserIndex As Integer)
         End If
         
         ' Send nick normal
-        Call RefreshCharStatus(UserIndex)
+        Call RefreshCharStatus(UserIndex, False)
     End If
     
 End Sub
@@ -1664,7 +1664,7 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en PasarSegundo. Err: " & Err.description & " - " & Err.Number & " - UserIndex: " & i)
+    Call LogError("Error en PasarSegundo. Err: " & Err.Description & " - " & Err.Number & " - UserIndex: " & i)
     Resume Next
 End Sub
  
