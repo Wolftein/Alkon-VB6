@@ -434,7 +434,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    MsgBox "Error cargando hechizos.dat " & Err.Number & ": " & Err.Description
+    MsgBox "Error cargando hechizos.dat " & Err.Number & ": " & Err.description
  
 End Sub
 
@@ -1023,6 +1023,8 @@ On Error GoTo ErrHandler
             
             .Guante = val(Leer.GetValue("OBJ" & Object, "Guante"))
             
+            .ItemQuest = val(Leer.GetValue("OBJ" & Object, "ItemQuest"))
+            
             'CHECK: !!! Esto es provisorio hasta que los de Dateo cambien los valores de string a numerico
             Dim i As Integer
             Dim N As Integer
@@ -1066,7 +1068,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    MsgBox "error cargando objetos " & Err.Number & ": " & Err.Description
+    MsgBox "error cargando objetos " & Err.Number & ": " & Err.description
 
 
 End Sub
@@ -1409,7 +1411,7 @@ Sub CargarBackUp()
 
 man:
     MsgBox ("Error durante la carga de mapas, el mapa " & Map & " contiene errores")
-    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
+    Call LogError(Date & " " & Err.description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
  
 End Sub
 
@@ -1453,7 +1455,7 @@ Sub LoadMapData()
 
 man:
     MsgBox ("Error durante la carga de mapas, el mapa " & Map & " contiene errores")
-    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
+    Call LogError(Date & " " & Err.description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
 
 End Sub
 
@@ -1624,7 +1626,7 @@ On Error GoTo errh
 Exit Sub
 
 errh:
-    Call LogError("Error cargando mapa: " & Map & " - Pos: " & X & "," & Y & "." & Err.Description)
+    Call LogError("Error cargando mapa: " & Map & " - Pos: " & X & "," & Y & "." & Err.description)
 
     Set MapReader = Nothing
     Set InfReader = Nothing
@@ -2088,6 +2090,8 @@ With UserList(UserIndex)
         cad = .Stats.UserHechizos(LoopC)
         Call Manager.ChangeValue("HECHIZOS", "H" & LoopC, cad)
     Next
+    
+    Call SaveQuestStats(UserIndex, Manager)
     
     Dim NroMascotas As Long
     NroMascotas = .NroMascotas

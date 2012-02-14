@@ -534,7 +534,7 @@ Public Sub UpdateCodexAndDesc(ByVal UserIndex As Integer, ByRef Description As S
     ' Only leader can change this
     If Not IsLeader(UserIndex, GuildIndex) Then Exit Sub
     
-    With Guilds(GuildIndex)
+    With guilds(GuildIndex)
         .Description = Description
         
         For CodexIndex = 0 To UBound(codex())

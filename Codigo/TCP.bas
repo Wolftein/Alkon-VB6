@@ -541,7 +541,7 @@ ErrHandler:
         
     Call FreeSlot(UserIndex)
     
-    Call LogError("CloseSocket - Error = " & Err.Number & " - Descripción = " & Err.Description & " - UserIndex = " & UserIndex)
+    Call LogError("CloseSocket - Error = " & Err.Number & " - Descripción = " & Err.description & " - UserIndex = " & UserIndex)
 End Sub
 
 '[Alejo-21-5]: Cierra un socket sin limpiar el slot
@@ -788,7 +788,9 @@ With UserList(UserIndex)
     
     Call LoadUserStats(UserIndex, Leer)
     
-    'Cargamos los mensajes privados del usuario.
+    Call LoadQuestStats(UserIndex, Leer)
+	
+	'Cargamos los mensajes privados del usuario.
     Call CargarMensajes(UserIndex, Leer)
     
     If Not ValidateChr(UserIndex) Then
@@ -1373,7 +1375,8 @@ Sub ResetUserFlags(ByVal UserIndex As Integer)
         .ParalizedByIndex = 0
         .ParalizedByNpcIndex = 0
         
-        .Mimetizado = 0
+		.CountQuestTime = False
+		.Mimetizado = 0
         .MimetizadoType = 0
         
         If .OwnedNpc <> 0 Then
@@ -1470,6 +1473,7 @@ Call LimpiarInventario(UserIndex)
 Call ResetUserSpells(UserIndex)
 Call ResetUserPets(UserIndex)
 Call ResetUserBanco(UserIndex)
+Call ResetQuestStats(UserIndex)
 Call LimpiarMensajes(UserIndex)
 
 With UserList(UserIndex).ComUsu
@@ -1594,7 +1598,7 @@ End With
 Exit Sub
 
 ErrHandler:
-Call LogError("Error en CloseUser. Número " & Err.Number & " Descripción: " & Err.Description)
+Call LogError("Error en CloseUser. Número " & Err.Number & " Descripción: " & Err.description)
 
 End Sub
 
@@ -1617,7 +1621,7 @@ On Error GoTo ErrHandler
 
 Exit Sub
 ErrHandler:
-    Call LogError("Error en CheckSocketState " & Err.Number & ": " & Err.Description)
+    Call LogError("Error en CheckSocketState " & Err.Number & ": " & Err.description)
 
 End Sub
 

@@ -208,6 +208,38 @@ On Error GoTo ErrHandler
         Call NPC_TIRAR_ITEMS(MiNPC, MiNPC.NPCtype = eNPCType.Pretoriano)
         'ReSpawn o no
         Call ReSpawnNpc(MiNPC)
+        
+        Dim QuestCounter As Long
+        Dim Counter As Long
+        Dim QuestIndex As Integer
+        Dim StageIndex As Integer
+        Dim RequiredNpcs As Integer
+        
+        For QuestCounter = 1 To MAX_USER_QUESTS
+            With UserList(UserIndex).QuestStats.Quests(QuestCounter)
+                
+                QuestIndex = .QuestIndex
+                If QuestIndex <> 0 Then
+                    
+                    StageIndex = QuestList(QuestIndex).Stages(.CurrentStage)
+                    RequiredNpcs = StagesList(StageIndex).RequiredNpcs
+                    
+                    If RequiredNpcs <> 0 Then
+                        For Counter = 1 To RequiredNpcs
+                            If StagesList(StageIndex).RequiredNPC(Counter).NpcIndex = MiNPC.Numero Then
+                                If StagesList(StageIndex).RequiredNPC(Counter).Amount > .NPCsKilled(Counter) Then
+                                    .NPCsKilled(Counter) = .NPCsKilled(Counter) + 1
+                                    
+                                    ' Update client
+                                    Call WriteUpdateStageSlotProgress(UserIndex, CByte(QuestCounter), _
+                                        ieNpCs, .NPCsKilled(Counter), CByte(Counter))
+                                End If
+                            End If
+                        Next Counter
+                    End If
+                End If
+            End With
+        Next QuestCounter
     End If
     
 Exit Sub
@@ -342,6 +374,9 @@ Private Sub ResetNpcMainInfo(ByVal NpcIndex As Integer)
         If .MaestroUser > 0 Then Call QuitarMascota(.MaestroUser, NpcIndex)
         If .MaestroNpc > 0 Then Call QuitarMascotaNpc(.MaestroNpc)
         If .Owner > 0 Then Call PerdioNpc(.Owner)
+        
+        If .NumQuests <> 0 Then Erase .Quest
+        .NumQuests = 0
         
         .MaestroUser = 0
         .MaestroNpc = 0
@@ -1011,6 +1046,20 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, Optional ByVal Respawn = Tru
         .flags.Domable = val(Leer.GetValue("NPC" & NpcNumber, "Domable"))
         
         .GiveGLD = val(Leer.GetValue("NPC" & NpcNumber, "GiveGLD"))
+        
+        ' Load quests
+        Dim NumQuests As Integer
+        NumQuests = val(Leer.GetValue("NPC" & NpcNumber, "NumQuests"))
+        .NumQuests = NumQuests
+        
+        If NumQuests <> 0 Then
+            ReDim .Quest(1 To NumQuests) As Integer
+            
+            For LoopC = 1 To NumQuests
+                .Quest(LoopC) = val(Leer.GetValue("NPC" & NpcNumber, "Quest" & LoopC))
+            Next LoopC
+        End If
+
         
         .PoderAtaque = val(Leer.GetValue("NPC" & NpcNumber, "PoderAtaque"))
         .PoderEvasion = val(Leer.GetValue("NPC" & NpcNumber, "PoderEvasion"))

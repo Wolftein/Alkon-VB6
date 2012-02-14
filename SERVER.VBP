@@ -65,6 +65,7 @@ Class=clsClanPretoriano; Codigo\clsClanPretoriano.cls
 Class=clsByteBuffer; Codigo\clsByteBuffer.cls
 Class=clsIniManager; Codigo\clsIniManager.cls
 Module=modUserRecords; Codigo\modUserRecords.bas
+Module=modQuestSystem; Codigo\modQuestSystem.bas
 Class=clsGuildManager; Codigo\clsGuildManager.cls
 Module=modPrivateMessages; Codigo\modPrivateMessages.bas
 IconForm="frmMain"

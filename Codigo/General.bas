@@ -172,7 +172,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error producido en el sub LimpiarMundo: " & Err.Description)
+    Call LogError("Error producido en el sub LimpiarMundo: " & Err.description)
 End Sub
 
 Sub EnviarSpawnList(ByVal UserIndex As Integer)
@@ -479,6 +479,8 @@ On Error Resume Next
     Call LoadRecords
     ' Load guilds info
     Call LoadGuilds
+    ' Quests
+    Call LoadQuests
     ' Load spawn list
     Call CargarSpawnList
     ' Load forbidden words
@@ -555,7 +557,7 @@ Private Sub LogServerStartTime()
     Dim N As Integer
     N = FreeFile
     Open App.Path & "\logs\Main.log" For Append Shared As #N
-    Print #N, Date & " " & time & " server iniciado " & App.Major & "."; App.Minor & "." & App.Revision
+    Print #N, Date & " " & Time & " server iniciado " & App.Major & "."; App.Minor & "." & App.Revision
     Close #N
 
 End Sub
@@ -628,7 +630,7 @@ On Error GoTo ErrHandler
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\Eventos.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & desc
+    Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
     
     Exit Sub
@@ -680,7 +682,7 @@ ErrHandler:
 End Sub
 
 
-Public Sub LogIndex(ByVal Index As Integer, ByVal desc As String)
+Public Sub LogIndex(ByVal index As Integer, ByVal desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -691,8 +693,8 @@ On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\" & Index & ".log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & desc
+    Open App.Path & "\logs\" & index & ".log" For Append Shared As #nfile
+    Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
     
     Exit Sub
@@ -714,7 +716,7 @@ On Error GoTo ErrHandler
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\errores.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & desc
+    Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
     
     Exit Sub
@@ -735,7 +737,7 @@ On Error GoTo ErrHandler
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\Stats.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & desc
+    Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
 
 Exit Sub
@@ -756,7 +758,7 @@ On Error GoTo ErrHandler
     Dim nfile As Integer
     nfile = FreeFile(1) ' obtenemos un canal
     Open App.Path & "\logs\haciendo.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & desc
+    Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
 
 Exit Sub
@@ -777,7 +779,7 @@ Public Sub LogClanes(ByVal str As String)
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\clanes.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & str
+    Print #nfile, Date & " " & Time & " " & str
     Close #nfile
 
 End Sub
@@ -792,7 +794,7 @@ Public Sub LogIP(ByVal str As String)
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\IP.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & str
+    Print #nfile, Date & " " & Time & " " & str
     Close #nfile
 
 End Sub
@@ -808,7 +810,7 @@ Public Sub LogDesarrollo(ByVal str As String)
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\desarrollo" & Month(Date) & Year(Date) & ".log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & str
+    Print #nfile, Date & " " & Time & " " & str
     Close #nfile
 
 End Sub
@@ -826,7 +828,7 @@ On Error GoTo ErrHandler
     nfile = FreeFile ' obtenemos un canal
     'Guardamos todo en el mismo lugar. Pablo (ToxicWaste) 18/05/07
     Open App.Path & "\logs\" & Nombre & ".log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & texto
+    Print #nfile, Date & " " & Time & " " & texto
     Close #nfile
     
     Exit Sub
@@ -848,7 +850,7 @@ On Error GoTo ErrHandler
     nfile = FreeFile ' obtenemos un canal
     
     Open App.Path & "\logs\asesinatos.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & texto
+    Print #nfile, Date & " " & Time & " " & texto
     Close #nfile
     
     Exit Sub
@@ -870,7 +872,7 @@ On Error GoTo ErrHandler
     
     Open App.Path & "\logs\propiedades.log" For Append Shared As #nfile
     Print #nfile, "----------------------------------------------------------"
-    Print #nfile, Date & " " & time & " " & texto
+    Print #nfile, Date & " " & Time & " " & texto
     Print #nfile, "----------------------------------------------------------"
     Close #nfile
     
@@ -892,7 +894,7 @@ On Error GoTo ErrHandler
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\HackAttemps.log" For Append Shared As #nfile
     Print #nfile, "----------------------------------------------------------"
-    Print #nfile, Date & " " & time & " " & texto
+    Print #nfile, Date & " " & Time & " " & texto
     Print #nfile, "----------------------------------------------------------"
     Close #nfile
     
@@ -914,7 +916,7 @@ On Error GoTo ErrHandler
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\CH.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & texto
+    Print #nfile, Date & " " & Time & " " & texto
     Close #nfile
     
     Exit Sub
@@ -937,7 +939,7 @@ On Error GoTo ErrHandler
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\CriticalHackAttemps.log" For Append Shared As #nfile
     Print #nfile, "----------------------------------------------------------"
-    Print #nfile, Date & " " & time & " " & texto
+    Print #nfile, Date & " " & Time & " " & texto
     Print #nfile, "----------------------------------------------------------"
     Close #nfile
     
@@ -959,7 +961,7 @@ On Error GoTo ErrHandler
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\AntiCheat.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & texto
+    Print #nfile, Date & " " & Time & " " & texto
     Print #nfile, ""
     Close #nfile
     
@@ -1055,7 +1057,7 @@ On Error Resume Next
     Dim N As Integer
     N = FreeFile
     Open App.Path & "\logs\Main.log" For Append Shared As #N
-    Print #N, Date & " " & time & " servidor reiniciado."
+    Print #N, Date & " " & Time & " servidor reiniciado."
     Close #N
     
     'Ocultar
@@ -1664,7 +1666,7 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en PasarSegundo. Err: " & Err.Description & " - " & Err.Number & " - UserIndex: " & i)
+    Call LogError("Error en PasarSegundo. Err: " & Err.description & " - " & Err.Number & " - UserIndex: " & i)
     Resume Next
 End Sub
  

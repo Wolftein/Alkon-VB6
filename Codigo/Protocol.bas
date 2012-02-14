@@ -169,6 +169,16 @@ Private Enum ServerPacketID
     ShowMenu
     StrDextRunningOut
     ChatPersonalizado
+
+    ' Quest
+    QuestDetails
+    ChangeQuestInventorySlot
+    NpcQuestListSend
+    ChangeQuestSlotInfo
+    ChangeQuestStageInfo
+    UpdateStageSlotProgress
+    ClearQuestSlot
+    OpenQuestPanel
 End Enum
 
 Private Enum ClientPacketID
@@ -306,6 +316,13 @@ Private Enum ClientPacketID
     
     PMDeleteList
     PMList
+
+        ' Acciones de quest
+    Quest                   '/QUEST
+    QuestAccept
+    QuestAbandon
+    OpenQuestPanel
+    RequestQuestReward
 End Enum
 
 ''
@@ -798,7 +815,11 @@ On Error Resume Next
         
         Case ClientPacketID.moveItem
             Call HandleMoveItem(UserIndex)
+        Case ClientPacketID.Quest                   '/QUEST
+            Call HandleQuest(UserIndex)
             
+        Case ClientPacketID.QuestAccept
+            Call HandleQuestAccept(UserIndex)
         Case ClientPacketID.RightClick
             Call HandleRightClick(UserIndex)
 
@@ -807,6 +828,16 @@ On Error Resume Next
             
         Case ClientPacketID.PMDeleteList
             Call HandlePMDeleteList(UserIndex)
+            
+        Case ClientPacketID.QuestAbandon
+            Call HandleQuestAbandon(UserIndex)
+            
+        Case ClientPacketID.OpenQuestPanel
+            Call HandleOpenQuestPanel(UserIndex)
+        
+        Case ClientPacketID.RequestQuestReward
+            Call HandleRequestQuestReward(UserIndex)
+ 
             
 #If SeguridadAlkon Then
         Case Else
@@ -3594,21 +3625,21 @@ Private Sub HandleModifySkills(ByVal UserIndex As Integer)
         
         Dim i As Long
         Dim Count As Integer
-        Dim points(1 To NUMSKILLS) As Byte
+        Dim Points(1 To NUMSKILLS) As Byte
         
         'Codigo para prevenir el hackeo de los skills
         '<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
         For i = 1 To NUMSKILLS
-            points(i) = .incomingData.ReadByte()
+            Points(i) = .incomingData.ReadByte()
             
-            If points(i) < 0 Then
+            If Points(i) < 0 Then
                 Call LogHackAttemp(.Name & " IP:" & .ip & " trató de hackear los skills.")
                 .Stats.SkillPts = 0
                 Call CloseSocket(UserIndex)
                 Exit Sub
             End If
             
-            Count = Count + points(i)
+            Count = Count + Points(i)
         Next i
         
         If Count > .Stats.SkillPts Then
@@ -3622,9 +3653,9 @@ Private Sub HandleModifySkills(ByVal UserIndex As Integer)
         
         With .Stats
             For i = 1 To NUMSKILLS
-                If points(i) > 0 Then
-                    .SkillPts = .SkillPts - points(i)
-                    .UserSkills(i) = .UserSkills(i) + points(i)
+                If Points(i) > 0 Then
+                    .SkillPts = .SkillPts - Points(i)
+                    .UserSkills(i) = .UserSkills(i) + Points(i)
                     
                     'Client should prevent this, but just in case...
                     If .UserSkills(i) > 100 Then
@@ -6187,26 +6218,26 @@ Private Sub HandleUpTime(ByVal UserIndex As Integer)
     'Remove packet ID
     Call UserList(UserIndex).incomingData.ReadByte
     
-    Dim time As Long
+    Dim Time As Long
     Dim UpTimeStr As String
     
     'Get total time in seconds
-    time = ((GetTickCount() And &H7FFFFFFF) - tInicioServer) \ 1000
+    Time = ((GetTickCount() And &H7FFFFFFF) - tInicioServer) \ 1000
     
     'Get times in dd:hh:mm:ss format
-    UpTimeStr = (time Mod 60) & " segundos."
-    time = time \ 60
+    UpTimeStr = (Time Mod 60) & " segundos."
+    Time = Time \ 60
     
-    UpTimeStr = (time Mod 60) & " minutos, " & UpTimeStr
-    time = time \ 60
+    UpTimeStr = (Time Mod 60) & " minutos, " & UpTimeStr
+    Time = Time \ 60
     
-    UpTimeStr = (time Mod 24) & " horas, " & UpTimeStr
-    time = time \ 24
+    UpTimeStr = (Time Mod 24) & " horas, " & UpTimeStr
+    Time = Time \ 24
     
-    If time = 1 Then
-        UpTimeStr = time & " día, " & UpTimeStr
+    If Time = 1 Then
+        UpTimeStr = Time & " día, " & UpTimeStr
     Else
-        UpTimeStr = time & " días, " & UpTimeStr
+        UpTimeStr = Time & " días, " & UpTimeStr
     End If
     
     Call WriteConsoleMsg(UserIndex, "Server Online: " & UpTimeStr, FontTypeNames.FONTTYPE_INFO)
@@ -6731,7 +6762,7 @@ On Error GoTo ErrHandler
         
         N = FreeFile
         Open App.Path & "\LOGS\BUGs.log" For Append Shared As N
-        Print #N, "Usuario:" & .Name & "  Fecha:" & Date & "    Hora:" & time
+        Print #N, "Usuario:" & .Name & "  Fecha:" & Date & "    Hora:" & Time
         Print #N, "BUG:"
         Print #N, bugReport
         Print #N, "########################################################################"
@@ -8106,7 +8137,7 @@ Private Sub HandleServerTime(ByVal UserIndex As Integer)
         Call LogGM(.Name, "Hora.")
     End With
     
-    Call modSendData.SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Hora: " & time & " " & Date, FontTypeNames.FONTTYPE_INFO))
+    Call modSendData.SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Hora: " & Time & " " & Date, FontTypeNames.FONTTYPE_INFO))
 End Sub
 
 ''
@@ -8888,7 +8919,7 @@ On Error GoTo ErrHandler
                         If FileExist(CharPath & UserName & ".chr", vbNormal) Then
                             Count = val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                             Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", Count + 1)
-                            Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason) & " " & Date & " " & time)
+                            Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason) & " " & Date & " " & Time)
                         End If
                         
                         Call Encarcelar(tUser, jailTime, .Name)
@@ -9010,7 +9041,7 @@ On Error GoTo ErrHandler
                     If FileExist(CharPath & UserName & ".chr", vbNormal) Then
                         Count = val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                         Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", Count + 1)
-                        Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": ADVERTENCIA por: " & LCase$(Reason) & " " & Date & " " & time)
+                        Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": ADVERTENCIA por: " & LCase$(Reason) & " " & Date & " " & Time)
                         
                         Call WriteConsoleMsg(UserIndex, "Has advertido a " & UCase$(UserName) & ".", FontTypeNames.FONTTYPE_INFO)
                         Call LogGM(.Name, " advirtio a " & UserName)
@@ -10411,7 +10442,7 @@ On Error GoTo ErrHandler
                     'penas
                     cantPenas = val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                     Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
-                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": UNBAN. " & Date & " " & time)
+                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": UNBAN. " & Date & " " & Time)
                 
                     Call LogGM(.Name, "/UNBAN a " & UserName)
                     Call WriteConsoleMsg(UserIndex, UserName & " unbanned.", FontTypeNames.FONTTYPE_INFO)
@@ -12153,7 +12184,7 @@ On Error GoTo ErrHandler
                     'ponemos la pena
                     Count = val(GetVar(CharPath & member & ".chr", "PENAS", "Cant"))
                     Call WriteVar(CharPath & member & ".chr", "PENAS", "Cant", Count + 1)
-                    Call WriteVar(CharPath & member & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": BAN AL CLAN: " & GuildName & " " & Date & " " & time)
+                    Call WriteVar(CharPath & member & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": BAN AL CLAN: " & GuildName & " " & Date & " " & Time)
                 Next LoopC
             End If
         End If
@@ -12673,7 +12704,7 @@ On Error GoTo ErrHandler
                       GetVar(CharPath & UserName & ".chr", "PENAS", "P" & punishment) _
                       & " de " & UserName & " y la cambió por: " & NewText)
                     
-                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & punishment, LCase$(.Name) & ": <" & NewText & "> " & Date & " " & time)
+                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & punishment, LCase$(.Name) & ": <" & NewText & "> " & Date & " " & Time)
                     
                     Call WriteConsoleMsg(UserIndex, "Pena modificada.", FontTypeNames.FONTTYPE_INFO)
                 End If
@@ -13934,7 +13965,7 @@ On Error GoTo ErrHandler
                                 
                                 Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", CStr(cantPenas + 1))
                                 
-                                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & CStr(cantPenas + 1), LCase$(.Name) & ": BAN POR Cambio de nick a " & UCase$(newName) & " " & Date & " " & time)
+                                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & CStr(cantPenas + 1), LCase$(.Name) & ": BAN POR Cambio de nick a " & UCase$(newName) & " " & Date & " " & Time)
                                 
                                 Call LogGM(.Name, "Ha cambiado de nombre al usuario " & UserName & ". Ahora se llama " & newName)
                             Else
@@ -14188,15 +14219,15 @@ Public Sub HandleImperialArmour(ByVal UserIndex As Integer)
         'Remove Packet ID
         Call .incomingData.ReadByte
         
-        Dim Index As Byte
+        Dim index As Byte
         Dim ObjIndex As Integer
         
-        Index = .incomingData.ReadByte()
+        index = .incomingData.ReadByte()
         ObjIndex = .incomingData.ReadInteger()
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
-        Select Case Index
+        Select Case index
             Case 1
                 ArmaduraImperial1 = ObjIndex
             
@@ -14232,15 +14263,15 @@ Public Sub HandleChaosArmour(ByVal UserIndex As Integer)
         'Remove Packet ID
         Call .incomingData.ReadByte
         
-        Dim Index As Byte
+        Dim index As Byte
         Dim ObjIndex As Integer
         
-        Index = .incomingData.ReadByte()
+        index = .incomingData.ReadByte()
         ObjIndex = .incomingData.ReadInteger()
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
-        Select Case Index
+        Select Case index
             Case 1
                 ArmaduraCaos1 = ObjIndex
             
@@ -14339,7 +14370,7 @@ Public Sub HandleTurnOffServer(ByVal UserIndex As Integer)
         handle = FreeFile
         Open App.Path & "\logs\Main.log" For Append Shared As #handle
         
-        Print #handle, Date & " " & time & " server apagado por " & .Name & ". "
+        Print #handle, Date & " " & Time & " server apagado por " & .Name & ". "
         
         Close #handle
         
@@ -14857,7 +14888,7 @@ On Error GoTo ErrHandler
     Dim Map As Integer
     Dim X As Byte
     Dim Y As Byte
-    Dim Index As Long
+    Dim index As Long
     
     With UserList(UserIndex)
         
@@ -14879,21 +14910,21 @@ On Error GoTo ErrHandler
         
         ' Choose pretorian clan index
         If Map = MAPA_PRETORIANO Then
-            Index = 1 ' Default clan
+            index = 1 ' Default clan
         Else
-            Index = 2 ' Custom Clan
+            index = 2 ' Custom Clan
         End If
             
         ' Is already active any clan?
-        If Not ClanPretoriano(Index).Active Then
+        If Not ClanPretoriano(index).Active Then
             
-            If Not ClanPretoriano(Index).SpawnClan(Map, X, Y, Index) Then
+            If Not ClanPretoriano(index).SpawnClan(Map, X, Y, index) Then
                 Call WriteConsoleMsg(UserIndex, "La posición no es apropiada para crear el clan", FontTypeNames.FONTTYPE_INFO)
             End If
         
         Else
             Call WriteConsoleMsg(UserIndex, "El clan pretoriano se encuentra activo en el mapa " & _
-                ClanPretoriano(Index).ClanMap & ". Utilice /EliminarPretorianos MAPA y reintente.", FontTypeNames.FONTTYPE_INFO)
+                ClanPretoriano(index).ClanMap & ". Utilice /EliminarPretorianos MAPA y reintente.", FontTypeNames.FONTTYPE_INFO)
         End If
     
     End With
@@ -14918,7 +14949,7 @@ Public Sub HandleDeletePretorianClan(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     
     Dim Map As Integer
-    Dim Index As Long
+    Dim index As Long
     
     With UserList(UserIndex)
         
@@ -14936,15 +14967,15 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
     
-        For Index = 1 To UBound(ClanPretoriano)
+        For index = 1 To UBound(ClanPretoriano)
          
             ' Search for the clan to be deleted
-            If ClanPretoriano(Index).ClanMap = Map Then
-                ClanPretoriano(Index).DeleteClan
+            If ClanPretoriano(index).ClanMap = Map Then
+                ClanPretoriano(index).DeleteClan
                 Exit For
             End If
         
-        Next Index
+        Next index
     
     End With
 
@@ -14952,6 +14983,222 @@ On Error GoTo ErrHandler
 
 ErrHandler:
     Call LogError("Error en HandleDeletePretorianClan. Error: " & Err.Number & " - " & Err.Description)
+End Sub
+
+Public Sub HandleQuestAccept(ByVal UserIndex As Integer)
+'***************************************************
+'Autor: Amraphen
+'Last modified: 16/11/2010
+'Maneja el evento de aceptar una quest.
+'16/11/2010: ZaMa - Si no hay un slot disponible aviso al usuario y salgo de la rutina (evita rt9).
+'***************************************************
+    Dim NpcIndex As Integer
+    Dim QuestSlot As Byte
+    Dim QuestTimeLimit As Long
+    Dim QuestIndex As Integer
+    Dim SelectedQuest As Byte
+    Dim Counter As Long
+    
+    With UserList(UserIndex)
+
+        ' Remove packet
+        Call .incomingData.ReadByte
+        
+        SelectedQuest = .incomingData.ReadByte
+        
+        NpcIndex = .flags.TargetNPC
+        
+        If NpcIndex = 0 Then Exit Sub
+        
+        'Está el personaje en la distancia correcta?
+        If Distancia(.Pos, Npclist(NpcIndex).Pos) > 5 Then
+            Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        ' The npc that quest index?
+        If SelectedQuest < 0 Or SelectedQuest > Npclist(NpcIndex).NumQuests Then
+            Call WriteConsoleMsg(UserIndex, "Número de quest inválido.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        QuestIndex = Npclist(NpcIndex).Quest(SelectedQuest)
+        
+        ' Can take it?
+        Dim sMotive As String
+        If Not CanTakeQuest(UserIndex, QuestIndex, sMotive) Then
+            Call WriteChatOverHead(UserIndex, sMotive, Npclist(NpcIndex).Char.CharIndex, vbWhite)
+            Exit Sub
+        End If
+        
+        QuestSlot = FreeQuestSlot(UserIndex)
+        
+        If QuestSlot = 0 Then
+            Call WriteConsoleMsg(UserIndex, "¡¡Ya tienes demasiadas quests pendientes!!", FontTypeNames.FONTTYPE_FIGHT)
+            Exit Sub
+        End If
+        
+        'Agregamos la quest.
+        With .QuestStats.Quests(QuestSlot)
+            .QuestIndex = QuestIndex
+            .CurrentStage = 1 ' Default stage
+            
+            ' Send client quest info
+            Call WriteChangeQuestSlotInfo(UserIndex, QuestSlot, QuestIndex)
+            
+            ' Time
+            QuestTimeLimit = QuestList(QuestIndex).Time
+            If QuestTimeLimit <> 0 Then .QuestTimeLimit = QuestTimeLimit
+            
+            Dim StageIndex As Integer
+            StageIndex = QuestList(QuestIndex).Stages(1) ' Initial stage index
+            
+            Call LoadStageInfo(UserIndex, QuestSlot, StageIndex)
+            
+            Call WriteConsoleMsg(UserIndex, "Has aceptado la misión " & Chr(34) & QuestList(QuestIndex).Nombre & Chr(34) & ".", FontTypeNames.FONTTYPE_INFO)
+        End With
+        
+        ' Timed quest?
+        .flags.CountQuestTime = (QuestTimeLimit <> 0)
+    End With
+End Sub
+
+Public Sub HandleQuest(ByVal UserIndex As Integer)
+'***************************************************
+'Autor: Amraphen
+'Last modified: 20/11/2010 by ZaMa
+'Maneja el paquete Quest.
+'20/11/2010: ZaMa - Now considers npcdest as a posible target for /quest.
+'***************************************************
+
+    Dim NpcIndex As Integer
+    Dim QuestNumber As Integer
+    Dim sMotive As String
+    
+    With UserList(UserIndex)
+    
+        'Leemos el paquete
+        Call .incomingData.ReadByte
+    
+        NpcIndex = .flags.TargetNPC
+        
+        If NpcIndex = 0 Then Exit Sub
+        
+        'Está el personaje en la distancia correcta?
+        If Distancia(.Pos, Npclist(NpcIndex).Pos) > 5 Then
+            Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        Dim QuestSlot As Byte
+        QuestSlot = IsAnyNpcDest(UserIndex, NpcIndex)
+        
+        ' Is talking to a destination npc
+        If QuestSlot <> 0 Then
+            
+            ' Checks if stage requirements are fullfiled
+            Call CheckStageProgress(UserIndex, QuestSlot, NpcIndex)
+        
+        ' Is talking to a quest or normal npc
+        Else
+
+            QuestNumber = Npclist(NpcIndex).NumQuests
+    
+            'El NPC hace quests?
+            If QuestNumber = 0 Then
+                Dim TargetNpcType As eNPCType
+                TargetNpcType = Npclist(.flags.TargetNPC).NPCtype
+                
+                ' Normal npcs don't speak
+                If TargetNpcType <> eNPCType.Comun And TargetNpcType <> eNPCType.DRAGON And TargetNpcType <> eNPCType.Pretoriano Then
+                    Call WriteChatOverHead(UserIndex, "No tengo ninguna misión para tí.", Npclist(NpcIndex).Char.CharIndex, vbWhite)
+                End If
+                
+                Exit Sub
+            End If
+
+            'Enviamos los detalles de las quests
+            Dim Counter As Long
+            For Counter = 1 To QuestNumber
+                Call WriteQuestDetails(UserIndex, Npclist(NpcIndex).Quest(Counter))
+            Next Counter
+            
+            ' List Sent
+            Call WriteNpcQuestListSend(UserIndex)
+           
+        End If
+    
+    End With
+    
+End Sub
+
+Public Sub HandleQuestAbandon(ByVal UserIndex As Integer)
+'***************************************************
+'Autor: Amraphen
+'Last modified: 16/11/2010
+'Maneja el paquete QuestAbandon.
+'16/11/2010: ZaMa - Agrego validacion de nro de slot de quest.
+'***************************************************
+
+    Dim QuestSlot As Byte
+    Dim CheckTimedQuest As Boolean
+    
+    With UserList(UserIndex)
+        'Leemos el paquete.
+        Call .incomingData.ReadByte
+        
+        QuestSlot = .incomingData.ReadByte
+        If QuestSlot < 1 Or QuestSlot > MAX_USER_QUESTS Then Exit Sub
+         
+        ' Is active?
+        If .QuestStats.Quests(QuestSlot).QuestIndex = 0 Then Exit Sub
+         
+        ' Validate if it's a timed quest/stage
+        If .QuestStats.Quests(QuestSlot).QuestTimeLimit <> 0 Or .QuestStats.Quests(QuestSlot).StageTimeLimit <> 0 Then
+            CheckTimedQuest = True
+        End If
+
+        'Borramos la quest.
+        Call CleanQuestSlot(UserIndex, QuestSlot, True, True)
+        
+        ' Do it after reseting quest slot to avoid considering it
+        If CheckTimedQuest Then .flags.CountQuestTime = HasQuestTimeLimit(UserIndex)
+    End With
+End Sub
+
+Public Sub HandleOpenQuestPanel(ByVal UserIndex As Integer)
+'***************************************************
+'Autor: ZaMa
+'Last modified: 29/01/2011
+'Maneja el paquete OpenQuestPanel.
+'***************************************************
+    
+    ' Leemos el paquete.
+    UserList(UserIndex).incomingData.ReadByte
+    
+    ' Open form with given data
+    Call WriteOpenQuestPanel(UserIndex)
+End Sub
+
+Public Sub HandleRequestQuestReward(ByVal UserIndex As Integer)
+'***************************************************
+'Autor: ZaMa
+'Last modified: 29/01/2011
+'Maneja el paquete RequestQuestReward.
+'***************************************************
+
+    With UserList(UserIndex)
+        ' Leemos el paquete.
+        .incomingData.ReadByte
+        
+        Dim QuestSlot As Byte
+        QuestSlot = .incomingData.ReadByte
+        
+        If QuestSlot <= 0 Or QuestSlot > MAX_USER_QUESTS Then Exit Sub
+        
+        Call CheckStageProgress(UserIndex, QuestSlot)
+    End With
+    
 End Sub
 
 ''
@@ -16348,6 +16595,49 @@ ErrHandler:
 End Sub
 
 ''
+' Writes the "ChangeQuestInventorySlot" message to the given user's outgoing data buffer.
+'
+' @param    UserIndex User to which the message is intended.
+' @param    slot Inventory slot which needs to be updated.
+' @remarks  The data is not actually sent until the buffer is properly flushed.
+
+Public Sub WriteChangeQuestInventorySlot(ByVal UserIndex As Integer, ByVal Slot As Byte)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 20/01/11
+'Writes the "ChangeQuestInventorySlot" message to the given user's outgoing data buffer
+'***************************************************
+On Error GoTo ErrHandler
+    With UserList(UserIndex).outgoingData
+        Call .WriteByte(ServerPacketID.ChangeQuestInventorySlot)
+        Call .WriteByte(Slot)
+        
+        Dim ObjIndex As Integer
+        Dim obData As ObjData
+        
+        ObjIndex = UserList(UserIndex).QuestStats.QuestInvent(Slot).ObjIndex
+        
+        Call .WriteInteger(ObjIndex)
+        
+        If ObjIndex > 0 Then
+            obData = ObjData(ObjIndex)
+        End If
+        
+        Call .WriteASCIIString(obData.Name)
+        Call .WriteInteger(UserList(UserIndex).QuestStats.QuestInvent(Slot).Amount)
+        Call .WriteInteger(obData.GrhIndex)
+        Call .WriteByte(obData.OBJType)
+    End With
+Exit Sub
+
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+End Sub
+
+''
 ' Writes the "ChangeSpellSlot" message to the given user's outgoing data buffer.
 '
 ' @param    UserIndex User to which the message is intended.
@@ -17458,7 +17748,7 @@ End Sub
 
 Public Sub WriteGuildDetails(ByVal UserIndex As Integer, ByVal GuildName As String, ByVal Founder As String, ByVal FoundationDate As String, _
                             ByVal leader As String, ByVal URL As String, ByVal memberCount As Integer, ByVal electionsOpen As Boolean, _
-                            ByVal Alignment As String, ByVal enemiesCount As Integer, ByVal AlliesCount As Integer, _
+                            ByVal alignment As String, ByVal enemiesCount As Integer, ByVal AlliesCount As Integer, _
                             ByVal antifactionPoints As String, ByRef codex As String, ByVal guildDesc As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
@@ -17481,7 +17771,7 @@ On Error GoTo ErrHandler
         Call .WriteInteger(memberCount)
         Call .WriteBoolean(electionsOpen)
         
-        Call .WriteASCIIString(Alignment)
+        Call .WriteASCIIString(alignment)
         
         Call .WriteInteger(enemiesCount)
         Call .WriteInteger(AlliesCount)
@@ -17995,6 +18285,248 @@ On Error GoTo ErrHandler
     Call UserList(UserIndex).outgoingData.WriteByte(ServerPacketID.Pong)
 Exit Sub
 
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+End Sub
+
+Public Sub WriteQuestDetails(ByVal UserIndex As Integer, ByVal QuestIndex As Integer)
+'***************************************************
+'Autor: Amraphen
+'Last modified: 16/11/2010
+'Envía el paquete QuestDetails y la información correspondiente.
+'16/11/2010: ZaMa - Saca de memoria el nombre del npc que se envia (no uso getvar).
+'***************************************************
+ On Error GoTo ErrHandler
+ 
+    Dim i As Integer
+
+    With UserList(UserIndex).outgoingData
+        'ID del paquete
+        Call .WriteByte(ServerPacketID.QuestDetails)
+        
+        'Enviamos nombre, descripción y nivel requerido de la quest
+        Call .WriteASCIIString(QuestList(QuestIndex).Nombre)
+        Call .WriteASCIIString(QuestList(QuestIndex).desc)
+        
+        Call .WriteByte(QuestList(QuestIndex).RequiredLevelMin)
+        Call .WriteByte(QuestList(QuestIndex).RequiredLevelMax)
+    
+        Call .WriteByte(QuestList(QuestIndex).RequiredStatus)
+        Call .WriteByte(QuestList(QuestIndex).RequiredRace)
+        Call .WriteByte(QuestList(QuestIndex).RequiredClass)
+        Call .WriteByte(QuestList(QuestIndex).RequiredGender)
+        Call .WriteByte(QuestList(QuestIndex).RequiredFaction)
+        
+        Call .WriteByte(QuestList(QuestIndex).ForbiddenRace)
+        Call .WriteByte(QuestList(QuestIndex).ForbiddenClass)
+        
+        Dim sTemp As String
+        If QuestList(QuestIndex).RequiredQuest <> 0 Then
+            sTemp = QuestList(QuestList(QuestIndex).RequiredQuest).Nombre
+        End If
+        Call .WriteASCIIString(sTemp)
+        
+        sTemp = vbNullString
+        If QuestList(QuestIndex).ForbiddenQuest <> 0 Then
+            sTemp = QuestList(QuestList(QuestIndex).ForbiddenQuest).Nombre
+        End If
+        Call .WriteASCIIString(sTemp)
+        
+        Call .WriteByte(QuestList(QuestIndex).Repeatable)
+        
+        Dim Time As Integer
+        Time = Int(QuestList(QuestIndex).Time / 60000) ' Minutos
+        Call .WriteInteger(Time)
+    End With
+Exit Sub
+
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+End Sub
+
+Public Sub WriteNpcQuestListSend(ByVal UserIndex As Integer)
+'***************************************************
+'Autor: ZaMa
+'Last modified: 25/01/2011 by ZaMa
+'Envía el paquete NpcQuestListSend y la información correspondiente.
+'***************************************************
+On Error GoTo ErrHandler
+
+    Call UserList(UserIndex).outgoingData.WriteByte(ServerPacketID.NpcQuestListSend)
+
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+
+End Sub
+
+Public Sub WriteChangeQuestSlotInfo(ByVal UserIndex As Integer, ByVal QuestSlot As Byte, ByVal QuestIndex As Integer)
+'***************************************************
+'Autor: ZaMa
+'Last modified: 26/01/2011 by ZaMa
+'Envía el paquete ChangeQuestSlotInfo y la información correspondiente.
+'***************************************************
+On Error GoTo ErrHandler
+
+    With UserList(UserIndex).outgoingData
+        Call .WriteByte(ServerPacketID.ChangeQuestSlotInfo)
+        Call .WriteByte(QuestSlot)
+        
+        Call .WriteASCIIString(QuestList(QuestIndex).Nombre)
+        Call .WriteASCIIString(QuestList(QuestIndex).desc)
+        Call .WriteInteger(Int(QuestList(QuestIndex).Time / 60000))  ' minutos
+    End With
+
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+End Sub
+
+Public Sub WriteChangeQuestStageInfo(ByVal UserIndex As Integer, ByVal QuestSlot As Byte, ByVal StageIndex As Integer)
+'***************************************************
+'Autor: ZaMa
+'Last modified: 26/01/2011 by ZaMa
+'Envía el paquete ChangeQuestSlotInfo y la información correspondiente.
+'***************************************************
+On Error GoTo ErrHandler
+    
+    Dim tmpByte As Byte
+    Dim tmpStr As String
+    Dim Counter As Long
+    
+    With UserList(UserIndex).outgoingData
+        Call .WriteByte(ServerPacketID.ChangeQuestStageInfo)
+        Call .WriteByte(QuestSlot)
+        
+        Call .WriteASCIIString(StagesList(StageIndex).desc)
+        
+        tmpByte = StagesList(StageIndex).RequiredNpcs
+        Call .WriteByte(tmpByte)
+        
+        For Counter = 1 To tmpByte
+            Call .WriteASCIIString(LeerNPCs.GetValue("NPC" & StagesList(StageIndex).RequiredNPC(Counter).NpcIndex, "Name"))
+            Call .WriteInteger(StagesList(StageIndex).RequiredNPC(Counter).Amount)
+        Next Counter
+        
+        tmpByte = StagesList(StageIndex).RequiredOBJs
+        Call .WriteByte(tmpByte)
+        
+        For Counter = 1 To tmpByte
+            Call .WriteASCIIString(ObjData(StagesList(StageIndex).RequiredOBJ(Counter).ObjIndex).Name)
+            Call .WriteInteger(StagesList(StageIndex).RequiredOBJ(Counter).Amount)
+        Next Counter
+        
+        Call .WriteInteger(StagesList(StageIndex).RequiredCitizens)
+        Call .WriteInteger(StagesList(StageIndex).RequiredPk)
+        Call .WriteInteger(StagesList(StageIndex).RequiredArmys)
+        Call .WriteInteger(StagesList(StageIndex).RequiredChaos)
+        
+        Call .WriteInteger(Int(StagesList(StageIndex).TimeLimit / 60000))   ' minutos
+        
+        If StagesList(StageIndex).NPCDest <> 0 Then
+            tmpStr = LeerNPCs.GetValue("NPC" & StagesList(StageIndex).NPCDest, "Name")
+        End If
+        
+        Call .WriteASCIIString(tmpStr)
+        
+    End With
+    
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+End Sub
+
+Public Sub WriteUpdateStageSlotProgress(ByVal UserIndex As Integer, ByVal QuestSlot As Byte, _
+    ByVal UpdateParamType As eQuestUpdateInfo, ByVal Param As Integer, Optional ByVal index As Byte = 0)
+'***************************************************
+'Autor: ZaMa
+'Last modified: 26/01/2011 by ZaMa
+'Envía el paquete UpdateStageSlotProgress y la información correspondiente.
+'***************************************************
+On Error GoTo ErrHandler
+
+    With UserList(UserIndex).outgoingData
+        Call .WriteByte(ServerPacketID.UpdateStageSlotProgress)
+        Call .WriteByte(QuestSlot)
+        Call .WriteByte(UpdateParamType)
+        Call .WriteInteger(Param)
+        If index <> 0 Then Call .WriteByte(index)
+    End With
+    
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+End Sub
+
+Public Sub WriteClearQuestSlot(ByVal UserIndex As Integer, ByVal QuestSlot As Byte)
+'***************************************************
+'Autor: ZaMa
+'Last modified: 26/01/2011 by ZaMa
+'Envía el paquete ClearQuestSlot y la información correspondiente.
+'***************************************************
+On Error GoTo ErrHandler
+
+    With UserList(UserIndex).outgoingData
+        Call .WriteByte(ServerPacketID.ClearQuestSlot)
+        Call .WriteByte(QuestSlot)
+    End With
+    
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+End Sub
+
+Public Sub WriteOpenQuestPanel(ByVal UserIndex As Integer)
+'***************************************************
+'Autor: ZaMa
+'Last modified: 29/01/2011 by ZaMa
+'Envía el paquete OpenQuestPanel y la información correspondiente.
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim QuestSlot As Byte
+
+    With UserList(UserIndex)
+        Call .outgoingData.WriteByte(ServerPacketID.OpenQuestPanel)
+        
+        If .flags.CountQuestTime = True Then
+            
+            ' Check all quests
+            For QuestSlot = 1 To MAX_USER_QUESTS
+                With .QuestStats.Quests(QuestSlot)
+                    ' Timed quest/stage?
+                    If .QuestTimeLimit <> 0 Or .StageTime <> 0 Then
+                        ' Send current time
+                        Call UserList(UserIndex).outgoingData.WriteByte(QuestSlot)
+                        Call UserList(UserIndex).outgoingData.WriteInteger(Int(.QuestTime / 60000))
+                        Call UserList(UserIndex).outgoingData.WriteInteger(Int(.StageTime / 60000))
+                    End If
+                End With
+            Next QuestSlot
+        
+        End If
+        
+        ' Terminador
+        Call .outgoingData.WriteByte(MAX_USER_QUESTS + 1)
+        
+    End With
+    
 ErrHandler:
     If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)

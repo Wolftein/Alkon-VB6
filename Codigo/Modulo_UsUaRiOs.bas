@@ -350,7 +350,7 @@ ErrorHandler:
         CharIndex = UserList(UserIndex).Char.CharIndex
     End If
 
-    Call LogError("Error en EraseUserchar " & Err.Number & ": " & Err.Description & _
+    Call LogError("Error en EraseUserchar " & Err.Number & ": " & Err.description & _
                   ". User: " & UserName & "(UI: " & UserIndex & " - CI: " & CharIndex & ")")
 End Sub
 
@@ -488,7 +488,7 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-    LogError ("MakeUserChar: num: " & Err.Number & " desc: " & Err.Description)
+    LogError ("MakeUserChar: num: " & Err.Number & " desc: " & Err.description)
     'Resume Next
     Call CloseSocket(UserIndex)
 End Sub
@@ -773,7 +773,7 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en la subrutina CheckUserLevel - Error : " & Err.Number & " - Description : " & Err.Description)
+    Call LogError("Error en la subrutina CheckUserLevel - Error : " & Err.Number & " - Description : " & Err.description)
 End Sub
 
 Public Function PuedeAtravesarAgua(ByVal UserIndex As Integer) As Boolean
@@ -1675,38 +1675,57 @@ On Error GoTo ErrorHandler
 Exit Sub
 
 ErrorHandler:
-    Call LogError("Error en SUB USERDIE. Error: " & Err.Number & " Descripción: " & Err.Description)
+    Call LogError("Error en SUB USERDIE. Error: " & Err.Number & " Descripción: " & Err.description)
 End Sub
 
 Public Sub ContarMuerte(ByVal Muerto As Integer, ByVal Atacante As Integer)
 '***************************************************
 'Author: Unknown
-'Last Modification: 13/07/2010
+'Last Modification: 25/01/2011
 '13/07/2010: ZaMa - Los matados en estado atacable ya no suman frag.
+'25/01/2011: ZaMa - Now frags are stored in quest stats.
 '***************************************************
 
-    If EsNewbie(Muerto) Then Exit Sub
+    If EsNewbie(VictimIndex) Then Exit Sub
         
-    With UserList(Atacante)
-        If TriggerZonaPelea(Muerto, Atacante) = TRIGGER6_PERMITE Then Exit Sub
+    With UserList(AttackerIndex)
+        If TriggerZonaPelea(VictimIndex, AttackerIndex) = TRIGGER6_PERMITE Then Exit Sub
         
-        If criminal(Muerto) Then
-            If .flags.LastCrimMatado <> UserList(Muerto).Name Then
-                .flags.LastCrimMatado = UserList(Muerto).Name
+        If criminal(VictimIndex) Then
+            If .flags.LastCrimMatado <> UserList(VictimIndex).Name Then
+                .flags.LastCrimMatado = UserList(VictimIndex).Name
                 If .Faccion.CriminalesMatados < MAXUSERMATADOS Then _
                     .Faccion.CriminalesMatados = .Faccion.CriminalesMatados + 1
             End If
             
-            If .Faccion.RecibioExpInicialCaos = 1 And UserList(Muerto).Faccion.FuerzasCaos = 1 Then
-                .Faccion.Reenlistadas = 200  'jaja que trucho
+            ' Caos
+            If UserList(VictimIndex).Faccion.FuerzasCaos = 1 Then
+                If .Faccion.RecibioExpInicialCaos = 1 Then
+                    .Faccion.Reenlistadas = 200  'jaja que trucho
+                    
+                    'con esto evitamos que se vuelva a reenlistar
+                End If
                 
-                'con esto evitamos que se vuelva a reenlistar
+                ' Save quest frag
+                Call AddQuestChaosFrag(AttackerIndex)
+            ' Pk
+            Else
+                ' Save quest frag
+                Call AddQuestPkFrag(AttackerIndex)
             End If
         Else
-            If .flags.LastCiudMatado <> UserList(Muerto).Name Then
-                .flags.LastCiudMatado = UserList(Muerto).Name
+            If .flags.LastCiudMatado <> UserList(VictimIndex).Name Then
+                .flags.LastCiudMatado = UserList(VictimIndex).Name
                 If .Faccion.CiudadanosMatados < MAXUSERMATADOS Then _
                     .Faccion.CiudadanosMatados = .Faccion.CiudadanosMatados + 1
+                    
+                If esArmada(VictimIndex) Then
+                    ' Save quest frag
+                    Call AddQuestArmyFrag(AttackerIndex)
+                Else
+                    ' Save quest frag
+                    Call AddQuestCitizenFrag(AttackerIndex)
+                End If
             End If
         End If
         
@@ -1767,7 +1786,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error en Tilelibre. Error: " & Err.Number & " - " & Err.Description)
+    Call LogError("Error en Tilelibre. Error: " & Err.Number & " - " & Err.description)
 End Sub
 
 Sub WarpUserChar(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, _
@@ -1931,19 +1950,19 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
     Dim NroPets As Integer
     Dim InvocadosMatados As Integer
     Dim canWarp As Boolean
-    Dim Index As Integer
+    Dim index As Integer
     Dim iMinHP As Integer
     
     NroPets = UserList(UserIndex).NroMascotas
     canWarp = (MapInfo(UserList(UserIndex).Pos.Map).Pk = True)
     
     For i = 1 To MAXMASCOTAS
-        Index = UserList(UserIndex).MascotasIndex(i)
+        index = UserList(UserIndex).MascotasIndex(i)
         
-        If Index > 0 Then
+        If index > 0 Then
             ' si la mascota tiene tiempo de vida > 0 significa q fue invocada => we kill it
-            If Npclist(Index).Contadores.TiempoExistencia > 0 Then
-                Call QuitarNPC(Index)
+            If Npclist(index).Contadores.TiempoExistencia > 0 Then
+                Call QuitarNPC(index)
                 UserList(UserIndex).MascotasIndex(i) = 0
                 InvocadosMatados = InvocadosMatados + 1
                 NroPets = NroPets - 1
@@ -1956,9 +1975,9 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
                 'PetTiempoDeVida = Npclist(index).Contadores.TiempoExistencia
                 
                 ' Guardamos el hp, para restaurarlo uando se cree el npc
-                iMinHP = Npclist(Index).Stats.MinHp
+                iMinHP = Npclist(index).Stats.MinHp
                 
-                Call QuitarNPC(Index)
+                Call QuitarNPC(index)
                 
                 ' Restauramos el valor de la variable
                 UserList(UserIndex).MascotasType(i) = petType
@@ -1981,21 +2000,21 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
             SpawnPos.X = UserList(UserIndex).Pos.X + RandomNumber(-3, 3)
             SpawnPos.Y = UserList(UserIndex).Pos.Y + RandomNumber(-3, 3)
         
-            Index = SpawnNpc(petType, SpawnPos, False, PetRespawn)
+            index = SpawnNpc(petType, SpawnPos, False, PetRespawn)
             
             'Controlamos que se sumoneo OK - should never happen. Continue to allow removal of other pets if not alone
             ' Exception: Pets don't spawn in water if they can't swim
-            If Index = 0 Then
+            If index = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Tus mascotas no pueden transitar este mapa.", FontTypeNames.FONTTYPE_INFO)
             Else
-                UserList(UserIndex).MascotasIndex(i) = Index
+                UserList(UserIndex).MascotasIndex(i) = index
 
                 ' Nos aseguramos de que conserve el hp, si estaba dañado
-                Npclist(Index).Stats.MinHp = IIf(iMinHP = 0, Npclist(Index).Stats.MinHp, iMinHP)
+                Npclist(index).Stats.MinHp = IIf(iMinHP = 0, Npclist(index).Stats.MinHp, iMinHP)
             
-                Npclist(Index).MaestroUser = UserIndex
-                Npclist(Index).Contadores.TiempoExistencia = PetTiempoDeVida
-                Call FollowAmo(Index)
+                Npclist(index).MaestroUser = UserIndex
+                Npclist(index).Contadores.TiempoExistencia = PetTiempoDeVida
+                Call FollowAmo(index)
             End If
         End If
     Next i

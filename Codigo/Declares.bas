@@ -575,6 +575,10 @@ Public Const MAX_INVENTORY_SLOTS As Byte = 30
 Public Const MAX_NORMAL_INVENTORY_SLOTS As Byte = 20
 
 ''
+' Cantidad de "slots" en el inventario de quest
+Public Const MAX_QUEST_INVENTORY_SLOTS As Byte = 20
+
+''
 ' Constante para indicar que se esta usando ORO
 Public Const FLAGORO As Integer = MAX_INVENTORY_SLOTS + 1
 
@@ -953,13 +957,67 @@ Public Type ObjData
     
     Upgrade As Integer
     
-    MenuIndex As Byte
+	MenuIndex As Byte
+    ItemQuest As Byte
 End Type
 
 Public Type Obj
     ObjIndex As Integer
     Amount As Integer
 End Type
+
+'''''''
+' QUEST
+'''''''
+Public Type tQuestNpc
+    NpcIndex As Integer
+    Amount As Integer
+End Type
+
+Public Type tFrags
+    NumCitizens As Integer
+    NumPks As Integer
+    NumArmies As Integer
+    NumChaos As Integer
+End Type
+
+Public Type tUserQuest
+    NPCsKilled() As Integer
+    Frags As tFrags
+    
+    QuestIndex As Integer
+    CurrentStage As Byte
+    
+    QuestTime As Long
+    StageTime As Long
+    
+    StageTimeLimit As Long
+    QuestTimeLimit As Long
+End Type
+
+Public Type tQuestStats
+    Quests(1 To MAX_USER_QUESTS) As tUserQuest
+    NumInvItems As Integer
+    QuestInvent(1 To MAX_QUEST_INVENTORY_SLOTS) As Obj
+    NumQuestsDone As Integer
+    QuestsDone() As Integer
+End Type
+
+Public Type tQuestSkills
+    Skill As Byte
+    Amount As Byte
+End Type
+
+Public Enum eQuestUpdateInfo
+    ieNpCs
+    ieCitizens
+    iePks
+    ieArmies
+    ieChaos
+    ieQuestTime
+    ieStageTime
+End Enum
+
 
 '[Pablo ToxicWaste]
 Public Type ModClase
@@ -1050,6 +1108,72 @@ End Type
 '*********************************************************
 '*********************************************************
 '*********************************************************
+
+Public Type tQuestRewards
+    RewardGLD As Long
+    RewardEXP As Long
+    
+    RewardSkills As Byte
+    RewardSkill() As tQuestSkills
+    
+    RewardOBJs As Byte
+    RewardOBJ() As Obj
+End Type
+
+Public Type tQuest
+
+    Nombre As String
+    desc As String
+    
+    ' Requisitos
+    RequiredLevelMin As Byte
+    RequiredLevelMax As Byte
+    RequiredStatus As Byte
+    RequiredQuest As Integer
+    RequiredRace As Byte
+    RequiredClass As Byte
+    RequiredGender As Byte
+    RequiredFaction As Byte
+
+    ' Limitaciones
+    ForbiddenQuest As Byte
+    ForbiddenRace As Byte
+    ForbiddenClass As Byte
+
+    Time As Long
+
+    Repeatable As Byte
+    
+    ' Etapas
+    NumStages As Integer
+    Stages() As Integer
+    
+    ' Recompensas
+    Rewards As tQuestRewards
+End Type
+
+Public Type tStage
+
+    desc As String
+    ' Final npc (End of stage; if = 0 => automatic reward)
+    NPCDest As Integer
+    TimeLimit As Long
+    
+    ' Requirements / objectives
+    RequiredOBJs As Byte
+    RequiredOBJ() As Obj
+    
+    RequiredNpcs As Byte
+    RequiredNPC() As tQuestNpc
+    
+    RequiredPk As Byte
+    RequiredCitizens As Byte
+    RequiredArmys As Byte
+    RequiredChaos As Byte
+
+    ' Rewards
+    Rewards As tQuestRewards
+End Type
 
 Public Type tReputacion 'Fama del usuario
     NobleRep As Long
@@ -1210,6 +1334,7 @@ Public Type UserFlags
     lastMap As Integer
     Traveling As Byte 'Travelin Band ¿?
     
+	CountQuestTime As Boolean
     ParalizedBy As String
     ParalizedByIndex As Integer
     ParalizedByNpcIndex As Integer
@@ -1371,9 +1496,12 @@ Public Type User
     outgoingData As clsByteQueue
     incomingData As clsByteQueue
     
-    CurrentInventorySlots As Byte
+    ' Quest
+    QuestStats As tQuestStats
     
-    Mensajes(1 To MAX_PRIVATE_MESSAGES) As tUserMensaje
+    CurrentInventorySlots As Byte
+	
+	Mensajes(1 To MAX_PRIVATE_MESSAGES) As tUserMensaje
     UltimoMensaje As Byte
 End Type
 
@@ -1497,6 +1625,10 @@ Public Type npc
     PoderAtaque As Long
     PoderEvasion As Long
 
+    ' Quest
+    NumQuests As Integer
+    Quest() As Integer
+    
     Owner As Integer
 
     GiveEXP As Long
@@ -1678,6 +1810,8 @@ Public DistribucionSemienteraVida(1 To 4) As Integer
 Public Ciudades(1 To NUMCIUDADES) As WorldPos
 Public distanceToCities() As HomeDistance
 Public Records() As tRecord
+Public QuestList() As tQuest
+Public StagesList() As tStage
 '*********************************************************
 
 Type HomeDistance
