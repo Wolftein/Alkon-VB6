@@ -549,7 +549,6 @@ Public Function GetOnlineAdminIndexList(ByRef AdminList() As Integer) As Integer
     Dim index As Long
     Dim UserIndex As Integer
     
-    ReDim AdminList(1 To NumAdminOnline) As Integer
     Dim CurrentIndex As Integer
     
     For index = 1 To NumAdminOnline
@@ -790,7 +789,7 @@ Public Function GetApplicantsListString() As String
     For ApplicantIndex = 1 To NumAplications
     
         ApplicantsList = ApplicantsList & _
-            GetVar(RequestsFile, "SOLICITUD" & ApplicantIndex, "Nombre") & SEPARATOR
+            GetVar(RequestsFile, "SOLICITUD" & ApplicantIndex, "Name") & SEPARATOR
             
     Next ApplicantIndex
     
@@ -815,7 +814,7 @@ Public Function GetApplicantIndex(ByRef Name As String) As Integer
     
     ' Search in file
     For ApplicantIndex = 1 To MAXASPIRANTES
-        If UCase$(Trim$(GetVar(RequestsFile, "SOLICITUD" & ApplicantIndex, "Nombre"))) = Name Then
+        If UCase$(Trim$(GetVar(RequestsFile, "SOLICITUD" & ApplicantIndex, "Name"))) = Name Then
             GetApplicantIndex = ApplicantIndex
             Exit Function
         End If

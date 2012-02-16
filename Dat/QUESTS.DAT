@@ -1,0 +1,102 @@
+[INIT]
+NumQuests=3
+NumStages=6
+
+[QUEST1]
+Nombre=Cacería loca
+Desc=Sali a cazar bichos.
+
+RequiredStatus=1
+Repeatable=1
+
+NumStages=2
+Stage1=1
+Stage2=2
+
+RewardGLD=200
+RewardEXP=1000
+
+RewardOBJs=1
+RewardOBJ1=123-1
+
+[QUEST2]
+Nombre=Pulpomon asesino
+Desc=Hace esto y aquello en algun caso y mueres.
+
+NumStages=3
+Stage1=3
+Stage2=4
+Stage3=5
+
+RewardGLD=10000
+
+RewardOBJs=1
+RewardOBJ1=123-1
+
+RewardSkills=1
+RewardSkill1=1-1
+
+[QUEST3]
+Nombre=test de skills
+Desc=Apurate que te doy 1 en magia y algo mas..
+
+NumStages=2
+Stage1=6
+Stage2=6
+
+Time=300000
+
+RewardOBJs=1
+RewardOBJ1=1053-1
+
+#########################
+
+
+[STAGE1]
+Desc=sarasa max
+
+RequiredNPCs=1
+RequiredNPC1=504-5
+RewardGLD=5
+
+[STAGE2]
+Desc=pepito clavo un clavito.
+
+RequiredNPCs=1
+RequiredNPC1=500-5
+RewardGLD=10
+
+[STAGE3]
+Desc=None.
+RequiredNPCs=1
+RequiredNPC1=504-5
+
+RewardOBJs=1
+RewardOBJ1=1053-1
+
+[STAGE4]
+Desc=Matar npcs! 
+RequiredNPCs=1
+RequiredNPC1=504-5
+RewardGLD=5
+
+[STAGE5]
+Desc=Finalizando la stage.
+RequiredNPCs=1
+RequiredNPC1=504-5
+RewardGLD=5
+
+[STAGE6]
+Desc=sarasa skills
+
+RequiredNPCs=2
+RequiredNPC1=504-10
+RequiredNPC2=500-2
+
+Time=120000
+
+RewardSkills=2
+RewardSkill1=1-1
+RewardSkill2=2-5
+
+NpcDEst=98

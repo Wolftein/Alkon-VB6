@@ -350,7 +350,7 @@ ErrorHandler:
         CharIndex = UserList(UserIndex).Char.CharIndex
     End If
 
-    Call LogError("Error en EraseUserchar " & Err.Number & ": " & Err.description & _
+    Call LogError("Error en EraseUserchar " & Err.Number & ": " & Err.Description & _
                   ". User: " & UserName & "(UI: " & UserIndex & " - CI: " & CharIndex & ")")
 End Sub
 
@@ -488,7 +488,7 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-    LogError ("MakeUserChar: num: " & Err.Number & " desc: " & Err.description)
+    LogError ("MakeUserChar: num: " & Err.Number & " desc: " & Err.Description)
     'Resume Next
     Call CloseSocket(UserIndex)
 End Sub
@@ -735,10 +735,10 @@ On Error GoTo ErrHandler
                 GI = .GuildIndex
                 If GI > 0 Then
                     
-                    Dim Alignment As String
-                    Alignment = GuildAlignmentString(GI)
+                    Dim alignment As String
+                    alignment = GuildAlignmentString(GI)
                     
-                    If Alignment = "Del Mal" Or Alignment = "Real" Then
+                    If alignment = "Del Mal" Or alignment = "Real" Then
                         'We get here, so guild has factionary alignment, we have to expulse the user
                         Call modGuilds.ExpellGuildMember(-1, .Name)
                         Call SendData(SendTarget.ToGuildMembers, GI, PrepareMessageConsoleMsg(.Name & " deja el clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
@@ -773,7 +773,7 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en la subrutina CheckUserLevel - Error : " & Err.Number & " - Description : " & Err.description)
+    Call LogError("Error en la subrutina CheckUserLevel - Error : " & Err.Number & " - Description : " & Err.Description)
 End Sub
 
 Public Function PuedeAtravesarAgua(ByVal UserIndex As Integer) As Boolean
@@ -993,7 +993,8 @@ UserList(UserIndex).ConnID = -1
 UserList(UserIndex).ConnIDValida = False
 
 If UserIndex = LastUser Then
-    Do While (LastUser > 0) And (UserList(LastUser).ConnID = -1)
+    Do While (LastUser > 0)
+        If (UserList(LastUser).ConnID <> -1) Then Exit Do
         LastUser = LastUser - 1
     Loop
 End If
@@ -1675,10 +1676,10 @@ On Error GoTo ErrorHandler
 Exit Sub
 
 ErrorHandler:
-    Call LogError("Error en SUB USERDIE. Error: " & Err.Number & " Descripción: " & Err.description)
+    Call LogError("Error en SUB USERDIE. Error: " & Err.Number & " Descripción: " & Err.Description)
 End Sub
 
-Public Sub ContarMuerte(ByVal Muerto As Integer, ByVal Atacante As Integer)
+Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: 25/01/2011
@@ -1786,7 +1787,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error en Tilelibre. Error: " & Err.Number & " - " & Err.description)
+    Call LogError("Error en Tilelibre. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Sub WarpUserChar(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, _
@@ -2829,3 +2830,15 @@ Public Sub EndMimic(ByVal UserIndex As Integer, ByVal ValidateSaling As Boolean)
     End With
 
 End Sub
+
+Public Function FreeInventorySlots(ByVal UserIndex As Integer) As Integer
+'**************************************************************
+'Author: ZaMa
+'Last Modify Date: 09/01/2011
+'Returns inventory free slots.
+'**************************************************************
+    With UserList(UserIndex)
+        FreeInventorySlots = .CurrentInventorySlots - .Invent.NroItems
+    End With
+End Function
+
