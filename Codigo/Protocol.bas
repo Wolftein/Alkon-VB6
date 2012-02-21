@@ -40,12 +40,12 @@ Private Const SEPARATOR As String * 1 = vbNullChar
 
 Public Enum eMessageType
     Info = 0
-    Admin = 0
+    Admin = 1
     guild = 2
-    Party = 2
-    Combate = 1
-    Trabajo = 1
-    m_MOTD = 4
+    Party = 3
+    Combate = 4
+    Trabajo = 5
+    m_MOTD = 6
 End Enum
 
 ''
