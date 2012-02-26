@@ -254,7 +254,7 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en DotileEvents. Error: " & Err.Number & " - Desc: " & Err.description)
+    Call LogError("Error en DotileEvents. Error: " & Err.Number & " - Desc: " & Err.Description)
 End Sub
 
 Function InRangoVision(ByVal UserIndex As Integer, ByVal X As Integer, ByVal Y As Integer) As Boolean
@@ -503,7 +503,7 @@ On Error GoTo ErrHandler
     Exit Function
     
 ErrHandler:
-    Call LogError("Error en RhombLegalTilePos. Error: " & Err.Number & " - " & Err.description)
+    Call LogError("Error en RhombLegalTilePos. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
 Public Function HayObjeto(ByVal mapa As Integer, ByVal X As Long, ByVal Y As Long, _
@@ -1179,10 +1179,12 @@ With UserList(UserIndex)
                     '¿Es el rey o el demonio?
                     If Npclist(TempCharIndex).NPCtype = eNPCType.Noble Then
                         If Npclist(TempCharIndex).flags.Faccion = 0 Then 'Es el Rey.
-                            'Si es de la Legión Oscura mostramos el mensaje correspondiente y lo ejecutamos:
+                            'Si es de la Legión Oscura mostramos el mensaje correspondiente y lo ejecutamos, sólo si es un usuario común:
                             If UserList(UserIndex).Faccion.FuerzasCaos = 1 Then
                                 Stat = MENSAJE_REY_CAOS
-                                Call UserDie(UserIndex)
+                                If .Privilegios And PlayerType.User Then
+                                    If .Muerto = 0 Then Call UserDie(UserIndex)
+                                End If
                             ElseIf criminal(UserIndex) Then
                             'Nos fijamos si es criminal enlistable o no enlistable:
                                 If UserList(UserIndex).Faccion.CiudadanosMatados > 0 Or _
@@ -1193,10 +1195,12 @@ With UserList(UserIndex)
                                 End If
                             End If
                         Else 'Es el demonio
-                            'Si es de la Armada Real mostramos el mensaje correspondiente y lo ejecutamos:
+                            'Si es de la Armada Real mostramos el mensaje correspondiente y lo ejecutamos. sólo si es un usuario común:
                             If UserList(UserIndex).Faccion.ArmadaReal = 1 Then
                                 Stat = MENSAJE_DEMONIO_REAL
-                                Call UserDie(UserIndex)
+                                If .Privilegios And PlayerType.User Then
+                                    If .Muerto = 0 Then Call UserDie(UserIndex)
+                                End If
                             ElseIf Not criminal(UserIndex) Then
                             'Nos fijamos si es ciudadano enlistable o no enlistable:
                                 If UserList(UserIndex).Faccion.RecibioExpInicialReal = 1 Or _
@@ -1281,7 +1285,7 @@ End With
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en LookAtTile. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en LookAtTile. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
 
@@ -1431,7 +1435,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error en ShowMenu. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en ShowMenu. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
 Function FindDirection(Pos As WorldPos, Target As WorldPos) As eHeading
