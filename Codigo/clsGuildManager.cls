@@ -520,6 +520,7 @@ Public Function GetOnlineMemberIndexList(ByRef MemberList() As Integer) As Integ
     Dim index As Long
     Dim UserIndex As Integer
     
+    If NumOnline = 0 Then Exit Function
     ReDim MemberList(1 To NumOnline) As Integer
     Dim CurrentIndex As Integer
     
@@ -788,14 +789,11 @@ Public Function GetApplicantsListString() As String
     ' Get applicants names
     For ApplicantIndex = 1 To NumAplications
     
+        If LenB(ApplicantsList) <> 0 Then ApplicantsList = ApplicantsList & SEPARATOR
         ApplicantsList = ApplicantsList & _
-            GetVar(RequestsFile, "SOLICITUD" & ApplicantIndex, "Name") & SEPARATOR
+            GetVar(RequestsFile, "SOLICITUD" & ApplicantIndex, "Name")
             
     Next ApplicantIndex
-    
-    If Len(ApplicantsList) Then _
-        ApplicantsList = Left$(ApplicantsList, Len(ApplicantsList) - 1)
-    
     
     GetApplicantsListString = ApplicantsList
     
@@ -839,7 +837,7 @@ Public Sub AddApplicant(ByRef Name As String, ByRef Petition As String)
         If GetVar(RequestsFile, "SOLICITUD" & ApplicantIndex, "Name") = vbNullString Then
             Call WriteVar(RequestsFile, "SOLICITUD" & ApplicantIndex, "Name", Name)
             Call WriteVar(RequestsFile, "SOLICITUD" & ApplicantIndex, "Detalle", IIf(Trim$(Petition) = vbNullString, "Petition vacia", Petition))
-            Call WriteVar(RequestsFile, "INIT", "CantSolicitudes", ApplicantIndex + 1)
+            Call WriteVar(RequestsFile, "INIT", "CantSolicitudes", Me.Applications)
             Call WriteVar(CharPath & Name & ".chr", "GUILD", "ASPIRANTEA", GuildIndex)
             Exit Sub
         End If

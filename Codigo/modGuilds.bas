@@ -1618,7 +1618,7 @@ Public Function CanLeaveGuild(ByRef ExpelledUser As String, ByVal GuildIndex As 
     ' Admins can expell members
     If UserList(Expeller).flags.Privilegios And PlayerType.User Then
         ' Only guild leader can expell other members
-        If Not IsLeader(UCase$(UserList(Expeller).Name), GuildIndex) Then
+        If Not IsLeader(Expeller, GuildIndex) Then
             ' May be user desition to leave the guild
             If UCase$(UserList(Expeller).Name) <> UCase$(ExpelledUser) Then
                 ' Expeller invalid
@@ -2062,7 +2062,7 @@ Public Function OpenElections(ByVal UserIndex As Integer, ByRef refError As Stri
 
     ' Valid guild?
     GuildIndex = UserList(UserIndex).GuildIndex
-    If ValidGuild(GuildIndex) Then
+    If Not ValidGuild(GuildIndex) Then
         refError = "Tú no perteneces a ningún clan."
         Exit Function
     End If
