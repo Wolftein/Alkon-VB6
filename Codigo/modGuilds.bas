@@ -379,7 +379,7 @@ Public Function CanCreateGuild(ByVal FounderIndex As Integer, ByVal alignment As
     
 End Function
 
-Private Function ValidGuildName(ByRef GuildName As String) As Boolean
+Private Function ValidGuildName(ByVal GuildName As String) As Boolean
 '***************************************************
 'Author: Unknown & ZaMa
 'Last Modification: -
@@ -408,7 +408,7 @@ Private Function ValidGuildName(ByRef GuildName As String) As Boolean
 
 End Function
 
-Private Function ExistsGuildName(ByRef GuildName As String) As Boolean
+Private Function ExistsGuildName(ByVal GuildName As String) As Boolean
 '***************************************************
 'Author: ZaMa
 'Last Modification: 13/11/2010
