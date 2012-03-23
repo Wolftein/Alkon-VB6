@@ -114,6 +114,32 @@ Public Enum eMenues
     ieRamas
 End Enum
 
+Public Enum eMenuAction
+    ieCommerce = 1
+    iePriestHeal
+    ieHogar
+    iePetStand
+    iePetFollow
+    ieReleasePet
+    ieTrain
+    ieSummonLastNpc
+    ieRestToggle
+    ieBank
+    ieFactionEnlist
+    ieFactionReward
+    ieFactionWithdraw
+    ieFactionInfo
+    ieGamble
+    ieBlacksmith
+    ieMakeLingot
+    ieMeltDown
+    ieShareNpc
+    ieStopSharingNpc
+    ieTameNpc
+    ieMakeFireWood
+    ieLightFire
+End Enum
+
 Public Enum iMinerales
     HierroCrudo = 192
     PlataCruda = 193
@@ -957,7 +983,7 @@ Public Type ObjData
     
     Upgrade As Integer
     
-	MenuIndex As Byte
+        MenuIndex As Byte
     ItemQuest As Byte
 End Type
 
@@ -1334,7 +1360,7 @@ Public Type UserFlags
     lastMap As Integer
     Traveling As Byte 'Travelin Band ¿?
     
-	CountQuestTime As Boolean
+        CountQuestTime As Boolean
     ParalizedBy As String
     ParalizedByIndex As Integer
     ParalizedByNpcIndex As Integer
@@ -1500,8 +1526,8 @@ Public Type User
     QuestStats As tQuestStats
     
     CurrentInventorySlots As Byte
-	
-	Mensajes(1 To MAX_PRIVATE_MESSAGES) As tUserMensaje
+        
+        Mensajes(1 To MAX_PRIVATE_MESSAGES) As tUserMensaje
     UltimoMensaje As Byte
 End Type
 

@@ -295,7 +295,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error en FundirMineral. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en FundirMineral. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
 
@@ -321,7 +321,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 ErrHandler:
-    Call LogError("Error en FundirArmas. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en FundirArmas. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
 Function TieneObjetos(ByVal ItemIndex As Integer, ByVal cant As Long, ByVal UserIndex As Integer) As Boolean
@@ -835,7 +835,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 ErrHandler:
-    Call LogError("Error en CarpinteroConstruirItem. Error " & Err.Number & " : " & Err.description & ". UserIndex:" & UserIndex & ". ItemIndex:" & ItemIndex)
+    Call LogError("Error en CarpinteroConstruirItem. Error " & Err.Number & " : " & Err.Description & ". UserIndex:" & UserIndex & ". ItemIndex:" & ItemIndex)
 End Sub
 
 Private Function MineralesParaLingote(ByVal Lingote As iMinerales) As Integer
@@ -1320,7 +1320,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error en DoDomar. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en DoDomar. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
 
@@ -1550,7 +1550,7 @@ End With
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en DoPescar. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en DoPescar. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
 Public Sub DoPescarRed(ByVal UserIndex As Integer)
@@ -1813,7 +1813,7 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en DoRobar. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en DoRobar. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
 
@@ -2077,7 +2077,7 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en QuitarSta. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en QuitarSta. Error " & Err.Number & " : " & Err.Description)
     
 End Sub
 
@@ -2583,3 +2583,235 @@ Public Sub ImitateNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
     
 End Sub
 
+Public Sub PerformMenuAction(ByVal UserIndex As Integer, ByVal iAction As Integer, ByVal Slot As Byte)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 23/03/2012
+'Performs menu action.
+'***************************************************
+On Error GoTo ErrHandler
+
+    With UserList(UserIndex)
+        
+        ' Dead is invalid
+        If (.flags.Muerto = 1) Then Exit Sub
+    
+        If Slot > 0 Or Slot <= .CurrentInventorySlots Then
+            .flags.TargetObjInvSlot = Slot
+            .flags.TargetObjInvIndex = .Invent.Object(Slot).ObjIndex
+        End If
+
+        Select Case iAction
+            
+            Case eMenuAction.ieBlacksmith
+                If CanBlacksmith(UserIndex) Then
+                    Call EnivarArmasConstruibles(UserIndex)
+                    Call EnivarArmadurasConstruibles(UserIndex)
+                    Call WriteShowBlacksmithForm(UserIndex)
+                End If
+                
+            Case eMenuAction.ieMakeLingot
+                If CanMelt(UserIndex, True) Then
+                    Call FundirMineral(UserIndex)
+                End If
+                
+            Case eMenuAction.ieMeltDown
+                If CanMelt(UserIndex, False) Then
+                    Call FundirArmas(UserIndex)
+                End If
+                
+            Case eMenuAction.ieTameNpc
+                
+                Dim NpcIndex As Integer
+                NpcIndex = .flags.TargetNPC
+                If NpcIndex > 0 Then
+                    If CanTameNpc(UserIndex, NpcIndex) Then
+                        Call DoDomar(UserIndex, NpcIndex)
+                    End If
+                End If
+                
+            Case eMenuAction.ieMakeFireWood
+                
+                If CanMakeFireWood(UserIndex, Slot) Then
+                    Call TratarDeHacerFogata(.flags.TargetObjMap, _
+                            .flags.TargetObjX, .flags.TargetObjY, UserIndex)
+                End If
+                
+            Case eMenuAction.ieLightFire
+                If .flags.TargetObj = FOGATA_APAG Then
+                    Call AccionParaRamita(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY, UserIndex)
+                End If
+        End Select
+    End With
+    
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error en PerformMenuAction. Userindex: " & UserIndex & " Action: " & iAction & " Slot: " & Slot)
+End Sub
+
+Public Function CanTameNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 23/03/2012
+'Checks if user can tame npc.
+'***************************************************
+
+    With Npclist(NpcIndex)
+        If .flags.Domable = 0 Then
+            Call WriteConsoleMsg(UserIndex, "No puedes domar a esa criatura.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+    
+        If Abs(UserList(UserIndex).Pos.X - .Pos.X) + Abs(UserList(UserIndex).Pos.Y - .Pos.Y) > 2 Then
+            Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+        
+        If LenB(.flags.AttackedBy) <> 0 Then
+            Call WriteConsoleMsg(UserIndex, "No puedes domar una criatura que está luchando con un jugador.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+    End With
+    
+    CanTameNpc = True
+    
+End Function
+
+Public Function CanMelt(ByVal UserIndex As Integer, ByVal ValidarMinerales As Boolean) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 23/03/2012
+'Checks if user can melt weapon or mineral.
+'***************************************************
+
+    'Check interval
+    If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Function
+    
+    Dim ObjIndex As Integer
+    
+    'Check there is a proper item there
+    With UserList(UserIndex)
+        
+        ObjIndex = .flags.TargetObj
+    
+        If ObjIndex = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Ahí no hay ninguna fragua.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+        
+        If ObjData(ObjIndex).OBJType <> eOBJType.otFragua Then
+            Call WriteConsoleMsg(UserIndex, "Ahí no hay ninguna fragua.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+            
+        Dim TargetObjInvSlot As Integer
+        TargetObjInvSlot = .flags.TargetObjInvSlot
+    
+        'Validate other items
+        If TargetObjInvSlot < 1 Or TargetObjInvSlot > .CurrentInventorySlots Then
+            Exit Function
+        End If
+        
+        Dim ObjSlotIndex As Integer
+        ObjSlotIndex = .Invent.Object(TargetObjInvSlot).ObjIndex
+        
+        If ObjSlotIndex = 0 Then
+            Exit Function
+        End If
+        
+        ''chequeamos que no se zarpe duplicando oro
+        If ValidarMinerales Then
+            If (ObjData(ObjSlotIndex).OBJType = eOBJType.otMinerales) Then
+                If .Invent.Object(TargetObjInvSlot).ObjIndex <> .flags.TargetObjInvIndex Then
+                    If .Invent.Object(TargetObjInvSlot).ObjIndex = 0 Or .Invent.Object(TargetObjInvSlot).Amount = 0 Then
+                        Call WriteConsoleMsg(UserIndex, "No tienes más minerales.", FontTypeNames.FONTTYPE_INFO)
+                        Exit Function
+                    End If
+                    
+                    ''FUISTE
+                    Call WriteErrorMsg(UserIndex, "Has sido expulsado por el sistema anti cheats.")
+                    Call FlushBuffer(UserIndex)
+                    Call CloseSocket(UserIndex)
+                    Exit Function
+                End If
+            End If
+        End If
+    End With
+    
+    CanMelt = True
+    
+End Function
+
+Public Function CanBlacksmith(ByVal UserIndex As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 23/03/2012
+'Checks if user can blackmith.
+'***************************************************
+
+    With UserList(UserIndex)
+        If .flags.TargetObj = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Ahí no hay ningún yunque.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+        
+        If ObjData(.flags.TargetObj).OBJType <> eOBJType.otYunque Then
+            Call WriteConsoleMsg(UserIndex, "Ahí no hay ningún yunque.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+        
+        ' Using hammer?
+        If (.Invent.Object(Slot).ObjIndex <> MARTILLO_HERRERO And .Invent.Object(Slot).ObjIndex <> MARTILLO_HERRERO_NEWBIE) Then
+            Exit Function
+        End If
+        
+        ' Equiped?
+        If (.Invent.Object(Slot).Equipped = 0) Then
+            Call WriteConsoleMsg(UserIndex, "Antes de usar la herramienta deberías equipartela.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+
+    End With
+    
+    CanBlacksmith = True
+    
+End Function
+
+Public Function CanMakeFireWood(ByVal UserIndex As Integer, ByVal Slot As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 23/03/2012
+'Checks if user can make FireWood.
+'***************************************************
+
+    With UserList(UserIndex)
+    
+        If (.flags.Meditando) Then
+            Exit Function    'The error message should have been provided by the client.
+        End If
+
+        ' Target is wood?
+        If (.flags.TargetObj <> Leña) Then
+            Exit Function
+        End If
+        
+        ' Using dagger?
+        If (.Invent.Object(Slot).ObjIndex <> DAGA) Then
+            Exit Function
+        End If
+        
+        ' Valid interval?
+        If Not IntervaloPermiteUsar(UserIndex) Then
+            Exit Function
+        End If
+        
+        ' Equiped?
+        If (.Invent.Object(Slot).Equipped = 0) Then
+            Call WriteConsoleMsg(UserIndex, "Antes de usar la herramienta deberías equipartela.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+    End With
+    
+    CanMakeFireWood = True
+End Function

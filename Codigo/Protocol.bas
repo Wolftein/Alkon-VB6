@@ -317,6 +317,8 @@ Private Enum ClientPacketID
     PMDeleteList
     PMList
 
+    MenuAction
+    
         ' Acciones de quest
     Quest                   '/QUEST
     QuestAccept
@@ -820,6 +822,7 @@ On Error Resume Next
             
         Case ClientPacketID.QuestAccept
             Call HandleQuestAccept(UserIndex)
+            
         Case ClientPacketID.RightClick
             Call HandleRightClick(UserIndex)
 
@@ -837,7 +840,9 @@ On Error Resume Next
         
         Case ClientPacketID.RequestQuestReward
             Call HandleRequestQuestReward(UserIndex)
- 
+        
+        Case ClientPacketID.MenuAction
+            Call HandleMenuAction(UserIndex)
             
 #If SeguridadAlkon Then
         Case Else
@@ -3316,76 +3321,32 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                 tN = .flags.TargetNPC
                 
                 If tN > 0 Then
-                    If Npclist(tN).flags.Domable > 0 Then
-                        If Abs(.Pos.X - X) + Abs(.Pos.Y - Y) > 2 Then
-                            Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
-                            Exit Sub
-                        End If
-                        
-                        If LenB(Npclist(tN).flags.AttackedBy) <> 0 Then
-                            Call WriteConsoleMsg(UserIndex, "No puedes domar una criatura que está luchando con un jugador.", FontTypeNames.FONTTYPE_INFO)
-                            Exit Sub
-                        End If
-                        
+                    If CanTameNpc(UserIndex, tN) Then
                         Call DoDomar(UserIndex, tN)
-                    Else
-                        Call WriteConsoleMsg(UserIndex, "No puedes domar a esa criatura.", FontTypeNames.FONTTYPE_INFO)
                     End If
                 Else
                     Call WriteConsoleMsg(UserIndex, "¡No hay ninguna criatura allí!", FontTypeNames.FONTTYPE_INFO)
                 End If
             
             Case FundirMetal    'UGLY!!! This is a constant, not a skill!!
-                'Check interval
-                If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
-                
-                'Check there is a proper item there
-                If .flags.TargetObj > 0 Then
-                    If ObjData(.flags.TargetObj).OBJType = eOBJType.otFragua Then
-                        'Validate other items
-                        If .flags.TargetObjInvSlot < 1 Or .flags.TargetObjInvSlot > .CurrentInventorySlots Then
-                            Exit Sub
-                        End If
+            
+                If CanMelt(UserIndex, True) Then
+                    If ObjData(.flags.TargetObjInvIndex).OBJType = eOBJType.otMinerales Then
+                        Call FundirMineral(UserIndex)
                         
-                        ''chequeamos que no se zarpe duplicando oro
-                        If .Invent.Object(.flags.TargetObjInvSlot).ObjIndex <> .flags.TargetObjInvIndex Then
-                            If .Invent.Object(.flags.TargetObjInvSlot).ObjIndex = 0 Or .Invent.Object(.flags.TargetObjInvSlot).Amount = 0 Then
-                                Call WriteConsoleMsg(UserIndex, "No tienes más minerales.", FontTypeNames.FONTTYPE_INFO)
-                                Exit Sub
-                            End If
-                            
-                            ''FUISTE
-                            Call WriteErrorMsg(UserIndex, "Has sido expulsado por el sistema anti cheats.")
-                            Call FlushBuffer(UserIndex)
-                            Call CloseSocket(UserIndex)
-                            Exit Sub
-                        End If
-                        If ObjData(.flags.TargetObjInvIndex).OBJType = eOBJType.otMinerales Then
-                            Call FundirMineral(UserIndex)
-                        ElseIf ObjData(.flags.TargetObjInvIndex).OBJType = eOBJType.otWeapon Then
-                            Call FundirArmas(UserIndex)
-                        End If
-                    Else
-                        Call WriteConsoleMsg(UserIndex, "Ahí no hay ninguna fragua.", FontTypeNames.FONTTYPE_INFO)
+                    ElseIf ObjData(.flags.TargetObjInvIndex).OBJType = eOBJType.otWeapon Then
+                        Call FundirArmas(UserIndex)
                     End If
-                Else
-                    Call WriteConsoleMsg(UserIndex, "Ahí no hay ninguna fragua.", FontTypeNames.FONTTYPE_INFO)
                 End If
             
             Case eSkill.Herreria
                 'Target wehatever is in that tile
                 Call LookatTile(UserIndex, .Pos.Map, X, Y)
                 
-                If .flags.TargetObj > 0 Then
-                    If ObjData(.flags.TargetObj).OBJType = eOBJType.otYunque Then
-                        Call EnivarArmasConstruibles(UserIndex)
-                        Call EnivarArmadurasConstruibles(UserIndex)
-                        Call WriteShowBlacksmithForm(UserIndex)
-                    Else
-                        Call WriteConsoleMsg(UserIndex, "Ahí no hay ningún yunque.", FontTypeNames.FONTTYPE_INFO)
-                    End If
-                Else
-                    Call WriteConsoleMsg(UserIndex, "Ahí no hay ningún yunque.", FontTypeNames.FONTTYPE_INFO)
+                If CanBlacksmith(UserIndex) Then
+                    Call EnivarArmasConstruibles(UserIndex)
+                    Call EnivarArmadurasConstruibles(UserIndex)
+                    Call WriteShowBlacksmithForm(UserIndex)
                 End If
         End Select
     End With
@@ -19998,3 +19959,31 @@ On Error GoTo 0
     If error <> 0 Then _
         Err.Raise error
 End Sub
+
+Public Sub HandleMenuAction(ByVal UserIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 22/03/2012
+'Handles the "MenuAction" message.
+'***************************************************
+
+    With UserList(UserIndex)
+        If .incomingData.length < 4 Then
+            Err.Raise .incomingData.NotEnoughDataErrCode
+            Exit Sub
+        End If
+    
+        'Remove packet ID
+        Call .incomingData.ReadByte
+        
+        ' Perform action
+        Dim iAction As Integer
+        iAction = .incomingData.ReadInteger
+        
+        Dim Slot As Byte
+        Slot = .incomingData.ReadByte
+        
+        Call PerformMenuAction(UserIndex, iAction, Slot)
+    End With
+End Sub
+

@@ -1401,6 +1401,9 @@ On Error GoTo ErrHandler
                 ' Has menu attached?
                 If Npclist(tmpIndex).MenuIndex <> 0 Then
                     MenuIndex = Npclist(tmpIndex).MenuIndex
+                     
+                ElseIf Npclist(tmpIndex).flags.Domable <> 0 Then
+                    MenuIndex = eMenues.ieNpcDomable
                 End If
                 
                 .TargetNpcTipo = Npclist(tmpIndex).NPCtype
@@ -1420,6 +1423,7 @@ On Error GoTo ErrHandler
                         If .Descansar = 1 Then MenuIndex = eMenues.ieFogataDescansando
                     End If
                     
+                    .TargetObj = tmpIndex
                     .TargetObjMap = Map
                     .TargetObjX = X
                     .TargetObjY = Y

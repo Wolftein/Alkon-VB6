@@ -1093,6 +1093,9 @@ Domable=0
 Alineacion=0
 Comercia=0
 BackUp=0
+NumQuests=2
+Quest1=1
+Quest2=2
 
 #############################################
 
