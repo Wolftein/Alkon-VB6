@@ -2595,6 +2595,11 @@ On Error GoTo ErrHandler
         
         ' Dead is invalid
         If (.flags.Muerto = 1) Then Exit Sub
+    
+        If Slot > 0 And Slot <= .CurrentInventorySlots Then
+            .flags.TargetObjInvSlot = Slot
+            .flags.TargetObjInvIndex = .Invent.Object(Slot).ObjIndex
+        End If
 
         Select Case iAction
             
@@ -2738,7 +2743,7 @@ Public Function CanMelt(ByVal UserIndex As Integer, ByVal ValidarMinerales As Bo
     
 End Function
 
-Public Function CanBlacksmith(ByVal UserIndex As Integer) As Boolean
+Public Function CanBlacksmith(ByRef UserIndex As Integer) As Boolean
 '***************************************************
 'Author: ZaMa
 'Last Modification: 23/03/2012
@@ -2778,7 +2783,7 @@ Public Function CanBlacksmith(ByVal UserIndex As Integer) As Boolean
     
 End Function
 
-Public Function CanMakeFireWood(ByVal UserIndex As Integer, ByVal Slot As Byte) As Boolean
+Public Function CanMakeFireWood(ByVal UserIndex As Integer, ByVal Slot As Integer) As Boolean
 '***************************************************
 'Author: ZaMa
 'Last Modification: 23/03/2012

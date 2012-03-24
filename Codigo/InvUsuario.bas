@@ -59,7 +59,7 @@ On Error GoTo ErrHandler
     Exit Function
 
 ErrHandler:
-    Call LogError("Error en TieneObjetosRobables. Error: " & Err.Number & " - " & Err.description)
+    Call LogError("Error en TieneObjetosRobables. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
 Function ClasePuedeUsarItem(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, Optional ByRef sMotivo As String) As Boolean
@@ -274,7 +274,7 @@ End With
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en TirarOro. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en TirarOro. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
 Sub QuitarUserInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal Cantidad As Integer)
@@ -306,7 +306,7 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en QuitarUserInvItem. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en QuitarUserInvItem. Error " & Err.Number & " : " & Err.Description)
     
 End Sub
 
@@ -350,7 +350,7 @@ With UserList(UserIndex)
 End With
 
 ErrHandler:
-    Call LogError("Error en UpdateUserInv. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en UpdateUserInv. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
 
@@ -523,7 +523,7 @@ On Error GoTo ErrHandler
     
     Exit Function
 ErrHandler:
-    Call LogError("Error en MeterItemEnInventario. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en MeterItemEnInventario. Error " & Err.Number & " : " & Err.Description)
 End Function
 
 Sub GetObj(ByVal UserIndex As Integer)
@@ -582,7 +582,7 @@ Sub GetObj(ByVal UserIndex As Integer)
                 End If
             End If
         Else
-            Call WriteConsoleMsg(UserIndex, "No hay nada aquí.", FontTypeNames.FONTTYPE_INFO)
+            Call LookatTile(UserIndex, .Pos.Map, .Pos.X, .Pos.Y)
         End If
     End With
 
@@ -733,7 +733,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error en Desquipar. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en Desquipar. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
 
@@ -1110,7 +1110,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("EquiparInvItem Slot:" & Slot & " - Error: " & Err.Number & " - Error Description : " & Err.description)
+    Call LogError("EquiparInvItem Slot:" & Slot & " - Error: " & Err.Number & " - Error Description : " & Err.Description)
 End Sub
 
 Private Function CheckRazaUsaRopa(ByVal UserIndex As Integer, ItemIndex As Integer, Optional ByRef sMotivo As String) As Boolean
@@ -1719,7 +1719,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error en TirarTodo. Error: " & Err.Number & " - " & Err.description)
+    Call LogError("Error en TirarTodo. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Public Function ItemSeCae(ByVal index As Integer) As Boolean
@@ -1791,7 +1791,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error en TirarTodosLosItems. Error: " & Err.Number & " - " & Err.description)
+    Call LogError("Error en TirarTodosLosItems. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Function ItemNewbie(ByVal ItemIndex As Integer) As Boolean
