@@ -541,7 +541,7 @@ ErrHandler:
         
     Call FreeSlot(UserIndex)
     
-    Call LogError("CloseSocket - Error = " & Err.Number & " - Descripción = " & Err.description & " - UserIndex = " & UserIndex)
+    Call LogError("CloseSocket - Error = " & Err.Number & " - Descripción = " & Err.Description & " - UserIndex = " & UserIndex)
 End Sub
 
 '[Alejo-21-5]: Cierra un socket sin limpiar el slot
@@ -789,8 +789,8 @@ With UserList(UserIndex)
     Call LoadUserStats(UserIndex, Leer)
     
     Call LoadQuestStats(UserIndex, Leer)
-	
-	'Cargamos los mensajes privados del usuario.
+        
+        'Cargamos los mensajes privados del usuario.
     Call CargarMensajes(UserIndex, Leer)
     
     If Not ValidateChr(UserIndex) Then
@@ -1003,7 +1003,7 @@ With UserList(UserIndex)
     End If
     
     If TieneMensajesNuevos(UserIndex) Then
-        Call WriteConsoleMsg(UserIndex, "¡Tienes mensajes privados sin leer!", FontTypeNames.FONTTYPE_FIGHT)
+        Call WriteConsoleMsg(UserIndex, "¡Tienes mensajes privados sin leer! Puedes leerlos escribiendo /LISTAMPS", FontTypeNames.FONTTYPE_FIGHT)
     End If
     
     'Actualiza el Num de usuarios
@@ -1102,7 +1102,7 @@ With UserList(UserIndex)
     N = FreeFile
     'Log
     Open App.Path & "\logs\Connect.log" For Append Shared As #N
-    Print #N, .Name & " ha entrado al juego. UserIndex:" & UserIndex & " " & time & " " & Date
+    Print #N, .Name & " ha entrado al juego. UserIndex:" & UserIndex & " " & Time & " " & Date
     Close #N
 
 End With
@@ -1375,8 +1375,8 @@ Sub ResetUserFlags(ByVal UserIndex As Integer)
         .ParalizedByIndex = 0
         .ParalizedByNpcIndex = 0
         
-		.CountQuestTime = False
-		.Mimetizado = 0
+                .CountQuestTime = False
+                .Mimetizado = 0
         .MimetizadoType = 0
         
         If .OwnedNpc <> 0 Then
@@ -1591,14 +1591,14 @@ With UserList(UserIndex)
     
     N = FreeFile(1)
     Open App.Path & "\logs\Connect.log" For Append Shared As #N
-        Print #N, Name & " ha dejado el juego. " & "User Index:" & UserIndex & " " & time & " " & Date
+        Print #N, Name & " ha dejado el juego. " & "User Index:" & UserIndex & " " & Time & " " & Date
     Close #N
 End With
 
 Exit Sub
 
 ErrHandler:
-Call LogError("Error en CloseUser. Número " & Err.Number & " Descripción: " & Err.description)
+Call LogError("Error en CloseUser. Número " & Err.Number & " Descripción: " & Err.Description)
 
 End Sub
 
@@ -1621,7 +1621,7 @@ On Error GoTo ErrHandler
 
 Exit Sub
 ErrHandler:
-    Call LogError("Error en CheckSocketState " & Err.Number & ": " & Err.description)
+    Call LogError("Error en CheckSocketState " & Err.Number & ": " & Err.Description)
 
 End Sub
 

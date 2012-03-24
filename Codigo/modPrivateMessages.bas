@@ -229,8 +229,6 @@ Public Sub EnviarMensaje(ByVal UserIndex As Integer, ByVal MpIndex As Byte, ByRe
     ByVal bNuevo As Boolean)
     
     If LenB(Mensaje) Then
-        Call WriteConsoleMsg(UserIndex, "MENSAJE " & MpIndex & "> VACÍO.", FontTypeNames.FONTTYPE_INFO)
-    Else
         If bNuevo Then
             Call WriteConsoleMsg(UserIndex, "MENSAJE " & MpIndex & "> (!) " & Mensaje, FontTypeNames.FONTTYPE_FIGHT)
         Else

@@ -1768,7 +1768,11 @@ On Error GoTo ErrHandler
                 If .flags.Muerto = 1 Then
                     Call SendData(SendTarget.ToDeadArea, UserIndex, PrepareMessageChatOverHead(Chat, .Char.CharIndex, CHAT_COLOR_DEAD_CHAR))
                 Else
-                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatPersonalizado(Chat, .Char.CharIndex, 1))
+                    If EsGm(UserIndex) Then
+                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead(Chat, .Char.CharIndex, .flags.ChatColor))
+                    Else
+                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatPersonalizado(Chat, .Char.CharIndex, 1))
+                    End If
                 End If
             Else
                 If RTrim(Chat) <> "" Then
@@ -19706,6 +19710,7 @@ On Error GoTo ErrHandler
                 If FileExist(CharPath & UserName & ".chr", vbNormal) Then
                     Call AgregarMensajeOFF(UserName, .Name, message)
                     Call WriteConsoleMsg(UserIndex, "Mensaje enviado.", FontTypeNames.FONTTYPE_GM)
+                    Call LogGM(.Name, "/ENVIARMP " & UserName & " Mensaje: " & message)
                 Else
                     Call WriteConsoleMsg(UserIndex, "Usuario inexistente.", FontTypeNames.FONTTYPE_INFO)
                 End If
@@ -19754,7 +19759,7 @@ Dim LoopC As Long
             'Envía la lista de mensajes privados al usuario:
             Call WriteConsoleMsg(UserIndex, "Mensajes privados: ", FontTypeNames.FONTTYPE_INFOBOLD)
             
-            For LoopC = 1 To MAX_PRIVATE_MESSAGES
+            For LoopC = 1 To .UltimoMensaje
                 With .Mensajes(LoopC)
                     If .Contenido = vbNullString Then
                         Call WriteConsoleMsg(UserIndex, "MENSAJE " & LoopC & "> VACÍO.", FontTypeNames.FONTTYPE_INFO)

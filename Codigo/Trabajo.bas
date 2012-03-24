@@ -2743,14 +2743,19 @@ Public Function CanMelt(ByVal UserIndex As Integer, ByVal ValidarMinerales As Bo
     
 End Function
 
-Public Function CanBlacksmith(ByVal UserIndex As Integer) As Boolean
+Public Function CanBlacksmith(ByRef UserIndex As Integer) As Boolean
 '***************************************************
 'Author: ZaMa
 'Last Modification: 23/03/2012
 'Checks if user can blackmith.
 '***************************************************
 
+    Dim Slot As Integer
+
     With UserList(UserIndex)
+        
+    Slot = .flags.TargetObjInvSlot
+    
         If .flags.TargetObj = 0 Then
             Call WriteConsoleMsg(UserIndex, "Ahí no hay ningún yunque.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
