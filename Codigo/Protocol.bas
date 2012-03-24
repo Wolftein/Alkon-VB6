@@ -19965,7 +19965,7 @@ On Error GoTo 0
         Err.Raise error
 End Sub
 
-Public Sub HandleMenuAction(ByRef UserIndex As Integer)
+Public Sub HandleMenuAction(ByVal UserIndex As Integer)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 22/03/2012

@@ -2583,7 +2583,7 @@ Public Sub ImitateNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
     
 End Sub
 
-Public Sub PerformMenuAction(ByRef UserIndex As Integer, ByRef iAction As Integer, ByRef Slot As Byte)
+Public Sub PerformMenuAction(ByVal UserIndex As Integer, ByVal iAction As Integer, ByVal Slot As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 23/03/2012
@@ -2645,7 +2645,7 @@ ErrHandler:
     Call LogError("Error en PerformMenuAction. Userindex: " & UserIndex & " Action: " & iAction & " Slot: " & Slot)
 End Sub
 
-Public Function CanTameNpc(ByRef UserIndex As Integer, ByRef NpcIndex As Integer) As Boolean
+Public Function CanTameNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer) As Boolean
 '***************************************************
 'Author: ZaMa
 'Last Modification: 23/03/2012
@@ -2673,7 +2673,7 @@ Public Function CanTameNpc(ByRef UserIndex As Integer, ByRef NpcIndex As Integer
     
 End Function
 
-Public Function CanMelt(ByRef UserIndex As Integer, ByRef ValidarMinerales As Boolean) As Boolean
+Public Function CanMelt(ByVal UserIndex As Integer, ByVal ValidarMinerales As Boolean) As Boolean
 '***************************************************
 'Author: ZaMa
 'Last Modification: 23/03/2012
@@ -2738,7 +2738,7 @@ Public Function CanMelt(ByRef UserIndex As Integer, ByRef ValidarMinerales As Bo
     
 End Function
 
-Public Function CanBlacksmith(ByRef UserIndex As Integer) As Boolean
+Public Function CanBlacksmith(ByVal UserIndex As Integer) As Boolean
 '***************************************************
 'Author: ZaMa
 'Last Modification: 23/03/2012
@@ -2778,7 +2778,7 @@ Public Function CanBlacksmith(ByRef UserIndex As Integer) As Boolean
     
 End Function
 
-Public Function CanMakeFireWood(ByRef UserIndex As Integer, ByRef Slot As Byte) As Boolean
+Public Function CanMakeFireWood(ByVal UserIndex As Integer, ByVal Slot As Byte) As Boolean
 '***************************************************
 'Author: ZaMa
 'Last Modification: 23/03/2012
