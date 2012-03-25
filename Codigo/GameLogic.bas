@@ -1044,7 +1044,7 @@ With UserList(UserIndex)
                         End If
                         
                         If .GuildIndex > 0 Then
-                            Stat = Stat & " <" & modGuilds.SecGuildName(.GuildIndex) & ">"
+                            Stat = Stat & " <" & modGuilds.GuildSpecialName(.GuildIndex) & ">"
                         End If
                         
                         If Len(.desc) > 0 Then

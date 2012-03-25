@@ -4225,7 +4225,7 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
         Else
             Call SendData(SendTarget.ToGuildMembers, .GuildIndex, PrepareMessageConsoleMsg("Tu clan ha firmado la paz con " & guild & ".", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
-            Call SendData(SendTarget.ToGuildMembers, otherClanIndex, PrepareMessageConsoleMsg("Tu clan ha firmado la paz con " & modGuilds.SecGuildName(.GuildIndex) & ".", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
+            Call SendData(SendTarget.ToGuildMembers, otherClanIndex, PrepareMessageConsoleMsg("Tu clan ha firmado la paz con " & modGuilds.GuildSpecialName(.GuildIndex) & ".", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
         End If
         
         'If we got here then packet is complete, copy data back to original queue
@@ -4281,7 +4281,7 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
         Else
             Call SendData(SendTarget.ToGuildMembers, .GuildIndex, PrepareMessageConsoleMsg("Tu clan rechazado la propuesta de alianza de " & guild, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
-            Call SendData(SendTarget.ToGuildMembers, otherClanIndex, PrepareMessageConsoleMsg(modGuilds.SecGuildName(.GuildIndex) & " ha rechazado nuestra propuesta de alianza con su clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
+            Call SendData(SendTarget.ToGuildMembers, otherClanIndex, PrepareMessageConsoleMsg(modGuilds.GuildSpecialName(.GuildIndex) & " ha rechazado nuestra propuesta de alianza con su clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
         End If
         
         'If we got here then packet is complete, copy data back to original queue
@@ -4337,7 +4337,7 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
         Else
             Call SendData(SendTarget.ToGuildMembers, .GuildIndex, PrepareMessageConsoleMsg("Tu clan rechazado la propuesta de paz de " & guild & ".", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
-            Call SendData(SendTarget.ToGuildMembers, otherClanIndex, PrepareMessageConsoleMsg(modGuilds.SecGuildName(.GuildIndex) & " ha rechazado nuestra propuesta de paz con su clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
+            Call SendData(SendTarget.ToGuildMembers, otherClanIndex, PrepareMessageConsoleMsg(modGuilds.GuildSpecialName(.GuildIndex) & " ha rechazado nuestra propuesta de paz con su clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
         End If
         
         'If we got here then packet is complete, copy data back to original queue
@@ -4393,7 +4393,7 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
         Else
             Call SendData(SendTarget.ToGuildMembers, .GuildIndex, PrepareMessageConsoleMsg("Tu clan ha firmado la alianza con " & guild & ".", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
-            Call SendData(SendTarget.ToGuildMembers, otherClanIndex, PrepareMessageConsoleMsg("Tu clan ha firmado la paz con " & modGuilds.SecGuildName(.GuildIndex) & ".", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
+            Call SendData(SendTarget.ToGuildMembers, otherClanIndex, PrepareMessageConsoleMsg("Tu clan ha firmado la paz con " & modGuilds.GuildSpecialName(.GuildIndex) & ".", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
         End If
         
         'If we got here then packet is complete, copy data back to original queue
@@ -4757,7 +4757,7 @@ On Error GoTo ErrHandler
         Else
             'WAR shall be!
             Call SendData(SendTarget.ToGuildMembers, .GuildIndex, PrepareMessageConsoleMsg("TU CLAN HA ENTRADO EN GUERRA CON " & guild & ".", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
-            Call SendData(SendTarget.ToGuildMembers, OtherGuildIndex, PrepareMessageConsoleMsg(modGuilds.SecGuildName(.GuildIndex) & " LE DECLARA LA GUERRA A TU CLAN.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
+            Call SendData(SendTarget.ToGuildMembers, OtherGuildIndex, PrepareMessageConsoleMsg(modGuilds.GuildSpecialName(.GuildIndex) & " LE DECLARA LA GUERRA A TU CLAN.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
             Call SendData(SendTarget.ToGuildMembers, .GuildIndex, PrepareMessagePlayWave(45, NO_3D_SOUND, NO_3D_SOUND))
             Call SendData(SendTarget.ToGuildMembers, OtherGuildIndex, PrepareMessagePlayWave(45, NO_3D_SOUND, NO_3D_SOUND))
         End If

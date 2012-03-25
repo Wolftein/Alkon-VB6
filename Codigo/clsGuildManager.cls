@@ -38,7 +38,7 @@ Private Const SEPARATOR As String * 1 = vbNullChar
 ' Basic guild info
 Private GuildIndex As Integer
 Private GuildName As String
-Private GuildNameSec As String
+Private GuildSpecialName As String
 Private GuildAlignment As ALINEACION_GUILD
 Private GuildFounder As String
 Private GuildLeader As String
@@ -101,6 +101,7 @@ Public Sub Initilize(ByVal index As Integer)
     ' Store basic info
     GuildIndex = index
     GuildName = GetVar(GUILDINFOFILE, "GUILD" & index, "GuildName")
+    GuildSpecialName = GetVar(GUILDINFOFILE, "GUILD" & index, "GuildSpecialName")
     GuildAlignment = String2Alineacion(GetVar(GUILDINFOFILE, "GUILD" & index, "Alineacion"))
     GuildFounder = GetVar(GUILDINFOFILE, "GUILD" & index, "Founder")
     GuildLeader = GetVar(GUILDINFOFILE, "GUILD" & index, "Leader")
@@ -161,7 +162,7 @@ Public Sub Initilize(ByVal index As Integer)
 End Sub
 
 Public Sub CreateGuild(ByVal index As Integer, ByRef NewFounderName As String, _
-    ByRef NewGuildName As String)
+    ByRef NewGuildName As String, ByRef NewGuildSpecialName As String)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 07/11/2010
@@ -173,6 +174,7 @@ Public Sub CreateGuild(ByVal index As Integer, ByRef NewFounderName As String, _
     ' Store data
     GuildIndex = index
     GuildName = NewGuildName
+    GuildSpecialName = NewGuildSpecialName
     GuildFounder = NewFounderName
     
     ' Files paths
@@ -192,6 +194,7 @@ Public Sub CreateGuild(ByVal index As Integer, ByRef NewFounderName As String, _
 
     Call WriteVar(GUILDINFOFILE, "GUILD" & index, "Founder", NewFounderName)
     Call WriteVar(GUILDINFOFILE, "GUILD" & index, "GuildName", NewGuildName)
+    Call WriteVar(GUILDINFOFILE, "GUILD" & index, "GuildSpecialName", NewGuildSpecialName)
     
 End Sub
 
@@ -219,13 +222,13 @@ Public Property Get Name() As String
     Name = GuildName
 End Property
 
-Public Property Get SecGuildName() As String
+Public Property Get SpecialName() As String
 '***************************************************
-'Author: ZaMa
-'Last Modification: 06/11/2010
-'Returns guild's name.
+'Author: Lex!
+'Last Modification: 25/03/2012
+'Returns guild's special name.
 '***************************************************
-    SecGuildName = GuildNameSec
+    SpecialName = GuildSpecialName
 End Property
 
 Public Property Get NumMembers() As String

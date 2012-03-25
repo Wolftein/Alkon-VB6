@@ -252,7 +252,7 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
         
         With Guilds(NroClanes)
             ' Create guild
-            Call .CreateGuild(NroClanes, FounderName, GuildName)
+            Call .CreateGuild(NroClanes, FounderName, GuildName, GuildSpecialName)
             
             ' Store general guild data
             .FoundationDate = CStr(Date)
@@ -2312,7 +2312,7 @@ Private Function CanChangeRelation(ByVal GuildIndex As Integer, ByVal OtherGuild
     
 End Function
 
-Public Function SecGuildName(ByVal GuildIndex As Integer) As String
+Public Function GuildSpecialName(ByVal GuildIndex As Integer) As String
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -2322,7 +2322,7 @@ Public Function SecGuildName(ByVal GuildIndex As Integer) As String
     If GuildIndex <= 0 Or GuildIndex > MAX_GUILDS Then _
         Exit Function
         
-    SecGuildName = Guilds(GuildIndex).Name
+    GuildSpecialName = Guilds(GuildIndex).SpecialName
     
 End Function
 

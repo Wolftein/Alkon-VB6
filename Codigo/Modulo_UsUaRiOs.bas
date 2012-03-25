@@ -448,7 +448,7 @@ On Error GoTo ErrHandler
             'Send make character command to clients
             If Not toMap Then
                 If .GuildIndex > 0 Then
-                    ClanTag = modGuilds.SecGuildName(.GuildIndex)
+                    ClanTag = modGuilds.GuildSpecialName(.GuildIndex)
                 End If
                 
                 NickColor = GetNickColor(UserIndex)
@@ -1058,7 +1058,7 @@ Public Sub SendUserStatsTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integ
         
         GuildI = .GuildIndex
         If GuildI > 0 Then
-            Call WriteConsoleMsg(sendIndex, "Clan: " & modGuilds.SecGuildName(GuildI), FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Clan: " & modGuilds.GuildSpecialName(GuildI), FontTypeNames.FONTTYPE_INFO)
             If modGuilds.IsLeaderName(.Name, GuildI) Then
                 Call WriteConsoleMsg(sendIndex, "Status: Líder", FontTypeNames.FONTTYPE_INFO)
             End If
@@ -1171,7 +1171,7 @@ Sub SendUserMiniStatsTxtFromChar(ByVal sendIndex As Integer, ByVal charName As S
         Call WriteConsoleMsg(sendIndex, "Noble: " & CLng(GetVar(CharFile, "REP", "Nobles")), FontTypeNames.FONTTYPE_INFO)
         
         If IsNumeric(GetVar(CharFile, "Guild", "GUILDINDEX")) Then
-            Call WriteConsoleMsg(sendIndex, "Clan: " & modGuilds.SecGuildName(CInt(GetVar(CharFile, "Guild", "GUILDINDEX"))), FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Clan: " & modGuilds.GuildSpecialName(CInt(GetVar(CharFile, "Guild", "GUILDINDEX"))), FontTypeNames.FONTTYPE_INFO)
         End If
         
         Ban = GetVar(CharFile, "FLAGS", "Ban")
@@ -2325,7 +2325,7 @@ With UserList(UserIndex)
         sndNick = sndNick & " " & TAG_USER_INVISIBLE
     Else
         If .GuildIndex > 0 Then
-            sndNick = sndNick & " <" & modGuilds.SecGuildName(.GuildIndex) & ">"
+            sndNick = sndNick & " <" & modGuilds.GuildSpecialName(.GuildIndex) & ">"
         End If
     End If
     
@@ -2349,7 +2349,7 @@ With UserList(UserIndex)
         sndNick = sndNick & " " & TAG_CONSULT_MODE
     Else
         If .GuildIndex > 0 Then
-            sndNick = sndNick & " <" & modGuilds.SecGuildName(.GuildIndex) & ">"
+            sndNick = sndNick & " <" & modGuilds.GuildSpecialName(.GuildIndex) & ">"
         End If
     End If
     
