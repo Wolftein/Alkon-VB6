@@ -5643,21 +5643,23 @@ Private Sub HandleMeditate(ByVal UserIndex As Integer)
             
             .Char.loops = INFINITE_LOOPS
             
-            'Show proper FX according to level
-            If .Stats.ELV < 13 Then
-                .Char.FX = FXIDs.FXMEDITARCHICO
+            'Show proper FX according to level if not dark zone
+            If Not MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = eTrigger.zonaOscura Then
+                If .Stats.ELV < 13 Then
+                    .Char.FX = FXIDs.FXMEDITARCHICO
             
-            ElseIf .Stats.ELV < 25 Then
-                .Char.FX = FXIDs.FXMEDITARMEDIANO
+                ElseIf .Stats.ELV < 25 Then
+                    .Char.FX = FXIDs.FXMEDITARMEDIANO
             
-            ElseIf .Stats.ELV < 35 Then
-                .Char.FX = FXIDs.FXMEDITARGRANDE
+                ElseIf .Stats.ELV < 35 Then
+                    .Char.FX = FXIDs.FXMEDITARGRANDE
             
-            ElseIf .Stats.ELV < 42 Then
-                .Char.FX = FXIDs.FXMEDITARXGRANDE
+                ElseIf .Stats.ELV < 42 Then
+                    .Char.FX = FXIDs.FXMEDITARXGRANDE
             
-            Else
-                .Char.FX = FXIDs.FXMEDITARXXGRANDE
+                Else
+                    .Char.FX = FXIDs.FXMEDITARXXGRANDE
+                End If
             End If
             
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, .Char.FX, INFINITE_LOOPS))
