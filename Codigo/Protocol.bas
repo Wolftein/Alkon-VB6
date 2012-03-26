@@ -6783,7 +6783,7 @@ On Error GoTo ErrHandler
         If .flags.Muerto = 1 Then
             Call WriteConsoleMsg(UserIndex, "No puedes cambiar la descripción estando muerto.", FontTypeNames.FONTTYPE_INFO)
         Else
-            If Not AsciiValidos(Description, True) Then
+            If Description <> "" And Not AsciiValidos(Description, True) Then
                 Call WriteConsoleMsg(UserIndex, "La descripción tiene caracteres inválidos.", FontTypeNames.FONTTYPE_INFO)
             Else
                 .desc = Trim$(Description)
