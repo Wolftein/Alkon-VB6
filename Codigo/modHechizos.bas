@@ -427,7 +427,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error en DecirPalabrasMagicas. Error: " & Err.Number & " - " & Err.description)
+    Call LogError("Error en DecirPalabrasMagicas. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 ''
@@ -448,6 +448,11 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
 Dim DruidManaBonus As Single
 
     With UserList(UserIndex)
+        If .flags.EnConsulta Then
+            Call WriteConsoleMsg(UserIndex, "No puedes lanzar hechizos si estás en consulta.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+    
         If .flags.Muerto Then
             Call WriteConsoleMsg(UserIndex, "No puedes lanzar hechizos estando muerto.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Function
@@ -519,6 +524,7 @@ Dim DruidManaBonus As Single
     End With
     
     PuedeLanzar = True
+    
 End Function
 
 Sub HechizoTerrenoEstado(ByVal UserIndex As Integer, ByRef b As Boolean)
@@ -657,7 +663,7 @@ Exit Sub
 
 error:
     With UserList(UserIndex)
-        LogError ("[" & Err.Number & "] " & Err.description & " por el usuario " & .Name & "(" & UserIndex & _
+        LogError ("[" & Err.Number & "] " & Err.Description & " por el usuario " & .Name & "(" & UserIndex & _
                 ") en (" & .Pos.Map & ", " & .Pos.X & ", " & .Pos.Y & "). Tratando de tirar el hechizo " & _
                 Hechizos(SpellIndex).Nombre & "(" & SpellIndex & ") en la posicion ( " & .flags.TargetX & ", " & .flags.TargetY & ")")
     End With
@@ -853,11 +859,6 @@ On Error GoTo ErrHandler
 
 With UserList(UserIndex)
     
-    If .flags.EnConsulta Then
-        Call WriteConsoleMsg(UserIndex, "No puedes lanzar hechizos si estás en consulta.", FontTypeNames.FONTTYPE_INFO)
-        Exit Sub
-    End If
-    
     If PuedeLanzar(UserIndex, SpellIndex) Then
         Select Case Hechizos(SpellIndex).Target
             Case TargetType.uUsuarios
@@ -916,7 +917,7 @@ End With
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en LanzarHechizo. Error " & Err.Number & " : " & Err.description & _
+    Call LogError("Error en LanzarHechizo. Error " & Err.Number & " : " & Err.Description & _
         " Hechizo: " & Hechizos(SpellIndex).Nombre & "(" & SpellIndex & _
         "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & ").")
     
@@ -2066,7 +2067,7 @@ Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex A
     Exit Function
     
 ErrHandler:
-    Call LogError("Error en CanSupportUser, Error: " & Err.Number & " - " & Err.description & _
+    Call LogError("Error en CanSupportUser, Error: " & Err.Number & " - " & Err.Description & _
                   " CasterIndex: " & CasterIndex & ", TargetIndex: " & TargetIndex)
 
 End Function
@@ -2200,7 +2201,7 @@ Public Function CanSupportNpc(ByVal CasterIndex As Integer, ByVal TargetIndex As
     Exit Function
     
 ErrHandler:
-    Call LogError("Error en CanSupportNpc, Error: " & Err.Number & " - " & Err.description & _
+    Call LogError("Error en CanSupportNpc, Error: " & Err.Number & " - " & Err.Description & _
                   " CasterIndex: " & CasterIndex & ", OwnerIndex: " & OwnerIndex)
 
 End Function

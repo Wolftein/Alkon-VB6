@@ -1,52 +1,53 @@
 [INIT]
 NumQuests=2
-NumStages=2
+NumStages=3
 
 [QUEST1]
-Nombre=Plaga de serpientes
-Desc=¡Hola!, mi nombre es Meridio y soy el gobernador de Ullathorpe. Como podrás observar nuestra querida ciudad se enfrenta a una plaga de serpientes que tiene a todos los aldeanos aterrados. Por favor, ayudanos con este problema, mata 5 serpientes y te recompensaré!
+Nombre=Espada de la muerte
+Desc=Conseguir la espada
 
-RequiredStatus=1
 Repeatable=1
 
-NumStages=1
+NumStages=3
 Stage1=1
+Stage2=2
+Stage3=3
 
 RewardGLD=200
 RewardEXP=1000
 
-RewardOBJs=1
-RewardOBJ1=200-1
-
-#########STAGE DE LA QUEST############
-
 [STAGE1]
-Desc=Matar 5 serpientes
+Desc=Buscar la espada
 
-RequiredNPCs=1
-RequiredNPC1=504-5
-RewardGLD=5
+'Espada de plata
+RewardOBJs=1
+RewardOBJ1=403-1 
 
-npcdest=14
-
-[QUEST2]
-Nombre=Cadete de ullaexpress
-Desc= Hola forastero! Tendras que enviar este mensaje al gobernador de nix
-
-RequiredStatus=1
-Repeatable=1
-
-NumStages=1
-Stage1=2
-
-RewardGLD=1000
-RewardEXP=10000
-
-#########STAGE DE LA QUEST############
+' Herrero
+npcdest=7
 
 [STAGE2]
-Desc= Carta al gobernador de nix
+Desc=Dar la espada el gobernador
 
-TalkToNpc=143
+RequiredOBJs=1
+RequiredOBJ1=403-1
 
-NpcDEst=13 
+'Espada de plata
+RewardOBJs=1
+RewardOBJ1=1114-1 
+
+' Gob. Nix
+npcdest=150
+
+[STAGE3]
+Desc=Dar la corona al gobernador de ulla
+
+RequiredOBJs=1
+RequiredOBJ1=1114-1 
+
+'Md
+RewardOBJs=1
+RewardOBJ1=402-1 
+
+' Gob. Ulla
+npcdest=13

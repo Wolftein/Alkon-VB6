@@ -2754,7 +2754,7 @@ Public Function CanBlacksmith(ByRef UserIndex As Integer) As Boolean
 
     With UserList(UserIndex)
         
-    Slot = .flags.TargetObjInvSlot
+        Slot = .flags.TargetObjInvSlot
     
         If .flags.TargetObj = 0 Then
             Call WriteConsoleMsg(UserIndex, "Ahí no hay ningún yunque.", FontTypeNames.FONTTYPE_INFO)
