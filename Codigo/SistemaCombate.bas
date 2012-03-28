@@ -915,7 +915,7 @@ ErrHandler:
     
     If UserIndex > 0 Then UserName = UserList(UserIndex).Name
     
-    Call LogError("Error en UsuarioAtacaNpc. Error " & Err.Number & " : " & Err.description & ". User: " & _
+    Call LogError("Error en UsuarioAtacaNpc. Error " & Err.Number & " : " & Err.Description & ". User: " & _
                    UserIndex & "-> " & UserName & ". NpcIndex: " & NpcIndex & ".")
     
 End Function
@@ -1112,7 +1112,7 @@ ErrHandler:
     If AtacanteIndex > 0 Then AtacanteNick = UserList(AtacanteIndex).Name
     If VictimaIndex > 0 Then VictimaNick = UserList(VictimaIndex).Name
     
-    Call LogError("Error en UsuarioImpacto. Error " & Err.Number & " : " & Err.description & " AtacanteIndex: " & _
+    Call LogError("Error en UsuarioImpacto. Error " & Err.Number & " : " & Err.Description & " AtacanteIndex: " & _
              AtacanteIndex & " Nick: " & AtacanteNick & " VictimaIndex: " & VictimaIndex & " Nick: " & VictimaNick)
 End Function
 
@@ -1182,7 +1182,7 @@ On Error GoTo ErrHandler
     Exit Function
     
 ErrHandler:
-    Call LogError("Error en UsuarioAtacaUsuario. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en UsuarioAtacaUsuario. Error " & Err.Number & " : " & Err.Description)
 End Function
 
 Public Sub UserDañoUser(ByVal AtacanteIndex As Integer, ByVal VictimaIndex As Integer)
@@ -1377,7 +1377,7 @@ ErrHandler:
     If AtacanteIndex > 0 Then AtacanteNick = UserList(AtacanteIndex).Name
     If VictimaIndex > 0 Then VictimaNick = UserList(VictimaIndex).Name
     
-    Call LogError("Error en UserDañoUser. Error " & Err.Number & " : " & Err.description & " AtacanteIndex: " & _
+    Call LogError("Error en UserDañoUser. Error " & Err.Number & " : " & Err.Description & " AtacanteIndex: " & _
              AtacanteIndex & " Nick: " & AtacanteNick & " VictimaIndex: " & VictimaIndex & " Nick: " & VictimaNick)
 End Sub
 
@@ -1617,7 +1617,7 @@ On Error GoTo ErrHandler
 Exit Function
 
 ErrHandler:
-    Call LogError("Error en PuedeAtacar. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en PuedeAtacar. Error " & Err.Number & " : " & Err.Description)
 End Function
 
 Public Function PuedeAtacarNPC(ByVal AttackerIndex As Integer, ByVal NpcIndex As Integer, _
@@ -2024,7 +2024,7 @@ ErrHandler:
     If AttackerIndex > 0 Then AtckName = UserList(AttackerIndex).Name
     If OwnerUserIndex > 0 Then OwnerName = UserList(OwnerUserIndex).Name
     
-    Call LogError("Error en PuedeAtacarNpc. Erorr: " & Err.Number & " - " & Err.description & " Atacante: " & _
+    Call LogError("Error en PuedeAtacarNpc. Erorr: " & Err.Number & " - " & Err.Description & " Atacante: " & _
                    AttackerIndex & "-> " & AtckName & ". Owner: " & OwnerUserIndex & "-> " & OwnerName & _
                    ". NpcIndex: " & NpcIndex & ".")
 End Function
@@ -2121,7 +2121,7 @@ On Error GoTo ErrHandler
 Exit Function
 ErrHandler:
     TriggerZonaPelea = TRIGGER6_AUSENTE
-    LogError ("Error en TriggerZonaPelea - " & Err.description)
+    LogError ("Error en TriggerZonaPelea - " & Err.Description)
 End Function
 
 Sub UserEnvenena(ByVal AtacanteIndex As Integer, ByVal VictimaIndex As Integer)
@@ -2254,7 +2254,7 @@ On Error GoTo ErrHandler
         'Validate target
         If TargetUserIndex > 0 Then
             'Only allow to atack if the other one can retaliate (can see us)
-            If Abs(UserList(TargetUserIndex).Pos.Y - .Pos.Y) > RANGO_VISION_Y Then
+            If Abs(UserList(TargetUserIndex).Pos.Y - .Pos.Y) > RANGO_VISION_Y Or Abs(UserList(TargetUserIndex).Pos.X - .Pos.X) > RANGO_VISION_X Then
                 Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para atacar.", FontTypeNames.FONTTYPE_WARNING)
                 Exit Sub
             End If
@@ -2270,7 +2270,7 @@ On Error GoTo ErrHandler
             
         ElseIf TargetNpcIndex > 0 Then
             'Only allow to atack if the other one can retaliate (can see us)
-            If Abs(Npclist(TargetNpcIndex).Pos.Y - .Pos.Y) > RANGO_VISION_Y And Abs(Npclist(TargetNpcIndex).Pos.X - .Pos.X) > RANGO_VISION_X Then
+            If Abs(Npclist(TargetNpcIndex).Pos.Y - .Pos.Y) > RANGO_VISION_Y Or Abs(Npclist(TargetNpcIndex).Pos.X - .Pos.X) > RANGO_VISION_X Then
                 Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para atacar.", FontTypeNames.FONTTYPE_WARNING)
                 Exit Sub
             End If
@@ -2310,7 +2310,7 @@ ErrHandler:
     Dim UserName As String
     If UserIndex > 0 Then UserName = UserList(UserIndex).Name
 
-    Call LogError("Error en LanzarProyectil " & Err.Number & ": " & Err.description & _
+    Call LogError("Error en LanzarProyectil " & Err.Number & ": " & Err.Description & _
                   ". User: " & UserName & "(" & UserIndex & ")")
 
 End Sub

@@ -613,3 +613,10 @@ ARGENTUM ONLINE - CHANGELOG DEL SERVER
  * 08/06/2011 : Agrego nuevos triggers y cambio la forma en que se manejan los caminos oscuros. (Pato)
  * 05/08/2011 : Agrego sistema de mensajes privados (sin testear). (Amraphen)
  * 12/05/2011 : Agrego división de mensajes a consola (D'Artagnan)
+
+- 0.14.0
+
+
+ * 15/03/2012: Se pueden crear personajes y clanes con caracteres especiales (vocales con tilde, ñ, apostrofes), corregido por Lex.
+ * 24/03/2012: Correción a los colores de texto configurables para que no afecte a pjs administrativos (Lex)
+ * 24/03/2012: Correción de mensajes privados al intentar leer los de otro personaje y listado hasta la cantidad de mensajes en vez de mostrar vacíos (Lex)
