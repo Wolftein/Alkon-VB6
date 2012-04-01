@@ -2012,7 +2012,7 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
 
                 ' Nos aseguramos de que conserve el hp, si estaba dañado
                 Npclist(index).Stats.MinHp = IIf(iMinHP = 0, Npclist(index).Stats.MinHp, iMinHP)
-            
+                Npclist(index).MenuIndex = eMenues.ieMascota
                 Npclist(index).MaestroUser = UserIndex
                 Npclist(index).Contadores.TiempoExistencia = PetTiempoDeVida
                 Call FollowAmo(index)

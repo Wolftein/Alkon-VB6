@@ -38,6 +38,7 @@ Public Enum SendTarget
     ToMapButIndex
     ToGM
     ToNPCArea
+    ToNPCAreaButCounselors
     ToGuildMembers
     ToAdmins
     ToPCAreaButIndex
@@ -150,6 +151,10 @@ On Error Resume Next
         
         Case SendTarget.ToNPCArea
             Call SendToNpcArea(sndIndex, sndData)
+            Exit Sub
+            
+        Case SendTarget.ToNPCAreaButCounselors
+            Call SendToNpcAreaButCounselors(sndIndex, sndData)
             Exit Sub
         
         Case SendTarget.ToDiosesYclan
@@ -527,6 +532,43 @@ Private Sub SendToNpcArea(ByVal NpcIndex As Long, ByVal sdData As String)
     Next LoopC
 End Sub
 
+Private Sub SendToNpcAreaButCounselors(ByVal NpcIndex As Long, ByVal sdData As String)
+'**************************************************************
+'Author: Lex
+'Last Modify Date: 31/03/2012
+'
+'**************************************************************
+    Dim LoopC As Long
+    Dim TempInt As Integer
+    Dim tempIndex As Integer
+    
+    Dim Map As Integer
+    Dim AreaX As Integer
+    Dim AreaY As Integer
+    
+    Map = Npclist(NpcIndex).Pos.Map
+    AreaX = Npclist(NpcIndex).AreasInfo.AreaPerteneceX
+    AreaY = Npclist(NpcIndex).AreasInfo.AreaPerteneceY
+    
+    If Not MapaValido(Map) Then Exit Sub
+    
+    For LoopC = 1 To ConnGroups(Map).CountEntrys
+        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+        
+        TempInt = UserList(tempIndex).AreasInfo.AreaReciveX And AreaX
+        If TempInt Then  'Esta en el area?
+            TempInt = UserList(tempIndex).AreasInfo.AreaReciveY And AreaY
+            If TempInt Then
+                If UserList(tempIndex).ConnIDValida Then
+                    If UserList(tempIndex).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero) Then
+                        Call EnviarDatosASlot(tempIndex, sdData)
+                    End If
+                End If
+            End If
+        End If
+    Next LoopC
+End Sub
+
 Public Sub SendToAreaByPos(ByVal Map As Integer, ByVal AreaX As Integer, ByVal AreaY As Integer, ByVal sdData As String)
 '**************************************************************
 'Author: Lucio N. Tourrilhes (DuNga)
@@ -551,6 +593,38 @@ Public Sub SendToAreaByPos(ByVal Map As Integer, ByVal AreaX As Integer, ByVal A
             If TempInt Then
                 If UserList(tempIndex).ConnIDValida Then
                     Call EnviarDatosASlot(tempIndex, sdData)
+                End If
+            End If
+        End If
+    Next LoopC
+End Sub
+
+Public Sub SendToAreaByPosButCounselors(ByVal Map As Integer, ByVal AreaX As Integer, ByVal AreaY As Integer, ByVal sdData As String)
+'**************************************************************
+'Author: Lex
+'Last Modify Date: 31/03/2012
+'
+'**************************************************************
+    Dim LoopC As Long
+    Dim TempInt As Integer
+    Dim tempIndex As Integer
+    
+    AreaX = 2 ^ (AreaX \ 9)
+    AreaY = 2 ^ (AreaY \ 9)
+    
+    If Not MapaValido(Map) Then Exit Sub
+
+    For LoopC = 1 To ConnGroups(Map).CountEntrys
+        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+            
+        TempInt = UserList(tempIndex).AreasInfo.AreaReciveX And AreaX
+        If TempInt Then  'Esta en el area?
+            TempInt = UserList(tempIndex).AreasInfo.AreaReciveY And AreaY
+            If TempInt Then
+                If UserList(tempIndex).ConnIDValida Then
+                    If UserList(tempIndex).flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin) Then
+                        Call EnviarDatosASlot(tempIndex, sdData)
+                    End If
                 End If
             End If
         End If

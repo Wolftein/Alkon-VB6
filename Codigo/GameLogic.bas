@@ -1308,8 +1308,8 @@ On Error GoTo ErrHandler
         If Not InMapBounds(Map, X, Y) Then Exit Sub
         
         With .flags
-            ' Alive?
-            If .Muerto = 1 Then Exit Sub
+            ' Alive or priest target?
+            If .Muerto = 1 And MapData(Map, X, Y).NpcIndex <> 23 Then Exit Sub
             
             ' Trading?
             If .Comerciando Then Exit Sub

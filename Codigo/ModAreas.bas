@@ -87,7 +87,7 @@ Public Sub InitAreas()
 
 'Setup AutoOptimizacion de areas
     CurDay = IIf(Weekday(Date) > 6, 1, 2) 'A ke tipo de dia pertenece?
-    CurHour = Fix(Hour(time) \ 3) 'A ke parte de la hora pertenece
+    CurHour = Fix(Hour(Time) \ 3) 'A ke parte de la hora pertenece
     
     ReDim ConnGroups(1 To NumMaps) As ConnGroup
     
@@ -110,10 +110,10 @@ Public Sub AreasOptimizacion()
     Dim tCurHour As Byte
     Dim EntryValue As Long
     
-    If (CurDay <> IIf(Weekday(Date) > 6, 1, 2)) Or (CurHour <> Fix(Hour(time) \ 3)) Then
+    If (CurDay <> IIf(Weekday(Date) > 6, 1, 2)) Or (CurHour <> Fix(Hour(Time) \ 3)) Then
         
         tCurDay = IIf(Weekday(Date) > 6, 1, 2) 'A ke tipo de dia pertenece?
-        tCurHour = Fix(Hour(time) \ 3) 'A ke parte de la hora pertenece
+        tCurHour = Fix(Hour(Time) \ 3) 'A ke parte de la hora pertenece
         
         For LoopC = 1 To NumMaps
             EntryValue = val(GetVar(DatPath & "AreasStats.dat", "Mapa" & LoopC, CurDay & "-" & CurHour))
@@ -262,12 +262,16 @@ Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal Head As Byte,
                 
                 '<<< Npc >>>
                 If MapData(Map, X, Y).NpcIndex Then
-                    Call MakeNPCChar(False, UserIndex, MapData(Map, X, Y).NpcIndex, Map, X, Y)
+                    If isZonaOscura Or ((.flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin)) <> 0) Then
+                        Call MakeNPCChar(False, UserIndex, MapData(Map, X, Y).NpcIndex, Map, X, Y)
+                    Else
+                        Call SendData(SendTarget.ToNPCAreaButCounselors, MapData(Map, X, Y).NpcIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
+                    End If
                 End If
                  
                 '<<< Item >>>
                 If MapData(Map, X, Y).ObjInfo.ObjIndex Then
-                    If MapData(Map, X, Y).trigger <> eTrigger.zonaOscura Then
+                    If isZonaOscura Or ((.flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin)) <> 0) Then
                         TempInt = MapData(Map, X, Y).ObjInfo.ObjIndex
                         If Not EsObjetoFijo(ObjData(TempInt).OBJType) Then
                             Call WriteObjectCreate(UserIndex, ObjData(TempInt).GrhIndex, X, Y)
@@ -432,7 +436,7 @@ ErrorHandler:
     Dim UserName As String
     If UserIndex > 0 Then UserName = UserList(UserIndex).Name
 
-    Call LogError("Error en QuitarUser " & Err.Number & ": " & Err.description & _
+    Call LogError("Error en QuitarUser " & Err.Number & ": " & Err.Description & _
                   ". User: " & UserName & "(" & UserIndex & ")")
 
 End Sub

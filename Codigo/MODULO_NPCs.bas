@@ -245,7 +245,7 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en MuereNpc - Error: " & Err.Number & " - Desc: " & Err.description)
+    Call LogError("Error en MuereNpc - Error: " & Err.Number & " - Desc: " & Err.Description)
 End Sub
 
 Private Sub ResetNpcFlags(ByVal NpcIndex As Integer)
@@ -491,7 +491,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error en QuitarPet. Error: " & Err.Number & " Desc: " & Err.description & " NpcIndex: " & NpcIndex & " UserIndex: " & UserIndex & " PetIndex: " & PetIndex)
+    Call LogError("Error en QuitarPet. Error: " & Err.Number & " Desc: " & Err.Description & " NpcIndex: " & NpcIndex & " UserIndex: " & UserIndex & " PetIndex: " & PetIndex)
 End Sub
 
 Private Function TestSpawnTrigger(Pos As WorldPos, Optional PuedeAgua As Boolean = False) As Boolean
@@ -790,13 +790,13 @@ On Error GoTo errh
             If isZonaOscura Then
                 If Not isZonaOscuraNewPos Then
                     If (.flags.invisible = 0) Then
-                        Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
+                        Call SendData(SendTarget.ToNPCAreaButCounselors, NpcIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
                     End If
                 End If
             Else
                 If isZonaOscuraNewPos Then
                     If (.flags.invisible = 0) Then
-                        Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
+                        Call SendData(SendTarget.ToNPCAreaButCounselors, NpcIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
                     End If
                 End If
             End If
@@ -817,7 +817,7 @@ On Error GoTo errh
     Exit Function
 
 errh:
-    LogError ("Error en move npc " & NpcIndex & ". Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en move npc " & NpcIndex & ". Error: " & Err.Number & " - " & Err.Description)
 End Function
 
 Function NextOpenNPC() As Integer
@@ -1153,7 +1153,11 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, Optional ByVal Respawn = Tru
                 
             Case Else
                 If .flags.Domable <> 0 Then
-                    .MenuIndex = eMenues.ieNpcDomable
+                    If .flags.Follow Then
+                        .MenuIndex = eMenues.ieMascota
+                    Else
+                        .MenuIndex = eMenues.ieNpcDomable
+                    End If
                 End If
         End Select
         
