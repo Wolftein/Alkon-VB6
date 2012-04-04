@@ -1775,7 +1775,7 @@ On Error GoTo ErrHandler
                     End If
                 End If
             Else
-                If RTrim(Chat) <> "" Then
+                If RTrim$(Chat) <> "" Then
                     Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageConsoleMsg("Gm> " & Chat, FontTypeNames.FONTTYPE_GM))
                 End If
             End If
@@ -7475,7 +7475,7 @@ Private Sub HandleGuildFundation(ByVal UserIndex As Integer)
             Exit Sub
         End If
         
-        Select Case UCase$(Trim(clanType))
+        Select Case UCase$(Trim$(clanType))
             Case eClanType.ct_RoyalArmy
                 .FundandoGuildAlineacion = ALINEACION_GUILD.Armada
             Case eClanType.ct_Evil
@@ -7543,7 +7543,7 @@ On Error GoTo ErrHandler
                     UserName = Replace(UserName, "+", " ")
                 End If
                 
-                Call WriteConsoleMsg(UserIndex, LCase(UserName) & " no pertenece a tu party.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, LCase$(UserName) & " no pertenece a tu party.", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
         
@@ -7602,14 +7602,14 @@ Private Sub HandlePartySetLeader(ByVal UserIndex As Integer)
                 If (UserDarPrivilegioLevel(UserName) And rank) <= (.flags.Privilegios And rank) Then
                     Call mdParty.TransformarEnLider(UserIndex, tUser)
                 Else
-                    Call WriteConsoleMsg(UserIndex, LCase(UserList(tUser).Name) & " no pertenece a tu party.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, LCase$(UserList(tUser).Name) & " no pertenece a tu party.", FontTypeNames.FONTTYPE_INFO)
                 End If
                 
             Else
                 If InStr(UserName, "+") Then
                     UserName = Replace(UserName, "+", " ")
                 End If
-                Call WriteConsoleMsg(UserIndex, LCase(UserName) & " no pertenece a tu party.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, LCase$(UserName) & " no pertenece a tu party.", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
         
@@ -7685,7 +7685,7 @@ On Error GoTo ErrHandler
                 
                 'Don't allow users to spoof online GMs
                 If (UserDarPrivilegioLevel(UserName) And rank) <= (.flags.Privilegios And rank) Then
-                    Call WriteConsoleMsg(UserIndex, LCase(UserName) & " no ha solicitado ingresar a tu party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+                    Call WriteConsoleMsg(UserIndex, LCase$(UserName) & " no ha solicitado ingresar a tu party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
                 Else
                     Call WriteConsoleMsg(UserIndex, "No puedes incorporar a tu party a personajes de mayor jerarquía.", FontTypeNames.FONTTYPE_INFO)
                 End If
@@ -9350,8 +9350,8 @@ On Error GoTo ErrHandler
                     
                     Case eEditOptions.eo_Sex
                         Dim Sex As Byte
-                        Sex = IIf(UCase(Arg1) = "MUJER", eGenero.Mujer, 0) ' Mujer?
-                        Sex = IIf(UCase(Arg1) = "HOMBRE", eGenero.Hombre, Sex) ' Hombre?
+                        Sex = IIf(UCase$(Arg1) = "MUJER", eGenero.Mujer, 0) ' Mujer?
+                        Sex = IIf(UCase$(Arg1) = "HOMBRE", eGenero.Hombre, Sex) ' Hombre?
                         
                         If Sex <> 0 Then ' Es Hombre o mujer?
                             If tUser <= 0 Then ' OffLine
@@ -10918,7 +10918,7 @@ On Error GoTo ErrHandler
             tGuild = GetGuildIndex(GuildName)
             
             If tGuild > 0 Then
-                Call WriteConsoleMsg(UserIndex, "Clan " & UCase(GuildName) & ": " & _
+                Call WriteConsoleMsg(UserIndex, "Clan " & UCase$(GuildName) & ": " & _
                   modGuilds.GetOnlineMembers(UserIndex, tGuild), FontTypeNames.FONTTYPE_GUILDMSG)
             End If
         End If

@@ -344,7 +344,7 @@ Public Sub AprobarIngresoAParty(ByVal leader As Integer, ByVal NewMember As Inte
                     End If
                 Else
                     If .PartyIndex = PI Then
-                        Call WriteConsoleMsg(leader, LCase(.Name) & _
+                        Call WriteConsoleMsg(leader, LCase$(.Name) & _
                             " ya es miembro de la party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
                     Else
                         Call WriteConsoleMsg(leader, .Name & " ya es miembro de otra party.", _
@@ -360,10 +360,10 @@ Public Sub AprobarIngresoAParty(ByVal leader As Integer, ByVal NewMember As Inte
             End If
         Else
             If .PartyIndex = PI Then
-                Call WriteConsoleMsg(leader, LCase(.Name) & _
+                Call WriteConsoleMsg(leader, LCase$(.Name) & _
                     " ya es miembro de la party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
             Else
-                Call WriteConsoleMsg(leader, LCase(.Name) & _
+                Call WriteConsoleMsg(leader, LCase$(.Name) & _
                     " no ha solicitado ingresar a tu party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
             End If
             
@@ -450,7 +450,7 @@ If PI = UserList(NewLeader).PartyIndex Then
         Call WriteConsoleMsg(OldLeader, "¡Está muerto!", FontTypeNames.FONTTYPE_INFO)
     End If
 Else
-    Call WriteConsoleMsg(OldLeader, LCase(UserList(NewLeader).Name) & " no pertenece a tu party.", FontTypeNames.FONTTYPE_INFO)
+    Call WriteConsoleMsg(OldLeader, LCase$(UserList(NewLeader).Name) & " no pertenece a tu party.", FontTypeNames.FONTTYPE_INFO)
 End If
 
 End Sub
