@@ -15022,7 +15022,7 @@ Public Sub HandleQuestAccept(ByVal UserIndex As Integer)
             
             Call LoadStageInfo(UserIndex, QuestSlot, StageIndex)
             
-            Call WriteConsoleMsg(UserIndex, "Has aceptado la misión " & Chr(34) & QuestList(QuestIndex).Nombre & Chr(34) & ".", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Has aceptado la misión " & Chr$(34) & QuestList(QuestIndex).Nombre & Chr$(34) & ".", FontTypeNames.FONTTYPE_INFO)
         End With
         
         ' Timed quest?
