@@ -140,6 +140,8 @@ On Error Resume Next
                         If tempIndex = FOGATA_APAG And .flags.Muerto = 0 Then
                             Call AccionParaRamita(Map, X, Y, UserIndex)
                         End If
+                    Case eOBJType.otFogata
+                        Call AccionParaFogata(UserIndex)
                 End Select
             '>>>>>>>>>>>OBJETOS QUE OCUPAM MAS DE UN TILE<<<<<<<<<<<<<
             ElseIf MapData(Map, X + 1, Y).ObjInfo.ObjIndex > 0 Then
@@ -354,4 +356,30 @@ With UserList(UserIndex)
 
 End With
 
+End Sub
+
+Private Sub AccionParaFogata(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Lex
+'Last Modification: 05/04/12
+'
+'***************************************************
+    With UserList(UserIndex)
+        
+        'Dead users can't use pets
+        If .flags.Muerto = 1 Then
+            Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Solo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        Call WriteRestOK(UserIndex)
+            
+        If Not .flags.Descansar Then
+            Call WriteConsoleMsg(UserIndex, "Te acomodás junto a la fogata y comienzas a descansar.", FontTypeNames.FONTTYPE_INFO)
+        Else
+            Call WriteConsoleMsg(UserIndex, "Te levantas.", FontTypeNames.FONTTYPE_INFO)
+        End If
+            
+        .flags.Descansar = Not .flags.Descansar
+    End With
 End Sub

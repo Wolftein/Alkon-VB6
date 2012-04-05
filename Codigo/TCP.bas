@@ -648,7 +648,8 @@ For Y = Pos.Y - MinYBorder + 1 To Pos.Y + MinYBorder - 1
 Next Y
 HayOBJarea = False
 End Function
-Function Validatechr$(ByVal UserIndex As Integer) As Boolean
+
+Function Validatechr(ByVal UserIndex As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -793,7 +794,7 @@ With UserList(UserIndex)
         'Cargamos los mensajes privados del usuario.
     Call CargarMensajes(UserIndex, Leer)
     
-    If Not Validatechr$(UserIndex) Then
+    If Not Validatechr(UserIndex) Then
         Call WriteErrorMsg(UserIndex, "Error en el personaje.")
         Call CloseSocket(UserIndex)
         Exit Sub

@@ -262,7 +262,7 @@ Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal Head As Byte,
                 
                 '<<< Npc >>>
                 If MapData(Map, X, Y).NpcIndex Then
-                    If isZonaOscura Or ((.flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin)) <> 0) Then
+                    If (MapData(Map, X, Y).trigger <> eTrigger.zonaOscura) Or ((.flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin)) <> 0) Then
                         Call MakeNPCChar(False, UserIndex, MapData(Map, X, Y).NpcIndex, Map, X, Y)
                     Else
                         Call SendData(SendTarget.ToNPCAreaButCounselors, MapData(Map, X, Y).NpcIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
@@ -271,7 +271,7 @@ Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal Head As Byte,
                  
                 '<<< Item >>>
                 If MapData(Map, X, Y).ObjInfo.ObjIndex Then
-                    If isZonaOscura Or ((.flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin)) <> 0) Then
+                    If (MapData(Map, X, Y).trigger <> eTrigger.zonaOscura) Or ((.flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin)) <> 0) Then
                         TempInt = MapData(Map, X, Y).ObjInfo.ObjIndex
                         If Not EsObjetoFijo(ObjData(TempInt).OBJType) Then
                             Call WriteObjectCreate(UserIndex, ObjData(TempInt).GrhIndex, X, Y)

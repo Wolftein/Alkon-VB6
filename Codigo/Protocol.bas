@@ -3657,6 +3657,7 @@ Private Sub HandleTrain(ByVal UserIndex As Integer)
         
         Dim SpawnedNpc As Integer
         Dim PetIndex As Byte
+
         
         PetIndex = .incomingData.ReadByte()
         
@@ -11987,7 +11988,7 @@ Private Sub HandleSetTrigger(ByVal UserIndex As Integer)
                     ObjIndex = MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex
                     
                     If ObjIndex > 0 Then
-                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageObjectDelete(.Pos.X, .Pos.Y))
+                        Call SendData(SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs, UserIndex, PrepareMessageObjectDelete(.Pos.X, .Pos.Y))
                     End If
                 End If
             End If
