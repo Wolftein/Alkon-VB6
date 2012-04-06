@@ -2770,7 +2770,7 @@ Public Function CanBlacksmith(ByRef UserIndex As Integer) As Boolean
         
         ' Using hammer?
         If (.Invent.Object(Slot).ObjIndex <> MARTILLO_HERRERO And .Invent.Object(Slot).ObjIndex <> MARTILLO_HERRERO_NEWBIE) Then
-            Call WriteConsoleMsg(UserIndex, "has doble click sobre martillo de herrero para usar la fragua.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "has doble click sobre martillo de herrero para usar el yunque.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
