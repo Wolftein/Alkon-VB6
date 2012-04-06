@@ -3345,7 +3345,6 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
             
             Case eSkill.Herreria
                 'Target wehatever is in that tile
-                Call LookatTile(UserIndex, .Pos.Map, X, Y)
                 
                 If CanBlacksmith(UserIndex) Then
                     Call EnivarArmasConstruibles(UserIndex)
@@ -3669,6 +3668,7 @@ Private Sub HandleTrain(ByVal UserIndex As Integer)
             If PetIndex > 0 And PetIndex < Npclist(.flags.TargetNPC).NroCriaturas + 1 Then
                 'Create the creature
                 SpawnedNpc = SpawnNpc(Npclist(.flags.TargetNPC).Criaturas(PetIndex).NpcIndex, Npclist(.flags.TargetNPC).Pos, True, False)
+                .flags.LastNpcInvocked = PetIndex
                 
                 If SpawnedNpc > 0 Then
                     Npclist(SpawnedNpc).MaestroNpc = .flags.TargetNPC

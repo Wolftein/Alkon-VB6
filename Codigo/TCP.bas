@@ -1375,10 +1375,11 @@ Sub ResetUserFlags(ByVal UserIndex As Integer)
         .ParalizedBy = vbNullString
         .ParalizedByIndex = 0
         .ParalizedByNpcIndex = 0
-        
-                .CountQuestTime = False
-                .Mimetizado = 0
+        .CountQuestTime = False
+        .Mimetizado = 0
         .MimetizadoType = 0
+        .LastNpcInvocked = 0
+        
         
         If .OwnedNpc <> 0 Then
             Call PerdioNpc(UserIndex)

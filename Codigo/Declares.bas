@@ -1364,6 +1364,7 @@ Public Type UserFlags
     ParalizedBy As String
     ParalizedByIndex As Integer
     ParalizedByNpcIndex As Integer
+    LastNpcInvocked As Byte
     
 End Type
 

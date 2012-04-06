@@ -2754,7 +2754,12 @@ Public Function CanBlacksmith(ByRef UserIndex As Integer) As Boolean
 
     With UserList(UserIndex)
         
-        Slot = .flags.TargetObjInvSlot
+        If UserList(UserIndex).Invent.WeaponEqpObjIndex = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Antes de usar la herramienta deberías equipartela.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+        
+        Slot = ObjData(UserList(UserIndex).Invent.WeaponEqpObjIndex).GrhIndex
     
         If .flags.TargetObj = 0 Then
             Call WriteConsoleMsg(UserIndex, "Ahí no hay ningún yunque.", FontTypeNames.FONTTYPE_INFO)
@@ -2767,16 +2772,11 @@ Public Function CanBlacksmith(ByRef UserIndex As Integer) As Boolean
         End If
         
         ' Using hammer?
-        If (.Invent.Object(Slot).ObjIndex <> MARTILLO_HERRERO And .Invent.Object(Slot).ObjIndex <> MARTILLO_HERRERO_NEWBIE) Then
-            Exit Function
-        End If
-        
-        ' Equiped?
-        If (.Invent.Object(Slot).Equipped = 0) Then
+        If (Slot <> 726) Then
             Call WriteConsoleMsg(UserIndex, "Antes de usar la herramienta deberías equipartela.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
-
+        
     End With
     
     CanBlacksmith = True

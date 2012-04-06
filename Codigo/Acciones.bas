@@ -121,6 +121,15 @@ On Error Resume Next
                         .Stats.MinHp = .Stats.MaxHp
                         Call WriteUpdateUserStats(UserIndex)
                     End If
+                ElseIf Npclist(tempIndex).NPCtype = eNPCType.Entrenador Then
+                    '¿Esta el user muerto? Si es asi no puede sacar npcs
+                    If .flags.Muerto = 1 Then
+                        Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
+                        Exit Sub
+                    End If
+                    
+                    Call SumLastNpcInvocked(UserIndex)
+                                        
                 End If
                 
             '¿Es un obj?
@@ -381,5 +390,39 @@ Private Sub AccionParaFogata(ByVal UserIndex As Integer)
         End If
             
         .flags.Descansar = Not .flags.Descansar
+    End With
+End Sub
+
+Private Sub SumLastNpcInvocked(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Lex
+'Last Modification: 06/04/12
+'
+'***************************************************
+    With UserList(UserIndex)
+        
+        Dim SpawnedNpc As Integer
+        Dim PetIndex As Byte
+        
+        PetIndex = .flags.LastNpcInvocked
+        
+        If PetIndex = 0 Then
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("Debes seleccionar una criatura de la lista, escribe /ENTRENAR.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
+            Exit Sub
+        End If
+               
+        If Npclist(.flags.TargetNPC).Mascotas < MAXMASCOTASENTRENADOR Then
+            If PetIndex > 0 And PetIndex < Npclist(.flags.TargetNPC).NroCriaturas + 1 Then
+                'Create the creature
+                SpawnedNpc = SpawnNpc(Npclist(.flags.TargetNPC).Criaturas(PetIndex).NpcIndex, Npclist(.flags.TargetNPC).Pos, True, False)
+                
+                If SpawnedNpc > 0 Then
+                    Npclist(SpawnedNpc).MaestroNpc = .flags.TargetNPC
+                    Npclist(.flags.TargetNPC).Mascotas = Npclist(.flags.TargetNPC).Mascotas + 1
+                End If
+            End If
+        Else
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No puedo traer más criaturas, mata las existentes.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
+        End If
     End With
 End Sub
