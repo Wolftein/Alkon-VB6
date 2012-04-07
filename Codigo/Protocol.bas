@@ -6359,8 +6359,7 @@ Private Sub HandleStopSharingNpc(ByVal UserIndex As Integer)
             
             ' Aviso al que compartia y al que le compartia.
             Call WriteConsoleMsg(SharingUserIndex, .Name & " ha dejado de compartir sus npcs contigo.", FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(SharingUserIndex, "Has dejado de compartir tus npcs con " & UserList(SharingUserIndex).Name & ".", FontTypeNames.FONTTYPE_INFO)
-            
+            Call WriteConsoleMsg(UserIndex, "Has dejado de compartir tus npcs con " & UserList(SharingUserIndex).Name & ".", FontTypeNames.FONTTYPE_INFO)
             .flags.ShareNpcWith = 0
         End If
         

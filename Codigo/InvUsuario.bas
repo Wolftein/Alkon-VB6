@@ -583,8 +583,6 @@ Sub GetObj(ByVal UserIndex As Integer)
                     End If
                 End If
             End If
-        Else
-            Call LookatTile(UserIndex, .Pos.Map, .Pos.X, .Pos.Y)
         End If
     End With
 

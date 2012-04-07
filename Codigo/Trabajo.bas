@@ -315,6 +315,8 @@ On Error GoTo ErrHandler
                 Else
                     Call WriteConsoleMsg(UserIndex, "No tienes los conocimientos suficientes en herrería para fundir este objeto.", FontTypeNames.FONTTYPE_INFO)
                 End If
+            Else
+                Call WriteConsoleMsg(UserIndex, "Solo puedes fundir armas.", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
     End With
@@ -2735,6 +2737,9 @@ Public Function CanMelt(ByVal UserIndex As Integer, ByVal ValidarMinerales As Bo
                     Call CloseSocket(UserIndex)
                     Exit Function
                 End If
+            Else
+                Call WriteConsoleMsg(UserIndex, "Debes seleccionar algún mineral para hacer lingotes.", FontTypeNames.FONTTYPE_INFO)
+                Exit Function
             End If
         End If
     End With
