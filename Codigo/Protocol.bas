@@ -16482,8 +16482,8 @@ On Error GoTo ErrHandler
         Call .WriteInteger(obData.MaxHIT)
         Call .WriteInteger(obData.MinHIT)
         If obData.Real = 2 Or obData.Caos = 2 Then
-            Call .WriteInteger(ObjData(UserList(UserIndex).Invent.ArmourEqpObjIndex).MaxDef * MOD_DEF_SEG_JERARQUIA)
-            Call .WriteInteger(ObjData(UserList(UserIndex).Invent.ArmourEqpObjIndex).MinDef * MOD_DEF_SEG_JERARQUIA)
+            Call .WriteInteger(ObjData(ObjIndex).MaxDef * MOD_DEF_SEG_JERARQUIA)
+            Call .WriteInteger(ObjData(ObjIndex).MinDef * MOD_DEF_SEG_JERARQUIA)
         Else
             Call .WriteInteger(obData.MaxDef)
             Call .WriteInteger(obData.MinDef)
@@ -18380,6 +18380,7 @@ On Error GoTo ErrHandler
         tmpByte = StagesList(StageIndex).RequiredNpcs
         Call .WriteByte(tmpByte)
         
+        'FALTA ver que hacer con los npcs de looteo
         For Counter = 1 To tmpByte
             Call .WriteASCIIString(LeerNPCs.GetValue("NPC" & StagesList(StageIndex).RequiredNPC(Counter).NpcIndex, "Name"))
             Call .WriteInteger(StagesList(StageIndex).RequiredNPC(Counter).Amount)

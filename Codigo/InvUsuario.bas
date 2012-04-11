@@ -814,7 +814,7 @@ Dim FaltaPrimeraJerarquia As Boolean
         If FaltaPrimeraJerarquia Then
             sMotivo = "Debes tener equipada una armadura faccionaria."
         Else
-            sMotivo = "Tu alinación no puede usar este objeto."
+            sMotivo = "Tu alineación no puede usar este objeto."
         End If
     End If
 End Function
@@ -826,6 +826,7 @@ Sub EquiparInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
 '01/08/2009: ZaMa - Now it's not sent any sound made by an invisible admin
 '14/01/2010: ZaMa - Agrego el motivo especifico por el que no puede equipar/usar el item.
 '26/05/2011: Amraphen - Agregadas armaduras faccionarias de segunda jerarquía.
+'10/04/2012: ZaMa - Evito actualizar el cliente si no equipo/desequipo nada.
 '*************************************************
 
 On Error GoTo ErrHandler
@@ -836,12 +837,15 @@ On Error GoTo ErrHandler
     Dim sMotivo As String
     
     With UserList(UserIndex)
+        
         ObjIndex = .Invent.Object(Slot).ObjIndex
         Obj = ObjData(ObjIndex)
         
-        If Obj.Newbie = 1 And Not EsNewbie(UserIndex) Then
-             Call WriteConsoleMsg(UserIndex, "Sólo los newbies pueden usar este objeto.", FontTypeNames.FONTTYPE_INFO)
-             Exit Sub
+        If Obj.Newbie = 1 Then
+            If Not EsNewbie(UserIndex) Then
+                Call WriteConsoleMsg(UserIndex, "Sólo los newbies pueden usar este objeto.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
         End If
                 
         Select Case Obj.OBJType
@@ -883,6 +887,7 @@ On Error GoTo ErrHandler
                     End If
                Else
                     Call WriteConsoleMsg(UserIndex, sMotivo, FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
                End If
             
             Case eOBJType.otAnillo
@@ -906,6 +911,7 @@ On Error GoTo ErrHandler
                         
                Else
                     Call WriteConsoleMsg(UserIndex, sMotivo, FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
                End If
             
             Case eOBJType.otFlechas
@@ -930,6 +936,7 @@ On Error GoTo ErrHandler
                         
                Else
                     Call WriteConsoleMsg(UserIndex, sMotivo, FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
                End If
             
             Case eOBJType.otArmadura
@@ -1007,6 +1014,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     Call WriteConsoleMsg(UserIndex, sMotivo, FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
                 End If
             
             Case eOBJType.otCASCO
@@ -1042,6 +1050,7 @@ On Error GoTo ErrHandler
                     End If
                 Else
                     Call WriteConsoleMsg(UserIndex, sMotivo, FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
                 End If
             
             Case eOBJType.otESCUDO
@@ -1082,6 +1091,7 @@ On Error GoTo ErrHandler
                      End If
                  Else
                      Call WriteConsoleMsg(UserIndex, sMotivo, FontTypeNames.FONTTYPE_INFO)
+                     Exit Sub
                  End If
                  
             Case eOBJType.otMochilas

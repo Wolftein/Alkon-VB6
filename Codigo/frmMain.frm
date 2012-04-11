@@ -398,7 +398,7 @@ Exit Sub
 
 errhand:
 
-Call LogError("Error en Timer Auditoria. Err: " & Err.description & " - " & Err.Number)
+Call LogError("Error en Timer Auditoria. Err: " & Err.Description & " - " & Err.Number)
 Resume Next
 
 End Sub
@@ -461,7 +461,7 @@ Close #N
 
 Exit Sub
 ErrHandler:
-    Call LogError("Error en TimerAutoSave " & Err.Number & ": " & Err.description)
+    Call LogError("Error en TimerAutoSave " & Err.Number & ": " & Err.Description)
     Resume Next
 End Sub
 
@@ -581,7 +581,7 @@ Next
 Dim N As Integer
 N = FreeFile
 Open App.Path & "\logs\Main.log" For Append Shared As #N
-Print #N, Date & " " & time & " server cerrado."
+Print #N, Date & " " & Time & " server cerrado."
 Close #N
 
 End
@@ -749,7 +749,7 @@ On Error GoTo hayerror
 Exit Sub
 
 hayerror:
-    LogError ("Error en GameTimer: " & Err.description & " UserIndex = " & iUserIndex)
+    LogError ("Error en GameTimer: " & Err.Description & " UserIndex = " & iUserIndex)
 End Sub
 
 Private Sub mnusalir_Click()
@@ -875,7 +875,7 @@ End If
 
 Exit Sub
 ErrHandler:
-Call LogError("tLluvia " & Err.Number & ": " & Err.description)
+Call LogError("tLluvia " & Err.Number & ": " & Err.Description)
 End Sub
 
 Private Sub tLluviaEvent_Timer()
@@ -949,5 +949,5 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en tPiqueteC_Timer " & Err.Number & ": " & Err.description)
+    Call LogError("Error en tPiqueteC_Timer " & Err.Number & ": " & Err.Description)
 End Sub

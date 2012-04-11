@@ -603,6 +603,8 @@ On Error GoTo ErrorHandler
                     
                     .RequiredNPC(Counter).NpcIndex = val(ReadField(1, tmpStr, 45))
                     .RequiredNPC(Counter).Amount = val(ReadField(2, tmpStr, 45))
+                    .RequiredNPC(Counter).DropQuestObjIndex = val(ReadField(3, tmpStr, 45))
+                    .RequiredNPC(Counter).DropProbability = val(ReadField(4, tmpStr, 45))
                 Next Counter
             End If
             
@@ -1190,7 +1192,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error en UpdateUserQuestInv. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en UpdateUserQuestInv. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
 Public Function PutIntoQuestInv(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, _
@@ -1248,7 +1250,7 @@ On Error GoTo ErrHandler
     Exit Function
     
 ErrHandler:
-    Call LogError("Error en PutIntoQuestInv. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en PutIntoQuestInv. Error " & Err.Number & " : " & Err.Description)
 End Function
 
 Public Function FreeQuestInventorySlots(ByVal UserIndex As Integer) As Integer

@@ -998,6 +998,8 @@ End Type
 Public Type tQuestNpc
     NpcIndex As Integer
     Amount As Integer
+    DropQuestObjIndex As Integer
+    DropProbability As Byte
 End Type
 
 Public Type tFrags
@@ -1528,7 +1530,7 @@ Public Type User
     
     CurrentInventorySlots As Byte
         
-        Mensajes(1 To MAX_PRIVATE_MESSAGES) As tUserMensaje
+    Mensajes(1 To MAX_PRIVATE_MESSAGES) As tUserMensaje
     UltimoMensaje As Byte
 End Type
 

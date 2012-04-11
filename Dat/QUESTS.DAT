@@ -1,6 +1,6 @@
 [INIT]
 NumQuests=2
-NumStages=3
+NumStages=5
 
 [QUEST1]
 Nombre=Espada de la muerte
@@ -51,3 +51,48 @@ RewardOBJ1=402-1
 
 ' Gob. Ulla
 npcdest=13
+
+
+@@@@@@@@@@@@@@@
+
+
+[QUEST2]
+Nombre=Las manzanas
+Desc=Traeme las manzanas pibe
+
+Repeatable=0
+
+NumStages=2
+Stage1=4
+Stage2=5
+
+RewardGLD=200
+RewardEXP=1000
+
+[STAGE4]
+Desc=Conseguir las apples
+
+' Murcielagos
+RequiredNpcs=1
+RequiredNpc1=500-0-1122-50
+
+' Manzana magica
+RequiredOBJs=1
+RequiredOBJ1=1122-5 
+
+' Manzana de la muerte
+RewardOBJs=1
+RewardOBJ1=1123-1
+
+' Aldeano
+npcdest=1
+
+[STAGE5]
+Desc=Entregar la apple
+
+' Manzana de la muerte
+RequiredOBJs=1
+RequiredOBJ1=1123-1
+
+' Aile
+npcdest=123

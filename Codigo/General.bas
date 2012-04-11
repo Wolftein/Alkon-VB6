@@ -172,7 +172,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error producido en el sub LimpiarMundo: " & Err.description)
+    Call LogError("Error producido en el sub LimpiarMundo: " & Err.Description)
 End Sub
 
 Sub EnviarSpawnList(ByVal UserIndex As Integer)
@@ -1471,10 +1471,10 @@ Public Sub RecStamina(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, 
             If .Counters.STACounter < Intervalo Then
                 .Counters.STACounter = .Counters.STACounter + 1
             Else
-                EnviarStats = True
                 .Counters.STACounter = 0
                 If .flags.Desnudo Then Exit Sub 'Desnudo no sube energía. (ToxicWaste)
-               
+                
+                EnviarStats = True
                 massta = RandomNumber(1, Porcentaje(.Stats.MaxSta, 5))
                 .Stats.MinSta = .Stats.MinSta + massta
                 If .Stats.MinSta > .Stats.MaxSta Then
@@ -1666,7 +1666,7 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en PasarSegundo. Err: " & Err.description & " - " & Err.Number & " - UserIndex: " & i)
+    Call LogError("Error en PasarSegundo. Err: " & Err.Description & " - " & Err.Number & " - UserIndex: " & i)
     Resume Next
 End Sub
  

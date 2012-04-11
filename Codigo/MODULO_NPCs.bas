@@ -226,13 +226,35 @@ On Error GoTo ErrHandler
                     
                     If RequiredNpcs <> 0 Then
                         For Counter = 1 To RequiredNpcs
+                            ' Same npc?
                             If StagesList(StageIndex).RequiredNPC(Counter).NpcIndex = MiNPC.Numero Then
-                                If StagesList(StageIndex).RequiredNPC(Counter).Amount > .NPCsKilled(Counter) Then
-                                    .NPCsKilled(Counter) = .NPCsKilled(Counter) + 1
+                                ' Need to kill?
+                                If StagesList(StageIndex).RequiredNPC(Counter).Amount <> 0 Then
+                                    ' Any remaining?
+                                    If StagesList(StageIndex).RequiredNPC(Counter).Amount > .NPCsKilled(Counter) Then
+                                        ' Increment
+                                        .NPCsKilled(Counter) = .NPCsKilled(Counter) + 1
+                                        
+                                        ' Update client
+                                        Call WriteUpdateStageSlotProgress(UserIndex, CByte(QuestCounter), _
+                                            ieNpCs, .NPCsKilled(Counter), CByte(Counter))
+                                    End If
                                     
-                                    ' Update client
-                                    Call WriteUpdateStageSlotProgress(UserIndex, CByte(QuestCounter), _
-                                        ieNpCs, .NPCsKilled(Counter), CByte(Counter))
+                                ' Need to loot
+                                Else
+                                    Dim QuestObjIndex As Integer
+                                    QuestObjIndex = StagesList(StageIndex).RequiredNPC(Counter).DropQuestObjIndex
+                                    ' Drops something?
+                                    If QuestObjIndex <> 0 Then
+                                        
+                                        Dim iProb As Integer
+                                        iProb = RandomNumber(1, 100)
+                                        
+                                        If iProb <= StagesList(StageIndex).RequiredNPC(Counter).DropProbability Then
+                                            Call PutIntoQuestInv(UserIndex, QuestObjIndex, 1)
+                                            Call WriteConsoleMsg(UserIndex, "Has obtenido 1 " & ObjData(QuestObjIndex).Name & ".", FontTypeNames.FONTTYPE_INFO)
+                                        End If
+                                    End If
                                 End If
                             End If
                         Next Counter
