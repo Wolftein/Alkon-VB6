@@ -16482,8 +16482,13 @@ On Error GoTo ErrHandler
         Call .WriteInteger(obData.MaxHIT)
         Call .WriteInteger(obData.MinHIT)
         If obData.Real = 2 Or obData.Caos = 2 Then
-            Call .WriteInteger(ObjData(ObjIndex).MaxDef * MOD_DEF_SEG_JERARQUIA)
-            Call .WriteInteger(ObjData(ObjIndex).MinDef * MOD_DEF_SEG_JERARQUIA)
+            If UserList(UserIndex).Invent.ArmourEqpObjIndex <> 0 Then
+                Call .WriteInteger(ObjData(UserList(UserIndex).Invent.ArmourEqpObjIndex).MaxDef * MOD_DEF_SEG_JERARQUIA)
+                Call .WriteInteger(ObjData(UserList(UserIndex).Invent.ArmourEqpObjIndex).MinDef * MOD_DEF_SEG_JERARQUIA)
+            Else
+                Call .WriteInteger(obData.MaxDef)
+                Call .WriteInteger(obData.MinDef)
+            End If
         Else
             Call .WriteInteger(obData.MaxDef)
             Call .WriteInteger(obData.MinDef)
