@@ -11,6 +11,10 @@ DefAltaArmyAlto=679
 DefAltaArmyBajo=682
 DefAltaCaosAlto=634
 DefAltaCaosBajo=686
+DefMaxArmyAlto=679
+DefMaxArmyBajo=682
+DefMaxCaosAlto=634
+DefMaxCaosBajo=686
 
 [CLASE2] ' Clerigo
 DefMinArmyAlto=675
@@ -24,7 +28,11 @@ DefMedCaosBajo=1041
 DefAltaArmyAlto=680
 DefAltaArmyBajo=1040 
 DefAltaCaosAlto=684
-DefAltaCaosBajo=1042 
+DefAltaCaosBajo=1042
+DefMaxArmyAlto=691
+DefMaxArmyBajo=694
+DefMaxCaosAlto=701
+DefMaxCaosBajo=695 
 
 [CLASE3] ' Guerrero
 DefMinArmyAlto=675
@@ -39,6 +47,10 @@ DefAltaArmyAlto=629
 DefAltaArmyBajo=681
 DefAltaCaosAlto=683
 DefAltaCaosBajo=685
+DefMaxArmyAlto=691
+DefMaxArmyBajo=694
+DefMaxCaosAlto=701
+DefMaxCaosBajo=695 
 
 [CLASE4] ' Asesino
 DefMinArmyAlto=675
@@ -53,6 +65,10 @@ DefAltaArmyAlto=629
 DefAltaArmyBajo=681
 DefAltaCaosAlto=683
 DefAltaCaosBajo=685
+DefMaxArmyAlto=687
+DefMaxArmyBajo=688
+DefMaxCaosAlto=689
+DefMaxCaosBajo=690 
 
 [CLASE5] ' Ladron
 DefMinArmyAlto=675
@@ -67,6 +83,10 @@ DefAltaArmyAlto=629
 DefAltaArmyBajo=681
 DefAltaCaosAlto=683
 DefAltaCaosBajo=685
+DefMaxArmyAlto=687
+DefMaxArmyBajo=688
+DefMaxCaosAlto=689
+DefMaxCaosBajo=690 
 
 [CLASE6] ' Bardo
 DefMinArmyAlto=675
@@ -81,6 +101,10 @@ DefAltaArmyAlto=680
 DefAltaArmyBajo=1040 
 DefAltaCaosAlto=684
 DefAltaCaosBajo=1042 
+DefMaxArmyAlto=687
+DefMaxArmyBajo=688
+DefMaxCaosAlto=689
+DefMaxCaosBajo=690 
 
 [CLASE7] ' Druida
 DefMinArmyAlto=675
@@ -95,6 +119,10 @@ DefAltaArmyAlto=680
 DefAltaArmyBajo=1040 
 DefAltaCaosAlto=684
 DefAltaCaosBajo=1042 
+DefMaxArmyAlto=687
+DefMaxArmyBajo=688
+DefMaxCaosAlto=689
+DefMaxCaosBajo=690 
 
 [CLASE8] ' Bandido
 DefMinArmyAlto=675
@@ -109,6 +137,10 @@ DefAltaArmyAlto=629
 DefAltaArmyBajo=681
 DefAltaCaosAlto=683
 DefAltaCaosBajo=685
+DefMaxArmyAlto=691
+DefMaxArmyBajo=694
+DefMaxCaosAlto=701
+DefMaxCaosBajo=695  
 
 [CLASE9] ' Paladin 
 DefMinArmyAlto=675
@@ -123,6 +155,10 @@ DefAltaArmyAlto=629
 DefAltaArmyBajo=681
 DefAltaCaosAlto=683
 DefAltaCaosBajo=685
+DefMaxArmyAlto=691
+DefMaxArmyBajo=694
+DefMaxCaosAlto=701
+DefMaxCaosBajo=695 
 
 [CLASE10] ' Cazador
 DefMinArmyAlto=675
@@ -137,6 +173,10 @@ DefAltaArmyAlto=629
 DefAltaArmyBajo=681
 DefAltaCaosAlto=683
 DefAltaCaosBajo=685
+DefMaxArmyAlto=687
+DefMaxArmyBajo=688
+DefMaxCaosAlto=689
+DefMaxCaosBajo=690  
 
 [CLASE11] ' Trabajador
 DefMinArmyAlto=675
@@ -151,6 +191,10 @@ DefAltaArmyAlto=629
 DefAltaArmyBajo=681
 DefAltaCaosAlto=683
 DefAltaCaosBajo=685
+DefMaxArmyAlto=687
+DefMaxArmyBajo=688
+DefMaxCaosAlto=689
+DefMaxCaosBajo=690  
 
 [CLASE12] ' Pirata
 DefMinArmyAlto=675
@@ -165,3 +209,7 @@ DefAltaArmyAlto=629
 DefAltaArmyBajo=681
 DefAltaCaosAlto=683
 DefAltaCaosBajo=685
+DefMaxArmyAlto=687
+DefMaxArmyBajo=688
+DefMaxCaosAlto=689
+DefMaxCaosBajo=690 

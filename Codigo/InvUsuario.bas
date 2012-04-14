@@ -650,8 +650,8 @@ On Error GoTo ErrHandler
                     End With
                     
                     'Cambiamos el body si tiene una armadura faccionaria de defensa alta, sino no pasa nada
-                    If .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Armada(eTipoDefArmors.ieAlta) Or _
-                       .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieAlta) Then
+                    If .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Armada(eTipoDefArmors.ieMax) Or _
+                       .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieMax) Then
                         
                         If .flags.Mimetizado = 1 Then
                             .OrigChar.body = ObjData(.Invent.ArmourEqpObjIndex).Ropaje
@@ -974,8 +974,8 @@ On Error GoTo ErrHandler
                         If .flags.Mimetizado = 1 Then
                             .OrigChar.body = Obj.Ropaje
                         Else
-                            If .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Armada(eTipoDefArmors.ieAlta) Or _
-                               .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieAlta) Then
+                            If .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Armada(eTipoDefArmors.ieMax) Or _
+                               .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieMax) Then
                                     .Char.body = Obj.Ropaje
                                     Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                             End If

@@ -434,7 +434,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    MsgBox "Error cargando hechizos.dat " & Err.Number & ": " & Err.description
+    MsgBox "Error cargando hechizos.dat " & Err.Number & ": " & Err.Description
  
 End Sub
 
@@ -501,7 +501,7 @@ Public Sub DoBackUp()
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\BackUps.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time
+    Print #nfile, Date & " " & Time
     Close #nfile
 End Sub
 
@@ -1068,7 +1068,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    MsgBox "error cargando objetos " & Err.Number & ": " & Err.description
+    MsgBox "error cargando objetos " & Err.Number & ": " & Err.Description
 
 
 End Sub
@@ -1411,7 +1411,7 @@ Sub CargarBackUp()
 
 man:
     MsgBox ("Error durante la carga de mapas, el mapa " & Map & " contiene errores")
-    Call LogError(Date & " " & Err.description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
+    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
  
 End Sub
 
@@ -1455,7 +1455,7 @@ Sub LoadMapData()
 
 man:
     MsgBox ("Error durante la carga de mapas, el mapa " & Map & " contiene errores")
-    Call LogError(Date & " " & Err.description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
+    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
 
 End Sub
 
@@ -1626,7 +1626,7 @@ On Error GoTo errh
 Exit Sub
 
 errh:
-    Call LogError("Error cargando mapa: " & Map & " - Pos: " & X & "," & Y & "." & Err.description)
+    Call LogError("Error cargando mapa: " & Map & " - Pos: " & X & "," & Y & "." & Err.Description)
 
     Set MapReader = Nothing
     Set InfReader = Nothing
@@ -1987,17 +1987,17 @@ With UserList(UserIndex)
     
     'First time around?
     If Manager.GetValue("INIT", "LastIP1") = vbNullString Then
-        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & time)
+        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & Time)
     'Is it a different ip from last time?
     ElseIf .ip <> Left$(Manager.GetValue("INIT", "LastIP1"), InStr(1, Manager.GetValue("INIT", "LastIP1"), " ") - 1) Then
         Dim i As Integer
         For i = 5 To 2 Step -1
             Call Manager.ChangeValue("INIT", "LastIP" & i, Manager.GetValue("INIT", "LastIP" & CStr(i - 1)))
         Next i
-        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & time)
+        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & Time)
     'Same ip, just update the date
     Else
-        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & time)
+        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & Time)
     End If
     
     
@@ -2568,6 +2568,32 @@ Public Sub LoadArmadurasFaccion()
         ArmadurasFaccion(ClassIndex, eRaza.Enano).Caos(eTipoDefArmors.ieAlta) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Gnomo).Caos(eTipoDefArmors.ieAlta) = ArmaduraIndex
     
+        ' Defensa máxima para armadas altos
+        ArmaduraIndex = val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMaxArmyAlto"))
+        
+        ArmadurasFaccion(ClassIndex, eRaza.Drow).Armada(eTipoDefArmors.ieMax) = ArmaduraIndex
+        ArmadurasFaccion(ClassIndex, eRaza.Elfo).Armada(eTipoDefArmors.ieMax) = ArmaduraIndex
+        ArmadurasFaccion(ClassIndex, eRaza.Humano).Armada(eTipoDefArmors.ieMax) = ArmaduraIndex
+        
+        ' Defensa máxima para armadas bajos
+        ArmaduraIndex = val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMaxArmyBajo"))
+        
+        ArmadurasFaccion(ClassIndex, eRaza.Enano).Armada(eTipoDefArmors.ieMax) = ArmaduraIndex
+        ArmadurasFaccion(ClassIndex, eRaza.Gnomo).Armada(eTipoDefArmors.ieMax) = ArmaduraIndex
+        
+        ' Defensa máxima para caos altos
+        ArmaduraIndex = val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMaxCaosAlto"))
+        
+        ArmadurasFaccion(ClassIndex, eRaza.Drow).Caos(eTipoDefArmors.ieMax) = ArmaduraIndex
+        ArmadurasFaccion(ClassIndex, eRaza.Elfo).Caos(eTipoDefArmors.ieMax) = ArmaduraIndex
+        ArmadurasFaccion(ClassIndex, eRaza.Humano).Caos(eTipoDefArmors.ieMax) = ArmaduraIndex
+        
+        ' Defensa máxima para caos bajos
+        ArmaduraIndex = val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMaxCaosBajo"))
+        
+        ArmadurasFaccion(ClassIndex, eRaza.Enano).Caos(eTipoDefArmors.ieMax) = ArmaduraIndex
+        ArmadurasFaccion(ClassIndex, eRaza.Gnomo).Caos(eTipoDefArmors.ieMax) = ArmaduraIndex
+
     Next ClassIndex
     
 End Sub

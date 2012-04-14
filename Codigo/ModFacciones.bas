@@ -58,12 +58,13 @@ Public TunicaEgregiaEnano As Integer
 Public SacerdoteDemoniaco As Integer
 
 Public Const NUM_RANGOS_FACCION As Integer = 15
-Private Const NUM_DEF_FACCION_ARMOURS As Byte = 3
+Private Const NUM_DEF_FACCION_ARMOURS As Byte = 4
 
 Public Enum eTipoDefArmors
     ieBaja
     ieMedia
     ieAlta
+    ieMax
 End Enum
 
 Public Type tFaccionArmaduras
@@ -267,7 +268,7 @@ With UserList(UserIndex)
     
     If .flags.Navegando Then Call RefreshCharStatus(UserIndex, False)  'Actualizamos la barca si esta navegando (NicoNZ)
     
-    Call LogEjercitoReal(.name & " ingresó el " & Date & " cuando era nivel " & .Stats.ELV)
+    Call LogEjercitoReal(.Name & " ingresó el " & Date & " cuando era nivel " & .Stats.ELV)
 End With
 
 End Sub
@@ -617,7 +618,7 @@ With UserList(UserIndex)
     
     If .flags.Navegando Then Call RefreshCharStatus(UserIndex, False)  'Actualizamos la barca si esta navegando (NicoNZ)
 
-    Call LogEjercitoCaos(.name & " ingresó el " & Date & " cuando era nivel " & .Stats.ELV)
+    Call LogEjercitoCaos(.Name & " ingresó el " & Date & " cuando era nivel " & .Stats.ELV)
 End With
 
 End Sub
