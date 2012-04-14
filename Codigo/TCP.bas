@@ -127,6 +127,7 @@ Function AsciiValidos(ByVal cad As String, ByVal cEspec As Boolean) As Boolean
     
     
     For i = 1 To Len(cad)
+        AsciiValidos = False
         car = Asc(mid$(cad, i, 1))
         
         If ((car >= 97 And car <= 122)) Or (car = 32) Then
@@ -139,6 +140,7 @@ Function AsciiValidos(ByVal cad As String, ByVal cEspec As Boolean) As Boolean
                         Exit For
                     End If
                 Next j
+                If AsciiValidos = False Then Exit Function
             End If
         End If
     Next i

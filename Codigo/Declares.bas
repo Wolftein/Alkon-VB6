@@ -2123,4 +2123,4 @@ Public AnimHogar(1 To 4) As Integer
 Public AnimHogarNavegando(1 To 4) As Integer
 
 'Caracteres
-Public Const car_Especiales = "áàäâÁÀÄÂéèëêÉÈËÊíìïîÍÌÏÎóòöôÓÒÖÔúùüûÚÙÜÛñÑ.,;!¿?()-_"
+Public Const car_Especiales = "áàäâÁÀÄÂéèëêÉÈËÊíìïîÍÌÏÎóòöôÓÒÖÔúùüûÚÙÜÛñÑ.,:;()¡!¿?-_"
