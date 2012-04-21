@@ -353,8 +353,10 @@ Public Sub FinishQuest(ByVal UserIndex As Integer, ByVal QuestSlot As Byte)
         End If
     End With
     
-    ' Se agrega como hecha
-    Call AddDoneQuest(UserIndex, QuestIndex)
+    ' Se agrega como hecha si no es repetible
+    If QuestList(QuestIndex).Repeatable = 0 Then
+        Call AddDoneQuest(UserIndex, QuestIndex)
+    End If
     
     ' Limpia slot
     Call CleanQuestSlot(UserIndex, QuestSlot, True, True)
@@ -785,7 +787,8 @@ Public Sub LoadQuestStats(ByVal UserIndex As Integer, ByRef UserFile As clsIniMa
         If NumQuestsDone <> 0 Then
             ReDim .QuestsDone(1 To NumQuestsDone)
             For QuestCounter = 1 To NumQuestsDone
-                .QuestsDone(QuestCounter) = val(ReadField(QuestCounter + 1, tmpStr, 45))
+                tmpStr = UserFile.GetValue("QUESTS", "QuestDone" & QuestCounter)
+                .QuestsDone(QuestCounter) = tmpStr
             Next QuestCounter
         End If
         
@@ -813,6 +816,7 @@ Public Sub SaveQuestStats(ByVal UserIndex As Integer, ByRef Manager As clsIniMan
 '09/01/2011: ZaMa - Now saves quest inventory.
 '25/01/2011: ZaMa - Change dat format saving and now saves frags.
 '25/01/2011: ZaMa - Now saves quest/stage elapsed time.
+'21/04/2012: Lex - Se graba quest finalizada en charfile si no es repetible
 '***************************************************
 
     Dim QuestCounter As Long
@@ -873,13 +877,17 @@ Public Sub SaveQuestStats(ByVal UserIndex As Integer, ByRef Manager As clsIniMan
         tmpStr = .NumQuestsDone
         
         If .NumQuestsDone Then
+            Call Manager.ChangeValue("QUESTS", "QuestsDone", tmpStr)
             For QuestCounter = 1 To .NumQuestsDone
-                tmpStr = tmpStr & "-" & .QuestsDone(QuestCounter)
+                ' Se graba si no es repetible
+                tmpStr = .QuestsDone(QuestCounter)
+                If QuestList(tmpStr).Repeatable = 0 Then
+                    Call Manager.ChangeValue("QUESTS", "QuestDone" & QuestCounter, tmpStr)
+                End If
             Next QuestCounter
         End If
         
-        Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter, tmpStr)
-        
+                
         ' Save Quest Inventory
         For Counter = 1 To MAX_QUEST_INVENTORY_SLOTS
             tmpStr = .QuestInvent(Counter).ObjIndex & "-" & .QuestInvent(Counter).Amount
