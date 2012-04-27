@@ -65,6 +65,7 @@ Public Function FinishStage(ByVal UserIndex As Integer, ByVal StageIndex As Inte
 '20/01/2011: ZaMa - Now quest items are taken and put into quest invent, and normal ones into user inv.
 '20/01/2011: ZaMa - Now checks available space in both inventories.
 '25/01/2011: ZaMa - Added frags validations.
+'26/04/2012: Lex - Si está muerto no puede finalizar el stage.
 '***************************************************
 
     Dim Counter As Long
@@ -73,6 +74,11 @@ Public Function FinishStage(ByVal UserIndex As Integer, ByVal StageIndex As Inte
     Dim RequiredOBJs As Byte
     
     NpcIndex = UserList(UserIndex).flags.TargetNPC
+    
+    If UserList(UserIndex).flags.Muerto = 1 Then
+        Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
+        Exit Function
+    End If
     
     With StagesList(StageIndex)
         'Comprobamos que tenga los objetos.
@@ -247,12 +253,18 @@ Public Sub FinishQuest(ByVal UserIndex As Integer, ByVal QuestSlot As Byte)
 'Finaliza la quest, entrega recompensas y limpia el slot.
 '20/11/2011: ZaMa - Now quest items are taken and put into quest invent, and normal ones into user inv.
 '20/11/2011: ZaMa - Now checks available space in both inventories.
+'26/04/2012: Lex - Si está muerto no puede finalizar la quest.
 '***************************************************
 
     Dim Counter As Long
     Dim NpcIndex As Integer
     Dim QuestIndex As Integer
     Dim ObjIndex As Integer
+    
+    If UserList(UserIndex).flags.Muerto = 1 Then
+        Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
     
     NpcIndex = UserList(UserIndex).flags.TargetNPC
     QuestIndex = UserList(UserIndex).QuestStats.Quests(QuestSlot).QuestIndex
