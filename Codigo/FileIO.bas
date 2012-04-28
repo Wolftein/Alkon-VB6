@@ -332,7 +332,7 @@ On Error GoTo ErrHandler
     ReDim Hechizos(1 To NumeroHechizos) As tHechizo
     
     frmCargando.cargar.min = 0
-    frmCargando.cargar.max = NumeroHechizos
+    frmCargando.cargar.Max = NumeroHechizos
     frmCargando.cargar.value = 0
     
     'Llena la lista
@@ -833,7 +833,7 @@ On Error GoTo ErrHandler
     NumObjDatas = val(Leer.GetValue("INIT", "NumObjs"))
     
     frmCargando.cargar.min = 0
-    frmCargando.cargar.max = NumObjDatas
+    frmCargando.cargar.Max = NumObjDatas
     frmCargando.cargar.value = 0
     
     
@@ -1381,7 +1381,7 @@ Sub CargarBackUp()
         Call InitAreas
         
         frmCargando.cargar.min = 0
-        frmCargando.cargar.max = NumMaps
+        frmCargando.cargar.Max = NumMaps
         frmCargando.cargar.value = 0
         
         MapPath = GetVar(DatPath & "Map.dat", "INIT", "MapPath")
@@ -1433,7 +1433,7 @@ Sub LoadMapData()
         Call InitAreas
         
         frmCargando.cargar.min = 0
-        frmCargando.cargar.max = NumMaps
+        frmCargando.cargar.Max = NumMaps
         frmCargando.cargar.value = 0
         
         MapPath = GetVar(DatPath & "Map.dat", "INIT", "MapPath")
@@ -1973,6 +1973,8 @@ With UserList(UserIndex)
     Call Manager.ChangeValue("INIT", "Escudo", CStr(.Char.ShieldAnim))
     Call Manager.ChangeValue("INIT", "Casco", CStr(.Char.CascoAnim))
     
+    Call SaveQuestStats(UserIndex, Manager)
+    
 #If ConUpTime Then
     
     If SaveTimeOnline Then
@@ -2090,8 +2092,6 @@ With UserList(UserIndex)
         cad = .Stats.UserHechizos(LoopC)
         Call Manager.ChangeValue("HECHIZOS", "H" & LoopC, cad)
     Next
-    
-    Call SaveQuestStats(UserIndex, Manager)
     
     Dim NroMascotas As Long
     NroMascotas = .NroMascotas

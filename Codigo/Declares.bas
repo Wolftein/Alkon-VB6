@@ -1021,6 +1021,8 @@ Public Type tUserQuest
     
     StageTimeLimit As Long
     QuestTimeLimit As Long
+    
+    AceptedQuestTime As Date
 End Type
 
 Public Type tQuestStats

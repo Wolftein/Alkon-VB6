@@ -80,7 +80,12 @@ Public Function FinishStage(ByVal UserIndex As Integer, ByVal StageIndex As Inte
         Exit Function
     End If
     
+    'Comprueba que no se haya pasado del tiempo límite
+    Call AddQuestTime(UserIndex, QuestSlot)
+    If UserList(UserIndex).QuestStats.Quests(QuestSlot).QuestIndex = 0 Then Exit Function
+        
     With StagesList(StageIndex)
+        
         'Comprobamos que tenga los objetos.
         RequiredOBJs = .RequiredOBJs
         If RequiredOBJs <> 0 Then
@@ -266,9 +271,13 @@ Public Sub FinishQuest(ByVal UserIndex As Integer, ByVal QuestSlot As Byte)
         Exit Sub
     End If
     
+    'Comprueba que no se haya pasado del tiempo límite
+    Call AddQuestTime(UserIndex, QuestSlot)
+    If UserList(UserIndex).QuestStats.Quests(QuestSlot).QuestIndex Then Exit Sub
+    
     NpcIndex = UserList(UserIndex).flags.TargetNPC
     QuestIndex = UserList(UserIndex).QuestStats.Quests(QuestSlot).QuestIndex
-    
+        
     With QuestList(QuestIndex).Rewards
         
         'Check available space (in both inventories).
@@ -834,7 +843,8 @@ Public Sub SaveQuestStats(ByVal UserIndex As Integer, ByRef Manager As clsIniMan
     Dim QuestCounter As Long
     Dim Counter As Long
     Dim tmpStr As String
-
+    Dim QuestEnd As Boolean
+    
     'Se escriben las quests con el formato: "<QuestIndex>-<CurrentStage>-<NPCsKilled>"
     For QuestCounter = 1 To MAX_USER_QUESTS
         With UserList(UserIndex).QuestStats.Quests(QuestCounter)
@@ -869,13 +879,19 @@ Public Sub SaveQuestStats(ByVal UserIndex As Integer, ByRef Manager As clsIniMan
                     ' Chaos
                     Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter & "CAOS", CStr(.NumChaos))
                 End With
-                
-                ' Save Time
-                Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter & "STIME", CStr(.StageTime))
-                Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter & "QTIME", CStr(.QuestTime))
-                ' Save this in order to avoid dat changes
-                Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter & "SLIMTIME", CStr(.StageTimeLimit))
-                Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter & "QLIMTIME", CStr(.QuestTimeLimit))
+                               
+                ' Save Time if has quest or stage time limit
+                If .QuestTimeLimit <> 0 Or .StageTimeLimit <> 0 Then
+                    'Se actualiza el tiempo transcurrido en las quests con tiempo límite
+                    Call AddQuestTime(UserIndex, QuestCounter)
+                    If QuestEnd Then Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter, "0")
+                    
+                    Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter & "STIME", CStr(.StageTime))
+                    Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter & "QTIME", CStr(.QuestTime))
+                    ' Save this in order to avoid dat changes
+                    Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter & "SLIMTIME", CStr(.StageTimeLimit))
+                    Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter & "QLIMTIME", CStr(.QuestTimeLimit))
+                End If
             Else
                 ' Empty slot
                 Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter, tmpStr)
@@ -931,6 +947,10 @@ Public Sub LoadStageInfo(ByVal UserIndex As Integer, ByVal QuestSlot As Byte, By
             UserList(UserIndex).flags.CountQuestTime = True
         End If
         
+        UserList(UserIndex).QuestStats.Quests(QuestSlot).StageTimeLimit = .TimeLimit
+        
+        UserList(UserIndex).QuestStats.Quests(QuestSlot).StageTime = 0
+                
         ' Send client stage requirements
         Call WriteChangeQuestStageInfo(UserIndex, QuestSlot, StageIndex)
     End With
@@ -1450,48 +1470,52 @@ Public Function HasQuestTimeLimit(ByVal UserIndex As Integer) As Boolean
     
 End Function
 
-Public Sub AddQuestTime(ByVal UserIndex As Integer, ByVal ElapsedTime As Long)
+Public Sub AddQuestTime(ByVal UserIndex As Integer, ByVal QuestIndex As Long)
 '**************************************************************
 'Author: ZaMa
 'Last Modify Date: 20/01/2011
 'Adds elapsed time to every quest or stage which needs it. Besides, checks for quest timeout.
+'28/04/2012: Lex - Modificaciones para conteo de tiempo
 '**************************************************************
     
-    Dim QuestSlot As Long
     Dim QuestEnd As Boolean
+    Dim TempDate As Date
+    Dim ElapsedTime As Long
     
-    With UserList(UserIndex).QuestStats
-        For QuestSlot = 1 To MAX_USER_QUESTS
-            With .Quests(QuestSlot)
-                ' Adds and check quest time
-                If .QuestTimeLimit <> 0 Then
-                    .QuestTime = .QuestTime + ElapsedTime
+    With UserList(UserIndex).QuestStats.Quests(QuestIndex)
+    
+        'Si la aceptó la quest o pasó de stage en la logueada actual cuenta desde ese momento
+        If .StageTime = 0 Or .QuestTime = 0 Then
+            TempDate = Now - .AceptedQuestTime
+        'Sino cuenta desde que logueó
+        Else
+            TempDate = Now - UserList(UserIndex).LogOnTime
+        End If
+        ElapsedTime = (Abs(Day(TempDate) - 30) * 24 * 3600) + Hour(TempDate) * 3600 + Minute(TempDate) * 60 + Second(TempDate)
+    
+        ' Adds and check quest time
+        .QuestTime = .QuestTime + ElapsedTime
                     
-                    If .QuestTime > .QuestTimeLimit Then QuestEnd = True
-                End If
+        If .QuestTime > .QuestTimeLimit Then QuestEnd = True
                 
-                ' If the quest didn't end, check for stage time.
-                If Not QuestEnd And .StageTimeLimit <> 0 Then
-                    .StageTime = .StageTime + ElapsedTime
+        ' If the quest didn't end, check for stage time.
+        If Not QuestEnd And .StageTimeLimit <> 0 Then
+            .StageTime = .StageTime + ElapsedTime
                      
-                    If .StageTime > .StageTimeLimit Then QuestEnd = True
-                End If
+            If .StageTime > .StageTimeLimit Then QuestEnd = True
+        End If
                 
-                ' Quest Timeout?
-                If QuestEnd Then
-                    Call WriteConsoleMsg(UserIndex, "¡¡¡Has fallado la misión " & _
-                        QuestList(.QuestIndex).Nombre & ", el tiempo se agotó!!!", FontTypeNames.FONTTYPE_SERVER)
+        ' Quest Timeout?
+        If QuestEnd Then
+            Call WriteConsoleMsg(UserIndex, "¡¡¡Has fallado la misión " & _
+                 QuestList(.QuestIndex).Nombre & ", el tiempo se agotó!!!", FontTypeNames.FONTTYPE_SERVER)
                     'Remove quest.
-                    Call CleanQuestSlot(UserIndex, QuestSlot, True, True)
+            Call CleanQuestSlot(UserIndex, QuestIndex, True, True)
                     
-                    ' Check if other timed quest still remains active
-                    UserList(UserIndex).flags.CountQuestTime = HasQuestTimeLimit(UserIndex)
-                End If
+            ' Check if other timed quest still remains active
+            UserList(UserIndex).flags.CountQuestTime = HasQuestTimeLimit(UserIndex)
+        End If
                 
-                ' Reset flag
-                QuestEnd = False
-            End With
-        Next QuestSlot
     End With
 End Sub
 
@@ -1503,21 +1527,20 @@ Public Sub CheckStageProgress(ByVal UserIndex As Integer, ByVal QuestSlot As Byt
 '**************************************************************
     
     With UserList(UserIndex)
-        Dim QuestIdnex As Integer
-        QuestIdnex = .QuestStats.Quests(QuestSlot).QuestIndex
-                
+        Dim QuestIndex As Integer
+        QuestIndex = .QuestStats.Quests(QuestSlot).QuestIndex
                 
         Dim CurrentStage As Byte
         CurrentStage = .QuestStats.Quests(QuestSlot).CurrentStage
     
         ' Completo las etapas pero no pudo recibir la recompensa de la quest antes
-        If CurrentStage > QuestList(QuestIdnex).NumStages Then
+        If CurrentStage > QuestList(QuestIndex).NumStages Then
             Call FinishQuest(UserIndex, QuestSlot)
         
         ' Check if stage is finished
         Else
             Dim StageIndex As Integer
-            StageIndex = QuestList(QuestIdnex).Stages(CurrentStage)
+            StageIndex = QuestList(QuestIndex).Stages(CurrentStage)
             
             Dim sMotive As String
             
@@ -1527,10 +1550,9 @@ Public Sub CheckStageProgress(ByVal UserIndex As Integer, ByVal QuestSlot As Byt
                 .QuestStats.Quests(QuestSlot).CurrentStage = CurrentStage
                 
                 ' Hay una siguiente etapa?
-                If QuestList(QuestIdnex).NumStages >= CurrentStage Then
-                     
-                     StageIndex = QuestList(QuestIdnex).Stages(CurrentStage)
-                     Call LoadStageInfo(UserIndex, QuestSlot, StageIndex)
+                If QuestList(QuestIndex).NumStages >= CurrentStage Then
+                    StageIndex = QuestList(QuestIndex).Stages(CurrentStage)
+                    Call LoadStageInfo(UserIndex, QuestSlot, StageIndex)
                 ' Finalizo la quest
                 Else
                     Call FinishQuest(UserIndex, QuestSlot)

@@ -15015,7 +15015,10 @@ Public Sub HandleQuestAccept(ByVal UserIndex As Integer)
             
             ' Time
             QuestTimeLimit = QuestList(QuestIndex).Time
-            If QuestTimeLimit <> 0 Then .QuestTimeLimit = QuestTimeLimit
+            If QuestTimeLimit <> 0 Then
+                .QuestTimeLimit = QuestTimeLimit
+                .AceptedQuestTime = Now
+            End If
             
             Dim StageIndex As Integer
             StageIndex = QuestList(QuestIndex).Stages(1) ' Initial stage index
