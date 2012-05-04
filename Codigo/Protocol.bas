@@ -16484,6 +16484,7 @@ On Error GoTo ErrHandler
         Call .WriteByte(obData.OBJType)
         Call .WriteInteger(obData.MaxHIT)
         Call .WriteInteger(obData.MinHIT)
+        
         If obData.Real = 2 Or obData.Caos = 2 Then
             If UserList(UserIndex).Invent.ArmourEqpObjIndex <> 0 Then
                 Call .WriteInteger(ObjData(UserList(UserIndex).Invent.ArmourEqpObjIndex).MaxDef * MOD_DEF_SEG_JERARQUIA)
@@ -16496,6 +16497,7 @@ On Error GoTo ErrHandler
             Call .WriteInteger(obData.MaxDef)
             Call .WriteInteger(obData.MinDef)
         End If
+        
         Call .WriteSingle(SalePrice(ObjIndex))
     End With
 Exit Sub
@@ -16527,38 +16529,22 @@ End Sub
 ' @param    slot Inventory slot which needs to be updated.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteChangeBankSlot(ByVal UserIndex As Integer, ByVal Slot As Byte)
+Public Sub WriteChangeBankSlot(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal ObjIndex As Integer, _
+    ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 12/03/09
 'Writes the "ChangeBankSlot" message to the given user's outgoing data buffer
 '12/03/09: Budi - Ahora se envia MaxDef y MinDef en lugar de sólo Def
+'03/05/2012: ZaMa - Optimizo el tamaño del paquete (los datos los saca del cliente).
 '***************************************************
 On Error GoTo ErrHandler
+
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.ChangeBankSlot)
         Call .WriteByte(Slot)
-        
-        Dim ObjIndex As Integer
-        Dim obData As ObjData
-        
-        ObjIndex = UserList(UserIndex).BancoInvent.Object(Slot).ObjIndex
-        
         Call .WriteInteger(ObjIndex)
-        
-        If ObjIndex > 0 Then
-            obData = ObjData(ObjIndex)
-        End If
-        
-        Call .WriteASCIIString(obData.Name)
-        Call .WriteInteger(UserList(UserIndex).BancoInvent.Object(Slot).Amount)
-        Call .WriteInteger(obData.GrhIndex)
-        Call .WriteByte(obData.OBJType)
-        Call .WriteInteger(obData.MaxHIT)
-        Call .WriteInteger(obData.MinHIT)
-        Call .WriteInteger(obData.MaxDef)
-        Call .WriteInteger(obData.MinDef)
-        Call .WriteLong(obData.Valor)
+        Call .WriteInteger(Amount)
     End With
 Exit Sub
 
@@ -16970,34 +16956,24 @@ End Sub
 ' @param    price       The value the NPC asks for the object.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteChangeNPCInventorySlot(ByVal UserIndex As Integer, ByVal Slot As Byte, ByRef Obj As Obj, ByVal price As Single)
+Public Sub WriteChangeNPCInventorySlot(ByVal UserIndex As Integer, ByVal Slot As Byte, _
+    ByVal Amount As Integer, ByVal Price As Single, ByVal ObjIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 12/03/09
+'Last Modification: 03/05/2012
 'Last Modified by: Budi
 'Writes the "ChangeNPCInventorySlot" message to the given user's outgoing data buffer
 '12/03/09: Budi - Ahora se envia MaxDef y MinDef en lugar de sólo Def
+'03/05/2012: ZaMa - Aliviano el paquete y envío menos info (lo demas lo saca desde el cliente).
 '***************************************************
 On Error GoTo ErrHandler
-    Dim ObjInfo As ObjData
-    
-    If Obj.ObjIndex >= LBound(ObjData()) And Obj.ObjIndex <= UBound(ObjData()) Then
-        ObjInfo = ObjData(Obj.ObjIndex)
-    End If
     
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.ChangeNPCInventorySlot)
         Call .WriteByte(Slot)
-        Call .WriteASCIIString(ObjInfo.Name)
-        Call .WriteInteger(Obj.Amount)
-        Call .WriteSingle(price)
-        Call .WriteInteger(ObjInfo.GrhIndex)
-        Call .WriteInteger(Obj.ObjIndex)
-        Call .WriteByte(ObjInfo.OBJType)
-        Call .WriteInteger(ObjInfo.MaxHIT)
-        Call .WriteInteger(ObjInfo.MinHIT)
-        Call .WriteInteger(ObjInfo.MaxDef)
-        Call .WriteInteger(ObjInfo.MinDef)
+        Call .WriteInteger(Amount)
+        Call .WriteSingle(Price)
+        Call .WriteInteger(ObjIndex)
     End With
 Exit Sub
 

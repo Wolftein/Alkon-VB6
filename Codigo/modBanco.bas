@@ -43,19 +43,6 @@ ErrHandler:
 
 End Sub
 
-Sub SendBanObj(UserIndex As Integer, Slot As Byte, Object As UserOBJ)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-UserList(UserIndex).BancoInvent.Object(Slot) = Object
-
-Call WriteChangeBankSlot(UserIndex, Slot)
-
-End Sub
-
 Sub UpdateBanUserInv(ByVal UpdateAll As Boolean, ByVal UserIndex As Integer, ByVal Slot As Byte)
 '***************************************************
 'Author: Unknown
@@ -63,30 +50,33 @@ Sub UpdateBanUserInv(ByVal UpdateAll As Boolean, ByVal UserIndex As Integer, ByV
 '
 '***************************************************
 
-Dim NullObj As UserOBJ
-Dim LoopC As Byte
-
-With UserList(UserIndex)
-    'Actualiza un solo slot
-    If Not UpdateAll Then
-        'Actualiza el inventario
-        If .BancoInvent.Object(Slot).ObjIndex > 0 Then
-            Call SendBanObj(UserIndex, Slot, .BancoInvent.Object(Slot))
-        Else
-            Call SendBanObj(UserIndex, Slot, NullObj)
-        End If
-    Else
-    'Actualiza todos los slots
-        For LoopC = 1 To MAX_BANCOINVENTORY_SLOTS
+    Dim LoopC As Long
+    Dim ObjIndex As Integer
+    Dim Amount As Integer
+    
+    With UserList(UserIndex)
+        'Actualiza un solo slot
+        If Not UpdateAll Then
             'Actualiza el inventario
-            If .BancoInvent.Object(LoopC).ObjIndex > 0 Then
-                Call SendBanObj(UserIndex, LoopC, .BancoInvent.Object(LoopC))
-            Else
-                Call SendBanObj(UserIndex, LoopC, NullObj)
+            ObjIndex = .BancoInvent.Object(Slot).ObjIndex
+            If ObjIndex > 0 Then
+                Amount = .BancoInvent.Object(Slot).Amount
             End If
-        Next LoopC
-    End If
-End With
+            Call WriteChangeBankSlot(UserIndex, Slot, ObjIndex, Amount)
+        Else
+            ' Limpio todos en el cliente
+            Call WriteChangeBankSlot(UserIndex, 0, 0, 0)
+            
+            'Actualiza todos los slots
+            For LoopC = 1 To MAX_BANCOINVENTORY_SLOTS
+                
+                ObjIndex = .BancoInvent.Object(LoopC).ObjIndex
+                If ObjIndex > 0 Then
+                    Call WriteChangeBankSlot(UserIndex, CByte(LoopC), ObjIndex, .BancoInvent.Object(LoopC).Amount)
+                End If
+            Next LoopC
+        End If
+    End With
 
 End Sub
 

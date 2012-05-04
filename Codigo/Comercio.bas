@@ -255,27 +255,33 @@ End Function
 Private Sub EnviarNpcInv(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '*************************************************
 'Author: Nacho (Integer)
-'Last Modified: 06/14/08
-'Last Modified By: Nicolás Ezequiel Bouhid (NicoNZ)
+'Last Modified: 03/05/2012
+'Last Modified By: ZaMa
+'03/05/2012: ZaMa - Solo envío los slots con items
 '*************************************************
-    Dim Slot As Byte
-    Dim val As Single
+
+    Dim Slot As Long
+    Dim Price As Single
+    Dim ObjIndex As Integer
+    
+    ' Reset
+    Call WriteChangeNPCInventorySlot(UserIndex, 0, 0, 0, 0)
+    
+    Dim siDescuento As Single
+    siDescuento = Descuento(UserIndex)
     
     For Slot = 1 To MAX_NORMAL_INVENTORY_SLOTS
-        If Npclist(NpcIndex).Invent.Object(Slot).ObjIndex > 0 Then
-            Dim thisObj As Obj
+        
+        ObjIndex = Npclist(NpcIndex).Invent.Object(Slot).ObjIndex
+        
+        If ObjIndex > 0 Then
+            Price = ObjData(ObjIndex).Valor / siDescuento
             
-            thisObj.ObjIndex = Npclist(NpcIndex).Invent.Object(Slot).ObjIndex
-            thisObj.Amount = Npclist(NpcIndex).Invent.Object(Slot).Amount
-            
-            val = (ObjData(thisObj.ObjIndex).Valor) / Descuento(UserIndex)
-            
-            Call WriteChangeNPCInventorySlot(UserIndex, Slot, thisObj, val)
-        Else
-            Dim DummyObj As Obj
-            Call WriteChangeNPCInventorySlot(UserIndex, Slot, DummyObj, 0)
+            Call WriteChangeNPCInventorySlot(UserIndex, CByte(Slot), Npclist(NpcIndex).Invent.Object(Slot).Amount, _
+                Price, ObjIndex)
         End If
     Next Slot
+    
 End Sub
 
 ''
