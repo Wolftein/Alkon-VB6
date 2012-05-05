@@ -6928,7 +6928,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "No puedes ver las penas de los administradores.", FontTypeNames.FONTTYPE_INFO)
             Else
                 If FileExist(CharPath & Name & ".chr", vbNormal) Then
-                    Count = val(GetVar(CharPath & Name & ".chr", "PENAS", "Cant"))
+                    Count = Val(GetVar(CharPath & Name & ".chr", "PENAS", "Cant"))
                     If Count = 0 Then
                         Call WriteConsoleMsg(UserIndex, "Sin prontuario..", FontTypeNames.FONTTYPE_INFO)
                     Else
@@ -7751,7 +7751,7 @@ On Error GoTo ErrHandler
             If Not FileExist(App.Path & "\guilds\" & guild & "-members.mem") Then
                 Call WriteConsoleMsg(UserIndex, "No existe el clan: " & guild, FontTypeNames.FONTTYPE_INFO)
             Else
-                memberCount = val(GetVar(App.Path & "\Guilds\" & guild & "-Members" & ".mem", "INIT", "NroMembers"))
+                memberCount = Val(GetVar(App.Path & "\Guilds\" & guild & "-Members" & ".mem", "INIT", "NroMembers"))
                 
                 For i = 1 To memberCount
                     UserName = GetVar(App.Path & "\Guilds\" & guild & "-Members" & ".mem", "Members", "Member" & i)
@@ -8884,7 +8884,7 @@ On Error GoTo ErrHandler
                         End If
                         
                         If FileExist(CharPath & UserName & ".chr", vbNormal) Then
-                            Count = val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
+                            Count = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                             Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", Count + 1)
                             Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason) & " " & Date & " " & Time)
                         End If
@@ -9006,7 +9006,7 @@ On Error GoTo ErrHandler
                     End If
                     
                     If FileExist(CharPath & UserName & ".chr", vbNormal) Then
-                        Count = val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
+                        Count = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                         Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", Count + 1)
                         Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": ADVERTENCIA por: " & LCase$(Reason) & " " & Date & " " & Time)
                         
@@ -9141,12 +9141,12 @@ On Error GoTo ErrHandler
                 
                 Select Case opcion
                     Case eEditOptions.eo_Gold
-                        If val(Arg1) <= MAX_ORO_EDIT Then
+                        If Val(Arg1) <= MAX_ORO_EDIT Then
                             If tUser <= 0 Then ' Esta offline?
-                                Call WriteVar(UserCharPath, "STATS", "GLD", val(Arg1))
+                                Call WriteVar(UserCharPath, "STATS", "GLD", Val(Arg1))
                                 Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                             Else ' Online
-                                UserList(tUser).Stats.GLD = val(Arg1)
+                                UserList(tUser).Stats.GLD = Val(Arg1)
                                 Call WriteUpdateGold(tUser)
                             End If
                         Else
@@ -9157,16 +9157,16 @@ On Error GoTo ErrHandler
                         CommandString = CommandString & "ORO "
                 
                     Case eEditOptions.eo_Experience
-                        If val(Arg1) > 20000000 Then
+                        If Val(Arg1) > 20000000 Then
                                 Arg1 = 20000000
                         End If
                         
                         If tUser <= 0 Then ' Offline
                             Var = GetVar(UserCharPath, "STATS", "EXP")
-                            Call WriteVar(UserCharPath, "STATS", "EXP", Var + val(Arg1))
+                            Call WriteVar(UserCharPath, "STATS", "EXP", Var + Val(Arg1))
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else ' Online
-                            UserList(tUser).Stats.Exp = UserList(tUser).Stats.Exp + val(Arg1)
+                            UserList(tUser).Stats.Exp = UserList(tUser).Stats.Exp + Val(Arg1)
                             Call CheckUserLevel(tUser)
                             Call WriteUpdateExp(tUser)
                         End If
@@ -9179,7 +9179,7 @@ On Error GoTo ErrHandler
                             Call WriteVar(UserCharPath, "INIT", "Body", Arg1)
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else
-                            Call ChangeUserChar(tUser, val(Arg1), UserList(tUser).Char.Head, UserList(tUser).Char.heading, UserList(tUser).Char.WeaponAnim, UserList(tUser).Char.ShieldAnim, UserList(tUser).Char.CascoAnim)
+                            Call ChangeUserChar(tUser, Val(Arg1), UserList(tUser).Char.Head, UserList(tUser).Char.heading, UserList(tUser).Char.WeaponAnim, UserList(tUser).Char.ShieldAnim, UserList(tUser).Char.CascoAnim)
                         End If
                         
                         ' Log it
@@ -9190,14 +9190,14 @@ On Error GoTo ErrHandler
                             Call WriteVar(UserCharPath, "INIT", "Head", Arg1)
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else
-                            Call ChangeUserChar(tUser, UserList(tUser).Char.body, val(Arg1), UserList(tUser).Char.heading, UserList(tUser).Char.WeaponAnim, UserList(tUser).Char.ShieldAnim, UserList(tUser).Char.CascoAnim)
+                            Call ChangeUserChar(tUser, UserList(tUser).Char.body, Val(Arg1), UserList(tUser).Char.heading, UserList(tUser).Char.WeaponAnim, UserList(tUser).Char.ShieldAnim, UserList(tUser).Char.CascoAnim)
                         End If
                         
                         ' Log it
                         CommandString = CommandString & "HEAD "
                     
                     Case eEditOptions.eo_CriminalsKilled
-                        Var = IIf(val(Arg1) > MAXUSERMATADOS, MAXUSERMATADOS, val(Arg1))
+                        Var = IIf(Val(Arg1) > MAXUSERMATADOS, MAXUSERMATADOS, Val(Arg1))
                         
                         If tUser <= 0 Then ' Offline
                             Call WriteVar(UserCharPath, "FACCIONES", "CrimMatados", Var)
@@ -9210,7 +9210,7 @@ On Error GoTo ErrHandler
                         CommandString = CommandString & "CRI "
                     
                     Case eEditOptions.eo_CiticensKilled
-                        Var = IIf(val(Arg1) > MAXUSERMATADOS, MAXUSERMATADOS, val(Arg1))
+                        Var = IIf(Val(Arg1) > MAXUSERMATADOS, MAXUSERMATADOS, Val(Arg1))
                         
                         If tUser <= 0 Then ' Offline
                             Call WriteVar(UserCharPath, "FACCIONES", "CiudMatados", Var)
@@ -9223,13 +9223,13 @@ On Error GoTo ErrHandler
                         CommandString = CommandString & "CIU "
                     
                     Case eEditOptions.eo_Level
-                        If val(Arg1) > STAT_MAXELV Then
+                        If Val(Arg1) > STAT_MAXELV Then
                             Arg1 = CStr(STAT_MAXELV)
                             Call WriteConsoleMsg(UserIndex, "No puedes tener un nivel superior a " & STAT_MAXELV & ".", FONTTYPE_INFO)
                         End If
                         
                         ' Chequeamos si puede permanecer en el clan
-                        If val(Arg1) >= 25 Then
+                        If Val(Arg1) >= 25 Then
                             
                             Dim GuildIndex As Integer
                             If tUser <= 0 Then
@@ -9254,10 +9254,10 @@ On Error GoTo ErrHandler
                         End If
                         
                         If tUser <= 0 Then ' Offline
-                            Call WriteVar(UserCharPath, "STATS", "ELV", val(Arg1))
+                            Call WriteVar(UserCharPath, "STATS", "ELV", Val(Arg1))
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else ' Online
-                            UserList(tUser).Stats.ELV = val(Arg1)
+                            UserList(tUser).Stats.ELV = Val(Arg1)
                             Call WriteUpdateUserStats(tUser)
                         End If
                     
@@ -9303,7 +9303,7 @@ On Error GoTo ErrHandler
     
                                 Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                             Else ' Online
-                                UserList(tUser).Stats.UserSkills(LoopC) = val(Arg2)
+                                UserList(tUser).Stats.UserSkills(LoopC) = Val(Arg2)
                                 Call CheckEluSkill(tUser, LoopC, True)
                             End If
                         End If
@@ -9316,14 +9316,14 @@ On Error GoTo ErrHandler
                             Call WriteVar(UserCharPath, "STATS", "SkillPtsLibres", Arg1)
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else ' Online
-                            UserList(tUser).Stats.SkillPts = val(Arg1)
+                            UserList(tUser).Stats.SkillPts = Val(Arg1)
                         End If
                         
                         ' Log it
                         CommandString = CommandString & "SKILLSLIBRES "
                     
                     Case eEditOptions.eo_Nobleza
-                        Var = IIf(val(Arg1) > MAXREP, MAXREP, val(Arg1))
+                        Var = IIf(Val(Arg1) > MAXREP, MAXREP, Val(Arg1))
                         
                         If tUser <= 0 Then ' Offline
                             Call WriteVar(UserCharPath, "REP", "Nobles", Var)
@@ -9336,7 +9336,7 @@ On Error GoTo ErrHandler
                         CommandString = CommandString & "NOB "
                         
                     Case eEditOptions.eo_Asesino
-                        Var = IIf(val(Arg1) > MAXREP, MAXREP, val(Arg1))
+                        Var = IIf(Val(Arg1) > MAXREP, MAXREP, Val(Arg1))
                         
                         If tUser <= 0 Then ' Offline
                             Call WriteVar(UserCharPath, "REP", "Asesino", Var)
@@ -9410,10 +9410,10 @@ On Error GoTo ErrHandler
                         Else
                             If tUser <= 0 Then
                                 bankGold = GetVar(CharPath & UserName & ".chr", "STATS", "BANCO")
-                                Call WriteVar(UserCharPath, "STATS", "BANCO", IIf(bankGold + val(Arg1) <= 0, 0, bankGold + val(Arg1)))
+                                Call WriteVar(UserCharPath, "STATS", "BANCO", IIf(bankGold + Val(Arg1) <= 0, 0, bankGold + Val(Arg1)))
                                 Call WriteConsoleMsg(UserIndex, "Se le ha agregado " & Arg1 & " monedas de oro a " & UserName & ".", FONTTYPE_TALK)
                             Else
-                                UserList(tUser).Stats.Banco = IIf(UserList(tUser).Stats.Banco + val(Arg1) <= 0, 0, UserList(tUser).Stats.Banco + val(Arg1))
+                                UserList(tUser).Stats.Banco = IIf(UserList(tUser).Stats.Banco + Val(Arg1) <= 0, 0, UserList(tUser).Stats.Banco + Val(Arg1))
                                 Call WriteConsoleMsg(tUser, STANDARD_BOUNTY_HUNTER_MESSAGE, FONTTYPE_TALK)
                             End If
                         End If
@@ -9423,14 +9423,14 @@ On Error GoTo ErrHandler
                     
                     Case eEditOptions.eo_Vida
                     
-                        If val(Arg1) > MAX_VIDA_EDIT Then
+                        If Val(Arg1) > MAX_VIDA_EDIT Then
                             Arg1 = CStr(MAX_VIDA_EDIT)
                             Call WriteConsoleMsg(UserIndex, "No puedes tener vida superior a " & MAX_VIDA_EDIT & ".", FONTTYPE_INFO)
                         End If
                         
                         ' No valido si esta offline, porque solo se puede editar a si mismo
-                        UserList(tUser).Stats.MaxHp = val(Arg1)
-                        UserList(tUser).Stats.MinHp = val(Arg1)
+                        UserList(tUser).Stats.MaxHp = Val(Arg1)
+                        UserList(tUser).Stats.MinHp = Val(Arg1)
                         
                         Call WriteUpdateUserStats(tUser)
                         
@@ -9443,9 +9443,9 @@ On Error GoTo ErrHandler
                         Dim X As Integer
                         Dim Y As Integer
                         
-                        Map = val(ReadField(1, Arg1, 45))
-                        X = val(ReadField(2, Arg1, 45))
-                        Y = val(ReadField(3, Arg1, 45))
+                        Map = Val(ReadField(1, Arg1, 45))
+                        X = Val(ReadField(2, Arg1, 45))
+                        Y = Val(ReadField(3, Arg1, 45))
                         
                         If InMapBounds(Map, X, Y) Then
                             
@@ -10403,11 +10403,11 @@ On Error GoTo ErrHandler
             If Not FileExist(CharPath & UserName & ".chr", vbNormal) Then
                 Call WriteConsoleMsg(UserIndex, "Charfile inexistente (no use +).", FontTypeNames.FONTTYPE_INFO)
             Else
-                If (val(GetVar(CharPath & UserName & ".chr", "FLAGS", "Ban")) = 1) Then
+                If (Val(GetVar(CharPath & UserName & ".chr", "FLAGS", "Ban")) = 1) Then
                     Call UnBan(UserName)
                 
                     'penas
-                    cantPenas = val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
+                    cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                     Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
                     Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": UNBAN. " & Date & " " & Time)
                 
@@ -12130,7 +12130,7 @@ On Error GoTo ErrHandler
                 'baneamos a los miembros
                 Call LogGM(.Name, "BANCLAN a " & UCase$(GuildName))
                 
-                cantMembers = val(GetVar(tFile, "INIT", "NroMembers"))
+                cantMembers = Val(GetVar(tFile, "INIT", "NroMembers"))
                 
                 For LoopC = 1 To cantMembers
                     member = GetVar(tFile, "Members", "Member" & LoopC)
@@ -12149,7 +12149,7 @@ On Error GoTo ErrHandler
                     'ponemos el flag de ban a 1
                     Call WriteVar(CharPath & member & ".chr", "FLAGS", "Ban", "1")
                     'ponemos la pena
-                    Count = val(GetVar(CharPath & member & ".chr", "PENAS", "Cant"))
+                    Count = Val(GetVar(CharPath & member & ".chr", "PENAS", "Cant"))
                     Call WriteVar(CharPath & member & ".chr", "PENAS", "Cant", Count + 1)
                     Call WriteVar(CharPath & member & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": BAN AL CLAN: " & GuildName & " " & Date & " " & Time)
                 Next LoopC
@@ -13643,7 +13643,7 @@ Public Sub HandleChangeMapInfoStealNpc(ByVal UserIndex As Integer)
         'Remove Packet ID
         Call .incomingData.ReadByte
         
-        RoboNpc = val(IIf(.incomingData.ReadBoolean(), 1, 0))
+        RoboNpc = Val(IIf(.incomingData.ReadBoolean(), 1, 0))
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             Call LogGM(.Name, .Name & " ha cambiado la información sobre si está permitido robar npcs en el mapa.")
@@ -13680,7 +13680,7 @@ Public Sub HandleChangeMapInfoNoOcultar(ByVal UserIndex As Integer)
         'Remove Packet ID
         Call .incomingData.ReadByte
         
-        NoOcultar = val(IIf(.incomingData.ReadBoolean(), 1, 0))
+        NoOcultar = Val(IIf(.incomingData.ReadBoolean(), 1, 0))
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             
@@ -13722,7 +13722,7 @@ Public Sub HandleChangeMapInfoNoInvocar(ByVal UserIndex As Integer)
         'Remove Packet ID
         Call .incomingData.ReadByte
         
-        NoInvocar = val(IIf(.incomingData.ReadBoolean(), 1, 0))
+        NoInvocar = Val(IIf(.incomingData.ReadBoolean(), 1, 0))
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             
@@ -13914,7 +13914,7 @@ On Error GoTo ErrHandler
                     If Not FileExist(CharPath & UserName & ".chr") Then
                         Call WriteConsoleMsg(UserIndex, "El pj " & UserName & " es inexistente.", FontTypeNames.FONTTYPE_INFO)
                     Else
-                        GuildIndex = val(GetVar(CharPath & UserName & ".chr", "GUILD", "GUILDINDEX"))
+                        GuildIndex = Val(GetVar(CharPath & UserName & ".chr", "GUILD", "GUILDINDEX"))
                         
                         If GuildIndex > 0 Then
                             Call WriteConsoleMsg(UserIndex, "El pj " & UserName & " pertenece a un clan, debe salir del mismo con /salirclan para ser transferido.", FontTypeNames.FONTTYPE_INFO)
@@ -13928,7 +13928,7 @@ On Error GoTo ErrHandler
                                 
                                 Dim cantPenas As Byte
                                 
-                                cantPenas = val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
+                                cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                                 
                                 Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", CStr(cantPenas + 1))
                                 
@@ -18288,9 +18288,7 @@ Public Sub WriteQuestDetails(ByVal UserIndex As Integer, ByVal QuestIndex As Int
         
         Call .WriteByte(QuestList(QuestIndex).Repeatable)
         
-        Dim Time As Integer
-        Time = Int(QuestList(QuestIndex).Time / 60000) ' Minutos
-        Call .WriteInteger(Time)
+        Call .WriteLong(QuestList(QuestIndex).Time)
     End With
 Exit Sub
 
@@ -18333,7 +18331,7 @@ On Error GoTo ErrHandler
         
         Call .WriteASCIIString(QuestList(QuestIndex).Nombre)
         Call .WriteASCIIString(QuestList(QuestIndex).desc)
-        Call .WriteInteger(Int(QuestList(QuestIndex).Time / 60000))  ' minutos
+        Call .WriteLong(QuestList(QuestIndex).Time)
     End With
 
 ErrHandler:
@@ -18383,7 +18381,7 @@ On Error GoTo ErrHandler
         Call .WriteInteger(StagesList(StageIndex).RequiredArmys)
         Call .WriteInteger(StagesList(StageIndex).RequiredChaos)
         
-        Call .WriteInteger(Int(StagesList(StageIndex).TimeLimit / 60000))   ' minutos
+        Call .WriteInteger(Int(StagesList(StageIndex).TimeLimit))   ' Segundos
         
         If StagesList(StageIndex).NPCDest <> 0 Then
             tmpStr = LeerNPCs.GetValue("NPC" & StagesList(StageIndex).NPCDest, "Name")
@@ -18401,7 +18399,7 @@ ErrHandler:
 End Sub
 
 Public Sub WriteUpdateStageSlotProgress(ByVal UserIndex As Integer, ByVal QuestSlot As Byte, _
-    ByVal UpdateParamType As eQuestUpdateInfo, ByVal Param As Integer, Optional ByVal index As Byte = 0)
+    ByVal UpdateParamType As eQuestUpdateInfo, ByVal Param As Long, Optional ByVal index As Byte = 0)
 '***************************************************
 'Autor: ZaMa
 'Last modified: 26/01/2011 by ZaMa
@@ -18413,7 +18411,7 @@ On Error GoTo ErrHandler
         Call .WriteByte(ServerPacketID.UpdateStageSlotProgress)
         Call .WriteByte(QuestSlot)
         Call .WriteByte(UpdateParamType)
-        Call .WriteInteger(Param)
+        Call .WriteLong(Param)
         If index <> 0 Then Call .WriteByte(index)
     End With
     
@@ -18463,11 +18461,12 @@ On Error GoTo ErrHandler
             For QuestSlot = 1 To MAX_USER_QUESTS
                 With .QuestStats.Quests(QuestSlot)
                     ' Timed quest/stage?
-                    If .QuestTimeLimit <> 0 Or .StageTime <> 0 Then
+                    If .QuestTimeLimit <> 0 Or .StageTimeLimit <> 0 Then
                         ' Send current time
+                        Call modQuestSystem.AddQuestTime(UserIndex, QuestSlot)
                         Call UserList(UserIndex).outgoingData.WriteByte(QuestSlot)
-                        Call UserList(UserIndex).outgoingData.WriteInteger(Int(.QuestTime / 60000))
-                        Call UserList(UserIndex).outgoingData.WriteInteger(Int(.StageTime / 60000))
+                        Call UserList(UserIndex).outgoingData.WriteLong(.QuestTime)
+                        Call UserList(UserIndex).outgoingData.WriteLong(.StageTime)
                     End If
                 End With
             Next QuestSlot
@@ -19895,11 +19894,11 @@ On Error GoTo ErrHandler
                     If MpIndex <> 0 Then
                         Call WriteConsoleMsg(UserIndex, "Mensajes privados de " & UserName & ":", FontTypeNames.FONTTYPE_INFOBOLD)
                         Call EnviarMensaje(UserIndex, MpIndex, Leer.GetValue("MENSAJES", "MSJ" & MpIndex), _
-                            val(Leer.GetValue("MENSAJES", "MSJ" & MpIndex & "_NUEVO")) = 1)
+                            Val(Leer.GetValue("MENSAJES", "MSJ" & MpIndex & "_NUEVO")) = 1)
                     Else
                     
                         Dim UltimoMensaje As Integer
-                        UltimoMensaje = val(Leer.GetValue("MENSAJES", "UltimoMensaje"))
+                        UltimoMensaje = Val(Leer.GetValue("MENSAJES", "UltimoMensaje"))
                         
                         If UltimoMensaje = 0 Then
                             Call WriteConsoleMsg(UserIndex, "El usuario " & UserName & " no tiene mensajes privados.", FontTypeNames.FONTTYPE_INFO)
@@ -19908,7 +19907,7 @@ On Error GoTo ErrHandler
                             
                             For LoopC = 1 To UltimoMensaje
                                 Call EnviarMensaje(UserIndex, LoopC, Leer.GetValue("MENSAJES", "MSJ" & LoopC), _
-                                    val(Leer.GetValue("MENSAJES", "MSJ" & LoopC & "_NUEVO")) = 1)
+                                    Val(Leer.GetValue("MENSAJES", "MSJ" & LoopC & "_NUEVO")) = 1)
                             Next LoopC
                         End If
                     End If

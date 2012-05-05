@@ -514,7 +514,7 @@ On Error GoTo ErrorHandler
     Call Reader.Initialize(DatPath & "QUESTS.DAT")
     
     'Redimensionamos el array
-    NumQuests = val(Reader.GetValue("INIT", "NumQuests"))
+    NumQuests = Val(Reader.GetValue("INIT", "NumQuests"))
     ReDim QuestList(1 To NumQuests)
     
     'Cargamos las quests
@@ -524,62 +524,62 @@ On Error GoTo ErrorHandler
             .Nombre = Reader.GetValue("QUEST" & QuestCounter, "Nombre")
             .desc = Reader.GetValue("QUEST" & QuestCounter, "Desc")
             
-            .Repeatable = val(Reader.GetValue("QUEST" & QuestCounter, "Repeatable"))
+            .Repeatable = Val(Reader.GetValue("QUEST" & QuestCounter, "Repeatable"))
             
             ' REQUIREMENTS
-            .RequiredLevelMin = val(Reader.GetValue("QUEST" & QuestCounter, "RequiredLevelMin"))
-            .RequiredLevelMax = val(Reader.GetValue("QUEST" & QuestCounter, "RequiredLevelMax"))
-            .RequiredStatus = val(Reader.GetValue("QUEST" & QuestCounter, "RequiredStatus"))
-            .RequiredQuest = val(Reader.GetValue("QUEST" & QuestCounter, "RequiredQuest"))
-            .RequiredRace = val(Reader.GetValue("QUEST" & QuestCounter, "RequiredRace"))
-            .RequiredClass = val(Reader.GetValue("QUEST" & QuestCounter, "RequiredClass"))
-            .RequiredGender = val(Reader.GetValue("QUEST" & QuestCounter, "RequiredGender"))
-            .RequiredFaction = val(Reader.GetValue("QUEST" & QuestCounter, "RequiredFaction"))
+            .RequiredLevelMin = Val(Reader.GetValue("QUEST" & QuestCounter, "RequiredLevelMin"))
+            .RequiredLevelMax = Val(Reader.GetValue("QUEST" & QuestCounter, "RequiredLevelMax"))
+            .RequiredStatus = Val(Reader.GetValue("QUEST" & QuestCounter, "RequiredStatus"))
+            .RequiredQuest = Val(Reader.GetValue("QUEST" & QuestCounter, "RequiredQuest"))
+            .RequiredRace = Val(Reader.GetValue("QUEST" & QuestCounter, "RequiredRace"))
+            .RequiredClass = Val(Reader.GetValue("QUEST" & QuestCounter, "RequiredClass"))
+            .RequiredGender = Val(Reader.GetValue("QUEST" & QuestCounter, "RequiredGender"))
+            .RequiredFaction = Val(Reader.GetValue("QUEST" & QuestCounter, "RequiredFaction"))
             
             ' LIMITATIONS
-            .ForbiddenQuest = val(Reader.GetValue("QUEST" & QuestCounter, "ForbiddenQuest"))
-            .ForbiddenRace = val(Reader.GetValue("QUEST" & QuestCounter, "ForbiddenRace"))
-            .ForbiddenClass = val(Reader.GetValue("QUEST" & QuestCounter, "ForbiddenClass"))
+            .ForbiddenQuest = Val(Reader.GetValue("QUEST" & QuestCounter, "ForbiddenQuest"))
+            .ForbiddenRace = Val(Reader.GetValue("QUEST" & QuestCounter, "ForbiddenRace"))
+            .ForbiddenClass = Val(Reader.GetValue("QUEST" & QuestCounter, "ForbiddenClass"))
 
-            .Time = val(Reader.GetValue("QUEST" & QuestCounter, "Time"))
+            .Time = Val(Reader.GetValue("QUEST" & QuestCounter, "Time"))
             
             ' STAGES
-            .NumStages = val(Reader.GetValue("QUEST" & QuestCounter, "NumStages"))
+            .NumStages = Val(Reader.GetValue("QUEST" & QuestCounter, "NumStages"))
             If .NumStages > 0 Then
                 ReDim .Stages(1 To .NumStages)
                 For Counter = 1 To .NumStages
-                    .Stages(Counter) = val(Reader.GetValue("QUEST" & QuestCounter, "Stage" & Counter))
+                    .Stages(Counter) = Val(Reader.GetValue("QUEST" & QuestCounter, "Stage" & Counter))
                 Next Counter
             End If
             
             ' FINAL REWARDS
             With .Rewards
                 ' Gold and exp
-                .RewardGLD = val(Reader.GetValue("QUEST" & QuestCounter, "RewardGLD"))
+                .RewardGLD = Val(Reader.GetValue("QUEST" & QuestCounter, "RewardGLD"))
                 
-                .RewardEXP = val(Reader.GetValue("QUEST" & QuestCounter, "RewardEXP"))
+                .RewardEXP = Val(Reader.GetValue("QUEST" & QuestCounter, "RewardEXP"))
 
                 ' Skills
-                .RewardSkills = val(Reader.GetValue("QUEST" & QuestCounter, "RewardSkills"))
+                .RewardSkills = Val(Reader.GetValue("QUEST" & QuestCounter, "RewardSkills"))
                 If .RewardSkills > 0 Then
                     ReDim .RewardSkill(1 To .RewardSkills)
                     For Counter = 1 To .RewardSkills
                         tmpStr = Reader.GetValue("QUEST" & QuestCounter, "RewardSkill" & Counter)
                         
-                        .RewardSkill(Counter).Skill = val(ReadField(1, tmpStr, 45))
-                        .RewardSkill(Counter).Amount = val(ReadField(2, tmpStr, 45))
+                        .RewardSkill(Counter).Skill = Val(ReadField(1, tmpStr, 45))
+                        .RewardSkill(Counter).Amount = Val(ReadField(2, tmpStr, 45))
                     Next Counter
                 End If
                 
                 ' Objects
-                .RewardOBJs = val(Reader.GetValue("QUEST" & QuestCounter, "RewardOBJs"))
+                .RewardOBJs = Val(Reader.GetValue("QUEST" & QuestCounter, "RewardOBJs"))
                 If .RewardOBJs > 0 Then
                     ReDim .RewardOBJ(1 To .RewardOBJs)
                     For Counter = 1 To .RewardOBJs
                         tmpStr = Reader.GetValue("QUEST" & QuestCounter, "RewardOBJ" & Counter)
                         
-                        .RewardOBJ(Counter).ObjIndex = val(ReadField(1, tmpStr, 45))
-                        .RewardOBJ(Counter).Amount = val(ReadField(2, tmpStr, 45))
+                        .RewardOBJ(Counter).ObjIndex = Val(ReadField(1, tmpStr, 45))
+                        .RewardOBJ(Counter).Amount = Val(ReadField(2, tmpStr, 45))
                     Next Counter
                 End If
             End With
@@ -591,7 +591,7 @@ On Error GoTo ErrorHandler
     ' #######
     
     'Redimensionamos el array
-    NumStages = val(Reader.GetValue("INIT", "NumStages"))
+    NumStages = Val(Reader.GetValue("INIT", "NumStages"))
     If NumStages > 0 Then ReDim StagesList(1 To NumStages)
     
     'Load stages
@@ -599,76 +599,76 @@ On Error GoTo ErrorHandler
         With StagesList(StageCounter)
             .desc = Reader.GetValue("STAGE" & StageCounter, "Desc")
             
-            .NPCDest = val(Reader.GetValue("STAGE" & StageCounter, "NPCDest"))
+            .NPCDest = Val(Reader.GetValue("STAGE" & StageCounter, "NPCDest"))
             
             ' if 0 => No time needed
-            .TimeLimit = val(Reader.GetValue("STAGE" & StageCounter, "TimeLimit"))
+            .TimeLimit = Val(Reader.GetValue("STAGE" & StageCounter, "TimeLimit"))
             
             ' REQUERIMIENTOS / OBJETIVOS
             ' Objetos
-            .RequiredOBJs = val(Reader.GetValue("STAGE" & StageCounter, "RequiredOBJs"))
+            .RequiredOBJs = Val(Reader.GetValue("STAGE" & StageCounter, "RequiredOBJs"))
             If .RequiredOBJs > 0 Then
                 ReDim .RequiredOBJ(1 To .RequiredOBJs)
                 For Counter = 1 To .RequiredOBJs
                     tmpStr = Reader.GetValue("STAGE" & StageCounter, "RequiredOBJ" & Counter)
                     
-                    .RequiredOBJ(Counter).ObjIndex = val(ReadField(1, tmpStr, 45))
-                    .RequiredOBJ(Counter).Amount = val(ReadField(2, tmpStr, 45))
+                    .RequiredOBJ(Counter).ObjIndex = Val(ReadField(1, tmpStr, 45))
+                    .RequiredOBJ(Counter).Amount = Val(ReadField(2, tmpStr, 45))
                 Next Counter
             End If
             
             ' Npcs
-            .RequiredNpcs = val(Reader.GetValue("STAGE" & StageCounter, "RequiredNPCs"))
+            .RequiredNpcs = Val(Reader.GetValue("STAGE" & StageCounter, "RequiredNPCs"))
             If .RequiredNpcs > 0 Then
                 ReDim .RequiredNPC(1 To .RequiredNpcs)
                 For Counter = 1 To .RequiredNpcs
                     tmpStr = Reader.GetValue("STAGE" & StageCounter, "RequiredNPC" & Counter)
                     
-                    .RequiredNPC(Counter).NpcIndex = val(ReadField(1, tmpStr, 45))
-                    .RequiredNPC(Counter).Amount = val(ReadField(2, tmpStr, 45))
-                    .RequiredNPC(Counter).DropQuestObjIndex = val(ReadField(3, tmpStr, 45))
-                    .RequiredNPC(Counter).DropProbability = val(ReadField(4, tmpStr, 45))
+                    .RequiredNPC(Counter).NpcIndex = Val(ReadField(1, tmpStr, 45))
+                    .RequiredNPC(Counter).Amount = Val(ReadField(2, tmpStr, 45))
+                    .RequiredNPC(Counter).DropQuestObjIndex = Val(ReadField(3, tmpStr, 45))
+                    .RequiredNPC(Counter).DropProbability = Val(ReadField(4, tmpStr, 45))
                 Next Counter
             End If
             
             ' Frags
-            .RequiredPk = val(Reader.GetValue("STAGE" & StageCounter, "RequiredPk"))
-            .RequiredCitizens = val(Reader.GetValue("STAGE" & StageCounter, "RequiredCitizens"))
-            .RequiredArmys = val(Reader.GetValue("STAGE" & StageCounter, "RequiredArmys"))
-            .RequiredChaos = val(Reader.GetValue("STAGE" & StageCounter, "RequiredChaos"))
+            .RequiredPk = Val(Reader.GetValue("STAGE" & StageCounter, "RequiredPk"))
+            .RequiredCitizens = Val(Reader.GetValue("STAGE" & StageCounter, "RequiredCitizens"))
+            .RequiredArmys = Val(Reader.GetValue("STAGE" & StageCounter, "RequiredArmys"))
+            .RequiredChaos = Val(Reader.GetValue("STAGE" & StageCounter, "RequiredChaos"))
 
             ' if 0 => No time needed
-            .TimeLimit = val(Reader.GetValue("STAGE" & StageCounter, "Time"))
+            .TimeLimit = Val(Reader.GetValue("STAGE" & StageCounter, "Time"))
 
-            .NPCDest = val(Reader.GetValue("STAGE" & StageCounter, "NpcDest"))
+            .NPCDest = Val(Reader.GetValue("STAGE" & StageCounter, "NpcDest"))
             
             ' RECOMPENSAS
             With .Rewards
                 ' Gold and exp
-                .RewardGLD = val(Reader.GetValue("STAGE" & StageCounter, "RewardGLD"))
-                .RewardEXP = val(Reader.GetValue("STAGE" & StageCounter, "RewardEXP"))
+                .RewardGLD = Val(Reader.GetValue("STAGE" & StageCounter, "RewardGLD"))
+                .RewardEXP = Val(Reader.GetValue("STAGE" & StageCounter, "RewardEXP"))
 
                 ' Skills
-                .RewardSkills = val(Reader.GetValue("STAGE" & StageCounter, "RewardSkills"))
+                .RewardSkills = Val(Reader.GetValue("STAGE" & StageCounter, "RewardSkills"))
                 If .RewardSkills > 0 Then
                     ReDim .RewardSkill(1 To .RewardSkills)
                     For Counter = 1 To .RewardSkills
                         tmpStr = Reader.GetValue("STAGE" & StageCounter, "RewardSkill" & Counter)
                         
-                        .RewardSkill(Counter).Skill = val(ReadField(1, tmpStr, 45))
-                        .RewardSkill(Counter).Amount = val(ReadField(2, tmpStr, 45))
+                        .RewardSkill(Counter).Skill = Val(ReadField(1, tmpStr, 45))
+                        .RewardSkill(Counter).Amount = Val(ReadField(2, tmpStr, 45))
                     Next Counter
                 End If
                 
                 ' Objetos
-                .RewardOBJs = val(Reader.GetValue("STAGE" & StageCounter, "RewardOBJs"))
+                .RewardOBJs = Val(Reader.GetValue("STAGE" & StageCounter, "RewardOBJs"))
                 If .RewardOBJs > 0 Then
                     ReDim .RewardOBJ(1 To .RewardOBJs)
                     For Counter = 1 To .RewardOBJs
                         tmpStr = Reader.GetValue("STAGE" & StageCounter, "RewardOBJ" & Counter)
                         
-                        .RewardOBJ(Counter).ObjIndex = val(ReadField(1, tmpStr, 45))
-                        .RewardOBJ(Counter).Amount = val(ReadField(2, tmpStr, 45))
+                        .RewardOBJ(Counter).ObjIndex = Val(ReadField(1, tmpStr, 45))
+                        .RewardOBJ(Counter).Amount = Val(ReadField(2, tmpStr, 45))
                     Next Counter
                 End If
             End With
@@ -704,14 +704,14 @@ Public Sub LoadQuestStats(ByVal UserIndex As Integer, ByRef UserFile As clsIniMa
         With UserList(UserIndex).QuestStats.Quests(QuestCounter)
             tmpStr = UserFile.GetValue("QUESTS", "Q" & QuestCounter)
             
-            QuestIndex = val(ReadField(1, tmpStr, 45))
+            QuestIndex = Val(ReadField(1, tmpStr, 45))
             .QuestIndex = QuestIndex
             If QuestIndex <> 0 Then
                 
                 ' Send client quest data
                 Call WriteChangeQuestSlotInfo(UserIndex, QuestCounter, QuestIndex)
                 
-                StageSlot = val(ReadField(2, tmpStr, 45))
+                StageSlot = Val(ReadField(2, tmpStr, 45))
                 .CurrentStage = StageSlot
                 
                 ' Already fullfill stage requirements (quest reward pending)
@@ -731,7 +731,7 @@ Public Sub LoadQuestStats(ByVal UserIndex As Integer, ByRef UserFile As clsIniMa
                     ReDim .NPCsKilled(1 To RequiredNpcs)
                     
                     For Counter = 1 To RequiredNpcs
-                        tmpInt = val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "NPC" & Counter))
+                        tmpInt = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "NPC" & Counter))
                         
                         If tmpInt <> 0 Then
                             .NPCsKilled(Counter) = tmpInt
@@ -742,28 +742,28 @@ Public Sub LoadQuestStats(ByVal UserIndex As Integer, ByRef UserFile As clsIniMa
                 End If
                 
                 With .Frags
-                    tmpInt = val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "CIU"))
+                    tmpInt = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "CIU"))
                     If tmpInt <> 0 Then
                         .NumCitizens = tmpInt
                         ' Send data to client
                         Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieCitizens, tmpInt)
                     End If
                     
-                    tmpInt = val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "PK"))
+                    tmpInt = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "PK"))
                     If tmpInt <> 0 Then
                         .NumPks = tmpInt
                         ' Send data to client
                         Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, iePks, tmpInt)
                     End If
                         
-                    tmpInt = val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "ARMY"))
+                    tmpInt = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "ARMY"))
                     If tmpInt <> 0 Then
                         .NumArmies = tmpInt
                         ' Send data to client
                         Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieArmies, tmpInt)
                     End If
                         
-                    tmpInt = val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "CAOS"))
+                    tmpInt = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "CAOS"))
                     If tmpInt <> 0 Then
                         .NumChaos = tmpInt
                         ' Send data to client
@@ -772,23 +772,23 @@ Public Sub LoadQuestStats(ByVal UserIndex As Integer, ByRef UserFile As clsIniMa
                 End With
                 
                 ' Load Time
-                tmpLng = val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "STIME"))
+                tmpLng = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "STIME"))
                 If tmpLng <> 0 Then
                     .StageTime = tmpLng
                     ' Send data to client
-                    Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieStageTime, Int(tmpLng / 60000))
+                    Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieStageTime, tmpLng)
                 End If
                 
-                tmpLng = val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "QTIME"))
+                tmpLng = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "QTIME"))
                 If tmpLng <> 0 Then
                     .QuestTime = tmpLng
                     ' Send data to client
-                    Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieQuestTime, Int(tmpLng / 60000))
+                    Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieQuestTime, tmpLng)
                 End If
 
                 ' Load Time Limit
-                .StageTimeLimit = val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "SLIMTIME"))
-                .QuestTimeLimit = val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "QLIMTIME"))
+                .StageTimeLimit = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "SLIMTIME"))
+                .QuestTimeLimit = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "QLIMTIME"))
                 
                 If .StageTimeLimit <> 0 Or .QuestTimeLimit <> 0 Then
                     UserList(UserIndex).flags.CountQuestTime = True
@@ -802,7 +802,7 @@ Public Sub LoadQuestStats(ByVal UserIndex As Integer, ByRef UserFile As clsIniMa
         tmpStr = UserFile.GetValue("QUESTS", "QuestsDone")
         
         Dim NumQuestsDone As Integer
-        NumQuestsDone = val(ReadField(1, tmpStr, 45))
+        NumQuestsDone = Val(ReadField(1, tmpStr, 45))
         .NumQuestsDone = NumQuestsDone
         
         If NumQuestsDone <> 0 Then
@@ -819,8 +819,8 @@ Public Sub LoadQuestStats(ByVal UserIndex As Integer, ByRef UserFile As clsIniMa
             
             ' Little fix for chars who doesn't support the format yet
             If tmpStr <> "" Then
-                .QuestInvent(Counter).ObjIndex = val(ReadField(1, tmpStr, 45))
-                .QuestInvent(Counter).Amount = val(ReadField(2, tmpStr, 45))
+                .QuestInvent(Counter).ObjIndex = Val(ReadField(1, tmpStr, 45))
+                .QuestInvent(Counter).Amount = Val(ReadField(2, tmpStr, 45))
             End If
         Next Counter
         
