@@ -29,7 +29,7 @@ Public Const MAX_OFFER_SLOTS As Integer = 20
 Public Const GOLD_OFFER_SLOT As Integer = MAX_OFFER_SLOTS + 1
 
 Public Type tCOmercioUsuario
-    DestUsu As Integer 'El otro Usuario
+    'DestUsu As Integer 'El otro Usuario
     DestNick As String
     Objeto(1 To MAX_OFFER_SLOTS) As Integer 'Indice de los objetos que se desea dar
     GoldAmount As Long
@@ -55,26 +55,31 @@ Public Sub IniciarComercioConUsuario(ByVal Origen As Integer, ByVal Destino As I
     On Error GoTo ErrHandler
     
     'Si ambos pusieron /comerciar entonces
-    If UserList(Origen).ComUsu.DestUsu = Destino And _
-       UserList(Destino).ComUsu.DestUsu = Origen Then
+    If getTradingUser(Origen) = Destino And _
+       getTradingUser(Destino) = Origen Then
        
-       If UserList(Origen).flags.Comerciando Or UserList(Destino).flags.Comerciando Then
-            Call WriteConsoleMsg(Origen, "No puedes comerciar en este momento", FontTypeNames.FONTTYPE_TALK)
-            Call WriteConsoleMsg(Destino, "No puedes comerciar en este momento", FontTypeNames.FONTTYPE_TALK)
-            Exit Sub
-        End If
+       'TODO: Hay que revisar si se puede dar esta situacion que no se puede expresar con el nuevo sistema, en caso de que se de habra que buscar solucion -.-
+       'If isTradingWithUser(Origen) Or isTradingWithUser(Destino) Then
+       '     Call WriteConsoleMsg(Origen, "No puedes comerciar en este momento", FontTypeNames.FONTTYPE_TALK)
+       '     Call WriteConsoleMsg(Destino, "No puedes comerciar en este momento", FontTypeNames.FONTTYPE_TALK)
+       '     Exit Sub
+       ' End If
         
+        'TODO: Es necesario esto O.o?
         'Actualiza el inventario del usuario
-        Call UpdateUserInv(True, Origen, 0)
+        'Call UpdateUserInv(True, Origen, 0)
+        
         'Decirle al origen que abra la ventanita.
         Call WriteUserCommerceInit(Origen)
-        UserList(Origen).flags.Comerciando = True
+        UserList(Origen).flags.Comerciando = (Not Destino)
     
+        'TODO: Es necesario esto O.o?
         'Actualiza el inventario del usuario
-        Call UpdateUserInv(True, Destino, 0)
+        'Call UpdateUserInv(True, Destino, 0)
+        
         'Decirle al origen que abra la ventanita.
         Call WriteUserCommerceInit(Destino)
-        UserList(Destino).flags.Comerciando = True
+        UserList(Destino).flags.Comerciando = (Not Origen)
     
         'Call EnviarObjetoTransaccion(Origen)
     Else
@@ -88,7 +93,7 @@ Public Sub IniciarComercioConUsuario(ByVal Origen As Integer, ByVal Destino As I
     
     Exit Sub
 ErrHandler:
-        Call LogError("Error en IniciarComercioConUsuario: " & Err.description)
+        Call LogError("Error en IniciarComercioConUsuario: " & Err.Description)
 End Sub
 
 Public Sub EnviarOferta(ByVal UserIndex As Integer, ByVal OfferSlot As Byte)
@@ -103,7 +108,7 @@ Public Sub EnviarOferta(ByVal UserIndex As Integer, ByVal OfferSlot As Byte)
     Dim OtherUserIndex As Integer
     
     
-    OtherUserIndex = UserList(UserIndex).ComUsu.DestUsu
+    OtherUserIndex = getTradingUser(UserIndex)
     
     With UserList(OtherUserIndex)
         If OfferSlot = GOLD_OFFER_SLOT Then
@@ -129,13 +134,12 @@ Public Sub FinComerciarUsu(ByVal UserIndex As Integer)
     Dim i As Long
     
     With UserList(UserIndex)
-        If .ComUsu.DestUsu > 0 Then
+        If getTradingUser(UserIndex) > 0 Then
             Call WriteUserCommerceEnd(UserIndex)
         End If
         
         .ComUsu.Acepto = False
         .ComUsu.Confirmo = False
-        .ComUsu.DestUsu = 0
         
         For i = 1 To MAX_OFFER_SLOTS
             .ComUsu.cant(i) = 0
@@ -144,7 +148,7 @@ Public Sub FinComerciarUsu(ByVal UserIndex As Integer)
         
         .ComUsu.GoldAmount = 0
         .ComUsu.DestNick = vbNullString
-        .flags.Comerciando = False
+        .flags.Comerciando = 0
     End With
 End Sub
 
@@ -161,7 +165,7 @@ Public Sub AceptarComercioUsu(ByVal UserIndex As Integer)
 
     UserList(UserIndex).ComUsu.Acepto = True
     
-    OtroUserIndex = UserList(UserIndex).ComUsu.DestUsu
+    OtroUserIndex = getTradingUser(UserIndex)
     
     ' Acepto el otro?
     If UserList(OtroUserIndex).ComUsu.Acepto = False Then
@@ -343,23 +347,23 @@ Dim OtroUserIndex As Integer
 Dim ComercioInvalido As Boolean
 
 With UserList(UserIndex)
+    OtroUserIndex = getTradingUser(UserIndex)
+    
     ' Usuario valido?
-    If .ComUsu.DestUsu <= 0 Or .ComUsu.DestUsu > MaxUsers Then
+    If (OtroUserIndex <= 0) Or (OtroUserIndex > MaxUsers) Then
         ComercioInvalido = True
     End If
     
-    OtroUserIndex = .ComUsu.DestUsu
-    
     If Not ComercioInvalido Then
         ' Estan logueados?
-        If UserList(OtroUserIndex).flags.UserLogged = False Or .flags.UserLogged = False Then
+        If (UserList(OtroUserIndex).flags.UserLogged = False) Or (.flags.UserLogged = False) Then
             ComercioInvalido = True
         End If
     End If
     
     If Not ComercioInvalido Then
         ' Se estan comerciando el uno al otro?
-        If UserList(OtroUserIndex).ComUsu.DestUsu <> UserIndex Then
+        If getTradingUser(OtroUserIndex) <> UserIndex Then
             ComercioInvalido = True
         End If
     End If

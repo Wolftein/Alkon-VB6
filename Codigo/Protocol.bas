@@ -2265,7 +2265,7 @@ Private Sub HandlePickUp(ByVal UserIndex As Integer)
         If .flags.Muerto = 1 Then Exit Sub
         
         'If user is trading items and attempts to pickup an item, he's cheating, so we kick him.
-        If .flags.Comerciando Then Exit Sub
+        If isTrading(UserIndex) Then Exit Sub
         
         'Lower rank administrators can't pick up items
         If .flags.Privilegios And PlayerType.Consejero Then
@@ -2427,7 +2427,7 @@ Private Sub HandleCommerceEnd(ByVal UserIndex As Integer)
     Call UserList(UserIndex).incomingData.ReadByte
     
     'User quits commerce mode
-    UserList(UserIndex).flags.Comerciando = False
+    UserList(UserIndex).flags.Comerciando = 0
     Call WriteCommerceEnd(UserIndex)
 End Sub
 
@@ -2443,17 +2443,21 @@ Private Sub HandleUserCommerceEnd(ByVal UserIndex As Integer)
 '11/03/2010: ZaMa - Le avisa por consola al que cencela que dejo de comerciar.
 '***************************************************
     With UserList(UserIndex)
+        Dim tempUsu As Integer
+        
         'Remove packet ID
         Call .incomingData.ReadByte
         
+        tempUsu = getTradingUser(UserIndex)
+        
         'Quits commerce mode with user
-        If .ComUsu.DestUsu > 0 Then
-            If UserList(.ComUsu.DestUsu).ComUsu.DestUsu = UserIndex Then
-                Call WriteConsoleMsg(.ComUsu.DestUsu, .Name & " ha dejado de comerciar con vos.", FontTypeNames.FONTTYPE_TALK)
-                Call FinComerciarUsu(.ComUsu.DestUsu)
+        If tempUsu > 0 Then
+            If getTradingUser(tempUsu) = UserIndex Then
+                Call WriteConsoleMsg(tempUsu, .Name & " ha dejado de comerciar con vos.", FontTypeNames.FONTTYPE_TALK)
+                Call FinComerciarUsu(tempUsu)
                 
                 'Send data in the outgoing buffer of the other user
-                Call FlushBuffer(.ComUsu.DestUsu)
+                Call FlushBuffer(tempUsu)
             End If
         End If
         
@@ -2479,7 +2483,7 @@ Private Sub HandleUserCommerceConfirm(ByVal UserIndex As Integer)
     'Validate the commerce
     If PuedeSeguirComerciando(UserIndex) Then
         'Tell the other user the confirmation of the offer
-        Call WriteUserOfferConfirm(UserList(UserIndex).ComUsu.DestUsu)
+        Call WriteUserOfferConfirm(getTradingUser(UserIndex))
         UserList(UserIndex).ComUsu.Confirmo = True
     End If
     
@@ -2517,7 +2521,7 @@ On Error GoTo ErrHandler
                 
                 Chat = UserList(UserIndex).Name & "> " & Chat
                 Call WriteCommerceChat(UserIndex, Chat, FontTypeNames.FONTTYPE_PARTY)
-                Call WriteCommerceChat(UserList(UserIndex).ComUsu.DestUsu, Chat, FontTypeNames.FONTTYPE_PARTY)
+                Call WriteCommerceChat(getTradingUser(UserIndex), Chat, FontTypeNames.FONTTYPE_PARTY)
             End If
         End If
         
@@ -2554,7 +2558,7 @@ Private Sub HandleBankEnd(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
         
         'User exits banking mode
-        .flags.Comerciando = False
+        .flags.Comerciando = 0
         Call WriteBankEnd(UserIndex)
     End With
 End Sub
@@ -2594,7 +2598,7 @@ Private Sub HandleUserCommerceReject(ByVal UserIndex As Integer)
         'Remove packet ID
         Call .incomingData.ReadByte
         
-        otherUser = .ComUsu.DestUsu
+        otherUser = getTradingUser(UserIndex)
         
         'Offer rejected
         If otherUser > 0 Then
@@ -2645,7 +2649,7 @@ Private Sub HandleDrop(ByVal UserIndex As Integer)
            ((.flags.Privilegios And PlayerType.Consejero) <> 0 And (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0) Then Exit Sub
 
         'If the user is trading, he can't drop items => He's cheating, we kick him.
-        If .flags.Comerciando Then Exit Sub
+        If isTrading(UserIndex) Then Exit Sub
 
         'Are we dropping gold or other items??
         If Slot = FLAGORO Then
@@ -3723,7 +3727,7 @@ Private Sub HandleCommerceBuy(ByVal UserIndex As Integer)
         End If
         
         'Only if in commerce mode....
-        If Not .flags.Comerciando Then
+        If Not isTrading(UserIndex) Then
             Call WriteConsoleMsg(UserIndex, "No estás comerciando.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -4023,8 +4027,10 @@ Private Sub HandleMoveBank(ByVal UserIndex As Integer)
         End If
     End With
     
-    Call UpdateBanUserInv(True, UserIndex, 0)
-    Call UpdateVentanaBanco(UserIndex)
+    Call UpdateBanUserInv(False, UserIndex, Slot)
+    Call UpdateBanUserInv(False, UserIndex, Slot + dir)
+    
+    'Call UpdateVentanaBanco(UserIndex)
 
 End Sub
 
@@ -4108,7 +4114,7 @@ Private Sub HandleUserCommerceOffer(ByVal UserIndex As Integer)
         OfferSlot = .incomingData.ReadByte()
         
         'Get the other player
-        tUser = .ComUsu.DestUsu
+        tUser = getTradingUser(UserIndex)
         
         ' If he's already confirmed his offer, but now tries to change it, then he's cheating
         If UserList(UserIndex).ComUsu.Confirmo = True Then
@@ -5266,12 +5272,12 @@ Private Sub HandleQuit(ByVal UserIndex As Integer)
             Exit Sub
         End If
         
+        tUser = getTradingUser(UserIndex)
+        
         'exit secure commerce
-        If .ComUsu.DestUsu > 0 Then
-            tUser = .ComUsu.DestUsu
-            
+        If tUser > 0 Then
             If UserList(tUser).flags.UserLogged Then
-                If UserList(tUser).ComUsu.DestUsu = UserIndex Then
+                If getTradingUser(tUser) = UserIndex Then
                     Call WriteConsoleMsg(tUser, "Comercio cancelado por el otro usuario.", FontTypeNames.FONTTYPE_TALK)
                     Call FinComerciarUsu(tUser)
                 End If
@@ -5885,7 +5891,7 @@ Private Sub HandleCommerceStart(ByVal UserIndex As Integer)
         End If
         
         'Is it already in commerce mode??
-        If .flags.Comerciando Then
+        If isTrading(UserIndex) Then
             Call WriteConsoleMsg(UserIndex, "Ya estás comerciando.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -5936,19 +5942,20 @@ Private Sub HandleCommerceStart(ByVal UserIndex As Integer)
             End If
             
             'Is he already trading?? is it with me or someone else??
-            If UserList(.flags.TargetUser).flags.Comerciando = True And _
-                UserList(.flags.TargetUser).ComUsu.DestUsu <> UserIndex Then
+            If isTrading(.flags.TargetUser) And (getTradingUser(.flags.TargetUser) <> UserIndex) Then
                 Call WriteConsoleMsg(UserIndex, "No puedes comerciar con el usuario en este momento.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             
             'Initialize some variables...
-            .ComUsu.DestUsu = .flags.TargetUser
+            .flags.Comerciando = (Not .flags.TargetUser)
             .ComUsu.DestNick = UserList(.flags.TargetUser).Name
+            
             For i = 1 To MAX_OFFER_SLOTS
                 .ComUsu.cant(i) = 0
                 .ComUsu.Objeto(i) = 0
             Next i
+            
             .ComUsu.GoldAmount = 0
             
             .ComUsu.Acepto = False
@@ -5983,7 +5990,7 @@ Private Sub HandleBankStart(ByVal UserIndex As Integer)
             Exit Sub
         End If
         
-        If .flags.Comerciando Then
+        If isTrading(UserIndex) Then
             Call WriteConsoleMsg(UserIndex, "Ya estás comerciando.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If

@@ -73,7 +73,7 @@ On Error Resume Next
                     End If
                     
                     'Is it already in commerce mode??
-                    If .flags.Comerciando Then
+                    If isTrading(UserIndex) Then
                         Exit Sub
                     End If
                     
@@ -93,7 +93,7 @@ On Error Resume Next
                     End If
                     
                     'Is it already in commerce mode??
-                    If .flags.Comerciando Then
+                    If isTrading(UserIndex) Then
                         Exit Sub
                     End If
                     

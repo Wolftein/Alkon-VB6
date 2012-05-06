@@ -835,13 +835,18 @@ Public Sub FindLegalPos(ByVal UserIndex As Integer, ByVal Map As Integer, ByRef 
             OtherUserIndex = MapData(Map, X, Y).UserIndex
             If OtherUserIndex <> 0 Then
                 'Si no encontramos lugar, y abajo teniamos a un usuario, lo pisamos y cerramos su comercio seguro
-                If UserList(OtherUserIndex).ComUsu.DestUsu > 0 Then
+                If isTradingWithUser(OtherUserIndex) Then
+                    Dim tempUsu As Integer
+                    
+                    tempUsu = getTradingUser(OtherUserIndex)
+                    
                     'Le avisamos al que estaba comerciando que se tuvo que ir.
-                    If UserList(UserList(OtherUserIndex).ComUsu.DestUsu).flags.UserLogged Then
-                        Call FinComerciarUsu(UserList(OtherUserIndex).ComUsu.DestUsu)
-                        Call WriteConsoleMsg(UserList(OtherUserIndex).ComUsu.DestUsu, "Comercio cancelado. El otro usuario se ha desconectado.", FontTypeNames.FONTTYPE_TALK)
-                        Call FlushBuffer(UserList(OtherUserIndex).ComUsu.DestUsu)
+                    If UserList(tempUsu).flags.UserLogged Then
+                        Call FinComerciarUsu(tempUsu)
+                        Call WriteConsoleMsg(tempUsu, "Comercio cancelado. El otro usuario se ha desconectado.", FontTypeNames.FONTTYPE_TALK)
+                        Call FlushBuffer(tempUsu)
                     End If
+                    
                     'Lo sacamos.
                     If UserList(OtherUserIndex).flags.UserLogged Then
                         Call FinComerciarUsu(OtherUserIndex)
@@ -910,7 +915,7 @@ Sub SendHelp(ByVal index As Integer)
 Dim NumHelpLines As Integer
 Dim LoopC As Integer
 
-NumHelpLines = val(GetVar(DatPath & "Help.dat", "INIT", "NumLines"))
+NumHelpLines = Val(GetVar(DatPath & "Help.dat", "INIT", "NumLines"))
 
 For LoopC = 1 To NumHelpLines
     Call WriteConsoleMsg(index, GetVar(DatPath & "Help.dat", "Help", "Line" & LoopC), FontTypeNames.FONTTYPE_INFO)

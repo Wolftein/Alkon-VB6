@@ -590,10 +590,10 @@ Dim TieneMateriales As Boolean
 Dim OtroUserIndex As Integer
 
 With UserList(UserIndex)
-    If .flags.Comerciando Then
-        OtroUserIndex = .ComUsu.DestUsu
+    If isTradingWithUser(UserIndex) Then
+        OtroUserIndex = getTradingUser(UserIndex)
             
-        If OtroUserIndex > 0 And OtroUserIndex <= MaxUsers Then
+        If (OtroUserIndex > 0) And (OtroUserIndex <= MaxUsers) Then
             Call WriteConsoleMsg(UserIndex, "¡¡Comercio cancelado, no puedes comerciar mientras trabajas!!", FontTypeNames.FONTTYPE_TALK)
             Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
             
@@ -731,10 +731,10 @@ On Error GoTo ErrHandler
     Dim OtroUserIndex As Integer
     
     With UserList(UserIndex)
-        If .flags.Comerciando Then
-            OtroUserIndex = .ComUsu.DestUsu
+        If isTradingWithUser(UserIndex) Then
+            OtroUserIndex = getTradingUser(UserIndex)
                 
-            If OtroUserIndex > 0 And OtroUserIndex <= MaxUsers Then
+            If (OtroUserIndex > 0) And (OtroUserIndex <= MaxUsers) Then
                 Call WriteConsoleMsg(UserIndex, "¡¡Comercio cancelado, no puedes comerciar mientras trabajas!!", FontTypeNames.FONTTYPE_TALK)
                 Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                 
@@ -873,10 +873,10 @@ Public Sub DoLingotes(ByVal UserIndex As Integer)
     Dim OtroUserIndex As Integer
     
     With UserList(UserIndex)
-        If .flags.Comerciando Then
-            OtroUserIndex = .ComUsu.DestUsu
+        If isTradingWithUser(UserIndex) Then
+            OtroUserIndex = getTradingUser(UserIndex)
                 
-            If OtroUserIndex > 0 And OtroUserIndex <= MaxUsers Then
+            If (OtroUserIndex > 0) And (OtroUserIndex <= MaxUsers) Then
                 Call WriteConsoleMsg(UserIndex, "¡¡Comercio cancelado, no puedes comerciar mientras trabajas!!", FontTypeNames.FONTTYPE_TALK)
                 Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                 
@@ -890,7 +890,7 @@ Public Sub DoLingotes(ByVal UserIndex As Integer)
         Slot = .flags.TargetObjInvSlot
         obji = .Invent.Object(Slot).ObjIndex
         
-        While CantidadItems > 0 And Not TieneMinerales
+        While (CantidadItems > 0) And (Not TieneMinerales)
             If .Invent.Object(Slot).Amount >= MineralesParaLingote(obji) * CantidadItems Then
                 TieneMinerales = True
             Else
@@ -898,25 +898,22 @@ Public Sub DoLingotes(ByVal UserIndex As Integer)
             End If
         Wend
         
-        If Not TieneMinerales Or ObjData(obji).OBJType <> eOBJType.otMinerales Then
+        If (Not TieneMinerales) Or (ObjData(obji).OBJType <> eOBJType.otMinerales) Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficientes minerales para hacer un lingote.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
-        .Invent.Object(Slot).Amount = .Invent.Object(Slot).Amount - MineralesParaLingote(obji) * CantidadItems
-        If .Invent.Object(Slot).Amount < 1 Then
-            .Invent.Object(Slot).Amount = 0
-            .Invent.Object(Slot).ObjIndex = 0
-        End If
+        Call QuitarUserInvItem(UserIndex, Slot, MineralesParaLingote(obji) * CantidadItems)
         
         Dim MiObj As Obj
+        
         MiObj.Amount = CantidadItems
         MiObj.ObjIndex = ObjData(.flags.TargetObjInvIndex).LingoteIndex
+        
         If Not MeterItemEnInventario(UserIndex, MiObj) Then
             Call TirarItemAlPiso(.Pos, MiObj)
         End If
         
-        Call UpdateUserInv(False, UserIndex, Slot)
         Call WriteConsoleMsg(UserIndex, "¡Has obtenido " & CantidadItems & " lingote" & _
                             IIf(CantidadItems = 1, "", "s") & "!", FontTypeNames.FONTTYPE_INFO)
     
@@ -938,10 +935,10 @@ Dim Lingotes(2) As Integer
 Dim OtroUserIndex As Integer
 
     With UserList(UserIndex)
-        If .flags.Comerciando Then
-            OtroUserIndex = .ComUsu.DestUsu
+        If isTradingWithUser(UserIndex) Then
+            OtroUserIndex = getTradingUser(UserIndex)
                 
-            If OtroUserIndex > 0 And OtroUserIndex <= MaxUsers Then
+            If (OtroUserIndex > 0) And (OtroUserIndex <= MaxUsers) Then
                 Call WriteConsoleMsg(UserIndex, "¡¡Comercio cancelado, no puedes comerciar mientras trabajas!!", FontTypeNames.FONTTYPE_TALK)
                 Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                 
@@ -952,16 +949,7 @@ Dim OtroUserIndex As Integer
         
         Slot = .flags.TargetObjInvSlot
         
-        With .Invent.Object(Slot)
-            .Amount = .Amount - 1
-            
-            If .Amount < 1 Then
-                If .Equipped = 1 Then Call Desequipar(UserIndex, Slot)
-                
-                .Amount = 0
-                .ObjIndex = 0
-            End If
-        End With
+        Call QuitarUserInvItem(UserIndex, Slot, 1)
         
         num = RandomNumber(10, 25)
         
@@ -982,7 +970,6 @@ Dim OtroUserIndex As Integer
             End If
         Next i
         
-        Call UpdateUserInv(False, UserIndex, Slot)
         Call WriteConsoleMsg(UserIndex, "¡Has obtenido el " & num & "% de los lingotes utilizados para la construcción del objeto!", FontTypeNames.FONTTYPE_INFO)
     
         .Counters.Trabajando = .Counters.Trabajando + 1
@@ -1003,10 +990,10 @@ Dim OtroUserIndex As Integer
 ItemUpgrade = ObjData(ItemIndex).Upgrade
 
 With UserList(UserIndex)
-    If .flags.Comerciando Then
-        OtroUserIndex = .ComUsu.DestUsu
+    If isTradingWithUser(UserIndex) Then
+        OtroUserIndex = getTradingUser(UserIndex)
             
-        If OtroUserIndex > 0 And OtroUserIndex <= MaxUsers Then
+        If (OtroUserIndex > 0) And (OtroUserIndex <= MaxUsers) Then
             Call WriteConsoleMsg(UserIndex, "¡¡Comercio cancelado, no puedes comerciar mientras trabajas!!", FontTypeNames.FONTTYPE_TALK)
             Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
             
@@ -1739,10 +1726,10 @@ On Error GoTo ErrHandler
             res = RandomNumber(1, Suerte)
                 
             If res < 3 Then 'Exito robo
-                If UserList(VictimaIndex).flags.Comerciando Then
-                    OtroUserIndex = UserList(VictimaIndex).ComUsu.DestUsu
-                        
-                    If OtroUserIndex > 0 And OtroUserIndex <= MaxUsers Then
+                If isTradingWithUser(VictimaIndex) Then
+                    OtroUserIndex = getTradingUser(VictimaIndex)
+                    
+                    If (OtroUserIndex > 0) And (OtroUserIndex <= MaxUsers) Then
                         Call WriteConsoleMsg(VictimaIndex, "¡¡Comercio cancelado, te están robando!!", FontTypeNames.FONTTYPE_TALK)
                         Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                         
@@ -1903,13 +1890,7 @@ With UserList(VictimaIndex)
         MiObj.Amount = num
         MiObj.ObjIndex = .Invent.Object(i).ObjIndex
         
-        .Invent.Object(i).Amount = ObjAmount - num
-                    
-        If .Invent.Object(i).Amount <= 0 Then
-              Call QuitarUserInvItem(VictimaIndex, CByte(i), 1)
-        End If
-                
-        Call UpdateUserInv(False, VictimaIndex, CByte(i))
+        Call QuitarUserInvItem(VictimaIndex, i, num)
                     
         If Not MeterItemEnInventario(LadrOnIndex, MiObj) Then
             Call TirarItemAlPiso(UserList(LadrOnIndex).Pos, MiObj)
@@ -2448,10 +2429,10 @@ res = RandomNumber(1, 100)
 If (res < 20) Then
     If TieneObjetosRobables(VictimaIndex) Then
     
-        If UserList(VictimaIndex).flags.Comerciando Then
-            OtroUserIndex = UserList(VictimaIndex).ComUsu.DestUsu
+        If isTradingWithUser(VictimaIndex) Then
+            OtroUserIndex = getTradingUser(VictimaIndex)
                 
-            If OtroUserIndex > 0 And OtroUserIndex <= MaxUsers Then
+            If (OtroUserIndex > 0) And (OtroUserIndex <= MaxUsers) Then
                 Call WriteConsoleMsg(VictimaIndex, "¡¡Comercio cancelado, te están robando!!", FontTypeNames.FONTTYPE_TALK)
                 Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                 

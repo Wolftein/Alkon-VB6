@@ -106,11 +106,8 @@ Dim j As Integer
 With UserList(UserIndex)
     For j = 1 To UserList(UserIndex).CurrentInventorySlots
         If .Invent.Object(j).ObjIndex > 0 Then
-             
-             If ObjData(.Invent.Object(j).ObjIndex).Newbie = 1 Then _
-                    Call QuitarUserInvItem(UserIndex, j, MAX_INVENTORY_OBJS)
-                    Call UpdateUserInv(False, UserIndex, j)
-        
+            If ObjData(.Invent.Object(j).ObjIndex).Newbie = 1 Then _
+                Call QuitarUserInvItem(UserIndex, j, MAX_INVENTORY_OBJS)
         End If
     Next j
     
@@ -289,7 +286,7 @@ On Error GoTo ErrHandler
     If Slot < 1 Or Slot > UserList(UserIndex).CurrentInventorySlots Then Exit Sub
     
     With UserList(UserIndex).Invent.Object(Slot)
-        If .Amount <= Cantidad And .Equipped = 1 Then
+        If (.Amount <= Cantidad) And (.Equipped = 1) Then
             Call Desequipar(UserIndex, Slot)
         End If
         
@@ -301,6 +298,8 @@ On Error GoTo ErrHandler
             .ObjIndex = 0
             .Amount = 0
         End If
+        
+        Call UpdateUserInv(False, UserIndex, Slot)
     End With
 
 Exit Sub
@@ -332,10 +331,8 @@ With UserList(UserIndex)
         Else
             Call ChangeUserInv(UserIndex, Slot, NullObj)
         End If
-    
     Else
-    
-    'Actualiza todos los slots
+        'Actualiza todos los slots
         For LoopC = 1 To .CurrentInventorySlots
             'Actualiza el inventario
             If .Invent.Object(LoopC).ObjIndex > 0 Then
@@ -393,7 +390,6 @@ With UserList(UserIndex)
             
             Call MakeObj(DropObj, Map, X, Y)
             Call QuitarUserInvItem(UserIndex, Slot, DropObj.Amount)
-            Call UpdateUserInv(False, UserIndex, Slot)
             
             If ObjData(DropObj.ObjIndex).OBJType = eOBJType.otBarcos Then
                 Call WriteConsoleMsg(UserIndex, "¡¡ATENCIÓN!! ¡ACABAS DE TIRAR TU BARCA!", FontTypeNames.FONTTYPE_TALK)
@@ -516,13 +512,12 @@ On Error GoTo ErrHandler
         Else
            .Invent.Object(Slot).Amount = MAX_INVENTORY_OBJS
         End If
+        
+        Call UpdateUserInv(False, UserIndex, Slot)
     End With
     
     MeterItemEnInventario = True
            
-    Call UpdateUserInv(False, UserIndex, Slot)
-    
-    
     Exit Function
 ErrHandler:
     Call LogError("Error en MeterItemEnInventario. Error " & Err.Number & " : " & Err.Description)
@@ -642,7 +637,7 @@ On Error GoTo ErrHandler
             
             Case eOBJType.otArmadura
                 'Nos fijamos si es armadura de segunda jerarquía
-                If Obj.Real = 2 Or Obj.Caos = 2 Then
+                If (Obj.Real = 2) Or (Obj.Caos = 2) Then
                     With .Invent
                         .Object(Slot).Equipped = 0
                         .FactionArmourEqpObjIndex = 0
@@ -657,18 +652,14 @@ On Error GoTo ErrHandler
                             .OrigChar.body = ObjData(.Invent.ArmourEqpObjIndex).Ropaje
                         Else
                             .Char.body = ObjData(.Invent.ArmourEqpObjIndex).Ropaje
+                            
                             With .Char
                                 Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
                             End With
                         End If
                     End If
                     
-                    'Actualizo AMBOS slots de armaduras (el normal y el de segunda jerarquía)
-                    Call UpdateUserInv(False, UserIndex, Slot)
-                    Call UpdateUserInv(False, UserIndex, .Invent.ArmourEqpSlot)
-                    
-                    Exit Sub
-                    
+                    'TODO: Antes también actualizaba el slot de la armadura común, la verdad no sé por qué ya que no se modifica la cantidad ni si está equipada/desequipada..
                 Else
                     With .Invent
                         'Si tiene armadura faccionaria de segunda jerarquía equipada la sacamos:
@@ -682,6 +673,7 @@ On Error GoTo ErrHandler
                     End With
                     
                     Call DarCuerpoDesnudo(UserIndex, .flags.Mimetizado = 1)
+                    
                     With .Char
                         Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
                     End With
@@ -948,19 +940,19 @@ On Error GoTo ErrHandler
                    CheckRazaUsaRopa(UserIndex, ObjIndex, sMotivo) And _
                    FaccionPuedeUsarItem(UserIndex, ObjIndex, sMotivo) Then
                     
-                    'Nos fijamos si es armadura de segunda jerarquia
-                    If Obj.Real = 2 Or Obj.Caos = 2 Then
-                        'Si esta equipado lo quita
-                        If .Invent.Object(Slot).Equipped Then
-                            Call Desequipar(UserIndex, Slot)
-                            
-                            If Not .flags.Mimetizado = 1 Then
-                                Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
-                            End If
-                            
-                            Exit Sub
+                    'Si esta equipado lo quita
+                    If .Invent.Object(Slot).Equipped Then
+                        Call Desequipar(UserIndex, Slot)
+                        
+                        If Not (.flags.Mimetizado = 1) Then
+                            Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                         End If
                         
+                        Exit Sub
+                    End If
+                    
+                    'Nos fijamos si es armadura de segunda jerarquia
+                    If (Obj.Real = 2) Or (Obj.Caos = 2) Then
                         'Quita el anterior
                         If .Invent.FactionArmourEqpObjIndex > 0 Then
                             Call Desequipar(UserIndex, .Invent.FactionArmourEqpSlot)
@@ -971,29 +963,18 @@ On Error GoTo ErrHandler
                         .Invent.FactionArmourEqpObjIndex = ObjIndex
                         .Invent.FactionArmourEqpSlot = Slot
                         
-                        If .flags.Mimetizado = 1 Then
-                            .OrigChar.body = Obj.Ropaje
-                        Else
-                            If .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Armada(eTipoDefArmors.ieMax) Or _
-                               .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieMax) Then
-                                    .Char.body = Obj.Ropaje
-                                    Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                        'Si tiene la armadura necesaria para que se vea la segunda jerarquía la mostramos, sino no hacemos nada.
+                        If .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Armada(eTipoDefArmors.ieMax) Or _
+                            .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieMax) Then
+                        
+                            If (.flags.Mimetizado = 1) Then
+                                .OrigChar.body = Obj.Ropaje
+                            Else
+                                .Char.body = Obj.Ropaje
+                                Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                             End If
                         End If
                     Else
-                        'Si esta equipado lo quita
-                        If .Invent.Object(Slot).Equipped Then
-                            Call Desequipar(UserIndex, Slot)
-                            
-                            'Esto está de más:
-                            'Call DarCuerpoDesnudo(UserIndex, .flags.Mimetizado = 1)
-                            If Not .flags.Mimetizado = 1 Then
-                                Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
-                            End If
-                            
-                            Exit Sub
-                        End If
-                
                         'Quita el anterior
                         If .Invent.ArmourEqpObjIndex > 0 Then
                             Call Desequipar(UserIndex, .Invent.ArmourEqpSlot)
@@ -1003,13 +984,23 @@ On Error GoTo ErrHandler
                         .Invent.Object(Slot).Equipped = 1
                         .Invent.ArmourEqpObjIndex = ObjIndex
                         .Invent.ArmourEqpSlot = Slot
+                        
+                        'Si tenía equipada una armadura faccionaria y la ropa que equipo es grosa, mostramos la faccionaria, sino la otra
+                        If .Invent.FactionArmourEqpObjIndex > 0 Then
+                            If .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Armada(eTipoDefArmors.ieMax) Or _
+                                .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieMax) Then
                             
-                        If .flags.Mimetizado = 1 Then
+                                Obj = ObjData(.Invent.FactionArmourEqpObjIndex)
+                            End If
+                        End If
+                        
+                        If (.flags.Mimetizado = 1) Then
                             .OrigChar.body = Obj.Ropaje
                         Else
                             .Char.body = Obj.Ropaje
                             Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                         End If
+                            
                         .flags.Desnudo = 0
                     End If
                 Else
@@ -1227,8 +1218,6 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 
                 'Quitamos del inv el item
                 Call QuitarUserInvItem(UserIndex, Slot, 1)
-                
-                Call UpdateUserInv(False, UserIndex, Slot)
         
             Case eOBJType.otGuita
                 If .flags.Muerto = 1 Then
@@ -1364,6 +1353,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         Else
                             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         End If
+                        
                         Call WriteUpdateDexterity(UserIndex)
                         
                     Case 2 'Modif la fuerza
@@ -1385,6 +1375,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         Else
                             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         End If
+                        
                         Call WriteUpdateStrenght(UserIndex)
                         
                     Case 3 'Pocion roja, restaura HP
@@ -1442,8 +1433,8 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                             Call WriteConsoleMsg(UserIndex, "Sientes un gran mareo y pierdes el conocimiento.", FontTypeNames.FONTTYPE_FIGHT)
                         End If
                End Select
+               
                Call WriteUpdateUserStats(UserIndex)
-               Call UpdateUserInv(False, UserIndex, Slot)
         
              Case eOBJType.otBebidas
                 If .flags.Muerto = 1 Then
@@ -1465,8 +1456,6 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 Else
                     Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                 End If
-                
-                Call UpdateUserInv(False, UserIndex, Slot)
             
             Case eOBJType.otLlaves
                 If .flags.Muerto = 1 Then
@@ -1516,37 +1505,43 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                     Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
+                
                 If Not HayAgua(.Pos.Map, .flags.TargetX, .flags.TargetY) Then
                     Call WriteConsoleMsg(UserIndex, "No hay agua allí.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
+                
                 MiObj.Amount = 1
                 MiObj.ObjIndex = ObjData(.Invent.Object(Slot).ObjIndex).IndexAbierta
+                
                 Call QuitarUserInvItem(UserIndex, Slot, 1)
+                
                 If Not MeterItemEnInventario(UserIndex, MiObj) Then
                     Call TirarItemAlPiso(.Pos, MiObj)
                 End If
-                
-                Call UpdateUserInv(False, UserIndex, Slot)
             
             Case eOBJType.otBotellaLlena
                 If .flags.Muerto = 1 Then
                     Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
+                
                 .Stats.MinAGU = .Stats.MinAGU + Obj.MinSed
                 If .Stats.MinAGU > .Stats.MaxAGU Then _
                     .Stats.MinAGU = .Stats.MaxAGU
+                    
                 .flags.Sed = 0
+                
                 Call WriteUpdateHungerAndThirst(UserIndex)
+                
                 MiObj.Amount = 1
                 MiObj.ObjIndex = ObjData(.Invent.Object(Slot).ObjIndex).IndexCerrada
+                
                 Call QuitarUserInvItem(UserIndex, Slot, 1)
+                
                 If Not MeterItemEnInventario(UserIndex, MiObj) Then
                     Call TirarItemAlPiso(.Pos, MiObj)
                 End If
-                
-                Call UpdateUserInv(False, UserIndex, Slot)
             
             Case eOBJType.otPergaminos
                 If .flags.Muerto = 1 Then
@@ -1558,13 +1553,13 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                     If .flags.Hambre = 0 And _
                         .flags.Sed = 0 Then
                         Call AgregarHechizo(UserIndex, Slot)
-                        Call UpdateUserInv(False, UserIndex, Slot)
                     Else
                         Call WriteConsoleMsg(UserIndex, "Estás demasiado hambriento y sediento.", FontTypeNames.FONTTYPE_INFO)
                     End If
                 Else
                     Call WriteConsoleMsg(UserIndex, "No tienes conocimientos de las Artes Arcanas.", FontTypeNames.FONTTYPE_INFO)
                 End If
+                
             Case eOBJType.otMinerales
                 If .flags.Muerto = 1 Then
                      Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)

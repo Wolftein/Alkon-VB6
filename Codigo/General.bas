@@ -82,7 +82,6 @@ Sub DarCuerpoDesnudo(ByVal UserIndex As Integer, Optional ByVal Mimetizado As Bo
 
 End Sub
 
-
 Sub Bloquear(ByVal toMap As Boolean, ByVal sndIndex As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal b As Boolean)
 '***************************************************
 'Author: Unknown
@@ -103,7 +102,6 @@ Sub Bloquear(ByVal toMap As Boolean, ByVal sndIndex As Integer, ByVal X As Integ
     End If
 
 End Sub
-
 
 Function HayAgua(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer) As Boolean
 '***************************************************
@@ -617,7 +615,6 @@ Sub MostrarNumUsers()
 
 End Sub
 
-
 Public Sub LogCriticEvent(desc As String)
 '***************************************************
 'Author: Unknown
@@ -681,7 +678,6 @@ ErrHandler:
 
 End Sub
 
-
 Public Sub LogIndex(ByVal index As Integer, ByVal desc As String)
 '***************************************************
 'Author: Unknown
@@ -702,7 +698,6 @@ On Error GoTo ErrHandler
 ErrHandler:
 
 End Sub
-
 
 Public Sub LogError(desc As String)
 '***************************************************
@@ -768,7 +763,6 @@ ErrHandler:
 
 End Sub
 
-
 Public Sub LogClanes(ByVal str As String)
 '***************************************************
 'Author: Unknown
@@ -798,7 +792,6 @@ Public Sub LogIP(ByVal str As String)
     Close #nfile
 
 End Sub
-
 
 Public Sub LogDesarrollo(ByVal str As String)
 '***************************************************
@@ -858,6 +851,7 @@ On Error GoTo ErrHandler
 ErrHandler:
 
 End Sub
+
 Public Sub logVentaCasa(ByVal texto As String)
 '***************************************************
 'Author: Unknown
@@ -1324,7 +1318,6 @@ Public Sub EfectoInvisibilidad(ByVal UserIndex As Integer)
 
 End Sub
 
-
 Public Sub EfectoParalisisNpc(ByVal NpcIndex As Integer)
 '***************************************************
 'Author: Unknown
@@ -1367,7 +1360,6 @@ Public Sub EfectoCegueEstu(ByVal UserIndex As Integer)
     End With
 
 End Sub
-
 
 Public Sub EfectoParalisisUser(ByVal UserIndex As Integer)
 '***************************************************
@@ -1776,3 +1768,64 @@ Public Sub FreeCharIndexes()
     ' Free all char indexes (set them all to 0)
     Call ZeroMemory(CharList(1), MAXCHARS * Len(CharList(1)))
 End Sub
+
+Public Function isTrading(ByVal UserIndex As Integer) As Boolean
+'***************************************************
+'Autor: Torres Patricio (Pato)
+'Last Modification: 05/04/12
+'
+'***************************************************
+    
+    isTrading = (UserList(UserIndex).flags.Comerciando <> 0)
+End Function
+
+
+Public Function isTradingWithUser(ByVal UserIndex As Integer) As Boolean
+'***************************************************
+'Autor: Torres Patricio (Pato)
+'Last Modification: 05/04/12
+'
+'***************************************************
+    
+    isTradingWithUser = (UserList(UserIndex).flags.Comerciando < 0)
+End Function
+
+Public Function isTradingWithNPC(ByVal UserIndex As Integer) As Boolean
+'***************************************************
+'Autor: Torres Patricio (Pato)
+'Last Modification: 05/04/12
+'
+'***************************************************
+    
+    isTradingWithNPC = (UserList(UserIndex).flags.Comerciando > 0)
+End Function
+
+Public Function isTradingWithBank(ByVal UserIndex As Integer) As Boolean
+'***************************************************
+'Autor: Torres Patricio (Pato)
+'Last Modification: 05/04/12
+'
+'***************************************************
+    
+    isTradingWithBank = (UserList(UserIndex).flags.Comerciando = (MAXNPCS + 1))
+End Function
+
+Public Function getTradingUser(ByVal UserIndex As Integer) As Integer
+'***************************************************
+'Autor: Torres Patricio (Pato)
+'Last Modification: 05/04/12
+'
+'***************************************************
+    
+    getTradingUser = (Not UserList(UserIndex).flags.Comerciando)
+End Function
+
+Public Function getTradingNPC(ByVal UserIndex As Integer) As Integer
+'***************************************************
+'Autor: Torres Patricio (Pato)
+'Last Modification: 05/04/12
+'
+'***************************************************
+    
+    getTradingNPC = UserList(UserIndex).flags.Comerciando
+End Function

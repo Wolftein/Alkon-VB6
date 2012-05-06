@@ -37,7 +37,7 @@ Call UpdateBanUserInv(True, UserIndex, 0)
 Call WriteUpdateUserStats(UserIndex)
 'Mostramos la ventana pa' comerciar y ver ladear la osamenta. jajaja
 Call WriteBankInit(UserIndex)
-UserList(UserIndex).flags.Comerciando = True
+UserList(UserIndex).flags.Comerciando = TRADING_BANK
 
 ErrHandler:
 
@@ -80,7 +80,7 @@ Sub UpdateBanUserInv(ByVal UpdateAll As Boolean, ByVal UserIndex As Integer, ByV
 
 End Sub
 
-Sub UserRetiraItem(ByVal UserIndex As Integer, ByVal i As Integer, ByVal Cantidad As Integer)
+Sub UserRetiraItem(ByVal UserIndex As Integer, ByVal SlotIndex As Integer, ByVal Cantidad As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -95,29 +95,24 @@ On Error GoTo ErrHandler
     
     Call WriteUpdateUserStats(UserIndex)
 
-    If UserList(UserIndex).BancoInvent.Object(i).Amount > 0 Then
+    If UserList(UserIndex).BancoInvent.Object(SlotIndex).Amount > 0 Then
     
-        If Cantidad > UserList(UserIndex).BancoInvent.Object(i).Amount Then _
-            Cantidad = UserList(UserIndex).BancoInvent.Object(i).Amount
+        If Cantidad > UserList(UserIndex).BancoInvent.Object(SlotIndex).Amount Then _
+            Cantidad = UserList(UserIndex).BancoInvent.Object(SlotIndex).Amount
             
-        ObjIndex = UserList(UserIndex).BancoInvent.Object(i).ObjIndex
+        ObjIndex = UserList(UserIndex).BancoInvent.Object(SlotIndex).ObjIndex
         
         'Agregamos el obj que compro al inventario
-        Call UserReciveObj(UserIndex, CInt(i), Cantidad)
+        Call UserReciveObj(UserIndex, CInt(SlotIndex), Cantidad)
         
         If ObjData(ObjIndex).Log = 1 Then
             Call LogDesarrollo(UserList(UserIndex).Name & " retiró " & Cantidad & " " & _
                 ObjData(ObjIndex).Name & "[" & ObjIndex & "]")
         End If
-        
-        'Actualizamos el inventario del usuario
-        Call UpdateUserInv(True, UserIndex, 0)
-        'Actualizamos el banco
-        Call UpdateBanUserInv(True, UserIndex, 0)
     End If
     
     'Actualizamos la ventana de comercio
-    Call UpdateVentanaBanco(UserIndex)
+    'Call UpdateVentanaBanco(UserIndex)
 
 ErrHandler:
 
@@ -164,8 +159,6 @@ With UserList(UserIndex)
         .Invent.NroItems = .Invent.NroItems + 1
     End If
     
-    
-    
     'Mete el obj en el slot
     If .Invent.Object(Slot).Amount + Cantidad <= MAX_INVENTORY_OBJS Then
         'Menor que MAX_INV_OBJS
@@ -173,6 +166,7 @@ With UserList(UserIndex)
         .Invent.Object(Slot).Amount = .Invent.Object(Slot).Amount + Cantidad
         
         Call QuitarBancoInvItem(UserIndex, CByte(ObjIndex), Cantidad)
+        Call UpdateUserInv(False, UserIndex, Slot)
     Else
         Call WriteConsoleMsg(UserIndex, "No podés tener mas objetos.", FontTypeNames.FONTTYPE_INFO)
     End If
@@ -193,7 +187,6 @@ With UserList(UserIndex)
     ObjIndex = .BancoInvent.Object(Slot).ObjIndex
 
     'Quita un Obj
-
     .BancoInvent.Object(Slot).Amount = .BancoInvent.Object(Slot).Amount - Cantidad
     
     If .BancoInvent.Object(Slot).Amount <= 0 Then
@@ -201,6 +194,8 @@ With UserList(UserIndex)
         .BancoInvent.Object(Slot).ObjIndex = 0
         .BancoInvent.Object(Slot).Amount = 0
     End If
+    
+    Call UpdateBanUserInv(False, UserIndex, Slot)
 End With
     
 End Sub
@@ -215,7 +210,7 @@ Sub UpdateVentanaBanco(ByVal UserIndex As Integer)
     Call WriteBankOK(UserIndex)
 End Sub
 
-Sub UserDepositaItem(ByVal UserIndex As Integer, ByVal Item As Integer, ByVal Cantidad As Integer)
+Sub UserDepositaItem(ByVal UserIndex As Integer, ByVal SlotIndex As Integer, ByVal Cantidad As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -226,30 +221,24 @@ On Error GoTo ErrHandler
 
     Dim ObjIndex As Integer
 
-    If UserList(UserIndex).Invent.Object(Item).Amount > 0 And Cantidad > 0 Then
+    If UserList(UserIndex).Invent.Object(SlotIndex).Amount > 0 And Cantidad > 0 Then
     
-        If Cantidad > UserList(UserIndex).Invent.Object(Item).Amount Then _
-            Cantidad = UserList(UserIndex).Invent.Object(Item).Amount
+        If Cantidad > UserList(UserIndex).Invent.Object(SlotIndex).Amount Then _
+            Cantidad = UserList(UserIndex).Invent.Object(SlotIndex).Amount
         
-        ObjIndex = UserList(UserIndex).Invent.Object(Item).ObjIndex
+        ObjIndex = UserList(UserIndex).Invent.Object(SlotIndex).ObjIndex
         
         'Agregamos el obj que deposita al banco
-        Call UserDejaObj(UserIndex, CInt(Item), Cantidad)
+        Call UserDejaObj(UserIndex, CInt(SlotIndex), Cantidad)
         
         If ObjData(ObjIndex).Log = 1 Then
             Call LogDesarrollo(UserList(UserIndex).Name & " depositó " & Cantidad & " " & _
                 ObjData(ObjIndex).Name & "[" & ObjIndex & "]")
         End If
-        
-        'Actualizamos el inventario del usuario
-        Call UpdateUserInv(True, UserIndex, 0)
-        
-        'Actualizamos el inventario del banco
-        Call UpdateBanUserInv(True, UserIndex, 0)
     End If
     
     'Actualizamos la ventana del banco
-    Call UpdateVentanaBanco(UserIndex)
+    'Call UpdateVentanaBanco(UserIndex)
 ErrHandler:
 End Sub
 
@@ -303,6 +292,7 @@ Sub UserDejaObj(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, ByVal Can
                 .BancoInvent.Object(Slot).Amount = .BancoInvent.Object(Slot).Amount + Cantidad
                 
                 Call QuitarUserInvItem(UserIndex, CByte(ObjIndex), Cantidad)
+                Call UpdateBanUserInv(False, UserIndex, Slot)
             Else
                 Call WriteConsoleMsg(UserIndex, "El banco no puede cargar tantos objetos.", FontTypeNames.FONTTYPE_INFO)
             End If
@@ -361,4 +351,3 @@ Else
 End If
 
 End Sub
-

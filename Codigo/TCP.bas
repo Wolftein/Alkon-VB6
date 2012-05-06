@@ -512,12 +512,16 @@ On Error GoTo ErrHandler
         End If
         
         'mato los comercios seguros
-        If .ComUsu.DestUsu > 0 Then
-            If UserList(.ComUsu.DestUsu).flags.UserLogged Then
-                If UserList(.ComUsu.DestUsu).ComUsu.DestUsu = UserIndex Then
-                    Call WriteConsoleMsg(.ComUsu.DestUsu, "Comercio cancelado por el otro usuario", FontTypeNames.FONTTYPE_TALK)
-                    Call FinComerciarUsu(.ComUsu.DestUsu)
-                    Call FlushBuffer(.ComUsu.DestUsu)
+        If isTradingWithUser(UserIndex) Then
+            Dim tempUsu As Integer
+            
+            tempUsu = getTradingUser(UserIndex)
+            
+            If UserList(tempUsu).flags.UserLogged Then
+                If getTradingUser(tempUsu) = UserIndex Then
+                    Call WriteConsoleMsg(tempUsu, "Comercio cancelado por el otro usuario", FontTypeNames.FONTTYPE_TALK)
+                    Call FinComerciarUsu(tempUsu)
+                    Call FlushBuffer(tempUsu)
                 End If
             End If
         End If
@@ -893,25 +897,34 @@ With UserList(UserIndex)
             .Pos.X = tX
             .Pos.Y = tY
         Else
+            Dim tempUsu As Integer
+            
+            tempUsu = MapData(mapa, .Pos.X, .Pos.Y).UserIndex
+            
             'Si no encontramos un lugar, sacamos al usuario que tenemos abajo, y si es un NPC, lo pisamos.
-            If MapData(mapa, .Pos.X, .Pos.Y).UserIndex <> 0 Then
+            If tempUsu <> 0 Then
                'Si no encontramos lugar, y abajo teniamos a un usuario, lo pisamos y cerramos su comercio seguro
-                If UserList(MapData(mapa, .Pos.X, .Pos.Y).UserIndex).ComUsu.DestUsu > 0 Then
+                If isTradingWithUser(tempUsu) Then
+                    tempUsu = getTradingUser(tempUsu)
+                    
                     'Le avisamos al que estaba comerciando que se tuvo que ir.
-                    If UserList(UserList(MapData(mapa, .Pos.X, .Pos.Y).UserIndex).ComUsu.DestUsu).flags.UserLogged Then
-                        Call FinComerciarUsu(UserList(MapData(mapa, .Pos.X, .Pos.Y).UserIndex).ComUsu.DestUsu)
-                        Call WriteConsoleMsg(UserList(MapData(mapa, .Pos.X, .Pos.Y).UserIndex).ComUsu.DestUsu, "Comercio cancelado. El otro usuario se ha desconectado.", FontTypeNames.FONTTYPE_TALK)
-                        Call FlushBuffer(UserList(MapData(mapa, .Pos.X, .Pos.Y).UserIndex).ComUsu.DestUsu)
+                    If UserList(tempUsu).flags.UserLogged Then
+                        Call FinComerciarUsu(tempUsu)
+                        Call WriteConsoleMsg(tempUsu, "Comercio cancelado. El otro usuario se ha desconectado.", FontTypeNames.FONTTYPE_TALK)
+                        Call FlushBuffer(tempUsu)
                     End If
+                    
+                    tempUsu = MapData(mapa, .Pos.X, .Pos.Y).UserIndex
+                    
                     'Lo sacamos.
-                    If UserList(MapData(mapa, .Pos.X, .Pos.Y).UserIndex).flags.UserLogged Then
-                        Call FinComerciarUsu(MapData(mapa, .Pos.X, .Pos.Y).UserIndex)
-                        Call WriteErrorMsg(MapData(mapa, .Pos.X, .Pos.Y).UserIndex, "Alguien se ha conectado donde te encontrabas, por favor reconéctate...")
-                        Call FlushBuffer(MapData(mapa, .Pos.X, .Pos.Y).UserIndex)
+                    If UserList(tempUsu).flags.UserLogged Then
+                        Call FinComerciarUsu(tempUsu)
+                        Call WriteErrorMsg(tempUsu, "Alguien se ha conectado donde te encontrabas, por favor reconéctate...")
+                        Call FlushBuffer(tempUsu)
                     End If
                 End If
                 
-                Call CloseSocket(MapData(mapa, .Pos.X, .Pos.Y).UserIndex)
+                Call CloseSocket(tempUsu)
             End If
         End If
     End If
@@ -943,7 +956,7 @@ With UserList(UserIndex)
     'Info
     Call WriteUserIndexInServer(UserIndex) 'Enviamos el User index
     Call WriteChangeMap(UserIndex, .Pos.Map, MapInfo(.Pos.Map).MapVersion) 'Carga el mapa
-    Call WritePlayMidi(UserIndex, val(ReadField(1, MapInfo(.Pos.Map).Music, 45)))
+    Call WritePlayMidi(UserIndex, Val(ReadField(1, MapInfo(.Pos.Map).Music, 45)))
     
     If .flags.Privilegios = PlayerType.Dios Then
         .flags.ChatColor = RGB(250, 250, 150)
@@ -1445,12 +1458,10 @@ Public Sub LimpiarComercioSeguro(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-    With UserList(UserIndex).ComUsu
-        If .DestUsu > 0 Then
-            Call FinComerciarUsu(.DestUsu)
-            Call FinComerciarUsu(UserIndex)
-        End If
-    End With
+    If isTradingWithUser(UserIndex) Then
+        Call FinComerciarUsu(getTradingUser(UserIndex))
+        Call FinComerciarUsu(UserIndex)
+    End If
 End Sub
 
 Sub ResetUserSlot(ByVal UserIndex As Integer)
@@ -1490,7 +1501,6 @@ With UserList(UserIndex).ComUsu
     
     .GoldAmount = 0
     .DestNick = vbNullString
-    .DestUsu = 0
 End With
  
 End Sub

@@ -359,13 +359,18 @@ Sub CheckIdleUser()
                 
                 If .Counters.IdleCount >= IdleLimit Then
                     Call WriteShowMessageBox(iUserIndex, "Demasiado tiempo inactivo. Has sido desconectado.")
+                    
+                    Dim tempUsu As Integer
+                    
+                    tempUsu = getTradingUser(iUserIndex)
+                    
                     'mato los comercios seguros
-                    If .ComUsu.DestUsu > 0 Then
-                        If UserList(.ComUsu.DestUsu).flags.UserLogged Then
-                            If UserList(.ComUsu.DestUsu).ComUsu.DestUsu = iUserIndex Then
-                                Call WriteConsoleMsg(.ComUsu.DestUsu, "Comercio cancelado por el otro usuario.", FontTypeNames.FONTTYPE_TALK)
-                                Call FinComerciarUsu(.ComUsu.DestUsu)
-                                Call FlushBuffer(.ComUsu.DestUsu) 'flush the buffer to send the message right away
+                    If tempUsu > 0 Then
+                        If UserList(tempUsu).flags.UserLogged Then
+                            If getTradingUser(tempUsu) = iUserIndex Then
+                                Call WriteConsoleMsg(tempUsu, "Comercio cancelado por el otro usuario.", FontTypeNames.FONTTYPE_TALK)
+                                Call FinComerciarUsu(tempUsu)
+                                Call FlushBuffer(tempUsu) 'flush the buffer to send the message right away
                             End If
                         End If
                         Call FinComerciarUsu(iUserIndex)

@@ -2297,8 +2297,6 @@ On Error GoTo ErrHandler
             
             'Take 1 knife/arrow away
             Call QuitarUserInvItem(UserIndex, Slot, 1)
-            Call UpdateUserInv(False, UserIndex, Slot)
-            
         End If
         
     End With

@@ -1259,7 +1259,7 @@ End Type
 Public Type UserFlags
     Muerto As Byte '¿Esta muerto?
     Escondido As Byte '¿Esta escondido?
-    Comerciando As Boolean '¿Esta comerciando?
+    Comerciando As Integer   ' 4 Ops. 1) MAXNPCS +1 = Bank, 1) > 0 trading with npc, 3) < 0 trading with user, 4) = 0 no trading.
     UserLogged As Boolean '¿Esta online?
     Meditando As Boolean
     Descuento As String
@@ -2126,3 +2126,8 @@ Public AnimHogarNavegando(1 To 4) As Integer
 
 'Caracteres
 Public Const car_Especiales = "áàäâÁÀÄÂéèëêÉÈËÊíìïîÍÌÏÎóòöôÓÒÖÔúùüûÚÙÜÛñÑ.,:;()¡!¿?-_"
+
+
+''
+' Constante para indicar que estamos bovedeando
+Public Const TRADING_BANK As Integer = MAXNPCS + 1
