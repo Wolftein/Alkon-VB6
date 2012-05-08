@@ -663,8 +663,13 @@ On Error GoTo ErrHandler
                 Else
                     With .Invent
                         'Si tiene armadura faccionaria de segunda jerarquía equipada la sacamos:
-                        If .FactionArmourEqpObjIndex Then
-                            Call Desequipar(UserIndex, .FactionArmourEqpSlot)
+                        If .FactionArmourEqpObjIndex > 0 Then
+                            .Object(.FactionArmourEqpSlot).Equipped = 0
+                            
+                            Call UpdateUserInv(False, UserIndex, .FactionArmourEqpSlot)
+                            
+                            .FactionArmourEqpObjIndex = 0
+                            .FactionArmourEqpSlot = 0
                         End If
                     
                         .Object(Slot).Equipped = 0
@@ -674,9 +679,11 @@ On Error GoTo ErrHandler
                     
                     Call DarCuerpoDesnudo(UserIndex, .flags.Mimetizado = 1)
                     
-                    With .Char
-                        Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
-                    End With
+                    If (.flags.Mimetizado = 1) Then
+                        With .Char
+                            Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
+                        End With
+                    End If
                 End If
                  
             Case eOBJType.otCASCO
@@ -943,16 +950,24 @@ On Error GoTo ErrHandler
                     'Si esta equipado lo quita
                     If .Invent.Object(Slot).Equipped Then
                         Call Desequipar(UserIndex, Slot)
-                        
-                        If Not (.flags.Mimetizado = 1) Then
-                            Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
-                        End If
-                        
                         Exit Sub
                     End If
                     
                     'Nos fijamos si es armadura de segunda jerarquia
                     If (Obj.Real = 2) Or (Obj.Caos = 2) Then
+                        'Si no tiene armadura real equipada, entonces no tenemos nada que hacer
+                        If .Invent.ArmourEqpObjIndex > 0 Then
+                            If (ObjData(.Invent.ArmourEqpSlot).Real = 0) Or _
+                                (ObjData(.Invent.ArmourEqpSlot).Caos = 0) Then
+                                
+                                Call WriteConsoleMsg(UserIndex, "Para poder utilizar esta armadura es necesario que tengas equipada una armadura faccionaria.", FontTypeNames.FONTTYPE_INFO)
+                                Exit Sub
+                            End If
+                        Else
+                            Call WriteConsoleMsg(UserIndex, "Para poder utilizar esta armadura es necesario que tengas equipada una armadura faccionaria.", FontTypeNames.FONTTYPE_INFO)
+                            Exit Sub
+                        End If
+                        
                         'Quita el anterior
                         If .Invent.FactionArmourEqpObjIndex > 0 Then
                             Call Desequipar(UserIndex, .Invent.FactionArmourEqpSlot)
@@ -984,15 +999,6 @@ On Error GoTo ErrHandler
                         .Invent.Object(Slot).Equipped = 1
                         .Invent.ArmourEqpObjIndex = ObjIndex
                         .Invent.ArmourEqpSlot = Slot
-                        
-                        'Si tenía equipada una armadura faccionaria y la ropa que equipo es grosa, mostramos la faccionaria, sino la otra
-                        If .Invent.FactionArmourEqpObjIndex > 0 Then
-                            If .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Armada(eTipoDefArmors.ieMax) Or _
-                                .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieMax) Then
-                            
-                                Obj = ObjData(.Invent.FactionArmourEqpObjIndex)
-                            End If
-                        End If
                         
                         If (.flags.Mimetizado = 1) Then
                             .OrigChar.body = Obj.Ropaje
