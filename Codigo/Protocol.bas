@@ -3507,12 +3507,12 @@ Private Sub HandleEquipItem(ByVal UserIndex As Integer)
         itemSlot = .incomingData.ReadByte()
         
         'Dead users can't equip items
-        If .flags.Muerto = 1 Then Exit Sub
+        If (.flags.Muerto = 1) Then Exit Sub
         
         'Validate item slot
-        If itemSlot > .CurrentInventorySlots Or itemSlot < 1 Then Exit Sub
+        If (itemSlot > .CurrentInventorySlots) Or (itemSlot < 1) Then Exit Sub
         
-        If .Invent.Object(itemSlot).ObjIndex = 0 Then Exit Sub
+        If (.Invent.Object(itemSlot).ObjIndex = 0) Then Exit Sub
         
         Call EquiparInvItem(UserIndex, itemSlot)
     End With
