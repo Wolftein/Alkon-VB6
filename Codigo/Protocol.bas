@@ -16461,7 +16461,9 @@ End Sub
 ' @param    slot Inventory slot which needs to be updated.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteChangeInventorySlot(ByVal UserIndex As Integer, ByVal Slot As Byte)
+Public Sub WriteChangeInventorySlot(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal ObjIndex As Integer, _
+    ByVal Amount As Integer, ByVal Equipped As Byte)
+    
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 25/05/2011 (Amraphen)
@@ -16469,51 +16471,14 @@ Public Sub WriteChangeInventorySlot(ByVal UserIndex As Integer, ByVal Slot As By
 '3/12/09: Budi - Ahora se envia MaxDef y MinDef en lugar de Def
 '25/05/2011: Amraphen - Ahora se envía la defensa según se tiene equipado armadura de segunda jerarquía o no.
 '***************************************************
-On Error GoTo ErrHandler
+
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.ChangeInventorySlot)
         Call .WriteByte(Slot)
-        
-        Dim ObjIndex As Integer
-        Dim obData As ObjData
-        
-        ObjIndex = UserList(UserIndex).Invent.Object(Slot).ObjIndex
-        
-        If ObjIndex > 0 Then
-            obData = ObjData(ObjIndex)
-        End If
-        
         Call .WriteInteger(ObjIndex)
-        Call .WriteASCIIString(obData.Name)
-        Call .WriteInteger(UserList(UserIndex).Invent.Object(Slot).Amount)
-        Call .WriteBoolean(UserList(UserIndex).Invent.Object(Slot).Equipped)
-        Call .WriteInteger(obData.GrhIndex)
-        Call .WriteByte(obData.OBJType)
-        Call .WriteInteger(obData.MaxHIT)
-        Call .WriteInteger(obData.MinHIT)
-        
-        If obData.Real = 2 Or obData.Caos = 2 Then
-            If UserList(UserIndex).Invent.ArmourEqpObjIndex <> 0 Then
-                Call .WriteInteger(ObjData(UserList(UserIndex).Invent.ArmourEqpObjIndex).MaxDef * MOD_DEF_SEG_JERARQUIA)
-                Call .WriteInteger(ObjData(UserList(UserIndex).Invent.ArmourEqpObjIndex).MinDef * MOD_DEF_SEG_JERARQUIA)
-            Else
-                Call .WriteInteger(obData.MaxDef)
-                Call .WriteInteger(obData.MinDef)
-            End If
-        Else
-            Call .WriteInteger(obData.MaxDef)
-            Call .WriteInteger(obData.MinDef)
-        End If
-        
-        Call .WriteSingle(SalePrice(ObjIndex))
+        Call .WriteInteger(Amount)
+        Call .WriteBoolean(Equipped)
     End With
-Exit Sub
-
-ErrHandler:
-    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
-        Call FlushBuffer(UserIndex)
-        Resume
-    End If
 End Sub
 
 Public Sub WriteAddSlots(ByVal UserIndex As Integer, ByVal Mochila As eMochilas)
@@ -17910,43 +17875,15 @@ Public Sub WriteChangeUserTradeSlot(ByVal UserIndex As Integer, ByVal OfferSlot 
 'Writes the "ChangeUserTradeSlot" message to the given user's outgoing data buffer
 '25/11/2009: ZaMa - Now sends the specific offer slot to be modified.
 '12/03/09: Budi - Ahora se envia MaxDef y MinDef en lugar de sólo Def
+'08/05/2012: ZaMa - Reduzco el tamaño del paquete (lo maneja todo el cliente ahora).
 '***************************************************
-On Error GoTo ErrHandler
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.ChangeUserTradeSlot)
         
         Call .WriteByte(OfferSlot)
         Call .WriteInteger(ObjIndex)
         Call .WriteLong(Amount)
-        
-        If ObjIndex > 0 Then
-            Call .WriteInteger(ObjData(ObjIndex).GrhIndex)
-            Call .WriteByte(ObjData(ObjIndex).OBJType)
-            Call .WriteInteger(ObjData(ObjIndex).MaxHIT)
-            Call .WriteInteger(ObjData(ObjIndex).MinHIT)
-            Call .WriteInteger(ObjData(ObjIndex).MaxDef)
-            Call .WriteInteger(ObjData(ObjIndex).MinDef)
-            Call .WriteLong(SalePrice(ObjIndex))
-            Call .WriteASCIIString(ObjData(ObjIndex).Name)
-        Else ' Borra el item
-            Call .WriteInteger(0)
-            Call .WriteByte(0)
-            Call .WriteInteger(0)
-            Call .WriteInteger(0)
-            Call .WriteInteger(0)
-            Call .WriteInteger(0)
-            Call .WriteLong(0)
-            Call .WriteASCIIString("")
-        End If
     End With
-Exit Sub
-
-
-ErrHandler:
-    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
-        Call FlushBuffer(UserIndex)
-        Resume
-    End If
 End Sub
 
 ''

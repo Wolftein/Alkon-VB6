@@ -933,17 +933,6 @@ Public Function InvertHeading(ByVal nHeading As eHeading) As eHeading
     End Select
 End Function
 
-Sub ChangeUserInv(ByVal UserIndex As Integer, ByVal Slot As Byte, ByRef Object As UserOBJ)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    UserList(UserIndex).Invent.Object(Slot) = Object
-    Call WriteChangeInventorySlot(UserIndex, Slot)
-End Sub
-
 Function NextOpenCharIndex() As Integer
 '***************************************************
 'Author: Unknown
@@ -1844,7 +1833,7 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
                 End If
             End If
             
-            Call WritePlayMidi(UserIndex, val(ReadField(1, MapInfo(Map).Music, 45)))
+            Call WritePlayMidi(UserIndex, Val(ReadField(1, MapInfo(Map).Music, 45)))
             
             'Update new Map Users
             MapInfo(Map).NumUsers = MapInfo(Map).NumUsers + 1

@@ -299,10 +299,11 @@ Private Sub UpdateNpcInv(ByVal NpcIndex As Integer, ByVal NpcSlot As Byte)
         
         If getTradingNPC(tempIndex) = NpcIndex Then
             If UserList(tempIndex).ConnIDValida Then
-                siDescuento = Descuento(tempIndex)
-    
-                If ObjIndex > 0 Then _
+                
+                If ObjIndex > 0 Then
+                    siDescuento = Descuento(tempIndex)
                     Price = ObjData(ObjIndex).Valor / siDescuento
+                End If
                 
                 Call WriteChangeNPCInventorySlot(tempIndex, NpcSlot, Npclist(NpcIndex).Invent.Object(NpcSlot).Amount, _
                         Price, ObjIndex)

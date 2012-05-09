@@ -318,37 +318,49 @@ Sub UpdateUserInv(ByVal UpdateAll As Boolean, ByVal UserIndex As Integer, ByVal 
 
 On Error GoTo ErrHandler
 
-Dim NullObj As UserOBJ
-Dim LoopC As Long
-
-With UserList(UserIndex)
-    'Actualiza un solo slot
-    If Not UpdateAll Then
+    Dim ObjIndex As Integer
+    Dim Amount As Integer
+    Dim Equipped As Byte
     
-        'Actualiza el inventario
-        If .Invent.Object(Slot).ObjIndex > 0 Then
-            Call ChangeUserInv(UserIndex, Slot, .Invent.Object(Slot))
-        Else
-            Call ChangeUserInv(UserIndex, Slot, NullObj)
-        End If
-    Else
-        'Actualiza todos los slots
-        For LoopC = 1 To .CurrentInventorySlots
-            'Actualiza el inventario
-            If .Invent.Object(LoopC).ObjIndex > 0 Then
-                Call ChangeUserInv(UserIndex, LoopC, .Invent.Object(LoopC))
-            Else
-                Call ChangeUserInv(UserIndex, LoopC, NullObj)
+    Dim LoopC As Long
+    
+    With UserList(UserIndex)
+        'Actualiza un solo slot
+        If Not UpdateAll Then
+        
+            'Actualiza el slot
+            ObjIndex = .Invent.Object(Slot).ObjIndex
+            
+            If ObjIndex > 0 Then
+                Amount = .Invent.Object(Slot).Amount
+                Equipped = .Invent.Object(Slot).Equipped
             End If
-        Next LoopC
-    End If
-    
-    Exit Sub
-End With
+            
+            Call WriteChangeInventorySlot(UserIndex, Slot, ObjIndex, Amount, Equipped)
+        Else
+            ' Limpia todo
+            Call WriteChangeInventorySlot(UserIndex, 0, 0, 0, 0)
+            
+            'Actualiza todos los slots
+            For LoopC = 1 To .CurrentInventorySlots
+            
+                'Actualiza el inventario
+                ObjIndex = .Invent.Object(LoopC).ObjIndex
+                
+                If ObjIndex > 0 Then
+                    Amount = .Invent.Object(LoopC).Amount
+                    Equipped = .Invent.Object(LoopC).Equipped
+                
+                    Call WriteChangeInventorySlot(UserIndex, CByte(Slot), ObjIndex, Amount, Equipped)
+                End If
+            Next LoopC
+        End If
+        
+        Exit Sub
+    End With
 
 ErrHandler:
     Call LogError("Error en UpdateUserInv. Error " & Err.Number & " : " & Err.Description)
-
 End Sub
 
 Sub DropObj(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
