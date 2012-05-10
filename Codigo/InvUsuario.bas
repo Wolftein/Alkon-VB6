@@ -351,7 +351,7 @@ On Error GoTo ErrHandler
                     Amount = .Invent.Object(LoopC).Amount
                     Equipped = .Invent.Object(LoopC).Equipped
                 
-                    Call WriteChangeInventorySlot(UserIndex, CByte(Slot), ObjIndex, Amount, Equipped)
+                    Call WriteChangeInventorySlot(UserIndex, CByte(LoopC), ObjIndex, Amount, Equipped)
                 End If
             Next LoopC
         End If
