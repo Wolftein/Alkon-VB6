@@ -2052,10 +2052,10 @@ Public Enum eGMCommands
     RecordAddObs
     RecordListRequest
     RecordDetailsRequest
-    
     PMSend
     PMDeleteUser
     PMListUser
+    AlterGuildName
 End Enum
 
 Public Const MATRIX_INITIAL_MAP As Integer = 1
@@ -2125,7 +2125,10 @@ Public AnimHogar(1 To 4) As Integer
 Public AnimHogarNavegando(1 To 4) As Integer
 
 'Caracteres
-Public Const car_Especiales = "áàäâÁÀÄÂéèëêÉÈËÊíìïîÍÌÏÎóòöôÓÒÖÔúùüûÚÙÜÛñÑ.,:;()¡!¿?-_"
+Public Const CAR_COMUNES = "aaaaAAAAeeeeEEEEiiiiIIIIooooOOOOuuuuUUUUnN "
+Public Const CAR_ESPECIALES = "áàäâÁÀÄÂéèëêÉÈËÊíìïîÍÌÏÎóòöôÓÒÖÔúùüûÚÙÜÛñÑ.,:;()¡!¿?-_"
+Public Const CAR_ESPECIALES_CLANES = "(.;,"
+Public Const CAR_COMUNES_CLANES = "$$$$"
 
 
 ''

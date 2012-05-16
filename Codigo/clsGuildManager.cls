@@ -116,13 +116,13 @@ Public Sub Initilize(ByVal index As Integer)
     GuildDescription = GetVar(GUILDINFOFILE, "GUILD" & index, "Desc")
     GuildNews = GetVar(GUILDINFOFILE, "GUILD" & index, "GuildNews")
     GuildURL = GetVar(GUILDINFOFILE, "GUILD" & index, "URL")
-    GuildAntifactions = val(GetVar(GUILDINFOFILE, "GUILD" & index, "Antifaccion"))
-    GuildMembers = val(GetVar(MembersFile, "INIT", "NroMembers"))
+    GuildAntifactions = Val(GetVar(GUILDINFOFILE, "GUILD" & index, "Antifaccion"))
+    GuildMembers = Val(GetVar(MembersFile, "INIT", "NroMembers"))
     
-    NumAplications = val(GetVar(RequestsFile, "INIT", "CantSolicitudes"))
+    NumAplications = Val(GetVar(RequestsFile, "INIT", "CantSolicitudes"))
     GuildElectionsOpened = (GetVar(GUILDINFOFILE, "GUILD" & GuildIndex, "EleccionesAbiertas") = "1")
     If GuildElectionsOpened Then
-        NumVotes = val(GetVar(VotationsFile, "INIT", "NumVotos"))
+        NumVotes = Val(GetVar(VotationsFile, "INIT", "NumVotos"))
         ElectionsEndDate = Trim$(GetVar(GUILDINFOFILE, "GUILD" & GuildIndex, "EleccionesFinalizan"))
     End If
     
@@ -162,7 +162,7 @@ Public Sub Initilize(ByVal index As Integer)
 End Sub
 
 Public Sub CreateGuild(ByVal index As Integer, ByRef NewFounderName As String, _
-    ByRef NewGuildName As String, ByRef NewGuildSpecialName As String)
+    ByRef newGuildName As String, ByRef newGuildSpecialName As String)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 07/11/2010
@@ -173,8 +173,8 @@ Public Sub CreateGuild(ByVal index As Integer, ByRef NewFounderName As String, _
 
     ' Store data
     GuildIndex = index
-    GuildName = NewGuildName
-    GuildSpecialName = NewGuildSpecialName
+    GuildName = newGuildName
+    GuildSpecialName = newGuildSpecialName
     GuildFounder = NewFounderName
     
     ' Files paths
@@ -193,8 +193,8 @@ Public Sub CreateGuild(ByVal index As Integer, ByRef NewFounderName As String, _
     Call WriteVar(GUILDINFOFILE, "INIT", "NroGuilds", NroClanes)
 
     Call WriteVar(GUILDINFOFILE, "GUILD" & index, "Founder", NewFounderName)
-    Call WriteVar(GUILDINFOFILE, "GUILD" & index, "GuildName", NewGuildName)
-    Call WriteVar(GUILDINFOFILE, "GUILD" & index, "GuildSpecialName", NewGuildSpecialName)
+    Call WriteVar(GUILDINFOFILE, "GUILD" & index, "GuildName", newGuildName)
+    Call WriteVar(GUILDINFOFILE, "GUILD" & index, "GuildSpecialName", newGuildSpecialName)
     
 End Sub
 
@@ -230,6 +230,24 @@ Public Property Get SpecialName() As String
 '***************************************************
     SpecialName = GuildSpecialName
 End Property
+
+Public Sub SetGuildName(ByRef newGuildName As String)
+'***************************************************
+'Author: Lex!
+'Last Modification: 14/05/2012
+'Setea GuildName
+'***************************************************
+    GuildName = newGuildName
+End Sub
+
+Public Sub SetGuildSpecialName(newGuildSpecialName As String)
+'***************************************************
+'Author: Lex!
+'Last Modification: 14/05/2012
+'Setea GuildSpecialName
+'***************************************************
+    GuildSpecialName = newGuildSpecialName
+End Sub
 
 Public Property Get NumMembers() As String
 '***************************************************
@@ -1293,3 +1311,21 @@ Public Sub RemoveOnlineAdmin(ByVal UserIndex As Integer)
     NumAdminOnline = NumAdminOnline - 1
 
 End Sub
+
+Public Property Get GetNumOnline() As Integer
+'***************************************************
+'Autor: Lex!
+'Last Modification: 15/05/12
+'Devuelve miembros online del clan
+'***************************************************
+    GetNumOnline = NumOnline
+End Property
+
+Public Property Get GetOnlineMembers(ByVal index As Integer) As Integer
+'***************************************************
+'Autor: Lex!
+'Last Modification: 15/05/12
+'Devuelve índice del miembro del clan
+'***************************************************
+    GetOnlineMembers = OnlineMembers(index)
+End Property

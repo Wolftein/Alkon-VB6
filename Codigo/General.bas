@@ -1829,3 +1829,32 @@ Public Function getTradingNPC(ByVal UserIndex As Integer) As Integer
     
     getTradingNPC = UserList(UserIndex).flags.Comerciando
 End Function
+
+Function complexNameToSimple(ByVal str As String, ByVal isGuild As Boolean) As String
+'***************************************************
+'Author: Torres Patricio (Pato)
+'Last Modification: 06/12/2011
+'
+'***************************************************
+Dim i As Long
+Dim aux As String
+
+    For i = 1 To Len(car_Especiales)
+    aux = mid$(car_Especiales, i, 1)
+        If InStr(1, str, aux) Then
+            str = Replace(str, aux, mid$(CAR_COMUNES, i, 1))
+        End If
+    Next i
+    
+    If isGuild Then
+    
+        For i = 1 To Len(CAR_ESPECIALES_CLANES)
+        aux = mid$(CAR_ESPECIALES_CLANES, i, 1)
+            If InStr(1, str, aux) Then
+                str = Replace(str, aux, mid$(CAR_COMUNES_CLANES, i, 1))
+            End If
+        Next i
+    End If
+    
+    complexNameToSimple = str
+End Function

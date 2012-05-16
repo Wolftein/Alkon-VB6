@@ -1483,7 +1483,7 @@ Private Function CanStayInGuildChar(ByRef UserName As String, ByVal GuildIndex A
     ' Char exists?
     If Not FileExist(UserCharPath) Then Exit Function
     
-    reputation = val(GetVar(UserCharPath, "REP", "Reputation"))
+    reputation = Val(GetVar(UserCharPath, "REP", "Reputation"))
     
     Select Case Guilds(GuildIndex).alignment
     
@@ -1491,7 +1491,7 @@ Private Function CanStayInGuildChar(ByRef UserName As String, ByVal GuildIndex A
         Case ALINEACION_GUILD.Armada
             ' Good reputation?
             If reputation >= 0 Then
-                Nivel = val(GetVar(UserCharPath, "Stats", "ELV"))
+                Nivel = Val(GetVar(UserCharPath, "Stats", "ELV"))
                 If Nivel >= 25 Then
                     Faction = CByte(GetVar(UserCharPath, "Facciones", "EjercitoReal"))
                     CanStay = Faction <> 0
@@ -1546,7 +1546,7 @@ Private Function GetGuildIndexFromChar(ByRef UserName As String) As Integer
     If InStrB(UserName, "/") <> 0 Then UserName = Replace(UserName, "/", vbNullString)
     If InStrB(UserName, ".") <> 0 Then UserName = Replace(UserName, ".", vbNullString)
     
-    GetGuildIndexFromChar = val(GetVar(CharPath & UserName & ".chr", "GUILD", "GUILDINDEX"))
+    GetGuildIndexFromChar = Val(GetVar(CharPath & UserName & ".chr", "GUILD", "GUILDINDEX"))
 
 End Function
 
@@ -1870,7 +1870,7 @@ Public Sub ExpellFactionaryMembers(ByVal GuildIndex As Integer, ByVal ExpellArmi
                     ' Expell him from faction. Doen't count as a renlist.
                     If FileExist(CharPath & MemberName & ".chr") Then
                         Call WriteVar(CharPath & MemberName & ".chr", "FACCIONES", FactionKey, 0)
-                        Reenlistadas = val(GetVar(CharPath & MemberName & ".chr", "FACCIONES", "Reenlistadas"))
+                        Reenlistadas = Val(GetVar(CharPath & MemberName & ".chr", "FACCIONES", "Reenlistadas"))
                         Call WriteVar(CharPath & MemberName & ".chr", "FACCIONES", "Reenlistadas", _
                                 IIf(Reenlistadas > 1, Reenlistadas - 1, Reenlistadas))
                     End If
@@ -2013,9 +2013,9 @@ On Error GoTo ErrHandler
         .Initialize (CharPath & charName & ".chr")
         
         ' Get the character's current guild
-        GuildActual = val(.GetValue("GUILD", "GuildIndex"))
+        GuildActual = Val(.GetValue("GUILD", "GuildIndex"))
         If ValidGuild(GuildActual) Then
-            GuildName = "<" & Guilds(GuildActual).Name & ">"
+            GuildName = "<" & Guilds(GuildActual).SpecialName & ">"
         Else
             GuildName = "Ninguno"
         End If
@@ -2326,4 +2326,47 @@ Public Function GuildSpecialName(ByVal GuildIndex As Integer) As String
     
 End Function
 
+Public Sub SetNewGuildName(ByVal GuildIndex As Integer, ByRef newGuildName As String)
+'***************************************************
+'Author: Lex!
+'Last Modification: 15/05/2012
+'Va a la clase de guilds para setear GuildName nuevo
+'***************************************************
+        
+    Call Guilds(GuildIndex).SetGuildName(newGuildName)
+    
+End Sub
+
+Public Sub SetNewGuildSpecialName(ByVal GuildIndex As Integer, ByRef newGuildSpecialName As String)
+'***************************************************
+'Author: Lex!
+'Last Modification: 15/05/2012
+'Va a la clase de guilds para setear GuildSpecialName nuevo
+'***************************************************
+        
+    Call Guilds(GuildIndex).SetGuildSpecialName(newGuildSpecialName)
+    
+End Sub
+
+Public Function NumOnlineGuild(ByVal GuildIndex As Integer) As Integer
+'***************************************************
+'Author: Lex!
+'Last Modification: 15/05/2012
+'Obtiene cantidad de miembros online del clan
+'***************************************************
+
+    NumOnlineGuild = Guilds(GuildIndex).GetNumOnline
+
+End Function
+
+Public Function OnlineMembersGuild(ByVal GuildIndex As Integer, ByVal index As Integer) As Integer
+'***************************************************
+'Author: Lex!
+'Last Modification: 15/05/2012
+'Obtiene índice del miembro del clan
+'***************************************************
+
+    OnlineMembersGuild = Guilds(GuildIndex).GetOnlineMembers(index)
+
+End Function
 
