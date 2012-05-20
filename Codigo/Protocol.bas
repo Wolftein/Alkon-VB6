@@ -3410,7 +3410,7 @@ On Error GoTo ErrHandler
         If FundateNewGuild(UserIndex, desc, GuildName, site, codex, .FundandoGuildAlineacion, GuildSpecialName) Then
             
             Call SendData(SendTarget.ToAll, UserIndex, PrepareMessageConsoleMsg(.Name & _
-                " fundó el clan " & GuildName & " de alineación " & _
+                " fundó el clan " & GuildSpecialName & " de alineación " & _
                 GuildAlignmentString(.GuildIndex) & ".", FontTypeNames.FONTTYPE_GUILD))
                 
             Call SendData(SendTarget.ToAll, 0, PrepareMessagePlayWave(44, NO_3D_SOUND, NO_3D_SOUND))

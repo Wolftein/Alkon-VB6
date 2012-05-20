@@ -1218,7 +1218,9 @@ Public Function HasProposal(ByVal OtherGuildIndex As Integer, ByVal ProposalType
 'Last Modification: 14/11/2010
 'Returns true if there's any pending proposal.
 '***************************************************
-    HasProposal = (proposals(OtherGuildIndex) = ProposalType)
+    If OtherGuildIndex > 0 Then
+        HasProposal = (proposals(OtherGuildIndex) = ProposalType)
+    End If
 End Function
 
 Public Function GetProposalGuildList(ByRef GuildList() As Integer, _

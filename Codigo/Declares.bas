@@ -2127,8 +2127,8 @@ Public AnimHogarNavegando(1 To 4) As Integer
 'Caracteres
 Public Const CAR_COMUNES = "aaaaAAAAeeeeEEEEiiiiIIIIooooOOOOuuuuUUUUnN "
 Public Const CAR_ESPECIALES = "áàäâÁÀÄÂéèëêÉÈËÊíìïîÍÌÏÎóòöôÓÒÖÔúùüûÚÙÜÛñÑ.,:;()¡!¿?-_"
-Public Const CAR_ESPECIALES_CLANES = "(.;,"
-Public Const CAR_COMUNES_CLANES = "$$$$"
+Public Const CAR_ESPECIALES_CLANES = ".;,'"
+Public Const CAR_COMUNES_CLANES = "    "
 
 
 ''

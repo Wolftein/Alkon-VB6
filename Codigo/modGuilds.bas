@@ -291,7 +291,7 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
     End If
     
     ' Add new guild name to the current guild list.
-    Call AddToGuildList(GuildName)
+    Call AddToGuildList(GuildSpecialName)
     
     FundateNewGuild = True
     
@@ -484,7 +484,7 @@ Public Sub PrepareGuildList()
     
     ' Prepare guild name's list
     For GuildIndex = 1 To NroClanes
-         GuildNameList = GuildNameList & Guilds(GuildIndex).Name & SEPARATOR
+         GuildNameList = GuildNameList & Guilds(GuildIndex).SpecialName & SEPARATOR
     Next GuildIndex
     
     If Len(GuildNameList) Then _
@@ -617,11 +617,11 @@ Public Sub SendGuildNews(ByVal UserIndex As Integer)
         
             If Relation = RELACIONES_GUILD.GUERRA Then
                 EnemiesCounter = EnemiesCounter + 1
-                Enemies(EnemiesCounter) = Guilds(GuildCounter).Name
+                Enemies(EnemiesCounter) = Guilds(GuildCounter).SpecialName
                 
             ElseIf Relation = RELACIONES_GUILD.ALIADOS Then
                 AlliesCounter = AlliesCounter + 1
-                Allies(AlliesCounter) = Guilds(GuildCounter).Name
+                Allies(AlliesCounter) = Guilds(GuildCounter).SpecialName
                 
             End If
         
@@ -686,7 +686,7 @@ On Error GoTo ErrHandler
                 
                     Call SendData(SendTarget.ToAll, 0, _
                         PrepareMessageConsoleMsg("Servidor> " & .leader & _
-                        " es el nuevo líder de " & .Name & ".", FontTypeNames.FONTTYPE_SERVER))
+                        " es el nuevo líder de " & .SpecialName & ".", FontTypeNames.FONTTYPE_SERVER))
                 End If
             End With
             
@@ -842,7 +842,7 @@ Public Function GetGuildIndex(ByRef GuildName As String) As Integer
 
     GuildName = UCase$(GuildName)
     For GuildIndex = 1 To NroClanes
-        If UCase$(Guilds(GuildIndex).Name) = GuildName Then
+        If UCase$(Guilds(GuildIndex).SpecialName) = GuildName Then
             GetGuildIndex = GuildIndex
             Exit Function
         End If
@@ -1087,7 +1087,7 @@ Public Function RejectAllianceProposal(ByVal UserIndex As Integer, _
     Call Guilds(GuildIndex).RemoveProposal(ProposalGuildIndex)
     
     ' Update Proposal Guild news
-    Guilds(ProposalGuildIndex).News = Guilds(GuildIndex).Name & _
+    Guilds(ProposalGuildIndex).News = Guilds(GuildIndex).SpecialName & _
         " ha rechazado nuestra propuesta de alianza. " & Guilds(ProposalGuildIndex).News
     
     RejectAllianceProposal = ProposalGuildIndex
@@ -1142,7 +1142,7 @@ Public Function RejectPeaceProposal(ByVal UserIndex As Integer, _
     Call Guilds(GuildIndex).RemoveProposal(ProposalGuildIndex)
     
     ' Update Proposal Guild news
-    Guilds(ProposalGuildIndex).News = Guilds(GuildIndex).Name & _
+    Guilds(ProposalGuildIndex).News = Guilds(GuildIndex).SpecialName & _
         " ha rechazado nuestra propuesta de paz. & Guilds(ProposalGuildIndex).News"
     
     RejectPeaceProposal = ProposalGuildIndex
@@ -1327,7 +1327,7 @@ Public Function GetProposalsList(ByVal UserIndex As Integer, ByVal ProposalType 
     NumProposals = Guilds(GuildIndex).GetProposalGuildList(GuildList, ProposalType)
     
     For index = 1 To NumProposals
-        proposals = proposals & Guilds(GuildList(index)).Name & SEPARATOR
+        proposals = proposals & Guilds(GuildList(index)).SpecialName & SEPARATOR
     Next index
     
     If Len(proposals) > 0 Then
@@ -1573,7 +1573,7 @@ Public Function ExpellGuildMember(ByVal Expulsador As Integer, ByVal ExpelldUser
                 Call Guilds(GuildIndex).RemoveOnlineMember(UserIndex)
                 Call Guilds(GuildIndex).ExpelMember(ExpelldUser)
                 Call LogClanes(ExpelldUser & " ha sido expulsado de " & _
-                    Guilds(GuildIndex).Name & " Expulsador = " & Expulsador)
+                    Guilds(GuildIndex).SpecialName & " Expulsador = " & Expulsador)
                 
                 UserList(UserIndex).GuildIndex = 0
                 Call RefreshCharStatus(UserIndex, False)
@@ -1590,7 +1590,7 @@ Public Function ExpellGuildMember(ByVal Expulsador As Integer, ByVal ExpelldUser
             If CanLeaveGuild(ExpelldUser, GuildIndex, Expulsador) Then
                 Call Guilds(GuildIndex).ExpelMember(ExpelldUser)
                 Call LogClanes(ExpelldUser & " ha sido expulsado de " & _
-                    Guilds(GuildIndex).Name & " Expulsador = " & Expulsador)
+                    Guilds(GuildIndex).SpecialName & " Expulsador = " & Expulsador)
                     
                 ExpellGuildMember = GuildIndex
             End If
@@ -1755,7 +1755,7 @@ Public Function CheckMemberStat(ByVal UserIndex As Integer, ByVal AddAntifaction
                 ChangeAlignment = True
                 
                 ' Log
-                Call LogClanes(UserList(UserIndex).Name & ", líder de " & .Name & _
+                Call LogClanes(UserList(UserIndex).Name & ", líder de " & .SpecialName & _
                     " hizo bajar " & NumRanksToLower & " rangos la alienación de su clan.")
     
             ' Member
@@ -1938,7 +1938,7 @@ Public Function RejectApplicant(ByVal UserIndex As Integer, ByRef ApplicantName 
     End If
 
     Call Guilds(GuildIndex).RemoveApplicant(ApplicantName, NumApplicant)
-    refError = "Fue rechazada tu solicitud de ingreso a " & Guilds(GuildIndex).Name
+    refError = "Fue rechazada tu solicitud de ingreso a " & Guilds(GuildIndex).SpecialName
     RejectApplicant = True
 
 End Function

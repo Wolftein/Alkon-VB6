@@ -370,7 +370,7 @@ Public Sub RefreshCharStatus(ByVal UserIndex As Integer, ByVal CheckGuildAlignme
             'First check if user can still remain in guild after changing its stat
             If CheckGuildAlignment Then Call CheckGuildAlignmentChange(UserIndex, True, True)
         
-            ClanTag = GuildName(.GuildIndex)
+            ClanTag = GuildSpecialName(.GuildIndex)
             ClanTag = " <" & ClanTag & ">"
         End If
         
