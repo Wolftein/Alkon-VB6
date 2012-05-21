@@ -246,7 +246,7 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
         
         NroClanes = NroClanes + 1
         GuildIndex = NroClanes
-        FounderName = UserList(FounderIndex).Name
+        FounderName = UCase$(UserList(FounderIndex).Name)
         ' Custom Constructor
         Set Guilds(NroClanes) = New clsGuildManager
         
@@ -278,9 +278,6 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
             Call .AddOnlineMember(FounderIndex)
             
         End With
-        
-        
-        Call RefreshCharStatus(FounderIndex, False)
         
         For GuildIndex = 1 To NroClanes - 1
             Call Guilds(GuildIndex).AddNewGuildRelation
@@ -840,9 +837,9 @@ Public Function GetGuildIndex(ByRef GuildName As String) As Integer
 
     Dim GuildIndex As Long
 
-    GuildName = UCase$(GuildName)
+    GuildName = Trim$(UCase$(complexNameToSimple(GuildName, True)))
     For GuildIndex = 1 To NroClanes
-        If UCase$(Guilds(GuildIndex).SpecialName) = GuildName Then
+        If UCase$(Guilds(GuildIndex).Name) = GuildName Then
             GetGuildIndex = GuildIndex
             Exit Function
         End If

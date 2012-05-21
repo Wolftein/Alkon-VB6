@@ -173,7 +173,7 @@ Public Sub CreateGuild(ByVal index As Integer, ByRef NewFounderName As String, _
 
     ' Store data
     GuildIndex = index
-    GuildName = newGuildName
+    GuildName = UCase$(newGuildName)
     GuildSpecialName = newGuildSpecialName
     GuildFounder = NewFounderName
     
@@ -192,8 +192,8 @@ Public Sub CreateGuild(ByVal index As Integer, ByRef NewFounderName As String, _
     ' Store data in files
     Call WriteVar(GUILDINFOFILE, "INIT", "NroGuilds", NroClanes)
 
-    Call WriteVar(GUILDINFOFILE, "GUILD" & index, "Founder", NewFounderName)
-    Call WriteVar(GUILDINFOFILE, "GUILD" & index, "GuildName", newGuildName)
+    Call WriteVar(GUILDINFOFILE, "GUILD" & index, "Founder", GuildFounder)
+    Call WriteVar(GUILDINFOFILE, "GUILD" & index, "GuildName", GuildName)
     Call WriteVar(GUILDINFOFILE, "GUILD" & index, "GuildSpecialName", newGuildSpecialName)
     
 End Sub
