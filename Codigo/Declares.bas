@@ -983,7 +983,7 @@ Public Type ObjData
     
     Upgrade As Integer
     
-        MenuIndex As Byte
+    MenuIndex As Byte
     ItemQuest As Byte
 End Type
 

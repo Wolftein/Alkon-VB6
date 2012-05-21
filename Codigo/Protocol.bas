@@ -171,11 +171,9 @@ Private Enum ServerPacketID
     ChatPersonalizado
 
     ' Quest
-    QuestDetails
+    ShowNpcQuestList
     ChangeQuestInventorySlot
-    NpcQuestListSend
     ChangeQuestSlotInfo
-    ChangeQuestStageInfo
     UpdateStageSlotProgress
     ClearQuestSlot
     OpenQuestPanel
@@ -15148,9 +15146,6 @@ Public Sub HandleQuestAccept(ByVal UserIndex As Integer)
             .QuestIndex = QuestIndex
             .CurrentStage = 1 ' Default stage
             
-            ' Send client quest info
-            Call WriteChangeQuestSlotInfo(UserIndex, QuestSlot, QuestIndex)
-            
             ' Time
             QuestTimeLimit = QuestList(QuestIndex).Time
             If QuestTimeLimit <> 0 Then
@@ -15163,6 +15158,8 @@ Public Sub HandleQuestAccept(ByVal UserIndex As Integer)
             
             Call LoadStageInfo(UserIndex, QuestSlot, StageIndex)
             
+            ' Send client quest info
+            Call WriteChangeQuestSlotInfo(UserIndex, QuestSlot, QuestIndex, 1)
             Call WriteConsoleMsg(UserIndex, "Has aceptado la misión " & Chr$(34) & QuestList(QuestIndex).Nombre & Chr$(34) & ".", FontTypeNames.FONTTYPE_INFO)
         End With
         
@@ -15224,18 +15221,10 @@ Public Sub HandleQuest(ByVal UserIndex As Integer)
                 
                 Exit Sub
             End If
-
-            'Enviamos los detalles de las quests
-            Dim Counter As Long
-            For Counter = 1 To QuestNumber
-                Call WriteQuestDetails(UserIndex, Npclist(NpcIndex).Quest(Counter))
-            Next Counter
             
-            ' List Sent
-            Call WriteNpcQuestListSend(UserIndex)
-           
+            ' Show window
+            Call WriteShowNpcQuestList(UserIndex, Npclist(NpcIndex).Numero)
         End If
-    
     End With
     
 End Sub
@@ -18318,12 +18307,11 @@ ErrHandler:
     End If
 End Sub
 
-Public Sub WriteQuestDetails(ByVal UserIndex As Integer, ByVal QuestIndex As Integer)
+Public Sub WriteShowNpcQuestList(ByVal UserIndex As Integer, ByVal NpcNumber As Integer)
 '***************************************************
-'Autor: Amraphen
-'Last modified: 16/11/2010
-'Envía el paquete QuestDetails y la información correspondiente.
-'16/11/2010: ZaMa - Saca de memoria el nombre del npc que se envia (no uso getvar).
+'Autor: ZaMa
+'Last modified: 19/05/2012
+'Envía el paquete ShowNpcQuestList con el número de npc a mostrar.
 '***************************************************
  On Error GoTo ErrHandler
  
@@ -18331,39 +18319,9 @@ Public Sub WriteQuestDetails(ByVal UserIndex As Integer, ByVal QuestIndex As Int
 
     With UserList(UserIndex).outgoingData
         'ID del paquete
-        Call .WriteByte(ServerPacketID.QuestDetails)
-        
-        'Enviamos nombre, descripción y nivel requerido de la quest
-        Call .WriteASCIIString(QuestList(QuestIndex).Nombre)
-        Call .WriteASCIIString(QuestList(QuestIndex).desc)
-        
-        Call .WriteByte(QuestList(QuestIndex).RequiredLevelMin)
-        Call .WriteByte(QuestList(QuestIndex).RequiredLevelMax)
-    
-        Call .WriteByte(QuestList(QuestIndex).RequiredStatus)
-        Call .WriteByte(QuestList(QuestIndex).RequiredRace)
-        Call .WriteByte(QuestList(QuestIndex).RequiredClass)
-        Call .WriteByte(QuestList(QuestIndex).RequiredGender)
-        Call .WriteByte(QuestList(QuestIndex).RequiredFaction)
-        
-        Call .WriteByte(QuestList(QuestIndex).ForbiddenRace)
-        Call .WriteByte(QuestList(QuestIndex).ForbiddenClass)
-        
-        Dim sTemp As String
-        If QuestList(QuestIndex).RequiredQuest <> 0 Then
-            sTemp = QuestList(QuestList(QuestIndex).RequiredQuest).Nombre
-        End If
-        Call .WriteASCIIString(sTemp)
-        
-        sTemp = vbNullString
-        If QuestList(QuestIndex).ForbiddenQuest <> 0 Then
-            sTemp = QuestList(QuestList(QuestIndex).ForbiddenQuest).Nombre
-        End If
-        Call .WriteASCIIString(sTemp)
-        
-        Call .WriteByte(QuestList(QuestIndex).Repeatable)
-        
-        Call .WriteLong(QuestList(QuestIndex).Time)
+        Call .WriteByte(ServerPacketID.ShowNpcQuestList)
+        ' Nro. Npc a mostrar
+        Call .WriteInteger(NpcNumber)
     End With
 Exit Sub
 
@@ -18374,25 +18332,8 @@ ErrHandler:
     End If
 End Sub
 
-Public Sub WriteNpcQuestListSend(ByVal UserIndex As Integer)
-'***************************************************
-'Autor: ZaMa
-'Last modified: 25/01/2011 by ZaMa
-'Envía el paquete NpcQuestListSend y la información correspondiente.
-'***************************************************
-On Error GoTo ErrHandler
-
-    Call UserList(UserIndex).outgoingData.WriteByte(ServerPacketID.NpcQuestListSend)
-
-ErrHandler:
-    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
-        Call FlushBuffer(UserIndex)
-        Resume
-    End If
-
-End Sub
-
-Public Sub WriteChangeQuestSlotInfo(ByVal UserIndex As Integer, ByVal QuestSlot As Byte, ByVal QuestIndex As Integer)
+Public Sub WriteChangeQuestSlotInfo(ByVal UserIndex As Integer, ByVal QuestSlot As Byte, ByVal QuestIndex As Integer, _
+    ByVal StageSlot As Byte)
 '***************************************************
 'Autor: ZaMa
 'Last modified: 26/01/2011 by ZaMa
@@ -18402,70 +18343,12 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.ChangeQuestSlotInfo)
-        Call .WriteByte(QuestSlot)
         
-        Call .WriteASCIIString(QuestList(QuestIndex).Nombre)
-        Call .WriteASCIIString(QuestList(QuestIndex).desc)
-        Call .WriteLong(QuestList(QuestIndex).Time)
+        Call .WriteByte(QuestSlot)
+        Call .WriteInteger(QuestIndex)
+        Call .WriteByte(StageSlot)
     End With
 
-ErrHandler:
-    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
-        Call FlushBuffer(UserIndex)
-        Resume
-    End If
-End Sub
-
-Public Sub WriteChangeQuestStageInfo(ByVal UserIndex As Integer, ByVal QuestSlot As Byte, ByVal StageIndex As Integer)
-'***************************************************
-'Autor: ZaMa
-'Last modified: 26/01/2011 by ZaMa
-'Envía el paquete ChangeQuestSlotInfo y la información correspondiente.
-'***************************************************
-On Error GoTo ErrHandler
-    
-    Dim tmpByte As Byte
-    Dim tmpStr As String
-    Dim Counter As Long
-    
-    With UserList(UserIndex).outgoingData
-        Call .WriteByte(ServerPacketID.ChangeQuestStageInfo)
-        Call .WriteByte(QuestSlot)
-        
-        Call .WriteASCIIString(StagesList(StageIndex).desc)
-        
-        tmpByte = StagesList(StageIndex).RequiredNpcs
-        Call .WriteByte(tmpByte)
-        
-        'FALTA ver que hacer con los npcs de looteo
-        For Counter = 1 To tmpByte
-            Call .WriteASCIIString(LeerNPCs.GetValue("NPC" & StagesList(StageIndex).RequiredNPC(Counter).NpcIndex, "Name"))
-            Call .WriteInteger(StagesList(StageIndex).RequiredNPC(Counter).Amount)
-        Next Counter
-        
-        tmpByte = StagesList(StageIndex).RequiredOBJs
-        Call .WriteByte(tmpByte)
-        
-        For Counter = 1 To tmpByte
-            Call .WriteASCIIString(ObjData(StagesList(StageIndex).RequiredOBJ(Counter).ObjIndex).Name)
-            Call .WriteInteger(StagesList(StageIndex).RequiredOBJ(Counter).Amount)
-        Next Counter
-        
-        Call .WriteInteger(StagesList(StageIndex).RequiredCitizens)
-        Call .WriteInteger(StagesList(StageIndex).RequiredPk)
-        Call .WriteInteger(StagesList(StageIndex).RequiredArmys)
-        Call .WriteInteger(StagesList(StageIndex).RequiredChaos)
-        
-        Call .WriteInteger(Int(StagesList(StageIndex).TimeLimit))   ' Segundos
-        
-        If StagesList(StageIndex).NPCDest <> 0 Then
-            tmpStr = LeerNPCs.GetValue("NPC" & StagesList(StageIndex).NPCDest, "Name")
-        End If
-        
-        Call .WriteASCIIString(tmpStr)
-        
-    End With
-    
 ErrHandler:
     If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)

@@ -708,9 +708,6 @@ Public Sub LoadQuestStats(ByVal UserIndex As Integer, ByRef UserFile As clsIniMa
             .QuestIndex = QuestIndex
             If QuestIndex <> 0 Then
                 
-                ' Send client quest data
-                Call WriteChangeQuestSlotInfo(UserIndex, QuestCounter, QuestIndex)
-                
                 StageSlot = Val(ReadField(2, tmpStr, 45))
                 .CurrentStage = StageSlot
                 
@@ -719,10 +716,10 @@ Public Sub LoadQuestStats(ByVal UserIndex As Integer, ByRef UserFile As clsIniMa
                     StageSlot = QuestList(QuestIndex).NumStages
                 End If
                 
-                StageIndex = QuestList(QuestIndex).Stages(StageSlot)
+                ' Send client quest data
+                Call WriteChangeQuestSlotInfo(UserIndex, QuestCounter, QuestIndex, StageSlot)
                 
-                ' Send client stage data
-                Call WriteChangeQuestStageInfo(UserIndex, QuestCounter, StageIndex)
+                StageIndex = QuestList(QuestIndex).Stages(StageSlot)
                 
                 Dim RequiredNpcs As Byte
                 RequiredNpcs = StagesList(StageIndex).RequiredNpcs
@@ -948,11 +945,7 @@ Public Sub LoadStageInfo(ByVal UserIndex As Integer, ByVal QuestSlot As Byte, By
         End If
         
         UserList(UserIndex).QuestStats.Quests(QuestSlot).StageTimeLimit = .TimeLimit
-        
         UserList(UserIndex).QuestStats.Quests(QuestSlot).StageTime = 0
-                
-        ' Send client stage requirements
-        Call WriteChangeQuestStageInfo(UserIndex, QuestSlot, StageIndex)
     End With
 End Sub
 
