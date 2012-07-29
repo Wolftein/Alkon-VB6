@@ -969,8 +969,8 @@ On Error GoTo ErrHandler
                     If (Obj.Real = 2) Or (Obj.Caos = 2) Then
                         'Si no tiene armadura real equipada, entonces no tenemos nada que hacer
                         If .Invent.ArmourEqpObjIndex > 0 Then
-                            If (ObjData(.Invent.ArmourEqpSlot).Real = 0) Or _
-                                (ObjData(.Invent.ArmourEqpSlot).Caos = 0) Then
+                            If (ObjData(.Invent.ArmourEqpObjIndex).Real = 0) And _
+                                (ObjData(.Invent.ArmourEqpObjIndex).Caos = 0) Then
                                 
                                 Call WriteConsoleMsg(UserIndex, "Para poder utilizar esta armadura es necesario que tengas equipada una armadura faccionaria.", FontTypeNames.FONTTYPE_INFO)
                                 Exit Sub
