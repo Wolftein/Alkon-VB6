@@ -1420,7 +1420,7 @@ Sub SubirSkill(ByVal UserIndex As Integer, ByVal Skill As Integer, ByVal Acerto 
                 
                 If .ExpSkills(Skill) >= .EluSkills(Skill) Then
                     .UserSkills(Skill) = .UserSkills(Skill) + 1
-                    Call WriteConsoleMsg(UserIndex, "¡Has mejorado tu skill " & SkillsNames(Skill) & " en un punto! Ahora tienes " & .UserSkills(Skill) & " pts.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "¡Has mejorado tu skill " & SkillsNames(Skill) & " en un punto! Ahora tienes " & .UserSkills(Skill) & " pts.", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
                     
                     .Exp = .Exp + 50
                     If .Exp > MAXEXP Then .Exp = MAXEXP

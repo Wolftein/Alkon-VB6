@@ -39,7 +39,7 @@ Option Explicit
 Private Const SEPARATOR As String * 1 = vbNullChar
 
 Public Enum eMessageType
-    Info = 0
+    info = 0
     Admin = 1
     guild = 2
     Party = 3
@@ -2110,7 +2110,7 @@ Private Sub HandleWalk(ByVal UserIndex As Integer)
                 .Char.loops = 0
                 
                 Call WriteMeditateToggle(UserIndex)
-                Call WriteConsoleMsg(UserIndex, "Dejas de meditar.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Dejas de meditar.", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
                 
                 Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0))
             Else
@@ -5639,7 +5639,7 @@ Private Sub HandleMeditate(ByVal UserIndex As Integer)
         Call WriteMeditateToggle(UserIndex)
         
         If .flags.Meditando Then _
-           Call WriteConsoleMsg(UserIndex, "Dejas de meditar.", FontTypeNames.FONTTYPE_INFO)
+           Call WriteConsoleMsg(UserIndex, "Dejas de meditar.", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
         
         .flags.Meditando = Not .flags.Meditando
         
@@ -5647,7 +5647,7 @@ Private Sub HandleMeditate(ByVal UserIndex As Integer)
         If .flags.Meditando Then
             .Counters.tInicioMeditar = GetTickCount() And &H7FFFFFFF
             
-            Call WriteConsoleMsg(UserIndex, "Te estás concentrando. En " & Fix(TIEMPO_INICIOMEDITAR / 1000) & " segundos comenzarás a meditar.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Te estás concentrando. En " & Fix(TIEMPO_INICIOMEDITAR / 1000) & " segundos comenzarás a meditar.", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
             
             .Char.loops = INFINITE_LOOPS
             
@@ -15968,7 +15968,7 @@ End Sub
 ' @param    FontIndex Index of the FONTTYPE structure to use.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteConsoleMsg(ByVal UserIndex As Integer, ByVal Chat As String, ByVal FontIndex As FontTypeNames, Optional ByVal MessageType As eMessageType = Info)
+Public Sub WriteConsoleMsg(ByVal UserIndex As Integer, ByVal Chat As String, ByVal FontIndex As FontTypeNames, Optional ByVal MessageType As eMessageType = info)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -18568,7 +18568,7 @@ End Function
 ' @return   The formated message ready to be writen as is on outgoing buffers.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Function PrepareMessageConsoleMsg(ByVal Chat As String, ByVal FontIndex As FontTypeNames, Optional ByVal MessageType As eMessageType = Info) As String
+Public Function PrepareMessageConsoleMsg(ByVal Chat As String, ByVal FontIndex As FontTypeNames, Optional ByVal MessageType As eMessageType = info) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 12/05/11 (D'Artagnan)

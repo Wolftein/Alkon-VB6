@@ -659,13 +659,13 @@ With UserList(UserIndex)
         Select Case ObjData(ItemIndex).OBJType
         
             Case eOBJType.otWeapon
-                Call WriteConsoleMsg(UserIndex, "Has construido " & IIf(CantidadItems > 1, CantidadItems & " armas!", "el arma!"), FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Has construido " & IIf(CantidadItems > 1, CantidadItems & " armas!", "el arma!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             Case eOBJType.otESCUDO
-                Call WriteConsoleMsg(UserIndex, "Has construido " & IIf(CantidadItems > 1, CantidadItems & " escudos!", "el escudo!"), FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Has construido " & IIf(CantidadItems > 1, CantidadItems & " escudos!", "el escudo!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             Case Is = eOBJType.otCASCO
-                Call WriteConsoleMsg(UserIndex, "Has construido " & IIf(CantidadItems > 1, CantidadItems & " cascos!", "el casco!"), FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Has construido " & IIf(CantidadItems > 1, CantidadItems & " cascos!", "el casco!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             Case eOBJType.otArmadura
-                Call WriteConsoleMsg(UserIndex, "Has construido " & IIf(CantidadItems > 1, CantidadItems & " armaduras", "la armadura!"), FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Has construido " & IIf(CantidadItems > 1, CantidadItems & " armaduras", "la armadura!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
         
         End Select
         
@@ -801,14 +801,14 @@ On Error GoTo ErrHandler
                     .Stats.MinSta = .Stats.MinSta - GASTO_ENERGIA_NO_TRABAJADOR
                     Call WriteUpdateSta(UserIndex)
                 Else
-                    Call WriteConsoleMsg(UserIndex, "No tienes suficiente energía.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No tienes suficiente energía.", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
                     Exit Sub
                 End If
             End If
             
             Call CarpinteroQuitarMateriales(UserIndex, ItemIndex, CantidadItems)
             Call WriteConsoleMsg(UserIndex, "Has construido " & CantidadItems & _
-                                IIf(CantidadItems = 1, " objeto!", " objetos!"), FontTypeNames.FONTTYPE_INFO)
+                                IIf(CantidadItems = 1, " objeto!", " objetos!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             
             Dim MiObj As Obj
             MiObj.Amount = CantidadItems
@@ -1513,13 +1513,13 @@ With UserList(UserIndex)
             Call TirarItemAlPiso(.Pos, MiObj)
         End If
         
-        Call WriteConsoleMsg(UserIndex, "¡Has pescado un lindo pez!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "¡Has pescado un lindo pez!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
         
         Call SubirSkill(UserIndex, eSkill.Pesca, True)
     Else
         '[CDT 17-02-2004]
         If Not .flags.UltimoMensaje = 6 Then
-          Call WriteConsoleMsg(UserIndex, "¡No has pescado nada!", FontTypeNames.FONTTYPE_INFO)
+          Call WriteConsoleMsg(UserIndex, "¡No has pescado nada!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
           .flags.UltimoMensaje = 6
         End If
         '[/CDT]
@@ -2111,13 +2111,13 @@ With UserList(UserIndex)
             Call TirarItemAlPiso(.Pos, MiObj)
         End If
         
-        Call WriteConsoleMsg(UserIndex, "¡Has conseguido algo de leña!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "¡Has conseguido algo de leña!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
         
         Call SubirSkill(UserIndex, eSkill.Talar, True)
     Else
         '[CDT 17-02-2004]
         If Not .flags.UltimoMensaje = 8 Then
-            Call WriteConsoleMsg(UserIndex, "¡No has obtenido leña!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¡No has obtenido leña!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             .flags.UltimoMensaje = 8
         End If
         '[/CDT]
@@ -2187,13 +2187,13 @@ With UserList(UserIndex)
         If Not MeterItemEnInventario(UserIndex, MiObj) Then _
             Call TirarItemAlPiso(.Pos, MiObj)
         
-        Call WriteConsoleMsg(UserIndex, "¡Has extraido algunos minerales!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "¡Has extraido algunos minerales!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
         
         Call SubirSkill(UserIndex, eSkill.Mineria, True)
     Else
         '[CDT 17-02-2004]
         If Not .flags.UltimoMensaje = 9 Then
-            Call WriteConsoleMsg(UserIndex, "¡No has conseguido nada!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¡No has conseguido nada!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             .flags.UltimoMensaje = 9
         End If
         '[/CDT]

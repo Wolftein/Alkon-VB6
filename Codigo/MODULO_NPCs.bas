@@ -135,7 +135,7 @@ On Error GoTo ErrHandler
             End If
             
             '[/KEVIN]
-            Call WriteConsoleMsg(UserIndex, "¡Has matado a la criatura!", FontTypeNames.FONTTYPE_FIGHT)
+            Call WriteConsoleMsg(UserIndex, "¡Has matado a la criatura!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             If .Stats.NPCsMuertos < 32000 Then _
                 .Stats.NPCsMuertos = .Stats.NPCsMuertos + 1
             
@@ -1040,86 +1040,86 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, Optional ByVal Respawn = Tru
         .Name = Leer.GetValue("NPC" & NpcNumber, "Name")
         .desc = Leer.GetValue("NPC" & NpcNumber, "Desc")
         
-        .Movement = val(Leer.GetValue("NPC" & NpcNumber, "Movement"))
+        .Movement = Val(Leer.GetValue("NPC" & NpcNumber, "Movement"))
         .flags.OldMovement = .Movement
         
-        .flags.AguaValida = val(Leer.GetValue("NPC" & NpcNumber, "AguaValida"))
-        .flags.TierraInvalida = val(Leer.GetValue("NPC" & NpcNumber, "TierraInValida"))
-        .flags.Faccion = val(Leer.GetValue("NPC" & NpcNumber, "Faccion"))
-        .flags.AtacaDoble = val(Leer.GetValue("NPC" & NpcNumber, "AtacaDoble"))
+        .flags.AguaValida = Val(Leer.GetValue("NPC" & NpcNumber, "AguaValida"))
+        .flags.TierraInvalida = Val(Leer.GetValue("NPC" & NpcNumber, "TierraInValida"))
+        .flags.Faccion = Val(Leer.GetValue("NPC" & NpcNumber, "Faccion"))
+        .flags.AtacaDoble = Val(Leer.GetValue("NPC" & NpcNumber, "AtacaDoble"))
         
-        .NPCtype = val(Leer.GetValue("NPC" & NpcNumber, "NpcType"))
+        .NPCtype = Val(Leer.GetValue("NPC" & NpcNumber, "NpcType"))
         
-        .Char.body = val(Leer.GetValue("NPC" & NpcNumber, "Body"))
-        .Char.Head = val(Leer.GetValue("NPC" & NpcNumber, "Head"))
-        .Char.heading = val(Leer.GetValue("NPC" & NpcNumber, "Heading"))
+        .Char.body = Val(Leer.GetValue("NPC" & NpcNumber, "Body"))
+        .Char.Head = Val(Leer.GetValue("NPC" & NpcNumber, "Head"))
+        .Char.heading = Val(Leer.GetValue("NPC" & NpcNumber, "Heading"))
         
-        .Attackable = val(Leer.GetValue("NPC" & NpcNumber, "Attackable"))
-        .Comercia = val(Leer.GetValue("NPC" & NpcNumber, "Comercia"))
-        .Hostile = val(Leer.GetValue("NPC" & NpcNumber, "Hostile"))
+        .Attackable = Val(Leer.GetValue("NPC" & NpcNumber, "Attackable"))
+        .Comercia = Val(Leer.GetValue("NPC" & NpcNumber, "Comercia"))
+        .Hostile = Val(Leer.GetValue("NPC" & NpcNumber, "Hostile"))
         .flags.OldHostil = .Hostile
         
-        .GiveEXP = val(Leer.GetValue("NPC" & NpcNumber, "GiveEXP"))
+        .GiveEXP = Val(Leer.GetValue("NPC" & NpcNumber, "GiveEXP"))
         
         .flags.ExpCount = .GiveEXP
         
-        .Veneno = val(Leer.GetValue("NPC" & NpcNumber, "Veneno"))
+        .Veneno = Val(Leer.GetValue("NPC" & NpcNumber, "Veneno"))
         
-        .flags.Domable = val(Leer.GetValue("NPC" & NpcNumber, "Domable"))
+        .flags.Domable = Val(Leer.GetValue("NPC" & NpcNumber, "Domable"))
         
-        .GiveGLD = val(Leer.GetValue("NPC" & NpcNumber, "GiveGLD"))
+        .GiveGLD = Val(Leer.GetValue("NPC" & NpcNumber, "GiveGLD"))
         
         ' Load quests
         Dim NumQuests As Integer
-        NumQuests = val(Leer.GetValue("NPC" & NpcNumber, "NumQuests"))
+        NumQuests = Val(Leer.GetValue("NPC" & NpcNumber, "NumQuests"))
         .NumQuests = NumQuests
         
         If NumQuests <> 0 Then
             ReDim .Quest(1 To NumQuests) As Integer
             
             For LoopC = 1 To NumQuests
-                .Quest(LoopC) = val(Leer.GetValue("NPC" & NpcNumber, "Quest" & LoopC))
+                .Quest(LoopC) = Val(Leer.GetValue("NPC" & NpcNumber, "Quest" & LoopC))
             Next LoopC
         End If
 
         
-        .PoderAtaque = val(Leer.GetValue("NPC" & NpcNumber, "PoderAtaque"))
-        .PoderEvasion = val(Leer.GetValue("NPC" & NpcNumber, "PoderEvasion"))
+        .PoderAtaque = Val(Leer.GetValue("NPC" & NpcNumber, "PoderAtaque"))
+        .PoderEvasion = Val(Leer.GetValue("NPC" & NpcNumber, "PoderEvasion"))
         
-        .InvReSpawn = val(Leer.GetValue("NPC" & NpcNumber, "InvReSpawn"))
+        .InvReSpawn = Val(Leer.GetValue("NPC" & NpcNumber, "InvReSpawn"))
         
         With .Stats
-            .MaxHp = val(Leer.GetValue("NPC" & NpcNumber, "MaxHP"))
-            .MinHp = val(Leer.GetValue("NPC" & NpcNumber, "MinHP"))
-            .MaxHIT = val(Leer.GetValue("NPC" & NpcNumber, "MaxHIT"))
-            .MinHIT = val(Leer.GetValue("NPC" & NpcNumber, "MinHIT"))
-            .def = val(Leer.GetValue("NPC" & NpcNumber, "DEF"))
-            .defM = val(Leer.GetValue("NPC" & NpcNumber, "DEFm"))
-            .Alineacion = val(Leer.GetValue("NPC" & NpcNumber, "Alineacion"))
+            .MaxHp = Val(Leer.GetValue("NPC" & NpcNumber, "MaxHP"))
+            .MinHp = Val(Leer.GetValue("NPC" & NpcNumber, "MinHP"))
+            .MaxHIT = Val(Leer.GetValue("NPC" & NpcNumber, "MaxHIT"))
+            .MinHIT = Val(Leer.GetValue("NPC" & NpcNumber, "MinHIT"))
+            .def = Val(Leer.GetValue("NPC" & NpcNumber, "DEF"))
+            .defM = Val(Leer.GetValue("NPC" & NpcNumber, "DEFm"))
+            .Alineacion = Val(Leer.GetValue("NPC" & NpcNumber, "Alineacion"))
         End With
         
-        .Invent.NroItems = val(Leer.GetValue("NPC" & NpcNumber, "NROITEMS"))
+        .Invent.NroItems = Val(Leer.GetValue("NPC" & NpcNumber, "NROITEMS"))
         For LoopC = 1 To .Invent.NroItems
             ln = Leer.GetValue("NPC" & NpcNumber, "Obj" & LoopC)
-            .Invent.Object(LoopC).ObjIndex = val(ReadField(1, ln, 45))
-            .Invent.Object(LoopC).Amount = val(ReadField(2, ln, 45))
+            .Invent.Object(LoopC).ObjIndex = Val(ReadField(1, ln, 45))
+            .Invent.Object(LoopC).Amount = Val(ReadField(2, ln, 45))
         Next LoopC
         
         For LoopC = 1 To MAX_NPC_DROPS
             ln = Leer.GetValue("NPC" & NpcNumber, "Drop" & LoopC)
-            .Drop(LoopC).ObjIndex = val(ReadField(1, ln, 45))
-            .Drop(LoopC).Amount = val(ReadField(2, ln, 45))
+            .Drop(LoopC).ObjIndex = Val(ReadField(1, ln, 45))
+            .Drop(LoopC).Amount = Val(ReadField(2, ln, 45))
         Next LoopC
 
         
-        .flags.LanzaSpells = val(Leer.GetValue("NPC" & NpcNumber, "LanzaSpells"))
+        .flags.LanzaSpells = Val(Leer.GetValue("NPC" & NpcNumber, "LanzaSpells"))
         If .flags.LanzaSpells > 0 Then ReDim .Spells(1 To .flags.LanzaSpells)
         For LoopC = 1 To .flags.LanzaSpells
-            .Spells(LoopC) = val(Leer.GetValue("NPC" & NpcNumber, "Sp" & LoopC))
+            .Spells(LoopC) = Val(Leer.GetValue("NPC" & NpcNumber, "Sp" & LoopC))
         Next LoopC
         
         If .NPCtype = eNPCType.Entrenador Then
-            .NroCriaturas = val(Leer.GetValue("NPC" & NpcNumber, "NroCriaturas"))
+            .NroCriaturas = Val(Leer.GetValue("NPC" & NpcNumber, "NroCriaturas"))
             ReDim .Criaturas(1 To .NroCriaturas) As tCriaturasEntrenador
             For LoopC = 1 To .NroCriaturas
                 .Criaturas(LoopC).NpcIndex = Leer.GetValue("NPC" & NpcNumber, "CI" & LoopC)
@@ -1131,22 +1131,22 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, Optional ByVal Respawn = Tru
             .NPCActive = True
             
             If Respawn Then
-                .Respawn = val(Leer.GetValue("NPC" & NpcNumber, "ReSpawn"))
+                .Respawn = Val(Leer.GetValue("NPC" & NpcNumber, "ReSpawn"))
             Else
                 .Respawn = 1
             End If
             
-            .BackUp = val(Leer.GetValue("NPC" & NpcNumber, "BackUp"))
-            .RespawnOrigPos = val(Leer.GetValue("NPC" & NpcNumber, "OrigPos"))
-            .AfectaParalisis = val(Leer.GetValue("NPC" & NpcNumber, "AfectaParalisis"))
+            .BackUp = Val(Leer.GetValue("NPC" & NpcNumber, "BackUp"))
+            .RespawnOrigPos = Val(Leer.GetValue("NPC" & NpcNumber, "OrigPos"))
+            .AfectaParalisis = Val(Leer.GetValue("NPC" & NpcNumber, "AfectaParalisis"))
             
-            .Snd1 = val(Leer.GetValue("NPC" & NpcNumber, "Snd1"))
-            .Snd2 = val(Leer.GetValue("NPC" & NpcNumber, "Snd2"))
-            .Snd3 = val(Leer.GetValue("NPC" & NpcNumber, "Snd3"))
+            .Snd1 = Val(Leer.GetValue("NPC" & NpcNumber, "Snd1"))
+            .Snd2 = Val(Leer.GetValue("NPC" & NpcNumber, "Snd2"))
+            .Snd3 = Val(Leer.GetValue("NPC" & NpcNumber, "Snd3"))
         End With
         
         '<<<<<<<<<<<<<< Expresiones >>>>>>>>>>>>>>>>
-        .NroExpresiones = val(Leer.GetValue("NPC" & NpcNumber, "NROEXP"))
+        .NroExpresiones = Val(Leer.GetValue("NPC" & NpcNumber, "NROEXP"))
         If .NroExpresiones > 0 Then ReDim .Expresiones(1 To .NroExpresiones) As String
         For LoopC = 1 To .NroExpresiones
             .Expresiones(LoopC) = Leer.GetValue("NPC" & NpcNumber, "Exp" & LoopC)
@@ -1186,9 +1186,9 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, Optional ByVal Respawn = Tru
         If .Comercia = 1 Then .MenuIndex = eMenues.ieComerciante
         
         'Tipo de items con los que comercia
-        .TipoItems = val(Leer.GetValue("NPC" & NpcNumber, "TipoItems"))
+        .TipoItems = Val(Leer.GetValue("NPC" & NpcNumber, "TipoItems"))
         
-        .Ciudad = val(Leer.GetValue("NPC" & NpcNumber, "Ciudad"))
+        .Ciudad = Val(Leer.GetValue("NPC" & NpcNumber, "Ciudad"))
     End With
     
     'Update contadores de NPCs
