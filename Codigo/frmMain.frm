@@ -357,26 +357,28 @@ Sub CheckIdleUser()
                     .Counters.IdleCount = .Counters.IdleCount + 1
                 End If
                 
-                'If .Counters.IdleCount >= IdleLimit Then
-                '    Call WriteShowMessageBox(iUserIndex, "Demasiado tiempo inactivo. Has sido desconectado.")
-                '
-                '    Dim tempUsu As Integer
-                '
-                '    tempUsu = getTradingUser(iUserIndex)
-                '
-                '    'mato los comercios seguros
-                '    If tempUsu > 0 Then
-                '        If UserList(tempUsu).flags.UserLogged Then
-                '            If getTradingUser(tempUsu) = iUserIndex Then
-                '                Call WriteConsoleMsg(tempUsu, "Comercio cancelado por el otro usuario.", FontTypeNames.FONTTYPE_TALK)
-                '                Call FinComerciarUsu(tempUsu)
-                '                Call FlushBuffer(tempUsu) 'flush the buffer to send the message right away
-                '            End If
-                '        End If
-                '        Call FinComerciarUsu(iUserIndex)
-                '    End If
-                '    Call Cerrar_Usuario(iUserIndex)
-                'End If
+                #If Testeo = 0 Then
+                    If .Counters.IdleCount >= IdleLimit Then
+                        Call WriteShowMessageBox(iUserIndex, "Demasiado tiempo inactivo. Has sido desconectado.")
+                    
+                        Dim tempUsu As Integer
+                    
+                        tempUsu = getTradingUser(iUserIndex)
+                    
+                        'mato los comercios seguros
+                        If tempUsu > 0 Then
+                            If UserList(tempUsu).flags.UserLogged Then
+                                If getTradingUser(tempUsu) = iUserIndex Then
+                                    Call WriteConsoleMsg(tempUsu, "Comercio cancelado por el otro usuario.", FontTypeNames.FONTTYPE_TALK)
+                                    Call FinComerciarUsu(tempUsu)
+                                    Call FlushBuffer(tempUsu) 'flush the buffer to send the message right away
+                                End If
+                            End If
+                            Call FinComerciarUsu(iUserIndex)
+                        End If
+                        Call Cerrar_Usuario(iUserIndex)
+                    End If
+                #End If
             End If
         End With
     Next iUserIndex
