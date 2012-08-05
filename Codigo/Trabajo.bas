@@ -216,6 +216,12 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
         Else
             .Invent.BarcoObjIndex = 0
             .Invent.BarcoSlot = 0
+            
+            If .flags.Mimetizado = 1 Then
+                .Counters.Mimetismo = IntervaloInvisible
+                Call EfectoMimetismo(UserIndex)
+            End If
+            
         
             ' No esta muerto
             If .flags.Muerto = 0 Then

@@ -2393,11 +2393,13 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
     ' Mimetize
     With UserList(UserIndex)
         ' Save original char
-        .OrigChar.body = .Char.body
-        .OrigChar.Head = .Char.Head
-        .OrigChar.CascoAnim = .Char.CascoAnim
-        .OrigChar.ShieldAnim = .Char.ShieldAnim
-        .OrigChar.WeaponAnim = .Char.WeaponAnim
+        If .flags.Navegando = 0 Then
+            .OrigChar.body = .Char.body
+            .OrigChar.Head = .Char.Head
+            .OrigChar.CascoAnim = .Char.CascoAnim
+            .OrigChar.ShieldAnim = .Char.ShieldAnim
+            .OrigChar.WeaponAnim = .Char.WeaponAnim
+        End If
         
         .flags.Mimetizado = 1
         
