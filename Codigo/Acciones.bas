@@ -128,7 +128,7 @@ On Error Resume Next
                         Exit Sub
                     End If
                     
-                    Call SumLastNpcInvocked(UserIndex)
+                    Call WriteTrainerCreatureList(UserIndex, .flags.TargetNPC)
                                         
                 End If
                 

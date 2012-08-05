@@ -134,8 +134,8 @@ Function AsciiValidos(ByVal cad As String, ByVal cEspec As Boolean) As Boolean
             AsciiValidos = True
         Else
             If cEspec Then 'Asciivalidos especiales
-                For j = 1 To Len(car_Especiales)
-                    If car = Asc(mid$(car_Especiales, j, 1)) Then
+                For j = 1 To Len(CAR_ESPECIALES)
+                    If car = Asc(mid$(CAR_ESPECIALES, j, 1)) Then
                         AsciiValidos = True
                         Exit For
                     End If
@@ -984,7 +984,7 @@ With UserList(UserIndex)
         .flags.SendDenounces = True
     Else
         If MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = eTrigger.zonaOscura Then
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
+            Call SendData(SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
         End If
     End If
     
