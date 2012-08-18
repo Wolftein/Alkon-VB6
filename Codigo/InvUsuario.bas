@@ -626,7 +626,7 @@ On Error GoTo ErrHandler
                     .WeaponEqpSlot = 0
                 End With
                 
-                If Not .flags.Mimetizado = 1 Then
+                If .flags.Mimetizado = 0 Then
                     With .Char
                         .WeaponAnim = NingunArma
                         Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
@@ -690,11 +690,11 @@ On Error GoTo ErrHandler
                     End With
                     
                     Call DarCuerpoDesnudo(UserIndex, .flags.Mimetizado = 1)
-                    
-                    If (.flags.Mimetizado = 1) Then
-                        With .Char
-                            Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
-                        End With
+
+                    If .flags.Mimetizado = 0 Then
+	                    With .Char
+	                        Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
+	                    End With
                     End If
                 End If
                  
@@ -705,7 +705,7 @@ On Error GoTo ErrHandler
                     .CascoEqpSlot = 0
                 End With
                 
-                If Not .flags.Mimetizado = 1 Then
+                If .flags.Mimetizado = 0 Then
                     With .Char
                         .CascoAnim = NingunCasco
                         Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
@@ -719,7 +719,7 @@ On Error GoTo ErrHandler
                     .EscudoEqpSlot = 0
                 End With
                 
-                If Not .flags.Mimetizado = 1 Then
+                If .flags.Mimetizado = 0 Then
                     With .Char
                         .ShieldAnim = NingunEscudo
                         Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)

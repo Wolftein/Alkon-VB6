@@ -5714,6 +5714,8 @@ Private Sub HandleResucitate(ByVal UserIndex As Integer)
         End If
         
         Call RevivirUsuario(UserIndex)
+        .Stats.MinHp = .Stats.MaxHp
+        Call WriteUpdateUserStats(UserIndex)
         Call WriteConsoleMsg(UserIndex, "¡¡Has sido resucitado!!", FontTypeNames.FONTTYPE_INFO)
     End With
 End Sub

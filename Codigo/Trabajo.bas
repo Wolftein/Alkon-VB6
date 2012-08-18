@@ -2798,6 +2798,7 @@ Public Function CanMakeFireWood(ByVal UserIndex As Integer, ByVal Slot As Intege
         
         ' Using dagger?
         If (.Invent.Object(Slot).ObjIndex <> DAGA) Then
+            Call WriteConsoleMsg(UserIndex, "Debes seleccionar una daga común no newbie para hacer ramitas.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
         
