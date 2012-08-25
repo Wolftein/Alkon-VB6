@@ -847,8 +847,60 @@ Sub HandleHechizoNPC(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer)
     End With
 End Sub
 
+Sub HandleHechizoObj(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer)
+'***************************************************
+'Author: Lex
+'Last Modification: 25/08/2012
+'***************************************************
+    Dim HechizoCasteado As Boolean
+    Dim ManaRequerida As Long
+    
+    With UserList(UserIndex)
+        Call HechizoEstadoObj(.flags.TargetObj, HechizoIndex, HechizoCasteado, UserIndex)
+        
+        If HechizoCasteado Then
+            Call SubirSkill(UserIndex, eSkill.Magia, True)
+            
+            ManaRequerida = Hechizos(HechizoIndex).ManaRequerido
+            
+            ' Bonificación para druidas.
+            If .clase = eClass.Druid Then
+                ' Se mostró como usuario, puede ser atacado por npcs
+                .flags.Ignorado = False
+                
+                ' Solo con flauta equipada
+                If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
+                    If Hechizos(HechizoIndex).Mimetiza = 1 Then
+                        ' 50% menos de mana para mimetismo
+                        ManaRequerida = ManaRequerida * 0.5
+                        ' Será ignorado hasta que pierda el efecto del mimetismo o ataque un npc
+                        .flags.Ignorado = True
+                    Else
+                        ' 10% menos de mana para hechizos
+                        If HechizoIndex <> APOCALIPSIS_SPELL_INDEX Then
+                             ManaRequerida = ManaRequerida * 0.9
+                        End If
+                    End If
+                End If
+            End If
+            
+            ' Quito la mana requerida
+            .Stats.MinMAN = .Stats.MinMAN - ManaRequerida
+            If .Stats.MinMAN < 0 Then .Stats.MinMAN = 0
+            
+            ' Quito la estamina requerida
+            .Stats.MinSta = .Stats.MinSta - Hechizos(HechizoIndex).StaRequerido
+            If .Stats.MinSta < 0 Then .Stats.MinSta = 0
+            
+            ' Update user stats
+            Call WriteUpdateUserStats(UserIndex)
+            .flags.TargetNPC = 0
+        End If
+    End With
+End Sub
 
-Sub LanzarHechizo(ByVal SpellIndex As Integer, ByVal UserIndex As Integer)
+
+Sub LanzarHechizo(ByVal SpellIndex As Integer, ByVal UserIndex As Integer, ByVal X As Integer, ByVal Y As Integer)
 '***************************************************
 'Autor: Unknown (orginal version)
 'Last Modification: 02/16/2010
@@ -893,6 +945,12 @@ With UserList(UserIndex)
                 ElseIf .flags.TargetNPC > 0 Then
                     If Abs(Npclist(.flags.TargetNPC).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
                         Call HandleHechizoNPC(UserIndex, SpellIndex)
+                    Else
+                        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
+                    End If
+                ElseIf ObjData(.flags.TargetObj).OBJType = otArboles Then
+                    If Abs(Y - .Pos.Y) <= RANGO_VISION_Y Then
+                        Call HandleHechizoObj(UserIndex, SpellIndex)
                     Else
                         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
                     End If
@@ -1528,6 +1586,20 @@ With Npclist(NpcIndex)
         End If
     End If
 End With
+
+End Sub
+
+Sub HechizoEstadoObj(ByVal ObjIndex As Integer, ByVal SpellIndex As Integer, ByRef HechizoCasteado As Boolean, ByVal UserIndex As Integer)
+'***************************************************
+'Autor: Lex
+'Last Modification: 25/08/2012
+'***************************************************
+    If Hechizos(SpellIndex).Mimetiza = 1 Then
+        If DoMimetizar(UserIndex, ObjIndex, eTargetType.ieObject) Then
+            Call InfoHechizo(UserIndex)
+            HechizoCasteado = True
+        End If
+    End If
 
 End Sub
 
@@ -2305,7 +2377,7 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
     
     ' If already mimetized can't do it again
     If UserList(UserIndex).flags.Mimetizado = 1 Then
-        WriteConsoleMsg UserIndex, "¡Ya te encuentras mimetizado!", FontTypeNames.FONTTYPE_INFO
+        WriteConsoleMsg UserIndex, "¡Ya te encuentras mimetizado!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
         Exit Function
     End If
     
@@ -2319,60 +2391,63 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
             If EsGm(TargetIndex) Then
                 ' Only if visible..
                 If UserList(TargetIndex).flags.AdminInvisible = 0 Then
-                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con administradores!", FontTypeNames.FONTTYPE_INFO
+                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con administradores!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                 End If
                 
                 Exit Function
         
             ' Only with visible chars
             ElseIf UserList(TargetIndex).flags.invisible = 1 Then
-                WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios invisibles!", FontTypeNames.FONTTYPE_INFO
+                WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios invisibles!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                 Exit Function
                 
             ' Only with living chars
             ElseIf UserList(TargetIndex).flags.Muerto = 1 Then
                 ' Except for druids..
                 If Not IsDruid Then
-                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios muertos!", FontTypeNames.FONTTYPE_INFO
-                    Exit Function
-                    
-                ' Both have to be either above water or ground.
-                ElseIf (UserList(UserIndex).flags.Navegando Xor UserList(TargetIndex).flags.Navegando) <> 0 Then
-                    
-                    If UserList(TargetIndex).flags.Navegando = 1 Then
-                        WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios muertos que navegan mientras no navegas!", FontTypeNames.FONTTYPE_INFO
-                    Else
-                        WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios muertos que no navegan mientras navegas!", FontTypeNames.FONTTYPE_INFO
-                    End If
-                    
+                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios muertos!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                     Exit Function
                 End If
+                
+            ' Not with druids mimetized as npcs
+            ElseIf Not IsDruid And UserList(TargetIndex).showName = 0 Then
+                WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con druidas mimetizados como criaturas!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
+                Exit Function
+                    
+            ' Both have to be either above water or ground.
+            ElseIf (UserList(UserIndex).flags.Navegando Xor UserList(TargetIndex).flags.Navegando) <> 0 Then
+                If UserList(TargetIndex).flags.Navegando = 1 Then
+                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios que navegan estando en tierra!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
+                Else
+                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios que están en tierra mientras navegas!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
+                End If
+                Exit Function
             End If
             
         ' Npc validations
         Case eTargetType.ieNpc
             ' Only allowed to druids
             If Not IsDruid Then
-                WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con criaturas!", FontTypeNames.FONTTYPE_INFO
+                WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con criaturas!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                 Exit Function
                 
             ' Some restrictions to no-hostile npcs
             ElseIf Npclist(TargetIndex).Hostile = 0 Then
                 ' Can't mimetize with gobernators or nobles
                 If Npclist(TargetIndex).NPCtype = eNPCType.Gobernador Or Npclist(TargetIndex).NPCtype = eNPCType.Noble Then
-                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con este personaje!", FontTypeNames.FONTTYPE_INFO
+                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con este personaje!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                     Exit Function
                 End If
             End If
             
             ' if sailing, npc must be an aquatic type (or amphibian)
             If UserList(UserIndex).flags.Navegando = 1 And Npclist(TargetIndex).flags.AguaValida = 0 Then
-                WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con criaturas terrestres mientras navegas!", FontTypeNames.FONTTYPE_INFO
+                WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con criaturas terrestres mientras navegas!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                 Exit Function
                 
             ' if not sailing, npc must be a land type (or amphibian)
             ElseIf UserList(UserIndex).flags.Navegando = 0 And Npclist(TargetIndex).flags.TierraInvalida = 1 Then
-                WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con criaturas acuáticas mientras no navegas!", FontTypeNames.FONTTYPE_INFO
+                WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con criaturas acuáticas mientras no navegas!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                 Exit Function
             End If
             
@@ -2380,12 +2455,12 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
         Case eTargetType.ieObject
             ' Only allowed to druids
             If Not IsDruid Then
-                WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con objetos!", FontTypeNames.FONTTYPE_INFO
+                WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con objetos!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                 Exit Function
                 
             ' Only with trees
             ElseIf ObjData(TargetIndex).OBJType <> otArboles Then
-                WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con ese objeto!", FontTypeNames.FONTTYPE_INFO
+                WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con ese objeto!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                 Exit Function
             End If
     End Select
@@ -2421,6 +2496,7 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
             .Char.ShieldAnim = Npclist(TargetIndex).Char.ShieldAnim
             .Char.WeaponAnim = Npclist(TargetIndex).Char.WeaponAnim
             .showName = False
+            Call RefreshCharStatus(UserIndex, False)
             
         ' Object
         Else

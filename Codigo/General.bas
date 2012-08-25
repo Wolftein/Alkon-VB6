@@ -1273,6 +1273,8 @@ Public Sub EfectoMimetismo(ByVal UserIndex As Integer)
                 .Char.CascoAnim = .OrigChar.CascoAnim
                 .Char.ShieldAnim = .OrigChar.ShieldAnim
                 .Char.WeaponAnim = .OrigChar.WeaponAnim
+                .showName = True
+                Call RefreshCharStatus(UserIndex, False)
             End If
             
             With .Char
@@ -1839,8 +1841,8 @@ Function complexNameToSimple(ByVal str As String, ByVal isGuild As Boolean) As S
 Dim i As Long
 Dim aux As String
 
-    For i = 1 To Len(car_Especiales)
-    aux = mid$(car_Especiales, i, 1)
+    For i = 1 To Len(CAR_ESPECIALES)
+    aux = mid$(CAR_ESPECIALES, i, 1)
         If InStr(1, str, aux) Then
             str = Replace(str, aux, mid$(CAR_COMUNES, i, 1))
         End If

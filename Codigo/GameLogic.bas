@@ -1037,7 +1037,7 @@ With UserList(UserIndex)
         If FoundChar = 1 Then '  ¿Encontro un Usuario?
            If UserList(TempCharIndex).flags.AdminInvisible = 0 Or .flags.Privilegios And PlayerType.Dios Then
                 With UserList(TempCharIndex)
-                    If LenB(.DescRM) = 0 And .showName Then 'No tiene descRM y quiere que se vea su nombre.
+                    If LenB(.DescRM) = 0 And (.showName Or .flags.Mimetizado) Then 'No tiene descRM y quiere que se vea su nombre o está mimetizado.
                         If EsNewbie(TempCharIndex) Then
                             Stat = " <NEWBIE>"
                         End If
