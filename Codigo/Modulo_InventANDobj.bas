@@ -1,5 +1,5 @@
 Attribute VB_Name = "InvNpc"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -192,8 +192,8 @@ On Error Resume Next
      
     For i = 1 To MAX_INVENTORY_SLOTS
         ln = GetVar(npcfile, "NPC" & Npclist(NpcIndex).Numero, "Obj" & i)
-        If ObjIndex = val(ReadField(1, ln, 45)) Then
-            EncontrarCant = val(ReadField(2, ln, 45))
+        If ObjIndex = Val(ReadField(1, ln, 45)) Then
+            EncontrarCant = Val(ReadField(2, ln, 45))
             Exit Function
         End If
     Next
@@ -299,12 +299,12 @@ Sub CargarInvent(ByVal NpcIndex As Integer)
     npcfile = DatPath & "NPCs.dat"
     
     With Npclist(NpcIndex)
-        .Invent.NroItems = val(GetVar(npcfile, "NPC" & .Numero, "NROITEMS"))
+        .Invent.NroItems = Val(GetVar(npcfile, "NPC" & .Numero, "NROITEMS"))
         
         For LoopC = 1 To .Invent.NroItems
             ln = GetVar(npcfile, "NPC" & .Numero, "Obj" & LoopC)
-            .Invent.Object(LoopC).ObjIndex = val(ReadField(1, ln, 45))
-            .Invent.Object(LoopC).Amount = val(ReadField(2, ln, 45))
+            .Invent.Object(LoopC).ObjIndex = Val(ReadField(1, ln, 45))
+            .Invent.Object(LoopC).Amount = Val(ReadField(2, ln, 45))
             
         Next LoopC
     End With
@@ -347,6 +347,6 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error en TirarOro. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en TirarOro. Error " & Err.Number & " : " & Err.Description)
 End Sub
 

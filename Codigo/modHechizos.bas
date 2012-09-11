@@ -1,5 +1,5 @@
 Attribute VB_Name = "modHechizos"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -2372,12 +2372,13 @@ Public Sub DisNobAuBan(ByVal UserIndex As Integer, NoblePts As Long, BandidoPts 
         End If
     End With
 End Sub
+
 Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Integer, _
     ByVal TargetType As Byte) As Boolean
     
     ' If already mimetized can't do it again
-    If UserList(UserIndex).flags.Mimetizado = 1 Then
-        WriteConsoleMsg UserIndex, "¡Ya te encuentras mimetizado!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
+    If UserList(UserIndex).flags.Mimetizado <> 0 Then
+        WriteConsoleMsg UserIndex, "¡Ya te encuentras mimetizado!", FontTypeNames.FONTTYPE_INFO
         Exit Function
     End If
     
@@ -2407,21 +2408,26 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
                 If Not IsDruid Then
                     WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios muertos!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                     Exit Function
+                    
+                ' Both have to be either above water or ground.
+                ElseIf (UserList(UserIndex).flags.Navegando Xor UserList(TargetIndex).flags.Navegando) <> 0 Then
+                    
+                    If UserList(TargetIndex).flags.Navegando = 1 Then
+                        WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios muertos que navegan mientras no navegas!", FontTypeNames.FONTTYPE_INFO
+                    Else
+                        WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios muertos que no navegan mientras navegas!", FontTypeNames.FONTTYPE_INFO
+                    End If
+                    
+                    Exit Function
                 End If
                 
-            ' Not with druids mimetized as npcs
-            ElseIf Not IsDruid And UserList(TargetIndex).showName = 0 Then
-                WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con druidas mimetizados como criaturas!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
-                Exit Function
-                    
-            ' Both have to be either above water or ground.
-            ElseIf (UserList(UserIndex).flags.Navegando Xor UserList(TargetIndex).flags.Navegando) <> 0 Then
-                If UserList(TargetIndex).flags.Navegando = 1 Then
-                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios que navegan estando en tierra!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
-                Else
-                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios que están en tierra mientras navegas!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
+            ' Can't do it with npc-mimetized users
+            ElseIf UserList(TargetIndex).flags.Mimetizado = 2 Then
+                ' Except for druids..
+                If Not IsDruid Then
+                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios mimetizados de criaturas!", FontTypeNames.FONTTYPE_INFO
+                    Exit Function
                 End If
-                Exit Function
             End If
             
         ' Npc validations
@@ -2476,8 +2482,6 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
             .OrigChar.WeaponAnim = .Char.WeaponAnim
         End If
         
-        .flags.Mimetizado = 1
-        
         ' User
         If TargetType = eTargetType.ieUser Then
             ' Copy
@@ -2486,7 +2490,16 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
             .Char.CascoAnim = UserList(TargetIndex).Char.CascoAnim
             .Char.ShieldAnim = UserList(TargetIndex).Char.ShieldAnim
             .Char.WeaponAnim = UserList(TargetIndex).Char.WeaponAnim
-        
+            
+            .flags.Mimetizado = 1
+            
+            ' Type
+            If .flags.Navegando = 1 Then
+                .flags.MimetizadoType = eMimeType.ieAquatic
+            Else
+                .flags.MimetizadoType = eMimeType.ieTerrain
+            End If
+            
         ' Npc
         ElseIf TargetType = eTargetType.ieNpc Then
         
@@ -2496,7 +2509,19 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
             .Char.ShieldAnim = Npclist(TargetIndex).Char.ShieldAnim
             .Char.WeaponAnim = Npclist(TargetIndex).Char.WeaponAnim
             .showName = False
-            Call RefreshCharStatus(UserIndex, False)
+            
+            .flags.Mimetizado = 2
+            
+            ' Type
+            If (Npclist(TargetIndex).flags.AguaValida = 1) Then
+                If (Npclist(TargetIndex).flags.TierraInvalida = 1) Then
+                    .flags.MimetizadoType = eMimeType.ieAquatic
+                Else
+                    .flags.MimetizadoType = eMimeType.ieBoth
+                End If
+            Else
+                .flags.MimetizadoType = eMimeType.ieTerrain
+            End If
             
         ' Object
         Else

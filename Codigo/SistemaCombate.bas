@@ -1,6 +1,6 @@
 Attribute VB_Name = "SistemaCombate"
 
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -416,7 +416,7 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
                 Call DoApuñalar(UserIndex, NpcIndex, 0, DañoBase)
                 
             End If
-            
+
             'trata de dar golpe crítico
             Call DoGolpeCritico(UserIndex, NpcIndex, 0, daño)
             
@@ -736,8 +736,6 @@ Public Function NpcAtacaUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integ
         If MasterIndex > 0 Then Call SubirSkill(MasterIndex, eSkill.Domar, False)
     End If
     
-    'Controla el nivel del usuario
-    Call CheckUserLevel(UserIndex)
 End Function
 
 Private Function NpcImpactoNpc(ByVal Atacante As Integer, ByVal Victima As Integer) As Boolean
@@ -867,11 +865,12 @@ End Sub
 Public Function UsuarioAtacaNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer) As Boolean
 '***************************************************
 'Author: Unknown
-'Last Modification: 24/05/2011 (Amraphen)
+'Last Modification: 03/08/2012 (Amraphen)
 '12/01/2010: ZaMa - Los druidas pierden la inmunidad de ser atacados por npcs cuando los atacan.
 '14/01/2010: ZaMa - Lo transformo en función, para que no se pierdan municiones al atacar targets inválidos.
 '13/02/2011: Amraphen - Ahora la stamina es quitada cuando efectivamente se ataca al NPC.
 '24/05/2011: Amraphen - Ahora se envía la animación del pj al golpear.
+'03/08/2012: ZaMa - Ahora apuñlar sube skills como fallido al fallar el golpe.
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -889,9 +888,19 @@ On Error GoTo ErrHandler
         Else
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_IMPACTO2, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y))
         End If
-
+        
+        'y ahora, el ladrón puede llegar a paralizar con el golpe.
+        If UserList(UserIndex).clase = eClass.Thief Then
+            Call DoHandInmoNpc(UserIndex, NpcIndex)
+        End If
+            
         Call UserDañoNpc(UserIndex, NpcIndex)
     Else
+        ' Si no impacta, apuñalar sube como fallido
+        If PuedeApuñalar(UserIndex) Then
+            Call SubirSkill(UserIndex, eSkill.Apuñalar, False)
+        End If
+
         'Send animation
         Call SendCharacterSwing(UserIndex)
             
@@ -1119,10 +1128,11 @@ End Function
 Public Function UsuarioAtacaUsuario(ByVal AtacanteIndex As Integer, ByVal VictimaIndex As Integer) As Boolean
 '***************************************************
 'Author: Unknown
-'Last Modification: 24/05/2011 (Amraphen)
+'Last Modification: 03/08/2012
 '14/01/2010: ZaMa - Lo transformo en función, para que no se pierdan municiones al atacar targets
 '                    inválidos, y evitar un doble chequeo innecesario
 '24/05/2011: Amraphen - Ahora se envía la animación del user al golpear.
+'03/08/2012: ZaMa - Ahora apuñlar sube skills como fallido al fallar el golpe.
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -1153,12 +1163,19 @@ On Error GoTo ErrHandler
                 
             'y ahora, el ladrón puede llegar a paralizar con el golpe.
             ElseIf .clase = eClass.Thief Then
+                Call DoDesequiparLadron(AtacanteIndex, VictimaIndex)
                 Call DoHandInmo(AtacanteIndex, VictimaIndex)
             End If
             
             Call SubirSkill(VictimaIndex, eSkill.Tacticas, False)
             Call UserDañoUser(AtacanteIndex, VictimaIndex)
         Else
+            
+            ' Si apuñala sube como fallido
+            If PuedeApuñalar(AtacanteIndex) Then
+                Call SubirSkill(AtacanteIndex, eSkill.Apuñalar, False)
+            End If
+                    
             ' Invisible admins doesn't make sound to other clients except itself
             If .flags.AdminInvisible = 1 Then
                 Call EnviarDatosASlot(AtacanteIndex, PrepareMessagePlayWave(SND_SWING, .Pos.X, .Pos.Y))
@@ -1172,9 +1189,12 @@ On Error GoTo ErrHandler
             Call WriteMultiMessage(AtacanteIndex, eMessages.UserSwing)
             Call WriteMultiMessage(VictimaIndex, eMessages.UserAttackedSwing, AtacanteIndex)
             Call SubirSkill(VictimaIndex, eSkill.Tacticas, True)
+            
+            If .clase = eClass.Thief Then _
+                Call Desarmar(AtacanteIndex, VictimaIndex)
         End If
         
-        If .clase = eClass.Thief Then Call Desarmar(AtacanteIndex, VictimaIndex)
+        
     End With
     
     UsuarioAtacaUsuario = True
@@ -1211,11 +1231,6 @@ On Error GoTo ErrHandler
     Dim HelmetIndex As Integer
     Dim ArmourIndex As Integer
     Dim ShieldIndex As Integer
-    
-    Dim BarcaIndex As Integer
-    Dim ArmaIndex As Integer
-    Dim CascoIndex As Integer
-    Dim ArmaduraIndex As Integer
     
     daño = CalcularDaño(AtacanteIndex)
     
@@ -1362,9 +1377,6 @@ On Error GoTo ErrHandler
             Call WriteUpdateHP(VictimaIndex)
         End If
     End With
-    
-    'Controla el nivel del usuario
-    Call CheckUserLevel(AtacanteIndex)
     
     Call FlushBuffer(VictimaIndex)
     
@@ -2083,8 +2095,6 @@ Sub CalcularDarExp(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal 
             Call mdParty.ObtenerExito(UserIndex, ExpaDar, Npclist(NpcIndex).Pos.Map, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y)
         Else
             UserList(UserIndex).Stats.Exp = UserList(UserIndex).Stats.Exp + ExpaDar
-            If UserList(UserIndex).Stats.Exp > MAXEXP Then _
-                UserList(UserIndex).Stats.Exp = MAXEXP
             Call WriteConsoleMsg(UserIndex, "Has ganado " & ExpaDar & " puntos de experiencia.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
@@ -2244,6 +2254,23 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "Estás muy cansada para luchar.", FontTypeNames.FONTTYPE_INFO)
             End If
             Exit Sub
+        End If
+        
+        ' Saling?
+        If .flags.Navegando = 1 Then
+            'Hidden?
+            If .flags.Oculto > 0 And .flags.AdminInvisible = 0 Then
+                ' Pirate?
+                If .clase = eClass.Pirat Then
+                    ' Pierde la apariencia de fragata fantasmal
+                    .flags.Oculto = 0
+                    .Counters.TiempoOculto = 0
+                    Call ToggleBoatBody(UserIndex)
+                    Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
+                    Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, NingunArma, _
+                                        NingunEscudo, NingunCasco)
+                End If
+            End If
         End If
         
         Call LookatTile(UserIndex, .Pos.Map, X, Y)

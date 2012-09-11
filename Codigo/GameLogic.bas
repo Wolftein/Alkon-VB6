@@ -1,5 +1,5 @@
 Attribute VB_Name = "Extra"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -408,11 +408,9 @@ Public Function RhombLegalTilePos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef
 On Error GoTo ErrHandler
 
     Dim i As Long
-    Dim HayObj As Boolean
     
     Dim X As Integer
     Dim Y As Integer
-    Dim MapObjIndex As Integer
     
     vX = Pos.X - Distance
     vY = Pos.Y

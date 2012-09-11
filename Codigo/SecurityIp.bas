@@ -1,5 +1,5 @@
 Attribute VB_Name = "SecurityIp"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -241,7 +241,7 @@ Dim key As Long
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error en IpRestarConexion. Error: " & Err.Number & " - " & Err.description & ". Ip: " & GetAscIP(ip) & " Key:" & key)
+    Call LogError("Error en IpRestarConexion. Error: " & Err.Number & " - " & Err.Description & ". Ip: " & GetAscIP(ip) & " Key:" & key)
 End Sub
 
 

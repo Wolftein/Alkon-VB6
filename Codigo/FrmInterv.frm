@@ -1032,7 +1032,7 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -1065,28 +1065,28 @@ Option Explicit
 Public Sub AplicarIntervalos()
 
 '¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿ Intervalos del main loop ¿?¿?¿?¿?¿?¿?¿?¿?¿
-SanaIntervaloSinDescansar = val(txtSanaIntervaloSinDescansar.Text)
-StaminaIntervaloSinDescansar = val(txtStaminaIntervaloSinDescansar.Text)
-SanaIntervaloDescansar = val(txtSanaIntervaloDescansar.Text)
-StaminaIntervaloDescansar = val(txtStaminaIntervaloDescansar.Text)
-IntervaloSed = val(txtIntervaloSed.Text)
-IntervaloHambre = val(txtIntervaloHambre.Text)
-IntervaloVeneno = val(txtIntervaloVeneno.Text)
-IntervaloParalizado = val(txtIntervaloParalizado.Text)
-IntervaloInvisible = val(txtIntervaloInvisible.Text)
-IntervaloFrio = val(txtIntervaloFrio.Text)
-IntervaloWavFx = val(txtIntervaloWAVFX.Text)
-IntervaloInvocacion = val(txtInvocacion.Text)
-IntervaloParaConexion = val(txtIntervaloParaConexion.Text)
+SanaIntervaloSinDescansar = Val(txtSanaIntervaloSinDescansar.Text)
+StaminaIntervaloSinDescansar = Val(txtStaminaIntervaloSinDescansar.Text)
+SanaIntervaloDescansar = Val(txtSanaIntervaloDescansar.Text)
+StaminaIntervaloDescansar = Val(txtStaminaIntervaloDescansar.Text)
+IntervaloSed = Val(txtIntervaloSed.Text)
+IntervaloHambre = Val(txtIntervaloHambre.Text)
+IntervaloVeneno = Val(txtIntervaloVeneno.Text)
+IntervaloParalizado = Val(txtIntervaloParalizado.Text)
+IntervaloInvisible = Val(txtIntervaloInvisible.Text)
+IntervaloFrio = Val(txtIntervaloFrio.Text)
+IntervaloWavFx = Val(txtIntervaloWAVFX.Text)
+IntervaloInvocacion = Val(txtInvocacion.Text)
+IntervaloParaConexion = Val(txtIntervaloParaConexion.Text)
 
 '///////////////// TIMERS \\\\\\\\\\\\\\\\\\\
 
-IntervaloUserPuedeCastear = val(txtIntervaloLanzaHechizo.Text)
-frmMain.npcataca.Interval = val(txtNPCPuedeAtacar.Text)
-frmMain.TIMER_AI.Interval = val(txtAI.Text)
-IntervaloUserPuedeTrabajar = val(txtTrabajo.Text)
-IntervaloUserPuedeAtacar = val(txtPuedeAtacar.Text)
-frmMain.tLluvia.Interval = val(txtIntervaloPerdidaStaminaLluvia.Text)
+IntervaloUserPuedeCastear = Val(txtIntervaloLanzaHechizo.Text)
+frmMain.npcataca.interval = Val(txtNPCPuedeAtacar.Text)
+frmMain.TIMER_AI.interval = Val(txtAI.Text)
+IntervaloUserPuedeTrabajar = Val(txtTrabajo.Text)
+IntervaloUserPuedeAtacar = Val(txtPuedeAtacar.Text)
+frmMain.tLluvia.interval = Val(txtIntervaloPerdidaStaminaLluvia.Text)
 
 
 
@@ -1120,11 +1120,11 @@ Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloParaConexion", str
 '&&&&&&&&&&&&&&&&&&&&& TIMERS &&&&&&&&&&&&&&&&&&&&&&&
 
 Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloLanzaHechizo", str(IntervaloUserPuedeCastear))
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcAI", frmMain.TIMER_AI.Interval)
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcPuedeAtacar", frmMain.npcataca.Interval)
+Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcAI", frmMain.TIMER_AI.interval)
+Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcPuedeAtacar", frmMain.npcataca.interval)
 Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloTrabajo", str(IntervaloUserPuedeTrabajar))
 Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloUserPuedeAtacar", str(IntervaloUserPuedeAtacar))
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloPerdidaStaminaLluvia", frmMain.tLluvia.Interval)
+Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloPerdidaStaminaLluvia", frmMain.tLluvia.interval)
 
 
 MsgBox "Los intervalos se han guardado sin problemas."

@@ -373,14 +373,6 @@ Public Sub AprobarIngresoAParty(ByVal leader As Integer, ByVal NewMember As Inte
     
 End Sub
 
-Private Function IsPartyMember(ByVal UserIndex As Integer, ByVal PartyIndex As Integer)
-    Dim MemberIndex As Integer
-    
-    For MemberIndex = 1 To PARTY_MAXMEMBERS
-        
-    Next MemberIndex
-End Function
-
 Public Sub BroadCastParty(ByVal UserIndex As Integer, ByRef texto As String)
 '***************************************************
 'Author: Unknown

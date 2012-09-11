@@ -138,10 +138,7 @@ For i = 1 To PARTY_MAXMEMBERS
                 End If
                 If PARTY_EXPERIENCIAPORGOLPE Then
                     UserList(UI).Stats.Exp = UserList(UI).Stats.Exp + Fix(expThisUser)
-                    If UserList(UI).Stats.Exp > MAXEXP Then _
-                        UserList(UI).Stats.Exp = MAXEXP
                     Call CheckUserLevel(UI)
-                    Call WriteUpdateUserStats(UI)
                 End If
             End If
         End If
@@ -237,10 +234,7 @@ Public Function SaleMiembro(ByVal UserIndex As Integer) As Boolean
             
                     If Not PARTY_EXPERIENCIAPORGOLPE Then
                         UserList(.UserIndex).Stats.Exp = UserList(.UserIndex).Stats.Exp + Fix(.Experiencia)
-                        If UserList(.UserIndex).Stats.Exp > MAXEXP Then _
-                            UserList(.UserIndex).Stats.Exp = MAXEXP
                         Call CheckUserLevel(.UserIndex)
-                        Call WriteUpdateUserStats(.UserIndex)
                     End If
                     
                     Call MandarMensajeAConsola(UserList(.UserIndex).Name & " abandona la party.", "Servidor")
@@ -264,10 +258,7 @@ Public Function SaleMiembro(ByVal UserIndex As Integer) As Boolean
             With UserList(MemberIndex)
                 If Not PARTY_EXPERIENCIAPORGOLPE Then
                     .Stats.Exp = .Stats.Exp + Fix(p_members(i).Experiencia)
-                    If .Stats.Exp > MAXEXP Then .Stats.Exp = MAXEXP
-                    
                     Call CheckUserLevel(MemberIndex)
-                    Call WriteUpdateUserStats(MemberIndex)
                 End If
                 
                 Call MandarMensajeAConsola(.Name & " abandona la party.", "Servidor")
@@ -449,8 +440,6 @@ If Not PARTY_EXPERIENCIAPORGOLPE Then   'esto sirve SOLO cuando acumulamos la ex
         If p_members(i).UserIndex > 0 Then
             If p_members(i).Experiencia > 0 Then
                 UserList(p_members(i).UserIndex).Stats.Exp = UserList(p_members(i).UserIndex).Stats.Exp + Fix(p_members(i).Experiencia)
-                If UserList(p_members(i).UserIndex).Stats.Exp > MAXEXP Then _
-                    UserList(p_members(i).UserIndex).Stats.Exp = MAXEXP
                 Call CheckUserLevel(p_members(i).UserIndex)
             Else
                 If Abs(UserList(p_members(i).UserIndex).Stats.Exp) > Abs(Fix(p_members(i).Experiencia)) Then
@@ -458,9 +447,12 @@ If Not PARTY_EXPERIENCIAPORGOLPE Then   'esto sirve SOLO cuando acumulamos la ex
                 Else
                     UserList(p_members(i).UserIndex).Stats.Exp = 0
                 End If
+                
+                Call WriteUpdateUserStats(p_members(i).UserIndex)
             End If
+            
             p_members(i).Experiencia = 0
-            Call WriteUpdateUserStats(p_members(i).UserIndex)
+            
         End If
     Next i
 End If

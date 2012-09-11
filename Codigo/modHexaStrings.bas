@@ -1,5 +1,5 @@
 Attribute VB_Name = "modHexaStrings"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 '
 'Copyright (C) 2002 Márquez Pablo Ignacio
 'Copyright (C) 2002 Otto Perez
@@ -61,7 +61,7 @@ Public Function hexHex2Dec(ByVal hex As String) As Long
 '
 '***************************************************
 
-    hexHex2Dec = val("&H" & hex)
+    hexHex2Dec = Val("&H" & hex)
 End Function
 
 Public Function txtOffset(ByVal Text As String, ByVal off As Integer) As String

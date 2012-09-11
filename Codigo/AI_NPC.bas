@@ -1,5 +1,5 @@
 Attribute VB_Name = "AI"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 M�rquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -943,7 +943,7 @@ Exit Sub
 
 ErrorHandler:
     With Npclist(NpcIndex)
-        Call LogError("Error en NPCAI. Error: " & Err.Number & " - " & Err.description & ". " & _
+        Call LogError("Error en NPCAI. Error: " & Err.Number & " - " & Err.Description & ". " & _
         "Npc: " & .Name & ", Index: " & NpcIndex & ", MaestroUser: " & .MaestroUser & _
         ", MaestroNpc: " & .MaestroNpc & ", Mapa: " & .Pos.Map & " x:" & .Pos.X & " y:" & _
         .Pos.Y & " Mov:" & .Movement & " TargU:" & _

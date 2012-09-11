@@ -643,7 +643,6 @@ Public Function GetOnlineMembers(ByVal UserIndex As Integer, ByVal GuildIndex As
 'Returns the list of online members. Don't send admins names to lower rank admins or users.
 '***************************************************
 
-    Dim i As Integer
     Dim Privileges As PlayerType
 
     ' Valid guild?
@@ -1301,6 +1300,7 @@ Public Function GetApplicantRejectDetail(ByRef ApplicantName As String) As Strin
 
     ' Get detail and clear it from char
     GetApplicantRejectDetail = GetVar(CharPath & ApplicantName & ".chr", "GUILD", "MotivoRechazo")
+    'FALTA_DB:
     Call WriteVar(CharPath & ApplicantName & ".chr", "GUILD", "MotivoRechazo", vbNullString)
 End Function
 
@@ -1646,15 +1646,15 @@ Public Function ConnectGuildMember(ByVal UserIndex As Integer, ByVal GuildIndex 
         UserList(UserIndex).GuildIndex = GuildIndex
         Conected = True
     Else
-        Conected = CheckGuildAlignmentChange(UserIndex, True)
+        Conected = CheckGuildAlignmentChange(UserIndex, False)
     End If
 
     ConnectGuildMember = Conected
 
 End Function
 
-Public Function CheckGuildAlignmentChange(ByVal UserIndex As Integer, ByVal AddAntifaction As Boolean, _
-    Optional ByVal CheckCanStay As Boolean = False) As Boolean
+Public Function CheckGuildAlignmentChange(ByVal UserIndex As Integer, _
+    ByVal CheckCanStay As Boolean) As Boolean
 '***************************************************
 'Author:  ZaMa
 'Last Modification: 14/03/2011
@@ -1664,7 +1664,7 @@ Public Function CheckGuildAlignmentChange(ByVal UserIndex As Integer, ByVal AddA
     Dim NewAlignment As Boolean
     Dim GuildIndex As Integer
     
-    CheckGuildAlignmentChange = CheckMemberStat(UserIndex, True, NewAlignment, CheckCanStay)
+    CheckGuildAlignmentChange = CheckMemberStat(UserIndex, True, CheckCanStay)
     
     GuildIndex = UserList(UserIndex).GuildIndex
     
@@ -1865,6 +1865,7 @@ Public Sub ExpellFactionaryMembers(ByVal GuildIndex As Integer, ByVal ExpellArmi
                 ' Offline
                 Else
                     ' Expell him from faction. Doen't count as a renlist.
+                    'FALTA_DB:
                     If FileExist(CharPath & MemberName & ".chr") Then
                         Call WriteVar(CharPath & MemberName & ".chr", "FACCIONES", FactionKey, 0)
                         Reenlistadas = Val(GetVar(CharPath & MemberName & ".chr", "FACCIONES", "Reenlistadas"))
@@ -1997,7 +1998,7 @@ On Error GoTo ErrHandler
         If NumApplicant = 0 Then
             ' Is member?
             If Not .IsMember(charName) Then
-                Call Protocol.WriteConsoleMsg(UserIndex, "El personaje no es ni aspirante ni PrevGuildsList del clan.", FontTypeNames.FONTTYPE_INFO)
+                Call Protocol.WriteConsoleMsg(UserIndex, "El personaje no es ni aspirante ni miembro del clan.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
         End If
@@ -2025,7 +2026,8 @@ On Error GoTo ErrHandler
             .GetValue("INIT", "Genero"), .GetValue("STATS", "ELV"), .GetValue("STATS", "GLD"), _
             .GetValue("STATS", "Banco"), .GetValue("REP", "Promedio"), .GetValue("GUILD", "Pedidos"), _
             GuildName, PrevGuildsList, .GetValue("FACCIONES", "EjercitoReal"), .GetValue("FACCIONES", "EjercitoCaos"), _
-            .GetValue("FACCIONES", "CiudMatados"), .GetValue("FACCIONES", "CrimMatados"))
+            .GetValue("FACCIONES", "CiudMatados"), .GetValue("FACCIONES", "CrimMatados"), _
+            .GetValue("STATS", "PlayerPoints"))
     End With
     
     Set UserFile = Nothing
@@ -2366,4 +2368,3 @@ Public Function OnlineMembersGuild(ByVal GuildIndex As Integer, ByVal index As I
     OnlineMembersGuild = Guilds(GuildIndex).GetOnlineMembers(index)
 
 End Function
-

@@ -1,5 +1,5 @@
 Attribute VB_Name = "Declaraciones"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -138,6 +138,13 @@ Public Enum eMenuAction
     ieTameNpc
     ieMakeFireWood
     ieLightFire
+End Enum
+
+Public Enum eMimeType
+    ieNone
+    ieTerrain
+    ieAquatic
+    ieBoth
 End Enum
 
 Public Enum iMinerales
@@ -365,6 +372,8 @@ Public Const Guardias As Integer = 6
 Public Const MAX_ORO_EDIT As Long = 5000000
 Public Const MAX_VIDA_EDIT As Long = 30000
 
+Public Const MAX_PP_EDIT As Long = 100000
+Public Const MIN_PP_EDIT As Long = -100000
 
 Public Const STANDARD_BOUNTY_HUNTER_MESSAGE As String = "Se te ha otorgado un premio por ayudar al proyecto reportando bugs, el mismo está disponible en tu bóveda."
 Public Const TAG_USER_INVISIBLE As String = "[INVISIBLE]"
@@ -372,7 +381,7 @@ Public Const TAG_CONSULT_MODE As String = "[CONSULTA]"
 
 Public Const MAXREP As Long = 6000000
 Public Const MAXORO As Long = 90000000
-Public Const MAXEXP As Long = 99999999
+Public Const MAXEXP As Long = 999999999
 
 Public Const MAXUSERMATADOS As Long = 65000
 
@@ -424,8 +433,6 @@ Public Enum eNPCType
     Pretoriano = 10
     Gobernador = 11
 End Enum
-
-Public Const MIN_APUÑALAR As Byte = 10
 
 '********** CONSTANTANTES ***********
 
@@ -1246,13 +1253,14 @@ Public Type UserStats
     UserHechizos(1 To MAXUSERHECHIZOS) As Integer
     UsuariosMatados As Long
     CriminalesMatados As Long
-    NPCsMuertos As Integer
+    NPCsMuertos As Long
     
     SkillPts As Integer
     
     ExpSkills(1 To NUMSKILLS) As Long
     EluSkills(1 To NUMSKILLS) As Long
     
+    PlayerPoints As Long
 End Type
 
 'Flags
@@ -1364,12 +1372,13 @@ Public Type UserFlags
     lastMap As Integer
     Traveling As Byte 'Travelin Band ¿?
     
-        CountQuestTime As Boolean
+    CountQuestTime As Boolean
     ParalizedBy As String
     ParalizedByIndex As Integer
     ParalizedByNpcIndex As Integer
     LastNpcInvocked As Byte
     
+    TournamentState As Byte
 End Type
 
 Public Type UserCounters
@@ -1453,6 +1462,11 @@ Public Type tUserMensaje
     Nuevo As Boolean
 End Type
 
+Private Type tTrainningData
+    startTick As Long
+    trainningTime As Long
+End Type
+
 'Tipo de los Usuarios
 Public Type User
     Name As String
@@ -1490,6 +1504,7 @@ Public Type User
     
     MascotasIndex(1 To MAXMASCOTAS) As Integer
     MascotasType(1 To MAXMASCOTAS) As Integer
+    MascotasLife(1 To MAXMASCOTAS) As Integer
     NroMascotas As Integer
     
     Stats As UserStats
@@ -1531,7 +1546,9 @@ Public Type User
     QuestStats As tQuestStats
     
     CurrentInventorySlots As Byte
-        
+    
+    trainningData As tTrainningData
+    
     Mensajes(1 To MAX_PRIVATE_MESSAGES) As tUserMensaje
     UltimoMensaje As Byte
 End Type
@@ -1629,7 +1646,7 @@ End Type
 
 Public Const MAX_NPC_DROPS As Byte = 5
 
-Public Type npc
+Public Type Npc
     Name As String
     Char As Char 'Define como se vera
     desc As String
@@ -1663,6 +1680,8 @@ Public Type npc
     Owner As Integer
 
     GiveEXP As Long
+    GiveEXPTierra As Long
+    
     GiveGLD As Long
     Drop(1 To MAX_NPC_DROPS) As tDrops
     
@@ -1697,6 +1716,8 @@ Public Type npc
     
     'Para diferenciar entre clanes
     ClanIndex As Integer
+    
+    Exists As Boolean
 End Type
 
 '**********************************************************
@@ -1735,6 +1756,8 @@ Type MapInfo
     InvocarSinEfecto As Byte
     
     RoboNpcsPermitido As Byte
+    
+    MapaTierra As Byte
     
     Terreno As String
     Zona As String
@@ -1790,10 +1813,11 @@ Public LastUser As Integer
 Public LastChar As Integer
 Public NumChars As Integer
 Public LastNPC As Integer
-Public NumNPCs As Integer
+Public NumNpcs As Integer
 Public NumFX As Integer
 Public NumMaps As Integer
 Public NumObjDatas As Integer
+Public NumNpcsDat As Integer
 Public NumeroHechizos As Integer
 Public AllowMultiLogins As Byte
 Public IdleLimit As Integer
@@ -1817,12 +1841,13 @@ Public EnTesting As Boolean
 
 '*****************ARRAYS PUBLICOS*************************
 Public UserList() As User 'USUARIOS
-Public Npclist(1 To MAXNPCS) As npc 'NPCS
+Public Npclist(1 To MAXNPCS) As Npc 'NPCS
 Public MapData() As MapBlock
 Public MapInfo() As MapInfo
 Public Hechizos() As tHechizo
 Public CharList(1 To MAXCHARS) As Integer
 Public ObjData() As ObjData
+Public NpcData() As Npc
 Public FX() As FXdata
 Public SpawnList() As tCriaturasEntrenador
 Public LevelSkill(1 To 50) As LevelSkill
@@ -1836,6 +1861,7 @@ Public Parties(1 To MAX_PARTIES) As clsParty
 Public ModClase(1 To NUMCLASES) As ModClase
 Public ModRaza(1 To NUMRAZAS) As ModRaza
 Public ModVida(1 To NUMCLASES) As Double
+Public TablaExperiencia(1 To 50) As Long
 Public DistribucionEnteraVida(1 To 5) As Integer
 Public DistribucionSemienteraVida(1 To 4) As Integer
 Public Ciudades(1 To NUMCIUDADES) As WorldPos
@@ -2056,9 +2082,14 @@ Public Enum eGMCommands
     PMDeleteUser
     PMListUser
     AlterGuildName
+    RequestTournamentCompetitors
+    Descalificar            '/DESCALIFICAR
+    Pelea                   '/PELEA Nick@Nick
+    CerrarTorneo            '/CERRARTORNEO
+    IniciarTorneo           '/HTORNEO
+    TorunamentEdit
+    RequestTournamentConfig
 End Enum
-
-Public Const MATRIX_INITIAL_MAP As Integer = 1
 
 Public Const GOHOME_PENALTY As Integer = 5
 Public Const GM_MAP As Integer = 49

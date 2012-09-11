@@ -1,0 +1,532 @@
+Attribute VB_Name = "modDB_CharLoad"
+'This program is free software; you can redistribute it and/or modify
+'it under the terms of the Affero General Public License;
+'either version 1 of the License, or any later version.
+'
+'This program is distributed in the hope that it will be useful,
+'but WITHOUT ANY WARRANTY; without even the implied warranty of
+'MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+'Affero General Public License for more details.
+'
+'You should have received a copy of the Affero General Public License
+'along with this program; if not, you can find it at http://www.affero.org/oagpl.html
+'
+'Argentum Online is based on Baronsoft's VB6 Online RPG
+'You can contact the original creator of ORE at aaron@baronsoft.com
+'for more information about ORE please visit http://www.baronsoft.com/
+
+Option Explicit
+
+Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRef UserID As Long)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 25/10/2012
+'Loads general char info from DB
+'***************************************************
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "USER_INFO.ID_USER, " & _
+            "USER_INFO.GENDER, " & _
+            "USER_INFO.EMAIL, " & _
+            "USER_INFO.RACE, " & _
+            "USER_INFO.CLASS, " & _
+            "USER_INFO.HOME, " & _
+            "USER_INFO.DESCRIP, " & _
+            "USER_INFO.PUNISHMENT, " & _
+            "USER_INFO.SKILLS_ASSIGNED, " & _
+            "USER_INFO.HEADING, " & _
+            "USER_INFO.HEAD, " & _
+            "USER_INFO.BODY, " & _
+            "USER_INFO.WEAPON_ANIM, " & _
+            "USER_INFO.SHIELD_ANIM, " & _
+            "USER_INFO.HELMET_ANIM, " & _
+            "USER_INFO.UP_TIME, " & _
+            "USER_INFO.LAST_POS, " & _
+            "USER_INFO.WEAPON_SLOT, " & _
+            "USER_INFO.ARMOUR_SLOT, " & _
+            "USER_INFO.HELMET_SLOT, "
+    Sql = Sql & _
+            "USER_INFO.SHIELD_SLOT, " & _
+            "USER_INFO.BOAT_SLOT, " & _
+            "USER_INFO.MUNITION_SLOT, " & _
+            "USER_INFO.SACKPACK_SLOT, " & _
+            "USER_INFO.RING_SLOT, " & _
+            "USER_INFO.TRAINNING_TIME, " & _
+            "USER_STATS.ORO," & _
+            "USER_STATS.ORO_BANCO," & _
+            "USER_STATS.HP_MAX," & _
+            "USER_STATS.HP_MIN," & _
+            "USER_STATS.STAMINA_MAX," & _
+            "USER_STATS.STAMINA_MIN," & _
+            "USER_STATS.MANA_MAX," & _
+            "USER_STATS.MANA_MIN," & _
+            "USER_STATS.HIT_MAX," & _
+            "USER_STATS.HIT_MIN,"
+    Sql = Sql & _
+            "USER_STATS.AGUA_MAX," & _
+            "USER_STATS.AGUA_MIN," & _
+            "USER_STATS.HAMBRE_MAX," & _
+            "USER_STATS.HAMBRE_MIN," & _
+            "USER_STATS.SKILLS," & _
+            "USER_STATS.EXP," & _
+            "USER_STATS.NIVEL," & _
+            "USER_STATS.EXP_NEXT," & _
+            "USER_STATS.USERS_KILLED, " & _
+            "USER_STATS.NPCS_KILLED, " & _
+            "USER_INFO.GUILD_INDEX, "
+    Sql = Sql & _
+            "USER_FLAGS.MUERTO, " & _
+            "USER_FLAGS.ESCONDIDO, " & _
+            "USER_FLAGS.HAMBRE, " & _
+            "USER_FLAGS.SED, " & _
+            "USER_FLAGS.DESNUDO, " & _
+            "USER_FLAGS.BAN, " & _
+            "USER_FLAGS.NAVEGANDO, " & _
+            "USER_FLAGS.ENVENENADO, " & _
+            "USER_FLAGS.PARALIZADO, " & _
+            "USER_FLAGS.LAST_MAP, "
+    Sql = Sql & _
+            "USER_ATTRIBUTES.STRENGHT, " & _
+            "USER_ATTRIBUTES.DEXERITY, " & _
+            "USER_ATTRIBUTES.INTELLIGENCE, " & _
+            "USER_ATTRIBUTES.CHARISM, " & _
+            "USER_ATTRIBUTES.HEALTH, "
+    Sql = Sql & _
+            "USER_REPUTATION.ASSASIN, " & _
+            "USER_REPUTATION.BANDIT, " & _
+            "USER_REPUTATION.BOURGEOIS, " & _
+            "USER_REPUTATION.THIEF, " & _
+            "USER_REPUTATION.NOBLE, " & _
+            "USER_REPUTATION.RABBLE, "
+    Sql = Sql & _
+            "USER_FACTION.ARMY, " & _
+            "USER_FACTION.CHAOS, " & _
+            "USER_FACTION.CITY_KILLED, " & _
+            "USER_FACTION.CRI_KILLED, " & _
+            "USER_FACTION.CHAOS_ARMOUR_GIVEN, " & _
+            "USER_FACTION.ARMY_ARMOUR_GIVEN, " & _
+            "USER_FACTION.CHAOS_EXP_GIVEN, " & _
+            "USER_FACTION.ARMY_EXP_GIVEN, " & _
+            "USER_FACTION.CHAOS_REWARD_GIVEN, " & _
+            "USER_FACTION.ARMY_REWARD_GIVEN, " & _
+            "USER_FACTION.NUM_SIGNS, " & _
+            "USER_FACTION.SIGNING_LEVEL, " & _
+            "USER_FACTION.SIGNING_DATE, " & _
+            "USER_FACTION.SIGNING_KILLED, " & _
+            "USER_FACTION.NEXT_REWARD, " & _
+            "USER_FACTION.ROYAL_COUNCIL, " & _
+            "USER_FACTION.CHAOS_COUNCIL "
+    Sql = Sql & _
+        "FROM " & _
+            "USER_INFO, " & _
+            "USER_STATS, " & _
+            "USER_FLAGS, " & _
+            "USER_ATTRIBUTES, " & _
+            "USER_REPUTATION, " & _
+            "USER_FACTION " & _
+        "WHERE UPPER(USER_INFO.NAME) = '" & UCase$(Name) & "' " & _
+            "AND USER_STATS.ID_USER = USER_INFO.ID_USER " & _
+            "AND USER_FLAGS.ID_USER = USER_INFO.ID_USER " & _
+            "AND USER_ATTRIBUTES.ID_USER = USER_INFO.ID_USER " & _
+            "AND USER_REPUTATION.ID_USER = USER_INFO.ID_USER " & _
+            "AND USER_FACTION.ID_USER = USER_INFO.ID_USER "
+        
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    With UserList(UserIndex)
+        If Not Rs.EOF Then
+        
+            UserID = CLng(Rs.Fields("ID_USER"))
+            .ID = UserID
+            
+            With .Faccion
+                .ArmadaReal = CByte(Rs.Fields("ARMY"))
+                .FuerzasCaos = CByte(Rs.Fields("CHAOS"))
+                .CiudadanosMatados = CLng(Rs.Fields("CITY_KILLED"))
+                .CriminalesMatados = CLng(Rs.Fields("CRI_KILLED"))
+                .RecibioArmaduraCaos = CByte(Rs.Fields("CHAOS_ARMOUR_GIVEN"))
+                .RecibioArmaduraReal = CByte(Rs.Fields("ARMY_ARMOUR_GIVEN"))
+                .RecibioExpInicialCaos = CByte(Rs.Fields("CHAOS_EXP_GIVEN"))
+                .RecibioExpInicialReal = CByte(Rs.Fields("ARMY_EXP_GIVEN"))
+                .RecompensasCaos = CLng(Rs.Fields("CHAOS_REWARD_GIVEN"))
+                .RecompensasReal = CLng(Rs.Fields("ARMY_REWARD_GIVEN"))
+                .Reenlistadas = CByte(Rs.Fields("NUM_SIGNS"))
+                .NivelIngreso = CInt(Rs.Fields("SIGNING_LEVEL"))
+                .FechaIngreso = CStr(Rs.Fields("SIGNING_DATE"))
+                .MatadosIngreso = CInt(Rs.Fields("SIGNING_KILLED"))
+                .NextRecompensa = CInt(Rs.Fields("NEXT_REWARD"))
+            End With
+            
+            With .flags
+                .Muerto = CByte(Rs.Fields("MUERTO"))
+                .Escondido = CByte(Rs.Fields("ESCONDIDO"))
+                
+                .Hambre = CByte(Rs.Fields("HAMBRE"))
+                .Sed = CByte(Rs.Fields("SED"))
+                .Desnudo = CByte(Rs.Fields("DESNUDO"))
+                .Navegando = CByte(Rs.Fields("NAVEGANDO"))
+                .Envenenado = CByte(Rs.Fields("ENVENENADO"))
+                .Paralizado = CByte(Rs.Fields("PARALIZADO"))
+                
+                'Matrix
+                .lastMap = CInt(Rs.Fields("LAST_MAP"))
+                
+                If CByte(Rs.Fields("ROYAL_COUNCIL")) <> 0 Then _
+                    .Privilegios = .Privilegios Or PlayerType.RoyalCouncil
+                
+                If CByte(Rs.Fields("CHAOS_COUNCIL")) <> 0 Then _
+                    .Privilegios = .Privilegios Or PlayerType.ChaosCouncil
+            End With
+            
+            If .flags.Paralizado = 1 Then
+                .Counters.Paralisis = IntervaloParalizado
+            End If
+            
+            .Counters.Pena = CLng(Rs.Fields("PUNISHMENT"))
+            .Counters.AsignedSkills = CByte(Rs.Fields("SKILLS_ASSIGNED"))
+            
+            .email = CStr(Rs.Fields("EMAIL"))
+            
+            .Genero = CByte(Rs.Fields("GENDER"))
+            .clase = CByte(Rs.Fields("CLASS"))
+            .raza = CByte(Rs.Fields("RACE"))
+            .Hogar = CByte(Rs.Fields("HOME"))
+            .Char.heading = CInt(Rs.Fields("HEADING"))
+            
+            ' Trainning Data
+            .trainningData.trainningTime = CLng(Rs.Fields("TRAINNING_TIME"))
+            .trainningData.startTick = (GetTickCount() And &H7FFFFFFF)
+        
+            With .OrigChar
+                .Head = CInt(Rs.Fields("HEAD"))
+                .body = CInt(Rs.Fields("BODY"))
+                .WeaponAnim = CInt(Rs.Fields("WEAPON_ANIM"))
+                .ShieldAnim = CInt(Rs.Fields("SHIELD_ANIM"))
+                .CascoAnim = CInt(Rs.Fields("HELMET_ANIM"))
+                
+                .heading = CInt(Rs.Fields("HEADING"))
+            End With
+            
+#If ConUpTime Then
+            .UpTime = CLng(Rs.Fields("UP_TIME"))
+#End If
+            
+            If .flags.Muerto = 0 Then
+                .Char = .OrigChar
+            Else
+                .Char.body = iCuerpoMuerto
+                .Char.Head = iCabezaMuerto
+                .Char.WeaponAnim = NingunArma
+                .Char.ShieldAnim = NingunEscudo
+                .Char.CascoAnim = NingunCasco
+            End If
+            
+            .desc = CStr(Rs.Fields("DESCRIP"))
+            
+            Dim sPos As String
+            sPos = CStr(Rs.Fields("LAST_POS"))
+            .Pos.Map = CInt(ReadField(1, sPos, 45))
+            .Pos.X = CInt(ReadField(2, sPos, 45))
+            .Pos.Y = CInt(ReadField(3, sPos, 45))
+            
+            .GuildIndex = CInt(Rs.Fields("GUILD_INDEX"))
+            
+            ' Reputacion
+            With .Reputacion
+                .AsesinoRep = CLng(Rs.Fields("ASSASIN"))
+                .BandidoRep = CLng(Rs.Fields("BANDIT"))
+                .BurguesRep = CLng(Rs.Fields("BOURGEOIS"))
+                .LadronesRep = CLng(Rs.Fields("THIEF"))
+                .NobleRep = CLng(Rs.Fields("NOBLE"))
+                .PlebeRep = CLng(Rs.Fields("RABBLE"))
+               ' .Promedio =
+            End With
+            
+            Call LoadUserInventoryDB(UserIndex, UserID)
+
+            'Obtiene el indice-objeto del arma
+            .Invent.WeaponEqpSlot = CByte(Rs.Fields("WEAPON_SLOT"))
+            If .Invent.WeaponEqpSlot > 0 Then
+                .Invent.WeaponEqpObjIndex = .Invent.Object(.Invent.WeaponEqpSlot).ObjIndex
+            End If
+
+            'Obtiene el indice-objeto del armadura
+            .Invent.ArmourEqpSlot = CByte(Rs.Fields("ARMOUR_SLOT"))
+            If .Invent.ArmourEqpSlot > 0 Then
+                .Invent.ArmourEqpObjIndex = .Invent.Object(.Invent.ArmourEqpSlot).ObjIndex
+                .flags.Desnudo = 0
+            Else
+                .flags.Desnudo = 1
+            End If
+
+            'Obtiene el indice-objeto del escudo
+            .Invent.EscudoEqpSlot = CByte(Rs.Fields("SHIELD_SLOT"))
+            If .Invent.EscudoEqpSlot > 0 Then
+                .Invent.EscudoEqpObjIndex = .Invent.Object(.Invent.EscudoEqpSlot).ObjIndex
+            End If
+
+            'Obtiene el indice-objeto del casco
+            .Invent.CascoEqpSlot = CByte(Rs.Fields("HELMET_SLOT"))
+            If .Invent.CascoEqpSlot > 0 Then
+                .Invent.CascoEqpObjIndex = .Invent.Object(.Invent.CascoEqpSlot).ObjIndex
+            End If
+
+            'Obtiene el indice-objeto barco
+            .Invent.BarcoSlot = CByte(Rs.Fields("BOAT_SLOT"))
+            If .Invent.BarcoSlot > 0 Then
+                .Invent.BarcoObjIndex = .Invent.Object(.Invent.BarcoSlot).ObjIndex
+            End If
+
+            'Obtiene el indice-objeto municion
+            .Invent.MunicionEqpSlot = CByte(Rs.Fields("MUNITION_SLOT"))
+            If .Invent.MunicionEqpSlot > 0 Then
+                .Invent.MunicionEqpObjIndex = .Invent.Object(.Invent.MunicionEqpSlot).ObjIndex
+            End If
+
+            '[Alejo]
+            'Obtiene el indice-objeto anilo
+            .Invent.AnilloEqpSlot = CByte(Rs.Fields("RING_SLOT"))
+            If .Invent.AnilloEqpSlot > 0 Then
+                .Invent.AnilloEqpObjIndex = .Invent.Object(.Invent.AnilloEqpSlot).ObjIndex
+            End If
+
+            .Invent.MochilaEqpSlot = CByte(Rs.Fields("SACKPACK_SLOT"))
+            If .Invent.MochilaEqpSlot > 0 Then
+                .Invent.MochilaEqpObjIndex = .Invent.Object(.Invent.MochilaEqpSlot).ObjIndex
+            End If
+    
+            ' STATS
+            With .Stats
+                .GLD = CLng(Rs.Fields("ORO"))
+                .Banco = CLng(Rs.Fields("ORO_BANCO"))
+                
+                .MaxHp = CInt(Rs.Fields("HP_MAX"))
+                .MinHp = CInt(Rs.Fields("HP_MIN"))
+                
+                .MinSta = CInt(Rs.Fields("STAMINA_MAX"))
+                .MaxSta = CInt(Rs.Fields("STAMINA_MIN"))
+                
+                .MaxMAN = CInt(Rs.Fields("MANA_MAX"))
+                .MinMAN = CInt(Rs.Fields("MANA_MIN"))
+                
+                .MaxHIT = CInt(Rs.Fields("HIT_MAX"))
+                .MinHIT = CInt(Rs.Fields("HIT_MIN"))
+                
+                .MaxAGU = CByte(Rs.Fields("AGUA_MAX"))
+                .MinAGU = CByte(Rs.Fields("AGUA_MIN"))
+                
+                .MaxHam = CByte(Rs.Fields("HAMBRE_MAX"))
+                .MinHam = CByte(Rs.Fields("HAMBRE_MIN"))
+                
+                .SkillPts = CInt(Rs.Fields("SKILLS"))
+                
+                .Exp = CDbl(Rs.Fields("EXP"))
+                .ELU = CLng(Rs.Fields("EXP_NEXT"))
+                .ELV = CByte(Rs.Fields("NIVEL"))
+                
+                .UsuariosMatados = CLng(Rs.Fields("USERS_KILLED"))
+                .NPCsMuertos = CLng(Rs.Fields("NPCS_KILLED"))
+                
+                ' ATTRIBUTES
+                .UserAtributos(eAtributos.Fuerza) = CByte(Rs.Fields("STRENGHT"))
+                .UserAtributosBackUP(eAtributos.Fuerza) = .UserAtributos(eAtributos.Fuerza)
+                
+                .UserAtributos(eAtributos.Agilidad) = CByte(Rs.Fields("DEXERITY"))
+                .UserAtributosBackUP(eAtributos.Agilidad) = .UserAtributos(eAtributos.Agilidad)
+                
+                .UserAtributos(eAtributos.Inteligencia) = CByte(Rs.Fields("INTELLIGENCE"))
+                .UserAtributosBackUP(eAtributos.Inteligencia) = .UserAtributos(eAtributos.Inteligencia)
+                
+                .UserAtributos(eAtributos.Carisma) = CByte(Rs.Fields("CHARISM"))
+                .UserAtributosBackUP(eAtributos.Carisma) = .UserAtributos(eAtributos.Carisma)
+                
+                .UserAtributos(eAtributos.Constitucion) = CByte(Rs.Fields("HEALTH"))
+                .UserAtributosBackUP(eAtributos.Constitucion) = .UserAtributos(eAtributos.Constitucion)
+            End With
+        End If
+    End With
+    
+End Sub
+
+Private Sub LoadUserInventoryDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 25/10/2012
+'Loads user inventory info from DB
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "SLOT, " & _
+            "OBJ_INDEX, " & _
+            "AMOUNT, " & _
+            "EQUIPPED " & _
+        "FROM " & _
+            "USER_INVENTORY " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    Dim Slot As Byte
+    
+    With UserList(UserIndex).Invent
+        While Not Rs.EOF
+            
+            .NroItems = .NroItems + 1
+            
+            Slot = CByte(Rs.Fields("SLOT"))
+            .Object(Slot).ObjIndex = CInt(Rs.Fields("OBJ_INDEX"))
+            .Object(Slot).Amount = CInt(Rs.Fields("AMOUNT"))
+            .Object(Slot).Equipped = CByte(Rs.Fields("EQUIPPED"))
+            
+            Rs.MoveNext
+        Wend
+    End With
+End Sub
+
+Public Sub LoadUserBankDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 25/10/2012
+'Loads user bank inventory info from DB
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "SLOT, " & _
+            "OBJ_INDEX, " & _
+            "AMOUNT " & _
+        "FROM " & _
+            "USER_BANK " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    Dim Slot As Byte
+    
+    With UserList(UserIndex).BancoInvent
+        While Not Rs.EOF
+            
+            .NroItems = .NroItems + 1
+            
+            Slot = CByte(Rs.Fields("SLOT"))
+            .Object(Slot).ObjIndex = CInt(Rs.Fields("OBJ_INDEX"))
+            .Object(Slot).Amount = CInt(Rs.Fields("AMOUNT"))
+            
+            Rs.MoveNext
+        Wend
+    End With
+End Sub
+
+Public Sub LoadUserSpellsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 25/10/2012
+'Loads user spells info from DB
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "SLOT, " & _
+            "SPELL_INDEX " & _
+        "FROM " & _
+            "USER_SPELLS " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    Dim Slot As Byte
+    
+    With UserList(UserIndex).Stats
+        While Not Rs.EOF
+            
+            Slot = CByte(Rs.Fields("SLOT"))
+            .UserHechizos(Slot) = CInt(Rs.Fields("SPELL_INDEX"))
+            
+            Rs.MoveNext
+        Wend
+    End With
+End Sub
+
+Public Sub LoadUserSkillsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 25/10/2012
+'Loads user skills info from DB
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "SKILL, " & _
+            "AMOUNT, " & _
+            "SKILL_EXP_NEXT_LEVEL, " & _
+            "SKILL_EXP " & _
+        "FROM " & _
+            "USER_SKILLS " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    Dim Skill As Byte
+    
+    With UserList(UserIndex).Stats
+        While Not Rs.EOF
+            
+            Skill = CByte(Rs.Fields("SKILL"))
+            
+            .UserSkills(Skill) = CByte(Rs.Fields("AMOUNT"))
+            .EluSkills(Skill) = CLng(Rs.Fields("SKILL_EXP_NEXT_LEVEL"))
+            .ExpSkills(Skill) = CLng(Rs.Fields("SKILL_EXP"))
+            
+            Rs.MoveNext
+        Wend
+    End With
+End Sub
+
+Public Sub LoadUserPetsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 25/10/2012
+'Loads user pets info from DB
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "NUM_PET, " & _
+            "NPC_INDEX, " & _
+            "NPC_TYPE, " & _
+            "NPC_LIFE " & _
+        "FROM " & _
+            "USER_PETS " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    Dim Slot As Byte
+    
+    With UserList(UserIndex)
+        While Not Rs.EOF
+            
+            .NroMascotas = .NroMascotas + 1
+            
+            Slot = CByte(Rs.Fields("NUM_PET"))
+            .MascotasIndex(Slot) = CInt(Rs.Fields("NPC_INDEX"))
+            .MascotasType(Slot) = CInt(Rs.Fields("NPC_TYPE"))
+            .MascotasLife(Slot) = CInt(Rs.Fields("NPC_LIFE"))
+            
+            Rs.MoveNext
+        Wend
+    End With
+End Sub

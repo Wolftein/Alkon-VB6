@@ -50,6 +50,7 @@ Private GuildAntifactions As Integer
 Private GuildMembers As Integer
 Private GuildFoundationDate As String
 
+'TODO_CLANES: Falta usar esto
 Private GuildPoints As Long
 
 ' Other info
@@ -736,6 +737,7 @@ Public Sub ExpelMember(ByRef Name As String)
         
             If MemberName = Name Then
                 ' Remove data from char and start reording
+                'FALTA_DB:
                 Call WriteVar(CharPath & Name & ".chr", "GUILD", "GuildIndex", vbNullString)
                 Reorder = True
                 
@@ -767,6 +769,7 @@ Public Sub ExpelMember(ByRef Name As String)
                 End If
                 
                 PreviousClanList = PreviousClanList & GuildName
+                'FALTA_DB:
                 Call WriteVar(CharPath & Name & ".chr", "GUILD", "Miembro", PreviousClanList)
             End If
             
@@ -852,6 +855,7 @@ Public Sub AddApplicant(ByRef Name As String, ByRef Petition As String)
 
     ' Add an application
     Me.Applications = Me.Applications + 1
+'FALTA_DB:
 
     ' Add it to the char and guild info
     For ApplicantIndex = 1 To MAXASPIRANTES
@@ -874,11 +878,11 @@ Public Sub RemoveApplicant(ByRef Name As String, ByVal ApplicantIndex As Integer
 '***************************************************
 
     Dim Requests As String
-    Dim i As Integer
     
     ' Remove an application
     Me.Applications = Me.Applications - 1
-    
+'FALTA_DB:
+
     ' Remove application from char
     Call WriteVar(CharPath & Name & ".chr", "GUILD", "ASPIRANTEA", "0")
     
@@ -907,6 +911,7 @@ Public Sub SetRejectDetails(ByRef Name As String, ByRef Details As String)
 'Last Modification: 13/11/2010
 'Stores reject data datails in rejected charfile.
 '***************************************************
+'FALTA_DB:
     Call WriteVar(CharPath & Name & ".chr", "GUILD", "MotivoRechazo", Details)
 End Sub
 
@@ -1184,7 +1189,6 @@ Public Sub RemoveProposal(ByVal OtherGuildIndex As Integer)
 'Last Modification: 14/11/2010
 'Removes a relation proposal.
 '***************************************************
-    Dim i As Integer
 
     ' Remove it from files
     Call WriteVar(ProposalsFile, CStr(OtherGuildIndex), "Detalle", vbNullString)

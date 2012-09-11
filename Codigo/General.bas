@@ -1,5 +1,5 @@
 Attribute VB_Name = "General"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -28,8 +28,6 @@ Attribute VB_Name = "General"
 'Pablo Ignacio Márquez
 
 Option Explicit
-
-Global LeerNPCs As clsIniManager
 
 Sub DarCuerpoDesnudo(ByVal UserIndex As Integer, Optional ByVal Mimetizado As Boolean = False)
 '***************************************************
@@ -202,6 +200,10 @@ Sub Main()
 
 On Error Resume Next
     
+#If SOLO_COMPILAR = 1 Then
+    End
+#End If
+    
     ChDir App.Path
     ChDrive App.Path
     
@@ -212,6 +214,18 @@ On Error Resume Next
     
     ' Start loading..
     frmCargando.Show
+    
+#If USE_DB Then
+    ' DB
+    frmCargando.Label1(2).Caption = "Conectando a db..."
+    If Not ConnectDB Then End
+    
+    ' Updates
+    frmCargando.Label1(2).Caption = "Aplicando actualizaciones a db..."
+    CheckDbUpdates
+    
+    DoEvents
+#End If
     
     ' Constants & vars
     frmCargando.Label1(2).Caption = "Cargando constantes..."
@@ -230,7 +244,7 @@ On Error Resume Next
     ' Npcs.dat
     frmCargando.Label1(2).Caption = "Cargando NPCs.Dat"
     Call CargaNpcsDat
-
+    
     ' Obj.dat
     frmCargando.Label1(2).Caption = "Cargando Obj.Dat"
     Call LoadOBJData
@@ -278,7 +292,7 @@ On Error Resume Next
     Call SonidosMapas.LoadSoundMapInfo
     
     ' Home distance
-    Call generateMatrix(MATRIX_INITIAL_MAP)
+    Call generateMatrix
     
     ' Connections
     Call ResetUsersConnections
@@ -624,12 +638,16 @@ Public Sub LogCriticEvent(desc As String)
 
 On Error GoTo ErrHandler
 
+#If USE_DB = 1 Then
+    Call SaveCriticEventDB(desc)
+#Else
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\Eventos.log" For Append Shared As #nfile
     Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
-    
+#End If
+
     Exit Sub
 
 ErrHandler:
@@ -1013,9 +1031,6 @@ On Error Resume Next
         Call CloseSocket(LoopC)
     Next
     
-    'Initialize statistics!!
-    Call Statistics.Initialize
-    
     For LoopC = 1 To UBound(UserList())
         Set UserList(LoopC).incomingData = Nothing
         Set UserList(LoopC).outgoingData = Nothing
@@ -1262,30 +1277,11 @@ Public Sub EfectoMimetismo(ByVal UserIndex As Integer)
         If .Counters.Mimetismo < IntervaloInvisible Then
             .Counters.Mimetismo = .Counters.Mimetismo + 1
         Else
-            'restore old char
-            Call WriteConsoleMsg(UserIndex, "Recuperas tu apariencia normal.", FontTypeNames.FONTTYPE_INFO)
-            
-            If .flags.Navegando Then
-                Call ToggleBoatBody(UserIndex)
-            Else
-                .Char.body = .OrigChar.body
-                .Char.Head = .OrigChar.Head
-                .Char.CascoAnim = .OrigChar.CascoAnim
-                .Char.ShieldAnim = .OrigChar.ShieldAnim
-                .Char.WeaponAnim = .OrigChar.WeaponAnim
-                .showName = True
-                Call RefreshCharStatus(UserIndex, False)
-            End If
+            Call EndMimic(UserIndex, True, True)
             
             With .Char
                 Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
             End With
-            
-            .Counters.Mimetismo = 0
-            .flags.Mimetizado = 0
-            .flags.MimetizadoType = 0
-            ' Se fue el efecto del mimetismo, puede ser atacado por npcs
-            .flags.Ignorado = False
         End If
     End With
 End Sub
@@ -1624,12 +1620,175 @@ Public Sub CargaNpcsDat()
 'Last Modification: -
 '
 '***************************************************
-
-    Dim npcfile As String
     
-    npcfile = DatPath & "NPCs.dat"
-    Set LeerNPCs = New clsIniManager
-    Call LeerNPCs.Initialize(npcfile)
+    Dim LoopC As Long
+    Dim ln As String
+    
+    Dim Leer As clsIniManager
+    Set Leer = New clsIniManager
+    Call Leer.Initialize(DatPath & "NPCs.dat")
+    
+    'Dim NumNpcs As Long
+    NumNpcsDat = CInt(Val(Leer.GetValue("INIT", "NumNPCs")))
+    
+    If NumNpcsDat <> 0 Then _
+        ReDim NpcData(1 To NumNpcsDat)
+    
+    Dim NpcNumber As Long
+    For NpcNumber = 1 To NumNpcsDat
+        
+        If Leer.KeyExists("NPC" & NpcNumber) Then
+            With NpcData(NpcNumber)
+                .Name = Leer.GetValue("NPC" & NpcNumber, "Name")
+                .desc = Leer.GetValue("NPC" & NpcNumber, "Desc")
+                
+                .Movement = Val(Leer.GetValue("NPC" & NpcNumber, "Movement"))
+                
+                .flags.AguaValida = Val(Leer.GetValue("NPC" & NpcNumber, "AguaValida"))
+                .flags.TierraInvalida = Val(Leer.GetValue("NPC" & NpcNumber, "TierraInValida"))
+                .flags.Faccion = Val(Leer.GetValue("NPC" & NpcNumber, "Faccion"))
+                .flags.AtacaDoble = Val(Leer.GetValue("NPC" & NpcNumber, "AtacaDoble"))
+                
+                .NPCtype = Val(Leer.GetValue("NPC" & NpcNumber, "NpcType"))
+                
+                .Char.body = Val(Leer.GetValue("NPC" & NpcNumber, "Body"))
+                .Char.Head = Val(Leer.GetValue("NPC" & NpcNumber, "Head"))
+                .Char.heading = Val(Leer.GetValue("NPC" & NpcNumber, "Heading"))
+                
+                .Attackable = Val(Leer.GetValue("NPC" & NpcNumber, "Attackable"))
+                .Comercia = Val(Leer.GetValue("NPC" & NpcNumber, "Comercia"))
+                .Hostile = Val(Leer.GetValue("NPC" & NpcNumber, "Hostile"))
+                
+                .GiveEXP = Val(Leer.GetValue("NPC" & NpcNumber, "GiveEXP"))
+                .GiveEXPTierra = Val(Leer.GetValue("NPC" & NpcNumber, "GiveEXPTierra"))
+                
+                If .GiveEXPTierra = 0 Then .GiveEXPTierra = .GiveEXP / 10
+                
+                .Veneno = Val(Leer.GetValue("NPC" & NpcNumber, "Veneno"))
+                
+                .flags.Domable = Val(Leer.GetValue("NPC" & NpcNumber, "Domable"))
+                
+                .GiveGLD = Val(Leer.GetValue("NPC" & NpcNumber, "GiveGLD"))
+                
+                ' Load quests
+                Dim NumQuests As Integer
+                NumQuests = Val(Leer.GetValue("NPC" & NpcNumber, "NumQuests"))
+                .NumQuests = NumQuests
+                
+                If NumQuests <> 0 Then
+                    ReDim .Quest(1 To NumQuests) As Integer
+                    
+                    For LoopC = 1 To NumQuests
+                        .Quest(LoopC) = Val(Leer.GetValue("NPC" & NpcNumber, "Quest" & LoopC))
+                    Next LoopC
+                End If
+        
+                
+                .PoderAtaque = Val(Leer.GetValue("NPC" & NpcNumber, "PoderAtaque"))
+                .PoderEvasion = Val(Leer.GetValue("NPC" & NpcNumber, "PoderEvasion"))
+                
+                .InvReSpawn = Val(Leer.GetValue("NPC" & NpcNumber, "InvReSpawn"))
+                
+                With .Stats
+                    .MaxHp = Val(Leer.GetValue("NPC" & NpcNumber, "MaxHP"))
+                    .MinHp = Val(Leer.GetValue("NPC" & NpcNumber, "MinHP"))
+                    .MaxHIT = Val(Leer.GetValue("NPC" & NpcNumber, "MaxHIT"))
+                    .MinHIT = Val(Leer.GetValue("NPC" & NpcNumber, "MinHIT"))
+                    .def = Val(Leer.GetValue("NPC" & NpcNumber, "DEF"))
+                    .defM = Val(Leer.GetValue("NPC" & NpcNumber, "DEFm"))
+                    .Alineacion = Val(Leer.GetValue("NPC" & NpcNumber, "Alineacion"))
+                End With
+                
+                .Invent.NroItems = Val(Leer.GetValue("NPC" & NpcNumber, "NROITEMS"))
+                For LoopC = 1 To .Invent.NroItems
+                    ln = Leer.GetValue("NPC" & NpcNumber, "Obj" & LoopC)
+                    .Invent.Object(LoopC).ObjIndex = Val(ReadField(1, ln, 45))
+                    .Invent.Object(LoopC).Amount = Val(ReadField(2, ln, 45))
+                Next LoopC
+                
+                For LoopC = 1 To MAX_NPC_DROPS
+                    ln = Leer.GetValue("NPC" & NpcNumber, "Drop" & LoopC)
+                    .Drop(LoopC).ObjIndex = Val(ReadField(1, ln, 45))
+                    .Drop(LoopC).Amount = Val(ReadField(2, ln, 45))
+                Next LoopC
+        
+                
+                .flags.LanzaSpells = Val(Leer.GetValue("NPC" & NpcNumber, "LanzaSpells"))
+                If .flags.LanzaSpells > 0 Then ReDim .Spells(1 To .flags.LanzaSpells)
+                For LoopC = 1 To .flags.LanzaSpells
+                    .Spells(LoopC) = Val(Leer.GetValue("NPC" & NpcNumber, "Sp" & LoopC))
+                Next LoopC
+                
+                If .NPCtype = eNPCType.Entrenador Then
+                    .NroCriaturas = Val(Leer.GetValue("NPC" & NpcNumber, "NroCriaturas"))
+                    ReDim .Criaturas(1 To .NroCriaturas) As tCriaturasEntrenador
+                    For LoopC = 1 To .NroCriaturas
+                        .Criaturas(LoopC).NpcIndex = Leer.GetValue("NPC" & NpcNumber, "CI" & LoopC)
+                        .Criaturas(LoopC).NpcName = Leer.GetValue("NPC" & NpcNumber, "CN" & LoopC)
+                    Next LoopC
+                End If
+                
+                With .flags
+                    .Respawn = Val(Leer.GetValue("NPC" & NpcNumber, "ReSpawn"))
+                    
+                    .BackUp = Val(Leer.GetValue("NPC" & NpcNumber, "BackUp"))
+                    .RespawnOrigPos = Val(Leer.GetValue("NPC" & NpcNumber, "OrigPos"))
+                    .AfectaParalisis = Val(Leer.GetValue("NPC" & NpcNumber, "AfectaParalisis"))
+                    
+                    .Snd1 = Val(Leer.GetValue("NPC" & NpcNumber, "Snd1"))
+                    .Snd2 = Val(Leer.GetValue("NPC" & NpcNumber, "Snd2"))
+                    .Snd3 = Val(Leer.GetValue("NPC" & NpcNumber, "Snd3"))
+                End With
+                
+                '<<<<<<<<<<<<<< Expresiones >>>>>>>>>>>>>>>>
+                .NroExpresiones = Val(Leer.GetValue("NPC" & NpcNumber, "NROEXP"))
+                If .NroExpresiones > 0 Then ReDim .Expresiones(1 To .NroExpresiones) As String
+                For LoopC = 1 To .NroExpresiones
+                    .Expresiones(LoopC) = Leer.GetValue("NPC" & NpcNumber, "Exp" & LoopC)
+                Next LoopC
+                '<<<<<<<<<<<<<< Expresiones >>>>>>>>>>>>>>>>
+                
+                ' Menu desplegable p/npc
+                Select Case .NPCtype
+                    Case eNPCType.Banquero
+                        .MenuIndex = eMenues.ieBanquero
+                        
+                    Case eNPCType.Entrenador
+                        .MenuIndex = eMenues.ieEntrenador
+                        
+                    Case eNPCType.Gobernador
+                        .MenuIndex = eMenues.ieGobernador
+                        
+                    Case eNPCType.Noble
+                        .MenuIndex = eMenues.ieEnlistadorFaccion
+                        
+                    Case eNPCType.ResucitadorNewbie, eNPCType.Revividor
+                        .MenuIndex = eMenues.ieSacerdote
+                        
+                    Case eNPCType.Timbero
+                        .MenuIndex = eMenues.ieApostador
+                        
+                    Case Else
+                        If .flags.Domable <> 0 Then
+                            If .flags.Follow Then
+                                .MenuIndex = eMenues.ieMascota
+                            Else
+                                .MenuIndex = eMenues.ieNpcDomable
+                            End If
+                        End If
+                End Select
+                
+                If .Comercia = 1 Then .MenuIndex = eMenues.ieComerciante
+                
+                'Tipo de items con los que comercia
+                .TipoItems = Val(Leer.GetValue("NPC" & NpcNumber, "TipoItems"))
+                
+                .Ciudad = Val(Leer.GetValue("NPC" & NpcNumber, "Ciudad"))
+                
+                .Exists = True
+            End With
+        End If
+    Next NpcNumber
 End Sub
 
 Sub PasarSegundo()
@@ -1657,22 +1816,21 @@ On Error GoTo ErrHandler
             End If
         End If
     Next i
+    
 Exit Sub
 
 ErrHandler:
     Call LogError("Error en PasarSegundo. Err: " & Err.Description & " - " & Err.Number & " - UserIndex: " & i)
     Resume Next
 End Sub
- 
+
 Public Function ReiniciarAutoUpdate() As Double
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
-
     ReiniciarAutoUpdate = Shell(App.Path & "\autoupdater\aoau.exe", vbMinimizedNoFocus)
-
 End Function
  
 Public Sub ReiniciarServidor(Optional ByVal EjecutarLauncher As Boolean = True)
@@ -1714,7 +1872,11 @@ Sub GuardarUsuarios()
     Dim i As Integer
     For i = 1 To LastUser
         If UserList(i).flags.UserLogged Then
+#If USE_DB = 1 Then
+            Call SaveUserDB(i, False, False, "")
+#Else
             Call SaveUser(i, CharPath & UCase$(UserList(i).Name) & ".chr", False)
+#End If
         End If
     Next i
     

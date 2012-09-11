@@ -177,6 +177,10 @@ Private Enum ServerPacketID
     UpdateStageSlotProgress
     ClearQuestSlot
     OpenQuestPanel
+    
+    ' Tournament
+    TournamentCompetitorList
+    TournamentConfig
 End Enum
 
 Private Enum ClientPacketID
@@ -193,10 +197,8 @@ Private Enum ClientPacketID
     SafeToggle              '/SEG & SEG  (SEG's behaviour has to be coded in the client)
     ResuscitationSafeToggle
     RequestGuildLeaderInfo  'GLINFO
-    RequestAtributes        'ATR
-    RequestFame             'FAMA
     RequestSkills           'ESKI
-    RequestMiniStats        'FEST
+    RequestStadictis
     CommerceEnd             'FINCOM
     UserCommerceEnd         'FINCOMUSU
     UserCommerceConfirm
@@ -317,12 +319,15 @@ Private Enum ClientPacketID
 
     MenuAction
     
-        ' Acciones de quest
+    ' Acciones de quest
     Quest                   '/QUEST
     QuestAccept
     QuestAbandon
     OpenQuestPanel
     RequestQuestReward
+    
+    ' Torneos
+    Participar              '/PARTICIPAR
 End Enum
 
 ''
@@ -371,6 +376,7 @@ Public Enum eEditOptions
     eo_addGold
     eo_Vida
     eo_Poss
+    eo_PlayerPoints
 End Enum
 
 Public Sub InitAuxiliarBuffer()
@@ -465,17 +471,11 @@ On Error Resume Next
         Case ClientPacketID.RequestGuildLeaderInfo  'GLINFO
             Call HandleRequestGuildLeaderInfo(UserIndex)
         
-        Case ClientPacketID.RequestAtributes        'ATR
-            Call HandleRequestAtributes(UserIndex)
-        
-        Case ClientPacketID.RequestFame             'FAMA
-            Call HandleRequestFame(UserIndex)
-        
         Case ClientPacketID.RequestSkills           'ESKI
             Call HandleRequestSkills(UserIndex)
         
-        Case ClientPacketID.RequestMiniStats        'FEST
-            Call HandleRequestMiniStats(UserIndex)
+        Case ClientPacketID.RequestStadictis
+            Call HandleRequestStadictics(UserIndex)
         
         Case ClientPacketID.CommerceEnd             'FINCOM
             Call HandleCommerceEnd(UserIndex)
@@ -841,6 +841,9 @@ On Error Resume Next
         
         Case ClientPacketID.MenuAction
             Call HandleMenuAction(UserIndex)
+            
+        Case ClientPacketID.Participar
+           Call HandleTournamentParticipate(UserIndex)
             
 #If SeguridadAlkon Then
         Case Else
@@ -1406,6 +1409,24 @@ With UserList(UserIndex)
         Case eGMCommands.AlterGuildName               '/ACLAN
             Call HandleAlterGuildName(UserIndex)
         
+        Case eGMCommands.RequestTournamentCompetitors
+            Call HandleRequestTournamentCompetitors(UserIndex)
+        
+        Case eGMCommands.Descalificar
+            Call HandleTournamentDisqualify(UserIndex)
+        
+        Case eGMCommands.Pelea
+            Call HandleTournamentFight(UserIndex)
+        
+        Case eGMCommands.CerrarTorneo
+            Call HandleTorunamentCancel(UserIndex)
+        
+        Case eGMCommands.IniciarTorneo
+            Call HandleTorunamentBegin(UserIndex)
+        
+        Case eGMCommands.RequestTournamentConfig
+            Call HandleRequestTournamentConfig(UserIndex)
+        
     End Select
 End With
 
@@ -1480,18 +1501,18 @@ Private Sub HandleLoginExistingChar(ByVal UserIndex As Integer)
     
 On Error GoTo ErrHandler
     'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
+    Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(UserList(UserIndex).incomingData)
     
     'Remove packet ID
-    Call buffer.ReadByte
+    Call Buffer.ReadByte
 
     Dim UserName As String
     Dim uName As String
-    Dim Password As String
+    Dim PassWord As String
     Dim version As String
     
-    UserName = buffer.ReadASCIIString()
+    UserName = Buffer.ReadASCIIString()
     
     If InStr(1, UserName, vbNullChar) > 0 Then
         uName = ReadField(1, UserName, Asc(vbNullChar))
@@ -1501,13 +1522,13 @@ On Error GoTo ErrHandler
     End If
     
 #If SeguridadAlkon Then
-    Password = buffer.ReadASCIIStringFixed(32)
+    PassWord = Buffer.ReadASCIIStringFixed(32)
 #Else
-    Password = buffer.ReadASCIIString()
+    PassWord = Buffer.ReadASCIIString()
 #End If
     
     'Convert version number to string
-    version = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
+    version = CStr(Buffer.ReadByte()) & "." & CStr(Buffer.ReadByte()) & "." & CStr(Buffer.ReadByte())
     
     If Not AsciiValidos(UserName, False) Then
         Call WriteErrorMsg(UserIndex, "Nombre inválido.")
@@ -1526,24 +1547,21 @@ On Error GoTo ErrHandler
     End If
         
 #If SeguridadAlkon Then
-    If Not MD5ok(buffer.ReadASCIIStringFixed(16)) Then
+    If Not MD5ok(Buffer.ReadASCIIStringFixed(16)) Then
         Call WriteErrorMsg(UserIndex, "El cliente está dañado, por favor descarguelo nuevamente desde www.argentumonline.com.ar")
     Else
 #End If
-        
-        If BANCheck(UserName) Then
-            Call WriteErrorMsg(UserIndex, "Se te ha prohibido la entrada a Argentum Online debido a tu mal comportamiento. Puedes consultar el reglamento y el sistema de soporte desde www.argentumonline.com.ar")
-        ElseIf Not VersionOK(version) Then
+        If Not VersionOK(version) Then
             Call WriteErrorMsg(UserIndex, "Esta versión del juego es obsoleta, la versión correcta es la " & ULTIMAVERSION & ". La misma se encuentra disponible en www.argentumonline.com.ar")
         Else
-            Call ConnectUser(UserIndex, UserName, Password, uName)
+            Call ConnectUser(UserIndex, UserName, PassWord, uName, False)
         End If
 #If SeguridadAlkon Then
     End If
 #End If
     
     'If we got here then packet is complete, copy data back to original queue
-    Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+    Call UserList(UserIndex).incomingData.CopyBuffer(Buffer)
     
 ErrHandler:
     Dim error As Long
@@ -1551,7 +1569,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -1607,14 +1625,14 @@ Private Sub HandleLoginNewChar(ByVal UserIndex As Integer)
     
 On Error GoTo ErrHandler
     'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-    Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
+    Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+    Call Buffer.CopyBuffer(UserList(UserIndex).incomingData)
     
     'Remove packet ID
-    Call buffer.ReadByte
+    Call Buffer.ReadByte
 
     Dim UserName As String
-    Dim Password As String
+    Dim PassWord As String
     Dim version As String
     Dim race As eRaza
     Dim gender As eGenero
@@ -1651,27 +1669,27 @@ On Error GoTo ErrHandler
         Exit Sub
     End If
     
-    UserName = buffer.ReadASCIIString()
+    UserName = Buffer.ReadASCIIString()
     
 #If SeguridadAlkon Then
-    Password = buffer.ReadASCIIStringFixed(32)
+    PassWord = Buffer.ReadASCIIStringFixed(32)
 #Else
-    Password = buffer.ReadASCIIString()
+    PassWord = Buffer.ReadASCIIString()
 #End If
     
     'Convert version number to string
-    version = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
+    version = CStr(Buffer.ReadByte()) & "." & CStr(Buffer.ReadByte()) & "." & CStr(Buffer.ReadByte())
         
 #If SeguridadAlkon Then
-    MD5 = buffer.ReadASCIIStringFixed(16)
+    MD5 = Buffer.ReadASCIIStringFixed(16)
 #End If
     
-    race = buffer.ReadByte()
-    gender = buffer.ReadByte()
-    Class = buffer.ReadByte()
-    Head = buffer.ReadInteger
-    mail = buffer.ReadASCIIString()
-    homeland = buffer.ReadByte()
+    race = Buffer.ReadByte()
+    gender = Buffer.ReadByte()
+    Class = Buffer.ReadByte()
+    Head = Buffer.ReadInteger
+    mail = Buffer.ReadASCIIString()
+    homeland = Buffer.ReadByte()
     
 #If SeguridadAlkon Then
     If Not MD5ok(MD5) Then
@@ -1682,14 +1700,14 @@ On Error GoTo ErrHandler
         If Not VersionOK(version) Then
             Call WriteErrorMsg(UserIndex, "Esta versión del juego es obsoleta, la versión correcta es la " & ULTIMAVERSION & ". La misma se encuentra disponible en www.argentumonline.com.ar")
         Else
-            Call ConnectNewUser(UserIndex, UserName, Password, race, gender, Class, mail, homeland, Head)
+            Call ConnectNewUser(UserIndex, UserName, PassWord, race, gender, Class, mail, homeland, Head)
         End If
 #If SeguridadAlkon Then
     End If
 #End If
 
     'If we got here then packet is complete, copy data back to original queue
-    Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+    Call UserList(UserIndex).incomingData.CopyBuffer(Buffer)
     
 ErrHandler:
     Dim error As Long
@@ -1697,7 +1715,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -1725,15 +1743,15 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
     
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim Chat As String
         
-        Chat = buffer.ReadASCIIString()
+        Chat = Buffer.ReadASCIIString()
         
         '[Consejeros & GMs]
         If .flags.Privilegios And (PlayerType.Consejero Or PlayerType.SemiDios) Then
@@ -1783,7 +1801,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -1792,7 +1810,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -1819,15 +1837,15 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
     
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim Chat As String
         
-        Chat = buffer.ReadASCIIString()
+        Chat = Buffer.ReadASCIIString()
         
 
         '[Consejeros & GMs]
@@ -1877,7 +1895,7 @@ On Error GoTo ErrHandler
         
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -1886,7 +1904,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -1914,11 +1932,11 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim Chat As String
         Dim TargetUserIndex As Integer
@@ -1926,8 +1944,8 @@ On Error GoTo ErrHandler
         Dim UserPriv As PlayerType
         Dim TargetName As String
         
-        TargetName = buffer.ReadASCIIString()
-        Chat = buffer.ReadASCIIString()
+        TargetName = Buffer.ReadASCIIString()
+        Chat = Buffer.ReadASCIIString()
         
         UserPriv = .flags.Privilegios
         
@@ -2022,7 +2040,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -2031,7 +2049,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -2095,6 +2113,11 @@ Private Sub HandleWalk(ByVal UserIndex As Integer)
         
         .flags.TimesWalk = .flags.TimesWalk + 1
         
+        If .flags.TournamentState = eTournamentState.ieWaitingForFight Then
+            Call WriteConsoleMsg(UserIndex, "Aún no terminó la cuenta regresiva.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
         'If exiting, cancel
         Call CancelExit(UserIndex)
         
@@ -2141,15 +2164,7 @@ Private Sub HandleWalk(ByVal UserIndex As Integer)
                 .flags.Oculto = 0
                 .Counters.TiempoOculto = 0
             
-                If .flags.Navegando = 1 Then
-                    If .clase = eClass.Pirat Then
-                        ' Pierde la apariencia de fragata fantasmal
-                        Call ToggleBoatBody(UserIndex)
-                        Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
-                        Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, NingunArma, _
-                                        NingunEscudo, NingunCasco)
-                    End If
-                Else
+                If .flags.Navegando = 0 Then
                     'If not under a spell effect, show char
                     If .flags.invisible = 0 Then
                         Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
@@ -2346,40 +2361,6 @@ Private Sub HandleRequestGuildLeaderInfo(ByVal UserIndex As Integer)
 End Sub
 
 ''
-' Handles the "RequestAtributes" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandleRequestAtributes(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-    'Remove packet ID
-    Call UserList(UserIndex).incomingData.ReadByte
-    
-    Call WriteAttributes(UserIndex)
-End Sub
-
-''
-' Handles the "RequestFame" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandleRequestFame(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-    'Remove packet ID
-    Call UserList(UserIndex).incomingData.ReadByte
-    
-    Call EnviarFama(UserIndex)
-End Sub
-
-''
 ' Handles the "RequestSkills" message.
 '
 ' @param    userIndex The index of the user sending the message.
@@ -2397,20 +2378,23 @@ Private Sub HandleRequestSkills(ByVal UserIndex As Integer)
 End Sub
 
 ''
-' Handles the "RequestMiniStats" message.
+' Handles the "RequestStadictics" message.
 '
 ' @param    userIndex The index of the user sending the message.
 
-Private Sub HandleRequestMiniStats(ByVal UserIndex As Integer)
+Private Sub HandleRequestStadictics(ByVal UserIndex As Integer)
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
+'Author: ZaMa
+'Last Modification: 24/05/2012
 '
 '***************************************************
     'Remove packet ID
     Call UserList(UserIndex).incomingData.ReadByte
     
     Call WriteMiniStats(UserIndex)
+    Call EnviarFama(UserIndex)
+    Call WriteAttributes(UserIndex)
+    Call WriteSendSkills(UserIndex)
 End Sub
 
 ''
@@ -2505,15 +2489,15 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
     
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim Chat As String
         
-        Chat = buffer.ReadASCIIString()
+        Chat = Buffer.ReadASCIIString()
         
         If LenB(Chat) <> 0 Then
             If PuedeSeguirComerciando(UserIndex) Then
@@ -2527,7 +2511,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -2536,7 +2520,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -3379,11 +3363,11 @@ Private Sub HandleCreateNewGuild(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim desc As String
         Dim GuildName As String
@@ -3392,10 +3376,10 @@ On Error GoTo ErrHandler
         Dim codex() As String
         Dim errorStr As String
         
-        desc = buffer.ReadASCIIString()
-        GuildName = Trim$(buffer.ReadASCIIString())
-        site = buffer.ReadASCIIString()
-        codex = Split(buffer.ReadASCIIString(), SEPARATOR)
+        desc = Buffer.ReadASCIIString()
+        GuildName = Trim$(Buffer.ReadASCIIString())
+        site = Buffer.ReadASCIIString()
+        codex = Split(Buffer.ReadASCIIString(), SEPARATOR)
         
         If InStr(1, GuildName, vbNullChar) Then
             GuildSpecialName = ReadField(2, GuildName, Asc(vbNullChar))
@@ -3420,7 +3404,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -3429,7 +3413,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -3583,7 +3567,7 @@ Private Sub HandleModifySkills(ByVal UserIndex As Integer)
 'Last Modification: 11/19/09
 '11/19/09: Pato - Adapting to new skills system.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 1 + NUMSKILLS Then
+    If UserList(UserIndex).incomingData.length < 1 + NumSkills Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3594,11 +3578,11 @@ Private Sub HandleModifySkills(ByVal UserIndex As Integer)
         
         Dim i As Long
         Dim Count As Integer
-        Dim Points(1 To NUMSKILLS) As Byte
+        Dim Points(1 To NumSkills) As Byte
         
         'Codigo para prevenir el hackeo de los skills
         '<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-        For i = 1 To NUMSKILLS
+        For i = 1 To NumSkills
             Points(i) = .incomingData.ReadByte()
             
             If Points(i) < 0 Then
@@ -3621,7 +3605,7 @@ Private Sub HandleModifySkills(ByVal UserIndex As Integer)
         .Counters.AsignedSkills = MinimoInt(10, .Counters.AsignedSkills + Count)
         
         With .Stats
-            For i = 1 To NUMSKILLS
+            For i = 1 To NumSkills
                 If Points(i) > 0 Then
                     .SkillPts = .SkillPts - Points(i)
                     .UserSkills(i) = .UserSkills(i) + Points(i)
@@ -3893,25 +3877,23 @@ Private Sub HandleForumPost(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim ForumMsgType As eForumMsgType
         
-        Dim File As String
         Dim Title As String
         Dim Post As String
         Dim ForumIndex As Integer
-        Dim postFile As String
         Dim ForumType As Byte
                 
-        ForumMsgType = buffer.ReadByte()
+        ForumMsgType = Buffer.ReadByte()
         
-        Title = buffer.ReadASCIIString()
-        Post = buffer.ReadASCIIString()
+        Title = Buffer.ReadASCIIString()
+        Post = Buffer.ReadASCIIString()
         
         If .flags.TargetObj > 0 Then
             ForumType = ForumAlignment(ForumMsgType)
@@ -3933,7 +3915,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -3942,7 +3924,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -4054,22 +4036,22 @@ Private Sub HandleClanCodexUpdate(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim desc As String
         Dim codex() As String
         
-        desc = buffer.ReadASCIIString()
-        codex = Split(buffer.ReadASCIIString(), SEPARATOR)
+        desc = Buffer.ReadASCIIString()
+        codex = Split(Buffer.ReadASCIIString(), SEPARATOR)
         
         Call modGuilds.UpdateCodexAndDesc(UserIndex, desc, codex, .GuildIndex)
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -4078,7 +4060,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -4215,17 +4197,17 @@ Private Sub HandleGuildAcceptPeace(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim guild As String
         Dim errorStr As String
         Dim otherClanIndex As String
         
-        guild = buffer.ReadASCIIString()
+        guild = Buffer.ReadASCIIString()
         
         otherClanIndex = AcceptPeaceProposal(UserIndex, guild, errorStr)
         
@@ -4237,7 +4219,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -4246,7 +4228,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -4271,17 +4253,17 @@ Private Sub HandleGuildRejectAlliance(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim guild As String
         Dim errorStr As String
         Dim otherClanIndex As String
         
-        guild = buffer.ReadASCIIString()
+        guild = Buffer.ReadASCIIString()
         
         otherClanIndex = modGuilds.RejectAllianceProposal(UserIndex, guild, errorStr)
         
@@ -4293,7 +4275,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -4302,7 +4284,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -4327,17 +4309,17 @@ Private Sub HandleGuildRejectPeace(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim guild As String
         Dim errorStr As String
         Dim otherClanIndex As String
         
-        guild = buffer.ReadASCIIString()
+        guild = Buffer.ReadASCIIString()
         
         otherClanIndex = modGuilds.RejectPeaceProposal(UserIndex, guild, errorStr)
         
@@ -4349,7 +4331,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -4358,7 +4340,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -4383,17 +4365,17 @@ Private Sub HandleGuildAcceptAlliance(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim guild As String
         Dim errorStr As String
         Dim otherClanIndex As String
         
-        guild = buffer.ReadASCIIString()
+        guild = Buffer.ReadASCIIString()
         
         otherClanIndex = modGuilds.AcceptAllianceProposal(UserIndex, guild, errorStr)
         
@@ -4405,7 +4387,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -4414,7 +4396,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -4439,18 +4421,18 @@ Private Sub HandleGuildOfferPeace(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim guild As String
         Dim proposal As String
         Dim errorStr As String
         
-        guild = buffer.ReadASCIIString()
-        proposal = buffer.ReadASCIIString()
+        guild = Buffer.ReadASCIIString()
+        proposal = Buffer.ReadASCIIString()
         
         If modGuilds.MakeGuildProposal(UserIndex, guild, RELACIONES_GUILD.PAZ, proposal, errorStr) Then
             Call WriteConsoleMsg(UserIndex, "Propuesta de paz enviada.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -4459,7 +4441,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -4468,7 +4450,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -4493,18 +4475,18 @@ Private Sub HandleGuildOfferAlliance(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim guild As String
         Dim proposal As String
         Dim errorStr As String
         
-        guild = buffer.ReadASCIIString()
-        proposal = buffer.ReadASCIIString()
+        guild = Buffer.ReadASCIIString()
+        proposal = Buffer.ReadASCIIString()
         
         If modGuilds.MakeGuildProposal(UserIndex, guild, RELACIONES_GUILD.ALIADOS, proposal, errorStr) Then
             Call WriteConsoleMsg(UserIndex, "Propuesta de alianza enviada.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -4513,7 +4495,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -4522,7 +4504,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -4547,17 +4529,17 @@ Private Sub HandleGuildAllianceDetails(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim guild As String
         Dim errorStr As String
         Dim Details As String
         
-        guild = buffer.ReadASCIIString()
+        guild = Buffer.ReadASCIIString()
         
         Details = modGuilds.GetProposalDetail(UserIndex, guild, RELACIONES_GUILD.ALIADOS, errorStr)
         
@@ -4568,7 +4550,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -4577,7 +4559,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -4602,17 +4584,17 @@ Private Sub HandleGuildPeaceDetails(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim guild As String
         Dim errorStr As String
         Dim Details As String
         
-        guild = buffer.ReadASCIIString()
+        guild = Buffer.ReadASCIIString()
         
         Details = modGuilds.GetProposalDetail(UserIndex, guild, RELACIONES_GUILD.PAZ, errorStr)
         
@@ -4623,7 +4605,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -4632,7 +4614,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -4657,17 +4639,17 @@ Private Sub HandleGuildRequestJoinerInfo(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim User As String
         Dim Details As String
         Dim refError As String
         
-        User = buffer.ReadASCIIString()
+        User = Buffer.ReadASCIIString()
         
         Details = modGuilds.GetApplicantDetail(UserIndex, User, refError)
         
@@ -4678,7 +4660,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -4687,7 +4669,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -4746,17 +4728,17 @@ Private Sub HandleGuildDeclareWar(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim guild As String
         Dim errorStr As String
         Dim OtherGuildIndex As Integer
         
-        guild = buffer.ReadASCIIString()
+        guild = Buffer.ReadASCIIString()
         
         OtherGuildIndex = modGuilds.DeclareWar(UserIndex, guild, errorStr)
         
@@ -4771,7 +4753,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -4780,7 +4762,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -4805,16 +4787,16 @@ Private Sub HandleGuildNewWebsite(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
-        Call modGuilds.UpdateWebSite(UserIndex, buffer.ReadASCIIString())
+        Call modGuilds.UpdateWebSite(UserIndex, Buffer.ReadASCIIString())
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -4823,7 +4805,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -4848,17 +4830,17 @@ Private Sub HandleGuildAcceptNewMember(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim errorStr As String
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If Not modGuilds.AcceptApplicant(UserIndex, UserName, errorStr) Then
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD)
@@ -4874,7 +4856,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -4883,7 +4865,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -4909,19 +4891,19 @@ Private Sub HandleGuildRejectNewMember(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim errorStr As String
         Dim UserName As String
         Dim Reason As String
         Dim tUser As Integer
         
-        UserName = buffer.ReadASCIIString()
-        Reason = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
+        Reason = Buffer.ReadASCIIString()
         
         If Not modGuilds.RejectApplicant(UserIndex, UserName, errorStr) Then
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -4937,7 +4919,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -4946,7 +4928,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -4971,16 +4953,16 @@ Private Sub HandleGuildKickMember(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim GuildIndex As Integer
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         GuildIndex = modGuilds.ExpellGuildMember(UserIndex, UserName)
         
@@ -4992,7 +4974,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -5001,7 +4983,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -5026,16 +5008,16 @@ Private Sub HandleGuildUpdateNews(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
-        Call modGuilds.UpdateGuildNews(UserIndex, buffer.ReadASCIIString())
+        Call modGuilds.UpdateGuildNews(UserIndex, Buffer.ReadASCIIString())
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -5044,7 +5026,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -5069,19 +5051,19 @@ Private Sub HandleGuildMemberInfo(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim MemberName As String
-        MemberName = buffer.ReadASCIIString()
+        MemberName = Buffer.ReadASCIIString()
         
         Call modGuilds.SendCharsDetails(UserIndex, MemberName)
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -5090,7 +5072,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -5141,18 +5123,18 @@ Private Sub HandleGuildRequestMembership(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim guild As String
         Dim application As String
         Dim errorStr As String
         
-        guild = buffer.ReadASCIIString()
-        application = buffer.ReadASCIIString()
+        guild = Buffer.ReadASCIIString()
+        application = Buffer.ReadASCIIString()
         
         If Not modGuilds.AddApplicantRequest(UserIndex, guild, application, errorStr) Then
            Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -5161,7 +5143,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -5170,7 +5152,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -5195,16 +5177,16 @@ Private Sub HandleGuildRequestDetails(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
-        Call modGuilds.SendGuildDetails(UserIndex, buffer.ReadASCIIString())
+        Call modGuilds.SendGuildDetails(UserIndex, Buffer.ReadASCIIString())
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -5213,7 +5195,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -5262,7 +5244,6 @@ Private Sub HandleQuit(ByVal UserIndex As Integer)
 '04/15/2008 - No se reseteaban lso contadores de invi ni de ocultar. (NicoNZ)
 '***************************************************
     Dim tUser As Integer
-    Dim isNotVisible As Boolean
     
     With UserList(UserIndex)
         'Remove packet ID
@@ -6414,15 +6395,15 @@ Private Sub HandleGuildMessage(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim Chat As String
         
-        Chat = buffer.ReadASCIIString()
+        Chat = Buffer.ReadASCIIString()
         
         If LenB(Chat) <> 0 Then
             'Analize chat...
@@ -6437,7 +6418,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -6446,7 +6427,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -6471,15 +6452,15 @@ Private Sub HandlePartyMessage(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim Chat As String
         
-        Chat = buffer.ReadASCIIString()
+        Chat = Buffer.ReadASCIIString()
         
         If LenB(Chat) <> 0 Then
             'Analize chat...
@@ -6491,7 +6472,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -6500,7 +6481,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -6593,15 +6574,15 @@ Private Sub HandleCouncilMessage(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim Chat As String
         
-        Chat = buffer.ReadASCIIString()
+        Chat = Buffer.ReadASCIIString()
         
         If LenB(Chat) <> 0 Then
             'Analize chat...
@@ -6615,7 +6596,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -6624,7 +6605,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -6649,15 +6630,15 @@ Private Sub HandleRoleMasterRequest(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim request As String
         
-        request = buffer.ReadASCIIString()
+        request = Buffer.ReadASCIIString()
         
         If LenB(request) <> 0 Then
             Call WriteConsoleMsg(UserIndex, "Su solicitud ha sido enviada.", FontTypeNames.FONTTYPE_INFO)
@@ -6665,7 +6646,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -6674,7 +6655,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -6725,17 +6706,17 @@ Private Sub HandleBugReport(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
         Dim N As Integer
         
-        Call buffer.CopyBuffer(.incomingData)
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim bugReport As String
         
-        bugReport = buffer.ReadASCIIString()
+        bugReport = Buffer.ReadASCIIString()
         
         N = FreeFile
         Open App.Path & "\LOGS\BUGs.log" For Append Shared As N
@@ -6746,7 +6727,7 @@ On Error GoTo ErrHandler
         Close #N
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -6755,7 +6736,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -6780,15 +6761,15 @@ Private Sub HandleChangeDescription(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim Description As String
         
-        Description = buffer.ReadASCIIString()
+        Description = Buffer.ReadASCIIString()
         
         If .flags.Muerto = 1 Then
             Call WriteConsoleMsg(UserIndex, "No puedes cambiar la descripción estando muerto.", FontTypeNames.FONTTYPE_INFO)
@@ -6802,7 +6783,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -6811,7 +6792,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -6836,16 +6817,16 @@ Private Sub HandleGuildVote(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim vote As String
         Dim errorStr As String
         
-        vote = buffer.ReadASCIIString()
+        vote = Buffer.ReadASCIIString()
         
         If Not modGuilds.AddUserVote(UserIndex, vote, errorStr) Then
             Call WriteConsoleMsg(UserIndex, "Voto NO contabilizado: " & errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -6854,7 +6835,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -6863,7 +6844,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -6909,16 +6890,16 @@ Private Sub HandlePunishments(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim Name As String
         Dim Count As Integer
         
-        Name = buffer.ReadASCIIString()
+        Name = Buffer.ReadASCIIString()
         
         If LenB(Name) <> 0 Then
             If (InStrB(Name, "\") <> 0) Then
@@ -6954,7 +6935,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -6963,7 +6944,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -6995,39 +6976,48 @@ Private Sub HandleChangePassword(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         Dim oldPass As String
         Dim newPass As String
         Dim oldPass2 As String
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
 #If SeguridadAlkon Then
-        oldPass = UCase$(buffer.ReadASCIIStringFixed(32))
-        newPass = UCase$(buffer.ReadASCIIStringFixed(32))
+        oldPass = UCase$(Buffer.ReadASCIIStringFixed(32))
+        newPass = UCase$(Buffer.ReadASCIIStringFixed(32))
 #Else
-        oldPass = UCase$(buffer.ReadASCIIString())
-        newPass = UCase$(buffer.ReadASCIIString())
+        oldPass = UCase$(Buffer.ReadASCIIString())
+        newPass = UCase$(Buffer.ReadASCIIString())
 #End If
         
         If LenB(newPass) = 0 Then
             Call WriteConsoleMsg(UserIndex, "Debes especificar una contraseña nueva, inténtalo de nuevo.", FontTypeNames.FONTTYPE_INFO)
         Else
+        
+#If USE_DB = 1 Then
+            oldPass2 = GetUserPass(UserList(UserIndex).Name)
+#Else
             oldPass2 = UCase$(GetVar(CharPath & UserList(UserIndex).Name & ".chr", "INIT", "Password"))
-            
+#End If
             If oldPass2 <> oldPass Then
                 Call WriteConsoleMsg(UserIndex, "La contraseña actual proporcionada no es correcta. La contraseña no ha sido cambiada, inténtalo de nuevo.", FontTypeNames.FONTTYPE_INFO)
             Else
+            
+#If USE_DB = 1 Then
+                Call UpdateCharInfo("PASSWORD", UserList(UserIndex).Name, newPass)
+#Else
                 Call WriteVar(CharPath & UserList(UserIndex).Name & ".chr", "INIT", "Password", newPass)
+#End If
                 Call WriteConsoleMsg(UserIndex, "La contraseña fue cambiada con éxito.", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -7036,7 +7026,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -7064,7 +7054,6 @@ Private Sub HandleGamble(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
         
         Dim Amount As Integer
-        Dim TypeNpc As eNPCType
         
         Amount = .incomingData.ReadInteger()
         
@@ -7385,16 +7374,16 @@ Private Sub HandleDenounce(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim Text As String
         Dim msg As String
         
-        Text = buffer.ReadASCIIString()
+        Text = Buffer.ReadASCIIString()
         
         If .flags.Silenciado = 0 Then
             'Analize chat...
@@ -7411,7 +7400,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -7420,7 +7409,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -7532,16 +7521,16 @@ Private Sub HandlePartyKick(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If UserPuedeEjecutarComandos(UserIndex) Then
             tUser = NameIndex(UserName)
@@ -7558,7 +7547,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -7567,7 +7556,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -7593,18 +7582,18 @@ Private Sub HandlePartySetLeader(ByVal UserIndex As Integer)
 'On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
         Dim rank As Integer
         rank = PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         If UserPuedeEjecutarComandos(UserIndex) Then
             tUser = NameIndex(UserName)
             If tUser > 0 Then
@@ -7624,7 +7613,7 @@ Private Sub HandlePartySetLeader(ByVal UserIndex As Integer)
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -7633,7 +7622,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -7659,11 +7648,11 @@ Private Sub HandlePartyAcceptMember(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
@@ -7672,7 +7661,7 @@ On Error GoTo ErrHandler
         
         rank = PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         If UserList(UserIndex).flags.Muerto Then
             Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
         Else
@@ -7703,7 +7692,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -7712,7 +7701,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -7737,18 +7726,18 @@ Private Sub HandleGuildMemberList(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim guild As String
         Dim memberCount As Integer
         Dim i As Long
         Dim UserName As String
         
-        guild = buffer.ReadASCIIString()
+        guild = Buffer.ReadASCIIString()
         
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
             If (InStrB(guild, "\") <> 0) Then
@@ -7772,7 +7761,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -7781,7 +7770,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -7806,15 +7795,15 @@ Private Sub HandleGMMessage(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim message As String
         
-        message = buffer.ReadASCIIString()
+        message = Buffer.ReadASCIIString()
         
         If Not .flags.Privilegios And PlayerType.User Then
             Call LogGM(.Name, "Mensaje a Gms:" & message)
@@ -7828,7 +7817,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -7837,7 +7826,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -7977,15 +7966,15 @@ Private Sub HandleGoNearby(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         Dim tIndex As Integer
         Dim X As Long
@@ -8030,7 +8019,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -8039,7 +8028,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -8064,14 +8053,14 @@ Private Sub HandleComment(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim comment As String
-        comment = buffer.ReadASCIIString()
+        comment = Buffer.ReadASCIIString()
         
         If Not .flags.Privilegios And PlayerType.User Then
             Call LogGM(.Name, "Comentario: " & comment)
@@ -8079,7 +8068,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -8088,7 +8077,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -8137,17 +8126,17 @@ Private Sub HandleWhere(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
         Dim miPos As String
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If Not .flags.Privilegios And PlayerType.User Then
             
@@ -8180,7 +8169,7 @@ On Error GoTo ErrHandler
         Call LogGM(.Name, "/Donde " & UserName)
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -8189,7 +8178,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -8351,11 +8340,11 @@ Private Sub HandleWarpChar(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim Map As Integer
@@ -8363,10 +8352,10 @@ On Error GoTo ErrHandler
         Dim Y As Integer
         Dim tUser As Integer
         
-        UserName = buffer.ReadASCIIString()
-        Map = buffer.ReadInteger()
-        X = buffer.ReadByte()
-        Y = buffer.ReadByte()
+        UserName = Buffer.ReadASCIIString()
+        Map = Buffer.ReadInteger()
+        X = Buffer.ReadByte()
+        Y = Buffer.ReadByte()
         
         If Not .flags.Privilegios And PlayerType.User Then
             If MapaValido(Map) And LenB(UserName) <> 0 Then
@@ -8402,7 +8391,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -8411,7 +8400,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -8436,16 +8425,16 @@ Private Sub HandleSilence(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If Not .flags.Privilegios And PlayerType.User Then
             tUser = NameIndex(UserName)
@@ -8470,7 +8459,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -8479,7 +8468,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -8574,20 +8563,20 @@ Private Sub HandleSOSRemove(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If Not .flags.Privilegios And PlayerType.User Then _
             Call Ayuda.Quitar(UserName)
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -8596,7 +8585,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -8621,18 +8610,18 @@ Private Sub HandleGoToChar(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
         Dim X As Integer
         Dim Y As Integer
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         tUser = NameIndex(UserName)
         
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.SemiDios Or PlayerType.Consejero) Then
@@ -8658,7 +8647,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -8667,7 +8656,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -8847,11 +8836,11 @@ Private Sub HandleJail(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim Reason As String
@@ -8859,9 +8848,9 @@ On Error GoTo ErrHandler
         Dim Count As Byte
         Dim tUser As Integer
         
-        UserName = buffer.ReadASCIIString()
-        Reason = buffer.ReadASCIIString()
-        jailTime = buffer.ReadByte()
+        UserName = Buffer.ReadASCIIString()
+        Reason = Buffer.ReadASCIIString()
+        jailTime = Buffer.ReadByte()
         
         If InStr(1, UserName, "+") Then
             UserName = Replace(UserName, "+", " ")
@@ -8895,6 +8884,7 @@ On Error GoTo ErrHandler
                         
                         If FileExist(CharPath & UserName & ".chr", vbNormal) Then
                             Count = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
+                            'FALTA_DB:
                             Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", Count + 1)
                             Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason) & " " & Date & " " & Time)
                         End If
@@ -8907,7 +8897,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -8916,7 +8906,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -8985,19 +8975,19 @@ Private Sub HandleWarnUser(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim Reason As String
         Dim Privs As PlayerType
         Dim Count As Byte
         
-        UserName = buffer.ReadASCIIString()
-        Reason = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
+        Reason = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (Not .flags.Privilegios And PlayerType.User) <> 0 Then
             If LenB(UserName) = 0 Or LenB(Reason) = 0 Then
@@ -9017,6 +9007,7 @@ On Error GoTo ErrHandler
                     
                     If FileExist(CharPath & UserName & ".chr", vbNormal) Then
                         Count = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
+                        'FALTA_DB:
                         Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", Count + 1)
                         Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": ADVERTENCIA por: " & LCase$(Reason) & " " & Date & " " & Time)
                         
@@ -9028,7 +9019,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -9037,7 +9028,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -9064,11 +9055,11 @@ Private Sub HandleEditChar(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
@@ -9078,12 +9069,11 @@ On Error GoTo ErrHandler
         Dim valido As Boolean
         Dim LoopC As Byte
         Dim CommandString As String
-        Dim N As Byte
         Dim UserCharPath As String
         Dim Var As Long
         
         
-        UserName = Replace(buffer.ReadASCIIString(), "+", " ")
+        UserName = Replace(Buffer.ReadASCIIString(), "+", " ")
         
         If UCase$(UserName) = "YO" Then
             tUser = UserIndex
@@ -9091,9 +9081,9 @@ On Error GoTo ErrHandler
             tUser = NameIndex(UserName)
         End If
         
-        opcion = buffer.ReadByte()
-        Arg1 = buffer.ReadASCIIString()
-        Arg2 = buffer.ReadASCIIString()
+        opcion = Buffer.ReadByte()
+        Arg1 = Buffer.ReadASCIIString()
+        Arg2 = Buffer.ReadASCIIString()
         
         If .flags.Privilegios And PlayerType.RoleMaster Then
             Select Case .flags.Privilegios And (PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero)
@@ -9139,10 +9129,21 @@ On Error GoTo ErrHandler
                      (opcion = eEditOptions.eo_CriminalsKilled)
             
         End If
-
+        
         If valido Then
+#If USE_DB = 1 Then
+
+            Dim UserID As Long
+            
+            If tUser <= 0 Then
+                UserID = GetUserID(UserName)
+            End If
+            
+            If tUser <= 0 And UserID = 0 Then
+#Else
             UserCharPath = CharPath & UserName & ".chr"
             If tUser <= 0 And Not FileExist(UserCharPath) Then
+#End If
                 Call WriteConsoleMsg(UserIndex, "Estás intentando editar un usuario inexistente.", FontTypeNames.FONTTYPE_INFO)
                 Call LogGM(.Name, "Intentó editar un usuario inexistente.")
             Else
@@ -9153,7 +9154,13 @@ On Error GoTo ErrHandler
                     Case eEditOptions.eo_Gold
                         If Val(Arg1) <= MAX_ORO_EDIT Then
                             If tUser <= 0 Then ' Esta offline?
+#If USE_DB = 1 Then
+                                Call UpdateCharData("USER_STATS", "ORO", UserID, Arg1)
+#Else
                                 Call WriteVar(UserCharPath, "STATS", "GLD", Val(Arg1))
+#End If
+                                
+                                
                                 Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                             Else ' Online
                                 UserList(tUser).Stats.GLD = Val(Arg1)
@@ -9168,17 +9175,20 @@ On Error GoTo ErrHandler
                 
                     Case eEditOptions.eo_Experience
                         If Val(Arg1) > 20000000 Then
-                                Arg1 = 20000000
+                            Arg1 = 20000000
                         End If
                         
                         If tUser <= 0 Then ' Offline
+#If USE_DB = 1 Then
+                            Call UpdateCharData("USER_STATS", "EXP", UserID, "EXP + '" & Val(Arg1) & "'", False)
+#Else
                             Var = GetVar(UserCharPath, "STATS", "EXP")
                             Call WriteVar(UserCharPath, "STATS", "EXP", Var + Val(Arg1))
+#End If
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else ' Online
                             UserList(tUser).Stats.Exp = UserList(tUser).Stats.Exp + Val(Arg1)
                             Call CheckUserLevel(tUser)
-                            Call WriteUpdateExp(tUser)
                         End If
                         
                         ' Log it
@@ -9186,7 +9196,11 @@ On Error GoTo ErrHandler
                     
                     Case eEditOptions.eo_Body
                         If tUser <= 0 Then
+#If USE_DB = 1 Then
+                            Call UpdateCharData("USER_INFO", "BODY", UserID, Arg1)
+#Else
                             Call WriteVar(UserCharPath, "INIT", "Body", Arg1)
+#End If
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else
                             Call ChangeUserChar(tUser, Val(Arg1), UserList(tUser).Char.Head, UserList(tUser).Char.heading, UserList(tUser).Char.WeaponAnim, UserList(tUser).Char.ShieldAnim, UserList(tUser).Char.CascoAnim)
@@ -9197,7 +9211,11 @@ On Error GoTo ErrHandler
                     
                     Case eEditOptions.eo_Head
                         If tUser <= 0 Then
+#If USE_DB = 1 Then
+                            Call UpdateCharData("USER_INFO", "HEAD", UserID, Arg1)
+#Else
                             Call WriteVar(UserCharPath, "INIT", "Head", Arg1)
+#End If
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else
                             Call ChangeUserChar(tUser, UserList(tUser).Char.body, Val(Arg1), UserList(tUser).Char.heading, UserList(tUser).Char.WeaponAnim, UserList(tUser).Char.ShieldAnim, UserList(tUser).Char.CascoAnim)
@@ -9210,7 +9228,11 @@ On Error GoTo ErrHandler
                         Var = IIf(Val(Arg1) > MAXUSERMATADOS, MAXUSERMATADOS, Val(Arg1))
                         
                         If tUser <= 0 Then ' Offline
+#If USE_DB = 1 Then
+                            Call UpdateCharData("USER_FACTION", "CRI_KILLED", UserID, CStr(Var))
+#Else
                             Call WriteVar(UserCharPath, "FACCIONES", "CrimMatados", Var)
+#End If
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else ' Online
                             UserList(tUser).Faccion.CriminalesMatados = Var
@@ -9223,7 +9245,11 @@ On Error GoTo ErrHandler
                         Var = IIf(Val(Arg1) > MAXUSERMATADOS, MAXUSERMATADOS, Val(Arg1))
                         
                         If tUser <= 0 Then ' Offline
+#If USE_DB = 1 Then
+                            Call UpdateCharData("USER_FACTION", "CITY_KILLED", UserID, CStr(Var))
+#Else
                             Call WriteVar(UserCharPath, "FACCIONES", "CiudMatados", Var)
+#End If
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else ' Online
                             UserList(tUser).Faccion.CiudadanosMatados = Var
@@ -9243,7 +9269,11 @@ On Error GoTo ErrHandler
                             
                             Dim GuildIndex As Integer
                             If tUser <= 0 Then
+#If USE_DB = 1 Then
+                                GuildIndex = CInt(Val(GetCharData("USER_INFO", "GUILD_INDEX", UserID)))
+#Else
                                 GuildIndex = GetVar(UserCharPath, "GUILD", "GUILDINDEX")
+#End If
                             Else
                                 GuildIndex = UserList(tUser).GuildIndex
                             End If
@@ -9264,7 +9294,11 @@ On Error GoTo ErrHandler
                         End If
                         
                         If tUser <= 0 Then ' Offline
+#If USE_DB = 1 Then
+                            Call UpdateCharData("USER_STATS", "NIVEL", UserID, Arg1)
+#Else
                             Call WriteVar(UserCharPath, "STATS", "ELV", Val(Arg1))
+#End If
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else ' Online
                             UserList(tUser).Stats.ELV = Val(Arg1)
@@ -9283,7 +9317,11 @@ On Error GoTo ErrHandler
                             Call WriteConsoleMsg(UserIndex, "Clase desconocida. Intente nuevamente.", FontTypeNames.FONTTYPE_INFO)
                         Else
                             If tUser <= 0 Then ' Offline
+#If USE_DB = 1 Then
+                                Call UpdateCharData("USER_INFO", "CLASS", UserID, CStr(LoopC))
+#Else
                                 Call WriteVar(UserCharPath, "INIT", "Clase", LoopC)
+#End If
                                 Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                             Else ' Online
                                 UserList(tUser).clase = LoopC
@@ -9294,22 +9332,27 @@ On Error GoTo ErrHandler
                         CommandString = CommandString & "CLASE "
                         
                     Case eEditOptions.eo_Skills
-                        For LoopC = 1 To NUMSKILLS
+                        For LoopC = 1 To NumSkills
                             If UCase$(Replace$(SkillsNames(LoopC), " ", "+")) = UCase$(Arg1) Then Exit For
                         Next LoopC
                         
-                        If LoopC > NUMSKILLS Then
+                        If LoopC > NumSkills Then
                             Call WriteConsoleMsg(UserIndex, "Skill Inexistente!", FontTypeNames.FONTTYPE_INFO)
                         Else
                             If tUser <= 0 Then ' Offline
+                                
+                                Dim EluSkill As Long
+                                If Arg2 < MAXSKILLPOINTS Then
+                                    EluSkill = ELU_SKILL_INICIAL * 1.05 ^ Val(Arg2)
+                                End If
+                                
+#If USE_DB = 1 Then
+                                Call UpdateCharSkills(UserID, CByte(LoopC), CByte(Arg2), EluSkill, 0)
+#Else
                                 Call WriteVar(UserCharPath, "Skills", "SK" & LoopC, Arg2)
                                 Call WriteVar(UserCharPath, "Skills", "EXPSK" & LoopC, 0)
-                                
-                                If Arg2 < MAXSKILLPOINTS Then
-                                    Call WriteVar(UserCharPath, "Skills", "ELUSK" & LoopC, ELU_SKILL_INICIAL * 1.05 ^ Arg2)
-                                Else
-                                    Call WriteVar(UserCharPath, "Skills", "ELUSK" & LoopC, 0)
-                                End If
+                                Call WriteVar(UserCharPath, "Skills", "ELUSK" & LoopC, CStr(EluSkill))
+#End If
     
                                 Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                             Else ' Online
@@ -9323,7 +9366,12 @@ On Error GoTo ErrHandler
                     
                     Case eEditOptions.eo_SkillPointsLeft
                         If tUser <= 0 Then ' Offline
+#If USE_DB = 1 Then
+                            Call UpdateCharData("USER_STATS", "SKILLS", UserID, Arg1)
+#Else
+
                             Call WriteVar(UserCharPath, "STATS", "SkillPtsLibres", Arg1)
+#End If
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else ' Online
                             UserList(tUser).Stats.SkillPts = Val(Arg1)
@@ -9336,7 +9384,11 @@ On Error GoTo ErrHandler
                         Var = IIf(Val(Arg1) > MAXREP, MAXREP, Val(Arg1))
                         
                         If tUser <= 0 Then ' Offline
+#If USE_DB = 1 Then
+                            Call UpdateCharData("USER_REPUTATION", "NOBLE", UserID, CStr(Var))
+#Else
                             Call WriteVar(UserCharPath, "REP", "Nobles", Var)
+#End If
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else ' Online
                             UserList(tUser).Reputacion.NobleRep = Var
@@ -9349,7 +9401,11 @@ On Error GoTo ErrHandler
                         Var = IIf(Val(Arg1) > MAXREP, MAXREP, Val(Arg1))
                         
                         If tUser <= 0 Then ' Offline
+#If USE_DB = 1 Then
+                            Call UpdateCharData("USER_REPUTATION", "ASSASIN", UserID, CStr(Var))
+#Else
                             Call WriteVar(UserCharPath, "REP", "Asesino", Var)
+#End If
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else ' Online
                             UserList(tUser).Reputacion.AsesinoRep = Var
@@ -9360,12 +9416,20 @@ On Error GoTo ErrHandler
                     
                     Case eEditOptions.eo_Sex
                         Dim Sex As Byte
-                        Sex = IIf(UCase$(Arg1) = "MUJER", eGenero.Mujer, 0) ' Mujer?
-                        Sex = IIf(UCase$(Arg1) = "HOMBRE", eGenero.Hombre, Sex) ' Hombre?
+                        
+                        If UCase$(Arg1) = "MUJER" Then
+                            Sex = eGenero.Mujer
+                        ElseIf UCase$(Arg1) = "HOMBRE" Then
+                            Sex = eGenero.Hombre
+                        End If
                         
                         If Sex <> 0 Then ' Es Hombre o mujer?
                             If tUser <= 0 Then ' OffLine
+#If USE_DB = 1 Then
+                                Call UpdateCharData("USER_INFO", "GENDER", UserID, CStr(Sex))
+#Else
                                 Call WriteVar(UserCharPath, "INIT", "Genero", Sex)
+#End If
                                 Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                             Else ' Online
                                 UserList(tUser).Genero = Sex
@@ -9401,7 +9465,11 @@ On Error GoTo ErrHandler
                             Call WriteConsoleMsg(UserIndex, "Raza desconocida. Intente nuevamente.", FontTypeNames.FONTTYPE_INFO)
                         Else
                             If tUser <= 0 Then
+#If USE_DB = 1 Then
+                                Call UpdateCharData("USER_INFO", "RACE", UserID, CStr(raza))
+#Else
                                 Call WriteVar(UserCharPath, "INIT", "Raza", raza)
+#End If
                                 Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                             Else
                                 UserList(tUser).raza = raza
@@ -9419,8 +9487,15 @@ On Error GoTo ErrHandler
                             Call WriteConsoleMsg(UserIndex, "No está permitido utilizar valores mayores a " & MAX_ORO_EDIT & ".", FontTypeNames.FONTTYPE_INFO)
                         Else
                             If tUser <= 0 Then
+#If USE_DB = 1 Then
+                                Dim sConditionValue As String
+                                sConditionValue = "IF(ORO_BANCO + '" & Val(Arg1) & "' <= '0', '0', ORO_BANCO + '" & Val(Arg1) & "')"
+                                
+                                Call UpdateCharData("USER_STATS", "ORO_BANCO", UserID, sConditionValue, False)
+#Else
                                 bankGold = GetVar(CharPath & UserName & ".chr", "STATS", "BANCO")
                                 Call WriteVar(UserCharPath, "STATS", "BANCO", IIf(bankGold + Val(Arg1) <= 0, 0, bankGold + Val(Arg1)))
+#End If
                                 Call WriteConsoleMsg(UserIndex, "Se le ha agregado " & Arg1 & " monedas de oro a " & UserName & ".", FONTTYPE_TALK)
                             Else
                                 UserList(tUser).Stats.Banco = IIf(UserList(tUser).Stats.Banco + Val(Arg1) <= 0, 0, UserList(tUser).Stats.Banco + Val(Arg1))
@@ -9432,7 +9507,7 @@ On Error GoTo ErrHandler
                         CommandString = CommandString & "AGREGAR "
                     
                     Case eEditOptions.eo_Vida
-                    
+                        
                         If Val(Arg1) > MAX_VIDA_EDIT Then
                             Arg1 = CStr(MAX_VIDA_EDIT)
                             Call WriteConsoleMsg(UserIndex, "No puedes tener vida superior a " & MAX_VIDA_EDIT & ".", FONTTYPE_INFO)
@@ -9460,7 +9535,13 @@ On Error GoTo ErrHandler
                         If InMapBounds(Map, X, Y) Then
                             
                             If tUser <= 0 Then
-                                Call WriteVar(UserCharPath, "INIT", "POSITION", Map & "-" & X & "-" & Y)
+                                Dim sPos As String
+                                sPos = Map & "-" & X & "-" & Y
+#If USE_DB = 1 Then
+                                Call UpdateCharData("USER_INFO", "LAST_POS", UserID, sPos)
+#Else
+                                Call WriteVar(UserCharPath, "INIT", "POSITION", sPos)
+#End If
                                 Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                             Else
                                 Call WarpUserChar(tUser, Map, X, Y, True, True)
@@ -9472,6 +9553,31 @@ On Error GoTo ErrHandler
                         
                         ' Log it
                         CommandString = CommandString & "POSS "
+                    
+                    Case eEditOptions.eo_PlayerPoints
+                    
+                        If Val(Arg1) > MAX_PP_EDIT Then
+                            Arg1 = CStr(MAX_PP_EDIT)
+                            Call WriteConsoleMsg(UserIndex, "No está permitido utilizar valores mayores a " & MAX_PP_EDIT & ".", FONTTYPE_INFO)
+                        
+                        ElseIf Val(Arg1) < MIN_PP_EDIT Then
+                            Arg1 = CStr(MIN_PP_EDIT)
+                            Call WriteConsoleMsg(UserIndex, "No está permitido utilizar valores menores a " & MIN_PP_EDIT & ".", FONTTYPE_INFO)
+                        End If
+                        
+                        If tUser <= 0 Then
+#If USE_DB = 1 Then
+                            Call UpdateCharData("USER_STATS", "PLAYER_POINTS", UserID, Arg1)
+#Else
+                            Call WriteVar(UserCharPath, "STATS", "PlayerPoints", Arg1)
+#End If
+                            Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName & ". Puntos: " & Arg1 & ".", FONTTYPE_TALK)
+                        Else
+                            UserList(tUser).Stats.PlayerPoints = CLng(Arg1)
+                        End If
+                        
+                        ' Log it
+                        CommandString = CommandString & "PP "
                         
                     Case Else
                         Call WriteConsoleMsg(UserIndex, "Comando no permitido.", FontTypeNames.FONTTYPE_INFO)
@@ -9486,7 +9592,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
         
     End With
 
@@ -9496,7 +9602,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -9522,16 +9628,16 @@ Private Sub HandleRequestCharInfo(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
                 
         Dim TargetName As String
         Dim TargetIndex As Integer
         
-        TargetName = Replace$(buffer.ReadASCIIString(), "+", " ")
+        TargetName = Replace$(Buffer.ReadASCIIString(), "+", " ")
         TargetIndex = NameIndex(TargetName)
         
         
@@ -9552,7 +9658,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -9561,7 +9667,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -9586,11 +9692,11 @@ Private Sub HandleRequestCharStats(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
@@ -9598,7 +9704,7 @@ On Error GoTo ErrHandler
         Dim UserIsAdmin As Boolean
         Dim OtherUserIsAdmin As Boolean
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
          
         UserIsAdmin = (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0
         
@@ -9627,7 +9733,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -9636,7 +9742,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -9661,11 +9767,11 @@ Private Sub HandleRequestCharGold(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
@@ -9673,7 +9779,7 @@ On Error GoTo ErrHandler
         Dim UserIsAdmin As Boolean
         Dim OtherUserIsAdmin As Boolean
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         UserIsAdmin = (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0
         
@@ -9705,7 +9811,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -9714,7 +9820,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -9739,11 +9845,11 @@ Private Sub HandleRequestCharInventory(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
@@ -9751,7 +9857,7 @@ On Error GoTo ErrHandler
         Dim UserIsAdmin As Boolean
         Dim OtherUserIsAdmin As Boolean
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         UserIsAdmin = (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0
         
@@ -9782,7 +9888,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -9791,7 +9897,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -9816,11 +9922,11 @@ Private Sub HandleRequestCharBank(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
@@ -9828,7 +9934,7 @@ On Error GoTo ErrHandler
         Dim UserIsAdmin As Boolean
         Dim OtherUserIsAdmin As Boolean
 
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         UserIsAdmin = (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0
         
@@ -9859,7 +9965,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -9868,7 +9974,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -9893,18 +9999,18 @@ Private Sub HandleRequestCharSkills(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
         Dim LoopC As Long
         Dim message As String
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         tUser = NameIndex(UserName)
         
         
@@ -9919,7 +10025,7 @@ On Error GoTo ErrHandler
                         UserName = Replace(UserName, "/", "")
                 End If
                 
-                For LoopC = 1 To NUMSKILLS
+                For LoopC = 1 To NumSkills
                     message = message & "CHAR>" & SkillsNames(LoopC) & " = " & GetVar(CharPath & UserName & ".chr", "SKILLS", "SK" & LoopC) & vbCrLf
                 Next LoopC
                 
@@ -9930,7 +10036,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -9939,7 +10045,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -9964,17 +10070,16 @@ Private Sub HandleReviveChar(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
-        Dim LoopC As Byte
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) Then
@@ -10026,7 +10131,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -10035,7 +10140,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -10141,16 +10246,16 @@ Private Sub HandleForgive(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
             tUser = NameIndex(UserName)
@@ -10169,7 +10274,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -10178,7 +10283,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -10203,11 +10308,11 @@ Private Sub HandleKick(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
@@ -10216,7 +10321,7 @@ On Error GoTo ErrHandler
         
         rank = PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         IsAdmin = (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0
         
         If (.flags.Privilegios And PlayerType.SemiDios) Or IsAdmin Then
@@ -10240,7 +10345,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -10249,7 +10354,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -10274,16 +10379,16 @@ Private Sub HandleExecute(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
             tUser = NameIndex(UserName)
@@ -10306,7 +10411,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -10315,7 +10420,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -10340,24 +10445,24 @@ Private Sub HandleBanChar(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim Reason As String
         
-        UserName = buffer.ReadASCIIString()
-        Reason = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
+        Reason = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
             Call BanCharacter(UserIndex, UserName, Reason)
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -10366,7 +10471,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -10391,18 +10496,19 @@ Private Sub HandleUnbanChar(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim cantPenas As Byte
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
+            
             If (InStrB(UserName, "\") <> 0) Then
                 UserName = Replace(UserName, "\", "")
             End If
@@ -10410,7 +10516,14 @@ On Error GoTo ErrHandler
                 UserName = Replace(UserName, "/", "")
             End If
             
+#If USE_DB = 1 Then
+            Dim UserID As Long
+            UserID = GetUserID(UserName)
+            
+            If UserID <> 0 Then
+#Else
             If Not FileExist(CharPath & UserName & ".chr", vbNormal) Then
+#End If
                 Call WriteConsoleMsg(UserIndex, "Charfile inexistente (no use +).", FontTypeNames.FONTTYPE_INFO)
             Else
                 If (Val(GetVar(CharPath & UserName & ".chr", "FLAGS", "Ban")) = 1) Then
@@ -10418,6 +10531,7 @@ On Error GoTo ErrHandler
                 
                     'penas
                     cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
+                    'FALTA_DB:
                     Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
                     Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": UNBAN. " & Date & " " & Time)
                 
@@ -10428,9 +10542,9 @@ On Error GoTo ErrHandler
                 End If
             End If
         End If
-        
+
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -10439,7 +10553,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -10490,18 +10604,18 @@ Private Sub HandleSummonChar(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
         Dim X As Integer
         Dim Y As Integer
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) Then
             tUser = NameIndex(UserName)
@@ -10529,7 +10643,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -10538,7 +10652,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -10660,14 +10774,14 @@ Private Sub HandleServerMessage(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim message As String
-        message = buffer.ReadASCIIString()
+        message = Buffer.ReadASCIIString()
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) Then
             If LenB(message) <> 0 Then
@@ -10680,7 +10794,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -10689,7 +10803,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -10713,14 +10827,14 @@ Private Sub HandleMapMessage(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim message As String
-        message = buffer.ReadASCIIString()
+        message = Buffer.ReadASCIIString()
         
         If ((.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.RoleMaster)) <> 0) Then
             If LenB(message) <> 0 Then
@@ -10734,7 +10848,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -10743,7 +10857,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -10769,18 +10883,18 @@ Private Sub HandleNickToIP(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
         Dim priv As PlayerType
         Dim IsAdmin As Boolean
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
             tUser = NameIndex(UserName)
@@ -10797,20 +10911,20 @@ On Error GoTo ErrHandler
                 If UserList(tUser).flags.Privilegios And priv Then
                     Call WriteConsoleMsg(UserIndex, "El ip de " & UserName & " es " & UserList(tUser).ip, FontTypeNames.FONTTYPE_INFO)
                     Dim ip As String
-                    Dim lista As String
+                    Dim Lista As String
                     Dim LoopC As Long
                     ip = UserList(tUser).ip
                     For LoopC = 1 To LastUser
                         If UserList(LoopC).ip = ip Then
                             If LenB(UserList(LoopC).Name) <> 0 And UserList(LoopC).flags.UserLogged Then
                                 If UserList(LoopC).flags.Privilegios And priv Then
-                                    lista = lista & UserList(LoopC).Name & ", "
+                                    Lista = Lista & UserList(LoopC).Name & ", "
                                 End If
                             End If
                         End If
                     Next LoopC
-                    If LenB(lista) <> 0 Then lista = Left$(lista, Len(lista) - 2)
-                    Call WriteConsoleMsg(UserIndex, "Los personajes con ip " & ip & " son: " & lista, FontTypeNames.FONTTYPE_INFO)
+                    If LenB(Lista) <> 0 Then Lista = Left$(Lista, Len(Lista) - 2)
+                    Call WriteConsoleMsg(UserIndex, "Los personajes con ip " & ip & " son: " & Lista, FontTypeNames.FONTTYPE_INFO)
                 End If
             Else
                 If Not (EsDios(UserName) Or EsAdmin(UserName)) Or IsAdmin Then
@@ -10820,7 +10934,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -10829,7 +10943,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -10857,7 +10971,7 @@ Private Sub HandleIPToNick(ByVal UserIndex As Integer)
         
         Dim ip As String
         Dim LoopC As Long
-        Dim lista As String
+        Dim Lista As String
         Dim priv As PlayerType
         
         ip = .incomingData.ReadByte() & "."
@@ -10879,14 +10993,14 @@ Private Sub HandleIPToNick(ByVal UserIndex As Integer)
             If UserList(LoopC).ip = ip Then
                 If LenB(UserList(LoopC).Name) <> 0 And UserList(LoopC).flags.UserLogged Then
                     If UserList(LoopC).flags.Privilegios And priv Then
-                        lista = lista & UserList(LoopC).Name & ", "
+                        Lista = Lista & UserList(LoopC).Name & ", "
                     End If
                 End If
             End If
         Next LoopC
         
-        If LenB(lista) <> 0 Then lista = Left$(lista, Len(lista) - 2)
-        Call WriteConsoleMsg(UserIndex, "Los personajes con ip " & ip & " son: " & lista, FontTypeNames.FONTTYPE_INFO)
+        If LenB(Lista) <> 0 Then Lista = Left$(Lista, Len(Lista) - 2)
+        Call WriteConsoleMsg(UserIndex, "Los personajes con ip " & ip & " son: " & Lista, FontTypeNames.FONTTYPE_INFO)
     End With
 End Sub
 
@@ -10909,16 +11023,16 @@ Private Sub HandleGuildOnlineMembers(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim GuildName As String
         Dim tGuild As Integer
         
-        GuildName = buffer.ReadASCIIString()
+        GuildName = Buffer.ReadASCIIString()
         
         If (InStrB(GuildName, "+") <> 0) Then
             GuildName = Replace(GuildName, "+", " ")
@@ -10934,7 +11048,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -10943,7 +11057,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -11165,16 +11279,16 @@ Private Sub HandleSetCharDescription(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim tUser As Integer
         Dim desc As String
         
-        desc = buffer.ReadASCIIString()
+        desc = Buffer.ReadASCIIString()
         
         If (.flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin)) <> 0 Or (.flags.Privilegios And PlayerType.RoleMaster) <> 0 Then
             tUser = .flags.TargetUser
@@ -11186,7 +11300,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -11195,7 +11309,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -11309,14 +11423,14 @@ Private Sub HandleRoyalArmyMessage(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim message As String
-        message = buffer.ReadASCIIString()
+        message = Buffer.ReadASCIIString()
         
         'Solo dioses, admins, semis y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then
@@ -11324,7 +11438,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -11333,7 +11447,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -11358,14 +11472,14 @@ Private Sub HandleChaosLegionMessage(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim message As String
-        message = buffer.ReadASCIIString()
+        message = Buffer.ReadASCIIString()
         
         'Solo dioses, admins, semis y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then
@@ -11373,7 +11487,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -11382,7 +11496,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -11407,14 +11521,14 @@ Private Sub HandleCitizenMessage(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim message As String
-        message = buffer.ReadASCIIString()
+        message = Buffer.ReadASCIIString()
         
         'Solo dioses, admins, semis y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then
@@ -11422,7 +11536,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -11431,7 +11545,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -11456,14 +11570,14 @@ Private Sub HandleCriminalMessage(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim message As String
-        message = buffer.ReadASCIIString()
+        message = Buffer.ReadASCIIString()
         
         'Solo dioses, admins y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.RoleMaster) Then
@@ -11471,7 +11585,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -11480,7 +11594,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -11505,14 +11619,14 @@ Private Sub HandleTalkAsNPC(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim message As String
-        message = buffer.ReadASCIIString()
+        message = Buffer.ReadASCIIString()
         
         'Solo dioses, admins y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.RoleMaster) Then
@@ -11525,7 +11639,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -11534,7 +11648,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -11597,17 +11711,16 @@ Private Sub HandleAcceptRoyalCouncilMember(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
-        Dim LoopC As Byte
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             tUser = NameIndex(UserName)
@@ -11625,7 +11738,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -11634,7 +11747,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -11659,17 +11772,16 @@ Private Sub HandleAcceptChaosCouncilMember(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
-        Dim LoopC As Byte
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             tUser = NameIndex(UserName)
@@ -11688,7 +11800,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -11697,7 +11809,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -11721,7 +11833,6 @@ Private Sub HandleItemsInTheFloor(ByVal UserIndex As Integer)
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
         
         Dim tObj As Integer
-        Dim lista As String
         Dim X As Long
         Dim Y As Long
         
@@ -11757,16 +11868,16 @@ Private Sub HandleMakeDumb(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If ((.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Or ((.flags.Privilegios And (PlayerType.SemiDios Or PlayerType.RoleMaster)) = (PlayerType.SemiDios Or PlayerType.RoleMaster))) Then
             tUser = NameIndex(UserName)
@@ -11779,7 +11890,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -11788,7 +11899,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -11813,16 +11924,16 @@ Private Sub HandleMakeDumbNoMore(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If ((.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Or ((.flags.Privilegios And (PlayerType.SemiDios Or PlayerType.RoleMaster)) = (PlayerType.SemiDios Or PlayerType.RoleMaster))) Then
             tUser = NameIndex(UserName)
@@ -11836,7 +11947,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -11845,7 +11956,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -11891,22 +12002,23 @@ Private Sub HandleCouncilKick(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             tUser = NameIndex(UserName)
             If tUser <= 0 Then
                 If FileExist(CharPath & UserName & ".chr") Then
                     Call WriteConsoleMsg(UserIndex, "Usuario offline, echando de los consejos.", FontTypeNames.FONTTYPE_INFO)
+                    'FALTA_DB:
                     Call WriteVar(CharPath & UserName & ".chr", "CONSEJO", "PERTENECE", 0)
                     Call WriteVar(CharPath & UserName & ".chr", "CONSEJO", "PERTENECECAOS", 0)
                 Else
@@ -11934,7 +12046,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -11943,7 +12055,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -12057,18 +12169,18 @@ Private Sub HandleBannedIPList(ByVal UserIndex As Integer)
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
-        Dim lista As String
+        Dim Lista As String
         Dim LoopC As Long
         
         Call LogGM(.Name, "/BANIPLIST")
         
         For LoopC = 1 To BanIps.Count
-            lista = lista & BanIps.Item(LoopC) & ", "
+            Lista = Lista & BanIps.Item(LoopC) & ", "
         Next LoopC
         
-        If LenB(lista) <> 0 Then lista = Left$(lista, Len(lista) - 2)
+        If LenB(Lista) <> 0 Then Lista = Left$(Lista, Len(Lista) - 2)
         
-        Call WriteConsoleMsg(UserIndex, lista, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, Lista, FontTypeNames.FONTTYPE_INFO)
     End With
 End Sub
 
@@ -12113,11 +12225,11 @@ Private Sub HandleGuildBan(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim GuildName As String
         Dim cantMembers As Integer
@@ -12127,7 +12239,7 @@ On Error GoTo ErrHandler
         Dim tIndex As Integer
         Dim tFile As String
         
-        GuildName = buffer.ReadASCIIString()
+        GuildName = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             tFile = App.Path & "\guilds\" & GuildName & "-members.mem"
@@ -12157,6 +12269,7 @@ On Error GoTo ErrHandler
                     End If
                     
                     'ponemos el flag de ban a 1
+                    'FALTA_DB:
                     Call WriteVar(CharPath & member & ".chr", "FLAGS", "Ban", "1")
                     'ponemos la pena
                     Count = Val(GetVar(CharPath & member & ".chr", "PENAS", "Cant"))
@@ -12167,7 +12280,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -12176,7 +12289,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -12203,11 +12316,11 @@ Private Sub HandleBanIP(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim bannedIP As String
         Dim tUser As Integer
@@ -12215,18 +12328,18 @@ On Error GoTo ErrHandler
         Dim i As Long
         
         ' Is it by ip??
-        If buffer.ReadBoolean() Then
-            bannedIP = buffer.ReadByte() & "."
-            bannedIP = bannedIP & buffer.ReadByte() & "."
-            bannedIP = bannedIP & buffer.ReadByte() & "."
-            bannedIP = bannedIP & buffer.ReadByte()
+        If Buffer.ReadBoolean() Then
+            bannedIP = Buffer.ReadByte() & "."
+            bannedIP = bannedIP & Buffer.ReadByte() & "."
+            bannedIP = bannedIP & Buffer.ReadByte() & "."
+            bannedIP = bannedIP & Buffer.ReadByte()
         Else
-            tUser = NameIndex(buffer.ReadASCIIString())
+            tUser = NameIndex(Buffer.ReadASCIIString())
             
             If tUser > 0 Then bannedIP = UserList(tUser).ip
         End If
         
-        Reason = buffer.ReadASCIIString()
+        Reason = Buffer.ReadASCIIString()
         
         
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
@@ -12254,7 +12367,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -12263,7 +12376,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -12327,7 +12440,6 @@ Private Sub HandleCreateItem(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
 
         Dim tObj As Integer
-        Dim tStr As String
         tObj = .incomingData.ReadInteger()
 
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
@@ -12433,16 +12545,16 @@ Private Sub HandleChaosLegionKick(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And _
             (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Or _
@@ -12467,6 +12579,7 @@ On Error GoTo ErrHandler
                 Call FlushBuffer(tUser)
             Else
                 If FileExist(CharPath & UserName & ".chr") Then
+                'FALTA_DB:
                     Call WriteVar(CharPath & UserName & ".chr", "FACCIONES", "EjercitoCaos", 0)
                     Call WriteVar(CharPath & UserName & ".chr", "FACCIONES", "Reenlistadas", 200)
                     Call WriteVar(CharPath & UserName & ".chr", "FACCIONES", "Extra", "Expulsado por " & .Name)
@@ -12478,7 +12591,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -12487,7 +12600,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -12512,16 +12625,16 @@ Private Sub HandleRoyalArmyKick(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And _
             (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Or _
@@ -12546,6 +12659,7 @@ On Error GoTo ErrHandler
                 Call FlushBuffer(tUser)
             Else
                 If FileExist(CharPath & UserName & ".chr") Then
+                'FALTA_DB:
                     Call WriteVar(CharPath & UserName & ".chr", "FACCIONES", "EjercitoReal", 0)
                     Call WriteVar(CharPath & UserName & ".chr", "FACCIONES", "Reenlistadas", 200)
                     Call WriteVar(CharPath & UserName & ".chr", "FACCIONES", "Extra", "Expulsado por " & .Name)
@@ -12557,7 +12671,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -12566,7 +12680,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -12651,19 +12765,19 @@ Private Sub HandleRemovePunishment(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim punishment As Byte
         Dim NewText As String
         
-        UserName = buffer.ReadASCIIString()
-        punishment = buffer.ReadByte
-        NewText = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
+        punishment = Buffer.ReadByte
+        NewText = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             If LenB(UserName) = 0 Then
@@ -12676,6 +12790,7 @@ On Error GoTo ErrHandler
                         UserName = Replace(UserName, "/", "")
                 End If
                 
+                'FALTA_DB:
                 If FileExist(CharPath & UserName & ".chr", vbNormal) Then
                     Call LogGM(.Name, " borro la pena: " & punishment & "-" & _
                       GetVar(CharPath & UserName & ".chr", "PENAS", "P" & punishment) _
@@ -12689,7 +12804,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -12698,7 +12813,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -12807,20 +12922,20 @@ Private Sub HandleLastIP(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
-        Dim lista As String
+        Dim Lista As String
         Dim LoopC As Byte
         Dim priv As Integer
         Dim validCheck As Boolean
         
         priv = PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
             'Handle special chars
@@ -12845,11 +12960,11 @@ On Error GoTo ErrHandler
                 Call LogGM(.Name, "/LASTIP " & UserName)
                 
                 If FileExist(CharPath & UserName & ".chr", vbNormal) Then
-                    lista = "Las ultimas IPs con las que " & UserName & " se conectó son:"
+                    Lista = "Las ultimas IPs con las que " & UserName & " se conectó son:"
                     For LoopC = 1 To 5
-                        lista = lista & vbCrLf & LoopC & " - " & GetVar(CharPath & UserName & ".chr", "INIT", "LastIP" & LoopC)
+                        Lista = Lista & vbCrLf & LoopC & " - " & GetVar(CharPath & UserName & ".chr", "INIT", "LastIP" & LoopC)
                     Next LoopC
-                    Call WriteConsoleMsg(UserIndex, lista, FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, Lista, FontTypeNames.FONTTYPE_INFO)
                 Else
                     Call WriteConsoleMsg(UserIndex, "Charfile """ & UserName & """ inexistente.", FontTypeNames.FONTTYPE_INFO)
                 End If
@@ -12859,7 +12974,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -12868,7 +12983,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -12946,11 +13061,11 @@ Public Sub HandleCheckSlot(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         'Reads the UserName and Slot Packets
         Dim UserName As String
@@ -12960,8 +13075,8 @@ On Error GoTo ErrHandler
         Dim UserIsAdmin As Boolean
         Dim OtherUserIsAdmin As Boolean
                 
-        UserName = buffer.ReadASCIIString() 'Que UserName?
-        Slot = buffer.ReadByte() 'Que Slot?
+        UserName = Buffer.ReadASCIIString() 'Que UserName?
+        Slot = Buffer.ReadByte() 'Que Slot?
         
         UserIsAdmin = (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0
 
@@ -12996,7 +13111,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -13005,7 +13120,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -13379,13 +13494,13 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove Packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
-        tStr = buffer.ReadASCIIString()
+        tStr = Buffer.ReadASCIIString()
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             If tStr = "NEWBIE" Or tStr = "NO" Or tStr = "ARMADA" Or tStr = "CAOS" Or tStr = "FACCION" Then
@@ -13401,7 +13516,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -13410,7 +13525,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -13536,13 +13651,13 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove Packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
-        tStr = buffer.ReadASCIIString()
+        tStr = Buffer.ReadASCIIString()
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             If tStr = "BOSQUE" Or tStr = "NIEVE" Or tStr = "DESIERTO" Or tStr = "CIUDAD" Or tStr = "CAMPO" Or tStr = "DUNGEON" Then
@@ -13559,7 +13674,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -13568,7 +13683,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -13595,13 +13710,13 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove Packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
-        tStr = buffer.ReadASCIIString()
+        tStr = Buffer.ReadASCIIString()
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             If tStr = "BOSQUE" Or tStr = "NIEVE" Or tStr = "DESIERTO" Or tStr = "CIUDAD" Or tStr = "CAMPO" Or tStr = "DUNGEON" Then
@@ -13616,7 +13731,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -13625,7 +13740,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -13795,22 +13910,22 @@ Public Sub HandleShowGuildMessages(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim guild As String
         
-        guild = buffer.ReadASCIIString()
+        guild = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             Call modGuilds.AddAdminToGuild(UserIndex, guild)
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -13819,7 +13934,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -13897,11 +14012,11 @@ Public Sub HandleAlterName(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         'Reads the userName and newUser Packets
         Dim UserName As String
@@ -13909,8 +14024,8 @@ On Error GoTo ErrHandler
         Dim changeNameUI As Integer
         Dim GuildIndex As Integer
         
-        UserName = buffer.ReadASCIIString()
-        newName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
+        newName = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Or .flags.PrivEspecial Then
             If LenB(UserName) = 0 Or LenB(newName) = 0 Then
@@ -13934,6 +14049,7 @@ On Error GoTo ErrHandler
                                 
                                 Call WriteConsoleMsg(UserIndex, "Transferencia exitosa.", FontTypeNames.FONTTYPE_INFO)
                                 
+                                'FALTA_DB:
                                 Call WriteVar(CharPath & UserName & ".chr", "FLAGS", "Ban", "1")
                                 
                                 Dim cantPenas As Byte
@@ -13955,7 +14071,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -13964,7 +14080,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -13989,26 +14105,40 @@ Public Sub HandleAlterMail(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim newMail As String
         
-        UserName = buffer.ReadASCIIString()
-        newMail = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
+        newMail = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
+            
             If LenB(UserName) = 0 Or LenB(newMail) = 0 Then
                 Call WriteConsoleMsg(UserIndex, "usar /AEMAIL <pj>-<nuevomail>", FontTypeNames.FONTTYPE_INFO)
             Else
+            
+#If USE_DB = 1 Then
+                Dim UserID As Long
+                UserID = GetUserID(UserName)
+                
+                If UserID = 0 Then
+#Else
+
                 If Not FileExist(CharPath & UserName & ".chr") Then
+#End If
                     Call WriteConsoleMsg(UserIndex, "No existe el charfile " & UserName & ".chr", FontTypeNames.FONTTYPE_INFO)
                 Else
+#If USE_DB = 1 Then
+                    Call UpdateCharData("USER_INFO", "EMAIL", UserID, newMail)
+#Else
                     Call WriteVar(CharPath & UserName & ".chr", "CONTACTO", "Email", newMail)
+#End If
                     Call WriteConsoleMsg(UserIndex, "Email de " & UserName & " cambiado a: " & newMail, FontTypeNames.FONTTYPE_INFO)
                 End If
                 
@@ -14017,7 +14147,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -14026,7 +14156,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -14051,18 +14181,18 @@ Public Sub HandleAlterPassword(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim copyFrom As String
-        Dim Password As String
+        Dim PassWord As String
         
-        UserName = Replace(buffer.ReadASCIIString(), "+", " ")
-        copyFrom = Replace(buffer.ReadASCIIString(), "+", " ")
+        UserName = Replace(Buffer.ReadASCIIString(), "+", " ")
+        copyFrom = Replace(Buffer.ReadASCIIString(), "+", " ")
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             Call LogGM(.Name, "Ha alterado la contraseña de " & UserName)
@@ -14070,19 +14200,32 @@ On Error GoTo ErrHandler
             If LenB(UserName) = 0 Or LenB(copyFrom) = 0 Then
                 Call WriteConsoleMsg(UserIndex, "usar /APASS <pjsinpass>@<pjconpass>", FontTypeNames.FONTTYPE_INFO)
             Else
+#If USE_DB = 1 Then
+                PassWord = GetUserPass(copyFrom)
+                
+                Dim UserIdChanged As Long
+                UserIdChanged = GetUserID(UserName)
+                
+                If LenB(PassWord) = 0 Or UserIdChanged = 0 Then
+#Else
                 If Not FileExist(CharPath & UserName & ".chr") Or Not FileExist(CharPath & copyFrom & ".chr") Then
+#End If
                     Call WriteConsoleMsg(UserIndex, "Alguno de los PJs no existe " & UserName & "@" & copyFrom, FontTypeNames.FONTTYPE_INFO)
                 Else
-                    Password = GetVar(CharPath & copyFrom & ".chr", "INIT", "Password")
-                    Call WriteVar(CharPath & UserName & ".chr", "INIT", "Password", Password)
-                    
+
+#If USE_DB = 1 Then
+                    Call UpdateCharInfo("PASSWORD", UserName, PassWord)
+#Else
+                    PassWord = GetVar(CharPath & copyFrom & ".chr", "INIT", "Password")
+                    Call WriteVar(CharPath & UserName & ".chr", "INIT", "Password", PassWord)
+#End If
                     Call WriteConsoleMsg(UserIndex, "Password de " & UserName & " ha cambiado por la de " & copyFrom, FontTypeNames.FONTTYPE_INFO)
                 End If
             End If
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -14091,7 +14234,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -14116,11 +14259,11 @@ Public Sub HandleAlterGuildName(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         'Reads the userName and newUser Packets
         Dim GuildSpecialName As String
@@ -14129,8 +14272,8 @@ On Error GoTo ErrHandler
         Dim newGuildName As String
         Dim GuildIndex As Integer
         
-        GuildSpecialName = Trim$(buffer.ReadASCIIString())
-        newGuildSpecialName = Trim$(buffer.ReadASCIIString())
+        GuildSpecialName = Trim$(Buffer.ReadASCIIString())
+        newGuildSpecialName = Trim$(Buffer.ReadASCIIString())
         
         GuildName = complexNameToSimple(GuildSpecialName, True) 'string común
         GuildName = Trim$(GuildName)
@@ -14186,7 +14329,6 @@ On Error GoTo ErrHandler
                         ' Actualiza todos los online del clan
                         Dim index As Integer
                         Dim NumOnline As Integer
-                        Dim MemberList As String
                         Dim MemberIndex As Integer
                 
                         NumOnline = modGuilds.NumOnlineGuild(GuildIndex)
@@ -14210,7 +14352,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -14219,7 +14361,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -14502,16 +14644,16 @@ Public Sub HandleTurnCriminal(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             Call LogGM(.Name, "/CONDEN " & UserName)
@@ -14522,7 +14664,7 @@ On Error GoTo ErrHandler
         End If
                 
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -14531,7 +14673,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -14556,17 +14698,17 @@ Public Sub HandleResetFactions(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim tUser As Integer
         Dim Char As String
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Or .flags.PrivEspecial Then
             Call LogGM(.Name, "/RAJAR " & UserName)
@@ -14601,7 +14743,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -14610,7 +14752,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -14635,16 +14777,16 @@ Public Sub HandleRemoveCharFromGuild(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim GuildIndex As Integer
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             Call LogGM(.Name, "/RAJARCLAN " & UserName)
@@ -14660,7 +14802,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -14669,7 +14811,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -14694,16 +14836,16 @@ Public Sub HandleRequestCharMail(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim mail As String
         
-        UserName = buffer.ReadASCIIString()
+        UserName = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Or .flags.PrivEspecial Then
             If FileExist(CharPath & UserName & ".chr") Then
@@ -14714,7 +14856,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -14723,7 +14865,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -14748,14 +14890,14 @@ Public Sub HandleSystemMessage(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim message As String
-        message = buffer.ReadASCIIString()
+        message = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             Call LogGM(.Name, "Mensaje de sistema:" & message)
@@ -14764,7 +14906,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -14773,7 +14915,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -14801,17 +14943,17 @@ Public Sub HandleSetMOTD(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim newMOTD As String
         Dim auxiliaryString() As String
         Dim LoopC As Long
         
-        newMOTD = buffer.ReadASCIIString()
+        newMOTD = Buffer.ReadASCIIString()
         auxiliaryString = Split(newMOTD, vbCrLf)
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
@@ -14833,7 +14975,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -14842,7 +14984,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -14923,21 +15065,21 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
         
-        Call buffer.CopyBuffer(.incomingData)
+        Call Buffer.CopyBuffer(.incomingData)
 
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
 
         Dim sLlave As String
         Dim sClave As String
         Dim sValor As String
 
         'Obtengo los parámetros
-        sLlave = buffer.ReadASCIIString()
-        sClave = buffer.ReadASCIIString()
-        sValor = buffer.ReadASCIIString()
+        sLlave = Buffer.ReadASCIIString()
+        sClave = Buffer.ReadASCIIString()
+        sValor = Buffer.ReadASCIIString()
 
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
             Dim sTmp As String
@@ -14961,7 +15103,7 @@ On Error GoTo ErrHandler
         End If
 
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
 
 ErrHandler:
@@ -14971,7 +15113,7 @@ ErrHandler:
 
 On Error GoTo 0
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
 
     If error <> 0 Then _
         Err.Raise error
@@ -15102,7 +15244,6 @@ Public Sub HandleQuestAccept(ByVal UserIndex As Integer)
     Dim QuestTimeLimit As Long
     Dim QuestIndex As Integer
     Dim SelectedQuest As Byte
-    Dim Counter As Long
     
     With UserList(UserIndex)
 
@@ -15180,7 +15321,6 @@ Public Sub HandleQuest(ByVal UserIndex As Integer)
 
     Dim NpcIndex As Integer
     Dim QuestNumber As Integer
-    Dim sMotive As String
     
     With UserList(UserIndex)
     
@@ -16398,8 +16538,6 @@ Public Sub WriteGuildList(ByVal UserIndex As Integer)
 'Writes the "GuildList" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Dim Tmp As String
-    Dim i As Long
     
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.GuildList)
@@ -17425,20 +17563,23 @@ Public Sub WriteSendSkills(ByVal UserIndex As Integer)
 '11/19/09: Pato - Now send the percentage of progress of the skills.
 '***************************************************
 On Error GoTo ErrHandler
-    Dim i As Long
+
+    Dim lSkill As Long
     
     With UserList(UserIndex)
         Call .outgoingData.WriteByte(ServerPacketID.SendSkills)
         
-        For i = 1 To NUMSKILLS
-            Call .outgoingData.WriteByte(UserList(UserIndex).Stats.UserSkills(i))
-            If .Stats.UserSkills(i) < MAXSKILLPOINTS Then
-                Call .outgoingData.WriteByte(Int(.Stats.ExpSkills(i) * 100 / .Stats.EluSkills(i)))
+        For lSkill = 1 To NumSkills
+            Call .outgoingData.WriteByte(.Stats.UserSkills(lSkill))
+            If .Stats.UserSkills(lSkill) < MAXSKILLPOINTS Then
+                Call .outgoingData.WriteByte(Int(.Stats.ExpSkills(lSkill) * 100 / .Stats.EluSkills(lSkill)))
             Else
                 Call .outgoingData.WriteByte(0)
             End If
-        Next i
+        Next lSkill
     End With
+    
+    Call FlushBuffer(UserIndex)
 Exit Sub
 
 ErrHandler:
@@ -17554,7 +17695,6 @@ Public Sub WriteOfferDetails(ByVal UserIndex As Integer, ByVal Details As String
 'Writes the "OfferDetails" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Dim i As Long
     
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.OfferDetails)
@@ -17614,8 +17754,6 @@ Public Sub WritePeaceProposalsList(ByVal UserIndex As Integer, ByRef proposals A
 'Writes the "PeaceProposalsList" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Dim i As Long
-    Dim Tmp As String
     
     With UserList(UserIndex).outgoingData
         ' Packet
@@ -17653,9 +17791,10 @@ End Sub
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteCharacterInfo(ByVal UserIndex As Integer, ByVal charName As String, ByVal race As eRaza, ByVal Class As eClass, _
-                            ByVal gender As eGenero, ByVal level As Byte, ByVal gold As Long, ByVal bank As Long, ByVal reputation As Long, _
-                            ByVal previousPetitions As String, ByVal CurrentGuild As String, ByVal previousGuilds As String, ByVal RoyalArmy As Boolean, _
-                            ByVal CaosLegion As Boolean, ByVal citicensKilled As Long, ByVal criminalsKilled As Long)
+    ByVal gender As eGenero, ByVal level As Byte, ByVal gold As Long, ByVal bank As Long, ByVal reputation As Long, _
+    ByVal previousPetitions As String, ByVal CurrentGuild As String, ByVal previousGuilds As String, ByVal RoyalArmy As Boolean, _
+    ByVal CaosLegion As Boolean, ByVal citicensKilled As Long, ByVal criminalsKilled As Long, _
+    ByVal PlayerPoints As Long)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -17684,6 +17823,8 @@ On Error GoTo ErrHandler
         
         Call .WriteLong(citicensKilled)
         Call .WriteLong(criminalsKilled)
+        
+        Call .WriteLong(PlayerPoints)
     End With
 Exit Sub
 
@@ -17713,8 +17854,6 @@ Public Sub WriteGuildLeaderInfo(ByVal UserIndex As Integer, ByRef MemberList As 
 '12/03/2011: ZaMa - Optimizations.
 '***************************************************
 On Error GoTo ErrHandler
-    Dim i As Long
-    Dim Tmp As String
     
     With UserList(UserIndex).outgoingData
         
@@ -17801,8 +17940,6 @@ Public Sub WriteGuildDetails(ByVal UserIndex As Integer, ByVal GuildName As Stri
 'Writes the "GuildDetails" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Dim i As Long
-    Dim temp As String
     
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.GuildDetails)
@@ -18317,7 +18454,6 @@ Public Sub WriteShowNpcQuestList(ByVal UserIndex As Integer, ByVal NpcNumber As 
 '***************************************************
  On Error GoTo ErrHandler
  
-    Dim i As Integer
 
     With UserList(UserIndex).outgoingData
         'ID del paquete
@@ -19124,16 +19260,16 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet id
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim NewDialog As String
-        NewDialog = buffer.ReadASCIIString
+        NewDialog = Buffer.ReadASCIIString
         
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
         
         If .flags.TargetNPC > 0 Then
             ' Dsgm/Dsrm/Rm
@@ -19150,7 +19286,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -19253,17 +19389,17 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet id
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim Reason As String
         
-        UserName = buffer.ReadASCIIString
-        Reason = buffer.ReadASCIIString
+        UserName = Buffer.ReadASCIIString
+        Reason = Buffer.ReadASCIIString
     
         If Not (.flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster)) Then
             'Verificamos que exista el personaje
@@ -19278,7 +19414,7 @@ On Error GoTo ErrHandler
             End If
         End If
 
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
         
 ErrHandler:
@@ -19287,7 +19423,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -19313,17 +19449,17 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet id
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim RecordIndex As Byte
         Dim Obs As String
         
-        RecordIndex = buffer.ReadByte
-        Obs = buffer.ReadASCIIString
+        RecordIndex = Buffer.ReadByte
+        Obs = Buffer.ReadASCIIString
         
         If Not (.flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster)) Then
             'Agregamos la observación
@@ -19333,7 +19469,7 @@ On Error GoTo ErrHandler
             Call WriteRecordDetails(UserIndex, RecordIndex)
         End If
 
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
         
 ErrHandler:
@@ -19342,7 +19478,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -19517,7 +19653,6 @@ Public Sub WriteShowMenu(ByVal UserIndex As Integer, ByVal MenuIndex As Byte)
 'Last Modification: 10/05/2011
 'Writes the "ShowMenu" message to the given user's outgoing data buffer
 '***************************************************
-Dim i As Long
 
 On Error GoTo ErrHandler
 
@@ -19566,8 +19701,6 @@ Public Sub HandleMoveItem(ByVal UserIndex As Integer)
 'Last Modification: 01/01/2011
 '
 '***************************************************
-
-
 With UserList(UserIndex)
 
     Dim originalSlot As Byte
@@ -19636,18 +19769,18 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim message As String
         Dim TargetIndex As Integer
 
-        UserName = buffer.ReadASCIIString
-        message = buffer.ReadASCIIString
+        UserName = Buffer.ReadASCIIString
+        message = Buffer.ReadASCIIString
         
         TargetIndex = NameIndex(UserName)
         
@@ -19667,7 +19800,7 @@ On Error GoTo ErrHandler
         End If
 
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -19676,7 +19809,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -19753,19 +19886,18 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim MpIndex As Byte
         Dim TargetIndex As Integer
-        Dim LoopC As Long
         
-        UserName = buffer.ReadASCIIString
-        MpIndex = buffer.ReadByte
+        UserName = Buffer.ReadASCIIString
+        MpIndex = Buffer.ReadByte
         
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios) Then
             TargetIndex = NameIndex(UserName)
@@ -19798,7 +19930,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -19807,7 +19939,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -19828,19 +19960,19 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
+        Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
         
         'Remove packet ID
-        Call buffer.ReadByte
+        Call Buffer.ReadByte
         
         Dim UserName As String
         Dim MpIndex As Byte
         Dim TargetIndex As Integer
         Dim LoopC As Long
         
-        UserName = buffer.ReadASCIIString
-        MpIndex = buffer.ReadByte
+        UserName = Buffer.ReadASCIIString
+        MpIndex = Buffer.ReadByte
         
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios) Then
             TargetIndex = NameIndex(UserName)
@@ -19896,7 +20028,7 @@ On Error GoTo ErrHandler
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(Buffer)
     End With
     
 ErrHandler:
@@ -19905,7 +20037,7 @@ ErrHandler:
 On Error GoTo 0
     
     'Destroy auxiliar buffer
-    Set buffer = Nothing
+    Set Buffer = Nothing
     
     If error <> 0 Then _
         Err.Raise error
@@ -19935,5 +20067,484 @@ Public Sub HandleMenuAction(ByVal UserIndex As Integer)
         Slot = .incomingData.ReadByte
         
         Call PerformMenuAction(UserIndex, iAction, Slot)
+    End With
+End Sub
+
+Public Sub HandleTournamentParticipate(ByVal UserIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 31/05/2012
+'***************************************************
+    
+    'Remove packet ID
+    Call UserList(UserIndex).incomingData.ReadByte
+    
+    ' Validate registration
+    If UserCanRegisterIntoTorunament(UserIndex) Then
+        ' Registrate
+        Call RegisterUserToTournament(UserIndex)
+    End If
+End Sub
+ 
+Public Sub HandleRequestTournamentCompetitors(ByVal UserIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 31/05/2012
+'***************************************************
+    
+    With UserList(UserIndex)
+        'Remove packet ID
+        Call .incomingData.ReadByte
+    
+        ' Gms, Dioses, Admins (No Rms)
+        If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 And _
+           (.flags.Privilegios And (PlayerType.RoleMaster)) = 0 Then
+           
+           Call SendCompetitorsList(UserIndex)
+        End If
+    End With
+End Sub
+ 
+Public Sub HandleTournamentDisqualify(ByVal UserIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 31/05/2012
+'***************************************************
+    
+    Dim CompetitorName As String
+    Dim CompetitorIndex As Integer
+     
+    With UserList(UserIndex)
+     
+        Dim Buffer As New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
+    
+        'Remove packet ID
+        Call Buffer.ReadByte
+         
+        ' Competitor Name
+        CompetitorName = Buffer.ReadASCIIString
+        
+        ' Gms, Dioses, Admins (No Rms)
+        If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 And _
+           (.flags.Privilegios And (PlayerType.RoleMaster)) = 0 Then
+            
+            ' Tuornament active?
+            If Not Tournament.Active Then
+                Call WriteConsoleMsg(UserIndex, "No hay ningún torneo activo.", FontTypeNames.FONTTYPE_SERVER)
+            
+            ' Any competitor remaining?
+            ElseIf Tournament.CompetitorsList.Longitud = 0 Then
+                Call WriteConsoleMsg(UserIndex, "No hay ningún participante en la lista.", FontTypeNames.FONTTYPE_SERVER)
+                
+            ' User is in the list?
+            ElseIf Tournament.CompetitorsList.Existe(CompetitorName) Then
+                Tournament.CompetitorsList.Quitar (CompetitorName)
+                Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(CompetitorName & " ha sido descalificado.", FontTypeNames.FONTTYPE_SERVER))
+            Else
+                Call WriteConsoleMsg(UserIndex, "El usuario no está participando en el torneo.", FontTypeNames.FONTTYPE_SERVER)
+            End If
+        End If
+        
+        Call .incomingData.CopyBuffer(Buffer)
+    End With
+    
+    Set Buffer = Nothing
+    
+End Sub
+ 
+Public Sub HandleTournamentFight(ByVal UserIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 31/05/2012
+'**************************************************
+   
+    With UserList(UserIndex)
+        'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
+        Dim Buffer As New clsByteQueue
+        Call Buffer.CopyBuffer(.incomingData)
+       
+        'Remove packet ID
+        Call Buffer.ReadByte
+ 
+        Dim Competitor1 As String
+        Competitor1 = Buffer.ReadASCIIString
+        
+        Dim Competitor2 As String
+        Competitor2 = Buffer.ReadASCIIString
+        
+        Dim ArenaIndex As Integer
+        ArenaIndex = Buffer.ReadInteger
+        
+        ' Gms, Dioses, Admins (No Rms)
+        If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 And _
+           (.flags.Privilegios And (PlayerType.RoleMaster)) = 0 Then
+            
+            Call TournamentFightBegin(UserIndex, Competitor1, Competitor2, ArenaIndex)
+        End If
+        
+        Call .incomingData.CopyBuffer(Buffer)
+    End With
+    
+    Set Buffer = Nothing
+    
+End Sub
+ 
+Public Sub HandleTorunamentCancel(ByVal UserIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 31/05/2012
+'***************************************************
+
+    With UserList(UserIndex)
+    
+        'Remove packet ID
+        Call .incomingData.ReadByte
+        
+        ' Gms, Dioses, Admins (No Rms)
+        If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 And _
+           (.flags.Privilegios And (PlayerType.RoleMaster)) = 0 Then
+        
+            With Tournament
+                If .Active Then
+                
+                    Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Torneo Finalizado.", FontTypeNames.FONTTYPE_SERVER))
+                    
+                    Dim index As Long
+                    Dim CompetitorIndex As Integer
+                    
+                    ' Reset remaining competitors state
+                    For index = 1 To .CompetitorsList.Longitud
+                        CompetitorIndex = NameIndex(.CompetitorsList.VerElemento(index))
+                        If CompetitorIndex <> 0 Then
+                            UserList(CompetitorIndex).flags.TournamentState = eTournamentState.ieNone
+                            Call TournamentUserExpell(CompetitorIndex, eTournamentExpellMotive.ieMassiveExpell)
+                        End If
+                    Next index
+                    
+                    .Active = False
+                End If
+            End With
+        End If
+    End With
+End Sub
+
+Public Sub HandleTournamentEdit(ByVal UserIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 31/05/2012
+'Allow admins to edit or save the tournament configuration.
+'***************************************************
+
+    With UserList(UserIndex)
+        'Remove packet ID
+        Call .incomingData.ReadByte
+        
+        Dim EditOption As Byte
+        EditOption = .incomingData.ReadByte
+        
+        Dim yTemp As Byte, yTemp2 As Byte
+        Dim lTemp As Long
+        Dim iTemp As Long
+        
+        ' Gms, Dioses, Admins (No Rms)
+        Dim SaveEdition As Boolean
+        If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 And _
+           (.flags.Privilegios And (PlayerType.RoleMaster)) = 0 Then
+           
+            If Not Tournament.Active Or EditOption = eTournamentEdit.ieSaveConfig Then
+                SaveEdition = True
+            Else
+                Call WriteConsoleMsg(UserIndex, "No se puede editar las condiciones de un torneo mientras esta activo.", FontTypeNames.FONTTYPE_INFO)
+            End If
+        End If
+        
+        Select Case EditOption
+            ' Num of competitors
+            Case eTournamentEdit.ieMaxCompetitor
+                
+                yTemp = .incomingData.ReadByte
+                If SaveEdition Then
+                    Tournament.MaxCompetitors = yTemp
+                End If
+                
+            ' Min level
+            Case eTournamentEdit.ieMinLevel
+                
+                yTemp = .incomingData.ReadByte
+                If SaveEdition Then
+                    Tournament.MinLevel = yTemp
+                End If
+                
+            ' Max level
+            Case eTournamentEdit.ieMaxLevel
+            
+                yTemp = .incomingData.ReadByte
+                If SaveEdition Then
+                    Tournament.MinLevel = yTemp
+                End If
+                
+            ' Gold Required
+            Case eTournamentEdit.ieRequiredGold
+            
+                lTemp = .incomingData.ReadLong
+                If SaveEdition Then
+                    Tournament.RequiredGold = lTemp
+                End If
+                
+            ' Forbidden items
+            Case eTournamentEdit.ieForbiddenItems
+                
+                yTemp = .incomingData.ReadByte
+                If SaveEdition Then
+                    Tournament.NumForbiddenItems = yTemp
+                    
+                    If yTemp > 0 Then _
+                        ReDim Tournament.ForbiddenItem(1 To yTemp)
+                End If
+                
+                For lTemp = 1 To yTemp
+                    iTemp = .incomingData.ReadInteger
+                    If SaveEdition Then
+                        Tournament.ForbiddenItem(lTemp) = iTemp
+                    End If
+                Next lTemp
+                
+            ' Permited class
+            Case eTournamentEdit.iePermitedClass
+                
+                yTemp = .incomingData.ReadByte
+                If SaveEdition Then
+                    Tournament.NumPermitedClass = yTemp
+                    
+                    If yTemp > 0 Then _
+                        ReDim Tournament.PermitedClass(1 To yTemp)
+                End If
+                
+                For lTemp = 1 To yTemp
+                    yTemp2 = .incomingData.ReadByte
+                    If SaveEdition Then
+                        Tournament.PermitedClass(lTemp) = yTemp2
+                    End If
+                Next lTemp
+                
+            ' Num. Rounds
+            Case eTournamentEdit.ieNumRoundsToWin
+                
+                yTemp = .incomingData.ReadByte
+                If SaveEdition Then
+                    Tournament.NumRoundsToWin = yTemp
+                End If
+                
+            ' Kill After Loose
+            Case eTournamentEdit.ieKillAfterLoose
+            
+                yTemp = .incomingData.ReadByte
+                If SaveEdition Then
+                    Tournament.KillAfterLoose = yTemp
+                End If
+                
+            ' Waiting Map
+            Case eTournamentEdit.ieWaitingMap
+                
+                iTemp = .incomingData.ReadInteger
+                yTemp = .incomingData.ReadByte
+                yTemp2 = .incomingData.ReadByte
+                If SaveEdition Then
+                    Tournament.WaitingMap.Map = iTemp
+                    Tournament.WaitingMap.X = yTemp
+                    Tournament.WaitingMap.Y = yTemp2
+                End If
+                
+            ' Arena Position
+            Case eTournamentEdit.ieArenaPosition
+                yTemp = .incomingData.ReadByte
+                If SaveEdition Then
+                    Tournament.Arenas(yTemp).Map = .incomingData.ReadInteger
+                    Tournament.Arenas(yTemp).UserPos1.X = .incomingData.ReadByte
+                    Tournament.Arenas(yTemp).UserPos1.Y = .incomingData.ReadByte
+                    Tournament.Arenas(yTemp).UserPos2.X = .incomingData.ReadByte
+                    Tournament.Arenas(yTemp).UserPos2.Y = .incomingData.ReadByte
+                Else
+                    .incomingData.ReadInteger
+                    .incomingData.ReadByte
+                    .incomingData.ReadByte
+                    .incomingData.ReadByte
+                    .incomingData.ReadByte
+                End If
+                
+            ' Final Map
+            Case eTournamentEdit.ieFinalMap
+                
+                iTemp = .incomingData.ReadInteger
+                yTemp = .incomingData.ReadByte
+                yTemp2 = .incomingData.ReadByte
+                If SaveEdition Then
+                    Tournament.FinalMap.Map = iTemp
+                    Tournament.FinalMap.X = yTemp
+                    Tournament.FinalMap.Y = yTemp2
+                End If
+            
+            ' Save Config
+            Case eTournamentEdit.ieSaveConfig
+                If SaveEdition Then
+                    'TODO_TORNEO: dump al dat :O
+                End If
+        End Select
+    End With
+End Sub
+
+Public Sub HandleTorunamentBegin(ByVal UserIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 31/05/2012
+'Begins tournament by sending its configuration info to users and opening registration
+'***************************************************
+    With UserList(UserIndex)
+        'Remove packet ID
+        Call .incomingData.ReadByte
+        
+        ' Gms, Dioses, Admins (No Rms)
+        If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 And _
+           (.flags.Privilegios And (PlayerType.RoleMaster)) = 0 Then
+            
+            With Tournament
+                If Not .Active Then
+                    Dim Mensaje As String
+                    Mensaje = UCase$(UserList(UserIndex).Name) & " ESTÁ ORGANIZANDO UN TORNEO, CON " & .MaxCompetitors & " CUPOS, "
+                    
+                    If .MinLevel <> 0 Then
+                        Mensaje = Mensaje & "LEVEL MÍNIMO: " & .MinLevel & ", "
+                    End If
+                    
+                    If .MaxLevel <> 0 Then
+                        Mensaje = Mensaje & "LEVEL MÁXIMO: " & .MaxLevel & ", "
+                    End If
+                    'TODO_TORNEO: Toda la config
+                    
+                    Mensaje = Mensaje & ", PARA PARTICIPAR ENVIA /PARTICIPAR."
+                    
+                    Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(Mensaje, FontTypeNames.FONTTYPE_CENTINELA))
+                    
+                    .RegistrationCountdown = 10
+                    .CountdownActivated = True
+                Else
+                    Call WriteConsoleMsg(UserIndex, "Ya hay un torneo.", FontTypeNames.FONTTYPE_INFO)
+                End If
+            End With
+        End If
+    End With
+End Sub
+
+''
+' Writes the "TournamentCompetitorsList" message to the given user's outgoing data buffer.
+'
+' @param    UserIndex User to which the message is intended.
+' @param    npcNames The names of the creatures that can be spawned.
+' @remarks  The data is not actually sent until the buffer is properly flushed.
+
+Public Sub WriteTournamentCompetitorList(ByVal UserIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 07/06/2012
+'Writes the "TournamentCompetitorsList" message to the given user's outgoing data buffer
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim index As Long
+    Dim Tmp As String
+    
+    With UserList(UserIndex).outgoingData
+        Call .WriteByte(ServerPacketID.TournamentCompetitorList)
+        
+        With Tournament.CompetitorsList
+            For index = 1 To .Longitud
+                Tmp = Tmp & .VerElemento(index) & SEPARATOR
+            Next index
+        End With
+        
+        If Len(Tmp) Then _
+            Tmp = Left$(Tmp, Len(Tmp) - 1)
+        
+        Call .WriteASCIIString(Tmp)
+    End With
+Exit Sub
+
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+End Sub
+ 
+Public Sub HandleRequestTournamentConfig(ByVal UserIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 06/07/2012
+'***************************************************
+    
+    With UserList(UserIndex)
+        'Remove packet ID
+        Call .incomingData.ReadByte
+    'TODO_TORNEO:
+        ' Gms, Dioses, Admins (No Rms)
+        If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 And _
+           (.flags.Privilegios And (PlayerType.RoleMaster)) = 0 Then
+           
+           'Call SendCompetitorsList(UserIndex)
+        End If
+    End With
+End Sub
+
+Public Sub WriteTournamentConfig(ByVal UserIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 06/07/2012
+'***************************************************
+    
+    Dim lTemp As Long
+    
+    With UserList(UserIndex).outgoingData
+        Call .WriteByte(ServerPacketID.TournamentConfig)
+        
+        ' General
+        Call .WriteByte(Tournament.MinLevel)
+        Call .WriteByte(Tournament.MaxLevel)
+        Call .WriteByte(Tournament.MaxCompetitors)
+        Call .WriteByte(Tournament.NumRoundsToWin)
+        Call .WriteLong(Tournament.RequiredGold)
+        Call .WriteByte(Tournament.KillAfterLoose)
+        
+        ' Classes
+        Call .WriteByte(Tournament.NumPermitedClass)
+        For lTemp = 1 To Tournament.NumPermitedClass
+            Call .WriteByte(Tournament.PermitedClass(lTemp))
+        Next lTemp
+        
+        ' Items
+        Call .WriteByte(Tournament.NumForbiddenItems)
+        For lTemp = 1 To Tournament.NumForbiddenItems
+            Call .WriteInteger(Tournament.ForbiddenItem(lTemp))
+        Next lTemp
+    
+        ' Maps
+        Call .WriteInteger(Tournament.WaitingMap.Map)
+        Call .WriteByte(Tournament.WaitingMap.X)
+        Call .WriteByte(Tournament.WaitingMap.Y)
+        
+        Call .WriteInteger(Tournament.FinalMap.Map)
+        Call .WriteByte(Tournament.FinalMap.X)
+        Call .WriteByte(Tournament.FinalMap.Y)
+        
+        For lTemp = 1 To MAX_ARENAS
+            Call .WriteInteger(Tournament.Arenas(lTemp).Map)
+            
+            Call .WriteByte(Tournament.Arenas(lTemp).UserPos1.X)
+            Call .WriteByte(Tournament.Arenas(lTemp).UserPos1.X)
+            
+            Call .WriteByte(Tournament.Arenas(lTemp).UserPos2.X)
+            Call .WriteByte(Tournament.Arenas(lTemp).UserPos2.X)
+        Next lTemp
+
     End With
 End Sub

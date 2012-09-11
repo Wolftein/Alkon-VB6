@@ -11,7 +11,7 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = True
 Attribute VB_PredeclaredId = False
 Attribute VB_Exposed = False
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -59,17 +59,17 @@ Option Explicit
 
 Private Const FRENTE = 1
 
-Private MaxElem As Integer
+Private MAXELEM As Integer
 
 Private Cola As Collection
 
-Public Property Let MaxLenght(ByVal Max As Integer)
+Public Property Let MaxLenght(ByVal max As Integer)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 14/11/2010
 'Sets the max queue lenght.
 '***************************************************
-    MaxElem = Max
+    MAXELEM = max
 End Property
 
 Public Sub Reset()
@@ -122,7 +122,7 @@ On Error Resume Next
     'Mete elemento en la cola
     
     Dim aux As String
-    aux = time$ & " "
+    aux = Time$ & " "
     
     If ConvertUpper Then
         aux = aux & UCase$(Detalle)
@@ -131,8 +131,8 @@ On Error Resume Next
     End If
     
     ' Validate that not exceed max lenght
-    If MaxElem <> 0 Then
-        If Cola.Count = MaxElem Then
+    If MAXELEM <> 0 Then
+        If Cola.Count = MAXELEM Then
             Call Cola.Remove(FRENTE) ' Quito el primer elemento
         End If
     End If

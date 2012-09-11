@@ -864,7 +864,6 @@ On Error GoTo ErrHandler
     Dim PetIndex As Integer
     
     Dim BestTarget As Integer
-    Dim BestTargetInvisible As Boolean
     
     Dim NpcX As Integer
     Dim NpcY As Integer
@@ -1945,7 +1944,7 @@ On Error GoTo ErrHandler
                             WeaponEqpSlot = UserList(BestTarget).Invent.WeaponEqpSlot
                             If WeaponEqpSlot <> 0 Then
                                 
-                                If SnatchItem(NpcIndex, BestTarget, WeaponEqpSlot) Then
+                                If SnatchItem(BestTarget, WeaponEqpSlot) Then
                                     Call WriteConsoleMsg(BestTarget, "¡¡" & .Name & " te ha arrebatado tu arma!!", FontTypeNames.FONTTYPE_VENENO)
                                 End If
                                 
@@ -1953,7 +1952,7 @@ On Error GoTo ErrHandler
                                 MunicionEqpSlot = UserList(BestTarget).Invent.MunicionEqpSlot
                                 If MunicionEqpSlot <> 0 Then
                                 
-                                    If SnatchItem(NpcIndex, BestTarget, MunicionEqpSlot) Then
+                                    If SnatchItem(BestTarget, MunicionEqpSlot) Then
                                         Call WriteConsoleMsg(BestTarget, "¡¡" & .Name & " te ha arrebatado tus municiones!!", FontTypeNames.FONTTYPE_VENENO)
                                     End If
                                     
@@ -2005,7 +2004,7 @@ ErrHandler:
     LogError ("Error en ThiefPerfomAction. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
-Private Function SnatchItem(ByVal NpcIndex As Integer, ByVal TargetIndex As Integer, ByVal Slot As Byte) As Boolean
+Private Function SnatchItem(ByVal TargetIndex As Integer, ByVal Slot As Byte) As Boolean
 '***************************************************
 'Author: ZaMa
 'Last Modification: 25/09/2010
@@ -2060,7 +2059,7 @@ Private Function ThiefStealITem(ByVal NpcIndex As Integer, ByVal TargetIndex As 
     NroItems = Npclist(NpcIndex).Invent.NroItems
     If NroItems = 20 Then
         
-        ThiefStealITem = SnatchItem(NpcIndex, TargetIndex, Slot)
+        ThiefStealITem = SnatchItem(TargetIndex, Slot)
              
     ' Steal it
     Else
@@ -2712,7 +2711,6 @@ Private Function AllyDead() As Integer
 '***************************************************
 
     Dim PretoIndex As Integer
-    Dim AllyIndex As Integer
     
     For PretoIndex = 1 To NRO_PRETORIANOS
         

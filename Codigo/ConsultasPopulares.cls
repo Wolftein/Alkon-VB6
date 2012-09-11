@@ -72,16 +72,16 @@ Public Sub LoadData()
 Dim CantOpciones As Integer
 Dim i As Integer
 
-    pEncuestaActualNum = val(GetVar(App.Path & ARCHIVOCONFIG, "INIT", "ConsultaActual"))
+    pEncuestaActualNum = Val(GetVar(App.Path & ARCHIVOCONFIG, "INIT", "ConsultaActual"))
     pEncuestaActualTex = GetVar(App.Path & ARCHIVOCONFIG, "INIT", "ConsultaActualTexto")
     pNivelRequerido = GetVar(App.Path & ARCHIVOCONFIG, "INIT", "NivelRequerido")
 
     If pEncuestaActualNum > 0 Then
        'cargo todas las opciones
-        CantOpciones = val(GetVar(App.Path & ARCHIVOCONFIG, "ENCUESTA" & pEncuestaActualNum, "CANTOPCIONES"))
+        CantOpciones = Val(GetVar(App.Path & ARCHIVOCONFIG, "ENCUESTA" & pEncuestaActualNum, "CANTOPCIONES"))
         ReDim pOpciones(1 To CantOpciones) As Integer
         For i = 1 To CantOpciones
-            pOpciones(i) = val(GetVar(App.Path & ARCHIVOCONFIG, "ENCUESTA" & pEncuestaActualNum, "OPCION" & i))
+            pOpciones(i) = Val(GetVar(App.Path & ARCHIVOCONFIG, "ENCUESTA" & pEncuestaActualNum, "OPCION" & i))
         Next i
     End If
 End Sub
@@ -102,15 +102,15 @@ Dim sufragio As Integer
 
     CharFile = CharPath & UserList(UserIndex).Name & ".chr"
     
-    
+   'FALTA_DB: meter todo en db
     
     If (UserList(UserIndex).Stats.ELV >= pNivelRequerido) Then
         If (OpcionValida(opcion)) Then
-            YaVoto = val(GetVar(CharFile, "CONSULTAS", "Voto")) >= pEncuestaActualNum
+            YaVoto = Val(GetVar(CharFile, "CONSULTAS", "Voto")) >= pEncuestaActualNum
             If Not YaVoto Then
                 If Not MailYaVoto(UserList(UserIndex).email) Then
                     'pj apto para votar
-                    sufragio = CLng(val(GetVar(App.Path & ARCHIVOCONFIG, "RESULTADOS" & pEncuestaActualNum, "V" & opcion)))
+                    sufragio = CLng(Val(GetVar(App.Path & ARCHIVOCONFIG, "RESULTADOS" & pEncuestaActualNum, "V" & opcion)))
                     sufragio = sufragio + 1
                     Call WriteVar(App.Path & ARCHIVOCONFIG, "RESULTADOS" & pEncuestaActualNum, "V" & opcion, str(sufragio))
                     doVotar = "Tu voto ha sido computado. Opcion: " & opcion
@@ -133,7 +133,7 @@ Dim sufragio As Integer
 
 Exit Function
 errorh:
-Call LogError("Error en ConsultasPopularse.doVotar: " & Err.description)
+Call LogError("Error en ConsultasPopularse.doVotar: " & Err.Description)
 
 End Function
 
@@ -148,7 +148,6 @@ Dim i As Integer
     Next i
     Call WriteConsoleMsg(UserIndex, " Para votar una opcion, escribe /encuesta NUMERODEOPCION, por ejemplo para votar la opcion 1, escribe /encuesta 1. Tu voto no podra ser cambiado.", FontTypeNames.FONTTYPE_VENENO)
 End Function
-
 
 Private Sub MarcarPjComoQueYaVoto(ByVal UserIndex As Integer)
     Call WriteVar(CharPath & UserList(UserIndex).Name & ".chr", "CONSULTAS", "Voto", str(pEncuestaActualNum))

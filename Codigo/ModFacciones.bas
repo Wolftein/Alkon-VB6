@@ -1,5 +1,5 @@
 Attribute VB_Name = "ModFacciones"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -112,7 +112,7 @@ Private Sub GiveFactionArmours(ByVal UserIndex As Integer, ByVal IsCaos As Boole
     
     With UserList(UserIndex)
     
-        Rango = val(IIf(IsCaos, .Faccion.RecompensasCaos, .Faccion.RecompensasReal)) + 1
+        Rango = Val(IIf(IsCaos, .Faccion.RecompensasCaos, .Faccion.RecompensasReal)) + 1
     
     
         ' Entrego armaduras de defensa baja
@@ -174,8 +174,6 @@ Public Sub GiveExpReward(ByVal UserIndex As Integer, ByVal Rango As Long)
         GivenExp = RecompensaFacciones(Rango)
         
         .Stats.Exp = .Stats.Exp + GivenExp
-        
-        If .Stats.Exp > MAXEXP Then .Stats.Exp = MAXEXP
         
         Call WriteConsoleMsg(UserIndex, "Has sido recompensado con " & GivenExp & " puntos de experiencia.", FontTypeNames.FONTTYPE_FIGHT)
 

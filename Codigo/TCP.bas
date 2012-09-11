@@ -1,5 +1,5 @@
 Attribute VB_Name = "TCP"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -214,7 +214,7 @@ ValidateSkills = True
     
 End Function
 
-Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, ByVal UserRaza As eRaza, ByVal UserSexo As eGenero, ByVal UserClase As eClass, _
+Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef PassWord As String, ByVal UserRaza As eRaza, ByVal UserSexo As eGenero, ByVal UserClase As eClass, _
                     ByRef UserEmail As String, ByVal Hogar As eCiudad, ByVal Head As Integer)
 '*************************************************
 'Author: Unknown
@@ -249,7 +249,11 @@ With UserList(UserIndex)
     End If
     
     '¿Existe el personaje?
+#If USE_DB = 1 Then
+    If GetCharInfo(Name, "", False) Then
+#Else
     If FileExist(CharPath & UCase$(Name) & ".chr", vbNormal) = True Then
+#End If
         Call WriteErrorMsg(UserIndex, "Ya existe el personaje.")
         Exit Sub
     End If
@@ -349,9 +353,10 @@ With UserList(UserIndex)
     If UserClase = eClass.Mage Or UserClase = eClass.Cleric Or _
        UserClase = eClass.Druid Or UserClase = eClass.Bard Or _
        UserClase = eClass.Assasin Then
-            .Stats.UserHechizos(1) = 2
         
-            If UserClase = eClass.Druid Then .Stats.UserHechizos(2) = 46
+        .Stats.UserHechizos(1) = 2
+    
+        If UserClase = eClass.Druid Then .Stats.UserHechizos(2) = 46
     End If
     
     .Stats.MaxHIT = 2
@@ -367,7 +372,7 @@ With UserList(UserIndex)
     Dim Slot As Byte
     Dim IsPaladin As Boolean
     
-    IsPaladin = UserClase = eClass.Paladin
+    IsPaladin = (UserClase = eClass.Paladin)
     
     'Pociones Rojas (Newbie)
     Slot = 1
@@ -467,22 +472,25 @@ With UserList(UserIndex)
     ' Total Items
     .Invent.NroItems = Slot
     
-    #If ConUpTime Then
-        .LogOnTime = Now
-        .UpTime = 0
-    #End If
+#If ConUpTime Then
+    .LogOnTime = Now
+    .UpTime = 0
+#End If
 
 End With
+    
+    'Valores Default de facciones al Activar nuevo usuario
+    Call ResetFacciones(UserIndex)
 
-'Valores Default de facciones al Activar nuevo usuario
-Call ResetFacciones(UserIndex)
-
-Call WriteVar(CharPath & UCase$(Name) & ".chr", "INIT", "Password", Password) 'grabamos el password aqui afuera, para no mantenerlo cargado en memoria
-
-Call SaveUser(UserIndex, CharPath & UCase$(Name) & ".chr")
-  
-'Open User
-Call ConnectUser(UserIndex, Name, Password, Name)
+#If USE_DB = 1 Then
+    Call SaveUserDB(UserIndex, True, True, PassWord)
+#Else
+    Call WriteVar(CharPath & UCase$(Name) & ".chr", "INIT", "Password", PassWord) 'grabamos el password aqui afuera, para no mantenerlo cargado en memoria
+    Call SaveUser(UserIndex, CharPath & UCase$(Name) & ".chr")
+#End If
+      
+    'Open User
+    Call ConnectUser(UserIndex, Name, PassWord, Name, True)
   
 End Sub
 
@@ -524,6 +532,11 @@ On Error GoTo ErrHandler
                     Call FlushBuffer(tempUsu)
                 End If
             End If
+        End If
+        
+        ' if in tournamet, expells it
+        If .flags.TournamentState <> eTournamentState.ieNone Then
+            Call TournamentUserExpell(UserIndex, eTournamentExpellMotive.ieAbandon)
         End If
         
         'Empty buffer for reuse
@@ -668,7 +681,8 @@ Validatechr = UserList(UserIndex).Char.Head <> 0 _
 
 End Function
 
-Sub ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, ByRef uName As String)
+Sub ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, _
+    ByRef PassWord As String, ByRef uName As String, ByVal IsNewChar As Boolean)
 '***************************************************
 'Autor: Unknown (orginal version)
 'Last Modification: 24/07/2010 (ZaMa)
@@ -719,31 +733,58 @@ With UserList(UserIndex)
     End If
     
     '¿Existe el personaje?
-    If Not FileExist(CharPath & UCase$(Name) & ".chr", vbNormal) Then
-        Call WriteErrorMsg(UserIndex, "El personaje no existe.")
-        Call FlushBuffer(UserIndex)
-        Call CloseSocket(UserIndex)
-        Exit Sub
-    End If
-    
-    '¿Es el passwd valido?
-    If UCase$(Password) <> UCase$(GetVar(CharPath & UCase$(Name) & ".chr", "INIT", "Password")) Then
-        Call WriteErrorMsg(UserIndex, "Password incorrecto.")
-        Call FlushBuffer(UserIndex)
-        Call CloseSocket(UserIndex)
-        Exit Sub
-    End If
-    
-    '¿Ya esta conectado el personaje?
-    If CheckForSameName(Name) Then
-        If UserList(NameIndex(Name)).Counters.Saliendo Then
-            Call WriteErrorMsg(UserIndex, "El usuario está saliendo.")
-        Else
-            Call WriteErrorMsg(UserIndex, "Perdón, un usuario con el mismo nombre se ha logueado.")
+    If Not IsNewChar Then
+        
+#If USE_DB = 1 Then
+        Dim PassDB As String
+        Dim BannedDB As Boolean
+        
+        If Not GetCharInfo(Name, PassDB, BannedDB) Then
+#Else
+        If Not PersonajeExiste(Name) Then
+#End If
+            Call WriteErrorMsg(UserIndex, "El personaje no existe.")
+            Call FlushBuffer(UserIndex)
+            Call CloseSocket(UserIndex)
+            Exit Sub
         End If
-        Call FlushBuffer(UserIndex)
-        Call CloseSocket(UserIndex)
-        Exit Sub
+        
+        ' Esta baneado?
+#If USE_DB = 1 Then
+        If BannedDB Then
+#Else
+        If BANCheck(Name) Then
+#End If
+            Call WriteErrorMsg(UserIndex, "Se te ha prohibido la entrada a Argentum Online debido a tu mal comportamiento. Puedes consultar el reglamento y el sistema de soporte desde www.argentumonline.com.ar")
+            Call FlushBuffer(UserIndex)
+            Call CloseSocket(UserIndex)
+            Exit Sub
+        End If
+        
+        '¿Es el passwd valido?
+#If USE_DB = 1 Then
+        If UCase$(PassWord) <> UCase$(PassDB) Then
+#Else
+        If UCase$(PassWord) <> UCase$(GetVar(CharPath & UCase$(Name) & ".chr", "INIT", "Password")) Then
+#End If
+            Call WriteErrorMsg(UserIndex, "Password incorrecto.")
+            Call FlushBuffer(UserIndex)
+            Call CloseSocket(UserIndex)
+            Exit Sub
+        End If
+        
+        '¿Ya esta conectado el personaje?
+        If CheckForSameName(Name) Then
+            If UserList(NameIndex(Name)).Counters.Saliendo Then
+                Call WriteErrorMsg(UserIndex, "El usuario está saliendo.")
+            Else
+                Call WriteErrorMsg(UserIndex, "Perdón, un usuario con el mismo nombre se ha logueado.")
+            End If
+            
+            Call FlushBuffer(UserIndex)
+            Call CloseSocket(UserIndex)
+            Exit Sub
+        End If
     End If
     
     'Reseteamos los privilegios
@@ -784,31 +825,17 @@ With UserList(UserIndex)
         End If
     End If
     
-    'Cargamos el personaje
-    Dim Leer As clsIniManager
-    Set Leer = New clsIniManager
-    
-    Call Leer.Initialize(CharPath & UCase$(Name) & ".chr")
-    
-    'Cargamos los datos del personaje
-    Call LoadUserInit(UserIndex, Leer)
-    
-    Call LoadUserStats(UserIndex, Leer)
-    
-    Call LoadQuestStats(UserIndex, Leer)
-        
-        'Cargamos los mensajes privados del usuario.
-    Call CargarMensajes(UserIndex, Leer)
+#If USE_DB = 0 Then
+    Call LoadCharFromFile(UserIndex, Name)
+#Else
+    Call LoadCharFromDB(UserIndex, Name)
+#End If
     
     If Not Validatechr(UserIndex) Then
         Call WriteErrorMsg(UserIndex, "Error en el personaje.")
         Call CloseSocket(UserIndex)
         Exit Sub
     End If
-    
-    Call LoadUserReputacion(UserIndex, Leer)
-    
-    Set Leer = Nothing
     
     If .Invent.EscudoEqpSlot = 0 Then .Char.ShieldAnim = NingunEscudo
     If .Invent.CascoEqpSlot = 0 Then .Char.CascoAnim = NingunCasco
@@ -1028,14 +1055,17 @@ With UserList(UserIndex)
     .flags.UserLogged = True
     
     'usado para borrar Pjs
+#If USE_DB = 1 Then
+    Call SetUserLoggedStateDB(.ID, 1)
+#Else
     Call WriteVar(CharPath & .Name & ".chr", "INIT", "Logged", "1")
-    
+#End If
+
     Call EstadisticasWeb.Informar(CANTIDAD_ONLINE, NumUsers)
     
     MapInfo(.Pos.Map).NumUsers = MapInfo(.Pos.Map).NumUsers + 1
     
     If .Stats.SkillPts > 0 Then
-        Call WriteSendSkills(UserIndex)
         Call WriteLevelUp(UserIndex, .Stats.SkillPts)
     End If
     
@@ -1049,13 +1079,17 @@ With UserList(UserIndex)
     
     If .NroMascotas > 0 And MapInfo(.Pos.Map).Pk Then
         Dim i As Integer
+        Dim MascotasIndex As Integer
+        
         For i = 1 To MAXMASCOTAS
             If .MascotasType(i) > 0 Then
-                .MascotasIndex(i) = SpawnNpc(.MascotasType(i), .Pos, True, True)
+                MascotasIndex = SpawnNpc(.MascotasType(i), .Pos, True, True)
+                .MascotasIndex(i) = MascotasIndex
                 
-                If .MascotasIndex(i) > 0 Then
-                    Npclist(.MascotasIndex(i)).MaestroUser = UserIndex
-                    Call FollowAmo(.MascotasIndex(i))
+                If MascotasIndex > 0 Then
+                    Npclist(MascotasIndex).MaestroUser = UserIndex
+                    Npclist(MascotasIndex).Stats.MinHp = .MascotasLife(i)
+                    Call FollowAmo(MascotasIndex)
                 Else
                     .MascotasIndex(i) = 0
                 End If
@@ -1101,9 +1135,6 @@ With UserList(UserIndex)
         Call WriteShowMessageBox(UserIndex, "Tu solicitud de ingreso al clan ha sido rechazada. El clan te explica que: " & tStr)
     End If
     
-    'Load the user statistics
-    Call Statistics.UserConnected(UserIndex)
-    
     Call MostrarNumUsers
     
     #If SeguridadAlkon Then
@@ -1115,13 +1146,68 @@ With UserList(UserIndex)
     Print #N, NumUsers
     Close #N
     
+#If USE_DB = 1 Then
+    Call SaveUserConnectEventDB(.Name, UserIndex, "Ha entrado al juego.", .ip)
+#Else
     N = FreeFile
     'Log
     Open App.Path & "\logs\Connect.log" For Append Shared As #N
     Print #N, .Name & " ha entrado al juego. UserIndex:" & UserIndex & " " & Time & " " & Date
     Close #N
+#End If
 
 End With
+End Sub
+
+Private Sub LoadCharFromFile(ByVal UserIndex As Integer, ByRef Name As String)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 25/10/2012
+'Loads char info from File (.chr)
+'***************************************************
+    
+    'Cargamos el personaje
+    Dim Leer As clsIniManager
+    Set Leer = New clsIniManager
+    
+    Call Leer.Initialize(CharPath & UCase$(Name) & ".chr")
+    
+    'Cargamos los datos del personaje
+    Call LoadUserInit(UserIndex, Leer)
+    
+    Call LoadUserStats(UserIndex, Leer)
+    
+    Call LoadQuestStats(UserIndex, Leer)
+        
+    'Cargamos los mensajes privados del usuario.
+    Call CargarMensajes(UserIndex, Leer)
+    
+    Call LoadUserReputacion(UserIndex, Leer)
+    
+    Set Leer = Nothing
+End Sub
+
+Private Sub LoadCharFromDB(ByVal UserIndex As Integer, ByRef Name As String)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 25/10/2012
+'Loads char info from DB
+'***************************************************
+
+
+    Dim UserID As Long
+    Call LoadUserInfoDB(UserIndex, Name, UserID)
+    Call LoadUserBankDB(UserIndex, UserID)
+    Call LoadUserSpellsDB(UserIndex, UserID)
+    Call LoadUserSkillsDB(UserIndex, UserID)
+    Call LoadUserPetsDB(UserIndex, UserID)
+
+'FALTA_DB: sacarlo desde db
+'    Call LoadQuestStatsDB(UserIndex, Leer)
+'
+'    'Cargamos los mensajes privados del usuario.
+'    Call CargarMensajesDB(UserIndex, Leer)
+
 End Sub
 
 Sub SendMOTD(ByVal UserIndex As Integer)
@@ -1394,7 +1480,7 @@ Sub ResetUserFlags(ByVal UserIndex As Integer)
         .Mimetizado = 0
         .MimetizadoType = 0
         .LastNpcInvocked = 0
-        
+        .TournamentState = 0
         
         If .OwnedNpc <> 0 Then
             Call PerdioNpc(UserIndex)
@@ -1562,10 +1648,16 @@ With UserList(UserIndex)
     Call Statistics.UserDisconnected(UserIndex)
     
     ' Grabamos el personaje del usuario
+#If USE_DB = 1 Then
+    Call SaveUserDB(UserIndex, True, False, "")
+    Call SetUserLoggedStateDB(.ID, 0)
+#Else
     Call SaveUser(UserIndex, CharPath & Name & ".chr")
     
     'usado para borrar Pjs
     Call WriteVar(CharPath & .Name & ".chr", "INIT", "Logged", "0")
+#End If
+    
     
     'Quitar el dialogo
     'If MapInfo(Map).NumUsers > 0 Then
@@ -1603,10 +1695,14 @@ With UserList(UserIndex)
     
     Call MostrarNumUsers
     
+#If USE_DB = 1 Then
+    Call SaveUserConnectEventDB(Name, UserIndex, "Ha dejado el juego.", .ip)
+#Else
     N = FreeFile(1)
     Open App.Path & "\logs\Connect.log" For Append Shared As #N
         Print #N, Name & " ha dejado el juego. " & "User Index:" & UserIndex & " " & Time & " " & Date
     Close #N
+#End If
 End With
 
 Exit Sub

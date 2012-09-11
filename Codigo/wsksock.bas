@@ -95,7 +95,7 @@ End Type
 Private Const protoent_size = 10
 
 Private Const IPPROTO_TCP = 6
-Private Const IPPROTO_UDP = 17
+'Private Const IPPROTO_UDP = 17
 
 Private Const INADDR_NONE = &HFFFFFFFF
 Private Const INADDR_ANY = &H0
@@ -549,10 +549,10 @@ Public Function GetPortFromString(ByVal PortStr As String) As Long
     'integer, so this function returns an integer for a string
     'just to keep an error from happening, it converts the
     'number to a negative if needed
-    If val(PortStr) > 32767 Then
-        GetPortFromString = CInt(val(PortStr) - &H10000)
+    If Val(PortStr) > 32767 Then
+        GetPortFromString = CInt(Val(PortStr) - &H10000)
     Else
-        GetPortFromString = val(PortStr)
+        GetPortFromString = Val(PortStr)
     End If
     
     If Err Then GetPortFromString = 0
@@ -569,7 +569,7 @@ Function GetProtocolByName(ByRef Protocol As String) As Long
         MemCopy peDestProt, ByVal ppe, protoent_size
         GetProtocolByName = peDestProt.p_proto
     Else
-        tmpShort = val(Protocol)
+        tmpShort = Val(Protocol)
         
         If tmpShort Then
             GetProtocolByName = htons(tmpShort)
@@ -590,7 +590,7 @@ Function GetServiceByName(ByRef service As String, ByRef Protocol As String) As 
         MemCopy seDestServ, ByVal pse, servent_size
         GetServiceByName = seDestServ.s_port
     Else
-        Serv = val(service)
+        Serv = Val(service)
         
         If Serv Then
             GetServiceByName = htons(Serv)
@@ -688,10 +688,10 @@ Function IrcGetAscIp(ByVal IPL As String) As String
     Dim retString As String
     Dim inn As Long
     
-    If val(IPL) > 2147483647 Then
-        inn = val(IPL) - 4294967296#
+    If Val(IPL) > 2147483647 Then
+        inn = Val(IPL) - 4294967296#
     Else
-        inn = val(IPL)
+        inn = Val(IPL)
     End If
     
     inn = ntohl(inn)
@@ -747,7 +747,7 @@ End Function
 
 Public Function ListenForConnect(ByVal Port As Long, ByVal HWndToMsg As Long, ByVal Enlazar As String) As Long
     Dim S As Long, dummy As Long
-    Dim SelectOps As Long
+    'Dim SelectOps As Long
     Dim sockin As sockaddr
     
     sockin = saZero     'zero out the structure

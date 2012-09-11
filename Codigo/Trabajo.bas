@@ -1,5 +1,5 @@
 Attribute VB_Name = "Trabajo"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -186,7 +186,14 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
             
             ' No esta muerto
             If .flags.Muerto = 0 Then
-            
+                
+                ' Cheks if remains mimetized
+                If .flags.Mimetizado <> 0 Then
+                    If .flags.MimetizadoType = eMimeType.ieTerrain Then
+                        Call EndMimic(UserIndex, False, True)
+                    End If
+                End If
+                
                 Call ToggleBoatBody(UserIndex)
                 
                 ' Pierde el ocultar
@@ -226,6 +233,13 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
             ' No esta muerto
             If .flags.Muerto = 0 Then
                 .Char.Head = .OrigChar.Head
+                
+                ' Cheks if remains mimetized
+                If (.flags.Mimetizado <> 0) Then
+                    If .flags.MimetizadoType = eMimeType.ieAquatic Then
+                        Call EndMimic(UserIndex, False, True)
+                    End If
+                End If
                 
                 If .clase = eClass.Pirat Then
                     If .flags.Oculto = 1 Then
@@ -896,8 +910,10 @@ Public Sub DoLingotes(ByVal UserIndex As Integer)
         Slot = .flags.TargetObjInvSlot
         obji = .Invent.Object(Slot).ObjIndex
         
+        Dim NumLingotes As Integer
+        NumLingotes = MineralesParaLingote(obji)
         While (CantidadItems > 0) And (Not TieneMinerales)
-            If .Invent.Object(Slot).Amount >= MineralesParaLingote(obji) * CantidadItems Then
+            If .Invent.Object(Slot).Amount >= (NumLingotes * CantidadItems) Then
                 TieneMinerales = True
             Else
                 CantidadItems = CantidadItems - 1
@@ -957,11 +973,11 @@ Dim OtroUserIndex As Integer
         
         Call QuitarUserInvItem(UserIndex, Slot, 1)
         
-        num = RandomNumber(10, 25)
+        num = RandomNumber(10, 30)
         
-        Lingotes(0) = (ObjData(.flags.TargetObjInvIndex).LingH * num) * 0.01
-        Lingotes(1) = (ObjData(.flags.TargetObjInvIndex).LingP * num) * 0.01
-        Lingotes(2) = (ObjData(.flags.TargetObjInvIndex).LingO * num) * 0.01
+        Lingotes(0) = Int((ObjData(.flags.TargetObjInvIndex).LingH * num) * 0.01)
+        Lingotes(1) = Int((ObjData(.flags.TargetObjInvIndex).LingP * num) * 0.01)
+        Lingotes(2) = Int((ObjData(.flags.TargetObjInvIndex).LingO * num) * 0.01)
     
         Dim MiObj(2) As Obj
         
@@ -1357,8 +1373,8 @@ Sub DoAdminInvisible(ByVal UserIndex As Integer)
     With UserList(UserIndex)
         If .flags.AdminInvisible = 0 Then
             ' Sacamos el mimetizmo
-            If .flags.Mimetizado = 1 Then
-                Call EndMimic(UserIndex, False)
+            If .flags.Mimetizado <> 0 Then
+                Call EndMimic(UserIndex, False, False)
             End If
             
             .flags.AdminInvisible = 1
@@ -2413,6 +2429,74 @@ Public Sub DoDesequipar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer
 
 End Sub
 
+Public Sub DoDesequiparLadron(ByVal UserIndex As Integer, ByVal VictimIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modif: 05/09/2012
+'Unequips either armour or shield from target user.
+'***************************************************
+
+    Dim Probabilidad As Integer
+    Dim Resultado As Integer
+    Dim WrestlingSkill As Byte
+    
+    With UserList(UserIndex)
+        ' Si no tiene guantes de hurto no desequipa.
+        If .Invent.AnilloEqpObjIndex <> GUANTE_HURTO Then Exit Sub
+        
+        ' Si no esta solo con manos, no desequipa tampoco.
+        If .Invent.WeaponEqpObjIndex > 0 Then Exit Sub
+        
+        WrestlingSkill = .Stats.UserSkills(eSkill.Wrestling)
+        
+        Probabilidad = WrestlingSkill * 0.2 + .Stats.ELV * 0.66
+   End With
+   
+   With UserList(VictimIndex)
+   
+        Resultado = RandomNumber(1, 100)
+            
+        ' Desequica armadura?
+        If Resultado <= Probabilidad Then
+            
+            If .Invent.ArmourEqpObjIndex > 0 Then
+                ' Se lo desequipo
+                Call Desequipar(VictimIndex, .Invent.ArmourEqpSlot)
+                
+                Call WriteConsoleMsg(UserIndex, "Has logrado desequipar la armadura de tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
+                
+                If .Stats.ELV < 20 Then
+                    Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desequipado la armadura!", FontTypeNames.FONTTYPE_FIGHT)
+                End If
+                
+                Call FlushBuffer(VictimIndex)
+            End If
+        Else
+            ' Desequipa escudo?
+            Probabilidad = Int(Probabilidad * 0.3)
+            Resultado = RandomNumber(1, 100)
+            
+            If Resultado <= Probabilidad Then
+            
+                If .Invent.EscudoEqpObjIndex > 0 Then
+                    ' Se lo desequipo
+                    Call Desequipar(VictimIndex, .Invent.EscudoEqpSlot)
+                    
+                    Call WriteConsoleMsg(UserIndex, "Has logrado desequipar el escudo de tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
+                    
+                    If .Stats.ELV < 20 Then
+                        Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desequipado el escudo!", FontTypeNames.FONTTYPE_FIGHT)
+                    End If
+                    
+                    Call FlushBuffer(VictimIndex)
+                End If
+            End If
+        End If
+    End With
+
+
+End Sub
+
 Public Sub DoHurtar(ByVal UserIndex As Integer, ByVal VictimaIndex As Integer)
 '***************************************************
 'Author: Pablo (ToxicWaste)
@@ -2463,8 +2547,6 @@ Public Sub DoHandInmo(ByVal UserIndex As Integer, ByVal VictimaIndex As Integer)
 'Implements the special Skill of the Thief
 '***************************************************
     If UserList(VictimaIndex).flags.Paralizado = 1 Then Exit Sub
-    If UserList(UserIndex).clase <> eClass.Thief Then Exit Sub
-        
     
     If UserList(UserIndex).Invent.AnilloEqpObjIndex <> GUANTE_HURTO Then Exit Sub
         
@@ -2482,6 +2564,32 @@ Public Sub DoHandInmo(ByVal UserIndex As Integer, ByVal VictimaIndex As Integer)
         Call WriteConsoleMsg(VictimaIndex, "¡El golpe te ha dejado inmóvil!", FontTypeNames.FONTTYPE_INFO)
     End If
 
+End Sub
+
+Public Sub DoHandInmoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modif: 05/09/2012
+'Implements the special Skill of the Thief
+'***************************************************
+    
+    With Npclist(NpcIndex)
+        If .flags.Paralizado = 1 Then Exit Sub
+        If .flags.Inmovilizado = 1 Then Exit Sub
+        
+        If UserList(UserIndex).Invent.AnilloEqpObjIndex <> GUANTE_HURTO Then Exit Sub
+            
+        Dim res As Integer
+        res = RandomNumber(0, 100)
+        If res < (UserList(UserIndex).Stats.UserSkills(eSkill.Wrestling) / 4) Then
+        
+            .flags.Inmovilizado = 1
+            .flags.Paralizado = 0
+            .Contadores.Paralisis = IntervaloParalizado
+            
+            Call WriteConsoleMsg(UserIndex, "Tu golpe ha dejado inmóvil a la criatura", FontTypeNames.FONTTYPE_INFO)
+        End If
+    End With
 End Sub
 
 Public Sub Desarmar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer)

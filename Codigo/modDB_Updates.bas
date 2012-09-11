@@ -1,0 +1,365 @@
+Attribute VB_Name = "modDB_Updates"
+'This program is free software; you can redistribute it and/or modify
+'it under the terms of the Affero General Public License;
+'either version 1 of the License, or any later version.
+'
+'This program is distributed in the hope that it will be useful,
+'but WITHOUT ANY WARRANTY; without even the implied warranty of
+'MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+'Affero General Public License for more details.
+'
+'You should have received a copy of the Affero General Public License
+'along with this program; if not, you can find it at http://www.affero.org/oagpl.html
+'
+'Argentum Online is based on Baronsoft's VB6 Online RPG
+'You can contact the original creator of ORE at aaron@baronsoft.com
+'for more information about ORE please visit http://www.baronsoft.com/
+Option Explicit
+
+Private Const TABLE_NOT_EXISTS As Long = -2147217865
+
+Public Sub CheckDbUpdates()
+'***************************************************
+'Author: ZaMa
+'Creation Date: 09/06/2012
+'Last Modification: -
+'Verifies if there's any update to apply
+'***************************************************
+
+    'Load last UpdateCode
+    Dim UpdateCode As Integer
+    UpdateCode = NextUpdateCode
+    
+    ' Aply DB updates
+    Dim LastUpdateCode As Integer
+    LastUpdateCode = ApplyUpdate(UpdateCode)
+    
+    ' Update code
+    If LastUpdateCode > UpdateCode Then
+        Call UpdateDBCode("UPDATE_CODE", LastUpdateCode)
+    End If
+
+    Exit Sub
+End Sub
+
+Private Function ApplyUpdate(ByVal NumUpdate As Integer) As Integer
+'***************************************************
+'Author: ZaMa
+'Creation Date: 09/06/2012
+'Last Modification: -
+'Applies several db updates
+'***************************************************
+On Error GoTo ErrHandler
+
+    Select Case NumUpdate
+        
+        ' Default config
+        Case 0
+            CreateInitialTables
+            
+            ' Next update
+            ApplyUpdate = ApplyUpdate(NumUpdate + 1)
+            
+        Case Else
+            ApplyUpdate = NumUpdate
+    End Select
+        
+    Exit Function
+ErrHandler:
+    Call MsgBox("Error en la actualización " & NumUpdate & "! " & vbCrLf & _
+        "Error " & Err.Description, vbCritical)
+End Function
+
+Private Function NextUpdateCode() As Integer
+'***************************************************
+'Author: ZaMa
+'Creation Date: 09/06/2012
+'Last Modification: -
+'Verifies if there's any update to apply
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim Sql As String
+    Sql = _
+        "SELECT CODE " & _
+        "FROM CODES " & _
+        "WHERE DESCRIP = 'UPDATE_CODE' "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    NextUpdateCode = CInt(Rs.Fields("CODE"))
+    
+    Set Rs = Nothing
+    
+    Exit Function
+ErrHandler:
+    ' If first time, table is created in update number 0
+    If Err.Number <> TABLE_NOT_EXISTS Then
+        Err.Raise Err.Number, Err.source, Err.Description, Err.HelpFile, Err.HelpContext
+    End If
+
+End Function
+
+Private Sub CreateInitialTables()
+'***************************************************
+'Author: ZaMa
+'Creation Date: 09/06/2012
+'Last Modification: -
+'Initial tables/values
+'***************************************************
+
+    Dim Sql As String
+    
+    ' TABLE: CODES
+    Sql = _
+        "CREATE TABLE CODES (" & _
+            "DESCRIP VARCHAR(20)," & _
+            "CODE SMALLINT " & _
+        ")"
+        
+    Call ExecuteSql(Sql)
+    
+    ' INSERT: Default update code value
+    Sql = _
+        "INSERT INTO CODES (DESCRIP, CODE) VALUES ('UPDATE_CODE', '0')"
+    
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: USER_INFO
+    Sql = _
+        "CREATE TABLE USER_INFO (" & _
+            "ID_USER INT(10) AUTO_INCREMENT, " & _
+            "NAME VARCHAR(20), " & _
+            "EMAIL VARCHAR(50), " & _
+            "PASSWORD VARCHAR(32), " & _
+            "GENDER TINYINT, " & _
+            "RACE TINYINT, " & _
+            "CLASS TINYINT, " & _
+            "HOME TINYINT, " & _
+            "DESCRIP VARCHAR(50), " & _
+            "PUNISHMENT TINYINT, " & _
+            "SKILLS_ASSIGNED TINYINT, " & _
+            "HEADING TINYINT, " & _
+            "HEAD MEDIUMINT, " & _
+            "BODY MEDIUMINT, " & _
+            "WEAPON_ANIM MEDIUMINT, " & _
+            "SHIELD_ANIM MEDIUMINT, " & _
+            "HELMET_ANIM MEDIUMINT, " & _
+            "UP_TIME INT, " & _
+            "LAST_IP VARCHAR(20), "
+    Sql = Sql & _
+            "LAST_POS VARCHAR(11), " & _
+            "WEAPON_SLOT TINYINT, " & _
+            "ARMOUR_SLOT TINYINT, " & _
+            "HELMET_SLOT TINYINT, " & _
+            "SHIELD_SLOT TINYINT, " & _
+            "BOAT_SLOT TINYINT, " & _
+            "MUNITION_SLOT TINYINT, " & _
+            "SACKPACK_SLOT TINYINT, " & _
+            "RING_SLOT TINYINT, " & _
+            "GUILD_INDEX MEDIUMINT, " & _
+            "BANNED TINYINT, " & _
+            "LOGGED TINYINT, " & _
+            "TRAINNING_TIME INT, " & _
+            "PRIMARY KEY(ID_USER) " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: USER_FLAGS
+    Sql = _
+        "CREATE TABLE USER_FLAGS(" & _
+            "ID_USER INT(10), " & _
+            "MUERTO TINYINT, " & _
+            "ESCONDIDO TINYINT, " & _
+            "HAMBRE TINYINT UNSIGNED, " & _
+            "SED TINYINT UNSIGNED, " & _
+            "DESNUDO TINYINT, " & _
+            "BAN TINYINT, " & _
+            "NAVEGANDO TINYINT, " & _
+            "ENVENENADO TINYINT, " & _
+            "PARALIZADO TINYINT, " & _
+            "LAST_MAP SMALLINT " & _
+            ")" & _
+        "ENGINE=InnoDB "
+
+    Call ExecuteSql(Sql)
+
+    ' TABLE: USER_STATS
+    Sql = _
+        "CREATE TABLE USER_STATS (" & _
+            "ID_USER INT(10), " & _
+            "ORO INT, " & _
+            "ORO_BANCO INT, " & _
+            "HP_MAX SMALLINT, " & _
+            "HP_MIN SMALLINT, " & _
+            "STAMINA_MAX SMALLINT, " & _
+            "STAMINA_MIN SMALLINT, " & _
+            "MANA_MAX SMALLINT, " & _
+            "MANA_MIN SMALLINT, " & _
+            "HIT_MAX SMALLINT, " & _
+            "HIT_MIN SMALLINT, " & _
+            "AGUA_MAX SMALLINT, " & _
+            "AGUA_MIN SMALLINT, " & _
+            "HAMBRE_MAX SMALLINT, " & _
+            "HAMBRE_MIN SMALLINT, " & _
+            "SKILLS SMALLINT, " & _
+            "EXP INT, "
+    Sql = Sql & _
+            "NIVEL TINYINT, " & _
+            "EXP_NEXT INT, " & _
+            "USERS_KILLED MEDIUMINT, " & _
+            "NPCS_KILLED MEDIUMINT, " & _
+            "PLAYER_POINTS INT " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: USER_FACTION
+    Sql = _
+        "CREATE TABLE USER_FACTION (" & _
+            "ID_USER INT(10), " & _
+            "ARMY TINYINT, " & _
+            "CHAOS TINYINT, " & _
+            "CITY_KILLED MEDIUMINT, " & _
+            "CRI_KILLED MEDIUMINT, " & _
+            "CHAOS_ARMOUR_GIVEN TINYINT, " & _
+            "ARMY_ARMOUR_GIVEN TINYINT, " & _
+            "CHAOS_EXP_GIVEN TINYINT, " & _
+            "ARMY_EXP_GIVEN TINYINT, " & _
+            "CHAOS_REWARD_GIVEN TINYINT, " & _
+            "ARMY_REWARD_GIVEN TINYINT, " & _
+            "NUM_SIGNS TINYINT, " & _
+            "SIGNING_LEVEL TINYINT, " & _
+            "SIGNING_DATE VARCHAR(30), " & _
+            "SIGNING_KILLED MEDIUMINT, " & _
+            "NEXT_REWARD INT, " & _
+            "ROYAL_COUNCIL TINYINT, " & _
+            "CHAOS_COUNCIL TINYINT " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: USER_INVENTORY
+    Sql = _
+        "CREATE TABLE USER_INVENTORY (" & _
+            "ID_USER INT(10), " & _
+            "SLOT TINYINT, " & _
+            "OBJ_INDEX MEDIUMINT, " & _
+            "AMOUNT MEDIUMINT, " & _
+            "EQUIPPED TINYINT " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: USER_BANK
+    Sql = _
+        "CREATE TABLE USER_BANK (" & _
+            "ID_USER INT(10), " & _
+            "SLOT TINYINT, " & _
+            "OBJ_INDEX MEDIUMINT, " & _
+            "AMOUNT MEDIUMINT " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: USER_SPELLS
+    Sql = _
+        "CREATE TABLE USER_SPELLS (" & _
+            "ID_USER INT(10), " & _
+            "SLOT TINYINT, " & _
+            "SPELL_INDEX MEDIUMINT " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: USER_SKILLS
+    Sql = _
+        "CREATE TABLE USER_SKILLS (" & _
+            "ID_USER INT(10), " & _
+            "SKILL TINYINT, " & _
+            "AMOUNT TINYINT, " & _
+            "SKILL_EXP_NEXT_LEVEL MEDIUMINT, " & _
+            "SKILL_EXP MEDIUMINT " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: USER_PETS
+    Sql = _
+        "CREATE TABLE USER_PETS (" & _
+            "ID_USER INT(10), " & _
+            "NUM_PET TINYINT, " & _
+            "NPC_INDEX MEDIUMINT, " & _
+            "NPC_TYPE TINYINT, " & _
+            "NPC_LIFE MEDIUMINT " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: USER_ATTRIBUTES
+    Sql = _
+        "CREATE TABLE USER_ATTRIBUTES (" & _
+            "ID_USER INT(10), " & _
+            "STRENGHT TINYINT, " & _
+            "DEXERITY TINYINT, " & _
+            "INTELLIGENCE TINYINT, " & _
+            "CHARISM TINYINT, " & _
+            "HEALTH TINYINT " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    
+    ' TABLE: USER_REPUTATION
+    Sql = _
+        "CREATE TABLE USER_REPUTATION (" & _
+            "ID_USER INT(10), " & _
+            "ASSASIN MEDIUMINT, " & _
+            "BANDIT MEDIUMINT, " & _
+            "BOURGEOIS MEDIUMINT, " & _
+            "THIEF MEDIUMINT, " & _
+            "NOBLE MEDIUMINT, " & _
+            "RABBLE MEDIUMINT " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: CRITIC_EVENTS
+    Sql = _
+        "CREATE TABLE CRITIC_EVENTS (" & _
+            "ID_EVENT INT(10) AUTO_INCREMENT, " & _
+            "EVENT_DATE DATE, " & _
+            "EVENT_TIME VARCHAR(20), " & _
+            "DESCRIP VARCHAR(100), PRIMARY KEY(ID_EVENT) " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: USER_CONECTIONS
+    Sql = _
+        "CREATE TABLE USER_CONECTIONS (" & _
+            "ID_EVENT INT(20) AUTO_INCREMENT, " & _
+            "CONN_DATE DATE, " & _
+            "CONN_TIME VARCHAR(20), " & _
+            "USER_NAME VARCHAR(20), " & _
+            "USER_INDEX INT(5), " & _
+            "DESCRIP VARCHAR(50), " & _
+            "IP VARCHAR(15), PRIMARY KEY(ID_EVENT) " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+End Sub

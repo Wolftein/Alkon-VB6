@@ -1,5 +1,5 @@
 Attribute VB_Name = "UsUaRiOs"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -45,11 +45,16 @@ Public Sub ActStats(ByVal VictimIndex As Integer, ByVal AttackerIndex As Integer
     Dim DaExp As Integer
     Dim EraCriminal As Boolean
     
-    DaExp = CInt(UserList(VictimIndex).Stats.ELV) * 2
-    
     With UserList(AttackerIndex)
+        
+        If .Stats.ELV < 25 Then
+            DaExp = CInt(UserList(VictimIndex).Stats.ELV / 5)
+        Else
+            DaExp = CInt(UserList(VictimIndex).Stats.ELV) * 2
+        End If
+        
         .Stats.Exp = .Stats.Exp + DaExp
-        If .Stats.Exp > MAXEXP Then .Stats.Exp = MAXEXP
+        Call CheckUserLevel(AttackerIndex)
         
         If TriggerZonaPelea(VictimIndex, AttackerIndex) <> TRIGGER6_PERMITE Then
         
@@ -368,7 +373,7 @@ Public Sub RefreshCharStatus(ByVal UserIndex As Integer, ByVal CheckGuildAlignme
     With UserList(UserIndex)
         If .GuildIndex > 0 Then
             'First check if user can still remain in guild after changing its stat
-            If CheckGuildAlignment Then Call CheckGuildAlignmentChange(UserIndex, True, True)
+            If CheckGuildAlignment Then Call CheckGuildAlignmentChange(UserIndex, True)
         
             ClanTag = GuildSpecialName(.GuildIndex)
             ClanTag = " <" & ClanTag & ">"
@@ -526,12 +531,16 @@ Public Sub CheckUserLevel(ByVal UserIndex As Integer)
     Dim aux As Integer
     Dim DistVida(1 To 5) As Integer
     Dim GI As Integer 'Guild Index
+    Dim SubioNivel As Boolean
     
 On Error GoTo ErrHandler
     
     WasNewbie = EsNewbie(UserIndex)
     
     With UserList(UserIndex)
+    
+        If .Stats.Exp > MAXEXP Then .Stats.Exp = MAXEXP
+    
         Do While .Stats.Exp >= .Stats.ELU
             
             'Checkea si alcanzó el máximo nivel
@@ -540,6 +549,8 @@ On Error GoTo ErrHandler
                 .Stats.ELU = 0
                 Exit Sub
             End If
+            
+            SubioNivel = True
             
             'Store it!
             Call Statistics.UserLevelUp(UserIndex)
@@ -559,16 +570,8 @@ On Error GoTo ErrHandler
             .Stats.Exp = .Stats.Exp - .Stats.ELU
             
             'Nueva subida de exp x lvl. Pablo (ToxicWaste)
-            If .Stats.ELV < 15 Then
-                .Stats.ELU = .Stats.ELU * 1.4
-            ElseIf .Stats.ELV < 21 Then
-                .Stats.ELU = .Stats.ELU * 1.35
-            ElseIf .Stats.ELV < 26 Then
-                .Stats.ELU = .Stats.ELU * 1.3
-            ElseIf .Stats.ELV < 35 Then
-                .Stats.ELU = .Stats.ELU * 1.2
-            ElseIf .Stats.ELV < 40 Then
-                .Stats.ELU = .Stats.ELU * 1.3
+            If .Stats.ELV < 50 Then
+                .Stats.ELU = TablaExperiencia(.Stats.ELV)
             Else
                 .Stats.ELU = .Stats.ELU * 1.375
             End If
@@ -727,10 +730,10 @@ On Error GoTo ErrHandler
             
             .Stats.MinHp = .Stats.MaxHp
 
-                'If user is in a party, we modify the variable p_sumaniveleselevados
-                Call mdParty.ActualizarSumaNivelesElevados(UserIndex)
-                    'If user reaches lvl 25 and he is in a guild, we check the guild's alignment and expulses the user if guild has factionary alignment
-        
+            'If user is in a party, we modify the variable p_sumaniveleselevados
+            Call mdParty.ActualizarSumaNivelesElevados(UserIndex)
+            
+            'If user reaches lvl 25 and he is in a guild, we check the guild's alignment and expulses the user if guild has factionary alignment
             If .Stats.ELV = 25 Then
                 GI = .GuildIndex
                 If GI > 0 Then
@@ -749,28 +752,33 @@ On Error GoTo ErrHandler
 
         Loop
         
-        'If it ceased to be a newbie, remove newbie items and get char away from newbie dungeon
-        If Not EsNewbie(UserIndex) And WasNewbie Then
-            Call QuitarNewbieObj(UserIndex)
-            If MapInfo(.Pos.Map).Restringir = eRestrict.restrict_newbie Then
-                Call WarpUserChar(UserIndex, 1, 50, 50, True)
-                Call WriteConsoleMsg(UserIndex, "Debes abandonar el Dungeon Newbie.", FontTypeNames.FONTTYPE_INFO)
+        If SubioNivel Then
+            'If it ceased to be a newbie, remove newbie items and get char away from newbie dungeon
+            If Not EsNewbie(UserIndex) And WasNewbie Then
+                Call QuitarNewbieObj(UserIndex)
+                If MapInfo(.Pos.Map).Restringir = eRestrict.restrict_newbie Then
+                    Call WarpUserChar(UserIndex, 1, 50, 50, True)
+                    Call WriteConsoleMsg(UserIndex, "Debes abandonar el Dungeon Newbie.", FontTypeNames.FONTTYPE_INFO)
+                End If
             End If
-        End If
-        
-        'Send all gained skill points at once (if any)
-        If Pts > 0 Then
-            Call WriteLevelUp(UserIndex, Pts)
             
-            .Stats.SkillPts = .Stats.SkillPts + Pts
+            'Send all gained skill points at once (if any)
+            If Pts > 0 Then
+                Call WriteLevelUp(UserIndex, Pts)
+                
+                .Stats.SkillPts = .Stats.SkillPts + Pts
+                
+                Call WriteConsoleMsg(UserIndex, "Has ganado un total de " & Pts & " skillpoints.", FontTypeNames.FONTTYPE_INFO)
+            End If
             
-            Call WriteConsoleMsg(UserIndex, "Has ganado un total de " & Pts & " skillpoints.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteUpdateUserStats(UserIndex)
+        Else
+            Call WriteUpdateExp(UserIndex)
         End If
         
     End With
     
-    Call WriteUpdateUserStats(UserIndex)
-Exit Sub
+    Exit Sub
 
 ErrHandler:
     Call LogError("Error en la subrutina CheckUserLevel - Error : " & Err.Number & " - Description : " & Err.Description)
@@ -1343,25 +1351,16 @@ End Sub
 Public Function PuedeApuñalar(ByVal UserIndex As Integer) As Boolean
 '***************************************************
 'Author: Unknown
-'Last Modification: -
-'
+'Last Modification: 03/08/2012
+'03/08/2012: ZaMa - Ya no se necesitan 10 skills iniciales
 '***************************************************
     
     Dim WeaponIndex As Integer
-     
-    With UserList(UserIndex)
+    WeaponIndex = UserList(UserIndex).Invent.WeaponEqpObjIndex
         
-        WeaponIndex = .Invent.WeaponEqpObjIndex
-        
-        If WeaponIndex > 0 Then
-            If ObjData(WeaponIndex).Apuñala = 1 Then
-                PuedeApuñalar = .Stats.UserSkills(eSkill.Apuñalar) >= MIN_APUÑALAR _
-                                Or .clase = eClass.Assasin
-            End If
-        End If
-        
-    End With
-    
+    If WeaponIndex > 0 Then
+        PuedeApuñalar = (ObjData(WeaponIndex).Apuñala = 1)
+    End If
 End Function
 
 Public Function PuedeAcuchillar(ByVal UserIndex As Integer) As Boolean
@@ -1422,12 +1421,17 @@ Sub SubirSkill(ByVal UserIndex As Integer, ByVal Skill As Integer, ByVal Acerto 
                     .UserSkills(Skill) = .UserSkills(Skill) + 1
                     Call WriteConsoleMsg(UserIndex, "¡Has mejorado tu skill " & SkillsNames(Skill) & " en un punto! Ahora tienes " & .UserSkills(Skill) & " pts.", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
                     
-                    .Exp = .Exp + 50
-                    If .Exp > MAXEXP Then .Exp = MAXEXP
+                    Dim AumentoExp As Integer
                     
-                    Call WriteConsoleMsg(UserIndex, "¡Has ganado 50 puntos de experiencia!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                    If .ELV < 25 Then
+                        AumentoExp = 5
+                    Else
+                        AumentoExp = 50
+                    End If
                     
-                    Call WriteUpdateExp(UserIndex)
+                    .Exp = .Exp + AumentoExp
+                    Call WriteConsoleMsg(UserIndex, "¡Has ganado " & AumentoExp & " puntos de experiencia!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                    
                     Call CheckUserLevel(UserIndex)
                     Call CheckEluSkill(UserIndex, Skill, False)
                 End If
@@ -1586,7 +1590,7 @@ On Error GoTo ErrorHandler
         If .Invent.AnilloEqpSlot > 0 Then
             Call Desequipar(UserIndex, .Invent.AnilloEqpSlot)
         End If
-        
+        'TODO_TORNEO: revivir etc si faltan rounds por ganar bla bla..
         'desequipar municiones
         If .Invent.MunicionEqpObjIndex > 0 Then
             Call Desequipar(UserIndex, .Invent.MunicionEqpSlot)
@@ -1604,8 +1608,8 @@ On Error GoTo ErrorHandler
         End If
         
         ' << Restauramos el mimetismo
-        If .flags.Mimetizado = 1 Then
-            Call EndMimic(UserIndex, False)
+        If .flags.Mimetizado <> 0 Then
+            Call EndMimic(UserIndex, False, False)
         End If
         
         ' << Restauramos los atributos >>
@@ -1633,6 +1637,7 @@ On Error GoTo ErrorHandler
             Else
                 .MascotasType(i) = 0
             End If
+            .MascotasLife(i) = 0
         Next i
         
         .NroMascotas = 0
@@ -1677,12 +1682,17 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
 '***************************************************
 
     If EsNewbie(VictimIndex) Then Exit Sub
-        
+
     With UserList(AttackerIndex)
         If TriggerZonaPelea(VictimIndex, AttackerIndex) = TRIGGER6_PERMITE Then Exit Sub
         
+        Dim ValidDeath As Boolean
+        
         If criminal(VictimIndex) Then
             If .flags.LastCrimMatado <> UserList(VictimIndex).Name Then
+                
+                ValidDeath = True
+                
                 .flags.LastCrimMatado = UserList(VictimIndex).Name
                 If .Faccion.CriminalesMatados < MAXUSERMATADOS Then _
                     .Faccion.CriminalesMatados = .Faccion.CriminalesMatados + 1
@@ -1705,6 +1715,9 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
             End If
         Else
             If .flags.LastCiudMatado <> UserList(VictimIndex).Name Then
+                
+                ValidDeath = True
+                
                 .flags.LastCiudMatado = UserList(VictimIndex).Name
                 If .Faccion.CiudadanosMatados < MAXUSERMATADOS Then _
                     .Faccion.CiudadanosMatados = .Faccion.CiudadanosMatados + 1
@@ -1721,6 +1734,29 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
         
         If .Stats.UsuariosMatados < MAXUSERMATADOS Then _
             .Stats.UsuariosMatados = .Stats.UsuariosMatados + 1
+        
+        ' Valid death => Calculate UserPoints
+        If ValidDeath Then
+            
+            Dim VictimPoints As Long
+            VictimPoints = UserList(VictimIndex).Stats.PlayerPoints
+            Dim AttackerPoints As Long
+            AttackerPoints = .Stats.PlayerPoints
+            
+            Dim Points As Integer
+            ' 0-30 interval
+            Points = MaximoInt(MinimoInt(15 + (UserList(VictimIndex).Stats.ELV - .Stats.ELV) * 1.5, 30), 0)
+            ' 0-30 interval
+            Points = Points + _
+                MaximoInt(MinimoInt(15 + 15 * (VictimPoints - AttackerPoints) / _
+                MinimoInt(Abs(VictimPoints), Abs(AttackerPoints)), 30), 0)
+            ' Final interval: 1-60
+            If Points = 0 Then Points = 1
+            
+            ' Add/Substract Points
+            .Stats.PlayerPoints = AttackerPoints + Points
+            UserList(VictimIndex).Stats.PlayerPoints = VictimPoints - Points
+        End If
     End With
 End Sub
 
@@ -1966,6 +2002,7 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
                 
                 ' Guardamos el hp, para restaurarlo uando se cree el npc
                 iMinHP = Npclist(index).Stats.MinHp
+                UserList(UserIndex).MascotasLife(i) = iMinHP
                 
                 Call QuitarNPC(index)
                 
@@ -2000,7 +2037,7 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
                 UserList(UserIndex).MascotasIndex(i) = index
 
                 ' Nos aseguramos de que conserve el hp, si estaba dañado
-                Npclist(index).Stats.MinHp = IIf(iMinHP = 0, Npclist(index).Stats.MinHp, iMinHP)
+                Npclist(index).Stats.MinHp = IIf(UserList(UserIndex).MascotasLife(i) = 0, Npclist(index).Stats.MinHp, UserList(UserIndex).MascotasLife(i))
                 Npclist(index).MenuIndex = eMenues.ieMascota
                 Npclist(index).MaestroUser = UserIndex
                 Npclist(index).Contadores.TiempoExistencia = PetTiempoDeVida
@@ -2049,6 +2086,8 @@ Public Sub WarpMascota(ByVal UserIndex As Integer, ByVal PetIndex As Integer)
         
         ' Restauramos el valor de la variable
         .MascotasType(PetIndex) = petType
+        .MascotasLife(PetIndex) = iMinHP
+        
         .NroMascotas = .NroMascotas + 1
         NpcIndex = SpawnNpc(petType, TargetPos, False, False)
         
@@ -2061,7 +2100,7 @@ Public Sub WarpMascota(ByVal UserIndex As Integer, ByVal PetIndex As Integer)
 
             With Npclist(NpcIndex)
                 ' Nos aseguramos de que conserve el hp, si estaba dañado
-                .Stats.MinHp = IIf(iMinHP = 0, .Stats.MinHp, iMinHP)
+                .Stats.MinHp = IIf(UserList(UserIndex).MascotasLife(PetIndex) = 0, .Stats.MinHp, UserList(UserIndex).MascotasLife(PetIndex))
             
                 .MaestroUser = UserIndex
                 .Movement = TipoAI.SigueAmo
@@ -2152,31 +2191,6 @@ Public Sub CancelExit(ByVal UserIndex As Integer)
             'Simply reset
             UserList(UserIndex).Counters.Salir = IIf((UserList(UserIndex).flags.Privilegios And PlayerType.User) And MapInfo(UserList(UserIndex).Pos.Map).Pk, IntervaloCerrarConexion, 0)
         End If
-    End If
-End Sub
-
-'CambiarNick: Cambia el Nick de un slot.
-'
-'UserIndex: Quien ejecutó la orden
-'UserIndexDestino: SLot del usuario destino, a quien cambiarle el nick
-'NuevoNick: Nuevo nick de UserIndexDestino
-Public Sub CambiarNick(ByVal UserIndex As Integer, ByVal UserIndexDestino As Integer, ByVal NuevoNick As String)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    Dim ViejoNick As String
-    Dim ViejoCharBackup As String
-    
-    If UserList(UserIndexDestino).flags.UserLogged = False Then Exit Sub
-    ViejoNick = UserList(UserIndexDestino).Name
-    
-    If FileExist(CharPath & ViejoNick & ".chr", vbNormal) Then
-        'hace un backup del char
-        ViejoCharBackup = CharPath & ViejoNick & ".chr.old-"
-        Name CharPath & ViejoNick & ".chr" As ViejoCharBackup
     End If
 End Sub
 
@@ -2796,7 +2810,7 @@ Public Sub EndTravel(ByVal UserIndex As Integer, ByVal Cancelado As Boolean)
     End With
 End Sub
 
-Public Sub EndMimic(ByVal UserIndex As Integer, ByVal ValidateSaling As Boolean)
+Public Sub EndMimic(ByVal UserIndex As Integer, ByVal ValidateSaling As Boolean, ByVal ShowMessage As Boolean)
 '**************************************************************
 'Author: ZaMa
 'Last Modify Date: 11/01/2012
@@ -2805,12 +2819,15 @@ Public Sub EndMimic(ByVal UserIndex As Integer, ByVal ValidateSaling As Boolean)
 
     With UserList(UserIndex)
         
-        .Char.body = .OrigChar.body
-        .Char.Head = .OrigChar.Head
-        .Char.CascoAnim = .OrigChar.CascoAnim
-        .Char.ShieldAnim = .OrigChar.ShieldAnim
-        .Char.WeaponAnim = .OrigChar.WeaponAnim
-        
+        If ValidateSaling And (.flags.Navegando = 1) Then
+            Call ToggleBoatBody(UserIndex)
+        Else
+            .Char.body = .OrigChar.body
+            .Char.Head = .OrigChar.Head
+            .Char.CascoAnim = .OrigChar.CascoAnim
+            .Char.ShieldAnim = .OrigChar.ShieldAnim
+            .Char.WeaponAnim = .OrigChar.WeaponAnim
+        End If
         
         .Counters.Mimetismo = 0
         .flags.Mimetizado = 0
@@ -2818,6 +2835,9 @@ Public Sub EndMimic(ByVal UserIndex As Integer, ByVal ValidateSaling As Boolean)
         .flags.Ignorado = False
     End With
 
+    If ShowMessage Then
+        Call WriteConsoleMsg(UserIndex, "Recuperas tu apariencia normal.", FontTypeNames.FONTTYPE_INFO)
+    End If
 End Sub
 
 Public Function FreeInventorySlots(ByVal UserIndex As Integer) As Integer

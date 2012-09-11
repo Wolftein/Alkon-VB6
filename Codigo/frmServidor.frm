@@ -326,7 +326,7 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -362,6 +362,10 @@ Private Sub Form_Load()
 End Sub
 
 Private Sub cmdApagarServer_Click()
+    ApagarConBackup
+End Sub
+
+Public Sub ApagarConBackup()
     
     If MsgBox("¿Está seguro que desea hacer WorldSave, guardar pjs y cerrar?", vbYesNo, _
         "Apagar Magicamente") = vbNo Then Exit Sub

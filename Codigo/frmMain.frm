@@ -263,6 +263,9 @@ Begin VB.Form frmMain
    Begin VB.Menu mnuPopUp 
       Caption         =   "PopUpMenu"
       Visible         =   0   'False
+      Begin VB.Menu mnuCerrarBackup 
+         Caption         =   "Cerrar (Con Backup)"
+      End
       Begin VB.Menu mnuMostrar 
          Caption         =   "&Mostrar"
       End
@@ -276,7 +279,7 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -386,27 +389,32 @@ End Sub
 
 Private Sub Auditoria_Timer()
 On Error GoTo errhand
-Static centinelSecs As Byte
 
-centinelSecs = centinelSecs + 1
+    Static centinelSecs As Byte
 
-If centinelSecs = 5 Then
-    'Every 5 seconds, we try to call the player's attention so it will report the code.
-    Call modCentinela.CallUserAttention
+    centinelSecs = centinelSecs + 1
     
-    centinelSecs = 0
-End If
-
-Call PasarSegundo 'sistema de desconexion de 10 segs
-
-Call ActualizaEstadisticasWeb
-
-Exit Sub
+    If centinelSecs = 5 Then
+        'Every 5 seconds, we try to call the player's attention so it will report the code.
+        Call modCentinela.CallUserAttention
+        
+        centinelSecs = 0
+    End If
+    
+    Call PasarSegundo 'sistema de desconexion de 10 segs
+    
+    ' Check tournaments
+    If Tournament.CountdownActivated Then _
+        Call TournamentCountdownCheck
+    
+    Call ActualizaEstadisticasWeb
+    
+    Exit Sub
 
 errhand:
 
-Call LogError("Error en Timer Auditoria. Err: " & Err.Description & " - " & Err.Number)
-Resume Next
+    Call LogError("Error en Timer Auditoria. Err: " & Err.Description & " - " & Err.Number)
+    Resume Next
 
 End Sub
 
@@ -650,7 +658,7 @@ On Error GoTo hayerror
                             If .flags.Oculto = 1 Then Call DoPermanecerOculto(iUserIndex)
                         End If
                         
-                        If .flags.Mimetizado = 1 Then Call EfectoMimetismo(iUserIndex)
+                        If .flags.Mimetizado <> 0 Then Call EfectoMimetismo(iUserIndex)
                         
                         If .flags.AtacablePor <> 0 Then Call EfectoEstadoAtacable(iUserIndex)
                         
@@ -763,6 +771,10 @@ Private Sub mnusalir_Click()
     Call cmdCerrarServer_Click
 End Sub
 
+Private Sub mnuCerrarBackup_Click()
+    Call frmServidor.ApagarConBackup
+End Sub
+
 Public Sub mnuMostrar_Click()
 On Error Resume Next
     WindowState = vbNormal
@@ -821,7 +833,6 @@ Private Sub TIMER_AI_Timer()
 On Error GoTo ErrorHandler
     Dim NpcIndex As Long
     Dim mapa As Integer
-    Dim e_p As Integer
     
     'Barrin 29/9/03
     If Not haciendoBK And Not EnPausa Then
@@ -926,9 +937,7 @@ Call LogError("Error tLluviaTimer")
 End Sub
 
 Private Sub tPiqueteC_Timer()
-    Dim NuevaA As Boolean
-   ' Dim NuevoL As Boolean
-    Dim GI As Integer
+   
     Dim i As Long
     
 On Error GoTo ErrHandler

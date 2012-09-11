@@ -433,8 +433,6 @@ Public Sub CleanQuestSlot(ByVal UserIndex As Integer, ByVal QuestSlot As Integer
 'Limpia un slot de quest de un usuario.
 '***************************************************
 
-    Dim Counter As Long
-
     With UserList(UserIndex).QuestStats.Quests(QuestSlot)
         If .QuestIndex <> 0 Then
             Erase .NPCsKilled
@@ -1205,7 +1203,6 @@ Public Sub UpdateUserQuestInv(ByVal UpdateAll As Boolean, ByVal UserIndex As Int
 
 On Error GoTo ErrHandler
 
-    Dim NullObj As UserOBJ
     Dim Counter As Long
     
     With UserList(UserIndex).QuestStats
