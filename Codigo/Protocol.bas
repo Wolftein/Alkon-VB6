@@ -3567,7 +3567,7 @@ Private Sub HandleModifySkills(ByVal UserIndex As Integer)
 'Last Modification: 11/19/09
 '11/19/09: Pato - Adapting to new skills system.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 1 + NumSkills Then
+    If UserList(UserIndex).incomingData.length < 1 + NUMSKILLS Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3578,11 +3578,11 @@ Private Sub HandleModifySkills(ByVal UserIndex As Integer)
         
         Dim i As Long
         Dim Count As Integer
-        Dim Points(1 To NumSkills) As Byte
+        Dim Points(1 To NUMSKILLS) As Byte
         
         'Codigo para prevenir el hackeo de los skills
         '<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-        For i = 1 To NumSkills
+        For i = 1 To NUMSKILLS
             Points(i) = .incomingData.ReadByte()
             
             If Points(i) < 0 Then
@@ -3605,7 +3605,7 @@ Private Sub HandleModifySkills(ByVal UserIndex As Integer)
         .Counters.AsignedSkills = MinimoInt(10, .Counters.AsignedSkills + Count)
         
         With .Stats
-            For i = 1 To NumSkills
+            For i = 1 To NUMSKILLS
                 If Points(i) > 0 Then
                     .SkillPts = .SkillPts - Points(i)
                     .UserSkills(i) = .UserSkills(i) + Points(i)
@@ -8881,14 +8881,22 @@ On Error GoTo ErrHandler
                         If (InStrB(UserName, "/") <> 0) Then
                             UserName = Replace(UserName, "/", "")
                         End If
+#If USE_DB = 1 Then
+                        Dim UserID As Long
+                        UserID = GetUserID(UserName)
                         
+                        If UserID <> 0 Then
+                            Call AddPunishmentDB(UserID, LCase$(.Name), "CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason))
+                        End If
+#Else
                         If FileExist(CharPath & UserName & ".chr", vbNormal) Then
                             Count = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
-                            'FALTA_DB:
+
                             Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", Count + 1)
                             Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason) & " " & Date & " " & Time)
                         End If
-                        
+#End If
+
                         Call Encarcelar(tUser, jailTime, .Name)
                         Call LogGM(.Name, " encarceló a " & UserName)
                     End If
@@ -9004,13 +9012,21 @@ On Error GoTo ErrHandler
                     If (InStrB(UserName, "/") <> 0) Then
                             UserName = Replace(UserName, "/", "")
                     End If
+
+#If USE_DB = 1 Then
+                    Dim UserID As Long
+                    UserID = GetUserID(UserName)
                     
+                    If UserID <> 0 Then
+                        Call AddPunishmentDB(UserID, LCase$(.Name), "ADVERTENCIA por: " & LCase$(Reason))
+#Else
+
                     If FileExist(CharPath & UserName & ".chr", vbNormal) Then
                         Count = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
-                        'FALTA_DB:
+
                         Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", Count + 1)
                         Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": ADVERTENCIA por: " & LCase$(Reason) & " " & Date & " " & Time)
-                        
+#End If
                         Call WriteConsoleMsg(UserIndex, "Has advertido a " & UCase$(UserName) & ".", FontTypeNames.FONTTYPE_INFO)
                         Call LogGM(.Name, " advirtio a " & UserName)
                     End If
@@ -9332,11 +9348,11 @@ On Error GoTo ErrHandler
                         CommandString = CommandString & "CLASE "
                         
                     Case eEditOptions.eo_Skills
-                        For LoopC = 1 To NumSkills
+                        For LoopC = 1 To NUMSKILLS
                             If UCase$(Replace$(SkillsNames(LoopC), " ", "+")) = UCase$(Arg1) Then Exit For
                         Next LoopC
                         
-                        If LoopC > NumSkills Then
+                        If LoopC > NUMSKILLS Then
                             Call WriteConsoleMsg(UserIndex, "Skill Inexistente!", FontTypeNames.FONTTYPE_INFO)
                         Else
                             If tUser <= 0 Then ' Offline
@@ -10025,7 +10041,7 @@ On Error GoTo ErrHandler
                         UserName = Replace(UserName, "/", "")
                 End If
                 
-                For LoopC = 1 To NumSkills
+                For LoopC = 1 To NUMSKILLS
                     message = message & "CHAR>" & SkillsNames(LoopC) & " = " & GetVar(CharPath & UserName & ".chr", "SKILLS", "SK" & LoopC) & vbCrLf
                 Next LoopC
                 
@@ -10518,23 +10534,32 @@ On Error GoTo ErrHandler
             
 #If USE_DB = 1 Then
             Dim UserID As Long
-            UserID = GetUserID(UserName)
+            Dim bUserBanned As Boolean
+            Call GetCharInfo(UserName, UserID, "", bUserBanned)
             
-            If UserID <> 0 Then
+            If UserID = 0 Then
 #Else
             If Not FileExist(CharPath & UserName & ".chr", vbNormal) Then
 #End If
                 Call WriteConsoleMsg(UserIndex, "Charfile inexistente (no use +).", FontTypeNames.FONTTYPE_INFO)
             Else
+
+#If USE_DB = 1 Then
+                If bUserBanned Then
+#Else
                 If (Val(GetVar(CharPath & UserName & ".chr", "FLAGS", "Ban")) = 1) Then
+#End If
                     Call UnBan(UserName)
                 
+#If USE_DB = 1 Then
+                    Call AddPunishmentDB(UserID, LCase$(.Name), "UNBAN. ")
+#Else
                     'penas
                     cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
-                    'FALTA_DB:
+
                     Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
                     Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": UNBAN. " & Date & " " & Time)
-                
+#End If
                     Call LogGM(.Name, "/UNBAN a " & UserName)
                     Call WriteConsoleMsg(UserIndex, UserName & " unbanned.", FontTypeNames.FONTTYPE_INFO)
                 Else
@@ -12016,11 +12041,22 @@ On Error GoTo ErrHandler
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             tUser = NameIndex(UserName)
             If tUser <= 0 Then
+
+#If USE_DB = 1 Then
+                Dim UserID As Long
+                UserID = GetUserID(UserName)
+                If UserID <> 0 Then
+#Else
                 If FileExist(CharPath & UserName & ".chr") Then
+#End If
                     Call WriteConsoleMsg(UserIndex, "Usuario offline, echando de los consejos.", FontTypeNames.FONTTYPE_INFO)
-                    'FALTA_DB:
+                    
+#If USE_DB = 1 Then
+                    Call ExpellFromCouncilDB(UserID)
+#Else
                     Call WriteVar(CharPath & UserName & ".chr", "CONSEJO", "PERTENECE", 0)
                     Call WriteVar(CharPath & UserName & ".chr", "CONSEJO", "PERTENECECAOS", 0)
+#End If
                 Else
                     Call WriteConsoleMsg(UserIndex, "No se encuentra el charfile " & CharPath & UserName & ".chr", FontTypeNames.FONTTYPE_INFO)
                 End If
@@ -12253,28 +12289,38 @@ On Error GoTo ErrHandler
                 Call LogGM(.Name, "BANCLAN a " & UCase$(GuildName))
                 
                 cantMembers = Val(GetVar(tFile, "INIT", "NroMembers"))
+                Dim UserID As Long
                 
                 For LoopC = 1 To cantMembers
                     member = GetVar(tFile, "Members", "Member" & LoopC)
                     'member es la victima
-                    Call Ban(member, "Administracion del servidor", "Clan Banned")
+                    Call LogBan(member, "Adm. del servidor", "Clan Banned")
                     
                     Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("   " & member & "<" & GuildName & "> ha sido expulsado del servidor.", FontTypeNames.FONTTYPE_FIGHT))
                     
                     tIndex = NameIndex(member)
                     If tIndex > 0 Then
                         'esta online
+                        UserID = UserList(tIndex).ID
                         UserList(tIndex).flags.Ban = 1
                         Call CloseSocket(tIndex)
+                    Else
+#If USE_DB = 1 Then
+                        UserID = GetUserID(member)
+#Else
+                        'ponemos el flag de ban a 1
+                        Call WriteVar(CharPath & member & ".chr", "FLAGS", "Ban", "1")
+#End If
                     End If
                     
-                    'ponemos el flag de ban a 1
-                    'FALTA_DB:
-                    Call WriteVar(CharPath & member & ".chr", "FLAGS", "Ban", "1")
+#If USE_DB = 1 Then
+                    Call AddPunishmentDB(UserID, LCase$(.Name), "BAN AL CLAN: " & GuildName)
+#Else
                     'ponemos la pena
                     Count = Val(GetVar(CharPath & member & ".chr", "PENAS", "Cant"))
                     Call WriteVar(CharPath & member & ".chr", "PENAS", "Cant", Count + 1)
                     Call WriteVar(CharPath & member & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": BAN AL CLAN: " & GuildName & " " & Date & " " & Time)
+#End If
                 Next LoopC
             End If
         End If
@@ -17569,7 +17615,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         Call .outgoingData.WriteByte(ServerPacketID.SendSkills)
         
-        For lSkill = 1 To NumSkills
+        For lSkill = 1 To NUMSKILLS
             Call .outgoingData.WriteByte(.Stats.UserSkills(lSkill))
             If .Stats.UserSkills(lSkill) < MAXSKILLPOINTS Then
                 Call .outgoingData.WriteByte(Int(.Stats.ExpSkills(lSkill) * 100 / .Stats.EluSkills(lSkill)))

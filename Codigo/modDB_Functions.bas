@@ -620,7 +620,8 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     "SACKPACK_SLOT ='" & CStr(.Invent.MochilaEqpSlot) & "', " & _
                     "RING_SLOT ='" & CStr(.Invent.AnilloEqpSlot) & "', " & _
                     "TRAINNING_TIME ='" & CStr(.trainningData.trainningTime) & "', " & _
-                    "GUILD_INDEX ='" & CStr(.GuildIndex) & "' " & _
+                    "GUILD_INDEX ='" & CStr(.GuildIndex) & "', " & _
+                    "BANNED ='" & CStr(.flags.Ban) & "' " & _
                 "WHERE ID_USER = '" & CStr(.ID) & "' "
         End If
 
@@ -737,7 +738,8 @@ On Error GoTo ErrHandler
 ErrHandler:
 End Sub
 
-Public Function GetCharInfo(ByRef UserName As String, ByRef PassWord As String, ByRef Banned As Boolean) As Boolean
+Public Function GetCharInfo(ByRef UserName As String, ByRef UserID As Long, _
+    ByRef PassWord As String, ByRef Banned As Boolean) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 29/08/2012
@@ -747,6 +749,7 @@ Public Function GetCharInfo(ByRef UserName As String, ByRef PassWord As String, 
     Dim Sql As String
     Sql = _
         "SELECT " & _
+            "ID_USER, " & _
             "BANNED, " & _
             "PASSWORD " & _
         "FROM " & _
@@ -756,12 +759,15 @@ Public Function GetCharInfo(ByRef UserName As String, ByRef PassWord As String, 
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
     
-    If Not Rs.EOF Then
-        PassWord = CStr(Rs.Fields("PASSWORD"))
-        Banned = (CByte(Rs.Fields("BANNED")) = 1)
-        
-        GetCharInfo = True
-    End If
+    With Rs
+        If Not .EOF Then
+            UserID = CLng(.Fields("ID_USER"))
+            PassWord = CStr(.Fields("PASSWORD"))
+            Banned = (CByte(.Fields("BANNED")) = 1)
+            
+            GetCharInfo = True
+        End If
+    End With
 End Function
 
 Public Sub SetUserLoggedStateDB(ByVal UserID As Long, ByVal State As Byte)
@@ -918,3 +924,46 @@ Public Sub UpdateCharSkills(ByVal UserID As Long, ByVal Skill As Byte, _
     Call ExecuteSql(Sql)
     
 End Sub
+
+Public Sub AddPunishmentDB(ByVal UserID As Long, ByRef PunisherName As String, ByRef Description As String)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 11/08/2012
+'Last Modification: -
+'Saves user punishment into DB
+'***************************************************
+                
+    Dim Sql As String
+    Sql = _
+        "INSERT INTO USER_PUNISHMENT VALUES ('" & _
+            "0','" & _
+            CStr(UserID) & "','" & _
+            Format(Date, "yyyy-mm-dd") & "','" & _
+            CStr(Time) & "','" & _
+            PunisherName & "','" & _
+            Left$(Description, 100) & "' " & _
+        ")"
+    
+    Call ExecuteSql(Sql)
+End Sub
+
+Public Sub ExpellFromCouncilDB(ByVal UserID As Long)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 12/09/2012
+'Last Modification: -
+'Expells user from royal and chaos council
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "UPDATE USER_FACTION SET " & _
+            "ROYAL_COUNCIL = '0', " & _
+            "CHAOS_COUNCIL = '0' " & _
+        "WHERE ID_USER ='" & CStr(UserID) & "' "
+        
+    Call ExecuteSql(Sql)
+    
+End Sub
+
+

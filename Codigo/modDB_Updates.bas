@@ -342,7 +342,8 @@ Private Sub CreateInitialTables()
             "ID_EVENT INT(10) AUTO_INCREMENT, " & _
             "EVENT_DATE DATE, " & _
             "EVENT_TIME VARCHAR(20), " & _
-            "DESCRIP VARCHAR(100), PRIMARY KEY(ID_EVENT) " & _
+            "DESCRIP VARCHAR(100), " & _
+            "PRIMARY KEY(ID_EVENT) " & _
         ")" & _
         "ENGINE=InnoDB "
         
@@ -357,7 +358,23 @@ Private Sub CreateInitialTables()
             "USER_NAME VARCHAR(20), " & _
             "USER_INDEX INT(5), " & _
             "DESCRIP VARCHAR(50), " & _
-            "IP VARCHAR(15), PRIMARY KEY(ID_EVENT) " & _
+            "IP VARCHAR(15), " & _
+            "PRIMARY KEY(ID_EVENT) " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: USER_PUNISHMENT
+    Sql = _
+        "CREATE TABLE USER_PUNISHMENT (" & _
+            "ID_PUNISHMENT INT(10) AUTO_INCREMENT, " & _
+            "ID_USER INT(10), " & _
+            "EVENT_DATE DATE, " & _
+            "EVENT_TIME VARCHAR(20), " & _
+            "PUNISHER_NAME VARCHAR(20), " & _
+            "DESCRIP VARCHAR(100), " & _
+            "PRIMARY KEY(ID_PUNISHMENT) " & _
         ")" & _
         "ENGINE=InnoDB "
         

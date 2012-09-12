@@ -2310,64 +2310,26 @@ Sub CargarNpcBackUp(ByVal NpcIndex As Integer, ByVal NpcNumber As Integer)
 
 End Sub
 
-
-Sub LogBan(ByVal BannedIndex As Integer, ByVal UserIndex As Integer, ByVal Motivo As String)
+Public Sub LogBan(ByRef BannedName As String, ByRef Baneador As String, ByRef Motivo As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
-
-    Call WriteVar(App.Path & "\logs\" & "BanDetail.log", UserList(BannedIndex).Name, "BannedBy", UserList(UserIndex).Name)
-    Call WriteVar(App.Path & "\logs\" & "BanDetail.log", UserList(BannedIndex).Name, "Reason", Motivo)
     
-    'Log interno del servidor, lo usa para hacer un UNBAN general de toda la gente banned
-    Dim mifile As Integer
-    mifile = FreeFile
-    Open App.Path & "\logs\GenteBanned.log" For Append Shared As #mifile
-    Print #mifile, UserList(BannedIndex).Name
-    Close #mifile
-
-End Sub
-
-
-Sub LogBanFromName(ByVal BannedName As String, ByVal UserIndex As Integer, ByVal Motivo As String)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    Call WriteVar(App.Path & "\logs\" & "BanDetail.dat", BannedName, "BannedBy", UserList(UserIndex).Name)
-    Call WriteVar(App.Path & "\logs\" & "BanDetail.dat", BannedName, "Reason", Motivo)
-    
-    'Log interno del servidor, lo usa para hacer un UNBAN general de toda la gente banned
-    Dim mifile As Integer
-    mifile = FreeFile
-    Open App.Path & "\logs\GenteBanned.log" For Append Shared As #mifile
-    Print #mifile, BannedName
-    Close #mifile
-
-End Sub
-
-
-Sub Ban(ByVal BannedName As String, ByVal Baneador As String, ByVal Motivo As String)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
+    'FALTA_DB:
     Call WriteVar(App.Path & "\logs\" & "BanDetail.dat", BannedName, "BannedBy", Baneador)
     Call WriteVar(App.Path & "\logs\" & "BanDetail.dat", BannedName, "Reason", Motivo)
     
     
     'Log interno del servidor, lo usa para hacer un UNBAN general de toda la gente banned
+#If USE_DB <> 1 Then
     Dim mifile As Integer
     mifile = FreeFile
     Open App.Path & "\logs\GenteBanned.log" For Append Shared As #mifile
     Print #mifile, BannedName
     Close #mifile
+#End If
 
 End Sub
 

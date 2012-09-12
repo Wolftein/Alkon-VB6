@@ -250,7 +250,8 @@ With UserList(UserIndex)
     
     '¿Existe el personaje?
 #If USE_DB = 1 Then
-    If GetCharInfo(Name, "", False) Then
+    Dim UserID As Long
+    If GetCharInfo(Name, UserID, "", False) Then
 #Else
     If FileExist(CharPath & UCase$(Name) & ".chr", vbNormal) = True Then
 #End If
@@ -738,8 +739,9 @@ With UserList(UserIndex)
 #If USE_DB = 1 Then
         Dim PassDB As String
         Dim BannedDB As Boolean
+        Dim UserID As Long
         
-        If Not GetCharInfo(Name, PassDB, BannedDB) Then
+        If Not GetCharInfo(Name, UserID, PassDB, BannedDB) Then
 #Else
         If Not PersonajeExiste(Name) Then
 #End If

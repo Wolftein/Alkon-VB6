@@ -287,10 +287,15 @@ Public Function UnBan(ByVal Name As String) As Boolean
 '
 '***************************************************
 
-'FALTA_DB:
+
     'Unban the character
+#If USE_DB = 1 Then
+    Call UpdateCharInfo("BANNED", Name, "0")
+#Else
     Call WriteVar(App.Path & "\charfile\" & Name & ".chr", "FLAGS", "Ban", "0")
-    
+#End If
+
+    'FALTA_DB:
     'Remove it from the banned people database
     Call WriteVar(App.Path & "\logs\" & "BanDetail.dat", Name, "BannedBy", "NOBODY")
     Call WriteVar(App.Path & "\logs\" & "BanDetail.dat", Name, "Reason", "NO REASON")
@@ -518,27 +523,42 @@ Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As Stri
     With UserList(bannerUserIndex)
         If tUser <= 0 Then
             Call WriteConsoleMsg(bannerUserIndex, "El usuario no está online.", FontTypeNames.FONTTYPE_TALK)
+
+#If USE_DB = 1 Then
+            Dim UserID As Long
+            Dim bUserBanned As Boolean
             
+            Call GetCharInfo(UserName, UserID, "", bUserBanned)
+            If UserID <> 0 Then
+#Else
             If FileExist(CharPath & UserName & ".chr", vbNormal) Then
+#End If
                 UserPriv = UserDarPrivilegioLevel(UserName)
                 
                 If (UserPriv And rank) > (.flags.Privilegios And rank) Then
                     Call WriteConsoleMsg(bannerUserIndex, "No puedes banear a al alguien de mayor jerarquía.", FontTypeNames.FONTTYPE_INFO)
                 Else
+#If USE_DB = 1 Then
+                    If bUserBanned Then
+#Else
                     If GetVar(CharPath & UserName & ".chr", "FLAGS", "Ban") <> "0" Then
+#End If
                         Call WriteConsoleMsg(bannerUserIndex, "El personaje ya se encuentra baneado.", FontTypeNames.FONTTYPE_INFO)
                     Else
-                        Call LogBanFromName(UserName, bannerUserIndex, Reason)
+                        Call LogBan(UserName, UserList(bannerUserIndex).Name, Reason)
                         Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg("Servidor> " & .Name & " ha baneado a " & UserName & ".", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
                         
+#If USE_DB = 1 Then
+                        Call UpdateCharInfo("BANNED", UserName, "1")
+                        Call AddPunishmentDB(UserID, .Name, "BAN POR " & LCase$(Reason))
+#Else
                         'ponemos el flag de ban a 1
-                        'FALTA_DB:
                         Call WriteVar(CharPath & UserName & ".chr", "FLAGS", "Ban", "1")
                         'ponemos la pena
                         cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                         Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
                         Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": BAN POR " & LCase$(Reason) & " " & Date & " " & Time)
-                        
+#End If
                         If (UserPriv And rank) = (.flags.Privilegios And rank) Then
                             .flags.Ban = 1
                             Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & " banned by the server por bannear un Administrador.", FontTypeNames.FONTTYPE_FIGHT))
@@ -556,9 +576,9 @@ Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As Stri
                 Call WriteConsoleMsg(bannerUserIndex, "No puedes banear a al alguien de mayor jerarquía.", FontTypeNames.FONTTYPE_INFO)
             Else
             
-                Call LogBan(tUser, bannerUserIndex, Reason)
+                Call LogBan(UserList(tUser).Name, UserList(bannerUserIndex).Name, Reason)
                 Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg("Servidor> " & .Name & " ha baneado a " & UserList(tUser).Name & ".", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
-                
+
                 'Ponemos el flag de ban a 1
                 UserList(tUser).flags.Ban = 1
                 
@@ -570,14 +590,18 @@ Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As Stri
                 
                 Call LogGM(.Name, "BAN a " & UserName)
                 
+                
+#If USE_DB = 1 Then
+                ' El ban=1 se actualiza con el update de user_info al cerrar
+                Call AddPunishmentDB(UserList(tUser).ID, .Name, "BAN POR " & LCase$(Reason))
+#Else
                 'ponemos el flag de ban a 1
-                'FALTA_DB:
                 Call WriteVar(CharPath & UserName & ".chr", "FLAGS", "Ban", "1")
                 'ponemos la pena
                 cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                 Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
                 Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": BAN POR " & LCase$(Reason) & " " & Date & " " & Time)
-                
+#End If
                 Call CloseSocket(tUser)
             End If
         End If
