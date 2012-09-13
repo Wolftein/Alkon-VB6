@@ -1133,7 +1133,7 @@ With UserList(UserIndex)
         
         .UsuariosMatados = CLng(UserFile.GetValue("MUERTES", "UserMuertes"))
         .NPCsMuertos = CInt(UserFile.GetValue("MUERTES", "NpcsMuertes"))
-        .PlayerPoints = CLng(UserFile.GetValue("STATS", "PlayerPoints"))
+        .PlayerPoints = CLng(Val(UserFile.GetValue("STATS", "PlayerPoints")))
     End With
     
     With .flags
