@@ -590,6 +590,8 @@ Sub GetObj(ByVal UserIndex As Integer)
                     End If
                 End If
             End If
+        Else
+            Call WriteConsoleMsg(UserIndex, "No hay nada aquí.", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
 
@@ -692,9 +694,9 @@ On Error GoTo ErrHandler
                     Call DarCuerpoDesnudo(UserIndex, .flags.Mimetizado = 1)
 
                     If .flags.Mimetizado = 0 Then
-	                    With .Char
-	                        Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
-	                    End With
+                            With .Char
+                                Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
+                            End With
                     End If
                 End If
                  
