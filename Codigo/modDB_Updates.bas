@@ -38,8 +38,6 @@ Public Sub CheckDbUpdates()
     If LastUpdateCode > UpdateCode Then
         Call UpdateDBCode("UPDATE_CODE", LastUpdateCode)
     End If
-
-    Exit Sub
 End Sub
 
 Private Function ApplyUpdate(ByVal NumUpdate As Integer) As Integer

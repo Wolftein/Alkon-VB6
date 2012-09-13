@@ -6918,6 +6918,13 @@ On Error GoTo ErrHandler
             If (EsAdmin(Name) Or EsDios(Name) Or EsSemiDios(Name) Or EsConsejero(Name) Or EsRolesMaster(Name)) And (UserList(UserIndex).flags.Privilegios And PlayerType.User) Then
                 Call WriteConsoleMsg(UserIndex, "No puedes ver las penas de los administradores.", FontTypeNames.FONTTYPE_INFO)
             Else
+#If USE_DB = 1 Then
+                Dim UserID As Long
+                UserID = GetUserID(Name)
+                
+                If UserID <> 0 Then
+                    Call SendUserPunishments(UserIndex, UserID)
+#Else
                 If FileExist(CharPath & Name & ".chr", vbNormal) Then
                     Count = Val(GetVar(CharPath & Name & ".chr", "PENAS", "Cant"))
                     If Count = 0 Then
@@ -6928,6 +6935,7 @@ On Error GoTo ErrHandler
                             Count = Count - 1
                         Wend
                     End If
+#End If
                 Else
                     Call WriteConsoleMsg(UserIndex, "Personaje """ & Name & """ inexistente.", FontTypeNames.FONTTYPE_INFO)
                 End If
@@ -12829,6 +12837,27 @@ On Error GoTo ErrHandler
             If LenB(UserName) = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Utilice /borrarpena Nick@NumeroDePena@NuevaPena", FontTypeNames.FONTTYPE_INFO)
             Else
+            
+#If USE_DB = 1 Then
+                Dim UserID As Long
+                UserID = GetUserID(UserName)
+                
+                If UserID <> 0 Then
+                    
+                    Dim PunishmentID As Long
+                    Dim PunishmentDescrip As String
+                    PunishmentID = GetUserPunishmentDB(UserID, punishment, PunishmentDescrip)
+                    
+                    If PunishmentID <> 0 Then
+                        Call LogGM(.Name, " borro la pena: " & punishment & "-" & _
+                            PunishmentDescrip & " de " & UserName & " y la cambió por: " & NewText)
+                      
+                        Call UpdateUserPunishmentDB(UserID, PunishmentID, NewText)
+                    Else
+                        Call WriteConsoleMsg(UserIndex, "El usuario no posee esa pena.", FontTypeNames.FONTTYPE_INFO)
+                    End If
+#Else
+
                 If (InStrB(UserName, "\") <> 0) Then
                         UserName = Replace(UserName, "\", "")
                 End If
@@ -12836,14 +12865,13 @@ On Error GoTo ErrHandler
                         UserName = Replace(UserName, "/", "")
                 End If
                 
-                'FALTA_DB:
                 If FileExist(CharPath & UserName & ".chr", vbNormal) Then
                     Call LogGM(.Name, " borro la pena: " & punishment & "-" & _
                       GetVar(CharPath & UserName & ".chr", "PENAS", "P" & punishment) _
                       & " de " & UserName & " y la cambió por: " & NewText)
                     
                     Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & punishment, LCase$(.Name) & ": <" & NewText & "> " & Date & " " & Time)
-                    
+#End If
                     Call WriteConsoleMsg(UserIndex, "Pena modificada.", FontTypeNames.FONTTYPE_INFO)
                 End If
             End If
@@ -14082,20 +14110,38 @@ On Error GoTo ErrHandler
                 If changeNameUI > 0 Then
                     Call WriteConsoleMsg(UserIndex, "El Pj está online, debe salir para hacer el cambio.", FontTypeNames.FONTTYPE_WARNING)
                 Else
+#If USE_DB = 1 Then
+                    Dim UserID As Long
+                    UserID = GetUserID(UserName)
+                    
+                    If UserID = 0 Then
+#Else
+
                     If Not FileExist(CharPath & UserName & ".chr") Then
+#End If
                         Call WriteConsoleMsg(UserIndex, "El pj " & UserName & " es inexistente.", FontTypeNames.FONTTYPE_INFO)
                     Else
+#If USE_DB = 1 Then
+                        GuildIndex = CInt(Val(GetCharData("USER_INFO", "GUILD_INDEX", UserID)))
+#Else
                         GuildIndex = Val(GetVar(CharPath & UserName & ".chr", "GUILD", "GUILDINDEX"))
+#End If
                         
                         If GuildIndex > 0 Then
                             Call WriteConsoleMsg(UserIndex, "El pj " & UserName & " pertenece a un clan, debe salir del mismo con /salirclan para ser transferido.", FontTypeNames.FONTTYPE_INFO)
                         Else
+                        
+#If USE_DB = 1 Then
+                            Dim TempID As Long
+                            TempID = GetUserID(newName)
+                            
+                            If TempID = 0 Then
+                                Call UpdateUserNameDB(UserID, newName, 1)
+                                Call AddPunishmentDB(UserID, LCase$(.Name), "BAN POR Cambio de nick a " & UCase$(newName))
+#Else
                             If Not FileExist(CharPath & newName & ".chr") Then
                                 Call FileCopy(CharPath & UserName & ".chr", CharPath & UCase$(newName) & ".chr")
                                 
-                                Call WriteConsoleMsg(UserIndex, "Transferencia exitosa.", FontTypeNames.FONTTYPE_INFO)
-                                
-                                'FALTA_DB:
                                 Call WriteVar(CharPath & UserName & ".chr", "FLAGS", "Ban", "1")
                                 
                                 Dim cantPenas As Byte
@@ -14105,7 +14151,8 @@ On Error GoTo ErrHandler
                                 Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", CStr(cantPenas + 1))
                                 
                                 Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & CStr(cantPenas + 1), LCase$(.Name) & ": BAN POR Cambio de nick a " & UCase$(newName) & " " & Date & " " & Time)
-                                
+#End If
+                                Call WriteConsoleMsg(UserIndex, "Transferencia exitosa.", FontTypeNames.FONTTYPE_INFO)
                                 Call LogGM(.Name, "Ha cambiado de nombre al usuario " & UserName & ". Ahora se llama " & newName)
                             Else
                                 Call WriteConsoleMsg(UserIndex, "El nick solicitado ya existe.", FontTypeNames.FONTTYPE_INFO)

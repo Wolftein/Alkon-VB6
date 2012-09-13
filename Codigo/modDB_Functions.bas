@@ -801,7 +801,7 @@ Public Function GetUserID(ByRef sUserName As String) As Long
             "ID_USER " & _
         "FROM " & _
             "USER_INFO " & _
-        "WHERE UPPER(NAME) ='" & UCase$(sUserName) & "' "
+        "WHERE UPPER(NAME) ='" & UCase$(Left$(sUserName, 20)) & "' "
         
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
@@ -847,9 +847,9 @@ Public Function GetCharData(ByRef sTable As String, ByRef sField As String, _
     Dim Sql As String
     Sql = _
         "SELECT " & _
-            sField & _
+            sField & " " & _
         "FROM " & _
-            sTable & _
+            sTable & " " & _
         "WHERE ID_USER ='" & CStr(UserID) & "' "
         
     Dim Rs As Recordset
@@ -966,4 +966,125 @@ Public Sub ExpellFromCouncilDB(ByVal UserID As Long)
     
 End Sub
 
+Public Sub SendUserPunishments(ByVal UserIndex As Integer, ByVal UserID As Long)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 12/09/2012
+'Last Modification: -
+'Sends user punishments list
+'***************************************************
 
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "PUNISHER_NAME, " & _
+            "EVENT_DATE, " & _
+            "EVENT_TIME, " & _
+            "DESCRIP " & _
+        "FROM " & _
+            "USER_PUNISHMENT " & _
+        "WHERE " & _
+            "ID_USER = '" & CStr(UserID) & "' " & _
+        "ORDER BY " & _
+            "ID_PUNISHMENT "
+        
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    Dim NumPunishment As Integer
+    With Rs
+        While Not .EOF
+            
+            NumPunishment = NumPunishment + 1
+            Call WriteConsoleMsg(UserIndex, _
+                NumPunishment & " - " & CStr(.Fields("PUNISHER_NAME")) & ": " & _
+                CStr(.Fields("DESCRIP")) & " " & _
+                Format(.Fields("EVENT_DATE"), "dd/mm/yyyy") & " " & _
+                CStr(.Fields("EVENT_TIME")), FontTypeNames.FONTTYPE_INFO)
+        
+            .MoveNext
+        Wend
+    End With
+    
+    If NumPunishment = 0 Then
+        Call WriteConsoleMsg(UserIndex, "Sin prontuario..", FontTypeNames.FONTTYPE_INFO)
+    End If
+End Sub
+
+Public Function GetUserPunishmentDB(ByVal UserID As Long, ByVal PunishmentIndex As Byte, ByRef PunishmentDescrip As String) As Long
+'***************************************************
+'Author: ZaMa
+'Creation Date: 12/09/2012
+'Last Modification: -
+'Returns user punishment ID and descrip
+'***************************************************
+    
+    ' Invalid Index
+    If PunishmentIndex <= 0 Then Exit Function
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "ID_PUNISHMENT, " & _
+            "DESCRIP " & _
+        "FROM " & _
+            "USER_PUNISHMENT " & _
+        "WHERE " & _
+            "ID_USER ='" & CStr(UserID) & "' " & _
+        "ORDER BY " & _
+            "ID_PUNISHMENT " & _
+        "LIMIT 1 " & _
+        "OFFSET " & CStr(PunishmentIndex - 1)
+        
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    If Not Rs.EOF Then
+        PunishmentDescrip = CStr(Rs.Fields("DESCRIP"))
+        GetUserPunishmentDB = CLng(Rs.Fields("ID_PUNISHMENT"))
+    End If
+    
+End Function
+
+Public Sub UpdateUserPunishmentDB(ByVal UserID As Long, ByVal PunishmentID As Long, ByRef NewPunishmentDescrip As String)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 12/09/2012
+'Last Modification: -
+'Updates user punishment index descrip.
+'***************************************************
+
+    Dim Sql As String
+    Sql = _
+        "UPDATE " & _
+            "USER_PUNISHMENT " & _
+        "SET " & _
+            "DESCRIP ='" & Left$(NewPunishmentDescrip, 100) & "' " & _
+        "WHERE " & _
+            "ID_USER ='" & CStr(UserID) & "' " & _
+            "AND ID_PUNISHMENT ='" & CStr(PunishmentID) & "' "
+
+    Call ExecuteSql(Sql)
+End Sub
+
+Public Sub UpdateUserNameDB(ByVal UserID As Long, ByRef newName As String, ByVal BanFlag As Byte)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 12/09/2012
+'Last Modification: -
+'Updates user's name set ban flag.
+'***************************************************
+
+    Dim Sql As String
+    Sql = _
+        "UPDATE " & _
+            "USER_INFO " & _
+        "SET " & _
+            "NAME ='" & Left$(newName, 20) & "', " & _
+            "BANNED ='" & CStr(BanFlag) & "' " & _
+        "WHERE " & _
+            "ID_USER ='" & CStr(UserID) & "' "
+
+    Call ExecuteSql(Sql)
+
+End Sub
