@@ -1865,12 +1865,22 @@ Public Sub ExpellFactionaryMembers(ByVal GuildIndex As Integer, ByVal ExpellArmi
                 ' Offline
                 Else
                     ' Expell him from faction. Doen't count as a renlist.
-                    'FALTA_DB:
+#If USE_DB = 1 Then
+                    Dim UserID As Long
+                    UserID = GetUserID(MemberName)
+                    
+                    If UserID <> 0 Then
+                        Call ExpellUserFromFactionDB(UserID, _
+                            CStr(IIf(ExpellArmies, "ARMY", "CHAOS")), "GuildLeader", _
+                            "IF(NUM_SIGNS>0, NUM_SIGNS-1, '0')")
+#Else
+
                     If FileExist(CharPath & MemberName & ".chr") Then
                         Call WriteVar(CharPath & MemberName & ".chr", "FACCIONES", FactionKey, 0)
                         Reenlistadas = Val(GetVar(CharPath & MemberName & ".chr", "FACCIONES", "Reenlistadas"))
                         Call WriteVar(CharPath & MemberName & ".chr", "FACCIONES", "Reenlistadas", _
                                 IIf(Reenlistadas > 1, Reenlistadas - 1, Reenlistadas))
+#End If
                     End If
                 End If
                 

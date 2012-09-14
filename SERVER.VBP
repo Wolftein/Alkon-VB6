@@ -92,7 +92,7 @@ ServerSupportFiles=0
 VersionCompanyName="M"
 VersionLegalCopyright="Argentum Online is copyright of Pablo Ignacio Marquez"
 VersionProductName="Argentum Server"
-CondComp="UsarQueSocket = 1 : ConUpTime = 1 : USE_DB = 1 : SOLO_COMPILAR = 0"
+CondComp="UsarQueSocket = 1 : ConUpTime = 1 : USE_DB = 1 : SOLO_COMPILAR = 1"
 CompilationType=0
 OptimizationType=0
 FavorPentiumPro(tm)=0

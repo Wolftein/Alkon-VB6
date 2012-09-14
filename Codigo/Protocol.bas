@@ -12632,14 +12632,21 @@ On Error GoTo ErrHandler
                 Call RefreshCharStatus(tUser, True)
                 Call FlushBuffer(tUser)
             Else
+#If USE_DB = 1 Then
+                Dim UserID As Long
+                UserID = GetUserID(UserName)
+                
+                If UserID <> 0 Then
+                    Call ExpellUserFromFactionDB(UserID, "CHAOS", .Name, "200")
+#Else
                 If FileExist(CharPath & UserName & ".chr") Then
-                'FALTA_DB:
                     Call WriteVar(CharPath & UserName & ".chr", "FACCIONES", "EjercitoCaos", 0)
                     Call WriteVar(CharPath & UserName & ".chr", "FACCIONES", "Reenlistadas", 200)
                     Call WriteVar(CharPath & UserName & ".chr", "FACCIONES", "Extra", "Expulsado por " & .Name)
+#End If
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas del caos y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Else
-                    Call WriteConsoleMsg(UserIndex, UserName & ".chr inexistente.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, UserName & " inexistente.", FontTypeNames.FONTTYPE_INFO)
                 End If
             End If
         End If
@@ -12712,11 +12719,19 @@ On Error GoTo ErrHandler
                 Call RefreshCharStatus(tUser, True)
                 Call FlushBuffer(tUser)
             Else
+#If USE_DB = 1 Then
+                Dim UserID As Long
+                UserID = GetUserID(UserName)
+                
+                If UserID <> 0 Then
+                    Call ExpellUserFromFactionDB(UserID, "ARMY", .Name, "200")
+#Else
+
                 If FileExist(CharPath & UserName & ".chr") Then
-                'FALTA_DB:
                     Call WriteVar(CharPath & UserName & ".chr", "FACCIONES", "EjercitoReal", 0)
                     Call WriteVar(CharPath & UserName & ".chr", "FACCIONES", "Reenlistadas", 200)
                     Call WriteVar(CharPath & UserName & ".chr", "FACCIONES", "Extra", "Expulsado por " & .Name)
+#End If
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas reales y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
                 Else
                     Call WriteConsoleMsg(UserIndex, UserName & ".chr inexistente.", FontTypeNames.FONTTYPE_INFO)
@@ -20081,7 +20096,7 @@ On Error GoTo ErrHandler
                         Call EnviarMensaje(UserIndex, MpIndex, Leer.GetValue("MENSAJES", "MSJ" & MpIndex), _
                             Val(Leer.GetValue("MENSAJES", "MSJ" & MpIndex & "_NUEVO")) = 1)
                     Else
-                    
+                        'FALTA_DB:
                         Dim UltimoMensaje As Integer
                         UltimoMensaje = Val(Leer.GetValue("MENSAJES", "UltimoMensaje"))
                         

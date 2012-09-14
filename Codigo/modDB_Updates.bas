@@ -48,9 +48,28 @@ Private Function ApplyUpdate(ByVal NumUpdate As Integer) As Integer
 'Applies several db updates
 '***************************************************
 On Error GoTo ErrHandler
-
+    
+    Dim Sql As String
+    
     Select Case NumUpdate
         
+        Case 1
+            
+            ' TABLE: USER_MESSAGES
+            Sql = _
+                "CREATE TABLE USER_MESSAGES (" & _
+                    "ID_USER INT(10), " & _
+                    "INDEX TINYINT, " & _
+                    "MESSAGE VARCHAR(100), " & _
+                    "UNREAD TINYINT " & _
+                ")" & _
+                "ENGINE=InnoDB "
+                
+            Call ExecuteSql(Sql)
+            
+            ' Next update
+            ApplyUpdate = ApplyUpdate(NumUpdate + 1)
+            
         ' Default config
         Case 0
             CreateInitialTables
@@ -236,7 +255,8 @@ Private Sub CreateInitialTables()
             "SIGNING_KILLED MEDIUMINT, " & _
             "NEXT_REWARD INT, " & _
             "ROYAL_COUNCIL TINYINT, " & _
-            "CHAOS_COUNCIL TINYINT " & _
+            "CHAOS_COUNCIL TINYINT, " & _
+            "EXPELLER VARCHAR(20) " & _
         ")" & _
         "ENGINE=InnoDB "
         
@@ -377,4 +397,17 @@ Private Sub CreateInitialTables()
         "ENGINE=InnoDB "
         
     Call ExecuteSql(Sql)
+    
+    ' TABLE: USER_MESSAGES
+    Sql = _
+        "CREATE TABLE USER_MESSAGES (" & _
+            "ID_USER INT(10), " & _
+            "INDEX TINYINT, " & _
+            "MESSAGE VARCHAR(100), " & _
+            "UNREAD TINYINT " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
 End Sub

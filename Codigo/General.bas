@@ -726,6 +726,8 @@ Public Sub LogError(desc As String)
 
 On Error GoTo ErrHandler
 
+'FALTA_DB:
+
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\errores.log" For Append Shared As #nfile

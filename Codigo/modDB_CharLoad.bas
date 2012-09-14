@@ -20,7 +20,7 @@ Option Explicit
 Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRef UserID As Long)
 '***************************************************
 'Author: ZaMa
-'Last Modification: 25/10/2012
+'Last Modification: 25/08/2012
 'Loads general char info from DB
 '***************************************************
     Dim Sql As String
@@ -353,7 +353,7 @@ End Sub
 Private Sub LoadUserInventoryDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
-'Last Modification: 25/10/2012
+'Last Modification: 25/08/2012
 'Loads user inventory info from DB
 '***************************************************
     
@@ -391,7 +391,7 @@ End Sub
 Public Sub LoadUserBankDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
-'Last Modification: 25/10/2012
+'Last Modification: 25/08/2012
 'Loads user bank inventory info from DB
 '***************************************************
     
@@ -427,7 +427,7 @@ End Sub
 Public Sub LoadUserSpellsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
-'Last Modification: 25/10/2012
+'Last Modification: 25/08/2012
 'Loads user spells info from DB
 '***************************************************
     
@@ -459,7 +459,7 @@ End Sub
 Public Sub LoadUserSkillsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
-'Last Modification: 25/10/2012
+'Last Modification: 25/08/2012
 'Loads user skills info from DB
 '***************************************************
     
@@ -496,7 +496,7 @@ End Sub
 Public Sub LoadUserPetsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
-'Last Modification: 25/10/2012
+'Last Modification: 25/08/2012
 'Loads user pets info from DB
 '***************************************************
     
@@ -525,6 +525,43 @@ Public Sub LoadUserPetsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
             .MascotasIndex(Slot) = CInt(Rs.Fields("NPC_INDEX"))
             .MascotasType(Slot) = CInt(Rs.Fields("NPC_TYPE"))
             .MascotasLife(Slot) = CInt(Rs.Fields("NPC_LIFE"))
+            
+            Rs.MoveNext
+        Wend
+    End With
+End Sub
+
+Public Sub LoadUserMessagesDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 12/09/2012
+'Loads user private messages from DB
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "INDEX, " & _
+            "MESSAGE, " & _
+            "UNREAD " & _
+        "FROM " & _
+            "USER_MESSAGES " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' " & _
+        "ORDER BY INDEX "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    Dim Slot As Byte
+    
+    With UserList(UserIndex)
+        While Not Rs.EOF
+            
+            .UltimoMensaje = CByte(Rs.Fields("INDEX"))
+            With .Mensajes(.UltimoMensaje)
+                .Contenido = CStr(Rs.Fields("MESSAGE"))
+                .Contenido = (CByte(Rs.Fields("UNREAD")) = 1)
+            End With
             
             Rs.MoveNext
         Wend

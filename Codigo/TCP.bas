@@ -1164,7 +1164,7 @@ End Sub
 Private Sub LoadCharFromFile(ByVal UserIndex As Integer, ByRef Name As String)
 '***************************************************
 'Author: ZaMa
-'Last Modification: 25/10/2012
+'Last Modification: 25/08/2012
 'Loads char info from File (.chr)
 '***************************************************
     
@@ -1192,7 +1192,7 @@ End Sub
 Private Sub LoadCharFromDB(ByVal UserIndex As Integer, ByRef Name As String)
 '***************************************************
 'Author: ZaMa
-'Last Modification: 25/10/2012
+'Last Modification: 25/08/2012
 'Loads char info from DB
 '***************************************************
 
@@ -1203,12 +1203,10 @@ Private Sub LoadCharFromDB(ByVal UserIndex As Integer, ByRef Name As String)
     Call LoadUserSpellsDB(UserIndex, UserID)
     Call LoadUserSkillsDB(UserIndex, UserID)
     Call LoadUserPetsDB(UserIndex, UserID)
-
+    Call LoadUserMessagesDB(UserIndex, UserID)
+    
 'FALTA_DB: sacarlo desde db
 '    Call LoadQuestStatsDB(UserIndex, Leer)
-'
-'    'Cargamos los mensajes privados del usuario.
-'    Call CargarMensajesDB(UserIndex, Leer)
 
 End Sub
 

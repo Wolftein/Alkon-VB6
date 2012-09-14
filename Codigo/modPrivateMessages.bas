@@ -41,6 +41,7 @@ Dim LoopC As Long
     CharFile = CharPath & Destinatario & ".chr"
     UltimoMensaje = CByte(GetVar(CharFile, "MENSAJES", "UltimoMensaje"))
     Contenido = UCase$(Autor) & ": " & Mensaje & " (" & Now & ")"
+'FALTA_DB:
 
     If UltimoMensaje < MAX_PRIVATE_MESSAGES Then
         UltimoMensaje = UltimoMensaje + 1
@@ -106,11 +107,11 @@ Public Sub CargarMensajes(ByVal UserIndex As Integer, ByRef Manager As clsIniMan
 Dim LoopC As Long
 
     With UserList(UserIndex)
-        .UltimoMensaje = val(Manager.GetValue("MENSAJES", "UltimoMensaje"))
+        .UltimoMensaje = Val(Manager.GetValue("MENSAJES", "UltimoMensaje"))
         
         For LoopC = 1 To MAX_PRIVATE_MESSAGES
             With .Mensajes(LoopC)
-                .Nuevo = val(Manager.GetValue("MENSAJES", "MSJ" & LoopC & "_NUEVO"))
+                .Nuevo = Val(Manager.GetValue("MENSAJES", "MSJ" & LoopC & "_NUEVO"))
                 .Contenido = CStr(Manager.GetValue("MENSAJES", "MSJ" & LoopC))
             End With
         Next LoopC

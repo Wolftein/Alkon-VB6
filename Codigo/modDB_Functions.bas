@@ -82,8 +82,10 @@ On Error GoTo ErrHandler
         ' Attributes
         Call SaveUserAttributesDB(UserIndex, NewChar)
         
-        'Guarda los mensajes privados del usuario.
-        'FALTA_DB: Call GuardarMensajes(UserIndex, Manager)
+        If Not NewChar Then
+            ' Private Messages
+            Call SaveUserPrivateMsjDB(UserIndex, .ID)
+        End If
         
         'Devuelve el head de muerto
         If .flags.Muerto = 1 Then .Char.Head = iCabezaMuerto
@@ -243,7 +245,8 @@ Private Sub SaveUserFactionsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByV
                     CStr(.MatadosIngreso) & "','" & _
                     CStr(.NextRecompensa) & "','" & _
                     CStr(IIf(UserList(UserIndex).flags.Privilegios And PlayerType.RoyalCouncil, "1", "0")) & "','" & _
-                    CStr(IIf(UserList(UserIndex).flags.Privilegios And PlayerType.ChaosCouncil, "1", "0")) & "' " & _
+                    CStr(IIf(UserList(UserIndex).flags.Privilegios And PlayerType.ChaosCouncil, "1", "0")) & "', " & _
+                    "'' " & _
                 ")"
         Else
             Sql = _
@@ -688,6 +691,50 @@ Private Sub SaveUserAttributesDB(ByVal UserIndex As Integer, ByVal NewChar As Bo
     End With
 End Sub
 
+Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 14/09/2012
+'Last Modification: -
+'Saves user private messaje into DB
+'***************************************************
+
+    With UserList(UserIndex)
+        
+        Dim Sql As String
+        
+        ' Delete previous
+        Sql = _
+            "DELETE FROM USER_MESSAGES " & _
+            "WHERE ID_USER = '" & CStr(UserID) & "' "
+            
+        Call ExecuteSql(Sql)
+        
+        ' Store actual
+        Dim Slot As Long
+        Dim CurrentSlot As Byte
+        For Slot = 1 To MAX_PRIVATE_MESSAGES
+            
+            With .Mensajes(Slot)
+                If LenB(.Contenido) <> 0 Then
+                    CurrentSlot = CurrentSlot + 1
+                    
+                    Sql = _
+                        "INSERT INTO USER_MESSAGES VALUES ('" & _
+                            CStr(UserID) & "','" & _
+                            CStr(CurrentSlot) & "','" & _
+                            CStr(.Contenido) & "','" & _
+                            CStr(IIf(.Nuevo, 1, 0)) & "' " & _
+                        ")"
+                    
+                    Call ExecuteSql(Sql)
+                
+                End If
+            End With
+        Next Slot
+    End With
+End Sub
+
 Public Sub SaveCriticEventDB(ByRef sEvent As String)
 '***************************************************
 'Author: ZaMa
@@ -1088,3 +1135,29 @@ Public Sub UpdateUserNameDB(ByVal UserID As Long, ByRef newName As String, ByVal
     Call ExecuteSql(Sql)
 
 End Sub
+
+Public Sub ExpellUserFromFactionDB(ByVal UserID As Long, ByRef FactionField As String, ByRef Expeller As String, _
+    ByRef sNumSigns As String)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 12/09/2012
+'Last Modification: -
+'Expells user from given faction.
+'***************************************************
+
+    Dim Sql As String
+    Sql = _
+        "UPDATE " & _
+            "USER_FACTION " & _
+        "SET " & _
+            FactionField & "= '0', " & _
+            "NUM_SIGNS = " & sNumSigns & ", " & _
+            "EXPELLER = " & Expeller & " " & _
+        "WHERE " & _
+            "ID_USER ='" & CStr(UserID) & "' "
+
+    Call ExecuteSql(Sql)
+
+End Sub
+
+
