@@ -41,7 +41,6 @@ Dim LoopC As Long
     CharFile = CharPath & Destinatario & ".chr"
     UltimoMensaje = CByte(GetVar(CharFile, "MENSAJES", "UltimoMensaje"))
     Contenido = UCase$(Autor) & ": " & Mensaje & " (" & Now & ")"
-'FALTA_DB:
 
     If UltimoMensaje < MAX_PRIVATE_MESSAGES Then
         UltimoMensaje = UltimoMensaje + 1
@@ -228,7 +227,11 @@ End Sub
 
 Public Sub EnviarMensaje(ByVal UserIndex As Integer, ByVal MpIndex As Byte, ByRef Mensaje As String, _
     ByVal bNuevo As Boolean)
-    
+'***************************************************
+'Author: Amraphen
+'Last Modification: 18/08/2011
+'Envía mensaje por consola.
+'***************************************************
     If LenB(Mensaje) Then
         If bNuevo Then
             Call WriteConsoleMsg(UserIndex, "MENSAJE " & MpIndex & "> (!) " & Mensaje, FontTypeNames.FONTTYPE_FIGHT)

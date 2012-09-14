@@ -704,11 +704,7 @@ Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal UserID As Lon
         Dim Sql As String
         
         ' Delete previous
-        Sql = _
-            "DELETE FROM USER_MESSAGES " & _
-            "WHERE ID_USER = '" & CStr(UserID) & "' "
-            
-        Call ExecuteSql(Sql)
+        Call DeleteUserPrivateMsjDB(UserID, 0)
         
         ' Store actual
         Dim Slot As Long
@@ -733,6 +729,42 @@ Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal UserID As Lon
             End With
         Next Slot
     End With
+End Sub
+
+Public Sub DeleteUserPrivateMsjDB(ByVal UserID As Long, ByVal MpIndex As Byte)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 14/09/2012
+'Last Modification: -
+'Deletes user private messaje from DB and reorder index.
+'***************************************************
+        
+    Dim Sql As String
+    
+    ' Delete previous
+    Sql = _
+        "DELETE FROM USER_MESSAGES " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
+    
+    If MpIndex <> 0 Then
+        Sql = Sql & _
+            "AND INDEX = '" & CStr(MpIndex) & "' "
+    End If
+    
+    Call ExecuteSql(Sql)
+    
+    ' Reorder (Not necesary if it's last one)
+    If MpIndex <> 0 And MpIndex <> MAX_PRIVATE_MESSAGES Then
+        Sql = _
+            "UPDATE " & _
+                "USER_MESSAGES " & _
+            "SET " & _
+                "INDEX = INDEX - 1 " & _
+            "WHERE ID_USER = '" & CStr(UserID) & "' " & _
+                "AND INDEX > '" & CStr(MpIndex) & "' "
+                
+        Call ExecuteSql(Sql)
+    End If
 End Sub
 
 Public Sub SaveCriticEventDB(ByRef sEvent As String)
@@ -1160,4 +1192,103 @@ Public Sub ExpellUserFromFactionDB(ByVal UserID As Long, ByRef FactionField As S
 
 End Sub
 
+Public Sub SendUserMessagesDB(ByVal UserIndex As Integer, ByVal UserID As Long, _
+    ByRef UserName As String, ByVal MpIndex As Byte)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 13/09/2012
+'Last Modification: -
+'Sends given user private messages
+'***************************************************
+    
+    ' Invalid Index
+    If MpIndex < 0 Or MpIndex > MAX_PRIVATE_MESSAGES Then Exit Sub
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "MESSAGE, " & _
+            "INDEX, " & _
+            "UNREAD " & _
+        "FROM " & _
+            "USER_MESSAGES " & _
+        "WHERE " & _
+            "ID_USER ='" & CStr(UserID) & "' "
+    
+    If MpIndex <> 0 Then
+        Sql = Sql & _
+            "AND INDEX = '" & CStr(MpIndex) & "' "
+    Else
+        Sql = Sql & _
+            "ORDER BY " & _
+                "INDEX "
+    End If
+        
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    Call WriteConsoleMsg(UserIndex, "Mensajes privados de " & UserName & ":", FontTypeNames.FONTTYPE_INFOBOLD)
+    
+    With Rs
+        
+        If .EOF Then
+            If MpIndex = 0 Then
+                Call WriteConsoleMsg(UserIndex, "El usuario " & UserName & " no tiene mensajes privados.", FontTypeNames.FONTTYPE_INFO)
+            Else
+                Call EnviarMensaje(UserIndex, MpIndex, "VACIO", False)
+            End If
+        Else
+            While Not Rs.EOF
+                Call EnviarMensaje(UserIndex, CByte(Rs.Fields("INDEX")), _
+                    CStr(Rs.Fields("MESSAGE")), CByte(Rs.Fields("UNREAD")) = 1)
+                    
+                .MoveNext
+            Wend
+        End If
+    End With
+End Sub
 
+Public Sub AddUserPrivateMsjDB(ByVal UserID As Long, ByRef Message As String)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 13/09/2012
+'Last Modification: -
+'Adds private messages to given user, If exceeds limit, deletes first one and reorders.
+'***************************************************
+    
+    ' Last index
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "MAX(INDEX) AS LAST_INDEX " & _
+        "FROM " & _
+            "USER_MESSAGES " & _
+        "WHERE ID_USER ='" & CStr(UserID) & "' "
+            
+            
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    Dim MpIndex As Byte
+    If Not Rs.EOF Then
+         MpIndex = CByte(Rs.Fields("LAST_INDEX"))
+    End If
+    
+    ' Delete the first
+    If MpIndex = MAX_PRIVATE_MESSAGES Then
+        Call DeleteUserPrivateMsjDB(UserID, 1)
+    Else
+        MpIndex = MpIndex + 1
+    End If
+    
+    Sql = _
+        "INSERT INTO USER_MESSAGES VALUES ('" & _
+            CStr(UserID) & "','" & _
+            CStr(MpIndex) & "','" & _
+            Left$(Message, 100) & "','" & _
+            "1' " & _
+        ")"
+        
+    Call ExecuteSql(Sql)
+    
+End Sub
