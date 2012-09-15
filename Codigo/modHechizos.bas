@@ -2432,7 +2432,7 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
             ElseIf UserList(TargetIndex).flags.Mimetizado = 2 Then
                 ' Except for druids..
                 If Not IsDruid Then
-                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios mimetizados de criaturas!", FontTypeNames.FONTTYPE_INFO
+                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios mimetizados de criaturas o árboles!", FontTypeNames.FONTTYPE_INFO
                     Exit Function
                 End If
             End If
@@ -2537,6 +2537,8 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
             .Char.CascoAnim = NingunCasco
             .Char.ShieldAnim = NingunEscudo
             .Char.WeaponAnim = NingunArma
+            
+            .flags.Mimetizado = 2
         End If
         
         Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
