@@ -948,7 +948,7 @@ With UserList(UserIndex)
                     Else
                         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
                     End If
-                ElseIf ObjData(.flags.TargetObj).OBJType = otArboles Then
+                ElseIf (ObjData(.flags.TargetObj).OBJType = otArboles) Or (ObjData(.flags.TargetObj).OBJType = otArbolElfico) Then
                     If Abs(Y - .Pos.Y) <= RANGO_VISION_Y Then
                         Call HandleHechizoObj(UserIndex, SpellIndex)
                     Else
@@ -1613,11 +1613,13 @@ Sub InfoHechizo(ByVal UserIndex As Integer)
     Dim SpellIndex As Integer
     Dim tUser As Integer
     Dim tNPC As Integer
+    Dim tObj As Integer
     
     With UserList(UserIndex)
         SpellIndex = .flags.Hechizo
         tUser = .flags.TargetUser
         tNPC = .flags.TargetNPC
+        tObj = .flags.TargetObjMap
         
         Call DecirPalabrasMagicas(Hechizos(SpellIndex).PalabrasMagicas, UserIndex)
         
@@ -1633,6 +1635,9 @@ Sub InfoHechizo(ByVal UserIndex As Integer)
         ElseIf tNPC > 0 Then
             Call SendData(SendTarget.ToNPCArea, tNPC, PrepareMessageCreateFX(Npclist(tNPC).Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).loops))
             Call SendData(SendTarget.ToNPCArea, tNPC, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, Npclist(tNPC).Pos.X, Npclist(tNPC).Pos.Y))
+        ElseIf tObj > 0 Then
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(UserList(UserIndex).Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).loops))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y))
         End If
         
         If tUser > 0 Then
@@ -1648,6 +1653,8 @@ Sub InfoHechizo(ByVal UserIndex As Integer)
             End If
         ElseIf tNPC > 0 Then
             Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).HechizeroMsg & " " & "la criatura.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+        ElseIf tObj > 0 Then
+            Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).HechizeroMsg & " " & "el árbol.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
     End With
 
@@ -2378,7 +2385,7 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
     
     ' If already mimetized can't do it again
     If UserList(UserIndex).flags.Mimetizado <> 0 Then
-        WriteConsoleMsg UserIndex, "¡Ya te encuentras mimetizado!", FontTypeNames.FONTTYPE_INFO
+        WriteConsoleMsg UserIndex, "¡Ya te encuentras mimetizado!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
         Exit Function
     End If
     
@@ -2465,7 +2472,7 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
                 Exit Function
                 
             ' Only with trees
-            ElseIf ObjData(TargetIndex).OBJType <> otArboles Then
+            ElseIf (ObjData(TargetIndex).OBJType <> otArboles) And (ObjData(TargetIndex).OBJType <> otArbolElfico) Then
                 WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con ese objeto!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                 Exit Function
             End If
@@ -2525,7 +2532,7 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
             
         ' Object
         Else
-            .Char.body = ObjData(TargetIndex).GrhIndex ' ¿
+            .Char.body = Not ObjData(TargetIndex).GrhIndex
             .Char.Head = 0
             .Char.CascoAnim = NingunCasco
             .Char.ShieldAnim = NingunEscudo
