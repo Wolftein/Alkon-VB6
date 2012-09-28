@@ -2415,24 +2415,25 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
                 If Not IsDruid Then
                     WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios muertos!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                     Exit Function
-                    
-                ' Both have to be either above water or ground.
-                ElseIf (UserList(UserIndex).flags.Navegando Xor UserList(TargetIndex).flags.Navegando) <> 0 Then
-                    
-                    If UserList(TargetIndex).flags.Navegando = 1 Then
-                        WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios muertos que navegan mientras no navegas!", FontTypeNames.FONTTYPE_INFO
-                    Else
-                        WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios muertos que no navegan mientras navegas!", FontTypeNames.FONTTYPE_INFO
-                    End If
-                    
-                    Exit Function
                 End If
+            End If
+                
+            ' Both have to be either above water or ground.
+            If (UserList(UserIndex).flags.Navegando Xor UserList(TargetIndex).flags.Navegando) <> 0 Then
+                
+                If UserList(TargetIndex).flags.Navegando = 1 Then
+                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios que navegan mientras no navegas!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
+                Else
+                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios que no navegan mientras navegas!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
+                End If
+                
+                Exit Function
                 
             ' Can't do it with npc-mimetized users
             ElseIf UserList(TargetIndex).flags.Mimetizado = 2 Then
                 ' Except for druids..
                 If Not IsDruid Then
-                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios mimetizados de criaturas o árboles!", FontTypeNames.FONTTYPE_INFO
+                    WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con usuarios mimetizados de criaturas o árboles!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                     Exit Function
                 End If
             End If
