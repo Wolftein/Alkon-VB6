@@ -1475,13 +1475,15 @@ Public Sub AddQuestTime(ByVal UserIndex As Integer, ByVal QuestIndex As Long)
     With UserList(UserIndex).QuestStats.Quests(QuestIndex)
     
         'Si la aceptó la quest o pasó de stage en la logueada actual cuenta desde ese momento
-        If .StageTime = 0 Or .QuestTime = 0 Then
-            TempDate = Now - .AceptedQuestTime
-        'Sino cuenta desde que logueó
-        Else
-            TempDate = Now - UserList(UserIndex).LogOnTime
+        If .QuestTimeLimit > 0 Or .StageTimeLimit > 0 Then
+            If .StageTime = 0 Or .QuestTime = 0 Then
+                TempDate = Now - .AceptedQuestTime
+            'Sino cuenta desde que logueó
+            Else
+                TempDate = Now - UserList(UserIndex).LogOnTime
+            End If
+            ElapsedTime = (Abs(Day(TempDate) - 30) * 24 * 3600) + Hour(TempDate) * 3600 + Minute(TempDate) * 60 + Second(TempDate)
         End If
-        ElapsedTime = (Abs(Day(TempDate) - 30) * 24 * 3600) + Hour(TempDate) * 3600 + Minute(TempDate) * 60 + Second(TempDate)
     
         ' Adds and check quest time
         .QuestTime = .QuestTime + ElapsedTime
@@ -1543,6 +1545,7 @@ Public Sub CheckStageProgress(ByVal UserIndex As Integer, ByVal QuestSlot As Byt
                 If QuestList(QuestIndex).NumStages >= CurrentStage Then
                     StageIndex = QuestList(QuestIndex).Stages(CurrentStage)
                     Call LoadStageInfo(UserIndex, QuestSlot, StageIndex)
+                    Call WriteChangeQuestSlotInfo(UserIndex, QuestSlot, QuestIndex, StageIndex)
                 ' Finalizo la quest
                 Else
                     Call FinishQuest(UserIndex, QuestSlot)

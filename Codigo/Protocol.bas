@@ -15410,7 +15410,7 @@ Public Sub HandleQuestAccept(ByVal UserIndex As Integer)
             Call LoadStageInfo(UserIndex, QuestSlot, StageIndex)
             
             ' Send client quest info
-            Call WriteChangeQuestSlotInfo(UserIndex, QuestSlot, QuestIndex, QuestList(QuestIndex).NumStages)
+            Call WriteChangeQuestSlotInfo(UserIndex, QuestSlot, QuestIndex, 1)
             Call WriteConsoleMsg(UserIndex, "Has aceptado la misión " & Chr$(34) & QuestList(QuestIndex).Nombre & Chr$(34) & ".", FontTypeNames.FONTTYPE_INFO)
         End With
         
