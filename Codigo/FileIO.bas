@@ -350,7 +350,7 @@ On Error GoTo ErrHandler
             .WAV = Val(Leer.GetValue("Hechizo" & Hechizo, "WAV"))
             .FXgrh = Val(Leer.GetValue("Hechizo" & Hechizo, "Fxgrh"))
             
-            .loops = Val(Leer.GetValue("Hechizo" & Hechizo, "Loops"))
+            .Loops = Val(Leer.GetValue("Hechizo" & Hechizo, "Loops"))
             
         '    .Resis = val(Leer.GetValue("Hechizo" & Hechizo, "Resis"))
             
@@ -573,7 +573,7 @@ On Error Resume Next
                 If .Graphic(2) Then ByFlags = ByFlags Or 2
                 If .Graphic(3) Then ByFlags = ByFlags Or 4
                 If .Graphic(4) Then ByFlags = ByFlags Or 8
-                If .trigger Then ByFlags = ByFlags Or 16
+                If .Trigger Then ByFlags = ByFlags Or 16
                 
                 Call MapWriter.putByte(ByFlags)
                 
@@ -584,8 +584,8 @@ On Error Resume Next
                         Call MapWriter.putInteger(.Graphic(LoopC))
                 Next LoopC
                 
-                If .trigger Then _
-                    Call MapWriter.putInteger(CInt(.trigger))
+                If .Trigger Then _
+                    Call MapWriter.putInteger(CInt(.Trigger))
                 
                 '.inf file
                 ByFlags = 0
@@ -832,6 +832,8 @@ On Error GoTo ErrHandler
     Dim Leer As clsIniManager
     Set Leer = New clsIniManager
     
+    Dim Counter As Long
+    
     Call Leer.Initialize(DatPath & "Obj.dat")
     
     'obtiene el numero de obj
@@ -861,8 +863,9 @@ On Error GoTo ErrHandler
             End If
             
             .OBJType = Val(Leer.GetValue("OBJ" & Object, "ObjType"))
-            
+
             .Newbie = Val(Leer.GetValue("OBJ" & Object, "Newbie"))
+            .Agarrable = Val(Leer.GetValue("OBJ" & Object, "Agarrable"))
             
             Select Case .OBJType
                 Case eOBJType.otArmadura
@@ -895,8 +898,8 @@ On Error GoTo ErrHandler
                     .WeaponAnim = Val(Leer.GetValue("OBJ" & Object, "Anim"))
                     .Apuñala = Val(Leer.GetValue("OBJ" & Object, "Apuñala"))
                     .Envenena = Val(Leer.GetValue("OBJ" & Object, "Envenena"))
-                    .MaxHIT = Val(Leer.GetValue("OBJ" & Object, "MaxHIT"))
-                    .MinHIT = Val(Leer.GetValue("OBJ" & Object, "MinHIT"))
+                    .MaxHit = Val(Leer.GetValue("OBJ" & Object, "MaxHIT"))
+                    .MinHit = Val(Leer.GetValue("OBJ" & Object, "MinHIT"))
                     .proyectil = Val(Leer.GetValue("OBJ" & Object, "Proyectil"))
                     .Municion = Val(Leer.GetValue("OBJ" & Object, "Municiones"))
                     .StaffPower = Val(Leer.GetValue("OBJ" & Object, "StaffPower"))
@@ -936,12 +939,12 @@ On Error GoTo ErrHandler
                 
                 Case eOBJType.otBarcos
                     .MinSkill = Val(Leer.GetValue("OBJ" & Object, "MinSkill"))
-                    .MaxHIT = Val(Leer.GetValue("OBJ" & Object, "MaxHIT"))
-                    .MinHIT = Val(Leer.GetValue("OBJ" & Object, "MinHIT"))
+                    .MaxHit = Val(Leer.GetValue("OBJ" & Object, "MaxHIT"))
+                    .MinHit = Val(Leer.GetValue("OBJ" & Object, "MinHIT"))
                 
                 Case eOBJType.otFlechas
-                    .MaxHIT = Val(Leer.GetValue("OBJ" & Object, "MaxHIT"))
-                    .MinHIT = Val(Leer.GetValue("OBJ" & Object, "MinHIT"))
+                    .MaxHit = Val(Leer.GetValue("OBJ" & Object, "MaxHIT"))
+                    .MinHit = Val(Leer.GetValue("OBJ" & Object, "MinHIT"))
                     .Envenena = Val(Leer.GetValue("OBJ" & Object, "Envenena"))
                     .Paraliza = Val(Leer.GetValue("OBJ" & Object, "Paraliza"))
                     
@@ -950,8 +953,8 @@ On Error GoTo ErrHandler
                     .LingP = Val(Leer.GetValue("OBJ" & Object, "LingP"))
                     .LingO = Val(Leer.GetValue("OBJ" & Object, "LingO"))
                     .SkHerreria = Val(Leer.GetValue("OBJ" & Object, "SkHerreria"))
-                    .MaxHIT = Val(Leer.GetValue("OBJ" & Object, "MaxHIT"))
-                    .MinHIT = Val(Leer.GetValue("OBJ" & Object, "MinHIT"))
+                    .MaxHit = Val(Leer.GetValue("OBJ" & Object, "MaxHIT"))
+                    .MinHit = Val(Leer.GetValue("OBJ" & Object, "MinHIT"))
                     
                 Case eOBJType.otTeleport
                     .Radio = Val(Leer.GetValue("OBJ" & Object, "Radio"))
@@ -968,6 +971,57 @@ On Error GoTo ErrHandler
                     
                 Case eOBJType.otFragua
                     .MenuIndex = eMenues.ieFragua
+                    
+                ' Triggers
+                Case eOBJType.otTrigger
+                    
+                    With .Trigger
+                        .Visible = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerVisible")))
+                        .Dissapears = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerDissapears")))
+                        .Animation = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerAnim")))
+                        .CanDetect = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerDetect")))
+                        .CanDisarm = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerDisarm")))
+                        .CanTake = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerCanTake")))
+                        .AffectNpc = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerAffectNpc")))
+                        .AffectUser = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerAffectUser")))
+                        
+                        .ActivationMessage = Leer.GetValue("OBJ" & Object, "TriggerMessage")
+                        
+                        .NumSpells = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerNumSpells")))
+                        
+                        If .NumSpells > 0 Then
+                            
+                            ReDim .Spells(1 To .NumSpells)
+                            
+                            For Counter = 1 To .NumSpells
+                                With .Spells(Counter)
+                                    .Index = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellIndex" & Counter)))
+    
+                                    .WAV = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellWav" & Counter)))
+                                    If .WAV = 0 Then .WAV = Hechizos(.Index).WAV
+                                    
+                                    .FXgrh = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellFx" & Counter)))
+                                    If .FXgrh = 0 Then .FXgrh = Hechizos(.Index).FXgrh
+                                    
+                                    .Loops = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellLoops" & Counter)))
+                                    If .Loops = 0 Then .Loops = Hechizos(.Index).Loops
+                                    
+                                    .Interval = CLng(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellInterval" & Counter)))
+                                    
+                                    .MinHit = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellMinHit" & Counter)))
+                                    If .MinHit = 0 Then .MinHit = Hechizos(.Index).MinHp
+                                    
+                                    .MaxHit = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellMaxHit" & Counter)))
+                                    If .MaxHit = 0 Then .MaxHit = Hechizos(.Index).MaxHp
+                                    
+                                    .InvokeNpcIndex = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellInvokeNpc" & Counter)))
+                                End With
+                            Next Counter
+                        End If
+                    End With
+                    
+                    ' Can't pick up
+                    .Agarrable = 1
             End Select
             
             ' Menues desplegables p/objeto
@@ -1021,7 +1075,6 @@ On Error GoTo ErrHandler
             .texto = Leer.GetValue("OBJ" & Object, "Texto")
             .GrhSecundario = Val(Leer.GetValue("OBJ" & Object, "VGrande"))
             
-            .Agarrable = Val(Leer.GetValue("OBJ" & Object, "Agarrable"))
             .ForoID = Leer.GetValue("OBJ" & Object, "ID")
             
             .Acuchilla = Val(Leer.GetValue("OBJ" & Object, "Acuchilla"))
@@ -1115,8 +1168,8 @@ With UserList(UserIndex)
         .MaxMAN = CInt(UserFile.GetValue("STATS", "MaxMAN"))
         .MinMAN = CInt(UserFile.GetValue("STATS", "MinMAN"))
         
-        .MaxHIT = CInt(UserFile.GetValue("STATS", "MaxHIT"))
-        .MinHIT = CInt(UserFile.GetValue("STATS", "MinHIT"))
+        .MaxHit = CInt(UserFile.GetValue("STATS", "MaxHIT"))
+        .MinHit = CInt(UserFile.GetValue("STATS", "MinHIT"))
         
         .MaxAGU = CByte(UserFile.GetValue("STATS", "MaxAGU"))
         .MinAGU = CByte(UserFile.GetValue("STATS", "MinAGU"))
@@ -1347,6 +1400,13 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
         Else
             .GuildIndex = 0
         End If
+        
+        ln = UserFile.GetValue("Guild", "ASPIRANTEA")
+        If IsNumeric(ln) Then
+            .AspiranteA = CInt(ln)
+        Else
+            .AspiranteA = 0
+        End If
     End With
 
 End Sub
@@ -1549,7 +1609,7 @@ On Error GoTo errh
                 If ByFlags And 8 Then .Graphic(4) = MapReader.getInteger
 
                 'Trigger used?
-                If ByFlags And 16 Then .trigger = MapReader.getInteger
+                If ByFlags And 16 Then .Trigger = MapReader.getInteger
 
                 '.inf file
                 ByFlags = InfReader.getByte
@@ -1755,11 +1815,11 @@ Sub LoadSini()
     IntervaloUserPuedeCastear = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloLanzaHechizo"))
     FrmInterv.txtIntervaloLanzaHechizo.Text = IntervaloUserPuedeCastear
     
-    frmMain.TIMER_AI.interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcAI"))
-    FrmInterv.txtAI.Text = frmMain.TIMER_AI.interval
+    frmMain.TIMER_AI.Interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcAI"))
+    FrmInterv.txtAI.Text = frmMain.TIMER_AI.Interval
     
-    frmMain.npcataca.interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcPuedeAtacar"))
-    FrmInterv.txtNPCPuedeAtacar.Text = frmMain.npcataca.interval
+    frmMain.npcataca.Interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcPuedeAtacar"))
+    FrmInterv.txtNPCPuedeAtacar.Text = frmMain.npcataca.Interval
     
     IntervaloUserPuedeTrabajar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloTrabajo"))
     FrmInterv.txtTrabajo.Text = IntervaloUserPuedeTrabajar
@@ -1772,8 +1832,8 @@ Sub LoadSini()
     IntervaloGolpeMagia = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloGolpeMagia"))
     IntervaloGolpeUsar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloGolpeUsar"))
     
-    frmMain.tLluvia.interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloPerdidaStaminaLluvia"))
-    FrmInterv.txtIntervaloPerdidaStaminaLluvia.Text = frmMain.tLluvia.interval
+    frmMain.tLluvia.Interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloPerdidaStaminaLluvia"))
+    FrmInterv.txtIntervaloPerdidaStaminaLluvia.Text = frmMain.tLluvia.Interval
     
     MinutosWs = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloWS"))
     If MinutosWs < 60 Then MinutosWs = 180
@@ -2029,8 +2089,8 @@ With UserList(UserIndex)
     Call Manager.ChangeValue("STATS", "MaxMAN", CStr(.Stats.MaxMAN))
     Call Manager.ChangeValue("STATS", "MinMAN", CStr(.Stats.MinMAN))
     
-    Call Manager.ChangeValue("STATS", "MaxHIT", CStr(.Stats.MaxHIT))
-    Call Manager.ChangeValue("STATS", "MinHIT", CStr(.Stats.MinHIT))
+    Call Manager.ChangeValue("STATS", "MaxHIT", CStr(.Stats.MaxHit))
+    Call Manager.ChangeValue("STATS", "MinHIT", CStr(.Stats.MinHit))
     
     Call Manager.ChangeValue("STATS", "MaxAGU", CStr(.Stats.MaxAGU))
     Call Manager.ChangeValue("STATS", "MinAGU", CStr(.Stats.MinAGU))
@@ -2203,9 +2263,9 @@ Sub BackUPnPc(ByVal NpcIndex As Integer, ByVal hFile As Integer)
         'Stats
         Print #hFile, "Alineacion=" & Val(.Stats.Alineacion)
         Print #hFile, "DEF=" & Val(.Stats.def)
-        Print #hFile, "MaxHit=" & Val(.Stats.MaxHIT)
+        Print #hFile, "MaxHit=" & Val(.Stats.MaxHit)
         Print #hFile, "MaxHp=" & Val(.Stats.MaxHp)
-        Print #hFile, "MinHit=" & Val(.Stats.MinHIT)
+        Print #hFile, "MinHit=" & Val(.Stats.MinHit)
         Print #hFile, "MinHp=" & Val(.Stats.MinHp)
         
         'Flags
@@ -2268,8 +2328,8 @@ Sub CargarNpcBackUp(ByVal NpcIndex As Integer, ByVal NpcNumber As Integer)
         
         .Stats.MaxHp = Val(GetVar(npcfile, "NPC" & NpcNumber, "MaxHP"))
         .Stats.MinHp = Val(GetVar(npcfile, "NPC" & NpcNumber, "MinHP"))
-        .Stats.MaxHIT = Val(GetVar(npcfile, "NPC" & NpcNumber, "MaxHIT"))
-        .Stats.MinHIT = Val(GetVar(npcfile, "NPC" & NpcNumber, "MinHIT"))
+        .Stats.MaxHit = Val(GetVar(npcfile, "NPC" & NpcNumber, "MaxHIT"))
+        .Stats.MinHit = Val(GetVar(npcfile, "NPC" & NpcNumber, "MinHIT"))
         .Stats.def = Val(GetVar(npcfile, "NPC" & NpcNumber, "DEF"))
         .Stats.Alineacion = Val(GetVar(npcfile, "NPC" & NpcNumber, "Alineacion"))
         
@@ -2317,13 +2377,17 @@ Public Sub LogBan(ByRef BannedName As String, ByRef Baneador As String, ByRef Mo
 '
 '***************************************************
     
-    'FALTA_DB:
+#If USE_DB = 1 Then
+    Dim UserID As Long
+    UserID = GetUserID(BannedName)
+    
+    If UserID <> 0 Then _
+        Call SaveUserBanDetailDB(UserID, Baneador, Motivo)
+#Else
     Call WriteVar(App.Path & "\logs\" & "BanDetail.dat", BannedName, "BannedBy", Baneador)
     Call WriteVar(App.Path & "\logs\" & "BanDetail.dat", BannedName, "Reason", Motivo)
     
-    
     'Log interno del servidor, lo usa para hacer un UNBAN general de toda la gente banned
-#If USE_DB <> 1 Then
     Dim mifile As Integer
     mifile = FreeFile
     Open App.Path & "\logs\GenteBanned.log" For Append Shared As #mifile

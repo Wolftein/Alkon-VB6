@@ -273,7 +273,7 @@ Public Sub FinishQuest(ByVal UserIndex As Integer, ByVal QuestSlot As Byte)
     
     'Comprueba que no se haya pasado del tiempo límite
     Call AddQuestTime(UserIndex, QuestSlot)
-    If UserList(UserIndex).QuestStats.Quests(QuestSlot).QuestIndex Then Exit Sub
+    If UserList(UserIndex).QuestStats.Quests(QuestSlot).QuestIndex = 0 Then Exit Sub
     
     NpcIndex = UserList(UserIndex).flags.TargetNPC
     QuestIndex = UserList(UserIndex).QuestStats.Quests(QuestSlot).QuestIndex

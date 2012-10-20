@@ -259,7 +259,7 @@ Public Sub ChangeUserChar(ByVal UserIndex As Integer, ByVal body As Integer, ByV
         .ShieldAnim = Escudo
         .CascoAnim = casco
         
-        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterChange(body, Head, heading, .CharIndex, Arma, Escudo, .FX, .loops, casco))
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterChange(body, Head, heading, .CharIndex, Arma, Escudo, .FX, .Loops, casco))
     End With
 End Sub
 
@@ -692,23 +692,23 @@ On Error GoTo ErrHandler
             If .Stats.MaxMAN > STAT_MAXMAN Then .Stats.MaxMAN = STAT_MAXMAN
             
             'Actualizamos Golpe Máximo
-            .Stats.MaxHIT = .Stats.MaxHIT + AumentoHIT
+            .Stats.MaxHit = .Stats.MaxHit + AumentoHIT
             If .Stats.ELV < 36 Then
-                If .Stats.MaxHIT > STAT_MAXHIT_UNDER36 Then _
-                    .Stats.MaxHIT = STAT_MAXHIT_UNDER36
+                If .Stats.MaxHit > STAT_MAXHIT_UNDER36 Then _
+                    .Stats.MaxHit = STAT_MAXHIT_UNDER36
             Else
-                If .Stats.MaxHIT > STAT_MAXHIT_OVER36 Then _
-                    .Stats.MaxHIT = STAT_MAXHIT_OVER36
+                If .Stats.MaxHit > STAT_MAXHIT_OVER36 Then _
+                    .Stats.MaxHit = STAT_MAXHIT_OVER36
             End If
             
             'Actualizamos Golpe Mínimo
-            .Stats.MinHIT = .Stats.MinHIT + AumentoHIT
+            .Stats.MinHit = .Stats.MinHit + AumentoHIT
             If .Stats.ELV < 36 Then
-                If .Stats.MinHIT > STAT_MAXHIT_UNDER36 Then _
-                    .Stats.MinHIT = STAT_MAXHIT_UNDER36
+                If .Stats.MinHit > STAT_MAXHIT_UNDER36 Then _
+                    .Stats.MinHit = STAT_MAXHIT_UNDER36
             Else
-                If .Stats.MinHIT > STAT_MAXHIT_OVER36 Then _
-                    .Stats.MinHIT = STAT_MAXHIT_OVER36
+                If .Stats.MinHit > STAT_MAXHIT_OVER36 Then _
+                    .Stats.MinHit = STAT_MAXHIT_OVER36
             End If
             
             'Notificamos al user
@@ -795,7 +795,7 @@ Public Function PuedeAtravesarAgua(ByVal UserIndex As Integer) As Boolean
                     Or UserList(UserIndex).flags.Vuela = 1
 End Function
 
-Sub MoveUserChar(ByVal UserIndex As Integer, ByVal nHeading As eHeading)
+Function MoveUserChar(ByVal UserIndex As Integer, ByVal nHeading As eHeading) As Boolean
 '*************************************************
 'Author: Unknown
 'Last modified: 13/07/2009
@@ -812,18 +812,22 @@ Sub MoveUserChar(ByVal UserIndex As Integer, ByVal nHeading As eHeading)
     Dim isAdminInvi As Boolean
     Dim isZonaOscura As Boolean
     Dim isZonaOscuraNewPos As Boolean
+    Dim UserMoved As Boolean
     
     sailing = PuedeAtravesarAgua(UserIndex)
     nPos = UserList(UserIndex).Pos
-    isZonaOscura = (MapData(nPos.Map, nPos.X, nPos.Y).trigger = eTrigger.zonaOscura)
+    isZonaOscura = (MapData(nPos.Map, nPos.X, nPos.Y).Trigger = eTrigger.zonaOscura)
     
     Call HeadtoPos(nHeading, nPos)
     
-    isZonaOscuraNewPos = (MapData(nPos.Map, nPos.X, nPos.Y).trigger = eTrigger.zonaOscura)
+    isZonaOscuraNewPos = (MapData(nPos.Map, nPos.X, nPos.Y).Trigger = eTrigger.zonaOscura)
     
     isAdminInvi = (UserList(UserIndex).flags.AdminInvisible = 1)
     
     If MoveToLegalPos(UserList(UserIndex).Pos.Map, nPos.X, nPos.Y, sailing, Not sailing) Then
+        
+        UserMoved = True
+    
         'si no estoy solo en el mapa...
         If MapInfo(UserList(UserIndex).Pos.Map).NumUsers > 1 Then
             CasperIndex = MapData(UserList(UserIndex).Pos.Map, nPos.X, nPos.Y).UserIndex
@@ -921,7 +925,10 @@ Sub MoveUserChar(ByVal UserIndex As Integer, ByVal nHeading As eHeading)
 
     If UserList(UserIndex).Counters.Ocultando Then _
         UserList(UserIndex).Counters.Ocultando = UserList(UserIndex).Counters.Ocultando - 1
-End Sub
+        
+    MoveUserChar = UserMoved
+    
+End Function
 
 Public Function InvertHeading(ByVal nHeading As eHeading) As eHeading
 '*************************************************
@@ -1031,9 +1038,9 @@ Public Sub SendUserStatsTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integ
         Call WriteConsoleMsg(sendIndex, "Salud: " & .Stats.MinHp & "/" & .Stats.MaxHp & "  Maná: " & .Stats.MinMAN & "/" & .Stats.MaxMAN & "  Energía: " & .Stats.MinSta & "/" & .Stats.MaxSta, FontTypeNames.FONTTYPE_INFO)
         
         If .Invent.WeaponEqpObjIndex > 0 Then
-            Call WriteConsoleMsg(sendIndex, "Menor Golpe/Mayor Golpe: " & .Stats.MinHIT & "/" & .Stats.MaxHIT & " (" & ObjData(.Invent.WeaponEqpObjIndex).MinHIT & "/" & ObjData(.Invent.WeaponEqpObjIndex).MaxHIT & ")", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Menor Golpe/Mayor Golpe: " & .Stats.MinHit & "/" & .Stats.MaxHit & " (" & ObjData(.Invent.WeaponEqpObjIndex).MinHit & "/" & ObjData(.Invent.WeaponEqpObjIndex).MaxHit & ")", FontTypeNames.FONTTYPE_INFO)
         Else
-            Call WriteConsoleMsg(sendIndex, "Menor Golpe/Mayor Golpe: " & .Stats.MinHIT & "/" & .Stats.MaxHIT, FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Menor Golpe/Mayor Golpe: " & .Stats.MinHit & "/" & .Stats.MaxHit, FontTypeNames.FONTTYPE_INFO)
         End If
         
         If .Invent.ArmourEqpObjIndex > 0 Then
@@ -1602,9 +1609,9 @@ On Error GoTo ErrorHandler
         End If
         
         ' << Reseteamos los posibles FX sobre el personaje >>
-        If .Char.loops = INFINITE_LOOPS Then
+        If .Char.Loops = INFINITE_LOOPS Then
             .Char.FX = 0
-            .Char.loops = 0
+            .Char.Loops = 0
         End If
         
         ' << Restauramos el mimetismo
@@ -1881,7 +1888,9 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
             End If
         
             'Si el mapa al que entro NO ES superficial AND en el que estaba TAMPOCO ES superficial, ENTONCES
-            Dim nextMap, previousMap As Boolean
+            Dim nextMap As Boolean
+            Dim previousMap As Boolean
+            
             nextMap = IIf(distanceToCities(Map).distanceToCity(.Hogar) >= 0, True, False)
             previousMap = IIf(distanceToCities(.Pos.Map).distanceToCity(.Hogar) >= 0, True, False)
 
@@ -1906,6 +1915,9 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
         Call WriteUserCharIndexInServer(UserIndex)
         
         Call DoTileEvents(UserIndex, Map, X, Y)
+        
+        ' Step on trigger?
+        Call CheckTriggerActivation(UserIndex, 0, Map, X, Y, False)
         
         'Force a flush, so user index is in there before it's destroyed for teleporting
         Call FlushBuffer(UserIndex)
@@ -1976,19 +1988,19 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
     Dim NroPets As Integer
     Dim InvocadosMatados As Integer
     Dim canWarp As Boolean
-    Dim index As Integer
+    Dim Index As Integer
     Dim iMinHP As Integer
     
     NroPets = UserList(UserIndex).NroMascotas
     canWarp = (MapInfo(UserList(UserIndex).Pos.Map).Pk = True)
     
     For i = 1 To MAXMASCOTAS
-        index = UserList(UserIndex).MascotasIndex(i)
+        Index = UserList(UserIndex).MascotasIndex(i)
         
-        If index > 0 Then
+        If Index > 0 Then
             ' si la mascota tiene tiempo de vida > 0 significa q fue invocada => we kill it
-            If Npclist(index).Contadores.TiempoExistencia > 0 Then
-                Call QuitarNPC(index)
+            If Npclist(Index).Contadores.TiempoExistencia > 0 Then
+                Call QuitarNPC(Index)
                 UserList(UserIndex).MascotasIndex(i) = 0
                 InvocadosMatados = InvocadosMatados + 1
                 NroPets = NroPets - 1
@@ -2001,10 +2013,10 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
                 'PetTiempoDeVida = Npclist(index).Contadores.TiempoExistencia
                 
                 ' Guardamos el hp, para restaurarlo uando se cree el npc
-                iMinHP = Npclist(index).Stats.MinHp
+                iMinHP = Npclist(Index).Stats.MinHp
                 UserList(UserIndex).MascotasLife(i) = iMinHP
                 
-                Call QuitarNPC(index)
+                Call QuitarNPC(Index)
                 
                 ' Restauramos el valor de la variable
                 UserList(UserIndex).MascotasType(i) = petType
@@ -2027,21 +2039,21 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
             SpawnPos.X = UserList(UserIndex).Pos.X + RandomNumber(-3, 3)
             SpawnPos.Y = UserList(UserIndex).Pos.Y + RandomNumber(-3, 3)
         
-            index = SpawnNpc(petType, SpawnPos, False, PetRespawn)
+            Index = SpawnNpc(petType, SpawnPos, False, PetRespawn)
             
             'Controlamos que se sumoneo OK - should never happen. Continue to allow removal of other pets if not alone
             ' Exception: Pets don't spawn in water if they can't swim
-            If index = 0 Then
+            If Index = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Tus mascotas no pueden transitar este mapa.", FontTypeNames.FONTTYPE_INFO)
             Else
-                UserList(UserIndex).MascotasIndex(i) = index
+                UserList(UserIndex).MascotasIndex(i) = Index
 
                 ' Nos aseguramos de que conserve el hp, si estaba dañado
-                Npclist(index).Stats.MinHp = IIf(UserList(UserIndex).MascotasLife(i) = 0, Npclist(index).Stats.MinHp, UserList(UserIndex).MascotasLife(i))
-                Npclist(index).MenuIndex = eMenues.ieMascota
-                Npclist(index).MaestroUser = UserIndex
-                Npclist(index).Contadores.TiempoExistencia = PetTiempoDeVida
-                Call FollowAmo(index)
+                Npclist(Index).Stats.MinHp = IIf(UserList(UserIndex).MascotasLife(i) = 0, Npclist(Index).Stats.MinHp, UserList(UserIndex).MascotasLife(i))
+                Npclist(Index).MenuIndex = eMenues.ieMascota
+                Npclist(Index).MaestroUser = UserIndex
+                Npclist(Index).Contadores.TiempoExistencia = PetTiempoDeVida
+                Call FollowAmo(Index)
             End If
         End If
     Next i
@@ -2253,7 +2265,7 @@ Sub VolverCriminal(ByVal UserIndex As Integer)
 '21/02/2010: ZaMa - Ahora deja de ser atacable si se hace criminal.
 '**************************************************************
     With UserList(UserIndex)
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = eTrigger.ZONAPELEA Then Exit Sub
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ZONAPELEA Then Exit Sub
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero) Then
             .Reputacion.BurguesRep = 0
@@ -2278,7 +2290,7 @@ Sub VolverCiudadano(ByVal UserIndex As Integer)
 'Nacho: Actualiza el tag al cliente.
 '**************************************************************
     With UserList(UserIndex)
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = 6 Then Exit Sub
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
         
         .Reputacion.LadronesRep = 0
         .Reputacion.BandidoRep = 0
@@ -2432,7 +2444,7 @@ Public Sub ApropioNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
         mapa = .Pos.Map
         
         ' No aplica a triggers seguras
-        If MapData(mapa, .Pos.X, .Pos.Y).trigger = eTrigger.ZONASEGURA Then Exit Sub
+        If MapData(mapa, .Pos.X, .Pos.Y).Trigger = eTrigger.ZONASEGURA Then Exit Sub
         
         ' No se aplica a mapas seguros
         If MapInfo(mapa).Pk = False Then Exit Sub
@@ -2654,7 +2666,7 @@ Public Sub goHome(ByVal UserIndex As Integer)
                 .Char.FX = AnimHogar(.Char.heading)
             End If
                 
-            .Char.loops = INFINITE_LOOPS
+            .Char.Loops = INFINITE_LOOPS
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, .Char.FX, INFINITE_LOOPS))
                 
             Call WriteMultiMessage(UserIndex, eMessages.Home, Distance, Tiempo, , MapInfo(Ciudades(.Hogar).Map).Name)
@@ -2805,7 +2817,7 @@ Public Sub EndTravel(ByVal UserIndex As Integer, ByVal Cancelado As Boolean)
         .flags.Traveling = 0
         If Cancelado Then Call WriteMultiMessage(UserIndex, eMessages.CancelHome)
         .Char.FX = 0
-        .Char.loops = 0
+        .Char.Loops = 0
         Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0))
     End With
 End Sub

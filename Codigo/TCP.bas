@@ -360,8 +360,8 @@ With UserList(UserIndex)
         If UserClase = eClass.Druid Then .Stats.UserHechizos(2) = 46
     End If
     
-    .Stats.MaxHIT = 2
-    .Stats.MinHIT = 1
+    .Stats.MaxHit = 2
+    .Stats.MinHit = 1
     
     .Stats.GLD = 0
     
@@ -607,7 +607,7 @@ Exit Function
 Err:
 End Function
 
-Function EstaPCarea(index As Integer, Index2 As Integer) As Boolean
+Function EstaPCarea(Index As Integer, Index2 As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -615,10 +615,10 @@ Function EstaPCarea(index As Integer, Index2 As Integer) As Boolean
 '***************************************************
 Dim X As Integer, Y As Integer
 
-For Y = UserList(index).Pos.Y - MinYBorder + 1 To UserList(index).Pos.Y + MinYBorder - 1
-        For X = UserList(index).Pos.X - MinXBorder + 1 To UserList(index).Pos.X + MinXBorder - 1
+For Y = UserList(Index).Pos.Y - MinYBorder + 1 To UserList(Index).Pos.Y + MinYBorder - 1
+        For X = UserList(Index).Pos.X - MinXBorder + 1 To UserList(Index).Pos.X + MinXBorder - 1
 
-            If MapData(UserList(index).Pos.Map, X, Y).UserIndex = Index2 Then
+            If MapData(UserList(Index).Pos.Map, X, Y).UserIndex = Index2 Then
                 EstaPCarea = True
                 Exit Function
             End If
@@ -1012,7 +1012,7 @@ With UserList(UserIndex)
         Call DoAdminInvisible(UserIndex)
         .flags.SendDenounces = True
     Else
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = eTrigger.zonaOscura Then
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.zonaOscura Then
             Call SendData(SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
         End If
     End If
@@ -1027,7 +1027,10 @@ With UserList(UserIndex)
     
     Call WriteUpdateHungerAndThirst(UserIndex)
     Call WriteUpdateStrenghtAndDexterity(UserIndex)
-        
+    
+    ' Step on trigger?
+    Call CheckTriggerActivation(UserIndex, 0, .Pos.Map, .Pos.X, .Pos.Y, False)
+    
     Call SendMOTD(UserIndex)
     
     If haciendoBK Then
@@ -1131,11 +1134,14 @@ With UserList(UserIndex)
         Call WriteRainToggle(UserIndex)
     End If
     
+    ' DB sends it in char_load
+#If USE_DB <> 1 Then
     tStr = modGuilds.GetApplicantRejectDetail(.Name)
     
     If LenB(tStr) <> 0 Then
         Call WriteShowMessageBox(UserIndex, "Tu solicitud de ingreso al clan ha sido rechazada. El clan te explica que: " & tStr)
     End If
+#End If
     
     Call MostrarNumUsers
     
@@ -1314,9 +1320,9 @@ Sub ResetCharInfo(ByVal UserIndex As Integer)
         .CharIndex = 0
         .FX = 0
         .Head = 0
-        .loops = 0
+        .Loops = 0
         .heading = 0
-        .loops = 0
+        .Loops = 0
         .ShieldAnim = 0
         .WeaponAnim = 0
     End With
@@ -1628,7 +1634,7 @@ With UserList(UserIndex)
     Name = UCase$(.Name)
     
     .Char.FX = 0
-    .Char.loops = 0
+    .Char.Loops = 0
     Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0))
     
     .flags.UserLogged = False

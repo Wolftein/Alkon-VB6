@@ -52,23 +52,6 @@ On Error GoTo ErrHandler
     Dim Sql As String
     
     Select Case NumUpdate
-        
-        Case 1
-            
-            ' TABLE: USER_MESSAGES
-            Sql = _
-                "CREATE TABLE USER_MESSAGES (" & _
-                    "ID_USER INT(10), " & _
-                    "INDEX TINYINT, " & _
-                    "MESSAGE VARCHAR(100), " & _
-                    "UNREAD TINYINT " & _
-                ")" & _
-                "ENGINE=InnoDB "
-                
-            Call ExecuteSql(Sql)
-            
-            ' Next update
-            ApplyUpdate = ApplyUpdate(NumUpdate + 1)
             
         ' Default config
         Case 0
@@ -176,6 +159,8 @@ Private Sub CreateInitialTables()
             "SACKPACK_SLOT TINYINT, " & _
             "RING_SLOT TINYINT, " & _
             "GUILD_INDEX MEDIUMINT, " & _
+            "REQUESTING_GUILD MEDIUMINT, " & _
+            "GUILD_REJECT_DETAIL VARCHAR(100), " & _
             "BANNED TINYINT, " & _
             "LOGGED TINYINT, " & _
             "TRAINNING_TIME INT, " & _
@@ -405,6 +390,138 @@ Private Sub CreateInitialTables()
             "INDEX TINYINT, " & _
             "MESSAGE VARCHAR(100), " & _
             "UNREAD TINYINT " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: GUILD_INFO
+    Sql = _
+        "CREATE TABLE GUILD_INFO (" & _
+            "ID_GUILD INT(10), " & _
+            "NAME VARCHAR(30), " & _
+            "SPECIAL_NAME VARCHAR(30), " & _
+            "FOUNDER_ID INT(10), " & _
+            "LEADER_ID INT(10), " & _
+            "DESCRIPTION VARCHAR(100), " & _
+            "ANTIFACTIONS TINYINT, " & _
+            "ALIGNEMENT TINYINT, " & _
+            "NEWS VARCHAR(100), " & _
+            "CREATION_DATE DATE, " & _
+            "WEB VARCHAR(30), " & _
+            "ELECTIONS_OPENED TINYINT, " & _
+            "ELECTIONS_END_DATE DATE, " & _
+            "PRIMARY KEY(ID_GUILD) " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: GUILD_CODEX
+    Sql = _
+        "CREATE TABLE GUILD_CODEX (" & _
+            "ID_GUILD INT(10), " & _
+            "INDEX TINYINT, " & _
+            "CODEX VARCHAR(30) " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: GUILD_MEMBER
+    Sql = _
+        "CREATE TABLE GUILD_MEMBER (" & _
+            "ID_MEMBER INT(10) AUTO_INCREMENT, " & _
+            "ID_GUILD INT(10), " & _
+            "ID_USER INT(10) " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: GUILD_REQUEST
+    Sql = _
+        "CREATE TABLE GUILD_REQUEST (" & _
+            "ID_REQUEST INT(10) AUTO_INCREMENT, " & _
+            "ID_GUILD INT(10), " & _
+            "ID_USER INT(10), " & _
+            "REQUEST_DETAIL VARCHAR(100) " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: GUILD_RELATION
+    Sql = _
+        "CREATE TABLE GUILD_RELATION (" & _
+            "ID_GUILD INT(10), " & _
+            "ID_GUILD_RELATION INT(10), " & _
+            "RELATION TINYINT " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: GUILD_PROPOSAL
+    Sql = _
+        "CREATE TABLE GUILD_PROPOSAL (" & _
+            "ID_GUILD INT(10), " & _
+            "ID_GUILD_PROPOSAL INT(10), " & _
+            "PROPOSAL_DETAIL VARCHAR (100), " & _
+            "RELATION TINYINT " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: GUILD_VOTATION
+    Sql = _
+        "CREATE TABLE GUILD_VOTATION (" & _
+            "ID_GUILD INT(10), " & _
+            "ID_USER INT(10), " & _
+            "ID_VOTED_USER INT(10) " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: ERRORES
+    Sql = _
+        "CREATE TABLE ERRORES (" & _
+            "ID_ERROR INT(10) AUTO_INCREMENT, " & _
+            "EVENT_DATE DATE, " & _
+            "EVENT_TIME VARCHAR(20), " & _
+            "DESCRIP VARCHAR(100), " & _
+            "PRIMARY KEY(ID_ERROR) " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+    ' TABLE: STATICTICS
+    Sql = _
+        "CREATE TABLE STATICTICS (" & _
+            "ID_STATICTIC INT(10) AUTO_INCREMENT, " & _
+            "EVENT_DATE DATE, " & _
+            "EVENT_TIME VARCHAR(20), " & _
+            "ID_USER INT(10), " & _
+            "DESCRIP VARCHAR(100), " & _
+            "PRIMARY KEY(ID_STATICTIC) " & _
+        ")" & _
+        "ENGINE=InnoDB "
+        
+    Call ExecuteSql(Sql)
+    
+     ' TABLE: USER_BAN_DETAIL
+    Sql = _
+        "CREATE TABLE STATICTICS (" & _
+            "ID_BAN INT(10) AUTO_INCREMENT, " & _
+            "EVENT_DATE DATE, " & _
+            "EVENT_TIME VARCHAR(20), " & _
+            "ID_USER INT(10), " & _
+            "BANED_BY VARCHAR(30), " & _
+            "DETAIL VARCHAR(50), " & _
+            "PRIMARY KEY(ID_BAN) " & _
         ")" & _
         "ENGINE=InnoDB "
         

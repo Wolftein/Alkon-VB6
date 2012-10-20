@@ -2130,7 +2130,7 @@ Private Sub HandleWalk(ByVal UserIndex As Integer)
                 'Stop meditating, next action will start movement.
                 .flags.Meditando = False
                 .Char.FX = 0
-                .Char.loops = 0
+                .Char.Loops = 0
                 
                 Call WriteMeditateToggle(UserIndex)
                 Call WriteConsoleMsg(UserIndex, "Dejas de meditar.", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
@@ -2138,14 +2138,35 @@ Private Sub HandleWalk(ByVal UserIndex As Integer)
                 Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0))
             Else
                 'Move user
-                Call MoveUserChar(UserIndex, heading)
+                If MoveUserChar(UserIndex, heading) Then
                 
-                'Stop resting if needed
-                If .flags.Descansar Then
-                    .flags.Descansar = False
+                    'Stop resting if needed
+                    If .flags.Descansar Then
+                        .flags.Descansar = False
+                        
+                        Call WriteRestOK(UserIndex)
+                        Call WriteConsoleMsg(UserIndex, "Has dejado de descansar.", FontTypeNames.FONTTYPE_INFO)
+                    End If
                     
-                    Call WriteRestOK(UserIndex)
-                    Call WriteConsoleMsg(UserIndex, "Has dejado de descansar.", FontTypeNames.FONTTYPE_INFO)
+                    'Can't move while hidden except he is a thief
+                    If .flags.Oculto = 1 And .flags.AdminInvisible = 0 Then
+                        If .clase <> eClass.Thief And .clase <> eClass.Bandit Then
+                            .flags.Oculto = 0
+                            .Counters.TiempoOculto = 0
+                        
+                            If .flags.Navegando = 0 Then
+                                'If not under a spell effect, show char
+                                If .flags.invisible = 0 Then
+                                    Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
+                                    Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
+                                End If
+                            End If
+                        End If
+                    End If
+
+                    ' Step into trap?
+                    Call CheckTriggerActivation(UserIndex, 0, .Pos.Map, .Pos.X, .Pos.Y, True)
+                    
                 End If
             End If
         Else    'paralized
@@ -2156,22 +2177,6 @@ Private Sub HandleWalk(ByVal UserIndex As Integer)
             End If
             
             .flags.CountSH = 0
-        End If
-        
-        'Can't move while hidden except he is a thief
-        If .flags.Oculto = 1 And .flags.AdminInvisible = 0 Then
-            If .clase <> eClass.Thief And .clase <> eClass.Bandit Then
-                .flags.Oculto = 0
-                .Counters.TiempoOculto = 0
-            
-                If .flags.Navegando = 0 Then
-                    'If not under a spell effect, show char
-                    If .flags.invisible = 0 Then
-                        Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
-                        Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
-                    End If
-                End If
-            End If
         End If
     End With
 End Sub
@@ -3125,7 +3130,7 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                 
                 'Basado en la idea de Barrin
                 'Comentario por Barrin: jah, "basado", caradura ! ^^
-                If MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = 1 Then
+                If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 1 Then
                     Call WriteConsoleMsg(UserIndex, "No puedes pescar desde donde te encuentras.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
@@ -3195,12 +3200,12 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                                  
                                  '17/09/02
                                  'Check the trigger
-                                 If MapData(UserList(tU).Pos.Map, X, Y).trigger = eTrigger.ZONASEGURA Then
+                                 If MapData(UserList(tU).Pos.Map, X, Y).Trigger = eTrigger.ZONASEGURA Then
                                      Call WriteConsoleMsg(UserIndex, "No puedes robar aquí.", FontTypeNames.FONTTYPE_WARNING)
                                      Exit Sub
                                  End If
                                  
-                                 If MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = eTrigger.ZONASEGURA Then
+                                 If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ZONASEGURA Then
                                      Call WriteConsoleMsg(UserIndex, "No puedes robar aquí.", FontTypeNames.FONTTYPE_WARNING)
                                      Exit Sub
                                  End If
@@ -4428,13 +4433,13 @@ On Error GoTo ErrHandler
         Call Buffer.ReadByte
         
         Dim guild As String
-        Dim proposal As String
+        Dim Proposal As String
         Dim errorStr As String
         
         guild = Buffer.ReadASCIIString()
-        proposal = Buffer.ReadASCIIString()
+        Proposal = Buffer.ReadASCIIString()
         
-        If modGuilds.MakeGuildProposal(UserIndex, guild, RELACIONES_GUILD.PAZ, proposal, errorStr) Then
+        If modGuilds.MakeGuildProposal(UserIndex, guild, RELACIONES_GUILD.PAZ, Proposal, errorStr) Then
             Call WriteConsoleMsg(UserIndex, "Propuesta de paz enviada.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
         Else
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -4482,13 +4487,13 @@ On Error GoTo ErrHandler
         Call Buffer.ReadByte
         
         Dim guild As String
-        Dim proposal As String
+        Dim Proposal As String
         Dim errorStr As String
         
         guild = Buffer.ReadASCIIString()
-        proposal = Buffer.ReadASCIIString()
+        Proposal = Buffer.ReadASCIIString()
         
-        If modGuilds.MakeGuildProposal(UserIndex, guild, RELACIONES_GUILD.ALIADOS, proposal, errorStr) Then
+        If modGuilds.MakeGuildProposal(UserIndex, guild, RELACIONES_GUILD.ALIADOS, Proposal, errorStr) Then
             Call WriteConsoleMsg(UserIndex, "Propuesta de alianza enviada.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
         Else
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -4911,6 +4916,7 @@ On Error GoTo ErrHandler
             tUser = NameIndex(UserName)
             
             If tUser > 0 Then
+                UserList(tUser).AspiranteA = 0
                 Call WriteConsoleMsg(tUser, errorStr & " : " & Reason, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
             Else
                 'hay que grabar en el char su rechazo
@@ -5630,10 +5636,10 @@ Private Sub HandleMeditate(ByVal UserIndex As Integer)
             
             Call WriteConsoleMsg(UserIndex, "Te estás concentrando. En " & Fix(TIEMPO_INICIOMEDITAR / 1000) & " segundos comenzarás a meditar.", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
             
-            .Char.loops = INFINITE_LOOPS
+            .Char.Loops = INFINITE_LOOPS
             
             'Show proper FX according to level if not dark zone
-            If Not MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = eTrigger.zonaOscura Then
+            If Not MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.zonaOscura Then
                 If .Stats.ELV < 13 Then
                     .Char.FX = FXIDs.FXMEDITARCHICO
             
@@ -5656,7 +5662,7 @@ Private Sub HandleMeditate(ByVal UserIndex As Integer)
             .Counters.bPuedeMeditar = False
             
             .Char.FX = 0
-            .Char.loops = 0
+            .Char.Loops = 0
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0))
         End If
     End With
@@ -7809,18 +7815,18 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call Buffer.ReadByte
         
-        Dim Message As String
+        Dim message As String
         
-        Message = Buffer.ReadASCIIString()
+        message = Buffer.ReadASCIIString()
         
         If Not .flags.Privilegios And PlayerType.User Then
-            Call LogGM(.Name, "Mensaje a Gms:" & Message)
+            Call LogGM(.Name, "Mensaje a Gms:" & message)
         
-            If LenB(Message) <> 0 Then
+            If LenB(message) <> 0 Then
                 'Analize chat...
-                Call Statistics.ParseChat(Message)
+                Call Statistics.ParseChat(message)
             
-                Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & "> " & Message, FontTypeNames.FONTTYPE_GMMSG))
+                Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & "> " & message, FontTypeNames.FONTTYPE_GMMSG))
             End If
         End If
         
@@ -10032,7 +10038,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim tUser As Integer
         Dim LoopC As Long
-        Dim Message As String
+        Dim message As String
         
         UserName = Buffer.ReadASCIIString()
         tUser = NameIndex(UserName)
@@ -10050,10 +10056,10 @@ On Error GoTo ErrHandler
                 End If
                 
                 For LoopC = 1 To NUMSKILLS
-                    Message = Message & "CHAR>" & SkillsNames(LoopC) & " = " & GetVar(CharPath & UserName & ".chr", "SKILLS", "SK" & LoopC) & vbCrLf
+                    message = message & "CHAR>" & SkillsNames(LoopC) & " = " & GetVar(CharPath & UserName & ".chr", "SKILLS", "SK" & LoopC) & vbCrLf
                 Next LoopC
                 
-                Call WriteConsoleMsg(UserIndex, Message & "CHAR> Libres:" & GetVar(CharPath & UserName & ".chr", "STATS", "SKILLPTSLIBRES"), FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, message & "CHAR> Libres:" & GetVar(CharPath & UserName & ".chr", "STATS", "SKILLPTSLIBRES"), FontTypeNames.FONTTYPE_INFO)
             Else
                 Call SendUserSkillsTxt(UserIndex, tUser)
             End If
@@ -10557,7 +10563,7 @@ On Error GoTo ErrHandler
 #Else
                 If (Val(GetVar(CharPath & UserName & ".chr", "FLAGS", "Ban")) = 1) Then
 #End If
-                    Call UnBan(UserName)
+                    Call UnBan(UserName, UserList(UserIndex).Name)
                 
 #If USE_DB = 1 Then
                     Call AddPunishmentDB(UserID, LCase$(.Name), "UNBAN. ")
@@ -10813,13 +10819,13 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call Buffer.ReadByte
         
-        Dim Message As String
-        Message = Buffer.ReadASCIIString()
+        Dim message As String
+        message = Buffer.ReadASCIIString()
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) Then
-            If LenB(Message) <> 0 Then
-                Call LogGM(.Name, "Mensaje Broadcast:" & Message)
-                Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(Message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
+            If LenB(message) <> 0 Then
+                Call LogGM(.Name, "Mensaje Broadcast:" & message)
+                Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
                 ''''''''''''''''SOLO PARA EL TESTEO'''''''
                 ''''''''''SE USA PARA COMUNICARSE CON EL SERVER'''''''''''
                 'frmMain.txtChat.Text = frmMain.txtChat.Text & vbNewLine & UserList(UserIndex).name & " > " & message
@@ -10866,17 +10872,17 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call Buffer.ReadByte
         
-        Dim Message As String
-        Message = Buffer.ReadASCIIString()
+        Dim message As String
+        message = Buffer.ReadASCIIString()
         
         If ((.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.RoleMaster)) <> 0) Then
-            If LenB(Message) <> 0 Then
+            If LenB(message) <> 0 Then
                 
                 Dim mapa As Integer
                 mapa = .Pos.Map
                 
-                Call LogGM(.Name, "Mensaje a mapa " & mapa & ":" & Message)
-                Call SendData(SendTarget.toMap, mapa, PrepareMessageConsoleMsg(Message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
+                Call LogGM(.Name, "Mensaje a mapa " & mapa & ":" & message)
+                Call SendData(SendTarget.toMap, mapa, PrepareMessageConsoleMsg(message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
             End If
         End If
         
@@ -11462,12 +11468,12 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call Buffer.ReadByte
         
-        Dim Message As String
-        Message = Buffer.ReadASCIIString()
+        Dim message As String
+        message = Buffer.ReadASCIIString()
         
         'Solo dioses, admins, semis y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then
-            Call SendData(SendTarget.ToRealYRMs, 0, PrepareMessageConsoleMsg("EJÉRCITO REAL> " & Message, FontTypeNames.FONTTYPE_TALK))
+            Call SendData(SendTarget.ToRealYRMs, 0, PrepareMessageConsoleMsg("EJÉRCITO REAL> " & message, FontTypeNames.FONTTYPE_TALK))
         End If
         
         'If we got here then packet is complete, copy data back to original queue
@@ -11511,12 +11517,12 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call Buffer.ReadByte
         
-        Dim Message As String
-        Message = Buffer.ReadASCIIString()
+        Dim message As String
+        message = Buffer.ReadASCIIString()
         
         'Solo dioses, admins, semis y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then
-            Call SendData(SendTarget.ToCaosYRMs, 0, PrepareMessageConsoleMsg("FUERZAS DEL CAOS> " & Message, FontTypeNames.FONTTYPE_TALK))
+            Call SendData(SendTarget.ToCaosYRMs, 0, PrepareMessageConsoleMsg("FUERZAS DEL CAOS> " & message, FontTypeNames.FONTTYPE_TALK))
         End If
         
         'If we got here then packet is complete, copy data back to original queue
@@ -11560,12 +11566,12 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call Buffer.ReadByte
         
-        Dim Message As String
-        Message = Buffer.ReadASCIIString()
+        Dim message As String
+        message = Buffer.ReadASCIIString()
         
         'Solo dioses, admins, semis y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then
-            Call SendData(SendTarget.ToCiudadanosYRMs, 0, PrepareMessageConsoleMsg("CIUDADANOS> " & Message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
+            Call SendData(SendTarget.ToCiudadanosYRMs, 0, PrepareMessageConsoleMsg("CIUDADANOS> " & message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
         End If
         
         'If we got here then packet is complete, copy data back to original queue
@@ -11609,12 +11615,12 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call Buffer.ReadByte
         
-        Dim Message As String
-        Message = Buffer.ReadASCIIString()
+        Dim message As String
+        message = Buffer.ReadASCIIString()
         
         'Solo dioses, admins y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.RoleMaster) Then
-            Call SendData(SendTarget.ToCriminalesYRMs, 0, PrepareMessageConsoleMsg("CRIMINALES> " & Message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
+            Call SendData(SendTarget.ToCriminalesYRMs, 0, PrepareMessageConsoleMsg("CRIMINALES> " & message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
         End If
         
         'If we got here then packet is complete, copy data back to original queue
@@ -11658,14 +11664,14 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call Buffer.ReadByte
         
-        Dim Message As String
-        Message = Buffer.ReadASCIIString()
+        Dim message As String
+        message = Buffer.ReadASCIIString()
         
         'Solo dioses, admins y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.RoleMaster) Then
             'Asegurarse haya un NPC seleccionado
             If .flags.TargetNPC > 0 Then
-                Call SendData(SendTarget.ToNPCArea, .flags.TargetNPC, PrepareMessageChatOverHead(Message, Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
+                Call SendData(SendTarget.ToNPCArea, .flags.TargetNPC, PrepareMessageChatOverHead(message, Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
             Else
                 Call WriteConsoleMsg(UserIndex, "Debes seleccionar el NPC por el que quieres hablar antes de usar este comando.", FontTypeNames.FONTTYPE_INFO)
             End If
@@ -12134,7 +12140,7 @@ Private Sub HandleSetTrigger(ByVal UserIndex As Integer)
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
         If tTrigger >= 0 Then
-            If MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = eTrigger.zonaOscura Then
+            If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.zonaOscura Then
                 If tTrigger <> eTrigger.zonaOscura Then
                     If Not (.flags.AdminInvisible = 1) Then _
                         Call SendData(SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
@@ -12158,7 +12164,7 @@ Private Sub HandleSetTrigger(ByVal UserIndex As Integer)
                 End If
             End If
             
-            MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = tTrigger
+            MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = tTrigger
             tLog = "Trigger " & tTrigger & " en mapa " & .Pos.Map & " " & .Pos.X & "," & .Pos.Y
             
             Call LogGM(.Name, tLog)
@@ -12186,7 +12192,7 @@ Private Sub HandleAskTrigger(ByVal UserIndex As Integer)
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
-        tTrigger = MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger
+        tTrigger = MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger
         
         Call LogGM(.Name, "Miro el trigger en " & .Pos.Map & "," & .Pos.X & "," & .Pos.Y & ". Era " & tTrigger)
         
@@ -14383,30 +14389,36 @@ On Error GoTo ErrHandler
         GuildSpecialName = Trim$(Buffer.ReadASCIIString())
         newGuildSpecialName = Trim$(Buffer.ReadASCIIString())
         
-        GuildName = complexNameToSimple(GuildSpecialName, True) 'string común
-        GuildName = Trim$(GuildName)
-        
-        newGuildName = complexNameToSimple(newGuildSpecialName, True) 'string común
-        newGuildName = Trim$(newGuildName)
-        
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
+            
+            GuildName = Trim$(complexNameToSimple(GuildSpecialName, True)) 'string común
+            newGuildName = Trim$(complexNameToSimple(newGuildSpecialName, True)) 'string común
+        
             If LenB(GuildName) = 0 Or LenB(newGuildName) = 0 Then
-                Call WriteConsoleMsg(UserIndex, "Usar: /ACLAN origen@destino", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Usar: /ACLAN NombreViejo@NombreNuevo", FontTypeNames.FONTTYPE_INFO)
             Else
                 'Revisa si el nombre nuevo del clan existe
                 If (InStrB(newGuildName, "+") <> 0) Then
                     GuildName = Replace(newGuildName, "+", " ")
                 End If
+                
                 GuildIndex = GetGuildIndex(newGuildName)
+                
                 If GuildIndex > 0 Then
                     Call WriteConsoleMsg(UserIndex, "El clan destino ya existe.", FontTypeNames.FONTTYPE_INFO)
                 Else
-                    'Revisa si el nombre del clan existe
+                    
                     If (InStrB(GuildName, "+") <> 0) Then
                         GuildName = Replace(GuildName, "+", " ")
                     End If
+                    
                     GuildIndex = GetGuildIndex(GuildName)
+                    
                     If GuildIndex > 0 Then
+#If USE_DB = 1 Then
+                        Call UpdateGuildInfoFieldDB(GuildIndex, "NAME", newGuildName)
+                        Call UpdateGuildInfoFieldDB(GuildIndex, "SPECIAL_NAME", newGuildSpecialName)
+#Else
                         ' Existe clan origen y no el de destino
                         ' Verifica si existen archivos del clan, los crea con nombre nuevo y borra los viejos
                         If FileExist(GUILDPATH & GuildName & "-members.mem") Then
@@ -14432,20 +14444,22 @@ On Error GoTo ErrHandler
                         ' Actualiza nombre del clan en guildsinfo y server
                         Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "GuildName", newGuildName)
                         Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "GuildSpecialName", newGuildSpecialName)
+#End If
+
                         Call modGuilds.SetNewGuildName(GuildIndex, newGuildName)
                         Call modGuilds.SetNewGuildSpecialName(GuildIndex, newGuildSpecialName)
                         ' Actualiza todos los online del clan
-                        Dim index As Integer
+                        Dim Index As Integer
                         Dim NumOnline As Integer
                         Dim MemberIndex As Integer
                 
                         NumOnline = modGuilds.NumOnlineGuild(GuildIndex)
-                        For index = 1 To NumOnline
-                            MemberIndex = modGuilds.OnlineMembersGuild(GuildIndex, index)
+                        For Index = 1 To NumOnline
+                            MemberIndex = modGuilds.OnlineMembersGuild(GuildIndex, Index)
                             If MemberIndex <> 0 Then
                                 Call RefreshCharStatus(MemberIndex, False)
                             End If
-                        Next index
+                        Next Index
                         
                         ' Actualiza lista de clanes
                         Call modGuilds.PrepareGuildList
@@ -14574,15 +14588,15 @@ Public Sub HandleImperialArmour(ByVal UserIndex As Integer)
         'Remove Packet ID
         Call .incomingData.ReadByte
         
-        Dim index As Byte
+        Dim Index As Byte
         Dim ObjIndex As Integer
         
-        index = .incomingData.ReadByte()
+        Index = .incomingData.ReadByte()
         ObjIndex = .incomingData.ReadInteger()
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
-        Select Case index
+        Select Case Index
             Case 1
                 ArmaduraImperial1 = ObjIndex
             
@@ -14618,15 +14632,15 @@ Public Sub HandleChaosArmour(ByVal UserIndex As Integer)
         'Remove Packet ID
         Call .incomingData.ReadByte
         
-        Dim index As Byte
+        Dim Index As Byte
         Dim ObjIndex As Integer
         
-        index = .incomingData.ReadByte()
+        Index = .incomingData.ReadByte()
         ObjIndex = .incomingData.ReadInteger()
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
-        Select Case index
+        Select Case Index
             Case 1
                 ArmaduraCaos1 = ObjIndex
             
@@ -15004,13 +15018,13 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call Buffer.ReadByte
         
-        Dim Message As String
-        Message = Buffer.ReadASCIIString()
+        Dim message As String
+        message = Buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
-            Call LogGM(.Name, "Mensaje de sistema:" & Message)
+            Call LogGM(.Name, "Mensaje de sistema:" & message)
             
-            Call SendData(SendTarget.ToAll, 0, PrepareMessageShowMessageBox(Message))
+            Call SendData(SendTarget.ToAll, 0, PrepareMessageShowMessageBox(message))
         End If
         
         'If we got here then packet is complete, copy data back to original queue
@@ -15243,7 +15257,7 @@ On Error GoTo ErrHandler
     Dim Map As Integer
     Dim X As Byte
     Dim Y As Byte
-    Dim index As Long
+    Dim Index As Long
     
     With UserList(UserIndex)
         
@@ -15265,21 +15279,21 @@ On Error GoTo ErrHandler
         
         ' Choose pretorian clan index
         If Map = MAPA_PRETORIANO Then
-            index = 1 ' Default clan
+            Index = 1 ' Default clan
         Else
-            index = 2 ' Custom Clan
+            Index = 2 ' Custom Clan
         End If
             
         ' Is already active any clan?
-        If Not ClanPretoriano(index).Active Then
+        If Not ClanPretoriano(Index).Active Then
             
-            If Not ClanPretoriano(index).SpawnClan(Map, X, Y, index) Then
+            If Not ClanPretoriano(Index).SpawnClan(Map, X, Y, Index) Then
                 Call WriteConsoleMsg(UserIndex, "La posición no es apropiada para crear el clan", FontTypeNames.FONTTYPE_INFO)
             End If
         
         Else
             Call WriteConsoleMsg(UserIndex, "El clan pretoriano se encuentra activo en el mapa " & _
-                ClanPretoriano(index).ClanMap & ". Utilice /EliminarPretorianos MAPA y reintente.", FontTypeNames.FONTTYPE_INFO)
+                ClanPretoriano(Index).ClanMap & ". Utilice /EliminarPretorianos MAPA y reintente.", FontTypeNames.FONTTYPE_INFO)
         End If
     
     End With
@@ -15304,7 +15318,7 @@ Public Sub HandleDeletePretorianClan(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
     
     Dim Map As Integer
-    Dim index As Long
+    Dim Index As Long
     
     With UserList(UserIndex)
         
@@ -15322,15 +15336,15 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
     
-        For index = 1 To UBound(ClanPretoriano)
+        For Index = 1 To UBound(ClanPretoriano)
          
             ' Search for the clan to be deleted
-            If ClanPretoriano(index).ClanMap = Map Then
-                ClanPretoriano(index).DeleteClan
+            If ClanPretoriano(Index).ClanMap = Map Then
+                ClanPretoriano(Index).DeleteClan
                 Exit For
             End If
         
-        Next index
+        Next Index
     
     End With
 
@@ -16284,7 +16298,7 @@ End Sub
 ' @param    Message Text to be displayed in the message box.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteShowMessageBox(ByVal UserIndex As Integer, ByVal Message As String)
+Public Sub WriteShowMessageBox(ByVal UserIndex As Integer, ByVal message As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -16293,7 +16307,7 @@ Public Sub WriteShowMessageBox(ByVal UserIndex As Integer, ByVal Message As Stri
 On Error GoTo ErrHandler
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.ShowMessageBox)
-        Call .WriteASCIIString(Message)
+        Call .WriteASCIIString(message)
     End With
 Exit Sub
 
@@ -16588,14 +16602,14 @@ End Sub
 ' @param    loops Number of repets for the midi.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WritePlayMidi(ByVal UserIndex As Integer, ByVal midi As Integer, Optional ByVal loops As Integer = -1)
+Public Sub WritePlayMidi(ByVal UserIndex As Integer, ByVal midi As Integer, Optional ByVal Loops As Integer = -1)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "PlayMidi" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed(PrepareMessagePlayMidi(midi, loops))
+    Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed(PrepareMessagePlayMidi(midi, Loops))
 Exit Sub
 
 ErrHandler:
@@ -17196,14 +17210,14 @@ End Sub
 ' @param    message The error message to be displayed.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteErrorMsg(ByVal UserIndex As Integer, ByVal Message As String)
+Public Sub WriteErrorMsg(ByVal UserIndex As Integer, ByVal message As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "ErrorMsg" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed(PrepareMessageErrorMsg(Message))
+    Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed(PrepareMessageErrorMsg(message))
 Exit Sub
 
 ErrHandler:
@@ -17456,7 +17470,7 @@ End Sub
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteAddForumMsg(ByVal UserIndex As Integer, ByVal ForumType As eForumType, _
-                    ByRef Title As String, ByRef Author As String, ByRef Message As String)
+                    ByRef Title As String, ByRef Author As String, ByRef message As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 02/01/2010
@@ -17469,7 +17483,7 @@ On Error GoTo ErrHandler
         Call .WriteByte(ForumType)
         Call .WriteASCIIString(Title)
         Call .WriteASCIIString(Author)
-        Call .WriteASCIIString(Message)
+        Call .WriteASCIIString(message)
     End With
 Exit Sub
 
@@ -17744,7 +17758,8 @@ End Sub
 ' @param    allies The list of the guild's allies.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteGuildNews(ByVal UserIndex As Integer, ByVal GuildNews As String, ByRef Enemies() As String, ByRef Allies() As String)
+Public Sub WriteGuildNews(ByVal UserIndex As Integer, ByVal GuildNews As String, ByRef EnemiesList As String, _
+    ByRef AlliesList As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -17759,26 +17774,9 @@ On Error GoTo ErrHandler
         
         Call .WriteASCIIString(GuildNews)
         
-        'Prepare enemies' list
-        For i = LBound(Enemies()) To UBound(Enemies())
-            Tmp = Tmp & Enemies(i) & SEPARATOR
-        Next i
+        Call .WriteASCIIString(EnemiesList)
         
-        If Len(Tmp) Then _
-            Tmp = Left$(Tmp, Len(Tmp) - 1)
-        
-        Call .WriteASCIIString(Tmp)
-        
-        Tmp = vbNullString
-        'Prepare allies' list
-        For i = LBound(Allies()) To UBound(Allies())
-            Tmp = Tmp & Allies(i) & SEPARATOR
-        Next i
-        
-        If Len(Tmp) Then _
-            Tmp = Left$(Tmp, Len(Tmp) - 1)
-        
-        Call .WriteASCIIString(Tmp)
+        Call .WriteASCIIString(AlliesList)
     End With
 Exit Sub
 
@@ -17825,7 +17823,7 @@ End Sub
 ' @param    guilds The list of guilds which propossed an alliance.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteAlianceProposalsList(ByVal UserIndex As Integer, ByRef proposals As String)
+Public Sub WriteAlianceProposalsList(ByVal UserIndex As Integer, ByRef Proposals As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -17837,7 +17835,7 @@ On Error GoTo ErrHandler
         ' Packet
         Call .WriteByte(ServerPacketID.AlianceProposalsList)
         ' Proposal lists
-        Call .WriteASCIIString(proposals)
+        Call .WriteASCIIString(Proposals)
     End With
 Exit Sub
 
@@ -17855,7 +17853,7 @@ End Sub
 ' @param    guilds The list of guilds which propossed peace.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WritePeaceProposalsList(ByVal UserIndex As Integer, ByRef proposals As String)
+Public Sub WritePeaceProposalsList(ByVal UserIndex As Integer, ByRef Proposals As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -17867,7 +17865,7 @@ On Error GoTo ErrHandler
         ' Packet
         Call .WriteByte(ServerPacketID.PeaceProposalsList)
         ' Proposal lists
-        Call .WriteASCIIString(proposals)
+        Call .WriteASCIIString(Proposals)
     End With
 Exit Sub
 
@@ -18408,7 +18406,7 @@ On Error GoTo ErrHandler
     Dim i As Long
     Dim Tmp As String
     Dim PI As Integer
-    Dim members(PARTY_MAXMEMBERS) As Integer
+    Dim Members(PARTY_MAXMEMBERS) As Integer
     
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.ShowPartyForm)
@@ -18417,10 +18415,10 @@ On Error GoTo ErrHandler
         Call .WriteByte(CByte(Parties(PI).EsPartyLeader(UserIndex)))
         
         If PI > 0 Then
-            Call Parties(PI).ObtenerMiembrosOnline(members())
+            Call Parties(PI).ObtenerMiembrosOnline(Members())
             For i = 1 To PARTY_MAXMEMBERS
-                If members(i) > 0 Then
-                    Tmp = Tmp & UserList(members(i)).Name & " (" & Fix(Parties(PI).MiExperiencia(members(i))) & ")" & SEPARATOR
+                If Members(i) > 0 Then
+                    Tmp = Tmp & UserList(Members(i)).Name & " (" & Fix(Parties(PI).MiExperiencia(Members(i))) & ")" & SEPARATOR
                 End If
             Next i
         End If
@@ -18603,7 +18601,7 @@ ErrHandler:
 End Sub
 
 Public Sub WriteUpdateStageSlotProgress(ByVal UserIndex As Integer, ByVal QuestSlot As Byte, _
-    ByVal UpdateParamType As eQuestUpdateInfo, ByVal Param As Long, Optional ByVal index As Byte = 0)
+    ByVal UpdateParamType As eQuestUpdateInfo, ByVal Param As Long, Optional ByVal Index As Byte = 0)
 '***************************************************
 'Autor: ZaMa
 'Last modified: 26/01/2011 by ZaMa
@@ -18616,7 +18614,7 @@ On Error GoTo ErrHandler
         Call .WriteByte(QuestSlot)
         Call .WriteByte(UpdateParamType)
         Call .WriteLong(Param)
-        If index <> 0 Then Call .WriteByte(index)
+        If Index <> 0 Then Call .WriteByte(Index)
     End With
     
 ErrHandler:
@@ -18950,7 +18948,7 @@ End Function
 ' @return   The formated message ready to be writen as is on outgoing buffers.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Function PrepareMessagePlayMidi(ByVal midi As Integer, Optional ByVal loops As Integer = -1) As String
+Public Function PrepareMessagePlayMidi(ByVal midi As Integer, Optional ByVal Loops As Integer = -1) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -18959,7 +18957,7 @@ Public Function PrepareMessagePlayMidi(ByVal midi As Integer, Optional ByVal loo
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.PlayMidi)
         Call .WriteInteger(midi)
-        Call .WriteInteger(loops)
+        Call .WriteInteger(Loops)
         
         PrepareMessagePlayMidi = .ReadASCIIStringFixed(.length)
     End With
@@ -19283,7 +19281,7 @@ End Function
 ' @param    message The error message to be displayed.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Function PrepareMessageErrorMsg(ByVal Message As String) As String
+Public Function PrepareMessageErrorMsg(ByVal message As String) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -19291,7 +19289,7 @@ Public Function PrepareMessageErrorMsg(ByVal Message As String) As String
 '***************************************************
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.ErrorMsg)
-        Call .WriteASCIIString(Message)
+        Call .WriteASCIIString(message)
         
         PrepareMessageErrorMsg = .ReadASCIIStringFixed(.length)
     End With
@@ -19884,11 +19882,11 @@ On Error GoTo ErrHandler
         Call Buffer.ReadByte
         
         Dim UserName As String
-        Dim Message As String
+        Dim message As String
         Dim TargetIndex As Integer
 
         UserName = Buffer.ReadASCIIString
-        Message = Buffer.ReadASCIIString
+        message = Buffer.ReadASCIIString
         
         TargetIndex = NameIndex(UserName)
         
@@ -19899,21 +19897,21 @@ On Error GoTo ErrHandler
                 UserID = GetUserID(UserName)
                 
                 If UserID <> 0 Then
-                    Call AddUserPrivateMsjDB(UserID, Message)
+                    Call AddUserPrivateMsjDB(UserID, message)
 #Else
                 If FileExist(CharPath & UserName & ".chr", vbNormal) Then
-                    Call AgregarMensajeOFF(UserName, .Name, Message)
+                    Call AgregarMensajeOFF(UserName, .Name, message)
 #End If
                     Call WriteConsoleMsg(UserIndex, "Mensaje enviado.", FontTypeNames.FONTTYPE_GM)
                 Else
                     Call WriteConsoleMsg(UserIndex, "Usuario inexistente.", FontTypeNames.FONTTYPE_INFO)
                 End If
             Else 'Online
-                Call AgregarMensaje(TargetIndex, .Name, Message)
+                Call AgregarMensaje(TargetIndex, .Name, message)
                 Call WriteConsoleMsg(UserIndex, "Mensaje enviado.", FontTypeNames.FONTTYPE_GM)
             End If
             
-            Call LogGM(.Name, "/ENVIARMP " & UserName & " Mensaje: " & Message)
+            Call LogGM(.Name, "/ENVIARMP " & UserName & " Mensaje: " & message)
         End If
 
         'If we got here then packet is complete, copy data back to original queue
@@ -20343,17 +20341,17 @@ Public Sub HandleTorunamentCancel(ByVal UserIndex As Integer)
                 
                     Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Torneo Finalizado.", FontTypeNames.FONTTYPE_SERVER))
                     
-                    Dim index As Long
+                    Dim Index As Long
                     Dim CompetitorIndex As Integer
                     
                     ' Reset remaining competitors state
-                    For index = 1 To .CompetitorsList.Longitud
-                        CompetitorIndex = NameIndex(.CompetitorsList.VerElemento(index))
+                    For Index = 1 To .CompetitorsList.Longitud
+                        CompetitorIndex = NameIndex(.CompetitorsList.VerElemento(Index))
                         If CompetitorIndex <> 0 Then
                             UserList(CompetitorIndex).flags.TournamentState = eTournamentState.ieNone
                             Call TournamentUserExpell(CompetitorIndex, eTournamentExpellMotive.ieMassiveExpell)
                         End If
-                    Next index
+                    Next Index
                     
                     .Active = False
                 End If
@@ -20584,16 +20582,16 @@ Public Sub WriteTournamentCompetitorList(ByVal UserIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
 
-    Dim index As Long
+    Dim Index As Long
     Dim Tmp As String
     
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.TournamentCompetitorList)
         
         With Tournament.CompetitorsList
-            For index = 1 To .Longitud
-                Tmp = Tmp & .VerElemento(index) & SEPARATOR
-            Next index
+            For Index = 1 To .Longitud
+                Tmp = Tmp & .VerElemento(Index) & SEPARATOR
+            Next Index
         End With
         
         If Len(Tmp) Then _

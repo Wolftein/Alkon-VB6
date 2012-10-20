@@ -196,7 +196,7 @@ With UserList(UserIndex)
     If (Cantidad > 0) And (Cantidad <= .Stats.GLD) Then
             Dim MiObj As Obj
             'info debug
-            Dim loops As Integer
+            Dim Loops As Integer
             
             'Seguridad Alkon (guardo el oro tirado si supera los 50k)
             If Cantidad > 50000 Then
@@ -253,8 +253,8 @@ With UserList(UserIndex)
                 End If
                 
                 'info debug
-                loops = loops + 1
-                If loops > 100 Then
+                Loops = Loops + 1
+                If Loops > 100 Then
                     LogError ("Error en tiraroro")
                     Exit Sub
                 End If
@@ -363,68 +363,69 @@ ErrHandler:
     Call LogError("Error en UpdateUserInv. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
-Sub DropObj(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
+Sub DropObj(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer, _
+    ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: 11/5/2010
 '11/5/2010 - ZaMa: Arreglo bug que permitia apilar mas de 10k de items.
 '***************************************************
 
-Dim DropObj As Obj
-Dim MapObj As Obj
+    Dim DropObj As Obj
+    Dim MapObj As Obj
 
-With UserList(UserIndex)
-    If num > 0 Then
-        
-        DropObj.ObjIndex = .Invent.Object(Slot).ObjIndex
-        
-        If (ItemNewbie(DropObj.ObjIndex) And (.flags.Privilegios And PlayerType.User)) Then
-            Call WriteConsoleMsg(UserIndex, "No puedes tirar objetos newbie.", FontTypeNames.FONTTYPE_INFO)
-            Exit Sub
-        End If
-        
-        DropObj.Amount = MinimoInt(num, .Invent.Object(Slot).Amount)
-
-        'Check objeto en el suelo
-        MapObj.ObjIndex = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
-        MapObj.Amount = MapData(.Pos.Map, X, Y).ObjInfo.Amount
-        
-        If MapObj.ObjIndex = 0 Or MapObj.ObjIndex = DropObj.ObjIndex Then
-        
-            If MapObj.Amount = MAX_INVENTORY_OBJS Then
-                Call WriteConsoleMsg(UserIndex, "No hay espacio en el piso.", FontTypeNames.FONTTYPE_INFO)
+    With UserList(UserIndex)
+        If num > 0 Then
+            
+            DropObj.ObjIndex = .Invent.Object(Slot).ObjIndex
+            
+            If (ItemNewbie(DropObj.ObjIndex) And (.flags.Privilegios And PlayerType.User)) Then
+                Call WriteConsoleMsg(UserIndex, "No puedes tirar objetos newbie.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             
-            If DropObj.Amount + MapObj.Amount > MAX_INVENTORY_OBJS Then
-                DropObj.Amount = MAX_INVENTORY_OBJS - MapObj.Amount
-            End If
+            DropObj.Amount = MinimoInt(num, .Invent.Object(Slot).Amount)
+    
+            'Check objeto en el suelo
+            MapObj.ObjIndex = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
+            MapObj.Amount = MapData(.Pos.Map, X, Y).ObjInfo.Amount
             
-            Call MakeObj(DropObj, Map, X, Y)
-            Call QuitarUserInvItem(UserIndex, Slot, DropObj.Amount)
+            If MapObj.ObjIndex = 0 Or MapObj.ObjIndex = DropObj.ObjIndex Then
             
-            If ObjData(DropObj.ObjIndex).OBJType = eOBJType.otBarcos Then
-                Call WriteConsoleMsg(UserIndex, "¡¡ATENCIÓN!! ¡ACABAS DE TIRAR TU BARCA!", FontTypeNames.FONTTYPE_TALK)
-            End If
-            
-            If Not .flags.Privilegios And PlayerType.User Then Call LogGM(.Name, "Tiró cantidad:" & num & " Objeto:" & ObjData(DropObj.ObjIndex).Name)
-            
-            'Log de Objetos que se tiran al piso. Pablo (ToxicWaste) 07/09/07
-            'Es un Objeto que tenemos que loguear?
-            If ObjData(DropObj.ObjIndex).Log = 1 Then
-                Call LogDesarrollo(.Name & " tiró al piso " & DropObj.Amount & " " & ObjData(DropObj.ObjIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
-            ElseIf DropObj.Amount > 5000 Then 'Es mucha cantidad? > Subí a 5000 el minimo porque si no se llenaba el log de cosas al pedo. (NicoNZ)
-                'Si no es de los prohibidos de loguear, lo logueamos.
-                If ObjData(DropObj.ObjIndex).NoLog <> 1 Then
-                    Call LogDesarrollo(.Name & " tiró al piso " & DropObj.Amount & " " & ObjData(DropObj.ObjIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
+                If MapObj.Amount = MAX_INVENTORY_OBJS Then
+                    Call WriteConsoleMsg(UserIndex, "No hay espacio en el piso.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
                 End If
+                
+                If DropObj.Amount + MapObj.Amount > MAX_INVENTORY_OBJS Then
+                    DropObj.Amount = MAX_INVENTORY_OBJS - MapObj.Amount
+                End If
+                
+                Call MakeObj(DropObj, Map, X, Y)
+                Call QuitarUserInvItem(UserIndex, Slot, DropObj.Amount)
+                
+                If ObjData(DropObj.ObjIndex).OBJType = eOBJType.otBarcos Then
+                    Call WriteConsoleMsg(UserIndex, "¡¡ATENCIÓN!! ¡ACABAS DE TIRAR TU BARCA!", FontTypeNames.FONTTYPE_TALK)
+                End If
+                
+                If Not .flags.Privilegios And PlayerType.User Then Call LogGM(.Name, "Tiró cantidad:" & num & " Objeto:" & ObjData(DropObj.ObjIndex).Name)
+                
+                'Log de Objetos que se tiran al piso. Pablo (ToxicWaste) 07/09/07
+                'Es un Objeto que tenemos que loguear?
+                If ObjData(DropObj.ObjIndex).Log = 1 Then
+                    Call LogDesarrollo(.Name & " tiró al piso " & DropObj.Amount & " " & ObjData(DropObj.ObjIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
+                ElseIf DropObj.Amount > 5000 Then 'Es mucha cantidad? > Subí a 5000 el minimo porque si no se llenaba el log de cosas al pedo. (NicoNZ)
+                    'Si no es de los prohibidos de loguear, lo logueamos.
+                    If ObjData(DropObj.ObjIndex).NoLog <> 1 Then
+                        Call LogDesarrollo(.Name & " tiró al piso " & DropObj.Amount & " " & ObjData(DropObj.ObjIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
+                    End If
+                End If
+            Else
+                Call WriteConsoleMsg(UserIndex, "No hay espacio en el piso.", FontTypeNames.FONTTYPE_INFO)
             End If
-        Else
-            Call WriteConsoleMsg(UserIndex, "No hay espacio en el piso.", FontTypeNames.FONTTYPE_INFO)
         End If
-    End If
-End With
-
+    End With
+    
 End Sub
 
 Sub EraseObj(ByVal num As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
@@ -462,7 +463,7 @@ Sub MakeObj(ByRef Obj As Obj, ByVal Map As Integer, ByVal X As Integer, ByVal Y 
             Else
                 .ObjInfo = Obj
                 
-                If .trigger <> eTrigger.zonaOscura Then
+                If .Trigger <> eTrigger.zonaOscura Then
                     Call modSendData.SendToAreaByPos(Map, X, Y, PrepareMessageObjectCreate(ObjData(Obj.ObjIndex).GrhIndex, X, Y))
                 Else
                     Call modSendData.SendToAreaByPosButCounselors(Map, X, Y, PrepareMessageObjectCreate(ObjData(Obj.ObjIndex).GrhIndex, X, Y))
@@ -1193,9 +1194,11 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
         
         Obj = ObjData(.Invent.Object(Slot).ObjIndex)
         
-        If Obj.Newbie = 1 And Not EsNewbie(UserIndex) Then
-            Call WriteConsoleMsg(UserIndex, "Sólo los newbies pueden usar estos objetos.", FontTypeNames.FONTTYPE_INFO)
-            Exit Sub
+        If Obj.Newbie = 1 Then
+            If Not EsNewbie(UserIndex) Then
+                Call WriteConsoleMsg(UserIndex, "Sólo los newbies pueden usar estos objetos.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
         End If
         
         If Obj.OBJType = eOBJType.otWeapon Then
@@ -1683,7 +1686,23 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 Else
                     Call WriteConsoleMsg(UserIndex, "¡Debes aproximarte al agua para usar el barco!", FontTypeNames.FONTTYPE_INFO)
                 End If
+    
+            Case eOBJType.otTrigger
+                ' Dead?
+                If .flags.Muerto = 1 Then
+                     Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
+                     Exit Sub
+                End If
                 
+                ' Can use it?
+                Dim Motivo As String
+                If Not ClasePuedeUsarItem(UserIndex, ObjIndex, Motivo) Then
+                    Call WriteConsoleMsg(UserIndex, Motivo, FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+                
+                ' Set it
+                Call DropObj(UserIndex, Slot, 1, .Pos.Map, .Pos.X, .Pos.Y)
         End Select
     
     End With
@@ -1730,7 +1749,7 @@ Sub TirarTodo(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
 
     With UserList(UserIndex)
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = 6 Then Exit Sub
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
         
         Call TirarTodosLosItems(UserIndex)
         
@@ -1747,14 +1766,14 @@ ErrHandler:
     Call LogError("Error en TirarTodo. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
-Public Function ItemSeCae(ByVal index As Integer) As Boolean
+Public Function ItemSeCae(ByVal Index As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-    With ObjData(index)
+    With ObjData(Index)
         ItemSeCae = (.Real <> 1 Or .NoSeCae = 0) And _
                     (.Caos <> 1 Or .NoSeCae = 0) And _
                     .OBJType <> eOBJType.otLlaves And _
@@ -1844,7 +1863,7 @@ Sub TirarTodosLosItemsNoNewbies(ByVal UserIndex As Integer)
     Dim ItemIndex As Integer
     
     With UserList(UserIndex)
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = 6 Then Exit Sub
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
         
         For i = 1 To UserList(UserIndex).CurrentInventorySlots
             ItemIndex = .Invent.Object(i).ObjIndex
@@ -1880,7 +1899,7 @@ Sub TirarTodosLosItemsEnMochila(ByVal UserIndex As Integer)
     Dim ItemIndex As Integer
     
     With UserList(UserIndex)
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = 6 Then Exit Sub
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
         
         For i = MAX_NORMAL_INVENTORY_SLOTS + 1 To .CurrentInventorySlots
             ItemIndex = .Invent.Object(i).ObjIndex

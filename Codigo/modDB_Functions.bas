@@ -582,6 +582,8 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     CStr(.Invent.AnilloEqpSlot) & "','" & _
                     CStr(.GuildIndex) & "','" & _
                     "0" & "', '" & _
+                    "" & "', '" & _
+                    "0" & "', '" & _
                     "1" & "', '" & _
                     "0" & "' " & _
                 ")"
@@ -624,6 +626,7 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     "RING_SLOT ='" & CStr(.Invent.AnilloEqpSlot) & "', " & _
                     "TRAINNING_TIME ='" & CStr(.trainningData.trainningTime) & "', " & _
                     "GUILD_INDEX ='" & CStr(.GuildIndex) & "', " & _
+                    "REQUESTING_GUILD ='" & CStr(.AspiranteA) & "', " & _
                     "BANNED ='" & CStr(.flags.Ban) & "' " & _
                 "WHERE ID_USER = '" & CStr(.ID) & "' "
         End If
@@ -786,8 +789,11 @@ On Error GoTo ErrHandler
         ")"
     
     Call ExecuteSql(Sql)
-
+    
+    Exit Sub
+    
 ErrHandler:
+    Call LogErrorDB(Err.Description)
 End Sub
 
 Public Sub SaveUserConnectEventDB(ByRef UserName As String, ByVal UserIndex As Integer, ByRef sEvent As String, _
@@ -813,8 +819,11 @@ On Error GoTo ErrHandler
         ")"
     
     Call ExecuteSql(Sql)
-
+    
+    Exit Sub
+    
 ErrHandler:
+    Call LogErrorDB(Err.Description)
 End Sub
 
 Public Function GetCharInfo(ByRef UserName As String, ByRef UserID As Long, _
@@ -939,6 +948,31 @@ Public Function GetCharData(ByRef sTable As String, ByRef sField As String, _
     End If
 End Function
 
+Public Function GetUserNameData(ByRef sTable As String, ByRef sField As String, _
+    ByRef UserName As String) As String
+'***************************************************
+'Author: ZaMa
+'Creation Date: 08/09/2012
+'Last Modification: -
+'Returns a char field with user name.
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            sField & " " & _
+        "FROM " & _
+            sTable & " " & _
+        "WHERE UPPER(NAME) ='" & UCase$(UserName) & "' "
+        
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    If Not Rs.EOF Then
+        GetUserNameData = CStr(Rs.Fields(sField))
+    End If
+End Function
+
 Public Sub UpdateCharData(ByRef sTable As String, ByRef sField As String, _
     ByVal UserID As Long, ByRef sNewValue As String, Optional ByVal UseQuotes As Boolean = True)
 '***************************************************
@@ -977,7 +1011,7 @@ Public Sub UpdateCharInfo(ByRef sField As String, _
     Sql = _
         "UPDATE USER_INFO SET " & _
             sField & " = '" & sNewValue & "' " & _
-        "WHERE NAME ='" & UCase$(sUserName) & "' "
+        "WHERE UPPER(NAME) ='" & UCase$(sUserName) & "' "
         
     Call ExecuteSql(Sql)
 End Sub
@@ -1292,3 +1326,103 @@ Public Sub AddUserPrivateMsjDB(ByVal UserID As Long, ByRef Message As String)
     Call ExecuteSql(Sql)
     
 End Sub
+
+Public Sub SaveErrorDB(ByRef sError As String)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 29/10/2012
+'Last Modification: -
+'Saves error in DB.
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim Sql As String
+    Sql = _
+        "INSERT INTO ERRORES VALUES ('" & _
+            "0" & "','" & _
+            Format(Date, "yyyy-mm-dd") & "','" & _
+            CStr(Time) & "', " & _
+            sError & "' " & _
+        ")"
+    
+    Call ExecuteSql(Sql)
+    
+    Exit Sub
+    
+ErrHandler:
+    Call LogErrorDB(Err.Description)
+End Sub
+
+Public Sub SaveStatictisDB(ByVal UserID As Long, ByRef sDescrip As String)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 11/10/2012
+'Last Modification: -
+'Saves statictics in DB.
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim Sql As String
+    Sql = _
+        "INSERT INTO STATICTICS VALUES ('" & _
+            "0" & "','" & _
+            Format(Date, "yyyy-mm-dd") & "','" & _
+            CStr(Time) & "', " & _
+            CStr(UserID) & "', " & _
+            sDescrip & "' " & _
+        ")"
+    
+    Call ExecuteSql(Sql)
+
+    Exit Sub
+    
+ErrHandler:
+    Call LogErrorDB(Err.Description)
+End Sub
+
+Public Sub UpdateCharGuildRequest(ByRef sUserName As String, ByRef sRejectDetail As String)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 15/10/2012
+'Last Modification: -
+'Updates a char guild request info.
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "UPDATE USER_INFO SET " & _
+            "GUILD_REJECT_DETAIL = '" & sRejectDetail & "', " & _
+            "REQUESTING_GUILD = '0' " & _
+        "WHERE UPPER(NAME) ='" & UCase$(sUserName) & "' "
+        
+    Call ExecuteSql(Sql)
+End Sub
+
+Public Sub SaveUserBanDetailDB(ByVal UserID As Long, ByRef sBanedBy As String, ByRef sDetail As String)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 17/10/2012
+'Last Modification: -
+'Saves user ban detail in DB.
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim Sql As String
+    Sql = _
+        "INSERT INTO STATICTICS VALUES ('" & _
+            "0" & "','" & _
+            Format(Date, "yyyy-mm-dd") & "','" & _
+            CStr(Time) & "', " & _
+            CStr(UserID) & "', " & _
+            Left$(sBanedBy, 30) & "' " & _
+            Left$(sDetail, 50) & "' " & _
+        ")"
+    
+    Call ExecuteSql(Sql)
+
+    Exit Sub
+    
+ErrHandler:
+    Call LogErrorDB(Err.Description)
+End Sub
+

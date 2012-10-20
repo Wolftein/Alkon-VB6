@@ -1829,7 +1829,7 @@ On Error GoTo ErrHandler
                     ' Si ya esta paralizado o inmobilizado, no puedo inmobilizarlo de nuevo
                     If .flags.Inmovilizado = 1 Or .flags.Paralizado = 1 Then
                         
-                        'TODO_ZAMA: Si dejo esto asi, los pks con seguro peusto van a poder inmobilizar criaturas con dueño
+                        'FALTA_CLANES: Si dejo esto asi, los pks con seguro peusto van a poder inmobilizar criaturas con dueño
                         ' Si es pk neutral, puede hacer lo que quiera :P.
                         If Not criminal(AttackerIndex) And Not criminal(OwnerUserIndex) Then
                         

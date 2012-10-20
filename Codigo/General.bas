@@ -245,13 +245,13 @@ On Error Resume Next
     frmCargando.Label1(2).Caption = "Cargando NPCs.Dat"
     Call CargaNpcsDat
     
-    ' Obj.dat
-    frmCargando.Label1(2).Caption = "Cargando Obj.Dat"
-    Call LoadOBJData
-    
     ' Hechizos.dat
     frmCargando.Label1(2).Caption = "Cargando Hechizos.Dat"
     Call CargarHechizos
+    
+    ' Obj.dat
+    frmCargando.Label1(2).Caption = "Cargando Obj.Dat"
+    Call LoadOBJData
         
     ' Objetos de Herreria
     frmCargando.Label1(2).Caption = "Cargando Objetos de Herrería"
@@ -696,7 +696,7 @@ ErrHandler:
 
 End Sub
 
-Public Sub LogIndex(ByVal index As Integer, ByVal desc As String)
+Public Sub LogIndex(ByVal Index As Integer, ByVal desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -707,7 +707,7 @@ On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\" & index & ".log" For Append Shared As #nfile
+    Open App.Path & "\logs\" & Index & ".log" For Append Shared As #nfile
     Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
     
@@ -726,14 +726,16 @@ Public Sub LogError(desc As String)
 
 On Error GoTo ErrHandler
 
-'FALTA_DB:
-
+#If USE_DB = 1 Then
+    Call SaveErrorDB(desc)
+#Else
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\errores.log" For Append Shared As #nfile
     Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
-    
+#End If
+
     Exit Sub
 
 ErrHandler:
@@ -756,6 +758,27 @@ On Error GoTo ErrHandler
     Close #nfile
 
 Exit Sub
+
+ErrHandler:
+
+End Sub
+
+Public Sub LogErrorDB(desc As String)
+'***************************************************
+'Author: ZaMa
+'Last Modification: -
+'
+'***************************************************
+
+On Error GoTo ErrHandler
+
+    Dim nfile As Integer
+    nfile = FreeFile ' obtenemos un canal
+    Open App.Path & "\logs\erroresDB.log" For Append Shared As #nfile
+    Print #nfile, Date & " " & Time & " " & desc
+    Close #nfile
+
+    Exit Sub
 
 ErrHandler:
 
@@ -1091,9 +1114,9 @@ Public Function Intemperie(ByVal UserIndex As Integer) As Boolean
 
     With UserList(UserIndex)
         If MapInfo(.Pos.Map).Zona <> "DUNGEON" Then
-            If MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger <> 1 And _
-               MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger <> 2 And _
-               MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger <> 4 Then Intemperie = True
+            If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> 1 And _
+               MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> 2 And _
+               MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> 4 Then Intemperie = True
         Else
             Intemperie = False
         End If
@@ -1307,7 +1330,7 @@ Public Sub EfectoInvisibilidad(ByVal UserIndex As Integer)
                 ' Si navega ya esta visible..
                 If Not .flags.Navegando = 1 Then
                     'Si está en un oscuro no lo hacemos visible
-                    If MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger <> eTrigger.zonaOscura Then
+                    If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> eTrigger.zonaOscura Then
                         Call SetInvisible(UserIndex, .Char.CharIndex, False)
                     End If
                 End If
@@ -1453,9 +1476,9 @@ Public Sub RecStamina(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, 
 '***************************************************
 
     With UserList(UserIndex)
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = 1 And _
-           MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = 2 And _
-           MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = 4 Then Exit Sub
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 1 And _
+           MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 2 And _
+           MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 4 Then Exit Sub
         
         
         Dim massta As Integer
@@ -1593,9 +1616,9 @@ Public Sub Sanar(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, ByVal
 '***************************************************
 
     With UserList(UserIndex)
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = 1 And _
-           MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = 2 And _
-           MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = 4 Then Exit Sub
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 1 And _
+           MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 2 And _
+           MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 4 Then Exit Sub
         
         Dim mashit As Integer
         'con el paso del tiempo va sanando....pero muy lentamente ;-)
@@ -1694,8 +1717,8 @@ Public Sub CargaNpcsDat()
                 With .Stats
                     .MaxHp = Val(Leer.GetValue("NPC" & NpcNumber, "MaxHP"))
                     .MinHp = Val(Leer.GetValue("NPC" & NpcNumber, "MinHP"))
-                    .MaxHIT = Val(Leer.GetValue("NPC" & NpcNumber, "MaxHIT"))
-                    .MinHIT = Val(Leer.GetValue("NPC" & NpcNumber, "MinHIT"))
+                    .MaxHit = Val(Leer.GetValue("NPC" & NpcNumber, "MaxHIT"))
+                    .MinHit = Val(Leer.GetValue("NPC" & NpcNumber, "MinHIT"))
                     .def = Val(Leer.GetValue("NPC" & NpcNumber, "DEF"))
                     .defM = Val(Leer.GetValue("NPC" & NpcNumber, "DEFm"))
                     .Alineacion = Val(Leer.GetValue("NPC" & NpcNumber, "Alineacion"))

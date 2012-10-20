@@ -650,6 +650,7 @@ Public Enum eOBJType
     otArbolElfico = 36
     otMochilas = 37
     otYacimientoPez = 38
+    otTrigger = 39
     otCualquiera = 1000
 End Enum
 
@@ -722,7 +723,7 @@ Public Type tHechizo
     
     WAV As Integer
     FXgrh As Integer
-    loops As Byte
+    Loops As Byte
     
     SubeHP As Byte
     MinHp As Integer
@@ -860,9 +861,40 @@ Public Type Char
     CascoAnim As Integer
     
     FX As Integer
-    loops As Integer
+    Loops As Integer
     
     heading As eHeading
+End Type
+
+Private Type tTriggerSpell
+    Index As Integer    ' Spell Index
+    
+    WAV As Integer      ' Overrides spell-wav
+    FXgrh As Integer    ' Overrides spell-fx
+    Loops As Byte       ' Overrides spell-Loops
+    Interval As Long    ' Overrides spell-interval
+    MinHit As Integer   ' Overrides spell-MinHit
+    MaxHit As Integer   ' Overrides spell-MaxHit
+    
+    InvokeNpcIndex As Integer ' Invokes npc
+End Type
+
+' Trigger Data
+Private Type tTriggerData
+    Visible As Byte ' Users can see it or not
+    Dissapears As Byte ' Dissapears when stepping on it?
+    Animation As Integer ' Has own animation (-1 no animation)
+    CanDetect As Byte ' Can be detected on click?
+    CanDisarm As Byte ' Can be Disarm?
+    CanTake As Byte ' Can be taken in order to use it again.
+    
+    AffectNpc As Byte
+    AffectUser As Byte
+    
+    ActivationMessage As String
+    
+    NumSpells As Byte
+    Spells() As tTriggerSpell
 End Type
 
 'Tipos de objetos
@@ -909,8 +941,8 @@ Public Type ObjData
     MinSkill As Integer
     LingoteIndex As Integer
     
-    MinHIT As Integer 'Minimo golpe
-    MaxHIT As Integer 'Maximo golpe
+    MinHit As Integer 'Minimo golpe
+    MaxHit As Integer 'Maximo golpe
     
     MinHam As Integer
     MinSed As Integer
@@ -992,6 +1024,9 @@ Public Type ObjData
     
     MenuIndex As Byte
     ItemQuest As Byte
+    
+    Trigger As tTriggerData ' Trigger info
+    
 End Type
 
 Public Type Obj
@@ -1234,8 +1269,8 @@ Public Type UserStats
     MinSta As Integer
     MaxMAN As Integer
     MinMAN As Integer
-    MaxHIT As Integer
-    MinHIT As Integer
+    MaxHit As Integer
+    MinHit As Integer
     
     MaxHam As Integer
     MinHam As Integer
@@ -1530,6 +1565,7 @@ Public Type User
     GuildIndex As Integer   'puntero al array global de guilds
     FundandoGuildAlineacion As ALINEACION_GUILD     'esto esta aca hasta que se parchee el cliente y se pongan cadenas de datos distintas para cada alineacion
     EscucheClan As Integer
+    AspiranteA As Integer
     
     PartyIndex As Integer   'index a la party q es miembro
     PartySolicitud As Integer   'index a la party q solicito
@@ -1568,8 +1604,8 @@ Public Type NPCStats
     Alineacion As Integer
     MaxHp As Long
     MinHp As Long
-    MaxHIT As Integer
-    MinHIT As Integer
+    MaxHit As Integer
+    MinHit As Integer
     def As Integer
     defM As Integer
 End Type
@@ -1646,7 +1682,7 @@ End Type
 
 Public Const MAX_NPC_DROPS As Byte = 5
 
-Public Type Npc
+Public Type npc
     Name As String
     Char As Char 'Define como se vera
     desc As String
@@ -1733,7 +1769,7 @@ Public Type MapBlock
     NpcIndex As Integer
     ObjInfo As Obj
     TileExit As WorldPos
-    trigger As eTrigger
+    Trigger As eTrigger
 End Type
 
 'Info del mapa
@@ -1841,13 +1877,13 @@ Public EnTesting As Boolean
 
 '*****************ARRAYS PUBLICOS*************************
 Public UserList() As User 'USUARIOS
-Public Npclist(1 To MAXNPCS) As Npc 'NPCS
+Public Npclist(1 To MAXNPCS) As npc 'NPCS
 Public MapData() As MapBlock
 Public MapInfo() As MapInfo
 Public Hechizos() As tHechizo
 Public CharList(1 To MAXCHARS) As Integer
 Public ObjData() As ObjData
-Public NpcData() As Npc
+Public NpcData() As npc
 Public FX() As FXdata
 Public SpawnList() As tCriaturasEntrenador
 Public LevelSkill(1 To 50) As LevelSkill

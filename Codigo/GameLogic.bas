@@ -892,18 +892,18 @@ Function LegalPosNPC(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
             LegalPosNPC = (.Blocked <> 1) And _
             (.UserIndex = 0 Or IsDeadChar Or IsAdminInvisible) And _
             (.NpcIndex = 0) And _
-            (.trigger <> eTrigger.POSINVALIDA Or IsPet) _
+            (.Trigger <> eTrigger.POSINVALIDA Or IsPet) _
             And Not HayAgua(Map, X, Y)
         Else
             LegalPosNPC = (.Blocked <> 1) And _
             (.UserIndex = 0 Or IsDeadChar Or IsAdminInvisible) And _
             (.NpcIndex = 0) And _
-            (.trigger <> eTrigger.POSINVALIDA Or IsPet)
+            (.Trigger <> eTrigger.POSINVALIDA Or IsPet)
         End If
     End With
 End Function
 
-Sub SendHelp(ByVal index As Integer)
+Sub SendHelp(ByVal Index As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -916,7 +916,7 @@ Dim LoopC As Integer
 NumHelpLines = Val(GetVar(DatPath & "Help.dat", "INIT", "NumLines"))
 
 For LoopC = 1 To NumHelpLines
-    Call WriteConsoleMsg(index, GetVar(DatPath & "Help.dat", "Help", "Line" & LoopC), FontTypeNames.FONTTYPE_INFO)
+    Call WriteConsoleMsg(Index, GetVar(DatPath & "Help.dat", "Help", "Line" & LoopC), FontTypeNames.FONTTYPE_INFO)
 Next LoopC
 
 End Sub
@@ -999,12 +999,19 @@ With UserList(UserIndex)
             
             If FoundSomething = 1 Then
                 .TargetObj = MapData(Map, .TargetObjX, .TargetObjY).ObjInfo.ObjIndex
-                If MostrarCantidad(.TargetObj) Then
-                    Call WriteConsoleMsg(UserIndex, ObjData(.TargetObj).Name & " - " & MapData(.TargetObjMap, .TargetObjX, .TargetObjY).ObjInfo.Amount & "", FontTypeNames.FONTTYPE_INFO)
-                Else
-                    Call WriteConsoleMsg(UserIndex, ObjData(.TargetObj).Name, FontTypeNames.FONTTYPE_INFO)
+                
+                Dim IgnoreMessage As Boolean
+                If ObjData(.TargetObj).OBJType = eOBJType.otTrigger Then
+                    IgnoreMessage = (ObjData(.TargetObj).Trigger.CanDetect = 0)
                 End If
-            
+                
+                If Not IgnoreMessage Then
+                    If MostrarCantidad(.TargetObj) Then
+                        Call WriteConsoleMsg(UserIndex, ObjData(.TargetObj).Name & " - " & MapData(.TargetObjMap, .TargetObjX, .TargetObjY).ObjInfo.Amount & "", FontTypeNames.FONTTYPE_INFO)
+                    Else
+                        Call WriteConsoleMsg(UserIndex, ObjData(.TargetObj).Name, FontTypeNames.FONTTYPE_INFO)
+                    End If
+                End If
             End If
             '¿Es un personaje?
             If Y + 1 <= YMaxMapSize Then
@@ -1515,14 +1522,14 @@ Function FindDirection(Pos As WorldPos, Target As WorldPos) As eHeading
 
 End Function
 
-Public Function ItemNoEsDeMapa(ByVal index As Integer, ByVal bIsExit As Boolean) As Boolean
+Public Function ItemNoEsDeMapa(ByVal Index As Integer, ByVal bIsExit As Boolean) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-    With ObjData(index)
+    With ObjData(Index)
         ItemNoEsDeMapa = .OBJType <> eOBJType.otPuertas And _
                     .OBJType <> eOBJType.otForos And _
                     .OBJType <> eOBJType.otCarteles And _
@@ -1534,20 +1541,21 @@ Public Function ItemNoEsDeMapa(ByVal index As Integer, ByVal bIsExit As Boolean)
 
 End Function
 
-Public Function MostrarCantidad(ByVal index As Integer) As Boolean
+Public Function MostrarCantidad(ByVal Index As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-    With ObjData(index)
+    With ObjData(Index)
         MostrarCantidad = .OBJType <> eOBJType.otPuertas And _
                     .OBJType <> eOBJType.otForos And _
                     .OBJType <> eOBJType.otCarteles And _
                     .OBJType <> eOBJType.otArboles And _
                     .OBJType <> eOBJType.otYacimiento And _
-                    .OBJType <> eOBJType.otTeleport
+                    .OBJType <> eOBJType.otTeleport And _
+                    .OBJType <> eOBJType.otTrigger
     End With
 
 End Function

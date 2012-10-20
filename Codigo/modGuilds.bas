@@ -3,7 +3,7 @@ Attribute VB_Name = "modGuilds"
 ' modGuilds.bas
 '
 ' Implemented by Mariano Barrou (El Oso)
-' Rewritten by ZaMa.
+' Rewritten by ZaMa. Also apply DB.
 '**************************************************************
 
 '**************************************************************************
@@ -31,11 +31,15 @@ Option Explicit
 'DECLARACIOENS PUBLICAS CONCERNIENTES AL JUEGO
 'Y CONFIGURACION DEL SISTEMA DE CLANES
 ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+
+' Not used in DB
+#If USE_DB <> 1 Then
 Public GUILDINFOFILE As String
 'archivo .\guilds\guildinfo.ini o similar
 
 Public GUILDPATH As String
 ' Guild foulder path
+#End If
 
 Private Const MAX_GUILDS As Integer = 1000
 'cantidad maxima de guilds en el servidor
@@ -61,10 +65,10 @@ Private Const SEPARATOR As String * 1 = vbNullChar
 Public GuildNameList As String
 
 ' Constants
-Public Const NEWS_LENGTH = 1024
-Public Const DESC_LENGTH = 256
-Public Const CODEX_LENGTH = 256
-Public Const URL_LENGTH = 40
+Public Const NEWS_LENGTH = 100
+Public Const DESC_LENGTH = 100
+Public Const CODEX_LENGTH = 30
+Public Const URL_LENGTH = 30
 
 
 Public Enum ALINEACION_GUILD
@@ -99,6 +103,9 @@ Public Sub LoadGuilds()
 '
 '***************************************************
 
+#If USE_DB = 1 Then
+    Call LoadGuildsDB
+#Else
     Dim CantClanes As String
     Dim GuildIndex As Integer
     
@@ -119,10 +126,247 @@ Public Sub LoadGuilds()
         Call Guilds(GuildIndex).Initilize(GuildIndex)
     
     Next GuildIndex
-    
+#End If
+
     ' Prepare it now once (and edited with some events, but don't have to prepare it every time)
     Call PrepareGuildList
+
+End Sub
+
+Public Sub LoadGuildsDB()
+'***************************************************
+'Author: ZaMa
+'Last Modification: 10/10/2012
+'Loads guilds info from DB
+'***************************************************
     
+    NroClanes = GetMaxGuilID()
+    If NroClanes = 0 Then Exit Sub
+    
+    ' GENERAL INFO
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "ID_GUILD, " & _
+            "NAME, " & _
+            "SPECIAL_NAME, " & _
+            "FOUNDER_ID, " & _
+            "LEADER_ID, " & _
+            "DESCRIPTION, " & _
+            "ANTIFACTIONS, " & _
+            "ALIGNEMENT, " & _
+            "NEWS, " & _
+            "CREATION_DATE, " & _
+            "WEB, " & _
+            "ELECTIONS_OPENED, " & _
+            "ELECTIONS_END_DATE " & _
+        "FROM " & _
+            "GUILD_INFO " & _
+        "ORDER BY " & _
+            "ID_GUILD ASC "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    Dim GuildIndex As Integer
+    
+    While Not Rs.EOF
+        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
+        
+        Set Guilds(GuildIndex) = New clsGuildManager
+        
+        With Guilds(GuildIndex)
+            .LoadingGuild = True
+            
+            Call .Initilize(GuildIndex)
+            
+            .Name = CStr(Rs.Fields("NAME"))
+            .SpecialName = CStr(Rs.Fields("SPECIAL_NAME"))
+            .Founder = GetCharData("USER_INFO", "NAME", CLng(Rs.Fields("FOUNDER_ID")))
+            .SetLeader GetCharData("USER_INFO", "NAME", CLng(Rs.Fields("LEADER_ID"))), 0
+            .Description = CStr(Rs.Fields("DESCRIPTION"))
+            .Antifactions = CInt(Rs.Fields("ANTIFACTIONS"))
+            .alignment = CInt(Rs.Fields("ALIGNEMENT"))
+            .News = CStr(Rs.Fields("NEWS"))
+            .FoundationDate = CStr(Rs.Fields("CREATION_DATE"))
+            .URL = CStr(Rs.Fields("WEB"))
+            .ElectionsOpened = CInt(Rs.Fields("ELECTIONS_OPENED"))
+            .ElectionsEndDate = CStr(Rs.Fields("ELECTIONS_END_DATE"))
+             
+            .LoadingGuild = False
+        End With
+        
+        Rs.MoveNext
+    Wend
+    
+    ' CODEX
+    Sql = _
+        "SELECT " & _
+            "ID_GUILD, " & _
+            "INDEX, " & _
+            "CODEX " & _
+        "FROM " & _
+            "GUILD_CODEX " & _
+        "ORDER BY " & _
+            "ID_GUILD ASC "
+    
+    Set Rs = ExecuteSql(Sql)
+    
+    While Not Rs.EOF
+    
+        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
+        
+        Guilds(GuildIndex).LoadingGuild = True
+        Call Guilds(GuildIndex).SetCodex(CInt(Rs.Fields("INDEX")), CStr(Rs.Fields("CODEX")))
+        Guilds(GuildIndex).LoadingGuild = False
+        
+        Rs.MoveNext
+    Wend
+    
+    ' MEMBERS
+    Sql = _
+        "SELECT " & _
+            "GUILD_MEMBER.ID_MEMBER, " & _
+            "GUILD_MEMBER.ID_GUILD, " & _
+            "GUILD_MEMBER.ID_USER, " & _
+            "USER_INFO.NAME " & _
+        "FROM " & _
+            "GUILD_MEMBER, " & _
+            "USER_INFO " & _
+        "WHERE GUILD_MEMBER.ID_USER = USER_INFO.ID_USER " & _
+        "ORDER BY " & _
+            "GUILD_MEMBER.ID_GUILD ASC, " & _
+            "GUILD_MEMBER.ID_MEMBER ASC "
+    
+    Set Rs = ExecuteSql(Sql)
+    
+    While Not Rs.EOF
+    
+        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
+        
+        Call Guilds(GuildIndex).AddMember(CLng(Rs.Fields("ID_MEMBER")), _
+            CLng(Rs.Fields("ID_USER")), CStr(Rs.Fields("NAME")))
+        
+        Rs.MoveNext
+    Wend
+    
+    ' RELATIONS
+    Sql = _
+        "SELECT " & _
+            "GUILD_RELATION.ID_GUILD, " & _
+            "GUILD_RELATION.ID_GUILD_RELATION, " & _
+            "GUILD_RELATION.RELATION, " & _
+            "GUILD_INFO.NAME " & _
+        "FROM " & _
+            "GUILD_RELATION, " & _
+            "GUILD_INFO " & _
+        "WHERE GUILD_RELATION.ID_GUILD_RELATION = GUILD_INFO.ID_GUILD " & _
+        "ORDER BY " & _
+            "ID_GUILD ASC "
+    
+    Set Rs = ExecuteSql(Sql)
+    
+    While Not Rs.EOF
+    
+        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
+        
+        Guilds(GuildIndex).LoadingGuild = True
+        Call Guilds(GuildIndex).SetRelacion(CInt(Rs.Fields("ID_GUILD_RELATION")), _
+            CInt(Rs.Fields("RELATION")), _
+            CStr(Rs.Fields("NAME")), True)
+        Guilds(GuildIndex).LoadingGuild = False
+        
+        Rs.MoveNext
+    Wend
+    
+    ' PROPOSALS
+    Sql = _
+        "SELECT " & _
+            "GUILD_PROPOSAL.ID_GUILD, " & _
+            "GUILD_PROPOSAL.ID_GUILD_PROPOSAL, " & _
+            "GUILD_PROPOSAL.PROPOSAL_DETAIL, " & _
+            "GUILD_PROPOSAL.RELATION, " & _
+            "GUILD_INFO.NAME " & _
+        "FROM " & _
+            "GUILD_PROPOSAL, " & _
+            "GUILD_INFO " & _
+        "WHERE GUILD_PROPOSAL.ID_GUILD_PROPOSAL = GUILD_INFO.ID_GUILD " & _
+        "ORDER BY " & _
+            "ID_GUILD ASC "
+    
+    Set Rs = ExecuteSql(Sql)
+    
+    While Not Rs.EOF
+    
+        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
+        
+        Guilds(GuildIndex).LoadingGuild = True
+        Call Guilds(GuildIndex).SetProposal(CStr(Rs.Fields("NAME")), _
+            CInt(Rs.Fields("RELATION")), _
+            CInt(Rs.Fields("ID_GUILD_PROPOSAL")), _
+            CStr(Rs.Fields("PROPOSAL_DETAIL")))
+        Guilds(GuildIndex).LoadingGuild = False
+        
+        Rs.MoveNext
+    Wend
+    
+    ' MEMBERS
+    Sql = _
+        "SELECT " & _
+            "GUILD_REQUEST.ID_GUILD, " & _
+            "GUILD_REQUEST.ID_USER, " & _
+            "GUILD_REQUEST.REQUEST_DETAIL, " & _
+            "USER_INFO.NAME " & _
+        "FROM " & _
+            "GUILD_REQUEST, " & _
+            "USER_INFO " & _
+        "WHERE GUILD_REQUEST.ID_USER = USER_INFO.ID_USER " & _
+        "ORDER BY " & _
+            "GUILD_REQUEST.ID_GUILD ASC, " & _
+            "GUILD_REQUEST.ID_REQUEST ASC "
+    
+    Set Rs = ExecuteSql(Sql)
+    
+    While Not Rs.EOF
+    
+        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
+        
+        Call Guilds(GuildIndex).AddApplicantData(CLng(Rs.Fields("ID_USER")), _
+            CStr(Rs.Fields("NAME")), CStr(Rs.Fields("REQUEST_DETAIL")))
+        
+        Guilds(GuildIndex).Applications = Guilds(GuildIndex).Applications + 1
+        
+        Rs.MoveNext
+    Wend
+    
+    ' VOTATION
+    Sql = _
+        "SELECT " & _
+            "GUILD_VOTATION.ID_GUILD, " & _
+            "GUILD_VOTATION.ID_USER, " & _
+            "GUILD_VOTATION.ID_VOTED_USER, " & _
+            "USER_INFO.NAME " & _
+        "FROM " & _
+            "GUILD_VOTATION, " & _
+            "USER_INFO " & _
+        "WHERE GUILD_VOTATION.ID_VOTED_USER = USER_INFO.ID_USER " & _
+        "ORDER BY " & _
+            "GUILD_VOTATION.ID_GUILD ASC "
+    
+    Set Rs = ExecuteSql(Sql)
+    
+    While Not Rs.EOF
+    
+        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
+        
+        Guilds(GuildIndex).LoadingGuild = True
+        Call Guilds(GuildIndex).AddVote("", _
+            CStr(Rs.Fields("NAME")), CLng(Rs.Fields("ID_USER")), CStr(Rs.Fields("ID_VOTED_USER")))
+        Guilds(GuildIndex).LoadingGuild = True
+        
+        Rs.MoveNext
+    Wend
+
 End Sub
 
 Public Function String2Alineacion(ByRef sAlineacion As String) As ALINEACION_GUILD
@@ -225,7 +469,7 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
     Dim CodexIndex As Long
     Dim FounderName As String
     
-    'TODO_ZAMA: Ver que hacer con esto GuildSpecialName
+    'FALTA_CLANES: Ver que hacer con esto GuildSpecialName
     
     ' Validate guild fundation
     If Not CanCreateGuild(FounderIndex, alignment) Then Exit Function
@@ -251,6 +495,8 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
         Set Guilds(NroClanes) = New clsGuildManager
         
         With Guilds(NroClanes)
+            .CreatingGuild = True
+            
             ' Create guild
             Call .CreateGuild(NroClanes, FounderName, GuildName, GuildSpecialName)
             
@@ -258,13 +504,11 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
             .FoundationDate = CStr(Date)
             .Antifactions = 0
             
-            For CodexIndex = 1 To UBound(codex()) + 1
-                Call .SetCodex(CodexIndex, codex(CodexIndex - 1))
-            Next CodexIndex
-            
             .Description = Description
             .News = "Clan creado con alineación: " & Alineacion2String(alignment)
-            .leader = FounderName
+            
+            Call .SetLeader(FounderName, UserList(FounderIndex).ID)
+            
             .URL = URL
             .alignment = alignment
             
@@ -273,10 +517,21 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
             
             UserList(FounderIndex).GuildIndex = NroClanes
             
+#If USE_DB = 1 Then
+            Call SaveGuildInfoDB(GuildIndex, UserList(FounderIndex).ID, Description, GuildName, _
+                URL, alignment, .News, GuildSpecialName)
+#End If
+
             ' Add and connect the founder to the guild
             Call .AddNewMember(FounderName)
+
             Call .AddOnlineMember(FounderIndex)
             
+            For CodexIndex = 1 To UBound(codex()) + 1
+                Call .SetCodex(CodexIndex, codex(CodexIndex - 1))
+            Next CodexIndex
+            
+            .CreatingGuild = False
         End With
         
         For GuildIndex = 1 To NroClanes - 1
@@ -302,10 +557,10 @@ Private Sub SetInitialRelations(ByVal GuildIndex As Integer)
 '***************************************************
     
     Dim index As Long
-    'TODO_CLANES: FALTA EFINIR EN GD LA ALINEACION INICIAL
+    'FALTA_CLANES: FALTA DEFINIR EN GD LA ALINEACION INICIAL
     With Guilds(GuildIndex)
         For index = 1 To NroClanes
-            Call .SetRelacion(index, RELACIONES_GUILD.PAZ, True) ' Cambiar esto
+            Call .SetRelacion(index, RELACIONES_GUILD.PAZ, Guilds(index).Name, True)  ' Cambiar esto
         Next index
     End With
 End Sub
@@ -436,7 +691,7 @@ Public Sub ReplaceInvalidChars(ByRef Text As String)
     If InStrB(Text, Chr$(13)) <> 0 Then Text = Replace(Text, Chr$(13), vbNullString)
     If InStrB(Text, Chr$(10)) <> 0 Then Text = Replace(Text, Chr$(10), vbNullString)
     If InStrB(Text, "¬") <> 0 Then Text = Replace(Text, "¬", vbNullString)  'morgo usaba esto como "separador"
-    
+     
 End Sub
 
 Public Function ValidGuild(ByVal GuildIndex As Integer) As Boolean
@@ -464,6 +719,15 @@ Public Function IsLeaderName(ByRef UserName As String, ByVal GuildIndex As Integ
 'Returns true if it's the guild's leader's name.
 '***************************************************
     IsLeaderName = (UCase$(Guilds(GuildIndex).leader) = UCase$(UserName))
+End Function
+
+Public Function IsFounderName(ByRef UserName As String, ByVal GuildIndex As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 15/10/2012
+'Returns true if it's the guild's founder's name.
+'***************************************************
+    IsFounderName = (UCase$(Guilds(GuildIndex).Founder) = UCase$(UserName))
 End Function
 
 Public Sub PrepareGuildList()
@@ -584,15 +848,17 @@ Public Sub SendGuildNews(ByVal UserIndex As Integer)
     GuildIndex = UserList(UserIndex).GuildIndex
     If Not ValidGuild(GuildIndex) Then Exit Sub
 
-    Dim Enemies() As String
-    Dim Allies() As String
-    Dim EnemiesCounter As Integer
-    Dim AlliesCounter As Integer
+    Dim AlliesList As String
+    Dim EnemiesList As String
     
     Dim Relation As RELACIONES_GUILD
     
     With Guilds(GuildIndex)
     
+#If USE_DB = 1 Then
+        EnemiesList = .GetWarGuildListString
+        AlliesList = .GetAllyGuildListString
+#Else
         ' Get number of enemies
         If .Enemies <> 0 Then
             ReDim Enemies(1 To .Enemies) As String
@@ -613,18 +879,19 @@ Public Sub SendGuildNews(ByVal UserIndex As Integer)
             Relation = .GetRelation(GuildCounter)
         
             If Relation = RELACIONES_GUILD.GUERRA Then
-                EnemiesCounter = EnemiesCounter + 1
-                Enemies(EnemiesCounter) = Guilds(GuildCounter).SpecialName
+                EnemiesList = EnemiesList & Guilds(GuildCounter).SpecialName & SEPARATOR
                 
             ElseIf Relation = RELACIONES_GUILD.ALIADOS Then
-                AlliesCounter = AlliesCounter + 1
-                Allies(AlliesCounter) = Guilds(GuildCounter).SpecialName
-                
+                AlliesList = AlliesList & Guilds(GuildCounter).SpecialName & SEPARATOR
             End If
-        
+            
+            If Len(AlliesList) Then AlliesList = Left$(AlliesList, Len(AlliesList) - 1)
+            If Len(EnemiesList) Then EnemiesList = Left$(EnemiesList, Len(EnemiesList) - 1)
+            
         Next GuildCounter
-    
-        Call WriteGuildNews(UserIndex, .News, Enemies, Allies)
+#End If
+
+        Call WriteGuildNews(UserIndex, .News, EnemiesList, AlliesList)
     
         If .ElectionsOpened Then
             Call WriteConsoleMsg(UserIndex, "Hoy es la votación para elegir un nuevo líder para el clan.", FontTypeNames.FONTTYPE_GUILD)
@@ -718,7 +985,7 @@ Public Sub SendGuildLeaderInfo(ByVal UserIndex As Integer)
         GuildIndex = .GuildIndex
         
         ' If has no guild
-        If GuildIndex <= 0 Or GuildIndex > NroClanes Then
+        If ValidGuild(GuildIndex) Then
             'Send the guild list instead
             Call WriteGuildList(UserIndex)
             Exit Sub
@@ -900,8 +1167,8 @@ Public Function AcceptAllianceProposal(ByVal UserIndex As Integer, _
     Call Guilds(GuildIndex).RemoveProposal(ProposalGuildIndex)
     Call Guilds(ProposalGuildIndex).RemoveProposal(GuildIndex)
     ' Modify guild's relation
-    Call Guilds(GuildIndex).SetRelacion(ProposalGuildIndex, RELACIONES_GUILD.ALIADOS, False)
-    Call Guilds(ProposalGuildIndex).SetRelacion(GuildIndex, RELACIONES_GUILD.ALIADOS, False)
+    Call Guilds(GuildIndex).SetRelacion(ProposalGuildIndex, RELACIONES_GUILD.ALIADOS, Guilds(ProposalGuildIndex).Name, False)
+    Call Guilds(ProposalGuildIndex).SetRelacion(GuildIndex, RELACIONES_GUILD.ALIADOS, Guilds(GuildIndex).Name, False)
     
     AcceptAllianceProposal = ProposalGuildIndex
     
@@ -961,8 +1228,8 @@ Public Function AcceptPeaceProposal(ByVal UserIndex As Integer, _
     Call Guilds(GuildIndex).RemoveProposal(ProposalGuildIndex)
     Call Guilds(ProposalGuildIndex).RemoveProposal(GuildIndex)
     ' Modify guild's relation
-    Call Guilds(GuildIndex).SetRelacion(ProposalGuildIndex, RELACIONES_GUILD.PAZ, False)
-    Call Guilds(ProposalGuildIndex).SetRelacion(GuildIndex, RELACIONES_GUILD.PAZ, False)
+    Call Guilds(GuildIndex).SetRelacion(ProposalGuildIndex, RELACIONES_GUILD.PAZ, Guilds(ProposalGuildIndex).Name, False)
+    Call Guilds(ProposalGuildIndex).SetRelacion(GuildIndex, RELACIONES_GUILD.PAZ, Guilds(GuildIndex).Name, False)
     
     AcceptPeaceProposal = ProposalGuildIndex
     
@@ -1028,8 +1295,8 @@ Public Function DeclareWar(ByVal UserIndex As Integer, _
     Call Guilds(GuildIndex).RemoveProposal(OtherGuildIndex)
     Call Guilds(OtherGuildIndex).RemoveProposal(GuildIndex)
     ' Modify guild's relation
-    Call Guilds(GuildIndex).SetRelacion(OtherGuildIndex, RELACIONES_GUILD.GUERRA, False)
-    Call Guilds(OtherGuildIndex).SetRelacion(GuildIndex, RELACIONES_GUILD.GUERRA, False)
+    Call Guilds(GuildIndex).SetRelacion(OtherGuildIndex, RELACIONES_GUILD.GUERRA, Guilds(OtherGuildIndex).Name, False)
+    Call Guilds(OtherGuildIndex).SetRelacion(GuildIndex, RELACIONES_GUILD.GUERRA, Guilds(GuildIndex).Name, False)
     
     DeclareWar = OtherGuildIndex
     
@@ -1212,7 +1479,7 @@ Public Function MakeGuildProposal(ByVal UserIndex As Integer, ByRef OtherGuildNa
         End If
     End If
     
-    Call Guilds(OtherGuildIndex).SetProposal(ProposalType, GuildIndex, Detail)
+    Call Guilds(OtherGuildIndex).SetProposal(Guilds(GuildIndex).Name, ProposalType, GuildIndex, Detail)
     
     MakeGuildProposal = True
 
@@ -1300,7 +1567,7 @@ Public Function GetApplicantRejectDetail(ByRef ApplicantName As String) As Strin
 
     ' Get detail and clear it from char
     GetApplicantRejectDetail = GetVar(CharPath & ApplicantName & ".chr", "GUILD", "MotivoRechazo")
-    'FALTA_DB:
+
     Call WriteVar(CharPath & ApplicantName & ".chr", "GUILD", "MotivoRechazo", vbNullString)
 End Function
 
@@ -1311,28 +1578,33 @@ Public Function GetProposalsList(ByVal UserIndex As Integer, ByVal ProposalType 
 'Returns Proposals List.
 '***************************************************
 
+
     Dim GuildIndex  As Integer
     Dim index As Long
     Dim GuildList() As Integer
     Dim NumProposals As Integer
-    Dim proposals As String
+    Dim Proposals As String
     
     GuildIndex = UserList(UserIndex).GuildIndex
     
     If Not ValidGuild(GuildIndex) Then Exit Function
     
+#If USE_DB = 1 Then
+    GetProposalsList = Guilds(GuildIndex).GetProposalListString(ProposalType)
+#Else
     NumProposals = Guilds(GuildIndex).GetProposalGuildList(GuildList, ProposalType)
     
     For index = 1 To NumProposals
-        proposals = proposals & Guilds(GuildList(index)).SpecialName & SEPARATOR
+        Proposals = Proposals & Guilds(GuildList(index)).SpecialName & SEPARATOR
     Next index
     
-    If Len(proposals) > 0 Then
-        proposals = Left$(proposals, Len(proposals) - 1)
+    If Len(Proposals) > 0 Then
+        Proposals = Left$(Proposals, Len(Proposals) - 1)
     End If
     
-    GetProposalsList = proposals
-    
+    GetProposalsList = Proposals
+#End If
+
 End Function
 
 Public Function AcceptApplicant(ByVal UserIndex As Integer, ByRef ApplicantName As String, _
@@ -1407,7 +1679,12 @@ Public Function AcceptApplicant(ByVal UserIndex As Integer, ByRef ApplicantName 
     
     ' If player is online, update tag
     If ApplicantIndex > 0 Then
+        UserList(ApplicantIndex).AspiranteA = 0
         Call RefreshCharStatus(ApplicantIndex, False)
+#If USE_DB = 1 Then
+    Else
+        Call UpdateCharInfo("REQUESTING_GUILD", ApplicantName, "0")
+#End If
     End If
     
     AcceptApplicant = True
@@ -1542,8 +1819,12 @@ Private Function GetGuildIndexFromChar(ByRef UserName As String) As Integer
     If InStrB(UserName, "\") <> 0 Then UserName = Replace(UserName, "\", vbNullString)
     If InStrB(UserName, "/") <> 0 Then UserName = Replace(UserName, "/", vbNullString)
     If InStrB(UserName, ".") <> 0 Then UserName = Replace(UserName, ".", vbNullString)
-    
+
+#If USE_DB = 1 Then
+    GetGuildIndexFromChar = Val(GetUserNameData("USER_INFO", "GUILD_INDEX", UserName))
+#Else
     GetGuildIndexFromChar = Val(GetVar(CharPath & UserName & ".chr", "GUILD", "GUILDINDEX"))
+#End If
 
 End Function
 
@@ -1959,10 +2240,13 @@ Public Sub RejectApplicantChar(ByRef ApplicantName As String, ByVal GuildIndex A
 'Rejects Applicant Char.
 '***************************************************
 
+' Avoid duplicate validations
+#If USE_DB <> 1 Then
     ' Remove invalid chars
     If InStrB(ApplicantName, "\") <> 0 Then ApplicantName = Replace(ApplicantName, "\", "")
     If InStrB(ApplicantName, "/") <> 0 Then ApplicantName = Replace(ApplicantName, "/", "")
     If InStrB(ApplicantName, ".") <> 0 Then ApplicantName = Replace(ApplicantName, ".", "")
+#End If
 
     Call Guilds(GuildIndex).SetRejectDetails(ApplicantName, Details)
 End Sub
@@ -2014,7 +2298,7 @@ On Error GoTo ErrHandler
         End If
     End With
     
-    
+    'FALTA_DB: laburo de locos esto
     Set UserFile = New clsIniManager
     
     With UserFile
@@ -2101,7 +2385,6 @@ Public Function AddApplicantRequest(ByVal UserIndex As Integer, ByRef GuildName 
 'Adds a new applicant request and removes any previous requests done.
 '***************************************************
 
-    Dim OldRequest As String
     Dim OldRequestGuildIndex As Integer
     Dim OldApplicantIndex As Integer
     Dim NewGuildIndex As Integer
@@ -2139,22 +2422,21 @@ Public Function AddApplicantRequest(ByVal UserIndex As Integer, ByRef GuildName 
     End If
     
     UserName = UserList(UserIndex).Name
-    OldRequest = GetVar(CharPath & UserName & ".chr", "GUILD", "ASPIRANTEA")
+    
+    OldRequestGuildIndex = UserList(UserIndex).AspiranteA
 
-    If LenB(OldRequest) <> 0 Then
-        ' Remove old request
-        OldRequestGuildIndex = CInt(OldRequest)
-        If OldRequestGuildIndex <> 0 Then
-            ' Get old applicant index
-            OldApplicantIndex = Guilds(OldRequestGuildIndex).GetApplicantIndex(UserName)
-            If OldApplicantIndex > 0 Then
-                Call Guilds(OldRequestGuildIndex).RemoveApplicant(UserName, OldApplicantIndex)
-            End If
+    If ValidGuild(OldRequestGuildIndex) Then
+        ' Get old applicant index
+        OldApplicantIndex = Guilds(OldRequestGuildIndex).GetApplicantIndex(UserName)
+        If OldApplicantIndex > 0 Then
+            Call Guilds(OldRequestGuildIndex).RemoveApplicant(UserName, OldApplicantIndex)
         End If
     End If
     
     ' Add applicant's request
-    Call Guilds(NewGuildIndex).AddApplicant(UserName, request)
+    Call Guilds(NewGuildIndex).AddApplicant(UserList(UserIndex).ID, UserName, request)
+    UserList(UserIndex).AspiranteA = NewGuildIndex
+    
     AddApplicantRequest = True
     
 End Function
@@ -2212,13 +2494,18 @@ Public Function AddUserVote(ByVal UserIndex As Integer, _
         End If
         
         ' Has voted?
-        If .HasVoted(UserList(UserIndex).Name) Then
+        If .HasVoted(UserList(UserIndex).Name, UserList(UserIndex).ID) Then
             refError = "Ya has votado, no puedes cambiar tu voto."
             Exit Function
         End If
         
+        Dim VoterID As Long
+#If USE_DB = 1 Then
+        VoterID = GetUserID(VotedName)
+#End If
+
         ' Add vote
-        Call .AddVote(UserList(UserIndex).Name, VotedName)
+        Call .AddVote(UserList(UserIndex).Name, VotedName, UserList(UserIndex).ID, VoterID)
         AddUserVote = True
     End With
 
@@ -2233,8 +2520,10 @@ Public Function HasFound(ByRef UserName As String) As Boolean
     Dim GuildIndex As Long
     
     For GuildIndex = 1 To NroClanes
-        HasFound = IsLeaderName(UserName, GuildIndex)
-        If HasFound Then Exit Function
+        If IsFounderName(UserName, GuildIndex) Then
+            HasFound = True
+            Exit Function
+        End If
     Next GuildIndex
 
 End Function
@@ -2328,8 +2617,7 @@ Public Function GuildSpecialName(ByVal GuildIndex As Integer) As String
 '
 '***************************************************
 
-    If GuildIndex <= 0 Or GuildIndex > MAX_GUILDS Then _
-        Exit Function
+    If Not ValidGuild(GuildIndex) Then Exit Function
         
     GuildSpecialName = Guilds(GuildIndex).SpecialName
     
@@ -2341,9 +2629,7 @@ Public Sub SetNewGuildName(ByVal GuildIndex As Integer, ByRef newGuildName As St
 'Last Modification: 15/05/2012
 'Va a la clase de guilds para setear GuildName nuevo
 '***************************************************
-        
-    Call Guilds(GuildIndex).SetGuildName(newGuildName)
-    
+    Guilds(GuildIndex).Name = newGuildName
 End Sub
 
 Public Sub SetNewGuildSpecialName(ByVal GuildIndex As Integer, ByRef newGuildSpecialName As String)
@@ -2352,9 +2638,7 @@ Public Sub SetNewGuildSpecialName(ByVal GuildIndex As Integer, ByRef newGuildSpe
 'Last Modification: 15/05/2012
 'Va a la clase de guilds para setear GuildSpecialName nuevo
 '***************************************************
-        
-    Call Guilds(GuildIndex).SetGuildSpecialName(newGuildSpecialName)
-    
+    Guilds(GuildIndex).SpecialName = newGuildSpecialName
 End Sub
 
 Public Function NumOnlineGuild(ByVal GuildIndex As Integer) As Integer

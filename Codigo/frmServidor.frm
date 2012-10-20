@@ -547,7 +547,7 @@ On Error Resume Next
             Do While Not EOF(N)
                 k = k + 1
                 Input #N, cad$
-                Call UnBan(cad$)
+                Call UnBan(cad$, "UnbanAll")
                 
             Loop
             Close #N

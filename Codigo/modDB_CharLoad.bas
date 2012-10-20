@@ -74,7 +74,9 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             "USER_STATS.EXP_NEXT," & _
             "USER_STATS.USERS_KILLED, " & _
             "USER_STATS.NPCS_KILLED, " & _
-            "USER_INFO.GUILD_INDEX, "
+            "USER_INFO.GUILD_INDEX, " & _
+            "USER_INFO.REQUESTING_GUILD, " & _
+            "USER_INFO.GUILD_REJECT_DETAIL, "
     Sql = Sql & _
             "USER_FLAGS.MUERTO, " & _
             "USER_FLAGS.ESCONDIDO, " & _
@@ -232,6 +234,15 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             .Pos.Y = CInt(ReadField(3, sPos, 45))
             
             .GuildIndex = CInt(Rs.Fields("GUILD_INDEX"))
+            .AspiranteA = CInt(Rs.Fields("REQUESTING_GUILD"))
+            
+            Dim sGuildRejectDetail As String
+            
+            ' Sends message and update
+            If Not IsNull(Rs.Fields("GUILD_INDEX")) Then
+                Call WriteShowMessageBox(UserIndex, "Tu solicitud de ingreso al clan ha sido rechazada. El clan te explica que: " & CStr(Rs.Fields("GUILD_REJECT_DETAIL")))
+                Call UpdateCharInfo("GUILD_REJECT_DETAIL", .Name, "")
+            End If
             
             ' Reputacion
             With .Reputacion

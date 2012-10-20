@@ -88,7 +88,7 @@ Public Sub MuereNpc(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
 '********************************************************
 On Error GoTo ErrHandler
 
-    Dim MiNPC As Npc
+    Dim MiNPC As npc
     MiNPC = Npclist(NpcIndex)
     Dim EraCriminal As Boolean
    
@@ -332,7 +332,7 @@ Private Sub ResetNpcCharInfo(ByVal NpcIndex As Integer)
         .FX = 0
         .Head = 0
         .heading = 0
-        .loops = 0
+        .Loops = 0
         .ShieldAnim = 0
         .WeaponAnim = 0
     End With
@@ -524,9 +524,9 @@ Private Function TestSpawnTrigger(Pos As WorldPos, Optional PuedeAgua As Boolean
     
     If LegalPos(Pos.Map, Pos.X, Pos.Y, PuedeAgua) Then
         TestSpawnTrigger = _
-        MapData(Pos.Map, Pos.X, Pos.Y).trigger <> 3 And _
-        MapData(Pos.Map, Pos.X, Pos.Y).trigger <> 2 And _
-        MapData(Pos.Map, Pos.X, Pos.Y).trigger <> 1
+        MapData(Pos.Map, Pos.X, Pos.Y).Trigger <> 3 And _
+        MapData(Pos.Map, Pos.X, Pos.Y).Trigger <> 2 And _
+        MapData(Pos.Map, Pos.X, Pos.Y).Trigger <> 1
     End If
     
 End Function
@@ -755,8 +755,8 @@ On Error GoTo errh
             If .flags.AguaValida = 0 And HayAgua(.Pos.Map, nPos.X, nPos.Y) Then Exit Function
             If .flags.TierraInvalida = 1 And Not HayAgua(.Pos.Map, nPos.X, nPos.Y) Then Exit Function
             
-            isZonaOscura = (MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = eTrigger.zonaOscura)
-            isZonaOscuraNewPos = (MapData(nPos.Map, nPos.X, nPos.Y).trigger = eTrigger.zonaOscura)
+            isZonaOscura = (MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.zonaOscura)
+            isZonaOscuraNewPos = (MapData(nPos.Map, nPos.X, nPos.Y).Trigger = eTrigger.zonaOscura)
             
             UserIndex = MapData(.Pos.Map, nPos.X, nPos.Y).UserIndex
             ' Si hay un usuario a donde se mueve el npc, entonces esta muerto
@@ -823,7 +823,10 @@ On Error GoTo errh
             End If
             
             Call CheckUpdateNeededNpc(NpcIndex, nHeading)
-        
+            
+            ' Step into trap?
+            Call CheckTriggerActivation(0, NpcIndex, .Pos.Map, .Pos.X, .Pos.Y, False)
+            
             ' Npc has moved
             MoveNPCChar = True
         
@@ -903,7 +906,7 @@ Dim Map As Integer
 Dim X As Integer
 Dim Y As Integer
 
-nIndex = OpenNPC(NpcIndex, Respawn, Pos.Map)     'Conseguimos un indice
+nIndex = OpenNPC(NpcIndex, Respawn, Pos.Map)      'Conseguimos un indice
 
 If nIndex > MAXNPCS Then
     SpawnNpc = 0
@@ -957,7 +960,7 @@ SpawnNpc = nIndex
 
 End Function
 
-Sub ReSpawnNpc(MiNPC As Npc)
+Sub ReSpawnNpc(MiNPC As npc)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -1049,8 +1052,8 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, By
         With .Stats
             .MaxHp = NpcData(NpcNumber).Stats.MaxHp
             .MinHp = NpcData(NpcNumber).Stats.MinHp
-            .MaxHIT = NpcData(NpcNumber).Stats.MaxHIT
-            .MinHIT = NpcData(NpcNumber).Stats.MinHIT
+            .MaxHit = NpcData(NpcNumber).Stats.MaxHit
+            .MinHit = NpcData(NpcNumber).Stats.MinHit
             .def = NpcData(NpcNumber).Stats.def
             .defM = NpcData(NpcNumber).Stats.defM
             .Alineacion = NpcData(NpcNumber).Stats.Alineacion

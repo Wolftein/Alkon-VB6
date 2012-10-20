@@ -280,7 +280,7 @@ Public Function PersonajeExiste(ByVal Name As String) As Boolean
 
 End Function
 
-Public Function UnBan(ByVal Name As String) As Boolean
+Public Function UnBan(ByRef Name As String, ByRef sUnbanerName As String) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -290,15 +290,22 @@ Public Function UnBan(ByVal Name As String) As Boolean
 
     'Unban the character
 #If USE_DB = 1 Then
-    Call UpdateCharInfo("BANNED", Name, "0")
+    
+    Dim UserID As Long
+    UserID = GetUserID(Name)
+    
+    If UserID <> 0 Then
+        Call UpdateCharInfo("BANNED", Name, "0")
+        Call SaveUserBanDetailDB(UserID, sUnbanerName, "Unban")
+    End If
 #Else
     Call WriteVar(App.Path & "\charfile\" & Name & ".chr", "FLAGS", "Ban", "0")
-#End If
-
-    'FALTA_DB:
+    
     'Remove it from the banned people database
     Call WriteVar(App.Path & "\logs\" & "BanDetail.dat", Name, "BannedBy", "NOBODY")
     Call WriteVar(App.Path & "\logs\" & "BanDetail.dat", Name, "Reason", "NO REASON")
+#End If
+    
 End Function
 
 Public Function MD5ok(ByVal md5formateado As String) As Boolean
