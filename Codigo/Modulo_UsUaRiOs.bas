@@ -1742,7 +1742,7 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
         If .Stats.UsuariosMatados < MAXUSERMATADOS Then _
             .Stats.UsuariosMatados = .Stats.UsuariosMatados + 1
         
-        ' Valid death => Calculate UserPoints
+        ' Valid death => Calculate UserPoints + GuildPoints
         If ValidDeath Then
             
             Dim VictimPoints As Long
@@ -1763,6 +1763,9 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
             ' Add/Substract Points
             .Stats.PlayerPoints = AttackerPoints + Points
             UserList(VictimIndex).Stats.PlayerPoints = VictimPoints - Points
+            
+            'GuildPoints
+            Call AddGuildPointsDeath(AttackerIndex, VictimIndex)
         End If
     End With
 End Sub
@@ -1988,19 +1991,19 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
     Dim NroPets As Integer
     Dim InvocadosMatados As Integer
     Dim canWarp As Boolean
-    Dim Index As Integer
+    Dim index As Integer
     Dim iMinHP As Integer
     
     NroPets = UserList(UserIndex).NroMascotas
     canWarp = (MapInfo(UserList(UserIndex).Pos.Map).Pk = True)
     
     For i = 1 To MAXMASCOTAS
-        Index = UserList(UserIndex).MascotasIndex(i)
+        index = UserList(UserIndex).MascotasIndex(i)
         
-        If Index > 0 Then
+        If index > 0 Then
             ' si la mascota tiene tiempo de vida > 0 significa q fue invocada => we kill it
-            If Npclist(Index).Contadores.TiempoExistencia > 0 Then
-                Call QuitarNPC(Index)
+            If Npclist(index).Contadores.TiempoExistencia > 0 Then
+                Call QuitarNPC(index)
                 UserList(UserIndex).MascotasIndex(i) = 0
                 InvocadosMatados = InvocadosMatados + 1
                 NroPets = NroPets - 1
@@ -2013,10 +2016,10 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
                 'PetTiempoDeVida = Npclist(index).Contadores.TiempoExistencia
                 
                 ' Guardamos el hp, para restaurarlo uando se cree el npc
-                iMinHP = Npclist(Index).Stats.MinHp
+                iMinHP = Npclist(index).Stats.MinHp
                 UserList(UserIndex).MascotasLife(i) = iMinHP
                 
-                Call QuitarNPC(Index)
+                Call QuitarNPC(index)
                 
                 ' Restauramos el valor de la variable
                 UserList(UserIndex).MascotasType(i) = petType
@@ -2039,21 +2042,21 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
             SpawnPos.X = UserList(UserIndex).Pos.X + RandomNumber(-3, 3)
             SpawnPos.Y = UserList(UserIndex).Pos.Y + RandomNumber(-3, 3)
         
-            Index = SpawnNpc(petType, SpawnPos, False, PetRespawn)
+            index = SpawnNpc(petType, SpawnPos, False, PetRespawn)
             
             'Controlamos que se sumoneo OK - should never happen. Continue to allow removal of other pets if not alone
             ' Exception: Pets don't spawn in water if they can't swim
-            If Index = 0 Then
+            If index = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Tus mascotas no pueden transitar este mapa.", FontTypeNames.FONTTYPE_INFO)
             Else
-                UserList(UserIndex).MascotasIndex(i) = Index
+                UserList(UserIndex).MascotasIndex(i) = index
 
                 ' Nos aseguramos de que conserve el hp, si estaba dañado
-                Npclist(Index).Stats.MinHp = IIf(UserList(UserIndex).MascotasLife(i) = 0, Npclist(Index).Stats.MinHp, UserList(UserIndex).MascotasLife(i))
-                Npclist(Index).MenuIndex = eMenues.ieMascota
-                Npclist(Index).MaestroUser = UserIndex
-                Npclist(Index).Contadores.TiempoExistencia = PetTiempoDeVida
-                Call FollowAmo(Index)
+                Npclist(index).Stats.MinHp = IIf(UserList(UserIndex).MascotasLife(i) = 0, Npclist(index).Stats.MinHp, UserList(UserIndex).MascotasLife(i))
+                Npclist(index).MenuIndex = eMenues.ieMascota
+                Npclist(index).MaestroUser = UserIndex
+                Npclist(index).Contadores.TiempoExistencia = PetTiempoDeVida
+                Call FollowAmo(index)
             End If
         End If
     Next i

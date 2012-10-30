@@ -24,7 +24,10 @@ Public Sub SaveGuildInfoDB(ByRef GuildIndex As Long, _
     ByRef sURL As String, _
     ByVal alignment As ALINEACION_GUILD, _
     ByRef sNews As String, _
-    ByRef GuildSpecialName As String)
+    ByRef GuildSpecialName As String, _
+    ByVal GuildPoints As Long, _
+    ByVal Level As Byte, _
+    ByVal AprovalPoints As Long)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 29/09/2012
@@ -47,7 +50,10 @@ Public Sub SaveGuildInfoDB(ByRef GuildIndex As Long, _
             Format$(Date, "yyyy-mm-dd") & "','" & _
             Left$(sURL, 30) & "','" & _
             "0', '" & _
-            Format$(Date, "yyyy-mm-dd") & "' " & _
+            Format$(Date, "yyyy-mm-dd") & "','" & _
+            CStr(GuildPoints) & "','" & _
+            CStr(Level) & "','" & _
+            CStr(AprovalPoints) & "' " & _
         ")"
     
     Call ExecuteSql(Sql)

@@ -91,6 +91,14 @@ Private GuildFoundationDate As String
 
 'FALTA_CLANES: Falta usar esto
 Private GuildPoints As Long
+Private GuildAprovalPoints As Long
+Private GuildLevel As Byte
+Private GuildMaxMembers As Byte
+
+Private GuildNumWorkers As Integer
+Private GuildNumPks As Integer
+Private GuildNumCitizens As Integer
+Private GuildNumChaos As Integer
 
 ' Other info
 Private NumAplications As Integer
@@ -158,14 +166,14 @@ Private Sub Class_Initialize()
 End Sub
 
 #If USE_DB = 1 Then
-Public Sub Initilize(ByVal Index As Integer)
+Public Sub Initilize(ByVal index As Integer)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 10/10/2012
 'Initialize guild's basic info.
 '***************************************************
     
-    GuildIndex = Index
+    GuildIndex = index
     
     ' Load Relations and Proposals
     ReDim Relations(1 To NroClanes) As tRelations
@@ -173,7 +181,7 @@ Public Sub Initilize(ByVal Index As Integer)
 End Sub
     
 #Else
-Public Sub Initilize(ByVal Index As Integer)
+Public Sub Initilize(ByVal index As Integer)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 06/11/2010
@@ -185,24 +193,24 @@ Public Sub Initilize(ByVal Index As Integer)
     Dim ProposalType As RELACIONES_GUILD
     
     ' Store basic info
-    GuildIndex = Index
-    GuildName = GetVar(GUILDINFOFILE, "GUILD" & Index, "GuildName")
-    GuildSpecialName = GetVar(GUILDINFOFILE, "GUILD" & Index, "GuildSpecialName")
-    GuildAlignment = String2Alineacion(GetVar(GUILDINFOFILE, "GUILD" & Index, "Alineacion"))
-    GuildFounder = GetVar(GUILDINFOFILE, "GUILD" & Index, "Founder")
-    GuildLeader = GetVar(GUILDINFOFILE, "GUILD" & Index, "Leader")
+    GuildIndex = index
+    GuildName = GetVar(GUILDINFOFILE, "GUILD" & index, "GuildName")
+    GuildSpecialName = GetVar(GUILDINFOFILE, "GUILD" & index, "GuildSpecialName")
+    GuildAlignment = String2Alineacion(GetVar(GUILDINFOFILE, "GUILD" & index, "Alineacion"))
+    GuildFounder = GetVar(GUILDINFOFILE, "GUILD" & index, "Founder")
+    GuildLeader = GetVar(GUILDINFOFILE, "GUILD" & index, "Leader")
     
     ' Files paths
     LoadPaths
     
     For CodexIndex = 1 To 8
-        GuildCodex(CodexIndex) = GetVar(GUILDINFOFILE, "GUILD" & Index, "Codex" & CodexIndex)
+        GuildCodex(CodexIndex) = GetVar(GUILDINFOFILE, "GUILD" & index, "Codex" & CodexIndex)
     Next CodexIndex
     
-    GuildDescription = GetVar(GUILDINFOFILE, "GUILD" & Index, "Desc")
-    GuildNews = GetVar(GUILDINFOFILE, "GUILD" & Index, "GuildNews")
-    GuildURL = GetVar(GUILDINFOFILE, "GUILD" & Index, "URL")
-    GuildAntifactions = Val(GetVar(GUILDINFOFILE, "GUILD" & Index, "Antifaccion"))
+    GuildDescription = GetVar(GUILDINFOFILE, "GUILD" & index, "Desc")
+    GuildNews = GetVar(GUILDINFOFILE, "GUILD" & index, "GuildNews")
+    GuildURL = GetVar(GUILDINFOFILE, "GUILD" & index, "URL")
+    GuildAntifactions = Val(GetVar(GUILDINFOFILE, "GUILD" & index, "Antifaccion"))
     GuildMembers = Val(GetVar(MembersFile, "INIT", "NroMembers"))
     
     NumAplications = Val(GetVar(RequestsFile, "INIT", "CantSolicitudes"))
@@ -248,7 +256,7 @@ Public Sub Initilize(ByVal Index As Integer)
 End Sub
 #End If
 
-Public Sub CreateGuild(ByVal Index As Integer, ByRef NewFounderName As String, _
+Public Sub CreateGuild(ByVal index As Integer, ByRef NewFounderName As String, _
     ByRef newGuildName As String, ByRef newGuildSpecialName As String)
 '***************************************************
 'Author: ZaMa
@@ -259,7 +267,7 @@ Public Sub CreateGuild(ByVal Index As Integer, ByRef NewFounderName As String, _
     Dim ClanIndex As Long
 
     ' Store data
-    GuildIndex = Index
+    GuildIndex = index
     GuildName = UCase$(newGuildName)
     GuildSpecialName = newGuildSpecialName
     GuildFounder = NewFounderName
@@ -282,9 +290,9 @@ Public Sub CreateGuild(ByVal Index As Integer, ByRef NewFounderName As String, _
     ' Store data in files
     Call WriteVar(GUILDINFOFILE, "INIT", "NroGuilds", NroClanes)
 
-    Call WriteVar(GUILDINFOFILE, "GUILD" & Index, "Founder", GuildFounder)
-    Call WriteVar(GUILDINFOFILE, "GUILD" & Index, "GuildName", GuildName)
-    Call WriteVar(GUILDINFOFILE, "GUILD" & Index, "GuildSpecialName", newGuildSpecialName)
+    Call WriteVar(GUILDINFOFILE, "GUILD" & index, "Founder", GuildFounder)
+    Call WriteVar(GUILDINFOFILE, "GUILD" & index, "GuildName", GuildName)
+    Call WriteVar(GUILDINFOFILE, "GUILD" & index, "GuildSpecialName", newGuildSpecialName)
 #End If
 
 End Sub
@@ -351,16 +359,16 @@ Public Property Get NumMembers() As String
     NumMembers = GuildMembers
 End Property
 
-Public Property Get alignment() As ALINEACION_GUILD
+Public Property Get Alignment() As ALINEACION_GUILD
 '***************************************************
 'Author: ZaMa
 'Last Modification: 06/11/2010
 'Returns guild's Alignment.
 '***************************************************
-    alignment = GuildAlignment
+    Alignment = GuildAlignment
 End Property
 
-Public Property Let alignment(ByVal NewAlignment As ALINEACION_GUILD)
+Public Property Let Alignment(ByVal NewAlignment As ALINEACION_GUILD)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 06/11/2010
@@ -373,6 +381,84 @@ Public Property Let alignment(ByVal NewAlignment As ALINEACION_GUILD)
         Call UpdateGuildInfoFieldDB(GuildIndex, "ALIGNEMENT", CStr(NewAlignment))
 #Else
     Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "Alineacion", Alineacion2String(NewAlignment))
+#End If
+
+End Property
+
+Public Property Get Points() As Long
+'***************************************************
+'Author: ZaMa
+'Last Modification: 27/10/2012
+'Returns guild's Points.
+'***************************************************
+    Points = GuildPoints
+End Property
+
+Public Property Let Points(ByVal NewPoints As Long)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 27/10/2012
+'Sets and saves guild's Points.
+'***************************************************
+    GuildPoints = NewPoints
+    
+#If USE_DB = 1 Then
+    If Not Loading Then _
+        Call UpdateGuildInfoFieldDB(GuildIndex, "POINTS", CStr(GuildPoints))
+#Else
+    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "Points", CStr(GuildPoints))
+#End If
+
+End Property
+
+Public Property Get AprovalPoints() As Long
+'***************************************************
+'Author: ZaMa
+'Last Modification: 27/10/2012
+'Returns guild's Aproval Points.
+'***************************************************
+    AprovalPoints = GuildAprovalPoints
+End Property
+
+Public Property Let AprovalPoints(ByVal NewAprovalPoints As Long)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 27/10/2012
+'Sets and saves guild's Aproval Points.
+'***************************************************
+    GuildAprovalPoints = NewAprovalPoints
+    
+#If USE_DB = 1 Then
+    If Not Loading Then _
+        Call UpdateGuildInfoFieldDB(GuildIndex, "APROVAL_POINTS", CStr(GuildAprovalPoints))
+#Else
+    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "AprovalPoints", CStr(GuildAprovalPoints))
+#End If
+
+End Property
+
+Public Property Get Level() As Byte
+'***************************************************
+'Author: ZaMa
+'Last Modification: 27/10/2012
+'Returns guild's Level.
+'***************************************************
+    Level = GuildLevel
+End Property
+
+Public Property Let Level(ByVal NewLevel As Byte)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 27/10/2012
+'Sets and saves guild's Level.
+'***************************************************
+    GuildLevel = NewLevel
+    
+#If USE_DB = 1 Then
+    If Not Loading Then _
+        Call UpdateGuildInfoFieldDB(GuildIndex, "LEVEL", CStr(GuildLevel))
+#Else
+    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "Level", CStr(GuildLevel))
 #End If
 
 End Property
@@ -553,13 +639,13 @@ Public Property Let Antifactions(ByVal NewAntifactions As Integer)
 
 End Property
 
-Public Function GetCodex(ByVal Index As Integer) As String
+Public Function GetCodex(ByVal index As Integer) As String
 '***************************************************
 'Author: ZaMa
 'Last Modification: 06/11/2010
 'Returns guild's Codex.
 '***************************************************
-    GetCodex = GuildCodex(Index)
+    GetCodex = GuildCodex(index)
 End Function
 
 Public Function GetCodexListString() As String
@@ -568,12 +654,12 @@ Public Function GetCodexListString() As String
 'Last Modification: 14/03/2011
 'Returns guild's Codex list.
 '***************************************************
-    Dim Index As Long
+    Dim index As Long
     Dim CodexList As String
     
-    For Index = 1 To CANTIDADMAXIMACODEX
-        CodexList = CodexList & GuildCodex(Index) & SEPARATOR
-    Next Index
+    For index = 1 To CANTIDADMAXIMACODEX
+        CodexList = CodexList & GuildCodex(index) & SEPARATOR
+    Next index
     
     If Len(CodexList) > 1 Then _
         CodexList = Left$(CodexList, Len(CodexList) - 1)
@@ -582,20 +668,20 @@ Public Function GetCodexListString() As String
     
 End Function
 
-Public Sub SetCodex(ByVal Index As Integer, ByVal NewCodex As String)
+Public Sub SetCodex(ByVal index As Integer, ByVal NewCodex As String)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 06/11/2010
 'Sets and saves guild's Codex.
 '***************************************************
     Call ReplaceInvalidChars(NewCodex)
-    GuildCodex(Index) = Left$(NewCodex, CODEX_LENGTH)
+    GuildCodex(index) = Left$(NewCodex, CODEX_LENGTH)
     
 #If USE_DB = 1 Then
     If Not Loading Then _
-        Call SaveGuildCodexDB(GuildIndex, Index, NewCodex, Creating)
+        Call SaveGuildCodexDB(GuildIndex, index, NewCodex, Creating)
 #Else
-    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "Codex" & Index, GuildCodex(Index))
+    Call WriteVar(GUILDINFOFILE, "GUILD" & GuildIndex, "Codex" & index, GuildCodex(index))
 #End If
     
 End Sub
@@ -648,21 +734,21 @@ Public Function GetMemberList() As String()
 'Returns the member list.
 '***************************************************
     
-    Dim Index As Long
+    Dim index As Long
     Dim MemberList() As String
 
 #If USE_DB = 1 Then
     ReDim MemberList(1 To TotalMembers)
     
-    For Index = 1 To TotalMembers
-        MemberList(Index) = Members(Index).UserName
-    Next Index
+    For index = 1 To TotalMembers
+        MemberList(index) = Members(index).UserName
+    Next index
 #Else
     ReDim MemberList(1 To GuildMembers)
     
-    For Index = 1 To GuildMembers
-        MemberList(Index) = UCase$(GetVar(MembersFile, "Members", "Member" & Index))
-    Next Index
+    For index = 1 To GuildMembers
+        MemberList(index) = UCase$(GetVar(MembersFile, "Members", "Member" & index))
+    Next index
 #End If
 
     GetMemberList = MemberList
@@ -679,12 +765,12 @@ Public Function GetMemberListString() As String
 #If USE_DB = 1 Then
     GetMemberListString = sMemberList
 #Else
-    Dim Index As Long
+    Dim index As Long
     Dim MemberList As String
     
-    For Index = 1 To GuildMembers
-        MemberList = MemberList & UCase$(GetVar(MembersFile, "Members", "Member" & Index)) & SEPARATOR
-    Next Index
+    For index = 1 To GuildMembers
+        MemberList = MemberList & UCase$(GetVar(MembersFile, "Members", "Member" & index)) & SEPARATOR
+    Next index
     
     If Len(MemberList) Then _
         MemberList = Left$(MemberList, Len(MemberList) - 1)
@@ -702,20 +788,20 @@ Public Function GetOnlineMemberListString(ByVal IgnoreUserIndex As Integer, _
 'Returns the online member list.
 '***************************************************
     
-    Dim Index As Long
+    Dim index As Long
     Dim MemberList As String
     Dim UserIndex As Integer
     
-    For Index = 1 To NumOnline
+    For index = 1 To NumOnline
         
-        UserIndex = OnlineMembers(Index)
+        UserIndex = OnlineMembers(index)
         If UserIndex <> 0 Then
             If UserIndex <> IgnoreUserIndex And (UserList(UserIndex).flags.Privilegios And Privileges) Then
                 MemberList = MemberList & UserList(UserIndex).Name & ","
             End If
         End If
         
-    Next Index
+    Next index
     
     If Len(MemberList) > 0 Then
         MemberList = Left$(MemberList, Len(MemberList) - 1)
@@ -732,22 +818,22 @@ Public Function GetOnlineMemberIndexList(ByRef MemberList() As Integer) As Integ
 'Returns the online member index list by reference, and the number of online members.
 '***************************************************
     
-    Dim Index As Long
+    Dim index As Long
     Dim UserIndex As Integer
     
     If NumOnline = 0 Then Exit Function
     ReDim MemberList(1 To NumOnline) As Integer
     Dim CurrentIndex As Integer
     
-    For Index = 1 To NumOnline
+    For index = 1 To NumOnline
         
-        UserIndex = OnlineMembers(Index)
+        UserIndex = OnlineMembers(index)
         If UserIndex <> 0 Then
             CurrentIndex = CurrentIndex + 1
             MemberList(CurrentIndex) = UserIndex
         End If
         
-    Next Index
+    Next index
     
     If CurrentIndex > 0 Then ReDim Preserve MemberList(1 To CurrentIndex) As Integer
     
@@ -762,20 +848,20 @@ Public Function GetOnlineAdminIndexList(ByRef AdminList() As Integer) As Integer
 'Returns the online admin index list by reference, and the number of online admins.
 '***************************************************
     
-    Dim Index As Long
+    Dim index As Long
     Dim UserIndex As Integer
     
     Dim CurrentIndex As Integer
     
-    For Index = 1 To NumAdminOnline
+    For index = 1 To NumAdminOnline
         
-        UserIndex = OnlineAdmins(Index)
+        UserIndex = OnlineAdmins(index)
         If UserIndex <> 0 Then
             CurrentIndex = CurrentIndex + 1
             AdminList(CurrentIndex) = UserIndex
         End If
         
-    Next Index
+    Next index
     
     If CurrentIndex > 0 Then ReDim Preserve AdminList(1 To CurrentIndex) As Integer
     
@@ -790,21 +876,21 @@ Public Function IsMember(ByRef Name As String) As Boolean
 'Returns true if user is member of the guild.
 '***************************************************
     
-    Dim Index As Long
+    Dim index As Long
     Name = UCase$(Name)
     
 #If USE_DB = 1 Then
-    For Index = 1 To TotalMembers
-        If UCase$(Members(Index).UserName) = Name Then
+    For index = 1 To TotalMembers
+        If UCase$(Members(index).UserName) = Name Then
 #Else
     
-    For Index = 1 To GuildMembers
-        If UCase$(GetVar(MembersFile, "Members", "Member" & Index)) = Name Then
+    For index = 1 To GuildMembers
+        If UCase$(GetVar(MembersFile, "Members", "Member" & index)) = Name Then
 #End If
             IsMember = True
             Exit Function
         End If
-    Next Index
+    Next index
 
 
 End Function
@@ -817,20 +903,20 @@ Public Sub AddOnlineMember(ByVal UserIndex As Integer)
 '***************************************************
 
     Dim FoundSlot As Boolean
-    Dim Index As Long
+    Dim index As Long
     
     ' Somebody online?
     If NumOnline <> 0 Then
         ' Search for empty places in array
-        For Index = 1 To UBound(OnlineMembers)
+        For index = 1 To UBound(OnlineMembers)
             ' Empty slot?
-            If OnlineMembers(Index) = 0 Then
+            If OnlineMembers(index) = 0 Then
                 ' Store it
-                OnlineMembers(Index) = UserIndex
+                OnlineMembers(index) = UserIndex
                 FoundSlot = True
                 Exit For
             End If
-        Next Index
+        Next index
     End If
 
     ' Increment online members
@@ -858,14 +944,14 @@ Public Sub RemoveOnlineMember(ByVal UserIndex As Integer)
 'Removes a member from the current online member list and sends message to other members.
 '***************************************************
 
-    Dim Index As Long
+    Dim index As Long
     
     ' Search for userindex in array
-    For Index = 1 To UBound(OnlineMembers)
+    For index = 1 To UBound(OnlineMembers)
         ' Found?
-        If OnlineMembers(Index) = UserIndex Then
+        If OnlineMembers(index) = UserIndex Then
             ' Remove it
-            OnlineMembers(Index) = 0
+            OnlineMembers(index) = 0
             
             With UserList(UserIndex)
                  ' Send message to other members (if not admin)
@@ -876,7 +962,7 @@ Public Sub RemoveOnlineMember(ByVal UserIndex As Integer)
             
             Exit For
         End If
-    Next Index
+    Next index
     
     ' Decrease online members
     NumOnline = NumOnline - 1
@@ -971,7 +1057,7 @@ Public Sub ExpelMember(ByRef Name As String)
     End If
 #Else
     Dim Path As String
-    Dim Index As Long
+    Dim index As Long
     Dim MemberName As String
     Dim Reorder As Boolean
     
@@ -981,9 +1067,9 @@ Public Sub ExpelMember(ByRef Name As String)
     If FileExist(Path) Then
         
         ' Search for expelled member name in file, and reorder the member list
-        For Index = 1 To GuildMembers
+        For index = 1 To GuildMembers
             
-            MemberName = UCase$(Trim$(GetVar(MembersFile, "Members", "Member" & Index)))
+            MemberName = UCase$(Trim$(GetVar(MembersFile, "Members", "Member" & index)))
         
             If MemberName = Name Then
                 ' Remove data from char and start reording
@@ -993,10 +1079,10 @@ Public Sub ExpelMember(ByRef Name As String)
                 
             ElseIf Reorder Then
                 ' Switch place to previous slot
-                Call WriteVar(MembersFile, "Members", "Member" & Index - 1, MemberName)
+                Call WriteVar(MembersFile, "Members", "Member" & index - 1, MemberName)
             End If
         
-        Next Index
+        Next index
         
         ' Was a member?
         If Reorder Then
@@ -1036,23 +1122,23 @@ Private Sub RemoveMember(ByVal UserID As Long)
 'Last Modification: 10/10/2012
 'Removes member from in-class stored data.
 '***************************************************
-    Dim Index As Long
+    Dim index As Long
     Dim Reorder As Boolean
     
     ' Search for expelled member UserID, and reorder the member list
-    For Index = 1 To TotalMembers
+    For index = 1 To TotalMembers
     
-        If Members(Index).UserID = UserID Then
+        If Members(index).UserID = UserID Then
             Reorder = True
             
         ElseIf Reorder Then
         
             ' Switch place to previous slot
-            Members(Index - 1).UserID = Members(Index).UserID
-            Members(Index - 1).MemberID = Members(Index).MemberID
-            Members(Index - 1).UserName = Members(Index).UserName
+            Members(index - 1).UserID = Members(index).UserID
+            Members(index - 1).MemberID = Members(index).MemberID
+            Members(index - 1).UserName = Members(index).UserName
         End If
-    Next Index
+    Next index
     
     TotalMembers = TotalMembers - 1
     If TotalMembers = 0 Then
@@ -1074,11 +1160,11 @@ Private Sub UpdateMemberListString()
 '***************************************************
     sMemberList = vbNullString
     
-    Dim Index As Long
-    For Index = 1 To TotalMembers
+    Dim index As Long
+    For index = 1 To TotalMembers
         If LenB(sMemberList) <> 0 Then sMemberList = sMemberList & SEPARATOR
-        sMemberList = sMemberList & Members(Index).UserName
-    Next Index
+        sMemberList = sMemberList & Members(index).UserName
+    Next index
 End Sub
 
 Public Sub AddNewGuildRelation()
@@ -1272,23 +1358,23 @@ Private Sub RemoveApplicantData(ByVal UserID As Long)
 'Removes applicant data from class.
 '***************************************************
     
-    Dim Index As Long
+    Dim index As Long
     Dim Reorder As Boolean
     
     ' Search for expelled Applicant UserID, and reorder the member list
-    For Index = 1 To TotalApplicants
+    For index = 1 To TotalApplicants
     
-        If Applicants(Index).UserID = UserID Then
+        If Applicants(index).UserID = UserID Then
             Reorder = True
             
         ElseIf Reorder Then
         
             ' Switch place to previous slot
-            Applicants(Index - 1).UserID = Applicants(Index).UserID
-            Applicants(Index - 1).RequestDetail = Applicants(Index).RequestDetail
-            Applicants(Index - 1).UserName = Applicants(Index).UserName
+            Applicants(index - 1).UserID = Applicants(index).UserID
+            Applicants(index - 1).RequestDetail = Applicants(index).RequestDetail
+            Applicants(index - 1).UserName = Applicants(index).UserName
         End If
-    Next Index
+    Next index
     
     TotalApplicants = TotalApplicants - 1
     If TotalApplicants = 0 Then
@@ -1310,11 +1396,11 @@ Private Sub UpdateApplicantListString()
 '***************************************************
     sApplicantList = vbNullString
     
-    Dim Index As Long
-    For Index = 1 To TotalApplicants
+    Dim index As Long
+    For index = 1 To TotalApplicants
         If LenB(sApplicantList) <> 0 Then sApplicantList = sApplicantList & SEPARATOR
-        sApplicantList = sApplicantList & Applicants(Index).UserName
-    Next Index
+        sApplicantList = sApplicantList & Applicants(index).UserName
+    Next index
 End Sub
 
 Public Sub SetRejectDetails(ByRef Name As String, ByRef Details As String)
@@ -1443,13 +1529,13 @@ Public Function HasVoted(ByRef Voter As String, ByVal VoterID As Long) As Boolea
 
 #If USE_DB = 1 Then
     
-    Dim Index As Long
-    For Index = 1 To TotalMembers
-        If Members(Index).UserID = VoterID Then
-            HasVoted = Members(Index).HasVoted
+    Dim index As Long
+    For index = 1 To TotalMembers
+        If Members(index).UserID = VoterID Then
+            HasVoted = Members(index).HasVoted
             Exit Function
         End If
-    Next Index
+    Next index
 #Else
     HasVoted = ((LenB(Trim$(GetVar(VotationsFile, "VOTOS", Voter)))) <> 0)
 #End If
@@ -1669,7 +1755,7 @@ Public Sub SetRelacion(ByVal OtherGuildIndex As Integer, ByVal Relation As RELAC
     Relations(OtherGuildIndex).GuildName = RelationGuildName
     
 #If USE_DB = 1 Then
-    If Not Loading Then _
+    If Not Loading Or (Loading And Relation <> PAZ) Then _
         Call SaveGuildRelationDB(GuildIndex, OtherGuildIndex, Relation, False)
 #Else
     Call WriteVar(RelationsFiles, "RELACIONES", OtherGuildIndex, Relacion2String(Relation))
@@ -1713,16 +1799,16 @@ Private Sub UpdateRelationsGuildListString()
     sAllyGuildList = vbNullString
     sWarGuildList = vbNullString
     
-    Dim Index As Long
-    For Index = 1 To NroClanes
-        If Relations(Index).Relation = RELACIONES_GUILD.ALIADOS Then
+    Dim index As Long
+    For index = 1 To NroClanes
+        If Relations(index).Relation = RELACIONES_GUILD.ALIADOS Then
             If LenB(sAllyGuildList) <> 0 Then sAllyGuildList = sAllyGuildList & SEPARATOR
-            sAllyGuildList = sAllyGuildList & Relations(Index).GuildName
-        ElseIf Relations(Index).Relation = RELACIONES_GUILD.GUERRA Then
+            sAllyGuildList = sAllyGuildList & Relations(index).GuildName
+        ElseIf Relations(index).Relation = RELACIONES_GUILD.GUERRA Then
             If LenB(sWarGuildList) <> 0 Then sWarGuildList = sWarGuildList & SEPARATOR
-            sWarGuildList = sWarGuildList & Relations(Index).GuildName
+            sWarGuildList = sWarGuildList & Relations(index).GuildName
         End If
-    Next Index
+    Next index
 End Sub
 
 Public Sub SetProposal(ByRef OtherGuildName As String, _
@@ -1808,18 +1894,18 @@ Private Sub UpdateProposalListString()
     sAllianceProposalList = vbNullString
     sPeaceProposalList = vbNullString
     
-    Dim Index As Long
-    For Index = 1 To NroClanes
-        If Proposals(Index).HasProposal Then
-            If Proposals(Index).Proposal = RELACIONES_GUILD.ALIADOS Then
+    Dim index As Long
+    For index = 1 To NroClanes
+        If Proposals(index).HasProposal Then
+            If Proposals(index).Proposal = RELACIONES_GUILD.ALIADOS Then
                 If LenB(sAllianceProposalList) <> 0 Then sAllianceProposalList = sAllianceProposalList & SEPARATOR
-                sAllianceProposalList = sAllianceProposalList & Proposals(Index).GuildName
-            ElseIf Proposals(Index).Proposal = RELACIONES_GUILD.PAZ Then
+                sAllianceProposalList = sAllianceProposalList & Proposals(index).GuildName
+            ElseIf Proposals(index).Proposal = RELACIONES_GUILD.PAZ Then
                 If LenB(sPeaceProposalList) <> 0 Then sPeaceProposalList = sPeaceProposalList & SEPARATOR
-                sPeaceProposalList = sPeaceProposalList & Proposals(Index).GuildName
+                sPeaceProposalList = sPeaceProposalList & Proposals(index).GuildName
             End If
         End If
-    Next Index
+    Next index
 End Sub
 
 Public Function GetProposal(ByVal OtherGuildIndex As Integer, ByRef Relation As RELACIONES_GUILD) As String
@@ -1906,20 +1992,20 @@ Public Sub AddOnlineAdmin(ByVal UserIndex As Integer)
 '***************************************************
 
     Dim FoundSlot As Boolean
-    Dim Index As Long
+    Dim index As Long
     
     ' Somebody online?
     If NumAdminOnline <> 0 Then
         ' Search for empty places in array
-        For Index = 1 To UBound(OnlineAdmins)
+        For index = 1 To UBound(OnlineAdmins)
             ' Empty slot?
-            If OnlineAdmins(Index) = 0 Then
+            If OnlineAdmins(index) = 0 Then
                 ' Store it
-                OnlineAdmins(Index) = UserIndex
+                OnlineAdmins(index) = UserIndex
                 FoundSlot = True
                 Exit For
             End If
-        Next Index
+        Next index
     End If
 
     ' Increment online members
@@ -1940,17 +2026,17 @@ Public Sub RemoveOnlineAdmin(ByVal UserIndex As Integer)
 'Removes an Admin from the current online Admin list.
 '***************************************************
 
-    Dim Index As Long
+    Dim index As Long
     
     ' Search for userindex in array
-    For Index = 1 To UBound(OnlineAdmins)
+    For index = 1 To UBound(OnlineAdmins)
         ' Found?
-        If OnlineAdmins(Index) = UserIndex Then
+        If OnlineAdmins(index) = UserIndex Then
             ' Remove it
-            OnlineAdmins(Index) = 0
+            OnlineAdmins(index) = 0
             Exit For
         End If
-    Next Index
+    Next index
     
     ' Decrease online members
     NumAdminOnline = NumAdminOnline - 1
@@ -1966,11 +2052,47 @@ Public Property Get GetNumOnline() As Integer
     GetNumOnline = NumOnline
 End Property
 
-Public Property Get GetOnlineMembers(ByVal Index As Integer) As Integer
+Public Property Get GetOnlineMembers(ByVal index As Integer) As Integer
 '***************************************************
 'Autor: Lex!
 'Last Modification: 15/05/12
 'Devuelve índice del miembro del clan
 '***************************************************
-    GetOnlineMembers = OnlineMembers(Index)
+    GetOnlineMembers = OnlineMembers(index)
 End Property
+
+Public Function HasPk() As Boolean
+'***************************************************
+'Autor: ZaMa
+'Last Modification: 27/10/2012
+'Returns True when guild has at least one pk (not chaos)
+'***************************************************
+    HasPk = (GuildNumPks <> 0)
+End Function
+
+Public Function HasCitizen() As Boolean
+'***************************************************
+'Autor: ZaMa
+'Last Modification: 27/10/2012
+'Returns True when guild has at least one Citizen (not army)
+'***************************************************
+    HasCitizen = (GuildNumCitizens <> 0)
+End Function
+
+Public Function HasChaos() As Boolean
+'***************************************************
+'Autor: ZaMa
+'Last Modification: 27/10/2012
+'Returns True when guild has at least one chaos
+'***************************************************
+    HasChaos = (GuildNumChaos <> 0)
+End Function
+
+Public Function AllowNewMembers() As Boolean
+'***************************************************
+'Autor: ZaMa
+'Last Modification: 27/10/2012
+'Returns True when there are free slots available for new members
+'***************************************************
+    AllowNewMembers = (TotalMembers < (GuildLevel * 7) + 1)
+End Function

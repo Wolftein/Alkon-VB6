@@ -168,8 +168,8 @@ Private Sub SaveUserStatsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal 
                     CStr(.MinSta) & "','" & _
                     CStr(.MaxMAN) & "','" & _
                     CStr(.MinMAN) & "','" & _
-                    CStr(.MaxHIT) & "','" & _
-                    CStr(.MinHIT) & "','" & _
+                    CStr(.MaxHit) & "','" & _
+                    CStr(.MinHit) & "','" & _
                     CStr(.MaxAGU) & "','" & _
                     CStr(.MinAGU) & "','" & _
                     CStr(.MaxHam) & "','" & _
@@ -193,8 +193,8 @@ Private Sub SaveUserStatsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal 
                     "STAMINA_MIN = '" & CStr(.MinSta) & "', " & _
                     "MANA_MAX = '" & CStr(.MaxMAN) & "', " & _
                     "MANA_MIN = '" & CStr(.MinMAN) & "', " & _
-                    "HIT_MAX = '" & CStr(.MaxHIT) & "', " & _
-                    "HIT_MIN = '" & CStr(.MinHIT) & "', " & _
+                    "HIT_MAX = '" & CStr(.MaxHit) & "', " & _
+                    "HIT_MIN = '" & CStr(.MinHit) & "', " & _
                     "AGUA_MAX = '" & CStr(.MaxAGU) & "', " & _
                     "AGUA_MIN = '" & CStr(.MinAGU) & "', " & _
                     "HAMBRE_MAX = '" & CStr(.MaxHam) & "', " & _
@@ -970,6 +970,33 @@ Public Function GetUserNameData(ByRef sTable As String, ByRef sField As String, 
     
     If Not Rs.EOF Then
         GetUserNameData = CStr(Rs.Fields(sField))
+    End If
+End Function
+
+Public Function GetCharDataWithName(ByRef sTable As String, ByRef sField As String, _
+    ByRef UserName As String) As String
+'***************************************************
+'Author: ZaMa
+'Creation Date: 08/09/2012
+'Last Modification: -
+'Returns a char field
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            sTable & "." & sField & " " & _
+        "FROM " & _
+            sTable & ", " & _
+            "USER_INFO " & _
+        "WHERE USER_INFO.ID_USER = " & sTable & ".ID_USER " & _
+            "AND UPPER(USER_INFO.NAME) = '" & UCase$(UserName) & "' "
+        
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    If Not Rs.EOF Then
+        GetCharDataWithName = CStr(Rs.Fields(sField))
     End If
 End Function
 

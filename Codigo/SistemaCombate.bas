@@ -56,6 +56,22 @@ Public Function MaximoInt(ByVal a As Integer, ByVal b As Integer) As Integer
     End If
 End Function
 
+Public Function MinimoLong(ByVal a As Long, ByVal b As Long) As Long
+    If a > b Then
+        MinimoLong = b
+    Else
+        MinimoLong = a
+    End If
+End Function
+
+Public Function MaximoLong(ByVal a As Long, ByVal b As Long) As Long
+    If a > b Then
+        MaximoLong = a
+    Else
+        MaximoLong = b
+    End If
+End Function
+
 Private Function PoderEvasionEscudo(ByVal UserIndex As Integer) As Long
 '***************************************************
 'Author: Unknown
@@ -283,12 +299,12 @@ Public Function CalcularDaño(ByVal UserIndex As Integer, Optional ByVal NpcIndex
             If NpcIndex > 0 Then
                 If Arma.proyectil = 1 Then
                     ModifClase = ModClase(.clase).DañoProyectiles
-                    DañoArma = RandomNumber(Arma.MinHIT, Arma.MaxHIT)
-                    DañoMaxArma = Arma.MaxHIT
+                    DañoArma = RandomNumber(Arma.MinHit, Arma.MaxHit)
+                    DañoMaxArma = Arma.MaxHit
                     
                     If Arma.Municion = 1 Then
                         proyectil = ObjData(.Invent.MunicionEqpObjIndex)
-                        DañoArma = DañoArma + RandomNumber(proyectil.MinHIT, proyectil.MaxHIT)
+                        DañoArma = DañoArma + RandomNumber(proyectil.MinHit, proyectil.MaxHit)
                         ' For some reason this isn't done...
                         'DañoMaxArma = DañoMaxArma + proyectil.MaxHIT
                     End If
@@ -297,27 +313,27 @@ Public Function CalcularDaño(ByVal UserIndex As Integer, Optional ByVal NpcIndex
                     
                     If .Invent.WeaponEqpObjIndex = EspadaMataDragonesIndex Then ' Usa la mata Dragones?
                         If Npclist(NpcIndex).NPCtype = DRAGON Then 'Ataca Dragon?
-                            DañoArma = RandomNumber(Arma.MinHIT, Arma.MaxHIT)
-                            DañoMaxArma = Arma.MaxHIT
+                            DañoArma = RandomNumber(Arma.MinHit, Arma.MaxHit)
+                            DañoMaxArma = Arma.MaxHit
                             matoDragon = True ''sacar esto si no queremos q la matadracos mate el Dragon si o si
                         Else ' Sino es Dragon daño es 1
                             DañoArma = 1
                             DañoMaxArma = 1
                         End If
                     Else
-                        DañoArma = RandomNumber(Arma.MinHIT, Arma.MaxHIT)
-                        DañoMaxArma = Arma.MaxHIT
+                        DañoArma = RandomNumber(Arma.MinHit, Arma.MaxHit)
+                        DañoMaxArma = Arma.MaxHit
                     End If
                 End If
             Else ' Ataca usuario
                 If Arma.proyectil = 1 Then
                     ModifClase = ModClase(.clase).DañoProyectiles
-                    DañoArma = RandomNumber(Arma.MinHIT, Arma.MaxHIT)
-                    DañoMaxArma = Arma.MaxHIT
+                    DañoArma = RandomNumber(Arma.MinHit, Arma.MaxHit)
+                    DañoMaxArma = Arma.MaxHit
                      
                     If Arma.Municion = 1 Then
                         proyectil = ObjData(.Invent.MunicionEqpObjIndex)
-                        DañoArma = DañoArma + RandomNumber(proyectil.MinHIT, proyectil.MaxHIT)
+                        DañoArma = DañoArma + RandomNumber(proyectil.MinHit, proyectil.MaxHit)
                         ' For some reason this isn't done...
                         'DañoMaxArma = DañoMaxArma + proyectil.MaxHIT
                     End If
@@ -329,8 +345,8 @@ Public Function CalcularDaño(ByVal UserIndex As Integer, Optional ByVal NpcIndex
                         DañoArma = 1 ' Si usa la espada mataDragones daño es 1
                         DañoMaxArma = 1
                     Else
-                        DañoArma = RandomNumber(Arma.MinHIT, Arma.MaxHIT)
-                        DañoMaxArma = Arma.MaxHIT
+                        DañoArma = RandomNumber(Arma.MinHit, Arma.MaxHit)
+                        DañoMaxArma = Arma.MaxHit
                     End If
                 End If
             End If
@@ -345,8 +361,8 @@ Public Function CalcularDaño(ByVal UserIndex As Integer, Optional ByVal NpcIndex
             ObjIndex = .Invent.AnilloEqpObjIndex
             If ObjIndex > 0 Then
                 If ObjData(ObjIndex).Guante = 1 Then
-                    DañoMinArma = DañoMinArma + ObjData(ObjIndex).MinHIT
-                    DañoMaxArma = DañoMaxArma + ObjData(ObjIndex).MaxHIT
+                    DañoMinArma = DañoMinArma + ObjData(ObjIndex).MinHit
+                    DañoMaxArma = DañoMaxArma + ObjData(ObjIndex).MaxHit
                 End If
             End If
             
@@ -354,7 +370,7 @@ Public Function CalcularDaño(ByVal UserIndex As Integer, Optional ByVal NpcIndex
             
         End If
         
-        DañoUsuario = RandomNumber(.Stats.MinHIT, .Stats.MaxHIT)
+        DañoUsuario = RandomNumber(.Stats.MinHit, .Stats.MaxHit)
         
         ''sacar esto si no queremos q la matadracos mate el Dragon si o si
         If matoDragon Then
@@ -391,7 +407,7 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
     
         BoatIndex = UserList(UserIndex).Invent.BarcoObjIndex
         If BoatIndex > 0 Then
-            DañoBase = DañoBase + RandomNumber(ObjData(BoatIndex).MinHIT, ObjData(BoatIndex).MaxHIT)
+            DañoBase = DañoBase + RandomNumber(ObjData(BoatIndex).MinHit, ObjData(BoatIndex).MaxHit)
         End If
     End If
     
@@ -491,7 +507,7 @@ Public Sub NpcDaño(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
     Dim ArmourIndex As Integer
     Dim ShieldIndex As Integer
     
-    daño = RandomNumber(Npclist(NpcIndex).Stats.MinHIT, Npclist(NpcIndex).Stats.MaxHIT)
+    daño = RandomNumber(Npclist(NpcIndex).Stats.MinHit, Npclist(NpcIndex).Stats.MaxHit)
     
     With UserList(UserIndex)
         ' Navega?
@@ -562,7 +578,7 @@ Public Sub NpcDaño(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
                 Call WriteMeditateToggle(UserIndex)
                 Call WriteConsoleMsg(UserIndex, "Dejas de meditar.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
                 .Char.FX = 0
-                .Char.loops = 0
+                .Char.Loops = 0
                 Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0))
             End If
         End If
@@ -768,7 +784,7 @@ Public Sub NpcDañoNpc(ByVal Atacante As Integer, ByVal Victima As Integer)
     Dim MasterIndex As Integer
     
     With Npclist(Atacante)
-        daño = RandomNumber(.Stats.MinHIT, .Stats.MaxHIT)
+        daño = RandomNumber(.Stats.MinHit, .Stats.MaxHit)
         Npclist(Victima).Stats.MinHp = Npclist(Victima).Stats.MinHp - daño
         
         If Npclist(Victima).Stats.MinHp < 1 Then
@@ -1245,7 +1261,7 @@ On Error GoTo ErrHandler
             
             If BoatIndex > 0 Then
                 Obj = ObjData(BoatIndex)
-                daño = daño + RandomNumber(Obj.MinHIT, Obj.MaxHIT)
+                daño = daño + RandomNumber(Obj.MinHit, Obj.MaxHit)
             End If
             
         End If
@@ -1421,7 +1437,7 @@ Sub UsuarioAtacadoPorUsuario(ByVal AttackerIndex As Integer, ByVal VictimIndex A
             Call WriteMeditateToggle(VictimIndex)
             Call WriteConsoleMsg(VictimIndex, "Dejas de meditar.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             .Char.FX = 0
-            .Char.loops = 0
+            .Char.Loops = 0
             Call SendData(SendTarget.ToPCArea, VictimIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0))
         End If
     End With
@@ -1618,8 +1634,8 @@ On Error GoTo ErrHandler
     End If
     
     'Estas atacando desde un trigger seguro? o tu victima esta en uno asi?
-    If MapData(UserList(VictimIndex).Pos.Map, UserList(VictimIndex).Pos.X, UserList(VictimIndex).Pos.Y).trigger = eTrigger.ZONASEGURA Or _
-        MapData(UserList(AttackerIndex).Pos.Map, UserList(AttackerIndex).Pos.X, UserList(AttackerIndex).Pos.Y).trigger = eTrigger.ZONASEGURA Then
+    If MapData(UserList(VictimIndex).Pos.Map, UserList(VictimIndex).Pos.X, UserList(VictimIndex).Pos.Y).Trigger = eTrigger.ZONASEGURA Or _
+        MapData(UserList(AttackerIndex).Pos.Map, UserList(AttackerIndex).Pos.X, UserList(AttackerIndex).Pos.Y).Trigger = eTrigger.ZONASEGURA Then
         Call WriteConsoleMsg(AttackerIndex, "No puedes pelear aquí.", FontTypeNames.FONTTYPE_WARNING)
         PuedeAtacar = False
         Exit Function
@@ -2115,8 +2131,8 @@ On Error GoTo ErrHandler
     Dim tOrg As eTrigger
     Dim tDst As eTrigger
     
-    tOrg = MapData(UserList(Origen).Pos.Map, UserList(Origen).Pos.X, UserList(Origen).Pos.Y).trigger
-    tDst = MapData(UserList(Destino).Pos.Map, UserList(Destino).Pos.X, UserList(Destino).Pos.Y).trigger
+    tOrg = MapData(UserList(Origen).Pos.Map, UserList(Origen).Pos.X, UserList(Origen).Pos.Y).Trigger
+    tDst = MapData(UserList(Destino).Pos.Map, UserList(Destino).Pos.X, UserList(Destino).Pos.Y).Trigger
     
     If tOrg = eTrigger.ZONAPELEA Or tDst = eTrigger.ZONAPELEA Then
         If tOrg = tDst Then

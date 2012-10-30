@@ -59,6 +59,12 @@ Public Const MAXASPIRANTES As Byte = 10
 Private Const MAXANTIFACCION As Byte = 5
 'puntos maximos de antifaccion que un clan tolera antes de ser cambiada su alineacion
 
+Private Const DEFAULT_APROVAL_POINTS As Byte = 50
+' AP iniciales otorgados al fundar clan.
+
+Private Const GUILD_LEVEL_MAX As Byte = 7
+' Máximo nivel que puede alcanzar un clan
+
 Private Const SEPARATOR As String * 1 = vbNullChar
 
 ' Contains a list of guild names (separated by SEPARATOR)
@@ -70,6 +76,8 @@ Public Const DESC_LENGTH = 100
 Public Const CODEX_LENGTH = 30
 Public Const URL_LENGTH = 30
 
+Private DefaultRelation() As RELACIONES_GUILD
+Private AprovalPoints() As Integer
 
 Public Enum ALINEACION_GUILD
     LEGION = 1
@@ -94,7 +102,6 @@ Public Enum RELACIONES_GUILD
     ALIADOS = 1
 End Enum
 'estado entre clanes
-
 
 Public Sub LoadGuilds()
 '***************************************************
@@ -130,7 +137,11 @@ Public Sub LoadGuilds()
 
     ' Prepare it now once (and edited with some events, but don't have to prepare it every time)
     Call PrepareGuildList
-
+    
+    ' Store default values
+    Call LoadDefaultRelations
+    ' Store Aproval Points
+    Call LoadAprovalPoints
 End Sub
 
 Public Sub LoadGuildsDB()
@@ -159,7 +170,10 @@ Public Sub LoadGuildsDB()
             "CREATION_DATE, " & _
             "WEB, " & _
             "ELECTIONS_OPENED, " & _
-            "ELECTIONS_END_DATE " & _
+            "ELECTIONS_END_DATE, " & _
+            "POINTS, " & _
+            "LEVEL, " & _
+            "APROVAL_POINTS " & _
         "FROM " & _
             "GUILD_INFO " & _
         "ORDER BY " & _
@@ -186,13 +200,16 @@ Public Sub LoadGuildsDB()
             .SetLeader GetCharData("USER_INFO", "NAME", CLng(Rs.Fields("LEADER_ID"))), 0
             .Description = CStr(Rs.Fields("DESCRIPTION"))
             .Antifactions = CInt(Rs.Fields("ANTIFACTIONS"))
-            .alignment = CInt(Rs.Fields("ALIGNEMENT"))
+            .Alignment = CInt(Rs.Fields("ALIGNEMENT"))
             .News = CStr(Rs.Fields("NEWS"))
             .FoundationDate = CStr(Rs.Fields("CREATION_DATE"))
             .URL = CStr(Rs.Fields("WEB"))
             .ElectionsOpened = CInt(Rs.Fields("ELECTIONS_OPENED"))
             .ElectionsEndDate = CStr(Rs.Fields("ELECTIONS_END_DATE"))
-             
+            .Points = CLng(Rs.Fields("POINTS"))
+            .Level = CByte(Rs.Fields("LEVEL"))
+            .AprovalPoints = CLng(Rs.Fields("APROVAL_POINTS"))
+            
             .LoadingGuild = False
         End With
         
@@ -369,6 +386,44 @@ Public Sub LoadGuildsDB()
 
 End Sub
 
+Private Sub LoadDefaultRelations()
+'***************************************************
+'Author: ZaMa
+'Last Modification: 27/10/2012
+'Loads guilds default relations
+'***************************************************
+    
+    ' Peace = 0
+    ReDim DefaultRelation(1 To 6, 1 To 6) As RELACIONES_GUILD
+    
+    ' Default war
+    DefaultRelation(ALINEACION_GUILD.LEGION, ALINEACION_GUILD.Armada) = RELACIONES_GUILD.GUERRA
+    DefaultRelation(ALINEACION_GUILD.Armada, ALINEACION_GUILD.LEGION) = RELACIONES_GUILD.GUERRA
+    
+    DefaultRelation(ALINEACION_GUILD.ieCriminal, ALINEACION_GUILD.Armada) = RELACIONES_GUILD.GUERRA
+    DefaultRelation(ALINEACION_GUILD.Armada, ALINEACION_GUILD.ieCriminal) = RELACIONES_GUILD.GUERRA
+    
+    DefaultRelation(ALINEACION_GUILD.LEGION, ALINEACION_GUILD.CIUDA) = RELACIONES_GUILD.GUERRA
+    DefaultRelation(ALINEACION_GUILD.CIUDA, ALINEACION_GUILD.LEGION) = RELACIONES_GUILD.GUERRA
+    
+End Sub
+
+Private Sub LoadAprovalPoints()
+'***************************************************
+'Author: ZaMa
+'Last Modification: 27/10/2012
+'Loads new members aproval points.
+'***************************************************
+    
+    ' Define the first 50 levels (then applies a formula)
+    ReDim AprovalPoints(1 To 50)
+    
+    Dim Level As Long
+    For Level = 1 To 50
+        AprovalPoints(Level) = Int(Level * 0.75)
+    Next Level
+End Sub
+
 Public Function String2Alineacion(ByRef sAlineacion As String) As ALINEACION_GUILD
 '***************************************************
 'Author: Unknown
@@ -458,7 +513,7 @@ End Function
 
 Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description As String, _
     ByRef GuildName As String, ByRef URL As String, ByRef codex() As String, _
-    ByVal alignment As ALINEACION_GUILD, ByRef GuildSpecialName As String) As Boolean
+    ByVal Alignment As ALINEACION_GUILD, ByRef GuildSpecialName As String) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: 13/11/2010
@@ -472,7 +527,7 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
     'FALTA_CLANES: Ver que hacer con esto GuildSpecialName
     
     ' Validate guild fundation
-    If Not CanCreateGuild(FounderIndex, alignment) Then Exit Function
+    If Not CanCreateGuild(FounderIndex, Alignment) Then Exit Function
 
     ' Validate Guild Name
     If Not ValidGuildName(GuildName) Then
@@ -505,12 +560,15 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
             .Antifactions = 0
             
             .Description = Description
-            .News = "Clan creado con alineación: " & Alineacion2String(alignment)
+            .News = "Clan creado con alineación: " & Alineacion2String(Alignment)
             
             Call .SetLeader(FounderName, UserList(FounderIndex).ID)
             
             .URL = URL
-            .alignment = alignment
+            .Alignment = Alignment
+            
+            .Level = 1
+            .AprovalPoints = DEFAULT_APROVAL_POINTS
             
             ' Set initial Relations
             Call SetInitialRelations(GuildIndex)
@@ -519,7 +577,7 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
             
 #If USE_DB = 1 Then
             Call SaveGuildInfoDB(GuildIndex, UserList(FounderIndex).ID, Description, GuildName, _
-                URL, alignment, .News, GuildSpecialName)
+                URL, Alignment, .News, GuildSpecialName, 0, 1, DEFAULT_APROVAL_POINTS)
 #End If
 
             ' Add and connect the founder to the guild
@@ -556,16 +614,22 @@ Private Sub SetInitialRelations(ByVal GuildIndex As Integer)
 'Set initial Relations according to guils alignment
 '***************************************************
     
+    Dim Alignment As ALINEACION_GUILD
+    Alignment = Guilds(GuildIndex).Alignment
+    
+    Dim Relation As Integer
+    
     Dim index As Long
-    'FALTA_CLANES: FALTA DEFINIR EN GD LA ALINEACION INICIAL
     With Guilds(GuildIndex)
         For index = 1 To NroClanes
-            Call .SetRelacion(index, RELACIONES_GUILD.PAZ, Guilds(index).Name, True)  ' Cambiar esto
+            Relation = DefaultRelation(Alignment, Guilds(index).Alignment)
+            Call .SetRelacion(index, Relation, Guilds(index).Name, True)
+            Call Guilds(index).SetRelacion(GuildIndex, Relation, Guilds(GuildIndex).Name, True)
         Next index
     End With
 End Sub
 
-Public Function CanCreateGuild(ByVal FounderIndex As Integer, ByVal alignment As ALINEACION_GUILD) As Boolean
+Public Function CanCreateGuild(ByVal FounderIndex As Integer, ByVal Alignment As ALINEACION_GUILD) As Boolean
 '***************************************************
 'Autor: Unknown
 'Last Modification: 27/11/2009
@@ -585,7 +649,7 @@ Public Function CanCreateGuild(ByVal FounderIndex As Integer, ByVal alignment As
             Exit Function
         End If
         
-        Select Case alignment
+        Select Case Alignment
         
             Case ALINEACION_GUILD.Armada
                 If .Faccion.ArmadaReal <> 1 Then
@@ -1011,7 +1075,7 @@ Public Function GuildAlignmentString(ByVal GuildIndex As Integer) As String
 'Last Modification: 12/03/2011
 'Returns the guild's string alignment
 '***************************************************
-    GuildAlignmentString = Alineacion2String(Guilds(GuildIndex).alignment)
+    GuildAlignmentString = Alineacion2String(Guilds(GuildIndex).Alignment)
 End Function
 
 Public Function GuildName(ByVal GuildIndex As Integer) As String
@@ -1162,7 +1226,13 @@ Public Function AcceptAllianceProposal(ByVal UserIndex As Integer, _
         refError = "No hay ninguna propuesta de alianza para aceptar."
         Exit Function
     End If
-
+    
+    ' Member status permits peace?
+    If Not CanMakePeace(ProposalGuildIndex, GuildIndex) Then
+        refError = "No puedes aliarte con ese clan."
+        Exit Function
+    End If
+    
     ' Remove proposals
     Call Guilds(GuildIndex).RemoveProposal(ProposalGuildIndex)
     Call Guilds(ProposalGuildIndex).RemoveProposal(GuildIndex)
@@ -1223,7 +1293,13 @@ Public Function AcceptPeaceProposal(ByVal UserIndex As Integer, _
         refError = "No hay ninguna propuesta de paz para aceptar."
         Exit Function
     End If
-
+    
+    ' Member status permits peace?
+    If Not CanMakePeace(ProposalGuildIndex, GuildIndex) Then
+        refError = "No puedes estar en paz con ese clan."
+        Exit Function
+    End If
+    
     ' Remove proposals
     Call Guilds(GuildIndex).RemoveProposal(ProposalGuildIndex)
     Call Guilds(ProposalGuildIndex).RemoveProposal(GuildIndex)
@@ -1286,7 +1362,7 @@ Public Function DeclareWar(ByVal UserIndex As Integer, _
     End If
     
     ' Alignment permits declare war?
-    If Not CanChangeRelation(GuildIndex, OtherGuildIndex) Then
+    If Not CanDeclareWar(GuildIndex, OtherGuildIndex) Then
         refError = "La alineación de tu clan no permite estar en guerra con " & OtherGuildName & "."
         Exit Function
     End If
@@ -1455,15 +1531,15 @@ Public Function MakeGuildProposal(ByVal UserIndex As Integer, ByRef OtherGuildNa
         Exit Function
     End If
     
-    ' Alignment permits declare Proposal type?
-    If Not CanChangeRelation(GuildIndex, OtherGuildIndex) Then
-        refError = "No puedes solicitar paz o alianza con un clan con alineación opuesta."
-        Exit Function
-    End If
-
-    
     ' Valid proposal type according to current relation?
     If ProposalType = RELACIONES_GUILD.PAZ Then
+        
+        ' Alignment permits propose peace?
+        If Not CanMakePeace(GuildIndex, OtherGuildIndex) Then
+            refError = "No puedes solicitar paz con un clan con alineación opuesta."
+            Exit Function
+        End If
+    
         If Guilds(GuildIndex).GetRelation(OtherGuildIndex) <> RELACIONES_GUILD.GUERRA Then
             refError = "No estás en guerra con " & OtherGuildName
             Exit Function
@@ -1473,6 +1549,13 @@ Public Function MakeGuildProposal(ByVal UserIndex As Integer, ByRef OtherGuildNa
         ' No war proposals are made yet
         
     ElseIf ProposalType = RELACIONES_GUILD.ALIADOS Then
+        
+        ' Alignment permits propose alliance?
+        If Not CanMakeAlliance(GuildIndex, OtherGuildIndex) Then
+            refError = "No puedes solicitar alianza con un clan con alineación opuesta."
+            Exit Function
+        End If
+        
         If Guilds(GuildIndex).GetRelation(OtherGuildIndex) <> RELACIONES_GUILD.PAZ Then
             refError = "Para solicitar alianza no debes estar ni aliado ni en guerra con " & OtherGuildName
             Exit Function
@@ -1632,12 +1715,20 @@ Public Function AcceptApplicant(ByVal UserIndex As Integer, ByRef ApplicantName 
         Exit Function
     End If
     
+    ' Can accept anymore?
+    If Not Guilds(GuildIndex).AllowNewMembers Then
+        refError = "No puedes aceptar mas miembros. Intenta incrementar el nivel del clan."
+        Exit Function
+    End If
+    
     ' Is applicant?
     NumApplicant = Guilds(GuildIndex).GetApplicantIndex(ApplicantName)
     If NumApplicant = 0 Then
         refError = "El usuario no es aspirante al clan."
         Exit Function
     End If
+    
+    Dim UserLevel As Byte
     
     ' Online?
     ApplicantIndex = NameIndex(ApplicantName)
@@ -1646,7 +1737,7 @@ Public Function AcceptApplicant(ByVal UserIndex As Integer, ByRef ApplicantName 
         If Not CanStayInGuild(ApplicantIndex, GuildIndex) Then
         
             refError = ApplicantName & " no puede entrar a un clan de alineación " & _
-                Alineacion2String(Guilds(GuildIndex).alignment)
+                Alineacion2String(Guilds(GuildIndex).Alignment)
             Call Guilds(GuildIndex).RemoveApplicant(ApplicantName, NumApplicant)
             
             Exit Function
@@ -1657,11 +1748,13 @@ Public Function AcceptApplicant(ByVal UserIndex As Integer, ByRef ApplicantName 
             
             Exit Function
         End If
+        
+        UserLevel = UserList(ApplicantIndex).Stats.ELV
     Else
         ' Pj Offline
         If Not CanStayInGuildChar(ApplicantName, GuildIndex) Then
             refError = ApplicantName & " no puede entrar a un clan de alineación " & _
-                Alineacion2String(Guilds(GuildIndex).alignment)
+                Alineacion2String(Guilds(GuildIndex).Alignment)
             Call Guilds(GuildIndex).RemoveApplicant(ApplicantName, NumApplicant)
             
             Exit Function
@@ -1672,7 +1765,24 @@ Public Function AcceptApplicant(ByVal UserIndex As Integer, ByRef ApplicantName 
             
             Exit Function
         End If
+        
+#If USE_DB = 1 Then
+        UserLevel = CByte(Val(GetCharDataWithName("USER_STATS", "NIVEL", ApplicantName)))
+#Else
+        UserLevel = CByte(Val(GetVar(CharPath & ApplicantName & ".chr", "STATS", "ELV")))
+#End If
     End If
+    
+    ' Has enough APs?
+    Dim NeededAP As Integer
+    NeededAP = GetAprovalPoints(UserLevel)
+    
+    If Guilds(GuildIndex).AprovalPoints < NeededAP Then
+        refError = "No tienes sufientes puntos para aceptar a " & ApplicantName & ", necesitas: " & NeededAP & "."
+        Exit Function
+    End If
+    
+    
     
     Call Guilds(GuildIndex).RemoveApplicant(ApplicantName, NumApplicant)
     Call Guilds(GuildIndex).AddNewMember(ApplicantName)
@@ -1702,7 +1812,7 @@ Private Function CanStayInGuild(ByVal UserIndex As Integer, ByVal GuildIndex As 
 
     With UserList(UserIndex)
     
-        Select Case Guilds(GuildIndex).alignment
+        Select Case Guilds(GuildIndex).Alignment
             ' Armada
             Case ALINEACION_GUILD.Armada
             
@@ -1759,7 +1869,7 @@ Private Function CanStayInGuildChar(ByRef UserName As String, ByVal GuildIndex A
     
     reputation = Val(GetVar(UserCharPath, "REP", "Reputation"))
     
-    Select Case Guilds(GuildIndex).alignment
+    Select Case Guilds(GuildIndex).Alignment
     
         ' Armada
         Case ALINEACION_GUILD.Armada
@@ -2003,7 +2113,7 @@ Public Function CheckMemberStat(ByVal UserIndex As Integer, ByVal AddAntifaction
             If IsLeader(UserIndex, GuildIndex) Then
     
                 ' Army guild?
-                If .alignment = ALINEACION_GUILD.Armada Then
+                If .Alignment = ALINEACION_GUILD.Armada Then
                     ' Leader criminal? => Lower 2 ranks
                     If criminal(UserIndex) Then
                         NumRanksToLower = 2
@@ -2014,7 +2124,7 @@ Public Function CheckMemberStat(ByVal UserIndex As Integer, ByVal AddAntifaction
                     End If
                 
                 ' Chaos guild?
-                ElseIf .alignment = ALINEACION_GUILD.LEGION Then
+                ElseIf .Alignment = ALINEACION_GUILD.LEGION Then
                     ' Leader citizen? => Lower 2 ranks
                     If Not criminal(UserIndex) Then
                         NumRanksToLower = 2
@@ -2062,11 +2172,11 @@ Public Function CheckMemberStat(ByVal UserIndex As Integer, ByVal AddAntifaction
             
                 Dim OldAlignment As ALINEACION_GUILD
                 Dim NewAlignment As ALINEACION_GUILD
-                OldAlignment = .alignment
+                OldAlignment = .Alignment
                 NewAlignment = LowerRank(GuildIndex, NumRanksToLower)
                 
                 ' Update alignment
-                .alignment = NewAlignment
+                .Alignment = NewAlignment
                 
                 ' If neutral, remove all factonary
                 If NewAlignment = ALINEACION_GUILD.NEUTRO Then
@@ -2180,7 +2290,7 @@ Private Function LowerRank(ByVal GuildIndex As Integer, ByVal NumRanksToLower As
 'Last Modification: 27/11/2009
 'Reduce el grado de la alineacion a partir de la alineacion dada
 '***************************************************
-    Select Case Guilds(GuildIndex).alignment
+    Select Case Guilds(GuildIndex).Alignment
         Case ALINEACION_GUILD.Armada
             If NumRanksToLower = 1 Then
                 LowerRank = ALINEACION_GUILD.CIUDA
@@ -2411,7 +2521,7 @@ Public Function AddApplicantRequest(ByVal UserIndex As Integer, ByRef GuildName 
     
     ' Can join?
     If Not CanStayInGuild(UserIndex, NewGuildIndex) Then
-        refError = "Tú no puedes entrar a un clan de alineación " & Alineacion2String(Guilds(NewGuildIndex).alignment)
+        refError = "Tú no puedes entrar a un clan de alineación " & Alineacion2String(Guilds(NewGuildIndex).Alignment)
         Exit Function
     End If
 
@@ -2457,7 +2567,7 @@ Public Sub SendGuildDetails(ByVal UserIndex As Integer, ByRef GuildName As Strin
     With Guilds(GuildIndex)
         
         Call Protocol.WriteGuildDetails(UserIndex, GuildName, .Founder, .FoundationDate, .leader, _
-            .URL, .NumMembers, .ElectionsOpened, Alineacion2String(.alignment), _
+            .URL, .NumMembers, .ElectionsOpened, Alineacion2String(.Alignment), _
             .Enemies, .Allies, .Antifactions & "/" & CStr(MAXANTIFACCION), _
             .GetCodexListString, .Description)
     End With
@@ -2577,36 +2687,213 @@ Public Sub RemoveAdminFromGuild(ByVal UserIndex As Integer, ByVal GuildIndex As 
     Call Guilds(GuildIndex).RemoveOnlineAdmin(UserIndex)
 End Sub
 
-Private Function CanChangeRelation(ByVal GuildIndex As Integer, ByVal OtherGuildIndex As Integer) As Boolean
+Private Function CanDeclareWar(ByVal GuildIndex As Integer, ByVal OtherGuildIndex As Integer) As Boolean
 '***************************************************
 'Author: ZaMa
-'Last Modification: 18/03/2011
-'Determinaes wheter boths guils can change their current relation or not.
+'Last Modification: 27/10/2012
+'Determinaes wheter boths guils can be in war.
 '***************************************************
 
-    Dim CanChange As Boolean
-    Dim alignment As ALINEACION_GUILD
-    alignment = Guilds(OtherGuildIndex).alignment
+    Dim CanDeclare As Boolean
     
-    Select Case Guilds(GuildIndex).alignment
+    Dim OtherAlignment As ALINEACION_GUILD
+    OtherAlignment = Guilds(OtherGuildIndex).Alignment
     
-        ' Permit (Army,Citizen) vs (Pk, Neutral or Chaos)
+    Select Case Guilds(GuildIndex).Alignment
+    
+        ' Permit (Army,Citizen) vs (Pk, Neutral(with pks) or Chaos)
         Case ALINEACION_GUILD.Armada, ALINEACION_GUILD.CIUDA
             
-            CanChange = ((alignment <> ALINEACION_GUILD.Armada) And _
-                          (alignment <> ALINEACION_GUILD.CIUDA))
+            If OtherAlignment = ALINEACION_GUILD.ieCriminal Then
+                CanDeclare = True
+                
+            ElseIf OtherAlignment = ALINEACION_GUILD.LEGION Then
+                CanDeclare = True
+                
+            ElseIf OtherAlignment = ALINEACION_GUILD.NEUTRO Then
+                CanDeclare = Guilds(OtherGuildIndex).HasPk
+            End If
         
-        ' Permit chaos vs all but chaos
+        ' Permit chaos vs all but chaos or criminal with chaos
         Case ALINEACION_GUILD.LEGION
-            CanChange = (alignment <> ALINEACION_GUILD.LEGION)
             
-        ' Permit (criminal, neutral) vs all
-        Case ALINEACION_GUILD.ieCriminal, ALINEACION_GUILD.NEUTRO
-            CanChange = True
+            If (OtherAlignment <> ALINEACION_GUILD.LEGION) Then
+                If (OtherAlignment = ALINEACION_GUILD.ieCriminal) Then
+                    CanDeclare = Not Guilds(OtherGuildIndex).HasChaos
+                Else
+                    CanDeclare = True
+                End If
+            End If
             
+        ' Permit criminal vs all but chaos and criminal with chaos
+        Case ALINEACION_GUILD.ieCriminal
+            
+            If (OtherAlignment = ALINEACION_GUILD.LEGION) Then
+                CanDeclare = Not Guilds(GuildIndex).HasChaos
+                
+            ElseIf (OtherAlignment = ALINEACION_GUILD.ieCriminal) Then
+                CanDeclare = (Not Guilds(OtherGuildIndex).HasChaos) And _
+                             (Not Guilds(GuildIndex).HasChaos)
+            Else
+                CanDeclare = True
+            End If
+            
+        Case ALINEACION_GUILD.NEUTRO
+             CanDeclare = (Not Guilds(OtherGuildIndex).HasCitizen) Or _
+                          (Not Guilds(GuildIndex).HasCitizen)
     End Select
     
-    CanChangeRelation = CanChange
+    CanDeclareWar = CanDeclare
+    
+End Function
+
+Private Function CanMakeAlliance(ByVal GuildIndex As Integer, ByVal OtherGuildIndex As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 28/10/2012
+'Determinaes wheter boths guils can change be allies.
+'***************************************************
+
+    Dim CanMake As Boolean
+    
+    Dim OtherAlignment As ALINEACION_GUILD
+    OtherAlignment = Guilds(OtherGuildIndex).Alignment
+    
+    Select Case Guilds(GuildIndex).Alignment
+    
+        ' Army, Citizen
+        Case ALINEACION_GUILD.Armada, ALINEACION_GUILD.CIUDA
+            
+            ' Army, Citizen with Neutral (only citizen)
+            If OtherAlignment = ALINEACION_GUILD.NEUTRO Then
+                CanMake = Not Guilds(GuildIndex).HasPk
+            
+            ' Army, Citizen with Army, Citizen
+            Else
+                CanMake = ((OtherAlignment = ALINEACION_GUILD.Armada) Or _
+                           (OtherAlignment = ALINEACION_GUILD.CIUDA))
+            End If
+            
+        ' Criminal
+        Case ALINEACION_GUILD.ieCriminal
+            
+            ' Criminal with Criminal
+            If OtherAlignment = ALINEACION_GUILD.ieCriminal Then
+                CanMake = True
+            
+            ' Criminal (only chaos) with chaos
+            ElseIf OtherAlignment = ALINEACION_GUILD.LEGION Then
+                CanMake = Not Guilds(GuildIndex).HasPk
+                
+            ' Criminal with neutral (only pks)
+            ElseIf OtherAlignment = ALINEACION_GUILD.NEUTRO Then
+                CanMake = Not Guilds(OtherGuildIndex).HasCitizen
+            End If
+            
+        ' Chaos
+        Case ALINEACION_GUILD.LEGION
+            
+            ' Chaos with Chaos
+            If OtherAlignment = ALINEACION_GUILD.LEGION Then
+                CanMake = True
+              
+            ' Chaos with criminal (only chaos)
+            ElseIf OtherAlignment = ALINEACION_GUILD.ieCriminal Then
+                CanMake = Not Guilds(OtherGuildIndex).HasPk
+            End If
+            
+        ' Neutral
+        Case ALINEACION_GUILD.NEUTRO
+            ' Only citizen
+            If Not Guilds(GuildIndex).HasPk Then
+                
+                ' Neutral (Only citizen) with Neutral (Only citizen)
+                If OtherAlignment = ALINEACION_GUILD.NEUTRO Then
+                    CanMake = Not Guilds(OtherGuildIndex).HasPk
+                
+                ' Neutral (Only citizen) with citizen
+                Else
+                    CanMake = (OtherAlignment = ALINEACION_GUILD.CIUDA)
+                End If
+            
+            ' Only Pks
+            ElseIf Not Guilds(GuildIndex).HasCitizen Then
+            
+                ' Neutral (Only Pks) with Neutral (Only Pks)
+                If OtherAlignment = ALINEACION_GUILD.NEUTRO Then
+                    CanMake = Not Guilds(OtherGuildIndex).HasCitizen
+                
+                ' Neutral (Only Pks) with criminal
+                Else
+                    CanMake = (OtherAlignment = ALINEACION_GUILD.ieCriminal)
+                End If
+            End If
+    End Select
+    
+    CanMakeAlliance = CanMake
+    
+End Function
+
+Private Function CanMakePeace(ByVal GuildIndex As Integer, ByVal OtherGuildIndex As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 28/10/2012
+'Determinaes wheter boths guils can change make peace.
+'***************************************************
+
+    Dim CanMake As Boolean
+    
+    Dim OtherAlignment As ALINEACION_GUILD
+    OtherAlignment = Guilds(OtherGuildIndex).Alignment
+    
+    Select Case Guilds(GuildIndex).Alignment
+    
+        ' Army, Citizen
+        Case ALINEACION_GUILD.Armada, ALINEACION_GUILD.CIUDA
+            
+            ' Army, Citizen with Neutral (only citizen)
+            If OtherAlignment = ALINEACION_GUILD.NEUTRO Then
+                CanMake = Not Guilds(OtherGuildIndex).HasPk
+            
+            ' Army, Citizen with Army, Citizen
+            Else
+                CanMake = ((OtherAlignment = ALINEACION_GUILD.Armada) Or _
+                           (OtherAlignment = ALINEACION_GUILD.CIUDA))
+            End If
+            
+        ' Criminal, Chaos
+        Case ALINEACION_GUILD.ieCriminal, ALINEACION_GUILD.LEGION
+            
+            ' Criminal, Chaos with neutral (only pks)
+            If OtherAlignment = ALINEACION_GUILD.NEUTRO Then
+                CanMake = Not Guilds(OtherGuildIndex).HasCitizen
+                
+            ' Criminal, Chaos with Criminal, Chaos
+            Else
+                CanMake = ((OtherAlignment = ALINEACION_GUILD.ieCriminal) Or _
+                           (OtherAlignment = ALINEACION_GUILD.LEGION))
+            End If
+            
+        ' Neutral
+        Case ALINEACION_GUILD.NEUTRO
+                           
+            ' Only citizen
+            If Not Guilds(GuildIndex).HasPk Then
+                
+                ' Neutral(Only citizen) with Neutral, Citizen, Army
+                CanMake = ((OtherAlignment <> ALINEACION_GUILD.ieCriminal) And _
+                           (OtherAlignment <> ALINEACION_GUILD.LEGION))
+            
+            ' Only Pks
+            ElseIf Not Guilds(GuildIndex).HasCitizen Then
+                
+                ' Neutral(Only pks) with Neutral, Criminal, Chaos
+                CanMake = ((OtherAlignment <> ALINEACION_GUILD.CIUDA) And _
+                           (OtherAlignment <> ALINEACION_GUILD.Armada))
+            End If
+    End Select
+    
+    CanMakePeace = CanMake
     
 End Function
 
@@ -2662,3 +2949,133 @@ Public Function OnlineMembersGuild(ByVal GuildIndex As Integer, ByVal index As I
     OnlineMembersGuild = Guilds(GuildIndex).GetOnlineMembers(index)
 
 End Function
+
+Public Sub AddGuildPointsDeath(ByVal KillerUserIndex As Integer, ByVal KilledUserIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 27/10/2012
+'Sets guilds points after killing a player.
+'***************************************************
+    
+    ' Valid guild index? If not, doesn't count.
+    Dim KillerGuildIndex As Integer
+    KillerGuildIndex = UserList(KillerUserIndex).GuildIndex
+    If Not ValidGuild(KillerGuildIndex) Then Exit Sub
+    
+    Dim KilledGuildIndex As Integer
+    KilledGuildIndex = UserList(KilledUserIndex).GuildIndex
+    If Not ValidGuild(KilledGuildIndex) Then Exit Sub
+    
+    ' Doesn't affect members of the same guild
+    If KillerGuildIndex = KilledGuildIndex Then Exit Sub
+    
+    ' Guild Relation
+    Dim GuildRelation As RELACIONES_GUILD
+    GuildRelation = Guilds(KillerGuildIndex).GetRelation(KilledGuildIndex)
+    
+    Dim Bonus As Single
+    If GuildRelation = RELACIONES_GUILD.ALIADOS Then
+        'Doesn't count
+        Exit Sub
+        
+    ElseIf GuildRelation = RELACIONES_GUILD.PAZ Then
+        Bonus = 0.5
+    
+    ElseIf GuildRelation = RELACIONES_GUILD.GUERRA Then
+        
+        If esCaos(KillerUserIndex) And esArmada(KilledUserIndex) Then
+            Bonus = 2
+            
+        ElseIf esArmada(KillerUserIndex) And esCaos(KilledUserIndex) Then
+            Bonus = 2
+        Else
+            Bonus = 1
+        End If
+        
+    End If
+        
+    ' Default Points * bonus
+    Dim Points As Integer
+    Points = GetGuildPoints(KillerGuildIndex, KilledGuildIndex) * Bonus
+    
+    ' Update Points
+    Guilds(KillerGuildIndex).Points = Guilds(KillerGuildIndex).Points + Points
+    Guilds(KilledGuildIndex).Points = Guilds(KilledGuildIndex).Points - Points
+End Sub
+
+Public Sub AddGuildPointsHelp(ByVal HelperUserIndex As Integer, ByVal HelpedUserIndex As Integer, ByVal LowSupport As Boolean)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 27/10/2012
+'Sets guilds points after helping a player.
+'***************************************************
+    
+    ' Valid guild index? If not, doesn't count.
+    Dim HelperGuildIndex As Integer
+    HelperGuildIndex = UserList(HelperUserIndex).GuildIndex
+    If Not ValidGuild(HelperGuildIndex) Then Exit Sub
+    
+    Dim HelpedGuildIndex As Integer
+    HelpedGuildIndex = UserList(HelpedUserIndex).GuildIndex
+    If Not ValidGuild(HelpedGuildIndex) Then Exit Sub
+    
+    ' Doesn't affect members of the same guild
+    If HelperGuildIndex = HelpedGuildIndex Then Exit Sub
+    
+    ' Guild Relation
+    Dim GuildRelation As RELACIONES_GUILD
+    GuildRelation = Guilds(HelperGuildIndex).GetRelation(HelpedGuildIndex)
+    
+    ' Only affects to guilds supporting enemies
+    If GuildRelation <> RELACIONES_GUILD.GUERRA Then Exit Sub
+    
+    Dim Bonus As Single
+    If LowSupport Then
+        Bonus = 1
+    Else
+        Bonus = 3
+    End If
+        
+    ' Default Points * bonus
+    Dim Points As Integer
+    Points = GetGuildPoints(HelperGuildIndex, HelpedGuildIndex) * Bonus
+    
+    ' Update Points
+    Guilds(HelperGuildIndex).Points = Guilds(HelperGuildIndex).Points - Points
+End Sub
+
+Private Function GetGuildPoints(ByVal GuildIndexWin As Integer, ByVal GuildIndexLose As Integer) As Integer
+'***************************************************
+'Author: ZaMa
+'Last Modification: 27/10/2012
+'Calculates guild points
+'***************************************************
+
+    ' Current points
+    Dim WinPoints As Long
+    WinPoints = Guilds(GuildIndexWin).Points
+    
+    Dim LosePoints As Long
+    LosePoints = Guilds(GuildIndexLose).Points
+    
+    GetGuildPoints = MaximoLong(MinimoLong(15 + 15 * (LosePoints - WinPoints) / MinimoLong(Abs(LosePoints), Abs(WinPoints)), 30), 0)
+    
+End Function
+
+Private Function GetAprovalPoints(ByVal UserLevel As Integer) As Integer
+'***************************************************
+'Author: ZaMa
+'Last Modification: 27/10/2012
+'Returns needed aproval points to accept new member.
+'***************************************************
+    
+    Dim AprovalPoint As Integer
+    If UserLevel < 51 Then
+        AprovalPoint = AprovalPoints(UserLevel)
+    Else
+        AprovalPoint = Int(UserLevel * 0.75)
+    End If
+    
+    GetAprovalPoints = AprovalPoint
+End Function
+

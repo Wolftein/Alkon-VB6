@@ -411,6 +411,9 @@ Private Sub CreateInitialTables()
             "WEB VARCHAR(30), " & _
             "ELECTIONS_OPENED TINYINT, " & _
             "ELECTIONS_END_DATE DATE, " & _
+            "POINTS INT(10), " & _
+            "LEVEL INT(3), " & _
+            "APROVAL_POINTS INT(6), " & _
             "PRIMARY KEY(ID_GUILD) " & _
         ")" & _
         "ENGINE=InnoDB "
