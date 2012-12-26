@@ -68,8 +68,8 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
                     
                     'Si está en el oscuro no lo hacemos visible
-                    If MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger <> eTrigger.zonaOscura Then
-                        Call SetInvisible(UserIndex, .Char.CharIndex, False)
+                    If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> eTrigger.zonaOscura Then
+                        Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
                     End If
                 End If
             End If
@@ -123,7 +123,7 @@ On Error GoTo ErrHandler
             
             ' No es pirata o es uno sin barca
             If .flags.Navegando = 0 Then
-                Call SetInvisible(UserIndex, .Char.CharIndex, True)
+                Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, True)
         
                 Call WriteConsoleMsg(UserIndex, "¡Te has escondido entre las sombras!", FontTypeNames.FONTTYPE_INFO)
             ' Es un pirata navegando
@@ -199,13 +199,13 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
                 ' Pierde el ocultar
                 If .flags.Oculto = 1 Then
                     .flags.Oculto = 0
-                    Call SetInvisible(UserIndex, .Char.CharIndex, False)
+                    Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
                     Call WriteConsoleMsg(UserIndex, "¡Has vuelto a ser visible!", FontTypeNames.FONTTYPE_INFO)
                 End If
                
                 ' Siempre se ve la barca (Nunca esta invisible), pero solo para el cliente.
                 If .flags.invisible = 1 Then
-                    Call SetInvisible(UserIndex, .Char.CharIndex, False)
+                    Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
                 End If
                 
             ' Esta muerto
@@ -266,7 +266,7 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
                 
                 ' Al dejar de navegar, si estaba invisible actualizo los clientes
                 If .flags.invisible = 1 Then
-                    Call SetInvisible(UserIndex, .Char.CharIndex, True)
+                    Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, True)
                 End If
                 
             ' Esta muerto
@@ -368,7 +368,7 @@ Function TieneObjetos(ByVal ItemIndex As Integer, ByVal cant As Long, ByVal User
         
 End Function
 
-Public Sub QuitarObjetos(ByVal ItemIndex As Integer, ByVal cant As Integer, ByVal UserIndex As Integer)
+Public Sub QuitarObjetos(ByVal ItemIndex As Integer, ByVal cant As Long, ByVal UserIndex As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: 05/08/09
@@ -379,7 +379,7 @@ Public Sub QuitarObjetos(ByVal ItemIndex As Integer, ByVal cant As Integer, ByVa
     For i = 1 To UserList(UserIndex).CurrentInventorySlots
         With UserList(UserIndex).Invent.Object(i)
             If .ObjIndex = ItemIndex Then
-                If .Amount <= cant And .Equipped = 1 Then Call Desequipar(UserIndex, i)
+                If .Amount <= cant And .Equipped = 1 Then Call Desequipar(UserIndex, i, True)
                 
                 .Amount = .Amount - cant
                 If .Amount <= 0 Then
@@ -400,7 +400,7 @@ Public Sub QuitarObjetos(ByVal ItemIndex As Integer, ByVal cant As Integer, ByVa
 
 End Sub
 
-Sub HerreroQuitarMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal CantidadItems As Integer)
+Sub HerreroQuitarMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal CantidadItems As Long)
 '***************************************************
 'Author: Unknown
 'Last Modification: 16/11/2009
@@ -413,7 +413,7 @@ Sub HerreroQuitarMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integ
     End With
 End Sub
 
-Sub CarpinteroQuitarMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal CantidadItems As Integer)
+Sub CarpinteroQuitarMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal CantidadItems As Long)
 '***************************************************
 'Author: Unknown
 'Last Modification: 16/11/2009
@@ -425,7 +425,7 @@ Sub CarpinteroQuitarMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As In
     End With
 End Sub
 
-Function CarpinteroTieneMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal Cantidad As Integer, Optional ByVal ShowMsg As Boolean = False) As Boolean
+Function CarpinteroTieneMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal Cantidad As Long, Optional ByVal ShowMsg As Boolean = False) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: 16/11/2009
@@ -563,7 +563,7 @@ Sub QuitarMaterialesUpgrade(ByVal UserIndex As Integer, ByVal ItemIndex As Integ
     Call QuitarObjetos(ItemIndex, 1, UserIndex)
 End Sub
 
-Public Function PuedeConstruir(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal CantidadItems As Integer) As Boolean
+Public Function PuedeConstruir(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal CantidadItems As Long) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: 24/08/2009
@@ -605,7 +605,7 @@ Public Sub HerreroConstruirItem(ByVal UserIndex As Integer, ByVal ItemIndex As I
 '22/05/2010: ZaMa - Los caos ya no suben plebe al trabajar.
 '30/05/2010: ZaMa - Los pks no suben plebe al trabajar.
 '***************************************************
-Dim CantidadItems As Integer
+Dim CantidadItems As Long
 Dim TieneMateriales As Boolean
 Dim OtroUserIndex As Integer
 
@@ -745,7 +745,7 @@ Public Sub CarpinteroConstruirItem(ByVal UserIndex As Integer, ByVal ItemIndex A
 '***************************************************
 On Error GoTo ErrHandler
 
-    Dim CantidadItems As Integer
+    Dim CantidadItems As Long
     Dim TieneMateriales As Boolean
     Dim WeaponIndex As Integer
     Dim OtroUserIndex As Integer
@@ -955,7 +955,8 @@ Dim num As Integer
 Dim Slot As Byte
 Dim Lingotes(2) As Integer
 Dim OtroUserIndex As Integer
-
+Dim ItemIndex As Integer
+ 
     With UserList(UserIndex)
         If isTradingWithUser(UserIndex) Then
             OtroUserIndex = getTradingUser(UserIndex)
@@ -970,6 +971,9 @@ Dim OtroUserIndex As Integer
         End If
         
         Slot = .flags.TargetObjInvSlot
+        
+        If Slot > 1 And Slot < .CurrentInventorySlots Then _
+            ItemIndex = .Invent.Object(Slot).ObjIndex
         
         Call QuitarUserInvItem(UserIndex, Slot, 1)
         
@@ -993,7 +997,12 @@ Dim OtroUserIndex As Integer
         Next i
         
         Call WriteConsoleMsg(UserIndex, "¡Has obtenido el " & num & "% de los lingotes utilizados para la construcción del objeto!", FontTypeNames.FONTTYPE_INFO)
-    
+        
+        If ItemIndex > 0 Then
+            If ObjData(ItemIndex).Log = 1 Then _
+                Call LogDesarrollo(.Name & " ha fundido el ítem " & ObjData(ItemIndex).Name)
+        End If
+        
         .Counters.Trabajando = .Counters.Trabajando + 1
     End With
 
@@ -1399,7 +1408,7 @@ Sub DoAdminInvisible(ByVal UserIndex As Integer)
             
             ' Solo el admin sabe que se hace visible
             Call EnviarDatosASlot(UserIndex, PrepareMessageCharacterChange(.Char.body, .Char.Head, .Char.heading, _
-            .Char.CharIndex, .Char.WeaponAnim, .Char.ShieldAnim, .Char.FX, .Char.loops, .Char.CascoAnim))
+            .Char.CharIndex, .Char.WeaponAnim, .Char.ShieldAnim, .Char.FX, .Char.Loops, .Char.CascoAnim))
             Call EnviarDatosASlot(UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
              
             'Le mandamos el mensaje para crear el personaje a los clientes que estén cerca
@@ -1843,18 +1852,21 @@ Public Function ObjEsRobable(ByVal VictimaIndex As Integer, ByVal Slot As Intege
 ' 22/05/2010: Los items newbies ya no son robables.
 '***************************************************
 
-Dim OI As Integer
-
-OI = UserList(VictimaIndex).Invent.Object(Slot).ObjIndex
-
-ObjEsRobable = _
-ObjData(OI).OBJType <> eOBJType.otLlaves And _
-UserList(VictimaIndex).Invent.Object(Slot).Equipped = 0 And _
-ObjData(OI).Real = 0 And _
-ObjData(OI).Caos = 0 And _
-ObjData(OI).OBJType <> eOBJType.otBarcos And _
-Not ItemNewbie(OI)
-
+    Dim OI As Integer
+    
+    OI = UserList(VictimaIndex).Invent.Object(Slot).ObjIndex
+    
+    With ObjData(OI)
+        ObjEsRobable = _
+            .OBJType <> eOBJType.otLlaves And _
+            UserList(VictimaIndex).Invent.Object(Slot).Equipped = 0 And _
+            .Real = 0 And _
+            .Caos = 0 And _
+            .OBJType <> eOBJType.otBarcos And _
+            Not ItemNewbie(OI) And _
+            .Intransferible = 0 And _
+            .NoRobable = 0
+    End With
 End Function
 
 ''
@@ -2258,7 +2270,10 @@ Public Sub DoMeditar(ByVal UserIndex As Integer)
         'Esperamos a que se termine de concentrar
         Dim TActual As Long
         TActual = GetTickCount() And &H7FFFFFFF
-        If TActual - .Counters.tInicioMeditar < TIEMPO_INICIOMEDITAR Then
+        
+        Dim iInterval As Integer
+        iInterval = Int(.Stats.ELV / 17) * 1000
+        If getInterval(TActual, .Counters.tInicioMeditar) < iInterval Then  ' [TEMPORAL] TIEMPO_INICIOMEDITAR Then
             Exit Sub
         End If
         
@@ -2271,7 +2286,7 @@ Public Sub DoMeditar(ByVal UserIndex As Integer)
             Call WriteMeditateToggle(UserIndex)
             .flags.Meditando = False
             .Char.FX = 0
-            .Char.loops = 0
+            .Char.Loops = 0
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0))
             Exit Sub
         End If
@@ -2356,7 +2371,7 @@ Public Sub DoDesequipar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer
             
             If Resultado <= Probabilidad Then
                 ' Se lo desequipo
-                Call Desequipar(VictimIndex, .Invent.EscudoEqpSlot)
+                Call Desequipar(VictimIndex, .Invent.EscudoEqpSlot, True)
                 
                 Call WriteConsoleMsg(UserIndex, "Has logrado desequipar el escudo de tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
                 
@@ -2379,7 +2394,7 @@ Public Sub DoDesequipar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer
             
             If Resultado <= Probabilidad Then
                 ' Se lo desequipo
-                Call Desequipar(VictimIndex, .Invent.WeaponEqpSlot)
+                Call Desequipar(VictimIndex, .Invent.WeaponEqpSlot, True)
                 
                 Call WriteConsoleMsg(UserIndex, "Has logrado desarmar a tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
                 
@@ -2402,7 +2417,7 @@ Public Sub DoDesequipar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer
             
             If Resultado <= Probabilidad Then
                 ' Se lo desequipo
-                Call Desequipar(VictimIndex, .Invent.CascoEqpSlot)
+                Call Desequipar(VictimIndex, .Invent.CascoEqpSlot, True)
                 
                 Call WriteConsoleMsg(UserIndex, "Has logrado desequipar el casco de tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
                 
@@ -2461,7 +2476,7 @@ Public Sub DoDesequiparLadron(ByVal UserIndex As Integer, ByVal VictimIndex As I
             
             If .Invent.ArmourEqpObjIndex > 0 Then
                 ' Se lo desequipo
-                Call Desequipar(VictimIndex, .Invent.ArmourEqpSlot)
+                Call Desequipar(VictimIndex, .Invent.ArmourEqpSlot, True)
                 
                 Call WriteConsoleMsg(UserIndex, "Has logrado desequipar la armadura de tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
                 
@@ -2480,7 +2495,7 @@ Public Sub DoDesequiparLadron(ByVal UserIndex As Integer, ByVal VictimIndex As I
             
                 If .Invent.EscudoEqpObjIndex > 0 Then
                     ' Se lo desequipo
-                    Call Desequipar(VictimIndex, .Invent.EscudoEqpSlot)
+                    Call Desequipar(VictimIndex, .Invent.EscudoEqpSlot, True)
                     
                     Call WriteConsoleMsg(UserIndex, "Has logrado desequipar el escudo de tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
                     
@@ -2611,7 +2626,7 @@ Public Sub Desarmar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer)
         Resultado = RandomNumber(1, 100)
         
         If Resultado <= Probabilidad Then
-            Call Desequipar(VictimIndex, UserList(VictimIndex).Invent.WeaponEqpSlot)
+            Call Desequipar(VictimIndex, UserList(VictimIndex).Invent.WeaponEqpSlot, True)
             Call WriteConsoleMsg(UserIndex, "Has logrado desarmar a tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
             If UserList(VictimIndex).Stats.ELV < 20 Then
                 Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desarmado!", FontTypeNames.FONTTYPE_FIGHT)

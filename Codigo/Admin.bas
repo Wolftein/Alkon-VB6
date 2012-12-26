@@ -85,6 +85,7 @@ Public PorcentajeRecuperoMana As Integer
 
 Public MinutosWs As Long
 Public MinutosGuardarUsuarios As Long
+Public MinutosMotd As Long
 Public Puerto As Integer
 
 Public BootDelBackUp As Byte
@@ -553,7 +554,7 @@ Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As Stri
                         Call WriteConsoleMsg(bannerUserIndex, "El personaje ya se encuentra baneado.", FontTypeNames.FONTTYPE_INFO)
                     Else
                         Call LogBan(UserName, UserList(bannerUserIndex).Name, Reason)
-                        Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg("Servidor> " & .Name & " ha baneado a " & UserName & ".", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
+                        Call SendData(SendTarget.ToAdminsButCounselorsAndRms, 0, PrepareMessageConsoleMsg("Servidor> " & .Name & " ha baneado a " & UserName & ".", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
                         
 #If USE_DB = 1 Then
                         Call UpdateCharInfo("BANNED", UserName, "1")
@@ -572,7 +573,7 @@ Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As Stri
                             Call CloseSocket(bannerUserIndex)
                         End If
                         
-                        Call LogGM(.Name, "BAN a " & UserName)
+                        Call LogGM(.Name, "BAN a " & UserName & ". Razón: " & Reason)
                     End If
                 End If
             Else
@@ -584,19 +585,18 @@ Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As Stri
             Else
             
                 Call LogBan(UserList(tUser).Name, UserList(bannerUserIndex).Name, Reason)
-                Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg("Servidor> " & .Name & " ha baneado a " & UserList(tUser).Name & ".", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
+                Call SendData(SendTarget.ToAdminsButCounselorsAndRms, 0, PrepareMessageConsoleMsg("Servidor> " & .Name & " ha baneado a " & UserList(tUser).Name & ".", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
 
                 'Ponemos el flag de ban a 1
                 UserList(tUser).flags.Ban = 1
                 
                 If (UserList(tUser).flags.Privilegios And rank) = (.flags.Privilegios And rank) Then
                     .flags.Ban = 1
-                    Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & " banned by the server por bannear un Administrador.", FontTypeNames.FONTTYPE_FIGHT))
+                    Call SendData(SendTarget.ToAdminsButCounselorsAndRms, 0, PrepareMessageConsoleMsg(.Name & " banned by the server por bannear un Administrador.", FontTypeNames.FONTTYPE_FIGHT))
                     Call CloseSocket(bannerUserIndex)
                 End If
                 
-                Call LogGM(.Name, "BAN a " & UserName)
-                
+                Call LogGM(.Name, "BAN a " & UserName & ". Razón: " & Reason)
                 
 #If USE_DB = 1 Then
                 ' El ban=1 se actualiza con el update de user_info al cerrar

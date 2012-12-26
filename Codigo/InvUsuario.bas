@@ -199,7 +199,7 @@ With UserList(UserIndex)
             Dim Loops As Integer
             
             'Seguridad Alkon (guardo el oro tirado si supera los 50k)
-            If Cantidad > 50000 Then
+            If Cantidad >= MIN_GOLD_AMOUNT_LOG Then
                 Dim j As Integer
                 Dim k As Integer
                 Dim M As Integer
@@ -214,7 +214,8 @@ With UserList(UserIndex)
                         End If
                     Next k
                 Next j
-                Call LogDesarrollo(.Name & " tira oro. Cercanos: " & Cercanos)
+                Cercanos = Left$(Cercanos, Len(Cercanos) - 1)
+                Call LogDesarrollo(.Name & " tir? " & Cantidad & " monedas de oro en " & .Pos.Map & ", " & .Pos.X & ", " & .Pos.Y & ". Cercanos: " & Cercanos)
             End If
             '/Seguridad
             Dim Extra As Long
@@ -287,7 +288,7 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex).Invent.Object(Slot)
         If (.Amount <= Cantidad) And (.Equipped = 1) Then
-            Call Desequipar(UserIndex, Slot)
+            Call Desequipar(UserIndex, Slot, True)
         End If
         
         'Quita un objeto
@@ -364,7 +365,7 @@ ErrHandler:
 End Sub
 
 Sub DropObj(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer, _
-    ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
+    ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, Optional ByVal isDrop As Boolean = False)
 '***************************************************
 'Author: Unknown
 'Last Modification: 11/5/2010
@@ -373,7 +374,8 @@ Sub DropObj(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer
 
     Dim DropObj As Obj
     Dim MapObj As Obj
-
+    Dim str As String
+    
     With UserList(UserIndex)
         If num > 0 Then
             
@@ -384,6 +386,14 @@ Sub DropObj(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer
                 Exit Sub
             End If
             
+            ' Users can't drop non-transferible items
+             If ObjData(DropObj.ObjIndex).Intransferible = 1 Or ObjData(DropObj.ObjIndex).NoSeTira = 1 Then
+                 If ((.flags.Privilegios And PlayerType.User) <> 0) Then
+                     Call WriteConsoleMsg(UserIndex, "¡¡¡No puedes tirar este tipo de objeto!!!", FontTypeNames.FONTTYPE_FIGHT)
+                     Exit Sub
+                 End If
+             End If
+
             DropObj.Amount = MinimoInt(num, .Invent.Object(Slot).Amount)
     
             'Check objeto en el suelo
@@ -412,12 +422,18 @@ Sub DropObj(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer
                 
                 'Log de Objetos que se tiran al piso. Pablo (ToxicWaste) 07/09/07
                 'Es un Objeto que tenemos que loguear?
-                If ObjData(DropObj.ObjIndex).Log = 1 Then
-                    Call LogDesarrollo(.Name & " tiró al piso " & DropObj.Amount & " " & ObjData(DropObj.ObjIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
-                ElseIf DropObj.Amount > 5000 Then 'Es mucha cantidad? > Subí a 5000 el minimo porque si no se llenaba el log de cosas al pedo. (NicoNZ)
+                If ObjData(DropObj.ObjIndex).Log = 1 Or (ObjData(DropObj.ObjIndex).OBJType = eOBJType.otLlaves) Then
+                    Call LogDesarrollo(.Name & " tiró al piso " & IIf(isDrop, "", "al morir ") & DropObj.Amount & " " & ObjData(DropObj.ObjIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
+                ElseIf DropObj.Amount > MIN_AMOUNT_LOG Then  'Es mucha cantidad? > Subí a 5000 el minimo porque si no se llenaba el log de cosas al pedo. (NicoNZ)
                     'Si no es de los prohibidos de loguear, lo logueamos.
                     If ObjData(DropObj.ObjIndex).NoLog <> 1 Then
-                        Call LogDesarrollo(.Name & " tiró al piso " & DropObj.Amount & " " & ObjData(DropObj.ObjIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
+                        Call LogDesarrollo(.Name & " tiró al piso " & IIf(isDrop, "", "al morir ") & DropObj.Amount & " " & ObjData(DropObj.ObjIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
+                    End If
+                    
+                ElseIf (DropObj.Amount * ObjData(DropObj.ObjIndex).Valor) >= MIN_VALUE_LOG Then
+                    'Si no es de los prohibidos de loguear, lo logueamos.
+                    If ObjData(DropObj.ObjIndex).NoLog <> 1 Then
+                        Call LogDesarrollo(.Name & " tiró al piso " & IIf(isDrop, "", "al morir ") & DropObj.Amount & " " & ObjData(DropObj.ObjIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
                     End If
                 End If
             Else
@@ -569,19 +585,30 @@ Sub GetObj(ByVal UserIndex As Integer)
                     Call EraseObj(MapData(.Pos.Map, X, Y).ObjInfo.Amount, .Pos.Map, .Pos.X, .Pos.Y)
                         
                     Call WriteUpdateGold(UserIndex)
+                    
+                    If MiObj.Amount >= MIN_GOLD_AMOUNT_LOG Then
+                        ObjPos = " Mapa: " & .Pos.Map & " X: " & .Pos.X & " Y: " & .Pos.Y
+                        Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " monedas de oro" & ObjData(MiObj.ObjIndex).Name & ObjPos)
+                    End If
                 Else
                     If MeterItemEnInventario(UserIndex, MiObj) Then
                     
                         'Quitamos el objeto
                         Call EraseObj(MapData(.Pos.Map, X, Y).ObjInfo.Amount, .Pos.Map, .Pos.X, .Pos.Y)
-                        If Not .flags.Privilegios And PlayerType.User Then Call LogGM(.Name, "Agarro:" & MiObj.Amount & " Objeto:" & ObjData(MiObj.ObjIndex).Name)
+                        If ((.flags.Privilegios And PlayerType.User) = 0) Then Call LogGM(.Name, "Agarro:" & MiObj.Amount & " Objeto:" & ObjData(MiObj.ObjIndex).Name)
         
                         'Log de Objetos que se agarran del piso. Pablo (ToxicWaste) 07/09/07
                         'Es un Objeto que tenemos que loguear?
-                        If ObjData(MiObj.ObjIndex).Log = 1 Then
+                        If ObjData(MiObj.ObjIndex).Log = 1 Or (ObjData(MiObj.ObjIndex).OBJType = eOBJType.otLlaves) Then
                             ObjPos = " Mapa: " & .Pos.Map & " X: " & .Pos.X & " Y: " & .Pos.Y
                             Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name & ObjPos)
-                        ElseIf MiObj.Amount > 5000 Then 'Es mucha cantidad?
+                        ElseIf MiObj.Amount > MIN_AMOUNT_LOG Then 'Es mucha cantidad?
+                            'Si no es de los prohibidos de loguear, lo logueamos.
+                            If ObjData(MiObj.ObjIndex).NoLog <> 1 Then
+                                ObjPos = " Mapa: " & .Pos.Map & " X: " & .Pos.X & " Y: " & .Pos.Y
+                                Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name & ObjPos)
+                            End If
+                        ElseIf (MiObj.Amount * ObjData(MiObj.ObjIndex).Valor) >= MIN_VALUE_LOG Then
                             'Si no es de los prohibidos de loguear, lo logueamos.
                             If ObjData(MiObj.ObjIndex).NoLog <> 1 Then
                                 ObjPos = " Mapa: " & .Pos.Map & " X: " & .Pos.X & " Y: " & .Pos.Y
@@ -598,7 +625,7 @@ Sub GetObj(ByVal UserIndex As Integer)
 
 End Sub
 
-Public Sub Desequipar(ByVal UserIndex As Integer, ByVal Slot As Byte)
+Public Sub Desequipar(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal RefreshChar As Boolean)
 '***************************************************
 'Author: Unknown
 'Last Modification: 26/05/2011
@@ -632,7 +659,10 @@ On Error GoTo ErrHandler
                 If .flags.Mimetizado = 0 Then
                     With .Char
                         .WeaponAnim = NingunArma
-                        Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
+                        
+                        If RefreshChar And UserList(UserIndex).flags.Navegando <> 1 Then
+                            Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
+                        End If
                     End With
                 End If
             
@@ -692,12 +722,14 @@ On Error GoTo ErrHandler
                         .ArmourEqpSlot = 0
                     End With
                     
-                    Call DarCuerpoDesnudo(UserIndex, .flags.Mimetizado = 1)
-
-                    If .flags.Mimetizado = 0 Then
-                            With .Char
-                                Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
-                            End With
+                    If .flags.Navegando <> 1 Then Call DarCuerpoDesnudo(UserIndex, .flags.Mimetizado = 1)
+                    
+                    .flags.Desnudo = 1 '[TEMPORAL]
+                    
+                    If RefreshChar Then
+                        With .Char
+                            Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
+                        End With
                     End If
                 End If
                  
@@ -711,7 +743,10 @@ On Error GoTo ErrHandler
                 If .flags.Mimetizado = 0 Then
                     With .Char
                         .CascoAnim = NingunCasco
-                        Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
+                        
+                        If RefreshChar Then
+                            Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
+                        End If
                     End With
                 End If
             
@@ -725,7 +760,10 @@ On Error GoTo ErrHandler
                 If .flags.Mimetizado = 0 Then
                     With .Char
                         .ShieldAnim = NingunEscudo
-                        Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
+                        
+                        If RefreshChar Then
+                            Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
+                        End If
                     End With
                 End If
             
@@ -741,7 +779,10 @@ On Error GoTo ErrHandler
         End Select
     End With
     
-    Call WriteUpdateUserStats(UserIndex)
+    If RefreshChar Then
+        Call WriteUpdateUserStats(UserIndex)
+    End If
+    
     Call UpdateUserInv(False, UserIndex, Slot)
     
     Exit Sub
@@ -869,7 +910,7 @@ On Error GoTo ErrHandler
                     'Si esta equipado lo quita
                     If .Invent.Object(Slot).Equipped Then
                         'Quitamos del inv el item
-                        Call Desequipar(UserIndex, Slot)
+                        Call Desequipar(UserIndex, Slot, False)
                         'Animacion por defecto
                         If .flags.Mimetizado = 1 Then
                             .OrigChar.WeaponAnim = NingunArma
@@ -882,7 +923,7 @@ On Error GoTo ErrHandler
                     
                     'Quitamos el elemento anterior
                     If .Invent.WeaponEqpObjIndex > 0 Then
-                        Call Desequipar(UserIndex, .Invent.WeaponEqpSlot)
+                        Call Desequipar(UserIndex, .Invent.WeaponEqpSlot, False)
                     End If
                     
                     .Invent.Object(Slot).Equipped = 1
@@ -910,13 +951,13 @@ On Error GoTo ErrHandler
                         'Si esta equipado lo quita
                         If .Invent.Object(Slot).Equipped Then
                             'Quitamos del inv el item
-                            Call Desequipar(UserIndex, Slot)
+                            Call Desequipar(UserIndex, Slot, True)
                             Exit Sub
                         End If
                         
                         'Quitamos el elemento anterior
                         If .Invent.AnilloEqpObjIndex > 0 Then
-                            Call Desequipar(UserIndex, .Invent.AnilloEqpSlot)
+                            Call Desequipar(UserIndex, .Invent.AnilloEqpSlot, True)
                         End If
                 
                         .Invent.Object(Slot).Equipped = 1
@@ -935,13 +976,13 @@ On Error GoTo ErrHandler
                         'Si esta equipado lo quita
                         If .Invent.Object(Slot).Equipped Then
                             'Quitamos del inv el item
-                            Call Desequipar(UserIndex, Slot)
+                            Call Desequipar(UserIndex, Slot, True)
                             Exit Sub
                         End If
                         
                         'Quitamos el elemento anterior
                         If .Invent.MunicionEqpObjIndex > 0 Then
-                            Call Desequipar(UserIndex, .Invent.MunicionEqpSlot)
+                            Call Desequipar(UserIndex, .Invent.MunicionEqpSlot, True)
                         End If
                 
                         .Invent.Object(Slot).Equipped = 1
@@ -954,7 +995,7 @@ On Error GoTo ErrHandler
                End If
             
             Case eOBJType.otArmadura
-                If .flags.Navegando = 1 Then Exit Sub
+                ' [TEMPORAL] If .flags.Navegando = 1 Then Exit Sub
                 
                 'Nos aseguramos que puede usarla
                 If ClasePuedeUsarItem(UserIndex, ObjIndex, sMotivo) And _
@@ -964,7 +1005,7 @@ On Error GoTo ErrHandler
                     
                     'Si esta equipado lo quita
                     If .Invent.Object(Slot).Equipped Then
-                        Call Desequipar(UserIndex, Slot)
+                        Call Desequipar(UserIndex, Slot, False)
                         Exit Sub
                     End If
                     
@@ -985,7 +1026,7 @@ On Error GoTo ErrHandler
                         
                         'Quita el anterior
                         If .Invent.FactionArmourEqpObjIndex > 0 Then
-                            Call Desequipar(UserIndex, .Invent.FactionArmourEqpSlot)
+                            Call Desequipar(UserIndex, .Invent.FactionArmourEqpSlot, True)
                         End If
                         
                         'Lo equipa
@@ -1000,14 +1041,16 @@ On Error GoTo ErrHandler
                             If (.flags.Mimetizado = 1) Then
                                 .OrigChar.body = Obj.Ropaje
                             Else
-                                .Char.body = Obj.Ropaje
-                                Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                                If .flags.Navegando = 0 Then
+                                    .Char.body = Obj.Ropaje
+                                    Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                                End If
                             End If
                         End If
                     Else
                         'Quita el anterior
                         If .Invent.ArmourEqpObjIndex > 0 Then
-                            Call Desequipar(UserIndex, .Invent.ArmourEqpSlot)
+                            Call Desequipar(UserIndex, .Invent.ArmourEqpSlot, True)
                         End If
                 
                         'Lo equipa
@@ -1030,14 +1073,14 @@ On Error GoTo ErrHandler
                 End If
             
             Case eOBJType.otCASCO
-                If .flags.Navegando = 1 Then Exit Sub
+                ' [TEMPORAL] If .flags.Navegando = 1 Then Exit Sub
                 If ClasePuedeUsarItem(UserIndex, ObjIndex, sMotivo) Then
                     'Si esta equipado lo quita
                     If .Invent.Object(Slot).Equipped Then
-                        Call Desequipar(UserIndex, Slot)
+                        Call Desequipar(UserIndex, Slot, False)
                         If .flags.Mimetizado = 1 Then
                             .OrigChar.CascoAnim = NingunCasco
-                        Else
+                        ElseIf .flags.Navegando = 0 Then
                             .Char.CascoAnim = NingunCasco
                             Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                         End If
@@ -1046,7 +1089,7 @@ On Error GoTo ErrHandler
             
                     'Quita el anterior
                     If .Invent.CascoEqpObjIndex > 0 Then
-                        Call Desequipar(UserIndex, .Invent.CascoEqpSlot)
+                        Call Desequipar(UserIndex, .Invent.CascoEqpSlot, False)
                     End If
             
                     'Lo equipa
@@ -1066,17 +1109,17 @@ On Error GoTo ErrHandler
                 End If
             
             Case eOBJType.otESCUDO
-                If .flags.Navegando = 1 Then Exit Sub
+                 ' [TEMPORAL] If .flags.Navegando = 1 Then Exit Sub
                 
                  If ClasePuedeUsarItem(UserIndex, ObjIndex, sMotivo) And _
                      FaccionPuedeUsarItem(UserIndex, ObjIndex, sMotivo) Then
         
                      'Si esta equipado lo quita
                      If .Invent.Object(Slot).Equipped Then
-                         Call Desequipar(UserIndex, Slot)
+                         Call Desequipar(UserIndex, Slot, False)
                          If .flags.Mimetizado = 1 Then
                              .OrigChar.ShieldAnim = NingunEscudo
-                         Else
+                         ElseIf .flags.Navegando = 0 Then
                              .Char.ShieldAnim = NingunEscudo
                              Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                          End If
@@ -1085,21 +1128,22 @@ On Error GoTo ErrHandler
              
                      'Quita el anterior
                      If .Invent.EscudoEqpObjIndex > 0 Then
-                         Call Desequipar(UserIndex, .Invent.EscudoEqpSlot)
+                         Call Desequipar(UserIndex, .Invent.EscudoEqpSlot, False)
                      End If
              
-                     'Lo equipa
-                     
-                     .Invent.Object(Slot).Equipped = 1
-                     .Invent.EscudoEqpObjIndex = ObjIndex
-                     .Invent.EscudoEqpSlot = Slot
+                    'Lo equipa
+                    .Invent.Object(Slot).Equipped = 1
+                    .Invent.EscudoEqpObjIndex = ObjIndex
+                    .Invent.EscudoEqpSlot = Slot
                      
                      If .flags.Mimetizado = 1 Then
                          .OrigChar.ShieldAnim = Obj.ShieldAnim
-                     Else
-                         .Char.ShieldAnim = Obj.ShieldAnim
                          
-                         Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                     ElseIf .flags.Navegando = 0 Then
+                        .Char.ShieldAnim = Obj.ShieldAnim
+                         
+                        Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                        Call WriteUpdateUserStats(UserIndex)
                      End If
                  Else
                      Call WriteConsoleMsg(UserIndex, sMotivo, FontTypeNames.FONTTYPE_INFO)
@@ -1112,11 +1156,11 @@ On Error GoTo ErrHandler
                     Exit Sub
                 End If
                 If .Invent.Object(Slot).Equipped Then
-                    Call Desequipar(UserIndex, Slot)
+                    Call Desequipar(UserIndex, Slot, True)
                     Exit Sub
                 End If
                 If .Invent.MochilaEqpObjIndex > 0 Then
-                    Call Desequipar(UserIndex, .Invent.MochilaEqpSlot)
+                    Call Desequipar(UserIndex, .Invent.MochilaEqpSlot, True)
                 End If
                 .Invent.Object(Slot).Equipped = 1
                 .Invent.MochilaEqpObjIndex = ObjIndex
@@ -1766,19 +1810,20 @@ ErrHandler:
     Call LogError("Error en TirarTodo. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
-Public Function ItemSeCae(ByVal Index As Integer) As Boolean
+Public Function ItemSeCae(ByVal index As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-    With ObjData(Index)
+    With ObjData(index)
         ItemSeCae = (.Real <> 1 Or .NoSeCae = 0) And _
                     (.Caos <> 1 Or .NoSeCae = 0) And _
                     .OBJType <> eOBJType.otLlaves And _
                     .OBJType <> eOBJType.otBarcos And _
-                    .NoSeCae = 0
+                    .NoSeCae = 0 And _
+                    .Intransferible = 0
     End With
 
 End Function

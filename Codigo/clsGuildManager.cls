@@ -359,16 +359,16 @@ Public Property Get NumMembers() As String
     NumMembers = GuildMembers
 End Property
 
-Public Property Get Alignment() As ALINEACION_GUILD
+Public Property Get alignment() As ALINEACION_GUILD
 '***************************************************
 'Author: ZaMa
 'Last Modification: 06/11/2010
 'Returns guild's Alignment.
 '***************************************************
-    Alignment = GuildAlignment
+    alignment = GuildAlignment
 End Property
 
-Public Property Let Alignment(ByVal NewAlignment As ALINEACION_GUILD)
+Public Property Let alignment(ByVal NewAlignment As ALINEACION_GUILD)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 06/11/2010
@@ -2096,3 +2096,54 @@ Public Function AllowNewMembers() As Boolean
 '***************************************************
     AllowNewMembers = (TotalMembers < (GuildLevel * 7) + 1)
 End Function
+
+Public Sub RemoveMemberName(ByRef Nombre As String)
+    Dim OldQ        As Integer
+    Dim Temps       As String
+    Dim i           As Integer
+    Dim EsMiembro   As Boolean
+
+#If USE_DB = 1 Then
+'FALTA_DB:
+
+#Else
+    OldQ = CInt(GetVar(MembersFile, "INIT", "NroMembers"))
+    i = 1
+    Nombre = UCase$(Nombre)
+    While i <= OldQ And UCase$(Trim$(GetVar(MembersFile, "Members", "Member" & i))) <> Nombre
+        i = i + 1
+    Wend
+    EsMiembro = i <= OldQ
+    
+    If EsMiembro Then
+        While i < OldQ
+            Temps = GetVar(MembersFile, "Members", "Member" & i + 1)
+            Call WriteVar(MembersFile, "Members", "Member" & i, Temps)
+            i = i + 1
+        Wend
+        
+        Call WriteVar(MembersFile, "Members", "Member" & OldQ, vbNullString)
+        'seteo la cantidad de miembros nueva
+        Call WriteVar(MembersFile, "INIT", "NroMembers", OldQ - 1)
+    End If
+#End If
+End Sub
+
+Public Sub SetGuildName(ByRef newGuildName As String)
+'***************************************************
+'Author: Lex!
+'Last Modification: 14/05/2012
+'Setea GuildName
+'***************************************************
+    GuildName = newGuildName
+    'FALTA_DB:
+#If USE_DB = 1 Then
+
+#Else
+    RelationsFiles = GUILDPATH & GuildName & "-relaciones.rel"
+    MembersFile = GUILDPATH & GuildName & "-members.mem"
+    ProposalsFile = GUILDPATH & GuildName & "-propositions.pro"
+    RequestsFile = GUILDPATH & GuildName & "-solicitudes.sol"
+    VotationsFile = GUILDPATH & GuildName & "-votaciones.vot"
+#End If
+End Sub

@@ -62,6 +62,10 @@ Public Enum SendTarget
     ToGMsAreaButRmsOrCounselors
     ToUsersAreaButGMs
     ToUsersAndRmsAndCounselorsAreaButGMs
+    ToAdminsButCounselorsAndRms
+    ToHigherAdminsButRMs
+    ToAdminsButCounselors
+    ToRMsAndHigherAdmins
 End Enum
 
 Public Sub SendData(ByVal sndRoute As SendTarget, ByVal sndIndex As Integer, ByVal sndData As String, _
@@ -290,6 +294,57 @@ On Error Resume Next
             Exit Sub
         Case SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs
             Call SendToUsersAndRmsAndCounselorsAreaButGMs(sndIndex, sndData)
+            Exit Sub
+            
+        Case SendTarget.ToAdminsButCounselorsAndRms
+            For LoopC = 1 To LastUser
+                With UserList(LoopC)
+                    If .ConnID <> -1 Then
+                        If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios) Then
+                            If (.flags.Privilegios And (PlayerType.RoleMaster)) = 0 Then
+                                Call EnviarDatosASlot(LoopC, sndData)
+                            End If
+                       End If
+                    End If
+                End With
+            Next LoopC
+            Exit Sub
+            
+        Case SendTarget.ToHigherAdminsButRMs
+            For LoopC = 1 To LastUser
+                With UserList(LoopC)
+                    If .ConnID <> -1 Then
+                        If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
+                            If (.flags.Privilegios And (PlayerType.RoleMaster)) = 0 Then
+                                Call EnviarDatosASlot(LoopC, sndData)
+                            End If
+                       End If
+                    End If
+                End With
+            Next LoopC
+            Exit Sub
+            
+        Case SendTarget.ToAdminsButCounselors
+            For LoopC = 1 To LastUser
+                With UserList(LoopC)
+                    If .ConnID <> -1 Then
+                        If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios) Or _
+                            ((.flags.Privilegios And (PlayerType.RoleMaster)) <> 0 And (.flags.Privilegios And (PlayerType.Consejero)) <> 0) Then
+                            Call EnviarDatosASlot(LoopC, sndData)
+                       End If
+                    End If
+                End With
+            Next LoopC
+            Exit Sub
+            
+        Case SendTarget.ToRMsAndHigherAdmins
+            For LoopC = 1 To LastUser
+                If (UserList(LoopC).ConnID <> -1) Then
+                    If UserList(LoopC).flags.Privilegios And (PlayerType.RoleMaster Or PlayerType.Admin Or PlayerType.Dios) Then
+                        Call EnviarDatosASlot(LoopC, sndData)
+                    End If
+                End If
+            Next LoopC
             Exit Sub
     End Select
 End Sub

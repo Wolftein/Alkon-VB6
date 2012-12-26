@@ -607,7 +607,7 @@ Exit Function
 Err:
 End Function
 
-Function EstaPCarea(Index As Integer, Index2 As Integer) As Boolean
+Function EstaPCarea(index As Integer, Index2 As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -615,10 +615,10 @@ Function EstaPCarea(Index As Integer, Index2 As Integer) As Boolean
 '***************************************************
 Dim X As Integer, Y As Integer
 
-For Y = UserList(Index).Pos.Y - MinYBorder + 1 To UserList(Index).Pos.Y + MinYBorder - 1
-        For X = UserList(Index).Pos.X - MinXBorder + 1 To UserList(Index).Pos.X + MinXBorder - 1
+For Y = UserList(index).Pos.Y - MinYBorder + 1 To UserList(index).Pos.Y + MinYBorder - 1
+        For X = UserList(index).Pos.X - MinXBorder + 1 To UserList(index).Pos.X + MinXBorder - 1
 
-            If MapData(UserList(Index).Pos.Map, X, Y).UserIndex = Index2 Then
+            If MapData(UserList(index).Pos.Map, X, Y).UserIndex = Index2 Then
                 EstaPCarea = True
                 Exit Function
             End If
@@ -682,8 +682,8 @@ Validatechr = UserList(UserIndex).Char.Head <> 0 _
 
 End Function
 
-Sub ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, _
-    ByRef PassWord As String, ByRef uName As String, ByVal IsNewChar As Boolean)
+Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, _
+    ByRef PassWord As String, ByRef uName As String, ByVal IsNewChar As Boolean) As Boolean
 '***************************************************
 'Autor: Unknown (orginal version)
 'Last Modification: 24/07/2010 (ZaMa)
@@ -704,7 +704,7 @@ With UserList(UserIndex)
         'Kick player ( and leave character inside :D )!
         Call CloseSocketSL(UserIndex)
         Call Cerrar_Usuario(UserIndex)
-        Exit Sub
+        Exit Function
     End If
     
     'Reseteamos los FLAGS
@@ -720,7 +720,7 @@ With UserList(UserIndex)
         Call WriteErrorMsg(UserIndex, "El servidor ha alcanzado el máximo de usuarios soportado, por favor vuelva a intertarlo más tarde.")
         Call FlushBuffer(UserIndex)
         Call CloseSocket(UserIndex)
-        Exit Sub
+        Exit Function
     End If
     
     '¿Este IP ya esta conectado?
@@ -729,7 +729,7 @@ With UserList(UserIndex)
             Call WriteErrorMsg(UserIndex, "No es posible usar más de un personaje al mismo tiempo.")
             Call FlushBuffer(UserIndex)
             Call CloseSocket(UserIndex)
-            Exit Sub
+            Exit Function
         End If
     End If
     
@@ -748,7 +748,7 @@ With UserList(UserIndex)
             Call WriteErrorMsg(UserIndex, "El personaje no existe.")
             Call FlushBuffer(UserIndex)
             Call CloseSocket(UserIndex)
-            Exit Sub
+            Exit Function
         End If
         
         ' Esta baneado?
@@ -760,7 +760,7 @@ With UserList(UserIndex)
             Call WriteErrorMsg(UserIndex, "Se te ha prohibido la entrada a Argentum Online debido a tu mal comportamiento. Puedes consultar el reglamento y el sistema de soporte desde www.argentumonline.com.ar")
             Call FlushBuffer(UserIndex)
             Call CloseSocket(UserIndex)
-            Exit Sub
+            Exit Function
         End If
         
         '¿Es el passwd valido?
@@ -772,7 +772,7 @@ With UserList(UserIndex)
             Call WriteErrorMsg(UserIndex, "Password incorrecto.")
             Call FlushBuffer(UserIndex)
             Call CloseSocket(UserIndex)
-            Exit Sub
+            Exit Function
         End If
         
         '¿Ya esta conectado el personaje?
@@ -785,7 +785,7 @@ With UserList(UserIndex)
             
             Call FlushBuffer(UserIndex)
             Call CloseSocket(UserIndex)
-            Exit Sub
+            Exit Function
         End If
     End If
     
@@ -823,7 +823,7 @@ With UserList(UserIndex)
             Call WriteErrorMsg(UserIndex, "Servidor restringido a administradores. Por favor reintente en unos momentos.")
             Call FlushBuffer(UserIndex)
             Call CloseSocket(UserIndex)
-            Exit Sub
+            Exit Function
         End If
     End If
     
@@ -836,7 +836,7 @@ With UserList(UserIndex)
     If Not Validatechr(UserIndex) Then
         Call WriteErrorMsg(UserIndex, "Error en el personaje.")
         Call CloseSocket(UserIndex)
-        Exit Sub
+        Exit Function
     End If
     
     If .Invent.EscudoEqpSlot = 0 Then .Char.ShieldAnim = NingunEscudo
@@ -875,7 +875,7 @@ With UserList(UserIndex)
         If Not MapaValido(mapa) Then
             Call WriteErrorMsg(UserIndex, "El PJ se encuenta en un mapa inválido.")
             Call CloseSocket(UserIndex)
-            Exit Sub
+            Exit Function
         End If
         
         ' If map has different initial coords, update it
@@ -1006,7 +1006,9 @@ With UserList(UserIndex)
     #End If
     
     'Crea  el personaje del usuario
-    Call MakeUserChar(True, .Pos.Map, UserIndex, .Pos.Map, .Pos.X, .Pos.Y)
+    If Not MakeUserChar(True, .Pos.Map, UserIndex, .Pos.Map, .Pos.X, .Pos.Y) Then
+        Exit Function
+    End If
     
     If (.flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster)) = 0 Then
         Call DoAdminInvisible(UserIndex)
@@ -1047,7 +1049,7 @@ With UserList(UserIndex)
         Call WriteErrorMsg(UserIndex, "Servidor en Testing por unos minutos, conectese con PJs de nivel menor a 18. No se conecte con Pjs que puedan resultar importantes por ahora pues pueden arruinarse.")
         Call FlushBuffer(UserIndex)
         Call CloseSocket(UserIndex)
-        Exit Sub
+        Exit Function
     End If
     
     If TieneMensajesNuevos(UserIndex) Then
@@ -1163,9 +1165,11 @@ With UserList(UserIndex)
     Print #N, .Name & " ha entrado al juego. UserIndex:" & UserIndex & " " & Time & " " & Date
     Close #N
 #End If
-
+    
+    ConnectUser = True
+    
 End With
-End Sub
+End Function
 
 Private Sub LoadCharFromFile(ByVal UserIndex As Integer, ByRef Name As String)
 '***************************************************
@@ -1595,6 +1599,10 @@ With UserList(UserIndex).ComUsu
     .DestNick = vbNullString
 End With
  
+#If SeguridadAlkon Then
+    Call ResetSecurity(UserIndex)
+#End If
+
 End Sub
 
 Sub CloseUser(ByVal UserIndex As Integer)
@@ -1670,10 +1678,19 @@ With UserList(UserIndex)
     '    Call SendToUserArea(UserIndex, "QDL" & .Char.charindex)
     'End If
     
-    If MapInfo(Map).NumUsers > 0 Then
-        Call SendData(SendTarget.ToPCAreaButIndex, UserIndex, PrepareMessageRemoveCharDialog(.Char.CharIndex))
-    End If
+    If MapaValido(Map) Then
+        If MapInfo(Map).NumUsers > 0 Then
+            Call SendData(SendTarget.ToPCAreaButIndex, UserIndex, PrepareMessageRemoveCharDialog(.Char.CharIndex))
+        End If
     
+        'Update Map Users
+        MapInfo(Map).NumUsers = MapInfo(Map).NumUsers - 1
+
+        If MapInfo(Map).NumUsers < 0 Then
+            MapInfo(Map).NumUsers = 0
+        End If
+    End If
+
     'Borrar el personaje
     If .Char.CharIndex > 0 Then
         Call EraseUserChar(UserIndex, .flags.AdminInvisible = 1)
@@ -1686,13 +1703,6 @@ With UserList(UserIndex)
                 Call QuitarNPC(.MascotasIndex(i))
         End If
     Next i
-    
-    'Update Map Users
-    MapInfo(Map).NumUsers = MapInfo(Map).NumUsers - 1
-    
-    If MapInfo(Map).NumUsers < 0 Then
-        MapInfo(Map).NumUsers = 0
-    End If
     
     ' Si el usuario habia dejado un msg en la gm's queue lo borramos
     If Ayuda.Existe(.Name) Then Call Ayuda.Quitar(.Name)
@@ -1714,8 +1724,12 @@ End With
 Exit Sub
 
 ErrHandler:
-Call LogError("Error en CloseUser. Número " & Err.Number & " Descripción: " & Err.Description)
 
+    Dim UserName As String
+    If UserIndex > 0 Then UserName = UserList(UserIndex).Name
+
+    Call LogError("Error en CloseUser. Número " & Err.Number & " Descripción: " & Err.Description & _
+        ".User: " & UserName & "(" & UserIndex & "). Map: " & Map)
 End Sub
 
 Sub ReloadSokcet()

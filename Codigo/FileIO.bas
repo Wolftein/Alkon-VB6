@@ -995,24 +995,24 @@ On Error GoTo ErrHandler
                             
                             For Counter = 1 To .NumSpells
                                 With .Spells(Counter)
-                                    .Index = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellIndex" & Counter)))
+                                    .index = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellIndex" & Counter)))
     
                                     .WAV = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellWav" & Counter)))
-                                    If .WAV = 0 Then .WAV = Hechizos(.Index).WAV
+                                    If .WAV = 0 Then .WAV = Hechizos(.index).WAV
                                     
                                     .FXgrh = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellFx" & Counter)))
-                                    If .FXgrh = 0 Then .FXgrh = Hechizos(.Index).FXgrh
+                                    If .FXgrh = 0 Then .FXgrh = Hechizos(.index).FXgrh
                                     
                                     .Loops = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellLoops" & Counter)))
-                                    If .Loops = 0 Then .Loops = Hechizos(.Index).Loops
+                                    If .Loops = 0 Then .Loops = Hechizos(.index).Loops
                                     
-                                    .Interval = CLng(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellInterval" & Counter)))
+                                    .interval = CLng(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellInterval" & Counter)))
                                     
                                     .MinHit = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellMinHit" & Counter)))
-                                    If .MinHit = 0 Then .MinHit = Hechizos(.Index).MinHp
+                                    If .MinHit = 0 Then .MinHit = Hechizos(.index).MinHp
                                     
                                     .MaxHit = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellMaxHit" & Counter)))
-                                    If .MaxHit = 0 Then .MaxHit = Hechizos(.Index).MaxHp
+                                    If .MaxHit = 0 Then .MaxHit = Hechizos(.index).MaxHp
                                     
                                     .InvokeNpcIndex = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellInvokeNpc" & Counter)))
                                 End With
@@ -1109,7 +1109,16 @@ On Error GoTo ErrHandler
             .MinSta = Val(Leer.GetValue("OBJ" & Object, "MinST"))
             
             .NoSeCae = Val(Leer.GetValue("OBJ" & Object, "NoSeCae"))
+            .NoSeTira = Val(Leer.GetValue("OBJ" & Object, "NoSeTira"))
+            .NoRobable = Val(Leer.GetValue("OBJ" & Object, "NoRobable"))
+            .NoComerciable = Val(Leer.GetValue("OBJ" & Object, "NoComerciable"))
+            .Intransferible = Val(Leer.GetValue("OBJ" & Object, "Intransferible"))
             
+            .ImpideParalizar = CByte(Val(Leer.GetValue("OBJ" & Object, "ImpideParalizar")))
+            .ImpideInmobilizar = CByte(Val(Leer.GetValue("OBJ" & Object, "ImpideInmobilizar")))
+            .ImpideAturdir = CByte(Val(Leer.GetValue("OBJ" & Object, "ImpideAturdir")))
+            .ImpideCegar = CByte(Val(Leer.GetValue("OBJ" & Object, "ImpideCegar")))
+
             .Upgrade = Val(Leer.GetValue("OBJ" & Object, "Upgrade"))
             
             frmCargando.cargar.value = frmCargando.cargar.value + 1
@@ -1734,7 +1743,15 @@ Sub LoadSini()
     
     PuedeCrearPersonajes = Val(GetVar(IniPath & "Server.ini", "INIT", "PuedeCrearPersonajes"))
     ServerSoloGMs = Val(GetVar(IniPath & "Server.ini", "init", "ServerSoloGMs"))
+    HappyHour = Val(GetVar(IniPath & "Server.ini", "init", "HappyHour"))
     
+    lNumHappyDays = 0
+    Dim lDay As Long
+    For lDay = 1 To Val(GetVar(IniPath & "Server.ini", "init", "HappyDays"))
+        lNumHappyDays = lNumHappyDays + 1
+        HappyHourDays(lDay) = Val(GetVar(IniPath & "Server.ini", "init", "HappyDay" & lNumHappyDays))
+    Next lDay
+
     ArmaduraImperial1 = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraImperial1"))
     ArmaduraImperial2 = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraImperial2"))
     ArmaduraImperial3 = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraImperial3"))
@@ -1815,11 +1832,11 @@ Sub LoadSini()
     IntervaloUserPuedeCastear = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloLanzaHechizo"))
     FrmInterv.txtIntervaloLanzaHechizo.Text = IntervaloUserPuedeCastear
     
-    frmMain.TIMER_AI.Interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcAI"))
-    FrmInterv.txtAI.Text = frmMain.TIMER_AI.Interval
+    frmMain.TIMER_AI.interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcAI"))
+    FrmInterv.txtAI.Text = frmMain.TIMER_AI.interval
     
-    frmMain.npcataca.Interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcPuedeAtacar"))
-    FrmInterv.txtNPCPuedeAtacar.Text = frmMain.npcataca.Interval
+    frmMain.npcataca.interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcPuedeAtacar"))
+    FrmInterv.txtNPCPuedeAtacar.Text = frmMain.npcataca.interval
     
     IntervaloUserPuedeTrabajar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloTrabajo"))
     FrmInterv.txtTrabajo.Text = IntervaloUserPuedeTrabajar
@@ -1832,12 +1849,15 @@ Sub LoadSini()
     IntervaloGolpeMagia = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloGolpeMagia"))
     IntervaloGolpeUsar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloGolpeUsar"))
     
-    frmMain.tLluvia.Interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloPerdidaStaminaLluvia"))
-    FrmInterv.txtIntervaloPerdidaStaminaLluvia.Text = frmMain.tLluvia.Interval
+    frmMain.tLluvia.interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloPerdidaStaminaLluvia"))
+    FrmInterv.txtIntervaloPerdidaStaminaLluvia.Text = frmMain.tLluvia.interval
     
     MinutosWs = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloWS"))
     If MinutosWs < 60 Then MinutosWs = 180
     
+    MinutosMotd = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "MinutosMotd"))
+    If MinutosMotd < 20 Then MinutosMotd = 20
+
     MinutosGuardarUsuarios = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloGuardarUsuarios"))
     
     IntervaloCerrarConexion = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloCerrarConexion"))

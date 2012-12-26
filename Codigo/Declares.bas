@@ -867,12 +867,12 @@ Public Type Char
 End Type
 
 Private Type tTriggerSpell
-    Index As Integer    ' Spell Index
+    index As Integer    ' Spell Index
     
     WAV As Integer      ' Overrides spell-wav
     FXgrh As Integer    ' Overrides spell-fx
     Loops As Byte       ' Overrides spell-Loops
-    Interval As Long    ' Overrides spell-interval
+    interval As Long    ' Overrides spell-interval
     MinHit As Integer   ' Overrides spell-MinHit
     MaxHit As Integer   ' Overrides spell-MaxHit
     
@@ -1010,6 +1010,10 @@ Public Type ObjData
     Caos As Integer
     
     NoSeCae As Integer
+    NoSeTira As Integer
+    NoRobable As Integer
+    NoComerciable As Integer
+    Intransferible As Integer
     
     StaffPower As Integer
     StaffDamageBonus As Integer
@@ -1017,6 +1021,11 @@ Public Type ObjData
     DefensaMagicaMin As Integer
     Refuerzo As Byte
     
+    ImpideParalizar As Byte
+    ImpideInmobilizar As Byte
+    ImpideAturdir As Byte
+    ImpideCegar As Byte
+
     Log As Byte 'es un objeto que queremos loguear? Pablo (ToxicWaste) 07/09/07
     NoLog As Byte 'es un objeto que esta prohibido loguear?
     
@@ -1865,6 +1874,10 @@ Public haciendoBK As Boolean
 Public PuedeCrearPersonajes As Integer
 Public ServerSoloGMs As Integer
 Public NumRecords As Integer
+Public HappyHour As Single
+Public HappyHourActivated As Boolean
+Public HappyHourDays(1 To 7) As Single
+Public lNumHappyDays As Long
 
 ''
 'Esta activada la verificacion MD5 ?
@@ -2117,7 +2130,6 @@ Public Enum eGMCommands
     PMSend
     PMDeleteUser
     PMListUser
-    AlterGuildName
     RequestTournamentCompetitors
     Descalificar            '/DESCALIFICAR
     Pelea                   '/PELEA Nick@Nick
@@ -2125,6 +2137,8 @@ Public Enum eGMCommands
     IniciarTorneo           '/HTORNEO
     TorunamentEdit
     RequestTournamentConfig
+    AlterGuildName
+    HigherAdminsMessage
 End Enum
 
 Public Const GOHOME_PENALTY As Integer = 5
@@ -2184,6 +2198,10 @@ Public Const MENSAJE_DEMONIO_CIUDADANO_NOENLISTABLE As String = "Tu indecisión t
 Public Const MENSAJE_DEMONIO_CIUDADANO_ENLISTABLE As String = "Siento el miedo por tus venas. Deja de ser escoria y únete a mis filas, sabrás que es el mejor camino."
 
 Public Administradores As clsIniManager
+
+Public Const MIN_AMOUNT_LOG As Integer = 1000
+Public Const MIN_VALUE_LOG As Long = 50000
+Public Const MIN_GOLD_AMOUNT_LOG As Long = 10000
 
 'Modificador de defensa para armaduras de segunda jerarquía.
 Public Const MOD_DEF_SEG_JERARQUIA As Single = 1.25

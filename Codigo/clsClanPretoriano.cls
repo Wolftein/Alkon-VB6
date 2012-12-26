@@ -1310,7 +1310,7 @@ On Error GoTo ErrHandler
                         
                         Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha quitado " & Danio & " puntos de vida al romper su vara.", FontTypeNames.FONTTYPE_FIGHT)
                         Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, .Pos.X, .Pos.Y))
-                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).loops))
+                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
                         
                         If .Stats.MinHp < 1 Then
                             .Stats.MinHp = 0
@@ -1372,7 +1372,7 @@ On Error GoTo ErrHandler
                 .Stats.MinHp = .Stats.MinHp - Danio
                 
                 Call SendData(SendTarget.ToNPCArea, PetIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, .Pos.X, .Pos.Y))
-                Call SendData(SendTarget.ToNPCArea, PetIndex, PrepareMessageCreateFX(.Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).loops))
+                Call SendData(SendTarget.ToNPCArea, PetIndex, PrepareMessageCreateFX(.Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
                 
                 If .Stats.MinHp < 1 Then
                     .Stats.MinHp = 0
@@ -1931,7 +1931,7 @@ On Error GoTo ErrHandler
                         ElseIf RandomNumber(1, 100) < 22 Then
                             
                             WeaponEqpSlot = UserList(BestTarget).Invent.WeaponEqpSlot
-                            If WeaponEqpSlot <> 0 Then Call Desequipar(BestTarget, WeaponEqpSlot)
+                            If WeaponEqpSlot <> 0 Then Call Desequipar(BestTarget, WeaponEqpSlot, True)
                             
                         End If
                         

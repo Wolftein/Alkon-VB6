@@ -696,7 +696,7 @@ ErrHandler:
 
 End Sub
 
-Public Sub LogIndex(ByVal Index As Integer, ByVal desc As String)
+Public Sub LogIndex(ByVal index As Integer, ByVal desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -707,7 +707,7 @@ On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\" & Index & ".log" For Append Shared As #nfile
+    Open App.Path & "\logs\" & index & ".log" For Append Shared As #nfile
     Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
     
@@ -1185,7 +1185,7 @@ Public Sub EfectoFrio(ByVal UserIndex As Integer)
         Else
             If MapInfo(.Pos.Map).Terreno = eTerrain.terrain_nieve Then
                 Call WriteConsoleMsg(UserIndex, "¡¡Estás muriendo de frío, abrigate o morirás!!", FontTypeNames.FONTTYPE_INFO)
-                modifi = Porcentaje(.Stats.MaxHp, 5)
+                 modifi = MinimoInt(Porcentaje(.Stats.MaxHp, 5), 15)
                 .Stats.MinHp = .Stats.MinHp - modifi
                 
                 If .Stats.MinHp < 1 Then
@@ -1331,7 +1331,7 @@ Public Sub EfectoInvisibilidad(ByVal UserIndex As Integer)
                 If Not .flags.Navegando = 1 Then
                     'Si está en un oscuro no lo hacemos visible
                     If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> eTrigger.zonaOscura Then
-                        Call SetInvisible(UserIndex, .Char.CharIndex, False)
+                        Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
                     End If
                 End If
                 

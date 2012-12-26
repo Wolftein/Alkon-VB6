@@ -2253,10 +2253,10 @@ On Error GoTo ErrHandler
         
         If DummyInt <> 0 Then
             If DummyInt = 1 Then
-                Call Desequipar(UserIndex, WeaponSlot)
+                Call Desequipar(UserIndex, WeaponSlot, False)
             End If
             
-            Call Desequipar(UserIndex, MunicionSlot)
+            Call Desequipar(UserIndex, MunicionSlot, True)
             Exit Sub
         End If
     
@@ -2349,10 +2349,14 @@ On Error GoTo ErrHandler
 ErrHandler:
 
     Dim UserName As String
-    If UserIndex > 0 Then UserName = UserList(UserIndex).Name
+    Dim Map As Integer
+    If UserIndex > 0 Then
+        UserName = UserList(UserIndex).Name
+        Map = UserList(UserIndex).Pos.Map
+    End If
 
     Call LogError("Error en LanzarProyectil " & Err.Number & ": " & Err.Description & _
-                  ". User: " & UserName & "(" & UserIndex & ")")
+                   ". User: " & UserName & "(" & UserIndex & "). Map: " & Map)
 
 End Sub
 

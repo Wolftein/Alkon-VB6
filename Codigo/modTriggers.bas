@@ -75,16 +75,16 @@ Public Sub CheckTriggerActivation(ByVal UserIndex As Integer, ByVal NpcIndex As 
         For SpellIndex = 1 To .NumSpells
                 
             With .Spells(SpellIndex)
-                If .Index <> 0 Then
+                If .index <> 0 Then
                     
                     ' Sound & fx
                     Call SendSpellEffects(UserIndex, NpcIndex, .WAV, .FXgrh, .Loops, X, Y)
                     
                     ' Chars effects
                     If UserIndex <> 0 Then
-                        Call CastSpellUser(UserIndex, .Index, .Interval, .MaxHit, .MinHit, Died)
+                        Call CastSpellUser(UserIndex, .index, .interval, .MaxHit, .MinHit, Died)
                     Else
-                        Call CastSpellNpc(NpcIndex, .Index, .Interval, .MaxHit, .MinHit, Died)
+                        Call CastSpellNpc(NpcIndex, .index, .interval, .MaxHit, .MinHit, Died)
                     End If
                 End If
                 
@@ -217,6 +217,9 @@ Public Sub CastSpellUser(ByVal UserIndex As Integer, _
     Dim Accion As String
     
     With UserList(UserIndex)
+        
+        Dim AnilloObjIndex As Integer
+        AnilloObjIndex = .Invent.AnilloEqpObjIndex
         
         If Hechizos(SpellIndex).Tipo = uPropiedades Then
         
@@ -445,7 +448,7 @@ Public Sub CastSpellUser(ByVal UserIndex As Integer, _
                 
                 ' Solo se hace invi para los clientes si no esta navegando
                 If UserList(UserIndex).flags.Navegando = 0 Then
-                    Call SetInvisible(UserIndex, UserList(UserIndex).Char.CharIndex, True)
+                    Call UsUaRiOs.SetInvisible(UserIndex, UserList(UserIndex).Char.CharIndex, True)
                 End If
             End If
             
@@ -472,17 +475,24 @@ Public Sub CastSpellUser(ByVal UserIndex As Integer, _
                 UserList(UserIndex).flags.Bendicion = 1
             End If
             
+            Dim Rechaza As Boolean
+            
             ' Paralysis/Inmobility (Add)
             If Hechizos(SpellIndex).Paraliza = 1 Or Hechizos(SpellIndex).Inmoviliza = 1 Then
                 
                  If UserList(UserIndex).flags.Paralizado = 0 Then
                     
-                    If UserList(UserIndex).Invent.AnilloEqpObjIndex = SUPERANILLO Then
-                        Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    Else
+                    If AnilloObjIndex > 0 Then
+                        If ObjData(AnilloObjIndex).ImpideParalizar Then
+                            Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                            Rechaza = True
+                        End If
+                    End If
                     
-                        If Hechizos(SpellIndex).Inmoviliza = 1 Then UserList(UserIndex).flags.Inmovilizado = 1
+                    If Not Rechaza Then
                         UserList(UserIndex).flags.Paralizado = 1
+                        If Hechizos(SpellIndex).Inmoviliza = 1 Then UserList(UserIndex).flags.Inmovilizado = 1
+                        
                         
                         If SpellInterval <> 0 Then
                             UserList(UserIndex).Counters.Paralisis = SpellInterval

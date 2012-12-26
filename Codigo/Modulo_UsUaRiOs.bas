@@ -319,26 +319,32 @@ Public Sub EraseUserChar(ByVal UserIndex As Integer, ByVal IsAdminInvisible As B
 On Error GoTo ErrorHandler
     
     With UserList(UserIndex)
-        CharList(.Char.CharIndex) = 0
         
-        If .Char.CharIndex = LastChar Then
-            Do Until CharList(LastChar) > 0
-                LastChar = LastChar - 1
-                If LastChar <= 1 Then Exit Do
-            Loop
-        End If
-        
-        ' Si esta invisible, solo el sabe de su propia existencia, es innecesario borrarlo en los demas clientes
-        If IsAdminInvisible Then
-            Call EnviarDatosASlot(UserIndex, PrepareMessageCharacterRemove(.Char.CharIndex))
-        Else
-            'Le mandamos el mensaje para que borre el personaje a los clientes que estén cerca
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterRemove(.Char.CharIndex))
+        If .Char.CharIndex > 0 And .Char.CharIndex <= LastChar Then
+            CharList(.Char.CharIndex) = 0
+            
+            If .Char.CharIndex = LastChar Then
+                Do Until CharList(LastChar) > 0
+                    LastChar = LastChar - 1
+                    If LastChar <= 1 Then Exit Do
+                Loop
+            End If
+            
+            ' Si esta invisible, solo el sabe de su propia existencia, es innecesario borrarlo en los demas clientes
+            If IsAdminInvisible Then
+                Call EnviarDatosASlot(UserIndex, PrepareMessageCharacterRemove(.Char.CharIndex))
+            Else
+                'Le mandamos el mensaje para que borre el personaje a los clientes que estén cerca
+                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterRemove(.Char.CharIndex))
+            End If
         End If
         
         Call QuitarUser(UserIndex, .Pos.Map)
         
-        MapData(.Pos.Map, .Pos.X, .Pos.Y).UserIndex = 0
+        If MapaValido(.Pos.Map) Then
+            MapData(.Pos.Map, .Pos.X, .Pos.Y).UserIndex = 0
+        End If
+        
         .Char.CharIndex = 0
     End With
     
@@ -420,8 +426,8 @@ Public Function GetNickColor(ByVal UserIndex As Integer) As Byte
     
 End Function
 
-Public Sub MakeUserChar(ByVal toMap As Boolean, ByVal sndIndex As Integer, ByVal UserIndex As Integer, _
-        ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, Optional ButIndex As Boolean = False)
+Public Function MakeUserChar(ByVal toMap As Boolean, ByVal sndIndex As Integer, ByVal UserIndex As Integer, _
+        ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, Optional ButIndex As Boolean = False) As Boolean
 '*************************************************
 'Author: Unknown
 'Last modified: 15/01/2010
@@ -490,13 +496,34 @@ On Error GoTo ErrHandler
             End If
         End If
     End With
-Exit Sub
+    
+    MakeUserChar = True
+    
+    Exit Function
 
 ErrHandler:
-    LogError ("MakeUserChar: num: " & Err.Number & " desc: " & Err.Description)
+    Dim UserErrName As String
+    Dim UserMap As Integer
+    If UserIndex > 0 Then
+        UserErrName = UserList(UserIndex).Name
+        UserMap = UserList(UserIndex).Pos.Map
+    End If
+    
+    Dim sError As String
+    sError = "MakeUserChar: num: " & Err.Number & " desc: " & Err.Description & _
+              ".User: " & UserErrName & "(" & UserIndex & "). UserMap: " & UserMap & ". Coor: " & Map & "," & X & "," & Y & _
+              ". toMap: " & toMap & ". sndIndex: " & sndIndex & ". CharIndex: " & CharIndex & _
+              ". ButIndex: " & ButIndex
+    
     'Resume Next
     Call CloseSocket(UserIndex)
-End Sub
+    
+    'Para ver si clona..
+    sError = sError & ". MapUserIndex: " & MapData(Map, X, Y).UserIndex
+    Call LogError(sError)
+        
+    
+End Function
 
 ''
 ' Checks if the user gets the next level.
@@ -781,7 +808,16 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error en la subrutina CheckUserLevel - Error : " & Err.Number & " - Description : " & Err.Description)
+    Dim UserName As String
+    Dim UserMap As Integer
+
+    If UserIndex > 0 Then
+        UserName = UserList(UserIndex).Name
+        UserMap = UserList(UserIndex).Pos.Map
+    End If
+
+    Call LogError("Error en la subrutina CheckUserLevel - Error : " & Err.Number & _
+        " - Description : " & Err.Description & ". User: " & UserName & "(" & UserIndex & "). Map: " & UserMap)
 End Sub
 
 Public Function PuedeAtravesarAgua(ByVal UserIndex As Integer) As Boolean
@@ -1123,6 +1159,7 @@ Sub SendUserMiniStatsTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
         
         Call WriteConsoleMsg(sendIndex, "Asesino: " & .Reputacion.AsesinoRep, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Noble: " & .Reputacion.NobleRep, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Bandido: " & .Reputacion.BandidoRep, FontTypeNames.FONTTYPE_INFO)
         
         If .GuildIndex > 0 Then
             Call WriteConsoleMsg(sendIndex, "Clan: " & GuildName(.GuildIndex), FontTypeNames.FONTTYPE_INFO)
@@ -1173,6 +1210,7 @@ Sub SendUserMiniStatsTxtFromChar(ByVal sendIndex As Integer, ByVal charName As S
         
         Call WriteConsoleMsg(sendIndex, "Asesino: " & CLng(GetVar(CharFile, "REP", "Asesino")), FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Noble: " & CLng(GetVar(CharFile, "REP", "Nobles")), FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Bandido: " & CLng(GetVar(CharFile, "REP", "BANDIDO")), FontTypeNames.FONTTYPE_INFO)
         
         If IsNumeric(GetVar(CharFile, "Guild", "GUILDINDEX")) Then
             Call WriteConsoleMsg(sendIndex, "Clan: " & modGuilds.GuildSpecialName(CInt(GetVar(CharFile, "Guild", "GUILDINDEX"))), FontTypeNames.FONTTYPE_INFO)
@@ -1565,7 +1603,7 @@ On Error GoTo ErrorHandler
             .Counters.Invisibilidad = 0
             
             'Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
-            Call SetInvisible(UserIndex, UserList(UserIndex).Char.CharIndex, False)
+            Call UsUaRiOs.SetInvisible(UserIndex, UserList(UserIndex).Char.CharIndex, False)
         End If
         
         If TriggerZonaPelea(UserIndex, UserIndex) <> eTrigger6.TRIGGER6_PERMITE Then
@@ -1580,32 +1618,32 @@ On Error GoTo ErrorHandler
         ' DESEQUIPA TODOS LOS OBJETOS
         'desequipar armadura
         If .Invent.ArmourEqpObjIndex > 0 Then
-            Call Desequipar(UserIndex, .Invent.ArmourEqpSlot)
+            Call Desequipar(UserIndex, .Invent.ArmourEqpSlot, False)
         End If
         
         'desequipar arma
         If .Invent.WeaponEqpObjIndex > 0 Then
-            Call Desequipar(UserIndex, .Invent.WeaponEqpSlot)
+            Call Desequipar(UserIndex, .Invent.WeaponEqpSlot, False)
         End If
         
         'desequipar casco
         If .Invent.CascoEqpObjIndex > 0 Then
-            Call Desequipar(UserIndex, .Invent.CascoEqpSlot)
+            Call Desequipar(UserIndex, .Invent.CascoEqpSlot, False)
         End If
         
         'desequipar herramienta
         If .Invent.AnilloEqpSlot > 0 Then
-            Call Desequipar(UserIndex, .Invent.AnilloEqpSlot)
+            Call Desequipar(UserIndex, .Invent.AnilloEqpSlot, False)
         End If
         'TODO_TORNEO: revivir etc si faltan rounds por ganar bla bla..
         'desequipar municiones
         If .Invent.MunicionEqpObjIndex > 0 Then
-            Call Desequipar(UserIndex, .Invent.MunicionEqpSlot)
+            Call Desequipar(UserIndex, .Invent.MunicionEqpSlot, False)
         End If
         
         'desequipar escudo
         If .Invent.EscudoEqpObjIndex > 0 Then
-            Call Desequipar(UserIndex, .Invent.EscudoEqpSlot)
+            Call Desequipar(UserIndex, .Invent.EscudoEqpSlot, False)
         End If
         
         ' << Reseteamos los posibles FX sobre el personaje >>
@@ -1870,7 +1908,7 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
                 End If
                 
                 If AhoraVisible Then 'Si no era visible y ahora es, le avisa. (C4b3z0n)
-                    Call SetInvisible(UserIndex, .Char.CharIndex, False)
+                    Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
                     If WasInvi Then 'era invi
                         Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible ya que no esta permitida la invisibilidad en este mapa.", FontTypeNames.FONTTYPE_INFO)
                     Else 'estaba oculto
@@ -1914,7 +1952,9 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
         .Pos.Y = Y
         .Pos.Map = Map
         
-        Call MakeUserChar(True, Map, UserIndex, Map, X, Y)
+        If Not MakeUserChar(True, Map, UserIndex, Map, X, Y) Then _
+            Exit Sub
+            
         Call WriteUserCharIndexInServer(UserIndex)
         
         Call DoTileEvents(UserIndex, Map, X, Y)
@@ -1930,7 +1970,7 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
             
             ' No si estas navegando
             If .flags.Navegando = 0 Then
-                Call SetInvisible(UserIndex, .Char.CharIndex, True)
+                Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, True)
             End If
         End If
         
@@ -1954,7 +1994,7 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
         Call PerdioNpc(UserIndex, False)
         
         ' Automatic toogle navigate
-        If (.flags.Privilegios And (PlayerType.User Or PlayerType.Consejero)) = 0 Then
+        If (.flags.Privilegios And (PlayerType.User)) = 0 Then
             If HayAgua(.Pos.Map, .Pos.X, .Pos.Y) Then
                 If .flags.Navegando = 0 Then
                     .flags.Navegando = 1
@@ -2172,7 +2212,7 @@ Sub Cerrar_Usuario(ByVal UserIndex As Integer)
                 
                 ' Si esta navegando ya esta visible
                 If .flags.Navegando = 0 Then
-                    Call SetInvisible(UserIndex, .Char.CharIndex, False)
+                    Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
                 End If
             End If
             
@@ -2659,7 +2699,7 @@ Public Sub goHome(ByVal UserIndex As Integer)
                 Distance = distanceToCities(.flags.lastMap).distanceToCity(.Hogar) + GOHOME_PENALTY
             End If
             
-            Tiempo = (Distance + 1) * 30 'seg
+            Tiempo = (Distance + 1) * MaximoInt((.Stats.ELV - 25), 0) * 1.5 ' [TEMPORAL]  30 'seg
             
             Call IntervaloGoHome(UserIndex, Tiempo * 1000, True)
                 
@@ -2749,7 +2789,7 @@ Public Sub setHome(ByVal UserIndex As Integer, ByVal newHome As eCiudad, ByVal N
 
 End Sub
 
-Public Function GetHomeArrivalTime(ByVal UserIndex As Integer) As Integer
+Public Function GetHomeArrivalTime(ByVal UserIndex As Integer) As Long
 '**************************************************************
 'Author: ZaMa
 'Last Modify by: ZaMa
@@ -2761,7 +2801,7 @@ Public Function GetHomeArrivalTime(ByVal UserIndex As Integer) As Integer
     TActual = GetTickCount() And &H7FFFFFFF
     
     With UserList(UserIndex)
-        GetHomeArrivalTime = (.Counters.goHome - TActual) * 0.001
+        GetHomeArrivalTime = getInterval(.Counters.goHome, TActual) * 0.001
     End With
 
 End Function

@@ -200,7 +200,7 @@ Public Sub LoadGuildsDB()
             .SetLeader GetCharData("USER_INFO", "NAME", CLng(Rs.Fields("LEADER_ID"))), 0
             .Description = CStr(Rs.Fields("DESCRIPTION"))
             .Antifactions = CInt(Rs.Fields("ANTIFACTIONS"))
-            .Alignment = CInt(Rs.Fields("ALIGNEMENT"))
+            .alignment = CInt(Rs.Fields("ALIGNEMENT"))
             .News = CStr(Rs.Fields("NEWS"))
             .FoundationDate = CStr(Rs.Fields("CREATION_DATE"))
             .URL = CStr(Rs.Fields("WEB"))
@@ -513,7 +513,7 @@ End Function
 
 Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description As String, _
     ByRef GuildName As String, ByRef URL As String, ByRef codex() As String, _
-    ByVal Alignment As ALINEACION_GUILD, ByRef GuildSpecialName As String) As Boolean
+    ByVal alignment As ALINEACION_GUILD, ByRef GuildSpecialName As String) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: 13/11/2010
@@ -527,7 +527,7 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
     'FALTA_CLANES: Ver que hacer con esto GuildSpecialName
     
     ' Validate guild fundation
-    If Not CanCreateGuild(FounderIndex, Alignment) Then Exit Function
+    If Not CanCreateGuild(FounderIndex, alignment) Then Exit Function
 
     ' Validate Guild Name
     If Not ValidGuildName(GuildName) Then
@@ -560,12 +560,12 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
             .Antifactions = 0
             
             .Description = Description
-            .News = "Clan creado con alineación: " & Alineacion2String(Alignment)
+            .News = "Clan creado con alineación: " & Alineacion2String(alignment)
             
             Call .SetLeader(FounderName, UserList(FounderIndex).ID)
             
             .URL = URL
-            .Alignment = Alignment
+            .alignment = alignment
             
             .Level = 1
             .AprovalPoints = DEFAULT_APROVAL_POINTS
@@ -577,7 +577,7 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
             
 #If USE_DB = 1 Then
             Call SaveGuildInfoDB(GuildIndex, UserList(FounderIndex).ID, Description, GuildName, _
-                URL, Alignment, .News, GuildSpecialName, 0, 1, DEFAULT_APROVAL_POINTS)
+                URL, alignment, .News, GuildSpecialName, 0, 1, DEFAULT_APROVAL_POINTS)
 #End If
 
             ' Add and connect the founder to the guild
@@ -614,22 +614,22 @@ Private Sub SetInitialRelations(ByVal GuildIndex As Integer)
 'Set initial Relations according to guils alignment
 '***************************************************
     
-    Dim Alignment As ALINEACION_GUILD
-    Alignment = Guilds(GuildIndex).Alignment
+    Dim alignment As ALINEACION_GUILD
+    alignment = Guilds(GuildIndex).alignment
     
     Dim Relation As Integer
     
     Dim index As Long
     With Guilds(GuildIndex)
         For index = 1 To NroClanes
-            Relation = DefaultRelation(Alignment, Guilds(index).Alignment)
+            Relation = DefaultRelation(alignment, Guilds(index).alignment)
             Call .SetRelacion(index, Relation, Guilds(index).Name, True)
             Call Guilds(index).SetRelacion(GuildIndex, Relation, Guilds(GuildIndex).Name, True)
         Next index
     End With
 End Sub
 
-Public Function CanCreateGuild(ByVal FounderIndex As Integer, ByVal Alignment As ALINEACION_GUILD) As Boolean
+Public Function CanCreateGuild(ByVal FounderIndex As Integer, ByVal alignment As ALINEACION_GUILD) As Boolean
 '***************************************************
 'Autor: Unknown
 'Last Modification: 27/11/2009
@@ -649,7 +649,7 @@ Public Function CanCreateGuild(ByVal FounderIndex As Integer, ByVal Alignment As
             Exit Function
         End If
         
-        Select Case Alignment
+        Select Case alignment
         
             Case ALINEACION_GUILD.Armada
                 If .Faccion.ArmadaReal <> 1 Then
@@ -1075,7 +1075,7 @@ Public Function GuildAlignmentString(ByVal GuildIndex As Integer) As String
 'Last Modification: 12/03/2011
 'Returns the guild's string alignment
 '***************************************************
-    GuildAlignmentString = Alineacion2String(Guilds(GuildIndex).Alignment)
+    GuildAlignmentString = Alineacion2String(Guilds(GuildIndex).alignment)
 End Function
 
 Public Function GuildName(ByVal GuildIndex As Integer) As String
@@ -1737,7 +1737,7 @@ Public Function AcceptApplicant(ByVal UserIndex As Integer, ByRef ApplicantName 
         If Not CanStayInGuild(ApplicantIndex, GuildIndex) Then
         
             refError = ApplicantName & " no puede entrar a un clan de alineación " & _
-                Alineacion2String(Guilds(GuildIndex).Alignment)
+                Alineacion2String(Guilds(GuildIndex).alignment)
             Call Guilds(GuildIndex).RemoveApplicant(ApplicantName, NumApplicant)
             
             Exit Function
@@ -1754,7 +1754,7 @@ Public Function AcceptApplicant(ByVal UserIndex As Integer, ByRef ApplicantName 
         ' Pj Offline
         If Not CanStayInGuildChar(ApplicantName, GuildIndex) Then
             refError = ApplicantName & " no puede entrar a un clan de alineación " & _
-                Alineacion2String(Guilds(GuildIndex).Alignment)
+                Alineacion2String(Guilds(GuildIndex).alignment)
             Call Guilds(GuildIndex).RemoveApplicant(ApplicantName, NumApplicant)
             
             Exit Function
@@ -1812,7 +1812,7 @@ Private Function CanStayInGuild(ByVal UserIndex As Integer, ByVal GuildIndex As 
 
     With UserList(UserIndex)
     
-        Select Case Guilds(GuildIndex).Alignment
+        Select Case Guilds(GuildIndex).alignment
             ' Armada
             Case ALINEACION_GUILD.Armada
             
@@ -1869,7 +1869,7 @@ Private Function CanStayInGuildChar(ByRef UserName As String, ByVal GuildIndex A
     
     reputation = Val(GetVar(UserCharPath, "REP", "Reputation"))
     
-    Select Case Guilds(GuildIndex).Alignment
+    Select Case Guilds(GuildIndex).alignment
     
         ' Armada
         Case ALINEACION_GUILD.Armada
@@ -2113,7 +2113,7 @@ Public Function CheckMemberStat(ByVal UserIndex As Integer, ByVal AddAntifaction
             If IsLeader(UserIndex, GuildIndex) Then
     
                 ' Army guild?
-                If .Alignment = ALINEACION_GUILD.Armada Then
+                If .alignment = ALINEACION_GUILD.Armada Then
                     ' Leader criminal? => Lower 2 ranks
                     If criminal(UserIndex) Then
                         NumRanksToLower = 2
@@ -2124,7 +2124,7 @@ Public Function CheckMemberStat(ByVal UserIndex As Integer, ByVal AddAntifaction
                     End If
                 
                 ' Chaos guild?
-                ElseIf .Alignment = ALINEACION_GUILD.LEGION Then
+                ElseIf .alignment = ALINEACION_GUILD.LEGION Then
                     ' Leader citizen? => Lower 2 ranks
                     If Not criminal(UserIndex) Then
                         NumRanksToLower = 2
@@ -2172,11 +2172,11 @@ Public Function CheckMemberStat(ByVal UserIndex As Integer, ByVal AddAntifaction
             
                 Dim OldAlignment As ALINEACION_GUILD
                 Dim NewAlignment As ALINEACION_GUILD
-                OldAlignment = .Alignment
+                OldAlignment = .alignment
                 NewAlignment = LowerRank(GuildIndex, NumRanksToLower)
                 
                 ' Update alignment
-                .Alignment = NewAlignment
+                .alignment = NewAlignment
                 
                 ' If neutral, remove all factonary
                 If NewAlignment = ALINEACION_GUILD.NEUTRO Then
@@ -2290,7 +2290,7 @@ Private Function LowerRank(ByVal GuildIndex As Integer, ByVal NumRanksToLower As
 'Last Modification: 27/11/2009
 'Reduce el grado de la alineacion a partir de la alineacion dada
 '***************************************************
-    Select Case Guilds(GuildIndex).Alignment
+    Select Case Guilds(GuildIndex).alignment
         Case ALINEACION_GUILD.Armada
             If NumRanksToLower = 1 Then
                 LowerRank = ALINEACION_GUILD.CIUDA
@@ -2445,9 +2445,9 @@ ErrHandler:
         Call LogError("El usuario " & UserList(UserIndex).Name & " (" & UserIndex & _
                     " ) ha pedido los detalles del personaje " & charName & " que no se encuentra." & _
                     "Solicitud eliminada.")
-                    
+On Error Resume Next
         If NumApplicant > 0 Then Call Guilds(GuildIndex).RemoveApplicant(charName, NumApplicant)
-        
+ 
     Else
         Call LogError("[" & Err.Number & "] " & Err.Description & " En la rutina SendCharsDetails, por el usuario " & _
                     UserList(UserIndex).Name & " (" & UserIndex & " ), pidiendo información sobre el personaje " & charName)
@@ -2521,7 +2521,7 @@ Public Function AddApplicantRequest(ByVal UserIndex As Integer, ByRef GuildName 
     
     ' Can join?
     If Not CanStayInGuild(UserIndex, NewGuildIndex) Then
-        refError = "Tú no puedes entrar a un clan de alineación " & Alineacion2String(Guilds(NewGuildIndex).Alignment)
+        refError = "Tú no puedes entrar a un clan de alineación " & Alineacion2String(Guilds(NewGuildIndex).alignment)
         Exit Function
     End If
 
@@ -2567,7 +2567,7 @@ Public Sub SendGuildDetails(ByVal UserIndex As Integer, ByRef GuildName As Strin
     With Guilds(GuildIndex)
         
         Call Protocol.WriteGuildDetails(UserIndex, GuildName, .Founder, .FoundationDate, .leader, _
-            .URL, .NumMembers, .ElectionsOpened, Alineacion2String(.Alignment), _
+            .URL, .NumMembers, .ElectionsOpened, Alineacion2String(.alignment), _
             .Enemies, .Allies, .Antifactions & "/" & CStr(MAXANTIFACCION), _
             .GetCodexListString, .Description)
     End With
@@ -2697,9 +2697,9 @@ Private Function CanDeclareWar(ByVal GuildIndex As Integer, ByVal OtherGuildInde
     Dim CanDeclare As Boolean
     
     Dim OtherAlignment As ALINEACION_GUILD
-    OtherAlignment = Guilds(OtherGuildIndex).Alignment
+    OtherAlignment = Guilds(OtherGuildIndex).alignment
     
-    Select Case Guilds(GuildIndex).Alignment
+    Select Case Guilds(GuildIndex).alignment
     
         ' Permit (Army,Citizen) vs (Pk, Neutral(with pks) or Chaos)
         Case ALINEACION_GUILD.Armada, ALINEACION_GUILD.CIUDA
@@ -2757,9 +2757,9 @@ Private Function CanMakeAlliance(ByVal GuildIndex As Integer, ByVal OtherGuildIn
     Dim CanMake As Boolean
     
     Dim OtherAlignment As ALINEACION_GUILD
-    OtherAlignment = Guilds(OtherGuildIndex).Alignment
+    OtherAlignment = Guilds(OtherGuildIndex).alignment
     
-    Select Case Guilds(GuildIndex).Alignment
+    Select Case Guilds(GuildIndex).alignment
     
         ' Army, Citizen
         Case ALINEACION_GUILD.Armada, ALINEACION_GUILD.CIUDA
@@ -2844,9 +2844,9 @@ Private Function CanMakePeace(ByVal GuildIndex As Integer, ByVal OtherGuildIndex
     Dim CanMake As Boolean
     
     Dim OtherAlignment As ALINEACION_GUILD
-    OtherAlignment = Guilds(OtherGuildIndex).Alignment
+    OtherAlignment = Guilds(OtherGuildIndex).alignment
     
-    Select Case Guilds(GuildIndex).Alignment
+    Select Case Guilds(GuildIndex).alignment
     
         ' Army, Citizen
         Case ALINEACION_GUILD.Armada, ALINEACION_GUILD.CIUDA
@@ -3078,4 +3078,5 @@ Private Function GetAprovalPoints(ByVal UserLevel As Integer) As Integer
     
     GetAprovalPoints = AprovalPoint
 End Function
+
 

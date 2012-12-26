@@ -366,3 +366,11 @@ Else
 End If
 End Function
 
+Public Function getInterval(ByVal timeNow As Long, ByVal startTime As Long) As Long
+If timeNow < startTime Then
+    getInterval = &H7FFFFFFF - startTime + timeNow + 1
+Else
+    getInterval = timeNow - startTime
+End If
+End Function
+

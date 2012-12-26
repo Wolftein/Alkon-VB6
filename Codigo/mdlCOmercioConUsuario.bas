@@ -22,9 +22,6 @@ Attribute VB_Name = "mdlCOmercioConUsuario"
 '[Alejo]
 Option Explicit
 
-Private Const MAX_ORO_LOGUEABLE As Long = 50000
-Private Const MAX_OBJ_LOGUEABLE As Long = 1000
-
 Public Const MAX_OFFER_SLOTS As Integer = 20
 Public Const GOLD_OFFER_SLOT As Integer = MAX_OFFER_SLOTS + 1
 
@@ -103,6 +100,8 @@ Public Sub EnviarOferta(ByVal UserIndex As Integer, ByVal OfferSlot As Byte)
 'Sends the offer change to the other trading user
 '25/11/2009: ZaMa - Implementado nuevo sistema de comercio con ofertas variables.
 '***************************************************
+On Error GoTo ErrHandler
+
     Dim ObjIndex As Integer
     Dim ObjAmount As Long
     Dim OtherUserIndex As Integer
@@ -122,7 +121,11 @@ Public Sub EnviarOferta(ByVal UserIndex As Integer, ByVal OfferSlot As Byte)
    
     Call WriteChangeUserTradeSlot(UserIndex, OfferSlot, ObjIndex, ObjAmount)
     Call FlushBuffer(UserIndex)
+    
+    Exit Sub
 
+ErrHandler:
+    LogError "Error en EnviarOferta. Error: " & Err.Description & ". UserIndex: " & UserIndex & ". OfferSlot: " & OfferSlot
 End Sub
 
 Public Sub FinComerciarUsu(ByVal UserIndex As Integer)
@@ -131,6 +134,8 @@ Public Sub FinComerciarUsu(ByVal UserIndex As Integer)
 'Last Modification: 25/11/2009
 '25/11/2009: ZaMa - Limpio los arrays (por el nuevo sistema)
 '***************************************************
+On Error GoTo ErrHandler
+
     Dim i As Long
     
     With UserList(UserIndex)
@@ -150,6 +155,11 @@ Public Sub FinComerciarUsu(ByVal UserIndex As Integer)
         .ComUsu.DestNick = vbNullString
         .flags.Comerciando = 0
     End With
+    
+    Exit Sub
+
+ErrHandler:
+    LogError "Error en FinComerciarUsu. Error: " & Err.Description & ". UserIndex: " & UserIndex
 End Sub
 
 Public Sub AceptarComercioUsu(ByVal UserIndex As Integer)
@@ -167,17 +177,16 @@ Public Sub AceptarComercioUsu(ByVal UserIndex As Integer)
     
     OtroUserIndex = getTradingUser(UserIndex)
     
-    ' Acepto el otro?
-    If UserList(OtroUserIndex).ComUsu.Acepto = False Then
-        Exit Sub
-    End If
-    
     ' User valido?
     If OtroUserIndex <= 0 Or OtroUserIndex > MaxUsers Then
         Call FinComerciarUsu(UserIndex)
         Exit Sub
     End If
     
+    ' Acepto el otro?
+    If UserList(OtroUserIndex).ComUsu.Acepto = False Then
+        Exit Sub
+    End If
     
     ' Aceptaron ambos, chequeo que tengan los items que ofertaron
     If Not HasOfferedItems(UserIndex) Then
@@ -214,13 +223,13 @@ Public Sub AceptarComercioUsu(ByVal UserIndex As Integer)
                 ' Quito la cantidad de oro ofrecida
                 .Stats.GLD = .Stats.GLD - .ComUsu.GoldAmount
                 ' Log
-                If .ComUsu.GoldAmount > MAX_ORO_LOGUEABLE Then Call LogDesarrollo(.Name & " soltó oro en comercio seguro con " & UserList(OtroUserIndex).Name & ". Cantidad: " & .ComUsu.GoldAmount)
+                If .ComUsu.GoldAmount > MIN_GOLD_AMOUNT_LOG Then Call LogDesarrollo(.Name & " soltó oro en comercio seguro con " & UserList(OtroUserIndex).Name & ". Cantidad: " & .ComUsu.GoldAmount)
                 ' Update Usuario
-                Call WriteUpdateUserStats(UserIndex)
+                Call WriteUpdateGold(UserIndex)
                 ' Se la doy al otro
                 UserList(OtroUserIndex).Stats.GLD = UserList(OtroUserIndex).Stats.GLD + .ComUsu.GoldAmount
                 ' Update Otro Usuario
-                Call WriteUpdateUserStats(OtroUserIndex)
+                Call WriteUpdateGold(OtroUserIndex)
                 
             ' Le pasa lo ofertado de los slots con items
             ElseIf .ComUsu.Objeto(OfferSlot) > 0 Then
@@ -235,15 +244,20 @@ Public Sub AceptarComercioUsu(ByVal UserIndex As Integer)
                 Call QuitarObjetos(TradingObj.ObjIndex, TradingObj.Amount, UserIndex)
                 
                 'Es un Objeto que tenemos que loguear? Pablo (ToxicWaste) 07/09/07
-                If ObjData(TradingObj.ObjIndex).Log = 1 Then
+                If (ObjData(TradingObj.ObjIndex).Log = 1 Or (ObjData(TradingObj.ObjIndex).OBJType = eOBJType.otLlaves)) Then
                     Call LogDesarrollo(.Name & " le pasó en comercio seguro a " & UserList(OtroUserIndex).Name & " " & TradingObj.Amount & " " & ObjData(TradingObj.ObjIndex).Name)
-                End If
             
                 'Es mucha cantidad?
-                If TradingObj.Amount > MAX_OBJ_LOGUEABLE Then
-                'Si no es de los prohibidos de loguear, lo logueamos.
+                ElseIf TradingObj.Amount > MIN_AMOUNT_LOG Then
+                    'Si no es de los prohibidos de loguear, lo logueamos.
                     If ObjData(TradingObj.ObjIndex).NoLog <> 1 Then
-                        Call LogDesarrollo(UserList(OtroUserIndex).Name & " le pasó en comercio seguro a " & .Name & " " & TradingObj.Amount & " " & ObjData(TradingObj.ObjIndex).Name)
+                        Call LogDesarrollo(.Name & " le pasó en comercio seguro a " & UserList(OtroUserIndex).Name & " " & TradingObj.Amount & " " & ObjData(TradingObj.ObjIndex).Name)
+                    End If
+                
+                ElseIf (TradingObj.Amount * ObjData(TradingObj.ObjIndex).Valor) >= MIN_VALUE_LOG Then
+                    'Si no es de los prohibidos de loguear, lo logueamos.
+                    If ObjData(TradingObj.ObjIndex).NoLog <> 1 Then
+                        Call LogDesarrollo(.Name & " le pasó en comercio seguro a " & UserList(OtroUserIndex).Name & " " & TradingObj.Amount & " " & ObjData(TradingObj.ObjIndex).Name)
                     End If
                 End If
             End If
@@ -256,14 +270,14 @@ Public Sub AceptarComercioUsu(ByVal UserIndex As Integer)
                 ' Quito la cantidad de oro ofrecida
                 .Stats.GLD = .Stats.GLD - .ComUsu.GoldAmount
                 ' Log
-                If .ComUsu.GoldAmount > MAX_ORO_LOGUEABLE Then Call LogDesarrollo(.Name & " soltó oro en comercio seguro con " & UserList(UserIndex).Name & ". Cantidad: " & .ComUsu.GoldAmount)
+                If .ComUsu.GoldAmount > MIN_GOLD_AMOUNT_LOG Then Call LogDesarrollo(.Name & " soltó oro en comercio seguro con " & UserList(UserIndex).Name & ". Cantidad: " & .ComUsu.GoldAmount)
                 ' Update Usuario
-                Call WriteUpdateUserStats(OtroUserIndex)
+                Call WriteUpdateGold(OtroUserIndex)
                 'y se la doy al otro
                 UserList(UserIndex).Stats.GLD = UserList(UserIndex).Stats.GLD + .ComUsu.GoldAmount
-                If .ComUsu.GoldAmount > MAX_ORO_LOGUEABLE Then Call LogDesarrollo(UserList(UserIndex).Name & " recibió oro en comercio seguro con " & .Name & ". Cantidad: " & .ComUsu.GoldAmount)
+                If .ComUsu.GoldAmount > MIN_GOLD_AMOUNT_LOG Then Call LogDesarrollo(UserList(UserIndex).Name & " recibió oro en comercio seguro con " & .Name & ". Cantidad: " & .ComUsu.GoldAmount)
                 ' Update Otro Usuario
-                Call WriteUpdateUserStats(UserIndex)
+                Call WriteUpdateGold(UserIndex)
                 
             ' Le pasa la oferta de los slots con items
             ElseIf .ComUsu.Objeto(OfferSlot) > 0 Then
@@ -278,13 +292,19 @@ Public Sub AceptarComercioUsu(ByVal UserIndex As Integer)
                 Call QuitarObjetos(TradingObj.ObjIndex, TradingObj.Amount, OtroUserIndex)
                 
                 'Es un Objeto que tenemos que loguear? Pablo (ToxicWaste) 07/09/07
-                If ObjData(TradingObj.ObjIndex).Log = 1 Then
+                If ObjData(TradingObj.ObjIndex).Log = 1 Or (ObjData(TradingObj.ObjIndex).OBJType = eOBJType.otLlaves) Then
                     Call LogDesarrollo(.Name & " le pasó en comercio seguro a " & UserList(UserIndex).Name & " " & TradingObj.Amount & " " & ObjData(TradingObj.ObjIndex).Name)
-                End If
+                
             
                 'Es mucha cantidad?
-                If TradingObj.Amount > MAX_OBJ_LOGUEABLE Then
-                'Si no es de los prohibidos de loguear, lo logueamos.
+                ElseIf TradingObj.Amount > MIN_AMOUNT_LOG Then
+                    'Si no es de los prohibidos de loguear, lo logueamos.
+                    If ObjData(TradingObj.ObjIndex).NoLog <> 1 Then
+                        Call LogDesarrollo(.Name & " le pasó en comercio seguro a " & UserList(UserIndex).Name & " " & TradingObj.Amount & " " & ObjData(TradingObj.ObjIndex).Name)
+                    End If
+                
+                ElseIf (TradingObj.Amount * ObjData(TradingObj.ObjIndex).Valor) >= MIN_VALUE_LOG Then
+                    'Si no es de los prohibidos de loguear, lo logueamos.
                     If ObjData(TradingObj.ObjIndex).NoLog <> 1 Then
                         Call LogDesarrollo(.Name & " le pasó en comercio seguro a " & UserList(UserIndex).Name & " " & TradingObj.Amount & " " & ObjData(TradingObj.ObjIndex).Name)
                     End If
@@ -307,34 +327,36 @@ Public Sub AgregarOferta(ByVal UserIndex As Integer, ByVal OfferSlot As Byte, By
 'Last Modification: 24/11/2009
 'Adds gold or items to the user's offer
 '***************************************************
+On Error GoTo ErrHandler
 
-    If PuedeSeguirComerciando(UserIndex) Then
-        With UserList(UserIndex).ComUsu
-            ' Si ya confirmo su oferta, no puede cambiarla!
-            If Not .Confirmo Then
-                If IsGold Then
-                ' Agregamos (o quitamos) mas oro a la oferta
-                    .GoldAmount = .GoldAmount + Amount
-                    
-                    ' Imposible que pase, pero por las dudas..
-                    If .GoldAmount < 0 Then .GoldAmount = 0
-                Else
-                ' Agreamos (o quitamos) el item y su cantidad en el slot correspondiente
-                    ' Si es 0 estoy modificando la cantidad, no agregando
-                    If ObjIndex > 0 Then .Objeto(OfferSlot) = ObjIndex
-                    .cant(OfferSlot) = .cant(OfferSlot) + Amount
-                    
-                    'Quitó todos los items de ese tipo
-                    If .cant(OfferSlot) <= 0 Then
-                        ' Removemos el objeto para evitar conflictos
-                        .Objeto(OfferSlot) = 0
-                        .cant(OfferSlot) = 0
-                    End If
+    With UserList(UserIndex).ComUsu
+        ' Si ya confirmo su oferta, no puede cambiarla!
+        If Not .Confirmo Then
+            If IsGold Then
+            ' Agregamos (o quitamos) mas oro a la oferta
+                .GoldAmount = .GoldAmount + Amount
+                
+                ' Imposible que pase, pero por las dudas..
+                If .GoldAmount < 0 Then .GoldAmount = 0
+            Else
+            ' Agreamos (o quitamos) el item y su cantidad en el slot correspondiente
+                ' Si es 0 estoy modificando la cantidad, no agregando
+                If ObjIndex > 0 Then .Objeto(OfferSlot) = ObjIndex
+                .cant(OfferSlot) = .cant(OfferSlot) + Amount
+                
+                'Quitó todos los items de ese tipo
+                If .cant(OfferSlot) <= 0 Then
+                    ' Removemos el objeto para evitar conflictos
+                    .Objeto(OfferSlot) = 0
+                    .cant(OfferSlot) = 0
                 End If
             End If
-        End With
-    End If
-
+        End If
+    End With
+    
+    Exit Sub
+ErrHandler:
+    LogError "Error en AgregarOferta. Error: " & Err.Description & ". UserIndex: " & UserIndex
 End Sub
 
 Public Function PuedeSeguirComerciando(ByVal UserIndex As Integer) As Boolean
@@ -343,67 +365,73 @@ Public Function PuedeSeguirComerciando(ByVal UserIndex As Integer) As Boolean
 'Last Modification: 24/11/2009
 'Validates wether the conditions for the commerce to keep going are satisfied
 '***************************************************
-Dim OtroUserIndex As Integer
-Dim ComercioInvalido As Boolean
+On Error GoTo ErrHandler
 
-With UserList(UserIndex)
-    OtroUserIndex = getTradingUser(UserIndex)
+    Dim OtroUserIndex As Integer
+    Dim ComercioInvalido As Boolean
     
-    ' Usuario valido?
-    If (OtroUserIndex <= 0) Or (OtroUserIndex > MaxUsers) Then
-        ComercioInvalido = True
-    End If
-    
-    If Not ComercioInvalido Then
-        ' Estan logueados?
-        If (UserList(OtroUserIndex).flags.UserLogged = False) Or (.flags.UserLogged = False) Then
-            ComercioInvalido = True
-        End If
-    End If
-    
-    If Not ComercioInvalido Then
-        ' Se estan comerciando el uno al otro?
-        If getTradingUser(OtroUserIndex) <> UserIndex Then
-            ComercioInvalido = True
-        End If
-    End If
-    
-    If Not ComercioInvalido Then
-        ' El nombre del otro es el mismo que al que le comercio?
-        If UserList(OtroUserIndex).Name <> .ComUsu.DestNick Then
-            ComercioInvalido = True
-        End If
-    End If
-    
-    If Not ComercioInvalido Then
-        ' Mi nombre  es el mismo que al que el le comercia?
-        If .Name <> UserList(OtroUserIndex).ComUsu.DestNick Then
-            ComercioInvalido = True
-        End If
-    End If
-    
-    If Not ComercioInvalido Then
-        ' Esta vivo?
-        If UserList(OtroUserIndex).flags.Muerto = 1 Then
-            ComercioInvalido = True
-        End If
-    End If
-    
-    ' Fin del comercio
-    If ComercioInvalido = True Then
-        Call FinComerciarUsu(UserIndex)
+    With UserList(UserIndex)
+        OtroUserIndex = getTradingUser(UserIndex)
         
-        If OtroUserIndex > 0 And OtroUserIndex <= MaxUsers Then
-            Call FinComerciarUsu(OtroUserIndex)
-            Call Protocol.FlushBuffer(OtroUserIndex)
+        ' Usuario valido?
+        If (OtroUserIndex <= 0) Or (OtroUserIndex > MaxUsers) Then
+            ComercioInvalido = True
         End If
         
-        Exit Function
-    End If
-End With
+        If Not ComercioInvalido Then
+            ' Estan logueados?
+            If (UserList(OtroUserIndex).flags.UserLogged = False) Or (.flags.UserLogged = False) Then
+                ComercioInvalido = True
+            End If
+        End If
+        
+        If Not ComercioInvalido Then
+            ' Se estan comerciando el uno al otro?
+            If getTradingUser(OtroUserIndex) <> UserIndex Then
+                ComercioInvalido = True
+            End If
+        End If
+        
+        If Not ComercioInvalido Then
+            ' El nombre del otro es el mismo que al que le comercio?
+            If UserList(OtroUserIndex).Name <> .ComUsu.DestNick Then
+                ComercioInvalido = True
+            End If
+        End If
+        
+        If Not ComercioInvalido Then
+            ' Mi nombre  es el mismo que al que el le comercia?
+            If .Name <> UserList(OtroUserIndex).ComUsu.DestNick Then
+                ComercioInvalido = True
+            End If
+        End If
+        
+        If Not ComercioInvalido Then
+            ' Esta vivo?
+            If UserList(OtroUserIndex).flags.Muerto = 1 Then
+                ComercioInvalido = True
+            End If
+        End If
+        
+        ' Fin del comercio
+        If ComercioInvalido = True Then
+            Call FinComerciarUsu(UserIndex)
+            
+            If OtroUserIndex > 0 And OtroUserIndex <= MaxUsers Then
+                Call FinComerciarUsu(OtroUserIndex)
+                Call Protocol.FlushBuffer(OtroUserIndex)
+            End If
+            
+            Exit Function
+        End If
+    End With
 
-PuedeSeguirComerciando = True
+    PuedeSeguirComerciando = True
+    
+    Exit Function
 
+ErrHandler:
+    LogError "Error en PuedeSeguirComerciando. Error: " & Err.Description & ". UserIndex: " & UserIndex
 End Function
 
 Private Function HasOfferedItems(ByVal UserIndex As Integer) As Boolean

@@ -320,7 +320,9 @@ Private Type NOTIFYICONDATA
     hIcon As Long
     szTip As String * 64
 End Type
-   
+
+Private iDay As Integer
+    
 Const NIM_ADD = 0
 Const NIM_DELETE = 2
 Const NIF_MESSAGE = 1
@@ -360,7 +362,7 @@ Sub CheckIdleUser()
                     .Counters.IdleCount = .Counters.IdleCount + 1
                 End If
                 
-                #If Testeo = 0 Then
+                #If TESTEO = 0 Then
                     If .Counters.IdleCount >= IdleLimit Then
                         Call WriteShowMessageBox(iUserIndex, "Demasiado tiempo inactivo. Has sido desconectado.")
                     
@@ -418,6 +420,17 @@ errhand:
 
 End Sub
 
+Public Sub UpdateNpcsExp(ByVal Multiplicador As Single)
+
+    Dim NpcIndex As Long
+    For NpcIndex = 1 To LastNPC
+        With Npclist(NpcIndex)
+            .GiveEXP = .GiveEXP * Multiplicador
+            .flags.ExpCount = .flags.ExpCount * Multiplicador
+        End With
+    Next NpcIndex
+End Sub
+
 Private Sub AutoSave_Timer()
 
 On Error GoTo ErrHandler
@@ -425,11 +438,46 @@ On Error GoTo ErrHandler
 Static Minutos As Long
 Static MinutosLatsClean As Long
 Static MinsPjesSave As Long
-
+Static MinsSendMotd As Long
 
 Minutos = Minutos + 1
 MinsPjesSave = MinsPjesSave + 1
+MinsSendMotd = MinsSendMotd + 1
 
+    Dim tmpHappyHour As Double
+     
+    ' HappyHour
+    iDay = Weekday(Date)
+    tmpHappyHour = HappyHourDays(iDay)
+     
+    If tmpHappyHour <> HappyHour Then
+       
+        If HappyHourActivated Then
+            ' Reestablece la exp de los npcs
+           If HappyHour <> 0 Then UpdateNpcsExp (1 / HappyHour)
+         End If
+       
+        If tmpHappyHour = 1 Then ' Desactiva
+           Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("¡Ha concluido la Happy Hour!", FontTypeNames.FONTTYPE_DIOS))
+             HappyHourActivated = False
+       
+        Else ' Activa
+           UpdateNpcsExp tmpHappyHour
+           
+            If HappyHour <> 1 Then
+                Call SendData(SendTarget.ToAll, 0, _
+                    PrepareMessageConsoleMsg("Se ha modificado la Happy Hour, a partir de ahora las criaturas aumentan su experiencia en un " & Round((tmpHappyHour - 1) * 100, 2) & "%", FontTypeNames.FONTTYPE_DIOS))
+            Else
+                Call SendData(SendTarget.ToAll, 0, _
+                    PrepareMessageConsoleMsg("¡Ha comenzado la Happy Hour! ¡Las criaturas aumentan su experiencia en un " & Round((tmpHappyHour - 1) * 100, 2) & "%!", FontTypeNames.FONTTYPE_DIOS))
+            End If
+           
+             HappyHourActivated = True
+        End If
+     
+        HappyHour = tmpHappyHour
+    End If
+    
 '¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿
 Call ModAreas.AreasOptimizacion
 '¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿
@@ -463,6 +511,16 @@ Else
     MinutosLatsClean = MinutosLatsClean + 1
 End If
 
+If MinsSendMotd >= MinutosMotd Then
+    Dim i As Long
+    For i = 1 To LastUser
+        If UserList(i).flags.UserLogged Then
+            Call SendMOTD(i)
+        End If
+    Next i
+    MinsSendMotd = 0
+End If
+
 Call PurgarPenas
 Call CheckIdleUser
 
@@ -479,6 +537,17 @@ ErrHandler:
     Call LogError("Error en TimerAutoSave " & Err.Number & ": " & Err.Description)
     Resume Next
 End Sub
+
+Private Function isHappyDay(ByVal iDay As Integer) As Boolean
+
+    Dim lDay As Long
+    For lDay = 1 To lNumHappyDays
+        If HappyHourDays(lDay) = iDay Then
+            isHappyDay = True
+            Exit Function
+        End If
+    Next lDay
+End Function
 
 Private Sub chkServerHabilitado_Click()
     ServerSoloGMs = chkServerHabilitado.value
@@ -944,7 +1013,7 @@ On Error GoTo ErrHandler
     For i = 1 To LastUser
         With UserList(i)
             If .flags.UserLogged Then
-                If MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = eTrigger.ANTIPIQUETE Then
+                If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ANTIPIQUETE Then
                     If .flags.Muerto = 0 Then
                         .Counters.PiqueteC = .Counters.PiqueteC + 1
                         Call WriteConsoleMsg(i, "¡¡¡Estás obstruyendo la vía pública, muévete o serás encarcelado!!!", FontTypeNames.FONTTYPE_INFO)
