@@ -831,7 +831,9 @@ On Error GoTo ErrHandler
     Dim i As Integer
     Dim N As Integer
     Dim S As String
-            
+    
+    Dim prob As Long
+    
     Dim Object As Integer
     Dim Leer As clsIniManager
     Set Leer = New clsIniManager
@@ -1034,13 +1036,13 @@ On Error GoTo ErrHandler
                         If .NroItems > 0 Then
                             ReDim .Drop(1 To .NroItems) As tSurpriseObj
                             
-                            Dim prob As Long
+                            prob = 0
                             
                             For i = 1 To .NroItems
-                                .Drop(i).ObjIndex = ReadField(1, Val(Leer.GetValue("OBJ" & Object, "Item" & i)), Asc("-"))
-                                .Drop(i).Amount = ReadField(2, Val(Leer.GetValue("OBJ" & Object, "Item" & i)), Asc("-"))
+                                .Drop(i).ObjIndex = CInt(Val(ReadField(1, Leer.GetValue("OBJ" & Object, "Item" & i), Asc("-"))))
+                                .Drop(i).Amount = CLng(Val(ReadField(2, Leer.GetValue("OBJ" & Object, "Item" & i), Asc("-"))))
                                 
-                                prob = prob + Val(ReadField(3, Val(Leer.GetValue("OBJ" & Object, "Item" & i)), Asc("-"))) * PROB_MULTIPLIER
+                                prob = prob + Val(ReadField(3, Leer.GetValue("OBJ" & Object, "Item" & i), Asc("-"))) * PROB_MULTIPLIER
                                 
                                 .Drop(i).prob = prob
                             Next i
@@ -1122,9 +1124,10 @@ On Error GoTo ErrHandler
             
             .SkCarpinteria = Val(Leer.GetValue("OBJ" & Object, "SkCarpinteria"))
             
-            If .SkCarpinteria > 0 Then _
+            If .SkCarpinteria > 0 Then
                 .Madera = Val(Leer.GetValue("OBJ" & Object, "Madera"))
                 .MaderaElfica = Val(Leer.GetValue("OBJ" & Object, "MaderaElfica"))
+            End If
             
             'Bebidas
             .MinSta = Val(Leer.GetValue("OBJ" & Object, "MinST"))

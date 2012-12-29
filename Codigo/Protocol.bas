@@ -2130,9 +2130,6 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, "Aún no terminó la cuenta regresiva.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
-        
-        'Admins can't attack.
-        If (.flags.Privilegios And PlayerType.User) = 0 Then Exit Sub
 
         'If exiting, cancel
         Call CancelExit(UserIndex)
@@ -2249,6 +2246,9 @@ Private Sub HandleAttack(ByVal UserIndex As Integer)
         If .flags.Meditando Then
             Exit Sub
         End If
+        
+        'Admins can't attack.
+        If (.flags.Privilegios And PlayerType.User) = 0 Then Exit Sub
         
         'If equiped weapon is ranged, can't attack this way
         If .Invent.WeaponEqpObjIndex > 0 Then
