@@ -652,8 +652,8 @@ On Error Resume Next
         Call IniManager.ChangeValue("Mapa" & Map, "OnDeathGoTo", .OnDeathGoTo.Map & "-" & .OnDeathGoTo.X & "-" & .OnDeathGoTo.Y)
 
     
-        Call IniManager.ChangeValue("Mapa" & Map, "Terreno", TerrainByteToString(.Terreno))
-        Call IniManager.ChangeValue("Mapa" & Map, "Zona", .Zona)
+        Call IniManager.ChangeValue("Mapa" & Map, "Terreno", TerrainZoneByteToString(.Terreno))
+        Call IniManager.ChangeValue("Mapa" & Map, "Zona", TerrainZoneByteToString(.Zona))
         Call IniManager.ChangeValue("Mapa" & Map, "Restringir", RestrictByteToString(.Restringir))
         Call IniManager.ChangeValue("Mapa" & Map, "BackUp", str(.BackUp))
     
@@ -828,6 +828,10 @@ On Error GoTo ErrHandler
     '*****************************************************************
     'Carga la lista de objetos
     '*****************************************************************
+    Dim i As Integer
+    Dim N As Integer
+    Dim S As String
+            
     Dim Object As Integer
     Dim Leer As clsIniManager
     Set Leer = New clsIniManager
@@ -1022,6 +1026,26 @@ On Error GoTo ErrHandler
                     
                     ' Can't pick up
                     .Agarrable = 1
+                    
+                Case eOBJType.otSurpriseBox
+                    With .SurpriseDrops
+                        .NroItems = CLng(Val(Leer.GetValue("OBJ" & Object, "NroItems")))
+                        
+                        If .NroItems > 0 Then
+                            ReDim .Drop(1 To .NroItems) As tSurpriseObj
+                            
+                            Dim prob As Long
+                            
+                            For i = 1 To .NroItems
+                                .Drop(i).ObjIndex = ReadField(1, Val(Leer.GetValue("OBJ" & Object, "Item" & i)), Asc("-"))
+                                .Drop(i).Amount = ReadField(2, Val(Leer.GetValue("OBJ" & Object, "Item" & i)), Asc("-"))
+                                
+                                prob = prob + Val(ReadField(3, Val(Leer.GetValue("OBJ" & Object, "Item" & i)), Asc("-"))) * PROB_MULTIPLIER
+                                
+                                .Drop(i).prob = prob
+                            Next i
+                        End If
+                    End With
             End Select
             
             ' Menues desplegables p/objeto
@@ -1084,9 +1108,6 @@ On Error GoTo ErrHandler
             .ItemQuest = Val(Leer.GetValue("OBJ" & Object, "ItemQuest"))
             
             'CHECK: !!! Esto es provisorio hasta que los de Dateo cambien los valores de string a numerico
-            Dim i As Integer
-            Dim N As Integer
-            Dim S As String
             For i = 1 To NUMCLASES
                 S = UCase$(Leer.GetValue("OBJ" & Object, "CP" & i))
                 N = 1
@@ -1692,8 +1713,8 @@ On Error GoTo errh
             .Pk = False
         End If
         
-        .Terreno = TerrainStringToByte(Leer.GetValue("Mapa" & Map, "Terreno"))
-        .Zona = Leer.GetValue("Mapa" & Map, "Zona")
+        .Terreno = TerrainZoneStringToByte(Leer.GetValue("Mapa" & Map, "Terreno"))
+        .Zona = TerrainZoneStringToByte(Leer.GetValue("Mapa" & Map, "Zona"))
         .Restringir = RestrictStringToByte(Leer.GetValue("Mapa" & Map, "Restringir"))
         .BackUp = Val(Leer.GetValue("Mapa" & Map, "BACKUP"))
     End With

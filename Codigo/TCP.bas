@@ -1762,8 +1762,8 @@ Public Sub EnviarNoche(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-    Call WriteSendNight(UserIndex, IIf(DeNoche And (MapInfo(UserList(UserIndex).Pos.Map).Zona = eTerrain.terrain_campo Or MapInfo(UserList(UserIndex).Pos.Map).Zona = eTerrain.terrain_ciudad), True, False))
-    Call WriteSendNight(UserIndex, IIf(DeNoche, True, False))
+    Call WriteSendNight(UserIndex, IIf(DeNoche And (MapInfo(UserList(UserIndex).Pos.Map).Zona = eTerrainZone.zone_campo Or MapInfo(UserList(UserIndex).Pos.Map).Zona = eTerrainZone.zone_ciudad), True, False))
+    'Call WriteSendNight(UserIndex, IIf(DeNoche, True, False))
 End Sub
 
 Public Sub EcharPjsNoPrivilegiados()

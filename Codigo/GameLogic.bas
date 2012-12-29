@@ -903,7 +903,7 @@ Function LegalPosNPC(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
     End With
 End Function
 
-Sub SendHelp(ByVal Index As Integer)
+Sub SendHelp(ByVal index As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -916,7 +916,7 @@ Dim LoopC As Integer
 NumHelpLines = Val(GetVar(DatPath & "Help.dat", "INIT", "NumLines"))
 
 For LoopC = 1 To NumHelpLines
-    Call WriteConsoleMsg(Index, GetVar(DatPath & "Help.dat", "Help", "Line" & LoopC), FontTypeNames.FONTTYPE_INFO)
+    Call WriteConsoleMsg(index, GetVar(DatPath & "Help.dat", "Help", "Line" & LoopC), FontTypeNames.FONTTYPE_INFO)
 Next LoopC
 
 End Sub
@@ -1522,14 +1522,14 @@ Function FindDirection(Pos As WorldPos, Target As WorldPos) As eHeading
 
 End Function
 
-Public Function ItemNoEsDeMapa(ByVal Index As Integer, ByVal bIsExit As Boolean) As Boolean
+Public Function ItemNoEsDeMapa(ByVal index As Integer, ByVal bIsExit As Boolean) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-    With ObjData(Index)
+    With ObjData(index)
         ItemNoEsDeMapa = .OBJType <> eOBJType.otPuertas And _
                     .OBJType <> eOBJType.otForos And _
                     .OBJType <> eOBJType.otCarteles And _
@@ -1541,14 +1541,14 @@ Public Function ItemNoEsDeMapa(ByVal Index As Integer, ByVal bIsExit As Boolean)
 
 End Function
 
-Public Function MostrarCantidad(ByVal Index As Integer) As Boolean
+Public Function MostrarCantidad(ByVal index As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-    With ObjData(Index)
+    With ObjData(index)
         MostrarCantidad = .OBJType <> eOBJType.otPuertas And _
                     .OBJType <> eOBJType.otForos And _
                     .OBJType <> eOBJType.otCarteles And _
@@ -1583,19 +1583,19 @@ restrict = UCase$(restrict)
 
 Select Case restrict
     Case "NEWBIE"
-        RestrictStringToByte = 1
+        RestrictStringToByte = eRestrict.restrict_newbie
         
     Case "ARMADA"
-        RestrictStringToByte = 2
+        RestrictStringToByte = eRestrict.restrict_armada
         
     Case "CAOS"
-        RestrictStringToByte = 3
+        RestrictStringToByte = eRestrict.restrict_caos
         
     Case "FACCION"
-        RestrictStringToByte = 4
+        RestrictStringToByte = eRestrict.restrict_faccion
         
     Case Else
-        RestrictStringToByte = 0
+        RestrictStringToByte = eRestrict.restrict_no
 End Select
 End Function
 
@@ -1606,24 +1606,24 @@ Public Function RestrictByteToString(ByVal restrict As Byte) As String
 '
 '***************************************************
 Select Case restrict
-    Case 1
+    Case eRestrict.restrict_newbie
         RestrictByteToString = "NEWBIE"
         
-    Case 2
+    Case eRestrict.restrict_armada
         RestrictByteToString = "ARMADA"
         
-    Case 3
+    Case eRestrict.restrict_caos
         RestrictByteToString = "CAOS"
         
-    Case 4
+    Case eRestrict.restrict_faccion
         RestrictByteToString = "FACCION"
         
-    Case 0
+    Case eRestrict.restrict_no
         RestrictByteToString = "NO"
 End Select
 End Function
 
-Public Function TerrainStringToByte(ByRef restrict As String) As Byte
+Public Function TerrainZoneStringToByte(ByRef restrict As String) As Byte
 '***************************************************
 'Author: Torres Patricio (Pato)
 'Last Modification: 04/18/2011
@@ -1633,48 +1633,48 @@ restrict = UCase$(restrict)
 
 Select Case restrict
     Case "NIEVE"
-        TerrainStringToByte = 1
+        TerrainZoneStringToByte = eTerrainZone.terrain_nieve
         
     Case "DESIERTO"
-        TerrainStringToByte = 2
+        TerrainZoneStringToByte = eTerrainZone.terrain_desierto
         
     Case "CIUDAD"
-        TerrainStringToByte = 3
+        TerrainZoneStringToByte = eTerrainZone.zone_ciudad
         
     Case "CAMPO"
-        TerrainStringToByte = 4
+        TerrainZoneStringToByte = eTerrainZone.zone_campo
         
     Case "DUNGEON"
-        TerrainStringToByte = 5
+        TerrainZoneStringToByte = eTerrainZone.zone_dungeon
         
     Case Else
-        TerrainStringToByte = 0
+        TerrainZoneStringToByte = eTerrainZone.terrain_bosque
 End Select
 End Function
 
-Public Function TerrainByteToString(ByVal restrict As Byte) As String
+Public Function TerrainZoneByteToString(ByVal restrict As Byte) As String
 '***************************************************
 'Author: Torres Patricio (Pato)
 'Last Modification: 04/18/2011
 '
 '***************************************************
 Select Case restrict
-    Case 1
-        TerrainByteToString = "NIEVE"
+    Case eTerrainZone.terrain_nieve
+        TerrainZoneByteToString = "NIEVE"
         
-    Case 2
-        TerrainByteToString = "DESIERTO"
+    Case eTerrainZone.terrain_desierto
+        TerrainZoneByteToString = "DESIERTO"
         
-    Case 3
-        TerrainByteToString = "CIUDAD"
+    Case eTerrainZone.zone_ciudad
+        TerrainZoneByteToString = "CIUDAD"
         
-    Case 4
-        TerrainByteToString = "CAMPO"
+    Case eTerrainZone.zone_campo
+        TerrainZoneByteToString = "CAMPO"
         
-    Case 5
-        TerrainByteToString = "DUNGEON"
+    Case eTerrainZone.zone_dungeon
+        TerrainZoneByteToString = "DUNGEON"
         
-    Case 0
-        TerrainByteToString = "BOSQUE"
+    Case eTerrainZone.terrain_bosque
+        TerrainZoneByteToString = "BOSQUE"
 End Select
 End Function

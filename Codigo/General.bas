@@ -1113,7 +1113,7 @@ Public Function Intemperie(ByVal UserIndex As Integer) As Boolean
 '**************************************************************
 
     With UserList(UserIndex)
-        If MapInfo(.Pos.Map).Zona <> "DUNGEON" Then
+        If MapInfo(.Pos.Map).Zona <> eTerrainZone.zone_dungeon Then
             If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> 1 And _
                MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> 2 And _
                MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> 4 Then Intemperie = True
@@ -1183,7 +1183,7 @@ Public Sub EfectoFrio(ByVal UserIndex As Integer)
         If .Counters.Frio < IntervaloFrio Then
             .Counters.Frio = .Counters.Frio + 1
         Else
-            If MapInfo(.Pos.Map).Terreno = eTerrain.terrain_nieve Then
+            If MapInfo(.Pos.Map).Terreno = eTerrainZone.terrain_nieve Then
                 Call WriteConsoleMsg(UserIndex, "¡¡Estás muriendo de frío, abrigate o morirás!!", FontTypeNames.FONTTYPE_INFO)
                  modifi = MinimoInt(Porcentaje(.Stats.MaxHp, 5), 15)
                 .Stats.MinHp = .Stats.MinHp - modifi

@@ -317,7 +317,7 @@ With UserList(UserIndex)
         Exit Sub
     End If
     
-    If MapData(Map, X, Y).trigger = eTrigger.ZONASEGURA Or MapInfo(Map).Pk = False Then
+    If MapData(Map, X, Y).Trigger = eTrigger.ZONASEGURA Or MapInfo(Map).Pk = False Then
         Call WriteConsoleMsg(UserIndex, "No puedes hacer fogatas en zona segura.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
@@ -337,7 +337,7 @@ With UserList(UserIndex)
     exito = RandomNumber(1, Suerte)
     
     If exito = 1 Then
-        If MapInfo(.Pos.Map).Zona <> eTerrain.terrain_ciudad Then
+        If MapInfo(.Pos.Map).Zona <> eTerrainZone.zone_ciudad Then
             Obj.ObjIndex = FOGATA
             Obj.Amount = 1
             

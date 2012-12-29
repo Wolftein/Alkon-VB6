@@ -308,13 +308,13 @@ Public Enum eTrigger6
     TRIGGER6_AUSENTE = 3
 End Enum
 
-Public Enum eTerrain
+Public Enum eTerrainZone
     terrain_bosque = 0
     terrain_nieve = 1
     terrain_desierto = 2
-    terrain_ciudad = 3
-    terrain_campo = 4
-    terrain_dungeon = 5
+    zone_ciudad = 3
+    zone_campo = 4
+    zone_dungeon = 5
 End Enum
 
 Public Enum eRestrict
@@ -651,6 +651,7 @@ Public Enum eOBJType
     otMochilas = 37
     otYacimientoPez = 38
     otTrigger = 39
+    otSurpriseBox = 40
     otCualquiera = 1000
 End Enum
 
@@ -897,6 +898,20 @@ Private Type tTriggerData
     Spells() As tTriggerSpell
 End Type
 
+Public Const PROB_MULTIPLIER As Long = 10000000
+Public Const MAX_DIGIT_SB_RND As Long = 100 * PROB_MULTIPLIER
+
+Public Type tSurpriseObj 'No uso el del drop complejo de npc porque aca tmb llevan probabilidad
+    ObjIndex As Integer
+    Amount As Long
+    prob As Long
+End Type
+    
+Public Type tSurpriseDrops
+    NroItems As Long
+    Drop() As tSurpriseObj
+End Type
+
 'Tipos de objetos
 Public Type ObjData
     Name As String 'Nombre del obj
@@ -1036,6 +1051,7 @@ Public Type ObjData
     
     Trigger As tTriggerData ' Trigger info
     
+    SurpriseDrops As tSurpriseDrops
 End Type
 
 Public Type Obj
@@ -1804,8 +1820,8 @@ Type MapInfo
     
     MapaTierra As Byte
     
-    Terreno As String
-    Zona As String
+    Terreno As Byte
+    Zona As Byte
     Restringir As Byte
     BackUp As Byte
 End Type
