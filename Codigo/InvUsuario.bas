@@ -42,14 +42,14 @@ Public Function TieneObjetosRobables(ByVal UserIndex As Integer) As Boolean
 On Error GoTo ErrHandler
 
     Dim i As Integer
-    Dim objIndex As Integer
+    Dim ObjIndex As Integer
     
     For i = 1 To UserList(UserIndex).CurrentInventorySlots
-        objIndex = UserList(UserIndex).Invent.Object(i).objIndex
-        If objIndex > 0 Then
-            If (ObjData(objIndex).OBJType <> eOBJType.otLlaves And _
-                ObjData(objIndex).OBJType <> eOBJType.otBarcos And _
-                Not ItemNewbie(objIndex)) Then
+        ObjIndex = UserList(UserIndex).Invent.Object(i).ObjIndex
+        If ObjIndex > 0 Then
+            If (ObjData(ObjIndex).OBJType <> eOBJType.otLlaves And _
+                ObjData(ObjIndex).OBJType <> eOBJType.otBarcos And _
+                Not ItemNewbie(ObjIndex)) Then
                   TieneObjetosRobables = True
                   Exit Function
             End If
@@ -62,7 +62,7 @@ ErrHandler:
     Call LogError("Error en TieneObjetosRobables. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
-Function ClasePuedeUsarItem(ByVal UserIndex As Integer, ByVal objIndex As Integer, Optional ByRef sMotivo As String) As Boolean
+Function ClasePuedeUsarItem(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, Optional ByRef sMotivo As String) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: 14/01/2010 (ZaMa)
@@ -74,10 +74,10 @@ On Error GoTo manejador
     
     'Admins can use ANYTHING!
     If UserList(UserIndex).flags.Privilegios And PlayerType.User Then
-        If ObjData(objIndex).ClaseProhibida(1) <> 0 Then
+        If ObjData(ObjIndex).ClaseProhibida(1) <> 0 Then
             Dim i As Integer
             For i = 1 To NUMCLASES
-                If ObjData(objIndex).ClaseProhibida(i) = UserList(UserIndex).clase Then
+                If ObjData(ObjIndex).ClaseProhibida(i) = UserList(UserIndex).clase Then
                     ClasePuedeUsarItem = False
                     sMotivo = "Tu clase no puede usar este objeto."
                     Exit Function
@@ -105,15 +105,15 @@ Dim j As Integer
 
 With UserList(UserIndex)
     For j = 1 To UserList(UserIndex).CurrentInventorySlots
-        If .Invent.Object(j).objIndex > 0 Then
-            If ObjData(.Invent.Object(j).objIndex).Newbie = 1 Then _
+        If .Invent.Object(j).ObjIndex > 0 Then
+            If ObjData(.Invent.Object(j).ObjIndex).Newbie = 1 Then _
                 Call QuitarUserInvItem(UserIndex, j, MAX_INVENTORY_OBJS)
         End If
     Next j
     
     '[Barrin 17-12-03] Si el usuario dejó de ser Newbie, y estaba en el Newbie Dungeon
     'es transportado a su hogar de origen ;)
-    If MapInfo(.pos.Map).Restringir = eRestrict.restrict_newbie Then
+    If MapInfo(.Pos.Map).Restringir = eRestrict.restrict_newbie Then
         
         Dim DeDonde As WorldPos
         
@@ -147,7 +147,7 @@ Dim j As Integer
 
 With UserList(UserIndex)
     For j = 1 To .CurrentInventorySlots
-        .Invent.Object(j).objIndex = 0
+        .Invent.Object(j).ObjIndex = 0
         .Invent.Object(j).Amount = 0
         .Invent.Object(j).Equipped = 0
     Next j
@@ -194,7 +194,7 @@ On Error GoTo ErrHandler
 With UserList(UserIndex)
     'SI EL Pjta TIENE ORO LO TIRAMOS
     If (Cantidad > 0) And (Cantidad <= .Stats.GLD) Then
-            Dim MiObj As obj
+            Dim MiObj As Obj
             'info debug
             Dim Loops As Integer
             
@@ -204,9 +204,9 @@ With UserList(UserIndex)
                 Dim k As Integer
                 Dim M As Integer
                 Dim Cercanos As String
-                M = .pos.Map
-                For j = .pos.X - 10 To .pos.X + 10
-                    For k = .pos.Y - 10 To .pos.Y + 10
+                M = .Pos.Map
+                For j = .Pos.X - 10 To .Pos.X + 10
+                    For k = .Pos.Y - 10 To .Pos.Y + 10
                         If InMapBounds(M, j, k) Then
                             If MapData(M, j, k).UserIndex > 0 Then
                                 Cercanos = Cercanos & UserList(MapData(M, j, k).UserIndex).Name & ","
@@ -215,7 +215,7 @@ With UserList(UserIndex)
                     Next k
                 Next j
                 Cercanos = Left$(Cercanos, Len(Cercanos) - 1)
-                Call LogDesarrollo(.Name & " tir? " & Cantidad & " monedas de oro en " & .pos.Map & ", " & .pos.X & ", " & .pos.Y & ". Cercanos: " & Cercanos)
+                Call LogDesarrollo(.Name & " tir? " & Cantidad & " monedas de oro en " & .Pos.Map & ", " & .Pos.X & ", " & .Pos.Y & ". Cercanos: " & Cercanos)
             End If
             '/Seguridad
             Dim Extra As Long
@@ -236,18 +236,18 @@ With UserList(UserIndex)
                     Cantidad = Cantidad - MiObj.Amount
                 End If
     
-                MiObj.objIndex = iORO
+                MiObj.ObjIndex = iORO
                 
-                If EsGm(UserIndex) Then Call LogGM(.Name, "Tiró cantidad:" & MiObj.Amount & " Objeto:" & ObjData(MiObj.objIndex).Name)
+                If EsGm(UserIndex) Then Call LogGM(.Name, "Tiró cantidad:" & MiObj.Amount & " Objeto:" & ObjData(MiObj.ObjIndex).Name)
                 Dim AuxPos As WorldPos
                 
                 If .clase = eClass.Pirat And .Invent.BarcoObjIndex = 476 Then
-                    AuxPos = TirarItemAlPiso(.pos, MiObj, False)
+                    AuxPos = TirarItemAlPiso(.Pos, MiObj, False)
                     If AuxPos.X <> 0 And AuxPos.Y <> 0 Then
                         .Stats.GLD = .Stats.GLD - MiObj.Amount
                     End If
                 Else
-                    AuxPos = TirarItemAlPiso(.pos, MiObj, True)
+                    AuxPos = TirarItemAlPiso(.Pos, MiObj, True)
                     If AuxPos.X <> 0 And AuxPos.Y <> 0 Then
                         .Stats.GLD = .Stats.GLD - MiObj.Amount
                     End If
@@ -296,7 +296,7 @@ On Error GoTo ErrHandler
         '¿Quedan mas?
         If .Amount <= 0 Then
             UserList(UserIndex).Invent.NroItems = UserList(UserIndex).Invent.NroItems - 1
-            .objIndex = 0
+            .ObjIndex = 0
             .Amount = 0
         End If
         
@@ -319,7 +319,7 @@ Sub UpdateUserInv(ByVal UpdateAll As Boolean, ByVal UserIndex As Integer, ByVal 
 
 On Error GoTo ErrHandler
 
-    Dim objIndex As Integer
+    Dim ObjIndex As Integer
     Dim Amount As Integer
     Dim Equipped As Byte
     
@@ -330,14 +330,14 @@ On Error GoTo ErrHandler
         If Not UpdateAll Then
         
             'Actualiza el slot
-            objIndex = .Invent.Object(Slot).objIndex
+            ObjIndex = .Invent.Object(Slot).ObjIndex
             
-            If objIndex > 0 Then
+            If ObjIndex > 0 Then
                 Amount = .Invent.Object(Slot).Amount
                 Equipped = .Invent.Object(Slot).Equipped
             End If
             
-            Call WriteChangeInventorySlot(UserIndex, Slot, objIndex, Amount, Equipped)
+            Call WriteChangeInventorySlot(UserIndex, Slot, ObjIndex, Amount, Equipped)
         Else
             ' Limpia todo
             Call WriteChangeInventorySlot(UserIndex, 0, 0, 0, 0)
@@ -346,13 +346,13 @@ On Error GoTo ErrHandler
             For LoopC = 1 To .CurrentInventorySlots
             
                 'Actualiza el inventario
-                objIndex = .Invent.Object(LoopC).objIndex
+                ObjIndex = .Invent.Object(LoopC).ObjIndex
                 
-                If objIndex > 0 Then
+                If ObjIndex > 0 Then
                     Amount = .Invent.Object(LoopC).Amount
                     Equipped = .Invent.Object(LoopC).Equipped
                 
-                    Call WriteChangeInventorySlot(UserIndex, CByte(LoopC), objIndex, Amount, Equipped)
+                    Call WriteChangeInventorySlot(UserIndex, CByte(LoopC), ObjIndex, Amount, Equipped)
                 End If
             Next LoopC
         End If
@@ -372,22 +372,22 @@ Sub DropObj(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer
 '11/5/2010 - ZaMa: Arreglo bug que permitia apilar mas de 10k de items.
 '***************************************************
 
-    Dim DropObj As obj
-    Dim MapObj As obj
+    Dim DropObj As Obj
+    Dim MapObj As Obj
     Dim str As String
     
     With UserList(UserIndex)
         If num > 0 Then
             
-            DropObj.objIndex = .Invent.Object(Slot).objIndex
+            DropObj.ObjIndex = .Invent.Object(Slot).ObjIndex
             
-            If (ItemNewbie(DropObj.objIndex) And (.flags.Privilegios And PlayerType.User)) Then
+            If (ItemNewbie(DropObj.ObjIndex) And (.flags.Privilegios And PlayerType.User)) Then
                 Call WriteConsoleMsg(UserIndex, "No puedes tirar objetos newbie.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             
             ' Users can't drop non-transferible items
-             If ObjData(DropObj.objIndex).Intransferible = 1 Or ObjData(DropObj.objIndex).NoSeTira = 1 Then
+             If ObjData(DropObj.ObjIndex).Intransferible = 1 Or ObjData(DropObj.ObjIndex).NoSeTira = 1 Then
                  If ((.flags.Privilegios And PlayerType.User) <> 0) Then
                      Call WriteConsoleMsg(UserIndex, "¡¡¡No puedes tirar este tipo de objeto!!!", FontTypeNames.FONTTYPE_FIGHT)
                      Exit Sub
@@ -397,10 +397,10 @@ Sub DropObj(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer
             DropObj.Amount = MinimoInt(num, .Invent.Object(Slot).Amount)
     
             'Check objeto en el suelo
-            MapObj.objIndex = MapData(.pos.Map, X, Y).ObjInfo.objIndex
-            MapObj.Amount = MapData(.pos.Map, X, Y).ObjInfo.Amount
+            MapObj.ObjIndex = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
+            MapObj.Amount = MapData(.Pos.Map, X, Y).ObjInfo.Amount
             
-            If MapObj.objIndex = 0 Or MapObj.objIndex = DropObj.objIndex Then
+            If MapObj.ObjIndex = 0 Or MapObj.ObjIndex = DropObj.ObjIndex Then
             
                 If MapObj.Amount = MAX_INVENTORY_OBJS Then
                     Call WriteConsoleMsg(UserIndex, "No hay espacio en el piso.", FontTypeNames.FONTTYPE_INFO)
@@ -414,26 +414,26 @@ Sub DropObj(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer
                 Call MakeObj(DropObj, Map, X, Y)
                 Call QuitarUserInvItem(UserIndex, Slot, DropObj.Amount)
                 
-                If ObjData(DropObj.objIndex).OBJType = eOBJType.otBarcos Then
+                If ObjData(DropObj.ObjIndex).OBJType = eOBJType.otBarcos Then
                     Call WriteConsoleMsg(UserIndex, "¡¡ATENCIÓN!! ¡ACABAS DE TIRAR TU BARCA!", FontTypeNames.FONTTYPE_TALK)
                 End If
                 
-                If Not .flags.Privilegios And PlayerType.User Then Call LogGM(.Name, "Tiró cantidad:" & num & " Objeto:" & ObjData(DropObj.objIndex).Name)
+                If Not .flags.Privilegios And PlayerType.User Then Call LogGM(.Name, "Tiró cantidad:" & num & " Objeto:" & ObjData(DropObj.ObjIndex).Name)
                 
                 'Log de Objetos que se tiran al piso. Pablo (ToxicWaste) 07/09/07
                 'Es un Objeto que tenemos que loguear?
-                If ObjData(DropObj.objIndex).Log = 1 Or (ObjData(DropObj.objIndex).OBJType = eOBJType.otLlaves) Then
-                    Call LogDesarrollo(.Name & " tiró al piso " & IIf(isDrop, "", "al morir ") & DropObj.Amount & " " & ObjData(DropObj.objIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
+                If ObjData(DropObj.ObjIndex).Log = 1 Or (ObjData(DropObj.ObjIndex).OBJType = eOBJType.otLlaves) Then
+                    Call LogDesarrollo(.Name & " tiró al piso " & IIf(isDrop, "", "al morir ") & DropObj.Amount & " " & ObjData(DropObj.ObjIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
                 ElseIf DropObj.Amount > MIN_AMOUNT_LOG Then  'Es mucha cantidad? > Subí a 5000 el minimo porque si no se llenaba el log de cosas al pedo. (NicoNZ)
                     'Si no es de los prohibidos de loguear, lo logueamos.
-                    If ObjData(DropObj.objIndex).NoLog <> 1 Then
-                        Call LogDesarrollo(.Name & " tiró al piso " & IIf(isDrop, "", "al morir ") & DropObj.Amount & " " & ObjData(DropObj.objIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
+                    If ObjData(DropObj.ObjIndex).NoLog <> 1 Then
+                        Call LogDesarrollo(.Name & " tiró al piso " & IIf(isDrop, "", "al morir ") & DropObj.Amount & " " & ObjData(DropObj.ObjIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
                     End If
                     
-                ElseIf (DropObj.Amount * ObjData(DropObj.objIndex).Valor) >= MIN_VALUE_LOG Then
+                ElseIf (DropObj.Amount * ObjData(DropObj.ObjIndex).Valor) >= MIN_VALUE_LOG Then
                     'Si no es de los prohibidos de loguear, lo logueamos.
-                    If ObjData(DropObj.objIndex).NoLog <> 1 Then
-                        Call LogDesarrollo(.Name & " tiró al piso " & IIf(isDrop, "", "al morir ") & DropObj.Amount & " " & ObjData(DropObj.objIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
+                    If ObjData(DropObj.ObjIndex).NoLog <> 1 Then
+                        Call LogDesarrollo(.Name & " tiró al piso " & IIf(isDrop, "", "al morir ") & DropObj.Amount & " " & ObjData(DropObj.ObjIndex).Name & " Mapa: " & Map & " X: " & X & " Y: " & Y)
                     End If
                 End If
             Else
@@ -455,7 +455,7 @@ With MapData(Map, X, Y)
     .ObjInfo.Amount = .ObjInfo.Amount - num
     
     If .ObjInfo.Amount <= 0 Then
-        .ObjInfo.objIndex = 0
+        .ObjInfo.ObjIndex = 0
         .ObjInfo.Amount = 0
         
         Call modSendData.SendToAreaByPos(Map, X, Y, PrepareMessageObjectDelete(X, Y))
@@ -464,25 +464,25 @@ End With
 
 End Sub
 
-Sub MakeObj(ByRef obj As obj, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
+Sub MakeObj(ByRef Obj As Obj, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
     
-    If obj.objIndex > 0 And obj.objIndex <= UBound(ObjData) Then
+    If Obj.ObjIndex > 0 And Obj.ObjIndex <= UBound(ObjData) Then
     
         With MapData(Map, X, Y)
-            If .ObjInfo.objIndex = obj.objIndex Then
-                .ObjInfo.Amount = .ObjInfo.Amount + obj.Amount
+            If .ObjInfo.ObjIndex = Obj.ObjIndex Then
+                .ObjInfo.Amount = .ObjInfo.Amount + Obj.Amount
             Else
-                .ObjInfo = obj
+                .ObjInfo = Obj
                 
                 If .Trigger <> eTrigger.zonaOscura Then
-                    Call modSendData.SendToAreaByPos(Map, X, Y, PrepareMessageObjectCreate(ObjData(obj.objIndex).GrhIndex, X, Y))
+                    Call modSendData.SendToAreaByPos(Map, X, Y, PrepareMessageObjectCreate(ObjData(Obj.ObjIndex).GrhIndex, X, Y))
                 Else
-                    Call modSendData.SendToAreaByPosButCounselors(Map, X, Y, PrepareMessageObjectCreate(ObjData(obj.objIndex).GrhIndex, X, Y))
+                    Call modSendData.SendToAreaByPosButCounselors(Map, X, Y, PrepareMessageObjectCreate(ObjData(Obj.ObjIndex).GrhIndex, X, Y))
                 End If
             End If
         End With
@@ -490,7 +490,7 @@ Sub MakeObj(ByRef obj As obj, ByVal Map As Integer, ByVal X As Integer, ByVal Y 
 
 End Sub
 
-Function MeterItemEnInventario(ByVal UserIndex As Integer, ByRef MiObj As obj) As Boolean
+Function MeterItemEnInventario(ByVal UserIndex As Integer, ByRef MiObj As Obj) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -504,7 +504,7 @@ On Error GoTo ErrHandler
         '¿el user ya tiene un objeto del mismo tipo?
         Slot = 1
         
-        Do Until .Invent.Object(Slot).objIndex = MiObj.objIndex And _
+        Do Until .Invent.Object(Slot).ObjIndex = MiObj.ObjIndex And _
                  .Invent.Object(Slot).Amount + MiObj.Amount <= MAX_INVENTORY_OBJS
            Slot = Slot + 1
            If Slot > .CurrentInventorySlots Then
@@ -515,7 +515,7 @@ On Error GoTo ErrHandler
         'Sino busca un slot vacio
         If Slot > .CurrentInventorySlots Then
            Slot = 1
-           Do Until .Invent.Object(Slot).objIndex = 0
+           Do Until .Invent.Object(Slot).ObjIndex = 0
                Slot = Slot + 1
                If Slot > .CurrentInventorySlots Then
                    Call WriteConsoleMsg(UserIndex, "No puedes cargar más objetos.", FontTypeNames.FONTTYPE_FIGHT)
@@ -527,7 +527,7 @@ On Error GoTo ErrHandler
         End If
     
         If Slot > MAX_NORMAL_INVENTORY_SLOTS And Slot <= MAX_INVENTORY_SLOTS Then
-            If Not ItemSeCae(MiObj.objIndex) Then
+            If Not ItemSeCae(MiObj.ObjIndex) Then
                 Call WriteConsoleMsg(UserIndex, "No puedes contener objetos especiales en tu " & ObjData(.Invent.MochilaEqpObjIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT)
                 MeterItemEnInventario = False
                 Exit Function
@@ -536,7 +536,7 @@ On Error GoTo ErrHandler
         'Mete el objeto
         If .Invent.Object(Slot).Amount + MiObj.Amount <= MAX_INVENTORY_OBJS Then
            'Menor que MAX_INV_OBJS
-           .Invent.Object(Slot).objIndex = MiObj.objIndex
+           .Invent.Object(Slot).ObjIndex = MiObj.ObjIndex
            .Invent.Object(Slot).Amount = .Invent.Object(Slot).Amount + MiObj.Amount
         Else
            .Invent.Object(Slot).Amount = MAX_INVENTORY_OBJS
@@ -559,60 +559,60 @@ Sub GetObj(ByVal UserIndex As Integer)
 '18/12/2009: ZaMa - Oro directo a la billetera.
 '***************************************************
 
-    Dim obj As ObjData
-    Dim MiObj As obj
+    Dim Obj As ObjData
+    Dim MiObj As Obj
     Dim ObjPos As String
     
     With UserList(UserIndex)
         '¿Hay algun obj?
-        If MapData(.pos.Map, .pos.X, .pos.Y).ObjInfo.objIndex > 0 Then
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex > 0 Then
             '¿Esta permitido agarrar este obj?
-            If ObjData(MapData(.pos.Map, .pos.X, .pos.Y).ObjInfo.objIndex).Agarrable <> 1 Then
+            If ObjData(MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex).Agarrable <> 1 Then
                 Dim X As Integer
                 Dim Y As Integer
                 
-                X = .pos.X
-                Y = .pos.Y
+                X = .Pos.X
+                Y = .Pos.Y
                 
-                obj = ObjData(MapData(.pos.Map, .pos.X, .pos.Y).ObjInfo.objIndex)
-                MiObj.Amount = MapData(.pos.Map, X, Y).ObjInfo.Amount
-                MiObj.objIndex = MapData(.pos.Map, X, Y).ObjInfo.objIndex
+                Obj = ObjData(MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex)
+                MiObj.Amount = MapData(.Pos.Map, X, Y).ObjInfo.Amount
+                MiObj.ObjIndex = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
                 
                 ' Oro directo a la billetera!
-                If obj.OBJType = otGuita Then
+                If Obj.OBJType = otGuita Then
                     .Stats.GLD = .Stats.GLD + MiObj.Amount
                     'Quitamos el objeto
-                    Call EraseObj(MapData(.pos.Map, X, Y).ObjInfo.Amount, .pos.Map, .pos.X, .pos.Y)
+                    Call EraseObj(MapData(.Pos.Map, X, Y).ObjInfo.Amount, .Pos.Map, .Pos.X, .Pos.Y)
                         
                     Call WriteUpdateGold(UserIndex)
                     
                     If MiObj.Amount >= MIN_GOLD_AMOUNT_LOG Then
-                        ObjPos = " Mapa: " & .pos.Map & " X: " & .pos.X & " Y: " & .pos.Y
-                        Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " monedas de oro" & ObjData(MiObj.objIndex).Name & ObjPos)
+                        ObjPos = " Mapa: " & .Pos.Map & " X: " & .Pos.X & " Y: " & .Pos.Y
+                        Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " monedas de oro" & ObjData(MiObj.ObjIndex).Name & ObjPos)
                     End If
                 Else
                     If MeterItemEnInventario(UserIndex, MiObj) Then
                     
                         'Quitamos el objeto
-                        Call EraseObj(MapData(.pos.Map, X, Y).ObjInfo.Amount, .pos.Map, .pos.X, .pos.Y)
-                        If ((.flags.Privilegios And PlayerType.User) = 0) Then Call LogGM(.Name, "Agarro:" & MiObj.Amount & " Objeto:" & ObjData(MiObj.objIndex).Name)
+                        Call EraseObj(MapData(.Pos.Map, X, Y).ObjInfo.Amount, .Pos.Map, .Pos.X, .Pos.Y)
+                        If ((.flags.Privilegios And PlayerType.User) = 0) Then Call LogGM(.Name, "Agarro:" & MiObj.Amount & " Objeto:" & ObjData(MiObj.ObjIndex).Name)
         
                         'Log de Objetos que se agarran del piso. Pablo (ToxicWaste) 07/09/07
                         'Es un Objeto que tenemos que loguear?
-                        If ObjData(MiObj.objIndex).Log = 1 Or (ObjData(MiObj.objIndex).OBJType = eOBJType.otLlaves) Then
-                            ObjPos = " Mapa: " & .pos.Map & " X: " & .pos.X & " Y: " & .pos.Y
-                            Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " " & ObjData(MiObj.objIndex).Name & ObjPos)
+                        If ObjData(MiObj.ObjIndex).Log = 1 Or (ObjData(MiObj.ObjIndex).OBJType = eOBJType.otLlaves) Then
+                            ObjPos = " Mapa: " & .Pos.Map & " X: " & .Pos.X & " Y: " & .Pos.Y
+                            Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name & ObjPos)
                         ElseIf MiObj.Amount > MIN_AMOUNT_LOG Then 'Es mucha cantidad?
                             'Si no es de los prohibidos de loguear, lo logueamos.
-                            If ObjData(MiObj.objIndex).NoLog <> 1 Then
-                                ObjPos = " Mapa: " & .pos.Map & " X: " & .pos.X & " Y: " & .pos.Y
-                                Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " " & ObjData(MiObj.objIndex).Name & ObjPos)
+                            If ObjData(MiObj.ObjIndex).NoLog <> 1 Then
+                                ObjPos = " Mapa: " & .Pos.Map & " X: " & .Pos.X & " Y: " & .Pos.Y
+                                Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name & ObjPos)
                             End If
-                        ElseIf (MiObj.Amount * ObjData(MiObj.objIndex).Valor) >= MIN_VALUE_LOG Then
+                        ElseIf (MiObj.Amount * ObjData(MiObj.ObjIndex).Valor) >= MIN_VALUE_LOG Then
                             'Si no es de los prohibidos de loguear, lo logueamos.
-                            If ObjData(MiObj.objIndex).NoLog <> 1 Then
-                                ObjPos = " Mapa: " & .pos.Map & " X: " & .pos.X & " Y: " & .pos.Y
-                                Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " " & ObjData(MiObj.objIndex).Name & ObjPos)
+                            If ObjData(MiObj.ObjIndex).NoLog <> 1 Then
+                                ObjPos = " Mapa: " & .Pos.Map & " X: " & .Pos.X & " Y: " & .Pos.Y
+                                Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name & ObjPos)
                             End If
                         End If
                     End If
@@ -635,20 +635,20 @@ Public Sub Desequipar(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal Refr
 On Error GoTo ErrHandler
 
     'Desequipa el item slot del inventario
-    Dim obj As ObjData
+    Dim Obj As ObjData
     
     With UserList(UserIndex)
         With .Invent
             If (Slot < LBound(.Object)) Or (Slot > UBound(.Object)) Then
                 Exit Sub
-            ElseIf .Object(Slot).objIndex = 0 Then
+            ElseIf .Object(Slot).ObjIndex = 0 Then
                 Exit Sub
             End If
             
-            obj = ObjData(.Object(Slot).objIndex)
+            Obj = ObjData(.Object(Slot).ObjIndex)
         End With
         
-        Select Case obj.OBJType
+        Select Case Obj.OBJType
             Case eOBJType.otWeapon
                 With .Invent
                     .Object(Slot).Equipped = 0
@@ -682,7 +682,7 @@ On Error GoTo ErrHandler
             
             Case eOBJType.otArmadura
                 'Nos fijamos si es armadura de segunda jerarquía
-                If (obj.Real = 2) Or (obj.Caos = 2) Then
+                If (Obj.Real = 2) Or (Obj.Caos = 2) Then
                     With .Invent
                         .Object(Slot).Equipped = 0
                         .FactionArmourEqpObjIndex = 0
@@ -792,7 +792,7 @@ ErrHandler:
 
 End Sub
 
-Function SexoPuedeUsarItem(ByVal UserIndex As Integer, ByVal objIndex As Integer, Optional ByRef sMotivo As String) As Boolean
+Function SexoPuedeUsarItem(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, Optional ByRef sMotivo As String) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: 14/01/2010 (ZaMa)
@@ -801,9 +801,9 @@ Function SexoPuedeUsarItem(ByVal UserIndex As Integer, ByVal objIndex As Integer
 
 On Error GoTo ErrHandler
     
-    If ObjData(objIndex).Mujer = 1 Then
+    If ObjData(ObjIndex).Mujer = 1 Then
         SexoPuedeUsarItem = UserList(UserIndex).Genero <> eGenero.Hombre
-    ElseIf ObjData(objIndex).Hombre = 1 Then
+    ElseIf ObjData(ObjIndex).Hombre = 1 Then
         SexoPuedeUsarItem = UserList(UserIndex).Genero <> eGenero.Mujer
     Else
         SexoPuedeUsarItem = True
@@ -817,7 +817,7 @@ ErrHandler:
 End Function
 
 
-Function FaccionPuedeUsarItem(ByVal UserIndex As Integer, ByVal objIndex As Integer, Optional ByRef sMotivo As String) As Boolean
+Function FaccionPuedeUsarItem(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, Optional ByRef sMotivo As String) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: 26/05/2011 (Amraphen)
@@ -827,9 +827,9 @@ Function FaccionPuedeUsarItem(ByVal UserIndex As Integer, ByVal objIndex As Inte
 Dim ArmourIndex As Integer
 Dim FaltaPrimeraJerarquia As Boolean
 
-    If ObjData(objIndex).Real Then
+    If ObjData(ObjIndex).Real Then
         If Not criminal(UserIndex) And esArmada(UserIndex) Then
-            If ObjData(objIndex).Real = 2 Then
+            If ObjData(ObjIndex).Real = 2 Then
                 ArmourIndex = UserList(UserIndex).Invent.ArmourEqpObjIndex
                 
                 If ArmourIndex > 0 And ObjData(ArmourIndex).Real = 1 Then
@@ -844,9 +844,9 @@ Dim FaltaPrimeraJerarquia As Boolean
         Else
             FaccionPuedeUsarItem = False
         End If
-    ElseIf ObjData(objIndex).Caos Then
+    ElseIf ObjData(ObjIndex).Caos Then
         If criminal(UserIndex) And esCaos(UserIndex) Then
-            If ObjData(objIndex).Caos = 2 Then
+            If ObjData(ObjIndex).Caos = 2 Then
                 ArmourIndex = UserList(UserIndex).Invent.ArmourEqpObjIndex
                 
                 If ArmourIndex > 0 And ObjData(ArmourIndex).Caos = 1 Then
@@ -887,26 +887,26 @@ Sub EquiparInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
 On Error GoTo ErrHandler
 
     'Equipa un item del inventario
-    Dim obj As ObjData
-    Dim objIndex As Integer
+    Dim Obj As ObjData
+    Dim ObjIndex As Integer
     Dim sMotivo As String
     
     With UserList(UserIndex)
         
-        objIndex = .Invent.Object(Slot).objIndex
-        obj = ObjData(objIndex)
+        ObjIndex = .Invent.Object(Slot).ObjIndex
+        Obj = ObjData(ObjIndex)
         
-        If obj.Newbie = 1 Then
+        If Obj.Newbie = 1 Then
             If Not EsNewbie(UserIndex) Then
                 Call WriteConsoleMsg(UserIndex, "Sólo los newbies pueden usar este objeto.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
         End If
                 
-        Select Case obj.OBJType
+        Select Case Obj.OBJType
             Case eOBJType.otWeapon
-               If ClasePuedeUsarItem(UserIndex, objIndex, sMotivo) And _
-                  FaccionPuedeUsarItem(UserIndex, objIndex, sMotivo) Then
+               If ClasePuedeUsarItem(UserIndex, ObjIndex, sMotivo) And _
+                  FaccionPuedeUsarItem(UserIndex, ObjIndex, sMotivo) Then
                     'Si esta equipado lo quita
                     If .Invent.Object(Slot).Equipped Then
                         'Quitamos del inv el item
@@ -927,17 +927,17 @@ On Error GoTo ErrHandler
                     End If
                     
                     .Invent.Object(Slot).Equipped = 1
-                    .Invent.WeaponEqpObjIndex = objIndex
+                    .Invent.WeaponEqpObjIndex = ObjIndex
                     .Invent.WeaponEqpSlot = Slot
                     
                     'El sonido solo se envia si no lo produce un admin invisible
                     If Not (.flags.AdminInvisible = 1) Then _
-                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_SACARARMA, .pos.X, .pos.Y))
+                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_SACARARMA, .Pos.X, .Pos.Y))
                     
                     If .flags.Mimetizado = 1 Then
-                        .OrigChar.WeaponAnim = GetWeaponAnim(UserIndex, objIndex)
+                        .OrigChar.WeaponAnim = GetWeaponAnim(UserIndex, ObjIndex)
                     Else
-                        .Char.WeaponAnim = GetWeaponAnim(UserIndex, objIndex)
+                        .Char.WeaponAnim = GetWeaponAnim(UserIndex, ObjIndex)
                         Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                     End If
                Else
@@ -946,8 +946,8 @@ On Error GoTo ErrHandler
                End If
             
             Case eOBJType.otAnillo
-               If ClasePuedeUsarItem(UserIndex, objIndex, sMotivo) And _
-                  FaccionPuedeUsarItem(UserIndex, objIndex, sMotivo) Then
+               If ClasePuedeUsarItem(UserIndex, ObjIndex, sMotivo) And _
+                  FaccionPuedeUsarItem(UserIndex, ObjIndex, sMotivo) Then
                         'Si esta equipado lo quita
                         If .Invent.Object(Slot).Equipped Then
                             'Quitamos del inv el item
@@ -961,7 +961,7 @@ On Error GoTo ErrHandler
                         End If
                 
                         .Invent.Object(Slot).Equipped = 1
-                        .Invent.AnilloEqpObjIndex = objIndex
+                        .Invent.AnilloEqpObjIndex = ObjIndex
                         .Invent.AnilloEqpSlot = Slot
                         
                Else
@@ -970,8 +970,8 @@ On Error GoTo ErrHandler
                End If
             
             Case eOBJType.otFlechas
-               If ClasePuedeUsarItem(UserIndex, objIndex, sMotivo) And _
-                  FaccionPuedeUsarItem(UserIndex, objIndex, sMotivo) Then
+               If ClasePuedeUsarItem(UserIndex, ObjIndex, sMotivo) And _
+                  FaccionPuedeUsarItem(UserIndex, ObjIndex, sMotivo) Then
                         
                         'Si esta equipado lo quita
                         If .Invent.Object(Slot).Equipped Then
@@ -986,7 +986,7 @@ On Error GoTo ErrHandler
                         End If
                 
                         .Invent.Object(Slot).Equipped = 1
-                        .Invent.MunicionEqpObjIndex = objIndex
+                        .Invent.MunicionEqpObjIndex = ObjIndex
                         .Invent.MunicionEqpSlot = Slot
                         
                Else
@@ -998,10 +998,10 @@ On Error GoTo ErrHandler
                 ' [TEMPORAL] If .flags.Navegando = 1 Then Exit Sub
                 
                 'Nos aseguramos que puede usarla
-                If ClasePuedeUsarItem(UserIndex, objIndex, sMotivo) And _
-                   SexoPuedeUsarItem(UserIndex, objIndex, sMotivo) And _
-                   CheckRazaUsaRopa(UserIndex, objIndex, sMotivo) And _
-                   FaccionPuedeUsarItem(UserIndex, objIndex, sMotivo) Then
+                If ClasePuedeUsarItem(UserIndex, ObjIndex, sMotivo) And _
+                   SexoPuedeUsarItem(UserIndex, ObjIndex, sMotivo) And _
+                   CheckRazaUsaRopa(UserIndex, ObjIndex, sMotivo) And _
+                   FaccionPuedeUsarItem(UserIndex, ObjIndex, sMotivo) Then
                     
                     'Si esta equipado lo quita
                     If .Invent.Object(Slot).Equipped Then
@@ -1010,7 +1010,7 @@ On Error GoTo ErrHandler
                     End If
                     
                     'Nos fijamos si es armadura de segunda jerarquia
-                    If (obj.Real = 2) Or (obj.Caos = 2) Then
+                    If (Obj.Real = 2) Or (Obj.Caos = 2) Then
                         'Si no tiene armadura real equipada, entonces no tenemos nada que hacer
                         If .Invent.ArmourEqpObjIndex > 0 Then
                             If (ObjData(.Invent.ArmourEqpObjIndex).Real = 0) And _
@@ -1031,7 +1031,7 @@ On Error GoTo ErrHandler
                         
                         'Lo equipa
                         .Invent.Object(Slot).Equipped = 1
-                        .Invent.FactionArmourEqpObjIndex = objIndex
+                        .Invent.FactionArmourEqpObjIndex = ObjIndex
                         .Invent.FactionArmourEqpSlot = Slot
                         
                         'Si tiene la armadura necesaria para que se vea la segunda jerarquía la mostramos, sino no hacemos nada.
@@ -1039,10 +1039,10 @@ On Error GoTo ErrHandler
                             .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieMax) Then
                         
                             If (.flags.Mimetizado = 1) Then
-                                .OrigChar.body = obj.Ropaje
+                                .OrigChar.body = Obj.Ropaje
                             Else
                                 If .flags.Navegando = 0 Then
-                                    .Char.body = obj.Ropaje
+                                    .Char.body = Obj.Ropaje
                                     Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                                 End If
                             End If
@@ -1055,13 +1055,13 @@ On Error GoTo ErrHandler
                 
                         'Lo equipa
                         .Invent.Object(Slot).Equipped = 1
-                        .Invent.ArmourEqpObjIndex = objIndex
+                        .Invent.ArmourEqpObjIndex = ObjIndex
                         .Invent.ArmourEqpSlot = Slot
                         
                         If (.flags.Mimetizado = 1) Then
-                            .OrigChar.body = obj.Ropaje
+                            .OrigChar.body = Obj.Ropaje
                         Else
-                            .Char.body = obj.Ropaje
+                            .Char.body = Obj.Ropaje
                             Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                         End If
                             
@@ -1074,7 +1074,7 @@ On Error GoTo ErrHandler
             
             Case eOBJType.otCASCO
                 ' [TEMPORAL] If .flags.Navegando = 1 Then Exit Sub
-                If ClasePuedeUsarItem(UserIndex, objIndex, sMotivo) Then
+                If ClasePuedeUsarItem(UserIndex, ObjIndex, sMotivo) Then
                     'Si esta equipado lo quita
                     If .Invent.Object(Slot).Equipped Then
                         Call Desequipar(UserIndex, Slot, False)
@@ -1095,12 +1095,12 @@ On Error GoTo ErrHandler
                     'Lo equipa
                     
                     .Invent.Object(Slot).Equipped = 1
-                    .Invent.CascoEqpObjIndex = objIndex
+                    .Invent.CascoEqpObjIndex = ObjIndex
                     .Invent.CascoEqpSlot = Slot
                     If .flags.Mimetizado = 1 Then
-                        .OrigChar.CascoAnim = obj.CascoAnim
+                        .OrigChar.CascoAnim = Obj.CascoAnim
                     Else
-                        .Char.CascoAnim = obj.CascoAnim
+                        .Char.CascoAnim = Obj.CascoAnim
                         Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                     End If
                 Else
@@ -1111,8 +1111,8 @@ On Error GoTo ErrHandler
             Case eOBJType.otESCUDO
                  ' [TEMPORAL] If .flags.Navegando = 1 Then Exit Sub
                 
-                 If ClasePuedeUsarItem(UserIndex, objIndex, sMotivo) And _
-                     FaccionPuedeUsarItem(UserIndex, objIndex, sMotivo) Then
+                 If ClasePuedeUsarItem(UserIndex, ObjIndex, sMotivo) And _
+                     FaccionPuedeUsarItem(UserIndex, ObjIndex, sMotivo) Then
         
                      'Si esta equipado lo quita
                      If .Invent.Object(Slot).Equipped Then
@@ -1133,14 +1133,14 @@ On Error GoTo ErrHandler
              
                     'Lo equipa
                     .Invent.Object(Slot).Equipped = 1
-                    .Invent.EscudoEqpObjIndex = objIndex
+                    .Invent.EscudoEqpObjIndex = ObjIndex
                     .Invent.EscudoEqpSlot = Slot
                      
                      If .flags.Mimetizado = 1 Then
-                         .OrigChar.ShieldAnim = obj.ShieldAnim
+                         .OrigChar.ShieldAnim = Obj.ShieldAnim
                          
                      ElseIf .flags.Navegando = 0 Then
-                        .Char.ShieldAnim = obj.ShieldAnim
+                        .Char.ShieldAnim = Obj.ShieldAnim
                          
                         Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                         Call WriteUpdateUserStats(UserIndex)
@@ -1163,10 +1163,10 @@ On Error GoTo ErrHandler
                     Call Desequipar(UserIndex, .Invent.MochilaEqpSlot, True)
                 End If
                 .Invent.Object(Slot).Equipped = 1
-                .Invent.MochilaEqpObjIndex = objIndex
+                .Invent.MochilaEqpObjIndex = ObjIndex
                 .Invent.MochilaEqpSlot = Slot
-                .CurrentInventorySlots = MAX_NORMAL_INVENTORY_SLOTS + obj.MochilaType * 5
-                Call WriteAddSlots(UserIndex, obj.MochilaType)
+                .CurrentInventorySlots = MAX_NORMAL_INVENTORY_SLOTS + Obj.MochilaType * 5
+                Call WriteAddSlots(UserIndex, Obj.MochilaType)
         End Select
     End With
     
@@ -1227,26 +1227,26 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
 '10/12/2009: ZaMa - Arreglos y validaciones en todos las herramientas de trabajo.
 '*************************************************
 
-    Dim obj As ObjData
-    Dim objIndex As Integer
+    Dim Obj As ObjData
+    Dim ObjIndex As Integer
     Dim TargObj As ObjData
-    Dim MiObj As obj
+    Dim MiObj As Obj
     
     With UserList(UserIndex)
     
         If .Invent.Object(Slot).Amount = 0 Then Exit Sub
         
-        obj = ObjData(.Invent.Object(Slot).objIndex)
+        Obj = ObjData(.Invent.Object(Slot).ObjIndex)
         
-        If obj.Newbie = 1 Then
+        If Obj.Newbie = 1 Then
             If Not EsNewbie(UserIndex) Then
                 Call WriteConsoleMsg(UserIndex, "Sólo los newbies pueden usar estos objetos.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
         End If
         
-        If obj.OBJType = eOBJType.otWeapon Then
-            If obj.proyectil = 1 Then
+        If Obj.OBJType = eOBJType.otWeapon Then
+            If Obj.proyectil = 1 Then
                 
                 'valido para evitar el flood pero no bloqueo. El bloqueo se hace en WLC con proyectiles.
                 If Not IntervaloPermiteUsar(UserIndex, False) Then Exit Sub
@@ -1258,11 +1258,11 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
             If Not IntervaloPermiteUsar(UserIndex) Then Exit Sub
         End If
         
-        objIndex = .Invent.Object(Slot).objIndex
-        .flags.TargetObjInvIndex = objIndex
+        ObjIndex = .Invent.Object(Slot).ObjIndex
+        .flags.TargetObjInvIndex = ObjIndex
         .flags.TargetObjInvSlot = Slot
         
-        Select Case obj.OBJType
+        Select Case Obj.OBJType
             Case eOBJType.otUseOnce
                 If .flags.Muerto = 1 Then
                     Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
@@ -1270,14 +1270,14 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 End If
         
                 'Usa el item
-                .Stats.MinHam = .Stats.MinHam + obj.MinHam
+                .Stats.MinHam = .Stats.MinHam + Obj.MinHam
                 If .Stats.MinHam > .Stats.MaxHam Then _
                     .Stats.MinHam = .Stats.MaxHam
                 .flags.Hambre = 0
                 Call WriteUpdateHungerAndThirst(UserIndex)
                 'Sonido
                 
-                If objIndex = e_ObjetosCriticos.Manzana Or objIndex = e_ObjetosCriticos.Manzana2 Or objIndex = e_ObjetosCriticos.ManzanaNewbie Then
+                If ObjIndex = e_ObjetosCriticos.Manzana Or ObjIndex = e_ObjetosCriticos.Manzana2 Or ObjIndex = e_ObjetosCriticos.ManzanaNewbie Then
                     Call SonidosMapas.ReproducirSonido(SendTarget.ToPCArea, UserIndex, e_SoundIndex.MORFAR_MANZANA)
                 Else
                     Call SonidosMapas.ReproducirSonido(SendTarget.ToPCArea, UserIndex, e_SoundIndex.SOUND_COMIDA)
@@ -1294,7 +1294,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 
                 .Stats.GLD = .Stats.GLD + .Invent.Object(Slot).Amount
                 .Invent.Object(Slot).Amount = 0
-                .Invent.Object(Slot).objIndex = 0
+                .Invent.Object(Slot).ObjIndex = 0
                 .Invent.NroItems = .Invent.NroItems - 1
                 
                 Call UpdateUserInv(False, UserIndex, Slot)
@@ -1312,14 +1312,14 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                     Exit Sub
                 End If
                 
-                If ObjData(objIndex).proyectil = 1 Then
+                If ObjData(ObjIndex).proyectil = 1 Then
                     If .Invent.Object(Slot).Equipped = 0 Then
                         Call WriteConsoleMsg(UserIndex, "Antes de usar la herramienta deberías equipartela.", FontTypeNames.FONTTYPE_INFO)
                         Exit Sub
                     End If
                     Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, eSkill.Proyectiles)  'Call WriteWorkRequestTarget(UserIndex, Proyectiles)
                 ElseIf .flags.TargetObj = Leña Then
-                    If .Invent.Object(Slot).objIndex = DAGA Then
+                    If .Invent.Object(Slot).ObjIndex = DAGA Then
                         If .Invent.Object(Slot).Equipped = 0 Then
                             Call WriteConsoleMsg(UserIndex, "Antes de usar la herramienta deberías equipartela.", FontTypeNames.FONTTYPE_INFO)
                             Exit Sub
@@ -1330,12 +1330,12 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                     End If
                 Else
                     
-                    Select Case objIndex
+                    Select Case ObjIndex
                     
                         Case CAÑA_PESCA, RED_PESCA, CAÑA_PESCA_NEWBIE
                             
                             ' Lo tiene equipado?
-                            If .Invent.WeaponEqpObjIndex = objIndex Then
+                            If .Invent.WeaponEqpObjIndex = ObjIndex Then
                                 Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, eSkill.Pesca)  'Call WriteWorkRequestTarget(UserIndex, eSkill.Pesca)
                             Else
                                  Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
@@ -1344,7 +1344,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         Case HACHA_LEÑADOR, HACHA_LEÑA_ELFICA, HACHA_LEÑADOR_NEWBIE
                             
                             ' Lo tiene equipado?
-                            If .Invent.WeaponEqpObjIndex = objIndex Then
+                            If .Invent.WeaponEqpObjIndex = ObjIndex Then
                                 Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, eSkill.Talar)
                             Else
                                 Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
@@ -1353,7 +1353,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         Case PIQUETE_MINERO, PIQUETE_MINERO_NEWBIE
                         
                             ' Lo tiene equipado?
-                            If .Invent.WeaponEqpObjIndex = objIndex Then
+                            If .Invent.WeaponEqpObjIndex = ObjIndex Then
                                 Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, eSkill.Mineria)
                             Else
                                 Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
@@ -1362,7 +1362,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         Case MARTILLO_HERRERO, MARTILLO_HERRERO_NEWBIE
                         
                             ' Lo tiene equipado?
-                            If .Invent.WeaponEqpObjIndex = objIndex Then
+                            If .Invent.WeaponEqpObjIndex = ObjIndex Then
                                 Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, eSkill.Herreria)
                             Else
                                 Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
@@ -1371,7 +1371,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         Case SERRUCHO_CARPINTERO, SERRUCHO_CARPINTERO_NEWBIE
                             
                             ' Lo tiene equipado?
-                            If .Invent.WeaponEqpObjIndex = objIndex Then
+                            If .Invent.WeaponEqpObjIndex = ObjIndex Then
                                 Call EnivarObjConstruibles(UserIndex)
                                 Call WriteShowCarpenterForm(UserIndex)
                             Else
@@ -1379,7 +1379,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                             End If
                             
                         Case Else ' Las herramientas no se pueden fundir
-                            If ObjData(objIndex).SkHerreria > 0 Then
+                            If ObjData(ObjIndex).SkHerreria > 0 Then
                                 ' Solo objetos que pueda hacer el herrero
                                 Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, FundirMetal) 'Call WriteWorkRequestTarget(UserIndex, FundirMetal)
                             End If
@@ -1398,15 +1398,15 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 End If
                 
                 .flags.TomoPocion = True
-                .flags.TipoPocion = obj.TipoPocion
+                .flags.TipoPocion = Obj.TipoPocion
                         
                 Select Case .flags.TipoPocion
                 
                     Case 1 'Modif la agilidad
-                        .flags.DuracionEfecto = obj.DuracionEfecto
+                        .flags.DuracionEfecto = Obj.DuracionEfecto
                 
                         'Usa el item
-                        .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) + RandomNumber(obj.MinModificador, obj.MaxModificador)
+                        .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) + RandomNumber(Obj.MinModificador, Obj.MaxModificador)
                         If .Stats.UserAtributos(eAtributos.Agilidad) > MAXATRIBUTOS Then _
                             .Stats.UserAtributos(eAtributos.Agilidad) = MAXATRIBUTOS
                         If .Stats.UserAtributos(eAtributos.Agilidad) > 2 * .Stats.UserAtributosBackUP(Agilidad) Then .Stats.UserAtributos(eAtributos.Agilidad) = 2 * .Stats.UserAtributosBackUP(Agilidad)
@@ -1416,18 +1416,18 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         End If
                         
                         Call WriteUpdateDexterity(UserIndex)
                         
                     Case 2 'Modif la fuerza
-                        .flags.DuracionEfecto = obj.DuracionEfecto
+                        .flags.DuracionEfecto = Obj.DuracionEfecto
                 
                         'Usa el item
-                        .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + RandomNumber(obj.MinModificador, obj.MaxModificador)
+                        .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + RandomNumber(Obj.MinModificador, Obj.MaxModificador)
                         If .Stats.UserAtributos(eAtributos.Fuerza) > MAXATRIBUTOS Then _
                             .Stats.UserAtributos(eAtributos.Fuerza) = MAXATRIBUTOS
                         If .Stats.UserAtributos(eAtributos.Fuerza) > 2 * .Stats.UserAtributosBackUP(Fuerza) Then .Stats.UserAtributos(eAtributos.Fuerza) = 2 * .Stats.UserAtributosBackUP(Fuerza)
@@ -1438,16 +1438,16 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         End If
                         
                         Call WriteUpdateStrenght(UserIndex)
                         
                     Case 3 'Pocion roja, restaura HP
                         'Usa el item
-                        .Stats.MinHp = .Stats.MinHp + RandomNumber(obj.MinModificador, obj.MaxModificador)
+                        .Stats.MinHp = .Stats.MinHp + RandomNumber(Obj.MinModificador, Obj.MaxModificador)
                         If .Stats.MinHp > .Stats.MaxHp Then _
                             .Stats.MinHp = .Stats.MaxHp
                         
@@ -1456,9 +1456,9 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         End If
                     
                     Case 4 'Pocion azul, restaura MANA
@@ -1473,9 +1473,9 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         End If
                         
                     Case 5 ' Pocion violeta
@@ -1488,9 +1488,9 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         End If
                         
                     Case 6  ' Pocion Negra
@@ -1508,7 +1508,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                     Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
-                .Stats.MinAGU = .Stats.MinAGU + obj.MinSed
+                .Stats.MinAGU = .Stats.MinAGU + Obj.MinSed
                 If .Stats.MinAGU > .Stats.MaxAGU Then _
                     .Stats.MinAGU = .Stats.MaxAGU
                 .flags.Sed = 0
@@ -1519,9 +1519,9 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 
                 ' Los admin invisibles solo producen sonidos a si mismos
                 If .flags.AdminInvisible = 1 Then
-                    Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                    Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                 Else
-                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                 End If
             
             Case eOBJType.otLlaves
@@ -1538,11 +1538,11 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                     If TargObj.Cerrada = 1 Then
                           '¿Cerrada con llave?
                           If TargObj.Llave > 0 Then
-                             If TargObj.clave = obj.clave Then
+                             If TargObj.clave = Obj.clave Then
                  
-                                MapData(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY).ObjInfo.objIndex _
-                                = ObjData(MapData(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY).ObjInfo.objIndex).IndexCerrada
-                                .flags.TargetObj = MapData(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY).ObjInfo.objIndex
+                                MapData(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY).ObjInfo.ObjIndex _
+                                = ObjData(MapData(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY).ObjInfo.ObjIndex).IndexCerrada
+                                .flags.TargetObj = MapData(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY).ObjInfo.ObjIndex
                                 Call WriteConsoleMsg(UserIndex, "Has abierto la puerta.", FontTypeNames.FONTTYPE_INFO)
                                 Exit Sub
                              Else
@@ -1550,11 +1550,11 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                                 Exit Sub
                              End If
                           Else
-                             If TargObj.clave = obj.clave Then
-                                MapData(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY).ObjInfo.objIndex _
-                                = ObjData(MapData(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY).ObjInfo.objIndex).IndexCerradaLlave
+                             If TargObj.clave = Obj.clave Then
+                                MapData(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY).ObjInfo.ObjIndex _
+                                = ObjData(MapData(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY).ObjInfo.ObjIndex).IndexCerradaLlave
                                 Call WriteConsoleMsg(UserIndex, "Has cerrado con llave la puerta.", FontTypeNames.FONTTYPE_INFO)
-                                .flags.TargetObj = MapData(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY).ObjInfo.objIndex
+                                .flags.TargetObj = MapData(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY).ObjInfo.ObjIndex
                                 Exit Sub
                              Else
                                 Call WriteConsoleMsg(UserIndex, "La llave no sirve.", FontTypeNames.FONTTYPE_INFO)
@@ -1573,18 +1573,18 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                     Exit Sub
                 End If
                 
-                If Not HayAgua(.pos.Map, .flags.TargetX, .flags.TargetY) Then
+                If Not HayAgua(.Pos.Map, .flags.TargetX, .flags.TargetY) Then
                     Call WriteConsoleMsg(UserIndex, "No hay agua allí.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
                 MiObj.Amount = 1
-                MiObj.objIndex = ObjData(.Invent.Object(Slot).objIndex).IndexAbierta
+                MiObj.ObjIndex = ObjData(.Invent.Object(Slot).ObjIndex).IndexAbierta
                 
                 Call QuitarUserInvItem(UserIndex, Slot, 1)
                 
                 If Not MeterItemEnInventario(UserIndex, MiObj) Then
-                    Call TirarItemAlPiso(.pos, MiObj)
+                    Call TirarItemAlPiso(.Pos, MiObj)
                 End If
             
             Case eOBJType.otBotellaLlena
@@ -1593,7 +1593,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                     Exit Sub
                 End If
                 
-                .Stats.MinAGU = .Stats.MinAGU + obj.MinSed
+                .Stats.MinAGU = .Stats.MinAGU + Obj.MinSed
                 If .Stats.MinAGU > .Stats.MaxAGU Then _
                     .Stats.MinAGU = .Stats.MaxAGU
                     
@@ -1602,12 +1602,12 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 Call WriteUpdateHungerAndThirst(UserIndex)
                 
                 MiObj.Amount = 1
-                MiObj.objIndex = ObjData(.Invent.Object(Slot).objIndex).IndexCerrada
+                MiObj.ObjIndex = ObjData(.Invent.Object(Slot).ObjIndex).IndexCerrada
                 
                 Call QuitarUserInvItem(UserIndex, Slot, 1)
                 
                 If Not MeterItemEnInventario(UserIndex, MiObj) Then
-                    Call TirarItemAlPiso(.pos, MiObj)
+                    Call TirarItemAlPiso(.Pos, MiObj)
                 End If
             
             Case eOBJType.otPergaminos
@@ -1640,19 +1640,19 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                     Exit Sub
                 End If
                 
-                If obj.Real Then '¿Es el Cuerno Real?
-                    If FaccionPuedeUsarItem(UserIndex, objIndex) Then
-                        If MapInfo(.pos.Map).Pk = False Then
+                If Obj.Real Then '¿Es el Cuerno Real?
+                    If FaccionPuedeUsarItem(UserIndex, ObjIndex) Then
+                        If MapInfo(.Pos.Map).Pk = False Then
                             Call WriteConsoleMsg(UserIndex, "No hay peligro aquí. Es zona segura.", FontTypeNames.FONTTYPE_INFO)
                             Exit Sub
                         End If
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(obj.Snd1, .pos.X, .pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(Obj.Snd1, .Pos.X, .Pos.Y))
                         Else
                             Call AlertarFaccionarios(UserIndex)
-                            Call SendData(SendTarget.toMap, .pos.Map, PrepareMessagePlayWave(obj.Snd1, .pos.X, .pos.Y))
+                            Call SendData(SendTarget.toMap, .Pos.Map, PrepareMessagePlayWave(Obj.Snd1, .Pos.X, .Pos.Y))
                         End If
                         
                         Exit Sub
@@ -1660,19 +1660,19 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         Call WriteConsoleMsg(UserIndex, "Sólo miembros del ejército real pueden usar este cuerno.", FontTypeNames.FONTTYPE_INFO)
                         Exit Sub
                     End If
-                ElseIf obj.Caos Then '¿Es el Cuerno Legión?
-                    If FaccionPuedeUsarItem(UserIndex, objIndex) Then
-                        If MapInfo(.pos.Map).Pk = False Then
+                ElseIf Obj.Caos Then '¿Es el Cuerno Legión?
+                    If FaccionPuedeUsarItem(UserIndex, ObjIndex) Then
+                        If MapInfo(.Pos.Map).Pk = False Then
                             Call WriteConsoleMsg(UserIndex, "No hay peligro aquí. Es zona segura.", FontTypeNames.FONTTYPE_INFO)
                             Exit Sub
                         End If
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(obj.Snd1, .pos.X, .pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(Obj.Snd1, .Pos.X, .Pos.Y))
                         Else
                             Call AlertarFaccionarios(UserIndex)
-                            Call SendData(SendTarget.toMap, .pos.Map, PrepareMessagePlayWave(obj.Snd1, .pos.X, .pos.Y))
+                            Call SendData(SendTarget.toMap, .Pos.Map, PrepareMessagePlayWave(Obj.Snd1, .Pos.X, .Pos.Y))
                         End If
                         
                         Exit Sub
@@ -1684,9 +1684,9 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 'Si llega aca es porque es o Laud o Tambor o Flauta
                 ' Los admin invisibles solo producen sonidos a si mismos
                 If .flags.AdminInvisible = 1 Then
-                    Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(obj.Snd1, .pos.X, .pos.Y))
+                    Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(Obj.Snd1, .Pos.X, .Pos.Y))
                 Else
-                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(obj.Snd1, .pos.X, .pos.Y))
+                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(Obj.Snd1, .Pos.X, .Pos.Y))
                 End If
                
             Case eOBJType.otBarcos
@@ -1720,13 +1720,13 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                     End If
                 End If
                 
-                If ((LegalPos(.pos.Map, .pos.X - 1, .pos.Y, True, False) _
-                        Or LegalPos(.pos.Map, .pos.X, .pos.Y - 1, True, False) _
-                        Or LegalPos(.pos.Map, .pos.X + 1, .pos.Y, True, False) _
-                        Or LegalPos(.pos.Map, .pos.X, .pos.Y + 1, True, False)) _
+                If ((LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, True, False) _
+                        Or LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, True, False) _
+                        Or LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, True, False) _
+                        Or LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, True, False)) _
                         And .flags.Navegando = 0) _
                         Or .flags.Navegando = 1 Then
-                    Call DoNavega(UserIndex, obj, Slot)
+                    Call DoNavega(UserIndex, Obj, Slot)
                 Else
                     Call WriteConsoleMsg(UserIndex, "¡Debes aproximarte al agua para usar el barco!", FontTypeNames.FONTTYPE_INFO)
                 End If
@@ -1740,13 +1740,13 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 
                 ' Can use it?
                 Dim Motivo As String
-                If Not ClasePuedeUsarItem(UserIndex, objIndex, Motivo) Then
+                If Not ClasePuedeUsarItem(UserIndex, ObjIndex, Motivo) Then
                     Call WriteConsoleMsg(UserIndex, Motivo, FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
                 ' Set it
-                Call DropObj(UserIndex, Slot, 1, .pos.Map, .pos.X, .pos.Y)
+                Call DropObj(UserIndex, Slot, 1, .Pos.Map, .Pos.X, .Pos.Y)
                 
             Case eOBJType.otSurpriseBox
                 ' Dead?
@@ -1755,13 +1755,13 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                      Exit Sub
                 End If
                 
-                MiObj = SurpriseObj(objIndex)
+                MiObj = SurpriseObj(ObjIndex)
                 
-                If MiObj.objIndex <> 0 Then
-                    Call WriteConsoleMsg(UserIndex, "¡Has obtenido " & ObjData(MiObj.objIndex).Name & "(" & MiObj.Amount & ") de la caja sorpresa!", FontTypeNames.FONTTYPE_INFO)
+                If MiObj.ObjIndex <> 0 Then
+                    Call WriteConsoleMsg(UserIndex, "¡Has obtenido " & ObjData(MiObj.ObjIndex).Name & "(" & MiObj.Amount & ") de la caja sorpresa!", FontTypeNames.FONTTYPE_INFO)
                     
                     If Not MeterItemEnInventario(UserIndex, MiObj) Then
-                        Call TirarItemAlPiso(.pos, MiObj)
+                        Call TirarItemAlPiso(.Pos, MiObj)
                     End If
                 Else
                     Call WriteConsoleMsg(UserIndex, "Parece que la caja sorpresa no ha arrojado ningún objeto.", FontTypeNames.FONTTYPE_INFO)
@@ -1774,29 +1774,31 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
 
 End Sub
 
-Private Function SurpriseObj(ByVal objIndex As Integer) As obj
+Private Function SurpriseObj(ByVal ObjIndex As Integer) As Obj
 '***************************************************
 'Author: Pato
 'Last Modification: 12/29/2012
 '
 '***************************************************
-Dim obj As obj
+Dim Obj As Obj
 Dim num As Long
 Dim i As Long
 
 num = RandomNumber(1, MAX_DIGIT_SB_RND)
 
-With ObjData(objIndex).SurpriseDrops
+With ObjData(ObjIndex).SurpriseDrops
     Do While (i < .NroItems)
         i = i + 1
                 
         If num <= .Drop(i).prob Then
-            obj.objIndex = .Drop(i).objIndex
-            obj.Amount = .Drop(i).Amount
-            Exit Function
+            Obj.ObjIndex = .Drop(i).ObjIndex
+            Obj.Amount = .Drop(i).Amount
+            Exit Do
         End If
     Loop
 End With
+
+SurpriseObj = Obj
 End Function
 
 Sub EnivarArmasConstruibles(ByVal UserIndex As Integer)
@@ -1839,7 +1841,7 @@ Sub TirarTodo(ByVal UserIndex As Integer)
 On Error GoTo ErrHandler
 
     With UserList(UserIndex)
-        If MapData(.pos.Map, .pos.X, .pos.Y).Trigger = 6 Then Exit Sub
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
         
         Call TirarTodosLosItems(UserIndex)
         
@@ -1884,13 +1886,13 @@ On Error GoTo ErrHandler
 
     Dim i As Byte
     Dim NuevaPos As WorldPos
-    Dim MiObj As obj
+    Dim MiObj As Obj
     Dim ItemIndex As Integer
     Dim DropAgua As Boolean
     
     With UserList(UserIndex)
         For i = 1 To .CurrentInventorySlots
-            ItemIndex = .Invent.Object(i).objIndex
+            ItemIndex = .Invent.Object(i).ObjIndex
             If ItemIndex > 0 Then
                  If ItemSeCae(ItemIndex) Then
                     NuevaPos.X = 0
@@ -1898,7 +1900,7 @@ On Error GoTo ErrHandler
                     
                     'Creo el Obj
                     MiObj.Amount = .Invent.Object(i).Amount
-                    MiObj.objIndex = ItemIndex
+                    MiObj.ObjIndex = ItemIndex
 
                     DropAgua = True
                     ' Es pirata?
@@ -1913,7 +1915,7 @@ On Error GoTo ErrHandler
                         End If
                     End If
                     
-                    Call Tilelibre(.pos, NuevaPos, MiObj, DropAgua, True)
+                    Call Tilelibre(.Pos, NuevaPos, MiObj, DropAgua, True)
                     
                     If NuevaPos.X <> 0 And NuevaPos.Y <> 0 Then
                         Call DropObj(UserIndex, i, MAX_INVENTORY_OBJS, NuevaPos.Map, NuevaPos.X, NuevaPos.Y)
@@ -1950,14 +1952,14 @@ Sub TirarTodosLosItemsNoNewbies(ByVal UserIndex As Integer)
 '***************************************************
     Dim i As Byte
     Dim NuevaPos As WorldPos
-    Dim MiObj As obj
+    Dim MiObj As Obj
     Dim ItemIndex As Integer
     
     With UserList(UserIndex)
-        If MapData(.pos.Map, .pos.X, .pos.Y).Trigger = 6 Then Exit Sub
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
         
         For i = 1 To UserList(UserIndex).CurrentInventorySlots
-            ItemIndex = .Invent.Object(i).objIndex
+            ItemIndex = .Invent.Object(i).ObjIndex
             If ItemIndex > 0 Then
                 If ItemSeCae(ItemIndex) And Not ItemNewbie(ItemIndex) Then
                     NuevaPos.X = 0
@@ -1965,10 +1967,10 @@ Sub TirarTodosLosItemsNoNewbies(ByVal UserIndex As Integer)
                     
                     'Creo MiObj
                     MiObj.Amount = .Invent.Object(i).Amount
-                    MiObj.objIndex = ItemIndex
+                    MiObj.ObjIndex = ItemIndex
                     'Pablo (ToxicWaste) 24/01/2007
                     'Tira los Items no newbies en todos lados.
-                    Tilelibre .pos, NuevaPos, MiObj, True, True
+                    Tilelibre .Pos, NuevaPos, MiObj, True, True
                     If NuevaPos.X <> 0 And NuevaPos.Y <> 0 Then
                         Call DropObj(UserIndex, i, MAX_INVENTORY_OBJS, NuevaPos.Map, NuevaPos.X, NuevaPos.Y)
                     End If
@@ -1986,14 +1988,14 @@ Sub TirarTodosLosItemsEnMochila(ByVal UserIndex As Integer)
 '***************************************************
     Dim i As Byte
     Dim NuevaPos As WorldPos
-    Dim MiObj As obj
+    Dim MiObj As Obj
     Dim ItemIndex As Integer
     
     With UserList(UserIndex)
-        If MapData(.pos.Map, .pos.X, .pos.Y).Trigger = 6 Then Exit Sub
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
         
         For i = MAX_NORMAL_INVENTORY_SLOTS + 1 To .CurrentInventorySlots
-            ItemIndex = .Invent.Object(i).objIndex
+            ItemIndex = .Invent.Object(i).ObjIndex
             If ItemIndex > 0 Then
                 If ItemSeCae(ItemIndex) Then
                     NuevaPos.X = 0
@@ -2001,8 +2003,8 @@ Sub TirarTodosLosItemsEnMochila(ByVal UserIndex As Integer)
                     
                     'Creo MiObj
                     MiObj.Amount = .Invent.Object(i).Amount
-                    MiObj.objIndex = ItemIndex
-                    Tilelibre .pos, NuevaPos, MiObj, True, True
+                    MiObj.ObjIndex = ItemIndex
+                    Tilelibre .Pos, NuevaPos, MiObj, True, True
                     If NuevaPos.X <> 0 And NuevaPos.Y <> 0 Then
                         Call DropObj(UserIndex, i, MAX_INVENTORY_OBJS, NuevaPos.Map, NuevaPos.X, NuevaPos.Y)
                     End If
@@ -2013,15 +2015,15 @@ Sub TirarTodosLosItemsEnMochila(ByVal UserIndex As Integer)
 
 End Sub
 
-Public Function getObjType(ByVal objIndex As Integer) As eOBJType
+Public Function getObjType(ByVal ObjIndex As Integer) As eOBJType
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-    If objIndex > 0 Then
-        getObjType = ObjData(objIndex).OBJType
+    If ObjIndex > 0 Then
+        getObjType = ObjData(ObjIndex).OBJType
     End If
     
 End Function
