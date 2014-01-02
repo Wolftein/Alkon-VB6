@@ -181,6 +181,11 @@ Private Enum ServerPacketID
     ' Tournament
     TournamentCompetitorList
     TournamentConfig
+    
+    ' Account
+    AccountShow
+    AccountPersonaje
+    AccountQuestion
 End Enum
 
 Private Enum ClientPacketID
@@ -328,6 +333,15 @@ Private Enum ClientPacketID
     
     ' Torneos
     Participar              '/PARTICIPAR
+    
+    ' Account
+    AccountLogin
+    AccountLoginChar
+    AccountCreateChar
+    AccountCreate
+    AccountDeleteChar
+    AccountRecover
+
 End Enum
 #End If
  
@@ -406,10 +420,18 @@ On Error Resume Next
     packetID = UserList(UserIndex).incomingData.PeekByte()
     
     'Does the packet requires a logged user??
+#If ACCOUNTS Then
+    If Not (packetID = ClientPacketID.ThrowDices _
+        Or packetID = ClientPacketID.LoginExistingChar _
+        Or packetID = ClientPacketID.LoginNewChar Or packetID = ClientPacketID.AccountCreate _
+        Or packetID = ClientPacketID.AccountLogin Or packetID = ClientPacketID.AccountLoginChar Or _
+        packetID = ClientPacketID.AccountDeleteChar Or packetID = ClientPacketID.AccountRecover Or _
+        packetID = ClientPacketID.AccountCreateChar) Then
+#Else
     If Not (packetID = ClientPacketID.ThrowDices _
       Or packetID = ClientPacketID.LoginExistingChar _
       Or packetID = ClientPacketID.LoginNewChar) Then
-        
+#End If
         'Is the user actually logged?
         If Not UserList(UserIndex).flags.UserLogged Then
             Call CloseSocket(UserIndex)
@@ -845,7 +867,25 @@ On Error Resume Next
             
         Case ClientPacketID.Participar
            Call HandleTournamentParticipate(UserIndex)
-            
+               
+        Case ClientPacketID.AccountCreate
+            Call HandleAccountCreate(UserIndex)
+             
+        Case ClientPacketID.AccountLogin
+            Call HandleAccountLogin(UserIndex)
+             
+        Case ClientPacketID.AccountLoginChar
+            Call HandleAccountLoginChar(UserIndex)
+           
+        Case ClientPacketID.AccountCreateChar
+            Call HandleAccountCreateChar(UserIndex)
+           
+        Case ClientPacketID.AccountDeleteChar
+            Call HandleAccountDeleteChar(UserIndex)
+           
+        Case ClientPacketID.AccountRecover
+            Call HandleAccountRecover(UserIndex)
+
 #If SeguridadAlkon Then
         Case Else
             Call HandleIncomingDataEx(UserIndex)
@@ -1551,8 +1591,13 @@ On Error GoTo ErrHandler
     End If
     
     Dim bConFailed As Boolean
+ 
+#If SeguridadTesteo Then
+    If Not PermiteIngresarUser(UserIndex, buffer.ReadASCIIString()) Then
+        Call WriteErrorMsg(UserIndex, "No estas autorizado para ingresar!")
+    Else
     
-#If SeguridadAlkon Then
+#ElseIf SeguridadAlkon Then
     If Not MD5ok(buffer.ReadASCIIStringFixed(16)) Then
         Call WriteErrorMsg(UserIndex, "El cliente está dañado, por favor descarguelo nuevamente desde www.argentumonline.com.ar")
     Else
@@ -1562,7 +1607,7 @@ On Error GoTo ErrHandler
         Else
             bConFailed = Not ConnectUser(UserIndex, UserName, PassWord, uName, False)
         End If
-#If SeguridadAlkon Then
+#If SeguridadAlkon Or SeguridadTesteo Then
     End If
 #End If
     
@@ -1695,14 +1740,20 @@ On Error GoTo ErrHandler
     MD5 = buffer.ReadASCIIStringFixed(16)
 #End If
     
+
+
     race = buffer.ReadByte()
     gender = buffer.ReadByte()
     Class = buffer.ReadByte()
     Head = buffer.ReadInteger
     mail = buffer.ReadASCIIString()
     homeland = buffer.ReadByte()
-    
-#If SeguridadAlkon Then
+  
+#If SeguridadTesteo Then
+    If Not PermiteIngresarUser(UserIndex, buffer.ReadASCIIString()) Then
+        Call WriteErrorMsg(UserIndex, "No estas autorizado para ingresar!")
+    Else
+#ElseIf SeguridadAlkon Then
     If Not MD5ok(MD5) Then
         Call WriteErrorMsg(UserIndex, "El cliente está dañado, por favor descarguelo nuevamente desde www.argentumonline.com.ar")
     Else
@@ -1713,7 +1764,7 @@ On Error GoTo ErrHandler
         Else
             Call ConnectNewUser(UserIndex, UserName, PassWord, race, gender, Class, mail, homeland, Head)
         End If
-#If SeguridadAlkon Then
+#If SeguridadAlkon Or SeguridadTesteo Then
     End If
 #End If
 
@@ -2249,7 +2300,7 @@ Private Sub HandleAttack(ByVal UserIndex As Integer)
         
         'Admins can't attack.
         If (.flags.Privilegios And PlayerType.User) = 0 Then Exit Sub
-        
+      
         'If equiped weapon is ranged, can't attack this way
         If .Invent.WeaponEqpObjIndex > 0 Then
             If ObjData(.Invent.WeaponEqpObjIndex).proyectil = 1 Then
@@ -3190,7 +3241,7 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                             If ObjData(DummyInt).OBJType = eOBJType.otYacimientoPez Then
                                 Call DoPescarRed(UserIndex)
                             Else
-                                Call WriteConsoleMsg(UserIndex, "No hay un cardumen de peces para pescar.", FontTypeNames.FONTTYPE_INFO)
+                                Call WriteConsoleMsg(UserIndex, "No hay un yacimiento de peces donde pescar.", FontTypeNames.FONTTYPE_INFO)
                                 Exit Sub
                             End If
                               
@@ -20871,3 +20922,231 @@ Public Sub WriteTournamentConfig(ByVal UserIndex As Integer)
 
     End With
 End Sub
+
+Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
+ 
+'
+' @ Conecta un personaje de la cuenta.
+ 
+    With UserList(UserIndex)
+   
+         Call .incomingData.ReadByte
+         
+         Call modAccount.ConectarPersonaje(UserIndex, .acc_User_Name, .incomingData.ReadByte())
+   
+    End With
+ 
+End Sub
+ 
+Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
+ 
+'
+' @ Crea un personaje.
+ 
+Dim buffer      As New clsByteQueue
+Dim s_name      As String
+Dim s_Genero    As eGenero
+Dim s_Raza      As eRaza
+Dim s_Clase     As eClass
+Dim s_Head      As Integer
+Dim s_Home      As Byte
+ 
+    Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
+   
+    'Remove packetID.
+    Call buffer.ReadByte
+   
+    s_name = buffer.ReadASCIIString()
+    s_Genero = buffer.ReadByte()
+    s_Raza = buffer.ReadByte()
+    s_Clase = buffer.ReadByte()
+    s_Head = buffer.ReadInteger()
+    s_Home = buffer.ReadByte()
+   
+    Call modAccount.ConectarNuevoPersonaje(UserIndex, s_name, s_Genero, _
+    s_Raza, s_Clase, s_Head, s_Home)
+ 
+    Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+ 
+End Sub
+ 
+Private Sub HandleAccountLogin(ByVal UserIndex As Integer)
+ 
+'
+' @ Conecta una cuenta.
+ 
+Dim buffer      As New clsByteQueue
+Dim acc_Name    As String
+Dim acc_Key     As String
+ 
+    With UserList(UserIndex)
+             
+         Call buffer.CopyBuffer(.incomingData)
+         
+         Call buffer.ReadByte
+         
+         acc_Name = buffer.ReadASCIIString()
+         acc_Key = buffer.ReadASCIIString()
+         
+         Call modAccount.Conectar(UserIndex, acc_Name, acc_Key)
+         
+         Call .incomingData.CopyBuffer(buffer)
+             
+    End With
+ 
+End Sub
+ 
+Private Sub HandleAccountCreate(ByVal UserIndex As Integer)
+ 
+'
+' @ Crea una cuenta.
+ 
+Dim buffer      As New clsByteQueue
+Dim acc_Name    As String
+Dim acc_Key     As String
+Dim acc_EMail   As String
+Dim acc_Preg    As String
+Dim acc_Resp    As String
+ 
+    With UserList(UserIndex)
+             
+         Call buffer.CopyBuffer(.incomingData)
+         
+         Call buffer.ReadByte
+         
+         acc_Name = buffer.ReadASCIIString()
+         acc_Key = buffer.ReadASCIIString()
+         acc_EMail = buffer.ReadASCIIString()
+         acc_Preg = buffer.ReadASCIIString()
+         acc_Resp = buffer.ReadASCIIString()
+         
+         Call modAccount.Crear_Nueva(UserIndex, acc_Name, acc_Key, acc_Preg, acc_Resp, acc_EMail)
+         
+         Call .incomingData.CopyBuffer(buffer)
+             
+    End With
+ 
+End Sub
+ 
+Private Sub HandleAccountDeleteChar(ByVal UserIndex As Integer)
+ 
+'
+' @ Borra un personaje
+ 
+    With UserList(UserIndex)
+   
+         Call .incomingData.ReadByte
+         
+         Call modAccount.EliminarPersonaje(UserIndex, .acc_User_Name, .incomingData.ReadByte())
+   
+    End With
+ 
+End Sub
+ 
+Private Sub HandleAccountRecover(ByVal UserIndex As Integer)
+ 
+'
+' @ Recuperar cuenta.
+ 
+    Dim account_String  As String
+    Dim buffer          As New clsByteQueue
+    Dim s_Code          As Integer
+    Dim recover_Action  As Boolean  'VERDADERO = Primer etapa / FALSO = segunda etapa.
+   
+    Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
+ 
+    Call buffer.ReadByte
+   
+    'Primer etapa.
+    If buffer.ReadBoolean() Then
+       account_String = buffer.ReadASCIIString()
+       
+       'Existe la cuenta? envia la pregunta.
+       If FileExist(Acc_Path & account_String & ".cuenta") Then
+          Call WriteAccountQuestion(UserIndex, Pregunta(account_String))
+          UserList(UserIndex).acc_User_Name = account_String
+       Else
+          Call WriteErrorMsg(UserIndex, "La cuenta no existe.")
+          Call FlushBuffer(UserIndex)
+          Call TCP.CloseSocket(UserIndex)
+          Exit Sub
+       End If
+    Else    ' Segunda etapa , ingresó la respuesta.
+        account_String = buffer.ReadASCIIString()
+       
+        'Ingresó la respuesta.
+        If UCase$(Respuesta(UserList(UserIndex).acc_User_Name)) = UCase$(account_String) Then
+           
+           s_Code = RandomNumber(1555, 6666)
+           
+           WriteVar Acc_Path & UserList(UserIndex).acc_User_Name & ".cuenta", "INIT", "Password", CStr(s_Code)
+           
+           Call WriteErrorMsg(UserIndex, "Has recuperado la cuenta ! la nueva contraseña de " & UserList(UserIndex).acc_User_Name & " es : " & CStr(s_Code) & ".")
+           Call FlushBuffer(UserIndex)
+           Call TCP.CloseSocket(UserIndex)
+           
+           'Ya procesamos los datos, cierra el sub.
+           Exit Sub
+         
+        Else
+          Call WriteErrorMsg(UserIndex, "Respuesta incorrecta.")
+          Call FlushBuffer(UserIndex)
+          Call TCP.CloseSocket(UserIndex)
+          Exit Sub
+       End If
+    End If
+ 
+    Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+End Sub
+ 
+Public Sub WriteAccountPersonaje(ByVal UserIndex As Integer, ByVal char_Slot As Byte, ByRef char_Data As modAccount.Char_Acc_Data)
+ 
+'
+' @ Envia un personaje en la cuenta.
+ 
+    With UserList(UserIndex).outgoingData
+         
+         Call .WriteByte(ServerPacketID.AccountPersonaje)
+         Call .WriteByte(char_Slot)
+         
+         Call .WriteASCIIString(char_Data.Nick_Name)
+         Call .WriteASCIIString(char_Data.Pos_Map)
+         Call .WriteBoolean(char_Data.Muerto)
+         Call .WriteByte(char_Data.Nivel)
+         
+         Call .WriteInteger(char_Data.Character.body)
+         Call .WriteInteger(char_Data.Character.Head)
+         Call .WriteInteger(char_Data.Character.WeaponAnim)
+         Call .WriteInteger(char_Data.Character.ShieldAnim)
+         Call .WriteInteger(char_Data.Character.CascoAnim)
+    End With
+ 
+End Sub
+ 
+Public Sub WriteAccountShow(ByVal UserIndex As Integer)
+ 
+'
+' @ Envia el paquete para mostrar el frm de cuenta.
+ 
+    With UserList(UserIndex).outgoingData
+         
+         Call .WriteByte(ServerPacketID.AccountShow)
+         
+    End With
+ 
+End Sub
+ 
+Public Sub WriteAccountQuestion(ByVal UserIndex As Integer, ByVal acc_Question As String)
+ 
+'
+' @ Envia la pregunta secreta.
+ 
+        With UserList(UserIndex).outgoingData
+         
+         Call .WriteByte(ServerPacketID.AccountQuestion)
+         Call .WriteASCIIString(acc_Question)
+         
+    End With
+ 
+End Sub
+

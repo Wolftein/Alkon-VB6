@@ -1533,6 +1533,8 @@ Public Type User
     secName As String
     ID As Long
     
+    acc_User_Name   As String   'Nombre de la cuenta
+    
     showName As Boolean 'Permite que los GMs oculten su nick con el comando /SHOWNAME
     
     Char As Char 'Define la apariencia

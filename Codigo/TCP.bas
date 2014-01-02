@@ -74,7 +74,7 @@ End Select
 UserList(UserIndex).Char.body = NewBody
 End Sub
 
-Private Function ValidarCabeza(ByVal UserRaza As Byte, ByVal UserGenero As Byte, ByVal Head As Integer) As Boolean
+Public Function ValidarCabeza(ByVal UserRaza As Byte, ByVal UserGenero As Byte, ByVal Head As Integer) As Boolean
 
 Select Case UserGenero
     Case eGenero.Hombre
@@ -214,7 +214,7 @@ ValidateSkills = True
     
 End Function
 
-Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef PassWord As String, ByVal UserRaza As eRaza, ByVal UserSexo As eGenero, ByVal UserClase As eClass, _
+Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, ByVal UserRaza As eRaza, ByVal UserSexo As eGenero, ByVal UserClase As eClass, _
                     ByRef UserEmail As String, ByVal Hogar As eCiudad, ByVal Head As Integer)
 '*************************************************
 'Author: Unknown
@@ -484,14 +484,14 @@ End With
     Call ResetFacciones(UserIndex)
 
 #If USE_DB = 1 Then
-    Call SaveUserDB(UserIndex, True, True, PassWord)
+    Call SaveUserDB(UserIndex, True, True, Password)
 #Else
-    Call WriteVar(CharPath & UCase$(Name) & ".chr", "INIT", "Password", PassWord) 'grabamos el password aqui afuera, para no mantenerlo cargado en memoria
+    Call WriteVar(CharPath & UCase$(Name) & ".chr", "INIT", "Password", Password) 'grabamos el password aqui afuera, para no mantenerlo cargado en memoria
     Call SaveUser(UserIndex, CharPath & UCase$(Name) & ".chr")
 #End If
       
     'Open User
-    Call ConnectUser(UserIndex, Name, PassWord, Name, True)
+    Call ConnectUser(UserIndex, Name, Password, Name, True)
   
 End Sub
 
@@ -683,7 +683,7 @@ Validatechr = UserList(UserIndex).Char.Head <> 0 _
 End Function
 
 Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, _
-    ByRef PassWord As String, ByRef uName As String, ByVal IsNewChar As Boolean) As Boolean
+    ByRef Password As String, ByRef uName As String, ByVal IsNewChar As Boolean) As Boolean
 '***************************************************
 'Autor: Unknown (orginal version)
 'Last Modification: 24/07/2010 (ZaMa)
@@ -765,9 +765,9 @@ With UserList(UserIndex)
         
         '¿Es el passwd valido?
 #If USE_DB = 1 Then
-        If UCase$(PassWord) <> UCase$(PassDB) Then
+        If UCase$(Password) <> UCase$(PassDB) Then
 #Else
-        If UCase$(PassWord) <> UCase$(GetVar(CharPath & UCase$(Name) & ".chr", "INIT", "Password")) Then
+        If UCase$(Password) <> UCase$(GetVar(CharPath & UCase$(Name) & ".chr", "INIT", "Password")) Then
 #End If
             Call WriteErrorMsg(UserIndex, "Password incorrecto.")
             Call FlushBuffer(UserIndex)

@@ -1001,24 +1001,24 @@ On Error GoTo ErrHandler
                             
                             For Counter = 1 To .NumSpells
                                 With .Spells(Counter)
-                                    .index = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellIndex" & Counter)))
+                                    .Index = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellIndex" & Counter)))
     
                                     .WAV = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellWav" & Counter)))
-                                    If .WAV = 0 Then .WAV = Hechizos(.index).WAV
+                                    If .WAV = 0 Then .WAV = Hechizos(.Index).WAV
                                     
                                     .FXgrh = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellFx" & Counter)))
-                                    If .FXgrh = 0 Then .FXgrh = Hechizos(.index).FXgrh
+                                    If .FXgrh = 0 Then .FXgrh = Hechizos(.Index).FXgrh
                                     
                                     .Loops = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellLoops" & Counter)))
-                                    If .Loops = 0 Then .Loops = Hechizos(.index).Loops
+                                    If .Loops = 0 Then .Loops = Hechizos(.Index).Loops
                                     
                                     .interval = CLng(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellInterval" & Counter)))
                                     
                                     .MinHit = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellMinHit" & Counter)))
-                                    If .MinHit = 0 Then .MinHit = Hechizos(.index).MinHp
+                                    If .MinHit = 0 Then .MinHit = Hechizos(.Index).MinHp
                                     
                                     .MaxHit = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellMaxHit" & Counter)))
-                                    If .MaxHit = 0 Then .MaxHit = Hechizos(.index).MaxHp
+                                    If .MaxHit = 0 Then .MaxHit = Hechizos(.Index).MaxHp
                                     
                                     .InvokeNpcIndex = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellInvokeNpc" & Counter)))
                                 End With
@@ -1951,7 +1951,11 @@ Sub LoadSini()
 #If SeguridadAlkon Then
     Encriptacion.StringValidacion = Encriptacion.ArmarStringValidacion
 #End If
-    
+
+#If SeguridadTesteo Then
+    CargarListaPermitidos
+#End If
+
     ' Admins
     Call loadAdministrativeUsers
     
