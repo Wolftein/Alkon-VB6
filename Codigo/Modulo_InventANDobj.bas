@@ -72,6 +72,7 @@ Public Sub NPC_TIRAR_ITEMS(ByRef npc As npc, ByVal IsPretoriano As Boolean)
 '28/11/2009: ZaMa - Implementado drops complejos
 '02/04/2010: ZaMa - Los pretos vuelven a tirar oro.
 '10/04/2011: ZaMa - Logueo los objetos logueables dropeados.
+'07/01/2014: Mithrandir - Dropeo de flechas lanzadas al NPC
 '***************************************************
 On Error Resume Next
 
@@ -142,6 +143,31 @@ On Error Resume Next
             End If
 
         End If
+        
+       'Flecha en NPC
+        For i = 1 To 4
+            If .TengoFlechas(i) > 0 Then
+                'modificar más adelante
+                MiObj.Amount = Porcentaje(RandomNumber(10, 30), .TengoFlechas(i))
+               
+                If MiObj.Amount <> 0 Then
+                    Select Case i
+                        Case 1
+                            MiObj.ObjIndex = NUM_FLECHA 'flecha
+                            Call TirarItemAlPiso(.Pos, MiObj)
+                        Case 2
+                            MiObj.ObjIndex = NUM_FLECHA_UNO 'flecha + 1
+                            Call TirarItemAlPiso(.Pos, MiObj)
+                        Case 3
+                            MiObj.ObjIndex = NUM_FLECHA_DOS 'flecha +2
+                            Call TirarItemAlPiso(.Pos, MiObj)
+                        Case 4
+                            MiObj.ObjIndex = NUM_FLECHA_TRES 'flecha +3
+                            Call TirarItemAlPiso(.Pos, MiObj)
+                    End Select
+                End If
+            End If
+        Next
 
     End With
 

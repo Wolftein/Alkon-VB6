@@ -391,6 +391,12 @@ Private Sub ResetNpcMainInfo(ByVal NpcIndex As Integer)
         .Hostile = 0
         .InvReSpawn = 0
         
+        Dim i As Long
+       
+        For i = 1 To 4
+            .TengoFlechas(i) = 0
+        Next i
+        
         If .MaestroUser > 0 Then Call QuitarMascota(.MaestroUser, NpcIndex)
         If .MaestroNpc > 0 Then Call QuitarMascotaNpc(.MaestroNpc)
         If .Owner > 0 Then Call PerdioNpc(.Owner)

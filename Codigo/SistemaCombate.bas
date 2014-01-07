@@ -420,6 +420,20 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
         Call CalcularDarExp(UserIndex, NpcIndex, daño)
         .Stats.MinHp = .Stats.MinHp - daño
         
+       'Flecha en NPC
+        If ObjData(UserList(UserIndex).Invent.WeaponEqpObjIndex).Municion = 1 Then
+            Select Case UserList(UserIndex).Invent.MunicionEqpObjIndex
+                Case NUM_FLECHA
+                    .TengoFlechas(1) = .TengoFlechas(1) + 1
+                Case NUM_FLECHA_UNO
+                    .TengoFlechas(2) = .TengoFlechas(2) + 1
+                Case NUM_FLECHA_DOS
+                    .TengoFlechas(3) = .TengoFlechas(3) + 1
+                Case NUM_FLECHA_TRES
+                    .TengoFlechas(4) = .TengoFlechas(4) + 1
+            End Select
+        End If
+        
         If .Stats.MinHp > 0 Then
             'Trata de apuñalar por la espalda al enemigo
             If PuedeApuñalar(UserIndex) Then

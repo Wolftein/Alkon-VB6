@@ -419,6 +419,11 @@ Public Const ObjArboles As Integer = 4
 Public Const RED_PESCA As Integer = 543
 Public Const CAÑA_PESCA As Integer = 138
 
+Public Const NUM_FLECHA As Integer = 480
+Public Const NUM_FLECHA_UNO As Integer = 551
+Public Const NUM_FLECHA_DOS As Integer = 552
+Public Const NUM_FLECHA_TRES As Integer = 553
+
 Public Enum eNPCType
     Comun = 0
     Revividor = 1
@@ -1747,6 +1752,9 @@ Public Type npc
     
     GiveGLD As Long
     Drop(1 To MAX_NPC_DROPS) As tDrops
+    
+    'Flecha en NPC
+    TengoFlechas(1 To 4) As Integer
     
     Stats As NPCStats
     flags As NPCFlags
