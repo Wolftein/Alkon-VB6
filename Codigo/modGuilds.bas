@@ -220,7 +220,7 @@ Public Sub LoadGuildsDB()
     Sql = _
         "SELECT " & _
             "ID_GUILD, " & _
-            "INDEX, " & _
+            "CODEX_INDEX, " & _
             "CODEX " & _
         "FROM " & _
             "GUILD_CODEX " & _

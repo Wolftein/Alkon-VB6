@@ -101,7 +101,7 @@ Public Sub SaveGuildCodexDB(ByVal GuildID As Long, ByVal CodexIndex As Integer, 
             "UPDATE GUILD_CODEX SET " & _
                 "CODEX ='" & Left$(sCodex, 30) & "', " & _
             "WHERE ID_GUILD = '" & CStr(GuildID) & "' " & _
-                "AND INDEX = '" & CStr(CodexIndex) & "' "
+                "AND CODEX_INDEX = '" & CStr(CodexIndex) & "' "
     End If
     
     Call ExecuteSql(Sql)
@@ -348,7 +348,7 @@ Public Function GetMaxGuilID() As Long
     Dim Sql As String
     Sql = _
         "SELECT " & _
-            "MAX(GUILD_ID) " & _
+            "MAX(ID_GUILD) " & _
         "FROM " & _
             "GUILD_INFO "
             

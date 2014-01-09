@@ -239,7 +239,7 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             Dim sGuildRejectDetail As String
             
             ' Sends message and update
-            If Not IsNull(Rs.Fields("GUILD_INDEX")) Then
+            If Val(Rs.Fields("GUILD_INDEX")) <> 0 Then
                 Call WriteShowMessageBox(UserIndex, "Tu solicitud de ingreso al clan ha sido rechazada. El clan te explica que: " & CStr(Rs.Fields("GUILD_REJECT_DETAIL")))
                 Call UpdateCharInfo("GUILD_REJECT_DETAIL", .Name, "")
             End If
@@ -322,8 +322,8 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
                 .MaxMAN = CInt(Rs.Fields("MANA_MAX"))
                 .MinMAN = CInt(Rs.Fields("MANA_MIN"))
                 
-                .MaxHIT = CInt(Rs.Fields("HIT_MAX"))
-                .MinHIT = CInt(Rs.Fields("HIT_MIN"))
+                .MaxHit = CInt(Rs.Fields("HIT_MAX"))
+                .MinHit = CInt(Rs.Fields("HIT_MIN"))
                 
                 .MaxAGU = CByte(Rs.Fields("AGUA_MAX"))
                 .MinAGU = CByte(Rs.Fields("AGUA_MIN"))
@@ -552,13 +552,13 @@ Public Sub LoadUserMessagesDB(ByVal UserIndex As Integer, ByVal UserID As Long)
     Dim Sql As String
     Sql = _
         "SELECT " & _
-            "INDEX, " & _
+            "MSG_INDEX, " & _
             "MESSAGE, " & _
             "UNREAD " & _
         "FROM " & _
             "USER_MESSAGES " & _
         "WHERE ID_USER = '" & CStr(UserID) & "' " & _
-        "ORDER BY INDEX "
+        "ORDER BY MSG_INDEX "
     
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
@@ -568,7 +568,7 @@ Public Sub LoadUserMessagesDB(ByVal UserIndex As Integer, ByVal UserID As Long)
     With UserList(UserIndex)
         While Not Rs.EOF
             
-            .UltimoMensaje = CByte(Rs.Fields("INDEX"))
+            .UltimoMensaje = CByte(Rs.Fields("MSG_INDEX"))
             With .Mensajes(.UltimoMensaje)
                 .Contenido = CStr(Rs.Fields("MESSAGE"))
                 .Contenido = (CByte(Rs.Fields("UNREAD")) = 1)

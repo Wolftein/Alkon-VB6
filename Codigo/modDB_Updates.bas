@@ -387,9 +387,9 @@ Private Sub CreateInitialTables()
     Sql = _
         "CREATE TABLE USER_MESSAGES (" & _
             "ID_USER INT(10), " & _
-            "INDEX TINYINT, " & _
+            "MSG_INDEX SMALLINT, " & _
             "MESSAGE VARCHAR(100), " & _
-            "UNREAD TINYINT " & _
+            "UNREAD SMALLINT " & _
         ")" & _
         "ENGINE=InnoDB "
         
@@ -424,7 +424,7 @@ Private Sub CreateInitialTables()
     Sql = _
         "CREATE TABLE GUILD_CODEX (" & _
             "ID_GUILD INT(10), " & _
-            "INDEX TINYINT, " & _
+            "CODEX_INDEX TINYINT, " & _
             "CODEX VARCHAR(30) " & _
         ")" & _
         "ENGINE=InnoDB "
@@ -436,7 +436,7 @@ Private Sub CreateInitialTables()
         "CREATE TABLE GUILD_MEMBER (" & _
             "ID_MEMBER INT(10) AUTO_INCREMENT, " & _
             "ID_GUILD INT(10), " & _
-            "ID_USER INT(10) " & _
+            "ID_USER INT(10), PRIMARY KEY(ID_MEMBER, ID_GUILD) " & _
         ")" & _
         "ENGINE=InnoDB "
         
@@ -448,7 +448,7 @@ Private Sub CreateInitialTables()
             "ID_REQUEST INT(10) AUTO_INCREMENT, " & _
             "ID_GUILD INT(10), " & _
             "ID_USER INT(10), " & _
-            "REQUEST_DETAIL VARCHAR(100) " & _
+            "REQUEST_DETAIL VARCHAR(100), PRIMARY KEY(ID_REQUEST, ID_GUILD)  " & _
         ")" & _
         "ENGINE=InnoDB "
         
@@ -517,7 +517,7 @@ Private Sub CreateInitialTables()
     
      ' TABLE: USER_BAN_DETAIL
     Sql = _
-        "CREATE TABLE STATICTICS (" & _
+        "CREATE TABLE USER_BAN_DETAIL (" & _
             "ID_BAN INT(10) AUTO_INCREMENT, " & _
             "EVENT_DATE DATE, " & _
             "EVENT_TIME VARCHAR(20), " & _

@@ -35,7 +35,7 @@ Public Sub UpdateDBCode(ByRef Descrip As String, ByVal NumUpdate As Integer)
 End Sub
 
 Public Sub SaveUserDB(ByVal UserIndex As Integer, ByVal SaveTimeOnline As Boolean, _
-    ByVal NewChar As Boolean, ByRef PassWord As String)
+    ByVal NewChar As Boolean, ByRef Password As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 09/06/2012
@@ -58,7 +58,7 @@ On Error GoTo ErrHandler
         If .flags.Mimetizado <> 0 Then Call EndMimic(UserIndex, False, False)
         
         ' Info
-        Call SaveUserInfoDB(UserIndex, NewChar, SaveTimeOnline, PassWord)
+        Call SaveUserInfoDB(UserIndex, NewChar, SaveTimeOnline, Password)
         ' Flags
         Call SaveUserFlagsDB(UserIndex, .ID, NewChar)
         ' Stats
@@ -527,7 +527,7 @@ Private Sub SaveUserReputationDB(ByVal UserIndex As Integer, ByVal ID As Long, B
 End Sub
 
 Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean, _
-    ByVal SaveTimeOnline As Boolean, ByRef PassWord As String)
+    ByVal SaveTimeOnline As Boolean, ByRef Password As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 09/06/2012
@@ -554,7 +554,7 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     "0','" & _
                     .Name & "','" & _
                     .email & "','" & _
-                    PassWord & "','" & _
+                    Password & "','" & _
                     CStr(.Genero) & "','" & _
                     CStr(.raza) & "','" & _
                     CStr(.clase) & "','" & _
@@ -751,7 +751,7 @@ Public Sub DeleteUserPrivateMsjDB(ByVal UserID As Long, ByVal MpIndex As Byte)
     
     If MpIndex <> 0 Then
         Sql = Sql & _
-            "AND INDEX = '" & CStr(MpIndex) & "' "
+            "AND MSG_INDEX = '" & CStr(MpIndex) & "' "
     End If
     
     Call ExecuteSql(Sql)
@@ -762,9 +762,9 @@ Public Sub DeleteUserPrivateMsjDB(ByVal UserID As Long, ByVal MpIndex As Byte)
             "UPDATE " & _
                 "USER_MESSAGES " & _
             "SET " & _
-                "INDEX = INDEX - 1 " & _
+                "MSG_INDEX = MSG_INDEX - 1 " & _
             "WHERE ID_USER = '" & CStr(UserID) & "' " & _
-                "AND INDEX > '" & CStr(MpIndex) & "' "
+                "AND MSG_INDEX > '" & CStr(MpIndex) & "' "
                 
         Call ExecuteSql(Sql)
     End If
@@ -827,7 +827,7 @@ ErrHandler:
 End Sub
 
 Public Function GetCharInfo(ByRef UserName As String, ByRef UserID As Long, _
-    ByRef PassWord As String, ByRef Banned As Boolean) As Boolean
+    ByRef Password As String, ByRef Banned As Boolean) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 29/08/2012
@@ -850,7 +850,7 @@ Public Function GetCharInfo(ByRef UserName As String, ByRef UserID As Long, _
     With Rs
         If Not .EOF Then
             UserID = CLng(.Fields("ID_USER"))
-            PassWord = CStr(.Fields("PASSWORD"))
+            Password = CStr(.Fields("PASSWORD"))
             Banned = (CByte(.Fields("BANNED")) = 1)
             
             GetCharInfo = True
@@ -1269,7 +1269,7 @@ Public Sub SendUserMessagesDB(ByVal UserIndex As Integer, ByVal UserID As Long, 
     Sql = _
         "SELECT " & _
             "MESSAGE, " & _
-            "INDEX, " & _
+            "MSG_INDEX, " & _
             "UNREAD " & _
         "FROM " & _
             "USER_MESSAGES " & _
