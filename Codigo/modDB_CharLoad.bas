@@ -239,8 +239,10 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             Dim sGuildRejectDetail As String
             
             ' Sends message and update
-            If Val(Rs.Fields("GUILD_INDEX")) <> 0 Then
-                Call WriteShowMessageBox(UserIndex, "Tu solicitud de ingreso al clan ha sido rechazada. El clan te explica que: " & CStr(Rs.Fields("GUILD_REJECT_DETAIL")))
+            Dim reason As String
+            reason = CStr(Rs.Fields("GUILD_REJECT_DETAIL"))
+            If Val(Rs.Fields("GUILD_INDEX")) <> 0 And Len(reason) > 0 Then
+                Call WriteShowMessageBox(UserIndex, "Tu solicitud de ingreso al clan ha sido rechazada. El clan te explica que: " & reason)
                 Call UpdateCharInfo("GUILD_REJECT_DETAIL", .Name, "")
             End If
             
