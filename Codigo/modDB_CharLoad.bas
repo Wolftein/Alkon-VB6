@@ -316,8 +316,8 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
                 .MaxHp = CInt(Rs.Fields("HP_MAX"))
                 .MinHp = CInt(Rs.Fields("HP_MIN"))
                 
-                .MinSta = CInt(Rs.Fields("STAMINA_MAX"))
-                .MaxSta = CInt(Rs.Fields("STAMINA_MIN"))
+                .MaxSta = CInt(Rs.Fields("STAMINA_MAX"))
+                .MinSta = CInt(Rs.Fields("STAMINA_MIN"))
                 
                 .MaxMAN = CInt(Rs.Fields("MANA_MAX"))
                 .MinMAN = CInt(Rs.Fields("MANA_MIN"))

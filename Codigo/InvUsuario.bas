@@ -1957,7 +1957,13 @@ Sub TirarTodosLosItemsNoNewbies(ByVal UserIndex As Integer)
     
     With UserList(UserIndex)
         If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
+            
+        Dim Cantidad As Long
+        Cantidad = .Stats.GLD - CLng(.Stats.ELV) * 10000
         
+        If Cantidad > 0 Then _
+            Call TirarOro(Cantidad, UserIndex)
+            
         For i = 1 To UserList(UserIndex).CurrentInventorySlots
             ItemIndex = .Invent.Object(i).ObjIndex
             If ItemIndex > 0 Then

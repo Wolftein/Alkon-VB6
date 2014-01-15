@@ -1049,7 +1049,7 @@ Public Sub SendGuildLeaderInfo(ByVal UserIndex As Integer)
         GuildIndex = .GuildIndex
         
         ' If has no guild
-        If ValidGuild(GuildIndex) Then
+        If Not ValidGuild(GuildIndex) Then
             'Send the guild list instead
             Call WriteGuildList(UserIndex)
             Exit Sub

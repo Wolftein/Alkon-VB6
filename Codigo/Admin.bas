@@ -277,7 +277,11 @@ Public Function PersonajeExiste(ByVal Name As String) As Boolean
 '
 '***************************************************
 
+#If USE_DB = 1 Then
+    PersonajeExiste = GetUserID(Name) <> 0
+#Else
     PersonajeExiste = FileExist(CharPath & UCase$(Name) & ".chr", vbNormal)
+#End If
 
 End Function
 

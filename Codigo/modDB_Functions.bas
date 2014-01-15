@@ -422,7 +422,7 @@ Private Sub SaveUserSkillsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal
         ' Store actual
         Dim Skill As Long
         For Skill = 1 To NUMSKILLS
-            If (.UserSkills(Skill) <> 0) Or (.ExpSkills(Skill) <> 0) Then
+            If (.UserSkills(Skill) <> 0) Or (.ExpSkills(Skill) <> 0) Or (.EluSkills(Skill) <> 0) Then
                 Sql = _
                     "INSERT INTO USER_SKILLS VALUES ('" & _
                         CStr(ID) & "','" & _
@@ -793,7 +793,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogErrorDB(Err.Description)
+    Call LogErrorDB(Err.Description, Sql)
 End Sub
 
 Public Sub SaveUserConnectEventDB(ByRef UserName As String, ByVal UserIndex As Integer, ByRef sEvent As String, _
@@ -823,7 +823,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogErrorDB(Err.Description)
+    Call LogErrorDB(Err.Description, Sql)
 End Sub
 
 Public Function GetCharInfo(ByRef UserName As String, ByRef UserID As Long, _
@@ -1309,7 +1309,7 @@ Public Sub SendUserMessagesDB(ByVal UserIndex As Integer, ByVal UserID As Long, 
     End With
 End Sub
 
-Public Sub AddUserPrivateMsjDB(ByVal UserID As Long, ByRef Message As String)
+Public Sub AddUserPrivateMsjDB(ByVal UserID As Long, ByRef message As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 13/09/2012
@@ -1346,7 +1346,7 @@ Public Sub AddUserPrivateMsjDB(ByVal UserID As Long, ByRef Message As String)
         "INSERT INTO USER_MESSAGES VALUES ('" & _
             CStr(UserID) & "','" & _
             CStr(MpIndex) & "','" & _
-            Left$(Message, 100) & "','" & _
+            Left$(message, 100) & "','" & _
             "1' " & _
         ")"
         
@@ -1368,7 +1368,7 @@ On Error GoTo ErrHandler
         "INSERT INTO ERRORES VALUES ('" & _
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "', " & _
+            CStr(Time) & "', '" & _
             sError & "' " & _
         ")"
     
@@ -1377,7 +1377,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogErrorDB(Err.Description)
+    Call LogErrorDB(Err.Description, Sql)
 End Sub
 
 Public Sub SaveStatictisDB(ByVal UserID As Long, ByRef sDescrip As String)
@@ -1394,8 +1394,8 @@ On Error GoTo ErrHandler
         "INSERT INTO STATICTICS VALUES ('" & _
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "', " & _
-            CStr(UserID) & "', " & _
+            CStr(Time) & "','" & _
+            CStr(UserID) & "','" & _
             sDescrip & "' " & _
         ")"
     
@@ -1404,7 +1404,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogErrorDB(Err.Description)
+    Call LogErrorDB(Err.Description, Sql)
 End Sub
 
 Public Sub UpdateCharGuildRequest(ByRef sUserName As String, ByRef sRejectDetail As String)
@@ -1436,12 +1436,12 @@ On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
-        "INSERT INTO STATICTICS VALUES ('" & _
+        "INSERT INTO USER_BAN_DETAIL VALUES ('" & _
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "', " & _
-            CStr(UserID) & "', " & _
-            Left$(sBanedBy, 30) & "' " & _
+            CStr(Time) & "','" & _
+            CStr(UserID) & "','" & _
+            Left$(sBanedBy, 30) & "','" & _
             Left$(sDetail, 50) & "' " & _
         ")"
     
@@ -1450,6 +1450,329 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogErrorDB(Err.Description)
+    Call LogErrorDB(Err.Description, Sql)
 End Sub
+
+Public Sub SendUserIps(ByVal UserIndex As Integer, ByVal UserID As Long, ByRef UserName As String)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 14/01/2014
+'Last Modification: -
+'Sends user top 5 ips
+'***************************************************
+
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "CONN_DATE, " & _
+            "CONN_TIME, " & _
+            "IP " & _
+        "FROM " & _
+            "USER_CONECTIONS " & _
+        "WHERE " & _
+            "USER_INDEX = '" & CStr(UserID) & "' " & _
+            "AND IP <> '' " & _
+        "ORDER BY " & _
+            "CONN_DATE DESC " & _
+        "LIMIT 5 "
+        
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    Dim iCounter As Integer
+    
+    Dim sLista As String
+    sLista = "Las ultimas IPs con las que " & UserName & " se conectó son:"
+    With Rs
+        While Not .EOF
+            
+            iCounter = iCounter + 1
+
+            sLista = sLista & vbCrLf & _
+                iCounter & " - " & CStr(Rs.Fields("IP")) & " - " & _
+                    CStr(Rs.Fields("CONN_DATE")) & " " & _
+                    CStr(Rs.Fields("CONN_TIME"))
+            
+            .MoveNext
+        Wend
+    End With
+    
+    If iCounter = 0 Then
+        sLista = sLista & vbCrLf & _
+            "Sin Lista.."
+    End If
+    
+    Call WriteConsoleMsg(UserIndex, sLista, FontTypeNames.FONTTYPE_INFO)
+    
+End Sub
+
+Public Sub SendUserStatsDB(ByVal UserIndex As Integer, ByRef UserName As String)
+'***************************************************
+'Author: Zama
+'Last Modification: 15/10/2014
+'
+'***************************************************
+    
+    Dim UserID As Long
+    UserID = GetUserID(UserName)
+    
+    If UserID = 0 Then
+        Call WriteConsoleMsg(UserIndex, "Pj Inexistente", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "USER_STATS.NIVEL," & _
+            "USER_STATS.EXP," & _
+            "USER_STATS.EXP_NEXT," & _
+            "USER_STATS.HP_MAX," & _
+            "USER_STATS.HP_MIN," & _
+            "USER_STATS.STAMINA_MAX," & _
+            "USER_STATS.STAMINA_MIN," & _
+            "USER_STATS.MANA_MAX," & _
+            "USER_STATS.MANA_MIN," & _
+            "USER_STATS.HIT_MAX," & _
+            "USER_STATS.HIT_MIN,"
+                
+   Sql = Sql & _
+            "USER_STATS.ORO," & _
+            "USER_ATTRIBUTES.STRENGHT, " & _
+            "USER_ATTRIBUTES.DEXERITY, " & _
+            "USER_ATTRIBUTES.INTELLIGENCE, " & _
+            "USER_ATTRIBUTES.CHARISM, " & _
+            "USER_ATTRIBUTES.HEALTH, " & _
+            "USER_INFO.UP_TIME " & _
+        "FROM " & _
+            "USER_STATS, " & _
+            "USER_INFO, " & _
+            "USER_ATTRIBUTES " & _
+        "WHERE " & _
+            "USER_INFO.ID_USER = '" & CStr(UserID) & "' " & _
+            "AND USER_STATS.ID_USER = USER_INFO.ID_USER " & _
+            "AND USER_ATTRIBUTES.ID_USER = USER_INFO.ID_USER "
+        
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    Call WriteConsoleMsg(UserIndex, "Estadísticas de: " & UserName, FontTypeNames.FONTTYPE_INFO)
+    
+    If Not Rs.EOF Then
+        Call WriteConsoleMsg(UserIndex, "Nivel: " & CStr(Rs.Fields("NIVEL")) & _
+            "  EXP: " & CStr(Rs.Fields("EXP")) & _
+            "/" & CStr(Rs.Fields("EXP_NEXT")), FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Energía: " & CStr(Rs.Fields("STAMINA_MIN")) & _
+            "/" & CStr(Rs.Fields("STAMINA_MAX")), FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Salud: " & CStr(Rs.Fields("HP_MIN")) & _
+            "/" & CStr(Rs.Fields("HP_MAX")) & _
+            "  Maná: " & CStr(Rs.Fields("MANA_MIN")) & _
+            "/" & CStr(Rs.Fields("MANA_MAX")), FontTypeNames.FONTTYPE_INFO)
+        
+        Call WriteConsoleMsg(UserIndex, "Menor Golpe/Mayor Golpe: " & _
+            CStr(Rs.Fields("HIT_MIN")) & _
+            "/" & CStr(Rs.Fields("HIT_MAX")), FontTypeNames.FONTTYPE_INFO)
+        
+        Call WriteConsoleMsg(UserIndex, "Oro: " & CStr(Rs.Fields("ORO")), FontTypeNames.FONTTYPE_INFO)
+        
+#If ConUpTime Then
+        Dim TempSecs As Long
+        Dim TempStr As String
+        TempSecs = Val(Rs.Fields("UP_TIME"))
+        TempStr = (TempSecs \ 86400) & " Días, " & ((TempSecs Mod 86400) \ 3600) & " Horas, " & ((TempSecs Mod 86400) Mod 3600) \ 60 & " Minutos, " & (((TempSecs Mod 86400) Mod 3600) Mod 60) & " Segundos."
+        Call WriteConsoleMsg(UserIndex, "Tiempo Logeado: " & TempStr, FontTypeNames.FONTTYPE_INFO)
+#End If
+        
+        Call WriteConsoleMsg(UserIndex, "Dados: " & _
+            CStr(Rs.Fields("STRENGHT")) & ", " & _
+            CStr(Rs.Fields("DEXERITY")) & ", " & _
+            CStr(Rs.Fields("INTELLIGENCE")) & ", " & _
+            CStr(Rs.Fields("CHARISM")) & ", " & _
+            CStr(Rs.Fields("HEALTH")), FontTypeNames.FONTTYPE_INFO)
+    End If
+End Sub
+
+Public Sub SendUserSkillsDB(ByVal UserIndex As Integer, ByRef UserName As String)
+'***************************************************
+'Author: Zama
+'Last Modification: 15/10/2014
+'
+'***************************************************
+    
+    Dim UserID As Long
+    UserID = GetUserID(UserName)
+    
+    If UserID = 0 Then
+        Call WriteConsoleMsg(UserIndex, "Pj Inexistente", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "SKILL, " & _
+            "AMOUNT " & _
+        "FROM " & _
+            "USER_SKILLS " & _
+        "WHERE " & _
+            "ID_USER = '" & CStr(UserID) & "' " & _
+        "ORDER BY " & _
+            "SKILL ASC "
+        
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    Dim sMensaje As String
+    While Not Rs.EOF
+        
+        sMensaje = sMensaje & _
+            "CHAR>" & SkillsNames(CInt(Rs.Fields("SKILL"))) & " = " & _
+                CStr(Rs.Fields("AMOUNT")) & vbCrLf
+        Rs.MoveNext
+    Wend
+    
+    ' Libres
+    Sql = _
+        "SELECT " & _
+            "SKILLS " & _
+        "FROM " & _
+            "USER_STATS " & _
+        "WHERE " & _
+            "ID_USER = '" & CStr(UserID) & "' "
+        
+    Set Rs = ExecuteSql(Sql)
+    If Not Rs.EOF Then
+        sMensaje = sMensaje & _
+            "CHAR> Libres: " & CStr(Rs.Fields("SKILLS"))
+    End If
+    
+    Call WriteConsoleMsg(UserIndex, sMensaje, FontTypeNames.FONTTYPE_INFO)
+    
+End Sub
+
+Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As String)
+'***************************************************
+'Author: Zama
+'Last Modification: 15/10/2014
+'Shows the users Stats when the user is offline.
+'***************************************************
+    
+    Dim UserID As Long
+    UserID = GetUserID(UserName)
+    
+    If UserID = 0 Then
+        Call WriteConsoleMsg(UserIndex, "El usuario no existe: " & UserName, FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "USER_STATS.USERS_KILLED, " & _
+            "USER_STATS.NPCS_KILLED, " & _
+            "USER_FACTION.CITY_KILLED, " & _
+            "USER_FACTION.CRI_KILLED, " & _
+            "USER_FACTION.ARMY, " & _
+            "USER_FACTION.CHAOS, " & _
+            "USER_FACTION.CHAOS_EXP_GIVEN, " & _
+            "USER_FACTION.ARMY_EXP_GIVEN, " & _
+            "USER_FACTION.NUM_SIGNS, " & _
+            "USER_FACTION.SIGNING_LEVEL, " & _
+            "USER_FACTION.SIGNING_DATE, " & _
+            "USER_FACTION.SIGNING_KILLED, " & _
+            "USER_REPUTATION.ASSASIN, " & _
+            "USER_REPUTATION.BANDIT, " & _
+            "USER_REPUTATION.NOBLE, " & _
+            "USER_INFO.GUILD_INDEX, " & _
+            "USER_INFO.PUNISHMENT, " & _
+            "USER_INFO.CLASS, " & _
+            "USER_INFO.BANNED, " & _
+            "USER_BAN_DETAIL.BANED_BY, " & _
+            "USER_BAN_DETAIL.DETAIL "
+
+    Sql = Sql & _
+        "FROM " & _
+            "USER_STATS, " & _
+            "USER_FACTION, " & _
+            "USER_REPUTATION, " & _
+            "USER_FLAGS, " & _
+            "USER_INFO " & _
+        "LEFT JOIN " & _
+            "USER_BAN_DETAIL " & _
+        "ON " & _
+            "(USER_BAN_DETAIL.ID_USER = USER_INFO.ID_USER) " & _
+        "WHERE " & _
+            "USER_INFO.ID_USER = '" & CStr(UserID) & "' " & _
+            "AND USER_STATS.ID_USER = USER_INFO.ID_USER " & _
+            "AND USER_FACTION.ID_USER = USER_INFO.ID_USER " & _
+            "AND USER_REPUTATION.ID_USER = USER_INFO.ID_USER " & _
+            "AND USER_FLAGS.ID_USER = USER_INFO.ID_USER "
+        
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+        
+    With Rs
+        If Not .EOF Then
+            
+            Call WriteConsoleMsg(UserIndex, "Usuario: " & UserName, FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Ciudadanos matados: " & Val(.Fields("CITY_KILLED")) & _
+                " CriminalesMatados: " & Val(.Fields("CRI_KILLED")) & _
+                " usuarios matados: " & Val(.Fields("USERS_KILLED")), FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "NPCs muertos: " & Val(.Fields("NPCS_KILLED")), FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Clase: " & ListaClases(Val(.Fields("CLASS"))), FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Pena: " & Val(.Fields("PUNISHMENT")), FontTypeNames.FONTTYPE_INFO)
+            
+            Dim sFechaIngreso As String
+            sFechaIngreso = CStr(.Fields("SIGNING_DATE"))
+            
+            Dim sNivelIngreso As String
+            sNivelIngreso = CStr(Val(.Fields("SIGNING_LEVEL")))
+            
+            Dim sReenlistadas As String
+            sReenlistadas = CStr(Val(.Fields("NUM_SIGNS")))
+            
+            If Val(.Fields("ARMY")) = 1 Then
+                Call WriteConsoleMsg(UserIndex, "Ejército real desde: " & sFechaIngreso, FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Ingresó en nivel: " & sNivelIngreso & " con " & _
+                    CStr(Val(.Fields("SIGNING_KILLED"))) & " ciudadanos matados.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Veces que ingresó: " & sReenlistadas, FontTypeNames.FONTTYPE_INFO)
+            
+            ElseIf Val(.Fields("CHAOS")) = 1 Then
+                Call WriteConsoleMsg(UserIndex, "Legión oscura desde: " & sFechaIngreso, FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Ingresó en nivel: " & sNivelIngreso, FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Veces que ingresó: " & sReenlistadas, FontTypeNames.FONTTYPE_INFO)
+            
+            ElseIf Val(.Fields("ARMY_EXP_GIVEN")) = 1 Then
+                Call WriteConsoleMsg(UserIndex, "Fue ejército real", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Veces que ingresó: " & sReenlistadas, FontTypeNames.FONTTYPE_INFO)
+            
+            ElseIf Val(.Fields("CHAOS_EXP_GIVEN")) = 1 Then
+                Call WriteConsoleMsg(UserIndex, "Fue legión oscura", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Veces que ingresó: " & sReenlistadas, FontTypeNames.FONTTYPE_INFO)
+            End If
+        
+            
+            Call WriteConsoleMsg(UserIndex, "Asesino: " & Val(.Fields("ASSASIN")), FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Noble: " & Val(.Fields("NOBLE")), FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Bandido: " & Val(.Fields("BANDIT")), FontTypeNames.FONTTYPE_INFO)
+            
+            Dim GuildID As Long
+            GuildID = Val(.Fields("GUILD_INDEX"))
+            If GuildID <> 0 Then
+                Call WriteConsoleMsg(UserIndex, "Clan: " & modGuilds.GuildSpecialName(GuildID), FontTypeNames.FONTTYPE_INFO)
+            End If
+            
+            Dim Ban As Byte
+            Ban = Val(.Fields("BANNED"))
+            Call WriteConsoleMsg(UserIndex, "Ban: " & Ban, FontTypeNames.FONTTYPE_INFO)
+            
+            If Ban = 1 Then
+                Call WriteConsoleMsg(UserIndex, "Ban por: " & CStr(.Fields("BANED_BY")) & _
+                    " Motivo: " & CStr(.Fields("DETAIL")), FontTypeNames.FONTTYPE_INFO)
+            End If
+        End If
+    End With
+End Sub
+
+
 

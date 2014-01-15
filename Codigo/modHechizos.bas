@@ -963,11 +963,13 @@ With UserList(UserIndex)
                     Else
                         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
                     End If
-                ElseIf (ObjData(.flags.TargetObj).OBJType = otArboles) Or (ObjData(.flags.TargetObj).OBJType = otArbolElfico) Then
-                    If Abs(Y - .Pos.Y) <= RANGO_VISION_Y Then
-                        Call HandleHechizoObj(UserIndex, SpellIndex)
-                    Else
-                        Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
+                ElseIf .flags.TargetObj > 0 Then
+                    If (ObjData(.flags.TargetObj).OBJType = otArboles) Or (ObjData(.flags.TargetObj).OBJType = otArbolElfico) Then
+                        If Abs(Y - .Pos.Y) <= RANGO_VISION_Y Then
+                            Call HandleHechizoObj(UserIndex, SpellIndex)
+                        Else
+                            Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
+                        End If
                     End If
                 Else
                     Call WriteConsoleMsg(UserIndex, "Target inválido.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)

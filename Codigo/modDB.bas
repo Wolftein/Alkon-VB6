@@ -27,14 +27,14 @@ Public Function ConnectDB() As Boolean
 'Connects to DB
 '***************************************************
 On Error GoTo ErrHandler
-
+    
     Dim ConectionString As String
     ConectionString = _
-        "Driver={MySQL ODBC 5.1 Driver};" & _
-        "Server=127.0.0.1;" & _
-        "Database=server;" & _
-        "UID=root;" & _
-        "Password=serverao;"
+        "Driver={" & GetVar(IniPath & "Server.ini", "DATABASE", "Driver") & "};" & _
+        "Server=" & GetVar(IniPath & "Server.ini", "DATABASE", "Server") & ";" & _
+        "Database=" & GetVar(IniPath & "Server.ini", "DATABASE", "Database") & ";" & _
+        "UID=" & GetVar(IniPath & "Server.ini", "DATABASE", "UID") & ";" & _
+        "Password=" & GetVar(IniPath & "Server.ini", "DATABASE", "Password") & ";"
         
     Set Conn = New ADODB.Connection
     Conn.Open ConectionString

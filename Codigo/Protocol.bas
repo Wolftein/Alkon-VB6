@@ -838,6 +838,7 @@ On Error Resume Next
         
         Case ClientPacketID.moveItem
             Call HandleMoveItem(UserIndex)
+            
         Case ClientPacketID.Quest                   '/QUEST
             Call HandleQuest(UserIndex)
             
@@ -1553,7 +1554,7 @@ On Error GoTo ErrHandler
 
     Dim UserName As String
     Dim uName As String
-    Dim PassWord As String
+    Dim Password As String
     Dim version As String
     
     UserName = buffer.ReadASCIIString()
@@ -1566,9 +1567,9 @@ On Error GoTo ErrHandler
     End If
     
 #If SeguridadAlkon Then
-    PassWord = buffer.ReadASCIIStringFixed(32)
+    Password = buffer.ReadASCIIStringFixed(32)
 #Else
-    PassWord = buffer.ReadASCIIString()
+    Password = buffer.ReadASCIIString()
 #End If
     
     'Convert version number to string
@@ -1605,7 +1606,7 @@ On Error GoTo ErrHandler
         If Not VersionOK(version) Then
             Call WriteErrorMsg(UserIndex, "Esta versión del juego es obsoleta, la versión correcta es la " & ULTIMAVERSION & ". La misma se encuentra disponible en www.argentumonline.com.ar")
         Else
-            bConFailed = Not ConnectUser(UserIndex, UserName, PassWord, uName, False)
+            bConFailed = Not ConnectUser(UserIndex, UserName, Password, uName, False)
         End If
 #If SeguridadAlkon Or SeguridadTesteo Then
     End If
@@ -1688,7 +1689,7 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
 
     Dim UserName As String
-    Dim PassWord As String
+    Dim Password As String
     Dim version As String
     Dim race As eRaza
     Dim gender As eGenero
@@ -1728,9 +1729,9 @@ On Error GoTo ErrHandler
     UserName = buffer.ReadASCIIString()
     
 #If SeguridadAlkon Then
-    PassWord = buffer.ReadASCIIStringFixed(32)
+    Password = buffer.ReadASCIIStringFixed(32)
 #Else
-    PassWord = buffer.ReadASCIIString()
+    Password = buffer.ReadASCIIString()
 #End If
     
     'Convert version number to string
@@ -1762,7 +1763,7 @@ On Error GoTo ErrHandler
         If Not VersionOK(version) Then
             Call WriteErrorMsg(UserIndex, "Esta versión del juego es obsoleta, la versión correcta es la " & ULTIMAVERSION & ". La misma se encuentra disponible en www.argentumonline.com.ar")
         Else
-            Call ConnectNewUser(UserIndex, UserName, PassWord, race, gender, Class, mail, homeland, Head)
+            Call ConnectNewUser(UserIndex, UserName, Password, race, gender, Class, mail, homeland, Head)
         End If
 #If SeguridadAlkon Or SeguridadTesteo Then
     End If
@@ -7917,18 +7918,18 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call buffer.ReadByte
         
-        Dim Message As String
+        Dim message As String
         
-        Message = buffer.ReadASCIIString()
+        message = buffer.ReadASCIIString()
         
         If Not .flags.Privilegios And PlayerType.User Then
-            Call LogGM(.Name, "Mensaje a Gms:" & Message)
+            Call LogGM(.Name, "Mensaje a Gms:" & message)
         
-            If LenB(Message) <> 0 Then
+            If LenB(message) <> 0 Then
                 'Analize chat...
-                Call Statistics.ParseChat(Message)
+                Call Statistics.ParseChat(message)
             
-                Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & "> " & Message, FontTypeNames.FONTTYPE_GMMSG))
+                Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & "> " & message, FontTypeNames.FONTTYPE_GMMSG))
             End If
         End If
         
@@ -9789,7 +9790,12 @@ On Error GoTo ErrHandler
                 'don't allow to retrieve administrator's info
                 If Not (EsDios(TargetName) Or EsAdmin(TargetName)) Then
                     Call WriteConsoleMsg(UserIndex, "Usuario offline, buscando en charfile.", FontTypeNames.FONTTYPE_INFO)
+                    
+#If USE_DB <> 0 Then
+                    Call SendUserStatsDB(UserIndex, TargetName)
+#Else
                     Call SendUserStatsTxtOFF(UserIndex, TargetName)
+#End If
                 End If
             Else
                 'don't allow to retrieve administrator's info
@@ -9860,8 +9866,12 @@ On Error GoTo ErrHandler
             If tUser <= 0 Then
                 If UserIsAdmin Or Not OtherUserIsAdmin Then
                     Call WriteConsoleMsg(UserIndex, "Usuario offline. Leyendo charfile... ", FontTypeNames.FONTTYPE_INFO)
-                    
+
+#If USE_DB <> 0 Then
+                    Call SendUserMiniStatsDB(UserIndex, UserName)
+#Else
                     Call SendUserMiniStatsTxtFromChar(UserIndex, UserName)
+#End If
                 Else
                     Call WriteConsoleMsg(UserIndex, "No puedes ver los stats de un dios o admin.", FontTypeNames.FONTTYPE_INFO)
                 End If
@@ -10150,7 +10160,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim tUser As Integer
         Dim LoopC As Long
-        Dim Message As String
+        Dim message As String
         
         UserName = buffer.ReadASCIIString()
         tUser = NameIndex(UserName)
@@ -10166,12 +10176,16 @@ On Error GoTo ErrHandler
                 If (InStrB(UserName, "/") <> 0) Then
                         UserName = Replace(UserName, "/", "")
                 End If
-                
+
+#If USE_DB <> 0 Then
+                Call SendUserSkillsDB(UserIndex, UserName)
+#Else
                 For LoopC = 1 To NUMSKILLS
-                    Message = Message & "CHAR>" & SkillsNames(LoopC) & " = " & GetVar(CharPath & UserName & ".chr", "SKILLS", "SK" & LoopC) & vbCrLf
+                    message = message & "CHAR>" & SkillsNames(LoopC) & " = " & GetVar(CharPath & UserName & ".chr", "SKILLS", "SK" & LoopC) & vbCrLf
                 Next LoopC
                 
-                Call WriteConsoleMsg(UserIndex, Message & "CHAR> Libres:" & GetVar(CharPath & UserName & ".chr", "STATS", "SKILLPTSLIBRES"), FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, message & "CHAR> Libres:" & GetVar(CharPath & UserName & ".chr", "STATS", "SKILLPTSLIBRES"), FontTypeNames.FONTTYPE_INFO)
+#End If
             Else
                 Call SendUserSkillsTxt(UserIndex, tUser)
             End If
@@ -10936,15 +10950,15 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call buffer.ReadByte
         
-        Dim Message As String
-        Message = buffer.ReadASCIIString()
+        Dim message As String
+        message = buffer.ReadASCIIString()
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios) <> 0) Or _
             ((.flags.Privilegios And PlayerType.Consejero) <> 0 And (.flags.Privilegios And PlayerType.RoleMaster) <> 0) Then
             
-            If LenB(Message) <> 0 Then
-                Call LogGM(.Name, "Mensaje Broadcast:" & Message)
-                Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(Message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
+            If LenB(message) <> 0 Then
+                Call LogGM(.Name, "Mensaje Broadcast:" & message)
+                Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
                 ''''''''''''''''SOLO PARA EL TESTEO'''''''
                 ''''''''''SE USA PARA COMUNICARSE CON EL SERVER'''''''''''
                 'frmMain.txtChat.Text = frmMain.txtChat.Text & vbNewLine & UserList(UserIndex).name & " > " & message
@@ -10991,17 +11005,17 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call buffer.ReadByte
         
-        Dim Message As String
-        Message = buffer.ReadASCIIString()
+        Dim message As String
+        message = buffer.ReadASCIIString()
         
         If ((.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.RoleMaster)) <> 0) Then
-            If LenB(Message) <> 0 Then
+            If LenB(message) <> 0 Then
                 
                 Dim mapa As Integer
                 mapa = .Pos.Map
                 
-                Call LogGM(.Name, "Mensaje a mapa " & mapa & ":" & Message)
-                Call SendData(SendTarget.toMap, mapa, PrepareMessageConsoleMsg(Message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
+                Call LogGM(.Name, "Mensaje a mapa " & mapa & ":" & message)
+                Call SendData(SendTarget.toMap, mapa, PrepareMessageConsoleMsg(message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
             End If
         End If
         
@@ -11590,12 +11604,12 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call buffer.ReadByte
         
-        Dim Message As String
-        Message = buffer.ReadASCIIString()
+        Dim message As String
+        message = buffer.ReadASCIIString()
         
         'Solo dioses, admins, semis y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then
-            Call SendData(SendTarget.ToRealYRMs, 0, PrepareMessageConsoleMsg("EJÉRCITO REAL> " & Message, FontTypeNames.FONTTYPE_TALK))
+            Call SendData(SendTarget.ToRealYRMs, 0, PrepareMessageConsoleMsg("EJÉRCITO REAL> " & message, FontTypeNames.FONTTYPE_TALK))
         End If
         
         'If we got here then packet is complete, copy data back to original queue
@@ -11639,12 +11653,12 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call buffer.ReadByte
         
-        Dim Message As String
-        Message = buffer.ReadASCIIString()
+        Dim message As String
+        message = buffer.ReadASCIIString()
         
         'Solo dioses, admins, semis y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then
-            Call SendData(SendTarget.ToCaosYRMs, 0, PrepareMessageConsoleMsg("FUERZAS DEL CAOS> " & Message, FontTypeNames.FONTTYPE_TALK))
+            Call SendData(SendTarget.ToCaosYRMs, 0, PrepareMessageConsoleMsg("FUERZAS DEL CAOS> " & message, FontTypeNames.FONTTYPE_TALK))
         End If
         
         'If we got here then packet is complete, copy data back to original queue
@@ -11688,12 +11702,12 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call buffer.ReadByte
         
-        Dim Message As String
-        Message = buffer.ReadASCIIString()
+        Dim message As String
+        message = buffer.ReadASCIIString()
         
         'Solo dioses, admins, semis y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then
-            Call SendData(SendTarget.ToCiudadanosYRMs, 0, PrepareMessageConsoleMsg("CIUDADANOS> " & Message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
+            Call SendData(SendTarget.ToCiudadanosYRMs, 0, PrepareMessageConsoleMsg("CIUDADANOS> " & message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
         End If
         
         'If we got here then packet is complete, copy data back to original queue
@@ -11737,12 +11751,12 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call buffer.ReadByte
         
-        Dim Message As String
-        Message = buffer.ReadASCIIString()
+        Dim message As String
+        message = buffer.ReadASCIIString()
         
         'Solo dioses, admins y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.RoleMaster) Then
-            Call SendData(SendTarget.ToCriminalesYRMs, 0, PrepareMessageConsoleMsg("CRIMINALES> " & Message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
+            Call SendData(SendTarget.ToCriminalesYRMs, 0, PrepareMessageConsoleMsg("CRIMINALES> " & message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
         End If
         
         'If we got here then packet is complete, copy data back to original queue
@@ -11786,14 +11800,14 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call buffer.ReadByte
         
-        Dim Message As String
-        Message = buffer.ReadASCIIString()
+        Dim message As String
+        message = buffer.ReadASCIIString()
         
         'Solo dioses, admins y RMS
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.RoleMaster) Then
             'Asegurarse haya un NPC seleccionado
             If .flags.TargetNPC > 0 Then
-                Call SendData(SendTarget.ToNPCArea, .flags.TargetNPC, PrepareMessageChatOverHead(Message, Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
+                Call SendData(SendTarget.ToNPCArea, .flags.TargetNPC, PrepareMessageChatOverHead(message, Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
             Else
                 Call WriteConsoleMsg(UserIndex, "Debes seleccionar el NPC por el que quieres hablar antes de usar este comando.", FontTypeNames.FONTTYPE_INFO)
             End If
@@ -13210,6 +13224,16 @@ On Error GoTo ErrHandler
             If validCheck Then
                 Call LogGM(.Name, "/LASTIP " & UserName)
                 
+#If USE_DB <> 0 Then
+                Dim UserID As Long
+                UserID = GetUserID(UserName)
+                
+                If UserID <> 0 Then
+                    Call SendUserIps(UserIndex, UserID, UserName)
+                Else
+                    Call WriteConsoleMsg(UserIndex, "El usuario """ & UserName & """ no existe.", FontTypeNames.FONTTYPE_INFO)
+                End If
+#Else
                 If FileExist(CharPath & UserName & ".chr", vbNormal) Then
                     Lista = "Las ultimas IPs con las que " & UserName & " se conectó son:"
                     For LoopC = 1 To 5
@@ -13219,6 +13243,7 @@ On Error GoTo ErrHandler
                 Else
                     Call WriteConsoleMsg(UserIndex, "Charfile """ & UserName & """ inexistente.", FontTypeNames.FONTTYPE_INFO)
                 End If
+#End If
             Else
                 Call WriteConsoleMsg(UserIndex, UserName & " es de mayor jerarquía que vos.", FontTypeNames.FONTTYPE_INFO)
             End If
@@ -14459,7 +14484,7 @@ On Error GoTo ErrHandler
         
         Dim UserName As String
         Dim copyFrom As String
-        Dim PassWord As String
+        Dim Password As String
         
         UserName = Replace(buffer.ReadASCIIString(), "+", " ")
         copyFrom = Replace(buffer.ReadASCIIString(), "+", " ")
@@ -14471,12 +14496,12 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "usar /APASS <pjsinpass>@<pjconpass>", FontTypeNames.FONTTYPE_INFO)
             Else
 #If USE_DB = 1 Then
-                PassWord = GetUserPass(copyFrom)
+                Password = GetUserPass(copyFrom)
                 
                 Dim UserIdChanged As Long
                 UserIdChanged = GetUserID(UserName)
                 
-                If LenB(PassWord) = 0 Or UserIdChanged = 0 Then
+                If LenB(Password) = 0 Or UserIdChanged = 0 Then
 #Else
                 If Not FileExist(CharPath & UserName & ".chr") Or Not FileExist(CharPath & copyFrom & ".chr") Then
 #End If
@@ -14484,10 +14509,10 @@ On Error GoTo ErrHandler
                 Else
 
 #If USE_DB = 1 Then
-                    Call UpdateCharInfo("PASSWORD", UserName, PassWord)
+                    Call UpdateCharInfo("PASSWORD", UserName, Password)
 #Else
-                    PassWord = GetVar(CharPath & copyFrom & ".chr", "INIT", "Password")
-                    Call WriteVar(CharPath & UserName & ".chr", "INIT", "Password", PassWord)
+                    Password = GetVar(CharPath & copyFrom & ".chr", "INIT", "Password")
+                    Call WriteVar(CharPath & UserName & ".chr", "INIT", "Password", Password)
 #End If
                     Call WriteConsoleMsg(UserIndex, "Password de " & UserName & " ha cambiado por la de " & copyFrom, FontTypeNames.FONTTYPE_INFO)
                 End If
@@ -15198,13 +15223,13 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call buffer.ReadByte
         
-        Dim Message As String
-        Message = buffer.ReadASCIIString()
+        Dim message As String
+        message = buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
-            Call LogGM(.Name, "Mensaje de sistema:" & Message)
+            Call LogGM(.Name, "Mensaje de sistema:" & message)
             
-            Call SendData(SendTarget.ToAll, 0, PrepareMessageShowMessageBox(Message))
+            Call SendData(SendTarget.ToAll, 0, PrepareMessageShowMessageBox(message))
         End If
         
         'If we got here then packet is complete, copy data back to original queue
@@ -16485,7 +16510,7 @@ End Sub
 ' @param    Message Text to be displayed in the message box.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteShowMessageBox(ByVal UserIndex As Integer, ByVal Message As String)
+Public Sub WriteShowMessageBox(ByVal UserIndex As Integer, ByVal message As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -16494,7 +16519,7 @@ Public Sub WriteShowMessageBox(ByVal UserIndex As Integer, ByVal Message As Stri
 On Error GoTo ErrHandler
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.ShowMessageBox)
-        Call .WriteASCIIString(Message)
+        Call .WriteASCIIString(message)
     End With
 Exit Sub
 
@@ -17397,14 +17422,14 @@ End Sub
 ' @param    message The error message to be displayed.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteErrorMsg(ByVal UserIndex As Integer, ByVal Message As String)
+Public Sub WriteErrorMsg(ByVal UserIndex As Integer, ByVal message As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "ErrorMsg" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed(PrepareMessageErrorMsg(Message))
+    Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed(PrepareMessageErrorMsg(message))
 Exit Sub
 
 ErrHandler:
@@ -17657,7 +17682,7 @@ End Sub
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteAddForumMsg(ByVal UserIndex As Integer, ByVal ForumType As eForumType, _
-                    ByRef Title As String, ByRef Author As String, ByRef Message As String)
+                    ByRef Title As String, ByRef Author As String, ByRef message As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 02/01/2010
@@ -17670,7 +17695,7 @@ On Error GoTo ErrHandler
         Call .WriteByte(ForumType)
         Call .WriteASCIIString(Title)
         Call .WriteASCIIString(Author)
-        Call .WriteASCIIString(Message)
+        Call .WriteASCIIString(message)
     End With
 Exit Sub
 
@@ -19468,7 +19493,7 @@ End Function
 ' @param    message The error message to be displayed.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Function PrepareMessageErrorMsg(ByVal Message As String) As String
+Public Function PrepareMessageErrorMsg(ByVal message As String) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -19476,7 +19501,7 @@ Public Function PrepareMessageErrorMsg(ByVal Message As String) As String
 '***************************************************
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.ErrorMsg)
-        Call .WriteASCIIString(Message)
+        Call .WriteASCIIString(message)
         
         PrepareMessageErrorMsg = .ReadASCIIStringFixed(.length)
     End With
@@ -20069,11 +20094,11 @@ On Error GoTo ErrHandler
         Call buffer.ReadByte
         
         Dim UserName As String
-        Dim Message As String
+        Dim message As String
         Dim TargetIndex As Integer
 
         UserName = buffer.ReadASCIIString
-        Message = buffer.ReadASCIIString
+        message = buffer.ReadASCIIString
         
         TargetIndex = NameIndex(UserName)
         
@@ -20084,21 +20109,21 @@ On Error GoTo ErrHandler
                 UserID = GetUserID(UserName)
                 
                 If UserID <> 0 Then
-                    Call AddUserPrivateMsjDB(UserID, Message)
+                    Call AddUserPrivateMsjDB(UserID, message)
 #Else
                 If FileExist(CharPath & UserName & ".chr", vbNormal) Then
-                    Call AgregarMensajeOFF(UserName, .Name, Message)
+                    Call AgregarMensajeOFF(UserName, .Name, message)
 #End If
                     Call WriteConsoleMsg(UserIndex, "Mensaje enviado.", FontTypeNames.FONTTYPE_GM)
                 Else
                     Call WriteConsoleMsg(UserIndex, "Usuario inexistente.", FontTypeNames.FONTTYPE_INFO)
                 End If
             Else 'Online
-                Call AgregarMensaje(TargetIndex, .Name, Message)
+                Call AgregarMensaje(TargetIndex, .Name, message)
                 Call WriteConsoleMsg(UserIndex, "Mensaje enviado.", FontTypeNames.FONTTYPE_GM)
             End If
             
-            Call LogGM(.Name, "/ENVIARMP " & UserName & " Mensaje: " & Message)
+            Call LogGM(.Name, "/ENVIARMP " & UserName & " Mensaje: " & message)
         End If
 
         'If we got here then packet is complete, copy data back to original queue
@@ -20386,18 +20411,18 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call buffer.ReadByte
         
-        Dim Message As String
+        Dim message As String
         
-        Message = buffer.ReadASCIIString()
+        message = buffer.ReadASCIIString()
         
         If ((.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0) And ((.flags.Privilegios And PlayerType.RoleMaster) = 0) Then
-            Call LogGM(.Name, "Mensaje a Dioses:" & Message)
+            Call LogGM(.Name, "Mensaje a Dioses:" & message)
         
-            If LenB(Message) <> 0 Then
+            If LenB(message) <> 0 Then
                 'Analize chat...
-                Call Statistics.ParseChat(Message)
+                Call Statistics.ParseChat(message)
             
-                Call SendData(SendTarget.ToHigherAdminsButRMs, 0, PrepareMessageConsoleMsg(.Name & "(Sólo Dioses)> " & Message, FontTypeNames.FONTTYPE_GMMSG))
+                Call SendData(SendTarget.ToHigherAdminsButRMs, 0, PrepareMessageConsoleMsg(.Name & "(Sólo Dioses)> " & message, FontTypeNames.FONTTYPE_GMMSG))
             End If
         End If
         

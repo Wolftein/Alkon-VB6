@@ -215,6 +215,11 @@ On Error Resume Next
     ' Start loading..
     frmCargando.Show
     
+    ' Constants & vars
+    frmCargando.Label1(2).Caption = "Cargando constantes..."
+    Call LoadConstants
+    DoEvents
+    
 #If USE_DB Then
     ' DB
     frmCargando.Label1(2).Caption = "Conectando a db..."
@@ -226,11 +231,6 @@ On Error Resume Next
     
     DoEvents
 #End If
-    
-    ' Constants & vars
-    frmCargando.Label1(2).Caption = "Cargando constantes..."
-    Call LoadConstants
-    DoEvents
     
     ' Arrays
     frmCargando.Label1(2).Caption = "Iniciando Arrays..."
@@ -763,7 +763,7 @@ ErrHandler:
 
 End Sub
 
-Public Sub LogErrorDB(desc As String)
+Public Sub LogErrorDB(desc As String, sql As String)
 '***************************************************
 'Author: ZaMa
 'Last Modification: -
@@ -775,7 +775,7 @@ On Error GoTo ErrHandler
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\erroresDB.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & Time & " " & desc
+    Print #nfile, Date & " " & Time & " " & desc & "; Sql: " & sql
     Close #nfile
 
     Exit Sub
