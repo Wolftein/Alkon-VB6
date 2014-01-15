@@ -70,7 +70,7 @@ Public Sub UpdateGuildInfoFieldDB(ByVal GuildIndex As Integer, ByRef sField As S
     Dim Sql As String
     Sql = _
         "UPDATE GUILD_INFO SET " & _
-            sField & " = '" & sNewValue & "', " & _
+            sField & " = '" & sNewValue & "' " & _
         "WHERE ID_GUILD = '" & CStr(GuildIndex) & "' "
     
     Call ExecuteSql(Sql)
@@ -99,7 +99,7 @@ Public Sub SaveGuildCodexDB(ByVal GuildID As Long, ByVal CodexIndex As Integer, 
     Else
         Sql = _
             "UPDATE GUILD_CODEX SET " & _
-                "CODEX ='" & Left$(sCodex, 30) & "', " & _
+                "CODEX ='" & Left$(sCodex, 30) & "' " & _
             "WHERE ID_GUILD = '" & CStr(GuildID) & "' " & _
                 "AND CODEX_INDEX = '" & CStr(CodexIndex) & "' "
     End If
@@ -185,7 +185,7 @@ Public Sub SaveGuildRelationDB(ByVal GuildID As Long, ByVal OtherGuildID As Long
     Else
         Sql = _
             "UPDATE GUILD_RELATION SET " & _
-                "RELATION ='" & CStr(iRelation) & "', " & _
+                "RELATION ='" & CStr(iRelation) & "' " & _
             "WHERE ID_GUILD = '" & CStr(GuildID) & "' " & _
                 "AND ID_GUILD_RELATION = '" & CStr(OtherGuildID) & "' "
     End If
