@@ -54,5 +54,12 @@ Public Function ExecuteSql(ByRef Sql As String) As ADODB.Recordset
 'Last Modification: -
 'Executes a given Sql and returns a recordset.
 '***************************************************
+    Dim nfile As Integer
+    nfile = FreeFile ' obtenemos un canal
+    Open App.Path & "\logs\queries.log" For Append Shared As #nfile
+    Print #nfile, Date & " " & Time & " " & Sql
+    Close #nfile
+
+    
     Set ExecuteSql = Conn.Execute(Sql)
 End Function

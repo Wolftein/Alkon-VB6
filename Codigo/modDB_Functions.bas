@@ -919,7 +919,7 @@ Public Function GetUserPass(ByRef sUserName As String) As String
     Set Rs = ExecuteSql(Sql)
     
     If Not Rs.EOF Then
-        GetUserPass = CLng(Rs.Fields("PASSWORD"))
+        GetUserPass = Rs.Fields("PASSWORD")
     End If
 End Function
 

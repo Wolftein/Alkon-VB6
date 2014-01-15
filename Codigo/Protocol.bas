@@ -7120,7 +7120,8 @@ On Error GoTo ErrHandler
 #Else
             oldPass2 = UCase$(GetVar(CharPath & UserList(UserIndex).Name & ".chr", "INIT", "Password"))
 #End If
-            If oldPass2 <> oldPass Then
+            'Hay que guardar el MD5
+            If UCase(oldPass2) <> UCase(oldPass) Then
                 Call WriteConsoleMsg(UserIndex, "La contraseña actual proporcionada no es correcta. La contraseña no ha sido cambiada, inténtalo de nuevo.", FontTypeNames.FONTTYPE_INFO)
             Else
             
