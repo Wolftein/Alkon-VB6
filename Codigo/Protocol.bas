@@ -6783,7 +6783,9 @@ Private Sub HandleGMRequest(ByVal UserIndex As Integer)
         
         If Not Ayuda.Existe(.Name) Then
             Call WriteConsoleMsg(UserIndex, "El mensaje ha sido entregado, ahora sólo debes esperar que se desocupe algún GM.", FontTypeNames.FONTTYPE_INFO)
+            Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & " mandó /GM", FontTypeNames.FONTTYPE_FIGHT))
             Call Ayuda.Push(.Name)
+            
         Else
             Call Ayuda.Quitar(.Name)
             Call Ayuda.Push(.Name)
@@ -7925,7 +7927,6 @@ On Error GoTo ErrHandler
             If LenB(message) <> 0 Then
                 'Analize chat...
                 Call Statistics.ParseChat(message)
-            
                 Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & "> " & message, FontTypeNames.FONTTYPE_GMMSG))
             End If
         End If
