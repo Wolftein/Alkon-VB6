@@ -10795,32 +10795,36 @@ On Error GoTo ErrHandler
         Dim tUser As Integer
         Dim X As Integer
         Dim Y As Integer
-        
+        Dim i As Long
+        Dim names() As String
         UserName = buffer.ReadASCIIString()
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) Then
-            tUser = NameIndex(UserName)
-            
-            If tUser <= 0 Then
-                If EsDios(UserName) Or EsAdmin(UserName) Then
-                    Call WriteConsoleMsg(UserIndex, "No puedes invocar a dioses y admins.", FontTypeNames.FONTTYPE_INFO)
-                Else
-                    Call WriteConsoleMsg(UserIndex, "El jugador no está online.", FontTypeNames.FONTTYPE_INFO)
-                End If
+            names = Split(UserName, ",")
+            For i = LBound(names) To UBound(names)
+                tUser = NameIndex(names(i))
                 
-            Else
-                If (.flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin)) <> 0 Or _
-                  (UserList(tUser).flags.Privilegios And (PlayerType.Consejero Or PlayerType.User)) <> 0 Then
-                    Call WriteConsoleMsg(tUser, .Name & " te ha trasportado.", FontTypeNames.FONTTYPE_INFO)
-                    X = .Pos.X
-                    Y = .Pos.Y + 1
-                    Call FindLegalPos(tUser, .Pos.Map, X, Y)
-                    Call WarpUserChar(tUser, .Pos.Map, X, Y, True, True)
-                    Call LogGM(.Name, "/SUM " & UserName & " Map:" & .Pos.Map & " X:" & .Pos.X & " Y:" & .Pos.Y)
+                If tUser <= 0 Then
+                    If EsDios(UserName) Or EsAdmin(UserName) Then
+                        Call WriteConsoleMsg(UserIndex, "No puedes invocar a dioses y admins.", FontTypeNames.FONTTYPE_INFO)
+                    Else
+                        Call WriteConsoleMsg(UserIndex, "El jugador no está online.", FontTypeNames.FONTTYPE_INFO)
+                    End If
+                    
                 Else
-                    Call WriteConsoleMsg(UserIndex, "No puedes invocar a dioses y admins.", FontTypeNames.FONTTYPE_INFO)
+                    If (.flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin)) <> 0 Or _
+                      (UserList(tUser).flags.Privilegios And (PlayerType.Consejero Or PlayerType.User)) <> 0 Then
+                        Call WriteConsoleMsg(tUser, .Name & " te ha trasportado.", FontTypeNames.FONTTYPE_INFO)
+                        X = .Pos.X
+                        Y = .Pos.Y + 1
+                        Call FindLegalPos(tUser, .Pos.Map, X, Y)
+                        Call WarpUserChar(tUser, .Pos.Map, X, Y, True, True)
+                        Call LogGM(.Name, "/SUM " & UserName & " Map:" & .Pos.Map & " X:" & .Pos.X & " Y:" & .Pos.Y)
+                    Else
+                        Call WriteConsoleMsg(UserIndex, "No puedes invocar a dioses y admins.", FontTypeNames.FONTTYPE_INFO)
+                    End If
                 End If
-            End If
+            Next i
         End If
         
         'If we got here then packet is complete, copy data back to original queue
