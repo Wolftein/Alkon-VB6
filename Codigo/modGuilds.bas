@@ -207,7 +207,7 @@ Public Sub LoadGuildsDB()
             .ElectionsOpened = CInt(Rs.Fields("ELECTIONS_OPENED"))
             .ElectionsEndDate = CStr(Rs.Fields("ELECTIONS_END_DATE"))
             .Points = CLng(Rs.Fields("POINTS"))
-            .Level = CByte(Rs.Fields("LEVEL"))
+            .level = CByte(Rs.Fields("LEVEL"))
             .AprovalPoints = CLng(Rs.Fields("APROVAL_POINTS"))
             
             .LoadingGuild = False
@@ -234,7 +234,7 @@ Public Sub LoadGuildsDB()
         GuildIndex = CInt(Rs.Fields("ID_GUILD"))
         
         Guilds(GuildIndex).LoadingGuild = True
-        Call Guilds(GuildIndex).SetCodex(CInt(Rs.Fields("INDEX")), CStr(Rs.Fields("CODEX")))
+        Call Guilds(GuildIndex).SetCodex(CInt(Rs.Fields("CODEX_INDEX")), CStr(Rs.Fields("CODEX")))
         Guilds(GuildIndex).LoadingGuild = False
         
         Rs.MoveNext
@@ -327,7 +327,7 @@ Public Sub LoadGuildsDB()
         Rs.MoveNext
     Wend
     
-    ' MEMBERS
+    ' GUILD_REQUEST
     Sql = _
         "SELECT " & _
             "GUILD_REQUEST.ID_GUILD, " & _
@@ -418,10 +418,10 @@ Private Sub LoadAprovalPoints()
     ' Define the first 50 levels (then applies a formula)
     ReDim AprovalPoints(1 To 50)
     
-    Dim Level As Long
-    For Level = 1 To 50
-        AprovalPoints(Level) = Int(Level * 0.75)
-    Next Level
+    Dim level As Long
+    For level = 1 To 50
+        AprovalPoints(level) = Int(level * 0.75)
+    Next level
 End Sub
 
 Public Function String2Alineacion(ByRef sAlineacion As String) As ALINEACION_GUILD
@@ -567,7 +567,7 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
             .URL = URL
             .alignment = alignment
             
-            .Level = 1
+            .level = 1
             .AprovalPoints = DEFAULT_APROVAL_POINTS
             
             ' Set initial Relations
@@ -591,10 +591,6 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
             
             .CreatingGuild = False
         End With
-        
-        For GuildIndex = 1 To NroClanes - 1
-            Call Guilds(GuildIndex).AddNewGuildRelation
-        Next GuildIndex
     Else
         Call WriteConsoleMsg(FounderIndex, "No hay más slots para fundar clanes. Consulte a un administrador.", FontTypeNames.FONTTYPE_GUILD)
         Exit Function
@@ -621,9 +617,12 @@ Private Sub SetInitialRelations(ByVal GuildIndex As Integer)
     
     Dim index As Long
     With Guilds(GuildIndex)
-        For index = 1 To NroClanes
+        For index = 1 To NroClanes - 1
             Relation = DefaultRelation(alignment, Guilds(index).alignment)
+            
             Call .SetRelacion(index, Relation, Guilds(index).Name, True)
+            
+            Call Guilds(index).AddNewGuildRelation
             Call Guilds(index).SetRelacion(GuildIndex, Relation, Guilds(GuildIndex).Name, True)
         Next index
     End With

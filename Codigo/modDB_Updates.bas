@@ -302,7 +302,7 @@ Private Sub CreateInitialTables()
             "ID_USER INT(10), " & _
             "NUM_PET TINYINT, " & _
             "NPC_INDEX MEDIUMINT, " & _
-            "NPC_TYPE TINYINT, " & _
+            "NPC_TYPE MEDIUMINT, " & _
             "NPC_LIFE MEDIUMINT " & _
         ")" & _
         "ENGINE=InnoDB "

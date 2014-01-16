@@ -1750,6 +1750,7 @@ Public Sub SetRelacion(ByVal OtherGuildIndex As Integer, ByVal Relation As RELAC
         End If
     End If
     
+   
     ' Set new relation
     Relations(OtherGuildIndex).Relation = Relation
     Relations(OtherGuildIndex).GuildName = RelationGuildName

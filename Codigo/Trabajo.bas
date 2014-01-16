@@ -1293,8 +1293,23 @@ On Error GoTo ErrHandler
             End If
             
             If puntosRequeridos <= puntosDomar And RandomNumber(1, 5) = 1 Then
+                
                 Dim index As Integer
+                
+                'El user que lo domo tiene otras mascotas?
+                If .NroMascotas > 0 Then
+                    For index = 1 To MAXMASCOTAS
+                        If .MascotasIndex(index) > 0 Then
+                            ' Si estaba atacando a la nueva mascota, deja de atacar
+                            If Npclist(.MascotasIndex(index)).TargetNPC = NpcIndex Then
+                                Call FollowAmo(.MascotasIndex(index))
+                            End If
+                        End If
+                    Next index
+                End If
+                
                 .NroMascotas = .NroMascotas + 1
+                
                 index = FreeMascotaIndex(UserIndex)
                 .MascotasIndex(index) = NpcIndex
                 .MascotasType(index) = Npclist(NpcIndex).Numero
@@ -1952,53 +1967,53 @@ Public Sub DoApuñalar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Intege
 'Simplifique la cuenta que hacia para sacar la suerte
 'y arregle la cuenta que hacia para sacar el daño
 '***************************************************
-Dim Suerte As Integer
-Dim Skill As Integer
-
-Skill = UserList(UserIndex).Stats.UserSkills(eSkill.Apuñalar)
-
-Select Case UserList(UserIndex).clase
-    Case eClass.Assasin
-        Suerte = Int(((0.00003 * Skill - 0.002) * Skill + 0.098) * Skill + 4.25)
+    Dim Suerte As Integer
+    Dim Skill As Integer
     
-    Case eClass.Cleric, eClass.Paladin, eClass.Pirat
-        Suerte = Int(((0.000003 * Skill + 0.0006) * Skill + 0.0107) * Skill + 4.93)
+    Skill = UserList(UserIndex).Stats.UserSkills(eSkill.Apuñalar)
     
-    Case eClass.Bard
-        Suerte = Int(((0.000002 * Skill + 0.0002) * Skill + 0.032) * Skill + 4.81)
+    Select Case UserList(UserIndex).clase
+        Case eClass.Assasin
+            Suerte = Int(((0.00003 * Skill - 0.002) * Skill + 0.098) * Skill + 4.25)
+        
+        Case eClass.Cleric, eClass.Paladin, eClass.Pirat
+            Suerte = Int(((0.000003 * Skill + 0.0006) * Skill + 0.0107) * Skill + 4.93)
+        
+        Case eClass.Bard
+            Suerte = Int(((0.000002 * Skill + 0.0002) * Skill + 0.032) * Skill + 4.81)
+        
+        Case Else
+            Suerte = Int(0.0361 * Skill + 4.39)
+    End Select
     
-    Case Else
-        Suerte = Int(0.0361 * Skill + 4.39)
-End Select
-
-
-If RandomNumber(0, 100) < Suerte Then
-    If VictimUserIndex <> 0 Then
-        If UserList(UserIndex).clase = eClass.Assasin Then
-            daño = Round(daño * 1.4, 0)
+    
+    If RandomNumber(0, 100) < Suerte Then
+        If VictimUserIndex <> 0 Then
+            If UserList(UserIndex).clase = eClass.Assasin Then
+                daño = Round(daño * 1.4, 0)
+            Else
+                daño = Round(daño * 1.5, 0)
+            End If
+            
+            With UserList(VictimUserIndex)
+                .Stats.MinHp = .Stats.MinHp - daño
+                Call WriteConsoleMsg(UserIndex, "Has apuñalado a " & .Name & " por " & daño, FontTypeNames.FONTTYPE_FIGHT)
+                Call WriteConsoleMsg(VictimUserIndex, "Te ha apuñalado " & UserList(UserIndex).Name & " por " & daño, FontTypeNames.FONTTYPE_FIGHT)
+            End With
+            
+            Call FlushBuffer(VictimUserIndex)
         Else
-            daño = Round(daño * 1.5, 0)
+            Npclist(VictimNpcIndex).Stats.MinHp = Npclist(VictimNpcIndex).Stats.MinHp - Int(daño * 2)
+            Call WriteConsoleMsg(UserIndex, "Has apuñalado la criatura por " & Int(daño * 2), FontTypeNames.FONTTYPE_FIGHT)
+            '[Alejo]
+            Call CalcularDarExp(UserIndex, VictimNpcIndex, daño * 2)
         End If
         
-        With UserList(VictimUserIndex)
-            .Stats.MinHp = .Stats.MinHp - daño
-            Call WriteConsoleMsg(UserIndex, "Has apuñalado a " & .Name & " por " & daño, FontTypeNames.FONTTYPE_FIGHT)
-            Call WriteConsoleMsg(VictimUserIndex, "Te ha apuñalado " & UserList(UserIndex).Name & " por " & daño, FontTypeNames.FONTTYPE_FIGHT)
-        End With
-        
-        Call FlushBuffer(VictimUserIndex)
+        Call SubirSkill(UserIndex, eSkill.Apuñalar, True)
     Else
-        Npclist(VictimNpcIndex).Stats.MinHp = Npclist(VictimNpcIndex).Stats.MinHp - Int(daño * 2)
-        Call WriteConsoleMsg(UserIndex, "Has apuñalado la criatura por " & Int(daño * 2), FontTypeNames.FONTTYPE_FIGHT)
-        '[Alejo]
-        Call CalcularDarExp(UserIndex, VictimNpcIndex, daño * 2)
+        Call WriteConsoleMsg(UserIndex, "¡No has logrado apuñalar a tu enemigo!", FontTypeNames.FONTTYPE_FIGHT)
+        Call SubirSkill(UserIndex, eSkill.Apuñalar, False)
     End If
-    
-    Call SubirSkill(UserIndex, eSkill.Apuñalar, True)
-Else
-    Call WriteConsoleMsg(UserIndex, "¡No has logrado apuñalar a tu enemigo!", FontTypeNames.FONTTYPE_FIGHT)
-    Call SubirSkill(UserIndex, eSkill.Apuñalar, False)
-End If
 
 End Sub
 

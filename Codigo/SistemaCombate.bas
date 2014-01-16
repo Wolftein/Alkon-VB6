@@ -421,7 +421,7 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
         .Stats.MinHp = .Stats.MinHp - daño
         
        'Flecha en NPC
-       If UserList(UserIndex).Invent.WeaponEqpObjIndex > 0 Then
+        If UserList(UserIndex).Invent.WeaponEqpObjIndex <> 0 Then
             If ObjData(UserList(UserIndex).Invent.WeaponEqpObjIndex).Municion = 1 Then
                 Select Case UserList(UserIndex).Invent.MunicionEqpObjIndex
                     Case NUM_FLECHA
@@ -1031,6 +1031,9 @@ Public Sub UsuarioAtaca(ByVal UserIndex As Integer)
             Call WriteUpdateUserStats(UserIndex)
             
             Exit Sub
+        ' Ataca al aire
+        Else
+            Call QuitarSta(UserIndex, RandomNumber(1, 10))
         End If
         
         'Send animation
@@ -1176,6 +1179,9 @@ On Error GoTo ErrHandler
            Call WriteConsoleMsg(AtacanteIndex, "Estás muy lejos para disparar.", FontTypeNames.FONTTYPE_FIGHT)
            Exit Function
         End If
+        
+        ' Quito stamina
+        Call QuitarSta(AtacanteIndex, RandomNumber(1, 10))
         
         Call UsuarioAtacadoPorUsuario(AtacanteIndex, VictimaIndex)
         

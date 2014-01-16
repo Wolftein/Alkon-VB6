@@ -366,7 +366,7 @@ With UserList(UserIndex)
     .Stats.GLD = 0
     
     .Stats.Exp = 0
-    .Stats.ELU = 300
+    .Stats.ELU = 30
     .Stats.ELV = 1
     
     '???????????????? INVENTARIO 真真真真真真真真真真

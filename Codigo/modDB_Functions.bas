@@ -472,11 +472,13 @@ Private Sub SaveUserPetsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal N
                 StorePet = True
             End If
             
+            ' TODO: Eliminar NpcIndex de la db, no tiene sentido la columna
             If StorePet Then
                 Sql = _
                     "INSERT INTO USER_PETS VALUES ('" & _
                         CStr(ID) & "','" & _
                         CStr(index) & "','" & _
+                        "0','" & _
                         CStr(.MascotasType(index)) & "','" & _
                         CStr(.MascotasLife(index)) & "' " & _
                     ")"
@@ -1207,12 +1209,12 @@ Public Sub UpdateUserPunishmentDB(ByVal UserID As Long, ByVal PunishmentID As Lo
     Call ExecuteSql(Sql)
 End Sub
 
-Public Sub UpdateUserNameDB(ByVal UserID As Long, ByRef newName As String, ByVal BanFlag As Byte)
+Public Sub UpdateUserNameDB(ByVal UserID As Long, ByRef newName As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 12/09/2012
 'Last Modification: -
-'Updates user's name set ban flag.
+'Updates user's name.
 '***************************************************
 
     Dim Sql As String
@@ -1220,8 +1222,7 @@ Public Sub UpdateUserNameDB(ByVal UserID As Long, ByRef newName As String, ByVal
         "UPDATE " & _
             "USER_INFO " & _
         "SET " & _
-            "NAME ='" & Left$(newName, 20) & "', " & _
-            "BANNED ='" & CStr(BanFlag) & "' " & _
+            "NAME ='" & Left$(newName, 20) & "' " & _
         "WHERE " & _
             "ID_USER ='" & CStr(UserID) & "' "
 
@@ -1686,6 +1687,7 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
             "USER_INFO.GUILD_INDEX, " & _
             "USER_INFO.PUNISHMENT, " & _
             "USER_INFO.CLASS, " & _
+            "USER_INFO.RACE, " & _
             "USER_INFO.BANNED, " & _
             "USER_BAN_DETAIL.BANED_BY, " & _
             "USER_BAN_DETAIL.DETAIL "
@@ -1720,6 +1722,7 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
                 " usuarios matados: " & Val(.Fields("USERS_KILLED")), FontTypeNames.FONTTYPE_INFO)
             Call WriteConsoleMsg(UserIndex, "NPCs muertos: " & Val(.Fields("NPCS_KILLED")), FontTypeNames.FONTTYPE_INFO)
             Call WriteConsoleMsg(UserIndex, "Clase: " & ListaClases(Val(.Fields("CLASS"))), FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Raza: " & ListaRazas(Val(.Fields("RACE"))), FontTypeNames.FONTTYPE_INFO)
             Call WriteConsoleMsg(UserIndex, "Pena: " & Val(.Fields("PUNISHMENT")), FontTypeNames.FONTTYPE_INFO)
             
             Dim sFechaIngreso As String
@@ -1773,6 +1776,3 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
         End If
     End With
 End Sub
-
-
-

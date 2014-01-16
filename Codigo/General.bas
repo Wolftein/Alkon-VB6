@@ -763,7 +763,7 @@ ErrHandler:
 
 End Sub
 
-Public Sub LogErrorDB(desc As String, sql As String)
+Public Sub LogErrorDB(desc As String, Sql As String)
 '***************************************************
 'Author: ZaMa
 'Last Modification: -
@@ -775,7 +775,7 @@ On Error GoTo ErrHandler
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\erroresDB.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & Time & " " & desc & "; Sql: " & sql
+    Print #nfile, Date & " " & Time & " " & desc & "; Sql: " & Sql
     Close #nfile
 
     Exit Sub
@@ -1542,8 +1542,11 @@ Const SEGUNDOS_AVISO As Byte = 5
         If .flags.DuracionEfecto > 0 Then
             .flags.DuracionEfecto = .flags.DuracionEfecto - 1
             If ((.flags.DuracionEfecto / 25) <= SEGUNDOS_AVISO) And (.flags.UltimoMensaje <> 221) Then 'CHOTS | Lo divide por 25 por el intervalo del Timer (40x25=1000=1seg)
-                Call WriteStrDextRunningOut(UserIndex)
-                .flags.UltimoMensaje = 221
+                
+                If .Stats.UserAtributos(eAtributos.Agilidad) > .Stats.UserAtributosBackUP(eAtributos.Agilidad) Or .Stats.UserAtributos(eAtributos.Fuerza) > .Stats.UserAtributosBackUP(eAtributos.Fuerza) Then
+                    Call WriteStrDextRunningOut(UserIndex)
+                    .flags.UltimoMensaje = 221
+                End If
             End If
             If .flags.DuracionEfecto = 0 Then
                 .flags.UltimoMensaje = 222

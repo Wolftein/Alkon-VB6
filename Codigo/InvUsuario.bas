@@ -1005,7 +1005,7 @@ On Error GoTo ErrHandler
                     
                     'Si esta equipado lo quita
                     If .Invent.Object(Slot).Equipped Then
-                        Call Desequipar(UserIndex, Slot, False)
+                        Call Desequipar(UserIndex, Slot, True)
                         Exit Sub
                     End If
                     

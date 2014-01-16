@@ -1940,6 +1940,7 @@ Public TablaExperiencia(1 To 50) As Long
 Public DistribucionEnteraVida(1 To 5) As Integer
 Public DistribucionSemienteraVida(1 To 4) As Integer
 Public Ciudades(1 To NUMCIUDADES) As WorldPos
+Public ListaCiudades(1 To NUMCIUDADES) As String
 Public distanceToCities() As HomeDistance
 Public Records() As tRecord
 Public QuestList() As tQuest
