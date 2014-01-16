@@ -26,7 +26,7 @@ Public Sub SaveGuildInfoDB(ByRef GuildIndex As Long, _
     ByRef sNews As String, _
     ByRef GuildSpecialName As String, _
     ByVal GuildPoints As Long, _
-    ByVal Level As Byte, _
+    ByVal level As Byte, _
     ByVal AprovalPoints As Long)
 '***************************************************
 'Author: ZaMa
@@ -52,7 +52,7 @@ Public Sub SaveGuildInfoDB(ByRef GuildIndex As Long, _
             "0', '" & _
             Format$(Date, "yyyy-mm-dd") & "','" & _
             CStr(GuildPoints) & "','" & _
-            CStr(Level) & "','" & _
+            CStr(level) & "','" & _
             CStr(AprovalPoints) & "' " & _
         ")"
     
@@ -231,7 +231,7 @@ Public Sub RemoveGuildProposalDB(ByVal GuildID As Long, ByVal ProposalGuildID As
     Dim Sql As String
     Sql = _
         "DELETE " & _
-            "GUILD_PROPOSAL '" & _
+            "GUILD_PROPOSAL " & _
         "WHERE ID_GUILD = '" & CStr(GuildID) & "' " & _
             "AND ID_GUILD_PROPOSAL = '" & CStr(ProposalGuildID) & "' "
     

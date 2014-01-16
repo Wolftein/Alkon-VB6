@@ -398,7 +398,7 @@ Private Sub CreateInitialTables()
     ' TABLE: GUILD_INFO
     Sql = _
         "CREATE TABLE GUILD_INFO (" & _
-            "ID_GUILD INT(10), " & _
+            "ID_GUILD INT(10) NOT NULL AUTO_INCREMENT, " & _
             "NAME VARCHAR(30), " & _
             "SPECIAL_NAME VARCHAR(30), " & _
             "FOUNDER_ID INT(10), " & _

@@ -437,16 +437,16 @@ Public Property Let AprovalPoints(ByVal NewAprovalPoints As Long)
 
 End Property
 
-Public Property Get Level() As Byte
+Public Property Get level() As Byte
 '***************************************************
 'Author: ZaMa
 'Last Modification: 27/10/2012
 'Returns guild's Level.
 '***************************************************
-    Level = GuildLevel
+    level = GuildLevel
 End Property
 
-Public Property Let Level(ByVal NewLevel As Byte)
+Public Property Let level(ByVal NewLevel As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 27/10/2012
@@ -1451,7 +1451,7 @@ Public Property Let ElectionsOpened(ByVal Opened As Boolean)
 'Last Modification: 13/11/2010
 'Stores elections state.
 '***************************************************
-    ElectionsOpened = Opened
+    GuildElectionsOpened = Opened
 End Property
 
 Public Property Let ElectionsEndDate(ByRef EndDate As String)
