@@ -254,7 +254,7 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
                 .LadronesRep = CLng(Rs.Fields("THIEF"))
                 .NobleRep = CLng(Rs.Fields("NOBLE"))
                 .PlebeRep = CLng(Rs.Fields("RABBLE"))
-               ' .Promedio =
+                .Promedio = GetPromedioReputacion(.NobleRep, .BurguesRep, .PlebeRep, .LadronesRep, .BandidoRep, .AsesinoRep)
             End With
             
             Call LoadUserInventoryDB(UserIndex, UserID)

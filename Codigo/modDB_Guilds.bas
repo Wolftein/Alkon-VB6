@@ -251,12 +251,12 @@ Public Function IsGuildMemberDB(ByRef Name As String, ByVal GuildIndex As Intege
     Dim Sql As String
     Sql = _
         "SELECT " & _
-            "USERINFO.ID_USER " & _
+            "USER_INFO.ID_USER " & _
         "FROM " & _
-            "USERINFO, " & _
+            "USER_INFO, " & _
             "GUILD_MEMBER " & _
-        "WHERE UPPER(USERINFO.NAME) ='" & Name & "' " & _
-            "AND USERINFO.ID_USER = GUILD_MEMBER.ID_USER " & _
+        "WHERE UPPER(USER_INFO.NAME) ='" & Name & "' " & _
+            "AND USER_INFO.ID_USER = GUILD_MEMBER.ID_USER " & _
             "AND GUILD_MEMBER.ID_GUILD ='" & CStr(GuildIndex) & "' "
     
     Dim Rs As Recordset
@@ -279,7 +279,7 @@ Public Sub ExpellGuildMemberDB(ByVal GuildIndex As Integer, ByVal UserID As Long
 
     Dim Sql As String
     Sql = _
-        "DELETE " & _
+        "DELETE FROM " & _
             "GUILD_MEMBER " & _
         "WHERE ID_USER ='" & CStr(UserID) & "' " & _
             "AND ID_GUILD ='" & CStr(GuildIndex) & "' "
@@ -300,12 +300,12 @@ Public Function IsGuildApplicantDB(ByRef Name As String, ByVal GuildIndex As Int
     Dim Sql As String
     Sql = _
         "SELECT " & _
-            "USERINFO.ID_USER " & _
+            "USER_INFO.ID_USER " & _
         "FROM " & _
-            "USERINFO, " & _
+            "USER_INFO, " & _
             "GUILD_REQUEST " & _
-        "WHERE UPPER(USERINFO.NAME) ='" & Name & "' " & _
-            "AND USERINFO.ID_USER = GUILD_REQUEST.ID_USER " & _
+        "WHERE UPPER(USER_INFO.NAME) ='" & Name & "' " & _
+            "AND USER_INFO.ID_USER = GUILD_REQUEST.ID_USER " & _
             "AND GUILD_REQUEST.ID_GUILD ='" & CStr(GuildIndex) & "' "
     
     Dim Rs As Recordset
@@ -328,7 +328,7 @@ Public Sub RemoveGuildRequestDB(ByVal GuildIndex As Integer, ByVal UserID As Lon
 
     Dim Sql As String
     Sql = _
-        "DELETE " & _
+        "DELETE FROM " & _
             "GUILD_REQUEST " & _
         "WHERE ID_USER ='" & CStr(UserID) & "' " & _
             "AND ID_GUILD ='" & CStr(GuildIndex) & "' "

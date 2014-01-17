@@ -822,7 +822,8 @@ Public Sub AddToGuildList(ByRef GuildName As String)
 'Last Modification: 14/11/2010
 'Adds a guild to the current guild list.
 '***************************************************
-    GuildNameList = GuildNameList & SEPARATOR & GuildName
+    If LenB(GuildNameList) <> 0 Then GuildNameList = GuildNameList & SEPARATOR
+    GuildNameList = GuildNameList & GuildName
 End Sub
 
 Public Sub UpdateWebSite(ByVal UserIndex As Integer, ByRef Web As String)
@@ -1850,34 +1851,41 @@ Private Function CanStayInGuildChar(ByRef UserName As String, ByVal GuildIndex A
 'Checks wether a char can stay or not in a clan.
 '***************************************************
 
-    Dim reputation As Long
     Dim CanStay As Boolean
+    Dim lReputacion As Long
     Dim Nivel As Integer
-    Dim Faction As Byte
+    Dim IsArmy As Boolean
+    Dim IsChaos As Boolean
     
     ' Remove invalid chars
     If InStrB(UserName, "\") <> 0 Then UserName = Replace(UserName, "\", vbNullString)
     If InStrB(UserName, "/") <> 0 Then UserName = Replace(UserName, "/", vbNullString)
     If InStrB(UserName, ".") <> 0 Then UserName = Replace(UserName, ".", vbNullString)
     
+#If USE_DB = 1 Then
+    ' Get relevant info from DB
+    If Not GetApplicantInfoDB(UserName, GuildIndex, lReputacion, Nivel, IsArmy, IsChaos) Then Exit Function
+#Else
     Dim UserCharPath As String
     UserCharPath = CharPath & UserName & ".chr"
     
     ' Char exists?
     If Not FileExist(UserCharPath) Then Exit Function
     
-    reputation = Val(GetVar(UserCharPath, "REP", "Reputation"))
-    
+    lReputacion = Val(GetVar(UserCharPath, "REP", "Reputation"))
+    Nivel = Val(GetVar(UserCharPath, "Stats", "ELV"))
+    IsArmy = CByte(GetVar(UserCharPath, "Facciones", "EjercitoReal")) <> 0
+    IsChaos = CByte(GetVar(UserCharPath, "Facciones", "EjercitoCaos")) <> 0
+#End If
+
     Select Case Guilds(GuildIndex).alignment
     
         ' Armada
         Case ALINEACION_GUILD.Armada
-            ' Good reputation?
-            If reputation >= 0 Then
-                Nivel = Val(GetVar(UserCharPath, "Stats", "ELV"))
+            ' Good lReputacion?
+            If lReputacion >= 0 Then
                 If Nivel >= 25 Then
-                    Faction = CByte(GetVar(UserCharPath, "Facciones", "EjercitoReal"))
-                    CanStay = Faction <> 0
+                    CanStay = IsArmy
                 Else
                     CanStay = True
                 End If
@@ -1885,11 +1893,9 @@ Private Function CanStayInGuildChar(ByRef UserName As String, ByVal GuildIndex A
         
         ' Legion
         Case ALINEACION_GUILD.LEGION
-            If reputation < 0 Then
-                Nivel = CInt(GetVar(UserCharPath, "Stats", "ELV"))
+            If lReputacion < 0 Then
                 If Nivel >= 25 Then
-                    Faction = CByte(GetVar(UserCharPath, "Facciones", "EjercitoCaos"))
-                    CanStay = Faction <> 0
+                    CanStay = IsChaos
                 Else
                     CanStay = True
                 End If
@@ -1897,16 +1903,15 @@ Private Function CanStayInGuildChar(ByRef UserName As String, ByVal GuildIndex A
             
         ' Ciuda
         Case ALINEACION_GUILD.CIUDA
-            CanStay = (reputation >= 0)
+            CanStay = (lReputacion >= 0)
             
         ' Criminal
         Case ALINEACION_GUILD.ieCriminal
-            CanStay = (reputation < 0)
+            CanStay = (lReputacion < 0)
             
         ' Neutro
         Case ALINEACION_GUILD.NEUTRO
-            CanStay = CByte(GetVar(UserCharPath, "Facciones", "EjercitoReal")) = 0
-            CanStay = CanStay And (CByte(GetVar(UserCharPath, "Facciones", "EjercitoCaos")) = 0)
+            CanStay = (Not IsArmy And Not IsChaos)
             
         ' Admin
         Case Else
@@ -2371,7 +2376,6 @@ On Error GoTo ErrHandler
     Dim GuildIndex As Integer
     Dim NumApplicant As Integer
     Dim GuildName As String
-    Dim UserFile As clsIniManager
     Dim PrevGuildsList As String
     Dim GuildActual As Integer
     
@@ -2407,7 +2411,13 @@ On Error GoTo ErrHandler
         End If
     End With
     
-    'FALTA_DB: laburo de locos esto
+#If USE_DB = 1 Then
+    Dim UserID As Long
+    UserID = GetUserID(charName)
+    
+    Call SendCharsDetailsDB(UserIndex, UserID, charName)
+#Else
+    Dim UserFile As clsIniManager
     Set UserFile = New clsIniManager
     
     With UserFile
@@ -2434,13 +2444,18 @@ On Error GoTo ErrHandler
     End With
     
     Set UserFile = Nothing
-    
+#End If
+
     Exit Sub
     
 ErrHandler:
+
+#If USE_DB = 1 Then
+    If UserID = 0 Then
+#Else
     Set UserFile = Nothing
-    
     If Not (FileExist(CharPath & charName & ".chr", vbArchive)) Then
+#End If
         Call LogError("El usuario " & UserList(UserIndex).Name & " (" & UserIndex & _
                     " ) ha pedido los detalles del personaje " & charName & " que no se encuentra." & _
                     "Solicitud eliminada.")

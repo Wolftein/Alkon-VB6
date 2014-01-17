@@ -1237,17 +1237,22 @@ Sub SendUserInvTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error Resume Next
-
     Dim j As Long
     
     With UserList(UserIndex)
-        Call WriteConsoleMsg(sendIndex, .Name, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Items en inventario de " & .Name, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Tiene " & .Invent.NroItems & " objetos.", FontTypeNames.FONTTYPE_INFO)
-        
+                
+        Dim sMensaje As String
         For j = 1 To .CurrentInventorySlots
             If .Invent.Object(j).ObjIndex > 0 Then
-                Call WriteConsoleMsg(sendIndex, "Objeto " & j & " " & ObjData(.Invent.Object(j).ObjIndex).Name & " Cantidad:" & .Invent.Object(j).Amount, FontTypeNames.FONTTYPE_INFO)
+                
+                sMensaje = "Objeto " & j & " " & ObjData(.Invent.Object(j).ObjIndex).Name & " Cantidad:" & .Invent.Object(j).Amount
+                If .Invent.Object(j).Equipped = 1 Then
+                    sMensaje = sMensaje & " (E)"
+                End If
+                
+                Call WriteConsoleMsg(sendIndex, sMensaje, FontTypeNames.FONTTYPE_INFO)
             End If
         Next j
     End With
@@ -1260,16 +1265,24 @@ Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
 '
 '***************************************************
 
-On Error Resume Next
-
     Dim j As Long
-    Dim CharFile As String, Tmp As String
-    Dim ObjInd As Long, ObjCant As Long
+    Dim Tmp As String
+    Dim ObjInd As Long
+    Dim ObjCant As Long
     
+#If USE_DB = 1 Then
+    Dim UserID As Long
+    UserID = GetUserID(charName)
+    
+    If UserID <> 0 Then
+        Call SendUserInvTxtFromDB(sendIndex, UserID, charName)
+#Else
+    Dim CharFile As String
     CharFile = CharPath & charName & ".chr"
     
     If FileExist(CharFile, vbNormal) Then
-        Call WriteConsoleMsg(sendIndex, charName, FontTypeNames.FONTTYPE_INFO)
+
+        Call WriteConsoleMsg(sendIndex, "Items en inventario de " & charName, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Tiene " & GetVar(CharFile, "Inventory", "CantidadItems") & " objetos.", FontTypeNames.FONTTYPE_INFO)
         
         For j = 1 To MAX_INVENTORY_SLOTS
@@ -1280,6 +1293,7 @@ On Error Resume Next
                 Call WriteConsoleMsg(sendIndex, "Objeto " & j & " " & ObjData(ObjInd).Name & " Cantidad:" & ObjCant, FontTypeNames.FONTTYPE_INFO)
             End If
         Next j
+#End If
     Else
         Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & charName, FontTypeNames.FONTTYPE_INFO)
     End If
@@ -2066,6 +2080,7 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
                 
                 ' Restauramos el valor de la variable
                 UserList(UserIndex).MascotasType(i) = petType
+                UserList(UserIndex).MascotasLife(i) = iMinHP
 
             End If
         ElseIf UserList(UserIndex).MascotasType(i) > 0 Then
@@ -2095,7 +2110,9 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
                 UserList(UserIndex).MascotasIndex(i) = index
 
                 ' Nos aseguramos de que conserve el hp, si estaba dañado
-                Npclist(index).Stats.MinHp = IIf(UserList(UserIndex).MascotasLife(i) = 0, Npclist(index).Stats.MinHp, UserList(UserIndex).MascotasLife(i))
+                If (UserList(UserIndex).MascotasLife(i) <> 0) Then
+                    Npclist(index).Stats.MinHp = UserList(UserIndex).MascotasLife(i)
+                End If
                 Npclist(index).MenuIndex = eMenues.ieMascota
                 Npclist(index).MaestroUser = UserIndex
                 Npclist(index).Contadores.TiempoExistencia = PetTiempoDeVida
@@ -2158,8 +2175,10 @@ Public Sub WarpMascota(ByVal UserIndex As Integer, ByVal PetIndex As Integer)
 
             With Npclist(NpcIndex)
                 ' Nos aseguramos de que conserve el hp, si estaba dañado
-                .Stats.MinHp = IIf(UserList(UserIndex).MascotasLife(PetIndex) = 0, .Stats.MinHp, UserList(UserIndex).MascotasLife(PetIndex))
-            
+                If UserList(UserIndex).MascotasLife(PetIndex) <> 0 Then
+                    .Stats.MinHp = UserList(UserIndex).MascotasLife(PetIndex)
+                End If
+                
                 .MaestroUser = UserIndex
                 .Movement = TipoAI.SigueAmo
                 .Target = 0
@@ -2290,14 +2309,26 @@ Sub SendUserOROTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
 '
 '***************************************************
 
-    Dim CharFile As String
+    Dim dOro As Double
     
-On Error Resume Next
+#If USE_DB = 1 Then
+    
+    Dim UserID As Long
+    UserID = GetUserID(charName)
+    
+    If UserID <> 0 Then
+        dOro = Val(GetCharData("USER_STATS", "ORO_BANCO", UserID))
+    
+#Else
+    Dim CharFile As String
     CharFile = CharPath & charName & ".chr"
     
     If FileExist(CharFile, vbNormal) Then
+        dOro = Val(GetVar(CharFile, "STATS", "BANCO"))
+#End If
+
         Call WriteConsoleMsg(sendIndex, charName, FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(sendIndex, "Tiene " & GetVar(CharFile, "STATS", "BANCO") & " en el banco.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Tiene " & dOro & " en el banco.", FontTypeNames.FONTTYPE_INFO)
     Else
         Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & charName, FontTypeNames.FONTTYPE_INFO)
     End If
@@ -2909,3 +2940,26 @@ Public Function FreeInventorySlots(ByVal UserIndex As Integer) As Integer
     End With
 End Function
 
+Public Function GetPromedioReputacion(ByVal NobleRep As Long, _
+    ByVal BurguesRep As Long, _
+    ByVal PlebeRep As Long, _
+    ByVal LadronesRep As Long, _
+    ByVal BandidoRep As Long, _
+    ByVal AsesinoRep As Long) As Long
+'**************************************************************
+'Author: ZaMa
+'Last Modify Date: 17/01/2014
+'Returns Reputation average.
+'**************************************************************
+    
+    Dim lPromedio As Long
+    lPromedio = (-AsesinoRep) + _
+            (-BandidoRep) + _
+            BurguesRep + _
+            (-LadronesRep) + _
+            NobleRep + _
+            PlebeRep
+            
+    GetPromedioReputacion = Round(lPromedio / 6)
+    
+End Function

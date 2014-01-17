@@ -1095,7 +1095,9 @@ With UserList(UserIndex)
                 
                 If MascotasIndex > 0 Then
                     Npclist(MascotasIndex).MaestroUser = UserIndex
-                    Npclist(MascotasIndex).Stats.MinHp = .MascotasLife(i)
+                    If (.MascotasLife(i) <> 0) Then
+                        Npclist(MascotasIndex).Stats.MinHp = .MascotasLife(i)
+                    End If
                     Call FollowAmo(MascotasIndex)
                 Else
                     .MascotasIndex(i) = 0
@@ -1128,6 +1130,8 @@ With UserList(UserIndex)
     Call WriteLoggedMessage(UserIndex)
     
     Call modGuilds.SendGuildNews(UserIndex)
+    
+    Call CheckIsBeingFollowed(UserIndex)
     
     ' Esta protegido del ataque de npcs por 5 segundos, si no realiza ninguna accion
     Call IntervaloPermiteSerAtacado(UserIndex, True)

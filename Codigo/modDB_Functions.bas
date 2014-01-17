@@ -1776,3 +1776,265 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
         End If
     End With
 End Sub
+
+Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal UserID As Long, ByRef UserName As String)
+'***************************************************
+'Author: Zama
+'Last Modification: 17/10/2014
+'Sends given user id char data to requesting userindex.
+'***************************************************
+    
+    ' Exists?
+    If UserID = 0 Then
+        Call WriteConsoleMsg(UserIndex, "El usuario " & UserName & " no existe.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "USER_INFO.RACE, " & _
+            "USER_INFO.CLASS, " & _
+            "USER_INFO.GENDER, " & _
+            "USER_STATS.NIVEL, " & _
+            "USER_STATS.ORO, " & _
+            "USER_STATS.ORO_BANCO, " & _
+            "USER_REPUTATION.NOBLE, " & _
+            "USER_REPUTATION.BOURGEOIS, " & _
+            "USER_REPUTATION.RABBLE, " & _
+            "USER_REPUTATION.THIEF, " & _
+            "USER_REPUTATION.BANDIT, " & _
+            "USER_REPUTATION.ASSASIN, " & _
+            "USER_FACTION.CITY_KILLED, " & _
+            "USER_FACTION.CRI_KILLED, " & _
+            "USER_INFO.GUILD_INDEX, " & _
+            "USER_FACTION.ARMY, " & _
+            "USER_FACTION.CHAOS, " & _
+            "USER_FACTION.CITY_KILLED, " & _
+            "USER_FACTION.CRI_KILLED, " & _
+            "USER_STATS.PLAYER_POINTS "
+
+    Sql = Sql & _
+        "FROM " & _
+            "USER_STATS, " & _
+            "USER_FACTION, " & _
+            "USER_REPUTATION, " & _
+            "USER_INFO " & _
+        "WHERE " & _
+            "USER_INFO.ID_USER = '" & CStr(UserID) & "' " & _
+            "AND USER_STATS.ID_USER = USER_INFO.ID_USER " & _
+            "AND USER_FACTION.ID_USER = USER_INFO.ID_USER " & _
+            "AND USER_REPUTATION.ID_USER = USER_INFO.ID_USER "
+        
+'FALTA_DB:
+    Dim PrevGuildsList As String
+    Dim PrevPetitionsList As String
+'        'Get previous guilds
+'        PrevGuildsList = .GetValue("GUILD", "Miembro")
+'        If Len(PrevGuildsList) > 400 Then PrevGuildsList = ".." & Right$(PrevGuildsList, 400)
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+        
+    With Rs
+        If Not .EOF Then
+        
+            Dim GuildID As Long
+            GuildID = CInt(.Fields("GUILD_INDEX"))
+            
+            Dim GuildName As String
+            If ValidGuild(GuildID) Then
+                GuildName = "<" & modGuilds.GuildSpecialName(GuildID) & ">"
+            Else
+                GuildName = "Ninguno"
+            End If
+            
+            Dim lReputacion As Long
+            lReputacion = GetPromedioReputacion( _
+                CLng(.Fields("NOBLE")), _
+                CLng(.Fields("BOURGEOIS")), _
+                CLng(.Fields("RABBLE")), _
+                CLng(.Fields("THIEF")), _
+                CLng(.Fields("BANDIT")), _
+                CLng(.Fields("ASSASIN")))
+            
+            Call Protocol.WriteCharacterInfo(UserIndex, UserName, _
+                CInt(.Fields("RACE")), _
+                CInt(.Fields("CLASS")), _
+                CInt(.Fields("GENDER")), _
+                CByte(.Fields("NIVEL")), _
+                CLng(.Fields("ORO")), _
+                CInt(.Fields("ORO_BANCO")), _
+                lReputacion, _
+                PrevPetitionsList, _
+                GuildName, _
+                PrevGuildsList, _
+                CByte(.Fields("ARMY")) = 1, _
+                CByte(.Fields("CHAOS")) = 1, _
+                CLng(.Fields("CITY_KILLED")), _
+                CLng(.Fields("CRI_KILLED")), _
+                CLng(.Fields("PLAYER_POINTS")))
+        End If
+    End With
+End Sub
+
+Public Function GetApplicantInfoDB(ByRef UserName As String, ByVal GuildIndex As Integer, _
+    ByRef lReputacion As Long, ByRef Nivel As Integer, ByRef IsArmy As Boolean, ByRef IsChaos As Boolean) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 17/01/2011
+'Return needed info byref to determine wether a char can stay or not in a clan from db.
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "USER_STATS.NIVEL, " & _
+            "USER_REPUTATION.NOBLE, " & _
+            "USER_REPUTATION.BOURGEOIS, " & _
+            "USER_REPUTATION.RABBLE, " & _
+            "USER_REPUTATION.THIEF, " & _
+            "USER_REPUTATION.BANDIT, " & _
+            "USER_REPUTATION.ASSASIN, " & _
+            "USER_FACTION.ARMY, " & _
+            "USER_FACTION.CHAOS "
+
+    Sql = Sql & _
+        "FROM " & _
+            "USER_INFO, " & _
+            "USER_STATS, " & _
+            "USER_FACTION, " & _
+            "USER_REPUTATION " & _
+        "WHERE " & _
+            "UPPER(USER_INFO.NAME) ='" & UCase$(Left$(UserName, 20)) & "' " & _
+            "AND USER_STATS.ID_USER = USER_INFO.ID_USER " & _
+            "AND USER_FACTION.ID_USER = USER_INFO.ID_USER " & _
+            "AND USER_REPUTATION.ID_USER = USER_INFO.ID_USER "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+        
+    With Rs
+        If .EOF Then Exit Function
+ 
+        lReputacion = GetPromedioReputacion( _
+            CLng(.Fields("NOBLE")), _
+            CLng(.Fields("BOURGEOIS")), _
+            CLng(.Fields("RABBLE")), _
+            CLng(.Fields("THIEF")), _
+            CLng(.Fields("BANDIT")), _
+            CLng(.Fields("ASSASIN")))
+        
+        Nivel = CInt(.Fields("NIVEL"))
+        IsArmy = CByte(.Fields("ARMY")) <> 0
+        IsChaos = CByte(.Fields("CHAOS")) <> 0
+    End With
+    
+    GetApplicantInfoDB = True
+    
+End Function
+
+Public Sub SendUserInvTxtFromDB(ByVal UserIndex As Integer, ByVal UserID As Long, ByRef UserName As String)
+'***************************************************
+'Author: Zama
+'Last Modification: 17/10/2014
+'
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "SLOT, " & _
+            "OBJ_INDEX, " & _
+            "AMOUNT, " & _
+            "EQUIPPED " & _
+        "FROM " & _
+            "USER_INVENTORY " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' " & _
+            "ORDER BY SLOT ASC "
+        
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    Call WriteConsoleMsg(UserIndex, "Items en inventario de " & UserName, FontTypeNames.FONTTYPE_INFO)
+    
+    Dim sMensaje As String
+    Dim lNumItems As Long
+    Dim ObjIndex As Integer
+    With Rs
+        While Not .EOF
+
+            ObjIndex = CInt(.Fields("OBJ_INDEX"))
+            If ObjIndex > 0 Then
+                sMensaje = _
+                    "Objeto " & CStr(.Fields("SLOT")) & _
+                    "> " & ObjData(ObjIndex).Name & _
+                    " Cantidad:" & Val(.Fields("AMOUNT"))
+                
+                If CInt(.Fields("EQUIPPED")) = 1 Then
+                    sMensaje = sMensaje & " (E)"
+                End If
+                
+                Call WriteConsoleMsg(UserIndex, sMensaje, FontTypeNames.FONTTYPE_INFO)
+                lNumItems = lNumItems + 1
+            End If
+            
+            .MoveNext
+        Wend
+    End With
+    
+    Call WriteConsoleMsg(UserIndex, "Tiene " & CStr(lNumItems) & " objetos.", FontTypeNames.FONTTYPE_INFO)
+    
+End Sub
+
+Public Sub SendUserBovedaTxtFromDB(ByVal UserIndex As Integer, ByVal UserID As Long, ByRef UserName As String)
+'***************************************************
+'Author: Zama
+'Last Modification: 17/10/2014
+'
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "SLOT, " & _
+            "OBJ_INDEX, " & _
+            "AMOUNT " & _
+        "FROM " & _
+            "USER_BANK " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' " & _
+            "ORDER BY SLOT ASC "
+        
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    Call WriteConsoleMsg(UserIndex, "Items en bóveda de " & UserName, FontTypeNames.FONTTYPE_INFO)
+    
+    Dim sMensaje As String
+    Dim lNumItems As Long
+    Dim ObjIndex As Integer
+    With Rs
+        While Not .EOF
+
+            ObjIndex = CInt(.Fields("OBJ_INDEX"))
+            If ObjIndex > 0 Then
+                sMensaje = _
+                    "Objeto " & CStr(.Fields("SLOT")) & _
+                    "> " & ObjData(ObjIndex).Name & _
+                    " Cantidad:" & Val(.Fields("AMOUNT"))
+                
+                Call WriteConsoleMsg(UserIndex, sMensaje, FontTypeNames.FONTTYPE_INFO)
+                lNumItems = lNumItems + 1
+            End If
+            
+            .MoveNext
+        Wend
+    End With
+    
+    Call WriteConsoleMsg(UserIndex, "Tiene " & CStr(lNumItems) & " objetos.", FontTypeNames.FONTTYPE_INFO)
+    
+End Sub
+
+
+
+

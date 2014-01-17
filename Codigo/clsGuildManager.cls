@@ -1004,6 +1004,9 @@ Public Sub AddNewMember(ByRef Name As String)
     UserID = GetUserID(Name)
     
     If UserID <> 0 Then
+        
+        ' Update char Guild Index
+        Call UpdateCharData("USER_INFO", "GUILD_INDEX", UserID, CStr(GuildIndex))
         Dim MemberID As Long
         Call SaveGuildMemberDB(MemberID, GuildIndex, UserID)
         
