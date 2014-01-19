@@ -1219,8 +1219,10 @@ Private Sub LoadCharFromDB(ByVal UserIndex As Integer, ByRef Name As String)
     Call LoadUserPetsDB(UserIndex, UserID)
     Call LoadUserMessagesDB(UserIndex, UserID)
     
-'FALTA_DB: sacarlo desde db
-'    Call LoadQuestStatsDB(UserIndex, Leer)
+    ' Quests
+    Call LoadUserQuestInfoDB(UserIndex, UserID)
+    Call LoadUserQuestInventoryDB(UserIndex, UserID)
+    Call LoadUserQuestRecordDB(UserIndex, UserID)
 
 End Sub
 

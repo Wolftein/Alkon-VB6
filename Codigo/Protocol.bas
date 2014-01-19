@@ -6122,7 +6122,7 @@ Private Sub HandleEnlist(ByVal UserIndex As Integer)
             Exit Sub
         End If
         
-        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.NOBLE _
+        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Noble _
             Or .flags.Muerto <> 0 Then Exit Sub
         
         If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 4 Then
@@ -6163,7 +6163,7 @@ Private Sub HandleInformation(ByVal UserIndex As Integer)
             Exit Sub
         End If
         
-        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.NOBLE _
+        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Noble _
                 Or .flags.Muerto <> 0 Then Exit Sub
         
         If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 4 Then
@@ -6227,7 +6227,7 @@ Private Sub HandleReward(ByVal UserIndex As Integer)
             Exit Sub
         End If
         
-        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.NOBLE _
+        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Noble _
             Or .flags.Muerto <> 0 Then Exit Sub
         
         If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 4 Then
@@ -6783,10 +6783,11 @@ Private Sub HandleGMRequest(ByVal UserIndex As Integer)
         
         If Not Ayuda.Existe(.Name) Then
             Call WriteConsoleMsg(UserIndex, "El mensaje ha sido entregado, ahora sólo debes esperar que se desocupe algún GM.", FontTypeNames.FONTTYPE_INFO)
-            Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & " mandó /GM", FontTypeNames.FONTTYPE_FIGHT))
+            Call SendData(SendTarget.ToAdminsButRMs, 0, PrepareMessageConsoleMsg("Servidor> " & .Name & " ha solicitado consulta.", FontTypeNames.FONTTYPE_SERVER))
             Call Ayuda.Push(.Name)
             
         Else
+            Call SendData(SendTarget.ToAdminsButRMs, 0, PrepareMessageConsoleMsg("Servidor> " & .Name & " volvió a solicitar consulta, y se movió al final de la cola.", FontTypeNames.FONTTYPE_SERVER))
             Call Ayuda.Quitar(.Name)
             Call Ayuda.Push(.Name)
             Call WriteConsoleMsg(UserIndex, "Ya habías mandado un mensaje, tu mensaje ha sido movido al final de la cola de mensajes.", FontTypeNames.FONTTYPE_INFO)
@@ -7348,7 +7349,7 @@ Private Sub HandleLeaveFaction(ByVal UserIndex As Integer)
         NpcIndex = .flags.TargetNPC
         If NpcIndex <> 0 Then
             ' Es rey o domonio?
-            If Npclist(NpcIndex).NPCtype = eNPCType.NOBLE Then
+            If Npclist(NpcIndex).NPCtype = eNPCType.Noble Then
                 'Rey?
                 If Npclist(NpcIndex).flags.Faccion = 0 Then
                     TalkToKing = True
@@ -8618,7 +8619,7 @@ Private Sub HandleSOSShowList(ByVal UserIndex As Integer)
         'Remove packet ID
         Call .incomingData.ReadByte
         
-        If .flags.Privilegios And PlayerType.User Then Exit Sub
+        If .flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster) Then Exit Sub
         Call WriteShowSOSForm(UserIndex)
     End With
 End Sub
@@ -8701,7 +8702,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         UserName = buffer.ReadASCIIString()
         
-        If Not .flags.Privilegios And PlayerType.User Then _
+        If Not .flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster) Then _
             Call Ayuda.Quitar(UserName)
         
         'If we got here then packet is complete, copy data back to original queue
@@ -15047,12 +15048,11 @@ On Error GoTo ErrHandler
             Else
                 
 #If USE_DB = 1 Then
-                'FALTA_DB: resetear los flags en la db
                 Dim UserID As Long
                 UserID = GetUserID(UserName)
                 If UserID <> 0 Then
                     Call AddPunishmentDB(UserID, .Name, "Personaje reincorporado a la facción. " & Date & " " & Time)
-                    
+                    Call ResetUserFactionDB(UserID)
 #Else
 
                 Char = CharPath & UserName & ".chr"
@@ -19743,7 +19743,7 @@ On Error GoTo ErrHandler
         UserName = buffer.ReadASCIIString
         reason = buffer.ReadASCIIString
     
-        If Not (.flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster)) Then
+        If (.flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster)) = 0 Then
             
             
             'Verificamos que exista el personaje
@@ -19812,7 +19812,7 @@ On Error GoTo ErrHandler
         RecordIndex = buffer.ReadByte
         Obs = buffer.ReadASCIIString
         
-        If Not (.flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster)) Then
+        If (.flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster)) = 0 Then
             'Agregamos la observación
             Call AddObs(UserIndex, RecordIndex, Obs)
             

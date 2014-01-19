@@ -1055,8 +1055,8 @@ Public Sub ExpelMember(ByRef Name As String)
         GuildMembers = GuildMembers - 1
         ' Remove it
         Call RemoveMember(UserID)
-        
-        'FALTA_DB: previous guild list
+        ' Save history
+        Call SaveUserGuildRecordDB(UserID, GuildIndex)
     End If
 #Else
     Dim Path As String
@@ -1321,8 +1321,10 @@ Public Sub RemoveApplicant(ByRef Name As String, ByVal ApplicantIndex As Integer
     If IsGuildApplicantDB(Name, GuildIndex, UserID) Then
         ' Remove request
         Call RemoveGuildRequestDB(GuildIndex, UserID)
-        ' Remove calss info
+        ' Remove class info
         Call RemoveApplicantData(UserID)
+        ' Save story
+        Call SaveUserGuildPetitionRecordDB(UserID, GuildIndex)
         ' Remove an application
         Me.Applications = Me.Applications - 1
     End If
@@ -2101,38 +2103,6 @@ Public Function AllowNewMembers() As Boolean
     AllowNewMembers = (TotalMembers < (GuildLevel * 7) + 1)
 End Function
 
-Public Sub RemoveMemberName(ByRef Nombre As String)
-    Dim OldQ        As Integer
-    Dim Temps       As String
-    Dim i           As Integer
-    Dim EsMiembro   As Boolean
-
-#If USE_DB = 1 Then
-'FALTA_DB:
-
-#Else
-    OldQ = CInt(GetVar(MembersFile, "INIT", "NroMembers"))
-    i = 1
-    Nombre = UCase$(Nombre)
-    While i <= OldQ And UCase$(Trim$(GetVar(MembersFile, "Members", "Member" & i))) <> Nombre
-        i = i + 1
-    Wend
-    EsMiembro = i <= OldQ
-    
-    If EsMiembro Then
-        While i < OldQ
-            Temps = GetVar(MembersFile, "Members", "Member" & i + 1)
-            Call WriteVar(MembersFile, "Members", "Member" & i, Temps)
-            i = i + 1
-        Wend
-        
-        Call WriteVar(MembersFile, "Members", "Member" & OldQ, vbNullString)
-        'seteo la cantidad de miembros nueva
-        Call WriteVar(MembersFile, "INIT", "NroMembers", OldQ - 1)
-    End If
-#End If
-End Sub
-
 Public Sub SetGuildName(ByRef newGuildName As String)
 '***************************************************
 'Author: Lex!
@@ -2140,9 +2110,9 @@ Public Sub SetGuildName(ByRef newGuildName As String)
 'Setea GuildName
 '***************************************************
     GuildName = newGuildName
-    'FALTA_DB:
-#If USE_DB = 1 Then
 
+#If USE_DB = 1 Then
+    Call UpdateGuildInfoFieldDB(GuildIndex, "NAME", newGuildName)
 #Else
     RelationsFiles = GUILDPATH & GuildName & "-relaciones.rel"
     MembersFile = GUILDPATH & GuildName & "-members.mem"

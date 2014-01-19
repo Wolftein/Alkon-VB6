@@ -580,3 +580,214 @@ Public Sub LoadUserMessagesDB(ByVal UserIndex As Integer, ByVal UserID As Long)
         Wend
     End With
 End Sub
+
+Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 18/01/2014
+'Loads user quest info from DB
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "SLOT, " & _
+            "QUEST_ID, " & _
+            "STAGE_ID, " & _
+            "QUEST_TIME, " & _
+            "STAGE_TIME, " & _
+            "QUEST_TIME_LIMIT, " & _
+            "STAGE_TIME_LIMIT, " & _
+            "CITIZENS_KILLED, " & _
+            "PKS_KILLED, " & _
+            "ARMIES_KILLED, " & _
+            "CHAOS_KILLED, " & _
+            "NPC_KILLED1, " & _
+            "NPC_KILLED2, " & _
+            "NPC_KILLED3, " & _
+            "NPC_KILLED4, " & _
+            "NPC_KILLED5, " & _
+            "DATE_TIME " & _
+        "FROM " & _
+            "USER_QUEST_INFO " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    Dim Slot As Byte
+    
+    Dim QuestIndex As Integer
+    Dim StageIndex As Integer
+    Dim StageSlot As Byte
+    Dim Counter As Long
+    Dim tmpStr As String
+    Dim tmpInt As Integer
+    Dim tmpLng As Long
+    
+    While Not Rs.EOF
+        
+        Slot = CByte(Rs.Fields("SLOT"))
+        With UserList(UserIndex).QuestStats.Quests(Slot)
+            
+            QuestIndex = CInt(Rs.Fields("QUEST_ID"))
+            .QuestIndex = QuestIndex
+            If QuestIndex <> 0 Then
+                
+                StageSlot = CInt(Rs.Fields("STAGE_ID"))
+                .CurrentStage = StageSlot
+                
+                ' Already fullfill stage requirements (quest reward pending)
+                If StageSlot > QuestList(QuestIndex).NumStages Then
+                    StageSlot = QuestList(QuestIndex).NumStages
+                End If
+                
+                ' Send client quest data
+                Call WriteChangeQuestSlotInfo(UserIndex, Slot, QuestIndex, StageSlot)
+                
+                StageIndex = QuestList(QuestIndex).Stages(StageSlot)
+                
+                Dim RequiredNpcs As Byte
+                RequiredNpcs = StagesList(StageIndex).RequiredNpcs
+                
+                If RequiredNpcs <> 0 Then
+                    For Counter = 1 To MAX_QUEST_NPC_KILLS
+                        tmpInt = CInt(Rs.Fields("NPC_KILLED" & Counter))
+                        
+                        If tmpInt <> 0 Then
+                            .NPCsKilled(Counter) = tmpInt
+                            ' Send data to client
+                            Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieNpCs, tmpInt, CByte(Counter))
+                        End If
+                    Next Counter
+                End If
+                
+                With .Frags
+                    tmpInt = CInt(Rs.Fields("CITIZENS_KILLED"))
+                    If tmpInt <> 0 Then
+                        .NumCitizens = tmpInt
+                        ' Send data to client
+                        Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieCitizens, tmpInt)
+                    End If
+                    
+                    tmpInt = CInt(Rs.Fields("PKS_KILLED"))
+                    If tmpInt <> 0 Then
+                        .NumPks = tmpInt
+                        ' Send data to client
+                        Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.iePks, tmpInt)
+                    End If
+                        
+                    tmpInt = CInt(Rs.Fields("ARMIES_KILLED"))
+                    If tmpInt <> 0 Then
+                        .NumArmies = tmpInt
+                        ' Send data to client
+                        Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieArmies, tmpInt)
+                    End If
+                        
+                    tmpInt = CInt(Rs.Fields("CHAOS_KILLED"))
+                    If tmpInt <> 0 Then
+                        .NumChaos = tmpInt
+                        ' Send data to client
+                        Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieChaos, tmpInt)
+                    End If
+                End With
+                
+                ' Load Time
+                tmpLng = CLng(Rs.Fields("STAGE_TIME"))
+                If tmpLng <> 0 Then
+                    .StageTime = tmpLng
+                    ' Send data to client
+                    Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieStageTime, tmpLng)
+                End If
+                
+                tmpLng = CLng(Rs.Fields("STAGE_TIME"))
+                If tmpLng <> 0 Then
+                    .QuestTime = tmpLng
+                    ' Send data to client
+                    Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieQuestTime, tmpLng)
+                End If
+
+                ' Load Time Limit
+                .StageTimeLimit = CLng(Rs.Fields("STAGE_TIME_LIMIT"))
+                .QuestTimeLimit = CLng(Rs.Fields("QUEST_TIME_LIMIT"))
+                
+                If .StageTimeLimit <> 0 Or .QuestTimeLimit <> 0 Then
+                    UserList(UserIndex).flags.CountQuestTime = True
+                End If
+                
+            End If
+        End With
+        
+        Rs.MoveNext
+    Wend
+    
+End Sub
+
+Public Sub LoadUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 18/01/2014
+'Loads user quest inventory info from DB
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "SLOT, " & _
+            "OBJ_INDEX, " & _
+            "AMOUNT " & _
+        "FROM " & _
+            "USER_QUEST_INVENTORY " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    Dim Slot As Byte
+   
+    With UserList(UserIndex).QuestStats
+        While Not Rs.EOF
+            
+            .NumInvItems = .NumInvItems + 1
+            
+            Slot = CByte(Rs.Fields("SLOT"))
+            .QuestInvent(Slot).ObjIndex = CInt(Rs.Fields("OBJ_INDEX"))
+            .QuestInvent(Slot).Amount = CInt(Rs.Fields("AMOUNT"))
+            
+            Rs.MoveNext
+        Wend
+    End With
+End Sub
+
+Public Sub LoadUserQuestRecordDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 18/01/2014
+'Loads user quest history info from DB
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "QUEST_ID " & _
+        "FROM " & _
+            "USER_QUEST_RECORD " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+
+    Dim NumQuestsDone As Integer
+    With Rs
+        While Not .EOF
+            
+            NumQuestsDone = NumQuestsDone + 1
+            ReDim Preserve UserList(UserIndex).QuestStats.QuestsDone(1 To NumQuestsDone)
+            UserList(UserIndex).QuestStats.QuestsDone(NumQuestsDone) = CInt(.Fields("QUEST_ID"))
+            
+            .MoveNext
+        Wend
+    End With
+    UserList(UserIndex).QuestStats.NumQuestsDone = NumQuestsDone
+    
+End Sub

@@ -1082,7 +1082,7 @@ Public Type tFrags
 End Type
 
 Public Type tUserQuest
-    NPCsKilled() As Integer
+    NPCsKilled(1 To MAX_QUEST_NPC_KILLS) As Integer
     Frags As tFrags
     
     QuestIndex As Integer

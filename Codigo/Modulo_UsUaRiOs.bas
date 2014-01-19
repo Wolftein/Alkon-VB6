@@ -2181,6 +2181,7 @@ Public Sub WarpMascota(ByVal UserIndex As Integer, ByVal PetIndex As Integer)
                 
                 .MaestroUser = UserIndex
                 .Movement = TipoAI.SigueAmo
+                .MenuIndex = eMenues.ieMascota
                 .Target = 0
                 .TargetNPC = 0
             End With

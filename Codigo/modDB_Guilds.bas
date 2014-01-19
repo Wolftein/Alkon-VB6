@@ -230,7 +230,7 @@ Public Sub RemoveGuildProposalDB(ByVal GuildID As Long, ByVal ProposalGuildID As
     ' Delete previous (if exists)
     Dim Sql As String
     Sql = _
-        "DELETE " & _
+        "DELETE FROM " & _
             "GUILD_PROPOSAL " & _
         "WHERE ID_GUILD = '" & CStr(GuildID) & "' " & _
             "AND ID_GUILD_PROPOSAL = '" & CStr(ProposalGuildID) & "' "
@@ -412,10 +412,51 @@ Public Sub RemoveGuildVotationsDB(ByVal GuildID As Long)
     ' Delete all votations
     Dim Sql As String
     Sql = _
-        "DELETE " & _
+        "DELETE FROM " & _
             "GUILD_VOTATION '" & _
         "WHERE ID_GUILD = '" & CStr(GuildID) & "' "
     
     Call ExecuteSql(Sql)
     
 End Sub
+
+Public Sub SaveUserGuildRecordDB(ByVal ID As Long, ByVal GuildID As Long)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 18/01/2014
+'Last Modification: -
+'Saves user guild history into DB
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim Sql As String
+    Sql = _
+        "INSERT INTO USER_GUILD_RECORD VALUES ('" & _
+            CStr(ID) & "','" & _
+            CStr(GuildID) & "','" & _
+            CStr(CStr(Date) & " " & Time$) & "' " & _
+        ")"
+ErrHandler:
+' Por si ya había estado en el clan (?)
+End Sub
+
+Public Sub SaveUserGuildPetitionRecordDB(ByVal ID As Long, ByVal GuildID As Long)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 18/01/2014
+'Last Modification: -
+'Saves user guild petitions history into DB
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim Sql As String
+    Sql = _
+        "INSERT INTO USER_GUILD_PETITIONS_RECORD VALUES ('" & _
+            CStr(ID) & "','" & _
+            CStr(GuildID) & "','" & _
+            CStr(CStr(Date) & " " & Time$) & "' " & _
+        ")"
+ErrHandler:
+' Por si ya había estado en el clan (?)
+End Sub
+

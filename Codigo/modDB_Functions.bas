@@ -67,8 +67,8 @@ On Error GoTo ErrHandler
         Call SaveUserFactionsDB(UserIndex, .ID, NewChar)
         ' Skills
         Call SaveUserSkillsDB(UserIndex, .ID, NewChar)
-        ' Quest
-        'FALTA_DB: Call SaveUserQuestDB(UserIndex, .ID, NewChar)
+        ' Quest info
+        Call SaveUserQuestInfoDB(UserIndex, .ID, NewChar)
         ' Bank
         Call SaveUserBankDB(UserIndex, .ID, NewChar)
         ' Inventory
@@ -85,6 +85,8 @@ On Error GoTo ErrHandler
         If Not NewChar Then
             ' Private Messages
             Call SaveUserPrivateMsjDB(UserIndex, .ID)
+            ' Quest inventory
+            Call SaveUserQuestInventoryDB(UserIndex, .ID)
         End If
         
         'Devuelve el head de muerto
@@ -555,7 +557,7 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                 "INSERT INTO USER_INFO VALUES ('" & _
                     "0','" & _
                     .Name & "','" & _
-                    .email & "','" & _
+                    .Email & "','" & _
                     Password & "','" & _
                     CStr(.Genero) & "','" & _
                     CStr(.raza) & "','" & _
@@ -593,7 +595,7 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
             Sql = _
                 "UPDATE USER_INFO SET " & _
                     "NAME ='" & .Name & "', " & _
-                    "EMAIL ='" & .email & "', " & _
+                    "EMAIL ='" & .Email & "', " & _
                     "GENDER ='" & CStr(.Genero) & "', " & _
                     "RACE ='" & CStr(.raza) & "', " & _
                     "CLASS ='" & CStr(.clase) & "', " & _
@@ -1826,12 +1828,16 @@ Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal UserID As Long, 
             "AND USER_FACTION.ID_USER = USER_INFO.ID_USER " & _
             "AND USER_REPUTATION.ID_USER = USER_INFO.ID_USER "
         
-'FALTA_DB:
+    
+    'Get previous guilds
     Dim PrevGuildsList As String
+    PrevGuildsList = GetPrevGuildsListDB(UserID)
+    If Len(PrevGuildsList) > 400 Then PrevGuildsList = ".." & Right$(PrevGuildsList, 400)
+    
+    'Get previous petitions
     Dim PrevPetitionsList As String
-'        'Get previous guilds
-'        PrevGuildsList = .GetValue("GUILD", "Miembro")
-'        If Len(PrevGuildsList) > 400 Then PrevGuildsList = ".." & Right$(PrevGuildsList, 400)
+    PrevGuildsList = GetPrevPetitionsListDB(UserID)
+    If Len(PrevPetitionsList) > 400 Then PrevPetitionsList = ".." & Right$(PrevPetitionsList, 400)
     
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
@@ -2036,5 +2042,284 @@ Public Sub SendUserBovedaTxtFromDB(ByVal UserIndex As Integer, ByVal UserID As L
 End Sub
 
 
+Public Sub ResetUserFactionDB(ByVal UserID As Long)
+'***************************************************
+'Author: Zama
+'Last Modification: 18/10/2014
+'
+'***************************************************
 
+    Dim Sql As String
+    Sql = _
+        "UPDATE USER_FACTION SET " & _
+            "ARMY = '0', " & _
+            "CHAOS = '0', " & _
+            "CITY_KILLED = '0', " & _
+            "CRI_KILLED = '0', " & _
+            "CHAOS_ARMOUR_GIVEN = '0', " & _
+            "ARMY_ARMOUR_GIVEN = '0', " & _
+            "CHAOS_EXP_GIVEN = '0', " & _
+            "ARMY_EXP_GIVEN = '0', " & _
+            "CHAOS_REWARD_GIVEN = '0', " & _
+            "ARMY_REWARD_GIVEN = '0', " & _
+            "NUM_SIGNS = '0', " & _
+            "SIGNING_LEVEL = '0', " & _
+            "SIGNING_DATE = '', " & _
+            "SIGNING_KILLED = '0', " & _
+            "NEXT_REWARD = '0', " & _
+            "ROYAL_COUNCIL = '0', " & _
+            "CHAOS_COUNCIL = '0' " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
+        
+    Call ExecuteSql(Sql)
+    
+End Sub
+
+Private Sub SaveUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal ID As Long)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 18/01/2014
+'Last Modification: -
+'Saves user quest inventory into DB
+'***************************************************
+
+    With UserList(UserIndex).QuestStats
+        
+        Dim Sql As String
+        Sql = _
+            "DELETE FROM USER_QUEST_INVENTORY " & _
+            "WHERE ID_USER = '" & CStr(ID) & "' "
+            
+        Call ExecuteSql(Sql)
+        
+        ' Store actual
+        Dim Slot As Long
+        For Slot = 1 To MAX_QUEST_INVENTORY_SLOTS
+            
+            With .QuestInvent(Slot)
+                If .ObjIndex <> 0 Then
+                    Sql = _
+                        "INSERT INTO USER_QUEST_INVENTORY VALUES ('" & _
+                            CStr(ID) & "','" & _
+                            CStr(Slot) & "','" & _
+                            CStr(.ObjIndex) & "','" & _
+                            CStr(.Amount) & "' " & _
+                        ")"
+                    
+                    Call ExecuteSql(Sql)
+                End If
+            End With
+        Next Slot
+    End With
+End Sub
+
+Private Sub SaveUserQuestInfoDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal NewChar As Boolean)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 09/06/2012
+'Last Modification: -
+'Saves user reputation into DB
+'***************************************************
+    
+    ' Delete previous
+    Dim Sql As String
+    If Not NewChar Then
+        Sql = _
+            "DELETE FROM USER_QUEST_INFO " & _
+            "WHERE ID_USER = '" & CStr(ID) & "' "
+            
+        Call ExecuteSql(Sql)
+    End If
+    
+    Dim QuestCounter As Long
+    Dim QuestEnd As Boolean
+    
+    For QuestCounter = 1 To MAX_USER_QUESTS
+        With UserList(UserIndex).QuestStats.Quests(QuestCounter)
+            
+            If .QuestIndex <> 0 Then
+   
+                ' Save Time if has quest or stage time limit
+                If .QuestTimeLimit <> 0 Or .StageTimeLimit <> 0 Then
+                    'Se actualiza el tiempo transcurrido en las quests con tiempo límite
+                    Call AddQuestTime(UserIndex, QuestCounter)
+                End If
+                
+                Sql = _
+                    "INSERT INTO USER_QUEST_INFO VALUES ('" & _
+                        CStr(ID) & "','" & _
+                        CStr(QuestCounter) & "','" & _
+                        CStr(.QuestIndex) & "','" & _
+                        CStr(.CurrentStage) & "','" & _
+                        CStr(.QuestTime) & "','" & _
+                        CStr(.StageTime) & "','" & _
+                        CStr(.QuestTimeLimit) & "','" & _
+                        CStr(.StageTimeLimit) & "','" & _
+                        CStr(.Frags.NumCitizens) & "','" & _
+                        CStr(.Frags.NumPks) & "','" & _
+                        CStr(.Frags.NumArmies) & "','" & _
+                        CStr(.Frags.NumChaos) & "','" & _
+                        CStr(.NPCsKilled(1)) & "','" & _
+                        CStr(.NPCsKilled(2)) & "','" & _
+                        CStr(.NPCsKilled(3)) & "','" & _
+                        CStr(.NPCsKilled(4)) & "','" & _
+                        CStr(.NPCsKilled(5)) & "','" & _
+                        CStr(.AceptedQuestTime) & "' " & _
+                    ")"
+                    
+                Call ExecuteSql(Sql)
+            End If
+            
+        End With
+    Next QuestCounter
+    
+End Sub
+
+Public Sub SaveUserQuestRecordDB(ByVal ID As Long, ByVal QuestID As Long)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 18/01/2014
+'Last Modification: -
+'Saves user quest history into DB
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "INSERT INTO USER_QUEST_RECORD VALUES ('" & _
+            CStr(ID) & "','" & _
+            CStr(QuestID) & "','" & _
+            CStr(CStr(Date) & " " & Time$) & "' " & _
+        ")"
+End Sub
+
+Public Function GetPrevGuildsListDB(ByVal UserID As Long) As String
+'***************************************************
+'Author: ZaMa
+'Last Modification: 18/01/2014
+'REturns user previous guild history info from DB
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "GUILD_ID " & _
+        "FROM " & _
+            "USER_GUILD_RECORD " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+
+    Dim GuildList As String
+    With Rs
+        While Not .EOF
+            
+            GuildList = GuildList & _
+                modGuilds.GuildName(CInt(.Fields("GUILD_ID"))) & ", "
+            
+            .MoveNext
+        Wend
+    End With
+    
+    If Len(GuildList) > 0 Then
+        GuildList = Left$(GuildList, Len(GuildList) - 2)
+    End If
+    
+    GetPrevGuildsListDB = GuildList
+    
+End Function
+
+Public Function GetPrevPetitionsListDB(ByVal UserID As Long) As String
+'***************************************************
+'Author: ZaMa
+'Last Modification: 18/01/2014
+'REturns user previous guild history info from DB
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "GUILD_ID " & _
+        "FROM " & _
+            "USER_GUILD_PETITIONS_RECORD " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+
+    Dim GuildList As String
+    With Rs
+        While Not .EOF
+            
+            GuildList = GuildList & _
+                modGuilds.GuildName(CInt(.Fields("GUILD_ID"))) & ", "
+            
+            .MoveNext
+        Wend
+    End With
+    
+    If Len(GuildList) > 0 Then
+        GuildList = Left$(GuildList, Len(GuildList) - 2)
+    End If
+    
+    GetPrevPetitionsListDB = GuildList
+    
+End Function
+
+Public Sub SaveUserVoteDB(ByVal ID As Long, ByVal PollID As Long, ByVal PollOption As Integer, _
+    ByRef Email As String)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 18/01/2014
+'Last Modification: -
+'Saves user poll vote into DB
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "INSERT INTO USER_POLLS VALUES ('" & _
+            CStr(ID) & "','" & _
+            CStr(PollID) & "','" & _
+            CStr(PollOption) & "','" & _
+            Email & "','" & _
+            CStr(CStr(Date) & " " & Time$) & "' " & _
+        ")"
+End Sub
+
+Public Sub GetUserPollInfo(ByVal UserID As Long, ByVal PollID As Integer, _
+    ByRef UserEmail As String, ByRef YaVoto As Boolean, ByRef YaVotoMail As Boolean)
+    
+'***************************************************
+'Author: ZaMa
+'Last Modification: 18/01/2014
+'Returns user previous guild history info from DB
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "ID_USER, " & _
+            "UPPER(EMAIL) AS EMAIL " & _
+        "FROM " & _
+            "USER_POLLS " & _
+        "WHERE POLL_ID = '" & CStr(PollID) & "' " & _
+            "AND (" & _
+                "ID_USER = '" & CStr(UserID) & "' " & _
+                "OR UPPER(EMAIL) = '" & UCase$(UserEmail) & "' " & _
+            ") "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+
+    With Rs
+        While Not .EOF
+            
+            YaVoto = YaVoto Or (CLng(.Fields("ID_USER")) = UserID)
+            YaVotoMail = YaVotoMail Or (CStr(.Fields("EMAIL")) = UCase$(UserEmail))
+            
+            .MoveNext
+        Wend
+    End With
+    
+End Sub
 

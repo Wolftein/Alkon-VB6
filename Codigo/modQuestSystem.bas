@@ -19,6 +19,7 @@ Option Explicit
 'Constantes de las quests
 'Máxima cantidad de quests que puede tener un usuario al mismo tiempo.
 Public Const MAX_USER_QUESTS As Byte = 5
+Public Const MAX_QUEST_NPC_KILLS As Byte = 5
 
 Public Function HasQuest(ByVal UserIndex As Integer, ByVal QuestNumber As Integer) As Byte
 '***************************************************
@@ -400,6 +401,11 @@ Public Sub AddDoneQuest(ByVal UserIndex As Integer, ByVal QuestIndex As Integer)
         .NumQuestsDone = .NumQuestsDone + 1
         ReDim Preserve .QuestsDone(1 To .NumQuestsDone)
         .QuestsDone(.NumQuestsDone) = QuestIndex
+
+#If USE_DB = 1 Then
+        Call SaveUserQuestRecordDB(UserList(UserIndex).ID, QuestIndex)
+#End If
+
     End With
 End Sub
 
@@ -435,7 +441,11 @@ Public Sub CleanQuestSlot(ByVal UserIndex As Integer, ByVal QuestSlot As Integer
 
     With UserList(UserIndex).QuestStats.Quests(QuestSlot)
         If .QuestIndex <> 0 Then
-            Erase .NPCsKilled
+            
+            Dim Counter As Long
+            For Counter = 1 To MAX_QUEST_NPC_KILLS
+                .NPCsKilled(Counter) = 0
+            Next Counter
             
             With .Frags
                 .NumCitizens = 0
@@ -723,9 +733,8 @@ Public Sub LoadQuestStats(ByVal UserIndex As Integer, ByRef UserFile As clsIniMa
                 RequiredNpcs = StagesList(StageIndex).RequiredNpcs
                 
                 If RequiredNpcs <> 0 Then
-                    ReDim .NPCsKilled(1 To RequiredNpcs)
                     
-                    For Counter = 1 To RequiredNpcs
+                    For Counter = 1 To MAX_QUEST_NPC_KILLS
                         tmpInt = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "NPC" & Counter))
                         
                         If tmpInt <> 0 Then
@@ -879,8 +888,7 @@ Public Sub SaveQuestStats(ByVal UserIndex As Integer, ByRef Manager As clsIniMan
                 If .QuestTimeLimit <> 0 Or .StageTimeLimit <> 0 Then
                     'Se actualiza el tiempo transcurrido en las quests con tiempo límite
                     Call AddQuestTime(UserIndex, QuestCounter)
-                    If QuestEnd Then Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter, "0")
-                    
+                   
                     Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter & "STIME", CStr(.StageTime))
                     Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter & "QTIME", CStr(.QuestTime))
                     ' Save this in order to avoid dat changes
@@ -929,14 +937,6 @@ Public Sub LoadStageInfo(ByVal UserIndex As Integer, ByVal QuestSlot As Byte, By
 '***************************************************
      
     With StagesList(StageIndex)
-        Dim RequiredNpcs As Integer
-        RequiredNpcs = .RequiredNpcs
-        
-        ' Load needed npcs
-        If RequiredNpcs <> 0 Then
-            ReDim UserList(UserIndex).QuestStats.Quests(QuestSlot).NPCsKilled(1 To RequiredNpcs)
-        End If
-        
         If .TimeLimit <> 0 Then
             UserList(UserIndex).QuestStats.Quests(QuestSlot).StageTimeLimit = .TimeLimit
             UserList(UserIndex).flags.CountQuestTime = True
