@@ -1808,10 +1808,13 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
             Dim Points As Integer
             ' 0-30 interval
             Points = MaximoInt(MinimoInt(15 + (UserList(VictimIndex).Stats.ELV - .Stats.ELV) * 1.5, 30), 0)
+            
             ' 0-30 interval
+            Dim MinPoints As Long
+            MinPoints = MinimoInt(Abs(VictimPoints), Abs(AttackerPoints))
+            If MinPoints = 0 Then MinPoints = 1
             Points = Points + _
-                MaximoInt(MinimoInt(15 + 15 * (VictimPoints - AttackerPoints) / _
-                MinimoInt(Abs(VictimPoints), Abs(AttackerPoints)), 30), 0)
+                MaximoInt(MinimoInt(15 + 15 * (VictimPoints - AttackerPoints) / MinPoints, 30), 0)
             ' Final interval: 1-60
             If Points = 0 Then Points = 1
             

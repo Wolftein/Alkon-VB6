@@ -40,7 +40,7 @@ Public Sub SaveGuildInfoDB(ByRef GuildIndex As Long, _
         "INSERT INTO GUILD_INFO VALUES ('" & _
             "0','" & _
             Left$(sGuildName, 30) & "','" & _
-            Left$(GuildSpecialName, 30) & "','" & _
+            Replace$(Left$(GuildSpecialName, 30), "'", "\'") & "','" & _
             CStr(FounderID) & "','" & _
             CStr(FounderID) & "','" & _
             Left$(sDescription, 100) & "','" & _

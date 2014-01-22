@@ -289,7 +289,7 @@ With UserList(UserIndex)
     .clase = UserClase
     .raza = UserRaza
     .Genero = UserSexo
-    .email = UserEmail
+    .Email = UserEmail
     .Hogar = Hogar
     
     '[Pablo (Toxic Waste) 9/01/08]
@@ -1095,6 +1095,7 @@ With UserList(UserIndex)
                 
                 If MascotasIndex > 0 Then
                     Npclist(MascotasIndex).MaestroUser = UserIndex
+                    Npclist(MascotasIndex).MenuIndex = eMenues.ieMascota
                     If (.MascotasLife(i) <> 0) Then
                         Npclist(MascotasIndex).Stats.MinHp = .MascotasLife(i)
                     End If
@@ -1355,7 +1356,7 @@ Sub ResetBasicUserInfo(ByVal UserIndex As Integer)
         .Pos.Y = 0
         .ip = vbNullString
         .clase = 0
-        .email = vbNullString
+        .Email = vbNullString
         .Genero = 0
         .Hogar = 0
         .raza = 0

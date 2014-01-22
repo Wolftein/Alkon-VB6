@@ -871,7 +871,6 @@ On Error GoTo ErrorHandler
             'Call HostilBuenoAI(NpcIndex)
         End If
         
-        
         '<<<<<<<<<<<Movimiento>>>>>>>>>>>>>>>>
         Select Case .Movement
             Case TipoAI.MueveAlAzar

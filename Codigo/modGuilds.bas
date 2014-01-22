@@ -3072,7 +3072,11 @@ Private Function GetGuildPoints(ByVal GuildIndexWin As Integer, ByVal GuildIndex
     Dim LosePoints As Long
     LosePoints = Guilds(GuildIndexLose).Points
     
-    GetGuildPoints = MaximoLong(MinimoLong(15 + 15 * (LosePoints - WinPoints) / MinimoLong(Abs(LosePoints), Abs(WinPoints)), 30), 0)
+    Dim MinPoints As Long
+    MinPoints = MinimoLong(Abs(LosePoints), Abs(WinPoints))
+    If MinPoints = 0 Then MinPoints = 1
+    
+    GetGuildPoints = MaximoLong(MinimoLong(15 + 15 * (LosePoints - WinPoints) / MinPoints, 30), 0)
     
 End Function
 

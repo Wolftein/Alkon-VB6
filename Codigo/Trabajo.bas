@@ -1308,6 +1308,7 @@ On Error GoTo ErrHandler
                     Next index
                 End If
                 
+                If .flags.AtacadoPorNpc = NpcIndex Then .flags.AtacadoPorNpc = 0
                 .NroMascotas = .NroMascotas + 1
                 
                 index = FreeMascotaIndex(UserIndex)
@@ -2744,7 +2745,9 @@ On Error GoTo ErrHandler
                 
             Case eMenuAction.ieMeltDown
                 If CanMelt(UserIndex, False) Then
-                    Call FundirArmas(UserIndex)
+                    If ObjData(.Invent.Object(.flags.TargetObjInvSlot).ObjIndex).SkHerreria > 0 Then
+                        Call FundirArmas(UserIndex)
+                    End If
                 End If
                 
             Case eMenuAction.ieTameNpc
