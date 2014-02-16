@@ -1061,8 +1061,10 @@ On Error GoTo ErrHandler
                         If (.flags.Mimetizado = 1) Then
                             .OrigChar.body = Obj.Ropaje
                         Else
-                            .Char.body = Obj.Ropaje
-                            Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                            If .flags.Navegando = 0 Then
+                                .Char.body = Obj.Ropaje
+                                Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                            End If
                         End If
                             
                         .flags.Desnudo = 0
