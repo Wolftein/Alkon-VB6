@@ -342,6 +342,12 @@ Private Enum ClientPacketID
     AccountDeleteChar
     AccountRecover
 
+'desafios - Mithrandir: Se podría crear 1 paquete, en vez de 2 (para aceptar y cancelar)
+    Guild_desafio
+    Chat_desafio
+    Cancel_desafio
+    Accept_desafio
+    Enviardatos_desafio
 End Enum
 #End If
  
@@ -887,6 +893,23 @@ On Error Resume Next
         Case ClientPacketID.AccountRecover
             Call HandleAccountRecover(UserIndex)
 
+        'Desafio
+        Case ClientPacketID.Guild_desafio
+            Call HandleGuildDesafio(UserIndex)
+            
+        Case ClientPacketID.Chat_desafio
+            Call HandleChatDesafio(UserIndex)
+            
+        Case ClientPacketID.Cancel_desafio
+            Call HandleCancelDesafio(UserIndex)
+        
+        Case ClientPacketID.Accept_desafio
+            Call HandleAceptDesafio(UserIndex)
+            
+        Case ClientPacketID.Enviardatos_desafio
+            Call HandleDatosDesafio(UserIndex)
+        'Desafio
+        
 #If SeguridadAlkon Then
         Case Else
             Call HandleIncomingDataEx(UserIndex)
@@ -2653,22 +2676,22 @@ Private Sub HandleUserCommerceReject(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-    Dim otherUser As Integer
+    Dim OtherUser As Integer
     
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
         
-        otherUser = getTradingUser(UserIndex)
+        OtherUser = getTradingUser(UserIndex)
         
         'Offer rejected
-        If otherUser > 0 Then
-            If UserList(otherUser).flags.UserLogged Then
-                Call WriteConsoleMsg(otherUser, .Name & " ha rechazado tu oferta.", FontTypeNames.FONTTYPE_TALK)
-                Call FinComerciarUsu(otherUser)
+        If OtherUser > 0 Then
+            If UserList(OtherUser).flags.UserLogged Then
+                Call WriteConsoleMsg(OtherUser, .Name & " ha rechazado tu oferta.", FontTypeNames.FONTTYPE_TALK)
+                Call FinComerciarUsu(OtherUser)
                 
                 'Send data in the outgoing buffer of the other user
-                Call FlushBuffer(otherUser)
+                Call FlushBuffer(OtherUser)
             End If
         End If
         
@@ -4995,11 +5018,11 @@ On Error GoTo ErrHandler
         
         Dim errorStr As String
         Dim UserName As String
-        Dim reason As String
+        Dim Reason As String
         Dim tUser As Integer
         
         UserName = buffer.ReadASCIIString()
-        reason = buffer.ReadASCIIString()
+        Reason = buffer.ReadASCIIString()
         
         If Not modGuilds.RejectApplicant(UserIndex, UserName, errorStr) Then
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -5008,10 +5031,10 @@ On Error GoTo ErrHandler
             
             If tUser > 0 Then
                 UserList(tUser).AspiranteA = 0
-                Call WriteConsoleMsg(tUser, errorStr & " : " & reason, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
+                Call WriteConsoleMsg(tUser, errorStr & " : " & Reason, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
             Else
                 'hay que grabar en el char su rechazo
-                Call modGuilds.RejectApplicantChar(UserName, .GuildIndex, reason)
+                Call modGuilds.RejectApplicantChar(UserName, .GuildIndex, Reason)
             End If
         End If
         
@@ -8973,13 +8996,13 @@ On Error GoTo ErrHandler
         Call buffer.ReadByte
         
         Dim UserName As String
-        Dim reason As String
+        Dim Reason As String
         Dim jailTime As Byte
         Dim Count As Byte
         Dim tUser As Integer
         
         UserName = buffer.ReadASCIIString()
-        reason = buffer.ReadASCIIString()
+        Reason = buffer.ReadASCIIString()
         jailTime = buffer.ReadByte()
         
         If InStr(1, UserName, "+") Then
@@ -8988,7 +9011,7 @@ On Error GoTo ErrHandler
         
         '/carcel nick@motivo@<tiempo>
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (Not .flags.Privilegios And PlayerType.User) <> 0 Then
-            If LenB(UserName) = 0 Or LenB(reason) = 0 Then
+            If LenB(UserName) = 0 Or LenB(Reason) = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Utilice /carcel nick@motivo@tiempo", FontTypeNames.FONTTYPE_INFO)
             Else
                 tUser = NameIndex(UserName)
@@ -9016,14 +9039,14 @@ On Error GoTo ErrHandler
                         UserID = GetUserID(UserName)
                         
                         If UserID <> 0 Then
-                            Call AddPunishmentDB(UserID, LCase$(.Name), "CARCEL " & jailTime & "m, MOTIVO: " & LCase$(reason))
+                            Call AddPunishmentDB(UserID, LCase$(.Name), "CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason))
                         End If
 #Else
                         If FileExist(CharPath & UserName & ".chr", vbNormal) Then
                             Count = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
 
                             Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", Count + 1)
-                            Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": CARCEL " & jailTime & "m, MOTIVO: " & LCase$(reason) & " " & Date & " " & Time)
+                            Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason) & " " & Date & " " & Time)
                         End If
 #End If
 
@@ -9120,15 +9143,15 @@ On Error GoTo ErrHandler
         Call buffer.ReadByte
         
         Dim UserName As String
-        Dim reason As String
+        Dim Reason As String
         Dim Privs As PlayerType
         Dim Count As Byte
         
         UserName = buffer.ReadASCIIString()
-        reason = buffer.ReadASCIIString()
+        Reason = buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (Not .flags.Privilegios And PlayerType.User) <> 0 Then
-            If LenB(UserName) = 0 Or LenB(reason) = 0 Then
+            If LenB(UserName) = 0 Or LenB(Reason) = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Utilice /advertencia nick@motivo", FontTypeNames.FONTTYPE_INFO)
             Else
                 Privs = UserDarPrivilegioLevel(UserName)
@@ -9148,14 +9171,14 @@ On Error GoTo ErrHandler
                     UserID = GetUserID(UserName)
                     
                     If UserID <> 0 Then
-                        Call AddPunishmentDB(UserID, LCase$(.Name), "ADVERTENCIA por: " & LCase$(reason))
+                        Call AddPunishmentDB(UserID, LCase$(.Name), "ADVERTENCIA por: " & LCase$(Reason))
 #Else
 
                     If FileExist(CharPath & UserName & ".chr", vbNormal) Then
                         Count = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
 
                         Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", Count + 1)
-                        Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": ADVERTENCIA por: " & LCase$(reason) & " " & Date & " " & Time)
+                        Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": ADVERTENCIA por: " & LCase$(Reason) & " " & Date & " " & Time)
 #End If
                         Call WriteConsoleMsg(UserIndex, "Has advertido a " & UCase$(UserName) & ".", FontTypeNames.FONTTYPE_INFO)
                         Call LogGM(.Name, " advirtio a " & UserName)
@@ -10625,13 +10648,13 @@ On Error GoTo ErrHandler
         Call buffer.ReadByte
         
         Dim UserName As String
-        Dim reason As String
+        Dim Reason As String
         
         UserName = buffer.ReadASCIIString()
-        reason = buffer.ReadASCIIString()
+        Reason = buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
-            Call BanCharacter(UserIndex, UserName, reason)
+            Call BanCharacter(UserIndex, UserName, Reason)
         End If
         
         'If we got here then packet is complete, copy data back to original queue
@@ -12536,7 +12559,7 @@ On Error GoTo ErrHandler
         
         Dim bannedIP As String
         Dim tUser As Integer
-        Dim reason As String
+        Dim Reason As String
         Dim i As Long
         
         ' Is it by ip??
@@ -12551,24 +12574,24 @@ On Error GoTo ErrHandler
             If tUser > 0 Then bannedIP = UserList(tUser).ip
         End If
         
-        reason = buffer.ReadASCIIString()
+        Reason = buffer.ReadASCIIString()
         
         
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
             If LenB(bannedIP) > 0 Then
-                Call LogGM(.Name, "/BanIP " & bannedIP & " por " & reason)
+                Call LogGM(.Name, "/BanIP " & bannedIP & " por " & Reason)
                 
                 If BanIpBuscar(bannedIP) > 0 Then
                     Call WriteConsoleMsg(UserIndex, "La IP " & bannedIP & " ya se encuentra en la lista de bans.", FontTypeNames.FONTTYPE_INFO)
                 Else
                     Call BanIpAgrega(bannedIP)
-                    Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & " baneó la IP " & bannedIP & " por " & reason, FontTypeNames.FONTTYPE_FIGHT))
+                    Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & " baneó la IP " & bannedIP & " por " & Reason, FontTypeNames.FONTTYPE_FIGHT))
                     
                     'Find every player with that ip and ban him!
                     For i = 1 To LastUser
                         If UserList(i).ConnIDValida Then
                             If UserList(i).ip = bannedIP Then
-                                Call BanCharacter(UserIndex, UserList(i).Name, "IP POR " & reason)
+                                Call BanCharacter(UserIndex, UserList(i).Name, "IP POR " & Reason)
                             End If
                         End If
                     Next i
@@ -12764,12 +12787,12 @@ On Error GoTo ErrHandler
         Call buffer.ReadByte
         
         Dim UserName As String
-        Dim reason As String
+        Dim Reason As String
         Dim tUser As Integer
         Dim cantPenas As Byte
         
         UserName = buffer.ReadASCIIString()
-        reason = buffer.ReadASCIIString()
+        Reason = buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And _
             (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Or _
@@ -12792,11 +12815,11 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(tUser, .Name & " te ha expulsado en forma definitiva de las fuerzas del caos.", FontTypeNames.FONTTYPE_FIGHT)
 
 #If USE_DB = 1 Then
-                Call AddPunishmentDB(UserList(tUser).ID, .Name, "EXPULSADO de la Legión Oscura por: " & LCase$(reason) & " " & Date & " " & Time)
+                Call AddPunishmentDB(UserList(tUser).ID, .Name, "EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & Time)
 #Else
                 cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                 Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
-                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO de la Legión Oscura por: " & LCase$(reason) & " " & Date & " " & Time)
+                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & Time)
 #End If
                 Call RefreshCharStatus(tUser, True)
                 Call FlushBuffer(tUser)
@@ -12807,7 +12830,7 @@ On Error GoTo ErrHandler
                 
                 If UserID <> 0 Then
                     Call ExpellUserFromFactionDB(UserID, "CHAOS", .Name, "200")
-                    Call AddPunishmentDB(UserID, .Name, "EXPULSADO de la Legión Oscura por: " & LCase$(reason) & " " & Date & " " & Time)
+                    Call AddPunishmentDB(UserID, .Name, "EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & Time)
 #Else
                 If FileExist(CharPath & UserName & ".chr") Then
                     Call WriteVar(CharPath & UserName & ".chr", "FACCIONES", "EjercitoCaos", 0)
@@ -12816,7 +12839,7 @@ On Error GoTo ErrHandler
                     
                     cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                     Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
-                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO de la Legión Oscura por: " & LCase$(reason) & " " & Date & " " & Time)
+                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & Time)
 
 #End If
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas del caos y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
@@ -12868,12 +12891,12 @@ On Error GoTo ErrHandler
         Call buffer.ReadByte
         
         Dim UserName As String
-        Dim reason As String
+        Dim Reason As String
         Dim tUser As Integer
         Dim cantPenas As Byte
         
         UserName = buffer.ReadASCIIString()
-        reason = buffer.ReadASCIIString()
+        Reason = buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And _
             (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Or _
@@ -12898,11 +12921,11 @@ On Error GoTo ErrHandler
                 Call FlushBuffer(tUser)
 
 #If USE_DB = 1 Then
-                Call AddPunishmentDB(UserList(tUser).ID, .Name, "EXPULSADO del Ejército Real por: " & LCase$(reason) & " " & Date & " " & Time)
+                Call AddPunishmentDB(UserList(tUser).ID, .Name, "EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & Time)
 #Else
                 cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                 Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
-                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO del Ejército Real por: " & LCase$(reason) & " " & Date & " " & Time)
+                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & Time)
 #End If
             Else
 #If USE_DB = 1 Then
@@ -12911,7 +12934,7 @@ On Error GoTo ErrHandler
                 
                 If UserID <> 0 Then
                     Call ExpellUserFromFactionDB(UserID, "ARMY", .Name, "200")
-                    Call AddPunishmentDB(UserID, .Name, "EXPULSADO del Ejército Real por: " & LCase$(reason) & " " & Date & " " & Time)
+                    Call AddPunishmentDB(UserID, .Name, "EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & Time)
 #Else
 
                 If FileExist(CharPath & UserName & ".chr") Then
@@ -12921,7 +12944,7 @@ On Error GoTo ErrHandler
                     
                     cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                     Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
-                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO del Ejército Real por: " & LCase$(reason) & " " & Date & " " & Time)
+                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & Time)
 
 #End If
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas reales y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
@@ -19738,10 +19761,10 @@ On Error GoTo ErrHandler
         Call buffer.ReadByte
         
         Dim UserName As String
-        Dim reason As String
+        Dim Reason As String
         
         UserName = buffer.ReadASCIIString
-        reason = buffer.ReadASCIIString
+        Reason = buffer.ReadASCIIString
     
         If (.flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster)) = 0 Then
             
@@ -19758,7 +19781,7 @@ On Error GoTo ErrHandler
                 Call WriteShowMessageBox(UserIndex, "El personaje no existe")
             Else
                 'Agregamos el seguimiento
-                Call AddRecord(UserIndex, UserName, reason)
+                Call AddRecord(UserIndex, UserName, Reason)
                 
                 'Enviamos la nueva lista de personajes
                 Call WriteRecordList(UserIndex)
@@ -21207,4 +21230,212 @@ Public Sub WriteAccountQuestion(ByVal UserIndex As Integer, ByVal acc_Question A
     End With
  
 End Sub
+
+Private Sub HandleGuildDesafio(ByVal UserIndex As Integer)
+    If UserList(UserIndex).incomingData.length < 3 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+On Error GoTo ErrHandler
+
+    With UserList(UserIndex)
+        'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
+        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
+        Call buffer.CopyBuffer(.incomingData)
+        
+        'Remove packet ID
+        Call buffer.ReadByte
+        
+        Dim Clan As String
+        Clan = buffer.ReadASCIIString()
+        
+        If .flags.Muerto = 1 Then
+            Call WriteConsoleMsg(UserIndex, "No puedes enviar desafios estando muerto.", FontTypeNames.FONTTYPE_INFO)
+        Else
+        'Existe o no? - Uso Guildindex debido que es pública y me viene al pelo :P
+            If GuildIndex(Clan) = 0 And .Challenge.IndexOther = 0 Then
+                Call WriteConsoleMsg(UserIndex, "El clan *" & Clan & "* no existe. ", FontTypeNames.FONTTYPE_EJECUCION)
+            ElseIf .Challenge.IndexOther <> 0 Then
+                Call ChallengeGuild(UserIndex, GuildIndex(Clan), 1)
+            Else
+                Call ChallengeGuild(UserIndex, GuildIndex(Clan), 0)
+             End If
+        End If
+        
+        'If we got here then packet is complete, copy data back to original queue
+        Call .incomingData.CopyBuffer(buffer)
+    End With
+    
+ErrHandler:
+    Dim error As Long
+    error = Err.Number
+On Error GoTo 0
+    
+    'Destroy auxiliar buffer
+    Set buffer = Nothing
+    
+    If error <> 0 Then _
+        Err.Raise error
+End Sub
+
+Private Sub HandleChatDesafio(ByVal UserIndex As Integer)
+    If UserList(UserIndex).incomingData.length < 3 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+On Error GoTo ErrHandler
+    With UserList(UserIndex)
+    
+        'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
+        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
+        Call buffer.CopyBuffer(.incomingData)
+        
+        'Remove packet ID
+        Call buffer.ReadByte
+        
+        Dim Chat As String
+        
+        Chat = buffer.ReadASCIIString()
+        
+        If LenB(Chat) <> 0 Then
+            'Analize chat...
+            Call Statistics.ParseChat(Chat)
+                
+            Chat = UserList(UserIndex).Name & "> " & Chat
+            Call WriteWarMsg(UserIndex, Chat, FontTypeNames.FONTTYPE_PARTY)
+            Call WriteWarMsg(UserList(UserIndex).Challenge.IndexOther, Chat, FontTypeNames.FONTTYPE_PARTY)
+        End If
+        
+        'If we got here then packet is complete, copy data back to original queue
+        Call .incomingData.CopyBuffer(buffer)
+    End With
+    
+ErrHandler:
+    Dim error As Long
+    error = Err.Number
+On Error GoTo 0
+    
+    'Destroy auxiliar buffer
+    Set buffer = Nothing
+    
+    If error <> 0 Then _
+        Err.Raise error
+End Sub
+
+Private Sub HandleAceptDesafio(ByVal UserIndex As Integer)
+    Dim Sand As Byte
+    Dim OtherUser As Integer
+    
+    With UserList(UserIndex)
+        'Remove packet ID
+        Call .incomingData.ReadByte
+        OtherUser = .Challenge.IndexOther
+        
+        'logeado
+        If UserList(OtherUser).flags.UserLogged Then
+
+            If UserList(OtherUser).Challenge.Aceptar = True Then
+                'comenzar evento
+                Call Start_challenge(UserIndex, OtherUser, Sand)
+            Else
+                .Challenge.Aceptar = True
+                Call WriteGuildWar(UserIndex, 4) 'inhabilito al usuario
+                Call WriteGuildWar(OtherUser, 3) 'habilito al otro
+            End If
+        End If
+    End With
+End Sub
+
+Private Sub HandleCancelDesafio(ByVal UserIndex As Integer)
+    Dim OtherUser As Integer
+    
+    With UserList(UserIndex)
+        'Remove packet ID
+        Call .incomingData.ReadByte
+        
+        OtherUser = .Challenge.IndexOther
+        
+        Call Cancel_challenge(UserIndex)
+        Call Cancel_challenge(OtherUser)
+    End With
+End Sub
+
+Private Sub HandleDatosDesafio(ByVal UserIndex As Integer)
+    If UserList(UserIndex).incomingData.length < 8 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+On Error GoTo ErrHandler
+    With UserList(UserIndex)
+    
+        'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
+        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
+        Call buffer.CopyBuffer(.incomingData)
+        
+        'Remove packet ID
+        Call buffer.ReadByte
+        
+        Dim Amount_gold As Long
+        Dim Maxim_dead As Byte
+        Dim Event_time As Byte
+        Dim Time_start As Byte
+        Dim Event_map As Byte
+        Dim Invisibility As Byte
+        Dim Resucitar As Byte
+        Dim Elementary As Byte
+        
+        Amount_gold = buffer.ReadLong()
+        Maxim_dead = buffer.ReadByte()
+        Event_time = buffer.ReadByte()
+        Time_start = buffer.ReadByte()
+        Event_map = buffer.ReadByte()
+        Invisibility = buffer.ReadByte()
+        Resucitar = buffer.ReadByte()
+        Elementary = buffer.ReadByte()
+        
+        'Mapa inválido
+        If Not MapaValido(Event_map) Then
+            Call WriteConsoleMsg(UserIndex, "Mapa inválido.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        'No tiene suficiente oro
+        If .Stats.GLD < Amount_gold Then
+            Call WriteConsoleMsg(UserIndex, "No tienes suficiente oro.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        'inhabilitar en enviar
+        Call WriteGuildWar(UserIndex, 2) 'inhabilito el enviar
+        Call WriteGuildWar(.Challenge.IndexOther, 3) 'le habilito el aceptar al otro
+        
+        'creado para ver que llegaron las variables, debería enviarselas al cliente
+        'en la pestaña especial del que esta esperando
+        
+        'Dim texto As String
+        'texto = Amount_gold & "-" & Maxim_dead & "-" & Event_time & "-" & _
+        Time_start & "-" & Event_map & "-" & Invisibility & "-" & Resucitar & "-" & _
+        Elementary & "."
+        
+        'Call WriteConsoleMsg(UserIndex, texto, FontTypeNames.FONTTYPE_INFO)
+        
+        'If we got here then packet is complete, copy data back to original queue
+        Call .incomingData.CopyBuffer(buffer)
+    End With
+    
+ErrHandler:
+    Dim error As Long
+    error = Err.Number
+On Error GoTo 0
+    
+    'Destroy auxiliar buffer
+    Set buffer = Nothing
+    
+    If error <> 0 Then _
+        Err.Raise error
+End Sub
+
 
