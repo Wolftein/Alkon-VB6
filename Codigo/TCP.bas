@@ -29,6 +29,7 @@ Attribute VB_Name = "TCP"
 
 Option Explicit
 
+
 Sub DarCuerpo(ByVal UserIndex As Integer)
 '*************************************************
 'Author: Nacho (Integer)
@@ -686,13 +687,14 @@ Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, _
     ByRef Password As String, ByRef uName As String, ByVal IsNewChar As Boolean) As Boolean
 '***************************************************
 'Autor: Unknown (orginal version)
-'Last Modification: 24/07/2010 (ZaMa)
+'Last Modification: 16/02/2014 (D'Artagnan)
 '26/03/2009: ZaMa - Agrego por default que el color de dialogo de los dioses, sea como el de su nick.
 '12/06/2009: ZaMa - Agrego chequeo de nivel al loguear
 '14/09/2009: ZaMa - Ahora el usuario esta protegido del ataque de npcs al loguear
 '11/27/2009: Budi - Se envian los InvStats del personaje y su Fuerza y Agilidad
 '03/12/2009: Budi - Optimización del código
 '24/07/2010: ZaMa - La posicion de comienzo es namehuak, como se habia definido inicialmente.
+'16/02/2014: D'Artagnan - Bug fix: head visible on factional users when sailing.
 '***************************************************
 Dim N As Integer
 Dim tStr As String
@@ -967,7 +969,7 @@ With UserList(UserIndex)
     'If in the water, and has a boat, equip it!
     If .Invent.BarcoObjIndex > 0 And _
             (HayAgua(mapa, .Pos.X, .Pos.Y) Or BodyIsBoat(.Char.body)) Then
-
+    
         .Char.Head = 0
         If .flags.Muerto = 0 Then
             Call ToggleBoatBody(UserIndex)
@@ -977,10 +979,9 @@ With UserList(UserIndex)
             .Char.WeaponAnim = NingunArma
             .Char.CascoAnim = NingunCasco
         End If
-        
+    
         .flags.Navegando = 1
     End If
-    
     
     'Info
     Call WriteUserIndexInServer(UserIndex) 'Enviamos el User index
@@ -1004,6 +1005,10 @@ With UserList(UserIndex)
     #If ConUpTime Then
         .LogOnTime = Now
     #End If
+    
+    ' Sometimes the head is visible even when sailing
+    If .Char.Head > 0 And .flags.Navegando Then _
+        .Char.Head = 0
     
     'Crea  el personaje del usuario
     If Not MakeUserChar(True, .Pos.Map, UserIndex, .Pos.Map, .Pos.X, .Pos.Y) Then
