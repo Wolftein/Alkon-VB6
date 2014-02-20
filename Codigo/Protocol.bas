@@ -21408,19 +21408,26 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
         
+        'enviar a la arena
+        SandsChallenge(.Challenge.InSand).InUse = 1
+        SandsChallenge(.Challenge.InSand).Amount_gold = Amount_gold
+        
+        SandsChallenge(.Challenge.InSand).Elementary = Elementary
+        SandsChallenge(.Challenge.InSand).Resucitar = Resucitar
+        SandsChallenge(.Challenge.InSand).Invisibility = Invisibility
+        
+        SandsChallenge(.Challenge.InSand).Time_start = Time_start
+        SandsChallenge(.Challenge.InSand).Event_map = Event_map
+        SandsChallenge(.Challenge.InSand).Event_time = Event_time
+        
+        SandsChallenge(.Challenge.InSand).Maxim_dead = Maxim_dead
+        
+        'enviar info
+        'Call WriteGuildWar(.Challenge.IndexOther, 4)
+        
         'inhabilitar en enviar
         Call WriteGuildWar(UserIndex, 2) 'inhabilito el enviar
         Call WriteGuildWar(.Challenge.IndexOther, 3) 'le habilito el aceptar al otro
-        
-        'creado para ver que llegaron las variables, debería enviarselas al cliente
-        'en la pestaña especial del que esta esperando
-        
-        'Dim texto As String
-        'texto = Amount_gold & "-" & Maxim_dead & "-" & Event_time & "-" & _
-        Time_start & "-" & Event_map & "-" & Invisibility & "-" & Resucitar & "-" & _
-        Elementary & "."
-        
-        'Call WriteConsoleMsg(UserIndex, texto, FontTypeNames.FONTTYPE_INFO)
         
         'If we got here then packet is complete, copy data back to original queue
         Call .incomingData.CopyBuffer(buffer)
