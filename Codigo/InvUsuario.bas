@@ -628,8 +628,9 @@ End Sub
 Public Sub Desequipar(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal RefreshChar As Boolean)
 '***************************************************
 'Author: Unknown
-'Last Modification: 26/05/2011
+'Last Modification: 21/02/2014 (D'Artagnan)
 '26/05/2011: Amraphen - Agregadas armaduras faccionarias de segunda jerarquía.
+'21/02/2014: D'Artagnan - Bug fixes and code optimization.
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -693,7 +694,7 @@ On Error GoTo ErrHandler
                     If .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Armada(eTipoDefArmors.ieMax) Or _
                        .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieMax) Then
                         
-                        If .flags.Mimetizado = 1 Then
+                        If .flags.Mimetizado Then
                             .OrigChar.body = ObjData(.Invent.ArmourEqpObjIndex).Ropaje
                         Else
                             .Char.body = ObjData(.Invent.ArmourEqpObjIndex).Ropaje
@@ -877,11 +878,12 @@ End Function
 Sub EquiparInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
 '*************************************************
 'Author: Unknown
-'Last modified: 26/05/2011 (Amraphen)
+'Last modified: 21/02/2014 (D'Artagnan)
 '01/08/2009: ZaMa - Now it's not sent any sound made by an invisible admin
 '14/01/2010: ZaMa - Agrego el motivo especifico por el que no puede equipar/usar el item.
 '26/05/2011: Amraphen - Agregadas armaduras faccionarias de segunda jerarquía.
 '10/04/2012: ZaMa - Evito actualizar el cliente si no equipo/desequipo nada.
+'21/02/2014: D'Artagnan - Bug fixes and code optimization
 '*************************************************
 
 On Error GoTo ErrHandler
@@ -912,7 +914,7 @@ On Error GoTo ErrHandler
                         'Quitamos del inv el item
                         Call Desequipar(UserIndex, Slot, False)
                         'Animacion por defecto
-                        If .flags.Mimetizado = 1 Then
+                        If .flags.Mimetizado Then
                             .OrigChar.WeaponAnim = NingunArma
                         Else
                             .Char.WeaponAnim = NingunArma
@@ -934,7 +936,7 @@ On Error GoTo ErrHandler
                     If Not (.flags.AdminInvisible = 1) Then _
                         Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_SACARARMA, .Pos.X, .Pos.Y))
                     
-                    If .flags.Mimetizado = 1 Then
+                    If .flags.Mimetizado Then
                         .OrigChar.WeaponAnim = GetWeaponAnim(UserIndex, ObjIndex)
                     Else
                         .Char.WeaponAnim = GetWeaponAnim(UserIndex, ObjIndex)
@@ -1038,7 +1040,7 @@ On Error GoTo ErrHandler
                         If .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Armada(eTipoDefArmors.ieMax) Or _
                             .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieMax) Then
                         
-                            If (.flags.Mimetizado > 0) Then
+                            If .flags.Mimetizado Then
                                 .OrigChar.body = Obj.Ropaje
                             Else
                                 If .flags.Navegando = 0 Then
@@ -1058,7 +1060,7 @@ On Error GoTo ErrHandler
                         .Invent.ArmourEqpObjIndex = ObjIndex
                         .Invent.ArmourEqpSlot = Slot
                         
-                        If (.flags.Mimetizado > 0) Then
+                        If .flags.Mimetizado Then
                             .OrigChar.body = Obj.Ropaje
                         Else
                             If .flags.Navegando = 0 Then
@@ -1080,7 +1082,7 @@ On Error GoTo ErrHandler
                     'Si esta equipado lo quita
                     If .Invent.Object(Slot).Equipped Then
                         Call Desequipar(UserIndex, Slot, False)
-                        If .flags.Mimetizado = 1 Then
+                        If .flags.Mimetizado Then
                             .OrigChar.CascoAnim = NingunCasco
                         ElseIf .flags.Navegando = 0 Then
                             .Char.CascoAnim = NingunCasco
@@ -1099,7 +1101,7 @@ On Error GoTo ErrHandler
                     .Invent.Object(Slot).Equipped = 1
                     .Invent.CascoEqpObjIndex = ObjIndex
                     .Invent.CascoEqpSlot = Slot
-                    If .flags.Mimetizado = 1 Then
+                    If .flags.Mimetizado Then
                         .OrigChar.CascoAnim = Obj.CascoAnim
                     Else
                         .Char.CascoAnim = Obj.CascoAnim
@@ -1119,7 +1121,7 @@ On Error GoTo ErrHandler
                      'Si esta equipado lo quita
                      If .Invent.Object(Slot).Equipped Then
                          Call Desequipar(UserIndex, Slot, False)
-                         If .flags.Mimetizado = 1 Then
+                         If .flags.Mimetizado Then
                              .OrigChar.ShieldAnim = NingunEscudo
                          ElseIf .flags.Navegando = 0 Then
                              .Char.ShieldAnim = NingunEscudo
@@ -1138,7 +1140,7 @@ On Error GoTo ErrHandler
                     .Invent.EscudoEqpObjIndex = ObjIndex
                     .Invent.EscudoEqpSlot = Slot
                      
-                     If .flags.Mimetizado = 1 Then
+                     If .flags.Mimetizado Then
                          .OrigChar.ShieldAnim = Obj.ShieldAnim
                          
                      ElseIf .flags.Navegando = 0 Then
