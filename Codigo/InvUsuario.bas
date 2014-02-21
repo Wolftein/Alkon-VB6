@@ -722,7 +722,7 @@ On Error GoTo ErrHandler
                         .ArmourEqpSlot = 0
                     End With
                     
-                    If .flags.Navegando <> 1 Then Call DarCuerpoDesnudo(UserIndex, .flags.Mimetizado = 1)
+                    If .flags.Navegando <> 1 Then Call DarCuerpoDesnudo(UserIndex, .flags.Mimetizado > 0)
                     
                     .flags.Desnudo = 1 '[TEMPORAL]
                     
@@ -1038,7 +1038,7 @@ On Error GoTo ErrHandler
                         If .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Armada(eTipoDefArmors.ieMax) Or _
                             .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieMax) Then
                         
-                            If (.flags.Mimetizado = 1) Then
+                            If (.flags.Mimetizado > 0) Then
                                 .OrigChar.body = Obj.Ropaje
                             Else
                                 If .flags.Navegando = 0 Then
@@ -1058,7 +1058,7 @@ On Error GoTo ErrHandler
                         .Invent.ArmourEqpObjIndex = ObjIndex
                         .Invent.ArmourEqpSlot = Slot
                         
-                        If (.flags.Mimetizado = 1) Then
+                        If (.flags.Mimetizado > 0) Then
                             .OrigChar.body = Obj.Ropaje
                         Else
                             If .flags.Navegando = 0 Then
