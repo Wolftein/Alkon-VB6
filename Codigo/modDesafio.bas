@@ -23,7 +23,7 @@ Public Type t_sand
     Resucitar As Byte
     Elementary As Byte
     
-    Max_users As Byte
+    'Max_users As Byte
 End Type
 
 Public Const Maximus As Byte = 40
@@ -97,7 +97,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    Call LogError("Error en ChallengeGuild: " & Err.description)
+    Call LogError("Error en ChallengeGuild: " & Err.Description)
 End Sub
 
 '***************************************************
@@ -125,7 +125,9 @@ Public Sub Dead_challenge(ByVal Atacante As Integer, ByVal Victima As Integer)
     'If .Challenge.InSand = 0 controlar ants de llegar aca
         
     With UserList(Victima)
-    
+        'in other map
+        If SandsChallenge(.Challenge.InSand).Event_map <> .Pos.Map Then Exit Sub
+        
         'clansman ucciso
         If .GuildIndex = UserList(Atacante).GuildIndex Then Exit Sub
                 

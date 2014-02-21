@@ -1551,7 +1551,7 @@ Public Type User
     clase As eClass
     raza As eRaza
     Genero As eGenero
-    email As String
+    Email As String
     Hogar As eCiudad
         
     Invent As Inventario
@@ -1593,6 +1593,7 @@ Public Type User
     ip As String
     
     ComUsu As tCOmercioUsuario
+    Challenge As t_challenge
     
     GuildIndex As Integer   'puntero al array global de guilds
     FundandoGuildAlineacion As ALINEACION_GUILD     'esto esta aca hasta que se parchee el cliente y se pongan cadenas de datos distintas para cada alineacion

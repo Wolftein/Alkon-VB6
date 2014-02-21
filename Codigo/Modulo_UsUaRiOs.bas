@@ -1748,6 +1748,8 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
     With UserList(AttackerIndex)
         If TriggerZonaPelea(VictimIndex, AttackerIndex) = TRIGGER6_PERMITE Then Exit Sub
         
+        If .Challenge.InSand > 0 Then Call Dead_challenge(AttackerIndex, VictimIndex)
+        
         Dim ValidDeath As Boolean
         
         If criminal(VictimIndex) Then
