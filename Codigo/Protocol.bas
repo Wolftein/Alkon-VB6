@@ -21363,21 +21363,7 @@ Private Sub HandleCancelDesafio(ByVal UserIndex As Integer)
 End Sub
 
 Private Sub HandleDatosDesafio(ByVal UserIndex As Integer)
-    If UserList(UserIndex).incomingData.length < 8 Then
-        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-On Error GoTo ErrHandler
     With UserList(UserIndex)
-    
-        'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
-        
-        'Remove packet ID
-        Call buffer.ReadByte
-        
         Dim Amount_gold As Long
         Dim Maxim_dead As Byte
         Dim Event_time As Byte
@@ -21387,27 +21373,18 @@ On Error GoTo ErrHandler
         Dim Resucitar As Byte
         Dim Elementary As Byte
         
-        Amount_gold = buffer.ReadLong()
-        Maxim_dead = buffer.ReadByte()
-        Event_time = buffer.ReadByte()
-        Time_start = buffer.ReadByte()
-        Event_map = buffer.ReadByte()
-        Invisibility = buffer.ReadByte()
-        Resucitar = buffer.ReadByte()
-        Elementary = buffer.ReadByte()
+        'Remove packet ID
+        Call .incomingData.ReadByte
         
-        'Mapa inválido
-        If Not MapaValido(Event_map) Then
-            Call WriteConsoleMsg(UserIndex, "Mapa inválido.", FontTypeNames.FONTTYPE_INFO)
-            Exit Sub
-        End If
-        
-        'No tiene suficiente oro
-        If .Stats.GLD < Amount_gold Then
-            Call WriteConsoleMsg(UserIndex, "No tienes suficiente oro.", FontTypeNames.FONTTYPE_INFO)
-            Exit Sub
-        End If
-        
+        Amount_gold = .incomingData.ReadLong()
+        Maxim_dead = .incomingData.ReadByte()
+        Event_time = .incomingData.ReadByte()
+        Time_start = .incomingData.ReadByte()
+        Event_map = .incomingData.ReadByte()
+        Invisibility = .incomingData.ReadByte()
+        Resucitar = .incomingData.ReadByte()
+        Elementary = ReadByte()
+
         'enviar a la arena
         SandsChallenge(.Challenge.InSand).InUse = 1
         SandsChallenge(.Challenge.InSand).Amount_gold = Amount_gold
@@ -21428,21 +21405,6 @@ On Error GoTo ErrHandler
         'inhabilitar en enviar
         Call WriteGuildWar(UserIndex, 2) 'inhabilito el enviar
         Call WriteGuildWar(.Challenge.IndexOther, 3) 'le habilito el aceptar al otro
-        
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
     End With
-    
-ErrHandler:
-    Dim error As Long
-    error = Err.Number
-On Error GoTo 0
-    
-    'Destroy auxiliar buffer
-    Set buffer = Nothing
-    
-    If error <> 0 Then _
-        Err.Raise error
 End Sub
-
 
