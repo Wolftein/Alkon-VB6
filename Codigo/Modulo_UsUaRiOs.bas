@@ -1741,6 +1741,7 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
 'Last Modification: 25/01/2011
 '13/07/2010: ZaMa - Los matados en estado atacable ya no suman frag.
 '25/01/2011: ZaMa - Now frags are stored in quest stats.
+'24/02/14: Mithrandir - Agregé para contar los frags en desafio
 '***************************************************
 
     If EsNewbie(VictimIndex) Then Exit Sub
@@ -1748,7 +1749,7 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
     With UserList(AttackerIndex)
         If TriggerZonaPelea(VictimIndex, AttackerIndex) = TRIGGER6_PERMITE Then Exit Sub
         
-        If .Challenge.InSand > 0 Then Call Dead_challenge(AttackerIndex, VictimIndex)
+        If .Challenge.InSand > 0 And .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map Then Call Dead_challenge(AttackerIndex, VictimIndex)
         
         Dim ValidDeath As Boolean
         
@@ -1987,14 +1988,22 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
         'Force a flush, so user index is in there before it's destroyed for teleporting
         Call FlushBuffer(UserIndex)
         
-        'Seguis invisible al pasar de mapa
+        'Seguis invisible al pasar de mapa, excepto si es mapa de desafio
         If (.flags.invisible = 1 Or .flags.Oculto = 1) And (Not .flags.AdminInvisible = 1) Then
-            
-            ' No si estas navegando
-            If .flags.Navegando = 0 Then
-                Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, True)
+            If .Challenge.InSand > 0 And SandsChallenge(.Challenge.InSand).Invisibility = 1 Then
+                .flags.Oculto = 0
+                .flags.invisible = 0
+                .Counters.TiempoOculto = 0
+                .Counters.Invisibilidad = 0
+                Call SetInvisible(UserIndex, .Char.CharIndex, False)
+            Else
+                ' No si estas navegando
+                If .flags.Navegando = 0 Then
+                    Call SetInvisible(UserIndex, .Char.CharIndex, True)
+                End If
             End If
         End If
+            
         
         If Teletransported Then
             If .flags.Traveling = 1 Then

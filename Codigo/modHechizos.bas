@@ -617,6 +617,15 @@ With UserList(UserIndex)
         Exit Sub
     End If
     
+    'No usar elementales en desafios si no lo permite
+    If .Challenge.InSand > 0 And .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map Then
+        If SandsChallenge(.Challenge.InSand).Elementary > 0 Then
+            Call WriteConsoleMsg(UserIndex, "¡Invocar no está permitido aquí!", FontTypeNames.FONTTYPE_INFO)
+            HechizoCasteado = False
+            Exit Sub
+        End If
+    End If
+    
     Dim SpellIndex As Integer, NroNpcs As Integer, NpcIndex As Integer, PetIndex As Integer
     Dim TargetPos As WorldPos
     
@@ -1053,6 +1062,15 @@ With UserList(UserIndex)
             Exit Sub
         End If
         
+        'No usar invi desafios si no lo permite
+        If .Challenge.InSand > 0 And .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map Then
+            If SandsChallenge(.Challenge.InSand).Invisibility > 0 Then
+                Call WriteConsoleMsg(UserIndex, "¡La invisibilidad no funciona aquí!", FontTypeNames.FONTTYPE_INFO)
+                HechizoCasteado = False
+                Exit Sub
+            End If
+        End If
+        
         ' Chequea si el status permite ayudar al otro usuario
         HechizoCasteado = CanSupportUser(UserIndex, TargetIndex, True)
         If Not HechizoCasteado Then Exit Sub
@@ -1270,6 +1288,15 @@ With UserList(UserIndex)
                 Call WriteConsoleMsg(UserIndex, "¡Revivir no está permitido aquí! Retirate de la Zona si deseas utilizar el Hechizo.", FontTypeNames.FONTTYPE_INFO)
                 HechizoCasteado = False
                 Exit Sub
+            End If
+            
+            'No usar resu en desafios si no lo permite
+            If .Challenge.InSand > 0 And .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map Then
+                If SandsChallenge(.Challenge.InSand).Resucitar > 0 Then
+                    Call WriteConsoleMsg(UserIndex, "¡Revivir no está permitido aquí!", FontTypeNames.FONTTYPE_INFO)
+                    HechizoCasteado = False
+                    Exit Sub
+                End If
             End If
             
             'No podemos resucitar si nuestra barra de energía no está llena. (GD: 29/04/07)

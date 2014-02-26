@@ -1,16 +1,44 @@
 Attribute VB_Name = "modDesafio"
+'Argentum Online 0.14.0
+'Copyright (C) 2002 Márquez Pablo Ignacio
+'
+'This program is free software; you can redistribute it and/or modify
+'it under the terms of the Affero General Public License;
+'either version 1 of the License, or any later version.
+'
+'This program is distributed in the hope that it will be useful,
+'but WITHOUT ANY WARRANTY; without even the implied warranty of
+'MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+'Affero General Public License for more details.
+'
+'You should have received a copy of the Affero General Public License
+'along with this program; if not, you can find it at http://www.affero.org/oagpl.html
+'
+'Argentum Online is based on Baronsoft's VB6 Online RPG
+'You can contact the original creator of ORE at aaron@baronsoft.com
+'for more information about ORE please visit http://www.baronsoft.com/
+'
+'
+'You can contact me at:
+'morgolock@speedy.com.ar
+'www.geocities.com/gmorgolock
+'Calle 3 número 983 piso 7 dto A
+'La Plata - Pcia, Buenos Aires - Republica Argentina
+'Código Postal 1900
+'Pablo Ignacio Márquez
+
 '---------------------------------------------------------------------------------------
 ' Module    : modDesafio
 ' Date      : 12/01/2014
 ' Purpose   : Challenges between guilds
 '---------------------------------------------------------------------------------------
-
 Option Explicit
 
 Public Type t_sand
-    InUse As Byte 'si esta usada
-    IndexClan(1 To 2) As Byte 'clanes que juegan
-    DeadPoints(1 To 2) As Byte 'guardo los frags
+    InUse As Byte
+    
+    IndexClan(1 To 2) As Byte
+    DeadPoints(1 To 2) As Byte
     
     Amount_gold As Long
     Maxim_dead As Byte
@@ -30,22 +58,22 @@ Public Const Maximus As Byte = 40
 Public SandsChallenge(1 To Maximus) As t_sand
 
 Public Type t_challenge
-    'jugando
+    'game
     InSand As Byte 'en que arena estoy jugando
-    TeamSelect As Byte 'team 1 o team 2
+    TeamSelect As Byte 'team 1 - team 2
     
-    'pre juego
+    'pre game
     IndexOther As Integer
     ClanIndex As Integer
-    Aceptar As Boolean 'si aceptamos GO GO GO!
+    Aceptar As Boolean
 End Type
 
 '***************************************************
 'Autor: Mithrandir
 'Last Modification: 13/01/2014
 '***************************************************
+Public Sub ChallengeGuild(ByVal UserIndex As Integer, ByVal clan As Integer, ByVal Action As Byte)
 
-Public Sub ChallengeGuild(ByVal UserIndex As Integer, ByVal Clan As Integer, ByVal Action As Byte)
 On Error GoTo ErrHandler
     Dim i As Long
     Dim Sand As Byte
@@ -57,11 +85,11 @@ On Error GoTo ErrHandler
             Select Case Action
                 'send
                 Case 0
-                    .Challenge.ClanIndex = Clan
+                    .Challenge.ClanIndex = clan
                     
                     For i = 1 To LastUser
                         If UserList(i).flags.UserLogged Then
-                            If UserList(i).GuildIndex = Clan Then
+                            If UserList(i).GuildIndex = clan Then
                                 Call WriteConsoleMsg(i, "[DESAFIOS] " & .Name & " desea organizar un desafio de clanes.", FontTypeNames.FONTTYPE_CONSE)
                                 UserList(i).Challenge.IndexOther = UserIndex 'el que mando
                             End If
@@ -76,6 +104,7 @@ On Error GoTo ErrHandler
                             
                         If Sand = 0 Then
                             Call WriteConsoleMsg(UserIndex, "No hay organizador disponible. Esperen un momento.", FontTypeNames.FONTTYPE_INFO)
+                            Exit Sub
                         Else
                             'seteamos la arena
                             .Challenge.InSand = Sand
@@ -84,7 +113,6 @@ On Error GoTo ErrHandler
                             'comenzar negociacion
                             Call WriteGuildWar(UserIndex, 0)
                             Call WriteGuildWar(Other, 1)
-                            'Call Reset_others(UserIndex)
                         End If
                     Else
                         .Challenge.IndexOther = 0
@@ -105,14 +133,13 @@ End Sub
 'Last Modification: 23/01/2014
 '***************************************************
 Public Function Search_sand() As Byte
+
     Dim i As Long
     
     For i = 1 To Maximus
-        If SandsChallenge(Maximus).InUse = 0 Then
+        If SandsChallenge(i).InUse = 0 Then
             Search_sand = i
             Exit Function
-        Else
-            Search_sand = 0
         End If
     Next i
 End Function
@@ -122,12 +149,8 @@ End Function
 'Last Modification: 23/01/2014
 '***************************************************
 Public Sub Dead_challenge(ByVal Atacante As Integer, ByVal Victima As Integer)
-    'If .Challenge.InSand = 0 controlar ants de llegar aca
         
     With UserList(Victima)
-        'in other map
-        If SandsChallenge(.Challenge.InSand).Event_map <> .Pos.Map Then Exit Sub
-        
         'clansman ucciso
         If .GuildIndex = UserList(Atacante).GuildIndex Then Exit Sub
                 
@@ -146,18 +169,27 @@ Public Sub Dead_challenge(ByVal Atacante As Integer, ByVal Victima As Integer)
         
     End With
 End Sub
-
 '***************************************************
 'Autor: Mithrandir
-'Last Modification: 28/01/2014
+'Last Modification: 26/02/2014
+'26/02/2014: Mithrandir - Agregado el limpiado de las variables de negociación
 '***************************************************
 Public Sub Start_challenge(ByVal UserIndex As Integer, ByVal Other_Acept As Integer, ByVal Arena As Byte)
+    
     Dim i As Long
     
     'team 1
     With UserList(UserIndex)
         .Challenge.InSand = Arena
         .Challenge.TeamSelect = 1
+        
+        .Challenge.IndexOther = 0
+        .Challenge.ClanIndex = 0
+        
+        SandsChallenge(Arena).IndexClan(1) = .GuildIndex
+        
+        .Stats.GLD = .Stats.GLD - SandsChallenge(Arena).Amount_gold
+        Call WriteUpdateGold(UserIndex)
         
         For i = 1 To LastUser
             If UserList(i).flags.UserLogged And UserList(i).GuildIndex = .GuildIndex Then
@@ -174,6 +206,14 @@ Public Sub Start_challenge(ByVal UserIndex As Integer, ByVal Other_Acept As Inte
     With UserList(Other_Acept)
         .Challenge.InSand = Arena
         .Challenge.TeamSelect = 2
+        
+        .Challenge.IndexOther = 0
+        .Challenge.ClanIndex = 0
+        
+        SandsChallenge(Arena).IndexClan(2) = .GuildIndex
+        
+        .Stats.GLD = .Stats.GLD - SandsChallenge(Arena).Amount_gold
+        Call WriteUpdateGold(UserIndex)
         
         For i = 1 To LastUser
             If UserList(i).flags.UserLogged And UserList(i).GuildIndex = .GuildIndex Then
@@ -196,25 +236,16 @@ End Sub
 'Last Modification: 28/01/2014
 '***************************************************
 Public Sub Cancel_challenge(ByVal UserIndex As Integer)
+
     Dim Other As Integer
     
     With UserList(UserIndex)
-        Other = .Challenge.IndexOther
-        
         .Challenge.ClanIndex = 0
         .Challenge.IndexOther = 0
         
         .Challenge.Aceptar = False
     End With
-    
-    With UserList(Other)
-        .Challenge.ClanIndex = 0
-        .Challenge.IndexOther = 0
-        
-        .Challenge.Aceptar = False
-    End With
-                        
-    Call WriteGuildWarCancel(Other)
+
     Call WriteGuildWarCancel(UserIndex)
 End Sub
 
@@ -228,14 +259,16 @@ Public Sub Finish_challenge(ByVal UserIndex As Integer)
     With UserList(UserIndex)
         Num_Sand = .Challenge.InSand
         
-        .Stats.GLD = .Stats.GLD + SandsChallenge(Num_Sand).Amount_gold
+        .Stats.GLD = .Stats.GLD + (SandsChallenge(Num_Sand).Amount_gold * 2)
         SandsChallenge(Num_Sand).Amount_gold = 0
-                
-        'resetear a todos los usuarios con la misma arena
+          
+        Call SendData(SendTarget.ToDiosesYclan, .GuildIndex, PrepareMessageGuildChat("[DESAFIOS] Tu clan ha ganado el desafio."))
+                 
+        'resetear all users with the same sand
         Dim i As Long
         
         For i = 1 To LastUser
-            If UserList(i).Challenge.InSand = .Challenge.InSand Then
+            If UserList(i).Challenge.InSand = Num_Sand Then
                 UserList(i).Challenge.InSand = 0
                 UserList(i).Challenge.TeamSelect = 0
             End If
@@ -259,4 +292,3 @@ Public Sub Finish_challenge(ByVal UserIndex As Integer)
         SandsChallenge(Num_Sand).Maxim_dead = 0
     End With
 End Sub
-
