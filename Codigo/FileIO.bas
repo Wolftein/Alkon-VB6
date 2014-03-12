@@ -1304,7 +1304,7 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
         .Counters.Pena = CLng(UserFile.GetValue("COUNTERS", "Pena"))
         .Counters.AsignedSkills = CByte(Val(UserFile.GetValue("COUNTERS", "SkillsAsignados")))
         
-        .email = UserFile.GetValue("CONTACTO", "Email")
+        .Email = UserFile.GetValue("CONTACTO", "Email")
         
         .Genero = UserFile.GetValue("INIT", "Genero")
         .clase = UserFile.GetValue("INIT", "Clase")
@@ -1433,6 +1433,8 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
         Else
             .GuildIndex = 0
         End If
+        
+        .GuildRange = CByte(UserFile.GetValue("GUILD", "RANGE"))
         
         ln = UserFile.GetValue("Guild", "ASPIRANTEA")
         If IsNumeric(ln) Then
@@ -2077,7 +2079,7 @@ With UserList(UserIndex)
     Next LoopC
     
     
-    Call Manager.ChangeValue("CONTACTO", "Email", .email)
+    Call Manager.ChangeValue("CONTACTO", "Email", .Email)
     
     Call Manager.ChangeValue("INIT", "Genero", .Genero)
     Call Manager.ChangeValue("INIT", "Raza", .raza)

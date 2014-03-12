@@ -2121,3 +2121,22 @@ Public Sub SetGuildName(ByRef newGuildName As String)
     VotationsFile = GUILDPATH & GuildName & "-votaciones.vot"
 #End If
 End Sub
+
+Public Sub Give_range(ByRef Nombre As String, ByVal Range As Byte)
+'***************************************************
+'Last Modification: 12/03/2014
+'Guild range - Rango 1: Apto para negociar desafios
+'***************************************************
+
+    Dim ruta    As String
+
+    ruta = CharPath & Nombre & ".chr"
+
+    If FileExist(ruta) Then
+        Call WriteVar(ruta, "GUILD", "RANGE", Range)
+    End If
+    
+    If NameIndex(Nombre) > 0 Then
+        UserList(NameIndex(Nombre)).GuildRange = Range
+    End If
+End Sub

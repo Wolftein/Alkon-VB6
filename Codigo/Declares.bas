@@ -1595,6 +1595,7 @@ Public Type User
     ComUsu As tCOmercioUsuario
     Challenge As t_challenge
     
+    GuildRange As Byte
     GuildIndex As Integer   'puntero al array global de guilds
     FundandoGuildAlineacion As ALINEACION_GUILD     'esto esta aca hasta que se parchee el cliente y se pongan cadenas de datos distintas para cada alineacion
     EscucheClan As Integer

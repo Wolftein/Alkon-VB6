@@ -21247,22 +21247,27 @@ On Error GoTo ErrHandler
         'Remove packet ID
         Call buffer.ReadByte
         
-        Dim clan As String
-        clan = buffer.ReadASCIIString()
+        Dim Clan As String
+        Clan = buffer.ReadASCIIString()
         
+        'Dead
         If .flags.Muerto = 1 Then
             Call WriteConsoleMsg(UserIndex, "No puedes enviar desafios estando muerto.", FontTypeNames.FONTTYPE_INFO)
         Else
         'Existe o no? - Uso Guildindex debido que es pública y me viene al pelo :P
-            If GuildIndex(clan) = .GuildIndex Then
-                Call WriteConsoleMsg(UserIndex, "No puedes desafiar a tu propio clan. ", FontTypeNames.FONTTYPE_EJECUCION)
-            ElseIf GuildIndex(clan) = 0 And .Challenge.IndexOther = 0 Then
-                Call WriteConsoleMsg(UserIndex, "El clan *" & clan & "* no existe. ", FontTypeNames.FONTTYPE_EJECUCION)
-            ElseIf .Challenge.IndexOther <> 0 Then
-                Call ChallengeGuild(UserIndex, GuildIndex(clan), 1)
+            If .GuildRange = 1 Then
+                If GuildIndex(Clan) = .GuildIndex Then
+                    Call WriteConsoleMsg(UserIndex, "No puedes desafiar a tu propio clan. ", FontTypeNames.FONTTYPE_EJECUCION)
+                ElseIf GuildIndex(Clan) = 0 And .Challenge.IndexOther = 0 Then
+                    Call WriteConsoleMsg(UserIndex, "El clan *" & Clan & "* no existe. ", FontTypeNames.FONTTYPE_EJECUCION)
+                ElseIf .Challenge.IndexOther <> 0 Then
+                    Call ChallengeGuild(UserIndex, GuildIndex(Clan), 1)
+                Else
+                    Call ChallengeGuild(UserIndex, GuildIndex(Clan), 0)
+                End If
             Else
-                Call ChallengeGuild(UserIndex, GuildIndex(clan), 0)
-             End If
+                 Call WriteConsoleMsg(UserIndex, "No tienes el rango suficiente para negociar desafios.", FontTypeNames.FONTTYPE_EJECUCION)
+            End If
         End If
         
         'If we got here then packet is complete, copy data back to original queue

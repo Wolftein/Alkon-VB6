@@ -1990,12 +1990,14 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
         
         'Seguis invisible al pasar de mapa, excepto si es mapa de desafio
         If (.flags.invisible = 1 Or .flags.Oculto = 1) And (Not .flags.AdminInvisible = 1) Then
-            If .Challenge.InSand > 0 And SandsChallenge(.Challenge.InSand).Invisibility = 1 Then
-                .flags.Oculto = 0
-                .flags.invisible = 0
-                .Counters.TiempoOculto = 0
-                .Counters.Invisibilidad = 0
-                Call SetInvisible(UserIndex, .Char.CharIndex, False)
+            If .Challenge.InSand > 0 Then
+                If SandsChallenge(.Challenge.InSand).Invisibility = 1 Then
+                    .flags.Oculto = 0
+                    .flags.invisible = 0
+                    .Counters.TiempoOculto = 0
+                    .Counters.Invisibilidad = 0
+                    Call SetInvisible(UserIndex, .Char.CharIndex, False)
+                End If
             Else
                 ' No si estas navegando
                 If .flags.Navegando = 0 Then
@@ -2003,7 +2005,6 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
                 End If
             End If
         End If
-            
         
         If Teletransported Then
             If .flags.Traveling = 1 Then

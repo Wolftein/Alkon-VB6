@@ -1063,8 +1063,8 @@ With UserList(UserIndex)
         End If
         
         'No usar invi desafios si no lo permite
-        If .Challenge.InSand > 0 And .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map Then
-            If SandsChallenge(.Challenge.InSand).Invisibility > 0 Then
+        If .Challenge.InSand > 0 Then
+            If .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map And SandsChallenge(.Challenge.InSand).Invisibility > 0 Then
                 Call WriteConsoleMsg(UserIndex, "¡La invisibilidad no funciona aquí!", FontTypeNames.FONTTYPE_INFO)
                 HechizoCasteado = False
                 Exit Sub

@@ -67,12 +67,11 @@ Public Type t_challenge
     ClanIndex As Integer
     Aceptar As Boolean
 End Type
-
 '***************************************************
 'Autor: Mithrandir
 'Last Modification: 13/01/2014
 '***************************************************
-Public Sub ChallengeGuild(ByVal UserIndex As Integer, ByVal clan As Integer, ByVal Action As Byte)
+Public Sub ChallengeGuild(ByVal UserIndex As Integer, ByVal Clan As Integer, ByVal Action As Byte)
 
 On Error GoTo ErrHandler
     Dim i As Long
@@ -80,22 +79,22 @@ On Error GoTo ErrHandler
     Dim Other As Integer
     
         With UserList(UserIndex)
+            If .GuildRange = 0 Then Exit Sub
             Other = .Challenge.IndexOther
-        
+            
             Select Case Action
                 'send
                 Case 0
-                    .Challenge.ClanIndex = clan
+                    .Challenge.ClanIndex = Clan
                     
                     For i = 1 To LastUser
                         If UserList(i).flags.UserLogged Then
-                            If UserList(i).GuildIndex = clan Then
+                            If UserList(i).GuildIndex = Clan And UserList(i).GuildRange = 1 Then
                                 Call WriteConsoleMsg(i, "[DESAFIOS] " & .Name & " desea organizar un desafio de clanes.", FontTypeNames.FONTTYPE_CONSE)
                                 UserList(i).Challenge.IndexOther = UserIndex 'el que mando
                             End If
                         End If
                     Next i
-                    
                 'accept
                 Case 1
                     If UserList(Other).Challenge.ClanIndex = .GuildIndex Then
@@ -123,11 +122,9 @@ On Error GoTo ErrHandler
             
         End With
     Exit Sub
-    
 ErrHandler:
     Call LogError("Error en ChallengeGuild: " & Err.Description)
 End Sub
-
 '***************************************************
 'Autor: Mithrandir
 'Last Modification: 23/01/2014
