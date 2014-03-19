@@ -76,6 +76,7 @@ Private Enum ServerPacketID
     UpdateGold              ' ASG
     UpdateBankGold
     UpdateExp               ' ASE
+    UpdateChallenge
     ChangeMap               ' CM
     PosUpdate               ' PU
     ChatOverHead            ' ||
@@ -16229,6 +16230,36 @@ ErrHandler:
     End If
 End Sub
 
+Public Sub WriteUpdateChallenge(ByVal UserIndex As Integer)
+'***************************************************
+'Author:
+'Last Modification:
+'***************************************************
+On Error GoTo ErrHandler
+    With UserList(UserIndex).outgoingData
+        Call .WriteByte(ServerPacketID.UpdateChallenge)
+        
+        Dim Sand As Byte
+        Sand = UserList(UserIndex).Challenge.InSand
+        
+        Call .WriteLong(SandsChallenge(Sand).Amount_gold)
+        Call .WriteByte(SandsChallenge(Sand).Maxim_dead)
+        Call .WriteByte(SandsChallenge(Sand).Event_time)
+        Call .WriteByte(SandsChallenge(Sand).Time_start)
+        Call .WriteByte(SandsChallenge(Sand).Event_map)
+        Call .WriteByte(SandsChallenge(Sand).Invisibility)
+        Call .WriteByte(SandsChallenge(Sand).Resucitar)
+        Call .WriteByte(SandsChallenge(Sand).Elementary)
+    End With
+Exit Sub
+
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+End Sub
+
 ''
 ' Writes the "UpdateGold" message to the given user's outgoing data buffer.
 '
@@ -21424,7 +21455,7 @@ Private Sub HandleDatosDesafio(ByVal UserIndex As Integer)
         SandsChallenge(.Challenge.InSand).Maxim_dead = Maxim_dead
         
         'enviar info
-        'Call WriteGuildWar(.Challenge.IndexOther, 4)
+        Call WriteUpdateChallenge(.Challenge.IndexOther)
         
         'inhabilitar en enviar
         Call WriteGuildWar(UserIndex, 2) 'inhabilito el enviar
