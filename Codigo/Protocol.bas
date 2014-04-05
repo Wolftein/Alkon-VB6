@@ -77,6 +77,7 @@ Private Enum ServerPacketID
     UpdateBankGold
     UpdateExp               ' ASE
     UpdateChallenge
+    UpdateChallengeStat
     ChangeMap               ' CM
     PosUpdate               ' PU
     ChatOverHead            ' ||
@@ -16250,6 +16251,39 @@ On Error GoTo ErrHandler
         Call .WriteByte(SandsChallenge(Sand).Invisibility)
         Call .WriteByte(SandsChallenge(Sand).Resucitar)
         Call .WriteByte(SandsChallenge(Sand).Elementary)
+    End With
+Exit Sub
+
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+End Sub
+
+Public Sub WriteUpdateChallengeStat(ByVal UserIndex As Integer)
+
+On Error GoTo ErrHandler
+    With UserList(UserIndex).outgoingData
+        Call .outgoingData.WriteByte(ServerPacketID.UpdateChallengeStat)
+        
+        Dim Sand As Byte
+        Sand = UserList(UserIndex).Challenge.InSand
+        
+        Call .WriteByte(Sand)
+        
+        Call .WriteLong(SandsChallenge(Sand).Amount_gold)
+        Call .WriteByte(SandsChallenge(Sand).Maxim_dead)
+        Call .WriteByte(SandsChallenge(Sand).Event_time)
+        Call .WriteByte(SandsChallenge(Sand).Time_start)
+        Call .WriteByte(SandsChallenge(Sand).Event_map)
+        Call .WriteByte(SandsChallenge(Sand).Invisibility)
+        Call .WriteByte(SandsChallenge(Sand).Resucitar)
+        Call .WriteByte(SandsChallenge(Sand).Elementary)
+        
+        Call .WriteByte(UserList(UserIndex).Challenge.TeamSelect)
+        Call .WriteByte(SandsChallenge(Sand).DeadPoints(1))
+        Call .WriteByte(SandsChallenge(Sand).DeadPoints(2))
     End With
 Exit Sub
 
