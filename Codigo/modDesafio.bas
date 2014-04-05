@@ -195,6 +195,7 @@ Public Sub Start_challenge(ByVal UserIndex As Integer, ByVal Other_Acept As Inte
                 
                 'mensaje
                 Call WriteConsoleMsg(i, "[DESAFIOS] El clan está en desafio de clanes.", FontTypeNames.FONTTYPE_CONSE)
+                Call WriteUpdateChallengeStat(i)
             End If
         Next i
     End With
@@ -219,6 +220,7 @@ Public Sub Start_challenge(ByVal UserIndex As Integer, ByVal Other_Acept As Inte
                 
                 'mensaje
                 Call WriteConsoleMsg(i, "[DESAFIOS] El clan aceptó un desafio de clanes.", FontTypeNames.FONTTYPE_CONSE)
+                Call WriteUpdateChallengeStat(i)
             End If
         Next i
     End With
