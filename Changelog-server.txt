@@ -623,3 +623,4 @@ ARGENTUM ONLINE - CHANGELOG DEL SERVER
  * 31/03/2012: Dioses y Semi Dioses ven items y npcs en zona oscura (Lex)
  * 31/03/2012: Correción en click derecho en mascotas (Lex)
  * 31/03/2012: Permite usar click derecho estando muerto si el objetivo es un sacerdote (Lex)
+ * 16/02/2014: Corrección de bugs varios. (D'Artagnan)
