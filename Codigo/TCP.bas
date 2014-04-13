@@ -233,7 +233,8 @@ Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Passw
 Dim i As Long
 
 With UserList(UserIndex)
-
+    
+    Name = Left$(Name, 30)
     If Not AsciiValidos(Name, False) Or LenB(Name) = 0 Then
         Call WriteErrorMsg(UserIndex, "Nombre inválido.")
         Exit Sub
@@ -284,7 +285,6 @@ With UserList(UserIndex)
     .Reputacion.PlebeRep = 30
     
     .Reputacion.Promedio = 30 / 6
-    
     
     .Name = Name
     .clase = UserClase

@@ -1765,8 +1765,6 @@ On Error GoTo ErrHandler
 #If SeguridadAlkon Then
     MD5 = buffer.ReadASCIIStringFixed(16)
 #End If
-    
-
 
     race = buffer.ReadByte()
     gender = buffer.ReadByte()
@@ -5020,11 +5018,11 @@ On Error GoTo ErrHandler
         
         Dim errorStr As String
         Dim UserName As String
-        Dim reason As String
+        Dim Reason As String
         Dim tUser As Integer
         
         UserName = buffer.ReadASCIIString()
-        reason = buffer.ReadASCIIString()
+        Reason = buffer.ReadASCIIString()
         
         If Not modGuilds.RejectApplicant(UserIndex, UserName, errorStr) Then
             Call WriteConsoleMsg(UserIndex, errorStr, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
@@ -5033,10 +5031,10 @@ On Error GoTo ErrHandler
             
             If tUser > 0 Then
                 UserList(tUser).AspiranteA = 0
-                Call WriteConsoleMsg(tUser, errorStr & " : " & reason, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
+                Call WriteConsoleMsg(tUser, errorStr & " : " & Reason, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
             Else
                 'hay que grabar en el char su rechazo
-                Call modGuilds.RejectApplicantChar(UserName, .GuildIndex, reason)
+                Call modGuilds.RejectApplicantChar(UserName, .GuildIndex, Reason)
             End If
         End If
         
@@ -7121,7 +7119,7 @@ On Error GoTo ErrHandler
         Call buffer.CopyBuffer(.incomingData)
         
         Dim oldPass As String
-        Dim newPass As String
+        Dim NewPass As String
         Dim oldPass2 As String
         
         'Remove packet ID
@@ -7129,13 +7127,13 @@ On Error GoTo ErrHandler
         
 #If SeguridadAlkon Then
         oldPass = UCase$(buffer.ReadASCIIStringFixed(32))
-        newPass = UCase$(buffer.ReadASCIIStringFixed(32))
+        NewPass = UCase$(buffer.ReadASCIIStringFixed(32))
 #Else
         oldPass = UCase$(buffer.ReadASCIIString())
-        newPass = UCase$(buffer.ReadASCIIString())
+        NewPass = UCase$(buffer.ReadASCIIString())
 #End If
         
-        If LenB(newPass) = 0 Then
+        If LenB(NewPass) = 0 Then
             Call WriteConsoleMsg(UserIndex, "Debes especificar una contraseña nueva, inténtalo de nuevo.", FontTypeNames.FONTTYPE_INFO)
         Else
         
@@ -7150,9 +7148,9 @@ On Error GoTo ErrHandler
             Else
             
 #If USE_DB = 1 Then
-                Call UpdateCharInfo("PASSWORD", UserList(UserIndex).Name, newPass)
+                Call UpdateCharInfo("PASSWORD", UserList(UserIndex).Name, NewPass)
 #Else
-                Call WriteVar(CharPath & UserList(UserIndex).Name & ".chr", "INIT", "Password", newPass)
+                Call WriteVar(CharPath & UserList(UserIndex).Name & ".chr", "INIT", "Password", NewPass)
 #End If
                 Call WriteConsoleMsg(UserIndex, "La contraseña fue cambiada con éxito.", FontTypeNames.FONTTYPE_INFO)
             End If
@@ -8998,13 +8996,13 @@ On Error GoTo ErrHandler
         Call buffer.ReadByte
         
         Dim UserName As String
-        Dim reason As String
+        Dim Reason As String
         Dim jailTime As Byte
         Dim Count As Byte
         Dim tUser As Integer
         
         UserName = buffer.ReadASCIIString()
-        reason = buffer.ReadASCIIString()
+        Reason = buffer.ReadASCIIString()
         jailTime = buffer.ReadByte()
         
         If InStr(1, UserName, "+") Then
@@ -9013,7 +9011,7 @@ On Error GoTo ErrHandler
         
         '/carcel nick@motivo@<tiempo>
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (Not .flags.Privilegios And PlayerType.User) <> 0 Then
-            If LenB(UserName) = 0 Or LenB(reason) = 0 Then
+            If LenB(UserName) = 0 Or LenB(Reason) = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Utilice /carcel nick@motivo@tiempo", FontTypeNames.FONTTYPE_INFO)
             Else
                 tUser = NameIndex(UserName)
@@ -9041,14 +9039,14 @@ On Error GoTo ErrHandler
                         UserID = GetUserID(UserName)
                         
                         If UserID <> 0 Then
-                            Call AddPunishmentDB(UserID, LCase$(.Name), "CARCEL " & jailTime & "m, MOTIVO: " & LCase$(reason))
+                            Call AddPunishmentDB(UserID, LCase$(.Name), "CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason))
                         End If
 #Else
                         If FileExist(CharPath & UserName & ".chr", vbNormal) Then
                             Count = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
 
                             Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", Count + 1)
-                            Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": CARCEL " & jailTime & "m, MOTIVO: " & LCase$(reason) & " " & Date & " " & Time)
+                            Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason) & " " & Date & " " & Time)
                         End If
 #End If
 
@@ -9145,15 +9143,15 @@ On Error GoTo ErrHandler
         Call buffer.ReadByte
         
         Dim UserName As String
-        Dim reason As String
+        Dim Reason As String
         Dim Privs As PlayerType
         Dim Count As Byte
         
         UserName = buffer.ReadASCIIString()
-        reason = buffer.ReadASCIIString()
+        Reason = buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (Not .flags.Privilegios And PlayerType.User) <> 0 Then
-            If LenB(UserName) = 0 Or LenB(reason) = 0 Then
+            If LenB(UserName) = 0 Or LenB(Reason) = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Utilice /advertencia nick@motivo", FontTypeNames.FONTTYPE_INFO)
             Else
                 Privs = UserDarPrivilegioLevel(UserName)
@@ -9173,14 +9171,14 @@ On Error GoTo ErrHandler
                     UserID = GetUserID(UserName)
                     
                     If UserID <> 0 Then
-                        Call AddPunishmentDB(UserID, LCase$(.Name), "ADVERTENCIA por: " & LCase$(reason))
+                        Call AddPunishmentDB(UserID, LCase$(.Name), "ADVERTENCIA por: " & LCase$(Reason))
 #Else
 
                     If FileExist(CharPath & UserName & ".chr", vbNormal) Then
                         Count = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
 
                         Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", Count + 1)
-                        Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": ADVERTENCIA por: " & LCase$(reason) & " " & Date & " " & Time)
+                        Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": ADVERTENCIA por: " & LCase$(Reason) & " " & Date & " " & Time)
 #End If
                         Call WriteConsoleMsg(UserIndex, "Has advertido a " & UCase$(UserName) & ".", FontTypeNames.FONTTYPE_INFO)
                         Call LogGM(.Name, " advirtio a " & UserName)
@@ -10650,13 +10648,13 @@ On Error GoTo ErrHandler
         Call buffer.ReadByte
         
         Dim UserName As String
-        Dim reason As String
+        Dim Reason As String
         
         UserName = buffer.ReadASCIIString()
-        reason = buffer.ReadASCIIString()
+        Reason = buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
-            Call BanCharacter(UserIndex, UserName, reason)
+            Call BanCharacter(UserIndex, UserName, Reason)
         End If
         
         'If we got here then packet is complete, copy data back to original queue
@@ -10994,15 +10992,17 @@ On Error GoTo ErrHandler
         Dim message As String
         message = buffer.ReadASCIIString()
         
-        If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios) <> 0) Or _
-            ((.flags.Privilegios And PlayerType.Consejero) <> 0 And (.flags.Privilegios And PlayerType.RoleMaster) <> 0) Then
-            
+
+#If TESTEO <> 1 Then
+        If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
+#Else
+        If True Then ' Todos pueden hablar por /rmsg
+            If LenB(message) <> 0 Then _
+                frmMain.txtChat.Text = frmMain.txtChat.Text & vbNewLine & UserList(UserIndex).Name & " > " & message
+#End If
             If LenB(message) <> 0 Then
                 Call LogGM(.Name, "Mensaje Broadcast:" & message)
                 Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
-                ''''''''''''''''SOLO PARA EL TESTEO'''''''
-                ''''''''''SE USA PARA COMUNICARSE CON EL SERVER'''''''''''
-                'frmMain.txtChat.Text = frmMain.txtChat.Text & vbNewLine & UserList(UserIndex).name & " > " & message
             End If
         End If
         
@@ -12561,7 +12561,7 @@ On Error GoTo ErrHandler
         
         Dim bannedIP As String
         Dim tUser As Integer
-        Dim reason As String
+        Dim Reason As String
         Dim i As Long
         
         ' Is it by ip??
@@ -12576,24 +12576,24 @@ On Error GoTo ErrHandler
             If tUser > 0 Then bannedIP = UserList(tUser).ip
         End If
         
-        reason = buffer.ReadASCIIString()
+        Reason = buffer.ReadASCIIString()
         
         
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
             If LenB(bannedIP) > 0 Then
-                Call LogGM(.Name, "/BanIP " & bannedIP & " por " & reason)
+                Call LogGM(.Name, "/BanIP " & bannedIP & " por " & Reason)
                 
                 If BanIpBuscar(bannedIP) > 0 Then
                     Call WriteConsoleMsg(UserIndex, "La IP " & bannedIP & " ya se encuentra en la lista de bans.", FontTypeNames.FONTTYPE_INFO)
                 Else
                     Call BanIpAgrega(bannedIP)
-                    Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & " baneó la IP " & bannedIP & " por " & reason, FontTypeNames.FONTTYPE_FIGHT))
+                    Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg(.Name & " baneó la IP " & bannedIP & " por " & Reason, FontTypeNames.FONTTYPE_FIGHT))
                     
                     'Find every player with that ip and ban him!
                     For i = 1 To LastUser
                         If UserList(i).ConnIDValida Then
                             If UserList(i).ip = bannedIP Then
-                                Call BanCharacter(UserIndex, UserList(i).Name, "IP POR " & reason)
+                                Call BanCharacter(UserIndex, UserList(i).Name, "IP POR " & Reason)
                             End If
                         End If
                     Next i
@@ -12789,12 +12789,12 @@ On Error GoTo ErrHandler
         Call buffer.ReadByte
         
         Dim UserName As String
-        Dim reason As String
+        Dim Reason As String
         Dim tUser As Integer
         Dim cantPenas As Byte
         
         UserName = buffer.ReadASCIIString()
-        reason = buffer.ReadASCIIString()
+        Reason = buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And _
             (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Or _
@@ -12817,11 +12817,11 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(tUser, .Name & " te ha expulsado en forma definitiva de las fuerzas del caos.", FontTypeNames.FONTTYPE_FIGHT)
 
 #If USE_DB = 1 Then
-                Call AddPunishmentDB(UserList(tUser).ID, .Name, "EXPULSADO de la Legión Oscura por: " & LCase$(reason) & " " & Date & " " & Time)
+                Call AddPunishmentDB(UserList(tUser).ID, .Name, "EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & Time)
 #Else
                 cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                 Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
-                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO de la Legión Oscura por: " & LCase$(reason) & " " & Date & " " & Time)
+                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & Time)
 #End If
                 Call RefreshCharStatus(tUser, True)
                 Call FlushBuffer(tUser)
@@ -12832,7 +12832,7 @@ On Error GoTo ErrHandler
                 
                 If UserID <> 0 Then
                     Call ExpellUserFromFactionDB(UserID, "CHAOS", .Name, "200")
-                    Call AddPunishmentDB(UserID, .Name, "EXPULSADO de la Legión Oscura por: " & LCase$(reason) & " " & Date & " " & Time)
+                    Call AddPunishmentDB(UserID, .Name, "EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & Time)
 #Else
                 If FileExist(CharPath & UserName & ".chr") Then
                     Call WriteVar(CharPath & UserName & ".chr", "FACCIONES", "EjercitoCaos", 0)
@@ -12841,7 +12841,7 @@ On Error GoTo ErrHandler
                     
                     cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                     Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
-                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO de la Legión Oscura por: " & LCase$(reason) & " " & Date & " " & Time)
+                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & Time)
 
 #End If
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas del caos y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
@@ -12893,12 +12893,12 @@ On Error GoTo ErrHandler
         Call buffer.ReadByte
         
         Dim UserName As String
-        Dim reason As String
+        Dim Reason As String
         Dim tUser As Integer
         Dim cantPenas As Byte
         
         UserName = buffer.ReadASCIIString()
-        reason = buffer.ReadASCIIString()
+        Reason = buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And _
             (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Or _
@@ -12923,11 +12923,11 @@ On Error GoTo ErrHandler
                 Call FlushBuffer(tUser)
 
 #If USE_DB = 1 Then
-                Call AddPunishmentDB(UserList(tUser).ID, .Name, "EXPULSADO del Ejército Real por: " & LCase$(reason) & " " & Date & " " & Time)
+                Call AddPunishmentDB(UserList(tUser).ID, .Name, "EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & Time)
 #Else
                 cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                 Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
-                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO del Ejército Real por: " & LCase$(reason) & " " & Date & " " & Time)
+                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & Time)
 #End If
             Else
 #If USE_DB = 1 Then
@@ -12936,7 +12936,7 @@ On Error GoTo ErrHandler
                 
                 If UserID <> 0 Then
                     Call ExpellUserFromFactionDB(UserID, "ARMY", .Name, "200")
-                    Call AddPunishmentDB(UserID, .Name, "EXPULSADO del Ejército Real por: " & LCase$(reason) & " " & Date & " " & Time)
+                    Call AddPunishmentDB(UserID, .Name, "EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & Time)
 #Else
 
                 If FileExist(CharPath & UserName & ".chr") Then
@@ -12946,7 +12946,7 @@ On Error GoTo ErrHandler
                     
                     cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                     Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
-                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO del Ejército Real por: " & LCase$(reason) & " " & Date & " " & Time)
+                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & Time)
 
 #End If
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas reales y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
@@ -19826,10 +19826,10 @@ On Error GoTo ErrHandler
         Call buffer.ReadByte
         
         Dim UserName As String
-        Dim reason As String
+        Dim Reason As String
         
         UserName = buffer.ReadASCIIString
-        reason = buffer.ReadASCIIString
+        Reason = buffer.ReadASCIIString
     
         If (.flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster)) = 0 Then
             
@@ -19846,7 +19846,7 @@ On Error GoTo ErrHandler
                 Call WriteShowMessageBox(UserIndex, "El personaje no existe")
             Else
                 'Agregamos el seguimiento
-                Call AddRecord(UserIndex, UserName, reason)
+                Call AddRecord(UserIndex, UserName, Reason)
                 
                 'Enviamos la nueva lista de personajes
                 Call WriteRecordList(UserIndex)
@@ -21070,21 +21070,41 @@ Public Sub WriteTournamentConfig(ByVal UserIndex As Integer)
 End Sub
 
 Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
- 
-'
-' @ Conecta un personaje de la cuenta.
- 
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Logs account char.
+'***************************************************
+        
+    If UserList(UserIndex).incomingData.length < 2 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
     With UserList(UserIndex)
-   
-         Call .incomingData.ReadByte
-         
-         Call modAccount.ConectarPersonaje(UserIndex, .acc_User_Name, .incomingData.ReadByte())
-   
+        'Remove packet ID
+        Call .incomingData.ReadByte
+        
+        Dim CharSlot As Byte
+        CharSlot = .incomingData.ReadByte()
+        
+        ' Valid slot?
+        If CharSlot > MAX_ACCOUNT_CHARS Then Exit Sub
+        
+        ' Connect
+        Call modAccount.ConnectChar(UserIndex, .AccountName, CharSlot, "", "")  'FALTA_DB: traer datos
     End With
  
 End Sub
  
 Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Conecta un personaje de la cuenta.
+'***************************************************
  
 '
 ' @ Crea un personaje.
@@ -21098,7 +21118,7 @@ Dim s_Head      As Integer
 Dim s_Home      As Byte
  
     Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
-   
+   'FALTA_DB: no es necesario otro paquete
     'Remove packetID.
     Call buffer.ReadByte
    
@@ -21109,189 +21129,294 @@ Dim s_Home      As Byte
     s_Head = buffer.ReadInteger()
     s_Home = buffer.ReadByte()
    
-    Call modAccount.ConectarNuevoPersonaje(UserIndex, s_name, s_Genero, _
-    s_Raza, s_Clase, s_Head, s_Home)
+    Call modAccount.ConectarNuevoPersonaje(UserIndex)
  
     Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
  
 End Sub
  
 Private Sub HandleAccountLogin(ByVal UserIndex As Integer)
- 
-'
-' @ Conecta una cuenta.
- 
-Dim buffer      As New clsByteQueue
-Dim acc_Name    As String
-Dim acc_Key     As String
- 
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Logins account.
+'***************************************************
+
+    If UserList(UserIndex).incomingData.length < 5 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+
+On Error GoTo ErrHandler
+    
     With UserList(UserIndex)
-             
-         Call buffer.CopyBuffer(.incomingData)
+    
+        'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
+        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
+        Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
+    
+        Dim AccountName As String
+        Dim Password As String
+        
+        'Remove packetID.
+        Call buffer.ReadByte
+        
+        AccountName = buffer.ReadASCIIString()
+        Password = buffer.ReadASCIIString()
          
-         Call buffer.ReadByte
-         
-         acc_Name = buffer.ReadASCIIString()
-         acc_Key = buffer.ReadASCIIString()
-         
-         Call modAccount.Conectar(UserIndex, acc_Name, acc_Key)
-         
-         Call .incomingData.CopyBuffer(buffer)
+        If Not modAccount.connect(UserIndex, AccountName, Password) Then Exit Sub
+        
+        Call .incomingData.CopyBuffer(buffer)
              
     End With
- 
+    
+ErrHandler:
+    Dim error As Long
+    error = Err.Number
+On Error GoTo 0
+    
+    'Destroy auxiliar buffer
+    Set buffer = Nothing
+    
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
  
 Private Sub HandleAccountCreate(ByVal UserIndex As Integer)
- 
-'
-' @ Crea una cuenta.
- 
-Dim buffer      As New clsByteQueue
-Dim acc_Name    As String
-Dim acc_Key     As String
-Dim acc_EMail   As String
-Dim acc_Preg    As String
-Dim acc_Resp    As String
- 
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Creates Account
+'***************************************************
+
+    If UserList(UserIndex).incomingData.length < 11 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+
+On Error GoTo ErrHandler
+    
     With UserList(UserIndex)
-             
-         Call buffer.CopyBuffer(.incomingData)
+    
+        'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
+        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
+        Call buffer.CopyBuffer(.incomingData)
+        
+        Dim AccountName As String
+        Dim Password As String
+        Dim Email As String
+        Dim SecretQuestion As String
+        Dim Answer As String
+    
+        'Remove packetID.
+        Call buffer.ReadByte
+        
+        AccountName = buffer.ReadASCIIString()
+        Password = buffer.ReadASCIIString()
+        Email = buffer.ReadASCIIString()
+        SecretQuestion = buffer.ReadASCIIString()
+        Answer = buffer.ReadASCIIString()
+        
+        If Not modAccount.CreateAccount(UserIndex, AccountName, Password, SecretQuestion, Answer, Email) Then Exit Sub
          
-         Call buffer.ReadByte
-         
-         acc_Name = buffer.ReadASCIIString()
-         acc_Key = buffer.ReadASCIIString()
-         acc_EMail = buffer.ReadASCIIString()
-         acc_Preg = buffer.ReadASCIIString()
-         acc_Resp = buffer.ReadASCIIString()
-         
-         Call modAccount.Crear_Nueva(UserIndex, acc_Name, acc_Key, acc_Preg, acc_Resp, acc_EMail)
-         
-         Call .incomingData.CopyBuffer(buffer)
-             
+        Call .incomingData.CopyBuffer(buffer)
     End With
- 
+    
+ErrHandler:
+    Dim error As Long
+    error = Err.Number
+On Error GoTo 0
+    
+    'Destroy auxiliar buffer
+    Set buffer = Nothing
+    
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
  
 Private Sub HandleAccountDeleteChar(ByVal UserIndex As Integer)
- 
-'
-' @ Borra un personaje
- 
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Deletes char slot.
+'***************************************************
+     
+    If UserList(UserIndex).incomingData.length < 2 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
     With UserList(UserIndex)
-   
-         Call .incomingData.ReadByte
-         
-         Call modAccount.EliminarPersonaje(UserIndex, .acc_User_Name, .incomingData.ReadByte())
-   
+        'Remove packetID.
+        Call .incomingData.ReadByte
+        
+        Dim CharSlot As Byte
+        CharSlot = .incomingData.ReadByte()
+        
+        ' Valid slot?
+        If CharSlot > MAX_ACCOUNT_CHARS Then Exit Sub
+        
+        Call modAccount.AccountChar_Delete(UserIndex, .AccountName, CharSlot)
     End With
  
 End Sub
  
 Private Sub HandleAccountRecover(ByVal UserIndex As Integer)
- 
-'
-' @ Recuperar cuenta.
- 
-    Dim account_String  As String
-    Dim buffer          As New clsByteQueue
-    Dim s_Code          As Integer
-    Dim recover_Action  As Boolean  'VERDADERO = Primer etapa / FALSO = segunda etapa.
-   
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Recovers account.
+'***************************************************
+    
+    If UserList(UserIndex).incomingData.length < 4 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+
+On Error GoTo ErrHandler
+
+    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
+    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
     Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
  
+    'Remove packetID.
     Call buffer.ReadByte
-   
-    'Primer etapa.
-    If buffer.ReadBoolean() Then
-       account_String = buffer.ReadASCIIString()
+    
+    Dim RequestingQuestion As Boolean
+    RequestingQuestion = buffer.ReadBoolean()
+    
+    ' Send question
+    If RequestingQuestion Then
+        
+        Dim AccountName As String
+        AccountName = buffer.ReadASCIIString()
+        
+        ' Account exists?
+        Dim sSecretQuestion As String
+        Dim AccountID As Long
+#If USE_DB = 1 Then
+        AccountID = GetAccountID(AccountName, , sSecretQuestion)
+        If AccountID <> 0 Then
+#Else
+        If FileExist(GetAccountPath & AccountName & ".cuenta") Then
+            sSecretQuestion = modAccount.GetAccountQuestion(AccountName, AccountID)
+#End If
+            Call WriteAccountQuestion(UserIndex, sSecretQuestion)
+            UserList(UserIndex).AccountName = AccountName
+            
+        ' Invalid
+        Else
+            Call WriteErrorMsg(UserIndex, "La cuenta no existe.")
+            Call FlushBuffer(UserIndex)
+            Call TCP.CloseSocket(UserIndex)
+            Exit Sub
+        End If
        
-       'Existe la cuenta? envia la pregunta.
-       If FileExist(Acc_Path & account_String & ".cuenta") Then
-          Call WriteAccountQuestion(UserIndex, Pregunta(account_String))
-          UserList(UserIndex).acc_User_Name = account_String
-       Else
-          Call WriteErrorMsg(UserIndex, "La cuenta no existe.")
-          Call FlushBuffer(UserIndex)
-          Call TCP.CloseSocket(UserIndex)
-          Exit Sub
-       End If
-    Else    ' Segunda etapa , ingresó la respuesta.
-        account_String = buffer.ReadASCIIString()
+    ' Validate answer
+    Else
+        Dim UserAnswer As String
+        UserAnswer = UCase$(buffer.ReadASCIIString())
        
-        'Ingresó la respuesta.
-        If UCase$(Respuesta(UserList(UserIndex).acc_User_Name)) = UCase$(account_String) Then
+        ' valid answer?
+        If UserAnswer = UCase$(modAccount.GetAccountAnswer(UserList(UserIndex).AccountName, UserList(UserIndex).AccountID)) Then
            
-           s_Code = RandomNumber(1555, 6666)
+            Dim NewPass As Integer
+            NewPass = RandomNumber(1555, 6666)
+            
+            ' Update Password
+#If USE_DB = 1 Then
+            Call UpdateAccountPassword(AccountID, CStr(NewPass))
+#Else
+            WriteVar GetAccountPath & UserList(UserIndex).AccountName & ".cuenta", "INIT", "Password", CStr(s_Code)
+#End If
+            Call WriteErrorMsg(UserIndex, "¡Has recuperado la cuenta! La nueva contraseña de " & UserList(UserIndex).AccountName & " es : " & CStr(NewPass) & ".")
+            Call FlushBuffer(UserIndex)
+            Call TCP.CloseSocket(UserIndex)
            
-           WriteVar Acc_Path & UserList(UserIndex).acc_User_Name & ".cuenta", "INIT", "Password", CStr(s_Code)
-           
-           Call WriteErrorMsg(UserIndex, "Has recuperado la cuenta ! la nueva contraseña de " & UserList(UserIndex).acc_User_Name & " es : " & CStr(s_Code) & ".")
-           Call FlushBuffer(UserIndex)
-           Call TCP.CloseSocket(UserIndex)
-           
-           'Ya procesamos los datos, cierra el sub.
-           Exit Sub
+            'Ya procesamos los datos, cierra el sub.
+            Exit Sub
          
         Else
-          Call WriteErrorMsg(UserIndex, "Respuesta incorrecta.")
-          Call FlushBuffer(UserIndex)
-          Call TCP.CloseSocket(UserIndex)
-          Exit Sub
+            ' Invalid
+            Call WriteErrorMsg(UserIndex, "Respuesta incorrecta.")
+            Call FlushBuffer(UserIndex)
+            Call TCP.CloseSocket(UserIndex)
+            
+            Exit Sub
        End If
     End If
  
     Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+     
+ErrHandler:
+    Dim error As Long
+    error = Err.Number
+On Error GoTo 0
+    
+    'Destroy auxiliar buffer
+    Set buffer = Nothing
+    
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
  
-Public Sub WriteAccountPersonaje(ByVal UserIndex As Integer, ByVal char_Slot As Byte, ByRef char_Data As modAccount.Char_Acc_Data)
- 
-'
-' @ Envia un personaje en la cuenta.
+Public Sub WriteAccountPersonaje(ByVal UserIndex As Integer, ByVal CharSlot As Byte, _
+    ByRef CharDetail As Char_Acc_Data)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Sends account char detail.
+'***************************************************
  
     With UserList(UserIndex).outgoingData
          
          Call .WriteByte(ServerPacketID.AccountPersonaje)
-         Call .WriteByte(char_Slot)
+         Call .WriteByte(CharSlot)
          
-         Call .WriteASCIIString(char_Data.Nick_Name)
-         Call .WriteASCIIString(char_Data.Pos_Map)
-         Call .WriteBoolean(char_Data.Muerto)
-         Call .WriteByte(char_Data.Nivel)
+         Call .WriteASCIIString(CharDetail.Nick_Name)
+         Call .WriteASCIIString(CharDetail.Pos_Map)
+         Call .WriteBoolean(CharDetail.Muerto)
+         Call .WriteByte(CharDetail.Nivel)
          
-         Call .WriteInteger(char_Data.Character.body)
-         Call .WriteInteger(char_Data.Character.Head)
-         Call .WriteInteger(char_Data.Character.WeaponAnim)
-         Call .WriteInteger(char_Data.Character.ShieldAnim)
-         Call .WriteInteger(char_Data.Character.CascoAnim)
+         Call .WriteInteger(CharDetail.Character.body)
+         Call .WriteInteger(CharDetail.Character.Head)
+         Call .WriteInteger(CharDetail.Character.WeaponAnim)
+         Call .WriteInteger(CharDetail.Character.ShieldAnim)
+         Call .WriteInteger(CharDetail.Character.CascoAnim)
     End With
  
 End Sub
  
 Public Sub WriteAccountShow(ByVal UserIndex As Integer)
- 
-'
-' @ Envia el paquete para mostrar el frm de cuenta.
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Shows Account form.
+'***************************************************
  
     With UserList(UserIndex).outgoingData
-         
          Call .WriteByte(ServerPacketID.AccountShow)
-         
     End With
  
 End Sub
  
-Public Sub WriteAccountQuestion(ByVal UserIndex As Integer, ByVal acc_Question As String)
+Public Sub WriteAccountQuestion(ByVal UserIndex As Integer, ByRef sQuestion As String)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Sends secret question
+'***************************************************
  
-'
-' @ Envia la pregunta secreta.
- 
-        With UserList(UserIndex).outgoingData
-         
+    With UserList(UserIndex).outgoingData
          Call .WriteByte(ServerPacketID.AccountQuestion)
-         Call .WriteASCIIString(acc_Question)
-         
+         Call .WriteASCIIString(sQuestion)
     End With
  
 End Sub

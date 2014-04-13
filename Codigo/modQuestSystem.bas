@@ -647,8 +647,6 @@ On Error GoTo ErrorHandler
 
             ' if 0 => No time needed
             .TimeLimit = Val(Reader.GetValue("STAGE" & StageCounter, "Time"))
-
-            .NPCDest = Val(Reader.GetValue("STAGE" & StageCounter, "NpcDest"))
             
             ' RECOMPENSAS
             With .Rewards

@@ -52,6 +52,51 @@ On Error GoTo ErrHandler
     Dim Sql As String
     
     Select Case NumUpdate
+        
+        Case 2
+            ' TABLE: ACCOUNT_INFO
+            Sql = _
+                "CREATE TABLE ACCOUNT_INFO (" & _
+                    "ID_ACCOUNT INT(10) AUTO_INCREMENT, " & _
+                    "NAME VARCHAR(30), " & _
+                    "EMAIL VARCHAR(50), " & _
+                    "PASSWORD VARCHAR(32), " & _
+                    "SECRET_QUESTION VARCHAR(50), " & _
+                    "ANSWER VARCHAR(50), " & _
+                    "ACTIVATION_CODE INT(10), " & _
+                    "STATUS TINYINT, " & _
+                    "BAN_DETAIL VARCHAR(100), " & _
+                    "CREATION_DATE DATE, " & _
+                    "CREATION_TIME VARCHAR(20), " & _
+                    "PRIMARY KEY (ID_ACCOUNT)" & _
+                ")" & _
+                "ENGINE=InnoDB "
+                
+            Call ExecuteSql(Sql)
+            
+            ' TABLE: ACCOUNT_CHAR_SHARE
+            Sql = _
+                "CREATE TABLE ACCOUNT_CHAR_SHARE (" & _
+                    "ID_ACCOUNT_OWNER INT(10), " & _
+                    "ID_ACCOUNT_SHARED INT(10), " & _
+                    "ID_USER INT(10), " & _
+                    "SHARE_DATE DATE, " & _
+                    "SHARE_TIME VARCHAR(20), " & _
+                    "PRIMARY KEY (ID_ACCOUNT_SHARED, ID_USER)" & _
+                ")" & _
+                "ENGINE=InnoDB "
+                
+            Call ExecuteSql(Sql)
+            
+            Sql = _
+                "ALTER TABLE USER_INFO ADD (" & _
+                    "ID_ACCOUNT INT(10) " & _
+                ")"
+                
+            Call ExecuteSql(Sql)
+            
+             ' Next update
+            ApplyUpdate = ApplyUpdate(NumUpdate + 1)
             
         Case 1
                 
@@ -223,7 +268,7 @@ Private Sub CreateInitialTables()
     Sql = _
         "CREATE TABLE USER_INFO (" & _
             "ID_USER INT(10) AUTO_INCREMENT, " & _
-            "NAME VARCHAR(20), " & _
+            "NAME VARCHAR(30), " & _
             "EMAIL VARCHAR(50), " & _
             "PASSWORD VARCHAR(32), " & _
             "GENDER TINYINT, " & _

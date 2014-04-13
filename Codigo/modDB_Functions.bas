@@ -589,7 +589,8 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     "" & "', '" & _
                     "0" & "', '" & _
                     "1" & "', '" & _
-                    "0" & "' " & _
+                    "0" & "', '" & _
+                    CStr(.AccountID) & "' " & _
                 ")"
         Else
             Sql = _
@@ -893,7 +894,7 @@ Public Function GetUserID(ByRef sUserName As String) As Long
             "ID_USER " & _
         "FROM " & _
             "USER_INFO " & _
-        "WHERE UPPER(NAME) ='" & UCase$(Left$(sUserName, 20)) & "' "
+        "WHERE UPPER(NAME) ='" & UCase$(Left$(sUserName, 30)) & "' "
         
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
@@ -1224,7 +1225,7 @@ Public Sub UpdateUserNameDB(ByVal UserID As Long, ByRef newName As String)
         "UPDATE " & _
             "USER_INFO " & _
         "SET " & _
-            "NAME ='" & Left$(newName, 20) & "' " & _
+            "NAME ='" & Left$(newName, 30) & "' " & _
         "WHERE " & _
             "ID_USER ='" & CStr(UserID) & "' "
 
@@ -1912,7 +1913,7 @@ Public Function GetApplicantInfoDB(ByRef UserName As String, ByVal GuildIndex As
             "USER_FACTION, " & _
             "USER_REPUTATION " & _
         "WHERE " & _
-            "UPPER(USER_INFO.NAME) ='" & UCase$(Left$(UserName, 20)) & "' " & _
+            "UPPER(USER_INFO.NAME) ='" & UCase$(Left$(UserName, 30)) & "' " & _
             "AND USER_STATS.ID_USER = USER_INFO.ID_USER " & _
             "AND USER_FACTION.ID_USER = USER_INFO.ID_USER " & _
             "AND USER_REPUTATION.ID_USER = USER_INFO.ID_USER "
@@ -2323,3 +2324,185 @@ Public Sub GetUserPollInfo(ByVal UserID As Long, ByVal PollID As Integer, _
     
 End Sub
 
+Public Function SaveAccountInfoDB(ByRef AccountID As Long, ByRef sName As String, ByRef sEmail As String, _
+    ByRef sPassword As String, ByRef sSecretQuestion As String, ByRef sAnswer As String, _
+    ByVal dActivationCode As Double) As Boolean
+'***************************************************
+'Author: ZaMa
+'Creation Date: 24/01/2014
+'Last Modification: -
+'Saves account info in DB.
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim Sql As String
+    Sql = _
+        "INSERT INTO ACCOUNT_INFO VALUES ('" & _
+            "0" & "','" & _
+            sName & "','" & _
+            sEmail & "','" & _
+            sPassword & "','" & _
+            sSecretQuestion & "','" & _
+            sAnswer & "','" & _
+            CStr(dActivationCode) & "','" & _
+            CStr(eAccountStatus.ActivationPending) & "','" & _
+            CStr(dActivationCode) & "','" & _
+            Format(Date, "yyyy-mm-dd") & "','" & _
+            CStr(Time) & "' " & _
+        ")"
+    
+    Call ExecuteSql(Sql)
+    
+    ' Retrieve ID_ACCOUNT
+    Sql = _
+        "SELECT MAX(ID_ACCOUNT) FROM ACCOUNT_INFO LIMIT 1 "
+        
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    AccountID = CLng(Rs.Fields(0))
+    
+    SaveAccountInfoDB = True
+    
+    Exit Function
+    
+ErrHandler:
+    Call LogErrorDB(Err.Description, Sql)
+End Function
+
+Public Sub SaveAccountCharShareDB(ByVal OwnerAccountID As Long, ByVal SharedAccountID As Long, ByVal UserID As Long)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 24/01/2014
+'Last Modification: -
+'Saves account char sharing info in DB.
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim Sql As String
+    Sql = _
+        "INSERT INTO ACCOUNT_CHAR_SHARE VALUES ('" & _
+            CStr(OwnerAccountID) & "','" & _
+            CStr(SharedAccountID) & "', " & _
+            CStr(UserID) & "', " & _
+            Format(Date, "yyyy-mm-dd") & "','" & _
+            CStr(Time) & "' " & _
+        ")"
+    
+    Call ExecuteSql(Sql)
+    
+    Exit Sub
+    
+ErrHandler:
+    Call LogErrorDB(Err.Description, Sql)
+End Sub
+
+Public Function GetAccountID(ByRef sAccountName As String, Optional ByRef sPassword As String, _
+    Optional ByRef sSecretQuestion As String, Optional ByRef sAnswer As String, _
+    Optional ByRef dActivationCode As Double, Optional ByRef iStatus As Integer, Optional ByRef sBanDetail As String) As Long
+'***************************************************
+'Author: ZaMa
+'Creation Date: 24/01/2014
+'Last Modification: -
+'Returns account DB ID. Optionally, returns byref other info.
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "ID_ACCOUNT, " & _
+            "PASSWORD, " & _
+            "SECRET_QUESTION, " & _
+            "ANSWER, " & _
+            "ACTIVATION_CODE, " & _
+            "STATUS, " & _
+            "BAN_DETAIL " & _
+        "FROM " & _
+            "ACCOUNT_INFO " & _
+        "WHERE UPPER(NAME) ='" & UCase$(Left$(sAccountName, 30)) & "' "
+        
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    With Rs
+        If Not .EOF Then
+            sPassword = CStr(.Fields("PASSWORD"))
+            sSecretQuestion = CStr(.Fields("SECRET_QUESTION"))
+            sAnswer = CStr(.Fields("ANSWER"))
+            dActivationCode = Val(.Fields("ACTIVATION_CODE"))
+            iStatus = CInt(.Fields("STATUS"))
+            sBanDetail = CStr(.Fields("BAN_DETAIL"))
+            
+            GetAccountID = CLng(.Fields("ID_ACCOUNT"))
+        End If
+    End With
+End Function
+
+Public Function GetAccountData(ByRef sField As String, _
+    ByVal AccountID As Long) As String
+'***************************************************
+'Author: ZaMa
+'Creation Date: 24/01/2014
+'Last Modification: -
+'Returns an account field
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            sField & " " & _
+        "FROM " & _
+            "ACCOUNT_INFO " & _
+        "WHERE ID_ACCOUNT ='" & CStr(AccountID) & "' "
+        
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    If Not Rs.EOF Then
+        GetAccountData = CStr(Rs.Fields(sField))
+    End If
+End Function
+
+Public Function AccountEmailExists(ByRef sEmail As String) As Boolean
+'***************************************************
+'Author: ZaMa
+'Creation Date: 24/01/2014
+'Last Modification: -
+'Returns True if account email exists
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "ID_ACCOUNT " & _
+        "FROM " & _
+            "ACCOUNT_INFO " & _
+        "WHERE UPPER(EMAIL) ='" & UCase$(sEmail) & "' "
+        
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    If Rs.EOF Then Exit Function
+       
+    AccountEmailExists = True
+    
+End Function
+
+Public Sub UpdateAccountPassword(ByVal AccountID As Long, ByRef sNewPassword As String)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 25/01/2014
+'Last Modification: -
+'Updates account password.
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "UPDATE " & _
+            "ACCOUNT_INFO " & _
+        "SET PASSWORD = '" & sNewPassword & "' " & _
+        "WHERE ID_ACCOUNT ='" & CStr(AccountID) & "' "
+        
+    Call ExecuteSql(Sql)
+    
+End Sub

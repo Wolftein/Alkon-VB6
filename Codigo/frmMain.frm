@@ -167,6 +167,7 @@ Begin VB.Form frmMain
          Height          =   2175
          Left            =   120
          MultiLine       =   -1  'True
+         ScrollBars      =   2  'Vertical
          TabIndex        =   11
          Top             =   1320
          Width           =   4695

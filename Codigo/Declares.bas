@@ -466,6 +466,8 @@ Public Const MAXSKILLPOINTS As Byte = 100
 ' Cantidad de Ciudades
 Public Const NUMCIUDADES As Byte = 6
 
+'Número de pjs por cuenta.
+Public Const MAX_ACCOUNT_CHARS As Byte = 8
 
 ''
 'Direccion
@@ -1538,7 +1540,10 @@ Public Type User
     secName As String
     ID As Long
     
-    acc_User_Name   As String   'Nombre de la cuenta
+    ' Account Info
+    AccountID As Long
+    AccountName As String   'Nombre de la cuenta
+    AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String ' Lista de UserNames de la cuenta
     
     showName As Boolean 'Permite que los GMs oculten su nick con el comando /SHOWNAME
     
@@ -1712,6 +1717,15 @@ End Type
 Public Type tDrops
     ObjIndex As Integer
     Amount As Long
+End Type
+
+
+Public Type Char_Acc_Data
+    Nick_Name        As String
+    Character        As Char
+    Nivel            As Byte
+    Pos_Map          As String
+    Muerto           As Boolean
 End Type
 
 Public Const MAX_NPC_DROPS As Byte = 5
