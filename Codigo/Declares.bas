@@ -1490,6 +1490,7 @@ Public Type UserCounters
     TimerPuedeSerAtacado As Long
     TimerPerteneceNpc As Long
     TimerEstadoAtacable As Long
+    TimerHide As Long
     
     Trabajando As Long  ' Para el centinela
     Ocultando As Long   ' Unico trabajo no revisado por el centinela

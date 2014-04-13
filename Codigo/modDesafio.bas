@@ -110,8 +110,9 @@ On Error GoTo ErrHandler
                             UserList(Other).Challenge.InSand = Sand
                             
                             'comenzar negociacion
-                            Call WriteGuildWar(UserIndex, 0)
-                            Call WriteGuildWar(Other, 1)
+                            'Call WriteGuildWar(UserIndex, 0)
+                            'Call WriteGuildWar(Other, 1)
+                            Call WriteConsoleMsg(UserIndex, "WriteGuildWar() no existe.", FontTypeNames.FONTTYPE_INFO)
                         End If
                     Else
                         .Challenge.IndexOther = 0
@@ -226,8 +227,9 @@ Public Sub Start_challenge(ByVal UserIndex As Integer, ByVal Other_Acept As Inte
     End With
     
     'ocultamos formularios
-    Call WriteGuildWarCancel(UserIndex)
-    Call WriteGuildWarCancel(Other_Acept)
+    'Call WriteGuildWarCancel(UserIndex)
+    'Call WriteGuildWarCancel(Other_Acept)
+    Call WriteConsoleMsg(UserIndex, "WriteGuildWarCancel() no existe.", FontTypeNames.FONTTYPE_INFO)
 End Sub
 
 '***************************************************
@@ -245,7 +247,8 @@ Public Sub Cancel_challenge(ByVal UserIndex As Integer)
         .Challenge.Aceptar = False
     End With
 
-    Call WriteGuildWarCancel(UserIndex)
+    'Call WriteGuildWarCancel(UserIndex)
+    Call WriteConsoleMsg(UserIndex, "WriteGuildWar() no existe.", FontTypeNames.FONTTYPE_INFO)
 End Sub
 
 '***************************************************

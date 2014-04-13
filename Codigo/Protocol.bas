@@ -2897,8 +2897,9 @@ End Sub
 Private Sub HandleWork(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 13/01/2010 (ZaMa)
+'Last Modification: 13/04/2014 (D'Artagnan)
 '13/01/2010: ZaMa - El pirata se puede ocultar en barca
+'13/04/2014: D'Artagnan - Interval checking
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
@@ -2910,6 +2911,7 @@ Private Sub HandleWork(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
         
         Dim Skill As eSkill
+        Dim dwCurrentTicks As Integer
         
         Skill = .incomingData.ReadByte()
         
@@ -2957,6 +2959,20 @@ Private Sub HandleWork(ByVal UserIndex As Integer)
                     '[/CDT]
                     Exit Sub
                 End If
+                
+                dwCurrentTicks = GetTickCount()
+                
+                ' Check if the timer is initialized
+                If .Counters.TimerHide Then
+                    ' Interval checking
+                    If Not checkInterval(.Counters.TimerHide, dwCurrentTicks, 1000) Then
+                        Call WriteConsoleMsg(UserIndex, "¡No tan rápido joder!", FontTypeNames.FONTTYPE_INFO)
+                        Exit Sub
+                    End If
+                End If
+                
+                ' Update timer
+                .Counters.TimerHide = dwCurrentTicks
                 
                 Call DoOcultarse(UserIndex)
                 
@@ -16265,7 +16281,7 @@ Public Sub WriteUpdateChallengeStat(ByVal UserIndex As Integer)
 
 On Error GoTo ErrHandler
     With UserList(UserIndex).outgoingData
-        Call .outgoingData.WriteByte(ServerPacketID.UpdateChallengeStat)
+        Call .WriteByte(ServerPacketID.UpdateChallengeStat)
         
         Dim Sand As Byte
         Sand = UserList(UserIndex).Challenge.InSand
@@ -21446,15 +21462,16 @@ On Error GoTo ErrHandler
         Else
         'Existe o no? - Uso Guildindex debido que es pública y me viene al pelo :P
             If .GuildRange = 1 Then
-                If GuildIndex(Clan) = .GuildIndex Then
-                    Call WriteConsoleMsg(UserIndex, "No puedes desafiar a tu propio clan. ", FontTypeNames.FONTTYPE_EJECUCION)
-                ElseIf GuildIndex(Clan) = 0 And .Challenge.IndexOther = 0 Then
-                    Call WriteConsoleMsg(UserIndex, "El clan *" & Clan & "* no existe. ", FontTypeNames.FONTTYPE_EJECUCION)
-                ElseIf .Challenge.IndexOther <> 0 Then
-                    Call ChallengeGuild(UserIndex, GuildIndex(Clan), 1)
-                Else
-                    Call ChallengeGuild(UserIndex, GuildIndex(Clan), 0)
-                End If
+                'If GuildIndex(Clan) = .GuildIndex Then
+                '    Call WriteConsoleMsg(UserIndex, "No puedes desafiar a tu propio clan. ", FontTypeNames.FONTTYPE_EJECUCION)
+                'ElseIf GuildIndex(Clan) = 0 And .Challenge.IndexOther = 0 Then
+                '    Call WriteConsoleMsg(UserIndex, "El clan *" & Clan & "* no existe. ", FontTypeNames.FONTTYPE_EJECUCION)
+                'ElseIf .Challenge.IndexOther <> 0 Then
+                '    Call ChallengeGuild(UserIndex, GuildIndex(Clan), 1)
+                'Else
+                '    Call ChallengeGuild(UserIndex, GuildIndex(Clan), 0)
+                'End If
+                Call WriteConsoleMsg(UserIndex, "Desapareció GuildIndex()", FontTypeNames.FONTTYPE_EJECUCION)
             Else
                  Call WriteConsoleMsg(UserIndex, "No tienes el rango suficiente para negociar desafios.", FontTypeNames.FONTTYPE_EJECUCION)
             End If
@@ -21507,8 +21524,9 @@ On Error GoTo ErrHandler
                 
             Chat = UserList(UserIndex).Name & "> " & Chat
             
-            Call WriteWarMsg(UserIndex, Chat, FontTypeNames.FONTTYPE_PARTY)
-            Call WriteWarMsg(UserList(UserIndex).Challenge.IndexOther, Chat, FontTypeNames.FONTTYPE_PARTY)
+            'Call WriteWarMsg(UserIndex, Chat, FontTypeNames.FONTTYPE_PARTY)
+            'Call WriteWarMsg(UserList(UserIndex).Challenge.IndexOther, Chat, FontTypeNames.FONTTYPE_PARTY)
+            Call WriteConsoleMsg(UserIndex, "Acá faltaría WriteWarMsg()", FontTypeNames.FONTTYPE_INFO)
         
         End If
         
@@ -21544,8 +21562,9 @@ Private Sub HandleAceptDesafio(ByVal UserIndex As Integer)
                 Call Start_challenge(UserIndex, OtherUser, .Challenge.InSand)
             Else
                 .Challenge.Aceptar = True
-                Call WriteGuildWar(UserIndex, 4) 'inhabilito al usuario
-                Call WriteGuildWar(OtherUser, 3) 'habilito al otro
+                'Call WriteGuildWar(UserIndex, 4) 'inhabilito al usuario
+                'Call WriteGuildWar(OtherUser, 3) 'habilito al otro
+                Call WriteConsoleMsg(UserIndex, "WriteGuildWar() no existe.", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
     End With
@@ -21617,7 +21636,8 @@ Private Sub HandleDatosDesafio(ByVal UserIndex As Integer)
         Call WriteUpdateChallenge(.Challenge.IndexOther)
         
         'inhabilitar en enviar
-        Call WriteGuildWar(UserIndex, 2) 'inhabilito el enviar
-        Call WriteGuildWar(.Challenge.IndexOther, 3) 'le habilito el aceptar al otro
+        'Call WriteGuildWar(UserIndex, 2) 'inhabilito el enviar
+        'Call WriteGuildWar(.Challenge.IndexOther, 3) 'le habilito el aceptar al otro
+        Call WriteConsoleMsg(UserIndex, "WriteGuildWar() no existe.", FontTypeNames.FONTTYPE_INFO)
     End With
 End Sub

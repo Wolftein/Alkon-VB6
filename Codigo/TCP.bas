@@ -1318,6 +1318,7 @@ Sub ResetContadores(ByVal UserIndex As Integer)
         .TimerPuedeTrabajar = 0
         .TimerPuedeUsarArco = 0
         .TimerUsar = 0
+        .TimerHide = 0
         .Trabajando = 0
         .Veneno = 0
     End With
