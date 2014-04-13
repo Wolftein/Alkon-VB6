@@ -859,7 +859,7 @@ With UserList(UserIndex)
     End If
     
     Call UpdateUserInv(True, UserIndex, 0)
-    Call UpdateUserHechizos(True, UserIndex, 0)
+    Call UpdateUserHechizos(True, UserIndex, 1)
     
     If .flags.Paralizado Then
         Call WriteParalizeOK(UserIndex)
