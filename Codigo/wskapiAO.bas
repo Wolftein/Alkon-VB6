@@ -24,9 +24,6 @@ Option Explicit
 ' Modulo para manejar Winsock
 '
 
-#If UsarQueSocket = 1 Then
-
-
 'Si la variable esta en TRUE , al iniciar el WsApi se crea
 'una ventana LABEL para recibir los mensajes. Al detenerlo,
 'se destruye.
@@ -36,40 +33,28 @@ Option Explicit
 
 Private Const SD_BOTH As Long = &H2
 
-Public Declare Sub Sleep Lib "kernel32" (ByVal dwMilliseconds As Long)
+Private Declare Sub Sleep Lib "kernel32" (ByVal dwMilliseconds As Long)
 
-Public Declare Function GetWindowLong Lib "user32" Alias "GetWindowLongA" (ByVal hWnd As Long, ByVal nIndex As Long) As Long
-Public Declare Function SetWindowLong Lib "user32" Alias "SetWindowLongA" (ByVal hWnd As Long, ByVal nIndex As Long, ByVal dwNewLong As Long) As Long
-Public Declare Function CallWindowProc Lib "user32" Alias "CallWindowProcA" (ByVal lpPrevWndFunc As Long, ByVal hWnd As Long, ByVal msg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long
+Private Declare Function GetWindowLong Lib "user32" Alias "GetWindowLongA" (ByVal hWnd As Long, ByVal nIndex As Long) As Long
+Private Declare Function SetWindowLong Lib "user32" Alias "SetWindowLongA" (ByVal hWnd As Long, ByVal nIndex As Long, ByVal dwNewLong As Long) As Long
+Private Declare Function CallWindowProc Lib "user32" Alias "CallWindowProcA" (ByVal lpPrevWndFunc As Long, ByVal hWnd As Long, ByVal msg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long
 
 Private Declare Function CreateWindowEx Lib "user32" Alias "CreateWindowExA" (ByVal dwExStyle As Long, ByVal lpClassName As String, ByVal lpWindowName As String, ByVal dwStyle As Long, ByVal X As Long, ByVal Y As Long, ByVal nWidth As Long, ByVal nHeight As Long, ByVal hwndParent As Long, ByVal hMenu As Long, ByVal hInstance As Long, lpParam As Any) As Long
 Private Declare Function DestroyWindow Lib "user32" (ByVal hWnd As Long) As Long
 
 Private Const WS_CHILD = &H40000000
-Public Const GWL_WNDPROC = (-4)
+Private Const GWL_WNDPROC = (-4)
 
 Private Const SIZE_RCVBUF As Long = 8192
 Private Const SIZE_SNDBUF As Long = 8192
 
-''
-'Esto es para agilizar la busqueda del slot a partir de un socket dado,
-'sino, la funcion BuscaSlotSock se nos come todo el uso del CPU.
-'
-' @param Sock sock
-' @param slot slot
-'
-Public Type tSockCache
-    Sock As Long
-    Slot As Long
-End Type
-
-Public WSAPISock2Usr As Collection
-
+Private Const WM_USER As Long = &H400
+Public Const WM_WINSOCK As Long = WM_USER + 1
 ' ====================================================================================
 ' ====================================================================================
 
-Public OldWProc As Long
-Public ActualWProc As Long
+Private OldWProc As Long
+Private ActualWProc As Long
 Public hWndMsg As Long
 
 ' ====================================================================================
@@ -77,15 +62,11 @@ Public hWndMsg As Long
 
 Public SockListen As Long
 
-#End If
-
 ' ====================================================================================
 ' ====================================================================================
 
 
 Public Sub IniciaWsApi(ByVal hwndParent As Long)
-#If UsarQueSocket = 1 Then
-
 Call LogApiSock("IniciaWsApi")
 Debug.Print "IniciaWsApi"
 
@@ -100,13 +81,9 @@ ActualWProc = GetWindowLong(hWndMsg, GWL_WNDPROC)
 
 Dim desc As String
 Call StartWinsock(desc)
-
-#End If
 End Sub
 
 Public Sub LimpiaWsApi()
-#If UsarQueSocket = 1 Then
-
 Call LogApiSock("LimpiaWsApi")
 
 If WSAStartedUp Then
@@ -123,86 +100,9 @@ If hWndMsg <> 0 Then
     DestroyWindow hWndMsg
 End If
 #End If
-
-#End If
 End Sub
-
-Public Function BuscaSlotSock(ByVal S As Long) As Long
-#If UsarQueSocket = 1 Then
-
-On Error GoTo hayerror
-    
-    BuscaSlotSock = WSAPISock2Usr.Item(CStr(S))
-Exit Function
-    
-hayerror:
-    BuscaSlotSock = -1
-#End If
-
-End Function
-
-Public Sub AgregaSlotSock(ByVal Sock As Long, ByVal Slot As Long)
-Debug.Print "AgregaSockSlot"
-#If (UsarQueSocket = 1) Then
-
-If WSAPISock2Usr.Count > MaxUsers Then
-    Call CloseSocket(Slot)
-    Exit Sub
-End If
-
-WSAPISock2Usr.Add CStr(Slot), CStr(Sock)
-
-'Dim Pri As Long, Ult As Long, Med As Long
-'Dim LoopC As Long
-'
-'If WSAPISockChacheCant > 0 Then
-'    Pri = 1
-'    Ult = WSAPISockChacheCant
-'    Med = Int((Pri + Ult) / 2)
-'
-'    Do While (Pri <= Ult) And (Ult > 1)
-'        If Sock < WSAPISockChache(Med).Sock Then
-'            Ult = Med - 1
-'        Else
-'            Pri = Med + 1
-'        End If
-'        Med = Int((Pri + Ult) / 2)
-'    Loop
-'
-'    Pri = IIf(Sock < WSAPISockChache(Med).Sock, Med, Med + 1)
-'    Ult = WSAPISockChacheCant
-'    For LoopC = Ult To Pri Step -1
-'        WSAPISockChache(LoopC + 1) = WSAPISockChache(LoopC)
-'    Next LoopC
-'    Med = Pri
-'Else
-'    Med = 1
-'End If
-'WSAPISockChache(Med).Slot = Slot
-'WSAPISockChache(Med).Sock = Sock
-'WSAPISockChacheCant = WSAPISockChacheCant + 1
-
-#End If
-End Sub
-
-Public Sub BorraSlotSock(ByVal Sock As Long)
-#If (UsarQueSocket = 1) Then
-Dim cant As Long
-
-cant = WSAPISock2Usr.Count
-On Error Resume Next
-WSAPISock2Usr.Remove CStr(Sock)
-
-Debug.Print "BorraSockSlot " & cant & " -> " & WSAPISock2Usr.Count
-
-#End If
-End Sub
-
-
 
 Public Function WndProc(ByVal hWnd As Long, ByVal msg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long
-#If UsarQueSocket = 1 Then
-
 On Error Resume Next
 
     Dim ret As Long
@@ -212,110 +112,77 @@ On Error Resume Next
     Dim N As Integer
     Dim UltError As Long
     
-    Select Case msg
-        Case 1025
-            S = wParam
-            E = WSAGetSelectEvent(lParam)
-            
-            Select Case E
-                Case FD_ACCEPT
-                    If S = SockListen Then
-                        Call EventoSockAccept(S)
-                    End If
-                
-            '    Case FD_WRITE
-            '        N = BuscaSlotSock(s)
-            '        If N < 0 And s <> SockListen Then
-            '            'Call apiclosesocket(s)
-            '            call WSApiCloseSocket(s)
-            '            Exit Function
-            '        End If
-            '
-            
-            '        Call IntentarEnviarDatosEncolados(N)
-            '
-            '        Dale = UserList(N).ColaSalida.Count > 0
-            '        Do While Dale
-            '            Ret = WsApiEnviar(N, UserList(N).ColaSalida.Item(1), False)
-            '            If Ret <> 0 Then
-            '                If Ret = WSAEWOULDBLOCK Then
-            '                    Dale = False
-            '                Else
-            '                    'y aca que hacemo' ?? help! i need somebody, help!
-            '                    Dale = False
-            '                    Debug.Print "ERROR AL ENVIAR EL DATO DESDE LA COLA " & Ret & ": " & GetWSAErrorString(Ret)
-            '                End If
-            '            Else
-            '            '    Debug.Print "Dato de la cola enviado"
-            '                UserList(N).ColaSalida.Remove 1
-            '                Dale = (UserList(N).ColaSalida.Count > 0)
-            '            End If
-            '        Loop
+    If msg = WM_WINSOCK Then
+        S = wParam
+        E = WSAGetSelectEvent(lParam)
         
-                Case FD_READ
-                    N = BuscaSlotSock(S)
-                    If N < 0 And S <> SockListen Then
-                        'Call apiclosesocket(s)
-                        Call WSApiCloseSocket(S)
-                        Exit Function
-                    End If
-                    
-                    'create appropiate sized buffer
-                    ReDim Preserve Tmp(SIZE_RCVBUF - 1) As Byte
-                    
-                    ret = recv(S, Tmp(0), SIZE_RCVBUF, 0)
-                    ' Comparo por = 0 ya que esto es cuando se cierra
-                    ' "gracefully". (mas abajo)
-                    If ret < 0 Then
-                        UltError = Err.LastDllError
-                        If UltError = WSAEMSGSIZE Then
-                            Debug.Print "WSAEMSGSIZE"
-                            ret = SIZE_RCVBUF
-                        Else
-                            Debug.Print "Error en Recv: " & GetWSAErrorString(UltError)
-                            Call LogApiSock("Error en Recv: N=" & N & " S=" & S & " Str=" & GetWSAErrorString(UltError))
-                            
-                            'no hay q llamar a CloseSocket() directamente,
-                            'ya q pueden abusar de algun error para
-                            'desconectarse sin los 10segs. CREEME.
-                            Call CloseSocketSL(N)
-                            Call Cerrar_Usuario(N)
-                            Exit Function
-                        End If
-                    ElseIf ret = 0 Then
+        If E = FD_ACCEPT Then
+            If S = SockListen Then
+                Call EventoSockAccept(S)
+            End If
+        End If
+    ElseIf (msg > WM_WINSOCK) And (msg <= (WM_WINSOCK + MaxUsers)) Then
+        S = wParam
+        E = WSAGetSelectEvent(lParam)
+
+        N = msg - WM_WINSOCK
+        Select Case E
+            Case FD_READ
+                'create appropiate sized buffer
+                ReDim Preserve Tmp(SIZE_RCVBUF - 1) As Byte
+                
+                ret = recv(S, Tmp(0), SIZE_RCVBUF, 0)
+                ' Comparo por = 0 ya que esto es cuando se cierra
+                ' "gracefully". (mas abajo)
+                If ret < 0 Then
+                    UltError = Err.LastDllError
+                    If UltError = WSAEMSGSIZE Then
+                        Debug.Print "WSAEMSGSIZE"
+                        ret = SIZE_RCVBUF
+                    Else
+                        Debug.Print "Error en Recv: " & GetWSAErrorString(UltError)
+                        Call LogApiSock("Error en Recv: N=" & N & " S=" & S & " Str=" & GetWSAErrorString(UltError))
+                        
+                        'no hay q llamar a CloseSocket() directamente,
+                        'ya q pueden abusar de algun error para
+                        'desconectarse sin los 10segs. CREEME.
                         Call CloseSocketSL(N)
                         Call Cerrar_Usuario(N)
+                        Exit Function
                     End If
-                    
-                    ReDim Preserve Tmp(ret - 1) As Byte
-                    
-                    Call EventoSockRead(N, Tmp)
+                ElseIf ret = 0 Then
+                    Call CloseSocketSL(N)
+                    Call Cerrar_Usuario(N)
+                End If
                 
-                Case FD_CLOSE
-                    N = BuscaSlotSock(S)
-                    If S <> SockListen Then Call apiclosesocket(S)
-                    
-                    If N > 0 Then
-                        Call BorraSlotSock(S)
-                        UserList(N).ConnID = -1
-                        UserList(N).ConnIDValida = False
-                        Call EventoSockClose(N)
-                    End If
-            End Select
-        
-        Case Else
-            WndProc = CallWindowProc(OldWProc, hWnd, msg, wParam, lParam)
-    End Select
-#End If
+                ReDim Preserve Tmp(ret - 1) As Byte
+                
+                Call EventoSockRead(N, Tmp)
+                
+            Case FD_WRITE
+                Call FlushBuffer(N)
+            
+            Case FD_CLOSE
+                Call apiclosesocket(S)
+                
+                If UserList(N).ConnID <> -1 Then 'Si se cerró bien el socket en esta instancia ConnID tendría que ser -1
+                    UserList(N).ConnID = -1
+                    UserList(N).ConnIDValida = False
+                    Call EventoSockClose(N)
+                End If
+        End Select
+    Else
+        WndProc = CallWindowProc(OldWProc, hWnd, msg, wParam, lParam)
+    End If
 End Function
 
 'Retorna 0 cuando se envió o se metio en la cola,
 'retorna <> 0 cuando no se pudo enviar o no se pudo meter en la cola
 Public Function WsApiEnviar(ByVal Slot As Integer, ByRef str As String) As Long
-#If UsarQueSocket = 1 Then
     Dim ret As String
     Dim Retorno As Long
     Dim data() As Byte
+    Dim length As Long
     
     ReDim Preserve data(Len(str) - 1) As Byte
 
@@ -325,10 +192,10 @@ Public Function WsApiEnviar(ByVal Slot As Integer, ByRef str As String) As Long
     Call Security.DataSent(Slot, data)
 #End If
     
-    Retorno = 0
+    length = UBound(data) + 1 'No hago con len(str) porque tengo las esperanzas de cambiar el parametro string por un array de bytes
     
     If UserList(Slot).ConnID <> -1 And UserList(Slot).ConnIDValida Then
-        ret = send(ByVal UserList(Slot).ConnID, data(0), ByVal UBound(data()) + 1, ByVal 0)
+        ret = send(ByVal UserList(Slot).ConnID, data(0), ByVal length, ByVal 0)
         If ret < 0 Then
             ret = Err.LastDllError
             If ret = WSAEWOULDBLOCK Then
@@ -340,6 +207,25 @@ Public Function WsApiEnviar(ByVal Slot As Integer, ByRef str As String) As Long
                 ' WSAEWOULDBLOCK, put the data again in the outgoingData Buffer
                 Call UserList(Slot).outgoingData.WriteASCIIStringFixed(str)
             End If
+        ElseIf ret < length Then
+            Dim Buff() As Byte
+            
+            ReDim Buff(ret - 1) As Byte
+            
+            data = StrConv(str, vbFromUnicode)
+            
+            Call CopyMemory(Buff(0), data(0), ret)
+            
+#If SeguridadAlkon Then
+            Call Security.DataStored(Slot)
+            Call Security.DataSent(Slot, Buff())
+#End If
+            
+            ReDim Buff((length - ret) - 1) As Byte
+            
+            Call CopyMemory(Buff(0), data(ret), length - ret)
+            
+            Call UserList(Slot).outgoingData.WriteBlock(Buff())
         End If
     ElseIf UserList(Slot).ConnID <> -1 And Not UserList(Slot).ConnIDValida Then
         If Not UserList(Slot).Counters.Saliendo Then
@@ -348,11 +234,9 @@ Public Function WsApiEnviar(ByVal Slot As Integer, ByRef str As String) As Long
     End If
     
     WsApiEnviar = Retorno
-#End If
 End Function
 
 Public Sub LogApiSock(ByVal str As String)
-#If (UsarQueSocket = 1) Then
 
 On Error GoTo ErrHandler
 
@@ -365,12 +249,9 @@ Close #nfile
 Exit Sub
 
 ErrHandler:
-
-#End If
 End Sub
 
 Public Sub EventoSockAccept(ByVal SockID As Long)
-#If UsarQueSocket = 1 Then
 '==========================================================
 'USO DE LA API DE WINSOCK
 '========================
@@ -421,7 +302,7 @@ Public Sub EventoSockAccept(ByVal SockID As Long)
     End If
     
     If Not SecurityIp.IpSecurityAceptarNuevaConexion(sa.sin_addr) Then
-        Call WSApiCloseSocket(NuevoSock)
+        Call WSApiCloseSocket(NuevoSock, 0)
         Exit Sub
     End If
     
@@ -437,7 +318,7 @@ Public Sub EventoSockAccept(ByVal SockID As Long)
 #End If
         
         Call send(ByVal NuevoSock, data(0), ByVal UBound(data()) + 1, ByVal 0)
-        Call WSApiCloseSocket(NuevoSock)
+        Call WSApiCloseSocket(NuevoSock, 0)
         Exit Sub
     End If
     
@@ -479,7 +360,7 @@ Public Sub EventoSockAccept(ByVal SockID As Long)
                 Call WriteErrorMsg(NewIndex, "Su IP se encuentra bloqueada en este servidor.")
                 Call FlushBuffer(NewIndex)
                 Call SecurityIp.IpRestarConexion(sa.sin_addr)
-                Call WSApiCloseSocket(NuevoSock)
+                Call WSApiCloseSocket(NuevoSock, 0)
                 Exit Sub
             End If
         Next i
@@ -489,7 +370,9 @@ Public Sub EventoSockAccept(ByVal SockID As Long)
         UserList(NewIndex).ConnID = NuevoSock
         UserList(NewIndex).ConnIDValida = True
         
-        Call AgregaSlotSock(NuevoSock, NewIndex)
+        If WSAAsyncSelect(NuevoSock, hWndMsg, ByVal WM_WINSOCK + NewIndex, ByVal (FD_READ Or FD_WRITE Or FD_CLOSE)) Then
+            Call WSApiCloseSocket(NuevoSock, 0)
+        End If
     Else
         str = Protocol.PrepareMessageErrorMsg("El servidor se encuentra lleno en este momento. Disculpe las molestias ocasionadas.")
         
@@ -502,15 +385,11 @@ Public Sub EventoSockAccept(ByVal SockID As Long)
 #End If
         
         Call send(ByVal NuevoSock, data(0), ByVal UBound(data()) + 1, ByVal 0)
-        Call WSApiCloseSocket(NuevoSock)
+        Call WSApiCloseSocket(NuevoSock, 0)
     End If
-    
-#End If
 End Sub
 
 Public Sub EventoSockRead(ByVal Slot As Integer, ByRef Datos() As Byte)
-#If UsarQueSocket = 1 Then
-
 With UserList(Slot)
     
 #If SeguridadAlkon Then
@@ -525,13 +404,9 @@ With UserList(Slot)
         Exit Sub
     End If
 End With
-
-#End If
 End Sub
 
 Public Sub EventoSockClose(ByVal Slot As Integer)
-#If UsarQueSocket = 1 Then
-
     'Es el mismo user al que está revisando el centinela??
     'Si estamos acá es porque se cerró la conexión, no es un /salir, y no queremos banearlo....
     Dim CentinelaIndex As Byte
@@ -551,13 +426,10 @@ Public Sub EventoSockClose(ByVal Slot As Integer)
     Else
         Call CloseSocket(Slot)
     End If
-#End If
 End Sub
 
-
 Public Sub WSApiReiniciarSockets()
-#If UsarQueSocket = 1 Then
-Dim i As Long
+    Dim i As Long
     'Cierra el socket de escucha
     If SockListen >= 0 Then Call apiclosesocket(SockListen)
     
@@ -592,20 +464,14 @@ Dim i As Long
     Call Sleep(100)
     Call IniciaWsApi(frmMain.hWnd)
     SockListen = ListenForConnect(Puerto, hWndMsg, "")
-
-
-#End If
 End Sub
 
-Public Sub WSApiCloseSocket(ByVal Socket As Long)
-#If UsarQueSocket = 1 Then
-Call WSAAsyncSelect(Socket, hWndMsg, ByVal 1025, ByVal (FD_CLOSE))
+Public Sub WSApiCloseSocket(ByVal Socket As Long, ByVal UserIndex As Long)
+Call WSAAsyncSelect(Socket, hWndMsg, ByVal WM_WINSOCK + UserIndex, ByVal FD_CLOSE)
 Call ShutDown(Socket, SD_BOTH)
-#End If
 End Sub
 
 Public Function CondicionSocket(ByRef lpCallerId As WSABUF, ByRef lpCallerData As WSABUF, ByRef lpSQOS As FLOWSPEC, ByVal Reserved As Long, ByRef lpCalleeId As WSABUF, ByRef lpCalleeData As WSABUF, ByRef Group As Long, ByVal dwCallbackData As Long) As Long
-#If UsarQueSocket = 1 Then
     Dim sa As sockaddr
     
     'Check if we were requested to force reject
@@ -626,5 +492,4 @@ Public Function CondicionSocket(ByRef lpCallerId As WSABUF, ByRef lpCallerData A
     End If
 
     CondicionSocket = CF_ACCEPT 'En realdiad es al pedo, porque CondicionSocket se inicializa a 0, pero así es más claro....
-#End If
 End Function

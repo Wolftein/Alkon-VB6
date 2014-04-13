@@ -1,5 +1,5 @@
 Attribute VB_Name = "General"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -29,8 +29,6 @@ Attribute VB_Name = "General"
 
 Option Explicit
 
-Global LeerNPCs As clsIniManager
-
 Sub DarCuerpoDesnudo(ByVal UserIndex As Integer, Optional ByVal Mimetizado As Boolean = False)
 '***************************************************
 'Autor: Nacho (Integer)
@@ -39,49 +37,48 @@ Sub DarCuerpoDesnudo(ByVal UserIndex As Integer, Optional ByVal Mimetizado As Bo
 '23/11/2009: ZaMa - Optimizacion de codigo.
 '***************************************************
 
-Dim CuerpoDesnudo As Integer
-
-With UserList(UserIndex)
-    Select Case .Genero
-        Case eGenero.Hombre
-            Select Case .raza
-                Case eRaza.Humano
-                    CuerpoDesnudo = 21
-                Case eRaza.Drow
-                    CuerpoDesnudo = 32
-                Case eRaza.Elfo
-                    CuerpoDesnudo = 210
-                Case eRaza.Gnomo
-                    CuerpoDesnudo = 222
-                Case eRaza.Enano
-                    CuerpoDesnudo = 53
-            End Select
-        Case eGenero.Mujer
-            Select Case .raza
-                Case eRaza.Humano
-                    CuerpoDesnudo = 39
-                Case eRaza.Drow
-                    CuerpoDesnudo = 40
-                Case eRaza.Elfo
-                    CuerpoDesnudo = 259
-                Case eRaza.Gnomo
-                    CuerpoDesnudo = 260
-                Case eRaza.Enano
-                    CuerpoDesnudo = 60
-            End Select
-    End Select
+    Dim CuerpoDesnudo As Integer
     
-    If Mimetizado Then
-        .CharMimetizado.body = CuerpoDesnudo
-    Else
-        .Char.body = CuerpoDesnudo
-    End If
-    
-    .flags.Desnudo = 1
-End With
+    With UserList(UserIndex)
+        Select Case .Genero
+            Case eGenero.Hombre
+                Select Case .raza
+                    Case eRaza.Humano
+                        CuerpoDesnudo = 21
+                    Case eRaza.Drow
+                        CuerpoDesnudo = 32
+                    Case eRaza.Elfo
+                        CuerpoDesnudo = 210
+                    Case eRaza.Gnomo
+                        CuerpoDesnudo = 222
+                    Case eRaza.Enano
+                        CuerpoDesnudo = 53
+                End Select
+            Case eGenero.Mujer
+                Select Case .raza
+                    Case eRaza.Humano
+                        CuerpoDesnudo = 39
+                    Case eRaza.Drow
+                        CuerpoDesnudo = 40
+                    Case eRaza.Elfo
+                        CuerpoDesnudo = 259
+                    Case eRaza.Gnomo
+                        CuerpoDesnudo = 260
+                    Case eRaza.Enano
+                        CuerpoDesnudo = 60
+                End Select
+        End Select
+        
+        If Mimetizado Then
+            .OrigChar.body = CuerpoDesnudo
+        Else
+            .Char.body = CuerpoDesnudo
+        End If
+        
+        .flags.Desnudo = 1
+    End With
 
 End Sub
-
 
 Sub Bloquear(ByVal toMap As Boolean, ByVal sndIndex As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal b As Boolean)
 '***************************************************
@@ -103,7 +100,6 @@ Sub Bloquear(ByVal toMap As Boolean, ByVal sndIndex As Integer, ByVal X As Integ
     End If
 
 End Sub
-
 
 Function HayAgua(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer) As Boolean
 '***************************************************
@@ -172,7 +168,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error producido en el sub LimpiarMundo: " & Err.description)
+    Call LogError("Error producido en el sub LimpiarMundo: " & Err.Description)
 End Sub
 
 Sub EnviarSpawnList(ByVal UserIndex As Integer)
@@ -185,36 +181,13 @@ Sub EnviarSpawnList(ByVal UserIndex As Integer)
     Dim k As Long
     Dim npcNames() As String
     
-    ReDim npcNames(1 To UBound(Declaraciones.SpawnList)) As String
+    ReDim npcNames(1 To UBound(SpawnList)) As String
     
-    For k = 1 To UBound(Declaraciones.SpawnList)
-        npcNames(k) = Declaraciones.SpawnList(k).NpcName
+    For k = 1 To UBound(SpawnList)
+        npcNames(k) = SpawnList(k).NpcName
     Next k
     
     Call WriteSpawnList(UserIndex, npcNames())
-
-End Sub
-
-Sub ConfigListeningSocket(ByRef Obj As Object, ByVal Port As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-#If UsarQueSocket = 0 Then
-
-    Obj.AddressFamily = AF_INET
-    Obj.Protocol = IPPROTO_IP
-    Obj.SocketType = SOCK_STREAM
-    Obj.Binary = False
-    Obj.Blocking = False
-    Obj.BufferSize = 1024
-    Obj.LocalPort = Port
-    Obj.backlog = 5
-    Obj.listen
-
-#End If
 
 End Sub
 
@@ -226,6 +199,10 @@ Sub Main()
 '***************************************************
 
 On Error Resume Next
+    
+#If SOLO_COMPILAR = 1 Then
+    End
+#End If
     
     ChDir App.Path
     ChDrive App.Path
@@ -243,6 +220,18 @@ On Error Resume Next
     Call LoadConstants
     DoEvents
     
+#If USE_DB Then
+    ' DB
+    frmCargando.Label1(2).Caption = "Conectando a db..."
+    If Not ConnectDB Then End
+    
+    ' Updates
+    frmCargando.Label1(2).Caption = "Aplicando actualizaciones a db..."
+    CheckDbUpdates
+    
+    DoEvents
+#End If
+    
     ' Arrays
     frmCargando.Label1(2).Caption = "Iniciando Arrays..."
     Call LoadArrays
@@ -255,14 +244,14 @@ On Error Resume Next
     ' Npcs.dat
     frmCargando.Label1(2).Caption = "Cargando NPCs.Dat"
     Call CargaNpcsDat
-
-    ' Obj.dat
-    frmCargando.Label1(2).Caption = "Cargando Obj.Dat"
-    Call LoadOBJData
     
     ' Hechizos.dat
     frmCargando.Label1(2).Caption = "Cargando Hechizos.Dat"
     Call CargarHechizos
+    
+    ' Obj.dat
+    frmCargando.Label1(2).Caption = "Cargando Obj.Dat"
+    Call LoadOBJData
         
     ' Objetos de Herreria
     frmCargando.Label1(2).Caption = "Cargando Objetos de Herrería"
@@ -280,6 +269,10 @@ On Error Resume Next
     ' Armaduras faccionarias
     frmCargando.Label1(2).Caption = "Cargando ArmadurasFaccionarias.dat"
     Call LoadArmadurasFaccion
+    
+    ' Animaciones
+    frmCargando.Label1(2).Caption = "Cargando Animaciones"
+    Call LoadAnimations
     
     ' Pretorianos
     frmCargando.Label1(2).Caption = "Cargando Pretorianos.dat"
@@ -299,7 +292,7 @@ On Error Resume Next
     Call SonidosMapas.LoadSoundMapInfo
     
     ' Home distance
-    Call generateMatrix(MATRIX_INITIAL_MAP)
+    Call generateMatrix
     
     ' Connections
     Call ResetUsersConnections
@@ -477,7 +470,6 @@ On Error Resume Next
     MaxUsers = 0
 
     ' Initialize classes
-    Set WSAPISock2Usr = New Collection
     Protocol.InitAuxiliarBuffer
 #If SeguridadAlkon Then
     Set aDos = New clsAntiDoS
@@ -498,7 +490,9 @@ On Error Resume Next
     ' Load Records
     Call LoadRecords
     ' Load guilds info
-    Call LoadGuildsDB
+    Call LoadGuilds
+    ' Quests
+    Call LoadQuests
     ' Load spawn list
     Call CargarSpawnList
     ' Load forbidden words
@@ -533,10 +527,10 @@ On Error Resume Next
 
     With frmMain
         .AutoSave.Enabled = True
-        '.tLluvia.Enabled = True ' [TEMPORAL]
+        .tLluvia.Enabled = True
         .tPiqueteC.Enabled = True
         .GameTimer.Enabled = True
-        '.tLluviaEvent.Enabled = True ' [TEMPORAL]
+        .tLluviaEvent.Enabled = True
         .FX.Enabled = True
         .Auditoria.Enabled = True
         .KillLog.Enabled = True
@@ -560,39 +554,10 @@ On Error Resume Next
 
     Call SecurityIp.InitIpTables(1000)
     
-#If UsarQueSocket = 1 Then
-    
     Call IniciaWsApi(frmMain.hWnd)
     SockListen = ListenForConnect(Puerto, hWndMsg, "")
     
-#ElseIf UsarQueSocket = 0 Then
-    
-    frmCargando.Label1(2).Caption = "Configurando Sockets"
-    
-    frmMain.Socket2(0).AddressFamily = AF_INET
-    frmMain.Socket2(0).Protocol = IPPROTO_IP
-    frmMain.Socket2(0).SocketType = SOCK_STREAM
-    frmMain.Socket2(0).Binary = False
-    frmMain.Socket2(0).Blocking = False
-    frmMain.Socket2(0).BufferSize = 2048
-    
-    Call ConfigListeningSocket(frmMain.Socket1, Puerto)
-    
-#ElseIf UsarQueSocket = 2 Then
-    
-    frmMain.Serv.Iniciar Puerto
-    
-#ElseIf UsarQueSocket = 3 Then
-    
-    frmMain.TCPServ.Encolar True
-    frmMain.TCPServ.IniciarTabla 1009
-    frmMain.TCPServ.SetQueueLim 51200
-    frmMain.TCPServ.Iniciar Puerto
-    
-#End If
-    
     If frmMain.Visible Then frmMain.txStatus.Caption = "Escuchando conexiones entrantes ..."
-    
 End Sub
 
 Private Sub LogServerStartTime()
@@ -604,7 +569,7 @@ Private Sub LogServerStartTime()
     Dim N As Integer
     N = FreeFile
     Open App.Path & "\logs\Main.log" For Append Shared As #N
-    Print #N, Date & " " & time & " server iniciado " & App.Major & "."; App.Minor & "." & App.Revision
+    Print #N, Date & " " & Time & " server iniciado " & App.Major & "."; App.Minor & "." & App.Revision
     Close #N
 
 End Sub
@@ -664,7 +629,6 @@ Sub MostrarNumUsers()
 
 End Sub
 
-
 Public Sub LogCriticEvent(desc As String)
 '***************************************************
 'Author: Unknown
@@ -674,12 +638,16 @@ Public Sub LogCriticEvent(desc As String)
 
 On Error GoTo ErrHandler
 
+#If USE_DB = 1 Then
+    Call SaveCriticEventDB(desc)
+#Else
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\Eventos.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & desc
+    Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
-    
+#End If
+
     Exit Sub
 
 ErrHandler:
@@ -728,7 +696,6 @@ ErrHandler:
 
 End Sub
 
-
 Public Sub LogIndex(ByVal index As Integer, ByVal desc As String)
 '***************************************************
 'Author: Unknown
@@ -741,7 +708,7 @@ On Error GoTo ErrHandler
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\" & index & ".log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & desc
+    Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
     
     Exit Sub
@@ -749,7 +716,6 @@ On Error GoTo ErrHandler
 ErrHandler:
 
 End Sub
-
 
 Public Sub LogError(desc As String)
 '***************************************************
@@ -760,12 +726,16 @@ Public Sub LogError(desc As String)
 
 On Error GoTo ErrHandler
 
+#If USE_DB = 1 Then
+    Call SaveErrorDB(desc)
+#Else
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\errores.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & desc
+    Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
-    
+#End If
+
     Exit Sub
 
 ErrHandler:
@@ -784,10 +754,31 @@ On Error GoTo ErrHandler
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\Stats.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & desc
+    Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
 
 Exit Sub
+
+ErrHandler:
+
+End Sub
+
+Public Sub LogErrorDB(desc As String, Sql As String)
+'***************************************************
+'Author: ZaMa
+'Last Modification: -
+'
+'***************************************************
+
+On Error GoTo ErrHandler
+
+    Dim nfile As Integer
+    nfile = FreeFile ' obtenemos un canal
+    Open App.Path & "\logs\erroresDB.log" For Append Shared As #nfile
+    Print #nfile, Date & " " & Time & " " & desc & "; Sql: " & Sql
+    Close #nfile
+
+    Exit Sub
 
 ErrHandler:
 
@@ -805,7 +796,7 @@ On Error GoTo ErrHandler
     Dim nfile As Integer
     nfile = FreeFile(1) ' obtenemos un canal
     Open App.Path & "\logs\haciendo.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & desc
+    Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
 
 Exit Sub
@@ -814,7 +805,6 @@ ErrHandler:
 
 
 End Sub
-
 
 Public Sub LogClanes(ByVal str As String)
 '***************************************************
@@ -826,7 +816,7 @@ Public Sub LogClanes(ByVal str As String)
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\clanes.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & str
+    Print #nfile, Date & " " & Time & " " & str
     Close #nfile
 
 End Sub
@@ -841,11 +831,10 @@ Public Sub LogIP(ByVal str As String)
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\IP.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & str
+    Print #nfile, Date & " " & Time & " " & str
     Close #nfile
 
 End Sub
-
 
 Public Sub LogDesarrollo(ByVal str As String)
 '***************************************************
@@ -857,7 +846,7 @@ Public Sub LogDesarrollo(ByVal str As String)
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\desarrollo" & Month(Date) & Year(Date) & ".log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & str
+    Print #nfile, Date & " " & Time & " " & str
     Close #nfile
 
 End Sub
@@ -875,7 +864,7 @@ On Error GoTo ErrHandler
     nfile = FreeFile ' obtenemos un canal
     'Guardamos todo en el mismo lugar. Pablo (ToxicWaste) 18/05/07
     Open App.Path & "\logs\" & Nombre & ".log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & texto
+    Print #nfile, Date & " " & Time & " " & texto
     Close #nfile
     
     Exit Sub
@@ -897,7 +886,7 @@ On Error GoTo ErrHandler
     nfile = FreeFile ' obtenemos un canal
     
     Open App.Path & "\logs\asesinatos.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & texto
+    Print #nfile, Date & " " & Time & " " & texto
     Close #nfile
     
     Exit Sub
@@ -905,6 +894,7 @@ On Error GoTo ErrHandler
 ErrHandler:
 
 End Sub
+
 Public Sub logVentaCasa(ByVal texto As String)
 '***************************************************
 'Author: Unknown
@@ -919,7 +909,7 @@ On Error GoTo ErrHandler
     
     Open App.Path & "\logs\propiedades.log" For Append Shared As #nfile
     Print #nfile, "----------------------------------------------------------"
-    Print #nfile, Date & " " & time & " " & texto
+    Print #nfile, Date & " " & Time & " " & texto
     Print #nfile, "----------------------------------------------------------"
     Close #nfile
     
@@ -941,7 +931,7 @@ On Error GoTo ErrHandler
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\HackAttemps.log" For Append Shared As #nfile
     Print #nfile, "----------------------------------------------------------"
-    Print #nfile, Date & " " & time & " " & texto
+    Print #nfile, Date & " " & Time & " " & texto
     Print #nfile, "----------------------------------------------------------"
     Close #nfile
     
@@ -963,7 +953,7 @@ On Error GoTo ErrHandler
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\CH.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & texto
+    Print #nfile, Date & " " & Time & " " & texto
     Close #nfile
     
     Exit Sub
@@ -986,7 +976,7 @@ On Error GoTo ErrHandler
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\CriticalHackAttemps.log" For Append Shared As #nfile
     Print #nfile, "----------------------------------------------------------"
-    Print #nfile, Date & " " & time & " " & texto
+    Print #nfile, Date & " " & Time & " " & texto
     Print #nfile, "----------------------------------------------------------"
     Close #nfile
     
@@ -1008,7 +998,7 @@ On Error GoTo ErrHandler
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\AntiCheat.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & texto
+    Print #nfile, Date & " " & Time & " " & texto
     Print #nfile, ""
     Close #nfile
     
@@ -1055,33 +1045,16 @@ On Error Resume Next
     If frmMain.Visible Then frmMain.txStatus.Caption = "Reiniciando."
     
     Dim LoopC As Long
-  
-#If UsarQueSocket = 0 Then
-
-    frmMain.Socket1.Cleanup
-    frmMain.Socket1.Startup
-      
-    frmMain.Socket2(0).Cleanup
-    frmMain.Socket2(0).Startup
-
-#ElseIf UsarQueSocket = 1 Then
-
+    
     'Cierra el socket de escucha
     If SockListen >= 0 Then Call apiclosesocket(SockListen)
     
     'Inicia el socket de escucha
     SockListen = ListenForConnect(Puerto, hWndMsg, "")
 
-#ElseIf UsarQueSocket = 2 Then
-
-#End If
-
     For LoopC = 1 To MaxUsers
         Call CloseSocket(LoopC)
     Next
-    
-    'Initialize statistics!!
-    Call Statistics.Initialize
     
     For LoopC = 1 To UBound(UserList())
         Set UserList(LoopC).incomingData = Nothing
@@ -1111,40 +1084,14 @@ On Error Resume Next
     Call LoadMapData
     
     Call CargarHechizos
-
-#If UsarQueSocket = 0 Then
-
-    '*****************Setup socket
-    frmMain.Socket1.AddressFamily = AF_INET
-    frmMain.Socket1.Protocol = IPPROTO_IP
-    frmMain.Socket1.SocketType = SOCK_STREAM
-    frmMain.Socket1.Binary = False
-    frmMain.Socket1.Blocking = False
-    frmMain.Socket1.BufferSize = 1024
     
-    frmMain.Socket2(0).AddressFamily = AF_INET
-    frmMain.Socket2(0).Protocol = IPPROTO_IP
-    frmMain.Socket2(0).SocketType = SOCK_STREAM
-    frmMain.Socket2(0).Blocking = False
-    frmMain.Socket2(0).BufferSize = 2048
-    
-    'Escucha
-    frmMain.Socket1.LocalPort = val(Puerto)
-    frmMain.Socket1.listen
-
-#ElseIf UsarQueSocket = 1 Then
-
-#ElseIf UsarQueSocket = 2 Then
-
-#End If
-
     If frmMain.Visible Then frmMain.txStatus.Caption = "Escuchando conexiones entrantes ..."
     
     'Log it
     Dim N As Integer
     N = FreeFile
     Open App.Path & "\logs\Main.log" For Append Shared As #N
-    Print #N, Date & " " & time & " servidor reiniciado."
+    Print #N, Date & " " & Time & " servidor reiniciado."
     Close #N
     
     'Ocultar
@@ -1154,8 +1101,6 @@ On Error Resume Next
     Else
         Call frmMain.InitMain(0)
     End If
-
-  
 End Sub
 
 
@@ -1168,10 +1113,10 @@ Public Function Intemperie(ByVal UserIndex As Integer) As Boolean
 '**************************************************************
 
     With UserList(UserIndex)
-        If MapInfo(.Pos.Map).Zona <> "DUNGEON" Then
-            If MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger <> 1 And _
-               MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger <> 2 And _
-               MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger <> 4 Then Intemperie = True
+        If MapInfo(.Pos.Map).Zona <> eTerrainZone.zone_dungeon Then
+            If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> 1 And _
+               MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> 2 And _
+               MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> 4 Then Intemperie = True
         Else
             Intemperie = False
         End If
@@ -1238,9 +1183,9 @@ Public Sub EfectoFrio(ByVal UserIndex As Integer)
         If .Counters.Frio < IntervaloFrio Then
             .Counters.Frio = .Counters.Frio + 1
         Else
-            If MapInfo(.Pos.Map).Terreno = eTerrain.terrain_nieve Then
+            If MapInfo(.Pos.Map).Terreno = eTerrainZone.terrain_nieve Then
                 Call WriteConsoleMsg(UserIndex, "¡¡Estás muriendo de frío, abrigate o morirás!!", FontTypeNames.FONTTYPE_INFO)
-                modifi = MinimoInt(Porcentaje(.Stats.MaxHp, 5), 15)
+                 modifi = MinimoInt(Porcentaje(.Stats.MaxHp, 5), 15)
                 .Stats.MinHp = .Stats.MinHp - modifi
                 
                 If .Stats.MinHp < 1 Then
@@ -1315,7 +1260,7 @@ Public Sub EfectoEstadoAtacable(ByVal UserIndex As Integer)
         End If
         
         ' Send nick normal
-        Call RefreshCharStatus(UserIndex)
+        Call RefreshCharStatus(UserIndex, False)
     End If
     
 End Sub
@@ -1352,40 +1297,16 @@ Public Sub EfectoMimetismo(ByVal UserIndex As Integer)
 '12/01/2010: ZaMa - Los druidas pierden la inmunidad de ser atacados cuando pierden el efecto del mimetismo.
 '16/09/2010: ZaMa - Se recupera la apariencia de la barca correspondiente despues de terminado el mimetismo.
 '******************************************************
-    Dim Barco As ObjData
     
     With UserList(UserIndex)
         If .Counters.Mimetismo < IntervaloInvisible Then
             .Counters.Mimetismo = .Counters.Mimetismo + 1
         Else
-            'restore old char
-            Call WriteConsoleMsg(UserIndex, "Recuperas tu apariencia normal.", FontTypeNames.FONTTYPE_INFO)
-            
-            If .flags.Navegando Then
-                If .flags.Muerto = 0 Then
-                    Call ToggleBoatBody(UserIndex)
-                Else
-                    .Char.body = iFragataFantasmal
-                    .Char.ShieldAnim = NingunEscudo
-                    .Char.WeaponAnim = NingunArma
-                    .Char.CascoAnim = NingunCasco
-                End If
-            Else
-                .Char.body = .CharMimetizado.body
-                .Char.Head = .CharMimetizado.Head
-                .Char.CascoAnim = .CharMimetizado.CascoAnim
-                .Char.ShieldAnim = .CharMimetizado.ShieldAnim
-                .Char.WeaponAnim = .CharMimetizado.WeaponAnim
-            End If
+            Call EndMimic(UserIndex, True, True)
             
             With .Char
                 Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
             End With
-            
-            .Counters.Mimetismo = 0
-            .flags.Mimetizado = 0
-            ' Se fue el efecto del mimetismo, puede ser atacado por npcs
-            .flags.Ignorado = False
         End If
     End With
 End Sub
@@ -1408,7 +1329,10 @@ Public Sub EfectoInvisibilidad(ByVal UserIndex As Integer)
                 
                 ' Si navega ya esta visible..
                 If Not .flags.Navegando = 1 Then
-                    Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
+                    'Si está en un oscuro no lo hacemos visible
+                    If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> eTrigger.zonaOscura Then
+                        Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
+                    End If
                 End If
                 
             End If
@@ -1416,7 +1340,6 @@ Public Sub EfectoInvisibilidad(ByVal UserIndex As Integer)
     End With
 
 End Sub
-
 
 Public Sub EfectoParalisisNpc(ByVal NpcIndex As Integer)
 '***************************************************
@@ -1460,7 +1383,6 @@ Public Sub EfectoCegueEstu(ByVal UserIndex As Integer)
     End With
 
 End Sub
-
 
 Public Sub EfectoParalisisUser(ByVal UserIndex As Integer)
 '***************************************************
@@ -1554,9 +1476,9 @@ Public Sub RecStamina(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, 
 '***************************************************
 
     With UserList(UserIndex)
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = 1 And _
-           MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = 2 And _
-           MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = 4 Then Exit Sub
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 1 And _
+           MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 2 And _
+           MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 4 Then Exit Sub
         
         
         Dim massta As Integer
@@ -1564,10 +1486,10 @@ Public Sub RecStamina(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, 
             If .Counters.STACounter < Intervalo Then
                 .Counters.STACounter = .Counters.STACounter + 1
             Else
-                EnviarStats = True
                 .Counters.STACounter = 0
                 If .flags.Desnudo Then Exit Sub 'Desnudo no sube energía. (ToxicWaste)
-               
+                
+                EnviarStats = True
                 massta = RandomNumber(1, Porcentaje(.Stats.MaxSta, 5))
                 .Stats.MinSta = .Stats.MinSta + massta
                 If .Stats.MinSta > .Stats.MaxSta Then
@@ -1606,14 +1528,28 @@ End Sub
 Public Sub DuracionPociones(ByVal UserIndex As Integer)
 '***************************************************
 'Author: ??????
-'Last Modification: 11/27/09 (Budi)
+'Last Modification: 08/06/11 (CHOTS)
+'Le agregué que avise antes cuando se te está por ir
+'
 'Cuando se pierde el efecto de la poción updatea fz y agi (No me gusta que ambos atributos aunque se haya modificado solo uno, pero bueno :p)
 '***************************************************
+
+Const SEGUNDOS_AVISO As Byte = 5
+'CHOTS | Los segundos antes que se te acabe que te avisa
+
     With UserList(UserIndex)
         'Controla la duracion de las pociones
         If .flags.DuracionEfecto > 0 Then
-           .flags.DuracionEfecto = .flags.DuracionEfecto - 1
-           If .flags.DuracionEfecto = 0 Then
+            .flags.DuracionEfecto = .flags.DuracionEfecto - 1
+            If ((.flags.DuracionEfecto / 25) <= SEGUNDOS_AVISO) And (.flags.UltimoMensaje <> 221) Then 'CHOTS | Lo divide por 25 por el intervalo del Timer (40x25=1000=1seg)
+                
+                If .Stats.UserAtributos(eAtributos.Agilidad) > .Stats.UserAtributosBackUP(eAtributos.Agilidad) Or .Stats.UserAtributos(eAtributos.Fuerza) > .Stats.UserAtributosBackUP(eAtributos.Fuerza) Then
+                    Call WriteStrDextRunningOut(UserIndex)
+                    .flags.UltimoMensaje = 221
+                End If
+            End If
+            If .flags.DuracionEfecto = 0 Then
+                .flags.UltimoMensaje = 222
                 .flags.TomoPocion = False
                 .flags.TipoPocion = 0
                 'volvemos los atributos al estado normal
@@ -1683,9 +1619,9 @@ Public Sub Sanar(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, ByVal
 '***************************************************
 
     With UserList(UserIndex)
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = 1 And _
-           MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = 2 And _
-           MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = 4 Then Exit Sub
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 1 And _
+           MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 2 And _
+           MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 4 Then Exit Sub
         
         Dim mashit As Integer
         'con el paso del tiempo va sanando....pero muy lentamente ;-)
@@ -1712,12 +1648,175 @@ Public Sub CargaNpcsDat()
 'Last Modification: -
 '
 '***************************************************
-
-    Dim npcfile As String
     
-    npcfile = DatPath & "NPCs.dat"
-    Set LeerNPCs = New clsIniManager
-    Call LeerNPCs.Initialize(npcfile)
+    Dim LoopC As Long
+    Dim ln As String
+    
+    Dim Leer As clsIniManager
+    Set Leer = New clsIniManager
+    Call Leer.Initialize(DatPath & "NPCs.dat")
+    
+    'Dim NumNpcs As Long
+    NumNpcsDat = CInt(Val(Leer.GetValue("INIT", "NumNPCs")))
+    
+    If NumNpcsDat <> 0 Then _
+        ReDim NpcData(1 To NumNpcsDat)
+    
+    Dim NpcNumber As Long
+    For NpcNumber = 1 To NumNpcsDat
+        
+        If Leer.KeyExists("NPC" & NpcNumber) Then
+            With NpcData(NpcNumber)
+                .Name = Leer.GetValue("NPC" & NpcNumber, "Name")
+                .desc = Leer.GetValue("NPC" & NpcNumber, "Desc")
+                
+                .Movement = Val(Leer.GetValue("NPC" & NpcNumber, "Movement"))
+                
+                .flags.AguaValida = Val(Leer.GetValue("NPC" & NpcNumber, "AguaValida"))
+                .flags.TierraInvalida = Val(Leer.GetValue("NPC" & NpcNumber, "TierraInValida"))
+                .flags.Faccion = Val(Leer.GetValue("NPC" & NpcNumber, "Faccion"))
+                .flags.AtacaDoble = Val(Leer.GetValue("NPC" & NpcNumber, "AtacaDoble"))
+                
+                .NPCtype = Val(Leer.GetValue("NPC" & NpcNumber, "NpcType"))
+                
+                .Char.body = Val(Leer.GetValue("NPC" & NpcNumber, "Body"))
+                .Char.Head = Val(Leer.GetValue("NPC" & NpcNumber, "Head"))
+                .Char.heading = Val(Leer.GetValue("NPC" & NpcNumber, "Heading"))
+                
+                .Attackable = Val(Leer.GetValue("NPC" & NpcNumber, "Attackable"))
+                .Comercia = Val(Leer.GetValue("NPC" & NpcNumber, "Comercia"))
+                .Hostile = Val(Leer.GetValue("NPC" & NpcNumber, "Hostile"))
+                
+                .GiveEXP = Val(Leer.GetValue("NPC" & NpcNumber, "GiveEXP"))
+                .GiveEXPTierra = Val(Leer.GetValue("NPC" & NpcNumber, "GiveEXPTierra"))
+                
+                If .GiveEXPTierra = 0 Then .GiveEXPTierra = .GiveEXP / 10
+                
+                .Veneno = Val(Leer.GetValue("NPC" & NpcNumber, "Veneno"))
+                
+                .flags.Domable = Val(Leer.GetValue("NPC" & NpcNumber, "Domable"))
+                
+                .GiveGLD = Val(Leer.GetValue("NPC" & NpcNumber, "GiveGLD"))
+                
+                ' Load quests
+                Dim NumQuests As Integer
+                NumQuests = Val(Leer.GetValue("NPC" & NpcNumber, "NumQuests"))
+                .NumQuests = NumQuests
+                
+                If NumQuests <> 0 Then
+                    ReDim .Quest(1 To NumQuests) As Integer
+                    
+                    For LoopC = 1 To NumQuests
+                        .Quest(LoopC) = Val(Leer.GetValue("NPC" & NpcNumber, "Quest" & LoopC))
+                    Next LoopC
+                End If
+        
+                
+                .PoderAtaque = Val(Leer.GetValue("NPC" & NpcNumber, "PoderAtaque"))
+                .PoderEvasion = Val(Leer.GetValue("NPC" & NpcNumber, "PoderEvasion"))
+                
+                .InvReSpawn = Val(Leer.GetValue("NPC" & NpcNumber, "InvReSpawn"))
+                
+                With .Stats
+                    .MaxHp = Val(Leer.GetValue("NPC" & NpcNumber, "MaxHP"))
+                    .MinHp = Val(Leer.GetValue("NPC" & NpcNumber, "MinHP"))
+                    .MaxHit = Val(Leer.GetValue("NPC" & NpcNumber, "MaxHIT"))
+                    .MinHit = Val(Leer.GetValue("NPC" & NpcNumber, "MinHIT"))
+                    .def = Val(Leer.GetValue("NPC" & NpcNumber, "DEF"))
+                    .defM = Val(Leer.GetValue("NPC" & NpcNumber, "DEFm"))
+                    .Alineacion = Val(Leer.GetValue("NPC" & NpcNumber, "Alineacion"))
+                End With
+                
+                .Invent.NroItems = Val(Leer.GetValue("NPC" & NpcNumber, "NROITEMS"))
+                For LoopC = 1 To .Invent.NroItems
+                    ln = Leer.GetValue("NPC" & NpcNumber, "Obj" & LoopC)
+                    .Invent.Object(LoopC).ObjIndex = Val(ReadField(1, ln, 45))
+                    .Invent.Object(LoopC).Amount = Val(ReadField(2, ln, 45))
+                Next LoopC
+                
+                For LoopC = 1 To MAX_NPC_DROPS
+                    ln = Leer.GetValue("NPC" & NpcNumber, "Drop" & LoopC)
+                    .Drop(LoopC).ObjIndex = Val(ReadField(1, ln, 45))
+                    .Drop(LoopC).Amount = Val(ReadField(2, ln, 45))
+                Next LoopC
+        
+                
+                .flags.LanzaSpells = Val(Leer.GetValue("NPC" & NpcNumber, "LanzaSpells"))
+                If .flags.LanzaSpells > 0 Then ReDim .Spells(1 To .flags.LanzaSpells)
+                For LoopC = 1 To .flags.LanzaSpells
+                    .Spells(LoopC) = Val(Leer.GetValue("NPC" & NpcNumber, "Sp" & LoopC))
+                Next LoopC
+                
+                If .NPCtype = eNPCType.Entrenador Then
+                    .NroCriaturas = Val(Leer.GetValue("NPC" & NpcNumber, "NroCriaturas"))
+                    ReDim .Criaturas(1 To .NroCriaturas) As tCriaturasEntrenador
+                    For LoopC = 1 To .NroCriaturas
+                        .Criaturas(LoopC).NpcIndex = Leer.GetValue("NPC" & NpcNumber, "CI" & LoopC)
+                        .Criaturas(LoopC).NpcName = Leer.GetValue("NPC" & NpcNumber, "CN" & LoopC)
+                    Next LoopC
+                End If
+                
+                With .flags
+                    .Respawn = Val(Leer.GetValue("NPC" & NpcNumber, "ReSpawn"))
+                    
+                    .BackUp = Val(Leer.GetValue("NPC" & NpcNumber, "BackUp"))
+                    .RespawnOrigPos = Val(Leer.GetValue("NPC" & NpcNumber, "OrigPos"))
+                    .AfectaParalisis = Val(Leer.GetValue("NPC" & NpcNumber, "AfectaParalisis"))
+                    
+                    .Snd1 = Val(Leer.GetValue("NPC" & NpcNumber, "Snd1"))
+                    .Snd2 = Val(Leer.GetValue("NPC" & NpcNumber, "Snd2"))
+                    .Snd3 = Val(Leer.GetValue("NPC" & NpcNumber, "Snd3"))
+                End With
+                
+                '<<<<<<<<<<<<<< Expresiones >>>>>>>>>>>>>>>>
+                .NroExpresiones = Val(Leer.GetValue("NPC" & NpcNumber, "NROEXP"))
+                If .NroExpresiones > 0 Then ReDim .Expresiones(1 To .NroExpresiones) As String
+                For LoopC = 1 To .NroExpresiones
+                    .Expresiones(LoopC) = Leer.GetValue("NPC" & NpcNumber, "Exp" & LoopC)
+                Next LoopC
+                '<<<<<<<<<<<<<< Expresiones >>>>>>>>>>>>>>>>
+                
+                ' Menu desplegable p/npc
+                Select Case .NPCtype
+                    Case eNPCType.Banquero
+                        .MenuIndex = eMenues.ieBanquero
+                        
+                    Case eNPCType.Entrenador
+                        .MenuIndex = eMenues.ieEntrenador
+                        
+                    Case eNPCType.Gobernador
+                        .MenuIndex = eMenues.ieGobernador
+                        
+                    Case eNPCType.Noble
+                        .MenuIndex = eMenues.ieEnlistadorFaccion
+                        
+                    Case eNPCType.ResucitadorNewbie, eNPCType.Revividor
+                        .MenuIndex = eMenues.ieSacerdote
+                        
+                    Case eNPCType.Timbero
+                        .MenuIndex = eMenues.ieApostador
+                        
+                    Case Else
+                        If .flags.Domable <> 0 Then
+                            If .flags.Follow Then
+                                .MenuIndex = eMenues.ieMascota
+                            Else
+                                .MenuIndex = eMenues.ieNpcDomable
+                            End If
+                        End If
+                End Select
+                
+                If .Comercia = 1 Then .MenuIndex = eMenues.ieComerciante
+                
+                'Tipo de items con los que comercia
+                .TipoItems = Val(Leer.GetValue("NPC" & NpcNumber, "TipoItems"))
+                
+                .Ciudad = Val(Leer.GetValue("NPC" & NpcNumber, "Ciudad"))
+                
+                .Exists = True
+            End With
+        End If
+    Next NpcNumber
 End Sub
 
 Sub PasarSegundo()
@@ -1745,22 +1844,21 @@ On Error GoTo ErrHandler
             End If
         End If
     Next i
+    
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en PasarSegundo. Err: " & Err.description & " - " & Err.Number & " - UserIndex: " & i)
+    Call LogError("Error en PasarSegundo. Err: " & Err.Description & " - " & Err.Number & " - UserIndex: " & i)
     Resume Next
 End Sub
- 
+
 Public Function ReiniciarAutoUpdate() As Double
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
-
     ReiniciarAutoUpdate = Shell(App.Path & "\autoupdater\aoau.exe", vbMinimizedNoFocus)
-
 End Function
  
 Public Sub ReiniciarServidor(Optional ByVal EjecutarLauncher As Boolean = True)
@@ -1797,19 +1895,23 @@ Sub GuardarUsuarios()
     haciendoBK = True
     
     Call SendData(SendTarget.ToAll, 0, PrepareMessagePauseToggle())
-    Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> Grabando Personajes", FontTypeNames.FONTTYPE_SERVER))
+    Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> Grabando Personajes", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
     
     Dim i As Integer
     For i = 1 To LastUser
         If UserList(i).flags.UserLogged Then
+#If USE_DB = 1 Then
+            Call SaveUserDB(i, False, False, "")
+#Else
             Call SaveUser(i, CharPath & UCase$(UserList(i).Name) & ".chr", False)
+#End If
         End If
     Next i
     
     'se guardan los seguimientos
     Call SaveRecords
     
-    Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> Personajes Grabados", FontTypeNames.FONTTYPE_SERVER))
+    Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> Personajes Grabados", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
     Call SendData(SendTarget.ToAll, 0, PrepareMessagePauseToggle())
 
     haciendoBK = False
@@ -1830,7 +1932,7 @@ Sub InicializaEstadisticas()
     Call EstadisticasWeb.Inicializa(frmMain.hWnd)
     Call EstadisticasWeb.Informar(CANTIDAD_MAPAS, NumMaps)
     Call EstadisticasWeb.Informar(CANTIDAD_ONLINE, NumUsers)
-    Call EstadisticasWeb.Informar(UPTIME_SERVER, getInterval(Ta, tInicioServer) / 1000)
+    Call EstadisticasWeb.Informar(UPTIME_SERVER, (Ta - tInicioServer) / 1000)
     Call EstadisticasWeb.Informar(RECORD_USUARIOS, RECORDusuarios)
 
 End Sub
@@ -1858,3 +1960,93 @@ Public Sub FreeCharIndexes()
     ' Free all char indexes (set them all to 0)
     Call ZeroMemory(CharList(1), MAXCHARS * Len(CharList(1)))
 End Sub
+
+Public Function isTrading(ByVal UserIndex As Integer) As Boolean
+'***************************************************
+'Autor: Torres Patricio (Pato)
+'Last Modification: 05/04/12
+'
+'***************************************************
+    
+    isTrading = (UserList(UserIndex).flags.Comerciando <> 0)
+End Function
+
+
+Public Function isTradingWithUser(ByVal UserIndex As Integer) As Boolean
+'***************************************************
+'Autor: Torres Patricio (Pato)
+'Last Modification: 05/04/12
+'
+'***************************************************
+    
+    isTradingWithUser = (UserList(UserIndex).flags.Comerciando < 0)
+End Function
+
+Public Function isTradingWithNPC(ByVal UserIndex As Integer) As Boolean
+'***************************************************
+'Autor: Torres Patricio (Pato)
+'Last Modification: 05/04/12
+'
+'***************************************************
+    
+    isTradingWithNPC = (UserList(UserIndex).flags.Comerciando > 0)
+End Function
+
+Public Function isTradingWithBank(ByVal UserIndex As Integer) As Boolean
+'***************************************************
+'Autor: Torres Patricio (Pato)
+'Last Modification: 05/04/12
+'
+'***************************************************
+    
+    isTradingWithBank = (UserList(UserIndex).flags.Comerciando = (MAXNPCS + 1))
+End Function
+
+Public Function getTradingUser(ByVal UserIndex As Integer) As Integer
+'***************************************************
+'Autor: Torres Patricio (Pato)
+'Last Modification: 05/04/12
+'
+'***************************************************
+    
+    getTradingUser = (Not UserList(UserIndex).flags.Comerciando)
+End Function
+
+Public Function getTradingNPC(ByVal UserIndex As Integer) As Integer
+'***************************************************
+'Autor: Torres Patricio (Pato)
+'Last Modification: 05/04/12
+'
+'***************************************************
+    
+    getTradingNPC = UserList(UserIndex).flags.Comerciando
+End Function
+
+Function complexNameToSimple(ByVal str As String, ByVal isGuild As Boolean) As String
+'***************************************************
+'Author: Torres Patricio (Pato)
+'Last Modification: 06/12/2011
+'
+'***************************************************
+Dim i As Long
+Dim aux As String
+
+    For i = 1 To Len(CAR_ESPECIALES)
+    aux = mid$(CAR_ESPECIALES, i, 1)
+        If InStr(1, str, aux) Then
+            str = Replace(str, aux, mid$(CAR_COMUNES, i, 1))
+        End If
+    Next i
+    
+    If isGuild Then
+    
+        For i = 1 To Len(CAR_ESPECIALES_CLANES)
+        aux = mid$(CAR_ESPECIALES_CLANES, i, 1)
+            If InStr(1, str, aux) Then
+                str = Replace(str, aux, mid$(CAR_COMUNES_CLANES, i, 1))
+            End If
+        Next i
+    End If
+    
+    complexNameToSimple = str
+End Function

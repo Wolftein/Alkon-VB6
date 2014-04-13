@@ -72,26 +72,22 @@ Public Sub LoadData()
 Dim CantOpciones As Integer
 Dim i As Integer
 
-    pEncuestaActualNum = val(GetVar(App.Path & ARCHIVOCONFIG, "INIT", "ConsultaActual"))
+    pEncuestaActualNum = Val(GetVar(App.Path & ARCHIVOCONFIG, "INIT", "ConsultaActual"))
     pEncuestaActualTex = GetVar(App.Path & ARCHIVOCONFIG, "INIT", "ConsultaActualTexto")
     pNivelRequerido = GetVar(App.Path & ARCHIVOCONFIG, "INIT", "NivelRequerido")
 
     If pEncuestaActualNum > 0 Then
        'cargo todas las opciones
-        CantOpciones = val(GetVar(App.Path & ARCHIVOCONFIG, "ENCUESTA" & pEncuestaActualNum, "CANTOPCIONES"))
+        CantOpciones = Val(GetVar(App.Path & ARCHIVOCONFIG, "ENCUESTA" & pEncuestaActualNum, "CANTOPCIONES"))
         ReDim pOpciones(1 To CantOpciones) As Integer
         For i = 1 To CantOpciones
-            pOpciones(i) = val(GetVar(App.Path & ARCHIVOCONFIG, "ENCUESTA" & pEncuestaActualNum, "OPCION" & i))
+            pOpciones(i) = Val(GetVar(App.Path & ARCHIVOCONFIG, "ENCUESTA" & pEncuestaActualNum, "OPCION" & i))
         Next i
     End If
 End Sub
 
 Public Function doVotar(ByVal UserIndex As Integer, ByVal opcion As Integer) As String
 On Error GoTo errorh
-
-    Dim YaVoto As Boolean
-    Dim CharFile As String
-    Dim sufragio As Integer
 
     'revisar q no haya votado
     'grabar en el charfile el numero de encuesta
@@ -101,41 +97,68 @@ On Error GoTo errorh
         Exit Function
     End If
 
+    Dim CharFile As String
     CharFile = CharPath & UserList(UserIndex).Name & ".chr"
     
-    
-    
-    If (UserList(UserIndex).Stats.ELV >= pNivelRequerido) Then
-        If (OpcionValida(opcion)) Then
-            YaVoto = val(GetVar(CharFile, "CONSULTAS", "Voto")) >= pEncuestaActualNum
-            If Not YaVoto Then
-                If Not MailYaVoto(UserList(UserIndex).email) Then
-                    'pj apto para votar
-                    sufragio = CLng(val(GetVar(App.Path & ARCHIVOCONFIG, "RESULTADOS" & pEncuestaActualNum, "V" & opcion)))
-                    sufragio = sufragio + 1
-                    Call WriteVar(App.Path & ARCHIVOCONFIG, "RESULTADOS" & pEncuestaActualNum, "V" & opcion, str(sufragio))
-                    doVotar = "Tu voto ha sido computado. Opcion: " & opcion
-                    Call MarcarPjComoQueYaVoto(UserIndex)
-                    Call MarcarMailComoQueYaVoto(UserList(UserIndex).email)
-                Else
-                    Call MarcarPjComoQueYaVoto(UserIndex)
-                    doVotar = "Este email ya voto en la consulta: " & pEncuestaActualTex
-                End If
-            Else
-                doVotar = "Este personaje ya voto en la consulta: " & pEncuestaActualTex
-            End If
-        Else
-            doVotar = "Esa no es una opcion para votar"
-        End If
-    Else
+    ' Nivel valido?
+    If (UserList(UserIndex).Stats.ELV < pNivelRequerido) Then
         doVotar = "Para votar en esta consulta debes ser nivel " & pNivelRequerido & " o superior"
+        Exit Function
     End If
-   
 
-Exit Function
+    ' Opcion valida?
+    If Not (OpcionValida(opcion)) Then
+        doVotar = "Esa no es una opción válida para votar"
+        Exit Function
+    End If
+    
+    
+    Dim YaVoto As Boolean
+    Dim YaVotoMail As Boolean
+    
+    ' Ya voto?
+#If USE_DB = 1 Then
+    ' Get info from DB, returned byref
+    Call GetUserPollInfo(UserList(UserIndex).ID, pEncuestaActualNum, UserList(UserIndex).Email, YaVoto, YaVotoMail)
+#Else
+    YaVoto = Val(GetVar(CharFile, "CONSULTAS", "Voto")) >= pEncuestaActualNum
+#End If
+    If YaVoto Then
+        doVotar = "Este personaje ya voto en la consulta: " & pEncuestaActualTex
+        Exit Function
+    End If
+    
+    ' Mail ya voto?
+#If USE_DB <> 1 Then
+    YaVotoMail = MailYaVoto(UserList(UserIndex).Email)
+#End If
+    If YaVotoMail Then
+    
+#If USE_DB <> 1 Then
+        Call MarcarPjComoQueYaVoto(UserIndex)
+#End If
+        doVotar = "Este email ya voto en la consulta: " & pEncuestaActualTex
+        Exit Function
+    End If
+    
+    'pj apto para votar
+    Dim sufragio As Long
+    sufragio = CLng(Val(GetVar(App.Path & ARCHIVOCONFIG, "RESULTADOS" & pEncuestaActualNum, "V" & opcion)))
+    sufragio = sufragio + 1
+    Call WriteVar(App.Path & ARCHIVOCONFIG, "RESULTADOS" & pEncuestaActualNum, "V" & opcion, str(sufragio))
+
+#If USE_DB = 1 Then
+    Call SaveUserVoteDB(UserList(UserIndex).ID, pEncuestaActualNum, opcion, UserList(UserIndex).Email)
+#Else
+    Call MarcarPjComoQueYaVoto(UserIndex)
+    Call MarcarMailComoQueYaVoto(UserList(UserIndex).Email)
+#End If
+
+    doVotar = "Tu voto ha sido computado. Opcion: " & opcion
+
+    Exit Function
 errorh:
-Call LogError("Error en ConsultasPopularse.doVotar: " & Err.description)
-
+    Call LogError("Error en ConsultasPopularse.doVotar: " & Err.Description)
 End Function
 
 
@@ -150,52 +173,47 @@ Dim i As Integer
     Call WriteConsoleMsg(UserIndex, " Para votar una opcion, escribe /encuesta NUMERODEOPCION, por ejemplo para votar la opcion 1, escribe /encuesta 1. Tu voto no podra ser cambiado.", FontTypeNames.FONTTYPE_VENENO)
 End Function
 
-
 Private Sub MarcarPjComoQueYaVoto(ByVal UserIndex As Integer)
     Call WriteVar(CharPath & UserList(UserIndex).Name & ".chr", "CONSULTAS", "Voto", str(pEncuestaActualNum))
 End Sub
 
-Private Function MailYaVoto(ByVal email As String) As Boolean
-    'abro el archivo, while not eof levnato 1 linea y comparo. Si da true, cierro
-    Dim ArchN As Integer
-    Dim Tmp As String
-    
-    MailYaVoto = False
-    
-    ' Si no existe no voto.
-    If Not FileExist(App.Path & ARCHIVOMAILS) Then Exit Function
-    
-    ArchN = FreeFile()
-    
-    Open App.Path & ARCHIVOMAILS For Input As #ArchN
-    
-    Do While Not EOF(ArchN)
-        Line Input #ArchN, Tmp
-        If email = Tmp Then
-            MailYaVoto = True
-            Close #ArchN
-            Exit Function
-        End If
-    Loop
-    
-    Close #ArchN
+
+Private Function MailYaVoto(ByVal Email As String) As Boolean
+'abro el archivo, while not eof levnato 1 linea y comparo. Si da true, cierro
+Dim ArchN As Integer
+Dim Tmp As String
+
+MailYaVoto = False
+
+ArchN = FreeFile()
+
+Open App.Path & ARCHIVOMAILS For Input As #ArchN
+
+Do While Not EOF(ArchN)
+    Line Input #ArchN, Tmp
+    If Email = Tmp Then
+        MailYaVoto = True
+        Close #ArchN
+        Exit Function
+    End If
+Loop
+
+Close #ArchN
 End Function
 
 
-Private Sub MarcarMailComoQueYaVoto(ByVal email As String)
+Private Sub MarcarMailComoQueYaVoto(ByVal Email As String)
 Dim ArchN As Integer
 
 ArchN = FreeFile()
 
 Open App.Path & ARCHIVOMAILS For Append As #ArchN
-Print #ArchN, email
+Print #ArchN, Email
 
 Close #ArchN
 
 End Sub
 
-
 Private Function OpcionValida(ByVal opcion As Integer) As Boolean
     OpcionValida = opcion > 0 And opcion <= UBound(pOpciones)
 End Function
-

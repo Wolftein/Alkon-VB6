@@ -38,6 +38,7 @@ Public Enum SendTarget
     ToMapButIndex
     ToGM
     ToNPCArea
+    ToNPCAreaButCounselors
     ToGuildMembers
     ToAdmins
     ToPCAreaButIndex
@@ -65,6 +66,7 @@ Public Enum SendTarget
     ToHigherAdminsButRMs
     ToAdminsButCounselors
     ToRMsAndHigherAdmins
+    ToAdminsButRMs
 End Enum
 
 Public Sub SendData(ByVal sndRoute As SendTarget, ByVal sndIndex As Integer, ByVal sndData As String, _
@@ -129,13 +131,7 @@ On Error Resume Next
             Exit Sub
         
         Case SendTarget.ToGuildMembers
-            LoopC = modGuilds.m_Iterador_ProximoUserIndex(sndIndex)
-            While LoopC > 0
-                If (UserList(LoopC).ConnID <> -1) Then
-                    Call EnviarDatosASlot(LoopC, sndData)
-                End If
-                LoopC = modGuilds.m_Iterador_ProximoUserIndex(sndIndex)
-            Wend
+            Call SendToGuildMembers(sndIndex, sndData)
             Exit Sub
         
         Case SendTarget.ToDeadArea
@@ -161,24 +157,13 @@ On Error Resume Next
         Case SendTarget.ToNPCArea
             Call SendToNpcArea(sndIndex, sndData)
             Exit Sub
+            
+        Case SendTarget.ToNPCAreaButCounselors
+            Call SendToNpcAreaButCounselors(sndIndex, sndData)
+            Exit Sub
         
         Case SendTarget.ToDiosesYclan
-            LoopC = modGuilds.m_Iterador_ProximoUserIndex(sndIndex)
-            While LoopC > 0
-                If (UserList(LoopC).ConnID <> -1) Then
-                    Call EnviarDatosASlot(LoopC, sndData)
-                End If
-                LoopC = modGuilds.m_Iterador_ProximoUserIndex(sndIndex)
-            Wend
-            
-            LoopC = modGuilds.Iterador_ProximoGM(sndIndex)
-            While LoopC > 0
-                If (UserList(LoopC).ConnID <> -1) Then
-                    Call EnviarDatosASlot(LoopC, sndData)
-                End If
-                LoopC = modGuilds.Iterador_ProximoGM(sndIndex)
-            Wend
-            
+            Call SendToDiosesYclan(sndIndex, sndData)
             Exit Sub
         
         Case SendTarget.ToConsejo
@@ -308,22 +293,8 @@ On Error Resume Next
         Case SendTarget.ToUsersAreaButGMs
             Call SendToUsersAreaButGMs(sndIndex, sndData)
             Exit Sub
-            
         Case SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs
             Call SendToUsersAndRmsAndCounselorsAreaButGMs(sndIndex, sndData)
-            Exit Sub
-            
-        Case SendTarget.ToAdminsButCounselors
-            For LoopC = 1 To LastUser
-                With UserList(LoopC)
-                    If .ConnID <> -1 Then
-                        If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios) Or _
-                            ((.flags.Privilegios And (PlayerType.RoleMaster)) <> 0 And (.flags.Privilegios And (PlayerType.Consejero)) <> 0) Then
-                            Call EnviarDatosASlot(LoopC, sndData)
-                       End If
-                    End If
-                End With
-            Next LoopC
             Exit Sub
             
         Case SendTarget.ToAdminsButCounselorsAndRms
@@ -354,6 +325,19 @@ On Error Resume Next
             Next LoopC
             Exit Sub
             
+        Case SendTarget.ToAdminsButCounselors
+            For LoopC = 1 To LastUser
+                With UserList(LoopC)
+                    If .ConnID <> -1 Then
+                        If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios) Or _
+                            ((.flags.Privilegios And (PlayerType.RoleMaster)) <> 0 And (.flags.Privilegios And (PlayerType.Consejero)) <> 0) Then
+                            Call EnviarDatosASlot(LoopC, sndData)
+                       End If
+                    End If
+                End With
+            Next LoopC
+            Exit Sub
+            
         Case SendTarget.ToRMsAndHigherAdmins
             For LoopC = 1 To LastUser
                 If (UserList(LoopC).ConnID <> -1) Then
@@ -363,6 +347,21 @@ On Error Resume Next
                 End If
             Next LoopC
             Exit Sub
+        
+        Case SendTarget.ToAdminsButRMs
+            For LoopC = 1 To LastUser
+                With UserList(LoopC)
+                    If .ConnID <> -1 Then
+                        If UserList(LoopC).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero) Then
+                            If (.flags.Privilegios And (PlayerType.RoleMaster)) = 0 Then
+                                Call EnviarDatosASlot(LoopC, sndData)
+                            End If
+                       End If
+                    End If
+                End With
+            Next LoopC
+            Exit Sub
+            
     End Select
 End Sub
 
@@ -604,6 +603,43 @@ Private Sub SendToNpcArea(ByVal NpcIndex As Long, ByVal sdData As String)
     Next LoopC
 End Sub
 
+Private Sub SendToNpcAreaButCounselors(ByVal NpcIndex As Long, ByVal sdData As String)
+'**************************************************************
+'Author: Lex
+'Last Modify Date: 31/03/2012
+'
+'**************************************************************
+    Dim LoopC As Long
+    Dim TempInt As Integer
+    Dim tempIndex As Integer
+    
+    Dim Map As Integer
+    Dim AreaX As Integer
+    Dim AreaY As Integer
+    
+    Map = Npclist(NpcIndex).Pos.Map
+    AreaX = Npclist(NpcIndex).AreasInfo.AreaPerteneceX
+    AreaY = Npclist(NpcIndex).AreasInfo.AreaPerteneceY
+    
+    If Not MapaValido(Map) Then Exit Sub
+    
+    For LoopC = 1 To ConnGroups(Map).CountEntrys
+        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+        
+        TempInt = UserList(tempIndex).AreasInfo.AreaReciveX And AreaX
+        If TempInt Then  'Esta en el area?
+            TempInt = UserList(tempIndex).AreasInfo.AreaReciveY And AreaY
+            If TempInt Then
+                If UserList(tempIndex).ConnIDValida Then
+                    If UserList(tempIndex).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero) Then
+                        Call EnviarDatosASlot(tempIndex, sdData)
+                    End If
+                End If
+            End If
+        End If
+    Next LoopC
+End Sub
+
 Public Sub SendToAreaByPos(ByVal Map As Integer, ByVal AreaX As Integer, ByVal AreaY As Integer, ByVal sdData As String)
 '**************************************************************
 'Author: Lucio N. Tourrilhes (DuNga)
@@ -628,6 +664,38 @@ Public Sub SendToAreaByPos(ByVal Map As Integer, ByVal AreaX As Integer, ByVal A
             If TempInt Then
                 If UserList(tempIndex).ConnIDValida Then
                     Call EnviarDatosASlot(tempIndex, sdData)
+                End If
+            End If
+        End If
+    Next LoopC
+End Sub
+
+Public Sub SendToAreaByPosButCounselors(ByVal Map As Integer, ByVal AreaX As Integer, ByVal AreaY As Integer, ByVal sdData As String)
+'**************************************************************
+'Author: Lex
+'Last Modify Date: 31/03/2012
+'
+'**************************************************************
+    Dim LoopC As Long
+    Dim TempInt As Integer
+    Dim tempIndex As Integer
+    
+    AreaX = 2 ^ (AreaX \ 9)
+    AreaY = 2 ^ (AreaY \ 9)
+    
+    If Not MapaValido(Map) Then Exit Sub
+
+    For LoopC = 1 To ConnGroups(Map).CountEntrys
+        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+            
+        TempInt = UserList(tempIndex).AreasInfo.AreaReciveX And AreaX
+        If TempInt Then  'Esta en el area?
+            TempInt = UserList(tempIndex).AreasInfo.AreaReciveY And AreaY
+            If TempInt Then
+                If UserList(tempIndex).ConnIDValida Then
+                    If UserList(tempIndex).flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin) Then
+                        Call EnviarDatosASlot(tempIndex, sdData)
+                    End If
                 End If
             End If
         End If

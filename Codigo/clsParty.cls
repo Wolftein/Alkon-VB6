@@ -130,7 +130,7 @@ For i = 1 To PARTY_MAXMEMBERS
         ' Formula: Exp* (Nivel ^ ExponenteNivelParty) / sumadeNivelesElevados
         expThisUser = CDbl(ExpGanada * (UserList(p_members(i).UserIndex).Stats.ELV ^ ExponenteNivelParty) / p_SumaNivelesElevados)
         
-        If mapa = UserList(UI).Pos.map And UserList(UI).flags.Muerto = 0 Then
+        If mapa = UserList(UI).Pos.Map And UserList(UI).flags.Muerto = 0 Then
             If Distance(UserList(UI).Pos.X, UserList(UI).Pos.Y, X, Y) <= PARTY_MAXDISTANCIA Then
                 p_members(i).Experiencia = p_members(i).Experiencia + expThisUser
                 If p_members(i).Experiencia < 0 Then
@@ -138,10 +138,7 @@ For i = 1 To PARTY_MAXMEMBERS
                 End If
                 If PARTY_EXPERIENCIAPORGOLPE Then
                     UserList(UI).Stats.Exp = UserList(UI).Stats.Exp + Fix(expThisUser)
-                    If UserList(UI).Stats.Exp > MAXEXP Then _
-                        UserList(UI).Stats.Exp = MAXEXP
                     Call CheckUserLevel(UI)
-                    Call WriteUpdateUserStats(UI)
                 End If
             End If
         End If
@@ -152,11 +149,13 @@ End Sub
 
 Public Sub MandarMensajeAConsola(ByVal texto As String, ByVal Sender As String)
 'feo feo, muy feo acceder a senddata desde aca, pero BUEEEEEEEEEEE...
+'CHOTS: Más que "FEO" diría "DESAGRADABLEMENTE FEO"
+
 Dim i As Integer
 
 For i = 1 To PARTY_MAXMEMBERS
     If p_members(i).UserIndex > 0 Then
-        Call WriteConsoleMsg(p_members(i).UserIndex, " [" & Sender & "] " & texto, FontTypeNames.FONTTYPE_PARTY)
+        Call WriteConsoleMsg(p_members(i).UserIndex, " [" & Sender & "] " & texto, FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
     End If
 Next i
 
@@ -228,20 +227,17 @@ Public Function SaleMiembro(ByVal UserIndex As Integer) As Boolean
                     ' No envia el mensaje al lider
                     If j <> 1 Then
                         Call WriteConsoleMsg(.UserIndex, "Abandonas la party liderada por " & _
-                            UserList(p_members(1).UserIndex).name & ".", FontTypeNames.FONTTYPE_PARTY)
+                            UserList(p_members(1).UserIndex).Name & ".", FontTypeNames.FONTTYPE_PARTY)
                     End If
                     
-                    Call WriteConsoleMsg(.UserIndex, "Durante la misma has conseguido " & CStr(Fix(.Experiencia)) & " puntos de experiencia.", FontTypeNames.FONTTYPE_PARTY)
+                    Call WriteConsoleMsg(.UserIndex, "Durante la misma has conseguido " & CStr(Fix(.Experiencia)) & " puntos de experiencia.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
             
                     If Not PARTY_EXPERIENCIAPORGOLPE Then
                         UserList(.UserIndex).Stats.Exp = UserList(.UserIndex).Stats.Exp + Fix(.Experiencia)
-                        If UserList(.UserIndex).Stats.Exp > MAXEXP Then _
-                            UserList(.UserIndex).Stats.Exp = MAXEXP
                         Call CheckUserLevel(.UserIndex)
-                        Call WriteUpdateUserStats(.UserIndex)
                     End If
                     
-                    Call MandarMensajeAConsola(UserList(.UserIndex).name & " abandona la party.", "Servidor")
+                    Call MandarMensajeAConsola(UserList(.UserIndex).Name & " abandona la party.", "Servidor")
                     
                     UserList(.UserIndex).PartyIndex = 0
                     p_CantMiembros = p_CantMiembros - 1
@@ -262,16 +258,13 @@ Public Function SaleMiembro(ByVal UserIndex As Integer) As Boolean
             With UserList(MemberIndex)
                 If Not PARTY_EXPERIENCIAPORGOLPE Then
                     .Stats.Exp = .Stats.Exp + Fix(p_members(i).Experiencia)
-                    If .Stats.Exp > MAXEXP Then .Stats.Exp = MAXEXP
-                    
                     Call CheckUserLevel(MemberIndex)
-                    Call WriteUpdateUserStats(MemberIndex)
                 End If
                 
-                Call MandarMensajeAConsola(.name & " abandona la party.", "Servidor")
+                Call MandarMensajeAConsola(.Name & " abandona la party.", "Servidor")
                 'TODO: Revisar que esto este bien, y no este faltando/sobrando un mensaje, ahora solo los estoy corrigiendo
                 Call WriteConsoleMsg(MemberIndex, "Durante la misma has conseguido " & _
-                    CStr(Fix(p_members(i).Experiencia)) & " puntos de experiencia.", FontTypeNames.FONTTYPE_PARTY)
+                    CStr(Fix(p_members(i).Experiencia)) & " puntos de experiencia.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
                 
                 p_CantMiembros = p_CantMiembros - 1
                 p_SumaNivelesElevados = p_SumaNivelesElevados - (UserList(UserIndex).Stats.ELV ^ ExponenteNivelParty)
@@ -422,7 +415,7 @@ If rv Then
     End If
 Else
     '¿Con o sin nombre?
-    razon = "El usuario " & UserList(UserIndex).name & " se encuentra muy lejos."
+    razon = "El usuario " & UserList(UserIndex).Name & " se encuentra muy lejos."
 End If
 
 PuedeEntrar = rv
@@ -447,8 +440,6 @@ If Not PARTY_EXPERIENCIAPORGOLPE Then   'esto sirve SOLO cuando acumulamos la ex
         If p_members(i).UserIndex > 0 Then
             If p_members(i).Experiencia > 0 Then
                 UserList(p_members(i).UserIndex).Stats.Exp = UserList(p_members(i).UserIndex).Stats.Exp + Fix(p_members(i).Experiencia)
-                If UserList(p_members(i).UserIndex).Stats.Exp > MAXEXP Then _
-                    UserList(p_members(i).UserIndex).Stats.Exp = MAXEXP
                 Call CheckUserLevel(p_members(i).UserIndex)
             Else
                 If Abs(UserList(p_members(i).UserIndex).Stats.Exp) > Abs(Fix(p_members(i).Experiencia)) Then
@@ -456,9 +447,12 @@ If Not PARTY_EXPERIENCIAPORGOLPE Then   'esto sirve SOLO cuando acumulamos la ex
                 Else
                     UserList(p_members(i).UserIndex).Stats.Exp = 0
                 End If
+                
+                Call WriteUpdateUserStats(p_members(i).UserIndex)
             End If
+            
             p_members(i).Experiencia = 0
-            Call WriteUpdateUserStats(p_members(i).UserIndex)
+            
         End If
     Next i
 End If

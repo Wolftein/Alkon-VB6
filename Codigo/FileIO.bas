@@ -1,5 +1,5 @@
 Attribute VB_Name = "ES"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -37,11 +37,11 @@ Public Sub CargarSpawnList()
 '***************************************************
 
     Dim N As Integer, LoopC As Integer
-    N = val(GetVar(App.Path & "\Dat\Invokar.dat", "INIT", "NumNPCs"))
-    ReDim Declaraciones.SpawnList(N) As tCriaturasEntrenador
+    N = Val(GetVar(App.Path & "\Dat\Invokar.dat", "INIT", "NumNPCs"))
+    ReDim SpawnList(N) As tCriaturasEntrenador
     For LoopC = 1 To N
-        Declaraciones.SpawnList(LoopC).NpcIndex = val(GetVar(App.Path & "\Dat\Invokar.dat", "LIST", "NI" & LoopC))
-        Declaraciones.SpawnList(LoopC).NpcName = GetVar(App.Path & "\Dat\Invokar.dat", "LIST", "NN" & LoopC)
+        SpawnList(LoopC).NpcIndex = Val(GetVar(App.Path & "\Dat\Invokar.dat", "LIST", "NI" & LoopC))
+        SpawnList(LoopC).NpcName = GetVar(App.Path & "\Dat\Invokar.dat", "LIST", "NN" & LoopC)
     Next LoopC
     
 End Sub
@@ -52,7 +52,7 @@ Function EsAdmin(ByRef Name As String) As Boolean
 'Last Modification: 27/03/2011
 '27/03/2011 - ZaMa: Utilizo la clase para saber los datos.
 '***************************************************
-    EsAdmin = (val(Administradores.GetValue("Admin", Replace(Name, "+", " "))) = 1)
+    EsAdmin = (Val(Administradores.GetValue("Admin", Name)) = 1)
 End Function
 
 Function EsDios(ByRef Name As String) As Boolean
@@ -61,7 +61,7 @@ Function EsDios(ByRef Name As String) As Boolean
 'Last Modification: 27/03/2011
 '27/03/2011 - ZaMa: Utilizo la clase para saber los datos.
 '***************************************************
-    EsDios = (val(Administradores.GetValue("Dios", Replace(Name, "+", " "))) = 1)
+    EsDios = (Val(Administradores.GetValue("Dios", Name)) = 1)
 End Function
 
 Function EsSemiDios(ByRef Name As String) As Boolean
@@ -70,7 +70,7 @@ Function EsSemiDios(ByRef Name As String) As Boolean
 'Last Modification: 27/03/2011
 '27/03/2011 - ZaMa: Utilizo la clase para saber los datos.
 '***************************************************
-    EsSemiDios = (val(Administradores.GetValue("SemiDios", Replace(Name, "+", " "))) = 1)
+    EsSemiDios = (Val(Administradores.GetValue("SemiDios", Name)) = 1)
 End Function
 
 Function EsGmEspecial(ByRef Name As String) As Boolean
@@ -79,7 +79,7 @@ Function EsGmEspecial(ByRef Name As String) As Boolean
 'Last Modification: 27/03/2011
 '27/03/2011 - ZaMa: Utilizo la clase para saber los datos.
 '***************************************************
-    EsGmEspecial = (val(Administradores.GetValue("Especial", Replace(Name, "+", " "))) = 1)
+    EsGmEspecial = (Val(Administradores.GetValue("Especial", Name)) = 1)
 End Function
 
 Function EsConsejero(ByRef Name As String) As Boolean
@@ -88,7 +88,7 @@ Function EsConsejero(ByRef Name As String) As Boolean
 'Last Modification: 27/03/2011
 '27/03/2011 - ZaMa: Utilizo la clase para saber los datos.
 '***************************************************
-    EsConsejero = (val(Administradores.GetValue("Consejero", Replace(Name, "+", " "))) = 1)
+    EsConsejero = (Val(Administradores.GetValue("Consejero", Name)) = 1)
 End Function
 
 Function EsRolesMaster(ByRef Name As String) As Boolean
@@ -97,7 +97,7 @@ Function EsRolesMaster(ByRef Name As String) As Boolean
 'Last Modification: 27/03/2011
 '27/03/2011 - ZaMa: Utilizo la clase para saber los datos.
 '***************************************************
-    EsRolesMaster = (val(Administradores.GetValue("RM", Replace(Name, "+", " "))) = 1)
+    EsRolesMaster = (Val(Administradores.GetValue("RM", Name)) = 1)
 End Function
 
 Public Function EsGmChar(ByRef Name As String) As Boolean
@@ -147,7 +147,7 @@ Public Sub loadAdministrativeUsers()
     
        
     ' Admines
-    buf = val(ServerIni.GetValue("INIT", "Admines"))
+    buf = Val(ServerIni.GetValue("INIT", "Admines"))
     
     For i = 1 To buf
         Name = UCase$(ServerIni.GetValue("Admines", "Admin" & i))
@@ -160,7 +160,7 @@ Public Sub loadAdministrativeUsers()
     Next i
     
     ' Dioses
-    buf = val(ServerIni.GetValue("INIT", "Dioses"))
+    buf = Val(ServerIni.GetValue("INIT", "Dioses"))
     
     For i = 1 To buf
         Name = UCase$(ServerIni.GetValue("Dioses", "Dios" & i))
@@ -173,7 +173,7 @@ Public Sub loadAdministrativeUsers()
     Next i
     
     ' Especiales
-    buf = val(ServerIni.GetValue("INIT", "Especiales"))
+    buf = Val(ServerIni.GetValue("INIT", "Especiales"))
     
     For i = 1 To buf
         Name = UCase$(ServerIni.GetValue("Especiales", "Especial" & i))
@@ -186,7 +186,7 @@ Public Sub loadAdministrativeUsers()
     Next i
     
     ' SemiDioses
-    buf = val(ServerIni.GetValue("INIT", "SemiDioses"))
+    buf = Val(ServerIni.GetValue("INIT", "SemiDioses"))
     
     For i = 1 To buf
         Name = UCase$(ServerIni.GetValue("SemiDioses", "SemiDios" & i))
@@ -199,7 +199,7 @@ Public Sub loadAdministrativeUsers()
     Next i
     
     ' Consejeros
-    buf = val(ServerIni.GetValue("INIT", "Consejeros"))
+    buf = Val(ServerIni.GetValue("INIT", "Consejeros"))
         
     For i = 1 To buf
         Name = UCase$(ServerIni.GetValue("Consejeros", "Consejero" & i))
@@ -212,7 +212,7 @@ Public Sub loadAdministrativeUsers()
     Next i
     
     ' RolesMasters
-    buf = val(ServerIni.GetValue("INIT", "RolesMasters"))
+    buf = Val(ServerIni.GetValue("INIT", "RolesMasters"))
         
     For i = 1 To buf
         Name = UCase$(ServerIni.GetValue("RolesMasters", "RM" & i))
@@ -327,7 +327,7 @@ On Error GoTo ErrHandler
     Call Leer.Initialize(DatPath & "Hechizos.dat")
     
     'obtiene el numero de hechizos
-    NumeroHechizos = val(Leer.GetValue("INIT", "NumeroHechizos"))
+    NumeroHechizos = Val(Leer.GetValue("INIT", "NumeroHechizos"))
     
     ReDim Hechizos(1 To NumeroHechizos) As tHechizo
     
@@ -346,86 +346,86 @@ On Error GoTo ErrHandler
             .TargetMsg = Leer.GetValue("Hechizo" & Hechizo, "TargetMsg")
             .PropioMsg = Leer.GetValue("Hechizo" & Hechizo, "PropioMsg")
             
-            .Tipo = val(Leer.GetValue("Hechizo" & Hechizo, "Tipo"))
-            .WAV = val(Leer.GetValue("Hechizo" & Hechizo, "WAV"))
-            .FXgrh = val(Leer.GetValue("Hechizo" & Hechizo, "Fxgrh"))
+            .Tipo = Val(Leer.GetValue("Hechizo" & Hechizo, "Tipo"))
+            .WAV = Val(Leer.GetValue("Hechizo" & Hechizo, "WAV"))
+            .FXgrh = Val(Leer.GetValue("Hechizo" & Hechizo, "Fxgrh"))
             
-            .loops = val(Leer.GetValue("Hechizo" & Hechizo, "Loops"))
+            .Loops = Val(Leer.GetValue("Hechizo" & Hechizo, "Loops"))
             
         '    .Resis = val(Leer.GetValue("Hechizo" & Hechizo, "Resis"))
             
-            .SubeHP = val(Leer.GetValue("Hechizo" & Hechizo, "SubeHP"))
-            .MinHp = val(Leer.GetValue("Hechizo" & Hechizo, "MinHP"))
-            .MaxHp = val(Leer.GetValue("Hechizo" & Hechizo, "MaxHP"))
+            .SubeHP = Val(Leer.GetValue("Hechizo" & Hechizo, "SubeHP"))
+            .MinHp = Val(Leer.GetValue("Hechizo" & Hechizo, "MinHP"))
+            .MaxHp = Val(Leer.GetValue("Hechizo" & Hechizo, "MaxHP"))
             
-            .SubeMana = val(Leer.GetValue("Hechizo" & Hechizo, "SubeMana"))
-            .MiMana = val(Leer.GetValue("Hechizo" & Hechizo, "MinMana"))
-            .MaMana = val(Leer.GetValue("Hechizo" & Hechizo, "MaxMana"))
+            .SubeMana = Val(Leer.GetValue("Hechizo" & Hechizo, "SubeMana"))
+            .MiMana = Val(Leer.GetValue("Hechizo" & Hechizo, "MinMana"))
+            .MaMana = Val(Leer.GetValue("Hechizo" & Hechizo, "MaxMana"))
             
-            .SubeSta = val(Leer.GetValue("Hechizo" & Hechizo, "SubeSta"))
-            .MinSta = val(Leer.GetValue("Hechizo" & Hechizo, "MinSta"))
-            .MaxSta = val(Leer.GetValue("Hechizo" & Hechizo, "MaxSta"))
+            .SubeSta = Val(Leer.GetValue("Hechizo" & Hechizo, "SubeSta"))
+            .MinSta = Val(Leer.GetValue("Hechizo" & Hechizo, "MinSta"))
+            .MaxSta = Val(Leer.GetValue("Hechizo" & Hechizo, "MaxSta"))
             
-            .SubeHam = val(Leer.GetValue("Hechizo" & Hechizo, "SubeHam"))
-            .MinHam = val(Leer.GetValue("Hechizo" & Hechizo, "MinHam"))
-            .MaxHam = val(Leer.GetValue("Hechizo" & Hechizo, "MaxHam"))
+            .SubeHam = Val(Leer.GetValue("Hechizo" & Hechizo, "SubeHam"))
+            .MinHam = Val(Leer.GetValue("Hechizo" & Hechizo, "MinHam"))
+            .MaxHam = Val(Leer.GetValue("Hechizo" & Hechizo, "MaxHam"))
             
-            .SubeSed = val(Leer.GetValue("Hechizo" & Hechizo, "SubeSed"))
-            .MinSed = val(Leer.GetValue("Hechizo" & Hechizo, "MinSed"))
-            .MaxSed = val(Leer.GetValue("Hechizo" & Hechizo, "MaxSed"))
+            .SubeSed = Val(Leer.GetValue("Hechizo" & Hechizo, "SubeSed"))
+            .MinSed = Val(Leer.GetValue("Hechizo" & Hechizo, "MinSed"))
+            .MaxSed = Val(Leer.GetValue("Hechizo" & Hechizo, "MaxSed"))
             
-            .SubeAgilidad = val(Leer.GetValue("Hechizo" & Hechizo, "SubeAG"))
-            .MinAgilidad = val(Leer.GetValue("Hechizo" & Hechizo, "MinAG"))
-            .MaxAgilidad = val(Leer.GetValue("Hechizo" & Hechizo, "MaxAG"))
+            .SubeAgilidad = Val(Leer.GetValue("Hechizo" & Hechizo, "SubeAG"))
+            .MinAgilidad = Val(Leer.GetValue("Hechizo" & Hechizo, "MinAG"))
+            .MaxAgilidad = Val(Leer.GetValue("Hechizo" & Hechizo, "MaxAG"))
             
-            .SubeFuerza = val(Leer.GetValue("Hechizo" & Hechizo, "SubeFU"))
-            .MinFuerza = val(Leer.GetValue("Hechizo" & Hechizo, "MinFU"))
-            .MaxFuerza = val(Leer.GetValue("Hechizo" & Hechizo, "MaxFU"))
+            .SubeFuerza = Val(Leer.GetValue("Hechizo" & Hechizo, "SubeFU"))
+            .MinFuerza = Val(Leer.GetValue("Hechizo" & Hechizo, "MinFU"))
+            .MaxFuerza = Val(Leer.GetValue("Hechizo" & Hechizo, "MaxFU"))
             
-            .SubeCarisma = val(Leer.GetValue("Hechizo" & Hechizo, "SubeCA"))
-            .MinCarisma = val(Leer.GetValue("Hechizo" & Hechizo, "MinCA"))
-            .MaxCarisma = val(Leer.GetValue("Hechizo" & Hechizo, "MaxCA"))
-            
-            
-            .Invisibilidad = val(Leer.GetValue("Hechizo" & Hechizo, "Invisibilidad"))
-            .Paraliza = val(Leer.GetValue("Hechizo" & Hechizo, "Paraliza"))
-            .Inmoviliza = val(Leer.GetValue("Hechizo" & Hechizo, "Inmoviliza"))
-            .RemoverParalisis = val(Leer.GetValue("Hechizo" & Hechizo, "RemoverParalisis"))
-            .RemoverEstupidez = val(Leer.GetValue("Hechizo" & Hechizo, "RemoverEstupidez"))
-            .RemueveInvisibilidadParcial = val(Leer.GetValue("Hechizo" & Hechizo, "RemueveInvisibilidadParcial"))
+            .SubeCarisma = Val(Leer.GetValue("Hechizo" & Hechizo, "SubeCA"))
+            .MinCarisma = Val(Leer.GetValue("Hechizo" & Hechizo, "MinCA"))
+            .MaxCarisma = Val(Leer.GetValue("Hechizo" & Hechizo, "MaxCA"))
             
             
-            .CuraVeneno = val(Leer.GetValue("Hechizo" & Hechizo, "CuraVeneno"))
-            .Envenena = val(Leer.GetValue("Hechizo" & Hechizo, "Envenena"))
-            .Maldicion = val(Leer.GetValue("Hechizo" & Hechizo, "Maldicion"))
-            .RemoverMaldicion = val(Leer.GetValue("Hechizo" & Hechizo, "RemoverMaldicion"))
-            .Bendicion = val(Leer.GetValue("Hechizo" & Hechizo, "Bendicion"))
-            .Revivir = val(Leer.GetValue("Hechizo" & Hechizo, "Revivir"))
+            .Invisibilidad = Val(Leer.GetValue("Hechizo" & Hechizo, "Invisibilidad"))
+            .Paraliza = Val(Leer.GetValue("Hechizo" & Hechizo, "Paraliza"))
+            .Inmoviliza = Val(Leer.GetValue("Hechizo" & Hechizo, "Inmoviliza"))
+            .RemoverParalisis = Val(Leer.GetValue("Hechizo" & Hechizo, "RemoverParalisis"))
+            .RemoverEstupidez = Val(Leer.GetValue("Hechizo" & Hechizo, "RemoverEstupidez"))
+            .RemueveInvisibilidadParcial = Val(Leer.GetValue("Hechizo" & Hechizo, "RemueveInvisibilidadParcial"))
             
-            .Ceguera = val(Leer.GetValue("Hechizo" & Hechizo, "Ceguera"))
-            .Estupidez = val(Leer.GetValue("Hechizo" & Hechizo, "Estupidez"))
             
-            .Warp = val(Leer.GetValue("Hechizo" & Hechizo, "Warp"))
+            .CuraVeneno = Val(Leer.GetValue("Hechizo" & Hechizo, "CuraVeneno"))
+            .Envenena = Val(Leer.GetValue("Hechizo" & Hechizo, "Envenena"))
+            .Maldicion = Val(Leer.GetValue("Hechizo" & Hechizo, "Maldicion"))
+            .RemoverMaldicion = Val(Leer.GetValue("Hechizo" & Hechizo, "RemoverMaldicion"))
+            .Bendicion = Val(Leer.GetValue("Hechizo" & Hechizo, "Bendicion"))
+            .Revivir = Val(Leer.GetValue("Hechizo" & Hechizo, "Revivir"))
             
-            .Invoca = val(Leer.GetValue("Hechizo" & Hechizo, "Invoca"))
-            .NumNpc = val(Leer.GetValue("Hechizo" & Hechizo, "NumNpc"))
-            .cant = val(Leer.GetValue("Hechizo" & Hechizo, "Cant"))
-            .Mimetiza = val(Leer.GetValue("hechizo" & Hechizo, "Mimetiza"))
+            .Ceguera = Val(Leer.GetValue("Hechizo" & Hechizo, "Ceguera"))
+            .Estupidez = Val(Leer.GetValue("Hechizo" & Hechizo, "Estupidez"))
+            
+            .Warp = Val(Leer.GetValue("Hechizo" & Hechizo, "Warp"))
+            
+            .Invoca = Val(Leer.GetValue("Hechizo" & Hechizo, "Invoca"))
+            .NumNpc = Val(Leer.GetValue("Hechizo" & Hechizo, "NumNpc"))
+            .cant = Val(Leer.GetValue("Hechizo" & Hechizo, "Cant"))
+            .Mimetiza = Val(Leer.GetValue("hechizo" & Hechizo, "Mimetiza"))
             
         '    .Materializa = val(Leer.GetValue("Hechizo" & Hechizo, "Materializa"))
         '    .ItemIndex = val(Leer.GetValue("Hechizo" & Hechizo, "ItemIndex"))
             
-            .MinSkill = val(Leer.GetValue("Hechizo" & Hechizo, "MinSkill"))
-            .ManaRequerido = val(Leer.GetValue("Hechizo" & Hechizo, "ManaRequerido"))
+            .MinSkill = Val(Leer.GetValue("Hechizo" & Hechizo, "MinSkill"))
+            .ManaRequerido = Val(Leer.GetValue("Hechizo" & Hechizo, "ManaRequerido"))
             
             'Barrin 30/9/03
-            .StaRequerido = val(Leer.GetValue("Hechizo" & Hechizo, "StaRequerido"))
+            .StaRequerido = Val(Leer.GetValue("Hechizo" & Hechizo, "StaRequerido"))
             
-            .Target = val(Leer.GetValue("Hechizo" & Hechizo, "Target"))
+            .Target = Val(Leer.GetValue("Hechizo" & Hechizo, "Target"))
             frmCargando.cargar.value = frmCargando.cargar.value + 1
             
-            .NeedStaff = val(Leer.GetValue("Hechizo" & Hechizo, "NeedStaff"))
-            .StaffAffected = CBool(val(Leer.GetValue("Hechizo" & Hechizo, "StaffAffected")))
+            .NeedStaff = Val(Leer.GetValue("Hechizo" & Hechizo, "NeedStaff"))
+            .StaffAffected = CBool(Val(Leer.GetValue("Hechizo" & Hechizo, "StaffAffected")))
         End With
     Next Hechizo
     
@@ -434,7 +434,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    MsgBox "Error cargando hechizos.dat " & Err.Number & ": " & Err.description
+    MsgBox "Error cargando hechizos.dat " & Err.Number & ": " & Err.Description
  
 End Sub
 
@@ -447,7 +447,7 @@ Sub LoadMotd()
 
     Dim i As Integer
     
-    MaxLines = val(GetVar(App.Path & "\Dat\Motd.ini", "INIT", "NumLines"))
+    MaxLines = Val(GetVar(App.Path & "\Dat\Motd.ini", "INIT", "NumLines"))
     
     ReDim MOTD(1 To MaxLines)
     For i = 1 To MaxLines
@@ -486,7 +486,7 @@ Public Sub DoBackUp()
     
     Call LimpiarMundo
     Call WorldSave
-    Call modGuilds.v_RutinaElecciones
+    Call modGuilds.CheckGuildsElections
     'Call ResetCentinelaInfo     'Reseteamos al centinela 'Lo saco porque ahora el reset lo maneja el modCentinela [C4b3z0n]
     
     
@@ -501,7 +501,7 @@ Public Sub DoBackUp()
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\BackUps.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time
+    Print #nfile, Date & " " & Time
     Close #nfile
 End Sub
 
@@ -573,7 +573,7 @@ On Error Resume Next
                 If .Graphic(2) Then ByFlags = ByFlags Or 2
                 If .Graphic(3) Then ByFlags = ByFlags Or 4
                 If .Graphic(4) Then ByFlags = ByFlags Or 8
-                If .trigger Then ByFlags = ByFlags Or 16
+                If .Trigger Then ByFlags = ByFlags Or 16
                 
                 Call MapWriter.putByte(ByFlags)
                 
@@ -584,8 +584,8 @@ On Error Resume Next
                         Call MapWriter.putInteger(.Graphic(LoopC))
                 Next LoopC
                 
-                If .trigger Then _
-                    Call MapWriter.putInteger(CInt(.trigger))
+                If .Trigger Then _
+                    Call MapWriter.putInteger(CInt(.Trigger))
                 
                 '.inf file
                 ByFlags = 0
@@ -652,8 +652,8 @@ On Error Resume Next
         Call IniManager.ChangeValue("Mapa" & Map, "OnDeathGoTo", .OnDeathGoTo.Map & "-" & .OnDeathGoTo.X & "-" & .OnDeathGoTo.Y)
 
     
-        Call IniManager.ChangeValue("Mapa" & Map, "Terreno", TerrainByteToString(.Terreno))
-        Call IniManager.ChangeValue("Mapa" & Map, "Zona", .Zona)
+        Call IniManager.ChangeValue("Mapa" & Map, "Terreno", TerrainZoneByteToString(.Terreno))
+        Call IniManager.ChangeValue("Mapa" & Map, "Zona", TerrainZoneByteToString(.Zona))
         Call IniManager.ChangeValue("Mapa" & Map, "Restringir", RestrictByteToString(.Restringir))
         Call IniManager.ChangeValue("Mapa" & Map, "BackUp", str(.BackUp))
     
@@ -667,7 +667,8 @@ On Error Resume Next
         Call IniManager.ChangeValue("Mapa" & Map, "InvocarSinEfecto", .InvocarSinEfecto)
         Call IniManager.ChangeValue("Mapa" & Map, "NoEncriptarMP", .NoEncriptarMP)
         Call IniManager.ChangeValue("Mapa" & Map, "RoboNpcsPermitido", .RoboNpcsPermitido)
-    
+        Call IniManager.ChangeValue("Mapa" & Map, "MapaTierra", .MapaTierra)
+        
         Call IniManager.DumpFile(MAPFILE & ".dat")
     End With
     
@@ -683,12 +684,12 @@ Sub LoadArmasHerreria()
 
     Dim N As Integer, lc As Integer
     
-    N = val(GetVar(DatPath & "ArmasHerrero.dat", "INIT", "NumArmas"))
+    N = Val(GetVar(DatPath & "ArmasHerrero.dat", "INIT", "NumArmas"))
     
     ReDim Preserve ArmasHerrero(1 To N) As Integer
     
     For lc = 1 To N
-        ArmasHerrero(lc) = val(GetVar(DatPath & "ArmasHerrero.dat", "Arma" & lc, "Index"))
+        ArmasHerrero(lc) = Val(GetVar(DatPath & "ArmasHerrero.dat", "Arma" & lc, "Index"))
     Next lc
 
 End Sub
@@ -702,12 +703,12 @@ Sub LoadArmadurasHerreria()
 
     Dim N As Integer, lc As Integer
     
-    N = val(GetVar(DatPath & "ArmadurasHerrero.dat", "INIT", "NumArmaduras"))
+    N = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "INIT", "NumArmaduras"))
     
     ReDim Preserve ArmadurasHerrero(1 To N) As Integer
     
     For lc = 1 To N
-        ArmadurasHerrero(lc) = val(GetVar(DatPath & "ArmadurasHerrero.dat", "Armadura" & lc, "Index"))
+        ArmadurasHerrero(lc) = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "Armadura" & lc, "Index"))
     Next lc
 
 End Sub
@@ -724,52 +725,56 @@ Sub LoadBalance()
     'Modificadores de Clase
     For i = 1 To NUMCLASES
         With ModClase(i)
-            .Evasion = val(GetVar(DatPath & "Balance.dat", "MODEVASION", ListaClases(i)))
-            .AtaqueArmas = val(GetVar(DatPath & "Balance.dat", "MODATAQUEARMAS", ListaClases(i)))
-            .AtaqueProyectiles = val(GetVar(DatPath & "Balance.dat", "MODATAQUEPROYECTILES", ListaClases(i)))
-            .AtaqueWrestling = val(GetVar(DatPath & "Balance.dat", "MODATAQUEWRESTLING", ListaClases(i)))
-            .DañoArmas = val(GetVar(DatPath & "Balance.dat", "MODDAÑOARMAS", ListaClases(i)))
-            .DañoProyectiles = val(GetVar(DatPath & "Balance.dat", "MODDAÑOPROYECTILES", ListaClases(i)))
-            .DañoWrestling = val(GetVar(DatPath & "Balance.dat", "MODDAÑOWRESTLING", ListaClases(i)))
-            .Escudo = val(GetVar(DatPath & "Balance.dat", "MODESCUDO", ListaClases(i)))
+            .Evasion = Val(GetVar(DatPath & "Balance.dat", "MODEVASION", ListaClases(i)))
+            .AtaqueArmas = Val(GetVar(DatPath & "Balance.dat", "MODATAQUEARMAS", ListaClases(i)))
+            .AtaqueProyectiles = Val(GetVar(DatPath & "Balance.dat", "MODATAQUEPROYECTILES", ListaClases(i)))
+            .AtaqueWrestling = Val(GetVar(DatPath & "Balance.dat", "MODATAQUEWRESTLING", ListaClases(i)))
+            .DañoArmas = Val(GetVar(DatPath & "Balance.dat", "MODDAÑOARMAS", ListaClases(i)))
+            .DañoProyectiles = Val(GetVar(DatPath & "Balance.dat", "MODDAÑOPROYECTILES", ListaClases(i)))
+            .DañoWrestling = Val(GetVar(DatPath & "Balance.dat", "MODDAÑOWRESTLING", ListaClases(i)))
+            .Escudo = Val(GetVar(DatPath & "Balance.dat", "MODESCUDO", ListaClases(i)))
         End With
     Next i
     
     'Modificadores de Raza
     For i = 1 To NUMRAZAS
         With ModRaza(i)
-            .Fuerza = val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(i) + "Fuerza"))
-            .Agilidad = val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(i) + "Agilidad"))
-            .Inteligencia = val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(i) + "Inteligencia"))
-            .Carisma = val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(i) + "Carisma"))
-            .Constitucion = val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(i) + "Constitucion"))
+            .Fuerza = Val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(i) + "Fuerza"))
+            .Agilidad = Val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(i) + "Agilidad"))
+            .Inteligencia = Val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(i) + "Inteligencia"))
+            .Carisma = Val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(i) + "Carisma"))
+            .Constitucion = Val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(i) + "Constitucion"))
         End With
     Next i
     
     'Modificadores de Vida
     For i = 1 To NUMCLASES
-        ModVida(i) = val(GetVar(DatPath & "Balance.dat", "MODVIDA", ListaClases(i)))
+        ModVida(i) = Val(GetVar(DatPath & "Balance.dat", "MODVIDA", ListaClases(i)))
     Next i
     
     'Distribución de Vida
     For i = 1 To 5
-        DistribucionEnteraVida(i) = val(GetVar(DatPath & "Balance.dat", "DISTRIBUCION", "E" + CStr(i)))
+        DistribucionEnteraVida(i) = Val(GetVar(DatPath & "Balance.dat", "DISTRIBUCION", "E" + CStr(i)))
     Next i
     For i = 1 To 4
-        DistribucionSemienteraVida(i) = val(GetVar(DatPath & "Balance.dat", "DISTRIBUCION", "S" + CStr(i)))
+        DistribucionSemienteraVida(i) = Val(GetVar(DatPath & "Balance.dat", "DISTRIBUCION", "S" + CStr(i)))
     Next i
     
     'Extra
-    PorcentajeRecuperoMana = val(GetVar(DatPath & "Balance.dat", "EXTRA", "PorcentajeRecuperoMana"))
+    PorcentajeRecuperoMana = Val(GetVar(DatPath & "Balance.dat", "EXTRA", "PorcentajeRecuperoMana"))
 
     'Party
-    ExponenteNivelParty = val(GetVar(DatPath & "Balance.dat", "PARTY", "ExponenteNivelParty"))
+    ExponenteNivelParty = Val(GetVar(DatPath & "Balance.dat", "PARTY", "ExponenteNivelParty"))
     
     ' Recompensas faccionarias
     For i = 1 To NUM_RANGOS_FACCION
-        RecompensaFacciones(i - 1) = val(GetVar(DatPath & "Balance.dat", "RECOMPENSAFACCION", "Rango" & i))
+        RecompensaFacciones(i - 1) = Val(GetVar(DatPath & "Balance.dat", "RECOMPENSAFACCION", "Rango" & i))
     Next i
     
+    ' Experiencia p/Nivel
+    For i = 1 To 50
+        TablaExperiencia(i) = CLng(Val(GetVar(DatPath & "Balance.dat", "EXPERIENCIA", "Nivel" & i)))
+    Next i
 End Sub
 
 Sub LoadObjCarpintero()
@@ -781,12 +786,12 @@ Sub LoadObjCarpintero()
 
     Dim N As Integer, lc As Integer
     
-    N = val(GetVar(DatPath & "ObjCarpintero.dat", "INIT", "NumObjs"))
+    N = Val(GetVar(DatPath & "ObjCarpintero.dat", "INIT", "NumObjs"))
     
     ReDim Preserve ObjCarpintero(1 To N) As Integer
     
     For lc = 1 To N
-        ObjCarpintero(lc) = val(GetVar(DatPath & "ObjCarpintero.dat", "Obj" & lc, "Index"))
+        ObjCarpintero(lc) = Val(GetVar(DatPath & "ObjCarpintero.dat", "Obj" & lc, "Index"))
     Next lc
 
 End Sub
@@ -823,14 +828,22 @@ On Error GoTo ErrHandler
     '*****************************************************************
     'Carga la lista de objetos
     '*****************************************************************
+    Dim i As Integer
+    Dim N As Integer
+    Dim S As String
+    
+    Dim prob As Long
+    
     Dim Object As Integer
     Dim Leer As clsIniManager
     Set Leer = New clsIniManager
     
+    Dim Counter As Long
+    
     Call Leer.Initialize(DatPath & "Obj.dat")
     
     'obtiene el numero de obj
-    NumObjDatas = val(Leer.GetValue("INIT", "NumObjs"))
+    NumObjDatas = Val(Leer.GetValue("INIT", "NumObjs"))
     
     frmCargando.cargar.min = 0
     frmCargando.cargar.max = NumObjDatas
@@ -846,172 +859,257 @@ On Error GoTo ErrHandler
             .Name = Leer.GetValue("OBJ" & Object, "Name")
             
             'Pablo (ToxicWaste) Log de Objetos.
-            .Log = val(Leer.GetValue("OBJ" & Object, "Log"))
-            .NoLog = val(Leer.GetValue("OBJ" & Object, "NoLog"))
+            .Log = Val(Leer.GetValue("OBJ" & Object, "Log"))
+            .NoLog = Val(Leer.GetValue("OBJ" & Object, "NoLog"))
             '07/09/07
             
-            .GrhIndex = val(Leer.GetValue("OBJ" & Object, "GrhIndex"))
+            .GrhIndex = Val(Leer.GetValue("OBJ" & Object, "GrhIndex"))
             If .GrhIndex = 0 Then
                 .GrhIndex = .GrhIndex
             End If
             
-            .OBJType = val(Leer.GetValue("OBJ" & Object, "ObjType"))
-            
-            .Newbie = val(Leer.GetValue("OBJ" & Object, "Newbie"))
+            .OBJType = Val(Leer.GetValue("OBJ" & Object, "ObjType"))
+
+            .Newbie = Val(Leer.GetValue("OBJ" & Object, "Newbie"))
+            .Agarrable = Val(Leer.GetValue("OBJ" & Object, "Agarrable"))
             
             Select Case .OBJType
                 Case eOBJType.otArmadura
-                    .Real = val(Leer.GetValue("OBJ" & Object, "Real"))
-                    .Caos = val(Leer.GetValue("OBJ" & Object, "Caos"))
-                    .LingH = val(Leer.GetValue("OBJ" & Object, "LingH"))
-                    .LingP = val(Leer.GetValue("OBJ" & Object, "LingP"))
-                    .LingO = val(Leer.GetValue("OBJ" & Object, "LingO"))
-                    .SkHerreria = val(Leer.GetValue("OBJ" & Object, "SkHerreria"))
+                    .Real = Val(Leer.GetValue("OBJ" & Object, "Real"))
+                    .Caos = Val(Leer.GetValue("OBJ" & Object, "Caos"))
+                    .LingH = Val(Leer.GetValue("OBJ" & Object, "LingH"))
+                    .LingP = Val(Leer.GetValue("OBJ" & Object, "LingP"))
+                    .LingO = Val(Leer.GetValue("OBJ" & Object, "LingO"))
+                    .SkHerreria = Val(Leer.GetValue("OBJ" & Object, "SkHerreria"))
                 
                 Case eOBJType.otESCUDO
-                    .ShieldAnim = val(Leer.GetValue("OBJ" & Object, "Anim"))
-                    .LingH = val(Leer.GetValue("OBJ" & Object, "LingH"))
-                    .LingP = val(Leer.GetValue("OBJ" & Object, "LingP"))
-                    .LingO = val(Leer.GetValue("OBJ" & Object, "LingO"))
-                    .SkHerreria = val(Leer.GetValue("OBJ" & Object, "SkHerreria"))
-                    .Real = val(Leer.GetValue("OBJ" & Object, "Real"))
-                    .Caos = val(Leer.GetValue("OBJ" & Object, "Caos"))
+                    .ShieldAnim = Val(Leer.GetValue("OBJ" & Object, "Anim"))
+                    .LingH = Val(Leer.GetValue("OBJ" & Object, "LingH"))
+                    .LingP = Val(Leer.GetValue("OBJ" & Object, "LingP"))
+                    .LingO = Val(Leer.GetValue("OBJ" & Object, "LingO"))
+                    .SkHerreria = Val(Leer.GetValue("OBJ" & Object, "SkHerreria"))
+                    .Real = Val(Leer.GetValue("OBJ" & Object, "Real"))
+                    .Caos = Val(Leer.GetValue("OBJ" & Object, "Caos"))
                 
                 Case eOBJType.otCASCO
-                    .CascoAnim = val(Leer.GetValue("OBJ" & Object, "Anim"))
-                    .LingH = val(Leer.GetValue("OBJ" & Object, "LingH"))
-                    .LingP = val(Leer.GetValue("OBJ" & Object, "LingP"))
-                    .LingO = val(Leer.GetValue("OBJ" & Object, "LingO"))
-                    .SkHerreria = val(Leer.GetValue("OBJ" & Object, "SkHerreria"))
-                    .Real = val(Leer.GetValue("OBJ" & Object, "Real"))
-                    .Caos = val(Leer.GetValue("OBJ" & Object, "Caos"))
+                    .CascoAnim = Val(Leer.GetValue("OBJ" & Object, "Anim"))
+                    .LingH = Val(Leer.GetValue("OBJ" & Object, "LingH"))
+                    .LingP = Val(Leer.GetValue("OBJ" & Object, "LingP"))
+                    .LingO = Val(Leer.GetValue("OBJ" & Object, "LingO"))
+                    .SkHerreria = Val(Leer.GetValue("OBJ" & Object, "SkHerreria"))
+                    .Real = Val(Leer.GetValue("OBJ" & Object, "Real"))
+                    .Caos = Val(Leer.GetValue("OBJ" & Object, "Caos"))
                 
                 Case eOBJType.otWeapon
-                    .WeaponAnim = val(Leer.GetValue("OBJ" & Object, "Anim"))
-                    .Apuñala = val(Leer.GetValue("OBJ" & Object, "Apuñala"))
-                    .Envenena = val(Leer.GetValue("OBJ" & Object, "Envenena"))
-                    .MaxHIT = val(Leer.GetValue("OBJ" & Object, "MaxHIT"))
-                    .MinHIT = val(Leer.GetValue("OBJ" & Object, "MinHIT"))
-                    .proyectil = val(Leer.GetValue("OBJ" & Object, "Proyectil"))
-                    .Municion = val(Leer.GetValue("OBJ" & Object, "Municiones"))
-                    .StaffPower = val(Leer.GetValue("OBJ" & Object, "StaffPower"))
-                    .StaffDamageBonus = val(Leer.GetValue("OBJ" & Object, "StaffDamageBonus"))
-                    .Refuerzo = val(Leer.GetValue("OBJ" & Object, "Refuerzo"))
+                    .WeaponAnim = Val(Leer.GetValue("OBJ" & Object, "Anim"))
+                    .Apuñala = Val(Leer.GetValue("OBJ" & Object, "Apuñala"))
+                    .Envenena = Val(Leer.GetValue("OBJ" & Object, "Envenena"))
+                    .MaxHit = Val(Leer.GetValue("OBJ" & Object, "MaxHIT"))
+                    .MinHit = Val(Leer.GetValue("OBJ" & Object, "MinHIT"))
+                    .proyectil = Val(Leer.GetValue("OBJ" & Object, "Proyectil"))
+                    .Municion = Val(Leer.GetValue("OBJ" & Object, "Municiones"))
+                    .StaffPower = Val(Leer.GetValue("OBJ" & Object, "StaffPower"))
+                    .StaffDamageBonus = Val(Leer.GetValue("OBJ" & Object, "StaffDamageBonus"))
+                    .Refuerzo = Val(Leer.GetValue("OBJ" & Object, "Refuerzo"))
                     
-                    .LingH = val(Leer.GetValue("OBJ" & Object, "LingH"))
-                    .LingP = val(Leer.GetValue("OBJ" & Object, "LingP"))
-                    .LingO = val(Leer.GetValue("OBJ" & Object, "LingO"))
-                    .SkHerreria = val(Leer.GetValue("OBJ" & Object, "SkHerreria"))
-                    .Real = val(Leer.GetValue("OBJ" & Object, "Real"))
-                    .Caos = val(Leer.GetValue("OBJ" & Object, "Caos"))
+                    .LingH = Val(Leer.GetValue("OBJ" & Object, "LingH"))
+                    .LingP = Val(Leer.GetValue("OBJ" & Object, "LingP"))
+                    .LingO = Val(Leer.GetValue("OBJ" & Object, "LingO"))
+                    .SkHerreria = Val(Leer.GetValue("OBJ" & Object, "SkHerreria"))
+                    .Real = Val(Leer.GetValue("OBJ" & Object, "Real"))
+                    .Caos = Val(Leer.GetValue("OBJ" & Object, "Caos"))
                     
-                    .WeaponRazaEnanaAnim = val(Leer.GetValue("OBJ" & Object, "RazaEnanaAnim"))
+                    .WeaponRazaEnanaAnim = Val(Leer.GetValue("OBJ" & Object, "RazaEnanaAnim"))
                 
                 Case eOBJType.otInstrumentos
-                    .Snd1 = val(Leer.GetValue("OBJ" & Object, "SND1"))
-                    .Snd2 = val(Leer.GetValue("OBJ" & Object, "SND2"))
-                    .Snd3 = val(Leer.GetValue("OBJ" & Object, "SND3"))
+                    .Snd1 = Val(Leer.GetValue("OBJ" & Object, "SND1"))
+                    .Snd2 = Val(Leer.GetValue("OBJ" & Object, "SND2"))
+                    .Snd3 = Val(Leer.GetValue("OBJ" & Object, "SND3"))
                     'Pablo (ToxicWaste)
-                    .Real = val(Leer.GetValue("OBJ" & Object, "Real"))
-                    .Caos = val(Leer.GetValue("OBJ" & Object, "Caos"))
+                    .Real = Val(Leer.GetValue("OBJ" & Object, "Real"))
+                    .Caos = Val(Leer.GetValue("OBJ" & Object, "Caos"))
                 
                 Case eOBJType.otMinerales
-                    .MinSkill = val(Leer.GetValue("OBJ" & Object, "MinSkill"))
+                    .MinSkill = Val(Leer.GetValue("OBJ" & Object, "MinSkill"))
                 
                 Case eOBJType.otPuertas, eOBJType.otBotellaVacia, eOBJType.otBotellaLlena
-                    .IndexAbierta = val(Leer.GetValue("OBJ" & Object, "IndexAbierta"))
-                    .IndexCerrada = val(Leer.GetValue("OBJ" & Object, "IndexCerrada"))
-                    .IndexCerradaLlave = val(Leer.GetValue("OBJ" & Object, "IndexCerradaLlave"))
+                    .IndexAbierta = Val(Leer.GetValue("OBJ" & Object, "IndexAbierta"))
+                    .IndexCerrada = Val(Leer.GetValue("OBJ" & Object, "IndexCerrada"))
+                    .IndexCerradaLlave = Val(Leer.GetValue("OBJ" & Object, "IndexCerradaLlave"))
                 
                 Case otPociones
-                    .TipoPocion = val(Leer.GetValue("OBJ" & Object, "TipoPocion"))
-                    .MaxModificador = val(Leer.GetValue("OBJ" & Object, "MaxModificador"))
-                    .MinModificador = val(Leer.GetValue("OBJ" & Object, "MinModificador"))
-                    .DuracionEfecto = val(Leer.GetValue("OBJ" & Object, "DuracionEfecto"))
+                    .TipoPocion = Val(Leer.GetValue("OBJ" & Object, "TipoPocion"))
+                    .MaxModificador = Val(Leer.GetValue("OBJ" & Object, "MaxModificador"))
+                    .MinModificador = Val(Leer.GetValue("OBJ" & Object, "MinModificador"))
+                    .DuracionEfecto = Val(Leer.GetValue("OBJ" & Object, "DuracionEfecto"))
                 
                 Case eOBJType.otBarcos
-                    .MinSkill = val(Leer.GetValue("OBJ" & Object, "MinSkill"))
-                    .MaxHIT = val(Leer.GetValue("OBJ" & Object, "MaxHIT"))
-                    .MinHIT = val(Leer.GetValue("OBJ" & Object, "MinHIT"))
+                    .MinSkill = Val(Leer.GetValue("OBJ" & Object, "MinSkill"))
+                    .MaxHit = Val(Leer.GetValue("OBJ" & Object, "MaxHIT"))
+                    .MinHit = Val(Leer.GetValue("OBJ" & Object, "MinHIT"))
                 
                 Case eOBJType.otFlechas
-                    .MaxHIT = val(Leer.GetValue("OBJ" & Object, "MaxHIT"))
-                    .MinHIT = val(Leer.GetValue("OBJ" & Object, "MinHIT"))
-                    .Envenena = val(Leer.GetValue("OBJ" & Object, "Envenena"))
-                    .Paraliza = val(Leer.GetValue("OBJ" & Object, "Paraliza"))
+                    .MaxHit = Val(Leer.GetValue("OBJ" & Object, "MaxHIT"))
+                    .MinHit = Val(Leer.GetValue("OBJ" & Object, "MinHIT"))
+                    .Envenena = Val(Leer.GetValue("OBJ" & Object, "Envenena"))
+                    .Paraliza = Val(Leer.GetValue("OBJ" & Object, "Paraliza"))
                     
                 Case eOBJType.otAnillo 'Pablo (ToxicWaste)
-                    .LingH = val(Leer.GetValue("OBJ" & Object, "LingH"))
-                    .LingP = val(Leer.GetValue("OBJ" & Object, "LingP"))
-                    .LingO = val(Leer.GetValue("OBJ" & Object, "LingO"))
-                    .SkHerreria = val(Leer.GetValue("OBJ" & Object, "SkHerreria"))
-                    .MaxHIT = val(Leer.GetValue("OBJ" & Object, "MaxHIT"))
-                    .MinHIT = val(Leer.GetValue("OBJ" & Object, "MinHIT"))
+                    .LingH = Val(Leer.GetValue("OBJ" & Object, "LingH"))
+                    .LingP = Val(Leer.GetValue("OBJ" & Object, "LingP"))
+                    .LingO = Val(Leer.GetValue("OBJ" & Object, "LingO"))
+                    .SkHerreria = Val(Leer.GetValue("OBJ" & Object, "SkHerreria"))
+                    .MaxHit = Val(Leer.GetValue("OBJ" & Object, "MaxHIT"))
+                    .MinHit = Val(Leer.GetValue("OBJ" & Object, "MinHIT"))
                     
                 Case eOBJType.otTeleport
-                    .Radio = val(Leer.GetValue("OBJ" & Object, "Radio"))
+                    .Radio = Val(Leer.GetValue("OBJ" & Object, "Radio"))
                     
                 Case eOBJType.otMochilas
-                    .MochilaType = val(Leer.GetValue("OBJ" & Object, "MochilaType"))
+                    .MochilaType = Val(Leer.GetValue("OBJ" & Object, "MochilaType"))
                     
                 Case eOBJType.otForos
                     Call AddForum(Leer.GetValue("OBJ" & Object, "ID"))
                     
+                ' Menues desplegables p/objeto
+                Case eOBJType.otYunque
+                    .MenuIndex = eMenues.ieYunque
+                    
+                Case eOBJType.otFragua
+                    .MenuIndex = eMenues.ieFragua
+                    
+                ' Triggers
+                Case eOBJType.otTrigger
+                    
+                    With .Trigger
+                        .Visible = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerVisible")))
+                        .Dissapears = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerDissapears")))
+                        .Animation = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerAnim")))
+                        .CanDetect = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerDetect")))
+                        .CanDisarm = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerDisarm")))
+                        .CanTake = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerCanTake")))
+                        .AffectNpc = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerAffectNpc")))
+                        .AffectUser = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerAffectUser")))
+                        
+                        .ActivationMessage = Leer.GetValue("OBJ" & Object, "TriggerMessage")
+                        
+                        .NumSpells = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerNumSpells")))
+                        
+                        If .NumSpells > 0 Then
+                            
+                            ReDim .Spells(1 To .NumSpells)
+                            
+                            For Counter = 1 To .NumSpells
+                                With .Spells(Counter)
+                                    .index = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellIndex" & Counter)))
+    
+                                    .WAV = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellWav" & Counter)))
+                                    If .WAV = 0 Then .WAV = Hechizos(.index).WAV
+                                    
+                                    .FXgrh = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellFx" & Counter)))
+                                    If .FXgrh = 0 Then .FXgrh = Hechizos(.index).FXgrh
+                                    
+                                    .Loops = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellLoops" & Counter)))
+                                    If .Loops = 0 Then .Loops = Hechizos(.index).Loops
+                                    
+                                    .interval = CLng(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellInterval" & Counter)))
+                                    
+                                    .MinHit = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellMinHit" & Counter)))
+                                    If .MinHit = 0 Then .MinHit = Hechizos(.index).MinHp
+                                    
+                                    .MaxHit = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellMaxHit" & Counter)))
+                                    If .MaxHit = 0 Then .MaxHit = Hechizos(.index).MaxHp
+                                    
+                                    .InvokeNpcIndex = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellInvokeNpc" & Counter)))
+                                End With
+                            Next Counter
+                        End If
+                    End With
+                    
+                    ' Can't pick up
+                    .Agarrable = 1
+                    
+                Case eOBJType.otSurpriseBox
+                    With .SurpriseDrops
+                        .NroItems = CLng(Val(Leer.GetValue("OBJ" & Object, "NroItems")))
+                        
+                        If .NroItems > 0 Then
+                            ReDim .Drop(1 To .NroItems) As tSurpriseObj
+                            
+                            prob = 0
+                            
+                            For i = 1 To .NroItems
+                                .Drop(i).ObjIndex = CInt(Val(ReadField(1, Leer.GetValue("OBJ" & Object, "Item" & i), Asc("-"))))
+                                .Drop(i).Amount = CLng(Val(ReadField(2, Leer.GetValue("OBJ" & Object, "Item" & i), Asc("-"))))
+                                
+                                prob = prob + Val(ReadField(3, Leer.GetValue("OBJ" & Object, "Item" & i), Asc("-"))) * PROB_MULTIPLIER
+                                
+                                .Drop(i).prob = prob
+                            Next i
+                        End If
+                    End With
             End Select
             
-            .Ropaje = val(Leer.GetValue("OBJ" & Object, "NumRopaje"))
-            .HechizoIndex = val(Leer.GetValue("OBJ" & Object, "HechizoIndex"))
+            ' Menues desplegables p/objeto
+            If Object = Leña Then
+                .MenuIndex = eMenues.ieLenia
+            ElseIf Object = FOGATA Then
+                .MenuIndex = eMenues.ieFogata
+            ElseIf Object = FOGATA_APAG Then
+                .MenuIndex = eMenues.ieRamas
+            End If
             
-            .LingoteIndex = val(Leer.GetValue("OBJ" & Object, "LingoteIndex"))
+            .Ropaje = Val(Leer.GetValue("OBJ" & Object, "NumRopaje"))
+            .HechizoIndex = Val(Leer.GetValue("OBJ" & Object, "HechizoIndex"))
             
-            .MineralIndex = val(Leer.GetValue("OBJ" & Object, "MineralIndex"))
+            .LingoteIndex = Val(Leer.GetValue("OBJ" & Object, "LingoteIndex"))
             
-            .MaxHp = val(Leer.GetValue("OBJ" & Object, "MaxHP"))
-            .MinHp = val(Leer.GetValue("OBJ" & Object, "MinHP"))
+            .MineralIndex = Val(Leer.GetValue("OBJ" & Object, "MineralIndex"))
             
-            .Mujer = val(Leer.GetValue("OBJ" & Object, "Mujer"))
-            .Hombre = val(Leer.GetValue("OBJ" & Object, "Hombre"))
+            .MaxHp = Val(Leer.GetValue("OBJ" & Object, "MaxHP"))
+            .MinHp = Val(Leer.GetValue("OBJ" & Object, "MinHP"))
             
-            .MinHam = val(Leer.GetValue("OBJ" & Object, "MinHam"))
-            .MinSed = val(Leer.GetValue("OBJ" & Object, "MinAgu"))
+            .Mujer = Val(Leer.GetValue("OBJ" & Object, "Mujer"))
+            .Hombre = Val(Leer.GetValue("OBJ" & Object, "Hombre"))
             
-            .MinDef = val(Leer.GetValue("OBJ" & Object, "MINDEF"))
-            .MaxDef = val(Leer.GetValue("OBJ" & Object, "MAXDEF"))
+            .MinHam = Val(Leer.GetValue("OBJ" & Object, "MinHam"))
+            .MinSed = Val(Leer.GetValue("OBJ" & Object, "MinAgu"))
+            
+            .MinDef = Val(Leer.GetValue("OBJ" & Object, "MINDEF"))
+            .MaxDef = Val(Leer.GetValue("OBJ" & Object, "MAXDEF"))
             .def = (.MinDef + .MaxDef) / 2
             
-            .RazaEnana = val(Leer.GetValue("OBJ" & Object, "RazaEnana"))
-            .RazaDrow = val(Leer.GetValue("OBJ" & Object, "RazaDrow"))
-            .RazaElfa = val(Leer.GetValue("OBJ" & Object, "RazaElfa"))
-            .RazaGnoma = val(Leer.GetValue("OBJ" & Object, "RazaGnoma"))
-            .RazaHumana = val(Leer.GetValue("OBJ" & Object, "RazaHumana"))
+            .RazaEnana = Val(Leer.GetValue("OBJ" & Object, "RazaEnana"))
+            .RazaDrow = Val(Leer.GetValue("OBJ" & Object, "RazaDrow"))
+            .RazaElfa = Val(Leer.GetValue("OBJ" & Object, "RazaElfa"))
+            .RazaGnoma = Val(Leer.GetValue("OBJ" & Object, "RazaGnoma"))
+            .RazaHumana = Val(Leer.GetValue("OBJ" & Object, "RazaHumana"))
             
-            .Valor = val(Leer.GetValue("OBJ" & Object, "Valor"))
+            .Valor = Val(Leer.GetValue("OBJ" & Object, "Valor"))
             
-            .Crucial = val(Leer.GetValue("OBJ" & Object, "Crucial"))
+            .Crucial = Val(Leer.GetValue("OBJ" & Object, "Crucial"))
             
-            .Cerrada = val(Leer.GetValue("OBJ" & Object, "abierta"))
+            .Cerrada = Val(Leer.GetValue("OBJ" & Object, "abierta"))
             If .Cerrada = 1 Then
-                .Llave = val(Leer.GetValue("OBJ" & Object, "Llave"))
-                .clave = val(Leer.GetValue("OBJ" & Object, "Clave"))
+                .Llave = Val(Leer.GetValue("OBJ" & Object, "Llave"))
+                .clave = Val(Leer.GetValue("OBJ" & Object, "Clave"))
             End If
             
             'Puertas y llaves
-            .clave = val(Leer.GetValue("OBJ" & Object, "Clave"))
+            .clave = Val(Leer.GetValue("OBJ" & Object, "Clave"))
             
             .texto = Leer.GetValue("OBJ" & Object, "Texto")
-            .GrhSecundario = val(Leer.GetValue("OBJ" & Object, "VGrande"))
+            .GrhSecundario = Val(Leer.GetValue("OBJ" & Object, "VGrande"))
             
-            .Agarrable = val(Leer.GetValue("OBJ" & Object, "Agarrable"))
             .ForoID = Leer.GetValue("OBJ" & Object, "ID")
             
-            .Acuchilla = val(Leer.GetValue("OBJ" & Object, "Acuchilla"))
+            .Acuchilla = Val(Leer.GetValue("OBJ" & Object, "Acuchilla"))
             
-            .Guante = val(Leer.GetValue("OBJ" & Object, "Guante"))
+            .Guante = Val(Leer.GetValue("OBJ" & Object, "Guante"))
+            
+            .ItemQuest = Val(Leer.GetValue("OBJ" & Object, "ItemQuest"))
             
             'CHECK: !!! Esto es provisorio hasta que los de Dateo cambien los valores de string a numerico
-            Dim i As Integer
-            Dim N As Integer
-            Dim S As String
             For i = 1 To NUMCLASES
                 S = UCase$(Leer.GetValue("OBJ" & Object, "CP" & i))
                 N = 1
@@ -1021,30 +1119,31 @@ On Error GoTo ErrHandler
                 .ClaseProhibida(i) = IIf(LenB(S) > 0, N, 0)
             Next i
             
-            .DefensaMagicaMax = val(Leer.GetValue("OBJ" & Object, "DefensaMagicaMax"))
-            .DefensaMagicaMin = val(Leer.GetValue("OBJ" & Object, "DefensaMagicaMin"))
+            .DefensaMagicaMax = Val(Leer.GetValue("OBJ" & Object, "DefensaMagicaMax"))
+            .DefensaMagicaMin = Val(Leer.GetValue("OBJ" & Object, "DefensaMagicaMin"))
             
-            .SkCarpinteria = val(Leer.GetValue("OBJ" & Object, "SkCarpinteria"))
+            .SkCarpinteria = Val(Leer.GetValue("OBJ" & Object, "SkCarpinteria"))
             
-            If .SkCarpinteria > 0 Then _
-                .Madera = val(Leer.GetValue("OBJ" & Object, "Madera"))
-                .MaderaElfica = val(Leer.GetValue("OBJ" & Object, "MaderaElfica"))
+            If .SkCarpinteria > 0 Then
+                .Madera = Val(Leer.GetValue("OBJ" & Object, "Madera"))
+                .MaderaElfica = Val(Leer.GetValue("OBJ" & Object, "MaderaElfica"))
+            End If
             
             'Bebidas
-            .MinSta = val(Leer.GetValue("OBJ" & Object, "MinST"))
+            .MinSta = Val(Leer.GetValue("OBJ" & Object, "MinST"))
             
-            .NoSeCae = val(Leer.GetValue("OBJ" & Object, "NoSeCae"))
-            .NoSeTira = val(Leer.GetValue("OBJ" & Object, "NoSeTira"))
-            .NoRobable = val(Leer.GetValue("OBJ" & Object, "NoRobable"))
-            .NoComerciable = val(Leer.GetValue("OBJ" & Object, "NoComerciable"))
-            .Intransferible = val(Leer.GetValue("OBJ" & Object, "Intransferible"))
+            .NoSeCae = Val(Leer.GetValue("OBJ" & Object, "NoSeCae"))
+            .NoSeTira = Val(Leer.GetValue("OBJ" & Object, "NoSeTira"))
+            .NoRobable = Val(Leer.GetValue("OBJ" & Object, "NoRobable"))
+            .NoComerciable = Val(Leer.GetValue("OBJ" & Object, "NoComerciable"))
+            .Intransferible = Val(Leer.GetValue("OBJ" & Object, "Intransferible"))
             
-            .ImpideParalizar = CByte(val(Leer.GetValue("OBJ" & Object, "ImpideParalizar")))
-            .ImpideInmobilizar = CByte(val(Leer.GetValue("OBJ" & Object, "ImpideInmobilizar")))
-            .ImpideAturdir = CByte(val(Leer.GetValue("OBJ" & Object, "ImpideAturdir")))
-            .ImpideCegar = CByte(val(Leer.GetValue("OBJ" & Object, "ImpideCegar")))
-            
-            .Upgrade = val(Leer.GetValue("OBJ" & Object, "Upgrade"))
+            .ImpideParalizar = CByte(Val(Leer.GetValue("OBJ" & Object, "ImpideParalizar")))
+            .ImpideInmobilizar = CByte(Val(Leer.GetValue("OBJ" & Object, "ImpideInmobilizar")))
+            .ImpideAturdir = CByte(Val(Leer.GetValue("OBJ" & Object, "ImpideAturdir")))
+            .ImpideCegar = CByte(Val(Leer.GetValue("OBJ" & Object, "ImpideCegar")))
+
+            .Upgrade = Val(Leer.GetValue("OBJ" & Object, "Upgrade"))
             
             frmCargando.cargar.value = frmCargando.cargar.value + 1
         End With
@@ -1060,7 +1159,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    MsgBox "error cargando objetos " & Err.Number & ": " & Err.description
+    MsgBox "error cargando objetos " & Err.Number & ": " & Err.Description
 
 
 End Sub
@@ -1081,13 +1180,13 @@ With UserList(UserIndex)
         Next LoopC
         
         For LoopC = 1 To NUMSKILLS
-            .UserSkills(LoopC) = val(UserFile.GetValue("SKILLS", "SK" & LoopC))
-            .EluSkills(LoopC) = val(UserFile.GetValue("SKILLS", "ELUSK" & LoopC))
-            .ExpSkills(LoopC) = val(UserFile.GetValue("SKILLS", "EXPSK" & LoopC))
+            .UserSkills(LoopC) = Val(UserFile.GetValue("SKILLS", "SK" & LoopC))
+            .EluSkills(LoopC) = Val(UserFile.GetValue("SKILLS", "ELUSK" & LoopC))
+            .ExpSkills(LoopC) = Val(UserFile.GetValue("SKILLS", "EXPSK" & LoopC))
         Next LoopC
         
         For LoopC = 1 To MAXUSERHECHIZOS
-            .UserHechizos(LoopC) = val(UserFile.GetValue("Hechizos", "H" & LoopC))
+            .UserHechizos(LoopC) = Val(UserFile.GetValue("Hechizos", "H" & LoopC))
         Next LoopC
         
         .GLD = CLng(UserFile.GetValue("STATS", "GLD"))
@@ -1102,8 +1201,8 @@ With UserList(UserIndex)
         .MaxMAN = CInt(UserFile.GetValue("STATS", "MaxMAN"))
         .MinMAN = CInt(UserFile.GetValue("STATS", "MinMAN"))
         
-        .MaxHIT = CInt(UserFile.GetValue("STATS", "MaxHIT"))
-        .MinHIT = CInt(UserFile.GetValue("STATS", "MinHIT"))
+        .MaxHit = CInt(UserFile.GetValue("STATS", "MaxHIT"))
+        .MinHit = CInt(UserFile.GetValue("STATS", "MinHIT"))
         
         .MaxAGU = CByte(UserFile.GetValue("STATS", "MaxAGU"))
         .MinAGU = CByte(UserFile.GetValue("STATS", "MinAGU"))
@@ -1120,6 +1219,7 @@ With UserList(UserIndex)
         
         .UsuariosMatados = CLng(UserFile.GetValue("MUERTES", "UserMuertes"))
         .NPCsMuertos = CInt(UserFile.GetValue("MUERTES", "NpcsMuertes"))
+        .PlayerPoints = CLng(Val(UserFile.GetValue("STATS", "PlayerPoints")))
     End With
     
     With .flags
@@ -1140,13 +1240,13 @@ Sub LoadUserReputacion(ByVal UserIndex As Integer, ByRef UserFile As clsIniManag
 '***************************************************
 
     With UserList(UserIndex).Reputacion
-        .AsesinoRep = val(UserFile.GetValue("REP", "Asesino"))
-        .BandidoRep = val(UserFile.GetValue("REP", "Bandido"))
-        .BurguesRep = val(UserFile.GetValue("REP", "Burguesia"))
-        .LadronesRep = val(UserFile.GetValue("REP", "Ladrones"))
-        .NobleRep = val(UserFile.GetValue("REP", "Nobles"))
-        .PlebeRep = val(UserFile.GetValue("REP", "Plebe"))
-        .Promedio = val(UserFile.GetValue("REP", "Promedio"))
+        .AsesinoRep = Val(UserFile.GetValue("REP", "Asesino"))
+        .BandidoRep = Val(UserFile.GetValue("REP", "Bandido"))
+        .BurguesRep = Val(UserFile.GetValue("REP", "Burguesia"))
+        .LadronesRep = Val(UserFile.GetValue("REP", "Ladrones"))
+        .NobleRep = Val(UserFile.GetValue("REP", "Nobles"))
+        .PlebeRep = Val(UserFile.GetValue("REP", "Plebe"))
+        .Promedio = Val(UserFile.GetValue("REP", "Promedio"))
     End With
     
 End Sub
@@ -1193,7 +1293,7 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
             .Paralizado = CByte(UserFile.GetValue("FLAGS", "Paralizado"))
             
             'Matrix
-            .lastMap = val(UserFile.GetValue("FLAGS", "LastMap"))
+            .lastMap = Val(UserFile.GetValue("FLAGS", "LastMap"))
         End With
         
         If .flags.Paralizado = 1 Then
@@ -1202,9 +1302,9 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
         
         
         .Counters.Pena = CLng(UserFile.GetValue("COUNTERS", "Pena"))
-        .Counters.AsignedSkills = CByte(val(UserFile.GetValue("COUNTERS", "SkillsAsignados")))
+        .Counters.AsignedSkills = CByte(Val(UserFile.GetValue("COUNTERS", "SkillsAsignados")))
         
-        .email = UserFile.GetValue("CONTACTO", "Email")
+        .Email = UserFile.GetValue("CONTACTO", "Email")
         
         .Genero = UserFile.GetValue("INIT", "Genero")
         .clase = UserFile.GetValue("INIT", "Clase")
@@ -1212,6 +1312,10 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
         .Hogar = UserFile.GetValue("INIT", "Hogar")
         .Char.heading = CInt(UserFile.GetValue("INIT", "Heading"))
         
+        ' Trainning Data
+        .trainningData.trainningTime = Val(UserFile.GetValue("RESEARCH", "TrainningTime"))
+        .trainningData.startTick = (GetTickCount() And &H7FFFFFFF)
+
         
         With .OrigChar
             .Head = CInt(UserFile.GetValue("INIT", "Head"))
@@ -1262,9 +1366,9 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
         'Lista de objetos
         For LoopC = 1 To MAX_INVENTORY_SLOTS
             ln = UserFile.GetValue("Inventory", "Obj" & LoopC)
-            .Invent.Object(LoopC).ObjIndex = val(ReadField(1, ln, 45))
-            .Invent.Object(LoopC).Amount = val(ReadField(2, ln, 45))
-            .Invent.Object(LoopC).Equipped = val(ReadField(3, ln, 45))
+            .Invent.Object(LoopC).ObjIndex = Val(ReadField(1, ln, 45))
+            .Invent.Object(LoopC).Amount = Val(ReadField(2, ln, 45))
+            .Invent.Object(LoopC).Equipped = Val(ReadField(3, ln, 45))
         Next LoopC
         
         'Obtiene el indice-objeto del arma
@@ -1313,14 +1417,14 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
             .Invent.AnilloEqpObjIndex = .Invent.Object(.Invent.AnilloEqpSlot).ObjIndex
         End If
         
-        .Invent.MochilaEqpSlot = val(UserFile.GetValue("Inventory", "MochilaSlot"))
+        .Invent.MochilaEqpSlot = Val(UserFile.GetValue("Inventory", "MochilaSlot"))
         If .Invent.MochilaEqpSlot > 0 Then
             .Invent.MochilaEqpObjIndex = .Invent.Object(.Invent.MochilaEqpSlot).ObjIndex
         End If
         
         .NroMascotas = CInt(UserFile.GetValue("MASCOTAS", "NroMascotas"))
         For LoopC = 1 To MAXMASCOTAS
-            .MascotasType(LoopC) = val(UserFile.GetValue("MASCOTAS", "MAS" & LoopC))
+            .MascotasType(LoopC) = Val(UserFile.GetValue("MASCOTAS", "MAS" & LoopC))
         Next LoopC
         
         ln = UserFile.GetValue("Guild", "GUILDINDEX")
@@ -1328,6 +1432,15 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
             .GuildIndex = CInt(ln)
         Else
             .GuildIndex = 0
+        End If
+        
+        .GuildRange = CByte(UserFile.GetValue("GUILD", "RANGE"))
+        
+        ln = UserFile.GetValue("Guild", "ASPIRANTEA")
+        If IsNumeric(ln) Then
+            .AspiranteA = CInt(ln)
+        Else
+            .AspiranteA = 0
         End If
     End With
 
@@ -1369,7 +1482,7 @@ Sub CargarBackUp()
     
     On Error GoTo man
         
-        NumMaps = val(GetVar(DatPath & "Map.dat", "INIT", "NumMaps"))
+        NumMaps = Val(GetVar(DatPath & "Map.dat", "INIT", "NumMaps"))
         Call InitAreas
         
         frmCargando.cargar.min = 0
@@ -1383,7 +1496,7 @@ Sub CargarBackUp()
         ReDim MapInfo(1 To NumMaps) As MapInfo
         
         For Map = 1 To NumMaps
-            If val(GetVar(App.Path & MapPath & "Mapa" & Map & ".Dat", "Mapa" & Map, "BackUp")) <> 0 Then
+            If Val(GetVar(App.Path & MapPath & "Mapa" & Map & ".Dat", "Mapa" & Map, "BackUp")) <> 0 Then
                 tFileName = App.Path & "\WorldBackUp\Mapa" & Map
                 
                 If Not FileExist(tFileName & ".*") Then 'Miramos que exista al menos uno de los 3 archivos, sino lo cargamos de la carpeta de los mapas
@@ -1403,7 +1516,7 @@ Sub CargarBackUp()
 
 man:
     MsgBox ("Error durante la carga de mapas, el mapa " & Map & " contiene errores")
-    Call LogError(Date & " " & Err.description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
+    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
  
 End Sub
 
@@ -1421,7 +1534,7 @@ Sub LoadMapData()
     
     On Error GoTo man
         
-        NumMaps = val(GetVar(DatPath & "Map.dat", "INIT", "NumMaps"))
+        NumMaps = Val(GetVar(DatPath & "Map.dat", "INIT", "NumMaps"))
         Call InitAreas
         
         frmCargando.cargar.min = 0
@@ -1447,7 +1560,7 @@ Sub LoadMapData()
 
 man:
     MsgBox ("Error durante la carga de mapas, el mapa " & Map & " contiene errores")
-    Call LogError(Date & " " & Err.description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
+    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
 
 End Sub
 
@@ -1531,7 +1644,7 @@ On Error GoTo errh
                 If ByFlags And 8 Then .Graphic(4) = MapReader.getInteger
 
                 'Trigger used?
-                If ByFlags And 16 Then .trigger = MapReader.getInteger
+                If ByFlags And 16 Then .Trigger = MapReader.getInteger
 
                 '.inf file
                 ByFlags = InfReader.getByte
@@ -1549,13 +1662,13 @@ On Error GoTo errh
                     If .NpcIndex > 0 Then
                         'Si el npc debe hacer respawn en la pos
                         'original la guardamos
-                        If val(GetVar(npcfile, "NPC" & .NpcIndex, "PosOrig")) = 1 Then
-                            .NpcIndex = OpenNPC(.NpcIndex)
+                        If Val(GetVar(npcfile, "NPC" & .NpcIndex, "PosOrig")) = 1 Then
+                            .NpcIndex = OpenNPC(.NpcIndex, True, Map)
                             Npclist(.NpcIndex).Orig.Map = Map
                             Npclist(.NpcIndex).Orig.X = X
                             Npclist(.NpcIndex).Orig.Y = Y
                         Else
-                            .NpcIndex = OpenNPC(.NpcIndex)
+                            .NpcIndex = OpenNPC(.NpcIndex, True, Map)
                         End If
 
                         Npclist(.NpcIndex).Pos.Map = Map
@@ -1580,34 +1693,35 @@ On Error GoTo errh
     With MapInfo(Map)
         .Name = Leer.GetValue("Mapa" & Map, "Name")
         .Music = Leer.GetValue("Mapa" & Map, "MusicNum")
-        .StartPos.Map = val(ReadField(1, Leer.GetValue("Mapa" & Map, "StartPos"), Asc("-")))
-        .StartPos.X = val(ReadField(2, Leer.GetValue("Mapa" & Map, "StartPos"), Asc("-")))
-        .StartPos.Y = val(ReadField(3, Leer.GetValue("Mapa" & Map, "StartPos"), Asc("-")))
+        .StartPos.Map = Val(ReadField(1, Leer.GetValue("Mapa" & Map, "StartPos"), Asc("-")))
+        .StartPos.X = Val(ReadField(2, Leer.GetValue("Mapa" & Map, "StartPos"), Asc("-")))
+        .StartPos.Y = Val(ReadField(3, Leer.GetValue("Mapa" & Map, "StartPos"), Asc("-")))
         
-        .OnDeathGoTo.Map = val(ReadField(1, Leer.GetValue("Mapa" & Map, "OnDeathGoTo"), Asc("-")))
-        .OnDeathGoTo.X = val(ReadField(2, Leer.GetValue("Mapa" & Map, "OnDeathGoTo"), Asc("-")))
-        .OnDeathGoTo.Y = val(ReadField(3, Leer.GetValue("Mapa" & Map, "OnDeathGoTo"), Asc("-")))
+        .OnDeathGoTo.Map = Val(ReadField(1, Leer.GetValue("Mapa" & Map, "OnDeathGoTo"), Asc("-")))
+        .OnDeathGoTo.X = Val(ReadField(2, Leer.GetValue("Mapa" & Map, "OnDeathGoTo"), Asc("-")))
+        .OnDeathGoTo.Y = Val(ReadField(3, Leer.GetValue("Mapa" & Map, "OnDeathGoTo"), Asc("-")))
         
-        .MagiaSinEfecto = val(Leer.GetValue("Mapa" & Map, "MagiaSinEfecto"))
-        .InviSinEfecto = val(Leer.GetValue("Mapa" & Map, "InviSinEfecto"))
-        .ResuSinEfecto = val(Leer.GetValue("Mapa" & Map, "ResuSinEfecto"))
-        .OcultarSinEfecto = val(Leer.GetValue("Mapa" & Map, "OcultarSinEfecto"))
-        .InvocarSinEfecto = val(Leer.GetValue("Mapa" & Map, "InvocarSinEfecto"))
+        .MagiaSinEfecto = Val(Leer.GetValue("Mapa" & Map, "MagiaSinEfecto"))
+        .InviSinEfecto = Val(Leer.GetValue("Mapa" & Map, "InviSinEfecto"))
+        .ResuSinEfecto = Val(Leer.GetValue("Mapa" & Map, "ResuSinEfecto"))
+        .OcultarSinEfecto = Val(Leer.GetValue("Mapa" & Map, "OcultarSinEfecto"))
+        .InvocarSinEfecto = Val(Leer.GetValue("Mapa" & Map, "InvocarSinEfecto"))
         
-        .NoEncriptarMP = val(Leer.GetValue("Mapa" & Map, "NoEncriptarMP"))
+        .NoEncriptarMP = Val(Leer.GetValue("Mapa" & Map, "NoEncriptarMP"))
 
-        .RoboNpcsPermitido = val(Leer.GetValue("Mapa" & Map, "RoboNpcsPermitido"))
+        .RoboNpcsPermitido = Val(Leer.GetValue("Mapa" & Map, "RoboNpcsPermitido"))
+        .MapaTierra = Val(Leer.GetValue("Mapa" & Map, "MapaTierra"))
         
-        If val(Leer.GetValue("Mapa" & Map, "Pk")) = 0 Then
+        If Val(Leer.GetValue("Mapa" & Map, "Pk")) = 0 Then
             .Pk = True
         Else
             .Pk = False
         End If
         
-        .Terreno = TerrainStringToByte(Leer.GetValue("Mapa" & Map, "Terreno"))
-        .Zona = Leer.GetValue("Mapa" & Map, "Zona")
+        .Terreno = TerrainZoneStringToByte(Leer.GetValue("Mapa" & Map, "Terreno"))
+        .Zona = TerrainZoneStringToByte(Leer.GetValue("Mapa" & Map, "Zona"))
         .Restringir = RestrictStringToByte(Leer.GetValue("Mapa" & Map, "Restringir"))
-        .BackUp = val(Leer.GetValue("Mapa" & Map, "BACKUP"))
+        .BackUp = Val(Leer.GetValue("Mapa" & Map, "BACKUP"))
     End With
     
     Set MapReader = Nothing
@@ -1618,7 +1732,7 @@ On Error GoTo errh
 Exit Sub
 
 errh:
-    Call LogError("Error cargando mapa: " & Map & " - Pos: " & X & "," & Y & "." & Err.description)
+    Call LogError("Error cargando mapa: " & Map & " - Pos: " & X & "," & Y & "." & Err.Description)
 
     Set MapReader = Nothing
     Set InfReader = Nothing
@@ -1636,7 +1750,7 @@ Sub LoadSini()
     
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando info de inicio del server."
     
-    BootDelBackUp = val(GetVar(IniPath & "Server.ini", "INIT", "IniciarDesdeBackUp"))
+    BootDelBackUp = Val(GetVar(IniPath & "Server.ini", "INIT", "IniciarDesdeBackUp"))
     
     'Misc
     #If SeguridadAlkon Then
@@ -1645,96 +1759,94 @@ Sub LoadSini()
     
     #End If
     
-    'TODO:Esto es temporal, hay que volarlo!!
-    GUILDPATH = App.Path & "\GUILDS\"
-    GUILDINFOFILE = GUILDPATH & "guildsinfo.inf"
     
-    Puerto = val(GetVar(IniPath & "Server.ini", "INIT", "StartPort"))
-    HideMe = val(GetVar(IniPath & "Server.ini", "INIT", "Hide"))
-    AllowMultiLogins = val(GetVar(IniPath & "Server.ini", "INIT", "AllowMultiLogins"))
-    IdleLimit = val(GetVar(IniPath & "Server.ini", "INIT", "IdleLimit"))
+    Puerto = Val(GetVar(IniPath & "Server.ini", "INIT", "StartPort"))
+    HideMe = Val(GetVar(IniPath & "Server.ini", "INIT", "Hide"))
+    AllowMultiLogins = Val(GetVar(IniPath & "Server.ini", "INIT", "AllowMultiLogins"))
+    IdleLimit = Val(GetVar(IniPath & "Server.ini", "INIT", "IdleLimit"))
     'Lee la version correcta del cliente
     ULTIMAVERSION = GetVar(IniPath & "Server.ini", "INIT", "Version")
     
-    PuedeCrearPersonajes = val(GetVar(IniPath & "Server.ini", "INIT", "PuedeCrearPersonajes"))
-    ServerSoloGMs = val(GetVar(IniPath & "Server.ini", "init", "ServerSoloGMs"))
+    PuedeCrearPersonajes = Val(GetVar(IniPath & "Server.ini", "INIT", "PuedeCrearPersonajes"))
+    ServerSoloGMs = Val(GetVar(IniPath & "Server.ini", "init", "ServerSoloGMs"))
+    HappyHour = Val(GetVar(IniPath & "Server.ini", "init", "HappyHour"))
     
-    ' HappyHour
+    lNumHappyDays = 0
     Dim lDay As Long
-    For lDay = 1 To 7
-        HappyHourDays(lDay) = val(GetVar(IniPath & "Server.ini", "HappyHour", "Day" & lDay))
-        If HappyHourDays(lDay) <= 0 Then HappyHourDays(lDay) = 1
+    For lDay = 1 To Val(GetVar(IniPath & "Server.ini", "init", "HappyDays"))
+        lNumHappyDays = lNumHappyDays + 1
+        HappyHourDays(lDay) = Val(GetVar(IniPath & "Server.ini", "init", "HappyDay" & lNumHappyDays))
     Next lDay
+
+    ArmaduraImperial1 = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraImperial1"))
+    ArmaduraImperial2 = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraImperial2"))
+    ArmaduraImperial3 = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraImperial3"))
+    TunicaMagoImperial = Val(GetVar(IniPath & "Server.ini", "INIT", "TunicaMagoImperial"))
+    TunicaMagoImperialEnanos = Val(GetVar(IniPath & "Server.ini", "INIT", "TunicaMagoImperialEnanos"))
+    ArmaduraCaos1 = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraCaos1"))
+    ArmaduraCaos2 = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraCaos2"))
+    ArmaduraCaos3 = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraCaos3"))
+    TunicaMagoCaos = Val(GetVar(IniPath & "Server.ini", "INIT", "TunicaMagoCaos"))
+    TunicaMagoCaosEnanos = Val(GetVar(IniPath & "Server.ini", "INIT", "TunicaMagoCaosEnanos"))
     
-    ArmaduraImperial1 = val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraImperial1"))
-    ArmaduraImperial2 = val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraImperial2"))
-    ArmaduraImperial3 = val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraImperial3"))
-    TunicaMagoImperial = val(GetVar(IniPath & "Server.ini", "INIT", "TunicaMagoImperial"))
-    TunicaMagoImperialEnanos = val(GetVar(IniPath & "Server.ini", "INIT", "TunicaMagoImperialEnanos"))
-    ArmaduraCaos1 = val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraCaos1"))
-    ArmaduraCaos2 = val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraCaos2"))
-    ArmaduraCaos3 = val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraCaos3"))
-    TunicaMagoCaos = val(GetVar(IniPath & "Server.ini", "INIT", "TunicaMagoCaos"))
-    TunicaMagoCaosEnanos = val(GetVar(IniPath & "Server.ini", "INIT", "TunicaMagoCaosEnanos"))
+    VestimentaImperialHumano = Val(GetVar(IniPath & "Server.ini", "INIT", "VestimentaImperialHumano"))
+    VestimentaImperialEnano = Val(GetVar(IniPath & "Server.ini", "INIT", "VestimentaImperialEnano"))
+    TunicaConspicuaHumano = Val(GetVar(IniPath & "Server.ini", "INIT", "TunicaConspicuaHumano"))
+    TunicaConspicuaEnano = Val(GetVar(IniPath & "Server.ini", "INIT", "TunicaConspicuaEnano"))
+    ArmaduraNobilisimaHumano = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraNobilisimaHumano"))
+    ArmaduraNobilisimaEnano = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraNobilisimaEnano"))
+    ArmaduraGranSacerdote = Val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraGranSacerdote"))
     
-    VestimentaImperialHumano = val(GetVar(IniPath & "Server.ini", "INIT", "VestimentaImperialHumano"))
-    VestimentaImperialEnano = val(GetVar(IniPath & "Server.ini", "INIT", "VestimentaImperialEnano"))
-    TunicaConspicuaHumano = val(GetVar(IniPath & "Server.ini", "INIT", "TunicaConspicuaHumano"))
-    TunicaConspicuaEnano = val(GetVar(IniPath & "Server.ini", "INIT", "TunicaConspicuaEnano"))
-    ArmaduraNobilisimaHumano = val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraNobilisimaHumano"))
-    ArmaduraNobilisimaEnano = val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraNobilisimaEnano"))
-    ArmaduraGranSacerdote = val(GetVar(IniPath & "Server.ini", "INIT", "ArmaduraGranSacerdote"))
+    VestimentaLegionHumano = Val(GetVar(IniPath & "Server.ini", "INIT", "VestimentaLegionHumano"))
+    VestimentaLegionEnano = Val(GetVar(IniPath & "Server.ini", "INIT", "VestimentaLegionEnano"))
+    TunicaLobregaHumano = Val(GetVar(IniPath & "Server.ini", "INIT", "TunicaLobregaHumano"))
+    TunicaLobregaEnano = Val(GetVar(IniPath & "Server.ini", "INIT", "TunicaLobregaEnano"))
+    TunicaEgregiaHumano = Val(GetVar(IniPath & "Server.ini", "INIT", "TunicaEgregiaHumano"))
+    TunicaEgregiaEnano = Val(GetVar(IniPath & "Server.ini", "INIT", "TunicaEgregiaEnano"))
+    SacerdoteDemoniaco = Val(GetVar(IniPath & "Server.ini", "INIT", "SacerdoteDemoniaco"))
     
-    VestimentaLegionHumano = val(GetVar(IniPath & "Server.ini", "INIT", "VestimentaLegionHumano"))
-    VestimentaLegionEnano = val(GetVar(IniPath & "Server.ini", "INIT", "VestimentaLegionEnano"))
-    TunicaLobregaHumano = val(GetVar(IniPath & "Server.ini", "INIT", "TunicaLobregaHumano"))
-    TunicaLobregaEnano = val(GetVar(IniPath & "Server.ini", "INIT", "TunicaLobregaEnano"))
-    TunicaEgregiaHumano = val(GetVar(IniPath & "Server.ini", "INIT", "TunicaEgregiaHumano"))
-    TunicaEgregiaEnano = val(GetVar(IniPath & "Server.ini", "INIT", "TunicaEgregiaEnano"))
-    SacerdoteDemoniaco = val(GetVar(IniPath & "Server.ini", "INIT", "SacerdoteDemoniaco"))
+    MAPA_PRETORIANO = Val(GetVar(IniPath & "Server.ini", "INIT", "MapaPretoriano"))
     
-    MAPA_PRETORIANO = val(GetVar(IniPath & "Server.ini", "INIT", "MapaPretoriano"))
-    
-    EnTesting = val(GetVar(IniPath & "Server.ini", "INIT", "Testing"))
+    EnTesting = Val(GetVar(IniPath & "Server.ini", "INIT", "Testing"))
     
     'Intervalos
-    SanaIntervaloSinDescansar = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "SanaIntervaloSinDescansar"))
+    SanaIntervaloSinDescansar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "SanaIntervaloSinDescansar"))
     FrmInterv.txtSanaIntervaloSinDescansar.Text = SanaIntervaloSinDescansar
     
-    StaminaIntervaloSinDescansar = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "StaminaIntervaloSinDescansar"))
+    StaminaIntervaloSinDescansar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "StaminaIntervaloSinDescansar"))
     FrmInterv.txtStaminaIntervaloSinDescansar.Text = StaminaIntervaloSinDescansar
     
-    SanaIntervaloDescansar = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "SanaIntervaloDescansar"))
+    SanaIntervaloDescansar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "SanaIntervaloDescansar"))
     FrmInterv.txtSanaIntervaloDescansar.Text = SanaIntervaloDescansar
     
-    StaminaIntervaloDescansar = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "StaminaIntervaloDescansar"))
+    StaminaIntervaloDescansar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "StaminaIntervaloDescansar"))
     FrmInterv.txtStaminaIntervaloDescansar.Text = StaminaIntervaloDescansar
     
-    IntervaloSed = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloSed"))
+    IntervaloSed = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloSed"))
     FrmInterv.txtIntervaloSed.Text = IntervaloSed
     
-    IntervaloHambre = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloHambre"))
+    IntervaloHambre = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloHambre"))
     FrmInterv.txtIntervaloHambre.Text = IntervaloHambre
     
-    IntervaloVeneno = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloVeneno"))
+    IntervaloVeneno = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloVeneno"))
     FrmInterv.txtIntervaloVeneno.Text = IntervaloVeneno
     
-    IntervaloParalizado = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloParalizado"))
+    IntervaloParalizado = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloParalizado"))
     FrmInterv.txtIntervaloParalizado.Text = IntervaloParalizado
     
-    IntervaloInvisible = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloInvisible"))
+    IntervaloInvisible = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloInvisible"))
     FrmInterv.txtIntervaloInvisible.Text = IntervaloInvisible
     
-    IntervaloFrio = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloFrio"))
+    IntervaloFrio = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloFrio"))
     FrmInterv.txtIntervaloFrio.Text = IntervaloFrio
     
-    IntervaloWavFx = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloWAVFX"))
+    IntervaloWavFx = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloWAVFX"))
     FrmInterv.txtIntervaloWAVFX.Text = IntervaloWavFx
     
-    IntervaloInvocacion = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloInvocacion"))
+    IntervaloInvocacion = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloInvocacion"))
     FrmInterv.txtInvocacion.Text = IntervaloInvocacion
     
-    IntervaloParaConexion = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloParaConexion"))
+    IntervaloParaConexion = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloParaConexion"))
     FrmInterv.txtIntervaloParaConexion.Text = IntervaloParaConexion
     
     '&&&&&&&&&&&&&&&&&&&&& TIMERS &&&&&&&&&&&&&&&&&&&&&&&
@@ -1743,49 +1855,49 @@ Sub LoadSini()
     IntervaloAtacable = 60000 ' Cargar desde balance.dat
     IntervaloOwnedNpc = 18000 ' Cargar desde balance.dat
     
-    IntervaloUserPuedeCastear = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloLanzaHechizo"))
+    IntervaloUserPuedeCastear = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloLanzaHechizo"))
     FrmInterv.txtIntervaloLanzaHechizo.Text = IntervaloUserPuedeCastear
     
-    frmMain.TIMER_AI.interval = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcAI"))
+    frmMain.TIMER_AI.interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcAI"))
     FrmInterv.txtAI.Text = frmMain.TIMER_AI.interval
     
-    frmMain.npcataca.interval = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcPuedeAtacar"))
+    frmMain.npcataca.interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcPuedeAtacar"))
     FrmInterv.txtNPCPuedeAtacar.Text = frmMain.npcataca.interval
     
-    IntervaloUserPuedeTrabajar = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloTrabajo"))
+    IntervaloUserPuedeTrabajar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloTrabajo"))
     FrmInterv.txtTrabajo.Text = IntervaloUserPuedeTrabajar
     
-    IntervaloUserPuedeAtacar = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloUserPuedeAtacar"))
+    IntervaloUserPuedeAtacar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloUserPuedeAtacar"))
     FrmInterv.txtPuedeAtacar.Text = IntervaloUserPuedeAtacar
     
     'TODO : Agregar estos intervalos al form!!!
-    IntervaloMagiaGolpe = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloMagiaGolpe"))
-    IntervaloGolpeMagia = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloGolpeMagia"))
-    IntervaloGolpeUsar = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloGolpeUsar"))
+    IntervaloMagiaGolpe = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloMagiaGolpe"))
+    IntervaloGolpeMagia = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloGolpeMagia"))
+    IntervaloGolpeUsar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloGolpeUsar"))
     
-    frmMain.tLluvia.interval = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloPerdidaStaminaLluvia"))
+    frmMain.tLluvia.interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloPerdidaStaminaLluvia"))
     FrmInterv.txtIntervaloPerdidaStaminaLluvia.Text = frmMain.tLluvia.interval
     
-    MinutosWs = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloWS"))
+    MinutosWs = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloWS"))
     If MinutosWs < 60 Then MinutosWs = 180
     
-    MinutosMotd = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "MinutosMotd"))
+    MinutosMotd = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "MinutosMotd"))
     If MinutosMotd < 20 Then MinutosMotd = 20
+
+    MinutosGuardarUsuarios = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloGuardarUsuarios"))
     
-    MinutosGuardarUsuarios = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloGuardarUsuarios"))
+    IntervaloCerrarConexion = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloCerrarConexion"))
+    IntervaloUserPuedeUsar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloUserPuedeUsar"))
+    IntervaloFlechasCazadores = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloFlechasCazadores"))
     
-    IntervaloCerrarConexion = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloCerrarConexion"))
-    IntervaloUserPuedeUsar = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloUserPuedeUsar"))
-    IntervaloFlechasCazadores = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloFlechasCazadores"))
-    
-    IntervaloOculto = val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloOculto"))
+    IntervaloOculto = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloOculto"))
     
     '&&&&&&&&&&&&&&&&&&&&& FIN TIMERS &&&&&&&&&&&&&&&&&&&&&&&
       
-    RECORDusuarios = val(GetVar(IniPath & "Server.ini", "INIT", "RECORD"))
+    RECORDusuarios = Val(GetVar(IniPath & "Server.ini", "INIT", "RECORD"))
       
     'Max users
-    Temporal = val(GetVar(IniPath & "Server.ini", "INIT", "MaxUsers"))
+    Temporal = Val(GetVar(IniPath & "Server.ini", "INIT", "MaxUsers"))
     If MaxUsers = 0 Then
         MaxUsers = Temporal
         ReDim UserList(1 To MaxUsers) As User
@@ -1796,7 +1908,6 @@ Sub LoadSini()
     'PorcentajeRecuperoMana = val(GetVar(IniPath & "Server.ini", "BALANCE", "PorcentajeRecuperoMana"))
     
     ''&&&&&&&&&&&&&&&&&&&&& FIN BALANCE &&&&&&&&&&&&&&&&&&&&&&&
-    Call Statistics.Initialize
     
     Ullathorpe.Map = GetVar(DatPath & "Ciudades.dat", "Ullathorpe", "Mapa")
     Ullathorpe.X = GetVar(DatPath & "Ciudades.dat", "Ullathorpe", "X")
@@ -1834,6 +1945,13 @@ Sub LoadSini()
     Ciudades(eCiudad.cArghal) = Arghal
     Ciudades(eCiudad.cArkhein) = Arkhein
     
+    ListaCiudades(eCiudad.cUllathorpe) = "Ullathorpe"
+    ListaCiudades(eCiudad.cNix) = "Nix"
+    ListaCiudades(eCiudad.cBanderbill) = "Banderbill"
+    ListaCiudades(eCiudad.cLindos) = "Lindos"
+    ListaCiudades(eCiudad.cArghal) = "Arghal"
+    ListaCiudades(eCiudad.cArkhein) = "Arkhein"
+    
     Call MD5sCarga
     
     Set ConsultaPopular = New ConsultasPopulares
@@ -1842,7 +1960,11 @@ Sub LoadSini()
 #If SeguridadAlkon Then
     Encriptacion.StringValidacion = Encriptacion.ArmarStringValidacion
 #End If
-    
+
+#If SeguridadTesteo Then
+    CargarListaPermitidos
+#End If
+
     ' Admins
     Call loadAdministrativeUsers
     
@@ -1880,7 +2002,7 @@ With UserList(UserIndex)
     'ESTO TIENE QUE EVITAR ESE BUGAZO QUE NO SE POR QUE GRABA USUARIOS NULOS
     'clase=0 es el error, porq el enum empieza de 1!!
     If .clase = 0 Or .Stats.ELV = 0 Then
-        Call LogCriticEvent("Estoy intentantdo guardar un usuario nulo de nombre: " & .Name)
+        Call LogCriticEvent("Estoy intentando guardar un usuario nulo de nombre: " & .Name)
         Exit Sub
     End If
     
@@ -1895,16 +2017,8 @@ With UserList(UserIndex)
         Existe = True
     End If
     
-    If .flags.Mimetizado = 1 Then
-        .Char.body = .CharMimetizado.body
-        .Char.Head = .CharMimetizado.Head
-        .Char.CascoAnim = .CharMimetizado.CascoAnim
-        .Char.ShieldAnim = .CharMimetizado.ShieldAnim
-        .Char.WeaponAnim = .CharMimetizado.WeaponAnim
-        .Counters.Mimetismo = 0
-        .flags.Mimetizado = 0
-        ' Se fue el efecto del mimetismo, puede ser atacado por npcs
-        .flags.Ignorado = False
+    If .flags.Mimetizado <> 0 Then
+        Call EndMimic(UserIndex, False, False)
     End If
     
     Dim LoopC As Integer
@@ -1965,7 +2079,7 @@ With UserList(UserIndex)
     Next LoopC
     
     
-    Call Manager.ChangeValue("CONTACTO", "Email", .email)
+    Call Manager.ChangeValue("CONTACTO", "Email", .Email)
     
     Call Manager.ChangeValue("INIT", "Genero", .Genero)
     Call Manager.ChangeValue("INIT", "Raza", .raza)
@@ -1986,6 +2100,8 @@ With UserList(UserIndex)
     Call Manager.ChangeValue("INIT", "Escudo", CStr(.Char.ShieldAnim))
     Call Manager.ChangeValue("INIT", "Casco", CStr(.Char.CascoAnim))
     
+    Call SaveQuestStats(UserIndex, Manager)
+    
 #If ConUpTime Then
     
     If SaveTimeOnline Then
@@ -2000,17 +2116,17 @@ With UserList(UserIndex)
     
     'First time around?
     If Manager.GetValue("INIT", "LastIP1") = vbNullString Then
-        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & time)
+        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & Time)
     'Is it a different ip from last time?
     ElseIf .ip <> Left$(Manager.GetValue("INIT", "LastIP1"), InStr(1, Manager.GetValue("INIT", "LastIP1"), " ") - 1) Then
         Dim i As Integer
         For i = 5 To 2 Step -1
             Call Manager.ChangeValue("INIT", "LastIP" & i, Manager.GetValue("INIT", "LastIP" & CStr(i - 1)))
         Next i
-        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & time)
+        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & Time)
     'Same ip, just update the date
     Else
-        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & time)
+        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & Time)
     End If
     
     
@@ -2030,8 +2146,8 @@ With UserList(UserIndex)
     Call Manager.ChangeValue("STATS", "MaxMAN", CStr(.Stats.MaxMAN))
     Call Manager.ChangeValue("STATS", "MinMAN", CStr(.Stats.MinMAN))
     
-    Call Manager.ChangeValue("STATS", "MaxHIT", CStr(.Stats.MaxHIT))
-    Call Manager.ChangeValue("STATS", "MinHIT", CStr(.Stats.MinHIT))
+    Call Manager.ChangeValue("STATS", "MaxHIT", CStr(.Stats.MaxHit))
+    Call Manager.ChangeValue("STATS", "MinHIT", CStr(.Stats.MinHit))
     
     Call Manager.ChangeValue("STATS", "MaxAGU", CStr(.Stats.MaxAGU))
     Call Manager.ChangeValue("STATS", "MinAGU", CStr(.Stats.MinAGU))
@@ -2049,10 +2165,11 @@ With UserList(UserIndex)
     Call Manager.ChangeValue("MUERTES", "UserMuertes", CStr(.Stats.UsuariosMatados))
     'Call Manager.ChangeValue( "MUERTES", "CrimMuertes", CStr(.Stats.CriminalesMatados))
     Call Manager.ChangeValue("MUERTES", "NpcsMuertes", CStr(.Stats.NPCsMuertos))
-      
+    Call Manager.ChangeValue("STATS", "PlayerPoints", CStr(.Stats.PlayerPoints))
+    
     '[KEVIN]----------------------------------------------------------------------------
     '*******************************************************************************************
-    Call Manager.ChangeValue("BancoInventory", "CantidadItems", val(.BancoInvent.NroItems))
+    Call Manager.ChangeValue("BancoInventory", "CantidadItems", Val(.BancoInvent.NroItems))
     Dim loopd As Integer
     For loopd = 1 To MAX_BANCOINVENTORY_SLOTS
         Call Manager.ChangeValue("BancoInventory", "Obj" & loopd, .BancoInvent.Object(loopd).ObjIndex & "-" & .BancoInvent.Object(loopd).Amount)
@@ -2061,7 +2178,7 @@ With UserList(UserIndex)
     '[/KEVIN]-----------
       
     'Save Inv
-    Call Manager.ChangeValue("Inventory", "CantidadItems", val(.Invent.NroItems))
+    Call Manager.ChangeValue("Inventory", "CantidadItems", Val(.Invent.NroItems))
     
     For LoopC = 1 To MAX_INVENTORY_SLOTS
         Call Manager.ChangeValue("Inventory", "Obj" & LoopC, .Invent.Object(LoopC).ObjIndex & "-" & .Invent.Object(LoopC).Amount & "-" & .Invent.Object(LoopC).Equipped)
@@ -2127,6 +2244,9 @@ With UserList(UserIndex)
     
     Call Manager.ChangeValue("MASCOTAS", "NroMascotas", CStr(NroMascotas))
     
+    'Guarda los mensajes privados del usuario.
+    Call GuardarMensajes(UserIndex, Manager)
+    
     'Devuelve el head de muerto
     If .flags.Muerto = 1 Then
         .Char.Head = iCabezaMuerto
@@ -2184,34 +2304,34 @@ Sub BackUPnPc(ByVal NpcIndex As Integer, ByVal hFile As Integer)
         'General
         Print #hFile, "Name=" & .Name
         Print #hFile, "Desc=" & .desc
-        Print #hFile, "Head=" & val(.Char.Head)
-        Print #hFile, "Body=" & val(.Char.body)
-        Print #hFile, "Heading=" & val(.Char.heading)
-        Print #hFile, "Movement=" & val(.Movement)
-        Print #hFile, "Attackable=" & val(.Attackable)
-        Print #hFile, "Comercia=" & val(.Comercia)
-        Print #hFile, "TipoItems=" & val(.TipoItems)
-        Print #hFile, "Hostil=" & val(.Hostile)
-        Print #hFile, "GiveEXP=" & val(.GiveEXP)
-        Print #hFile, "GiveGLD=" & val(.GiveGLD)
-        Print #hFile, "InvReSpawn=" & val(.InvReSpawn)
-        Print #hFile, "NpcType=" & val(.NPCtype)
+        Print #hFile, "Head=" & Val(.Char.Head)
+        Print #hFile, "Body=" & Val(.Char.body)
+        Print #hFile, "Heading=" & Val(.Char.heading)
+        Print #hFile, "Movement=" & Val(.Movement)
+        Print #hFile, "Attackable=" & Val(.Attackable)
+        Print #hFile, "Comercia=" & Val(.Comercia)
+        Print #hFile, "TipoItems=" & Val(.TipoItems)
+        Print #hFile, "Hostil=" & Val(.Hostile)
+        Print #hFile, "GiveEXP=" & Val(.GiveEXP)
+        Print #hFile, "GiveGLD=" & Val(.GiveGLD)
+        Print #hFile, "InvReSpawn=" & Val(.InvReSpawn)
+        Print #hFile, "NpcType=" & Val(.NPCtype)
         
         'Stats
-        Print #hFile, "Alineacion=" & val(.Stats.Alineacion)
-        Print #hFile, "DEF=" & val(.Stats.def)
-        Print #hFile, "MaxHit=" & val(.Stats.MaxHIT)
-        Print #hFile, "MaxHp=" & val(.Stats.MaxHp)
-        Print #hFile, "MinHit=" & val(.Stats.MinHIT)
-        Print #hFile, "MinHp=" & val(.Stats.MinHp)
+        Print #hFile, "Alineacion=" & Val(.Stats.Alineacion)
+        Print #hFile, "DEF=" & Val(.Stats.def)
+        Print #hFile, "MaxHit=" & Val(.Stats.MaxHit)
+        Print #hFile, "MaxHp=" & Val(.Stats.MaxHp)
+        Print #hFile, "MinHit=" & Val(.Stats.MinHit)
+        Print #hFile, "MinHp=" & Val(.Stats.MinHp)
         
         'Flags
-        Print #hFile, "ReSpawn=" & val(.flags.Respawn)
-        Print #hFile, "BackUp=" & val(.flags.BackUp)
-        Print #hFile, "Domable=" & val(.flags.Domable)
+        Print #hFile, "ReSpawn=" & Val(.flags.Respawn)
+        Print #hFile, "BackUp=" & Val(.flags.BackUp)
+        Print #hFile, "Domable=" & Val(.flags.Domable)
         
         'Inventario
-        Print #hFile, "NroItems=" & val(.Invent.NroItems)
+        Print #hFile, "NroItems=" & Val(.Invent.NroItems)
         If .Invent.NroItems > 0 Then
            For LoopC = 1 To .Invent.NroItems
                 Print #hFile, "Obj" & LoopC & "=" & .Invent.Object(LoopC).ObjIndex & "-" & .Invent.Object(LoopC).Amount
@@ -2246,40 +2366,40 @@ Sub CargarNpcBackUp(ByVal NpcIndex As Integer, ByVal NpcNumber As Integer)
         .Numero = NpcNumber
         .Name = GetVar(npcfile, "NPC" & NpcNumber, "Name")
         .desc = GetVar(npcfile, "NPC" & NpcNumber, "Desc")
-        .Movement = val(GetVar(npcfile, "NPC" & NpcNumber, "Movement"))
-        .NPCtype = val(GetVar(npcfile, "NPC" & NpcNumber, "NpcType"))
+        .Movement = Val(GetVar(npcfile, "NPC" & NpcNumber, "Movement"))
+        .NPCtype = Val(GetVar(npcfile, "NPC" & NpcNumber, "NpcType"))
         
-        .Char.body = val(GetVar(npcfile, "NPC" & NpcNumber, "Body"))
-        .Char.Head = val(GetVar(npcfile, "NPC" & NpcNumber, "Head"))
-        .Char.heading = val(GetVar(npcfile, "NPC" & NpcNumber, "Heading"))
+        .Char.body = Val(GetVar(npcfile, "NPC" & NpcNumber, "Body"))
+        .Char.Head = Val(GetVar(npcfile, "NPC" & NpcNumber, "Head"))
+        .Char.heading = Val(GetVar(npcfile, "NPC" & NpcNumber, "Heading"))
         
-        .Attackable = val(GetVar(npcfile, "NPC" & NpcNumber, "Attackable"))
-        .Comercia = val(GetVar(npcfile, "NPC" & NpcNumber, "Comercia"))
-        .Hostile = val(GetVar(npcfile, "NPC" & NpcNumber, "Hostile"))
-        .GiveEXP = val(GetVar(npcfile, "NPC" & NpcNumber, "GiveEXP"))
+        .Attackable = Val(GetVar(npcfile, "NPC" & NpcNumber, "Attackable"))
+        .Comercia = Val(GetVar(npcfile, "NPC" & NpcNumber, "Comercia"))
+        .Hostile = Val(GetVar(npcfile, "NPC" & NpcNumber, "Hostile"))
+        .GiveEXP = Val(GetVar(npcfile, "NPC" & NpcNumber, "GiveEXP"))
         
         
-        .GiveGLD = val(GetVar(npcfile, "NPC" & NpcNumber, "GiveGLD"))
+        .GiveGLD = Val(GetVar(npcfile, "NPC" & NpcNumber, "GiveGLD"))
         
-        .InvReSpawn = val(GetVar(npcfile, "NPC" & NpcNumber, "InvReSpawn"))
+        .InvReSpawn = Val(GetVar(npcfile, "NPC" & NpcNumber, "InvReSpawn"))
         
-        .Stats.MaxHp = val(GetVar(npcfile, "NPC" & NpcNumber, "MaxHP"))
-        .Stats.MinHp = val(GetVar(npcfile, "NPC" & NpcNumber, "MinHP"))
-        .Stats.MaxHIT = val(GetVar(npcfile, "NPC" & NpcNumber, "MaxHIT"))
-        .Stats.MinHIT = val(GetVar(npcfile, "NPC" & NpcNumber, "MinHIT"))
-        .Stats.def = val(GetVar(npcfile, "NPC" & NpcNumber, "DEF"))
-        .Stats.Alineacion = val(GetVar(npcfile, "NPC" & NpcNumber, "Alineacion"))
+        .Stats.MaxHp = Val(GetVar(npcfile, "NPC" & NpcNumber, "MaxHP"))
+        .Stats.MinHp = Val(GetVar(npcfile, "NPC" & NpcNumber, "MinHP"))
+        .Stats.MaxHit = Val(GetVar(npcfile, "NPC" & NpcNumber, "MaxHIT"))
+        .Stats.MinHit = Val(GetVar(npcfile, "NPC" & NpcNumber, "MinHIT"))
+        .Stats.def = Val(GetVar(npcfile, "NPC" & NpcNumber, "DEF"))
+        .Stats.Alineacion = Val(GetVar(npcfile, "NPC" & NpcNumber, "Alineacion"))
         
         
         
         Dim LoopC As Integer
         Dim ln As String
-        .Invent.NroItems = val(GetVar(npcfile, "NPC" & NpcNumber, "NROITEMS"))
+        .Invent.NroItems = Val(GetVar(npcfile, "NPC" & NpcNumber, "NROITEMS"))
         If .Invent.NroItems > 0 Then
             For LoopC = 1 To MAX_INVENTORY_SLOTS
                 ln = GetVar(npcfile, "NPC" & NpcNumber, "Obj" & LoopC)
-                .Invent.Object(LoopC).ObjIndex = val(ReadField(1, ln, 45))
-                .Invent.Object(LoopC).Amount = val(ReadField(2, ln, 45))
+                .Invent.Object(LoopC).ObjIndex = Val(ReadField(1, ln, 45))
+                .Invent.Object(LoopC).Amount = Val(ReadField(2, ln, 45))
                
             Next LoopC
         Else
@@ -2291,80 +2411,46 @@ Sub CargarNpcBackUp(ByVal NpcIndex As Integer, ByVal NpcNumber As Integer)
         
         For LoopC = 1 To MAX_NPC_DROPS
             ln = GetVar(npcfile, "NPC" & NpcNumber, "Drop" & LoopC)
-            .Drop(LoopC).ObjIndex = val(ReadField(1, ln, 45))
-            .Drop(LoopC).Amount = val(ReadField(2, ln, 45))
+            .Drop(LoopC).ObjIndex = Val(ReadField(1, ln, 45))
+            .Drop(LoopC).Amount = Val(ReadField(2, ln, 45))
         Next LoopC
         
         .flags.NPCActive = True
-        .flags.Respawn = val(GetVar(npcfile, "NPC" & NpcNumber, "ReSpawn"))
-        .flags.BackUp = val(GetVar(npcfile, "NPC" & NpcNumber, "BackUp"))
-        .flags.Domable = val(GetVar(npcfile, "NPC" & NpcNumber, "Domable"))
-        .flags.RespawnOrigPos = val(GetVar(npcfile, "NPC" & NpcNumber, "OrigPos"))
+        .flags.Respawn = Val(GetVar(npcfile, "NPC" & NpcNumber, "ReSpawn"))
+        .flags.BackUp = Val(GetVar(npcfile, "NPC" & NpcNumber, "BackUp"))
+        .flags.Domable = Val(GetVar(npcfile, "NPC" & NpcNumber, "Domable"))
+        .flags.RespawnOrigPos = Val(GetVar(npcfile, "NPC" & NpcNumber, "OrigPos"))
         
         'Tipo de items con los que comercia
-        .TipoItems = val(GetVar(npcfile, "NPC" & NpcNumber, "TipoItems"))
+        .TipoItems = Val(GetVar(npcfile, "NPC" & NpcNumber, "TipoItems"))
     End With
 
 End Sub
 
-
-Sub LogBan(ByVal BannedIndex As Integer, ByVal UserIndex As Integer, ByVal Motivo As String)
+Public Sub LogBan(ByRef BannedName As String, ByRef Baneador As String, ByRef Motivo As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
-
-    Call WriteVar(App.Path & "\logs\" & "BanDetail.log", UserList(BannedIndex).Name, "BannedBy", UserList(UserIndex).Name)
-    Call WriteVar(App.Path & "\logs\" & "BanDetail.log", UserList(BannedIndex).Name, "Reason", Motivo)
     
-    'Log interno del servidor, lo usa para hacer un UNBAN general de toda la gente banned
-    Dim mifile As Integer
-    mifile = FreeFile
-    Open App.Path & "\logs\GenteBanned.log" For Append Shared As #mifile
-    Print #mifile, UserList(BannedIndex).Name
-    Close #mifile
-
-End Sub
-
-
-Sub LogBanFromName(ByVal BannedName As String, ByVal UserIndex As Integer, ByVal Motivo As String)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    Call WriteVar(App.Path & "\logs\" & "BanDetail.dat", BannedName, "BannedBy", UserList(UserIndex).Name)
-    Call WriteVar(App.Path & "\logs\" & "BanDetail.dat", BannedName, "Reason", Motivo)
+#If USE_DB = 1 Then
+    Dim UserID As Long
+    UserID = GetUserID(BannedName)
     
-    'Log interno del servidor, lo usa para hacer un UNBAN general de toda la gente banned
-    Dim mifile As Integer
-    mifile = FreeFile
-    Open App.Path & "\logs\GenteBanned.log" For Append Shared As #mifile
-    Print #mifile, BannedName
-    Close #mifile
-
-End Sub
-
-
-Sub Ban(ByVal BannedName As String, ByVal Baneador As String, ByVal Motivo As String)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
+    If UserID <> 0 Then _
+        Call SaveUserBanDetailDB(UserID, Baneador, Motivo)
+#Else
     Call WriteVar(App.Path & "\logs\" & "BanDetail.dat", BannedName, "BannedBy", Baneador)
     Call WriteVar(App.Path & "\logs\" & "BanDetail.dat", BannedName, "Reason", Motivo)
     
-    
     'Log interno del servidor, lo usa para hacer un UNBAN general de toda la gente banned
     Dim mifile As Integer
     mifile = FreeFile
     Open App.Path & "\logs\GenteBanned.log" For Append Shared As #mifile
     Print #mifile, BannedName
     Close #mifile
+#End If
 
 End Sub
 
@@ -2375,13 +2461,13 @@ Public Sub CargaApuestas()
 '
 '***************************************************
 
-    Apuestas.Ganancias = val(GetVar(DatPath & "apuestas.dat", "Main", "Ganancias"))
-    Apuestas.Perdidas = val(GetVar(DatPath & "apuestas.dat", "Main", "Perdidas"))
-    Apuestas.Jugadas = val(GetVar(DatPath & "apuestas.dat", "Main", "Jugadas"))
+    Apuestas.Ganancias = Val(GetVar(DatPath & "apuestas.dat", "Main", "Ganancias"))
+    Apuestas.Perdidas = Val(GetVar(DatPath & "apuestas.dat", "Main", "Perdidas"))
+    Apuestas.Jugadas = Val(GetVar(DatPath & "apuestas.dat", "Main", "Jugadas"))
 
 End Sub
 
-Public Sub generateMatrix(ByVal mapa As Integer)
+Public Sub generateMatrix()
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -2497,85 +2583,128 @@ Public Sub LoadArmadurasFaccion()
     For ClassIndex = 1 To NUMCLASES
     
         ' Defensa minima para armadas altos
-        ArmaduraIndex = val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMinArmyAlto"))
+        ArmaduraIndex = Val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMinArmyAlto"))
         
         ArmadurasFaccion(ClassIndex, eRaza.Drow).Armada(eTipoDefArmors.ieBaja) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Elfo).Armada(eTipoDefArmors.ieBaja) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Humano).Armada(eTipoDefArmors.ieBaja) = ArmaduraIndex
         
         ' Defensa minima para armadas bajos
-        ArmaduraIndex = val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMinArmyBajo"))
+        ArmaduraIndex = Val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMinArmyBajo"))
         
         ArmadurasFaccion(ClassIndex, eRaza.Enano).Armada(eTipoDefArmors.ieBaja) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Gnomo).Armada(eTipoDefArmors.ieBaja) = ArmaduraIndex
         
         ' Defensa minima para caos altos
-        ArmaduraIndex = val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMinCaosAlto"))
+        ArmaduraIndex = Val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMinCaosAlto"))
         
         ArmadurasFaccion(ClassIndex, eRaza.Drow).Caos(eTipoDefArmors.ieBaja) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Elfo).Caos(eTipoDefArmors.ieBaja) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Humano).Caos(eTipoDefArmors.ieBaja) = ArmaduraIndex
         
         ' Defensa minima para caos bajos
-        ArmaduraIndex = val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMinCaosBajo"))
+        ArmaduraIndex = Val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMinCaosBajo"))
         
         ArmadurasFaccion(ClassIndex, eRaza.Enano).Caos(eTipoDefArmors.ieBaja) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Gnomo).Caos(eTipoDefArmors.ieBaja) = ArmaduraIndex
     
     
         ' Defensa media para armadas altos
-        ArmaduraIndex = val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMedArmyAlto"))
+        ArmaduraIndex = Val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMedArmyAlto"))
         
         ArmadurasFaccion(ClassIndex, eRaza.Drow).Armada(eTipoDefArmors.ieMedia) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Elfo).Armada(eTipoDefArmors.ieMedia) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Humano).Armada(eTipoDefArmors.ieMedia) = ArmaduraIndex
         
         ' Defensa media para armadas bajos
-        ArmaduraIndex = val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMedArmyBajo"))
+        ArmaduraIndex = Val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMedArmyBajo"))
         
         ArmadurasFaccion(ClassIndex, eRaza.Enano).Armada(eTipoDefArmors.ieMedia) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Gnomo).Armada(eTipoDefArmors.ieMedia) = ArmaduraIndex
         
         ' Defensa media para caos altos
-        ArmaduraIndex = val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMedCaosAlto"))
+        ArmaduraIndex = Val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMedCaosAlto"))
         
         ArmadurasFaccion(ClassIndex, eRaza.Drow).Caos(eTipoDefArmors.ieMedia) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Elfo).Caos(eTipoDefArmors.ieMedia) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Humano).Caos(eTipoDefArmors.ieMedia) = ArmaduraIndex
         
         ' Defensa media para caos bajos
-        ArmaduraIndex = val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMedCaosBajo"))
+        ArmaduraIndex = Val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMedCaosBajo"))
         
         ArmadurasFaccion(ClassIndex, eRaza.Enano).Caos(eTipoDefArmors.ieMedia) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Gnomo).Caos(eTipoDefArmors.ieMedia) = ArmaduraIndex
     
     
         ' Defensa alta para armadas altos
-        ArmaduraIndex = val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefAltaArmyAlto"))
+        ArmaduraIndex = Val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefAltaArmyAlto"))
         
         ArmadurasFaccion(ClassIndex, eRaza.Drow).Armada(eTipoDefArmors.ieAlta) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Elfo).Armada(eTipoDefArmors.ieAlta) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Humano).Armada(eTipoDefArmors.ieAlta) = ArmaduraIndex
         
         ' Defensa alta para armadas bajos
-        ArmaduraIndex = val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefAltaArmyBajo"))
+        ArmaduraIndex = Val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefAltaArmyBajo"))
         
         ArmadurasFaccion(ClassIndex, eRaza.Enano).Armada(eTipoDefArmors.ieAlta) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Gnomo).Armada(eTipoDefArmors.ieAlta) = ArmaduraIndex
         
         ' Defensa alta para caos altos
-        ArmaduraIndex = val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefAltaCaosAlto"))
+        ArmaduraIndex = Val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefAltaCaosAlto"))
         
         ArmadurasFaccion(ClassIndex, eRaza.Drow).Caos(eTipoDefArmors.ieAlta) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Elfo).Caos(eTipoDefArmors.ieAlta) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Humano).Caos(eTipoDefArmors.ieAlta) = ArmaduraIndex
         
         ' Defensa alta para caos bajos
-        ArmaduraIndex = val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefAltaCaosBajo"))
+        ArmaduraIndex = Val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefAltaCaosBajo"))
         
         ArmadurasFaccion(ClassIndex, eRaza.Enano).Caos(eTipoDefArmors.ieAlta) = ArmaduraIndex
         ArmadurasFaccion(ClassIndex, eRaza.Gnomo).Caos(eTipoDefArmors.ieAlta) = ArmaduraIndex
     
+        ' Defensa máxima para armadas altos
+        ArmaduraIndex = Val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMaxArmyAlto"))
+        
+        ArmadurasFaccion(ClassIndex, eRaza.Drow).Armada(eTipoDefArmors.ieMax) = ArmaduraIndex
+        ArmadurasFaccion(ClassIndex, eRaza.Elfo).Armada(eTipoDefArmors.ieMax) = ArmaduraIndex
+        ArmadurasFaccion(ClassIndex, eRaza.Humano).Armada(eTipoDefArmors.ieMax) = ArmaduraIndex
+        
+        ' Defensa máxima para armadas bajos
+        ArmaduraIndex = Val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMaxArmyBajo"))
+        
+        ArmadurasFaccion(ClassIndex, eRaza.Enano).Armada(eTipoDefArmors.ieMax) = ArmaduraIndex
+        ArmadurasFaccion(ClassIndex, eRaza.Gnomo).Armada(eTipoDefArmors.ieMax) = ArmaduraIndex
+        
+        ' Defensa máxima para caos altos
+        ArmaduraIndex = Val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMaxCaosAlto"))
+        
+        ArmadurasFaccion(ClassIndex, eRaza.Drow).Caos(eTipoDefArmors.ieMax) = ArmaduraIndex
+        ArmadurasFaccion(ClassIndex, eRaza.Elfo).Caos(eTipoDefArmors.ieMax) = ArmaduraIndex
+        ArmadurasFaccion(ClassIndex, eRaza.Humano).Caos(eTipoDefArmors.ieMax) = ArmaduraIndex
+        
+        ' Defensa máxima para caos bajos
+        ArmaduraIndex = Val(GetVar(DatPath & "ArmadurasFaccionarias.dat", "CLASE" & ClassIndex, "DefMaxCaosBajo"))
+        
+        ArmadurasFaccion(ClassIndex, eRaza.Enano).Caos(eTipoDefArmors.ieMax) = ArmaduraIndex
+        ArmadurasFaccion(ClassIndex, eRaza.Gnomo).Caos(eTipoDefArmors.ieMax) = ArmaduraIndex
+
     Next ClassIndex
     
+End Sub
+
+Public Sub LoadAnimations()
+'***************************************************
+'Author: ZaMa
+'Last Modification: 11/06/2011
+'
+'***************************************************
+    AnimHogar(eHeading.NORTH) = 40
+    AnimHogar(eHeading.EAST) = 42
+    AnimHogar(eHeading.SOUTH) = 39
+    AnimHogar(eHeading.WEST) = 41
+    
+    AnimHogarNavegando(eHeading.NORTH) = 44
+    AnimHogarNavegando(eHeading.EAST) = 46
+    AnimHogarNavegando(eHeading.SOUTH) = 43
+    AnimHogarNavegando(eHeading.WEST) = 45
 End Sub

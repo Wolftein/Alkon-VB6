@@ -42,6 +42,7 @@ Option Explicit
 ' by el oso :p
 
 Private p_GuildName                 As String
+Private p_SecGuildName              As String       'Nombre del clan con carac. especiales
 Private p_Alineacion                As ALINEACION_GUILD
 Private p_OnlineMembers             As Collection   'Array de UserIndexes!
 Private p_GMsOnline                 As Collection
@@ -67,6 +68,9 @@ Private Const CODEXLENGTH = 256
 
 Public Property Get GuildName() As String
     GuildName = p_GuildName
+End Property
+Public Property Get SecGuildName() As String
+    SecGuildName = p_SecGuildName
 End Property
 
 
@@ -111,10 +115,11 @@ End Sub
 
 
 
-Public Sub Inicializar(ByVal GuildName As String, ByVal GuildNumber As Integer, ByVal Alineacion As ALINEACION_GUILD)
+Public Sub Inicializar(ByVal GuildName As String, ByVal GuildNumber As Integer, ByVal Alineacion As ALINEACION_GUILD, ByVal SecGuildName As String)
 Dim i As Integer
 
     p_GuildName = GuildName
+    p_SecGuildName = SecGuildName
     p_GuildNumber = GuildNumber
     p_Alineacion = Alineacion
     Set p_OnlineMembers = New Collection
@@ -172,6 +177,7 @@ Dim NewQ    As Integer
 
     Call WriteVar(GUILDINFOFILE, "GUILD" & NewQ, "Founder", Fundador)
     Call WriteVar(GUILDINFOFILE, "GUILD" & NewQ, "GuildName", p_GuildName)
+    Call WriteVar(GUILDINFOFILE, "GUILD" & NewQ, "SecGuildName", p_SecGuildName)
     Call WriteVar(GUILDINFOFILE, "GUILD" & NewQ, "Date", Date)
     Call WriteVar(GUILDINFOFILE, "GUILD" & NewQ, "Antifaccion", "0")
     Call WriteVar(GUILDINFOFILE, "GUILD" & NewQ, "Alineacion", Alineacion2String(p_Alineacion))
@@ -336,35 +342,6 @@ Dim MiembroDe   As String
             End If
         End If
 
-    End If
-
-End Sub
-
-Public Sub RemoveMemberName(ByRef Nombre As String)
-    Dim OldQ        As Integer
-    Dim Temps       As String
-    Dim i           As Integer
-    Dim EsMiembro   As Boolean
-
-    
-    OldQ = CInt(GetVar(MEMBERSFILE, "INIT", "NroMembers"))
-    i = 1
-    Nombre = UCase$(Nombre)
-    While i <= OldQ And UCase$(Trim$(GetVar(MEMBERSFILE, "Members", "Member" & i))) <> Nombre
-        i = i + 1
-    Wend
-    EsMiembro = i <= OldQ
-    
-    If EsMiembro Then
-        While i < OldQ
-            Temps = GetVar(MEMBERSFILE, "Members", "Member" & i + 1)
-            Call WriteVar(MEMBERSFILE, "Members", "Member" & i, Temps)
-            i = i + 1
-        Wend
-        
-        Call WriteVar(MEMBERSFILE, "Members", "Member" & OldQ, vbNullString)
-        'seteo la cantidad de miembros nueva
-        Call WriteVar(MEMBERSFILE, "INIT", "NroMembers", OldQ - 1)
     End If
 
 End Sub
@@ -879,17 +856,3 @@ Private Sub ReplaceInvalidChars(ByRef S As String)
     End If
 End Sub
 
-Public Sub SetGuildName(ByRef newGuildName As String)
-'***************************************************
-'Author: Lex!
-'Last Modification: 14/05/2012
-'Setea GuildName
-'***************************************************
-    p_GuildName = newGuildName
-    
-    RELACIONESFILE = GUILDPATH & p_GuildName & "-relaciones.rel"
-    MEMBERSFILE = GUILDPATH & p_GuildName & "-members.mem"
-    PROPUESTASFILE = GUILDPATH & p_GuildName & "-propositions.pro"
-    SOLICITUDESFILE = GUILDPATH & p_GuildName & "-solicitudes.sol"
-    VOTACIONESFILE = GUILDPATH & p_GuildName & "-votaciones.vot"
-End Sub

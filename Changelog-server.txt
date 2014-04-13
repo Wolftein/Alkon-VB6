@@ -606,5 +606,21 @@ ARGENTUM ONLINE - CHANGELOG DEL SERVER
  * 07/04/2011 : Arregladas ciertas cuestiones con los seguimientos. (Amraphen)
  * 08/04/2011 : Arreglada la distribución de probabilidades para la vida en el caso de promedio entero. (Amraphen)
  * 18/04/2011 : Saco el DoTileEvents del timer asqueroso de 40ms y pongo las llamadas en los lugares puntuales donde en verdad va. (Pato)
- * 27/04/2011 : Arreglo el comportamiento de los NPC's enlistadores. (Amraphen)
- * 03/07/2011 : Agrego y modifico logs de ítems. (Pato)
+ * 15/05/2011 : Agrego evento right click + show menu. (ZaMa)
+ * 16/05/2011 : Cambio la forma en que está hecha el packet resend y cómo se busca el UserIndex a partir del número de socket. (Pato)
+ * 24/05/2011 : Agregado movimiento de armas al atacar. (Amraphen)
+ * 03/06/2011 : Agregadas armaduras faccionarias de segunda jerarquía. (Amraphen)
+ * 08/06/2011 : Agrego nuevos triggers y cambio la forma en que se manejan los caminos oscuros. (Pato)
+ * 05/08/2011 : Agrego sistema de mensajes privados (sin testear). (Amraphen)
+ * 12/05/2011 : Agrego división de mensajes a consola (D'Artagnan)
+
+- 0.14.0
+
+
+ * 15/03/2012: Se pueden crear personajes y clanes con caracteres especiales (vocales con tilde, ñ, apostrofes), corregido por Lex.
+ * 24/03/2012: Correción a los colores de texto configurables para que no afecte a pjs administrativos (Lex)
+ * 24/03/2012: Correción de mensajes privados al intentar leer los de otro personaje y listado hasta la cantidad de mensajes en vez de mostrar vacíos (Lex)
+ * 31/03/2012: Dioses y Semi Dioses ven items y npcs en zona oscura (Lex)
+ * 31/03/2012: Correción en click derecho en mascotas (Lex)
+ * 31/03/2012: Permite usar click derecho estando muerto si el objetivo es un sacerdote (Lex)
+ * 16/02/2014: Corrección de bugs varios. (D'Artagnan)

@@ -1,5 +1,5 @@
 Attribute VB_Name = "Declaraciones"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -43,6 +43,10 @@ Public TrashCollector As Collection
 Public Const MAXSPAWNATTEMPS = 60
 Public Const INFINITE_LOOPS As Integer = -1
 Public Const FXSANGRE = 14
+
+''
+' The maximum number of private messages.
+Public Const MAX_PRIVATE_MESSAGES As Byte = 5
 
 ''
 ' The color of chats over head of dead characters.
@@ -89,6 +93,59 @@ Public Const iBarcaCaos = 551
 Public Const iGaleraCaos = 559
 Public Const iGaleonCaos = 555
 
+Public Enum eMenues
+    ieComerciante = 1
+    ieSacerdote
+    ieGobernador
+    ieMascota
+    ieMascotaQuieta
+    ieEntrenador
+    ieFogata
+    ieFogataDescansando
+    ieBanquero
+    ieEnlistadorFaccion
+    ieApostador
+    ieYunque
+    ieFragua
+    ieOtroUser
+    ieOtroUserCompartiendoNpc
+    ieNpcDomable
+    ieLenia
+    ieRamas
+End Enum
+
+Public Enum eMenuAction
+    ieCommerce = 1
+    iePriestHeal
+    ieHogar
+    iePetStand
+    iePetFollow
+    ieReleasePet
+    ieTrain
+    ieSummonLastNpc
+    ieRestToggle
+    ieBank
+    ieFactionEnlist
+    ieFactionReward
+    ieFactionWithdraw
+    ieFactionInfo
+    ieGamble
+    ieBlacksmith
+    ieMakeLingot
+    ieMeltDown
+    ieShareNpc
+    ieStopSharingNpc
+    ieTameNpc
+    ieMakeFireWood
+    ieLightFire
+End Enum
+
+Public Enum eMimeType
+    ieNone
+    ieTerrain
+    ieAquatic
+    ieBoth
+End Enum
 
 Public Enum iMinerales
     HierroCrudo = 192
@@ -222,6 +279,8 @@ Public Const TIEMPO_CARCEL_PIQUETE As Long = 10
 ' @param ZONASEGURA no se puede robar o pelear desde este trigger
 ' @param ANTIPIQUETE
 ' @param ZONAPELEA al pelear en este trigger no se caen las cosas y no cambia el estado de ciuda o crimi
+' @param ZONAOSCURA lo que haya en este trigger no será visible
+' @param CASA todo lo que tenga este trigger forma parte de una casa
 '
 Public Enum eTrigger
     NADA = 0
@@ -231,6 +290,8 @@ Public Enum eTrigger
     ZONASEGURA = 4
     ANTIPIQUETE = 5
     ZONAPELEA = 6
+    zonaOscura = 7
+    CASA = 8
 End Enum
 
 ''
@@ -247,21 +308,13 @@ Public Enum eTrigger6
     TRIGGER6_AUSENTE = 3
 End Enum
 
-'TODO : Reemplazar por un enum
-Public Const Bosque As String = "BOSQUE"
-Public Const Nieve As String = "NIEVE"
-Public Const Desierto As String = "DESIERTO"
-Public Const Ciudad As String = "CIUDAD"
-Public Const Campo As String = "CAMPO"
-Public Const Dungeon As String = "DUNGEON"
-
-Public Enum eTerrain
+Public Enum eTerrainZone
     terrain_bosque = 0
     terrain_nieve = 1
     terrain_desierto = 2
-    terrain_ciudad = 3
-    terrain_campo = 4
-    terrain_dungeon = 5
+    zone_ciudad = 3
+    zone_campo = 4
+    zone_dungeon = 5
 End Enum
 
 Public Enum eRestrict
@@ -319,6 +372,8 @@ Public Const Guardias As Integer = 6
 Public Const MAX_ORO_EDIT As Long = 5000000
 Public Const MAX_VIDA_EDIT As Long = 30000
 
+Public Const MAX_PP_EDIT As Long = 100000
+Public Const MIN_PP_EDIT As Long = -100000
 
 Public Const STANDARD_BOUNTY_HUNTER_MESSAGE As String = "Se te ha otorgado un premio por ayudar al proyecto reportando bugs, el mismo está disponible en tu bóveda."
 Public Const TAG_USER_INVISIBLE As String = "[INVISIBLE]"
@@ -326,7 +381,7 @@ Public Const TAG_CONSULT_MODE As String = "[CONSULTA]"
 
 Public Const MAXREP As Long = 6000000
 Public Const MAXORO As Long = 90000000
-Public Const MAXEXP As Long = 99999999
+Public Const MAXEXP As Long = 999999999
 
 Public Const MAXUSERMATADOS As Long = 65000
 
@@ -364,6 +419,11 @@ Public Const ObjArboles As Integer = 4
 Public Const RED_PESCA As Integer = 543
 Public Const CAÑA_PESCA As Integer = 138
 
+Public Const NUM_FLECHA As Integer = 480
+Public Const NUM_FLECHA_UNO As Integer = 551
+Public Const NUM_FLECHA_DOS As Integer = 552
+Public Const NUM_FLECHA_TRES As Integer = 553
+
 Public Enum eNPCType
     Comun = 0
     Revividor = 1
@@ -378,8 +438,6 @@ Public Enum eNPCType
     Pretoriano = 10
     Gobernador = 11
 End Enum
-
-Public Const MIN_APUÑALAR As Byte = 10
 
 '********** CONSTANTANTES ***********
 
@@ -408,6 +466,8 @@ Public Const MAXSKILLPOINTS As Byte = 100
 ' Cantidad de Ciudades
 Public Const NUMCIUDADES As Byte = 6
 
+'Número de pjs por cuenta.
+Public Const MAX_ACCOUNT_CHARS As Byte = 8
 
 ''
 'Direccion
@@ -555,6 +615,10 @@ Public Const MAX_INVENTORY_SLOTS As Byte = 30
 Public Const MAX_NORMAL_INVENTORY_SLOTS As Byte = 20
 
 ''
+' Cantidad de "slots" en el inventario de quest
+Public Const MAX_QUEST_INVENTORY_SLOTS As Byte = 20
+
+''
 ' Constante para indicar que se esta usando ORO
 Public Const FLAGORO As Integer = MAX_INVENTORY_SLOTS + 1
 
@@ -593,6 +657,8 @@ Public Enum eOBJType
     otArbolElfico = 36
     otMochilas = 37
     otYacimientoPez = 38
+    otTrigger = 39
+    otSurpriseBox = 40
     otCualquiera = 1000
 End Enum
 
@@ -665,7 +731,7 @@ Public Type tHechizo
     
     WAV As Integer
     FXgrh As Integer
-    loops As Byte
+    Loops As Byte
     
     SubeHP As Byte
     MinHp As Integer
@@ -764,6 +830,8 @@ Public Type Inventario
     BarcoSlot As Byte
     MochilaEqpObjIndex As Integer
     MochilaEqpSlot As Byte
+    FactionArmourEqpObjIndex As Integer
+    FactionArmourEqpSlot As Byte
     NroItems As Integer
 End Type
 
@@ -801,9 +869,54 @@ Public Type Char
     CascoAnim As Integer
     
     FX As Integer
-    loops As Integer
+    Loops As Integer
     
     heading As eHeading
+End Type
+
+Private Type tTriggerSpell
+    index As Integer    ' Spell Index
+    
+    WAV As Integer      ' Overrides spell-wav
+    FXgrh As Integer    ' Overrides spell-fx
+    Loops As Byte       ' Overrides spell-Loops
+    interval As Long    ' Overrides spell-interval
+    MinHit As Integer   ' Overrides spell-MinHit
+    MaxHit As Integer   ' Overrides spell-MaxHit
+    
+    InvokeNpcIndex As Integer ' Invokes npc
+End Type
+
+' Trigger Data
+Private Type tTriggerData
+    Visible As Byte ' Users can see it or not
+    Dissapears As Byte ' Dissapears when stepping on it?
+    Animation As Integer ' Has own animation (-1 no animation)
+    CanDetect As Byte ' Can be detected on click?
+    CanDisarm As Byte ' Can be Disarm?
+    CanTake As Byte ' Can be taken in order to use it again.
+    
+    AffectNpc As Byte
+    AffectUser As Byte
+    
+    ActivationMessage As String
+    
+    NumSpells As Byte
+    Spells() As tTriggerSpell
+End Type
+
+Public Const PROB_MULTIPLIER As Long = 10000000
+Public Const MAX_DIGIT_SB_RND As Long = 100 * PROB_MULTIPLIER
+
+Public Type tSurpriseObj 'No uso el del drop complejo de npc porque aca tmb llevan probabilidad
+    ObjIndex As Integer
+    Amount As Long
+    prob As Long
+End Type
+    
+Public Type tSurpriseDrops
+    NroItems As Long
+    Drop() As tSurpriseObj
 End Type
 
 'Tipos de objetos
@@ -850,8 +963,8 @@ Public Type ObjData
     MinSkill As Integer
     LingoteIndex As Integer
     
-    MinHIT As Integer 'Minimo golpe
-    MaxHIT As Integer 'Maximo golpe
+    MinHit As Integer 'Minimo golpe
+    MaxHit As Integer 'Maximo golpe
     
     MinHam As Integer
     MinSed As Integer
@@ -934,17 +1047,81 @@ Public Type ObjData
     ImpideInmobilizar As Byte
     ImpideAturdir As Byte
     ImpideCegar As Byte
-    
+
     Log As Byte 'es un objeto que queremos loguear? Pablo (ToxicWaste) 07/09/07
     NoLog As Byte 'es un objeto que esta prohibido loguear?
     
     Upgrade As Integer
+    
+    MenuIndex As Byte
+    ItemQuest As Byte
+    
+    Trigger As tTriggerData ' Trigger info
+    
+    SurpriseDrops As tSurpriseDrops
 End Type
 
 Public Type Obj
     ObjIndex As Integer
     Amount As Integer
 End Type
+
+'''''''
+' QUEST
+'''''''
+Public Type tQuestNpc
+    NpcIndex As Integer
+    Amount As Integer
+    DropQuestObjIndex As Integer
+    DropProbability As Byte
+End Type
+
+Public Type tFrags
+    NumCitizens As Integer
+    NumPks As Integer
+    NumArmies As Integer
+    NumChaos As Integer
+End Type
+
+Public Type tUserQuest
+    NPCsKilled(1 To MAX_QUEST_NPC_KILLS) As Integer
+    Frags As tFrags
+    
+    QuestIndex As Integer
+    CurrentStage As Byte
+    
+    QuestTime As Long
+    StageTime As Long
+    
+    StageTimeLimit As Long
+    QuestTimeLimit As Long
+    
+    AceptedQuestTime As Date
+End Type
+
+Public Type tQuestStats
+    Quests(1 To MAX_USER_QUESTS) As tUserQuest
+    NumInvItems As Integer
+    QuestInvent(1 To MAX_QUEST_INVENTORY_SLOTS) As Obj
+    NumQuestsDone As Integer
+    QuestsDone() As Integer
+End Type
+
+Public Type tQuestSkills
+    Skill As Byte
+    Amount As Byte
+End Type
+
+Public Enum eQuestUpdateInfo
+    ieNpCs
+    ieCitizens
+    iePks
+    ieArmies
+    ieChaos
+    ieQuestTime
+    ieStageTime
+End Enum
+
 
 '[Pablo ToxicWaste]
 Public Type ModClase
@@ -1036,6 +1213,72 @@ End Type
 '*********************************************************
 '*********************************************************
 
+Public Type tQuestRewards
+    RewardGLD As Long
+    RewardEXP As Long
+    
+    RewardSkills As Byte
+    RewardSkill() As tQuestSkills
+    
+    RewardOBJs As Byte
+    RewardOBJ() As Obj
+End Type
+
+Public Type tQuest
+
+    Nombre As String
+    desc As String
+    
+    ' Requisitos
+    RequiredLevelMin As Byte
+    RequiredLevelMax As Byte
+    RequiredStatus As Byte
+    RequiredQuest As Integer
+    RequiredRace As Byte
+    RequiredClass As Byte
+    RequiredGender As Byte
+    RequiredFaction As Byte
+
+    ' Limitaciones
+    ForbiddenQuest As Byte
+    ForbiddenRace As Byte
+    ForbiddenClass As Byte
+
+    Time As Long
+
+    Repeatable As Byte
+    
+    ' Etapas
+    NumStages As Integer
+    Stages() As Integer
+    
+    ' Recompensas
+    Rewards As tQuestRewards
+End Type
+
+Public Type tStage
+
+    desc As String
+    ' Final npc (End of stage; if = 0 => automatic reward)
+    NPCDest As Integer
+    TimeLimit As Long
+    
+    ' Requirements / objectives
+    RequiredOBJs As Byte
+    RequiredOBJ() As Obj
+    
+    RequiredNpcs As Byte
+    RequiredNPC() As tQuestNpc
+    
+    RequiredPk As Byte
+    RequiredCitizens As Byte
+    RequiredArmys As Byte
+    RequiredChaos As Byte
+
+    ' Rewards
+    Rewards As tQuestRewards
+End Type
+
 Public Type tReputacion 'Fama del usuario
     NobleRep As Long
     BurguesRep As Long
@@ -1058,8 +1301,8 @@ Public Type UserStats
     MinSta As Integer
     MaxMAN As Integer
     MinMAN As Integer
-    MaxHIT As Integer
-    MinHIT As Integer
+    MaxHit As Integer
+    MinHit As Integer
     
     MaxHam As Integer
     MinHam As Integer
@@ -1077,20 +1320,21 @@ Public Type UserStats
     UserHechizos(1 To MAXUSERHECHIZOS) As Integer
     UsuariosMatados As Long
     CriminalesMatados As Long
-    NPCsMuertos As Integer
+    NPCsMuertos As Long
     
     SkillPts As Integer
     
     ExpSkills(1 To NUMSKILLS) As Long
     EluSkills(1 To NUMSKILLS) As Long
     
+    PlayerPoints As Long
 End Type
 
 'Flags
 Public Type UserFlags
     Muerto As Byte '¿Esta muerto?
     Escondido As Byte '¿Esta escondido?
-    Comerciando As Boolean '¿Esta comerciando?
+    Comerciando As Integer   ' 4 Ops. 1) MAXNPCS +1 = Bank, 1) > 0 trading with npc, 3) < 0 trading with user, 4) = 0 no trading.
     UserLogged As Boolean '¿Esta online?
     Meditando As Boolean
     Descuento As String
@@ -1187,6 +1431,7 @@ Public Type UserFlags
     Silenciado As Byte
     
     Mimetizado As Byte
+    MimetizadoType As Byte
     
     CentinelaIndex As Byte ' Indice del centinela que lo revisa
     CentinelaOK As Boolean
@@ -1194,13 +1439,13 @@ Public Type UserFlags
     lastMap As Integer
     Traveling As Byte 'Travelin Band ¿?
     
+    CountQuestTime As Boolean
     ParalizedBy As String
     ParalizedByIndex As Integer
     ParalizedByNpcIndex As Integer
+    LastNpcInvocked As Byte
     
-    #If SeguridadAlkon Then
-    SecurityFlags As tSecurityFlags
-    #End If
+    TournamentState As Byte
 End Type
 
 Public Type UserCounters
@@ -1245,6 +1490,7 @@ Public Type UserCounters
     TimerPuedeSerAtacado As Long
     TimerPerteneceNpc As Long
     TimerEstadoAtacable As Long
+    TimerHide As Long
     
     Trabajando As Long  ' Para el centinela
     Ocultando As Long   ' Unico trabajo no revisado por el centinela
@@ -1253,9 +1499,6 @@ Public Type UserCounters
     
     goHome As Long
     AsignedSkills As Byte
-    #If SeguridadAlkon Then
-    SecurityCounters As tSecurityCounters
-    #End If
 End Type
 
 'Cosas faccionarias.
@@ -1282,15 +1525,30 @@ Public Type tCrafting
     PorCiclo As Integer
 End Type
 
+Public Type tUserMensaje
+    Contenido As String
+    Nuevo As Boolean
+End Type
+
+Private Type tTrainningData
+    startTick As Long
+    trainningTime As Long
+End Type
+
 'Tipo de los Usuarios
 Public Type User
     Name As String
+    secName As String
     ID As Long
+    
+    ' Account Info
+    AccountID As Long
+    AccountName As String   'Nombre de la cuenta
+    AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String ' Lista de UserNames de la cuenta
     
     showName As Boolean 'Permite que los GMs oculten su nick con el comando /SHOWNAME
     
     Char As Char 'Define la apariencia
-    CharMimetizado As Char
     OrigChar As Char
     
     desc As String ' Descripcion
@@ -1299,7 +1557,7 @@ Public Type User
     clase As eClass
     raza As eRaza
     Genero As eGenero
-    email As String
+    Email As String
     Hogar As eCiudad
         
     Invent As Inventario
@@ -1319,6 +1577,7 @@ Public Type User
     
     MascotasIndex(1 To MAXMASCOTAS) As Integer
     MascotasType(1 To MAXMASCOTAS) As Integer
+    MascotasLife(1 To MAXMASCOTAS) As Integer
     NroMascotas As Integer
     
     Stats As UserStats
@@ -1340,10 +1599,13 @@ Public Type User
     ip As String
     
     ComUsu As tCOmercioUsuario
+    Challenge As t_challenge
     
+    GuildRange As Byte
     GuildIndex As Integer   'puntero al array global de guilds
     FundandoGuildAlineacion As ALINEACION_GUILD     'esto esta aca hasta que se parchee el cliente y se pongan cadenas de datos distintas para cada alineacion
     EscucheClan As Integer
+    AspiranteA As Integer
     
     PartyIndex As Integer   'index a la party q es miembro
     PartySolicitud As Integer   'index a la party q solicito
@@ -1356,7 +1618,15 @@ Public Type User
     outgoingData As clsByteQueue
     incomingData As clsByteQueue
     
+    ' Quest
+    QuestStats As tQuestStats
+    
     CurrentInventorySlots As Byte
+    
+    trainningData As tTrainningData
+    
+    Mensajes(1 To MAX_PRIVATE_MESSAGES) As tUserMensaje
+    UltimoMensaje As Byte
 End Type
 
 
@@ -1374,8 +1644,8 @@ Public Type NPCStats
     Alineacion As Integer
     MaxHp As Long
     MinHp As Long
-    MaxHIT As Integer
-    MinHIT As Integer
+    MaxHit As Integer
+    MinHit As Integer
     def As Integer
     defM As Integer
 End Type
@@ -1450,6 +1720,15 @@ Public Type tDrops
     Amount As Long
 End Type
 
+
+Public Type Char_Acc_Data
+    Nick_Name        As String
+    Character        As Char
+    Nivel            As Byte
+    Pos_Map          As String
+    Muerto           As Boolean
+End Type
+
 Public Const MAX_NPC_DROPS As Byte = 5
 
 Public Type npc
@@ -1479,11 +1758,20 @@ Public Type npc
     PoderAtaque As Long
     PoderEvasion As Long
 
+    ' Quest
+    NumQuests As Integer
+    Quest() As Integer
+    
     Owner As Integer
 
     GiveEXP As Long
+    GiveEXPTierra As Long
+    
     GiveGLD As Long
     Drop(1 To MAX_NPC_DROPS) As tDrops
+    
+    'Flecha en NPC
+    TengoFlechas(1 To 4) As Integer
     
     Stats As NPCStats
     flags As NPCFlags
@@ -1512,8 +1800,12 @@ Public Type npc
     'Hogar
     Ciudad As Byte
     
+    MenuIndex As Byte
+    
     'Para diferenciar entre clanes
     ClanIndex As Integer
+    
+    Exists As Boolean
 End Type
 
 '**********************************************************
@@ -1529,7 +1821,7 @@ Public Type MapBlock
     NpcIndex As Integer
     ObjInfo As Obj
     TileExit As WorldPos
-    trigger As eTrigger
+    Trigger As eTrigger
 End Type
 
 'Info del mapa
@@ -1553,8 +1845,10 @@ Type MapInfo
     
     RoboNpcsPermitido As Byte
     
-    Terreno As String
-    Zona As String
+    MapaTierra As Byte
+    
+    Terreno As Byte
+    Zona As Byte
     Restringir As Byte
     BackUp As Byte
 End Type
@@ -1607,10 +1901,11 @@ Public LastUser As Integer
 Public LastChar As Integer
 Public NumChars As Integer
 Public LastNPC As Integer
-Public NumNPCs As Integer
+Public NumNpcs As Integer
 Public NumFX As Integer
 Public NumMaps As Integer
 Public NumObjDatas As Integer
+Public NumNpcsDat As Integer
 Public NumeroHechizos As Integer
 Public AllowMultiLogins As Byte
 Public IdleLimit As Integer
@@ -1625,6 +1920,7 @@ Public NumRecords As Integer
 Public HappyHour As Single
 Public HappyHourActivated As Boolean
 Public HappyHourDays(1 To 7) As Single
+Public lNumHappyDays As Long
 
 ''
 'Esta activada la verificacion MD5 ?
@@ -1643,6 +1939,7 @@ Public MapInfo() As MapInfo
 Public Hechizos() As tHechizo
 Public CharList(1 To MAXCHARS) As Integer
 Public ObjData() As ObjData
+Public NpcData() As npc
 Public FX() As FXdata
 Public SpawnList() As tCriaturasEntrenador
 Public LevelSkill(1 To 50) As LevelSkill
@@ -1656,11 +1953,15 @@ Public Parties(1 To MAX_PARTIES) As clsParty
 Public ModClase(1 To NUMCLASES) As ModClase
 Public ModRaza(1 To NUMRAZAS) As ModRaza
 Public ModVida(1 To NUMCLASES) As Double
+Public TablaExperiencia(1 To 50) As Long
 Public DistribucionEnteraVida(1 To 5) As Integer
 Public DistribucionSemienteraVida(1 To 4) As Integer
 Public Ciudades(1 To NUMCIUDADES) As WorldPos
+Public ListaCiudades(1 To NUMCIUDADES) As String
 Public distanceToCities() As HomeDistance
 Public Records() As tRecord
+Public QuestList() As tQuest
+Public StagesList() As tStage
 '*********************************************************
 
 Type HomeDistance
@@ -1870,11 +2171,19 @@ Public Enum eGMCommands
     RecordAddObs
     RecordListRequest
     RecordDetailsRequest
+    PMSend
+    PMDeleteUser
+    PMListUser
+    RequestTournamentCompetitors
+    Descalificar            '/DESCALIFICAR
+    Pelea                   '/PELEA Nick@Nick
+    CerrarTorneo            '/CERRARTORNEO
+    IniciarTorneo           '/HTORNEO
+    TorunamentEdit
+    RequestTournamentConfig
     AlterGuildName
     HigherAdminsMessage
 End Enum
-
-Public Const MATRIX_INITIAL_MAP As Integer = 1
 
 Public Const GOHOME_PENALTY As Integer = 5
 Public Const GM_MAP As Integer = 49
@@ -1938,6 +2247,19 @@ Public Const MIN_AMOUNT_LOG As Integer = 1000
 Public Const MIN_VALUE_LOG As Long = 50000
 Public Const MIN_GOLD_AMOUNT_LOG As Long = 10000
 
-'TODO:Esto hay que volarlo, es temporal!
-Public GUILDPATH                   As String
-Public GUILDINFOFILE               As String
+'Modificador de defensa para armaduras de segunda jerarquía.
+Public Const MOD_DEF_SEG_JERARQUIA As Single = 1.25
+
+Public AnimHogar(1 To 4) As Integer
+Public AnimHogarNavegando(1 To 4) As Integer
+
+'Caracteres
+Public Const CAR_COMUNES = "aaaaAAAAeeeeEEEEiiiiIIIIooooOOOOuuuuUUUUnN            "
+Public Const CAR_ESPECIALES = "áàäâÁÀÄÂéèëêÉÈËÊíìïîÍÌÏÎóòöôÓÒÖÔúùüûÚÙÜÛñÑ.,:;()¡!¿?-_"
+Public Const CAR_ESPECIALES_CLANES = ".;,'"
+Public Const CAR_COMUNES_CLANES = "    "
+
+
+''
+' Constante para indicar que estamos bovedeando
+Public Const TRADING_BANK As Integer = MAXNPCS + 1

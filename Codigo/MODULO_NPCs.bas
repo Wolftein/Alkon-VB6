@@ -1,5 +1,5 @@
 Attribute VB_Name = "NPCs"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -57,6 +57,7 @@ Sub QuitarMascota(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
       If UserList(UserIndex).MascotasIndex(i) = NpcIndex Then
          UserList(UserIndex).MascotasIndex(i) = 0
          UserList(UserIndex).MascotasType(i) = 0
+         UserList(UserIndex).MascotasLife(i) = 0
          
          UserList(UserIndex).NroMascotas = UserList(UserIndex).NroMascotas - 1
          Exit For
@@ -90,7 +91,6 @@ On Error GoTo ErrHandler
     Dim MiNPC As npc
     MiNPC = Npclist(NpcIndex)
     Dim EraCriminal As Boolean
-    Dim PretorianoIndex As Integer
    
    ' Es pretoriano?
     If MiNPC.NPCtype = eNPCType.Pretoriano Then
@@ -127,16 +127,14 @@ On Error GoTo ErrHandler
                     Call mdParty.ObtenerExito(UserIndex, MiNPC.flags.ExpCount, MiNPC.Pos.Map, MiNPC.Pos.X, MiNPC.Pos.Y)
                 Else
                     .Stats.Exp = .Stats.Exp + MiNPC.flags.ExpCount
-                    If .Stats.Exp > MAXEXP Then _
-                        .Stats.Exp = MAXEXP
-                    Call WriteConsoleMsg(UserIndex, "Has ganado " & MiNPC.flags.ExpCount & " puntos de experiencia.", FontTypeNames.FONTTYPE_FIGHT)
+                    Call WriteConsoleMsg(UserIndex, "Has ganado " & MiNPC.flags.ExpCount & " puntos de experiencia.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 End If
                 MiNPC.flags.ExpCount = 0
             End If
             
             '[/KEVIN]
-            Call WriteConsoleMsg(UserIndex, "¡Has matado a la criatura!", FontTypeNames.FONTTYPE_FIGHT)
-            If .Stats.NPCsMuertos < 32000 Then _
+            Call WriteConsoleMsg(UserIndex, "¡Has matado a la criatura!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            If .Stats.NPCsMuertos < 9999999 Then _
                 .Stats.NPCsMuertos = .Stats.NPCsMuertos + 1
             
             EraCriminal = criminal(UserIndex)
@@ -191,7 +189,7 @@ On Error GoTo ErrHandler
                     If esCaos(UserIndex) Then Call ExpulsarFaccionCaos(UserIndex)
                 End If
                 
-                Call RefreshCharStatus(UserIndex)
+                Call RefreshCharStatus(UserIndex, True)
             End If
                         
             Call CheckUserLevel(UserIndex)
@@ -208,12 +206,66 @@ On Error GoTo ErrHandler
         Call NPC_TIRAR_ITEMS(MiNPC, MiNPC.NPCtype = eNPCType.Pretoriano)
         'ReSpawn o no
         Call ReSpawnNpc(MiNPC)
+        
+        Dim QuestCounter As Long
+        Dim Counter As Long
+        Dim QuestIndex As Integer
+        Dim StageIndex As Integer
+        Dim RequiredNpcs As Integer
+        
+        For QuestCounter = 1 To MAX_USER_QUESTS
+            With UserList(UserIndex).QuestStats.Quests(QuestCounter)
+                
+                QuestIndex = .QuestIndex
+                If QuestIndex <> 0 Then
+                    
+                    StageIndex = QuestList(QuestIndex).Stages(.CurrentStage)
+                    RequiredNpcs = StagesList(StageIndex).RequiredNpcs
+                    
+                    If RequiredNpcs <> 0 Then
+                        For Counter = 1 To RequiredNpcs
+                            ' Same npc?
+                            If StagesList(StageIndex).RequiredNPC(Counter).NpcIndex = MiNPC.Numero Then
+                                ' Need to kill?
+                                If StagesList(StageIndex).RequiredNPC(Counter).Amount <> 0 Then
+                                    ' Any remaining?
+                                    If StagesList(StageIndex).RequiredNPC(Counter).Amount > .NPCsKilled(Counter) Then
+                                        ' Increment
+                                        .NPCsKilled(Counter) = .NPCsKilled(Counter) + 1
+                                        
+                                        ' Update client
+                                        Call WriteUpdateStageSlotProgress(UserIndex, CByte(QuestCounter), _
+                                            ieNpCs, .NPCsKilled(Counter), CByte(Counter))
+                                    End If
+                                    
+                                ' Need to loot
+                                Else
+                                    Dim QuestObjIndex As Integer
+                                    QuestObjIndex = StagesList(StageIndex).RequiredNPC(Counter).DropQuestObjIndex
+                                    ' Drops something?
+                                    If QuestObjIndex <> 0 Then
+                                        
+                                        Dim iProb As Integer
+                                        iProb = RandomNumber(1, 100)
+                                        
+                                        If iProb <= StagesList(StageIndex).RequiredNPC(Counter).DropProbability Then
+                                            Call PutIntoQuestInv(UserIndex, QuestObjIndex, 1)
+                                            Call WriteConsoleMsg(UserIndex, "Has obtenido 1 " & ObjData(QuestObjIndex).Name & ".", FontTypeNames.FONTTYPE_INFO)
+                                        End If
+                                    End If
+                                End If
+                            End If
+                        Next Counter
+                    End If
+                End If
+            End With
+        Next QuestCounter
     End If
     
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en MuereNpc - Error: " & Err.Number & " - Desc: " & Err.description)
+    Call LogError("Error en MuereNpc - Error: " & Err.Number & " - Desc: " & Err.Description)
 End Sub
 
 Private Sub ResetNpcFlags(ByVal NpcIndex As Integer)
@@ -280,7 +332,7 @@ Private Sub ResetNpcCharInfo(ByVal NpcIndex As Integer)
         .FX = 0
         .Head = 0
         .heading = 0
-        .loops = 0
+        .Loops = 0
         .ShieldAnim = 0
         .WeaponAnim = 0
     End With
@@ -339,9 +391,18 @@ Private Sub ResetNpcMainInfo(ByVal NpcIndex As Integer)
         .Hostile = 0
         .InvReSpawn = 0
         
+        Dim i As Long
+       
+        For i = 1 To 4
+            .TengoFlechas(i) = 0
+        Next i
+        
         If .MaestroUser > 0 Then Call QuitarMascota(.MaestroUser, NpcIndex)
         If .MaestroNpc > 0 Then Call QuitarMascotaNpc(.MaestroNpc)
         If .Owner > 0 Then Call PerdioNpc(.Owner)
+        
+        If .NumQuests <> 0 Then Erase .Quest
+        .NumQuests = 0
         
         .MaestroUser = 0
         .MaestroNpc = 0
@@ -366,6 +427,8 @@ Private Sub ResetNpcMainInfo(ByVal NpcIndex As Integer)
         .TipoItems = 0
         .Veneno = 0
         .desc = vbNullString
+        
+        .MenuIndex = 0
         
         .ClanIndex = 0
         
@@ -412,8 +475,8 @@ On Error GoTo ErrHandler
     End If
         
       
-    If NumNPCs <> 0 Then
-        NumNPCs = NumNPCs - 1
+    If NumNpcs <> 0 Then
+        NumNpcs = NumNpcs - 1
     End If
 Exit Sub
 
@@ -446,6 +509,7 @@ On Error GoTo ErrHandler
         .NroMascotas = .NroMascotas - 1
         .MascotasIndex(PetIndex) = 0
         .MascotasType(PetIndex) = 0
+        .MascotasLife(PetIndex) = 0
         
         ' Elimino la mascota
         Call QuitarNPC(NpcIndex)
@@ -454,7 +518,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error en QuitarPet. Error: " & Err.Number & " Desc: " & Err.description & " NpcIndex: " & NpcIndex & " UserIndex: " & UserIndex & " PetIndex: " & PetIndex)
+    Call LogError("Error en QuitarPet. Error: " & Err.Number & " Desc: " & Err.Description & " NpcIndex: " & NpcIndex & " UserIndex: " & UserIndex & " PetIndex: " & PetIndex)
 End Sub
 
 Private Function TestSpawnTrigger(Pos As WorldPos, Optional PuedeAgua As Boolean = False) As Boolean
@@ -466,9 +530,9 @@ Private Function TestSpawnTrigger(Pos As WorldPos, Optional PuedeAgua As Boolean
     
     If LegalPos(Pos.Map, Pos.X, Pos.Y, PuedeAgua) Then
         TestSpawnTrigger = _
-        MapData(Pos.Map, Pos.X, Pos.Y).trigger <> 3 And _
-        MapData(Pos.Map, Pos.X, Pos.Y).trigger <> 2 And _
-        MapData(Pos.Map, Pos.X, Pos.Y).trigger <> 1
+        MapData(Pos.Map, Pos.X, Pos.Y).Trigger <> 3 And _
+        MapData(Pos.Map, Pos.X, Pos.Y).Trigger <> 2 And _
+        MapData(Pos.Map, Pos.X, Pos.Y).Trigger <> 1
     End If
     
 End Function
@@ -483,21 +547,21 @@ Public Function CrearNPC(NroNPC As Integer, mapa As Integer, OrigPos As WorldPos
 
 'Crea un NPC del tipo NRONPC
 
-Dim Pos As WorldPos
-Dim newpos As WorldPos
-Dim altpos As WorldPos
-Dim nIndex As Integer
-Dim PosicionValida As Boolean
-Dim Iteraciones As Long
-Dim PuedeAgua As Boolean
-Dim PuedeTierra As Boolean
+    Dim Pos As WorldPos
+    Dim newpos As WorldPos
+    Dim altpos As WorldPos
+    Dim nIndex As Integer
+    Dim PosicionValida As Boolean
+    Dim Iteraciones As Long
+    Dim PuedeAgua As Boolean
+    Dim PuedeTierra As Boolean
+    
+    
+    Dim Map As Integer
+    Dim X As Integer
+    Dim Y As Integer
 
-
-Dim Map As Integer
-Dim X As Integer
-Dim Y As Integer
-
-    nIndex = OpenNPC(NroNPC) 'Conseguimos un indice
+    nIndex = OpenNPC(NroNPC, True, mapa) 'Conseguimos un indice
     
     If nIndex > MAXNPCS Then Exit Function
     
@@ -684,6 +748,8 @@ On Error GoTo errh
 
     Dim nPos As WorldPos
     Dim UserIndex As Integer
+    Dim isZonaOscura As Boolean
+    Dim isZonaOscuraNewPos As Boolean
     
     With Npclist(NpcIndex)
         nPos = .Pos
@@ -694,6 +760,9 @@ On Error GoTo errh
             
             If .flags.AguaValida = 0 And HayAgua(.Pos.Map, nPos.X, nPos.Y) Then Exit Function
             If .flags.TierraInvalida = 1 And Not HayAgua(.Pos.Map, nPos.X, nPos.Y) Then Exit Function
+            
+            isZonaOscura = (MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.zonaOscura)
+            isZonaOscuraNewPos = (MapData(nPos.Map, nPos.X, nPos.Y).Trigger = eTrigger.zonaOscura)
             
             UserIndex = MapData(.Pos.Map, nPos.X, nPos.Y).UserIndex
             ' Si hay un usuario a donde se mueve el npc, entonces esta muerto
@@ -711,9 +780,29 @@ On Error GoTo errh
                     .Pos.Y = Npclist(NpcIndex).Pos.Y
                     MapData(.Pos.Map, .Pos.X, .Pos.Y).UserIndex = UserIndex
                         
-                    ' Avisamos a los usuarios del area, y al propio usuario lo forzamos a moverse
-                    Call SendData(SendTarget.ToPCAreaButIndex, UserIndex, PrepareMessageCharacterMove(UserList(UserIndex).Char.CharIndex, .Pos.X, .Pos.Y))
-                    Call WriteForceCharMove(UserIndex, InvertHeading(nHeading))
+                    ' Si es un admin invisible, no se avisa a los demas clientes
+                    If Not (.flags.AdminInvisible = 1) Then
+                        Call SendData(SendTarget.ToPCAreaButIndex, UserIndex, PrepareMessageCharacterMove(.Char.CharIndex, .Pos.X, .Pos.Y))
+                    
+                        'Los valores de visible o invisible están invertidos porque estos flags son del NpcIndex, por lo tanto si el npc entra, el casper sale y viceversa :P
+                        If isZonaOscura Then
+                            If Not isZonaOscuraNewPos Then
+                                Call SendData(SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
+                            End If
+                        Else
+                            If isZonaOscuraNewPos Then
+                                Call SendData(SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
+                            End If
+                        End If
+                    End If
+                    
+                    nHeading = InvertHeading(nHeading)
+                    
+                    'Forzamos al usuario a moverse
+                    Call WriteForceCharMove(UserIndex, nHeading)
+                    
+                    'Actualizamos las áreas de ser necesario
+                    Call ModAreas.CheckUpdateNeededUser(UserIndex, nHeading)
                 End With
             End If
             
@@ -724,8 +813,26 @@ On Error GoTo errh
             .Pos = nPos
             .Char.heading = nHeading
             MapData(.Pos.Map, nPos.X, nPos.Y).NpcIndex = NpcIndex
+            
+            If isZonaOscura Then
+                If Not isZonaOscuraNewPos Then
+                    If (.flags.invisible = 0) Then
+                        Call SendData(SendTarget.ToNPCAreaButCounselors, NpcIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
+                    End If
+                End If
+            Else
+                If isZonaOscuraNewPos Then
+                    If (.flags.invisible = 0) Then
+                        Call SendData(SendTarget.ToNPCAreaButCounselors, NpcIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
+                    End If
+                End If
+            End If
+            
             Call CheckUpdateNeededNpc(NpcIndex, nHeading)
-        
+            
+            ' Step into trap?
+            Call CheckTriggerActivation(0, NpcIndex, .Pos.Map, .Pos.X, .Pos.Y, False)
+            
             ' Npc has moved
             MoveNPCChar = True
         
@@ -740,7 +847,7 @@ On Error GoTo errh
     Exit Function
 
 errh:
-    LogError ("Error en move npc " & NpcIndex & ". Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en move npc " & NpcIndex & ". Error: " & Err.Number & " - " & Err.Description)
 End Function
 
 Function NextOpenNPC() As Integer
@@ -805,7 +912,7 @@ Dim Map As Integer
 Dim X As Integer
 Dim Y As Integer
 
-nIndex = OpenNPC(NpcIndex, Respawn)    'Conseguimos un indice
+nIndex = OpenNPC(NpcIndex, Respawn, Pos.Map)      'Conseguimos un indice
 
 If nIndex > MAXNPCS Then
     SpawnNpc = 0
@@ -870,61 +977,23 @@ Sub ReSpawnNpc(MiNPC As npc)
 
 End Sub
 
-Private Sub NPCTirarOro(ByRef MiNPC As npc)
+Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, ByVal Map As Integer) As Integer
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-'SI EL NPC TIENE ORO LO TIRAMOS
-    If MiNPC.GiveGLD > 0 Then
-        Dim MiObj As Obj
-        Dim MiAux As Long
-        MiAux = MiNPC.GiveGLD
-        Do While MiAux > MAX_INVENTORY_OBJS
-            MiObj.Amount = MAX_INVENTORY_OBJS
-            MiObj.ObjIndex = iORO
-            Call TirarItemAlPiso(MiNPC.Pos, MiObj)
-            MiAux = MiAux - MAX_INVENTORY_OBJS
-        Loop
-        If MiAux > 0 Then
-            MiObj.Amount = MiAux
-            MiObj.ObjIndex = iORO
-            Call TirarItemAlPiso(MiNPC.Pos, MiObj)
-        End If
-    End If
-End Sub
-
-Public Function OpenNPC(ByVal NpcNumber As Integer, Optional ByVal Respawn = True) As Integer
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-'###################################################
-'#               ATENCION PELIGRO                  #
-'###################################################
-'
-'    ¡¡¡¡ NO USAR GetVar PARA LEER LOS NPCS !!!!
-'
-'El que ose desafiar esta LEY, se las tendrá que ver
-'conmigo. Para leer los NPCS se deberá usar la
-'nueva clase clsIniManager.
-'
-'Alejo
-'
-'###################################################
     Dim NpcIndex As Integer
-    Dim Leer As clsIniManager
     Dim LoopC As Long
-    Dim ln As String
-    
-    Set Leer = LeerNPCs
     
     'If requested index is invalid, abort
-    If Not Leer.KeyExists("NPC" & NpcNumber) Then
+    If NpcNumber > NumNpcsDat Or NpcNumber <= 0 Then
+        OpenNPC = MAXNPCS + 1
+        Exit Function
+    End If
+    
+    If Not NpcData(NpcNumber).Exists Then
         OpenNPC = MAXNPCS + 1
         Exit Function
     End If
@@ -938,118 +1007,135 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, Optional ByVal Respawn = Tru
     
     With Npclist(NpcIndex)
         .Numero = NpcNumber
-        .Name = Leer.GetValue("NPC" & NpcNumber, "Name")
-        .desc = Leer.GetValue("NPC" & NpcNumber, "Desc")
+        .Name = NpcData(NpcNumber).Name
+        .desc = NpcData(NpcNumber).desc
         
-        .Movement = val(Leer.GetValue("NPC" & NpcNumber, "Movement"))
+        .Movement = NpcData(NpcNumber).Movement
         .flags.OldMovement = .Movement
         
-        .flags.AguaValida = val(Leer.GetValue("NPC" & NpcNumber, "AguaValida"))
-        .flags.TierraInvalida = val(Leer.GetValue("NPC" & NpcNumber, "TierraInValida"))
-        .flags.Faccion = val(Leer.GetValue("NPC" & NpcNumber, "Faccion"))
-        .flags.AtacaDoble = val(Leer.GetValue("NPC" & NpcNumber, "AtacaDoble"))
+        .NPCtype = NpcData(NpcNumber).NPCtype
         
-        .NPCtype = val(Leer.GetValue("NPC" & NpcNumber, "NpcType"))
+        .Char.body = NpcData(NpcNumber).Char.body
+        .Char.Head = NpcData(NpcNumber).Char.Head
+        .Char.heading = NpcData(NpcNumber).Char.heading
         
-        .Char.body = val(Leer.GetValue("NPC" & NpcNumber, "Body"))
-        .Char.Head = val(Leer.GetValue("NPC" & NpcNumber, "Head"))
-        .Char.heading = val(Leer.GetValue("NPC" & NpcNumber, "Heading"))
-        
-        .Attackable = val(Leer.GetValue("NPC" & NpcNumber, "Attackable"))
-        .Comercia = val(Leer.GetValue("NPC" & NpcNumber, "Comercia"))
-        .Hostile = val(Leer.GetValue("NPC" & NpcNumber, "Hostile"))
+        .Attackable = NpcData(NpcNumber).Attackable
+        .Comercia = NpcData(NpcNumber).Comercia
+        .Hostile = NpcData(NpcNumber).Hostile
         .flags.OldHostil = .Hostile
         
-        .GiveEXP = val(Leer.GetValue("NPC" & NpcNumber, "GiveEXP"))
-        If HappyHourActivated And (HappyHour <> 0) Then .GiveEXP = .GiveEXP * HappyHour
+        If MapInfo(Map).MapaTierra = 0 Then
+            .GiveEXP = NpcData(NpcNumber).GiveEXP
+        Else
+            .GiveEXP = NpcData(NpcNumber).GiveEXPTierra
+        End If
         
         .flags.ExpCount = .GiveEXP
         
-        .Veneno = val(Leer.GetValue("NPC" & NpcNumber, "Veneno"))
+        .Veneno = NpcData(NpcNumber).Veneno
         
-        .flags.Domable = val(Leer.GetValue("NPC" & NpcNumber, "Domable"))
+        .GiveGLD = NpcData(NpcNumber).GiveGLD
         
-        .GiveGLD = val(Leer.GetValue("NPC" & NpcNumber, "GiveGLD"))
+        ' Load quests
+        Dim NumQuests As Integer
+        NumQuests = NpcData(NpcNumber).NumQuests
+        .NumQuests = NumQuests
         
-        .PoderAtaque = val(Leer.GetValue("NPC" & NpcNumber, "PoderAtaque"))
-        .PoderEvasion = val(Leer.GetValue("NPC" & NpcNumber, "PoderEvasion"))
-        
-        .InvReSpawn = val(Leer.GetValue("NPC" & NpcNumber, "InvReSpawn"))
-        
-        With .Stats
-            .MaxHp = val(Leer.GetValue("NPC" & NpcNumber, "MaxHP"))
-            .MinHp = val(Leer.GetValue("NPC" & NpcNumber, "MinHP"))
-            .MaxHIT = val(Leer.GetValue("NPC" & NpcNumber, "MaxHIT"))
-            .MinHIT = val(Leer.GetValue("NPC" & NpcNumber, "MinHIT"))
-            .def = val(Leer.GetValue("NPC" & NpcNumber, "DEF"))
-            .defM = val(Leer.GetValue("NPC" & NpcNumber, "DEFm"))
-            .Alineacion = val(Leer.GetValue("NPC" & NpcNumber, "Alineacion"))
-        End With
-        
-        .Invent.NroItems = val(Leer.GetValue("NPC" & NpcNumber, "NROITEMS"))
-        For LoopC = 1 To .Invent.NroItems
-            ln = Leer.GetValue("NPC" & NpcNumber, "Obj" & LoopC)
-            .Invent.Object(LoopC).ObjIndex = val(ReadField(1, ln, 45))
-            .Invent.Object(LoopC).Amount = val(ReadField(2, ln, 45))
-        Next LoopC
-        
-        For LoopC = 1 To MAX_NPC_DROPS
-            ln = Leer.GetValue("NPC" & NpcNumber, "Drop" & LoopC)
-            .Drop(LoopC).ObjIndex = val(ReadField(1, ln, 45))
-            .Drop(LoopC).Amount = val(ReadField(2, ln, 45))
-        Next LoopC
+        If NumQuests <> 0 Then
+            ReDim .Quest(1 To NumQuests) As Integer
+            
+            For LoopC = 1 To NumQuests
+                .Quest(LoopC) = NpcData(NpcNumber).Quest(LoopC)
+            Next LoopC
+        End If
 
         
-        .flags.LanzaSpells = val(Leer.GetValue("NPC" & NpcNumber, "LanzaSpells"))
+        .PoderAtaque = NpcData(NpcNumber).PoderAtaque
+        .PoderEvasion = NpcData(NpcNumber).PoderEvasion
+        
+        .InvReSpawn = NpcData(NpcNumber).InvReSpawn
+        
+        With .Stats
+            .MaxHp = NpcData(NpcNumber).Stats.MaxHp
+            .MinHp = NpcData(NpcNumber).Stats.MinHp
+            .MaxHit = NpcData(NpcNumber).Stats.MaxHit
+            .MinHit = NpcData(NpcNumber).Stats.MinHit
+            .def = NpcData(NpcNumber).Stats.def
+            .defM = NpcData(NpcNumber).Stats.defM
+            .Alineacion = NpcData(NpcNumber).Stats.Alineacion
+        End With
+        
+        With .Invent
+            .NroItems = NpcData(NpcNumber).Invent.NroItems
+            For LoopC = 1 To .NroItems
+                .Object(LoopC).ObjIndex = NpcData(NpcNumber).Invent.Object(LoopC).ObjIndex
+                .Object(LoopC).Amount = NpcData(NpcNumber).Invent.Object(LoopC).Amount
+            Next LoopC
+        End With
+        
+        For LoopC = 1 To MAX_NPC_DROPS
+            .Drop(LoopC).ObjIndex = NpcData(NpcNumber).Drop(LoopC).ObjIndex
+            .Drop(LoopC).Amount = NpcData(NpcNumber).Drop(LoopC).Amount
+        Next LoopC
+        
+        .flags.LanzaSpells = NpcData(NpcNumber).flags.LanzaSpells
         If .flags.LanzaSpells > 0 Then ReDim .Spells(1 To .flags.LanzaSpells)
         For LoopC = 1 To .flags.LanzaSpells
-            .Spells(LoopC) = val(Leer.GetValue("NPC" & NpcNumber, "Sp" & LoopC))
+            .Spells(LoopC) = NpcData(NpcNumber).Spells(LoopC)
         Next LoopC
         
         If .NPCtype = eNPCType.Entrenador Then
-            .NroCriaturas = val(Leer.GetValue("NPC" & NpcNumber, "NroCriaturas"))
+            .NroCriaturas = NpcData(NpcNumber).NroCriaturas
             ReDim .Criaturas(1 To .NroCriaturas) As tCriaturasEntrenador
             For LoopC = 1 To .NroCriaturas
-                .Criaturas(LoopC).NpcIndex = Leer.GetValue("NPC" & NpcNumber, "CI" & LoopC)
-                .Criaturas(LoopC).NpcName = Leer.GetValue("NPC" & NpcNumber, "CN" & LoopC)
+                .Criaturas(LoopC).NpcIndex = NpcData(NpcNumber).Criaturas(LoopC).NpcIndex
+                .Criaturas(LoopC).NpcName = NpcData(NpcNumber).Criaturas(LoopC).NpcName
             Next LoopC
         End If
         
         With .flags
+            .AguaValida = NpcData(NpcNumber).flags.AguaValida
+            .TierraInvalida = NpcData(NpcNumber).flags.TierraInvalida
+            .Faccion = NpcData(NpcNumber).flags.Faccion
+            .AtacaDoble = NpcData(NpcNumber).flags.AtacaDoble
+            .Domable = NpcData(NpcNumber).flags.Domable
+            
             .NPCActive = True
             
             If Respawn Then
-                .Respawn = val(Leer.GetValue("NPC" & NpcNumber, "ReSpawn"))
+                .Respawn = NpcData(NpcNumber).flags.Respawn
             Else
                 .Respawn = 1
             End If
             
-            .BackUp = val(Leer.GetValue("NPC" & NpcNumber, "BackUp"))
-            .RespawnOrigPos = val(Leer.GetValue("NPC" & NpcNumber, "OrigPos"))
-            .AfectaParalisis = val(Leer.GetValue("NPC" & NpcNumber, "AfectaParalisis"))
+            .BackUp = NpcData(NpcNumber).flags.BackUp
+            .RespawnOrigPos = NpcData(NpcNumber).flags.RespawnOrigPos
+            .AfectaParalisis = NpcData(NpcNumber).flags.AfectaParalisis
             
-            .Snd1 = val(Leer.GetValue("NPC" & NpcNumber, "Snd1"))
-            .Snd2 = val(Leer.GetValue("NPC" & NpcNumber, "Snd2"))
-            .Snd3 = val(Leer.GetValue("NPC" & NpcNumber, "Snd3"))
+            .Snd1 = NpcData(NpcNumber).flags.Snd1
+            .Snd2 = NpcData(NpcNumber).flags.Snd2
+            .Snd3 = NpcData(NpcNumber).flags.Snd3
         End With
         
         '<<<<<<<<<<<<<< Expresiones >>>>>>>>>>>>>>>>
-        .NroExpresiones = val(Leer.GetValue("NPC" & NpcNumber, "NROEXP"))
+        .NroExpresiones = NpcData(NpcNumber).NroExpresiones
         If .NroExpresiones > 0 Then ReDim .Expresiones(1 To .NroExpresiones) As String
         For LoopC = 1 To .NroExpresiones
-            .Expresiones(LoopC) = Leer.GetValue("NPC" & NpcNumber, "Exp" & LoopC)
+            .Expresiones(LoopC) = NpcData(NpcNumber).Expresiones(LoopC)
         Next LoopC
         '<<<<<<<<<<<<<< Expresiones >>>>>>>>>>>>>>>>
         
-        'Tipo de items con los que comercia
-        .TipoItems = val(Leer.GetValue("NPC" & NpcNumber, "TipoItems"))
+        .MenuIndex = NpcData(NpcNumber).MenuIndex
         
-        .Ciudad = val(Leer.GetValue("NPC" & NpcNumber, "Ciudad"))
+        'Tipo de items con los que comercia
+        .TipoItems = NpcData(NpcNumber).TipoItems
+        
+        .Ciudad = NpcData(NpcNumber).Ciudad
     End With
     
     'Update contadores de NPCs
     If NpcIndex > LastNPC Then LastNPC = NpcIndex
-    NumNPCs = NumNPCs + 1
+    NumNpcs = NumNpcs + 1
     
     'Devuelve el nuevo Indice
     OpenNPC = NpcIndex

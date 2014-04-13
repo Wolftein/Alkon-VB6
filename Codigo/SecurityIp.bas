@@ -1,5 +1,5 @@
 Attribute VB_Name = "SecurityIp"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -102,24 +102,23 @@ Public Function IpSecurityAceptarNuevaConexion(ByVal ip As Long) As Boolean
 'Last Modify Date: Unknow
 '
 '*************************************************  *************
-Dim IpTableIndex As Long
-Dim tmpTime As Long
+    Dim IpTableIndex As Long
+    Dim tmpTime As Long
 
     IpTableIndex = FindTableIp(ip, IP_INTERVALOS)
-        
+    
     tmpTime = (GetTickCount() And &H7FFFFFFF)
     
     If IpTableIndex >= 0 Then
-        If IpTables(IpTableIndex + 1) + IntervaloEntreConexiones <= tmpTime Then   'No está saturando de connects?
+        If IpTables(IpTableIndex + 1) + IntervaloEntreConexiones <= tmpTime Then    'No está saturando de connects?
             IpTables(IpTableIndex + 1) = (tmpTime And &H3FFFFFFF)
             IpSecurityAceptarNuevaConexion = True
             Debug.Print "CONEXION ACEPTADA"
-            
             Exit Function
         Else
             IpSecurityAceptarNuevaConexion = False
+
             Debug.Print "CONEXION NO ACEPTADA"
-            
             Exit Function
         End If
     Else
@@ -127,7 +126,6 @@ Dim tmpTime As Long
         AddNewIpIntervalo ip, IpTableIndex
         IpTables(IpTableIndex + 1) = (tmpTime And &H3FFFFFFF)
         IpSecurityAceptarNuevaConexion = True
-        
         Exit Function
     End If
 
@@ -245,7 +243,7 @@ Dim key As Long
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error en IpRestarConexion. Error: " & Err.Number & " - " & Err.description & ". Ip: " & GetAscIP(ip) & " Key:" & key)
+    Call LogError("Error en IpRestarConexion. Error: " & Err.Number & " - " & Err.Description & ". Ip: " & GetAscIP(ip) & " Key:" & key)
 End Sub
 
 

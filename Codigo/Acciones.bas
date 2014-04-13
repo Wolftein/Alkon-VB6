@@ -1,5 +1,5 @@
 Attribute VB_Name = "Acciones"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -73,7 +73,7 @@ On Error Resume Next
                     End If
                     
                     'Is it already in commerce mode??
-                    If .flags.Comerciando Then
+                    If isTrading(UserIndex) Then
                         Exit Sub
                     End If
                     
@@ -93,7 +93,7 @@ On Error Resume Next
                     End If
                     
                     'Is it already in commerce mode??
-                    If .flags.Comerciando Then
+                    If isTrading(UserIndex) Then
                         Exit Sub
                     End If
                     
@@ -121,6 +121,15 @@ On Error Resume Next
                         .Stats.MinHp = .Stats.MaxHp
                         Call WriteUpdateUserStats(UserIndex)
                     End If
+                ElseIf Npclist(tempIndex).NPCtype = eNPCType.Entrenador Then
+                    '¿Esta el user muerto? Si es asi no puede sacar npcs
+                    If .flags.Muerto = 1 Then
+                        Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
+                        Exit Sub
+                    End If
+                    
+                    Call WriteTrainerCreatureList(UserIndex, .flags.TargetNPC)
+                                        
                 End If
                 
             '¿Es un obj?
@@ -140,6 +149,8 @@ On Error Resume Next
                         If tempIndex = FOGATA_APAG And .flags.Muerto = 0 Then
                             Call AccionParaRamita(Map, X, Y, UserIndex)
                         End If
+                    Case eOBJType.otFogata
+                        Call AccionParaFogata(UserIndex)
                 End Select
             '>>>>>>>>>>>OBJETOS QUE OCUPAM MAS DE UN TILE<<<<<<<<<<<<<
             ElseIf MapData(Map, X + 1, Y).ObjInfo.ObjIndex > 0 Then
@@ -306,7 +317,7 @@ With UserList(UserIndex)
         Exit Sub
     End If
     
-    If MapData(Map, X, Y).trigger = eTrigger.ZONASEGURA Or MapInfo(Map).Pk = False Then
+    If MapData(Map, X, Y).Trigger = eTrigger.ZONASEGURA Or MapInfo(Map).Pk = False Then
         Call WriteConsoleMsg(UserIndex, "No puedes hacer fogatas en zona segura.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
@@ -326,7 +337,7 @@ With UserList(UserIndex)
     exito = RandomNumber(1, Suerte)
     
     If exito = 1 Then
-        If MapInfo(.Pos.Map).Zona <> Ciudad Then
+        If MapInfo(.Pos.Map).Zona <> eTerrainZone.zone_ciudad Then
             Obj.ObjIndex = FOGATA
             Obj.Amount = 1
             
@@ -354,4 +365,64 @@ With UserList(UserIndex)
 
 End With
 
+End Sub
+
+Private Sub AccionParaFogata(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Lex
+'Last Modification: 05/04/12
+'
+'***************************************************
+    With UserList(UserIndex)
+        
+        'Dead users can't use pets
+        If .flags.Muerto = 1 Then
+            Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Solo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        Call WriteRestOK(UserIndex)
+            
+        If Not .flags.Descansar Then
+            Call WriteConsoleMsg(UserIndex, "Te acomodás junto a la fogata y comienzas a descansar.", FontTypeNames.FONTTYPE_INFO)
+        Else
+            Call WriteConsoleMsg(UserIndex, "Te levantas.", FontTypeNames.FONTTYPE_INFO)
+        End If
+            
+        .flags.Descansar = Not .flags.Descansar
+    End With
+End Sub
+
+Private Sub SumLastNpcInvocked(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Lex
+'Last Modification: 06/04/12
+'
+'***************************************************
+    With UserList(UserIndex)
+        
+        Dim SpawnedNpc As Integer
+        Dim PetIndex As Byte
+        
+        PetIndex = .flags.LastNpcInvocked
+        
+        If PetIndex = 0 Then
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("Debes seleccionar una criatura de la lista, escribe /ENTRENAR.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
+            Exit Sub
+        End If
+               
+        If Npclist(.flags.TargetNPC).Mascotas < MAXMASCOTASENTRENADOR Then
+            If PetIndex > 0 And PetIndex < Npclist(.flags.TargetNPC).NroCriaturas + 1 Then
+                'Create the creature
+                SpawnedNpc = SpawnNpc(Npclist(.flags.TargetNPC).Criaturas(PetIndex).NpcIndex, Npclist(.flags.TargetNPC).Pos, True, False)
+                
+                If SpawnedNpc > 0 Then
+                    Npclist(SpawnedNpc).MaestroNpc = .flags.TargetNPC
+                    Npclist(.flags.TargetNPC).Mascotas = Npclist(.flags.TargetNPC).Mascotas + 1
+                End If
+            End If
+        Else
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No puedo traer más criaturas, mata las existentes.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
+        End If
+    End With
 End Sub

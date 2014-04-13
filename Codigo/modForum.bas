@@ -1,5 +1,5 @@
 Attribute VB_Name = "modForum"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -75,8 +75,8 @@ Public Sub AddForum(ByVal sForoID As String)
         .ID = sForoID
         
         If FileExist(ForumPath, vbNormal) Then
-            .CantPosts = val(GetVar(ForumPath, "INFO", "CantMSG"))
-            .CantAnuncios = val(GetVar(ForumPath, "INFO", "CantAnuncios"))
+            .CantPosts = Val(GetVar(ForumPath, "INFO", "CantMSG"))
+            .CantAnuncios = Val(GetVar(ForumPath, "INFO", "CantAnuncios"))
             
             ' Cargo posts
             For PostIndex = 1 To .CantPosts
@@ -262,7 +262,7 @@ Public Sub CleanForum(ByVal ForumIndex As Integer)
         ForumPath = App.Path & "\Foros\" & .ID & ".for"
         If FileExist(ForumPath, vbNormal) Then
     
-            NumPost = val(GetVar(ForumPath, "INFO", "CantMSG"))
+            NumPost = Val(GetVar(ForumPath, "INFO", "CantMSG"))
             
             ' Elimino los post viejos
             For PostIndex = 1 To NumPost
@@ -270,7 +270,7 @@ Public Sub CleanForum(ByVal ForumIndex As Integer)
             Next PostIndex
             
             
-            NumPost = val(GetVar(ForumPath, "INFO", "CantAnuncios"))
+            NumPost = Val(GetVar(ForumPath, "INFO", "CantAnuncios"))
             
             ' Elimino los post viejos
             For PostIndex = 1 To NumPost
@@ -319,7 +319,7 @@ Public Function SendPosts(ByVal UserIndex As Integer, ByRef ForoID As String) As
             
         End With
         
-        bEsGm = EsGM(UserIndex)
+        bEsGm = EsGm(UserIndex)
         
         ' Caos?
         If esCaos(UserIndex) Or bEsGm Then

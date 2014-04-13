@@ -1,0 +1,98 @@
+[INIT]
+NumQuests=2
+NumStages=5
+
+[QUEST1]
+Nombre=Espada de la muerte
+Desc=Conseguir la espada
+
+Repeatable=1
+
+NumStages=3
+Stage1=1
+Stage2=2
+Stage3=3
+
+RewardGLD=200
+RewardEXP=1000
+
+[STAGE1]
+Desc=Buscar la espada
+
+'Espada de plata
+RewardOBJs=1
+RewardOBJ1=403-1 
+
+' Herrero
+npcdest=7
+
+[STAGE2]
+Desc=Dar la espada el gobernador
+
+RequiredOBJs=1
+RequiredOBJ1=403-1
+
+'Espada de plata
+RewardOBJs=1
+RewardOBJ1=1114-1 
+
+' Gob. Nix
+npcdest=150
+
+[STAGE3]
+Desc=Dar la corona al gobernador de ulla
+
+RequiredOBJs=1
+RequiredOBJ1=1114-1 
+
+'Md
+RewardOBJs=1
+RewardOBJ1=402-1 
+
+' Gob. Ulla
+npcdest=13
+
+
+@@@@@@@@@@@@@@@
+
+
+[QUEST2]
+Nombre=Las manzanas
+Desc=Traeme las manzanas pibe
+
+Repeatable=0
+
+NumStages=2
+Stage1=4
+Stage2=5
+
+RewardGLD=200
+RewardEXP=1000
+
+[STAGE4]
+Desc=Conseguir las apples
+
+' Murcielagos
+RequiredNpcs=1
+RequiredNpc1=500-0-1122-50
+
+' Manzana magica
+RequiredOBJs=1
+RequiredOBJ1=1122-5 
+
+' Manzana de la muerte
+RewardOBJs=1
+RewardOBJ1=1123-1
+
+' Aldeano
+npcdest=1
+
+[STAGE5]
+Desc=Entregar la apple
+
+' Manzana de la muerte
+RequiredOBJs=1
+RequiredOBJ1=1123-1
+
+' Aile
+npcdest=123

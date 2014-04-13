@@ -1,5 +1,5 @@
 Attribute VB_Name = "TCP"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -29,127 +29,6 @@ Attribute VB_Name = "TCP"
 
 Option Explicit
 
-#If UsarQueSocket = 0 Then
-' General constants used with most of the controls
-Public Const INVALID_HANDLE As Integer = -1
-Public Const CONTROL_ERRIGNORE As Integer = 0
-Public Const CONTROL_ERRDISPLAY As Integer = 1
-
-
-' SocietWrench Control Actions
-Public Const SOCKET_OPEN As Integer = 1
-Public Const SOCKET_CONNECT As Integer = 2
-Public Const SOCKET_LISTEN As Integer = 3
-Public Const SOCKET_ACCEPT As Integer = 4
-Public Const SOCKET_CANCEL As Integer = 5
-Public Const SOCKET_FLUSH As Integer = 6
-Public Const SOCKET_CLOSE As Integer = 7
-Public Const SOCKET_DISCONNECT As Integer = 7
-Public Const SOCKET_ABORT As Integer = 8
-
-' SocketWrench Control States
-Public Const SOCKET_NONE As Integer = 0
-Public Const SOCKET_IDLE As Integer = 1
-Public Const SOCKET_LISTENING As Integer = 2
-Public Const SOCKET_CONNECTING As Integer = 3
-Public Const SOCKET_ACCEPTING As Integer = 4
-Public Const SOCKET_RECEIVING As Integer = 5
-Public Const SOCKET_SENDING As Integer = 6
-Public Const SOCKET_CLOSING As Integer = 7
-
-' Societ Address Families
-Public Const AF_UNSPEC As Integer = 0
-Public Const AF_UNIX As Integer = 1
-Public Const AF_INET As Integer = 2
-
-' Societ Types
-Public Const SOCK_STREAM As Integer = 1
-Public Const SOCK_DGRAM As Integer = 2
-Public Const SOCK_RAW As Integer = 3
-Public Const SOCK_RDM As Integer = 4
-Public Const SOCK_SEQPACKET As Integer = 5
-
-' Protocol Types
-Public Const IPPROTO_IP As Integer = 0
-Public Const IPPROTO_ICMP As Integer = 1
-Public Const IPPROTO_GGP As Integer = 2
-Public Const IPPROTO_TCP As Integer = 6
-Public Const IPPROTO_PUP As Integer = 12
-Public Const IPPROTO_UDP As Integer = 17
-Public Const IPPROTO_IDP As Integer = 22
-Public Const IPPROTO_ND As Integer = 77
-Public Const IPPROTO_RAW As Integer = 255
-Public Const IPPROTO_MAX As Integer = 256
-
-
-' Network Addpesses
-Public Const INADDR_ANY As String = "0.0.0.0"
-Public Const INADDR_LOOPBACK As String = "127.0.0.1"
-Public Const INADDR_NONE As String = "255.055.255.255"
-
-' Shutdown Values
-Public Const SOCKET_READ As Integer = 0
-Public Const SOCKET_WRITE As Integer = 1
-Public Const SOCKET_READWRITE As Integer = 2
-
-' SocketWrench Error Pesponse
-Public Const SOCKET_ERRIGNORE As Integer = 0
-Public Const SOCKET_ERRDISPLAY As Integer = 1
-
-' SocketWrench Error Codes
-Public Const WSABASEERR As Integer = 24000
-Public Const WSAEINTR As Integer = 24004
-Public Const WSAEBADF As Integer = 24009
-Public Const WSAEACCES As Integer = 24013
-Public Const WSAEFAULT As Integer = 24014
-Public Const WSAEINVAL As Integer = 24022
-Public Const WSAEMFILE As Integer = 24024
-Public Const WSAEWOULDBLOCK As Integer = 24035
-Public Const WSAEINPROGRESS As Integer = 24036
-Public Const WSAEALREADY As Integer = 24037
-Public Const WSAENOTSOCK As Integer = 24038
-Public Const WSAEDESTADDRREQ As Integer = 24039
-Public Const WSAEMSGSIZE As Integer = 24040
-Public Const WSAEPROTOTYPE As Integer = 24041
-Public Const WSAENOPROTOOPT As Integer = 24042
-Public Const WSAEPROTONOSUPPORT As Integer = 24043
-Public Const WSAESOCKTNOSUPPORT As Integer = 24044
-Public Const WSAEOPNOTSUPP As Integer = 24045
-Public Const WSAEPFNOSUPPORT As Integer = 24046
-Public Const WSAEAFNOSUPPORT As Integer = 24047
-Public Const WSAEADDRINUSE As Integer = 24048
-Public Const WSAEADDRNOTAVAIL As Integer = 24049
-Public Const WSAENETDOWN As Integer = 24050
-Public Const WSAENETUNREACH As Integer = 24051
-Public Const WSAENETRESET As Integer = 24052
-Public Const WSAECONNABORTED As Integer = 24053
-Public Const WSAECONNRESET As Integer = 24054
-Public Const WSAENOBUFS As Integer = 24055
-Public Const WSAEISCONN As Integer = 24056
-Public Const WSAENOTCONN As Integer = 24057
-Public Const WSAESHUTDOWN As Integer = 24058
-Public Const WSAETOOMANYREFS As Integer = 24059
-Public Const WSAETIMEDOUT As Integer = 24060
-Public Const WSAECONNREFUSED As Integer = 24061
-Public Const WSAELOOP As Integer = 24062
-Public Const WSAENAMETOOLONG As Integer = 24063
-Public Const WSAEHOSTDOWN As Integer = 24064
-Public Const WSAEHOSTUNREACH As Integer = 24065
-Public Const WSAENOTEMPTY As Integer = 24066
-Public Const WSAEPROCLIM As Integer = 24067
-Public Const WSAEUSERS As Integer = 24068
-Public Const WSAEDQUOT As Integer = 24069
-Public Const WSAESTALE As Integer = 24070
-Public Const WSAEREMOTE As Integer = 24071
-Public Const WSASYSNOTREADY As Integer = 24091
-Public Const WSAVERNOTSUPPORTED As Integer = 24092
-Public Const WSANOTINITIALISED As Integer = 24093
-Public Const WSAHOST_NOT_FOUND As Integer = 25001
-Public Const WSATRY_AGAIN As Integer = 25002
-Public Const WSANO_RECOVERY As Integer = 25003
-Public Const WSANO_DATA As Integer = 25004
-Public Const WSANO_ADDRESS As Integer = 2500
-#End If
 
 Sub DarCuerpo(ByVal UserIndex As Integer)
 '*************************************************
@@ -196,7 +75,7 @@ End Select
 UserList(UserIndex).Char.body = NewBody
 End Sub
 
-Private Function ValidarCabeza(ByVal UserRaza As Byte, ByVal UserGenero As Byte, ByVal Head As Integer) As Boolean
+Public Function ValidarCabeza(ByVal UserRaza As Byte, ByVal UserGenero As Byte, ByVal Head As Integer) As Boolean
 
 Select Case UserGenero
     Case eGenero.Hombre
@@ -240,30 +119,33 @@ End Select
         
 End Function
 
-Function AsciiValidos(ByVal cad As String) As Boolean
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-Dim car As Byte
-Dim i As Integer
-
-cad = LCase$(cad)
-
-For i = 1 To Len(cad)
-    car = Asc(mid$(cad, i, 1))
+Function AsciiValidos(ByVal cad As String, ByVal cEspec As Boolean) As Boolean
+    Dim car As Byte
+    Dim i As Long
+    Dim j As Long
     
-    If (car < 97 Or car > 122) And (car <> 255) And (car <> 32) Then
+    cad = LCase$(cad)
+    
+    
+    For i = 1 To Len(cad)
         AsciiValidos = False
-        Exit Function
-    End If
+        car = Asc(mid$(cad, i, 1))
+        
+        If ((car >= 97 And car <= 122)) Or (car = 32) Then
+            AsciiValidos = True
+        Else
+            If cEspec Then 'Asciivalidos especiales
+                For j = 1 To Len(CAR_ESPECIALES)
+                    If car = Asc(mid$(CAR_ESPECIALES, j, 1)) Then
+                        AsciiValidos = True
+                        Exit For
+                    End If
+                Next j
+                If AsciiValidos = False Then Exit Function
+            End If
+        End If
+    Next i
     
-Next i
-
-AsciiValidos = True
-
 End Function
 
 Function Numeric(ByVal cad As String) As Boolean
@@ -304,8 +186,8 @@ Dim i As Integer
 
 For i = 1 To UBound(ForbidenNames)
     If InStr(Nombre, ForbidenNames(i)) Then
-            NombrePermitido = False
-            Exit Function
+        NombrePermitido = False
+        Exit Function
     End If
 Next i
 
@@ -351,8 +233,9 @@ Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Passw
 Dim i As Long
 
 With UserList(UserIndex)
-
-    If Not AsciiValidos(Name) Or LenB(Name) = 0 Then
+    
+    Name = Left$(Name, 30)
+    If Not AsciiValidos(Name, False) Or LenB(Name) = 0 Then
         Call WriteErrorMsg(UserIndex, "Nombre inválido.")
         Exit Sub
     End If
@@ -368,7 +251,12 @@ With UserList(UserIndex)
     End If
     
     '¿Existe el personaje?
+#If USE_DB = 1 Then
+    Dim UserID As Long
+    If GetCharInfo(Name, UserID, "", False) Then
+#Else
     If FileExist(CharPath & UCase$(Name) & ".chr", vbNormal) = True Then
+#End If
         Call WriteErrorMsg(UserIndex, "Ya existe el personaje.")
         Exit Sub
     End If
@@ -398,12 +286,11 @@ With UserList(UserIndex)
     
     .Reputacion.Promedio = 30 / 6
     
-    
     .Name = Name
     .clase = UserClase
     .raza = UserRaza
     .Genero = UserSexo
-    .email = UserEmail
+    .Email = UserEmail
     .Hogar = Hogar
     
     '[Pablo (Toxic Waste) 9/01/08]
@@ -468,25 +355,26 @@ With UserList(UserIndex)
     If UserClase = eClass.Mage Or UserClase = eClass.Cleric Or _
        UserClase = eClass.Druid Or UserClase = eClass.Bard Or _
        UserClase = eClass.Assasin Then
-            .Stats.UserHechizos(1) = 2
         
-            If UserClase = eClass.Druid Then .Stats.UserHechizos(2) = 46
+        .Stats.UserHechizos(1) = 2
+    
+        If UserClase = eClass.Druid Then .Stats.UserHechizos(2) = 46
     End If
     
-    .Stats.MaxHIT = 2
-    .Stats.MinHIT = 1
+    .Stats.MaxHit = 2
+    .Stats.MinHit = 1
     
     .Stats.GLD = 0
     
     .Stats.Exp = 0
-    .Stats.ELU = 300
+    .Stats.ELU = 30
     .Stats.ELV = 1
     
     '???????????????? INVENTARIO ¿¿¿¿¿¿¿¿¿¿¿¿¿¿¿¿¿¿¿¿
     Dim Slot As Byte
     Dim IsPaladin As Boolean
     
-    IsPaladin = UserClase = eClass.Paladin
+    IsPaladin = (UserClase = eClass.Paladin)
     
     'Pociones Rojas (Newbie)
     Slot = 1
@@ -586,26 +474,27 @@ With UserList(UserIndex)
     ' Total Items
     .Invent.NroItems = Slot
     
-    #If ConUpTime Then
-        .LogOnTime = Now
-        .UpTime = 0
-    #End If
+#If ConUpTime Then
+    .LogOnTime = Now
+    .UpTime = 0
+#End If
 
 End With
+    
+    'Valores Default de facciones al Activar nuevo usuario
+    Call ResetFacciones(UserIndex)
 
-'Valores Default de facciones al Activar nuevo usuario
-Call ResetFacciones(UserIndex)
-
-Call WriteVar(CharPath & UCase$(Name) & ".chr", "INIT", "Password", Password) 'grabamos el password aqui afuera, para no mantenerlo cargado en memoria
-
-Call SaveUser(UserIndex, CharPath & UCase$(Name) & ".chr")
-  
-'Open User
-Call ConnectUser(UserIndex, Name, Password)
+#If USE_DB = 1 Then
+    Call SaveUserDB(UserIndex, True, True, Password)
+#Else
+    Call WriteVar(CharPath & UCase$(Name) & ".chr", "INIT", "Password", Password) 'grabamos el password aqui afuera, para no mantenerlo cargado en memoria
+    Call SaveUser(UserIndex, CharPath & UCase$(Name) & ".chr")
+#End If
+      
+    'Open User
+    Call ConnectUser(UserIndex, Name, Password, Name, True)
   
 End Sub
-
-#If UsarQueSocket = 1 Or UsarQueSocket = 2 Then
 
 Sub CloseSocket(ByVal UserIndex As Integer)
 '***************************************************
@@ -633,14 +522,23 @@ On Error GoTo ErrHandler
         End If
         
         'mato los comercios seguros
-        If .ComUsu.DestUsu > 0 Then
-            If UserList(.ComUsu.DestUsu).flags.UserLogged Then
-                If UserList(.ComUsu.DestUsu).ComUsu.DestUsu = UserIndex Then
-                    Call WriteConsoleMsg(.ComUsu.DestUsu, "Comercio cancelado por el otro usuario", FontTypeNames.FONTTYPE_TALK)
-                    Call FinComerciarUsu(.ComUsu.DestUsu)
-                    Call FlushBuffer(.ComUsu.DestUsu)
+        If isTradingWithUser(UserIndex) Then
+            Dim tempUsu As Integer
+            
+            tempUsu = getTradingUser(UserIndex)
+            
+            If UserList(tempUsu).flags.UserLogged Then
+                If getTradingUser(tempUsu) = UserIndex Then
+                    Call WriteConsoleMsg(tempUsu, "Comercio cancelado por el otro usuario", FontTypeNames.FONTTYPE_TALK)
+                    Call FinComerciarUsu(tempUsu)
+                    Call FlushBuffer(tempUsu)
                 End If
             End If
+        End If
+        
+        ' if in tournamet, expells it
+        If .flags.TournamentState <> eTournamentState.ieNone Then
+            Call TournamentUserExpell(UserIndex, eTournamentExpellMotive.ieAbandon)
         End If
         
         'Empty buffer for reuse
@@ -655,139 +553,17 @@ On Error GoTo ErrHandler
             Call ResetUserSlot(UserIndex)
         End If
         
-        .ConnID = -1
-        .ConnIDValida = False
-        
-        If UserIndex = LastUser Then
-            Do Until UserList(LastUser).ConnID <> -1
-                LastUser = LastUser - 1
-                If LastUser < 1 Then Exit Do
-            Loop
-        End If
+        Call FreeSlot(UserIndex)
     End With
 Exit Sub
 
 ErrHandler:
-    UserList(UserIndex).ConnID = -1
-    UserList(UserIndex).ConnIDValida = False
     Call ResetUserSlot(UserIndex)
-
-    If UserIndex = LastUser Then
-        Do Until UserList(LastUser).ConnID <> -1
-            LastUser = LastUser - 1
-            If LastUser < 1 Then Exit Do
-        Loop
-    End If
         
-    Call LogError("CloseSocket - Error = " & Err.Number & " - Descripción = " & Err.description & " - UserIndex = " & UserIndex)
+    Call FreeSlot(UserIndex)
+    
+    Call LogError("CloseSocket - Error = " & Err.Number & " - Descripción = " & Err.Description & " - UserIndex = " & UserIndex)
 End Sub
-
-#ElseIf UsarQueSocket = 0 Then
-
-Sub CloseSocket(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-On Error GoTo ErrHandler
-    
-    
-    
-    UserList(UserIndex).ConnID = -1
-
-    If UserIndex = LastUser And LastUser > 1 Then
-        Do Until UserList(LastUser).flags.UserLogged
-            LastUser = LastUser - 1
-            If LastUser <= 1 Then Exit Do
-        Loop
-    End If
-
-    If UserList(UserIndex).flags.UserLogged Then
-            If NumUsers <> 0 Then NumUsers = NumUsers - 1
-            Call CloseUser(UserIndex)
-    End If
-
-    frmMain.Socket2(UserIndex).Cleanup
-    Unload frmMain.Socket2(UserIndex)
-    Call ResetUserSlot(UserIndex)
-
-Exit Sub
-
-ErrHandler:
-    UserList(UserIndex).ConnID = -1
-    Call ResetUserSlot(UserIndex)
-End Sub
-
-
-#ElseIf UsarQueSocket = 3 Then
-
-Sub CloseSocket(ByVal UserIndex As Integer, Optional ByVal cerrarlo As Boolean = True)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-On Error GoTo ErrHandler
-
-Dim NURestados As Boolean
-Dim CoNnEcTiOnId As Long
-
-
-    NURestados = False
-    CoNnEcTiOnId = UserList(UserIndex).ConnID
-    
-    'call logindex(UserIndex, "******> Sub CloseSocket. ConnId: " & CoNnEcTiOnId & " Cerrarlo: " & Cerrarlo)
-    
-    
-  
-    UserList(UserIndex).ConnID = -1 'inabilitamos operaciones en socket
-
-    If UserIndex = LastUser And LastUser > 1 Then
-        Do
-            LastUser = LastUser - 1
-            If LastUser <= 1 Then Exit Do
-        Loop While UserList(LastUser).flags.UserLogged = True
-    End If
-
-    If UserList(UserIndex).flags.UserLogged Then
-            If NumUsers <> 0 Then NumUsers = NumUsers - 1
-            NURestados = True
-            Call CloseUser(UserIndex)
-    End If
-    
-    Call ResetUserSlot(UserIndex)
-    
-    'limpiada la userlist... reseteo el socket, si me lo piden
-    'Me lo piden desde: cerrada intecional del servidor (casi todas
-    'las llamadas a CloseSocket del codigo)
-    'No me lo piden desde: disconnect remoto (el on_close del control
-    'de alejo realiza la desconexion automaticamente). Esto puede pasar
-    'por ejemplo, si el cliente cierra el AO.
-    If cerrarlo Then Call frmMain.TCPServ.CerrarSocket(CoNnEcTiOnId)
-
-Exit Sub
-
-ErrHandler:
-    Call LogError("CLOSESOCKETERR: " & Err.description & " UI:" & UserIndex)
-    
-    If Not NURestados Then
-        If UserList(UserIndex).flags.UserLogged Then
-            If NumUsers > 0 Then
-                NumUsers = NumUsers - 1
-            End If
-            Call LogError("Cerre sin grabar a: " & UserList(UserIndex).Name)
-        End If
-    End If
-    
-    Call LogError("El usuario no guardado tenía connid " & CoNnEcTiOnId & ". Socket no liberado.")
-    Call ResetUserSlot(UserIndex)
-
-End Sub
-
-
-#End If
 
 '[Alejo-21-5]: Cierra un socket sin limpiar el slot
 Sub CloseSocketSL(ByVal UserIndex As Integer)
@@ -797,30 +573,10 @@ Sub CloseSocketSL(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-#If UsarQueSocket = 1 Then
-
 If UserList(UserIndex).ConnID <> -1 And UserList(UserIndex).ConnIDValida Then
-    Call BorraSlotSock(UserList(UserIndex).ConnID)
-    Call WSApiCloseSocket(UserList(UserIndex).ConnID)
+    Call WSApiCloseSocket(UserList(UserIndex).ConnID, UserIndex)
     UserList(UserIndex).ConnIDValida = False
 End If
-
-#ElseIf UsarQueSocket = 0 Then
-
-If UserList(UserIndex).ConnID <> -1 And UserList(UserIndex).ConnIDValida Then
-    frmMain.Socket2(UserIndex).Cleanup
-    Unload frmMain.Socket2(UserIndex)
-    UserList(UserIndex).ConnIDValida = False
-End If
-
-#ElseIf UsarQueSocket = 2 Then
-
-If UserList(UserIndex).ConnID <> -1 And UserList(UserIndex).ConnIDValida Then
-    Call frmMain.Serv.CerrarSocket(UserList(UserIndex).ConnID)
-    UserList(UserIndex).ConnIDValida = False
-End If
-
-#End If
 End Sub
 
 ''
@@ -828,7 +584,6 @@ End Sub
 '
 ' @param userIndex The index of the User
 ' @param Datos The string that will be send
-' @remarks If UsarQueSocket is 3 it won`t use the clsByteQueue
 
 Public Function EnviarDatosASlot(ByVal UserIndex As Integer, ByRef Datos As String) As Long
 '***************************************************
@@ -837,8 +592,6 @@ Public Function EnviarDatosASlot(ByVal UserIndex As Integer, ByRef Datos As Stri
 'Last Modified By: Lucas Tavolaro Ortiz (Tavo)
 'Now it uses the clsByteQueue class and don`t make a FIFO Queue of String
 '***************************************************
-
-#If UsarQueSocket = 1 Then '**********************************************
     On Error GoTo Err
     
     Dim ret As Long
@@ -853,66 +606,16 @@ Public Function EnviarDatosASlot(ByVal UserIndex As Integer, ByRef Datos As Stri
 Exit Function
     
 Err:
-
-#ElseIf UsarQueSocket = 0 Then '**********************************************
-    
-    If frmMain.Socket2(UserIndex).Write(Datos, Len(Datos)) < 0 Then
-        If frmMain.Socket2(UserIndex).LastError = WSAEWOULDBLOCK Then
-            ' WSAEWOULDBLOCK, put the data again in the outgoingData Buffer
-            Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed(Datos)
-        Else
-            'Close the socket avoiding any critical error
-            Call Cerrar_Usuario(UserIndex)
-        End If
-    End If
-#ElseIf UsarQueSocket = 2 Then '**********************************************
-
-    'Return value for this Socket:
-    '--0) OK
-    '--1) WSAEWOULDBLOCK
-    '--2) ERROR
-    
-    Dim ret As Long
-
-    ret = frmMain.Serv.Enviar(.ConnID, Datos, Len(Datos))
-            
-    If ret = 1 Then
-        ' WSAEWOULDBLOCK, put the data again in the outgoingData Buffer
-        Call .outgoingData.WriteASCIIStringFixed(Datos)
-    ElseIf ret = 2 Then
-        'Close socket avoiding any critical error
-        Call CloseSocketSL(UserIndex)
-        Call Cerrar_Usuario(UserIndex)
-    End If
-    
-
-#ElseIf UsarQueSocket = 3 Then
-    'THIS SOCKET DOESN`T USE THE BYTE QUEUE CLASS
-    'al carajo, esto encola solo!!! che, me aprobará los
-    'parciales también?, este control hace todo solo!!!!
-    On Error GoTo ErrorHandler
-        
-        If UserList(UserIndex).ConnID = -1 Then
-            Call LogError("TCP::EnviardatosASlot, se intento enviar datos a un userIndex con ConnId=-1")
-            Exit Function
-        End If
-        
-        If frmMain.TCPServ.Enviar(UserList(UserIndex).ConnID, Datos, Len(Datos)) = 2 Then Call CloseSocket(UserIndex)
-
-Exit Function
-ErrorHandler:
-    Call LogError("TCP::EnviarDatosASlot. UI/ConnId/Datos: " & UserIndex & "/" & UserList(UserIndex).ConnID & "/" & Datos)
-#End If '**********************************************
-
 End Function
+
 Function EstaPCarea(index As Integer, Index2 As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
-
 Dim X As Integer, Y As Integer
+
 For Y = UserList(index).Pos.Y - MinYBorder + 1 To UserList(index).Pos.Y + MinYBorder - 1
         For X = UserList(index).Pos.X - MinXBorder + 1 To UserList(index).Pos.X + MinXBorder - 1
 
@@ -966,29 +669,32 @@ For Y = Pos.Y - MinYBorder + 1 To Pos.Y + MinYBorder - 1
 Next Y
 HayOBJarea = False
 End Function
-Function ValidateChr(ByVal UserIndex As Integer) As Boolean
+
+Function Validatechr(ByVal UserIndex As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-ValidateChr = UserList(UserIndex).Char.Head <> 0 _
+Validatechr = UserList(UserIndex).Char.Head <> 0 _
                 And UserList(UserIndex).Char.body <> 0 _
                 And ValidateSkills(UserIndex)
 
 End Function
 
-Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String) As Boolean
+Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, _
+    ByRef Password As String, ByRef uName As String, ByVal IsNewChar As Boolean) As Boolean
 '***************************************************
 'Autor: Unknown (orginal version)
-'Last Modification: 24/07/2010 (ZaMa)
+'Last Modification: 16/02/2014 (D'Artagnan)
 '26/03/2009: ZaMa - Agrego por default que el color de dialogo de los dioses, sea como el de su nick.
 '12/06/2009: ZaMa - Agrego chequeo de nivel al loguear
 '14/09/2009: ZaMa - Ahora el usuario esta protegido del ataque de npcs al loguear
 '11/27/2009: Budi - Se envian los InvStats del personaje y su Fuerza y Agilidad
 '03/12/2009: Budi - Optimización del código
 '24/07/2010: ZaMa - La posicion de comienzo es namehuak, como se habia definido inicialmente.
+'16/02/2014: D'Artagnan - Bug fix: head visible on factional users when sailing.
 '***************************************************
 Dim N As Integer
 Dim tStr As String
@@ -1030,31 +736,59 @@ With UserList(UserIndex)
     End If
     
     '¿Existe el personaje?
-    If Not FileExist(CharPath & UCase$(Name) & ".chr", vbNormal) Then
-        Call WriteErrorMsg(UserIndex, "El personaje no existe.")
-        Call FlushBuffer(UserIndex)
-        Call CloseSocket(UserIndex)
-        Exit Function
-    End If
-    
-    '¿Es el passwd valido?
-    If UCase$(Password) <> UCase$(GetVar(CharPath & UCase$(Name) & ".chr", "INIT", "Password")) Then
-        Call WriteErrorMsg(UserIndex, "Password incorrecto.")
-        Call FlushBuffer(UserIndex)
-        Call CloseSocket(UserIndex)
-        Exit Function
-    End If
-    
-    '¿Ya esta conectado el personaje?
-    If CheckForSameName(Name) Then
-        If UserList(NameIndex(Name)).Counters.Saliendo Then
-            Call WriteErrorMsg(UserIndex, "El usuario está saliendo.")
-        Else
-            Call WriteErrorMsg(UserIndex, "Perdón, un usuario con el mismo nombre se ha logueado.")
+    If Not IsNewChar Then
+        
+#If USE_DB = 1 Then
+        Dim PassDB As String
+        Dim BannedDB As Boolean
+        Dim UserID As Long
+        
+        If Not GetCharInfo(Name, UserID, PassDB, BannedDB) Then
+#Else
+        If Not PersonajeExiste(Name) Then
+#End If
+            Call WriteErrorMsg(UserIndex, "El personaje no existe.")
+            Call FlushBuffer(UserIndex)
+            Call CloseSocket(UserIndex)
+            Exit Function
         End If
-        Call FlushBuffer(UserIndex)
-        Call CloseSocket(UserIndex)
-        Exit Function
+        
+        ' Esta baneado?
+#If USE_DB = 1 Then
+        If BannedDB Then
+#Else
+        If BANCheck(Name) Then
+#End If
+            Call WriteErrorMsg(UserIndex, "Se te ha prohibido la entrada a Argentum Online debido a tu mal comportamiento. Puedes consultar el reglamento y el sistema de soporte desde www.argentumonline.com.ar")
+            Call FlushBuffer(UserIndex)
+            Call CloseSocket(UserIndex)
+            Exit Function
+        End If
+        
+        '¿Es el passwd valido?
+#If USE_DB = 1 Then
+        If UCase$(Password) <> UCase$(PassDB) Then
+#Else
+        If UCase$(Password) <> UCase$(GetVar(CharPath & UCase$(Name) & ".chr", "INIT", "Password")) Then
+#End If
+            Call WriteErrorMsg(UserIndex, "Password incorrecto.")
+            Call FlushBuffer(UserIndex)
+            Call CloseSocket(UserIndex)
+            Exit Function
+        End If
+        
+        '¿Ya esta conectado el personaje?
+        If CheckForSameName(Name) Then
+            If UserList(NameIndex(Name)).Counters.Saliendo Then
+                Call WriteErrorMsg(UserIndex, "El usuario está saliendo.")
+            Else
+                Call WriteErrorMsg(UserIndex, "Perdón, un usuario con el mismo nombre se ha logueado.")
+            End If
+            
+            Call FlushBuffer(UserIndex)
+            Call CloseSocket(UserIndex)
+            Exit Function
+        End If
     End If
     
     'Reseteamos los privilegios
@@ -1095,26 +829,17 @@ With UserList(UserIndex)
         End If
     End If
     
-    'Cargamos el personaje
-    Dim Leer As clsIniManager
-    Set Leer = New clsIniManager
+#If USE_DB = 0 Then
+    Call LoadCharFromFile(UserIndex, Name)
+#Else
+    Call LoadCharFromDB(UserIndex, Name)
+#End If
     
-    Call Leer.Initialize(CharPath & UCase$(Name) & ".chr")
-    
-    'Cargamos los datos del personaje
-    Call LoadUserInit(UserIndex, Leer)
-    
-    Call LoadUserStats(UserIndex, Leer)
-    
-    If Not ValidateChr(UserIndex) Then
+    If Not Validatechr(UserIndex) Then
         Call WriteErrorMsg(UserIndex, "Error en el personaje.")
         Call CloseSocket(UserIndex)
         Exit Function
     End If
-    
-    Call LoadUserReputacion(UserIndex, Leer)
-    
-    Set Leer = Nothing
     
     If .Invent.EscudoEqpSlot = 0 Then .Char.ShieldAnim = NingunEscudo
     If .Invent.CascoEqpSlot = 0 Then .Char.CascoAnim = NingunCasco
@@ -1134,7 +859,7 @@ With UserList(UserIndex)
     End If
     
     Call UpdateUserInv(True, UserIndex, 0)
-    Call UpdateUserHechizos(True, UserIndex, 0)
+    Call UpdateUserHechizos(True, UserIndex, 1)
     
     If .flags.Paralizado Then
         Call WriteParalizeOK(UserIndex)
@@ -1203,38 +928,48 @@ With UserList(UserIndex)
             .Pos.X = tX
             .Pos.Y = tY
         Else
+            Dim tempUsu As Integer
+            
+            tempUsu = MapData(mapa, .Pos.X, .Pos.Y).UserIndex
+            
             'Si no encontramos un lugar, sacamos al usuario que tenemos abajo, y si es un NPC, lo pisamos.
-            If MapData(mapa, .Pos.X, .Pos.Y).UserIndex <> 0 Then
+            If tempUsu <> 0 Then
                'Si no encontramos lugar, y abajo teniamos a un usuario, lo pisamos y cerramos su comercio seguro
-                If UserList(MapData(mapa, .Pos.X, .Pos.Y).UserIndex).ComUsu.DestUsu > 0 Then
+                If isTradingWithUser(tempUsu) Then
+                    tempUsu = getTradingUser(tempUsu)
+                    
                     'Le avisamos al que estaba comerciando que se tuvo que ir.
-                    If UserList(UserList(MapData(mapa, .Pos.X, .Pos.Y).UserIndex).ComUsu.DestUsu).flags.UserLogged Then
-                        Call FinComerciarUsu(UserList(MapData(mapa, .Pos.X, .Pos.Y).UserIndex).ComUsu.DestUsu)
-                        Call WriteConsoleMsg(UserList(MapData(mapa, .Pos.X, .Pos.Y).UserIndex).ComUsu.DestUsu, "Comercio cancelado. El otro usuario se ha desconectado.", FontTypeNames.FONTTYPE_TALK)
-                        Call FlushBuffer(UserList(MapData(mapa, .Pos.X, .Pos.Y).UserIndex).ComUsu.DestUsu)
+                    If UserList(tempUsu).flags.UserLogged Then
+                        Call FinComerciarUsu(tempUsu)
+                        Call WriteConsoleMsg(tempUsu, "Comercio cancelado. El otro usuario se ha desconectado.", FontTypeNames.FONTTYPE_TALK)
+                        Call FlushBuffer(tempUsu)
                     End If
+                    
+                    tempUsu = MapData(mapa, .Pos.X, .Pos.Y).UserIndex
+                    
                     'Lo sacamos.
-                    If UserList(MapData(mapa, .Pos.X, .Pos.Y).UserIndex).flags.UserLogged Then
-                        Call FinComerciarUsu(MapData(mapa, .Pos.X, .Pos.Y).UserIndex)
-                        Call WriteErrorMsg(MapData(mapa, .Pos.X, .Pos.Y).UserIndex, "Alguien se ha conectado donde te encontrabas, por favor reconéctate...")
-                        Call FlushBuffer(MapData(mapa, .Pos.X, .Pos.Y).UserIndex)
+                    If UserList(tempUsu).flags.UserLogged Then
+                        Call FinComerciarUsu(tempUsu)
+                        Call WriteErrorMsg(tempUsu, "Alguien se ha conectado donde te encontrabas, por favor reconéctate...")
+                        Call FlushBuffer(tempUsu)
                     End If
                 End If
                 
-                Call CloseSocket(MapData(mapa, .Pos.X, .Pos.Y).UserIndex)
+                Call CloseSocket(tempUsu)
             End If
         End If
     End If
     
     'Nombre de sistema
     .Name = Name
+    .secName = uName
     
     .showName = True 'Por default los nombres son visibles
     
     'If in the water, and has a boat, equip it!
     If .Invent.BarcoObjIndex > 0 And _
             (HayAgua(mapa, .Pos.X, .Pos.Y) Or BodyIsBoat(.Char.body)) Then
-
+    
         .Char.Head = 0
         If .flags.Muerto = 0 Then
             Call ToggleBoatBody(UserIndex)
@@ -1244,15 +979,14 @@ With UserList(UserIndex)
             .Char.WeaponAnim = NingunArma
             .Char.CascoAnim = NingunCasco
         End If
-        
+    
         .flags.Navegando = 1
     End If
-    
     
     'Info
     Call WriteUserIndexInServer(UserIndex) 'Enviamos el User index
     Call WriteChangeMap(UserIndex, .Pos.Map, MapInfo(.Pos.Map).MapVersion) 'Carga el mapa
-    Call WritePlayMidi(UserIndex, val(ReadField(1, MapInfo(.Pos.Map).Music, 45)))
+    Call WritePlayMidi(UserIndex, Val(ReadField(1, MapInfo(.Pos.Map).Music, 45)))
     
     If .flags.Privilegios = PlayerType.Dios Then
         .flags.ChatColor = RGB(250, 250, 150)
@@ -1272,7 +1006,11 @@ With UserList(UserIndex)
         .LogOnTime = Now
     #End If
     
-    'Crea  el personaje del usuario (hubo algun error)
+    ' Sometimes the head is visible even when sailing
+    If .Char.Head > 0 And .flags.Navegando Then _
+        .Char.Head = 0
+    
+    'Crea  el personaje del usuario
     If Not MakeUserChar(True, .Pos.Map, UserIndex, .Pos.Map, .Pos.X, .Pos.Y) Then
         Exit Function
     End If
@@ -1280,6 +1018,10 @@ With UserList(UserIndex)
     If (.flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster)) = 0 Then
         Call DoAdminInvisible(UserIndex)
         .flags.SendDenounces = True
+    Else
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.zonaOscura Then
+            Call SendData(SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
+        End If
     End If
     
     Call WriteUserCharIndexInServer(UserIndex)
@@ -1292,17 +1034,20 @@ With UserList(UserIndex)
     
     Call WriteUpdateHungerAndThirst(UserIndex)
     Call WriteUpdateStrenghtAndDexterity(UserIndex)
-        
+    
+    ' Step on trigger?
+    Call CheckTriggerActivation(UserIndex, 0, .Pos.Map, .Pos.X, .Pos.Y, False)
+    
     Call SendMOTD(UserIndex)
     
     If haciendoBK Then
         Call WritePauseToggle(UserIndex)
-        Call WriteConsoleMsg(UserIndex, "Servidor> Por favor espera algunos segundos, el WorldSave está ejecutándose.", FontTypeNames.FONTTYPE_SERVER)
+        Call WriteConsoleMsg(UserIndex, "Servidor> Por favor espera algunos segundos, el WorldSave está ejecutándose.", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin)
     End If
     
     If EnPausa Then
         Call WritePauseToggle(UserIndex)
-        Call WriteConsoleMsg(UserIndex, "Servidor> Lo sentimos mucho pero el servidor se encuentra actualmente detenido. Intenta ingresar más tarde.", FontTypeNames.FONTTYPE_SERVER)
+        Call WriteConsoleMsg(UserIndex, "Servidor> Lo sentimos mucho pero el servidor se encuentra actualmente detenido. Intenta ingresar más tarde.", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin)
     End If
     
     If EnTesting And .Stats.ELV >= 18 Then
@@ -1312,20 +1057,27 @@ With UserList(UserIndex)
         Exit Function
     End If
     
+    If TieneMensajesNuevos(UserIndex) Then
+        Call WriteConsoleMsg(UserIndex, "¡Tienes mensajes privados sin leer! Puedes leerlos escribiendo /LISTAMPS", FontTypeNames.FONTTYPE_FIGHT)
+    End If
+    
     'Actualiza el Num de usuarios
     'DE ACA EN ADELANTE GRABA EL CHARFILE, OJO!
     NumUsers = NumUsers + 1
     .flags.UserLogged = True
     
     'usado para borrar Pjs
+#If USE_DB = 1 Then
+    Call SetUserLoggedStateDB(.ID, 1)
+#Else
     Call WriteVar(CharPath & .Name & ".chr", "INIT", "Logged", "1")
-    
+#End If
+
     Call EstadisticasWeb.Informar(CANTIDAD_ONLINE, NumUsers)
     
     MapInfo(.Pos.Map).NumUsers = MapInfo(.Pos.Map).NumUsers + 1
     
     If .Stats.SkillPts > 0 Then
-        Call WriteSendSkills(UserIndex)
         Call WriteLevelUp(UserIndex, .Stats.SkillPts)
     End If
     
@@ -1339,13 +1091,20 @@ With UserList(UserIndex)
     
     If .NroMascotas > 0 And MapInfo(.Pos.Map).Pk Then
         Dim i As Integer
+        Dim MascotasIndex As Integer
+        
         For i = 1 To MAXMASCOTAS
             If .MascotasType(i) > 0 Then
-                .MascotasIndex(i) = SpawnNpc(.MascotasType(i), .Pos, True, True)
+                MascotasIndex = SpawnNpc(.MascotasType(i), .Pos, True, True)
+                .MascotasIndex(i) = MascotasIndex
                 
-                If .MascotasIndex(i) > 0 Then
-                    Npclist(.MascotasIndex(i)).MaestroUser = UserIndex
-                    Call FollowAmo(.MascotasIndex(i))
+                If MascotasIndex > 0 Then
+                    Npclist(MascotasIndex).MaestroUser = UserIndex
+                    Npclist(MascotasIndex).MenuIndex = eMenues.ieMascota
+                    If (.MascotasLife(i) <> 0) Then
+                        Npclist(MascotasIndex).Stats.MinHp = .MascotasLife(i)
+                    End If
+                    Call FollowAmo(MascotasIndex)
                 Else
                     .MascotasIndex(i) = 0
                 End If
@@ -1367,8 +1126,8 @@ With UserList(UserIndex)
     
     If .GuildIndex > 0 Then
         'welcome to the show baby...
-        If Not modGuilds.m_ConectarMiembroAClan(UserIndex, .GuildIndex) Then
-            Call WriteConsoleMsg(UserIndex, "Tu estado no te permite entrar al clan.", FontTypeNames.FONTTYPE_GUILD)
+        If Not modGuilds.ConnectGuildMember(UserIndex, .GuildIndex) Then
+            Call WriteConsoleMsg(UserIndex, "Tu estado no te permite entrar al clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
         End If
     End If
     
@@ -1378,6 +1137,8 @@ With UserList(UserIndex)
     
     Call modGuilds.SendGuildNews(UserIndex)
     
+    Call CheckIsBeingFollowed(UserIndex)
+    
     ' Esta protegido del ataque de npcs por 5 segundos, si no realiza ninguna accion
     Call IntervaloPermiteSerAtacado(UserIndex, True)
     
@@ -1385,14 +1146,14 @@ With UserList(UserIndex)
         Call WriteRainToggle(UserIndex)
     End If
     
-    tStr = modGuilds.a_ObtenerRechazoDeChar(.Name)
+    ' DB sends it in char_load
+#If USE_DB <> 1 Then
+    tStr = modGuilds.GetApplicantRejectDetail(.Name)
     
     If LenB(tStr) <> 0 Then
         Call WriteShowMessageBox(UserIndex, "Tu solicitud de ingreso al clan ha sido rechazada. El clan te explica que: " & tStr)
     End If
-    
-    'Load the user statistics
-    Call Statistics.UserConnected(UserIndex)
+#End If
     
     Call MostrarNumUsers
     
@@ -1405,16 +1166,71 @@ With UserList(UserIndex)
     Print #N, NumUsers
     Close #N
     
+#If USE_DB = 1 Then
+    Call SaveUserConnectEventDB(.Name, UserIndex, "Ha entrado al juego.", .ip)
+#Else
     N = FreeFile
     'Log
     Open App.Path & "\logs\Connect.log" For Append Shared As #N
-    Print #N, .Name & " ha entrado al juego. UserIndex:" & UserIndex & " " & time & " " & Date
+    Print #N, .Name & " ha entrado al juego. UserIndex:" & UserIndex & " " & Time & " " & Date
     Close #N
+#End If
     
     ConnectUser = True
     
 End With
 End Function
+
+Private Sub LoadCharFromFile(ByVal UserIndex As Integer, ByRef Name As String)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 25/08/2012
+'Loads char info from File (.chr)
+'***************************************************
+    
+    'Cargamos el personaje
+    Dim Leer As clsIniManager
+    Set Leer = New clsIniManager
+    
+    Call Leer.Initialize(CharPath & UCase$(Name) & ".chr")
+    
+    'Cargamos los datos del personaje
+    Call LoadUserInit(UserIndex, Leer)
+    
+    Call LoadUserStats(UserIndex, Leer)
+    
+    Call LoadQuestStats(UserIndex, Leer)
+        
+    'Cargamos los mensajes privados del usuario.
+    Call CargarMensajes(UserIndex, Leer)
+    
+    Call LoadUserReputacion(UserIndex, Leer)
+    
+    Set Leer = Nothing
+End Sub
+
+Private Sub LoadCharFromDB(ByVal UserIndex As Integer, ByRef Name As String)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 25/08/2012
+'Loads char info from DB
+'***************************************************
+
+
+    Dim UserID As Long
+    Call LoadUserInfoDB(UserIndex, Name, UserID)
+    Call LoadUserBankDB(UserIndex, UserID)
+    Call LoadUserSpellsDB(UserIndex, UserID)
+    Call LoadUserSkillsDB(UserIndex, UserID)
+    Call LoadUserPetsDB(UserIndex, UserID)
+    Call LoadUserMessagesDB(UserIndex, UserID)
+    
+    ' Quests
+    Call LoadUserQuestInfoDB(UserIndex, UserID)
+    Call LoadUserQuestInventoryDB(UserIndex, UserID)
+    Call LoadUserQuestRecordDB(UserIndex, UserID)
+
+End Sub
 
 Sub SendMOTD(ByVal UserIndex As Integer)
 '***************************************************
@@ -1425,9 +1241,9 @@ Sub SendMOTD(ByVal UserIndex As Integer)
 
     Dim j As Long
     
-    Call WriteGuildChat(UserIndex, "Mensajes de entrada:")
+    Call WriteGuildChat(UserIndex, "Mensajes de entrada:", True)
     For j = 1 To MaxLines
-        Call WriteGuildChat(UserIndex, MOTD(j).texto)
+        Call WriteGuildChat(UserIndex, MOTD(j).texto, True)
     Next j
 End Sub
 
@@ -1502,6 +1318,7 @@ Sub ResetContadores(ByVal UserIndex As Integer)
         .TimerPuedeTrabajar = 0
         .TimerPuedeUsarArco = 0
         .TimerUsar = 0
+        .TimerHide = 0
         .Trabajando = 0
         .Veneno = 0
     End With
@@ -1520,9 +1337,9 @@ Sub ResetCharInfo(ByVal UserIndex As Integer)
         .CharIndex = 0
         .FX = 0
         .Head = 0
-        .loops = 0
+        .Loops = 0
         .heading = 0
-        .loops = 0
+        .Loops = 0
         .ShieldAnim = 0
         .WeaponAnim = 0
     End With
@@ -1537,6 +1354,7 @@ Sub ResetBasicUserInfo(ByVal UserIndex As Integer)
 '*************************************************
     With UserList(UserIndex)
         .Name = vbNullString
+        .secName = vbNullString
         .desc = vbNullString
         .DescRM = vbNullString
         .Pos.Map = 0
@@ -1544,7 +1362,7 @@ Sub ResetBasicUserInfo(ByVal UserIndex As Integer)
         .Pos.Y = 0
         .ip = vbNullString
         .clase = 0
-        .email = vbNullString
+        .Email = vbNullString
         .Genero = 0
         .Hogar = 0
         .raza = 0
@@ -1604,12 +1422,12 @@ Sub ResetGuildInfo(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-    If UserList(UserIndex).EscucheClan > 0 Then
-        Call modGuilds.GMDejaDeEscucharClan(UserIndex, UserList(UserIndex).EscucheClan)
+    If UserList(UserIndex).EscucheClan <> 0 Then
+        Call modGuilds.RemoveAdminFromGuild(UserIndex, UserList(UserIndex).EscucheClan)
         UserList(UserIndex).EscucheClan = 0
     End If
-    If UserList(UserIndex).GuildIndex > 0 Then
-        Call modGuilds.m_DesconectarMiembroDelClan(UserIndex, UserList(UserIndex).GuildIndex)
+    If UserList(UserIndex).GuildIndex <> 0 Then
+        Call DisconnectGuildMember(UserIndex, UserList(UserIndex).GuildIndex)
     End If
     UserList(UserIndex).GuildIndex = 0
 End Sub
@@ -1681,15 +1499,17 @@ Sub ResetUserFlags(ByVal UserIndex As Integer)
         .ParalizedBy = vbNullString
         .ParalizedByIndex = 0
         .ParalizedByNpcIndex = 0
+        .CountQuestTime = False
+        .Mimetizado = 0
+        .MimetizadoType = 0
+        .LastNpcInvocked = 0
+        .TournamentState = 0
         
         If .OwnedNpc <> 0 Then
             Call PerdioNpc(UserIndex)
         End If
         
     End With
-    
-    
-    
 End Sub
 
 Sub ResetUserSpells(ByVal UserIndex As Integer)
@@ -1747,12 +1567,10 @@ Public Sub LimpiarComercioSeguro(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-    With UserList(UserIndex).ComUsu
-        If .DestUsu > 0 Then
-            Call FinComerciarUsu(.DestUsu)
-            Call FinComerciarUsu(UserIndex)
-        End If
-    End With
+    If isTradingWithUser(UserIndex) Then
+        Call FinComerciarUsu(getTradingUser(UserIndex))
+        Call FinComerciarUsu(UserIndex)
+    End If
 End Sub
 
 Sub ResetUserSlot(ByVal UserIndex As Integer)
@@ -1779,6 +1597,8 @@ Call LimpiarInventario(UserIndex)
 Call ResetUserSpells(UserIndex)
 Call ResetUserPets(UserIndex)
 Call ResetUserBanco(UserIndex)
+Call ResetQuestStats(UserIndex)
+Call LimpiarMensajes(UserIndex)
 
 With UserList(UserIndex).ComUsu
     .Acepto = False
@@ -1790,12 +1610,12 @@ With UserList(UserIndex).ComUsu
     
     .GoldAmount = 0
     .DestNick = vbNullString
-    .DestUsu = 0
 End With
  
 #If SeguridadAlkon Then
-Call ResetSecurity(UserIndex)
+    Call ResetSecurity(UserIndex)
 #End If
+
 End Sub
 
 Sub CloseUser(ByVal UserIndex As Integer)
@@ -1835,7 +1655,7 @@ With UserList(UserIndex)
     Name = UCase$(.Name)
     
     .Char.FX = 0
-    .Char.loops = 0
+    .Char.Loops = 0
     Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0))
     
     .flags.UserLogged = False
@@ -1855,10 +1675,16 @@ With UserList(UserIndex)
     Call Statistics.UserDisconnected(UserIndex)
     
     ' Grabamos el personaje del usuario
+#If USE_DB = 1 Then
+    Call SaveUserDB(UserIndex, True, False, "")
+    Call SetUserLoggedStateDB(.ID, 0)
+#Else
     Call SaveUser(UserIndex, CharPath & Name & ".chr")
     
     'usado para borrar Pjs
     Call WriteVar(CharPath & .Name & ".chr", "INIT", "Logged", "0")
+#End If
+    
     
     'Quitar el dialogo
     'If MapInfo(Map).NumUsers > 0 Then
@@ -1869,15 +1695,15 @@ With UserList(UserIndex)
         If MapInfo(Map).NumUsers > 0 Then
             Call SendData(SendTarget.ToPCAreaButIndex, UserIndex, PrepareMessageRemoveCharDialog(.Char.CharIndex))
         End If
-        
+    
         'Update Map Users
         MapInfo(Map).NumUsers = MapInfo(Map).NumUsers - 1
-        
+
         If MapInfo(Map).NumUsers < 0 Then
             MapInfo(Map).NumUsers = 0
         End If
     End If
-    
+
     'Borrar el personaje
     If .Char.CharIndex > 0 Then
         Call EraseUserChar(UserIndex, .flags.AdminInvisible = 1)
@@ -1890,7 +1716,7 @@ With UserList(UserIndex)
                 Call QuitarNPC(.MascotasIndex(i))
         End If
     Next i
-       
+    
     ' Si el usuario habia dejado un msg en la gm's queue lo borramos
     If Ayuda.Existe(.Name) Then Call Ayuda.Quitar(.Name)
     
@@ -1898,21 +1724,25 @@ With UserList(UserIndex)
     
     Call MostrarNumUsers
     
+#If USE_DB = 1 Then
+    Call SaveUserConnectEventDB(Name, UserIndex, "Ha dejado el juego.", .ip)
+#Else
     N = FreeFile(1)
     Open App.Path & "\logs\Connect.log" For Append Shared As #N
-        Print #N, Name & " ha dejado el juego. " & "User Index:" & UserIndex & " " & time & " " & Date
+        Print #N, Name & " ha dejado el juego. " & "User Index:" & UserIndex & " " & Time & " " & Date
     Close #N
+#End If
 End With
 
 Exit Sub
 
 ErrHandler:
+
     Dim UserName As String
     If UserIndex > 0 Then UserName = UserList(UserIndex).Name
 
-    Call LogError("Error en CloseUser. Número " & Err.Number & " Descripción: " & Err.description & _
+    Call LogError("Error en CloseUser. Número " & Err.Number & " Descripción: " & Err.Description & _
         ".User: " & UserName & "(" & UserIndex & "). Map: " & Map)
-
 End Sub
 
 Sub ReloadSokcet()
@@ -1923,8 +1753,6 @@ Sub ReloadSokcet()
 '***************************************************
 
 On Error GoTo ErrHandler
-#If UsarQueSocket = 1 Then
-
     Call LogApiSock("ReloadSokcet() " & NumUsers & " " & LastUser & " " & MaxUsers)
     
     If NumUsers <= 0 Then
@@ -1934,20 +1762,9 @@ On Error GoTo ErrHandler
 '       SockListen = ListenForConnect(Puerto, hWndMsg, "")
     End If
 
-#ElseIf UsarQueSocket = 0 Then
-
-    frmMain.Socket1.Cleanup
-    Call ConfigListeningSocket(frmMain.Socket1, Puerto)
-    
-#ElseIf UsarQueSocket = 2 Then
-
-    
-
-#End If
-
 Exit Sub
 ErrHandler:
-    Call LogError("Error en CheckSocketState " & Err.Number & ": " & Err.description)
+    Call LogError("Error en CheckSocketState " & Err.Number & ": " & Err.Description)
 
 End Sub
 
@@ -1958,8 +1775,8 @@ Public Sub EnviarNoche(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-    Call WriteSendNight(UserIndex, IIf(DeNoche And (MapInfo(UserList(UserIndex).Pos.Map).Zona = Campo Or MapInfo(UserList(UserIndex).Pos.Map).Zona = Ciudad), True, False))
-    Call WriteSendNight(UserIndex, IIf(DeNoche, True, False))
+    Call WriteSendNight(UserIndex, IIf(DeNoche And (MapInfo(UserList(UserIndex).Pos.Map).Zona = eTerrainZone.zone_campo Or MapInfo(UserList(UserIndex).Pos.Map).Zona = eTerrainZone.zone_ciudad), True, False))
+    'Call WriteSendNight(UserIndex, IIf(DeNoche, True, False))
 End Sub
 
 Public Sub EcharPjsNoPrivilegiados()

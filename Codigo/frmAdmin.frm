@@ -147,7 +147,7 @@ Private Sub Command1_Click()
     
     tIndex = NameIndex(cboPjs.Text)
     If tIndex > 0 Then
-        Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> " & UserList(tIndex).Name & " ha sido echado.", FontTypeNames.FONTTYPE_SERVER))
+        Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> " & UserList(tIndex).Name & " ha sido echado.", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
         Call CloseSocket(tIndex)
     End If
 

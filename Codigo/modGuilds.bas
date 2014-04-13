@@ -1,9 +1,9 @@
 Attribute VB_Name = "modGuilds"
 '**************************************************************
-' modGuilds.bas - Module to allow the usage of areas instead of maps.
-' Saves a lot of bandwidth.
+' modGuilds.bas
 '
 ' Implemented by Mariano Barrou (El Oso)
+' Rewritten by ZaMa. Also apply DB.
 '**************************************************************
 
 '**************************************************************************
@@ -31,19 +31,26 @@ Option Explicit
 'DECLARACIOENS PUBLICAS CONCERNIENTES AL JUEGO
 'Y CONFIGURACION DEL SISTEMA DE CLANES
 ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
-Private GUILDINFOFILE   As String
+
+' Not used in DB
+#If USE_DB <> 1 Then
+Public GUILDINFOFILE As String
 'archivo .\guilds\guildinfo.ini o similar
+
+Public GUILDPATH As String
+' Guild foulder path
+#End If
 
 Private Const MAX_GUILDS As Integer = 1000
 'cantidad maxima de guilds en el servidor
 
-Public CANTIDADDECLANES As Integer
+Public NroClanes As Integer
 'cantidad actual de clanes en el servidor
 
-Private guilds(1 To MAX_GUILDS) As clsClan
+Private Guilds(1 To MAX_GUILDS) As clsGuildManager
 'array global de guilds, se indexa por userlist().guildindex
 
-Private Const CANTIDADMAXIMACODEX As Byte = 8
+Public Const CANTIDADMAXIMACODEX As Byte = 8
 'cantidad maxima de codecs que se pueden definir
 
 Public Const MAXASPIRANTES As Byte = 10
@@ -52,13 +59,33 @@ Public Const MAXASPIRANTES As Byte = 10
 Private Const MAXANTIFACCION As Byte = 5
 'puntos maximos de antifaccion que un clan tolera antes de ser cambiada su alineacion
 
+Private Const DEFAULT_APROVAL_POINTS As Byte = 50
+' AP iniciales otorgados al fundar clan.
+
+Private Const GUILD_LEVEL_MAX As Byte = 7
+' Máximo nivel que puede alcanzar un clan
+
+Private Const SEPARATOR As String * 1 = vbNullChar
+
+' Contains a list of guild names (separated by SEPARATOR)
+Public GuildNameList As String
+
+' Constants
+Public Const NEWS_LENGTH = 100
+Public Const DESC_LENGTH = 100
+Public Const CODEX_LENGTH = 30
+Public Const URL_LENGTH = 30
+
+Private DefaultRelation() As RELACIONES_GUILD
+Private AprovalPoints() As Integer
+
 Public Enum ALINEACION_GUILD
-    ALINEACION_LEGION = 1
-    ALINEACION_CRIMINAL = 2
-    ALINEACION_NEUTRO = 3
-    ALINEACION_CIUDA = 4
-    ALINEACION_ARMADA = 5
-    ALINEACION_MASTER = 6
+    LEGION = 1
+    ieCriminal = 2
+    NEUTRO = 3
+    CIUDA = 4
+    Armada = 5
+    MASTER = 6
 End Enum
 'alineaciones permitidas
 
@@ -75,670 +102,350 @@ Public Enum RELACIONES_GUILD
     ALIADOS = 1
 End Enum
 'estado entre clanes
-''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
-''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
-''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 
-Public Sub LoadGuildsDB()
+Public Sub LoadGuilds()
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-Dim CantClanes  As String
-Dim i           As Integer
-Dim TempStr     As String
-Dim Alin        As ALINEACION_GUILD
+#If USE_DB = 1 Then
+    Call LoadGuildsDB
+#Else
+    Dim CantClanes As String
+    Dim GuildIndex As Integer
     
-    GUILDINFOFILE = App.Path & "\guilds\guildsinfo.inf"
+    GUILDPATH = App.Path & "\GUILDS\"
+    GUILDINFOFILE = GUILDPATH & "GuildsInfo.inf"
 
     CantClanes = GetVar(GUILDINFOFILE, "INIT", "nroGuilds")
     
     If IsNumeric(CantClanes) Then
-        CANTIDADDECLANES = CInt(CantClanes)
+        NroClanes = CInt(CantClanes)
     Else
-        CANTIDADDECLANES = 0
+        NroClanes = 0
     End If
     
-    For i = 1 To CANTIDADDECLANES
-        Set guilds(i) = New clsClan
-        TempStr = GetVar(GUILDINFOFILE, "GUILD" & i, "GUILDNAME")
-        Alin = String2Alineacion(GetVar(GUILDINFOFILE, "GUILD" & i, "Alineacion"))
-        Call guilds(i).Inicializar(TempStr, i, Alin)
-    Next i
+    For GuildIndex = 1 To NroClanes
     
+        Set Guilds(GuildIndex) = New clsGuildManager
+        Call Guilds(GuildIndex).Initilize(GuildIndex)
+    
+    Next GuildIndex
+#End If
+
+    ' Prepare it now once (and edited with some events, but don't have to prepare it every time)
+    Call PrepareGuildList
+    
+    ' Store default values
+    Call LoadDefaultRelations
+    ' Store Aproval Points
+    Call LoadAprovalPoints
 End Sub
 
-Public Function m_ConectarMiembroAClan(ByVal UserIndex As Integer, ByVal GuildIndex As Integer) As Boolean
+Public Sub LoadGuildsDB()
 '***************************************************
-'Author: Unknown
-'Last Modification: -
-'
+'Author: ZaMa
+'Last Modification: 10/10/2012
+'Loads guilds info from DB
 '***************************************************
-
-
-Dim NuevaA  As Boolean
-Dim News    As String
-
-    If GuildIndex > CANTIDADDECLANES Or GuildIndex <= 0 Then Exit Function 'x las dudas...
-    If m_EstadoPermiteEntrar(UserIndex, GuildIndex) Then
-        Call guilds(GuildIndex).ConectarMiembro(UserIndex)
-        UserList(UserIndex).GuildIndex = GuildIndex
-        m_ConectarMiembroAClan = True
-    Else
-        m_ConectarMiembroAClan = m_ValidarPermanencia(UserIndex, True, NuevaA)
-        If NuevaA Then News = News & "El clan tiene nueva alineación."
-        'If NuevoL Or NuevaA Then Call guilds(GuildIndex).SetGuildNews(News)
-    End If
-
-End Function
-
-
-Public Function m_ValidarPermanencia(ByVal UserIndex As Integer, ByVal SumaAntifaccion As Boolean, _
-                            ByRef CambioAlineacion As Boolean) As Boolean
-'***************************************************
-'Autor: Unknown (orginal version)
-'Last Modification: 14/12/2009
-'25/03/2009: ZaMa - Desequipo los items faccionarios que tenga el funda al abandonar la faccion
-'14/12/2009: ZaMa - La alineacion del clan depende del lider
-'14/02/2010: ZaMa - Ya no es necesario saber si el lider cambia, ya que no puede cambiar.
-'***************************************************
-
-Dim GuildIndex  As Integer
-
-    m_ValidarPermanencia = True
     
-    GuildIndex = UserList(UserIndex).GuildIndex
-    If GuildIndex > CANTIDADDECLANES And GuildIndex <= 0 Then Exit Function
+    NroClanes = GetMaxGuilID()
+    If NroClanes = 0 Then Exit Sub
     
-    If Not m_EstadoPermiteEntrar(UserIndex, GuildIndex) Then
+    ' GENERAL INFO
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "ID_GUILD, " & _
+            "NAME, " & _
+            "SPECIAL_NAME, " & _
+            "FOUNDER_ID, " & _
+            "LEADER_ID, " & _
+            "DESCRIPTION, " & _
+            "ANTIFACTIONS, " & _
+            "ALIGNEMENT, " & _
+            "NEWS, " & _
+            "CREATION_DATE, " & _
+            "WEB, " & _
+            "ELECTIONS_OPENED, " & _
+            "ELECTIONS_END_DATE, " & _
+            "POINTS, " & _
+            "LEVEL, " & _
+            "APROVAL_POINTS " & _
+        "FROM " & _
+            "GUILD_INFO " & _
+        "ORDER BY " & _
+            "ID_GUILD ASC "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    Dim GuildIndex As Integer
+    
+    While Not Rs.EOF
+        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
         
-        ' Es el lider, bajamos 1 rango de alineacion
-        If m_EsGuildLeader(UserList(UserIndex).Name, GuildIndex) Then
-            Call LogClanes(UserList(UserIndex).Name & ", líder de " & guilds(GuildIndex).GuildName & " hizo bajar la alienación de su clan.")
+        Set Guilds(GuildIndex) = New clsGuildManager
         
-            CambioAlineacion = True
+        With Guilds(GuildIndex)
+            .LoadingGuild = True
             
-            ' Por si paso de ser armada/legion a pk/ciuda, chequeo de nuevo
-            Do
-                Call UpdateGuildMembers(GuildIndex)
-            Loop Until m_EstadoPermiteEntrar(UserIndex, GuildIndex)
-        Else
-            Call LogClanes(UserList(UserIndex).Name & " de " & guilds(GuildIndex).GuildName & " es expulsado en validar permanencia.")
-        
-            m_ValidarPermanencia = False
-            If SumaAntifaccion Then guilds(GuildIndex).PuntosAntifaccion = guilds(GuildIndex).PuntosAntifaccion + 1
+            Call .Initilize(GuildIndex)
             
-            CambioAlineacion = guilds(GuildIndex).PuntosAntifaccion = MAXANTIFACCION
+            .Name = CStr(Rs.Fields("NAME"))
+            .SpecialName = CStr(Rs.Fields("SPECIAL_NAME"))
+            .Founder = GetCharData("USER_INFO", "NAME", CLng(Rs.Fields("FOUNDER_ID")))
+            .SetLeader GetCharData("USER_INFO", "NAME", CLng(Rs.Fields("LEADER_ID"))), 0
+            .Description = CStr(Rs.Fields("DESCRIPTION"))
+            .Antifactions = CInt(Rs.Fields("ANTIFACTIONS"))
+            .alignment = CInt(Rs.Fields("ALIGNEMENT"))
+            .News = CStr(Rs.Fields("NEWS"))
+            .FoundationDate = CStr(Rs.Fields("CREATION_DATE"))
+            .URL = CStr(Rs.Fields("WEB"))
+            .ElectionsOpened = CInt(Rs.Fields("ELECTIONS_OPENED"))
+            .ElectionsEndDate = CStr(Rs.Fields("ELECTIONS_END_DATE"))
+            .Points = CLng(Rs.Fields("POINTS"))
+            .level = CByte(Rs.Fields("LEVEL"))
+            .AprovalPoints = CLng(Rs.Fields("APROVAL_POINTS"))
             
-            Call LogClanes(UserList(UserIndex).Name & " de " & guilds(GuildIndex).GuildName & _
-                IIf(CambioAlineacion, " SI ", " NO ") & "provoca cambio de alineación. MAXANT:" & CambioAlineacion)
-            
-            Call m_EcharMiembroDeClan(-1, UserList(UserIndex).Name)
-            
-            ' Llegamos a la maxima cantidad de antifacciones permitidas, bajamos un grado de alineación
-            If CambioAlineacion Then
-                Call UpdateGuildMembers(GuildIndex)
-            End If
-        End If
-    End If
-End Function
-
-Private Sub UpdateGuildMembers(ByVal GuildIndex As Integer)
-'***************************************************
-'Autor: ZaMa
-'Last Modification: 14/01/2010 (ZaMa)
-'14/01/2010: ZaMa - Pulo detalles en el funcionamiento general.
-'***************************************************
-    Dim GuildMembers() As String
-    Dim TotalMembers As Integer
-    Dim MemberIndex As Long
-    Dim Sale As Boolean
-    Dim MemberName As String
-    Dim UserIndex As Integer
-    Dim Reenlistadas As Integer
-    
-    ' Si devuelve true, cambio a neutro y echamos a todos los que estén de mas, sino no echamos a nadie
-    If guilds(GuildIndex).CambiarAlineacion(BajarGrado(GuildIndex)) Then 'ALINEACION_NEUTRO)
-        
-        'uso GetMemberList y no los iteradores pq voy a rajar gente y puedo alterar
-        'internamente al iterador en el proceso
-        GuildMembers = guilds(GuildIndex).GetMemberList()
-        TotalMembers = UBound(GuildMembers)
-        
-        For MemberIndex = 0 To TotalMembers
-            MemberName = GuildMembers(MemberIndex)
-            
-            'vamos a violar un poco de capas..
-            UserIndex = NameIndex(MemberName)
-            If UserIndex > 0 Then
-                Sale = Not m_EstadoPermiteEntrar(UserIndex, GuildIndex)
-            Else
-                Sale = Not m_EstadoPermiteEntrarChar(MemberName, GuildIndex)
-            End If
-
-            If Sale Then
-                If m_EsGuildLeader(MemberName, GuildIndex) Then  'hay que sacarlo de las facciones
-                 
-                    If UserIndex > 0 Then
-                        If UserList(UserIndex).Faccion.ArmadaReal <> 0 Then
-                            Call ExpulsarFaccionReal(UserIndex)
-                            ' No cuenta como reenlistada :p.
-                            UserList(UserIndex).Faccion.Reenlistadas = UserList(UserIndex).Faccion.Reenlistadas - 1
-                        ElseIf UserList(UserIndex).Faccion.FuerzasCaos <> 0 Then
-                            Call ExpulsarFaccionCaos(UserIndex)
-                            ' No cuenta como reenlistada :p.
-                            UserList(UserIndex).Faccion.Reenlistadas = UserList(UserIndex).Faccion.Reenlistadas - 1
-                        End If
-                    Else
-                        If FileExist(CharPath & MemberName & ".chr") Then
-                            Call WriteVar(CharPath & MemberName & ".chr", "FACCIONES", "EjercitoCaos", 0)
-                            Call WriteVar(CharPath & MemberName & ".chr", "FACCIONES", "EjercitoReal", 0)
-                            Reenlistadas = GetVar(CharPath & MemberName & ".chr", "FACCIONES", "Reenlistadas")
-                            Call WriteVar(CharPath & MemberName & ".chr", "FACCIONES", "Reenlistadas", _
-                                    IIf(Reenlistadas > 1, Reenlistadas - 1, Reenlistadas))
-                        End If
-                    End If
-                Else    'sale si no es guildLeader
-                    Call m_EcharMiembroDeClan(-1, MemberName)
-                End If
-            End If
-        Next MemberIndex
-    Else
-        ' Resetea los puntos de antifacción
-        guilds(GuildIndex).PuntosAntifaccion = 0
-    End If
-End Sub
-
-Private Function BajarGrado(ByVal GuildIndex As Integer) As ALINEACION_GUILD
-'***************************************************
-'Autor: ZaMa
-'Last Modification: 27/11/2009
-'Reduce el grado de la alineacion a partir de la alineacion dada
-'***************************************************
-
-Select Case guilds(GuildIndex).Alineacion
-    Case ALINEACION_ARMADA
-        BajarGrado = ALINEACION_CIUDA
-    Case ALINEACION_LEGION
-        BajarGrado = ALINEACION_CRIMINAL
-    Case Else
-        BajarGrado = ALINEACION_NEUTRO
-End Select
-
-End Function
-
-Public Sub m_DesconectarMiembroDelClan(ByVal UserIndex As Integer, ByVal GuildIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-If UserList(UserIndex).GuildIndex > CANTIDADDECLANES Then Exit Sub
-    Call guilds(GuildIndex).DesConectarMiembro(UserIndex)
-End Sub
-
-Private Function m_EsGuildLeader(ByRef PJ As String, ByVal GuildIndex As Integer) As Boolean
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    m_EsGuildLeader = (UCase$(PJ) = UCase$(Trim$(guilds(GuildIndex).GetLeader)))
-End Function
-
-Private Function m_EsGuildFounder(ByRef PJ As String, ByVal GuildIndex As Integer) As Boolean
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    m_EsGuildFounder = (UCase$(PJ) = UCase$(Trim$(guilds(GuildIndex).Fundador)))
-End Function
-
-Public Function m_EcharMiembroDeClan(ByVal Expulsador As Integer, ByVal Expulsado As String) As Integer
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-'UI echa a Expulsado del clan de Expulsado
-Dim UserIndex   As Integer
-Dim GI          As Integer
-    
-    m_EcharMiembroDeClan = 0
-
-    UserIndex = NameIndex(Expulsado)
-    If UserIndex > 0 Then
-        'pj online
-        GI = UserList(UserIndex).GuildIndex
-        If GI > 0 Then
-            If m_PuedeSalirDeClan(Expulsado, GI, Expulsador) Then
-                Call guilds(GI).DesConectarMiembro(UserIndex)
-                Call guilds(GI).ExpulsarMiembro(Expulsado)
-                Call LogClanes(Expulsado & " ha sido expulsado de " & guilds(GI).GuildName & " Expulsador = " & Expulsador)
-                UserList(UserIndex).GuildIndex = 0
-                Call RefreshCharStatus(UserIndex)
-                m_EcharMiembroDeClan = GI
-            Else
-                m_EcharMiembroDeClan = 0
-            End If
-        Else
-            m_EcharMiembroDeClan = 0
-        End If
-    Else
-        'pj offline
-        GI = GetGuildIndexFromChar(Expulsado)
-        If GI > 0 Then
-            If m_PuedeSalirDeClan(Expulsado, GI, Expulsador) Then
-                Call guilds(GI).ExpulsarMiembro(Expulsado)
-                Call LogClanes(Expulsado & " ha sido expulsado de " & guilds(GI).GuildName & " Expulsador = " & Expulsador)
-                m_EcharMiembroDeClan = GI
-            Else
-                m_EcharMiembroDeClan = 0
-            End If
-        Else
-            m_EcharMiembroDeClan = 0
-        End If
-    End If
-
-End Function
-
-Public Sub ActualizarWebSite(ByVal UserIndex As Integer, ByRef Web As String)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-Dim GI As Integer
-
-    GI = UserList(UserIndex).GuildIndex
-    If GI <= 0 Or GI > CANTIDADDECLANES Then Exit Sub
-    
-    If Not m_EsGuildLeader(UserList(UserIndex).Name, GI) Then Exit Sub
-    
-    Call guilds(GI).SetURL(Web)
-    
-End Sub
-
-
-Public Sub ChangeCodexAndDesc(ByRef desc As String, ByRef codex() As String, ByVal GuildIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    Dim i As Long
-    
-    If GuildIndex < 1 Or GuildIndex > CANTIDADDECLANES Then Exit Sub
-    
-    With guilds(GuildIndex)
-        Call .SetDesc(desc)
-        
-        For i = 0 To UBound(codex())
-            Call .SetCodex(i, codex(i))
-        Next i
-        
-        For i = i To CANTIDADMAXIMACODEX
-            Call .SetCodex(i, vbNullString)
-        Next i
-    End With
-End Sub
-
-Public Sub ActualizarNoticias(ByVal UserIndex As Integer, ByRef Datos As String)
-'***************************************************
-'Author: Unknown
-'Last Modification: 21/02/2010
-'21/02/2010: ZaMa - Ahora le avisa a los miembros que cambio el guildnews.
-'***************************************************
-
-    Dim GI As Integer
-
-    With UserList(UserIndex)
-        GI = .GuildIndex
-        
-        If GI <= 0 Or GI > CANTIDADDECLANES Then Exit Sub
-        
-        If Not m_EsGuildLeader(.Name, GI) Then Exit Sub
-        
-        Call guilds(GI).SetGuildNews(Datos)
-        
-        Call SendData(SendTarget.ToDiosesYclan, .GuildIndex, PrepareMessageGuildChat(.Name & " ha actualizado las noticias del clan!"))
-    End With
-End Sub
-
-Public Function CrearNuevoClan(ByVal FundadorIndex As Integer, ByRef desc As String, ByRef GuildName As String, ByRef URL As String, ByRef codex() As String, ByVal Alineacion As ALINEACION_GUILD, ByRef refError As String) As Boolean
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-Dim CantCodex       As Integer
-Dim i               As Integer
-Dim DummyString     As String
-
-    CrearNuevoClan = False
-    If Not PuedeFundarUnClan(FundadorIndex, Alineacion, DummyString) Then
-        refError = DummyString
-        Exit Function
-    End If
-
-    If GuildName = vbNullString Or Not GuildNameValido(GuildName) Then
-        refError = "Nombre de clan inválido."
-        Exit Function
-    End If
-    
-    If YaExiste(GuildName) Then
-        refError = "Ya existe un clan con ese nombre."
-        Exit Function
-    End If
-
-    CantCodex = UBound(codex()) + 1
-
-    'tenemos todo para fundar ya
-    If CANTIDADDECLANES < UBound(guilds) Then
-        CANTIDADDECLANES = CANTIDADDECLANES + 1
-        'ReDim Preserve Guilds(1 To CANTIDADDECLANES) As clsClan
-
-        'constructor custom de la clase clan
-        Set guilds(CANTIDADDECLANES) = New clsClan
-        
-        With guilds(CANTIDADDECLANES)
-            Call .Inicializar(GuildName, CANTIDADDECLANES, Alineacion)
-            
-            'Damos de alta al clan como nuevo inicializando sus archivos
-            Call .InicializarNuevoClan(UserList(FundadorIndex).Name)
-            
-            'seteamos codex y descripcion
-            For i = 1 To CantCodex
-                Call .SetCodex(i, codex(i - 1))
-            Next i
-            Call .SetDesc(desc)
-            Call .SetGuildNews("Clan creado con alineación: " & Alineacion2String(Alineacion))
-            Call .SetLeader(UserList(FundadorIndex).Name)
-            Call .SetURL(URL)
-            
-            '"conectamos" al nuevo miembro a la lista de la clase
-            Call .AceptarNuevoMiembro(UserList(FundadorIndex).Name)
-            Call .ConectarMiembro(FundadorIndex)
+            .LoadingGuild = False
         End With
         
-        UserList(FundadorIndex).GuildIndex = CANTIDADDECLANES
-        Call RefreshCharStatus(FundadorIndex)
-        
-        For i = 1 To CANTIDADDECLANES - 1
-            Call guilds(i).ProcesarFundacionDeOtroClan
-        Next i
-    Else
-        refError = "No hay más slots para fundar clanes. Consulte a un administrador."
-        Exit Function
-    End If
+        Rs.MoveNext
+    Wend
     
-    CrearNuevoClan = True
-End Function
-
-Public Sub SendGuildNews(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-Dim GuildIndex  As Integer
-Dim i               As Integer
-Dim go As Integer
-
-    GuildIndex = UserList(UserIndex).GuildIndex
-    If GuildIndex = 0 Then Exit Sub
-
-    Dim enemies() As String
+    ' CODEX
+    Sql = _
+        "SELECT " & _
+            "ID_GUILD, " & _
+            "CODEX_INDEX, " & _
+            "CODEX " & _
+        "FROM " & _
+            "GUILD_CODEX " & _
+        "ORDER BY " & _
+            "ID_GUILD ASC "
     
-    With guilds(GuildIndex)
-        If .CantidadEnemys Then
-            ReDim enemies(0 To .CantidadEnemys - 1) As String
-        Else
-            ReDim enemies(0)
-        End If
-        
-        Dim allies() As String
-        
-        If .CantidadAllies Then
-            ReDim allies(0 To .CantidadAllies - 1) As String
-        Else
-            ReDim allies(0)
-        End If
-        
-        i = .Iterador_ProximaRelacion(RELACIONES_GUILD.GUERRA)
-        go = 0
-        
-        While i > 0
-            enemies(go) = guilds(i).GuildName
-            i = .Iterador_ProximaRelacion(RELACIONES_GUILD.GUERRA)
-            go = go + 1
-        Wend
-        
-        i = .Iterador_ProximaRelacion(RELACIONES_GUILD.ALIADOS)
-        go = 0
-        
-        While i > 0
-            allies(go) = guilds(i).GuildName
-            i = .Iterador_ProximaRelacion(RELACIONES_GUILD.ALIADOS)
-        Wend
+    Set Rs = ExecuteSql(Sql)
     
-        Call WriteGuildNews(UserIndex, .GetGuildNews, enemies, allies)
+    While Not Rs.EOF
     
-        If .EleccionesAbiertas Then
-            Call WriteConsoleMsg(UserIndex, "Hoy es la votación para elegir un nuevo líder para el clan.", FontTypeNames.FONTTYPE_GUILD)
-            Call WriteConsoleMsg(UserIndex, "La elección durará 24 horas, se puede votar a cualquier miembro del clan.", FontTypeNames.FONTTYPE_GUILD)
-            Call WriteConsoleMsg(UserIndex, "Para votar escribe /VOTO NICKNAME.", FontTypeNames.FONTTYPE_GUILD)
-            Call WriteConsoleMsg(UserIndex, "Sólo se computará un voto por miembro. Tu voto no puede ser cambiado.", FontTypeNames.FONTTYPE_GUILD)
-        End If
-    End With
+        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
+        
+        Guilds(GuildIndex).LoadingGuild = True
+        Call Guilds(GuildIndex).SetCodex(CInt(Rs.Fields("CODEX_INDEX")), CStr(Rs.Fields("CODEX")))
+        Guilds(GuildIndex).LoadingGuild = False
+        
+        Rs.MoveNext
+    Wend
+    
+    ' MEMBERS
+    Sql = _
+        "SELECT " & _
+            "GUILD_MEMBER.ID_MEMBER, " & _
+            "GUILD_MEMBER.ID_GUILD, " & _
+            "GUILD_MEMBER.ID_USER, " & _
+            "USER_INFO.NAME " & _
+        "FROM " & _
+            "GUILD_MEMBER, " & _
+            "USER_INFO " & _
+        "WHERE GUILD_MEMBER.ID_USER = USER_INFO.ID_USER " & _
+        "ORDER BY " & _
+            "GUILD_MEMBER.ID_GUILD ASC, " & _
+            "GUILD_MEMBER.ID_MEMBER ASC "
+    
+    Set Rs = ExecuteSql(Sql)
+    
+    While Not Rs.EOF
+    
+        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
+        
+        Call Guilds(GuildIndex).AddMember(CLng(Rs.Fields("ID_MEMBER")), _
+            CLng(Rs.Fields("ID_USER")), CStr(Rs.Fields("NAME")))
+        
+        Rs.MoveNext
+    Wend
+    
+    ' RELATIONS
+    Sql = _
+        "SELECT " & _
+            "GUILD_RELATION.ID_GUILD, " & _
+            "GUILD_RELATION.ID_GUILD_RELATION, " & _
+            "GUILD_RELATION.RELATION, " & _
+            "GUILD_INFO.NAME " & _
+        "FROM " & _
+            "GUILD_RELATION, " & _
+            "GUILD_INFO " & _
+        "WHERE GUILD_RELATION.ID_GUILD_RELATION = GUILD_INFO.ID_GUILD " & _
+        "ORDER BY " & _
+            "ID_GUILD ASC "
+    
+    Set Rs = ExecuteSql(Sql)
+    
+    While Not Rs.EOF
+    
+        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
+        
+        Guilds(GuildIndex).LoadingGuild = True
+        Call Guilds(GuildIndex).SetRelacion(CInt(Rs.Fields("ID_GUILD_RELATION")), _
+            CInt(Rs.Fields("RELATION")), _
+            CStr(Rs.Fields("NAME")), True)
+        Guilds(GuildIndex).LoadingGuild = False
+        
+        Rs.MoveNext
+    Wend
+    
+    ' PROPOSALS
+    Sql = _
+        "SELECT " & _
+            "GUILD_PROPOSAL.ID_GUILD, " & _
+            "GUILD_PROPOSAL.ID_GUILD_PROPOSAL, " & _
+            "GUILD_PROPOSAL.PROPOSAL_DETAIL, " & _
+            "GUILD_PROPOSAL.RELATION, " & _
+            "GUILD_INFO.NAME " & _
+        "FROM " & _
+            "GUILD_PROPOSAL, " & _
+            "GUILD_INFO " & _
+        "WHERE GUILD_PROPOSAL.ID_GUILD_PROPOSAL = GUILD_INFO.ID_GUILD " & _
+        "ORDER BY " & _
+            "ID_GUILD ASC "
+    
+    Set Rs = ExecuteSql(Sql)
+    
+    While Not Rs.EOF
+    
+        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
+        
+        Guilds(GuildIndex).LoadingGuild = True
+        Call Guilds(GuildIndex).SetProposal(CStr(Rs.Fields("NAME")), _
+            CInt(Rs.Fields("RELATION")), _
+            CInt(Rs.Fields("ID_GUILD_PROPOSAL")), _
+            CStr(Rs.Fields("PROPOSAL_DETAIL")))
+        Guilds(GuildIndex).LoadingGuild = False
+        
+        Rs.MoveNext
+    Wend
+    
+    ' GUILD_REQUEST
+    Sql = _
+        "SELECT " & _
+            "GUILD_REQUEST.ID_GUILD, " & _
+            "GUILD_REQUEST.ID_USER, " & _
+            "GUILD_REQUEST.REQUEST_DETAIL, " & _
+            "USER_INFO.NAME " & _
+        "FROM " & _
+            "GUILD_REQUEST, " & _
+            "USER_INFO " & _
+        "WHERE GUILD_REQUEST.ID_USER = USER_INFO.ID_USER " & _
+        "ORDER BY " & _
+            "GUILD_REQUEST.ID_GUILD ASC, " & _
+            "GUILD_REQUEST.ID_REQUEST ASC "
+    
+    Set Rs = ExecuteSql(Sql)
+    
+    While Not Rs.EOF
+    
+        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
+        
+        Call Guilds(GuildIndex).AddApplicantData(CLng(Rs.Fields("ID_USER")), _
+            CStr(Rs.Fields("NAME")), CStr(Rs.Fields("REQUEST_DETAIL")))
+        
+        Guilds(GuildIndex).Applications = Guilds(GuildIndex).Applications + 1
+        
+        Rs.MoveNext
+    Wend
+    
+    ' VOTATION
+    Sql = _
+        "SELECT " & _
+            "GUILD_VOTATION.ID_GUILD, " & _
+            "GUILD_VOTATION.ID_USER, " & _
+            "GUILD_VOTATION.ID_VOTED_USER, " & _
+            "USER_INFO.NAME " & _
+        "FROM " & _
+            "GUILD_VOTATION, " & _
+            "USER_INFO " & _
+        "WHERE GUILD_VOTATION.ID_VOTED_USER = USER_INFO.ID_USER " & _
+        "ORDER BY " & _
+            "GUILD_VOTATION.ID_GUILD ASC "
+    
+    Set Rs = ExecuteSql(Sql)
+    
+    While Not Rs.EOF
+    
+        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
+        
+        Guilds(GuildIndex).LoadingGuild = True
+        Call Guilds(GuildIndex).AddVote("", _
+            CStr(Rs.Fields("NAME")), CLng(Rs.Fields("ID_USER")), CStr(Rs.Fields("ID_VOTED_USER")))
+        Guilds(GuildIndex).LoadingGuild = True
+        
+        Rs.MoveNext
+    Wend
 
 End Sub
 
-Public Function m_PuedeSalirDeClan(ByRef Nombre As String, ByVal GuildIndex As Integer, ByVal QuienLoEchaUI As Integer) As Boolean
+Private Sub LoadDefaultRelations()
+'***************************************************
+'Author: ZaMa
+'Last Modification: 27/10/2012
+'Loads guilds default relations
+'***************************************************
+    
+    ' Peace = 0
+    ReDim DefaultRelation(1 To 6, 1 To 6) As RELACIONES_GUILD
+    
+    ' Default war
+    DefaultRelation(ALINEACION_GUILD.LEGION, ALINEACION_GUILD.Armada) = RELACIONES_GUILD.GUERRA
+    DefaultRelation(ALINEACION_GUILD.Armada, ALINEACION_GUILD.LEGION) = RELACIONES_GUILD.GUERRA
+    
+    DefaultRelation(ALINEACION_GUILD.ieCriminal, ALINEACION_GUILD.Armada) = RELACIONES_GUILD.GUERRA
+    DefaultRelation(ALINEACION_GUILD.Armada, ALINEACION_GUILD.ieCriminal) = RELACIONES_GUILD.GUERRA
+    
+    DefaultRelation(ALINEACION_GUILD.LEGION, ALINEACION_GUILD.CIUDA) = RELACIONES_GUILD.GUERRA
+    DefaultRelation(ALINEACION_GUILD.CIUDA, ALINEACION_GUILD.LEGION) = RELACIONES_GUILD.GUERRA
+    
+End Sub
+
+Private Sub LoadAprovalPoints()
+'***************************************************
+'Author: ZaMa
+'Last Modification: 27/10/2012
+'Loads new members aproval points.
+'***************************************************
+    
+    ' Define the first 50 levels (then applies a formula)
+    ReDim AprovalPoints(1 To 50)
+    
+    Dim level As Long
+    For level = 1 To 50
+        AprovalPoints(level) = Int(level * 0.75)
+    Next level
+End Sub
+
+Public Function String2Alineacion(ByRef sAlineacion As String) As ALINEACION_GUILD
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-'sale solo si no es fundador del clan.
-
-    m_PuedeSalirDeClan = False
-    If GuildIndex = 0 Then Exit Function
-    
-    'esto es un parche, si viene en -1 es porque la invoca la rutina de expulsion automatica de clanes x antifacciones
-    If QuienLoEchaUI = -1 Then
-        m_PuedeSalirDeClan = True
-        Exit Function
-    End If
-
-    'cuando UI no puede echar a nombre?
-    'si no es gm Y no es lider del clan del pj Y no es el mismo que se va voluntariamente
-    If UserList(QuienLoEchaUI).flags.Privilegios And PlayerType.User Then
-        If Not m_EsGuildLeader(UCase$(UserList(QuienLoEchaUI).Name), GuildIndex) Then
-            If UCase$(UserList(QuienLoEchaUI).Name) <> UCase$(Nombre) Then      'si no sale voluntariamente...
-                Exit Function
-            End If
-        End If
-    End If
-
-    ' Ahora el lider es el unico que no puede salir del clan
-    m_PuedeSalirDeClan = UCase$(guilds(GuildIndex).GetLeader) <> UCase$(Nombre)
-
-End Function
-
-Public Function PuedeFundarUnClan(ByVal UserIndex As Integer, ByVal Alineacion As ALINEACION_GUILD, ByRef refError As String) As Boolean
-'***************************************************
-'Autor: Unknown
-'Last Modification: 27/11/2009
-'Returns true if can Found a guild
-'27/11/2009: ZaMa - Ahora valida si ya fundo clan o no.
-'***************************************************
-    
-    If UserList(UserIndex).GuildIndex > 0 Then
-        refError = "Ya perteneces a un clan, no puedes fundar otro"
-        Exit Function
-    End If
-    
-    If UserList(UserIndex).Stats.ELV < 25 Or UserList(UserIndex).Stats.UserSkills(eSkill.Liderazgo) < 90 Then
-        refError = "Para fundar un clan debes ser nivel 25 y tener 90 skills en liderazgo."
-        Exit Function
-    End If
-    
-    Select Case Alineacion
-        Case ALINEACION_GUILD.ALINEACION_ARMADA
-            If UserList(UserIndex).Faccion.ArmadaReal <> 1 Then
-                refError = "Para fundar un clan real debes ser miembro del ejército real."
-                Exit Function
-            End If
-        Case ALINEACION_GUILD.ALINEACION_CIUDA
-            If criminal(UserIndex) Then
-                refError = "Para fundar un clan de ciudadanos no debes ser criminal."
-                Exit Function
-            End If
-        Case ALINEACION_GUILD.ALINEACION_CRIMINAL
-            If Not criminal(UserIndex) Then
-                refError = "Para fundar un clan de criminales no debes ser ciudadano."
-                Exit Function
-            End If
-        Case ALINEACION_GUILD.ALINEACION_LEGION
-            If UserList(UserIndex).Faccion.FuerzasCaos <> 1 Then
-                refError = "Para fundar un clan del mal debes pertenecer a la legión oscura."
-                Exit Function
-            End If
-        Case ALINEACION_GUILD.ALINEACION_MASTER
-            If UserList(UserIndex).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then
-                refError = "Para fundar un clan sin alineación debes ser un dios."
-                Exit Function
-            End If
-        Case ALINEACION_GUILD.ALINEACION_NEUTRO
-            If UserList(UserIndex).Faccion.ArmadaReal <> 0 Or UserList(UserIndex).Faccion.FuerzasCaos <> 0 Then
-                refError = "Para fundar un clan neutro no debes pertenecer a ninguna facción."
-                Exit Function
-            End If
-    End Select
-    
-    PuedeFundarUnClan = True
-    
-End Function
-
-Private Function m_EstadoPermiteEntrarChar(ByRef Personaje As String, ByVal GuildIndex As Integer) As Boolean
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-Dim Promedio    As Long
-Dim ELV         As Integer
-Dim f           As Byte
-
-    m_EstadoPermiteEntrarChar = False
-    
-    If InStrB(Personaje, "\") <> 0 Then
-        Personaje = Replace(Personaje, "\", vbNullString)
-    End If
-    If InStrB(Personaje, "/") <> 0 Then
-        Personaje = Replace(Personaje, "/", vbNullString)
-    End If
-    If InStrB(Personaje, ".") <> 0 Then
-        Personaje = Replace(Personaje, ".", vbNullString)
-    End If
-    
-    If FileExist(CharPath & Personaje & ".chr") Then
-        Promedio = CLng(GetVar(CharPath & Personaje & ".chr", "REP", "Promedio"))
-        Select Case guilds(GuildIndex).Alineacion
-            Case ALINEACION_GUILD.ALINEACION_ARMADA
-                If Promedio >= 0 Then
-                    ELV = CInt(GetVar(CharPath & Personaje & ".chr", "Stats", "ELV"))
-                    If ELV >= 25 Then
-                        f = CByte(GetVar(CharPath & Personaje & ".chr", "Facciones", "EjercitoReal"))
-                    End If
-                    m_EstadoPermiteEntrarChar = IIf(ELV >= 25, f <> 0, True)
-                End If
-            Case ALINEACION_GUILD.ALINEACION_CIUDA
-                m_EstadoPermiteEntrarChar = Promedio >= 0
-            Case ALINEACION_GUILD.ALINEACION_CRIMINAL
-                m_EstadoPermiteEntrarChar = Promedio < 0
-            Case ALINEACION_GUILD.ALINEACION_NEUTRO
-                m_EstadoPermiteEntrarChar = CByte(GetVar(CharPath & Personaje & ".chr", "Facciones", "EjercitoReal")) = 0
-                m_EstadoPermiteEntrarChar = m_EstadoPermiteEntrarChar And (CByte(GetVar(CharPath & Personaje & ".chr", "Facciones", "EjercitoCaos")) = 0)
-            Case ALINEACION_GUILD.ALINEACION_LEGION
-                If Promedio < 0 Then
-                    ELV = CInt(GetVar(CharPath & Personaje & ".chr", "Stats", "ELV"))
-                    If ELV >= 25 Then
-                        f = CByte(GetVar(CharPath & Personaje & ".chr", "Facciones", "EjercitoCaos"))
-                    End If
-                    m_EstadoPermiteEntrarChar = IIf(ELV >= 25, f <> 0, True)
-                End If
-            Case Else
-                m_EstadoPermiteEntrarChar = True
-        End Select
-    End If
-End Function
-
-Private Function m_EstadoPermiteEntrar(ByVal UserIndex As Integer, ByVal GuildIndex As Integer) As Boolean
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    Select Case guilds(GuildIndex).Alineacion
-        Case ALINEACION_GUILD.ALINEACION_ARMADA
-            m_EstadoPermiteEntrar = Not criminal(UserIndex) And _
-                    IIf(UserList(UserIndex).Stats.ELV >= 25, UserList(UserIndex).Faccion.ArmadaReal <> 0, True)
-        
-        Case ALINEACION_GUILD.ALINEACION_LEGION
-            m_EstadoPermiteEntrar = criminal(UserIndex) And _
-                    IIf(UserList(UserIndex).Stats.ELV >= 25, UserList(UserIndex).Faccion.FuerzasCaos <> 0, True)
-        
-        Case ALINEACION_GUILD.ALINEACION_NEUTRO
-            m_EstadoPermiteEntrar = UserList(UserIndex).Faccion.ArmadaReal = 0 And UserList(UserIndex).Faccion.FuerzasCaos = 0
-        
-        Case ALINEACION_GUILD.ALINEACION_CIUDA
-            m_EstadoPermiteEntrar = Not criminal(UserIndex)
-        
-        Case ALINEACION_GUILD.ALINEACION_CRIMINAL
-            m_EstadoPermiteEntrar = criminal(UserIndex)
-        
-        Case Else   'game masters
-            m_EstadoPermiteEntrar = True
-    End Select
-End Function
-
-Public Function String2Alineacion(ByRef S As String) As ALINEACION_GUILD
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    Select Case S
+    Select Case sAlineacion
         Case "Neutral"
-            String2Alineacion = ALINEACION_NEUTRO
+            String2Alineacion = ALINEACION_GUILD.NEUTRO
         Case "Del Mal"
-            String2Alineacion = ALINEACION_LEGION
+            String2Alineacion = ALINEACION_GUILD.LEGION
         Case "Real"
-            String2Alineacion = ALINEACION_ARMADA
+            String2Alineacion = ALINEACION_GUILD.Armada
         Case "Game Masters"
-            String2Alineacion = ALINEACION_MASTER
+            String2Alineacion = ALINEACION_GUILD.MASTER
         Case "Legal"
-            String2Alineacion = ALINEACION_CIUDA
+            String2Alineacion = ALINEACION_GUILD.CIUDA
         Case "Criminal"
-            String2Alineacion = ALINEACION_CRIMINAL
+            String2Alineacion = ALINEACION_GUILD.ieCriminal
     End Select
+    
 End Function
 
 Public Function Alineacion2String(ByVal Alineacion As ALINEACION_GUILD) As String
@@ -749,48 +456,31 @@ Public Function Alineacion2String(ByVal Alineacion As ALINEACION_GUILD) As Strin
 '***************************************************
 
     Select Case Alineacion
-        Case ALINEACION_GUILD.ALINEACION_NEUTRO
+        Case ALINEACION_GUILD.NEUTRO
             Alineacion2String = "Neutral"
-        Case ALINEACION_GUILD.ALINEACION_LEGION
+        Case ALINEACION_GUILD.LEGION
             Alineacion2String = "Del Mal"
-        Case ALINEACION_GUILD.ALINEACION_ARMADA
+        Case ALINEACION_GUILD.Armada
             Alineacion2String = "Real"
-        Case ALINEACION_GUILD.ALINEACION_MASTER
+        Case ALINEACION_GUILD.MASTER
             Alineacion2String = "Game Masters"
-        Case ALINEACION_GUILD.ALINEACION_CIUDA
+        Case ALINEACION_GUILD.CIUDA
             Alineacion2String = "Legal"
-        Case ALINEACION_GUILD.ALINEACION_CRIMINAL
+        Case ALINEACION_GUILD.ieCriminal
             Alineacion2String = "Criminal"
     End Select
+    
 End Function
 
-Public Function Relacion2String(ByVal Relacion As RELACIONES_GUILD) As String
+Public Function String2Relacion(ByVal Relacion As String) As RELACIONES_GUILD
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-    Select Case Relacion
-        Case RELACIONES_GUILD.ALIADOS
-            Relacion2String = "A"
-        Case RELACIONES_GUILD.GUERRA
-            Relacion2String = "G"
-        Case RELACIONES_GUILD.PAZ
-            Relacion2String = "P"
-        Case RELACIONES_GUILD.ALIADOS
-            Relacion2String = "?"
-    End Select
-End Function
-
-Public Function String2Relacion(ByVal S As String) As RELACIONES_GUILD
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    Select Case UCase$(Trim$(S))
+    Select Case UCase$(Trim$(Relacion))
+    
         Case vbNullString, "P"
             String2Relacion = RELACIONES_GUILD.PAZ
         Case "G"
@@ -800,52 +490,2148 @@ Public Function String2Relacion(ByVal S As String) As RELACIONES_GUILD
         Case Else
             String2Relacion = RELACIONES_GUILD.PAZ
     End Select
+    
 End Function
 
-Private Function GuildNameValido(ByVal cad As String) As Boolean
+Public Function Relacion2String(ByVal Relation As RELACIONES_GUILD) As String
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-Dim car     As Byte
-Dim i       As Integer
+    Select Case Relation
+        Case RELACIONES_GUILD.ALIADOS
+            Relacion2String = "A"
+        Case RELACIONES_GUILD.GUERRA
+            Relacion2String = "G"
+        Case RELACIONES_GUILD.PAZ
+            Relacion2String = "P"
+    End Select
+    
+End Function
 
-'old function by morgo
+Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description As String, _
+    ByRef GuildName As String, ByRef URL As String, ByRef codex() As String, _
+    ByVal alignment As ALINEACION_GUILD, ByRef GuildSpecialName As String) As Boolean
+'***************************************************
+'Author: Unknown
+'Last Modification: 13/11/2010
+'13/11/2010 - ZaMa: Adapted to new clsGuildManager + Code Improvements.
+'***************************************************
 
-cad = LCase$(cad)
+    Dim GuildIndex As Long
+    Dim CodexIndex As Long
+    Dim FounderName As String
+    
+    'FALTA_CLANES: Ver que hacer con esto GuildSpecialName
+    
+    ' Validate guild fundation
+    If Not CanCreateGuild(FounderIndex, alignment) Then Exit Function
 
-For i = 1 To Len(cad)
-    car = Asc(mid$(cad, i, 1))
-
-    If (car < 97 Or car > 122) And (car <> 255) And (car <> 32) Then
-        GuildNameValido = False
+    ' Validate Guild Name
+    If Not ValidGuildName(GuildName) Then
+        Call WriteConsoleMsg(FounderIndex, "Nombre de clan inválido.", FontTypeNames.FONTTYPE_GUILD)
         Exit Function
     End If
     
-Next i
+    If ExistsGuildName(GuildName) Then
+        Call WriteConsoleMsg(FounderIndex, "Ya existe un clan con ese nombre.", FontTypeNames.FONTTYPE_GUILD)
+        Exit Function
+    End If
 
-GuildNameValido = True
+    ' Initialize foundation
+    If NroClanes < MAX_GUILDS Then
+        
+        NroClanes = NroClanes + 1
+        GuildIndex = NroClanes
+        FounderName = UCase$(UserList(FounderIndex).Name)
+        ' Custom Constructor
+        Set Guilds(NroClanes) = New clsGuildManager
+        
+        With Guilds(NroClanes)
+            .CreatingGuild = True
+            
+            ' Create guild
+            Call .CreateGuild(NroClanes, FounderName, GuildName, GuildSpecialName)
+            
+            ' Store general guild data
+            .FoundationDate = CStr(Date)
+            .Antifactions = 0
+            
+            .Description = Description
+            .News = "Clan creado con alineación: " & Alineacion2String(alignment)
+            
+            Call .SetLeader(FounderName, UserList(FounderIndex).ID)
+            
+            .URL = URL
+            .alignment = alignment
+            
+            .level = 1
+            .AprovalPoints = DEFAULT_APROVAL_POINTS
+            
+            ' Set initial Relations
+            Call SetInitialRelations(GuildIndex)
+            
+            UserList(FounderIndex).GuildIndex = NroClanes
+            
+#If USE_DB = 1 Then
+            Call SaveGuildInfoDB(GuildIndex, UserList(FounderIndex).ID, Description, GuildName, _
+                URL, alignment, .News, GuildSpecialName, 0, 1, DEFAULT_APROVAL_POINTS)
+#End If
 
+            ' Add and connect the founder to the guild
+            Call .AddNewMember(FounderName)
+
+            Call .AddOnlineMember(FounderIndex)
+            
+            For CodexIndex = 1 To UBound(codex()) + 1
+                Call .SetCodex(CodexIndex, codex(CodexIndex - 1))
+            Next CodexIndex
+            
+            .CreatingGuild = False
+        End With
+    Else
+        Call WriteConsoleMsg(FounderIndex, "No hay más slots para fundar clanes. Consulte a un administrador.", FontTypeNames.FONTTYPE_GUILD)
+        Exit Function
+    End If
+    
+    ' Add new guild name to the current guild list.
+    Call AddToGuildList(GuildSpecialName)
+    
+    FundateNewGuild = True
+    
 End Function
 
-Private Function YaExiste(ByVal GuildName As String) As Boolean
+Private Sub SetInitialRelations(ByVal GuildIndex As Integer)
 '***************************************************
-'Author: Unknown
+'Autor: ZaMa
+'Last Modification: 18/03/2011
+'Set initial Relations according to guils alignment
+'***************************************************
+    
+    Dim alignment As ALINEACION_GUILD
+    alignment = Guilds(GuildIndex).alignment
+    
+    Dim Relation As Integer
+    
+    Dim index As Long
+    With Guilds(GuildIndex)
+        For index = 1 To NroClanes - 1
+            Relation = DefaultRelation(alignment, Guilds(index).alignment)
+            
+            Call .SetRelacion(index, Relation, Guilds(index).Name, True)
+            
+            Call Guilds(index).AddNewGuildRelation
+            Call Guilds(index).SetRelacion(GuildIndex, Relation, Guilds(GuildIndex).Name, True)
+        Next index
+    End With
+End Sub
+
+Public Function CanCreateGuild(ByVal FounderIndex As Integer, ByVal alignment As ALINEACION_GUILD) As Boolean
+'***************************************************
+'Autor: Unknown
+'Last Modification: 27/11/2009
+'Returns true if can Found a guild
+'27/11/2009: ZaMa - Ahora valida si ya fundo clan o no.
+'***************************************************
+    
+    With UserList(FounderIndex)
+    
+        If .GuildIndex > 0 Then
+            Call WriteConsoleMsg(FounderIndex, "Ya perteneces a un clan, no puedes fundar otro.", FontTypeNames.FONTTYPE_GUILD)
+            Exit Function
+        End If
+        
+        If .Stats.ELV < 25 Or .Stats.UserSkills(eSkill.Liderazgo) < 90 Then
+            Call WriteConsoleMsg(FounderIndex, "Para fundar un clan debes ser nivel 25 y tener 90 skills en liderazgo.", FontTypeNames.FONTTYPE_GUILD)
+            Exit Function
+        End If
+        
+        Select Case alignment
+        
+            Case ALINEACION_GUILD.Armada
+                If .Faccion.ArmadaReal <> 1 Then
+                    Call WriteConsoleMsg(FounderIndex, "Para fundar un clan real debes ser miembro del ejército real.", FontTypeNames.FONTTYPE_GUILD)
+                    Exit Function
+                End If
+                
+            Case ALINEACION_GUILD.CIUDA
+                If criminal(FounderIndex) Then
+                    Call WriteConsoleMsg(FounderIndex, "Para fundar un clan de ciudadanos no debes ser criminal.", FontTypeNames.FONTTYPE_GUILD)
+                    Exit Function
+                End If
+                
+            Case ALINEACION_GUILD.ieCriminal
+                If Not criminal(FounderIndex) Then
+                    Call WriteConsoleMsg(FounderIndex, "Para fundar un clan de criminales no debes ser ciudadano.", FontTypeNames.FONTTYPE_GUILD)
+                    Exit Function
+                End If
+                
+            Case ALINEACION_GUILD.LEGION
+                If .Faccion.FuerzasCaos <> 1 Then
+                    Call WriteConsoleMsg(FounderIndex, "Para fundar un clan del mal debes pertenecer a la legión oscura.", FontTypeNames.FONTTYPE_GUILD)
+                    Exit Function
+                End If
+                
+            Case ALINEACION_GUILD.MASTER
+                If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then
+                    Call WriteConsoleMsg(FounderIndex, "Para fundar un clan sin alineación debes ser un dios.", FontTypeNames.FONTTYPE_GUILD)
+                    Exit Function
+                End If
+                
+            Case ALINEACION_GUILD.NEUTRO
+                If .Faccion.ArmadaReal <> 0 Or .Faccion.FuerzasCaos <> 0 Then
+                    Call WriteConsoleMsg(FounderIndex, "Para fundar un clan neutro no debes pertenecer a ninguna facción.", FontTypeNames.FONTTYPE_GUILD)
+                    Exit Function
+                End If
+                
+        End Select
+    
+    End With
+    
+    CanCreateGuild = True
+    
+End Function
+
+Private Function ValidGuildName(ByVal GuildName As String) As Boolean
+'***************************************************
+'Author: Unknown & ZaMa
 'Last Modification: -
 '
 '***************************************************
 
-Dim i   As Integer
+    Dim AsciiChar As Byte
+    Dim index As Long
+    
+    If GuildName = vbNullString Then Exit Function
+    
+    GuildName = LCase$(GuildName)
+    
+    For index = 1 To Len(GuildName)
+    
+        AsciiChar = Asc(mid$(GuildName, index, 1))
+    
+        ' Invalid?
+        If (AsciiChar < 97 Or AsciiChar > 122) And (AsciiChar <> 255) And (AsciiChar <> 32) Then
+            Exit Function
+        End If
+        
+    Next index
+    
+    ValidGuildName = True
 
-YaExiste = False
-GuildName = UCase$(GuildName)
+End Function
 
-For i = 1 To CANTIDADDECLANES
-    YaExiste = (UCase$(guilds(i).GuildName) = GuildName)
-    If YaExiste Then Exit Function
-Next i
+Private Function ExistsGuildName(ByVal GuildName As String) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 13/11/2010
+'Returns True if guild's name is in use.
+'***************************************************
+
+    Dim GuildIndex As Long
+
+    GuildName = UCase$(GuildName)
+
+    For GuildIndex = 1 To NroClanes
+        
+        If (UCase$(Guilds(GuildIndex).Name) = GuildName) Then
+            ExistsGuildName = True
+            Exit Function
+        End If
+    
+    Next GuildIndex
+
+End Function
+
+Public Sub ReplaceInvalidChars(ByRef Text As String)
+'***************************************************
+'Author: Unknown
+'Last Modification: 14/11/2010
+'Removes invalid chars from a given string.
+'***************************************************
+    If InStrB(Text, Chr$(13)) <> 0 Then Text = Replace(Text, Chr$(13), vbNullString)
+    If InStrB(Text, Chr$(10)) <> 0 Then Text = Replace(Text, Chr$(10), vbNullString)
+    If InStrB(Text, "¬") <> 0 Then Text = Replace(Text, "¬", vbNullString)  'morgo usaba esto como "separador"
+     
+End Sub
+
+Public Function ValidGuild(ByVal GuildIndex As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 14/11/2010
+'Returns true if it's a valid guild index.
+'***************************************************
+    ValidGuild = (GuildIndex > 0 And GuildIndex <= NroClanes)
+End Function
+
+Public Function IsLeader(ByVal UserIndex As Integer, ByVal GuildIndex As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 14/11/2010
+'Returns true if it's the guild's leader.
+'***************************************************
+    IsLeader = (UCase$(Guilds(GuildIndex).leader) = UCase$(UserList(UserIndex).Name))
+End Function
+
+Public Function IsLeaderName(ByRef UserName As String, ByVal GuildIndex As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 14/03/2011
+'Returns true if it's the guild's leader's name.
+'***************************************************
+    IsLeaderName = (UCase$(Guilds(GuildIndex).leader) = UCase$(UserName))
+End Function
+
+Public Function IsFounderName(ByRef UserName As String, ByVal GuildIndex As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 15/10/2012
+'Returns true if it's the guild's founder's name.
+'***************************************************
+    IsFounderName = (UCase$(Guilds(GuildIndex).Founder) = UCase$(UserName))
+End Function
+
+Public Sub PrepareGuildList()
+'***************************************************
+'Author: ZaMa
+'Last Modification: 14/11/2010
+'Makes a string with guild's names, separated by SEPARATOR.
+'Avoids having to prepare it every time someone ask for it.
+'***************************************************
+
+    Dim GuildIndex As Long
+    
+    ' Clear string
+    GuildNameList = vbNullString
+    
+    ' Prepare guild name's list
+    For GuildIndex = 1 To NroClanes
+         GuildNameList = GuildNameList & Guilds(GuildIndex).SpecialName & SEPARATOR
+    Next GuildIndex
+    
+    If Len(GuildNameList) Then _
+        GuildNameList = Left$(GuildNameList, Len(GuildNameList) - 1)
+
+End Sub
+
+Public Sub AddToGuildList(ByRef GuildName As String)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 14/11/2010
+'Adds a guild to the current guild list.
+'***************************************************
+    If LenB(GuildNameList) <> 0 Then GuildNameList = GuildNameList & SEPARATOR
+    GuildNameList = GuildNameList & GuildName
+End Sub
+
+Public Sub UpdateWebSite(ByVal UserIndex As Integer, ByRef Web As String)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 14/11/2010
+'Updates the guild url website of the given guild.
+'***************************************************
+
+    ' Valid guild?
+    Dim GuildIndex As Integer
+    GuildIndex = UserList(UserIndex).GuildIndex
+    If Not ValidGuild(GuildIndex) Then Exit Sub
+    
+    ' Only leader can change url
+    If Not IsLeader(UserIndex, GuildIndex) Then Exit Sub
+    
+    ' Update Url
+    Guilds(GuildIndex).URL = Web
+    
+End Sub
+
+Public Sub UpdateCodexAndDesc(ByVal UserIndex As Integer, ByRef Description As String, ByRef codex() As String, _
+    ByVal GuildIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 14/11/2010
+'Updates guild's codex and description.
+'***************************************************
+
+    Dim CodexIndex As Long
+    
+    ' Valid Guild?
+    If Not ValidGuild(GuildIndex) Then Exit Sub
+    
+    ' Only leader can change this
+    If Not IsLeader(UserIndex, GuildIndex) Then Exit Sub
+    
+    With Guilds(GuildIndex)
+        .Description = Description
+        
+        For CodexIndex = 0 To UBound(codex())
+            Call .SetCodex(CodexIndex + 1, codex(CodexIndex))
+        Next CodexIndex
+        
+        For CodexIndex = CodexIndex To CANTIDADMAXIMACODEX - 1
+            Call .SetCodex(CodexIndex + 1, vbNullString)
+        Next CodexIndex
+    End With
+End Sub
+
+Public Sub UpdateGuildNews(ByVal UserIndex As Integer, ByRef News As String)
+'***************************************************
+'Author: Unknown & ZaMa
+'Last Modification: 14/11/2010
+'21/02/2010: ZaMa - Ahora le avisa a los miembros que cambio el guildnews.
+'***************************************************
+
+    ' Valid Guild?
+    Dim GuildIndex As Integer
+    GuildIndex = UserList(UserIndex).GuildIndex
+    If Not ValidGuild(GuildIndex) Then Exit Sub
+    
+    ' Only leader can change this
+    If Not IsLeader(UserIndex, GuildIndex) Then Exit Sub
+    
+    ' Update GuildNews
+    Guilds(GuildIndex).News = News
+    
+    ' Send message to guild members
+    Call SendData(SendTarget.ToDiosesYclan, GuildIndex, _
+        PrepareMessageGuildChat(UserList(UserIndex).Name & " ha actualizado las noticias del clan!"))
+End Sub
+
+Public Sub SendGuildNews(ByVal UserIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 14/11/2010
+'Sends guild news to member.
+'***************************************************
+
+    Dim GuildIndex As Integer
+    Dim GuildCounter As Long
+    
+    ' Valid guild?
+    GuildIndex = UserList(UserIndex).GuildIndex
+    If Not ValidGuild(GuildIndex) Then Exit Sub
+
+    Dim AlliesList As String
+    Dim EnemiesList As String
+    
+    Dim Relation As RELACIONES_GUILD
+    
+    With Guilds(GuildIndex)
+    
+#If USE_DB = 1 Then
+        EnemiesList = .GetWarGuildListString
+        AlliesList = .GetAllyGuildListString
+#Else
+        ' Get number of enemies
+        If .Enemies <> 0 Then
+            ReDim Enemies(1 To .Enemies) As String
+        Else
+            ReDim Enemies(0)
+        End If
+        
+        ' Get number of allies
+        If .Allies <> 0 Then
+            ReDim Allies(1 To .Allies) As String
+        Else
+            ReDim Allies(0)
+        End If
+        
+        ' Search for guild's relations
+        For GuildCounter = 1 To NroClanes
+        
+            Relation = .GetRelation(GuildCounter)
+        
+            If Relation = RELACIONES_GUILD.GUERRA Then
+                EnemiesList = EnemiesList & Guilds(GuildCounter).SpecialName & SEPARATOR
+                
+            ElseIf Relation = RELACIONES_GUILD.ALIADOS Then
+                AlliesList = AlliesList & Guilds(GuildCounter).SpecialName & SEPARATOR
+            End If
+            
+            If Len(AlliesList) Then AlliesList = Left$(AlliesList, Len(AlliesList) - 1)
+            If Len(EnemiesList) Then EnemiesList = Left$(EnemiesList, Len(EnemiesList) - 1)
+            
+        Next GuildCounter
+#End If
+
+        Call WriteGuildNews(UserIndex, .News, EnemiesList, AlliesList)
+    
+        If .ElectionsOpened Then
+            Call WriteConsoleMsg(UserIndex, "Hoy es la votación para elegir un nuevo líder para el clan.", FontTypeNames.FONTTYPE_GUILD)
+            Call WriteConsoleMsg(UserIndex, "La elección durará 24 horas, se puede votar a cualquier miembro del clan.", FontTypeNames.FONTTYPE_GUILD)
+            Call WriteConsoleMsg(UserIndex, "Para votar escribe /VOTO NICKNAME.", FontTypeNames.FONTTYPE_GUILD)
+            Call WriteConsoleMsg(UserIndex, "Sólo se computará un voto por miembro. Tu voto no puede ser cambiado.", FontTypeNames.FONTTYPE_GUILD)
+        End If
+    End With
+
+End Sub
+
+Public Function GetOnlineMembers(ByVal UserIndex As Integer, ByVal GuildIndex As Integer) As String
+'***************************************************
+'Author: ZaMa
+'Last Modification: 14/11/2010
+'Returns the list of online members. Don't send admins names to lower rank admins or users.
+'***************************************************
+
+    Dim Privileges As PlayerType
+
+    ' Valid guild?
+    If Not ValidGuild(GuildIndex) Then Exit Function
+
+    Privileges = PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios
+    
+    ' Solo dioses pueden ver otros dioses online
+    If UserList(UserIndex).flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin) Then
+        Privileges = Privileges Or PlayerType.Dios Or PlayerType.Admin
+    End If
+    
+    GetOnlineMembers = Guilds(GuildIndex).GetOnlineMemberListString(UserIndex, Privileges)
+
+End Function
+
+Public Sub CheckGuildsElections()
+'***************************************************
+'Author: ZaMa
+'Last Modification: 12/03/2011
+'***************************************************
+
+On Error GoTo ErrHandler
+
+    Dim GuildIndex As Long
+
+    Call SendData(SendTarget.ToAll, 0, _
+        PrepareMessageConsoleMsg("Servidor> Revisando elecciones", FontTypeNames.FONTTYPE_SERVER))
+        
+    For GuildIndex = 1 To NroClanes
+    
+        If Not Guilds(GuildIndex) Is Nothing Then
+            
+            With Guilds(GuildIndex)
+                ' Anybody won?
+                If .CheckElections Then
+                
+                    Call SendData(SendTarget.ToAll, 0, _
+                        PrepareMessageConsoleMsg("Servidor> " & .leader & _
+                        " es el nuevo líder de " & .SpecialName & ".", FontTypeNames.FONTTYPE_SERVER))
+                End If
+            End With
+            
+        End If
+        
+NextGuild:
+    Next GuildIndex
+    
+    Call SendData(SendTarget.ToAll, 0, _
+        PrepareMessageConsoleMsg("Servidor> Elecciones revisadas.", FontTypeNames.FONTTYPE_SERVER))
+    
+    Exit Sub
+
+ErrHandler:
+    Call LogError("CheckGuildsElections: " & Err.Number & " - " & Err.Description)
+    Resume NextGuild
+End Sub
+
+Public Sub SendGuildLeaderInfo(ByVal UserIndex As Integer)
+'***************************************************
+'Autor: Mariano Barrou (El Oso)
+'Last Modification: 12/03/2011
+'Las Modified By: ZaMa
+'12/03/2011: ZaMa - Optimizations.
+'***************************************************
+
+    Dim GuildIndex As Integer
+    Dim MemberList As String
+    Dim ApplicantsList As String
+
+    With UserList(UserIndex)
+    
+        GuildIndex = .GuildIndex
+        
+        ' If has no guild
+        If Not ValidGuild(GuildIndex) Then
+            'Send the guild list instead
+            Call WriteGuildList(UserIndex)
+            Exit Sub
+        End If
+        
+        MemberList = Guilds(GuildIndex).GetMemberListString()
+        
+        If Not IsLeader(UserIndex, GuildIndex) Then
+            'Send the guild list instead
+            Call WriteGuildMemberInfo(UserIndex, MemberList)
+            Exit Sub
+        End If
+        
+        ApplicantsList = Guilds(GuildIndex).GetApplicantsListString
+        
+        Call WriteGuildLeaderInfo(UserIndex, MemberList, Guilds(GuildIndex).News, ApplicantsList)
+    End With
+End Sub
+
+Public Function GuildAlignmentString(ByVal GuildIndex As Integer) As String
+'***************************************************
+'Author: ZaMa
+'Last Modification: 12/03/2011
+'Returns the guild's string alignment
+'***************************************************
+    GuildAlignmentString = Alineacion2String(Guilds(GuildIndex).alignment)
+End Function
+
+Public Function GuildName(ByVal GuildIndex As Integer) As String
+'***************************************************
+'Author: ZaMa
+'Last Modification: 12/03/2011
+'Returns the guild's name.
+'***************************************************
+    GuildName = Guilds(GuildIndex).Name
+End Function
+
+Public Sub SendToDiosesYclan(ByVal GuildIndex As Integer, ByRef sndData As String)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 12/03/2011
+'Sends given data to all online members and admins of the given guild.
+'***************************************************
+    
+    ' Send to members
+    Call SendToGuildMembers(GuildIndex, sndData)
+    ' Send to admins
+    Call SendToOnlineAdmins(GuildIndex, sndData)
+End Sub
+
+Public Sub SendToGuildMembers(ByVal GuildIndex As Integer, ByRef sndData As String)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 12/03/2011
+'Sends given data to all online members of the given guild.
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim OnlineMembers() As Integer
+    Dim NumOnlineMembers As Integer
+    
+    NumOnlineMembers = Guilds(GuildIndex).GetOnlineMemberIndexList(OnlineMembers)
+    
+    Dim index As Long
+    Dim UserIndex As Integer
+    
+    For index = 1 To NumOnlineMembers
+        UserIndex = OnlineMembers(index)
+        
+        If (UserList(UserIndex).ConnID <> -1) Then
+            Call EnviarDatosASlot(UserIndex, sndData)
+        End If
+    Next index
+        
+    Exit Sub
+    
+ErrHandler:
+End Sub
+
+Private Sub SendToOnlineAdmins(ByVal GuildIndex As Integer, ByRef sndData As String)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 12/03/2011
+'Sends given data to all online members of the given guild.
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim OnlineAdmins() As Integer
+    Dim NumOnlineAdmins As Integer
+    
+    NumOnlineAdmins = Guilds(GuildIndex).GetOnlineAdminIndexList(OnlineAdmins)
+    
+    Dim index As Long
+    Dim UserIndex As Integer
+    
+    For index = 1 To NumOnlineAdmins
+        UserIndex = OnlineAdmins(index)
+        
+        If (UserList(UserIndex).ConnID <> -1) Then
+            Call EnviarDatosASlot(UserIndex, sndData)
+        End If
+    Next index
+    
+    Exit Sub
+    
+ErrHandler:
+End Sub
+
+Public Function GetGuildIndex(ByRef GuildName As String) As Integer
+'***************************************************
+'Author: ZaMa
+'Last Modification: 12/03/2011
+'Returns the guild index of the given guild.
+'***************************************************
+
+    Dim GuildIndex As Long
+
+    GuildName = Trim$(UCase$(complexNameToSimple(GuildName, True)))
+    For GuildIndex = 1 To NroClanes
+        If UCase$(Guilds(GuildIndex).Name) = GuildName Then
+            GetGuildIndex = GuildIndex
+            Exit Function
+        End If
+    Next GuildIndex
+
+End Function
+
+Public Function AcceptAllianceProposal(ByVal UserIndex As Integer, _
+    ByRef ProposalGuildName As String, ByRef refError As String) As Integer
+'***************************************************
+'Author: ZaMa
+'Last Modification: 12/03/2011
+'User's guild accept an alliance proposal from an enemy guild.
+'***************************************************
+
+    Dim GuildIndex As Integer
+    Dim ProposalGuildIndex As Integer
+
+    ' Valid Guild?
+    GuildIndex = UserList(UserIndex).GuildIndex
+    If Not ValidGuild(GuildIndex) Then
+        refError = "No eres miembro de ningún clan."
+        Exit Function
+    End If
+    
+    ' Guild leader?
+    If Not IsLeader(UserIndex, GuildIndex) Then
+        refError = "No eres el líder de tu clan."
+        Exit Function
+    End If
+    
+    ' Valid proposal guild name?
+    If Trim$(ProposalGuildName) = vbNullString Then
+        refError = "No has seleccionado ningún clan."
+        Exit Function
+    End If
+
+    ' Valid proposal guild?
+    ProposalGuildIndex = GetGuildIndex(ProposalGuildName)
+    If Not ValidGuild(ProposalGuildIndex) Then
+        Call LogError("AcceptAllianceProposal: " & GuildIndex & " acepta de " & ProposalGuildName)
+        refError = "Inconsistencia en el sistema de clanes. Avise a un administrador (Índice fuera de rango)."
+        Exit Function
+    End If
+
+    ' Are they in war?
+    If Guilds(GuildIndex).GetRelation(ProposalGuildIndex) <> RELACIONES_GUILD.PAZ Then
+        refError = "No estás en paz con el clan, solo puedes aceptar propuesas de alianzas con alguien que estes en paz."
+        Exit Function
+    End If
+    
+    ' Is there any peace proposal pending?
+    If Not Guilds(GuildIndex).HasProposal(ProposalGuildIndex, RELACIONES_GUILD.ALIADOS) Then
+        refError = "No hay ninguna propuesta de alianza para aceptar."
+        Exit Function
+    End If
+    
+    ' Member status permits peace?
+    If Not CanMakePeace(ProposalGuildIndex, GuildIndex) Then
+        refError = "No puedes aliarte con ese clan."
+        Exit Function
+    End If
+    
+    ' Remove proposals
+    Call Guilds(GuildIndex).RemoveProposal(ProposalGuildIndex)
+    Call Guilds(ProposalGuildIndex).RemoveProposal(GuildIndex)
+    ' Modify guild's relation
+    Call Guilds(GuildIndex).SetRelacion(ProposalGuildIndex, RELACIONES_GUILD.ALIADOS, Guilds(ProposalGuildIndex).Name, False)
+    Call Guilds(ProposalGuildIndex).SetRelacion(GuildIndex, RELACIONES_GUILD.ALIADOS, Guilds(GuildIndex).Name, False)
+    
+    AcceptAllianceProposal = ProposalGuildIndex
+    
+End Function
+
+Public Function AcceptPeaceProposal(ByVal UserIndex As Integer, _
+    ByRef ProposalGuildName As String, ByRef refError As String) As Integer
+'***************************************************
+'Author: ZaMa
+'Last Modification: 12/03/2011
+'User's guild accept a peace proposal from an enemy guild.
+'***************************************************
+
+    Dim GuildIndex As Integer
+    Dim ProposalGuildIndex As Integer
+
+    ' Valid Guild?
+    GuildIndex = UserList(UserIndex).GuildIndex
+    If Not ValidGuild(GuildIndex) Then
+        refError = "No eres miembro de ningún clan."
+        Exit Function
+    End If
+    
+    ' Guild leader?
+    If Not IsLeader(UserIndex, GuildIndex) Then
+        refError = "No eres el líder de tu clan."
+        Exit Function
+    End If
+    
+    ' Valid proposal guild name?
+    If Trim$(ProposalGuildName) = vbNullString Then
+        refError = "No has seleccionado ningún clan."
+        Exit Function
+    End If
+
+    ' Valid proposal guild?
+    ProposalGuildIndex = GetGuildIndex(ProposalGuildName)
+    If Not ValidGuild(ProposalGuildIndex) Then
+        Call LogError("AcceptPeaceProposal: " & GuildIndex & " acepta de " & ProposalGuildName)
+        refError = "Inconsistencia en el sistema de clanes. Avise a un administrador (Índice fuera de rango)."
+        Exit Function
+    End If
+
+    ' Are they in war?
+    If Guilds(GuildIndex).GetRelation(ProposalGuildIndex) <> RELACIONES_GUILD.GUERRA Then
+        refError = "No estás en guerra con ese clan."
+        Exit Function
+    End If
+    
+    ' Is there any peace proposal pending?
+    If Not Guilds(GuildIndex).HasProposal(ProposalGuildIndex, RELACIONES_GUILD.PAZ) Then
+        refError = "No hay ninguna propuesta de paz para aceptar."
+        Exit Function
+    End If
+    
+    ' Member status permits peace?
+    If Not CanMakePeace(ProposalGuildIndex, GuildIndex) Then
+        refError = "No puedes estar en paz con ese clan."
+        Exit Function
+    End If
+    
+    ' Remove proposals
+    Call Guilds(GuildIndex).RemoveProposal(ProposalGuildIndex)
+    Call Guilds(ProposalGuildIndex).RemoveProposal(GuildIndex)
+    ' Modify guild's relation
+    Call Guilds(GuildIndex).SetRelacion(ProposalGuildIndex, RELACIONES_GUILD.PAZ, Guilds(ProposalGuildIndex).Name, False)
+    Call Guilds(ProposalGuildIndex).SetRelacion(GuildIndex, RELACIONES_GUILD.PAZ, Guilds(GuildIndex).Name, False)
+    
+    AcceptPeaceProposal = ProposalGuildIndex
+    
+End Function
+
+Public Function DeclareWar(ByVal UserIndex As Integer, _
+    ByRef OtherGuildName As String, ByRef refError As String) As Integer
+'***************************************************
+'Author: ZaMa
+'Last Modification: 12/03/2011
+'User's guild accept a peace proposal from an enemy guild.
+'***************************************************
+
+    Dim GuildIndex As Integer
+    Dim OtherGuildIndex As Integer
+
+    ' Valid Guild?
+    GuildIndex = UserList(UserIndex).GuildIndex
+    If Not ValidGuild(GuildIndex) Then
+        refError = "No eres miembro de ningún clan."
+        Exit Function
+    End If
+    
+    ' Guild leader?
+    If Not IsLeader(UserIndex, GuildIndex) Then
+        refError = "No eres el líder de tu clan."
+        Exit Function
+    End If
+    
+    ' Valid proposal guild name?
+    If Trim$(OtherGuildName) = vbNullString Then
+        refError = "No has seleccionado ningún clan."
+        Exit Function
+    End If
+
+    ' Valid proposal guild?
+    OtherGuildIndex = GetGuildIndex(OtherGuildName)
+    If Not ValidGuild(OtherGuildIndex) Then
+        Call LogError("DeclareWar: " & GuildIndex & " provoca guerra con " & OtherGuildName)
+        refError = "Inconsistencia en el sistema de clanes. Avise a un administrador (Índice fuera de rango)."
+        Exit Function
+    End If
+
+    ' Same guild?
+    If GuildIndex = OtherGuildIndex Then
+        refError = "No puedes declarar la guerra a tu mismo clan."
+        Exit Function
+    End If
+
+    ' Are they in war?
+    If Guilds(GuildIndex).GetRelation(OtherGuildIndex) = RELACIONES_GUILD.GUERRA Then
+        refError = "Tu clan ya está en guerra con " & OtherGuildName & "."
+        Exit Function
+    End If
+    
+    ' Alignment permits declare war?
+    If Not CanDeclareWar(GuildIndex, OtherGuildIndex) Then
+        refError = "La alineación de tu clan no permite estar en guerra con " & OtherGuildName & "."
+        Exit Function
+    End If
+    
+    ' Remove proposals
+    Call Guilds(GuildIndex).RemoveProposal(OtherGuildIndex)
+    Call Guilds(OtherGuildIndex).RemoveProposal(GuildIndex)
+    ' Modify guild's relation
+    Call Guilds(GuildIndex).SetRelacion(OtherGuildIndex, RELACIONES_GUILD.GUERRA, Guilds(OtherGuildIndex).Name, False)
+    Call Guilds(OtherGuildIndex).SetRelacion(GuildIndex, RELACIONES_GUILD.GUERRA, Guilds(GuildIndex).Name, False)
+    
+    DeclareWar = OtherGuildIndex
+    
+End Function
+
+Public Function RejectAllianceProposal(ByVal UserIndex As Integer, _
+    ByRef ProposalGuildName As String, ByRef refError As String) As Integer
+'***************************************************
+'Author: ZaMa
+'Last Modification: 12/03/2011
+'User's guild rejects an alliance proposal from other guild.
+'***************************************************
+
+    Dim GuildIndex As Integer
+    Dim ProposalGuildIndex As Integer
+
+    ' Valid Guild?
+    GuildIndex = UserList(UserIndex).GuildIndex
+    If Not ValidGuild(GuildIndex) Then
+        refError = "No eres miembro de ningún clan."
+        Exit Function
+    End If
+    
+    ' Guild leader?
+    If Not IsLeader(UserIndex, GuildIndex) Then
+        refError = "No eres el líder de tu clan."
+        Exit Function
+    End If
+    
+    ' Valid proposal guild name?
+    If Trim$(ProposalGuildName) = vbNullString Then
+        refError = "No has seleccionado ningún clan."
+        Exit Function
+    End If
+
+    ' Valid proposal guild?
+    ProposalGuildIndex = GetGuildIndex(ProposalGuildName)
+    If Not ValidGuild(ProposalGuildIndex) Then
+        Call LogError("RejectAllianceProposal: " & GuildIndex & " rechaza de " & ProposalGuildName)
+        refError = "Inconsistencia en el sistema de clanes. Avise a un administrador (Índice fuera de rango)."
+        Exit Function
+    End If
+    
+    ' Is there any alliance proposal pending?
+    If Not Guilds(GuildIndex).HasProposal(ProposalGuildIndex, RELACIONES_GUILD.ALIADOS) Then
+        refError = "No hay ninguna propuesta de alianza para rechazar."
+        Exit Function
+    End If
+
+    ' Remove proposal
+    Call Guilds(GuildIndex).RemoveProposal(ProposalGuildIndex)
+    
+    ' Update Proposal Guild news
+    Guilds(ProposalGuildIndex).News = Guilds(GuildIndex).SpecialName & _
+        " ha rechazado nuestra propuesta de alianza. " & Guilds(ProposalGuildIndex).News
+    
+    RejectAllianceProposal = ProposalGuildIndex
+
+End Function
+
+Public Function RejectPeaceProposal(ByVal UserIndex As Integer, _
+    ByRef ProposalGuildName As String, ByRef refError As String) As Integer
+'***************************************************
+'Author: ZaMa
+'Last Modification: 12/03/2011
+'User's guild rejects a peace proposal from other guild.
+'***************************************************
+
+    Dim GuildIndex As Integer
+    Dim ProposalGuildIndex As Integer
+
+    ' Valid Guild?
+    GuildIndex = UserList(UserIndex).GuildIndex
+    If Not ValidGuild(GuildIndex) Then
+        refError = "No eres miembro de ningún clan."
+        Exit Function
+    End If
+    
+    ' Guild leader?
+    If Not IsLeader(UserIndex, GuildIndex) Then
+        refError = "No eres el líder de tu clan."
+        Exit Function
+    End If
+    
+    ' Valid proposal guild name?
+    If Trim$(ProposalGuildName) = vbNullString Then
+        refError = "No has seleccionado ningún clan."
+        Exit Function
+    End If
+
+    ' Valid proposal guild?
+    ProposalGuildIndex = GetGuildIndex(ProposalGuildName)
+    If Not ValidGuild(ProposalGuildIndex) Then
+        Call LogError("RejectPeaceProposal: " & GuildIndex & " rechaza de " & ProposalGuildName)
+        refError = "Inconsistencia en el sistema de clanes. Avise a un administrador (Índice fuera de rango)."
+        Exit Function
+    End If
+    
+    ' Is there any alliance peace pending?
+    If Not Guilds(GuildIndex).HasProposal(ProposalGuildIndex, RELACIONES_GUILD.PAZ) Then
+        refError = "No hay ninguna propuesta de paz para rechazar."
+        Exit Function
+    End If
+
+    ' Remove proposal
+    Call Guilds(GuildIndex).RemoveProposal(ProposalGuildIndex)
+    
+    ' Update Proposal Guild news
+    Guilds(ProposalGuildIndex).News = Guilds(GuildIndex).SpecialName & _
+        " ha rechazado nuestra propuesta de paz. & Guilds(ProposalGuildIndex).News"
+    
+    RejectPeaceProposal = ProposalGuildIndex
+
+End Function
+
+Public Function MakeGuildProposal(ByVal UserIndex As Integer, ByRef OtherGuildName As String, _
+    ByVal ProposalType As RELACIONES_GUILD, ByRef Detail As String, ByRef refError As String) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 12/03/2011
+'Makes a proposal to other guild.
+'***************************************************
+    
+    Dim OtherGuildIndex As Integer
+    Dim GuildIndex As Integer
+    
+    ' Valid Guild?
+    GuildIndex = UserList(UserIndex).GuildIndex
+    If Not ValidGuild(GuildIndex) Then
+        refError = "No eres miembro de ningún clan."
+        Exit Function
+    End If
+    
+    ' Is leader?
+    If Not IsLeader(UserIndex, GuildIndex) Then
+        refError = "No eres el líder de tu clan."
+        Exit Function
+    End If
+    
+    ' Same guild?
+    OtherGuildIndex = GetGuildIndex(OtherGuildName)
+    If OtherGuildIndex = GuildIndex Then
+        refError = "No puedes declarar relaciones con tu propio clan."
+        Exit Function
+    End If
+    
+    ' Valid other guild?
+    If Not ValidGuild(OtherGuildIndex) Then
+        refError = "El sistema de clanes esta inconsistente, el otro clan no existe."
+        Exit Function
+    End If
+    
+    ' Already has a proposal of that type?
+    If Guilds(OtherGuildIndex).HasProposal(GuildIndex, ProposalType) Then
+        refError = "Ya hay propuesta de " & Relacion2String(ProposalType) & " con " & OtherGuildName
+        Exit Function
+    End If
+    
+    ' Valid proposal type according to current relation?
+    If ProposalType = RELACIONES_GUILD.PAZ Then
+        
+        ' Alignment permits propose peace?
+        If Not CanMakePeace(GuildIndex, OtherGuildIndex) Then
+            refError = "No puedes solicitar paz con un clan con alineación opuesta."
+            Exit Function
+        End If
+    
+        If Guilds(GuildIndex).GetRelation(OtherGuildIndex) <> RELACIONES_GUILD.GUERRA Then
+            refError = "No estás en guerra con " & OtherGuildName
+            Exit Function
+        End If
+        
+    ElseIf ProposalType = RELACIONES_GUILD.GUERRA Then
+        ' No war proposals are made yet
+        
+    ElseIf ProposalType = RELACIONES_GUILD.ALIADOS Then
+        
+        ' Alignment permits propose alliance?
+        If Not CanMakeAlliance(GuildIndex, OtherGuildIndex) Then
+            refError = "No puedes solicitar alianza con un clan con alineación opuesta."
+            Exit Function
+        End If
+        
+        If Guilds(GuildIndex).GetRelation(OtherGuildIndex) <> RELACIONES_GUILD.PAZ Then
+            refError = "Para solicitar alianza no debes estar ni aliado ni en guerra con " & OtherGuildName
+            Exit Function
+        End If
+    End If
+    
+    Call Guilds(OtherGuildIndex).SetProposal(Guilds(GuildIndex).Name, ProposalType, GuildIndex, Detail)
+    
+    MakeGuildProposal = True
+
+End Function
+
+Public Function GetProposalDetail(ByVal UserIndex As Integer, ByRef OtherGuildName As String, _
+    ByVal ProposalType As RELACIONES_GUILD, ByRef refError As String) As String
+'***************************************************
+'Author: ZaMa
+'Last Modification: 12/03/2011
+'Returns proposal details.
+'***************************************************
+
+    Dim OtherGuildIndex As Integer
+    Dim GuildIndex As Integer
+    
+    refError = vbNullString
+    
+    ' Has a guild?
+    GuildIndex = UserList(UserIndex).GuildIndex
+    If Not ValidGuild(GuildIndex) Then
+        refError = "No eres miembro de ningún clan."
+        Exit Function
+    End If
+    
+    ' Is leader?
+    If Not IsLeader(UserIndex, GuildIndex) Then
+        refError = "No eres el líder de tu clan."
+        Exit Function
+    End If
+    
+    ' Porposal exists?
+    OtherGuildIndex = GetGuildIndex(OtherGuildName)
+    If Not Guilds(GuildIndex).HasProposal(OtherGuildIndex, ProposalType) Then
+        refError = "No existe la propuesta solicitada."
+        Exit Function
+    End If
+    
+    GetProposalDetail = Guilds(GuildIndex).GetProposal(OtherGuildIndex, ProposalType)
+    
+End Function
+
+Public Function GetApplicantDetail(ByVal UserIndex As Integer, ByRef Name As String, _
+    ByRef refError As String) As String
+'***************************************************
+'Author: ZaMa
+'Last Modification: 12/03/2011
+'Returns Applicant details.
+'***************************************************
+
+    Dim GuildIndex As Integer
+    Dim ApplicantIndex As Integer
+
+    ' Has a guild?
+    GuildIndex = UserList(UserIndex).GuildIndex
+    If Not ValidGuild(GuildIndex) Then
+        refError = "No eres miembro de ningún clan."
+        Exit Function
+    End If
+    
+    ' Is leader?
+    If Not IsLeader(UserIndex, GuildIndex) Then
+        refError = "No eres el líder de tu clan."
+        Exit Function
+    End If
+    
+    ApplicantIndex = Guilds(GuildIndex).GetApplicantIndex(Name)
+    If ApplicantIndex > 0 Then
+        GetApplicantDetail = Guilds(GuildIndex).GetApplicantRequest(ApplicantIndex)
+    End If
+    
+End Function
+
+Public Function GetApplicantRejectDetail(ByRef ApplicantName As String) As String
+'***************************************************
+'Author: ZaMa
+'Last Modification: 12/03/2011
+'Returns Applicant Reject Detail.
+'***************************************************
+    
+    ' Remove invalid chars
+    If InStrB(ApplicantName, "\") <> 0 Then ApplicantName = Replace(ApplicantName, "\", "")
+    If InStrB(ApplicantName, "/") <> 0 Then ApplicantName = Replace(ApplicantName, "/", "")
+    If InStrB(ApplicantName, ".") <> 0 Then ApplicantName = Replace(ApplicantName, ".", "")
+
+    ' Get detail and clear it from char
+    GetApplicantRejectDetail = GetVar(CharPath & ApplicantName & ".chr", "GUILD", "MotivoRechazo")
+
+    Call WriteVar(CharPath & ApplicantName & ".chr", "GUILD", "MotivoRechazo", vbNullString)
+End Function
+
+Public Function GetProposalsList(ByVal UserIndex As Integer, ByVal ProposalType As RELACIONES_GUILD) As String
+'***************************************************
+'Author: ZaMa
+'Last Modification: 12/03/2011
+'Returns Proposals List.
+'***************************************************
+
+
+    Dim GuildIndex  As Integer
+    Dim index As Long
+    Dim GuildList() As Integer
+    Dim NumProposals As Integer
+    Dim Proposals As String
+    
+    GuildIndex = UserList(UserIndex).GuildIndex
+    
+    If Not ValidGuild(GuildIndex) Then Exit Function
+    
+#If USE_DB = 1 Then
+    GetProposalsList = Guilds(GuildIndex).GetProposalListString(ProposalType)
+#Else
+    NumProposals = Guilds(GuildIndex).GetProposalGuildList(GuildList, ProposalType)
+    
+    For index = 1 To NumProposals
+        Proposals = Proposals & Guilds(GuildList(index)).SpecialName & SEPARATOR
+    Next index
+    
+    If Len(Proposals) > 0 Then
+        Proposals = Left$(Proposals, Len(Proposals) - 1)
+    End If
+    
+    GetProposalsList = Proposals
+#End If
+
+End Function
+
+Public Function AcceptApplicant(ByVal UserIndex As Integer, ByRef ApplicantName As String, _
+    ByRef refError As String) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 13/03/2011
+'Accepts or rejects a new applicant.
+'***************************************************
+
+    Dim GuildIndex As Integer
+    Dim NumApplicant As Integer
+    Dim ApplicantIndex As Integer
+    
+    ' Has a guild?
+    GuildIndex = UserList(UserIndex).GuildIndex
+    If Not ValidGuild(GuildIndex) Then
+        refError = "No eres miembro de ningún clan."
+        Exit Function
+    End If
+    
+    ' Is leader?
+    If Not IsLeader(UserIndex, GuildIndex) Then
+        refError = "No eres el líder de tu clan."
+        Exit Function
+    End If
+    
+    ' Can accept anymore?
+    If Not Guilds(GuildIndex).AllowNewMembers Then
+        refError = "No puedes aceptar mas miembros. Intenta incrementar el nivel del clan."
+        Exit Function
+    End If
+    
+    ' Is applicant?
+    NumApplicant = Guilds(GuildIndex).GetApplicantIndex(ApplicantName)
+    If NumApplicant = 0 Then
+        refError = "El usuario no es aspirante al clan."
+        Exit Function
+    End If
+    
+    Dim UserLevel As Byte
+    
+    ' Online?
+    ApplicantIndex = NameIndex(ApplicantName)
+    If ApplicantIndex > 0 Then
+        ' Pj Online
+        If Not CanStayInGuild(ApplicantIndex, GuildIndex) Then
+        
+            refError = ApplicantName & " no puede entrar a un clan de alineación " & _
+                Alineacion2String(Guilds(GuildIndex).alignment)
+            Call Guilds(GuildIndex).RemoveApplicant(ApplicantName, NumApplicant)
+            
+            Exit Function
+            
+        ElseIf Not UserList(ApplicantIndex).GuildIndex = 0 Then
+            refError = ApplicantName & " ya es parte de otro clan."
+            Call Guilds(GuildIndex).RemoveApplicant(ApplicantName, NumApplicant)
+            
+            Exit Function
+        End If
+        
+        UserLevel = UserList(ApplicantIndex).Stats.ELV
+    Else
+        ' Pj Offline
+        If Not CanStayInGuildChar(ApplicantName, GuildIndex) Then
+            refError = ApplicantName & " no puede entrar a un clan de alineación " & _
+                Alineacion2String(Guilds(GuildIndex).alignment)
+            Call Guilds(GuildIndex).RemoveApplicant(ApplicantName, NumApplicant)
+            
+            Exit Function
+            
+        ElseIf GetGuildIndexFromChar(ApplicantName) Then
+            refError = ApplicantName & " ya es parte de otro clan."
+            Call Guilds(GuildIndex).RemoveApplicant(ApplicantName, NumApplicant)
+            
+            Exit Function
+        End If
+        
+#If USE_DB = 1 Then
+        UserLevel = CByte(Val(GetCharDataWithName("USER_STATS", "NIVEL", ApplicantName)))
+#Else
+        UserLevel = CByte(Val(GetVar(CharPath & ApplicantName & ".chr", "STATS", "ELV")))
+#End If
+    End If
+    
+    ' Has enough APs?
+    Dim NeededAP As Integer
+    NeededAP = GetAprovalPoints(UserLevel)
+    
+    If Guilds(GuildIndex).AprovalPoints < NeededAP Then
+        refError = "No tienes sufientes puntos para aceptar a " & ApplicantName & ", necesitas: " & NeededAP & "."
+        Exit Function
+    End If
+    
+    
+    
+    Call Guilds(GuildIndex).RemoveApplicant(ApplicantName, NumApplicant)
+    Call Guilds(GuildIndex).AddNewMember(ApplicantName)
+    
+    ' If player is online, update tag
+    If ApplicantIndex > 0 Then
+        UserList(ApplicantIndex).AspiranteA = 0
+        Call RefreshCharStatus(ApplicantIndex, False)
+#If USE_DB = 1 Then
+    Else
+        Call UpdateCharInfo("REQUESTING_GUILD", ApplicantName, "0")
+#End If
+    End If
+    
+    AcceptApplicant = True
+    
+End Function
+
+Private Function CanStayInGuild(ByVal UserIndex As Integer, ByVal GuildIndex As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 13/03/2011
+'Checks wether a user can stay or not in a clan.
+'***************************************************
+
+    Dim CanStay As Boolean
+
+    With UserList(UserIndex)
+    
+        Select Case Guilds(GuildIndex).alignment
+            ' Armada
+            Case ALINEACION_GUILD.Armada
+            
+                CanStay = Not criminal(UserIndex) And _
+                        IIf(.Stats.ELV >= 25, .Faccion.ArmadaReal <> 0, True)
+            ' Legion
+            Case ALINEACION_GUILD.LEGION
+                CanStay = criminal(UserIndex) And _
+                        IIf(.Stats.ELV >= 25, .Faccion.FuerzasCaos <> 0, True)
+            ' Neutro
+            Case ALINEACION_GUILD.NEUTRO
+                CanStay = .Faccion.ArmadaReal = 0 And _
+                          .Faccion.FuerzasCaos = 0
+            ' Ciuda
+            Case ALINEACION_GUILD.CIUDA
+                CanStay = Not criminal(UserIndex)
+            
+            ' Criminal
+            Case ALINEACION_GUILD.ieCriminal
+                CanStay = criminal(UserIndex)
+            
+            ' Admin
+            Case Else
+                CanStay = True
+        End Select
+    End With
+    
+    CanStayInGuild = CanStay
+    
+End Function
+
+Private Function CanStayInGuildChar(ByRef UserName As String, ByVal GuildIndex As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 13/03/2011
+'Checks wether a char can stay or not in a clan.
+'***************************************************
+
+    Dim CanStay As Boolean
+    Dim lReputacion As Long
+    Dim Nivel As Integer
+    Dim IsArmy As Boolean
+    Dim IsChaos As Boolean
+    
+    ' Remove invalid chars
+    If InStrB(UserName, "\") <> 0 Then UserName = Replace(UserName, "\", vbNullString)
+    If InStrB(UserName, "/") <> 0 Then UserName = Replace(UserName, "/", vbNullString)
+    If InStrB(UserName, ".") <> 0 Then UserName = Replace(UserName, ".", vbNullString)
+    
+#If USE_DB = 1 Then
+    ' Get relevant info from DB
+    If Not GetApplicantInfoDB(UserName, GuildIndex, lReputacion, Nivel, IsArmy, IsChaos) Then Exit Function
+#Else
+    Dim UserCharPath As String
+    UserCharPath = CharPath & UserName & ".chr"
+    
+    ' Char exists?
+    If Not FileExist(UserCharPath) Then Exit Function
+    
+    lReputacion = Val(GetVar(UserCharPath, "REP", "Reputation"))
+    Nivel = Val(GetVar(UserCharPath, "Stats", "ELV"))
+    IsArmy = CByte(GetVar(UserCharPath, "Facciones", "EjercitoReal")) <> 0
+    IsChaos = CByte(GetVar(UserCharPath, "Facciones", "EjercitoCaos")) <> 0
+#End If
+
+    Select Case Guilds(GuildIndex).alignment
+    
+        ' Armada
+        Case ALINEACION_GUILD.Armada
+            ' Good lReputacion?
+            If lReputacion >= 0 Then
+                If Nivel >= 25 Then
+                    CanStay = IsArmy
+                Else
+                    CanStay = True
+                End If
+            End If
+        
+        ' Legion
+        Case ALINEACION_GUILD.LEGION
+            If lReputacion < 0 Then
+                If Nivel >= 25 Then
+                    CanStay = IsChaos
+                Else
+                    CanStay = True
+                End If
+            End If
+            
+        ' Ciuda
+        Case ALINEACION_GUILD.CIUDA
+            CanStay = (lReputacion >= 0)
+            
+        ' Criminal
+        Case ALINEACION_GUILD.ieCriminal
+            CanStay = (lReputacion < 0)
+            
+        ' Neutro
+        Case ALINEACION_GUILD.NEUTRO
+            CanStay = (Not IsArmy And Not IsChaos)
+            
+        ' Admin
+        Case Else
+            CanStay = True
+    End Select
+
+    CanStayInGuildChar = CanStay
+
+End Function
+
+Private Function GetGuildIndexFromChar(ByRef UserName As String) As Integer
+'***************************************************
+'Author: ZaMa
+'Last Modification: 13/03/2011
+'Returns the guildindex of the given user char.
+'***************************************************
+
+    ' Remove invalid chars
+    If InStrB(UserName, "\") <> 0 Then UserName = Replace(UserName, "\", vbNullString)
+    If InStrB(UserName, "/") <> 0 Then UserName = Replace(UserName, "/", vbNullString)
+    If InStrB(UserName, ".") <> 0 Then UserName = Replace(UserName, ".", vbNullString)
+
+#If USE_DB = 1 Then
+    GetGuildIndexFromChar = Val(GetUserNameData("USER_INFO", "GUILD_INDEX", UserName))
+#Else
+    GetGuildIndexFromChar = Val(GetVar(CharPath & UserName & ".chr", "GUILD", "GUILDINDEX"))
+#End If
+
+End Function
+
+Public Function ExpellGuildMember(ByVal Expulsador As Integer, ByVal ExpelldUser As String) As Integer
+'***************************************************
+'Author: ZaMa
+'Last Modification: 13/03/2011
+'Expells a user from guild.
+'***************************************************
+
+    Dim UserIndex As Integer
+    Dim GuildIndex As Integer
+
+    UserIndex = NameIndex(ExpelldUser)
+    
+    'pj online
+    If UserIndex > 0 Then
+        ' Valid Guild?
+        GuildIndex = UserList(UserIndex).GuildIndex
+        If ValidGuild(GuildIndex) Then
+            ' Can leave?
+            If CanLeaveGuild(ExpelldUser, GuildIndex, Expulsador) Then
+                
+                Call Guilds(GuildIndex).RemoveOnlineMember(UserIndex)
+                Call Guilds(GuildIndex).ExpelMember(ExpelldUser)
+                Call LogClanes(ExpelldUser & " ha sido expulsado de " & _
+                    Guilds(GuildIndex).SpecialName & " Expulsador = " & Expulsador)
+                
+                UserList(UserIndex).GuildIndex = 0
+                Call RefreshCharStatus(UserIndex, False)
+                ExpellGuildMember = GuildIndex
+            End If
+        End If
+        
+    'pj offline
+    Else
+        ' Valid Guild?
+        GuildIndex = GetGuildIndexFromChar(ExpelldUser)
+        If ValidGuild(GuildIndex) Then
+            ' Can leave?
+            If CanLeaveGuild(ExpelldUser, GuildIndex, Expulsador) Then
+                Call Guilds(GuildIndex).ExpelMember(ExpelldUser)
+                Call LogClanes(ExpelldUser & " ha sido expulsado de " & _
+                    Guilds(GuildIndex).SpecialName & " Expulsador = " & Expulsador)
+                    
+                ExpellGuildMember = GuildIndex
+            End If
+        End If
+    End If
+
+End Function
+
+Public Function CanLeaveGuild(ByRef ExpelledUser As String, ByVal GuildIndex As Integer, _
+    ByVal Expeller As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 13/03/2011
+'Checks if expeller can expel user, and expelled user isn't the guild leader.
+'***************************************************
+
+    If GuildIndex = 0 Then Exit Function
+    
+    ' -1 indicates system expultion, then no more validations are required.
+    If Expeller = -1 Then
+        CanLeaveGuild = True
+        Exit Function
+    End If
+
+    ' Admins can expell members
+    If UserList(Expeller).flags.Privilegios And PlayerType.User Then
+        ' Only guild leader can expell other members
+        If Not IsLeader(Expeller, GuildIndex) Then
+            ' May be user desition to leave the guild
+            If UCase$(UserList(Expeller).Name) <> UCase$(ExpelledUser) Then
+                ' Expeller invalid
+                Exit Function
+            End If
+        End If
+    End If
+
+    ' Leader can't leave the guild.
+    CanLeaveGuild = UCase$(Guilds(GuildIndex).leader) <> UCase$(ExpelledUser)
+
+End Function
+
+Public Function ConnectGuildMember(ByVal UserIndex As Integer, ByVal GuildIndex As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 13/03/2011
+'Connects a member to the given guild after checking if member fullfils requirements.
+'***************************************************
+
+    Dim Conected As Boolean
+
+    ' Valid Guild?
+    If Not ValidGuild(GuildIndex) Then Exit Function
+
+    If CanStayInGuild(UserIndex, GuildIndex) Then
+        Call Guilds(GuildIndex).AddOnlineMember(UserIndex)
+        UserList(UserIndex).GuildIndex = GuildIndex
+        Conected = True
+    Else
+        Conected = CheckGuildAlignmentChange(UserIndex, False)
+    End If
+
+    ConnectGuildMember = Conected
+
+End Function
+
+Public Function CheckGuildAlignmentChange(ByVal UserIndex As Integer, _
+    ByVal CheckCanStay As Boolean) As Boolean
+'***************************************************
+'Author:  ZaMa
+'Last Modification: 14/03/2011
+'Checks if Guild Alignment Changes. Returns true if no change is made.
+'***************************************************
+
+    Dim NewAlignment As Boolean
+    Dim GuildIndex As Integer
+    
+    CheckGuildAlignmentChange = CheckMemberStat(UserIndex, True, CheckCanStay)
+    
+    GuildIndex = UserList(UserIndex).GuildIndex
+    
+    If NewAlignment Then _
+        Guilds(GuildIndex).News = Guilds(GuildIndex).News & "El clan tiene nueva alineación."
+End Function
+
+Public Sub DisconnectGuildMember(ByVal UserIndex As Integer, ByVal GuildIndex As Integer)
+'***************************************************
+'Author: Unknown (orginal version) & ZaMa
+'Last Modification: 14/03/2011
+'Disconnects Guild's Member.
+'***************************************************
+
+    ' Valid guilds?
+    If Not ValidGuild(GuildIndex) Then Exit Sub
+    ' Disconnect
+    Call Guilds(GuildIndex).RemoveOnlineMember(UserIndex)
+End Sub
+
+Public Function CheckMemberStat(ByVal UserIndex As Integer, ByVal AddAntifaction As Boolean, _
+    ByRef ChangeAlignment As Boolean, Optional ByVal CheckCanStay As Boolean = False) As Boolean
+'***************************************************
+'Autor: Unknown (orginal version) & ZaMa
+'Last Modification: 14/03/2011
+'25/03/2009: ZaMa - Desequipo los items faccionarios que tenga el funda al abandonar la faccion
+'14/12/2009: ZaMa - La alineacion del clan depende del lider
+'14/02/2010: ZaMa - Ya no es necesario saber si el lider cambia, ya que no puede cambiar.
+'14/03/2011: ZaMa - Rewritten. Now rank lowers once to neutral if user is leader.
+'***************************************************
+
+    Dim GuildIndex  As Integer
+    Dim CanStay As Boolean
+    Dim NumRanksToLower As Byte
+    
+    ' Valid Guild?
+    GuildIndex = UserList(UserIndex).GuildIndex
+    If Not ValidGuild(GuildIndex) Then Exit Function
+
+    ' Avoid double check
+    If CheckCanStay Then
+        CanStay = CanStayInGuild(UserIndex, GuildIndex)
+    Else
+        CanStay = False
+    End If
+    
+    ChangeAlignment = False
+    
+    With Guilds(GuildIndex)
+    
+        ' Can't stay anymore in guild
+        If Not CanStay Then
+        
+            ' Leader?
+            If IsLeader(UserIndex, GuildIndex) Then
+    
+                ' Army guild?
+                If .alignment = ALINEACION_GUILD.Armada Then
+                    ' Leader criminal? => Lower 2 ranks
+                    If criminal(UserIndex) Then
+                        NumRanksToLower = 2
+                    
+                    ' Leader is citizen (not army) => Lower 1 rank
+                    Else
+                        NumRanksToLower = 1
+                    End If
+                
+                ' Chaos guild?
+                ElseIf .alignment = ALINEACION_GUILD.LEGION Then
+                    ' Leader citizen? => Lower 2 ranks
+                    If Not criminal(UserIndex) Then
+                        NumRanksToLower = 2
+                    
+                    ' Leader is criminal (not chaos)=> Lower 1 rank
+                    Else
+                        NumRanksToLower = 1
+                    End If
+                    
+                ' No faction, lowers only 1 rank
+                Else
+                    NumRanksToLower = 1
+                End If
+                
+                ' Force to lower rank
+                ChangeAlignment = True
+                
+                ' Log
+                Call LogClanes(UserList(UserIndex).Name & ", líder de " & .SpecialName & _
+                    " hizo bajar " & NumRanksToLower & " rangos la alienación de su clan.")
+    
+            ' Member
+            Else
+                ' Add Antifaction
+                If AddAntifaction Then .Antifactions = .Antifactions + 1
+    
+                ' Reach the limit? => Change alignment
+                ChangeAlignment = (.Antifactions = MAXANTIFACCION)
+    
+                ' Logs
+                Call LogClanes(UserList(UserIndex).Name & " de " & .Name & " es expulsado en validar permanencia.")
+                Call LogClanes(UserList(UserIndex).Name & " de " & .Name & _
+                    IIf(ChangeAlignment, " SI ", " NO ") & "provoca cambio de alineación. " & _
+                    "MAXANT:" & ChangeAlignment)
+                
+                ' Lower only 1 rank
+                NumRanksToLower = 1
+                
+                ' Expell member
+                Call ExpellGuildMember(-1, UserList(UserIndex).Name)
+            End If
+        
+            ' Max antifactions limit reached => Change Alignment
+            If ChangeAlignment Then
+            
+                Dim OldAlignment As ALINEACION_GUILD
+                Dim NewAlignment As ALINEACION_GUILD
+                OldAlignment = .alignment
+                NewAlignment = LowerRank(GuildIndex, NumRanksToLower)
+                
+                ' Update alignment
+                .alignment = NewAlignment
+                
+                ' If neutral, remove all factonary
+                If NewAlignment = ALINEACION_GUILD.NEUTRO Then
+                    Call ExpellFactionaryMembers(GuildIndex, _
+                        OldAlignment = ALINEACION_GUILD.Armada Or OldAlignment = ALINEACION_GUILD.CIUDA)
+                End If
+                
+                ' Reset counter
+                .Antifactions = 0
+                
+            End If
+        
+        ' Can stay in guild
+        Else
+            CheckMemberStat = True
+        End If
+        
+    End With
+    
+End Function
+
+Public Sub ExpellFactionaryMembers(ByVal GuildIndex As Integer, ByVal ExpellArmies As Boolean)
+'***************************************************
+'Autor: ZaMa
+'Last Modification: 14/03/2011 (ZaMa)
+'Remove all factonary members except for the leader, who is expelled from faction.
+'***************************************************
+
+    Dim FactionKey As String
+    Dim GuildMembers() As String
+    Dim MemberIndex As Long
+    Dim MemberName As String
+    Dim Expell As Boolean
+    Dim UserIndex As Integer
+    Dim Reenlistadas As Integer
+    
+    FactionKey = IIf(ExpellArmies, "EjercitoReal", "EjercitoCaos")
+    
+    ' Members info
+    GuildMembers = Guilds(GuildIndex).GetMemberList()
+    
+    For MemberIndex = 1 To Guilds(GuildIndex).NumMembers
+        
+        ' Member Name & index
+        MemberName = GuildMembers(MemberIndex)
+        UserIndex = NameIndex(MemberName)
+        
+        ' Expell only factionary members
+        If UserIndex > 0 Then
+            If ExpellArmies Then
+                Expell = (UserList(UserIndex).Faccion.ArmadaReal = 1)
+            Else
+                Expell = (UserList(UserIndex).Faccion.FuerzasCaos = 1)
+            End If
+        Else
+            Expell = (CByte(GetVar(CharPath & MemberName & ".chr", "FACCIONES", FactionKey)) = 1)
+        End If
+        
+        ' Expell?
+        If Expell Then
+            ' Leader?
+            If IsLeaderName(MemberName, GuildIndex) Then
+                ' Online?
+                If UserIndex > 0 Then
+                    With UserList(UserIndex)
+                        ' Expell him from faction. Doen't count as a renlist.
+                        If .Faccion.ArmadaReal <> 0 Then
+                            Call ExpulsarFaccionReal(UserIndex)
+                            .Faccion.Reenlistadas = .Faccion.Reenlistadas - 1
+                            
+                        ElseIf .Faccion.FuerzasCaos <> 0 Then
+                            Call ExpulsarFaccionCaos(UserIndex)
+                            .Faccion.Reenlistadas = .Faccion.Reenlistadas - 1
+                        End If
+                    End With
+                    
+                ' Offline
+                Else
+                    ' Expell him from faction. Doen't count as a renlist.
+#If USE_DB = 1 Then
+                    Dim UserID As Long
+                    UserID = GetUserID(MemberName)
+                    
+                    If UserID <> 0 Then
+                        Call ExpellUserFromFactionDB(UserID, _
+                            CStr(IIf(ExpellArmies, "ARMY", "CHAOS")), "GuildLeader", _
+                            "IF(NUM_SIGNS>0, NUM_SIGNS-1, '0')")
+#Else
+
+                    If FileExist(CharPath & MemberName & ".chr") Then
+                        Call WriteVar(CharPath & MemberName & ".chr", "FACCIONES", FactionKey, 0)
+                        Reenlistadas = Val(GetVar(CharPath & MemberName & ".chr", "FACCIONES", "Reenlistadas"))
+                        Call WriteVar(CharPath & MemberName & ".chr", "FACCIONES", "Reenlistadas", _
+                                IIf(Reenlistadas > 1, Reenlistadas - 1, Reenlistadas))
+#End If
+                    End If
+                End If
+                
+            ' Normal member
+            Else
+                Call ExpellGuildMember(-1, MemberName)
+            End If
+        End If
+    Next MemberIndex
+
+End Sub
+
+Private Function LowerRank(ByVal GuildIndex As Integer, ByVal NumRanksToLower As Byte) As ALINEACION_GUILD
+'***************************************************
+'Autor: ZaMa
+'Last Modification: 27/11/2009
+'Reduce el grado de la alineacion a partir de la alineacion dada
+'***************************************************
+    Select Case Guilds(GuildIndex).alignment
+        Case ALINEACION_GUILD.Armada
+            If NumRanksToLower = 1 Then
+                LowerRank = ALINEACION_GUILD.CIUDA
+            Else
+                LowerRank = ALINEACION_GUILD.NEUTRO
+            End If
+            
+        Case ALINEACION_GUILD.LEGION
+            If NumRanksToLower = 1 Then
+                LowerRank = ALINEACION_GUILD.ieCriminal
+            Else
+                LowerRank = ALINEACION_GUILD.NEUTRO
+            End If
+            
+        Case Else
+            LowerRank = ALINEACION_GUILD.NEUTRO
+    End Select
+
+End Function
+
+Public Function RejectApplicant(ByVal UserIndex As Integer, ByRef ApplicantName As String, _
+    ByRef refError As String) As Boolean
+'***************************************************
+'Autor: ZaMa
+'Last Modification: 14/03/2011
+'Rejects Applicant
+'***************************************************
+
+    Dim GuildIndex As Integer
+    Dim NumApplicant As Integer
+
+    ' Valid guild?
+    GuildIndex = UserList(UserIndex).GuildIndex
+    If Not ValidGuild(GuildIndex) Then
+        refError = "No perteneces a ningún clan"
+        Exit Function
+    End If
+
+    ' Valid applicant index?
+    NumApplicant = Guilds(GuildIndex).GetApplicantIndex(ApplicantName)
+    If NumApplicant = 0 Then
+        refError = ApplicantName & " no es aspirante a tu clan."
+        Exit Function
+    End If
+
+    Call Guilds(GuildIndex).RemoveApplicant(ApplicantName, NumApplicant)
+    refError = "Fue rechazada tu solicitud de ingreso a " & Guilds(GuildIndex).SpecialName
+    RejectApplicant = True
+
+End Function
+
+Public Sub RejectApplicantChar(ByRef ApplicantName As String, ByVal GuildIndex As Integer, _
+    ByRef Details As String)
+'***************************************************
+'Autor: ZaMa
+'Last Modification: 14/03/2011
+'Rejects Applicant Char.
+'***************************************************
+
+' Avoid duplicate validations
+#If USE_DB <> 1 Then
+    ' Remove invalid chars
+    If InStrB(ApplicantName, "\") <> 0 Then ApplicantName = Replace(ApplicantName, "\", "")
+    If InStrB(ApplicantName, "/") <> 0 Then ApplicantName = Replace(ApplicantName, "/", "")
+    If InStrB(ApplicantName, ".") <> 0 Then ApplicantName = Replace(ApplicantName, ".", "")
+#End If
+
+    Call Guilds(GuildIndex).SetRejectDetails(ApplicantName, Details)
+End Sub
+
+Public Sub SendCharsDetails(ByVal UserIndex As Integer, ByRef charName As String)
+'***************************************************
+'Autor: ZaMa
+'Last Modification: 14/03/2011
+'Sends char details.
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim GuildIndex As Integer
+    Dim NumApplicant As Integer
+    Dim GuildName As String
+    Dim PrevGuildsList As String
+    Dim GuildActual As Integer
+    
+    ' Valid guild?
+    GuildIndex = UserList(UserIndex).GuildIndex
+    If Not ValidGuild(GuildIndex) Then
+        Call Protocol.WriteConsoleMsg(UserIndex, "No perteneces a ningún clan.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    ' Leader?
+    If Not IsLeader(UserIndex, GuildIndex) Then
+        Call Protocol.WriteConsoleMsg(UserIndex, "No eres el líder de tu clan.", FontTypeNames.FONTTYPE_INFO)
+        Exit Sub
+    End If
+    
+    ' Remove invalid chars
+    charName = UCase$(charName)
+    If InStrB(charName, "\") <> 0 Then charName = Replace$(charName, "\", vbNullString)
+    If InStrB(charName, "/") <> 0 Then charName = Replace$(charName, "/", vbNullString)
+    If InStrB(charName, ".") <> 0 Then charName = Replace$(charName, ".", vbNullString)
+    
+    With Guilds(GuildIndex)
+        
+        ' Is applicant?
+        NumApplicant = .GetApplicantIndex(charName)
+        If NumApplicant = 0 Then
+            ' Is member?
+            If Not .IsMember(charName) Then
+                Call Protocol.WriteConsoleMsg(UserIndex, "El personaje no es ni aspirante ni miembro del clan.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
+        End If
+    End With
+    
+#If USE_DB = 1 Then
+    Dim UserID As Long
+    UserID = GetUserID(charName)
+    
+    Call SendCharsDetailsDB(UserIndex, UserID, charName)
+#Else
+    Dim UserFile As clsIniManager
+    Set UserFile = New clsIniManager
+    
+    With UserFile
+        .Initialize (CharPath & charName & ".chr")
+        
+        ' Get the character's current guild
+        GuildActual = Val(.GetValue("GUILD", "GuildIndex"))
+        If ValidGuild(GuildActual) Then
+            GuildName = "<" & Guilds(GuildActual).SpecialName & ">"
+        Else
+            GuildName = "Ninguno"
+        End If
+        
+        'Get previous guilds
+        PrevGuildsList = .GetValue("GUILD", "Miembro")
+        If Len(PrevGuildsList) > 400 Then PrevGuildsList = ".." & Right$(PrevGuildsList, 400)
+        
+        Call Protocol.WriteCharacterInfo(UserIndex, charName, .GetValue("INIT", "Raza"), .GetValue("INIT", "Clase"), _
+            .GetValue("INIT", "Genero"), .GetValue("STATS", "ELV"), .GetValue("STATS", "GLD"), _
+            .GetValue("STATS", "Banco"), .GetValue("REP", "Promedio"), .GetValue("GUILD", "Pedidos"), _
+            GuildName, PrevGuildsList, .GetValue("FACCIONES", "EjercitoReal"), .GetValue("FACCIONES", "EjercitoCaos"), _
+            .GetValue("FACCIONES", "CiudMatados"), .GetValue("FACCIONES", "CrimMatados"), _
+            .GetValue("STATS", "PlayerPoints"))
+    End With
+    
+    Set UserFile = Nothing
+#End If
+
+    Exit Sub
+    
+ErrHandler:
+
+#If USE_DB = 1 Then
+    If UserID = 0 Then
+#Else
+    Set UserFile = Nothing
+    If Not (FileExist(CharPath & charName & ".chr", vbArchive)) Then
+#End If
+        Call LogError("El usuario " & UserList(UserIndex).Name & " (" & UserIndex & _
+                    " ) ha pedido los detalles del personaje " & charName & " que no se encuentra." & _
+                    "Solicitud eliminada.")
+On Error Resume Next
+        If NumApplicant > 0 Then Call Guilds(GuildIndex).RemoveApplicant(charName, NumApplicant)
+ 
+    Else
+        Call LogError("[" & Err.Number & "] " & Err.Description & " En la rutina SendCharsDetails, por el usuario " & _
+                    UserList(UserIndex).Name & " (" & UserIndex & " ), pidiendo información sobre el personaje " & charName)
+    End If
+End Sub
+
+Public Function OpenElections(ByVal UserIndex As Integer, ByRef refError As String) As Boolean
+'***************************************************
+'Autor: ZaMa
+'Last Modification: 14/03/2011
+'Opens elections.
+'***************************************************
+
+    Dim GuildIndex As Integer
+
+    ' Valid guild?
+    GuildIndex = UserList(UserIndex).GuildIndex
+    If Not ValidGuild(GuildIndex) Then
+        refError = "Tú no perteneces a ningún clan."
+        Exit Function
+    End If
+    
+    ' Is leader?
+    If Not IsLeader(UserIndex, GuildIndex) Then
+        refError = "No eres el líder de tu clan"
+        Exit Function
+    End If
+    
+    ' Elections are opened?
+    If Guilds(GuildIndex).ElectionsOpened Then
+        refError = "Las elecciones ya están abiertas."
+        Exit Function
+    End If
+    
+    OpenElections = True
+    Call Guilds(GuildIndex).OpenElections
+    
+End Function
+
+Public Function AddApplicantRequest(ByVal UserIndex As Integer, ByRef GuildName As String, _
+    ByRef request As String, ByRef refError As String) As Boolean
+'***************************************************
+'Autor: ZaMa
+'Last Modification: 14/03/2011
+'Adds a new applicant request and removes any previous requests done.
+'***************************************************
+
+    Dim OldRequestGuildIndex As Integer
+    Dim OldApplicantIndex As Integer
+    Dim NewGuildIndex As Integer
+    Dim UserName As String
+    
+    ' Is in a guild?
+    If ValidGuild(UserList(UserIndex).GuildIndex) Then
+        refError = "Ya perteneces a un clan, debes salir del mismo antes de solicitar ingresar a otro."
+        Exit Function
+    End If
+    
+    ' Newbie?
+    If EsNewbie(UserIndex) Then
+        refError = "Los newbies no tienen derecho a entrar a un clan."
+        Exit Function
+    End If
+
+    ' Valid guild?
+    NewGuildIndex = GetGuildIndex(GuildName)
+    If Not ValidGuild(NewGuildIndex) Then
+        refError = "Ese clan no existe, avise a un administrador."
+        Exit Function
+    End If
+    
+    ' Can join?
+    If Not CanStayInGuild(UserIndex, NewGuildIndex) Then
+        refError = "Tú no puedes entrar a un clan de alineación " & Alineacion2String(Guilds(NewGuildIndex).alignment)
+        Exit Function
+    End If
+
+    ' Is there applicants free slots?
+    If Guilds(NewGuildIndex).Applications >= MAXASPIRANTES Then
+        refError = "El clan tiene demasiados aspirantes. Contáctate con un miembro para que procese las solicitudes."
+        Exit Function
+    End If
+    
+    UserName = UserList(UserIndex).Name
+    
+    OldRequestGuildIndex = UserList(UserIndex).AspiranteA
+
+    If ValidGuild(OldRequestGuildIndex) Then
+        ' Get old applicant index
+        OldApplicantIndex = Guilds(OldRequestGuildIndex).GetApplicantIndex(UserName)
+        If OldApplicantIndex > 0 Then
+            Call Guilds(OldRequestGuildIndex).RemoveApplicant(UserName, OldApplicantIndex)
+        End If
+    End If
+    
+    ' Add applicant's request
+    Call Guilds(NewGuildIndex).AddApplicant(UserList(UserIndex).ID, UserName, request)
+    UserList(UserIndex).AspiranteA = NewGuildIndex
+    
+    AddApplicantRequest = True
+    
+End Function
+
+Public Sub SendGuildDetails(ByVal UserIndex As Integer, ByRef GuildName As String)
+'***************************************************
+'Autor: ZaMa
+'Last Modification: 14/03/2011
+'Sends guild's details.
+'***************************************************
+
+    Dim GuildIndex As Integer
+
+    ' Valid guild?
+    GuildIndex = GetGuildIndex(GuildName)
+    If Not ValidGuild(GuildIndex) Then Exit Sub
+    
+    With Guilds(GuildIndex)
+        
+        Call Protocol.WriteGuildDetails(UserIndex, GuildName, .Founder, .FoundationDate, .leader, _
+            .URL, .NumMembers, .ElectionsOpened, Alineacion2String(.alignment), _
+            .Enemies, .Allies, .Antifactions & "/" & CStr(MAXANTIFACCION), _
+            .GetCodexListString, .Description)
+    End With
+End Sub
+
+Public Function AddUserVote(ByVal UserIndex As Integer, _
+    ByRef VotedName As String, ByRef refError As String) As Boolean
+'***************************************************
+'Autor: ZaMa
+'Last Modification: 14/03/2011
+'Sends guild's details.
+'***************************************************
+
+    Dim GuildIndex As Integer
+
+    ' Valid guild?
+    GuildIndex = UserList(UserIndex).GuildIndex
+    If Not ValidGuild(GuildIndex) Then
+        refError = "Tú no perteneces a ningún clan."
+        Exit Function
+    End If
+
+    With Guilds(GuildIndex)
+        ' Elections are opened?
+        If Not .ElectionsOpened Then
+            refError = "No hay elecciones abiertas en tu clan."
+            Exit Function
+        End If
+        
+        ' Voted user is member?
+        If Not .IsMember(VotedName) Then
+            refError = VotedName & " no pertenece al clan."
+            Exit Function
+        End If
+        
+        ' Has voted?
+        If .HasVoted(UserList(UserIndex).Name, UserList(UserIndex).ID) Then
+            refError = "Ya has votado, no puedes cambiar tu voto."
+            Exit Function
+        End If
+        
+        Dim VoterID As Long
+#If USE_DB = 1 Then
+        VoterID = GetUserID(VotedName)
+#End If
+
+        ' Add vote
+        Call .AddVote(UserList(UserIndex).Name, VotedName, UserList(UserIndex).ID, VoterID)
+        AddUserVote = True
+    End With
 
 End Function
 
@@ -853,1161 +2639,289 @@ Public Function HasFound(ByRef UserName As String) As Boolean
 '***************************************************
 'Autor: ZaMa
 'Last Modification: 27/11/2009
-'Returns true if it's already the founder of other guild
+'Returns true if it's already the founder of other guild.
 '***************************************************
-Dim i As Long
-Dim Name As String
-
-Name = UCase$(UserName)
-
-For i = 1 To CANTIDADDECLANES
-    HasFound = (UCase$(guilds(i).Fundador) = Name)
-    If HasFound Then Exit Function
-Next i
-
-End Function
-
-Public Function v_AbrirElecciones(ByVal UserIndex As Integer, ByRef refError As String) As Boolean
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-Dim GuildIndex      As Integer
-
-    v_AbrirElecciones = False
-    GuildIndex = UserList(UserIndex).GuildIndex
+    Dim GuildIndex As Long
     
-    If GuildIndex = 0 Or GuildIndex > CANTIDADDECLANES Then
-        refError = "Tú no perteneces a ningún clan."
-        Exit Function
-    End If
-    
-    If Not m_EsGuildLeader(UserList(UserIndex).Name, GuildIndex) Then
-        refError = "No eres el líder de tu clan"
-        Exit Function
-    End If
-    
-    If guilds(GuildIndex).EleccionesAbiertas Then
-        refError = "Las elecciones ya están abiertas."
-        Exit Function
-    End If
-    
-    v_AbrirElecciones = True
-    Call guilds(GuildIndex).AbrirElecciones
-    
-End Function
-
-Public Function v_UsuarioVota(ByVal UserIndex As Integer, ByRef Votado As String, ByRef refError As String) As Boolean
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-Dim GuildIndex      As Integer
-Dim list()          As String
-Dim i As Long
-
-    v_UsuarioVota = False
-    GuildIndex = UserList(UserIndex).GuildIndex
-    
-    If GuildIndex = 0 Or GuildIndex > CANTIDADDECLANES Then
-        refError = "Tú no perteneces a ningún clan."
-        Exit Function
-    End If
-
-    With guilds(GuildIndex)
-        If Not .EleccionesAbiertas Then
-            refError = "No hay elecciones abiertas en tu clan."
+    For GuildIndex = 1 To NroClanes
+        If IsFounderName(UserName, GuildIndex) Then
+            HasFound = True
             Exit Function
         End If
-        
-        
-        list = .GetMemberList()
-        For i = 0 To UBound(list())
-            If UCase$(Votado) = list(i) Then Exit For
-        Next i
-        
-        If i > UBound(list()) Then
-            refError = Votado & " no pertenece al clan."
-            Exit Function
-        End If
-        
-        
-        If .YaVoto(UserList(UserIndex).Name) Then
-            refError = "Ya has votado, no puedes cambiar tu voto."
-            Exit Function
-        End If
-        
-        Call .ContabilizarVoto(UserList(UserIndex).Name, Votado)
-        v_UsuarioVota = True
-    End With
+    Next GuildIndex
 
 End Function
 
-Public Sub v_RutinaElecciones()
+Public Function AddAdminToGuild(ByVal UserIndex As Integer, ByVal GuildName As String) As Integer
 '***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-Dim i       As Integer
-
-On Error GoTo errh
-    Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> Revisando elecciones", FontTypeNames.FONTTYPE_SERVER))
-    For i = 1 To CANTIDADDECLANES
-        If Not guilds(i) Is Nothing Then
-            If guilds(i).RevisarElecciones Then
-                Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> " & guilds(i).GetLeader & " es el nuevo líder de " & guilds(i).GuildName & ".", FontTypeNames.FONTTYPE_SERVER))
-            End If
-        End If
-proximo:
-    Next i
-    Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> Elecciones revisadas.", FontTypeNames.FONTTYPE_SERVER))
-Exit Sub
-errh:
-    Call LogError("modGuilds.v_RutinaElecciones():" & Err.description)
-    Resume proximo
-End Sub
-
-Private Function GetGuildIndexFromChar(ByRef PlayerName As String) As Integer
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
+'Autor: ZaMa
+'Last Modification: 27/11/2009
+'Adds an admin to the given guild, letting him to listen to members chat.
 '***************************************************
 
-'aca si que vamos a violar las capas deliveradamente ya que
-'visual basic no permite declarar metodos de clase
-Dim Temps   As String
-    If InStrB(PlayerName, "\") <> 0 Then
-        PlayerName = Replace(PlayerName, "\", vbNullString)
-    End If
-    If InStrB(PlayerName, "/") <> 0 Then
-        PlayerName = Replace(PlayerName, "/", vbNullString)
-    End If
-    If InStrB(PlayerName, ".") <> 0 Then
-        PlayerName = Replace(PlayerName, ".", vbNullString)
-    End If
-    Temps = GetVar(CharPath & PlayerName & ".chr", "GUILD", "GUILDINDEX")
-    If IsNumeric(Temps) Then
-        GetGuildIndexFromChar = CInt(Temps)
-    Else
-        GetGuildIndexFromChar = 0
-    End If
-End Function
+    Dim GuildIndex As Integer
 
-Public Function GetGuildIndex(ByVal GuildName As String) As Integer
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-'me da el indice del guildname
-Dim i As Integer
-
-    GetGuildIndex = 0
-    GuildName = UCase$(GuildName)
-    For i = 1 To CANTIDADDECLANES
-        If UCase$(guilds(i).GuildName) = GuildName Then
-            GetGuildIndex = i
-            Exit Function
-        End If
-    Next i
-End Function
-
-Public Function m_ListaDeMiembrosOnline(ByVal UserIndex As Integer, ByVal GuildIndex As Integer) As String
-'***************************************************
-'Author: Unknown
-'Last Modification: 28/05/2010
-'28/05/2010: ZaMa - Solo dioses pueden ver otros dioses online.
-'***************************************************
-
-    Dim i As Integer
-    Dim priv As PlayerType
-
-    priv = PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios
-    
-    ' Solo dioses pueden ver otros dioses online
-    If UserList(UserIndex).flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin) Then
-        priv = priv Or PlayerType.Dios Or PlayerType.Admin
-    End If
-    
-    If GuildIndex > 0 And GuildIndex <= CANTIDADDECLANES Then
-        
-        ' Horrible, tengo que decirlo..
-        i = guilds(GuildIndex).m_Iterador_ProximoUserIndex
-        
-        While i > 0
-        
-            'No mostramos dioses y admins
-            If i <> UserIndex And (UserList(i).flags.Privilegios And priv) Then
-                m_ListaDeMiembrosOnline = m_ListaDeMiembrosOnline & UserList(i).Name & ","
-            End If
-            
-            i = guilds(GuildIndex).m_Iterador_ProximoUserIndex
-        Wend
-    End If
-    
-    If Len(m_ListaDeMiembrosOnline) > 0 Then
-        m_ListaDeMiembrosOnline = Left$(m_ListaDeMiembrosOnline, Len(m_ListaDeMiembrosOnline) - 1)
-    End If
-End Function
-
-Public Function PrepareGuildsList() As String()
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    Dim tStr() As String
-    Dim i As Long
-    
-    If CANTIDADDECLANES = 0 Then
-        ReDim tStr(0) As String
-    Else
-        ReDim tStr(CANTIDADDECLANES - 1) As String
-        
-        For i = 1 To CANTIDADDECLANES
-            tStr(i - 1) = guilds(i).GuildName
-        Next i
-    End If
-    
-    PrepareGuildsList = tStr
-End Function
-
-Public Sub SendGuildDetails(ByVal UserIndex As Integer, ByRef GuildName As String)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    Dim codex(CANTIDADMAXIMACODEX - 1)  As String
-    Dim GI      As Integer
-    Dim i       As Long
-
-    GI = GetGuildIndex(GuildName)
-    If GI = 0 Then Exit Sub
-    
-    With guilds(GI)
-        For i = 1 To CANTIDADMAXIMACODEX
-            codex(i - 1) = .GetCodex(i)
-        Next i
-        
-        Call Protocol.WriteGuildDetails(UserIndex, GuildName, .Fundador, .GetFechaFundacion, .GetLeader, _
-                                    .GetURL, .CantidadDeMiembros, .EleccionesAbiertas, Alineacion2String(.Alineacion), _
-                                    .CantidadEnemys, .CantidadAllies, .PuntosAntifaccion & "/" & CStr(MAXANTIFACCION), _
-                                    codex, .GetDesc)
-    End With
-End Sub
-
-Public Sub SendGuildLeaderInfo(ByVal UserIndex As Integer)
-'***************************************************
-'Autor: Mariano Barrou (El Oso)
-'Last Modification: 12/10/06
-'Las Modified By: Juan Martín Sotuyo Dodero (Maraxus)
-'***************************************************
-    Dim GI      As Integer
-    Dim guildList() As String
-    Dim MemberList() As String
-    Dim aspirantsList() As String
-
-    With UserList(UserIndex)
-        GI = .GuildIndex
-        
-        guildList = PrepareGuildsList()
-        
-        If GI <= 0 Or GI > CANTIDADDECLANES Then
-            'Send the guild list instead
-            Call WriteGuildList(UserIndex, guildList)
-            Exit Sub
-        End If
-        
-        MemberList = guilds(GI).GetMemberList()
-        
-        If Not m_EsGuildLeader(.Name, GI) Then
-            'Send the guild list instead
-            Call WriteGuildMemberInfo(UserIndex, guildList, MemberList)
-            Exit Sub
-        End If
-        
-        aspirantsList = guilds(GI).GetAspirantes()
-        
-        Call WriteGuildLeaderInfo(UserIndex, guildList, MemberList, guilds(GI).GetGuildNews(), aspirantsList)
-    End With
-End Sub
-
-
-Public Function m_Iterador_ProximoUserIndex(ByVal GuildIndex As Integer) As Integer
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    'itera sobre los onlinemembers
-    m_Iterador_ProximoUserIndex = 0
-    If GuildIndex > 0 And GuildIndex <= CANTIDADDECLANES Then
-        m_Iterador_ProximoUserIndex = guilds(GuildIndex).m_Iterador_ProximoUserIndex()
-    End If
-End Function
-
-Public Function Iterador_ProximoGM(ByVal GuildIndex As Integer) As Integer
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    'itera sobre los gms escuchando este clan
-    Iterador_ProximoGM = 0
-    If GuildIndex > 0 And GuildIndex <= CANTIDADDECLANES Then
-        Iterador_ProximoGM = guilds(GuildIndex).Iterador_ProximoGM()
-    End If
-End Function
-
-Public Function r_Iterador_ProximaPropuesta(ByVal GuildIndex As Integer, ByVal Tipo As RELACIONES_GUILD) As Integer
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    'itera sobre las propuestas
-    r_Iterador_ProximaPropuesta = 0
-    If GuildIndex > 0 And GuildIndex <= CANTIDADDECLANES Then
-        r_Iterador_ProximaPropuesta = guilds(GuildIndex).Iterador_ProximaPropuesta(Tipo)
-    End If
-End Function
-
-Public Function GMEscuchaClan(ByVal UserIndex As Integer, ByVal GuildName As String) As Integer
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-Dim GI As Integer
-
-    'listen to no guild at all
-    If LenB(GuildName) = 0 And UserList(UserIndex).EscucheClan <> 0 Then
-        'Quit listening to previous guild!!
-        Call WriteConsoleMsg(UserIndex, "Dejas de escuchar a : " & guilds(UserList(UserIndex).EscucheClan).GuildName, FontTypeNames.FONTTYPE_GUILD)
-        guilds(UserList(UserIndex).EscucheClan).DesconectarGM (UserIndex)
-        Exit Function
-    End If
-    
-'devuelve el guildindex
-    GI = GetGuildIndex(GuildName)
-    If GI > 0 Then
+    ' Valid Guild?
+    GuildIndex = GetGuildIndex(GuildName)
+    If ValidGuild(GuildIndex) Then
         If UserList(UserIndex).EscucheClan <> 0 Then
-            If UserList(UserIndex).EscucheClan = GI Then
+            If UserList(UserIndex).EscucheClan = GuildIndex Then
                 'Already listening to them...
                 Call WriteConsoleMsg(UserIndex, "Conectado a : " & GuildName, FontTypeNames.FONTTYPE_GUILD)
-                GMEscuchaClan = GI
+                AddAdminToGuild = GuildIndex
                 Exit Function
             Else
                 'Quit listening to previous guild!!
-                Call WriteConsoleMsg(UserIndex, "Dejas de escuchar a : " & guilds(UserList(UserIndex).EscucheClan).GuildName, FontTypeNames.FONTTYPE_GUILD)
-                guilds(UserList(UserIndex).EscucheClan).DesconectarGM (UserIndex)
+                Call WriteConsoleMsg(UserIndex, "Dejas de escuchar a : " & _
+                    Guilds(UserList(UserIndex).EscucheClan).Name, FontTypeNames.FONTTYPE_GUILD)
+                Call Guilds(UserList(UserIndex).EscucheClan).RemoveOnlineAdmin(UserIndex)
             End If
         End If
         
-        Call guilds(GI).ConectarGM(UserIndex)
+        ' Connects to guild
+        Call Guilds(GuildIndex).AddOnlineAdmin(UserIndex)
         Call WriteConsoleMsg(UserIndex, "Conectado a : " & GuildName, FontTypeNames.FONTTYPE_GUILD)
-        GMEscuchaClan = GI
-        UserList(UserIndex).EscucheClan = GI
+        AddAdminToGuild = GuildIndex
+        UserList(UserIndex).EscucheClan = GuildIndex
     Else
         Call WriteConsoleMsg(UserIndex, "Error, el clan no existe.", FontTypeNames.FONTTYPE_GUILD)
-        GMEscuchaClan = 0
     End If
     
 End Function
 
-Public Sub GMDejaDeEscucharClan(ByVal UserIndex As Integer, ByVal GuildIndex As Integer)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-'el index lo tengo que tener de cuando me puse a escuchar
-    UserList(UserIndex).EscucheClan = 0
-    Call guilds(GuildIndex).DesconectarGM(UserIndex)
-End Sub
-Public Function r_DeclararGuerra(ByVal UserIndex As Integer, ByRef GuildGuerra As String, ByRef refError As String) As Integer
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-Dim GI  As Integer
-Dim GIG As Integer
-
-    r_DeclararGuerra = 0
-    GI = UserList(UserIndex).GuildIndex
-    If GI <= 0 Or GI > CANTIDADDECLANES Then
-        refError = "No eres miembro de ningún clan."
-        Exit Function
-    End If
-    
-    If Not m_EsGuildLeader(UserList(UserIndex).Name, GI) Then
-        refError = "No eres el líder de tu clan."
-        Exit Function
-    End If
-    
-    If Trim$(GuildGuerra) = vbNullString Then
-        refError = "No has seleccionado ningún clan."
-        Exit Function
-    End If
-    
-    GIG = GetGuildIndex(GuildGuerra)
-    If guilds(GI).GetRelacion(GIG) = GUERRA Then
-        refError = "Tu clan ya está en guerra con " & GuildGuerra & "."
-        Exit Function
-    End If
-        
-    If GI = GIG Then
-        refError = "No puedes declarar la guerra a tu mismo clan."
-        Exit Function
-    End If
-
-    If GIG < 1 Or GIG > CANTIDADDECLANES Then
-        Call LogError("ModGuilds.r_DeclararGuerra: " & GI & " declara a " & GuildGuerra)
-        refError = "Inconsistencia en el sistema de clanes. Avise a un administrador (GIG fuera de rango)"
-        Exit Function
-    End If
-
-    Call guilds(GI).AnularPropuestas(GIG)
-    Call guilds(GIG).AnularPropuestas(GI)
-    Call guilds(GI).SetRelacion(GIG, RELACIONES_GUILD.GUERRA)
-    Call guilds(GIG).SetRelacion(GI, RELACIONES_GUILD.GUERRA)
-    
-    r_DeclararGuerra = GIG
-
-End Function
-
-
-Public Function r_AceptarPropuestaDePaz(ByVal UserIndex As Integer, ByRef GuildPaz As String, ByRef refError As String) As Integer
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-'el clan de userindex acepta la propuesta de paz de guildpaz, con quien esta en guerra
-Dim GI      As Integer
-Dim GIG     As Integer
-
-    GI = UserList(UserIndex).GuildIndex
-    If GI <= 0 Or GI > CANTIDADDECLANES Then
-        refError = "No eres miembro de ningún clan."
-        Exit Function
-    End If
-    
-    If Not m_EsGuildLeader(UserList(UserIndex).Name, GI) Then
-        refError = "No eres el líder de tu clan."
-        Exit Function
-    End If
-    
-    If Trim$(GuildPaz) = vbNullString Then
-        refError = "No has seleccionado ningún clan."
-        Exit Function
-    End If
-
-    GIG = GetGuildIndex(GuildPaz)
-    
-    If GIG < 1 Or GIG > CANTIDADDECLANES Then
-        Call LogError("ModGuilds.r_AceptarPropuestaDePaz: " & GI & " acepta de " & GuildPaz)
-        refError = "Inconsistencia en el sistema de clanes. Avise a un administrador (GIG fuera de rango)."
-        Exit Function
-    End If
-
-    If guilds(GI).GetRelacion(GIG) <> RELACIONES_GUILD.GUERRA Then
-        refError = "No estás en guerra con ese clan."
-        Exit Function
-    End If
-    
-    If Not guilds(GI).HayPropuesta(GIG, RELACIONES_GUILD.PAZ) Then
-        refError = "No hay ninguna propuesta de paz para aceptar."
-        Exit Function
-    End If
-
-    Call guilds(GI).AnularPropuestas(GIG)
-    Call guilds(GIG).AnularPropuestas(GI)
-    Call guilds(GI).SetRelacion(GIG, RELACIONES_GUILD.PAZ)
-    Call guilds(GIG).SetRelacion(GI, RELACIONES_GUILD.PAZ)
-    
-    r_AceptarPropuestaDePaz = GIG
-End Function
-
-Public Function r_RechazarPropuestaDeAlianza(ByVal UserIndex As Integer, ByRef GuildPro As String, ByRef refError As String) As Integer
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-'devuelve el index al clan guildPro
-Dim GI      As Integer
-Dim GIG     As Integer
-
-    r_RechazarPropuestaDeAlianza = 0
-    GI = UserList(UserIndex).GuildIndex
-    
-    If GI <= 0 Or GI > CANTIDADDECLANES Then
-        refError = "No eres miembro de ningún clan."
-        Exit Function
-    End If
-    
-    If Not m_EsGuildLeader(UserList(UserIndex).Name, GI) Then
-        refError = "No eres el líder de tu clan."
-        Exit Function
-    End If
-    
-    If Trim$(GuildPro) = vbNullString Then
-        refError = "No has seleccionado ningún clan."
-        Exit Function
-    End If
-
-    GIG = GetGuildIndex(GuildPro)
-    
-    If GIG < 1 Or GIG > CANTIDADDECLANES Then
-        Call LogError("ModGuilds.r_RechazarPropuestaDeAlianza: " & GI & " acepta de " & GuildPro)
-        refError = "Inconsistencia en el sistema de clanes. Avise a un administrador (GIG fuera de rango)."
-        Exit Function
-    End If
-    
-    If Not guilds(GI).HayPropuesta(GIG, ALIADOS) Then
-        refError = "No hay propuesta de alianza del clan " & GuildPro
-        Exit Function
-    End If
-    
-    Call guilds(GI).AnularPropuestas(GIG)
-    'avisamos al otro clan
-    Call guilds(GIG).SetGuildNews(guilds(GI).GuildName & " ha rechazado nuestra propuesta de alianza. " & guilds(GIG).GetGuildNews())
-    r_RechazarPropuestaDeAlianza = GIG
-
-End Function
-
-
-Public Function r_RechazarPropuestaDePaz(ByVal UserIndex As Integer, ByRef GuildPro As String, ByRef refError As String) As Integer
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-'devuelve el index al clan guildPro
-Dim GI      As Integer
-Dim GIG     As Integer
-
-    r_RechazarPropuestaDePaz = 0
-    GI = UserList(UserIndex).GuildIndex
-    
-    If GI <= 0 Or GI > CANTIDADDECLANES Then
-        refError = "No eres miembro de ningún clan."
-        Exit Function
-    End If
-    
-    If Not m_EsGuildLeader(UserList(UserIndex).Name, GI) Then
-        refError = "No eres el líder de tu clan."
-        Exit Function
-    End If
-    
-    If Trim$(GuildPro) = vbNullString Then
-        refError = "No has seleccionado ningún clan."
-        Exit Function
-    End If
-
-    GIG = GetGuildIndex(GuildPro)
-    
-    If GIG < 1 Or GIG > CANTIDADDECLANES Then
-        Call LogError("ModGuilds.r_RechazarPropuestaDePaz: " & GI & " acepta de " & GuildPro)
-        refError = "Inconsistencia en el sistema de clanes. Avise a un administrador (GIG fuera de rango)."
-        Exit Function
-    End If
-    
-    If Not guilds(GI).HayPropuesta(GIG, RELACIONES_GUILD.PAZ) Then
-        refError = "No hay propuesta de paz del clan " & GuildPro
-        Exit Function
-    End If
-    
-    Call guilds(GI).AnularPropuestas(GIG)
-    'avisamos al otro clan
-    Call guilds(GIG).SetGuildNews(guilds(GI).GuildName & " ha rechazado nuestra propuesta de paz. " & guilds(GIG).GetGuildNews())
-    r_RechazarPropuestaDePaz = GIG
-
-End Function
-
-Public Function r_AceptarPropuestaDeAlianza(ByVal UserIndex As Integer, ByRef GuildAllie As String, ByRef refError As String) As Integer
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-'el clan de userindex acepta la propuesta de paz de guildpaz, con quien esta en guerra
-Dim GI      As Integer
-Dim GIG     As Integer
-
-    r_AceptarPropuestaDeAlianza = 0
-    GI = UserList(UserIndex).GuildIndex
-    If GI <= 0 Or GI > CANTIDADDECLANES Then
-        refError = "No eres miembro de ningún clan."
-        Exit Function
-    End If
-    
-    If Not m_EsGuildLeader(UserList(UserIndex).Name, GI) Then
-        refError = "No eres el líder de tu clan."
-        Exit Function
-    End If
-    
-    If Trim$(GuildAllie) = vbNullString Then
-        refError = "No has seleccionado ningún clan."
-        Exit Function
-    End If
-
-    GIG = GetGuildIndex(GuildAllie)
-    
-    If GIG < 1 Or GIG > CANTIDADDECLANES Then
-        Call LogError("ModGuilds.r_AceptarPropuestaDeAlianza: " & GI & " acepta de " & GuildAllie)
-        refError = "Inconsistencia en el sistema de clanes. Avise a un administrador (GIG fuera de rango)."
-        Exit Function
-    End If
-
-    If guilds(GI).GetRelacion(GIG) <> RELACIONES_GUILD.PAZ Then
-        refError = "No estás en paz con el clan, solo puedes aceptar propuesas de alianzas con alguien que estes en paz."
-        Exit Function
-    End If
-    
-    If Not guilds(GI).HayPropuesta(GIG, RELACIONES_GUILD.ALIADOS) Then
-        refError = "No hay ninguna propuesta de alianza para aceptar."
-        Exit Function
-    End If
-
-    Call guilds(GI).AnularPropuestas(GIG)
-    Call guilds(GIG).AnularPropuestas(GI)
-    Call guilds(GI).SetRelacion(GIG, RELACIONES_GUILD.ALIADOS)
-    Call guilds(GIG).SetRelacion(GI, RELACIONES_GUILD.ALIADOS)
-    
-    r_AceptarPropuestaDeAlianza = GIG
-
-End Function
-
-
-Public Function r_ClanGeneraPropuesta(ByVal UserIndex As Integer, ByRef OtroClan As String, ByVal Tipo As RELACIONES_GUILD, ByRef Detalle As String, ByRef refError As String) As Boolean
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-Dim OtroClanGI      As Integer
-Dim GI              As Integer
-
-    r_ClanGeneraPropuesta = False
-    
-    GI = UserList(UserIndex).GuildIndex
-    If GI <= 0 Or GI > CANTIDADDECLANES Then
-        refError = "No eres miembro de ningún clan."
-        Exit Function
-    End If
-    
-    OtroClanGI = GetGuildIndex(OtroClan)
-    
-    If OtroClanGI = GI Then
-        refError = "No puedes declarar relaciones con tu propio clan."
-        Exit Function
-    End If
-    
-    If OtroClanGI <= 0 Or OtroClanGI > CANTIDADDECLANES Then
-        refError = "El sistema de clanes esta inconsistente, el otro clan no existe."
-        Exit Function
-    End If
-    
-    If guilds(OtroClanGI).HayPropuesta(GI, Tipo) Then
-        refError = "Ya hay propuesta de " & Relacion2String(Tipo) & " con " & OtroClan
-        Exit Function
-    End If
-    
-    If Not m_EsGuildLeader(UserList(UserIndex).Name, GI) Then
-        refError = "No eres el líder de tu clan."
-        Exit Function
-    End If
-    
-    'de acuerdo al tipo procedemos validando las transiciones
-    If Tipo = RELACIONES_GUILD.PAZ Then
-        If guilds(GI).GetRelacion(OtroClanGI) <> RELACIONES_GUILD.GUERRA Then
-            refError = "No estás en guerra con " & OtroClan
-            Exit Function
-        End If
-    ElseIf Tipo = RELACIONES_GUILD.GUERRA Then
-        'por ahora no hay propuestas de guerra
-    ElseIf Tipo = RELACIONES_GUILD.ALIADOS Then
-        If guilds(GI).GetRelacion(OtroClanGI) <> RELACIONES_GUILD.PAZ Then
-            refError = "Para solicitar alianza no debes estar ni aliado ni en guerra con " & OtroClan
-            Exit Function
-        End If
-    End If
-    
-    Call guilds(OtroClanGI).SetPropuesta(Tipo, GI, Detalle)
-    r_ClanGeneraPropuesta = True
-
-End Function
-
-Public Function r_VerPropuesta(ByVal UserIndex As Integer, ByRef OtroGuild As String, ByVal Tipo As RELACIONES_GUILD, ByRef refError As String) As String
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-Dim OtroClanGI      As Integer
-Dim GI              As Integer
-    
-    r_VerPropuesta = vbNullString
-    refError = vbNullString
-    
-    GI = UserList(UserIndex).GuildIndex
-    If GI <= 0 Or GI > CANTIDADDECLANES Then
-        refError = "No eres miembro de ningún clan."
-        Exit Function
-    End If
-    
-    If Not m_EsGuildLeader(UserList(UserIndex).Name, GI) Then
-        refError = "No eres el líder de tu clan."
-        Exit Function
-    End If
-    
-    OtroClanGI = GetGuildIndex(OtroGuild)
-    
-    If Not guilds(GI).HayPropuesta(OtroClanGI, Tipo) Then
-        refError = "No existe la propuesta solicitada."
-        Exit Function
-    End If
-    
-    r_VerPropuesta = guilds(GI).GetPropuesta(OtroClanGI, Tipo)
-    
-End Function
-
-Public Function r_ListaDePropuestas(ByVal UserIndex As Integer, ByVal Tipo As RELACIONES_GUILD) As String()
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    Dim GI  As Integer
-    Dim i   As Integer
-    Dim proposalCount As Integer
-    Dim proposals() As String
-    
-    GI = UserList(UserIndex).GuildIndex
-    
-    If GI > 0 And GI <= CANTIDADDECLANES Then
-        With guilds(GI)
-            proposalCount = .CantidadPropuestas(Tipo)
-            
-            'Resize array to contain all proposals
-            If proposalCount > 0 Then
-                ReDim proposals(proposalCount - 1) As String
-            Else
-                ReDim proposals(0) As String
-            End If
-            
-            'Store each guild name
-            For i = 0 To proposalCount - 1
-                proposals(i) = guilds(.Iterador_ProximaPropuesta(Tipo)).GuildName
-            Next i
-        End With
-    End If
-    
-    r_ListaDePropuestas = proposals
-End Function
-
-Public Sub a_RechazarAspiranteChar(ByRef Aspirante As String, ByVal guild As Integer, ByRef Detalles As String)
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    If InStrB(Aspirante, "\") <> 0 Then
-        Aspirante = Replace(Aspirante, "\", "")
-    End If
-    If InStrB(Aspirante, "/") <> 0 Then
-        Aspirante = Replace(Aspirante, "/", "")
-    End If
-    If InStrB(Aspirante, ".") <> 0 Then
-        Aspirante = Replace(Aspirante, ".", "")
-    End If
-    Call guilds(guild).InformarRechazoEnChar(Aspirante, Detalles)
-End Sub
-
-Public Function a_ObtenerRechazoDeChar(ByRef Aspirante As String) As String
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    If InStrB(Aspirante, "\") <> 0 Then
-        Aspirante = Replace(Aspirante, "\", "")
-    End If
-    If InStrB(Aspirante, "/") <> 0 Then
-        Aspirante = Replace(Aspirante, "/", "")
-    End If
-    If InStrB(Aspirante, ".") <> 0 Then
-        Aspirante = Replace(Aspirante, ".", "")
-    End If
-    a_ObtenerRechazoDeChar = GetVar(CharPath & Aspirante & ".chr", "GUILD", "MotivoRechazo")
-    Call WriteVar(CharPath & Aspirante & ".chr", "GUILD", "MotivoRechazo", vbNullString)
-End Function
-
-Public Function a_RechazarAspirante(ByVal UserIndex As Integer, ByRef Nombre As String, ByRef refError As String) As Boolean
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-Dim GI              As Integer
-Dim NroAspirante    As Integer
-
-    a_RechazarAspirante = False
-    GI = UserList(UserIndex).GuildIndex
-    If GI <= 0 Or GI > CANTIDADDECLANES Then
-        refError = "No perteneces a ningún clan"
-        Exit Function
-    End If
-
-    NroAspirante = guilds(GI).NumeroDeAspirante(Nombre)
-
-    If NroAspirante = 0 Then
-        refError = Nombre & " no es aspirante a tu clan."
-        Exit Function
-    End If
-
-    Call guilds(GI).RetirarAspirante(Nombre, NroAspirante)
-    refError = "Fue rechazada tu solicitud de ingreso a " & guilds(GI).GuildName
-    a_RechazarAspirante = True
-
-End Function
-
-Public Function a_DetallesAspirante(ByVal UserIndex As Integer, ByRef Nombre As String) As String
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    Dim GI              As Integer
-    Dim NroAspirante    As Integer
-
-    GI = UserList(UserIndex).GuildIndex
-    If GI <= 0 Or GI > CANTIDADDECLANES Then
-        Exit Function
-    End If
-    
-    If Not m_EsGuildLeader(UserList(UserIndex).Name, GI) Then
-        Exit Function
-    End If
-    
-    NroAspirante = guilds(GI).NumeroDeAspirante(Nombre)
-    If NroAspirante > 0 Then
-        a_DetallesAspirante = guilds(GI).DetallesSolicitudAspirante(NroAspirante)
-    End If
-    
-End Function
-
-Public Sub SendDetallesPersonaje(ByVal UserIndex As Integer, ByVal Personaje As String)
- '***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    Dim GI          As Integer
-    Dim NroAsp      As Integer
-    Dim GuildName   As String
-    Dim UserFile    As clsIniManager
-    Dim Miembro     As String
-    Dim GuildActual As Integer
-    Dim list()      As String
-    Dim i           As Long
-    
-On Error GoTo error
-    GI = UserList(UserIndex).GuildIndex
-    
-    Personaje = UCase$(Personaje)
-    
-    If GI <= 0 Or GI > CANTIDADDECLANES Then
-        Call Protocol.WriteConsoleMsg(UserIndex, "No perteneces a ningún clan.", FontTypeNames.FONTTYPE_INFO)
-        Exit Sub
-    End If
-    
-    If Not m_EsGuildLeader(UserList(UserIndex).Name, GI) Then
-        Call Protocol.WriteConsoleMsg(UserIndex, "No eres el líder de tu clan.", FontTypeNames.FONTTYPE_INFO)
-        Exit Sub
-    End If
-    
-    If InStrB(Personaje, "\") <> 0 Then
-        Personaje = Replace$(Personaje, "\", vbNullString)
-    End If
-    If InStrB(Personaje, "/") <> 0 Then
-        Personaje = Replace$(Personaje, "/", vbNullString)
-    End If
-    If InStrB(Personaje, ".") <> 0 Then
-        Personaje = Replace$(Personaje, ".", vbNullString)
-    End If
-    
-    NroAsp = guilds(GI).NumeroDeAspirante(Personaje)
-    
-    If NroAsp = 0 Then
-        list = guilds(GI).GetMemberList()
-        
-        For i = 0 To UBound(list())
-            If Personaje = list(i) Then Exit For
-        Next i
-        
-        If i > UBound(list()) Then
-            Call Protocol.WriteConsoleMsg(UserIndex, "El personaje no es ni aspirante ni miembro del clan.", FontTypeNames.FONTTYPE_INFO)
-            Exit Sub
-        End If
-    End If
-    
-    'ahora traemos la info
-    
-    Set UserFile = New clsIniManager
-    
-    With UserFile
-        .Initialize (CharPath & Personaje & ".chr")
-        
-        ' Get the character's current guild
-        GuildActual = val(.GetValue("GUILD", "GuildIndex"))
-        If GuildActual > 0 And GuildActual <= CANTIDADDECLANES Then
-            GuildName = "<" & guilds(GuildActual).GuildName & ">"
-        Else
-            GuildName = "Ninguno"
-        End If
-        
-        'Get previous guilds
-        Miembro = .GetValue("GUILD", "Miembro")
-        If Len(Miembro) > 400 Then
-            Miembro = ".." & Right$(Miembro, 400)
-        End If
-        
-        Call Protocol.WriteCharacterInfo(UserIndex, Personaje, .GetValue("INIT", "Raza"), .GetValue("INIT", "Clase"), _
-                                .GetValue("INIT", "Genero"), .GetValue("STATS", "ELV"), .GetValue("STATS", "GLD"), _
-                                .GetValue("STATS", "Banco"), .GetValue("REP", "Promedio"), .GetValue("GUILD", "Pedidos"), _
-                                GuildName, Miembro, .GetValue("FACCIONES", "EjercitoReal"), .GetValue("FACCIONES", "EjercitoCaos"), _
-                                .GetValue("FACCIONES", "CiudMatados"), .GetValue("FACCIONES", "CrimMatados"))
-    End With
-    
-    Set UserFile = Nothing
-    
-    Exit Sub
-error:
-    Set UserFile = Nothing
-    If Not (FileExist(CharPath & Personaje & ".chr", vbArchive)) Then
-        Call LogError("El usuario " & UserList(UserIndex).Name & " (" & UserIndex & _
-                    " ) ha pedido los detalles del personaje " & Personaje & " que no se encuentra.")
-
-On Error Resume Next
-        ' Fuerzo el borrado de la lista, lo deberia hacer el programa que borra pjs..
-        Call guilds(GI).RemoveMemberName(Personaje)
-    Else
-        Call LogError("[" & Err.Number & "] " & Err.description & " En la rutina SendDetallesPersonaje, por el usuario " & _
-                    UserList(UserIndex).Name & " (" & UserIndex & " ), pidiendo información sobre el personaje " & Personaje)
-    End If
-End Sub
-
-Public Function a_NuevoAspirante(ByVal UserIndex As Integer, ByRef clan As String, ByRef Solicitud As String, ByRef refError As String) As Boolean
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-Dim ViejoSolicitado     As String
-Dim ViejoGuildINdex     As Integer
-Dim ViejoNroAspirante   As Integer
-Dim NuevoGuildIndex     As Integer
-
-    a_NuevoAspirante = False
-
-    If UserList(UserIndex).GuildIndex > 0 Then
-        refError = "Ya perteneces a un clan, debes salir del mismo antes de solicitar ingresar a otro."
-        Exit Function
-    End If
-    
-    If EsNewbie(UserIndex) Then
-        refError = "Los newbies no tienen derecho a entrar a un clan."
-        Exit Function
-    End If
-
-    NuevoGuildIndex = GetGuildIndex(clan)
-    If NuevoGuildIndex = 0 Then
-        refError = "Ese clan no existe, avise a un administrador."
-        Exit Function
-    End If
-    
-    If Not m_EstadoPermiteEntrar(UserIndex, NuevoGuildIndex) Then
-        refError = "Tú no puedes entrar a un clan de alineación " & Alineacion2String(guilds(NuevoGuildIndex).Alineacion)
-        Exit Function
-    End If
-
-    If guilds(NuevoGuildIndex).CantidadAspirantes >= MAXASPIRANTES Then
-        refError = "El clan tiene demasiados aspirantes. Contáctate con un miembro para que procese las solicitudes."
-        Exit Function
-    End If
-
-    ViejoSolicitado = GetVar(CharPath & UserList(UserIndex).Name & ".chr", "GUILD", "ASPIRANTEA")
-
-    If LenB(ViejoSolicitado) <> 0 Then
-        'borramos la vieja solicitud
-        ViejoGuildINdex = CInt(ViejoSolicitado)
-        If ViejoGuildINdex <> 0 Then
-            ViejoNroAspirante = guilds(ViejoGuildINdex).NumeroDeAspirante(UserList(UserIndex).Name)
-            If ViejoNroAspirante > 0 Then
-                Call guilds(ViejoGuildINdex).RetirarAspirante(UserList(UserIndex).Name, ViejoNroAspirante)
-            End If
-        Else
-            'RefError = "Inconsistencia en los clanes, avise a un administrador"
-            'Exit Function
-        End If
-    End If
-    
-    Call guilds(NuevoGuildIndex).NuevoAspirante(UserList(UserIndex).Name, Solicitud)
-    a_NuevoAspirante = True
-End Function
-
-Public Function a_AceptarAspirante(ByVal UserIndex As Integer, ByRef Aspirante As String, ByRef refError As String) As Boolean
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-Dim GI              As Integer
-Dim NroAspirante    As Integer
-Dim AspiranteUI     As Integer
-
-    'un pj ingresa al clan :D
-
-    a_AceptarAspirante = False
-    
-    GI = UserList(UserIndex).GuildIndex
-    If GI <= 0 Or GI > CANTIDADDECLANES Then
-        refError = "No perteneces a ningún clan"
-        Exit Function
-    End If
-    
-    If Not m_EsGuildLeader(UserList(UserIndex).Name, GI) Then
-        refError = "No eres el líder de tu clan"
-        Exit Function
-    End If
-    
-    NroAspirante = guilds(GI).NumeroDeAspirante(Aspirante)
-    
-    If NroAspirante = 0 Then
-        refError = "El Pj no es aspirante al clan."
-        Exit Function
-    End If
-    
-    AspiranteUI = NameIndex(Aspirante)
-    If AspiranteUI > 0 Then
-        'pj Online
-        If Not m_EstadoPermiteEntrar(AspiranteUI, GI) Then
-            refError = Aspirante & " no puede entrar a un clan de alineación " & Alineacion2String(guilds(GI).Alineacion)
-            Call guilds(GI).RetirarAspirante(Aspirante, NroAspirante)
-            Exit Function
-        ElseIf Not UserList(AspiranteUI).GuildIndex = 0 Then
-            refError = Aspirante & " ya es parte de otro clan."
-            Call guilds(GI).RetirarAspirante(Aspirante, NroAspirante)
-            Exit Function
-        End If
-    Else
-        If Not m_EstadoPermiteEntrarChar(Aspirante, GI) Then
-            refError = Aspirante & " no puede entrar a un clan de alineación " & Alineacion2String(guilds(GI).Alineacion)
-            Call guilds(GI).RetirarAspirante(Aspirante, NroAspirante)
-            Exit Function
-        ElseIf GetGuildIndexFromChar(Aspirante) Then
-            refError = Aspirante & " ya es parte de otro clan."
-            Call guilds(GI).RetirarAspirante(Aspirante, NroAspirante)
-            Exit Function
-        End If
-    End If
-    'el pj es aspirante al clan y puede entrar
-    
-    Call guilds(GI).RetirarAspirante(Aspirante, NroAspirante)
-    Call guilds(GI).AceptarNuevoMiembro(Aspirante)
-    
-    ' If player is online, update tag
-    If AspiranteUI > 0 Then
-        Call RefreshCharStatus(AspiranteUI)
-    End If
-    
-    a_AceptarAspirante = True
-End Function
-
-Public Function GuildName(ByVal GuildIndex As Integer) As String
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    If GuildIndex <= 0 Or GuildIndex > CANTIDADDECLANES Then _
-        Exit Function
-    
-    GuildName = guilds(GuildIndex).GuildName
-End Function
-
-Public Function GuildLeader(ByVal GuildIndex As Integer) As String
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    If GuildIndex <= 0 Or GuildIndex > CANTIDADDECLANES Then _
-        Exit Function
-    
-    GuildLeader = guilds(GuildIndex).GetLeader
-End Function
-
-Public Function GuildAlignment(ByVal GuildIndex As Integer) As String
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-
-    If GuildIndex <= 0 Or GuildIndex > CANTIDADDECLANES Then _
-        Exit Function
-    
-    GuildAlignment = Alineacion2String(guilds(GuildIndex).Alineacion)
-End Function
-
-Public Function GuildFounder(ByVal GuildIndex As Integer) As String
+Public Sub RemoveAdminFromGuild(ByVal UserIndex As Integer, ByVal GuildIndex As Integer)
 '***************************************************
 'Autor: ZaMa
-'Returns the guild founder's name
-'Last Modification: 25/03/2009
+'Last Modification: 27/11/2009
+'Removes an admin from the given guild.
 '***************************************************
-    If GuildIndex <= 0 Or GuildIndex > CANTIDADDECLANES Then _
-        Exit Function
+    UserList(UserIndex).EscucheClan = 0
     
-    GuildFounder = guilds(GuildIndex).Fundador
+    If Not ValidGuild(GuildIndex) Then Exit Sub
+    Call Guilds(GuildIndex).RemoveOnlineAdmin(UserIndex)
+End Sub
+
+Private Function CanDeclareWar(ByVal GuildIndex As Integer, ByVal OtherGuildIndex As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 27/10/2012
+'Determinaes wheter boths guils can be in war.
+'***************************************************
+
+    Dim CanDeclare As Boolean
+    
+    Dim OtherAlignment As ALINEACION_GUILD
+    OtherAlignment = Guilds(OtherGuildIndex).alignment
+    
+    Select Case Guilds(GuildIndex).alignment
+    
+        ' Permit (Army,Citizen) vs (Pk, Neutral(with pks) or Chaos)
+        Case ALINEACION_GUILD.Armada, ALINEACION_GUILD.CIUDA
+            
+            If OtherAlignment = ALINEACION_GUILD.ieCriminal Then
+                CanDeclare = True
+                
+            ElseIf OtherAlignment = ALINEACION_GUILD.LEGION Then
+                CanDeclare = True
+                
+            ElseIf OtherAlignment = ALINEACION_GUILD.NEUTRO Then
+                CanDeclare = Guilds(OtherGuildIndex).HasPk
+            End If
+        
+        ' Permit chaos vs all but chaos or criminal with chaos
+        Case ALINEACION_GUILD.LEGION
+            
+            If (OtherAlignment <> ALINEACION_GUILD.LEGION) Then
+                If (OtherAlignment = ALINEACION_GUILD.ieCriminal) Then
+                    CanDeclare = Not Guilds(OtherGuildIndex).HasChaos
+                Else
+                    CanDeclare = True
+                End If
+            End If
+            
+        ' Permit criminal vs all but chaos and criminal with chaos
+        Case ALINEACION_GUILD.ieCriminal
+            
+            If (OtherAlignment = ALINEACION_GUILD.LEGION) Then
+                CanDeclare = Not Guilds(GuildIndex).HasChaos
+                
+            ElseIf (OtherAlignment = ALINEACION_GUILD.ieCriminal) Then
+                CanDeclare = (Not Guilds(OtherGuildIndex).HasChaos) And _
+                             (Not Guilds(GuildIndex).HasChaos)
+            Else
+                CanDeclare = True
+            End If
+            
+        Case ALINEACION_GUILD.NEUTRO
+             CanDeclare = (Not Guilds(OtherGuildIndex).HasCitizen) Or _
+                          (Not Guilds(GuildIndex).HasCitizen)
+    End Select
+    
+    CanDeclareWar = CanDeclare
+    
+End Function
+
+Private Function CanMakeAlliance(ByVal GuildIndex As Integer, ByVal OtherGuildIndex As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 28/10/2012
+'Determinaes wheter boths guils can change be allies.
+'***************************************************
+
+    Dim CanMake As Boolean
+    
+    Dim OtherAlignment As ALINEACION_GUILD
+    OtherAlignment = Guilds(OtherGuildIndex).alignment
+    
+    Select Case Guilds(GuildIndex).alignment
+    
+        ' Army, Citizen
+        Case ALINEACION_GUILD.Armada, ALINEACION_GUILD.CIUDA
+            
+            ' Army, Citizen with Neutral (only citizen)
+            If OtherAlignment = ALINEACION_GUILD.NEUTRO Then
+                CanMake = Not Guilds(GuildIndex).HasPk
+            
+            ' Army, Citizen with Army, Citizen
+            Else
+                CanMake = ((OtherAlignment = ALINEACION_GUILD.Armada) Or _
+                           (OtherAlignment = ALINEACION_GUILD.CIUDA))
+            End If
+            
+        ' Criminal
+        Case ALINEACION_GUILD.ieCriminal
+            
+            ' Criminal with Criminal
+            If OtherAlignment = ALINEACION_GUILD.ieCriminal Then
+                CanMake = True
+            
+            ' Criminal (only chaos) with chaos
+            ElseIf OtherAlignment = ALINEACION_GUILD.LEGION Then
+                CanMake = Not Guilds(GuildIndex).HasPk
+                
+            ' Criminal with neutral (only pks)
+            ElseIf OtherAlignment = ALINEACION_GUILD.NEUTRO Then
+                CanMake = Not Guilds(OtherGuildIndex).HasCitizen
+            End If
+            
+        ' Chaos
+        Case ALINEACION_GUILD.LEGION
+            
+            ' Chaos with Chaos
+            If OtherAlignment = ALINEACION_GUILD.LEGION Then
+                CanMake = True
+              
+            ' Chaos with criminal (only chaos)
+            ElseIf OtherAlignment = ALINEACION_GUILD.ieCriminal Then
+                CanMake = Not Guilds(OtherGuildIndex).HasPk
+            End If
+            
+        ' Neutral
+        Case ALINEACION_GUILD.NEUTRO
+            ' Only citizen
+            If Not Guilds(GuildIndex).HasPk Then
+                
+                ' Neutral (Only citizen) with Neutral (Only citizen)
+                If OtherAlignment = ALINEACION_GUILD.NEUTRO Then
+                    CanMake = Not Guilds(OtherGuildIndex).HasPk
+                
+                ' Neutral (Only citizen) with citizen
+                Else
+                    CanMake = (OtherAlignment = ALINEACION_GUILD.CIUDA)
+                End If
+            
+            ' Only Pks
+            ElseIf Not Guilds(GuildIndex).HasCitizen Then
+            
+                ' Neutral (Only Pks) with Neutral (Only Pks)
+                If OtherAlignment = ALINEACION_GUILD.NEUTRO Then
+                    CanMake = Not Guilds(OtherGuildIndex).HasCitizen
+                
+                ' Neutral (Only Pks) with criminal
+                Else
+                    CanMake = (OtherAlignment = ALINEACION_GUILD.ieCriminal)
+                End If
+            End If
+    End Select
+    
+    CanMakeAlliance = CanMake
+    
+End Function
+
+Private Function CanMakePeace(ByVal GuildIndex As Integer, ByVal OtherGuildIndex As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 28/10/2012
+'Determinaes wheter boths guils can change make peace.
+'***************************************************
+
+    Dim CanMake As Boolean
+    
+    Dim OtherAlignment As ALINEACION_GUILD
+    OtherAlignment = Guilds(OtherGuildIndex).alignment
+    
+    Select Case Guilds(GuildIndex).alignment
+    
+        ' Army, Citizen
+        Case ALINEACION_GUILD.Armada, ALINEACION_GUILD.CIUDA
+            
+            ' Army, Citizen with Neutral (only citizen)
+            If OtherAlignment = ALINEACION_GUILD.NEUTRO Then
+                CanMake = Not Guilds(OtherGuildIndex).HasPk
+            
+            ' Army, Citizen with Army, Citizen
+            Else
+                CanMake = ((OtherAlignment = ALINEACION_GUILD.Armada) Or _
+                           (OtherAlignment = ALINEACION_GUILD.CIUDA))
+            End If
+            
+        ' Criminal, Chaos
+        Case ALINEACION_GUILD.ieCriminal, ALINEACION_GUILD.LEGION
+            
+            ' Criminal, Chaos with neutral (only pks)
+            If OtherAlignment = ALINEACION_GUILD.NEUTRO Then
+                CanMake = Not Guilds(OtherGuildIndex).HasCitizen
+                
+            ' Criminal, Chaos with Criminal, Chaos
+            Else
+                CanMake = ((OtherAlignment = ALINEACION_GUILD.ieCriminal) Or _
+                           (OtherAlignment = ALINEACION_GUILD.LEGION))
+            End If
+            
+        ' Neutral
+        Case ALINEACION_GUILD.NEUTRO
+                           
+            ' Only citizen
+            If Not Guilds(GuildIndex).HasPk Then
+                
+                ' Neutral(Only citizen) with Neutral, Citizen, Army
+                CanMake = ((OtherAlignment <> ALINEACION_GUILD.ieCriminal) And _
+                           (OtherAlignment <> ALINEACION_GUILD.LEGION))
+            
+            ' Only Pks
+            ElseIf Not Guilds(GuildIndex).HasCitizen Then
+                
+                ' Neutral(Only pks) with Neutral, Criminal, Chaos
+                CanMake = ((OtherAlignment <> ALINEACION_GUILD.CIUDA) And _
+                           (OtherAlignment <> ALINEACION_GUILD.Armada))
+            End If
+    End Select
+    
+    CanMakePeace = CanMake
+    
+End Function
+
+Public Function GuildSpecialName(ByVal GuildIndex As Integer) As String
+'***************************************************
+'Author: Unknown
+'Last Modification: -
+'
+'***************************************************
+
+    If Not ValidGuild(GuildIndex) Then Exit Function
+        
+    GuildSpecialName = Guilds(GuildIndex).SpecialName
+    
 End Function
 
 Public Sub SetNewGuildName(ByVal GuildIndex As Integer, ByRef newGuildName As String)
@@ -2016,6 +2930,171 @@ Public Sub SetNewGuildName(ByVal GuildIndex As Integer, ByRef newGuildName As St
 'Last Modification: 15/05/2012
 'Va a la clase de guilds para setear GuildName nuevo
 '***************************************************
-
-Call guilds(GuildIndex).SetGuildName(newGuildName)
+    Guilds(GuildIndex).Name = newGuildName
 End Sub
+
+Public Sub SetNewGuildSpecialName(ByVal GuildIndex As Integer, ByRef newGuildSpecialName As String)
+'***************************************************
+'Author: Lex!
+'Last Modification: 15/05/2012
+'Va a la clase de guilds para setear GuildSpecialName nuevo
+'***************************************************
+    Guilds(GuildIndex).SpecialName = newGuildSpecialName
+End Sub
+
+Public Function NumOnlineGuild(ByVal GuildIndex As Integer) As Integer
+'***************************************************
+'Author: Lex!
+'Last Modification: 15/05/2012
+'Obtiene cantidad de miembros online del clan
+'***************************************************
+
+    NumOnlineGuild = Guilds(GuildIndex).GetNumOnline
+
+End Function
+
+Public Function OnlineMembersGuild(ByVal GuildIndex As Integer, ByVal index As Integer) As Integer
+'***************************************************
+'Author: Lex!
+'Last Modification: 15/05/2012
+'Obtiene índice del miembro del clan
+'***************************************************
+
+    OnlineMembersGuild = Guilds(GuildIndex).GetOnlineMembers(index)
+
+End Function
+
+Public Sub AddGuildPointsDeath(ByVal KillerUserIndex As Integer, ByVal KilledUserIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 27/10/2012
+'Sets guilds points after killing a player.
+'***************************************************
+    
+    ' Valid guild index? If not, doesn't count.
+    Dim KillerGuildIndex As Integer
+    KillerGuildIndex = UserList(KillerUserIndex).GuildIndex
+    If Not ValidGuild(KillerGuildIndex) Then Exit Sub
+    
+    Dim KilledGuildIndex As Integer
+    KilledGuildIndex = UserList(KilledUserIndex).GuildIndex
+    If Not ValidGuild(KilledGuildIndex) Then Exit Sub
+    
+    ' Doesn't affect members of the same guild
+    If KillerGuildIndex = KilledGuildIndex Then Exit Sub
+    
+    ' Guild Relation
+    Dim GuildRelation As RELACIONES_GUILD
+    GuildRelation = Guilds(KillerGuildIndex).GetRelation(KilledGuildIndex)
+    
+    Dim Bonus As Single
+    If GuildRelation = RELACIONES_GUILD.ALIADOS Then
+        'Doesn't count
+        Exit Sub
+        
+    ElseIf GuildRelation = RELACIONES_GUILD.PAZ Then
+        Bonus = 0.5
+    
+    ElseIf GuildRelation = RELACIONES_GUILD.GUERRA Then
+        
+        If esCaos(KillerUserIndex) And esArmada(KilledUserIndex) Then
+            Bonus = 2
+            
+        ElseIf esArmada(KillerUserIndex) And esCaos(KilledUserIndex) Then
+            Bonus = 2
+        Else
+            Bonus = 1
+        End If
+        
+    End If
+        
+    ' Default Points * bonus
+    Dim Points As Integer
+    Points = GetGuildPoints(KillerGuildIndex, KilledGuildIndex) * Bonus
+    
+    ' Update Points
+    Guilds(KillerGuildIndex).Points = Guilds(KillerGuildIndex).Points + Points
+    Guilds(KilledGuildIndex).Points = Guilds(KilledGuildIndex).Points - Points
+End Sub
+
+Public Sub AddGuildPointsHelp(ByVal HelperUserIndex As Integer, ByVal HelpedUserIndex As Integer, ByVal LowSupport As Boolean)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 27/10/2012
+'Sets guilds points after helping a player.
+'***************************************************
+    
+    ' Valid guild index? If not, doesn't count.
+    Dim HelperGuildIndex As Integer
+    HelperGuildIndex = UserList(HelperUserIndex).GuildIndex
+    If Not ValidGuild(HelperGuildIndex) Then Exit Sub
+    
+    Dim HelpedGuildIndex As Integer
+    HelpedGuildIndex = UserList(HelpedUserIndex).GuildIndex
+    If Not ValidGuild(HelpedGuildIndex) Then Exit Sub
+    
+    ' Doesn't affect members of the same guild
+    If HelperGuildIndex = HelpedGuildIndex Then Exit Sub
+    
+    ' Guild Relation
+    Dim GuildRelation As RELACIONES_GUILD
+    GuildRelation = Guilds(HelperGuildIndex).GetRelation(HelpedGuildIndex)
+    
+    ' Only affects to guilds supporting enemies
+    If GuildRelation <> RELACIONES_GUILD.GUERRA Then Exit Sub
+    
+    Dim Bonus As Single
+    If LowSupport Then
+        Bonus = 1
+    Else
+        Bonus = 3
+    End If
+        
+    ' Default Points * bonus
+    Dim Points As Integer
+    Points = GetGuildPoints(HelperGuildIndex, HelpedGuildIndex) * Bonus
+    
+    ' Update Points
+    Guilds(HelperGuildIndex).Points = Guilds(HelperGuildIndex).Points - Points
+End Sub
+
+Private Function GetGuildPoints(ByVal GuildIndexWin As Integer, ByVal GuildIndexLose As Integer) As Integer
+'***************************************************
+'Author: ZaMa
+'Last Modification: 27/10/2012
+'Calculates guild points
+'***************************************************
+
+    ' Current points
+    Dim WinPoints As Long
+    WinPoints = Guilds(GuildIndexWin).Points
+    
+    Dim LosePoints As Long
+    LosePoints = Guilds(GuildIndexLose).Points
+    
+    Dim MinPoints As Long
+    MinPoints = MinimoLong(Abs(LosePoints), Abs(WinPoints))
+    If MinPoints = 0 Then MinPoints = 1
+    
+    GetGuildPoints = MaximoLong(MinimoLong(15 + 15 * (LosePoints - WinPoints) / MinPoints, 30), 0)
+    
+End Function
+
+Private Function GetAprovalPoints(ByVal UserLevel As Integer) As Integer
+'***************************************************
+'Author: ZaMa
+'Last Modification: 27/10/2012
+'Returns needed aproval points to accept new member.
+'***************************************************
+    
+    Dim AprovalPoint As Integer
+    If UserLevel < 51 Then
+        AprovalPoint = AprovalPoints(UserLevel)
+    Else
+        AprovalPoint = Int(UserLevel * 0.75)
+    End If
+    
+    GetAprovalPoints = AprovalPoint
+End Function
+
+

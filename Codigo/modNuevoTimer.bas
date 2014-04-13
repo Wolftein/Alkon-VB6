@@ -1,5 +1,5 @@
 Attribute VB_Name = "modNuevoTimer"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -47,7 +47,7 @@ Dim TActual As Long
 
 TActual = GetTickCount() And &H7FFFFFFF
 
-If getInterval(TActual, UserList(UserIndex).Counters.TimerLanzarSpell) >= IntervaloUserPuedeCastear Then
+If TActual - UserList(UserIndex).Counters.TimerLanzarSpell >= IntervaloUserPuedeCastear Then
     If Actualizar Then
         UserList(UserIndex).Counters.TimerLanzarSpell = TActual
     End If
@@ -69,7 +69,7 @@ Dim TActual As Long
 
 TActual = GetTickCount() And &H7FFFFFFF
 
-If getInterval(TActual, UserList(UserIndex).Counters.TimerPuedeAtacar) >= IntervaloUserPuedeAtacar Then
+If TActual - UserList(UserIndex).Counters.TimerPuedeAtacar >= IntervaloUserPuedeAtacar Then
     If Actualizar Then
         UserList(UserIndex).Counters.TimerPuedeAtacar = TActual
         UserList(UserIndex).Counters.TimerGolpeUsar = TActual
@@ -91,7 +91,7 @@ Dim TActual As Long
 
 TActual = GetTickCount() And &H7FFFFFFF
 
-If getInterval(TActual, UserList(UserIndex).Counters.TimerGolpeUsar) >= IntervaloGolpeUsar Then
+If TActual - UserList(UserIndex).Counters.TimerGolpeUsar >= IntervaloGolpeUsar Then
     If Actualizar Then
         UserList(UserIndex).Counters.TimerGolpeUsar = TActual
     End If
@@ -116,7 +116,7 @@ Public Function IntervaloPermiteMagiaGolpe(ByVal UserIndex As Integer, Optional 
         
         TActual = GetTickCount() And &H7FFFFFFF
         
-        If getInterval(TActual, .Counters.TimerLanzarSpell) >= IntervaloMagiaGolpe Then
+        If TActual - .Counters.TimerLanzarSpell >= IntervaloMagiaGolpe Then
             If Actualizar Then
                 .Counters.TimerMagiaGolpe = TActual
                 .Counters.TimerPuedeAtacar = TActual
@@ -144,7 +144,7 @@ Public Function IntervaloPermiteGolpeMagia(ByVal UserIndex As Integer, Optional 
     
     TActual = GetTickCount() And &H7FFFFFFF
     
-    If getInterval(TActual, UserList(UserIndex).Counters.TimerPuedeAtacar) >= IntervaloGolpeMagia Then
+    If TActual - UserList(UserIndex).Counters.TimerPuedeAtacar >= IntervaloGolpeMagia Then
         If Actualizar Then
             UserList(UserIndex).Counters.TimerGolpeMagia = TActual
             UserList(UserIndex).Counters.TimerLanzarSpell = TActual
@@ -181,7 +181,7 @@ Public Function IntervaloPermiteTrabajar(ByVal UserIndex As Integer, Optional By
     
     TActual = GetTickCount() And &H7FFFFFFF
     
-    If getInterval(TActual, UserList(UserIndex).Counters.TimerPuedeTrabajar) >= IntervaloUserPuedeTrabajar Then
+    If TActual - UserList(UserIndex).Counters.TimerPuedeTrabajar >= IntervaloUserPuedeTrabajar Then
         If Actualizar Then UserList(UserIndex).Counters.TimerPuedeTrabajar = TActual
         IntervaloPermiteTrabajar = True
     Else
@@ -201,7 +201,7 @@ Public Function IntervaloPermiteUsar(ByVal UserIndex As Integer, Optional ByVal 
     
     TActual = GetTickCount() And &H7FFFFFFF
     
-    If getInterval(TActual, UserList(UserIndex).Counters.TimerUsar) >= IntervaloUserPuedeUsar Then
+    If TActual - UserList(UserIndex).Counters.TimerUsar >= IntervaloUserPuedeUsar Then
         If Actualizar Then
             UserList(UserIndex).Counters.TimerUsar = TActual
             'UserList(UserIndex).Counters.failedUsageAttempts = 0
@@ -232,7 +232,7 @@ Public Function IntervaloPermiteUsarArcos(ByVal UserIndex As Integer, Optional B
     
     TActual = GetTickCount() And &H7FFFFFFF
     
-    If getInterval(TActual, UserList(UserIndex).Counters.TimerPuedeUsarArco) >= IntervaloFlechasCazadores Then
+    If TActual - UserList(UserIndex).Counters.TimerPuedeUsarArco >= IntervaloFlechasCazadores Then
         If Actualizar Then UserList(UserIndex).Counters.TimerPuedeUsarArco = TActual
         IntervaloPermiteUsarArcos = True
     Else
@@ -259,7 +259,7 @@ Public Function IntervaloPermiteSerAtacado(ByVal UserIndex As Integer, Optional 
             .flags.NoPuedeSerAtacado = True
             IntervaloPermiteSerAtacado = False
         Else
-            If getInterval(TActual, .Counters.TimerPuedeSerAtacado) >= IntervaloPuedeSerAtacado Then
+            If TActual - .Counters.TimerPuedeSerAtacado >= IntervaloPuedeSerAtacado Then
                 .flags.NoPuedeSerAtacado = False
                 IntervaloPermiteSerAtacado = True
             Else
@@ -287,7 +287,7 @@ Public Function IntervaloPerdioNpc(ByVal UserIndex As Integer, Optional ByVal Ac
             .Counters.TimerPerteneceNpc = TActual
             IntervaloPerdioNpc = False
         Else
-            If getInterval(TActual, .Counters.TimerPerteneceNpc) >= IntervaloOwnedNpc Then
+            If TActual - .Counters.TimerPerteneceNpc >= IntervaloOwnedNpc Then
                 IntervaloPerdioNpc = True
             Else
                 IntervaloPerdioNpc = False
@@ -314,7 +314,7 @@ Public Function IntervaloEstadoAtacable(ByVal UserIndex As Integer, Optional ByV
             .Counters.TimerEstadoAtacable = TActual
             IntervaloEstadoAtacable = True
         Else
-            If getInterval(TActual, .Counters.TimerEstadoAtacable) >= IntervaloAtacable Then
+            If TActual - .Counters.TimerEstadoAtacable >= IntervaloAtacable Then
                 IntervaloEstadoAtacable = False
             Else
                 IntervaloEstadoAtacable = True
@@ -373,3 +373,4 @@ Else
     getInterval = timeNow - startTime
 End If
 End Function
+

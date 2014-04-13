@@ -84,11 +84,6 @@ Begin VB.Form frmMain
       Left            =   3000
       Top             =   2580
    End
-   Begin VB.Timer packetResend 
-      Interval        =   10
-      Left            =   3000
-      Top             =   2100
-   End
    Begin VB.Timer securityTimer 
       Enabled         =   0   'False
       Interval        =   10000
@@ -172,6 +167,7 @@ Begin VB.Form frmMain
          Height          =   2175
          Left            =   120
          MultiLine       =   -1  'True
+         ScrollBars      =   2  'Vertical
          TabIndex        =   11
          Top             =   1320
          Width           =   4695
@@ -268,6 +264,9 @@ Begin VB.Form frmMain
    Begin VB.Menu mnuPopUp 
       Caption         =   "PopUpMenu"
       Visible         =   0   'False
+      Begin VB.Menu mnuCerrarBackup 
+         Caption         =   "Cerrar (Con Backup)"
+      End
       Begin VB.Menu mnuMostrar 
          Caption         =   "&Mostrar"
       End
@@ -281,7 +280,7 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -322,9 +321,9 @@ Private Type NOTIFYICONDATA
     hIcon As Long
     szTip As String * 64
 End Type
-   
+
 Private iDay As Integer
-   
+    
 Const NIM_ADD = 0
 Const NIM_DELETE = 2
 Const NIF_MESSAGE = 1
@@ -355,7 +354,7 @@ End Function
 Sub CheckIdleUser()
     Dim iUserIndex As Long
     
-    For iUserIndex = 1 To MaxUsers
+    For iUserIndex = 1 To LastUser
         With UserList(iUserIndex)
             'Conexion activa? y es un usuario loggeado?
             If .ConnID <> -1 And .flags.UserLogged Then
@@ -364,21 +363,28 @@ Sub CheckIdleUser()
                     .Counters.IdleCount = .Counters.IdleCount + 1
                 End If
                 
-                If .Counters.IdleCount >= IdleLimit Then
-                    Call WriteShowMessageBox(iUserIndex, "Demasiado tiempo inactivo. Has sido desconectado.")
-                    'mato los comercios seguros
-                    If .ComUsu.DestUsu > 0 Then
-                        If UserList(.ComUsu.DestUsu).flags.UserLogged Then
-                            If UserList(.ComUsu.DestUsu).ComUsu.DestUsu = iUserIndex Then
-                                Call WriteConsoleMsg(.ComUsu.DestUsu, "Comercio cancelado por el otro usuario.", FontTypeNames.FONTTYPE_TALK)
-                                Call FinComerciarUsu(.ComUsu.DestUsu)
-                                Call FlushBuffer(.ComUsu.DestUsu) 'flush the buffer to send the message right away
+                #If TESTEO = 0 Then
+                    If .Counters.IdleCount >= IdleLimit Then
+                        Call WriteShowMessageBox(iUserIndex, "Demasiado tiempo inactivo. Has sido desconectado.")
+                    
+                        Dim tempUsu As Integer
+                    
+                        tempUsu = getTradingUser(iUserIndex)
+                    
+                        'mato los comercios seguros
+                        If tempUsu > 0 Then
+                            If UserList(tempUsu).flags.UserLogged Then
+                                If getTradingUser(tempUsu) = iUserIndex Then
+                                    Call WriteConsoleMsg(tempUsu, "Comercio cancelado por el otro usuario.", FontTypeNames.FONTTYPE_TALK)
+                                    Call FinComerciarUsu(tempUsu)
+                                    Call FlushBuffer(tempUsu) 'flush the buffer to send the message right away
+                                End If
                             End If
+                            Call FinComerciarUsu(iUserIndex)
                         End If
-                        Call FinComerciarUsu(iUserIndex)
+                        Call Cerrar_Usuario(iUserIndex)
                     End If
-                    Call Cerrar_Usuario(iUserIndex)
-                End If
+                #End If
             End If
         End With
     Next iUserIndex
@@ -386,32 +392,37 @@ End Sub
 
 Private Sub Auditoria_Timer()
 On Error GoTo errhand
-Static centinelSecs As Byte
 
-centinelSecs = centinelSecs + 1
+    Static centinelSecs As Byte
 
-If centinelSecs = 5 Then
-    'Every 5 seconds, we try to call the player's attention so it will report the code.
-    Call modCentinela.CallUserAttention
+    centinelSecs = centinelSecs + 1
     
-    centinelSecs = 0
-End If
-
-Call PasarSegundo 'sistema de desconexion de 10 segs
-
-Call ActualizaEstadisticasWeb
-
-Exit Sub
+    If centinelSecs = 5 Then
+        'Every 5 seconds, we try to call the player's attention so it will report the code.
+        Call modCentinela.CallUserAttention
+        
+        centinelSecs = 0
+    End If
+    
+    Call PasarSegundo 'sistema de desconexion de 10 segs
+    
+    ' Check tournaments
+    If Tournament.CountdownActivated Then _
+        Call TournamentCountdownCheck
+    
+    Call ActualizaEstadisticasWeb
+    
+    Exit Sub
 
 errhand:
 
-Call LogError("Error en Timer Auditoria. Err: " & Err.description & " - " & Err.Number)
-Resume Next
+    Call LogError("Error en Timer Auditoria. Err: " & Err.Description & " - " & Err.Number)
+    Resume Next
 
 End Sub
 
 Public Sub UpdateNpcsExp(ByVal Multiplicador As Single)
-    
+
     Dim NpcIndex As Long
     For NpcIndex = 1 To LastNPC
         With Npclist(NpcIndex)
@@ -467,7 +478,7 @@ MinsSendMotd = MinsSendMotd + 1
      
         HappyHour = tmpHappyHour
     End If
-
+    
 '¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿
 Call ModAreas.AreasOptimizacion
 '¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿
@@ -524,9 +535,20 @@ Close #N
 
 Exit Sub
 ErrHandler:
-    Call LogError("Error en TimerAutoSave " & Err.Number & ": " & Err.description)
+    Call LogError("Error en TimerAutoSave " & Err.Number & ": " & Err.Description)
     Resume Next
 End Sub
+
+Private Function isHappyDay(ByVal iDay As Integer) As Boolean
+
+    Dim lDay As Long
+    For lDay = 1 To lNumHappyDays
+        If HappyHourDays(lDay) = iDay Then
+            isHappyDay = True
+            Exit Function
+        End If
+    Next lDay
+End Function
 
 Private Sub chkServerHabilitado_Click()
     ServerSoloGMs = chkServerHabilitado.value
@@ -583,7 +605,7 @@ End If
 End Sub
 
 Private Sub Command2_Click()
-Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> " & BroadMsg.Text, FontTypeNames.FONTTYPE_SERVER))
+Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> " & BroadMsg.Text, FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
 ''''''''''''''''SOLO PARA EL TESTEO'''''''
 ''''''''''SE USA PARA COMUNICARSE CON EL SERVER'''''''''''
 txtChat.Text = txtChat.Text & vbNewLine & "Servidor> " & BroadMsg.Text
@@ -632,13 +654,7 @@ Call Statistics.DumpStatistics
 
 Call QuitarIconoSystray
 
-#If UsarQueSocket = 1 Then
 Call LimpiaWsApi
-#ElseIf UsarQueSocket = 0 Then
-Socket1.Cleanup
-#ElseIf UsarQueSocket = 2 Then
-Serv.Detener
-#End If
 
 Dim LoopC As Integer
 
@@ -650,7 +666,7 @@ Next
 Dim N As Integer
 N = FreeFile
 Open App.Path & "\logs\Main.log" For Append Shared As #N
-Print #N, Date & " " & time & " server cerrado."
+Print #N, Date & " " & Time & " server cerrado."
 Close #N
 
 End
@@ -681,7 +697,7 @@ Private Sub GameTimer_Timer()
 On Error GoTo hayerror
     
     '<<<<<< Procesa eventos de los usuarios >>>>>>
-    For iUserIndex = 1 To MaxUsers 'LastUser
+    For iUserIndex = 1 To LastUser
         With UserList(iUserIndex)
            'Conexion activa?
            If .ConnID <> -1 Then
@@ -712,7 +728,7 @@ On Error GoTo hayerror
                             If .flags.Oculto = 1 Then Call DoPermanecerOculto(iUserIndex)
                         End If
                         
-                        If .flags.Mimetizado = 1 Then Call EfectoMimetismo(iUserIndex)
+                        If .flags.Mimetizado <> 0 Then Call EfectoMimetismo(iUserIndex)
                         
                         If .flags.AtacablePor <> 0 Then Call EfectoEstadoAtacable(iUserIndex)
                         
@@ -818,11 +834,15 @@ On Error GoTo hayerror
 Exit Sub
 
 hayerror:
-    LogError ("Error en GameTimer: " & Err.description & " UserIndex = " & iUserIndex)
+    LogError ("Error en GameTimer: " & Err.Description & " UserIndex = " & iUserIndex)
 End Sub
 
 Private Sub mnusalir_Click()
     Call cmdCerrarServer_Click
+End Sub
+
+Private Sub mnuCerrarBackup_Click()
+    Call frmServidor.ApagarConBackup
 End Sub
 
 Public Sub mnuMostrar_Click()
@@ -870,30 +890,6 @@ On Error Resume Next
 
 End Sub
 
-Private Sub packetResend_Timer()
-'***************************************************
-'Autor: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 04/01/07
-'Attempts to resend to the user all data that may be enqueued.
-'***************************************************
-On Error GoTo ErrHandler:
-    Dim i As Long
-    
-    For i = 1 To MaxUsers
-        If UserList(i).ConnIDValida Then
-            If UserList(i).outgoingData.length > 0 Then
-                Call EnviarDatosASlot(i, UserList(i).outgoingData.ReadASCIIStringFixed(UserList(i).outgoingData.length))
-            End If
-        End If
-    Next i
-
-Exit Sub
-
-ErrHandler:
-    LogError ("Error en packetResend - Error: " & Err.Number & " - Desc: " & Err.description)
-    Resume Next
-End Sub
-
 Private Sub securityTimer_Timer()
 
 #If SeguridadAlkon Then
@@ -907,7 +903,6 @@ Private Sub TIMER_AI_Timer()
 On Error GoTo ErrorHandler
     Dim NpcIndex As Long
     Dim mapa As Integer
-    Dim e_p As Integer
     
     'Barrin 29/9/03
     If Not haciendoBK And Not EnPausa Then
@@ -959,8 +954,6 @@ End Sub
 Private Sub tLluvia_Timer()
 On Error GoTo ErrHandler
 
-Exit Sub ' [TEMPORAL]
-
 Dim iCount As Long
 If Lloviendo Then
    For iCount = 1 To LastUser
@@ -970,7 +963,7 @@ End If
 
 Exit Sub
 ErrHandler:
-Call LogError("tLluvia " & Err.Number & ": " & Err.description)
+Call LogError("tLluvia " & Err.Number & ": " & Err.Description)
 End Sub
 
 Private Sub tLluviaEvent_Timer()
@@ -1014,16 +1007,14 @@ Call LogError("Error tLluviaTimer")
 End Sub
 
 Private Sub tPiqueteC_Timer()
-    Dim NuevaA As Boolean
-   ' Dim NuevoL As Boolean
-    Dim GI As Integer
+   
     Dim i As Long
     
 On Error GoTo ErrHandler
     For i = 1 To LastUser
         With UserList(i)
             If .flags.UserLogged Then
-                If MapData(.Pos.Map, .Pos.X, .Pos.Y).trigger = eTrigger.ANTIPIQUETE Then
+                If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ANTIPIQUETE Then
                     If .flags.Muerto = 0 Then
                         .Counters.PiqueteC = .Counters.PiqueteC + 1
                         Call WriteConsoleMsg(i, "¡¡¡Estás obstruyendo la vía pública, muévete o serás encarcelado!!!", FontTypeNames.FONTTYPE_INFO)
@@ -1038,137 +1029,11 @@ On Error GoTo ErrHandler
                 Else
                     .Counters.PiqueteC = 0
                 End If
-                
-                'ustedes se preguntaran que hace esto aca?
-                'bueno la respuesta es simple: el codigo de AO es una mierda y encontrar
-                'todos los puntos en los cuales la alineacion puede cambiar es un dolor de
-                'huevos, asi que lo controlo aca, cada 6 segundos, lo cual es razonable
-        
-                GI = .GuildIndex
-                If GI > 0 Then
-                    NuevaA = False
-                   ' NuevoL = False
-                    If Not modGuilds.m_ValidarPermanencia(i, True, NuevaA) Then
-                        Call WriteConsoleMsg(i, "Has sido expulsado del clan. ¡El clan ha sumado un punto de antifacción!", FontTypeNames.FONTTYPE_GUILD)
-                    End If
-                    If NuevaA Then
-                        Call SendData(SendTarget.ToGuildMembers, GI, PrepareMessageConsoleMsg("¡El clan ha pasado a tener alineación " & GuildAlignment(GI) & "!", FontTypeNames.FONTTYPE_GUILD))
-                        Call LogClanes("¡El clan cambio de alineación!")
-                    End If
-'                    If NuevoL Then
-'                        Call SendData(SendTarget.ToGuildMembers, GI, PrepareMessageConsoleMsg("¡El clan tiene un nuevo líder!", FontTypeNames.FONTTYPE_GUILD))
-'                        Call LogClanes("¡El clan tiene nuevo lider!")
-'                    End If
-                End If
-                
-                Call FlushBuffer(i)
             End If
         End With
     Next i
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en tPiqueteC_Timer " & Err.Number & ": " & Err.description)
+    Call LogError("Error en tPiqueteC_Timer " & Err.Number & ": " & Err.Description)
 End Sub
-
-
-
-
-
-'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
-'''''''''''''''''USO DEL CONTROL TCPSERV'''''''''''''''''''''''''''
-'''''''''''''Compilar con UsarQueSocket = 3''''''''''''''''''''''''
-'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
-
-
-#If UsarQueSocket = 3 Then
-
-Private Sub TCPServ_Eror(ByVal Numero As Long, ByVal Descripcion As String)
-    Call LogError("TCPSERVER SOCKET ERROR: " & Numero & "/" & Descripcion)
-End Sub
-
-Private Sub TCPServ_NuevaConn(ByVal ID As Long)
-On Error GoTo errorHandlerNC
-
-    ESCUCHADAS = ESCUCHADAS + 1
-    Escuch.Caption = ESCUCHADAS
-    
-    Dim i As Integer
-    
-    Dim NewIndex As Integer
-    NewIndex = NextOpenUser
-    
-    If NewIndex <= MaxUsers Then
-        'call logindex(NewIndex, "******> Accept. ConnId: " & ID)
-        
-        TCPServ.SetDato ID, NewIndex
-        
-        If aDos.MaxConexiones(TCPServ.GetIP(ID)) Then
-            Call aDos.RestarConexion(TCPServ.GetIP(ID))
-            Call ResetUserSlot(NewIndex)
-            Exit Sub
-        End If
-
-        If NewIndex > LastUser Then LastUser = NewIndex
-
-        UserList(NewIndex).ConnID = ID
-        UserList(NewIndex).ip = TCPServ.GetIP(ID)
-        UserList(NewIndex).ConnIDValida = True
-        Set UserList(NewIndex).CommandsBuffer = New CColaArray
-        
-        For i = 1 To BanIps.Count
-            If BanIps.Item(i) = TCPServ.GetIP(ID) Then
-                Call ResetUserSlot(NewIndex)
-                Exit Sub
-            End If
-        Next i
-
-    Else
-        Call CloseSocket(NewIndex, True)
-        LogCriticEvent ("NEWINDEX > MAXUSERS. IMPOSIBLE ALOCATEAR SOCKETS")
-    End If
-
-Exit Sub
-
-errorHandlerNC:
-Call LogError("TCPServer::NuevaConexion " & Err.description)
-End Sub
-
-Private Sub TCPServ_Close(ByVal ID As Long, ByVal MiDato As Long)
-    On Error GoTo eh
-    '' No cierro yo el socket. El on_close lo cierra por mi.
-    'call logindex(MiDato, "******> Remote Close. ConnId: " & ID & " Midato: " & MiDato)
-    Call CloseSocket(MiDato, False)
-Exit Sub
-eh:
-    Call LogError("Ocurrio un error en el evento TCPServ_Close. ID/miDato:" & ID & "/" & MiDato)
-End Sub
-
-Private Sub TCPServ_Read(ByVal ID As Long, Datos As Variant, ByVal Cantidad As Long, ByVal MiDato As Long)
-On Error GoTo errorh
-
-With UserList(MiDato)
-    Datos = StrConv(StrConv(Datos, vbUnicode), vbFromUnicode)
-    
-    Call .incomingData.WriteASCIIStringFixed(Datos)
-    
-    If .ConnID <> -1 Then
-        Call HandleIncomingData(MiDato)
-    Else
-        Exit Sub
-    End If
-End With
-
-Exit Sub
-
-errorh:
-Call LogError("Error socket read: " & MiDato & " dato:" & RD & " userlogged: " & UserList(MiDato).flags.UserLogged & " connid:" & UserList(MiDato).ConnID & " ID Parametro" & ID & " error:" & Err.description)
-
-End Sub
-
-#End If
-'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
-''''''''''''''FIN  USO DEL CONTROL TCPSERV'''''''''''''''''''''''''
-'''''''''''''Compilar con UsarQueSocket = 3''''''''''''''''''''''''
-'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
-

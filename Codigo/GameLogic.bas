@@ -1,5 +1,5 @@
 Attribute VB_Name = "Extra"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -254,7 +254,7 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en DotileEvents. Error: " & Err.Number & " - Desc: " & Err.description)
+    Call LogError("Error en DotileEvents. Error: " & Err.Number & " - Desc: " & Err.Description)
 End Sub
 
 Function InRangoVision(ByVal UserIndex As Integer, ByVal X As Integer, ByVal Y As Integer) As Boolean
@@ -328,7 +328,7 @@ Function InMapBounds(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
         InMapBounds = True
     End If
     
-End Function
+    End Function
 
 Private Function RhombLegalPos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef vY As Long, _
                                ByVal Distance As Long, Optional PuedeAgua As Boolean = False, _
@@ -408,11 +408,9 @@ Public Function RhombLegalTilePos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef
 On Error GoTo ErrHandler
 
     Dim i As Long
-    Dim HayObj As Boolean
     
     Dim X As Integer
     Dim Y As Integer
-    Dim MapObjIndex As Integer
     
     vX = Pos.X - Distance
     vY = Pos.Y
@@ -503,7 +501,7 @@ On Error GoTo ErrHandler
     Exit Function
     
 ErrHandler:
-    Call LogError("Error en RhombLegalTilePos. Error: " & Err.Number & " - " & Err.description)
+    Call LogError("Error en RhombLegalTilePos. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
 Public Function HayObjeto(ByVal mapa As Integer, ByVal X As Long, ByVal Y As Long, _
@@ -630,7 +628,7 @@ Function CheckForSameIP(ByVal UserIndex As Integer, ByVal UserIP As String) As B
 
     Dim LoopC As Long
     
-    For LoopC = 1 To MaxUsers
+    For LoopC = 1 To LastUser
         If UserList(LoopC).flags.UserLogged = True Then
             If UserList(LoopC).ip = UserIP And UserIndex <> LoopC Then
                 CheckForSameIP = True
@@ -835,13 +833,18 @@ Public Sub FindLegalPos(ByVal UserIndex As Integer, ByVal Map As Integer, ByRef 
             OtherUserIndex = MapData(Map, X, Y).UserIndex
             If OtherUserIndex <> 0 Then
                 'Si no encontramos lugar, y abajo teniamos a un usuario, lo pisamos y cerramos su comercio seguro
-                If UserList(OtherUserIndex).ComUsu.DestUsu > 0 Then
+                If isTradingWithUser(OtherUserIndex) Then
+                    Dim tempUsu As Integer
+                    
+                    tempUsu = getTradingUser(OtherUserIndex)
+                    
                     'Le avisamos al que estaba comerciando que se tuvo que ir.
-                    If UserList(UserList(OtherUserIndex).ComUsu.DestUsu).flags.UserLogged Then
-                        Call FinComerciarUsu(UserList(OtherUserIndex).ComUsu.DestUsu)
-                        Call WriteConsoleMsg(UserList(OtherUserIndex).ComUsu.DestUsu, "Comercio cancelado. El otro usuario se ha desconectado.", FontTypeNames.FONTTYPE_TALK)
-                        Call FlushBuffer(UserList(OtherUserIndex).ComUsu.DestUsu)
+                    If UserList(tempUsu).flags.UserLogged Then
+                        Call FinComerciarUsu(tempUsu)
+                        Call WriteConsoleMsg(tempUsu, "Comercio cancelado. El otro usuario se ha desconectado.", FontTypeNames.FONTTYPE_TALK)
+                        Call FlushBuffer(tempUsu)
                     End If
+                    
                     'Lo sacamos.
                     If UserList(OtherUserIndex).flags.UserLogged Then
                         Call FinComerciarUsu(OtherUserIndex)
@@ -889,13 +892,13 @@ Function LegalPosNPC(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
             LegalPosNPC = (.Blocked <> 1) And _
             (.UserIndex = 0 Or IsDeadChar Or IsAdminInvisible) And _
             (.NpcIndex = 0) And _
-            (.trigger <> eTrigger.POSINVALIDA Or IsPet) _
+            (.Trigger <> eTrigger.POSINVALIDA Or IsPet) _
             And Not HayAgua(Map, X, Y)
         Else
             LegalPosNPC = (.Blocked <> 1) And _
             (.UserIndex = 0 Or IsDeadChar Or IsAdminInvisible) And _
             (.NpcIndex = 0) And _
-            (.trigger <> eTrigger.POSINVALIDA Or IsPet)
+            (.Trigger <> eTrigger.POSINVALIDA Or IsPet)
         End If
     End With
 End Function
@@ -910,7 +913,7 @@ Sub SendHelp(ByVal index As Integer)
 Dim NumHelpLines As Integer
 Dim LoopC As Integer
 
-NumHelpLines = val(GetVar(DatPath & "Help.dat", "INIT", "NumLines"))
+NumHelpLines = Val(GetVar(DatPath & "Help.dat", "INIT", "NumLines"))
 
 For LoopC = 1 To NumHelpLines
     Call WriteConsoleMsg(index, GetVar(DatPath & "Help.dat", "Help", "Line" & LoopC), FontTypeNames.FONTTYPE_INFO)
@@ -996,12 +999,19 @@ With UserList(UserIndex)
             
             If FoundSomething = 1 Then
                 .TargetObj = MapData(Map, .TargetObjX, .TargetObjY).ObjInfo.ObjIndex
-                If MostrarCantidad(.TargetObj) Then
-                    Call WriteConsoleMsg(UserIndex, ObjData(.TargetObj).Name & " - " & MapData(.TargetObjMap, .TargetObjX, .TargetObjY).ObjInfo.Amount & "", FontTypeNames.FONTTYPE_INFO)
-                Else
-                    Call WriteConsoleMsg(UserIndex, ObjData(.TargetObj).Name, FontTypeNames.FONTTYPE_INFO)
+                
+                Dim IgnoreMessage As Boolean
+                If ObjData(.TargetObj).OBJType = eOBJType.otTrigger Then
+                    IgnoreMessage = (ObjData(.TargetObj).Trigger.CanDetect = 0)
                 End If
-            
+                
+                If Not IgnoreMessage Then
+                    If MostrarCantidad(.TargetObj) Then
+                        Call WriteConsoleMsg(UserIndex, ObjData(.TargetObj).Name & " - " & MapData(.TargetObjMap, .TargetObjX, .TargetObjY).ObjInfo.Amount & "", FontTypeNames.FONTTYPE_INFO)
+                    Else
+                        Call WriteConsoleMsg(UserIndex, ObjData(.TargetObj).Name, FontTypeNames.FONTTYPE_INFO)
+                    End If
+                End If
             End If
             '¿Es un personaje?
             If Y + 1 <= YMaxMapSize Then
@@ -1032,7 +1042,7 @@ With UserList(UserIndex)
         If FoundChar = 1 Then '  ¿Encontro un Usuario?
            If UserList(TempCharIndex).flags.AdminInvisible = 0 Or .flags.Privilegios And PlayerType.Dios Then
                 With UserList(TempCharIndex)
-                    If LenB(.DescRM) = 0 And .showName Then 'No tiene descRM y quiere que se vea su nombre.
+                    If LenB(.DescRM) = 0 And (.showName Or .flags.Mimetizado) Then 'No tiene descRM y quiere que se vea su nombre o está mimetizado.
                         If EsNewbie(TempCharIndex) Then
                             Stat = " <NEWBIE>"
                         End If
@@ -1044,13 +1054,13 @@ With UserList(UserIndex)
                         End If
                         
                         If .GuildIndex > 0 Then
-                            Stat = Stat & " <" & modGuilds.GuildName(.GuildIndex) & ">"
+                            Stat = Stat & " <" & modGuilds.GuildSpecialName(.GuildIndex) & ">"
                         End If
                         
                         If Len(.desc) > 0 Then
-                            Stat = "Ves a " & .Name & Stat & " - " & .desc
+                            Stat = "Ves a " & .secName & Stat & " - " & .desc
                         Else
-                            Stat = "Ves a " & .Name & Stat
+                            Stat = "Ves a " & .secName & Stat
                         End If
                         
                                         
@@ -1179,7 +1189,7 @@ With UserList(UserIndex)
                     '¿Es el rey o el demonio?
                     If Npclist(TempCharIndex).NPCtype = eNPCType.Noble Then
                         If Npclist(TempCharIndex).flags.Faccion = 0 Then 'Es el Rey.
-                            'Si es de la Legión Oscura y usuario común mostramos el mensaje correspondiente y lo ejecutamos:
+                            'Si es de la Legión Oscura mostramos el mensaje correspondiente y lo ejecutamos, sólo si es un usuario común:
                             If UserList(UserIndex).Faccion.FuerzasCaos = 1 Then
                                 Stat = MENSAJE_REY_CAOS
                                 If .Privilegios And PlayerType.User Then
@@ -1195,10 +1205,9 @@ With UserList(UserIndex)
                                 End If
                             End If
                         Else 'Es el demonio
-                            'Si es de la Armada Real y usuario común mostramos el mensaje correspondiente y lo ejecutamos:
+                            'Si es de la Armada Real mostramos el mensaje correspondiente y lo ejecutamos. sólo si es un usuario común:
                             If UserList(UserIndex).Faccion.ArmadaReal = 1 Then
                                 Stat = MENSAJE_DEMONIO_REAL
-                                '
                                 If .Privilegios And PlayerType.User Then
                                     If .Muerto = 0 Then Call UserDie(UserIndex)
                                 End If
@@ -1286,8 +1295,161 @@ End With
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en LookAtTile. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en LookAtTile. Error " & Err.Number & " : " & Err.Description)
 
+End Sub
+
+Public Sub ShowMenu(ByVal UserIndex As Integer, ByVal Map As Integer, _
+    ByVal X As Integer, ByVal Y As Integer)
+'***************************************************
+'Autor: ZaMa
+'Last Modification: 10/05/2010
+'Shows menu according to user, npc or object right clicked.
+'***************************************************
+
+On Error GoTo ErrHandler
+
+    With UserList(UserIndex)
+        
+        ' In Vision Range
+        If (Abs(.Pos.Y - Y) > RANGO_VISION_Y) Or (Abs(.Pos.X - X) > RANGO_VISION_X) Then Exit Sub
+        
+        ' Valid position?
+        If Not InMapBounds(Map, X, Y) Then Exit Sub
+        
+        With .flags
+            ' Alive or priest target?
+            If .Muerto = 1 And MapData(Map, X, Y).NpcIndex <> 23 Then Exit Sub
+            
+            ' Trading?
+            If .Comerciando Then Exit Sub
+            
+            ' Reset flags
+            .TargetNPC = 0
+            .TargetNpcTipo = eNPCType.Comun
+            .TargetUser = 0
+            .TargetObj = 0
+            .TargetObjMap = 0
+            .TargetObjX = 0
+            .TargetObjY = 0
+            
+            .TargetMap = Map
+            .TargetX = X
+            .TargetY = Y
+            
+            Dim tmpIndex As Integer
+            Dim FoundChar As Byte
+            Dim MenuIndex As Integer
+            
+            ' Npc or user? (lower position)
+            If Y + 1 <= YMaxMapSize Then
+                
+                ' User?
+                tmpIndex = MapData(Map, X, Y + 1).UserIndex
+                If tmpIndex > 0 Then
+                    ' Invalid: Admin invisible, user invisible or hidden (if not is userindex)
+                    If (UserList(tmpIndex).flags.AdminInvisible Or _
+                        UserList(tmpIndex).flags.invisible Or _
+                        UserList(tmpIndex).flags.Oculto) = 0 Or tmpIndex = UserIndex Then
+                        
+                        FoundChar = 1
+                    End If
+                End If
+                
+                ' Npc?
+                If MapData(Map, X, Y + 1).NpcIndex > 0 Then
+                    tmpIndex = MapData(Map, X, Y + 1).NpcIndex
+                    FoundChar = 2
+                End If
+            End If
+             
+            ' Npc or user? (upper position)
+            If FoundChar = 0 Then
+                
+                ' User?
+                tmpIndex = MapData(Map, X, Y).UserIndex
+                If tmpIndex > 0 Then
+                    ' Invalid: Admin invisible, user invisible or hidden (if not is userindex)
+                    If (UserList(tmpIndex).flags.AdminInvisible Or _
+                        UserList(tmpIndex).flags.invisible Or _
+                        UserList(tmpIndex).flags.Oculto) = 0 Or tmpIndex = UserIndex Then
+                        
+                        FoundChar = 1
+                    End If
+                End If
+                
+                ' Npc?
+                If MapData(Map, X, Y).NpcIndex > 0 Then
+                    tmpIndex = MapData(Map, X, Y).NpcIndex
+                    FoundChar = 2
+                End If
+            End If
+            
+            ' User
+            If FoundChar = 1 Then
+                ' Self clicked => pick item
+                If tmpIndex = UserIndex Then
+                    'Lower rank administrators can't pick up items
+                    If .Privilegios And PlayerType.Consejero Then
+                        If Not .Privilegios And PlayerType.RoleMaster Then Exit Sub
+                    End If
+                    ' Pick item
+                    Call GetObj(UserIndex)
+                Else
+                    ' Sharing npc?
+                    If .ShareNpcWith = tmpIndex Then
+                        MenuIndex = eMenues.ieOtroUserCompartiendoNpc
+                    Else
+                        MenuIndex = eMenues.ieOtroUser
+                    End If
+                    
+                    .TargetUser = tmpIndex
+                End If
+                
+            ' Npc
+            ElseIf FoundChar = 2 Then
+                ' Has menu attached?
+                If Npclist(tmpIndex).MenuIndex <> 0 Then
+                    MenuIndex = Npclist(tmpIndex).MenuIndex
+                     
+                ElseIf Npclist(tmpIndex).flags.Domable <> 0 Then
+                    MenuIndex = eMenues.ieNpcDomable
+                End If
+                
+                .TargetNpcTipo = Npclist(tmpIndex).NPCtype
+                .TargetNPC = tmpIndex
+            End If
+            
+            ' No user or npc found
+            If FoundChar = 0 Then
+                
+                ' Is there any object?
+                tmpIndex = MapData(Map, X, Y).ObjInfo.ObjIndex
+                If tmpIndex > 0 Then
+                    ' Has menu attached?
+                    MenuIndex = ObjData(tmpIndex).MenuIndex
+                    
+                    If MenuIndex = eMenues.ieFogata Then
+                        If .Descansar = 1 Then MenuIndex = eMenues.ieFogataDescansando
+                    End If
+                    
+                    .TargetObj = tmpIndex
+                    .TargetObjMap = Map
+                    .TargetObjX = X
+                    .TargetObjY = Y
+                End If
+            End If
+        End With
+    End With
+    
+    ' Show it
+    If MenuIndex <> 0 Then _
+        Call WriteShowMenu(UserIndex, MenuIndex)
+    
+    Exit Sub
+
+ErrHandler:
+    Call LogError("Error en ShowMenu. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
 Function FindDirection(Pos As WorldPos, Target As WorldPos) As eHeading
@@ -1392,7 +1554,8 @@ Public Function MostrarCantidad(ByVal index As Integer) As Boolean
                     .OBJType <> eOBJType.otCarteles And _
                     .OBJType <> eOBJType.otArboles And _
                     .OBJType <> eOBJType.otYacimiento And _
-                    .OBJType <> eOBJType.otTeleport
+                    .OBJType <> eOBJType.otTeleport And _
+                    .OBJType <> eOBJType.otTrigger
     End With
 
 End Function
@@ -1420,19 +1583,19 @@ restrict = UCase$(restrict)
 
 Select Case restrict
     Case "NEWBIE"
-        RestrictStringToByte = 1
+        RestrictStringToByte = eRestrict.restrict_newbie
         
     Case "ARMADA"
-        RestrictStringToByte = 2
+        RestrictStringToByte = eRestrict.restrict_armada
         
     Case "CAOS"
-        RestrictStringToByte = 3
+        RestrictStringToByte = eRestrict.restrict_caos
         
     Case "FACCION"
-        RestrictStringToByte = 4
+        RestrictStringToByte = eRestrict.restrict_faccion
         
     Case Else
-        RestrictStringToByte = 0
+        RestrictStringToByte = eRestrict.restrict_no
 End Select
 End Function
 
@@ -1443,24 +1606,24 @@ Public Function RestrictByteToString(ByVal restrict As Byte) As String
 '
 '***************************************************
 Select Case restrict
-    Case 1
+    Case eRestrict.restrict_newbie
         RestrictByteToString = "NEWBIE"
         
-    Case 2
+    Case eRestrict.restrict_armada
         RestrictByteToString = "ARMADA"
         
-    Case 3
+    Case eRestrict.restrict_caos
         RestrictByteToString = "CAOS"
         
-    Case 4
+    Case eRestrict.restrict_faccion
         RestrictByteToString = "FACCION"
         
-    Case 0
+    Case eRestrict.restrict_no
         RestrictByteToString = "NO"
 End Select
 End Function
 
-Public Function TerrainStringToByte(ByRef restrict As String) As Byte
+Public Function TerrainZoneStringToByte(ByRef restrict As String) As Byte
 '***************************************************
 'Author: Torres Patricio (Pato)
 'Last Modification: 04/18/2011
@@ -1470,48 +1633,48 @@ restrict = UCase$(restrict)
 
 Select Case restrict
     Case "NIEVE"
-        TerrainStringToByte = 1
+        TerrainZoneStringToByte = eTerrainZone.terrain_nieve
         
     Case "DESIERTO"
-        TerrainStringToByte = 2
+        TerrainZoneStringToByte = eTerrainZone.terrain_desierto
         
     Case "CIUDAD"
-        TerrainStringToByte = 3
+        TerrainZoneStringToByte = eTerrainZone.zone_ciudad
         
     Case "CAMPO"
-        TerrainStringToByte = 4
+        TerrainZoneStringToByte = eTerrainZone.zone_campo
         
     Case "DUNGEON"
-        TerrainStringToByte = 5
+        TerrainZoneStringToByte = eTerrainZone.zone_dungeon
         
     Case Else
-        TerrainStringToByte = 0
+        TerrainZoneStringToByte = eTerrainZone.terrain_bosque
 End Select
 End Function
 
-Public Function TerrainByteToString(ByVal restrict As Byte) As String
+Public Function TerrainZoneByteToString(ByVal restrict As Byte) As String
 '***************************************************
 'Author: Torres Patricio (Pato)
 'Last Modification: 04/18/2011
 '
 '***************************************************
 Select Case restrict
-    Case 1
-        TerrainByteToString = "NIEVE"
+    Case eTerrainZone.terrain_nieve
+        TerrainZoneByteToString = "NIEVE"
         
-    Case 2
-        TerrainByteToString = "DESIERTO"
+    Case eTerrainZone.terrain_desierto
+        TerrainZoneByteToString = "DESIERTO"
         
-    Case 3
-        TerrainByteToString = "CIUDAD"
+    Case eTerrainZone.zone_ciudad
+        TerrainZoneByteToString = "CIUDAD"
         
-    Case 4
-        TerrainByteToString = "CAMPO"
+    Case eTerrainZone.zone_campo
+        TerrainZoneByteToString = "CAMPO"
         
-    Case 5
-        TerrainByteToString = "DUNGEON"
+    Case eTerrainZone.zone_dungeon
+        TerrainZoneByteToString = "DUNGEON"
         
-    Case 0
-        TerrainByteToString = "BOSQUE"
+    Case eTerrainZone.terrain_bosque
+        TerrainZoneByteToString = "BOSQUE"
 End Select
 End Function

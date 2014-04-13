@@ -1,0 +1,614 @@
+Attribute VB_Name = "modTriggers"
+'Argentum Online 0.14.0
+'Copyright (C) 2002 Márquez Pablo Ignacio
+'
+'This program is free software; you can redistribute it and/or modify
+'it under the terms of the Affero General Public License;
+'either version 1 of the License, or any later version.
+'
+'This program is distributed in the hope that it will be useful,
+'but WITHOUT ANY WARRANTY; without even the implied warranty of
+'MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+'Affero General Public License for more details.
+'
+'You should have received a copy of the Affero General Public License
+'along with this program; if not, you can find it at http://www.affero.org/oagpl.html
+'
+'Argentum Online is based on Baronsoft's VB6 Online RPG
+'You can contact the original creator of ORE at aaron@baronsoft.com
+'for more information about ORE please visit http://www.baronsoft.com/
+'
+'
+'You can contact me at:
+'morgolock@speedy.com.ar
+'www.geocities.com/gmorgolock
+'Calle 3 número 983 piso 7 dto A
+'La Plata - Pcia, Buenos Aires - Republica Argentina
+'Código Postal 1900
+'Pablo Ignacio Márquez
+Option Explicit
+
+Public Sub CheckTriggerActivation(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, _
+    ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal FlushAfterCheck As Boolean)
+'***************************************************
+'Autor: ZaMa
+'Last Modification: 20/10/2012
+'Cheks and activate triggers.
+'***************************************************
+    
+    If UserIndex <> 0 Then
+        ' Doesn't affect dead users
+        If UserList(UserIndex).flags.Muerto = 1 Then Exit Sub
+        
+        ' Doesn't affect Admins
+        If EsGm(UserIndex) Then Exit Sub
+    End If
+    
+    ' Pos has trigger Item?
+    Dim ObjIndex As Integer
+    ObjIndex = MapData(Map, X, Y).ObjInfo.ObjIndex
+    
+    If ObjIndex < 1 Or ObjIndex > NumObjDatas Then Exit Sub
+    
+    If ObjData(ObjIndex).OBJType <> eOBJType.otTrigger Then Exit Sub
+    
+    With ObjData(ObjIndex).Trigger
+        
+        ' Affects npc?
+        If NpcIndex <> 0 Then
+            If .AffectNpc = 0 Then Exit Sub
+        
+        ' Special user message?
+        Else
+            ' Affects users?
+            If .AffectUser = 0 Then Exit Sub
+            
+            If LenB(.ActivationMessage) <> 0 Then
+                Call WriteConsoleMsg(UserIndex, .ActivationMessage, FontTypeNames.FONTTYPE_VENENO)
+            End If
+        End If
+        
+        Dim Died As Boolean
+        
+        ' Cast spells
+        Dim SpellIndex As Long
+        For SpellIndex = 1 To .NumSpells
+                
+            With .Spells(SpellIndex)
+                If .index <> 0 Then
+                    
+                    ' Sound & fx
+                    Call SendSpellEffects(UserIndex, NpcIndex, .WAV, .FXgrh, .Loops, X, Y)
+                    
+                    ' Chars effects
+                    If UserIndex <> 0 Then
+                        Call CastSpellUser(UserIndex, .index, .interval, .MaxHit, .MinHit, Died)
+                    Else
+                        Call CastSpellNpc(NpcIndex, .index, .interval, .MaxHit, .MinHit, Died)
+                    End If
+                End If
+                
+                If .InvokeNpcIndex <> 0 Then
+                    Dim tmpPos As WorldPos
+                    tmpPos.Map = Map
+                    tmpPos.X = X
+                    tmpPos.Y = Y
+                    Call SpawnNpc(.InvokeNpcIndex, tmpPos, True, False)
+                End If
+            End With
+                
+            ' No need to keep casting..
+            If Died Then Exit For
+            
+        Next SpellIndex
+        
+        ' Dissapears after activating?
+        If .Dissapears = 1 Then
+            Call EraseObj(MapData(Map, X, Y).ObjInfo.Amount, Map, X, Y)
+        End If
+    End With
+    
+    ' Flush user buffer
+    If FlushAfterCheck Then
+        If UserIndex <> 0 Then Call FlushBuffer(UserIndex)
+    End If
+End Sub
+
+Private Sub CastSpellNpc(ByVal NpcIndex As Integer, _
+    ByVal SpellIndex As Integer, ByVal SpellInterval As Long, _
+    ByVal MinHit As Integer, ByVal MaxHit As Integer, ByRef NpcDied As Boolean)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 20/10/2012
+'Casts spell on npc.
+'***************************************************
+    
+    Dim Danio As Integer
+    
+    With Npclist(NpcIndex)
+    
+        Dim MaxHp As Integer
+    
+        ' Spell deals damage??
+        If Hechizos(SpellIndex).SubeHP = 2 Then
+            
+            Danio = RandomNumber(MinHit, MaxHit)
+            
+            ' Deal damage
+            .Stats.MinHp = .Stats.MinHp - Danio
+            
+            ' Muere?
+            If .Stats.MinHp < 1 Then .Stats.MinHp = 0
+            
+            ' Pet?
+            If .MaestroUser > 0 Then
+                Call MuereNpc(NpcIndex, .MaestroUser)
+            Else
+                Call MuereNpc(NpcIndex, 0)
+            End If
+            
+            NpcDied = True
+            
+        ' Spell recovers health??
+        ElseIf Hechizos(SpellIndex).SubeHP = 1 Then
+            
+            Danio = RandomNumber(MinHit, MaxHit)
+        
+            ' Recovers health
+            .Stats.MinHp = .Stats.MinHp + Danio
+            
+            If .Stats.MinHp > .Stats.MaxHp Then
+                .Stats.MinHp = .Stats.MaxHp
+            End If
+
+        End If
+        
+        ' Spell Adds/Removes poison?
+        If Hechizos(SpellIndex).Envenena = 1 Then
+            .flags.Envenenado = 1
+        ElseIf Hechizos(SpellIndex).CuraVeneno = 1 Then
+            .flags.Envenenado = 0
+        End If
+
+        ' Spells Adds/Removes Paralisis/Inmobility?
+        If Hechizos(SpellIndex).Paraliza = 1 Then
+            .flags.Paralizado = 1
+            .flags.Inmovilizado = 0
+            
+            If SpellInterval <> 0 Then
+                .Contadores.Paralisis = SpellInterval
+            Else
+                .Contadores.Paralisis = IntervaloParalizado
+            End If
+            
+        ElseIf Hechizos(SpellIndex).Inmoviliza = 1 Then
+            .flags.Inmovilizado = 1
+            .flags.Paralizado = 0
+            
+            If SpellInterval <> 0 Then
+                .Contadores.Paralisis = SpellInterval
+            Else
+                .Contadores.Paralisis = IntervaloParalizado
+            End If
+            
+        ElseIf Hechizos(SpellIndex).RemoverParalisis = 1 Then
+            If .flags.Paralizado = 1 Or .flags.Inmovilizado = 1 Then
+                .flags.Paralizado = 0
+                .flags.Inmovilizado = 0
+                .Contadores.Paralisis = 0
+            End If
+        End If
+    
+    End With
+
+End Sub
+
+Public Sub CastSpellUser(ByVal UserIndex As Integer, _
+    ByVal SpellIndex As Integer, ByVal SpellInterval As Long, _
+    ByVal MinHit As Integer, ByVal MaxHit As Integer, _
+    ByRef UserDied As Boolean)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 20/10/2012
+'Casts spell on user.
+'***************************************************
+    
+    Dim Danio As Integer
+    Dim Accion As String
+    
+    With UserList(UserIndex)
+        
+        Dim AnilloObjIndex As Integer
+        AnilloObjIndex = .Invent.AnilloEqpObjIndex
+        
+        If Hechizos(SpellIndex).Tipo = uPropiedades Then
+        
+            ' Health
+            If Hechizos(SpellIndex).SubeHP <> 0 Then
+                   
+                Danio = RandomNumber(Hechizos(SpellIndex).MinHp, Hechizos(SpellIndex).MaxHp)
+                
+                ' Health (+)
+                If Hechizos(SpellIndex).SubeHP = 1 Then
+                    .Stats.MinHp = .Stats.MinHp + Danio
+                    If .Stats.MinHp > .Stats.MaxHp Then _
+                        .Stats.MinHp = .Stats.MaxHp
+                    
+                    Accion = "restaurado"
+                
+                ' Health (-)
+                ElseIf Hechizos(SpellIndex).SubeHP = 2 Then
+                
+                    'cascos antimagia
+                    If (.Invent.CascoEqpObjIndex > 0) Then
+                        Danio = Danio - RandomNumber(ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.CascoEqpObjIndex).DefensaMagicaMax)
+                    End If
+                    
+                    'anillos
+                    If (.Invent.AnilloEqpObjIndex > 0) Then
+                        Danio = Danio - RandomNumber(ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(.Invent.AnilloEqpObjIndex).DefensaMagicaMax)
+                    End If
+                    
+                    If Danio < 0 Then Danio = 0
+                    
+                    .Stats.MinHp = .Stats.MinHp - Danio
+                    
+                    Accion = "quitado"
+                End If
+                
+                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Danio & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                
+                Call WriteUpdateHP(UserIndex)
+                
+                ' Die?
+                If .Stats.MinHp < 1 Then
+                    .Stats.MinHp = 0
+                    Call UserDie(UserIndex)
+                    UserDied = True
+                    Exit Sub
+                End If
+            End If
+                 
+            ' Hunger
+            If Hechizos(SpellIndex).SubeHam <> 0 Then
+                
+                Danio = RandomNumber(Hechizos(SpellIndex).MinHam, Hechizos(SpellIndex).MaxHam)
+                
+                ' Hunger (+)
+                If Hechizos(SpellIndex).SubeHam = 1 Then
+                
+                    .Stats.MinHam = .Stats.MinHam + Danio
+                    If .Stats.MinHam > .Stats.MaxHam Then .Stats.MinHam = .Stats.MaxHam
+                    
+                    Accion = "restaurado"
+                    
+                ' Hunger (-)
+                ElseIf Hechizos(SpellIndex).SubeHam = 2 Then
+                
+                    .Stats.MinHam = .Stats.MinHam - Danio
+                    If .Stats.MinHam < 1 Then
+                        .Stats.MinHam = 0
+                        .flags.Hambre = 1
+                    End If
+                    
+                    Accion = "quitado"
+                End If
+                
+                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Danio & " puntos de hambre.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                
+                Call WriteUpdateHungerAndThirst(UserIndex)
+            End If
+            
+            ' Thirst
+            If Hechizos(SpellIndex).SubeSed <> 0 Then
+                
+                Danio = RandomNumber(Hechizos(SpellIndex).MinSed, Hechizos(SpellIndex).MaxSed)
+                
+                ' Thirst (+)
+                If Hechizos(SpellIndex).SubeSed = 1 Then
+                    
+                    .Stats.MinAGU = .Stats.MinAGU + Danio
+                    If .Stats.MinAGU > .Stats.MaxAGU Then .Stats.MinAGU = .Stats.MaxAGU
+                
+                    Accion = "restaurado"
+                    
+                ' Thirst (-)
+                ElseIf Hechizos(SpellIndex).SubeSed = 2 Then
+                    
+                    .Stats.MinAGU = .Stats.MinAGU - Danio
+                    
+                    If .Stats.MinAGU < 1 Then
+                        .Stats.MinAGU = 0
+                        .flags.Sed = 1
+                    End If
+                    
+                    Accion = "quitado"
+                End If
+                
+                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Danio & " puntos de sed.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                
+                Call WriteUpdateHungerAndThirst(UserIndex)
+            End If
+            
+            ' Dexerity
+            If Hechizos(SpellIndex).SubeAgilidad <> 0 Then
+                
+                Danio = RandomNumber(Hechizos(SpellIndex).MinAgilidad, Hechizos(SpellIndex).MaxAgilidad)
+                
+                ' Dexerity (+)
+                If Hechizos(SpellIndex).SubeAgilidad = 1 Then
+                
+                    .flags.DuracionEfecto = 1200
+                    .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) + Danio
+                    If .Stats.UserAtributos(eAtributos.Agilidad) > MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2) Then _
+                        .Stats.UserAtributos(eAtributos.Agilidad) = MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2)
+                    
+                    Accion = "aumentado"
+                    
+                ' Dexerity (-)
+                ElseIf Hechizos(SpellIndex).SubeAgilidad = 2 Then
+                
+                    .flags.DuracionEfecto = 700
+                    .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) - Danio
+                    If .Stats.UserAtributos(eAtributos.Agilidad) < MINATRIBUTOS Then .Stats.UserAtributos(eAtributos.Agilidad) = MINATRIBUTOS
+                    
+                    Accion = "disminuído"
+                End If
+                
+                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Danio & " puntos de agilidad.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                
+                Call WriteUpdateDexterity(UserIndex)
+            End If
+            
+            ' Strenght
+            If Hechizos(SpellIndex).SubeFuerza <> 0 Then
+                
+                Danio = RandomNumber(Hechizos(SpellIndex).MinFuerza, Hechizos(SpellIndex).MaxFuerza)
+                
+                ' Strenght (+)
+                If Hechizos(SpellIndex).SubeFuerza = 1 Then
+                    .flags.DuracionEfecto = 1200
+                
+                    .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + Danio
+                    If .Stats.UserAtributos(eAtributos.Fuerza) > MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2) Then _
+                        .Stats.UserAtributos(eAtributos.Fuerza) = MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2)
+                    
+                    Accion = "aumentado"
+                    
+                ' Strenght (-)
+                ElseIf Hechizos(SpellIndex).SubeFuerza = 2 Then
+                
+                    .flags.DuracionEfecto = 700
+                    .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) - Danio
+                    If .Stats.UserAtributos(eAtributos.Fuerza) < MINATRIBUTOS Then .Stats.UserAtributos(eAtributos.Fuerza) = MINATRIBUTOS
+                
+                    Accion = "disminuído"
+                End If
+                
+                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Danio & " puntos de fuerza.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                
+                Call WriteUpdateStrenght(UserIndex)
+            End If
+            
+            ' Mana
+            If Hechizos(SpellIndex).SubeMana <> 0 Then
+                
+                Danio = RandomNumber(Hechizos(SpellIndex).MiMana, Hechizos(SpellIndex).MaMana)
+                
+                ' Mana (+)
+                If Hechizos(SpellIndex).SubeMana = 1 Then
+                    .Stats.MinMAN = .Stats.MinMAN + Danio
+                    If .Stats.MinMAN > .Stats.MaxMAN Then .Stats.MinMAN = .Stats.MaxMAN
+                    
+                    Accion = "restaurado"
+                    
+                ' Mana (-)
+                ElseIf Hechizos(SpellIndex).SubeMana = 2 Then
+                    
+                    .Stats.MinMAN = .Stats.MinMAN - Danio
+                    If .Stats.MinMAN < 1 Then .Stats.MinMAN = 0
+                    
+                    Accion = "quitado"
+                End If
+                
+                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Danio & " puntos de maná.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                
+                Call WriteUpdateMana(UserIndex)
+            End If
+            
+            ' Stamina
+            If Hechizos(SpellIndex).SubeSta = 1 Then
+                
+                ' Stamina (+)
+                If Hechizos(SpellIndex).SubeSta = 1 Then
+                    .Stats.MinSta = .Stats.MinSta + Danio
+                    If .Stats.MinSta > .Stats.MaxSta Then .Stats.MinSta = .Stats.MaxSta
+                    
+                    Accion = "restaurado"
+                    
+                ' Stamina (-)
+                ElseIf Hechizos(SpellIndex).SubeSta = 1 Then
+                    .Stats.MinSta = .Stats.MinSta - Danio
+                    If .Stats.MinSta < 1 Then .Stats.MinSta = 0
+                    
+                    Accion = "quitado"
+                End If
+                
+                Call WriteUpdateSta(UserIndex)
+                
+                Call WriteConsoleMsg(UserIndex, "Te ha " & Accion & " " & Danio & " puntos de maná.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            End If
+            
+        ElseIf Hechizos(SpellIndex).Tipo = TipoHechizo.uEstado Then
+            
+            ' Invisibility (Add)
+            If Hechizos(SpellIndex).Invisibilidad = 1 Then
+               
+                UserList(UserIndex).flags.invisible = 1
+                
+                ' Solo se hace invi para los clientes si no esta navegando
+                If UserList(UserIndex).flags.Navegando = 0 Then
+                    Call UsUaRiOs.SetInvisible(UserIndex, UserList(UserIndex).Char.CharIndex, True)
+                End If
+            End If
+            
+            ' Poison (Add)
+            If Hechizos(SpellIndex).Envenena = 1 Then
+                UserList(UserIndex).flags.Envenenado = 1
+                
+            ' Poison (Remove)
+            ElseIf Hechizos(SpellIndex).CuraVeneno = 1 Then
+                UserList(UserIndex).flags.Envenenado = 0
+            End If
+            
+            ' Curse (Add)
+            If Hechizos(SpellIndex).Maldicion = 1 Then
+                UserList(UserIndex).flags.Maldicion = 1
+            
+            ' Curse (Remove)
+            ElseIf Hechizos(SpellIndex).RemoverMaldicion = 1 Then
+                UserList(UserIndex).flags.Maldicion = 0
+            End If
+            
+            ' Blessing (Add)
+            If Hechizos(SpellIndex).Bendicion = 1 Then
+                UserList(UserIndex).flags.Bendicion = 1
+            End If
+            
+            Dim Rechaza As Boolean
+            
+            ' Paralysis/Inmobility (Add)
+            If Hechizos(SpellIndex).Paraliza = 1 Or Hechizos(SpellIndex).Inmoviliza = 1 Then
+                
+                 If UserList(UserIndex).flags.Paralizado = 0 Then
+                    
+                    If AnilloObjIndex > 0 Then
+                        If ObjData(AnilloObjIndex).ImpideParalizar Then
+                            Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                            Rechaza = True
+                        End If
+                    End If
+                    
+                    If Not Rechaza Then
+                        UserList(UserIndex).flags.Paralizado = 1
+                        If Hechizos(SpellIndex).Inmoviliza = 1 Then UserList(UserIndex).flags.Inmovilizado = 1
+                        
+                        
+                        If SpellInterval <> 0 Then
+                            UserList(UserIndex).Counters.Paralisis = SpellInterval
+                        Else
+                            UserList(UserIndex).Counters.Paralisis = IntervaloParalizado
+                        End If
+                        
+                        Call WriteParalizeOK(UserIndex)
+                    End If
+                End If
+            
+            ' Paralysis/Inmobility (Remove)
+            ElseIf Hechizos(SpellIndex).RemoverParalisis = 1 Then
+                
+                ' Remueve si esta en ese estado
+                If UserList(UserIndex).flags.Paralizado = 1 Then
+                    Call RemoveParalisis(UserIndex)
+                End If
+            End If
+            
+            ' Confusion (Add)
+            If Hechizos(SpellIndex).Estupidez = 1 Then
+                
+                If UserList(UserIndex).flags.Estupidez = 0 Then
+                    UserList(UserIndex).flags.Estupidez = 1
+                    
+                    If SpellInterval <> 0 Then
+                        UserList(UserIndex).Counters.Ceguera = SpellInterval
+                    Else
+                        UserList(UserIndex).Counters.Ceguera = IntervaloParalizado
+                    End If
+                End If
+                
+                Call WriteDumb(UserIndex)
+            
+            ' Confusion (Remove)
+            ElseIf Hechizos(SpellIndex).RemoverEstupidez = 1 Then
+            
+                ' Remueve si esta en ese estado
+                If UserList(UserIndex).flags.Estupidez = 1 Then
+                
+                    UserList(UserIndex).flags.Estupidez = 0
+                    'no need to crypt this
+                    Call WriteDumbNoMore(UserIndex)
+                
+                End If
+            End If
+            
+            ' Revive
+            If Hechizos(SpellIndex).Revivir = 1 Then
+                If UserList(UserIndex).flags.Muerto = 1 Then
+                    Call RevivirUsuario(UserIndex)
+                End If
+            End If
+            
+            ' Blind (Add)
+            If Hechizos(SpellIndex).Ceguera = 1 Then
+                
+                If UserList(UserIndex).flags.Ceguera = 0 Then
+                    UserList(UserIndex).flags.Ceguera = 1
+                    
+                    If SpellInterval <> 0 Then
+                        UserList(UserIndex).Counters.Ceguera = SpellInterval
+                    Else
+                        UserList(UserIndex).Counters.Ceguera = IntervaloParalizado / 3
+                    End If
+            
+                    Call WriteBlind(UserIndex)
+                End If
+                
+            ' Blind (Remove)
+            ElseIf Hechizos(SpellIndex).Ceguera = 2 Then
+                
+                If UserList(UserIndex).flags.Ceguera = 1 Then
+                    UserList(UserIndex).flags.Ceguera = 0
+                    UserList(UserIndex).Counters.Ceguera = 0
+            
+                    Call WriteBlindNoMore(UserIndex)
+                End If
+            End If
+        End If
+    End With
+
+End Sub
+
+Private Sub SendSpellEffects(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, _
+    ByVal iWav As Integer, ByVal iFX As Integer, ByVal Loops As Byte, ByVal X As Byte, ByVal Y As Byte)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 20/10/2012
+'Sends spell's wav and fx to users.
+'***************************************************
+
+    Dim FinalTarget As SendTarget
+    Dim TargetIndex As Integer
+    Dim CharIndex As Integer
+    
+    If UserIndex <> 0 Then
+        TargetIndex = UserIndex
+        FinalTarget = SendTarget.ToPCArea
+        CharIndex = UserList(UserIndex).Char.CharIndex
+    Else
+        TargetIndex = NpcIndex
+        FinalTarget = SendTarget.ToNPCArea
+        CharIndex = Npclist(NpcIndex).Char.CharIndex
+    End If
+
+    ' Spell Wav
+    If iWav <> 0 Then
+        Call SendData(FinalTarget, TargetIndex, _
+            PrepareMessagePlayWave(iWav, X, Y))
+    End If
+    
+    ' Spell FX
+    If iFX > 0 Then
+        Call SendData(FinalTarget, TargetIndex, _
+            PrepareMessageCreateFX(CharIndex, iFX, Loops))
+    End If
+End Sub

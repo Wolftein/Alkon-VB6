@@ -87,12 +87,12 @@ Public Sub InitAreas()
 
 'Setup AutoOptimizacion de areas
     CurDay = IIf(Weekday(Date) > 6, 1, 2) 'A ke tipo de dia pertenece?
-    CurHour = Fix(Hour(time) \ 3) 'A ke parte de la hora pertenece
+    CurHour = Fix(Hour(Time) \ 3) 'A ke parte de la hora pertenece
     
     ReDim ConnGroups(1 To NumMaps) As ConnGroup
     
     For LoopC = 1 To NumMaps
-        ConnGroups(LoopC).OptValue = val(GetVar(DatPath & "AreasStats.dat", "Mapa" & LoopC, CurDay & "-" & CurHour))
+        ConnGroups(LoopC).OptValue = Val(GetVar(DatPath & "AreasStats.dat", "Mapa" & LoopC, CurDay & "-" & CurHour))
         
         If ConnGroups(LoopC).OptValue = 0 Then ConnGroups(LoopC).OptValue = 1
         ReDim ConnGroups(LoopC).UserEntrys(1 To ConnGroups(LoopC).OptValue) As Long
@@ -110,16 +110,16 @@ Public Sub AreasOptimizacion()
     Dim tCurHour As Byte
     Dim EntryValue As Long
     
-    If (CurDay <> IIf(Weekday(Date) > 6, 1, 2)) Or (CurHour <> Fix(Hour(time) \ 3)) Then
+    If (CurDay <> IIf(Weekday(Date) > 6, 1, 2)) Or (CurHour <> Fix(Hour(Time) \ 3)) Then
         
         tCurDay = IIf(Weekday(Date) > 6, 1, 2) 'A ke tipo de dia pertenece?
-        tCurHour = Fix(Hour(time) \ 3) 'A ke parte de la hora pertenece
+        tCurHour = Fix(Hour(Time) \ 3) 'A ke parte de la hora pertenece
         
         For LoopC = 1 To NumMaps
-            EntryValue = val(GetVar(DatPath & "AreasStats.dat", "Mapa" & LoopC, CurDay & "-" & CurHour))
+            EntryValue = Val(GetVar(DatPath & "AreasStats.dat", "Mapa" & LoopC, CurDay & "-" & CurHour))
             Call WriteVar(DatPath & "AreasStats.dat", "Mapa" & LoopC, CurDay & "-" & CurHour, CInt((EntryValue + ConnGroups(LoopC).OptValue) \ 2))
             
-            ConnGroups(LoopC).OptValue = val(GetVar(DatPath & "AreasStats.dat", "Mapa" & LoopC, tCurDay & "-" & tCurHour))
+            ConnGroups(LoopC).OptValue = Val(GetVar(DatPath & "AreasStats.dat", "Mapa" & LoopC, tCurDay & "-" & tCurHour))
             If ConnGroups(LoopC).OptValue = 0 Then ConnGroups(LoopC).OptValue = 1
             If ConnGroups(LoopC).OptValue >= MapInfo(LoopC).NumUsers Then ReDim Preserve ConnGroups(LoopC).UserEntrys(1 To ConnGroups(LoopC).OptValue) As Long
         Next LoopC
@@ -141,6 +141,7 @@ Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal Head As Byte,
     
     Dim MinX As Long, MaxX As Long, MinY As Long, MaxY As Long, X As Long, Y As Long
     Dim TempInt As Long, Map As Long
+    Dim isZonaOscura As Boolean
     
     With UserList(UserIndex)
         MinX = .AreasInfo.MinX
@@ -198,6 +199,8 @@ Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal Head As Byte,
         'Esto es para ke el cliente elimine lo "fuera de area..."
         Call WriteAreaChanged(UserIndex)
         
+        isZonaOscura = (MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.zonaOscura)
+        
         'Actualizamos!!!
         For X = MinX To MaxX
             For Y = MinY To MaxY
@@ -212,34 +215,43 @@ Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal Head As Byte,
                         ' Solo avisa al otro cliente si no es un admin invisible
                         If Not (UserList(TempInt).flags.AdminInvisible = 1) Then
                             If MakeUserChar(False, UserIndex, TempInt, Map, X, Y) Then
+                            
                                 ' Si esta navegando, siempre esta visible
                                 If UserList(TempInt).flags.Navegando = 0 Then
-                                    'Si el user estaba invisible le avisamos al nuevo cliente de eso
-                                    If UserList(TempInt).flags.invisible Or UserList(TempInt).flags.Oculto Then
-                                        If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then
+                                    If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then
+                                        If MapData(Map, X, Y).Trigger = eTrigger.zonaOscura Then
                                             Call WriteSetInvisible(UserIndex, UserList(TempInt).Char.CharIndex, True)
+                                        Else
+                                            'Si el user estaba invisible le avisamos al nuevo cliente de eso
+                                            If UserList(TempInt).flags.invisible Or UserList(TempInt).flags.Oculto Then
+                                                Call WriteSetInvisible(UserIndex, UserList(TempInt).Char.CharIndex, True)
+                                            End If
                                         End If
                                     End If
                                 End If
                             End If
                         End If
                         
-                    
+                        
                         ' Solo avisa al otro cliente si no es un admin invisible
                         If Not (.flags.AdminInvisible = 1) Then
                             If MakeUserChar(False, TempInt, UserIndex, .Pos.Map, .Pos.X, .Pos.Y) Then
                             
                                 ' Si esta navegando, siempre esta visible
                                 If .flags.Navegando = 0 Then
-                                    If .flags.invisible Or .flags.Oculto Then
-                                        If UserList(TempInt).flags.Privilegios And PlayerType.User Then
+                                    If UserList(TempInt).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then
+                                        If isZonaOscura Then
                                             Call WriteSetInvisible(TempInt, .Char.CharIndex, True)
+                                        Else
+                                            If .flags.invisible Or .flags.Oculto Then
+                                                Call WriteSetInvisible(TempInt, .Char.CharIndex, True)
+                                            End If
                                         End If
                                     End If
                                 End If
                             End If
                         End If
-
+                        
                         
                         Call FlushBuffer(TempInt)
                     
@@ -252,18 +264,34 @@ Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal Head As Byte,
                 
                 '<<< Npc >>>
                 If MapData(Map, X, Y).NpcIndex Then
-                    Call MakeNPCChar(False, UserIndex, MapData(Map, X, Y).NpcIndex, Map, X, Y)
+                    If (MapData(Map, X, Y).Trigger <> eTrigger.zonaOscura) Or ((.flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin)) <> 0) Then
+                        Call MakeNPCChar(False, UserIndex, MapData(Map, X, Y).NpcIndex, Map, X, Y)
+                    Else
+                        Call SendData(SendTarget.ToNPCAreaButCounselors, MapData(Map, X, Y).NpcIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
+                    End If
                 End If
                  
                 '<<< Item >>>
                 If MapData(Map, X, Y).ObjInfo.ObjIndex Then
-                    TempInt = MapData(Map, X, Y).ObjInfo.ObjIndex
-                    If Not EsObjetoFijo(ObjData(TempInt).OBJType) Then
-                        Call WriteObjectCreate(UserIndex, ObjData(TempInt).GrhIndex, X, Y)
+                    If (MapData(Map, X, Y).Trigger <> eTrigger.zonaOscura) Or ((.flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin)) <> 0) Then
                         
-                        If ObjData(TempInt).OBJType = eOBJType.otPuertas Then
-                            Call Bloquear(False, UserIndex, X, Y, MapData(Map, X, Y).Blocked)
-                            Call Bloquear(False, UserIndex, X - 1, Y, MapData(Map, X - 1, Y).Blocked)
+                        TempInt = MapData(Map, X, Y).ObjInfo.ObjIndex
+                        Dim Create As Boolean
+                        
+                        If ObjData(TempInt).OBJType = eOBJType.otTrigger Then
+                            Create = (ObjData(TempInt).Trigger.Visible = 1)
+                    
+                        ElseIf Not EsObjetoFijo(ObjData(TempInt).OBJType) Then
+                            Create = True
+                        End If
+                           
+                        If Create Then
+                            Call WriteObjectCreate(UserIndex, ObjData(TempInt).GrhIndex, X, Y)
+                            
+                            If ObjData(TempInt).OBJType = eOBJType.otPuertas Then
+                                Call Bloquear(False, UserIndex, X, Y, MapData(Map, X, Y).Blocked)
+                                Call Bloquear(False, UserIndex, X - 1, Y, MapData(Map, X - 1, Y).Blocked)
+                            End If
                         End If
                     End If
                 End If
@@ -294,6 +322,8 @@ Public Sub CheckUpdateNeededNpc(ByVal NpcIndex As Integer, ByVal Head As Byte)
     
     Dim MinX As Long, MaxX As Long, MinY As Long, MaxY As Long, X As Long, Y As Long
     Dim TempInt As Long
+    Dim UserIndex As Integer
+    Dim isZonaOscura As Boolean
     
     With Npclist(NpcIndex)
         MinX = .AreasInfo.MinX
@@ -349,10 +379,19 @@ Public Sub CheckUpdateNeededNpc(ByVal NpcIndex As Integer, ByVal Head As Byte)
         
         'Actualizamos!!!
         If MapInfo(.Pos.Map).NumUsers <> 0 Then
+            isZonaOscura = (MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.zonaOscura)
+            
             For X = MinX To MaxX
                 For Y = MinY To MaxY
-                    If MapData(.Pos.Map, X, Y).UserIndex Then _
-                        Call MakeNPCChar(False, MapData(.Pos.Map, X, Y).UserIndex, NpcIndex, .Pos.Map, .Pos.X, .Pos.Y)
+                    UserIndex = MapData(.Pos.Map, X, Y).UserIndex
+                    
+                    If UserIndex Then
+                        Call MakeNPCChar(False, UserIndex, NpcIndex, .Pos.Map, .Pos.X, .Pos.Y)
+                        
+                        If isZonaOscura Then
+                            Call WriteSetInvisible(UserIndex, .Char.CharIndex, True)
+                        End If
+                    End If
                 Next Y
             Next X
         End If
@@ -409,8 +448,8 @@ ErrorHandler:
     Dim UserName As String
     If UserIndex > 0 Then UserName = UserList(UserIndex).Name
 
-    Call LogError("Error en QuitarUser " & Err.Number & ": " & Err.description & _
-                  ". User: " & UserName & "(" & UserIndex & "). Map: " & Map)
+    Call LogError("Error en QuitarUser " & Err.Number & ": " & Err.Description & _
+                  ". User: " & UserName & "(" & UserIndex & ")")
 
 End Sub
 
@@ -462,10 +501,10 @@ On Error GoTo ErrHandler
     End With
     
     Call CheckUpdateNeededUser(UserIndex, USER_NUEVO, ButIndex)
-   
-    Exit Sub
+    
+     Exit Sub
 ErrHandler:
-    LogError ("AgregarUser: num: " & Err.Number & " desc: " & Err.description & _
+    LogError ("AgregarUser: num: " & Err.Number & " desc: " & Err.Description & _
         ".UserIndex: " & UserIndex & ". Map: " & Map & ". ButIndex: " & ButIndex)
 End Sub
 

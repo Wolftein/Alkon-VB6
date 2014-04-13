@@ -1,5 +1,5 @@
 Attribute VB_Name = "ModFacciones"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -30,7 +30,6 @@ Attribute VB_Name = "ModFacciones"
 
 Option Explicit
 
-
 Public ArmaduraImperial1 As Integer
 Public ArmaduraImperial2 As Integer
 Public ArmaduraImperial3 As Integer
@@ -58,15 +57,14 @@ Public TunicaEgregiaHumano As Integer
 Public TunicaEgregiaEnano As Integer
 Public SacerdoteDemoniaco As Integer
 
-
-
 Public Const NUM_RANGOS_FACCION As Integer = 15
-Private Const NUM_DEF_FACCION_ARMOURS As Byte = 3
+Private Const NUM_DEF_FACCION_ARMOURS As Byte = 4
 
 Public Enum eTipoDefArmors
     ieBaja
     ieMedia
     ieAlta
+    ieMax
 End Enum
 
 Public Type tFaccionArmaduras
@@ -114,7 +112,7 @@ Private Sub GiveFactionArmours(ByVal UserIndex As Integer, ByVal IsCaos As Boole
     
     With UserList(UserIndex)
     
-        Rango = val(IIf(IsCaos, .Faccion.RecompensasCaos, .Faccion.RecompensasReal)) + 1
+        Rango = Val(IIf(IsCaos, .Faccion.RecompensasCaos, .Faccion.RecompensasReal)) + 1
     
     
         ' Entrego armaduras de defensa baja
@@ -177,8 +175,6 @@ Public Sub GiveExpReward(ByVal UserIndex As Integer, ByVal Rango As Long)
         
         .Stats.Exp = .Stats.Exp + GivenExp
         
-        If .Stats.Exp > MAXEXP Then .Stats.Exp = MAXEXP
-        
         Call WriteConsoleMsg(UserIndex, "Has sido recompensado con " & GivenExp & " puntos de experiencia.", FontTypeNames.FONTTYPE_FIGHT)
 
         Call CheckUserLevel(UserIndex)
@@ -239,7 +235,7 @@ With UserList(UserIndex)
     End If
     
     If .GuildIndex > 0 Then
-        If modGuilds.GuildAlignment(.GuildIndex) = "Neutral" Then
+        If GuildAlignmentString(.GuildIndex) = "Neutral" Then
             Call WriteChatOverHead(UserIndex, "¡¡¡Perteneces a un clan neutro, sal de él si quieres unirte a nuestras fuerzas!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
             Exit Sub
         End If
@@ -268,7 +264,7 @@ With UserList(UserIndex)
         
     End If
     
-    If .flags.Navegando Then Call RefreshCharStatus(UserIndex) 'Actualizamos la barca si esta navegando (NicoNZ)
+    If .flags.Navegando Then Call RefreshCharStatus(UserIndex, False)  'Actualizamos la barca si esta navegando (NicoNZ)
     
     Call LogEjercitoReal(.Name & " ingresó el " & Date & " cuando era nivel " & .Stats.ELV)
 End With
@@ -433,18 +429,14 @@ With UserList(UserIndex)
     
     If .Invent.ArmourEqpObjIndex <> 0 Then
         'Desequipamos la armadura real si está equipada
-        If ObjData(.Invent.ArmourEqpObjIndex).Real = 1 Then
-            Call Desequipar(UserIndex, .Invent.ArmourEqpSlot, False)
-            bRefresh = True
-        End If
+        If ObjData(.Invent.ArmourEqpObjIndex).Real = 1 Then Call Desequipar(UserIndex, .Invent.ArmourEqpSlot, False)
+        bRefresh = True
     End If
     
     If .Invent.EscudoEqpObjIndex <> 0 Then
         'Desequipamos el escudo de caos si está equipado
-        If ObjData(.Invent.EscudoEqpObjIndex).Real = 1 Then
-            Call Desequipar(UserIndex, .Invent.EscudoEqpSlot, False)
-            bRefresh = True
-        End If
+        If ObjData(.Invent.EscudoEqpObjIndex).Real = 1 Then Call Desequipar(UserIndex, .Invent.EscudoEqpSlot, False)
+        bRefresh = True
     End If
     
     If bRefresh Then
@@ -454,7 +446,7 @@ With UserList(UserIndex)
         Call WriteUpdateUserStats(UserIndex)
     End If
     
-    If .flags.Navegando Then Call RefreshCharStatus(UserIndex) 'Actualizamos la barca si esta navegando (NicoNZ)
+    If .flags.Navegando Then Call RefreshCharStatus(UserIndex, False) 'Actualizamos la barca si esta navegando (NicoNZ)
 End With
 
 End Sub
@@ -479,18 +471,14 @@ With UserList(UserIndex)
     
     If .Invent.ArmourEqpObjIndex <> 0 Then
         'Desequipamos la armadura de caos si está equipada
-        If ObjData(.Invent.ArmourEqpObjIndex).Caos = 1 Then
-            Call Desequipar(UserIndex, .Invent.ArmourEqpSlot, False)
-            bRefresh = True
-        End If
+        If ObjData(.Invent.ArmourEqpObjIndex).Caos = 1 Then Call Desequipar(UserIndex, .Invent.ArmourEqpSlot, False)
+        bRefresh = True
     End If
     
     If .Invent.EscudoEqpObjIndex <> 0 Then
         'Desequipamos el escudo de caos si está equipado
-        If ObjData(.Invent.EscudoEqpObjIndex).Caos = 1 Then
-            Call Desequipar(UserIndex, .Invent.EscudoEqpSlot, False)
-            bRefresh = True
-        End If
+        If ObjData(.Invent.EscudoEqpObjIndex).Caos = 1 Then Call Desequipar(UserIndex, .Invent.EscudoEqpSlot, False)
+        bRefresh = True
     End If
     
     If bRefresh Then
@@ -500,7 +488,7 @@ With UserList(UserIndex)
         Call WriteUpdateUserStats(UserIndex)
     End If
     
-    If .flags.Navegando Then Call RefreshCharStatus(UserIndex) 'Actualizamos la barca si esta navegando (NicoNZ)
+    If .flags.Navegando Then Call RefreshCharStatus(UserIndex, False) 'Actualizamos la barca si esta navegando (NicoNZ)
 End With
 
 End Sub
@@ -613,7 +601,7 @@ With UserList(UserIndex)
     End If
     
     If .GuildIndex > 0 Then
-        If modGuilds.GuildAlignment(.GuildIndex) = "Neutral" Then
+        If GuildAlignmentString(.GuildIndex) = "Neutral" Then
             Call WriteChatOverHead(UserIndex, "¡¡¡Perteneces a un clan neutro, sal de él si quieres unirte a nuestras fuerzas!!!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
             Exit Sub
         End If
@@ -648,7 +636,7 @@ With UserList(UserIndex)
         .Faccion.NextRecompensa = 160
     End If
     
-    If .flags.Navegando Then Call RefreshCharStatus(UserIndex) 'Actualizamos la barca si esta navegando (NicoNZ)
+    If .flags.Navegando Then Call RefreshCharStatus(UserIndex, False)  'Actualizamos la barca si esta navegando (NicoNZ)
 
     Call LogEjercitoCaos(.Name & " ingresó el " & Date & " cuando era nivel " & .Stats.ELV)
 End With

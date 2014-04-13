@@ -37,70 +37,71 @@ Attribute VB_Exposed = False
 
 'mi idea cuando hice esto, lo encontre en el rigido :p. Hecha por el oso
 
+'****
+' ZaMa: Como se usaba solo para contar votos en guilds, lo adapte para que tenga mejor performanse.
+' En realidad se podian usar 2 rutinas nada mas, la que agregaba el voto (clave) y la que cuenta y devuelve
+' a los ganadores :S.
+'****
 Option Explicit
 
 Private Const MAX_ELEM = 100
 
-Private Type diccElem
-    clave As String
-    def As Variant
+Private Type tDiccElem
+    key As String
+    Counter As Integer
 End Type
 
-Private p_elementos(1 To MAX_ELEM) As diccElem 'visual basic es una mierda para usar memoria dinamica, asi que uso esto
-Private p_cant As Integer
-
-Public Sub Class_Initialize()
-'constructor
-    p_cant = 0
-End Sub
-
-Public Sub Class_Terminate()
-'destructor
-    'destruir los variants?????
-End Sub
+Private p_elementos(1 To MAX_ELEM) As tDiccElem 'visual basic es una mierda para usar memoria dinamica, asi que uso esto
+Private NumKeys As Integer
 
 Public Property Get CantElem() As Integer
-    CantElem = p_cant
+    CantElem = NumKeys
 End Property
 
-Public Function AtPut(ByVal clave As String, ByRef elem As Variant) As Boolean
-Dim i As Integer
-
-AtPut = False
-
-If LenB(clave) = 0 Then Exit Function
-
-clave = UCase$(clave)
-
-If p_cant = MAX_ELEM Then
-    AtPut = False
-Else
-    For i = 1 To p_cant
-        If clave = p_elementos(i).clave Then
-            p_elementos(i).def = elem
-            AtPut = True
-            Exit For    ' epa ;)
+Public Sub AddKey(ByVal key As String)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 14/11/2010
+'Increses the key counter if key already exists, else creates it.
+'***************************************************
+    
+    Dim KeyIndex As Long
+    Dim Found As Boolean
+    
+    If LenB(key) = 0 Then Exit Sub
+    
+    key = UCase$(key)
+    
+    If NumKeys < MAX_ELEM Then
+        
+        For KeyIndex = 1 To NumKeys
+            If key = p_elementos(KeyIndex).key Then
+                ' Found it, increase counter
+                p_elementos(KeyIndex).Counter = p_elementos(KeyIndex).Counter + 1
+                Found = True
+                Exit For
+            End If
+        Next KeyIndex
+        
+        If Not Found Then
+            NumKeys = NumKeys + 1
+            p_elementos(NumKeys).Counter = 1
+            p_elementos(NumKeys).key = UCase$(key)
         End If
-    Next i
-    If Not AtPut Then
-        p_cant = p_cant + 1
-        p_elementos(p_cant).def = elem
-        p_elementos(p_cant).clave = clave
-        AtPut = True
+    
     End If
+    
+End Sub
 
-End If
-End Function
-
-Public Function At(ByVal clave As String) As Variant
+Public Function At(ByVal key As String) As Integer
 Dim i As Integer
 
-clave = UCase$(clave)
+    key = UCase$(key)
 
     At = Null
-    For i = 1 To p_cant
-        If clave = p_elementos(i).clave Then
-            At = p_elementos(i).def
+    For i = 1 To NumKeys
+        If key = p_elementos(i).key Then
+            At = p_elementos(i).Counter
             Exit Function
         End If
     Next i
@@ -108,28 +109,39 @@ clave = UCase$(clave)
 End Function
 
 Public Function AtIndex(ByVal i As Integer) As String
-    AtIndex = p_elementos(i).clave
+    AtIndex = p_elementos(i).key
 End Function
 
-
-Public Function MayorValor(ByRef cant As Integer) As String
-'parchecito para el AO, me da la clave con mayor valor en valor
-'y la cantidad de claves con ese valor (por si hay empate)
-Dim i As Integer
-Dim max As Integer
-Dim clave As String
-    max = -1
-    cant = 0
-    clave = vbNullString
-    For i = 1 To p_cant
-        If max <= CInt(p_elementos(i).def) Then
-            cant = IIf(max = CInt(p_elementos(i).def), cant + 1, 1)
-            clave = IIf(max = CInt(p_elementos(i).def), clave & "," & p_elementos(i).clave, p_elementos(i).clave)
-            max = CInt(p_elementos(i).def)
+Public Function MaxKeyValue(ByRef MaxValueCounter As Integer) As String
+'***************************************************
+'Author: ZaMa
+'Last Modification: 14/11/2010
+'Returns the keys which have the biggest values.
+'***************************************************
+    
+    Dim KeyIndex As Long
+    Dim MaxValue As Integer
+    Dim key As String
+    
+    MaxValue = -1
+    
+    For KeyIndex = 1 To NumKeys
+        
+        If MaxValue < p_elementos(KeyIndex).Counter Then
+            ' New max
+            MaxValueCounter = 1
+            key = p_elementos(KeyIndex).key
+            MaxValue = p_elementos(KeyIndex).Counter
+        
+        ElseIf MaxValue = p_elementos(KeyIndex).Counter Then
+            ' Key value already exists
+            MaxValueCounter = MaxValueCounter + 1
+            key = key & "," & p_elementos(KeyIndex).key
         End If
-    Next i
+        
+    Next KeyIndex
 
-    MayorValor = clave
+    MaxKeyValue = key
 
 End Function
 
@@ -137,9 +149,9 @@ Public Sub DumpAll()
 Dim i As Integer
 
 For i = 1 To MAX_ELEM
-    p_elementos(i).clave = vbNullString
-    p_elementos(i).def = Null
+    p_elementos(i).key = vbNullString
+    p_elementos(i).Counter = Null
 Next i
-p_cant = 0
+NumKeys = 0
 
 End Sub

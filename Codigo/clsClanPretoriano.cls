@@ -238,7 +238,7 @@ On Error GoTo ErrHandler
     Exit Function
 
 ErrHandler:
-    LogError ("Error en CrearClanPretoriano. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en CrearClanPretoriano. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
 Private Function IsValidSpawnArea() As Boolean
@@ -504,7 +504,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    LogError ("Error en AI_King. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en AI_King. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Private Function KingBestTarget(ByVal NpcIndex As Integer, ByRef Accion As Byte) As Integer
@@ -632,7 +632,7 @@ On Error GoTo ErrHandler
     Exit Function
 
 ErrHandler:
-    LogError ("Error en KingBestTarget. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en KingBestTarget. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
 Private Sub KingPerformAction(ByVal NpcIndex As Integer, ByVal BestTarget As Integer, ByVal Accion As Byte)
@@ -699,7 +699,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    LogError ("Error en KingPerformAction. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en KingPerformAction. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Private Sub KingMeleeAttack(NpcIndex)
@@ -746,7 +746,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    LogError ("Error en KingMeleeAttack. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en KingMeleeAttack. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Private Sub KingReviveAlly(ByVal NpcIndex As Integer)
@@ -843,7 +843,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    LogError ("Error en AI_Healer. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en AI_Healer. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Private Function HealerBestTarget(ByVal NpcIndex As Integer, ByRef Accion As Byte) As Integer
@@ -864,7 +864,6 @@ On Error GoTo ErrHandler
     Dim PetIndex As Integer
     
     Dim BestTarget As Integer
-    Dim BestTargetInvisible As Boolean
     
     Dim NpcX As Integer
     Dim NpcY As Integer
@@ -939,7 +938,7 @@ On Error GoTo ErrHandler
     Exit Function
 
 ErrHandler:
-    LogError ("Error en HealerBestTarget. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en HealerBestTarget. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
 Private Sub HealerPerformAction(ByVal NpcIndex As Integer, ByVal BestTarget As Integer, ByVal Accion As Byte, _
@@ -1041,7 +1040,7 @@ On Error GoTo ErrHandler
 Exit Sub
     
 ErrHandler:
-    LogError ("Error en AI_SpellCaster. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en AI_SpellCaster. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Private Function SpellCasterSacrifice(ByVal NpcIndex As Integer) As Boolean
@@ -1179,7 +1178,7 @@ On Error GoTo ErrHandler
     Exit Function
 
 ErrHandler:
-    LogError ("Error en SpellCasterBestTarget. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en SpellCasterBestTarget. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
 Private Sub SpellCasterPerformAction(ByVal NpcIndex As Integer, ByVal BestTarget As Integer, ByVal Accion As Byte)
@@ -1268,7 +1267,7 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-    LogError ("Error en SpellCasterDestroyWand. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en SpellCasterDestroyWand. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Private Sub DealWandDamage(ByVal NpcIndex As Integer, ByVal SpellIndex As Integer)
@@ -1311,7 +1310,7 @@ On Error GoTo ErrHandler
                         
                         Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha quitado " & Danio & " puntos de vida al romper su vara.", FontTypeNames.FONTTYPE_FIGHT)
                         Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, .Pos.X, .Pos.Y))
-                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).loops))
+                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
                         
                         If .Stats.MinHp < 1 Then
                             .Stats.MinHp = 0
@@ -1338,7 +1337,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    LogError ("Error en DealWandDamage. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en DealWandDamage. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Private Sub DealWandDamageToPets(ByVal NpcIndex As Integer, ByVal UserIndex As Integer, ByVal SpellIndex As Integer)
@@ -1373,7 +1372,7 @@ On Error GoTo ErrHandler
                 .Stats.MinHp = .Stats.MinHp - Danio
                 
                 Call SendData(SendTarget.ToNPCArea, PetIndex, PrepareMessagePlayWave(Hechizos(SpellIndex).WAV, .Pos.X, .Pos.Y))
-                Call SendData(SendTarget.ToNPCArea, PetIndex, PrepareMessageCreateFX(.Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).loops))
+                Call SendData(SendTarget.ToNPCArea, PetIndex, PrepareMessageCreateFX(.Char.CharIndex, Hechizos(SpellIndex).FXgrh, Hechizos(SpellIndex).Loops))
                 
                 If .Stats.MinHp < 1 Then
                     .Stats.MinHp = 0
@@ -1388,7 +1387,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    LogError ("Error en DealWandDamageToPets. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en DealWandDamageToPets. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Public Sub AI_SwordMaster(ByVal NpcIndex As Integer)
@@ -1412,7 +1411,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    LogError ("Error en AI_SwordMaster. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en AI_SwordMaster. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Private Function SwordMasterBestTarget(ByVal NpcIndex As Integer) As Integer
@@ -1494,7 +1493,7 @@ On Error GoTo ErrHandler
     Exit Function
 
 ErrHandler:
-    LogError ("Error en SwordMasterBestTarget. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en SwordMasterBestTarget. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
 Private Sub SwordMasterMove(ByVal NpcIndex As Integer, ByVal BestTarget As Integer)
@@ -1539,7 +1538,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    LogError ("Error en SwordMasterMove. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en SwordMasterMove. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Private Sub SwordMasterAttack(ByVal NpcIndex As Integer)
@@ -1581,7 +1580,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    LogError ("Error en SwordMasterAttack. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en SwordMasterAttack. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Public Sub AI_Shooter(ByVal NpcIndex As Integer)
@@ -1606,7 +1605,7 @@ Public Sub AI_Shooter(ByVal NpcIndex As Integer)
     Exit Sub
     
 ErrHandler:
-    LogError ("Error en AI_Shooter. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en AI_Shooter. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Private Function ShooterBestTarget(ByVal NpcIndex As Integer) As Integer
@@ -1693,7 +1692,7 @@ On Error GoTo ErrHandler
     Exit Function
 
 ErrHandler:
-    LogError ("Error en ShooterBestTarget. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en ShooterBestTarget. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
 Private Sub ShooterMove(ByVal NpcIndex As Integer, ByVal BestTarget As Integer)
@@ -1770,7 +1769,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-    LogError ("Error en ShooterMove. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en ShooterMove. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Private Sub AI_Thief(ByVal NpcIndex As Integer)
@@ -1792,7 +1791,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    LogError ("Error en AI_Thief. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en AI_Thief. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Private Function ThiefBestTarget(ByVal NpcIndex As Integer, ByRef Action As Byte) As Integer
@@ -1896,7 +1895,7 @@ On Error GoTo ErrHandler
     Exit Function
 
 ErrHandler:
-    LogError ("Error en ThiefBestTarget. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en ThiefBestTarget. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
 Private Sub ThiefPerfomAction(ByVal NpcIndex As Integer, ByVal BestTarget As Integer, ByVal Action As Byte)
@@ -1945,7 +1944,7 @@ On Error GoTo ErrHandler
                             WeaponEqpSlot = UserList(BestTarget).Invent.WeaponEqpSlot
                             If WeaponEqpSlot <> 0 Then
                                 
-                                If SnatchItem(NpcIndex, BestTarget, WeaponEqpSlot) Then
+                                If SnatchItem(BestTarget, WeaponEqpSlot) Then
                                     Call WriteConsoleMsg(BestTarget, "¡¡" & .Name & " te ha arrebatado tu arma!!", FontTypeNames.FONTTYPE_VENENO)
                                 End If
                                 
@@ -1953,7 +1952,7 @@ On Error GoTo ErrHandler
                                 MunicionEqpSlot = UserList(BestTarget).Invent.MunicionEqpSlot
                                 If MunicionEqpSlot <> 0 Then
                                 
-                                    If SnatchItem(NpcIndex, BestTarget, MunicionEqpSlot) Then
+                                    If SnatchItem(BestTarget, MunicionEqpSlot) Then
                                         Call WriteConsoleMsg(BestTarget, "¡¡" & .Name & " te ha arrebatado tus municiones!!", FontTypeNames.FONTTYPE_VENENO)
                                     End If
                                     
@@ -2002,10 +2001,10 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    LogError ("Error en ThiefPerfomAction. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en ThiefPerfomAction. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
-Private Function SnatchItem(ByVal NpcIndex As Integer, ByVal TargetIndex As Integer, ByVal Slot As Byte) As Boolean
+Private Function SnatchItem(ByVal TargetIndex As Integer, ByVal Slot As Byte) As Boolean
 '***************************************************
 'Author: ZaMa
 'Last Modification: 25/09/2010
@@ -2028,7 +2027,6 @@ On Error GoTo ErrHandler
             ' Drop it
             Call MakeObj(DropObj, nPos.Map, nPos.X, nPos.Y)
             Call QuitarUserInvItem(TargetIndex, Slot, DropObj.Amount)
-            Call UpdateUserInv(False, TargetIndex, Slot)
             
             ' Suceed
             SnatchItem = True
@@ -2038,7 +2036,7 @@ On Error GoTo ErrHandler
     Exit Function
     
 ErrHandler:
-    LogError ("Error en SnatchItem. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en SnatchItem. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
 Private Function ThiefStealITem(ByVal NpcIndex As Integer, ByVal TargetIndex As Integer, ByVal Slot As Byte) As Boolean
@@ -2061,7 +2059,7 @@ Private Function ThiefStealITem(ByVal NpcIndex As Integer, ByVal TargetIndex As 
     NroItems = Npclist(NpcIndex).Invent.NroItems
     If NroItems = 20 Then
         
-        ThiefStealITem = SnatchItem(NpcIndex, TargetIndex, Slot)
+        ThiefStealITem = SnatchItem(TargetIndex, Slot)
              
     ' Steal it
     Else
@@ -2079,10 +2077,8 @@ Private Function ThiefStealITem(ByVal NpcIndex As Integer, ByVal TargetIndex As 
         
         ' Take it from user inventory
         Call QuitarUserInvItem(TargetIndex, Slot, StolenObj.Amount)
-        Call UpdateUserInv(False, TargetIndex, Slot)
         
         ThiefStealITem = True
-        
     End If
     
 End Function
@@ -2194,7 +2190,7 @@ On Error GoTo ErrHandler
     Exit Function
 
 ErrHandler:
-    LogError ("Error en EsClaseMagica. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en EsClaseMagica. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
 Private Sub GreedyWalkTo(ByVal NpcIndex As Integer, ByVal TargetMap As Integer, _
@@ -2423,7 +2419,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    LogError ("Error en GreedyWalkTo. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en GreedyWalkTo. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Private Sub MoveFailed(ByVal NpcIndex As Integer)
@@ -2471,7 +2467,7 @@ Private Function FarFromTeam(ByVal NpcIndex) As Boolean
     Exit Function
 
 ErrHandler:
-    LogError ("Error en FarFromTeam. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en FarFromTeam. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
 Private Function UserReachable(ByVal NpcIndex As Integer, ByVal UserIndex As Integer) As Boolean
@@ -2491,7 +2487,7 @@ On Error GoTo ErrHandler
     Exit Function
     
 ErrHandler:
-    LogError ("Error en UserReachable. Error: " & Err.Number & " - " & Err.description)
+    LogError ("Error en UserReachable. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
 Private Function InVisionRange(ByVal UserIndex As Integer, ByVal X As Integer, ByVal Y As Integer, _
@@ -2503,7 +2499,7 @@ Private Function InVisionRange(ByVal UserIndex As Integer, ByVal X As Integer, B
 '***************************************************
 
     Dim Rango As Integer
-    Rango = val(IIf(ExtendedRange, 2, 1))
+    Rango = Val(IIf(ExtendedRange, 2, 1))
     
     With UserList(UserIndex)
         InVisionRange = Abs(.Pos.X - X) <= RANGO_VISION_X * Rango And _
@@ -2521,7 +2517,7 @@ Private Function InVisionRangeNpc(ByVal NpcIndex As Integer, ByVal X As Integer,
 '***************************************************
     
     Dim Rango As Integer
-    Rango = val(IIf(ExtendedRange, 2, 1))
+    Rango = Val(IIf(ExtendedRange, 2, 1))
 
     With Npclist(NpcIndex)
         InVisionRangeNpc = Abs(.Pos.X - X) <= RANGO_VISION_X * Rango And _
@@ -2715,7 +2711,6 @@ Private Function AllyDead() As Integer
 '***************************************************
 
     Dim PretoIndex As Integer
-    Dim AllyIndex As Integer
     
     For PretoIndex = 1 To NRO_PRETORIANOS
         

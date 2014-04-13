@@ -1,0 +1,705 @@
+Attribute VB_Name = "modAccount"
+'**************************************************************************
+'This program is free software; you can redistribute it and/or modify
+'it under the terms of the Affero General Public License;
+'either version 1 of the License, or any later version.
+'
+'This program is distributed in the hope that it will be useful,
+'but WITHOUT ANY WARRANTY; without even the implied warranty of
+'MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+'Affero General Public License for more details.
+'
+'You should have received a copy of the Affero General Public License
+'along with this program; if not, you can find it at http://www.affero.org/oagpl.html
+'**************************************************************************
+Option Explicit
+
+' Creado por Zama (Basado en código de maTih.-)
+ 
+Public Enum eAccountStatus
+    ActivationPending = 0
+    Activated = 1
+    Banned = 2
+End Enum
+ 
+'Cuenta multi-logeable , 1 activado 0 desactivado.
+Private Const MULTI_LOG As Byte = 0
+ 
+Public Function CreateAccount(ByVal UserIndex As Integer, ByRef sName As String, _
+    ByRef sPassword As String, ByRef sPregunta As String, _
+    ByRef sRespuesta As String, ByRef sEmail As String) As Boolean
+'***************************************************
+'Author: Zama
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Validates and creates Account
+'***************************************************
+     
+    ' Valid info?
+    Dim sError As String
+    If Not AccountInfo_Validate(sName, sPassword, sPregunta, sRespuesta, sEmail, sError) Then
+        Call Protocol.WriteErrorMsg(UserIndex, sError)
+        Call Protocol.FlushBuffer(UserIndex)
+        Call TCP.CloseSocket(UserIndex)
+        
+        Exit Function
+    End If
+    
+    Dim AccountID As Long
+#If USE_DB = 1 Then
+    If Not SaveAccountInfoDB(AccountID, sName, sEmail, sPassword, sPregunta, sRespuesta, 0) Then
+        Exit Function
+    End If
+#Else
+    'Guarda el password & email.
+    WriteVar GetAccountPath & sName & ".cuenta", "INIT", "EMail", sEmail
+    WriteVar GetAccountPath & sName & ".cuenta", "INIT", "Password", sPassword
+    
+    'Guarda los datos de pregunta y respuesta.
+    WriteVar GetAccountPath & sName & ".cuenta", "CONTACTO", "Pregunta", sPregunta
+    WriteVar GetAccountPath & sName & ".cuenta", "CONTACTO", "Respuesta", sRespuesta
+    
+    'Llena la cuenta con pjs nulos.
+    Dim Counter As Long
+    For Counter = 1 To MAX_ACCOUNT_CHARS
+        WriteVar GetAccountPath & sName & ".cuenta", "PERSONAJES", "PERSONAJE" & CStr(Counter), "NoUsado"
+    Next Counter
+#End If
+
+    'Envia el formulario de cuenta vacía.
+    Call Protocol.WriteAccountShow(UserIndex)
+    
+    CreateAccount = True
+End Function
+ 
+Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Unknown
+'Last Modification: -
+'Conecta un nuevo personaje.
+'***************************************************
+ 
+ 'FALTA_DB:
+    With UserList(UserIndex)
+        'Agrega el personaje a la cuenta.
+        If Not Account_AddChar(UserIndex, .AccountName, "") Then
+            Exit Sub
+        End If
+                 
+        'Envia nuevamente los personajes.
+        Call SendCharList(UserIndex, .AccountName)
+    End With
+ 
+End Sub
+ 
+Public Sub ConnectChar(ByVal UserIndex As Integer, ByRef AccountName As String, _
+    ByVal CharSlot As Byte, ByRef sPassword As String, ByRef sSpecialName As String)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Validates and connects Account Char.
+'***************************************************
+    
+    Dim UserName  As String
+    
+#If USE_DB = 1 Then
+    UserName = UserList(UserIndex).AccountCharNames(CharSlot)
+#Else
+    UserName = GetAccountCharName(AccountName, CharSlot)
+#End If
+
+    'No hay personaje.
+    If (LenB(UserName) = 0) Then Exit Sub
+ 
+    Call ConnectUser(UserIndex, UserName, sPassword, sSpecialName, False)
+    
+End Sub
+ 
+Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As String, ByVal CharSlot As Byte)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Deletes char.
+'***************************************************
+     
+    Dim sError As String
+    If Not AccountCharDelete_Validate(AccountName, CharSlot, sError) Then
+        Call Protocol.WriteErrorMsg(UserIndex, sError)
+        Call Protocol.FlushBuffer(UserIndex)
+        Call TCP.CloseSocket(UserIndex)
+        
+        Exit Sub
+    End If
+
+#If USE_DB = 1 Then
+    UserList(UserIndex).AccountCharNames(CharSlot) = vbNullString
+    'FALTA_DB: ver como eliminar un pj
+#Else
+    Kill CharPath & GetAccountCharName(AccountName, CharSlot) & ".chr"
+    WriteVar GetAccountPath & AccountName & ".cuenta", "PERSONAJES", "PERSONAJE" & CStr(CharSlot), "NoUsado"
+    Call CharList_Reorder(AccountName)
+#End If
+    
+    Call Protocol.WriteErrorMsg(UserIndex, "El personaje ha sido borrado.")
+    Dim EmptyChar  As Char_Acc_Data
+    Call Protocol.WriteAccountPersonaje(UserIndex, CharSlot, EmptyChar)
+    Call Protocol.FlushBuffer(UserIndex)
+ 
+End Sub
+ 
+Private Sub CharList_Reorder(ByRef AccountName As String)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Reorder account char list.
+'***************************************************
+ 
+    Dim FreeSlot As Integer
+    Dim Slot As Integer
+    Slot = 1
+    
+    Dim UserName As String
+    Do While (Slot <= MAX_ACCOUNT_CHARS)
+        
+        UserName = GetAccountCharName(AccountName, CByte(Slot))
+        
+        'El slot está vacio y no tengo un slot.
+        If (UserName = vbNullString) And (FreeSlot = 0) Then
+            FreeSlot = Slot
+            
+        ElseIf (UserName <> vbNullString) And (FreeSlot <> 0) Then
+            
+            'En el slot libre guardo el temporal.
+            WriteVar GetAccountPath & AccountName & ".cuenta", "PERSONAJES", "PERSONAJE" & CStr(FreeSlot), UserName
+            
+            'Reseteo el slot en el que estaba el anterior personaje.
+            WriteVar GetAccountPath & AccountName & ".cuenta", "PERSONAJES", "PERSONAJE" & CStr(Slot), ""
+            
+            'Muevo la posicion del bucle a el ultimo slot encontrado.
+            Slot = FreeSlot
+            
+            'Reseteo el slot libre
+            FreeSlot = 0
+        End If
+       
+       'Aumento el contador.
+       Slot = Slot + 1
+    Loop
+ 
+End Sub
+ 
+Public Function connect(ByVal UserIndex As Integer, ByVal AccountName As String, ByVal sPassword As String) As Boolean
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Conecta la cuenta.
+'***************************************************
+ 
+    ' valid?
+    Dim sError As String
+    Dim AccountID As Long
+    If Not AccountLogin_Validate(AccountID, AccountName, sPassword, sError) Then
+        Call Protocol.WriteErrorMsg(UserIndex, sError)
+        Call Protocol.FlushBuffer(UserIndex)
+        Call TCP.CloseSocket(UserIndex)
+        
+        Exit Function
+    End If
+    
+    ' Account logged?
+    If IsAccountLogged(AccountName, AccountID) Then
+        Call Protocol.WriteErrorMsg(UserIndex, "Ya hay alguien conectado en la cuenta.")
+        Call Protocol.FlushBuffer(UserIndex)
+        Call TCP.CloseSocket(UserIndex)
+        
+        Exit Function
+    End If
+    
+    UserList(UserIndex).AccountID = AccountID
+    UserList(UserIndex).AccountName = AccountName
+     
+    ' Send char List
+    Call SendCharList(UserIndex, AccountName)
+    
+    connect = True
+    
+End Function
+ 
+Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal AccountName As String, ByVal charName As String) As Boolean
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Agrega un personaje a la cuenta.
+'***************************************************
+ 
+    ' Next free slot
+    Dim CharSlot  As Byte
+    CharSlot = GetFreeSlot(UserIndex)
+     
+    'Encuentra slot.
+    If (CharSlot = 0) Then
+        Call Protocol.WriteErrorMsg(UserIndex, "No tienes espacio para más personajes.")
+        Call FlushBuffer(UserIndex)
+        Call CloseSocket(UserIndex)
+        
+        Exit Function
+    End If
+    
+#If USE_DB = 1 Then
+    'FALTA_DB: agregar pj a db
+    UserList(UserIndex).AccountCharNames(CharSlot) = charName
+#Else
+    'Agrega.
+    WriteVar GetAccountPath & AccountName & ".cuenta", "PERSONAJES", "PERSONAJE" & CByte(CharSlot), charName
+#End If
+    
+    Account_AddChar = True
+    
+End Function
+ 
+Public Sub SendCharList(ByVal UserIndex As Integer, ByVal AccountName As String)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Sends account char list.
+'***************************************************
+ 
+    Dim Slot As Long
+    Dim CharDetail As Char_Acc_Data
+     
+    For Slot = 1 To MAX_ACCOUNT_CHARS
+        ' Any char in slot?
+        If (GetAccountCharName(AccountName, CByte(Slot)) <> vbNullString) Then
+           CharDetail = GetAccountCharDetail(AccountName, CByte(Slot))
+           
+           Call Protocol.WriteAccountPersonaje(UserIndex, CByte(Slot), CharDetail)
+        End If
+    Next Slot
+     
+    ' Shows account form
+    Call Protocol.WriteAccountShow(UserIndex)
+ 
+End Sub
+ 
+Public Function AccountCharDelete_Validate(ByRef AccountName As String, ByVal CharSlot As Byte, ByRef sError As String) As Boolean
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Validates account char delete
+'***************************************************
+ 
+    ' Valid account?
+    If (AccountName = vbNullString) Then
+         sError = "Cuenta inválida."
+         Exit Function
+    End If
+    
+    ' Valid slot?
+    If (CharSlot = 0) Or (CharSlot > MAX_ACCOUNT_CHARS) Then
+        sError = "Personaje inválido!"
+        Exit Function
+    End If
+    
+    ' Valid char?
+    Dim charName As String
+    charName = GetAccountCharName(AccountName, CharSlot)
+    If LenB(charName) = 0 Then
+        sError = "Personaje inválido!"
+        Exit Function
+    End If
+    
+    ' Exists?
+    Dim UserID As Long
+#If USE_DB = 1 Then
+    UserID = GetUserID(charName)
+    If UserID = 0 Then
+#Else
+    If Not PersonajeExiste(charName) Then
+#End If
+        sError = "Personaje inexistente!"
+        Exit Function
+    End If
+    
+    ' Online?
+    Dim CharIndex As Integer
+    CharIndex = NameIndex(charName)
+    If (CharIndex <> 0) Then
+       sError = "El personaje se encuentra logeado, no puede ser eliminado."
+       Exit Function
+    End If
+    
+    ' Has guild?
+    Dim GuildIndex As Integer
+#If USE_DB = 1 Then
+    GuildIndex = Val(GetCharData("USER_INFO", "GUILD_INDEX", UserID))
+#Else
+    GuildIndex = Val(GetVar(CharPath & charName & ".chr", "GUILD", "GUILDINDEX"))
+#End If
+    
+    If GuildIndex <> 0 Then
+        sError = "El personaje se encuentra en un clan, no puede ser eliminado."
+        Exit Function
+    End If
+                   
+    AccountCharDelete_Validate = True
+    
+End Function
+ 
+Public Function AccountInfo_Validate(ByRef sName As String, ByRef sPassword As String, _
+    ByRef sPregunta As String, ByRef sRespuesta As String, _
+    ByRef sEmail As String, ByRef sError As String) As Boolean
+'***************************************************
+'Author: Zama
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Checkea la creación de una nueva cuenta.
+'***************************************************
+ 
+    ' Valid name?
+    sName = Trim$(sName)
+    If (sName = vbNullString) Then
+        sError = "El nombre de la cuenta inválido!"
+        Exit Function
+    End If
+    
+    ' Valid Password?
+    sPassword = Trim$(sPassword)
+    If (sPassword = vbNullString) Then
+        sError = "La contraseña es inválida!"
+        Exit Function
+    End If
+    
+    ' Valid Question?
+    sPregunta = Trim$(sPregunta)
+    If (sPregunta = vbNullString) Then
+        sError = "Falta ingresar la pregunta!"
+        Exit Function
+    End If
+    
+    ' Valid Answer?
+    sRespuesta = Trim$(sRespuesta)
+    If (sRespuesta = vbNullString) Then
+        sError = "Falta ingresar la respuesta!"
+        Exit Function
+    End If
+    
+    ' Valid email?
+    sEmail = Trim$(sEmail)
+    If (sEmail = vbNullString) Then
+        sError = "Falta ingresar el email!"
+        Exit Function
+    End If
+    
+#If USE_DB = 1 Then
+    If AccountEmailExists(sEmail) Then
+        sError = "Ya existe una cuenta asociada al email!"
+        Exit Function
+    End If
+#End If
+    
+    ' Valid name chars?
+    If Not AsciiValidos(sName, False) Then
+        sError = "El nombre posee carácteres inválidos."
+        Exit Function
+    End If
+    
+    ' Valid Question/Answer chars?
+    If Not AsciiValidos(sPregunta, False) Or Not AsciiValidos(sRespuesta, False) Then
+        sError = "La pregunta secreta o la respuesta poseen carácteres inválidos."
+        Exit Function
+    End If
+
+    ' Already exists?
+#If USE_DB = 1 Then
+    Dim AccountID As Long
+    AccountID = GetAccountID(sName)
+    If AccountID <> 0 Then
+#Else
+    If FileExist(sName) Then
+#End If
+        sError = "Ya existe una cuenta con ese nombre."
+        Exit Function
+    End If
+    
+    AccountInfo_Validate = True
+   
+End Function
+ 
+Public Function AccountLogin_Validate(ByRef AccountID As Long, ByRef AccountName As String, ByRef sPassword As String, ByRef sError As String) As Boolean
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Validates account login.
+'***************************************************
+
+    ' Valid name?
+    AccountName = Trim$(AccountName)
+    If (AccountName = vbNullString) Then
+        sError = "El nombre de la cuenta inválido!"
+        Exit Function
+    End If
+    
+    ' Valid Password?
+    sPassword = Trim$(sPassword)
+    If (sPassword = vbNullString) Then
+        sError = "La contraseña es inválida!"
+        Exit Function
+    End If
+    
+    ' Valid name chars?
+    If Not AsciiValidos(AccountName, False) Then
+        sError = "El nombre posee carácteres inválidos."
+        Exit Function
+    End If
+
+    ' Exists?
+    Dim CurrentPassword As String
+    Dim Banned As Byte
+    
+#If USE_DB = 1 Then
+    Dim iStatus As Integer
+    AccountID = GetAccountID(AccountName, CurrentPassword, , , , iStatus)
+    If AccountID <> 0 Then
+        Banned = CByte(IIf(iStatus = eAccountStatus.Banned, 1, 0))
+    Else
+#Else
+    If FileExist(AccountName) Then
+        CurrentPassword = GetAccountPassword(AccountName, AccountID)
+        Banned = GetAccountBanned(AccountName)
+    Else
+#End If
+        sError = "No existe una cuenta con ese nombre."
+        Exit Function
+    End If
+    
+    ' Valid Pass?
+    If CurrentPassword <> sPassword Then
+        sError = "La contraseña no es correcta."
+        Exit Function
+    End If
+    
+    ' Banned?
+    If Banned = 1 Then
+        sError = "La cuenta está baneada."
+        Exit Function
+    End If
+    
+    AccountLogin_Validate = True
+               
+End Function
+ 
+Public Function GetAccountCharDetail(ByVal AccountName As String, ByVal CharSlot As Byte) As Char_Acc_Data
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Returns account char details.
+'***************************************************
+    
+#If USE_DB = 1 Then
+    'FALTA_DB: mandar todo desde db?
+#Else
+   
+    Dim CharReader As New clsIniManager
+    Dim UserName As String
+     
+    UserName = GetAccountCharName(AccountName, CharSlot)
+     
+    ' Char Exists?
+    If Not FileExist(CharPath & UserName & ".chr") Then Exit Function
+     
+    ' Parse file.
+    CharReader.Initialize CharPath & UserName & ".chr"
+     
+    With GetAccountCharDetail
+        ' General
+        .Nick_Name = UserName
+        .Muerto = Val(CharReader.GetValue("FLAGS", "Muerto")) = 1
+        .Nivel = Val(CharReader.GetValue("STATS", "ELV"))
+        
+        ' Position
+        Dim Map As Integer
+        Map = Val(ReadField(1, CharReader.GetValue("INIT", "Position"), Asc("-")))
+        
+        'Valid?
+        If MapaValido(Map) Then
+            If MapInfo(Map).Name <> vbNullString Then
+                .Pos_Map = MapInfo(Map).Name
+            Else
+                .Pos_Map = "Mapa desconocido"
+            End If
+        End If
+        
+        ' Char data
+        With .Character
+            .body = Val(CharReader.GetValue("INIT", "Body"))
+            .Head = Val(CharReader.GetValue("INIT", "Head"))
+            .WeaponAnim = Val(CharReader.GetValue("INIT", "Arma"))
+            .CascoAnim = Val(CharReader.GetValue("INIT", "Casco"))
+            .ShieldAnim = Val(CharReader.GetValue("INIT", "Escudo"))
+        End With
+    End With
+
+#End If
+ 
+End Function
+
+Public Function IsAccountLogged(ByRef AccountName As String, ByVal AccountID As Long) As Boolean
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Checkea si la cuenta está logeada.
+'***************************************************
+   
+    ' Allow always
+    If (MULTI_LOG <> 0) Then
+        Exit Function
+    End If
+     
+    Dim Counter As Long
+    For Counter = 1 To LastUser
+#If USE_DB = 1 Then
+        If UserList(Counter).AccountID = AccountID Then
+#Else
+        If UCase$(UserList(Counter).AccountName) = UCase$(AccountName) Then
+#End If
+            IsAccountLogged = True
+            Exit Function
+        End If
+    Next Counter
+ 
+End Function
+ 
+Public Function GetAccountPath() As String
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Dir de las cuentas.
+'***************************************************
+ 
+    GetAccountPath = App.Path & "\Accounts\"
+     
+    'No existe el directorio?
+    If Not FileExist(GetAccountPath, vbDirectory) Then MkDir GetAccountPath
+ 
+End Function
+ 
+Private Function GetFreeSlot(ByVal UserIndex As Integer) As Byte
+'***************************************************
+'Author: ZaMa
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Returns first free slot.
+'***************************************************
+ 
+    Dim AccountName As String
+    AccountName = UserList(UserIndex).AccountName
+    
+    Dim charName As String
+    Dim Slot As Long
+    For Slot = 1 To MAX_ACCOUNT_CHARS
+    
+#If USE_DB = 1 Then
+        charName = UserList(UserIndex).AccountCharNames(Slot)
+#Else
+        charName = GetAccountCharName(AccountName, CByte(Slot))
+#End If
+        If LenB(charName) = 0 Then
+           GetFreeSlot = CByte(Slot)
+           Exit Function
+        End If
+    Next Slot
+    
+End Function
+ 
+Private Function GetAccountBanned(ByVal AccountName As String, ByVal AccountID As Long) As Byte
+'***************************************************
+'Author: Zama
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Checkea si la cuenta está baneada.
+'***************************************************
+
+#If USE_DB = 1 Then
+    GetAccountBanned = CByte(IIf(Val(GetAccountData("STATUS", AccountID)) = eAccountStatus.Banned, 1, 0))
+#Else
+    GetAccountBanned = Val(GetVar(GetAccountPath & AccountName & ".cuenta", "INIT", "Ban"))
+#End If
+
+End Function
+ 
+Private Function GetAccountPassword(ByRef AccountName As String, ByVal AccountID As Long) As String
+'***************************************************
+'Author: Zama
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Devuelve la pass de una cuenta.
+'***************************************************
+
+#If USE_DB = 1 Then
+    GetAccountPassword = GetAccountData("PASSWORD", AccountID)
+#Else
+    GetAccountPassword = GetVar(GetAccountPath & AccountName & ".cuenta", "INIT", "Password")
+#End If
+
+End Function
+ 
+Public Function GetAccountQuestion(ByRef AccountName As String, ByVal AccountID As Long) As String
+'***************************************************
+'Author: Zama
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Returns secret question.
+'***************************************************
+
+#If USE_DB = 1 Then
+    GetAccountQuestion = GetAccountData("SECRET_QUESTION", AccountID)
+#Else
+    GetAccountQuestion = GetVar(GetAccountPath & AccountName & ".cuenta", "CONTACTO", "Pregunta")
+#End If
+
+End Function
+ 
+Public Function GetAccountAnswer(ByRef AccountName As String, ByVal AccountID As Long) As String
+'***************************************************
+'Author: Zama
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Returns secret question's answer.
+'***************************************************
+ 
+#If USE_DB = 1 Then
+    GetAccountAnswer = GetAccountData("ANSWER", AccountID)
+#Else
+    GetAccountAnswer = GetVar(GetAccountPath & AccountName & ".cuenta", "CONTACTO", "Respuesta")
+#End If
+ 
+End Function
+ 
+Private Function GetAccountCharName(ByRef AccountName As String, ByVal CharSlot As Byte) As String
+'***************************************************
+'Author: Zama
+'Creation Date: 23/01/2014
+'Last Modification: 23/01/2014
+'Returns Account char name (if exists)
+'***************************************************
+ 
+    Dim sName As String
+    sName = GetVar(GetAccountPath & AccountName & ".cuenta", "PERSONAJES", "PERSONAJE" & CStr(CharSlot))
+    
+    If (sName = "NoUsado") Then sName = vbNullString
+    
+    GetAccountCharName = sName
+    
+End Function
+

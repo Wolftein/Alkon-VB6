@@ -1,5 +1,5 @@
 Attribute VB_Name = "Trabajo"
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -66,7 +66,11 @@ On Error GoTo ErrHandler
             Else
                 If .flags.invisible = 0 Then
                     Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
-                    Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
+                    
+                    'Si está en el oscuro no lo hacemos visible
+                    If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> eTrigger.zonaOscura Then
+                        Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
+                    End If
                 End If
             End If
         End If
@@ -182,7 +186,14 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
             
             ' No esta muerto
             If .flags.Muerto = 0 Then
-            
+                
+                ' Cheks if remains mimetized
+                If .flags.Mimetizado <> 0 Then
+                    If .flags.MimetizadoType = eMimeType.ieTerrain Then
+                        Call EndMimic(UserIndex, False, True)
+                    End If
+                End If
+                
                 Call ToggleBoatBody(UserIndex)
                 
                 ' Pierde el ocultar
@@ -212,10 +223,23 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
         Else
             .Invent.BarcoObjIndex = 0
             .Invent.BarcoSlot = 0
+            
+            If .flags.Mimetizado = 1 Then
+                .Counters.Mimetismo = IntervaloInvisible
+                Call EfectoMimetismo(UserIndex)
+            End If
+            
         
             ' No esta muerto
             If .flags.Muerto = 0 Then
                 .Char.Head = .OrigChar.Head
+                
+                ' Cheks if remains mimetized
+                If (.flags.Mimetizado <> 0) Then
+                    If .flags.MimetizadoType = eMimeType.ieAquatic Then
+                        Call EndMimic(UserIndex, False, True)
+                    End If
+                End If
                 
                 If .clase = eClass.Pirat Then
                     If .flags.Oculto = 1 Then
@@ -291,7 +315,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error en FundirMineral. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en FundirMineral. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
 
@@ -311,13 +335,15 @@ On Error GoTo ErrHandler
                 Else
                     Call WriteConsoleMsg(UserIndex, "No tienes los conocimientos suficientes en herrería para fundir este objeto.", FontTypeNames.FONTTYPE_INFO)
                 End If
+            Else
+                Call WriteConsoleMsg(UserIndex, "Solo puedes fundir armas.", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
     End With
     
     Exit Sub
 ErrHandler:
-    Call LogError("Error en FundirArmas. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en FundirArmas. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
 Function TieneObjetos(ByVal ItemIndex As Integer, ByVal cant As Long, ByVal UserIndex As Integer) As Boolean
@@ -387,8 +413,7 @@ Sub HerreroQuitarMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integ
     End With
 End Sub
 
-Sub CarpinteroQuitarMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, _
-    ByVal CantidadItems As Long)
+Sub CarpinteroQuitarMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal CantidadItems As Long)
 '***************************************************
 'Author: Unknown
 'Last Modification: 16/11/2009
@@ -400,8 +425,7 @@ Sub CarpinteroQuitarMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As In
     End With
 End Sub
 
-Function CarpinteroTieneMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, _
-    ByVal Cantidad As Long, Optional ByVal ShowMsg As Boolean = False) As Boolean
+Function CarpinteroTieneMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal Cantidad As Long, Optional ByVal ShowMsg As Boolean = False) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: 16/11/2009
@@ -539,8 +563,7 @@ Sub QuitarMaterialesUpgrade(ByVal UserIndex As Integer, ByVal ItemIndex As Integ
     Call QuitarObjetos(ItemIndex, 1, UserIndex)
 End Sub
 
-Public Function PuedeConstruir(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, _
-    ByVal CantidadItems As Long) As Boolean
+Public Function PuedeConstruir(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal CantidadItems As Long) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: 24/08/2009
@@ -587,10 +610,10 @@ Dim TieneMateriales As Boolean
 Dim OtroUserIndex As Integer
 
 With UserList(UserIndex)
-    If .flags.Comerciando Then
-        OtroUserIndex = .ComUsu.DestUsu
+    If isTradingWithUser(UserIndex) Then
+        OtroUserIndex = getTradingUser(UserIndex)
             
-        If OtroUserIndex > 0 And OtroUserIndex <= MaxUsers Then
+        If (OtroUserIndex > 0) And (OtroUserIndex <= MaxUsers) Then
             Call WriteConsoleMsg(UserIndex, "¡¡Comercio cancelado, no puedes comerciar mientras trabajas!!", FontTypeNames.FONTTYPE_TALK)
             Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
             
@@ -656,13 +679,13 @@ With UserList(UserIndex)
         Select Case ObjData(ItemIndex).OBJType
         
             Case eOBJType.otWeapon
-                Call WriteConsoleMsg(UserIndex, "Has construido " & IIf(CantidadItems > 1, CantidadItems & " armas!", "el arma!"), FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Has construido " & IIf(CantidadItems > 1, CantidadItems & " armas!", "el arma!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             Case eOBJType.otESCUDO
-                Call WriteConsoleMsg(UserIndex, "Has construido " & IIf(CantidadItems > 1, CantidadItems & " escudos!", "el escudo!"), FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Has construido " & IIf(CantidadItems > 1, CantidadItems & " escudos!", "el escudo!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             Case Is = eOBJType.otCASCO
-                Call WriteConsoleMsg(UserIndex, "Has construido " & IIf(CantidadItems > 1, CantidadItems & " cascos!", "el casco!"), FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Has construido " & IIf(CantidadItems > 1, CantidadItems & " cascos!", "el casco!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             Case eOBJType.otArmadura
-                Call WriteConsoleMsg(UserIndex, "Has construido " & IIf(CantidadItems > 1, CantidadItems & " armaduras", "la armadura!"), FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Has construido " & IIf(CantidadItems > 1, CantidadItems & " armaduras", "la armadura!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
         
         End Select
         
@@ -728,10 +751,10 @@ On Error GoTo ErrHandler
     Dim OtroUserIndex As Integer
     
     With UserList(UserIndex)
-        If .flags.Comerciando Then
-            OtroUserIndex = .ComUsu.DestUsu
+        If isTradingWithUser(UserIndex) Then
+            OtroUserIndex = getTradingUser(UserIndex)
                 
-            If OtroUserIndex > 0 And OtroUserIndex <= MaxUsers Then
+            If (OtroUserIndex > 0) And (OtroUserIndex <= MaxUsers) Then
                 Call WriteConsoleMsg(UserIndex, "¡¡Comercio cancelado, no puedes comerciar mientras trabajas!!", FontTypeNames.FONTTYPE_TALK)
                 Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                 
@@ -798,14 +821,14 @@ On Error GoTo ErrHandler
                     .Stats.MinSta = .Stats.MinSta - GASTO_ENERGIA_NO_TRABAJADOR
                     Call WriteUpdateSta(UserIndex)
                 Else
-                    Call WriteConsoleMsg(UserIndex, "No tienes suficiente energía.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No tienes suficiente energía.", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
                     Exit Sub
                 End If
             End If
             
             Call CarpinteroQuitarMateriales(UserIndex, ItemIndex, CantidadItems)
             Call WriteConsoleMsg(UserIndex, "Has construido " & CantidadItems & _
-                                IIf(CantidadItems = 1, " objeto!", " objetos!"), FontTypeNames.FONTTYPE_INFO)
+                                IIf(CantidadItems = 1, " objeto!", " objetos!"), FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             
             Dim MiObj As Obj
             MiObj.Amount = CantidadItems
@@ -834,7 +857,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 ErrHandler:
-    Call LogError("Error en CarpinteroConstruirItem. Error " & Err.Number & " : " & Err.description & ". UserIndex:" & UserIndex & ". ItemIndex:" & ItemIndex)
+    Call LogError("Error en CarpinteroConstruirItem. Error " & Err.Number & " : " & Err.Description & ". UserIndex:" & UserIndex & ". ItemIndex:" & ItemIndex)
 End Sub
 
 Private Function MineralesParaLingote(ByVal Lingote As iMinerales) As Integer
@@ -870,10 +893,10 @@ Public Sub DoLingotes(ByVal UserIndex As Integer)
     Dim OtroUserIndex As Integer
     
     With UserList(UserIndex)
-        If .flags.Comerciando Then
-            OtroUserIndex = .ComUsu.DestUsu
+        If isTradingWithUser(UserIndex) Then
+            OtroUserIndex = getTradingUser(UserIndex)
                 
-            If OtroUserIndex > 0 And OtroUserIndex <= MaxUsers Then
+            If (OtroUserIndex > 0) And (OtroUserIndex <= MaxUsers) Then
                 Call WriteConsoleMsg(UserIndex, "¡¡Comercio cancelado, no puedes comerciar mientras trabajas!!", FontTypeNames.FONTTYPE_TALK)
                 Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                 
@@ -887,33 +910,32 @@ Public Sub DoLingotes(ByVal UserIndex As Integer)
         Slot = .flags.TargetObjInvSlot
         obji = .Invent.Object(Slot).ObjIndex
         
-        While CantidadItems > 0 And Not TieneMinerales
-            If .Invent.Object(Slot).Amount >= MineralesParaLingote(obji) * CantidadItems Then
+        Dim NumLingotes As Integer
+        NumLingotes = MineralesParaLingote(obji)
+        While (CantidadItems > 0) And (Not TieneMinerales)
+            If .Invent.Object(Slot).Amount >= (NumLingotes * CantidadItems) Then
                 TieneMinerales = True
             Else
                 CantidadItems = CantidadItems - 1
             End If
         Wend
         
-        If Not TieneMinerales Or ObjData(obji).OBJType <> eOBJType.otMinerales Then
+        If (Not TieneMinerales) Or (ObjData(obji).OBJType <> eOBJType.otMinerales) Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficientes minerales para hacer un lingote.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
         
-        .Invent.Object(Slot).Amount = .Invent.Object(Slot).Amount - MineralesParaLingote(obji) * CantidadItems
-        If .Invent.Object(Slot).Amount < 1 Then
-            .Invent.Object(Slot).Amount = 0
-            .Invent.Object(Slot).ObjIndex = 0
-        End If
+        Call QuitarUserInvItem(UserIndex, Slot, MineralesParaLingote(obji) * CantidadItems)
         
         Dim MiObj As Obj
+        
         MiObj.Amount = CantidadItems
         MiObj.ObjIndex = ObjData(.flags.TargetObjInvIndex).LingoteIndex
+        
         If Not MeterItemEnInventario(UserIndex, MiObj) Then
             Call TirarItemAlPiso(.Pos, MiObj)
         End If
         
-        Call UpdateUserInv(False, UserIndex, Slot)
         Call WriteConsoleMsg(UserIndex, "¡Has obtenido " & CantidadItems & " lingote" & _
                             IIf(CantidadItems = 1, "", "s") & "!", FontTypeNames.FONTTYPE_INFO)
     
@@ -928,19 +950,18 @@ Public Sub DoFundir(ByVal UserIndex As Integer)
 '03/06/2010 - Pato: Si es el último ítem a fundir y está equipado lo desequipamos.
 '11/03/2010 - ZaMa: Reemplazo división por producto para uan mejor performanse.
 '***************************************************
-    Dim i As Integer
-    Dim num As Integer
-    Dim Slot As Byte
-    Dim Lingotes(2) As Integer
-    Dim OtroUserIndex As Integer
-    
-    Dim ItemIndex As Integer
-    
+Dim i As Integer
+Dim num As Integer
+Dim Slot As Byte
+Dim Lingotes(2) As Integer
+Dim OtroUserIndex As Integer
+Dim ItemIndex As Integer
+ 
     With UserList(UserIndex)
-        If .flags.Comerciando Then
-            OtroUserIndex = .ComUsu.DestUsu
+        If isTradingWithUser(UserIndex) Then
+            OtroUserIndex = getTradingUser(UserIndex)
                 
-            If OtroUserIndex > 0 And OtroUserIndex <= MaxUsers Then
+            If (OtroUserIndex > 0) And (OtroUserIndex <= MaxUsers) Then
                 Call WriteConsoleMsg(UserIndex, "¡¡Comercio cancelado, no puedes comerciar mientras trabajas!!", FontTypeNames.FONTTYPE_TALK)
                 Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                 
@@ -951,23 +972,16 @@ Public Sub DoFundir(ByVal UserIndex As Integer)
         
         Slot = .flags.TargetObjInvSlot
         
-        With .Invent.Object(Slot)
-            ItemIndex = .ObjIndex
-            .Amount = .Amount - 1
-            
-            If .Amount < 1 Then
-                If .Equipped = 1 Then Call Desequipar(UserIndex, Slot, True)
-                
-                .Amount = 0
-                .ObjIndex = 0
-            End If
-        End With
+        If Slot > 1 And Slot < .CurrentInventorySlots Then _
+            ItemIndex = .Invent.Object(Slot).ObjIndex
         
-        num = RandomNumber(10, 25)
+        Call QuitarUserInvItem(UserIndex, Slot, 1)
         
-        Lingotes(0) = (ObjData(.flags.TargetObjInvIndex).LingH * num) * 0.01
-        Lingotes(1) = (ObjData(.flags.TargetObjInvIndex).LingP * num) * 0.01
-        Lingotes(2) = (ObjData(.flags.TargetObjInvIndex).LingO * num) * 0.01
+        num = RandomNumber(10, 30)
+        
+        Lingotes(0) = Int((ObjData(.flags.TargetObjInvIndex).LingH * num) * 0.01)
+        Lingotes(1) = Int((ObjData(.flags.TargetObjInvIndex).LingP * num) * 0.01)
+        Lingotes(2) = Int((ObjData(.flags.TargetObjInvIndex).LingO * num) * 0.01)
     
         Dim MiObj(2) As Obj
         
@@ -982,13 +996,13 @@ Public Sub DoFundir(ByVal UserIndex As Integer)
             End If
         Next i
         
-        Call UpdateUserInv(False, UserIndex, Slot)
         Call WriteConsoleMsg(UserIndex, "¡Has obtenido el " & num & "% de los lingotes utilizados para la construcción del objeto!", FontTypeNames.FONTTYPE_INFO)
-    
-        If ObjData(ItemIndex).Log = 1 Then _
-            Call LogDesarrollo(.Name & " ha fundido el ítem " & ObjData(ItemIndex).Name)
-
-    
+        
+        If ItemIndex > 0 Then
+            If ObjData(ItemIndex).Log = 1 Then _
+                Call LogDesarrollo(.Name & " ha fundido el ítem " & ObjData(ItemIndex).Name)
+        End If
+        
         .Counters.Trabajando = .Counters.Trabajando + 1
     End With
 
@@ -1007,10 +1021,10 @@ Dim OtroUserIndex As Integer
 ItemUpgrade = ObjData(ItemIndex).Upgrade
 
 With UserList(UserIndex)
-    If .flags.Comerciando Then
-        OtroUserIndex = .ComUsu.DestUsu
+    If isTradingWithUser(UserIndex) Then
+        OtroUserIndex = getTradingUser(UserIndex)
             
-        If OtroUserIndex > 0 And OtroUserIndex <= MaxUsers Then
+        If (OtroUserIndex > 0) And (OtroUserIndex <= MaxUsers) Then
             Call WriteConsoleMsg(UserIndex, "¡¡Comercio cancelado, no puedes comerciar mientras trabajas!!", FontTypeNames.FONTTYPE_TALK)
             Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
             
@@ -1279,13 +1293,30 @@ On Error GoTo ErrHandler
             End If
             
             If puntosRequeridos <= puntosDomar And RandomNumber(1, 5) = 1 Then
+                
                 Dim index As Integer
+                
+                'El user que lo domo tiene otras mascotas?
+                If .NroMascotas > 0 Then
+                    For index = 1 To MAXMASCOTAS
+                        If .MascotasIndex(index) > 0 Then
+                            ' Si estaba atacando a la nueva mascota, deja de atacar
+                            If Npclist(.MascotasIndex(index)).TargetNPC = NpcIndex Then
+                                Call FollowAmo(.MascotasIndex(index))
+                            End If
+                        End If
+                    Next index
+                End If
+                
+                If .flags.AtacadoPorNpc = NpcIndex Then .flags.AtacadoPorNpc = 0
                 .NroMascotas = .NroMascotas + 1
+                
                 index = FreeMascotaIndex(UserIndex)
                 .MascotasIndex(index) = NpcIndex
                 .MascotasType(index) = Npclist(NpcIndex).Numero
                 
                 Npclist(NpcIndex).MaestroUser = UserIndex
+                Npclist(NpcIndex).MenuIndex = eMenues.ieMascota
                 
                 Call FollowAmo(NpcIndex)
                 Call ReSpawnNpc(Npclist(NpcIndex))
@@ -1325,7 +1356,7 @@ On Error GoTo ErrHandler
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error en DoDomar. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en DoDomar. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
 
@@ -1367,16 +1398,8 @@ Sub DoAdminInvisible(ByVal UserIndex As Integer)
     With UserList(UserIndex)
         If .flags.AdminInvisible = 0 Then
             ' Sacamos el mimetizmo
-            If .flags.Mimetizado = 1 Then
-                .Char.body = .CharMimetizado.body
-                .Char.Head = .CharMimetizado.Head
-                .Char.CascoAnim = .CharMimetizado.CascoAnim
-                .Char.ShieldAnim = .CharMimetizado.ShieldAnim
-                .Char.WeaponAnim = .CharMimetizado.WeaponAnim
-                .Counters.Mimetismo = 0
-                .flags.Mimetizado = 0
-                ' Se fue el efecto del mimetismo, puede ser atacado por npcs
-                .flags.Ignorado = False
+            If .flags.Mimetizado <> 0 Then
+                Call EndMimic(UserIndex, False, False)
             End If
             
             .flags.AdminInvisible = 1
@@ -1401,7 +1424,7 @@ Sub DoAdminInvisible(ByVal UserIndex As Integer)
             
             ' Solo el admin sabe que se hace visible
             Call EnviarDatosASlot(UserIndex, PrepareMessageCharacterChange(.Char.body, .Char.Head, .Char.heading, _
-            .Char.CharIndex, .Char.WeaponAnim, .Char.ShieldAnim, .Char.FX, .Char.loops, .Char.CascoAnim))
+            .Char.CharIndex, .Char.WeaponAnim, .Char.ShieldAnim, .Char.FX, .Char.Loops, .Char.CascoAnim))
             Call EnviarDatosASlot(UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
              
             'Le mandamos el mensaje para crear el personaje a los clientes que estén cerca
@@ -1537,13 +1560,13 @@ With UserList(UserIndex)
             Call TirarItemAlPiso(.Pos, MiObj)
         End If
         
-        Call WriteConsoleMsg(UserIndex, "¡Has pescado un lindo pez!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "¡Has pescado un lindo pez!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
         
         Call SubirSkill(UserIndex, eSkill.Pesca, True)
     Else
         '[CDT 17-02-2004]
         If Not .flags.UltimoMensaje = 6 Then
-          Call WriteConsoleMsg(UserIndex, "¡No has pescado nada!", FontTypeNames.FONTTYPE_INFO)
+          Call WriteConsoleMsg(UserIndex, "¡No has pescado nada!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
           .flags.UltimoMensaje = 6
         End If
         '[/CDT]
@@ -1563,7 +1586,7 @@ End With
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en DoPescar. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en DoPescar. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
 Public Sub DoPescarRed(ByVal UserIndex As Integer)
@@ -1750,10 +1773,10 @@ On Error GoTo ErrHandler
             res = RandomNumber(1, Suerte)
                 
             If res < 3 Then 'Exito robo
-                If UserList(VictimaIndex).flags.Comerciando Then
-                    OtroUserIndex = UserList(VictimaIndex).ComUsu.DestUsu
-                        
-                    If OtroUserIndex > 0 And OtroUserIndex <= MaxUsers Then
+                If isTradingWithUser(VictimaIndex) Then
+                    OtroUserIndex = getTradingUser(VictimaIndex)
+                    
+                    If (OtroUserIndex > 0) And (OtroUserIndex <= MaxUsers) Then
                         Call WriteConsoleMsg(VictimaIndex, "¡¡Comercio cancelado, te están robando!!", FontTypeNames.FONTTYPE_TALK)
                         Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                         
@@ -1826,7 +1849,7 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en DoRobar. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en DoRobar. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
 
@@ -1917,13 +1940,7 @@ With UserList(VictimaIndex)
         MiObj.Amount = num
         MiObj.ObjIndex = .Invent.Object(i).ObjIndex
         
-        .Invent.Object(i).Amount = ObjAmount - num
-                    
-        If .Invent.Object(i).Amount <= 0 Then
-              Call QuitarUserInvItem(VictimaIndex, CByte(i), 1)
-        End If
-                
-        Call UpdateUserInv(False, VictimaIndex, CByte(i))
+        Call QuitarUserInvItem(VictimaIndex, i, num)
                     
         If Not MeterItemEnInventario(LadrOnIndex, MiObj) Then
             Call TirarItemAlPiso(UserList(LadrOnIndex).Pos, MiObj)
@@ -1951,53 +1968,53 @@ Public Sub DoApuñalar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Intege
 'Simplifique la cuenta que hacia para sacar la suerte
 'y arregle la cuenta que hacia para sacar el daño
 '***************************************************
-Dim Suerte As Integer
-Dim Skill As Integer
-
-Skill = UserList(UserIndex).Stats.UserSkills(eSkill.Apuñalar)
-
-Select Case UserList(UserIndex).clase
-    Case eClass.Assasin
-        Suerte = Int(((0.00003 * Skill - 0.002) * Skill + 0.098) * Skill + 4.25)
+    Dim Suerte As Integer
+    Dim Skill As Integer
     
-    Case eClass.Cleric, eClass.Paladin, eClass.Pirat
-        Suerte = Int(((0.000003 * Skill + 0.0006) * Skill + 0.0107) * Skill + 4.93)
+    Skill = UserList(UserIndex).Stats.UserSkills(eSkill.Apuñalar)
     
-    Case eClass.Bard
-        Suerte = Int(((0.000002 * Skill + 0.0002) * Skill + 0.032) * Skill + 4.81)
+    Select Case UserList(UserIndex).clase
+        Case eClass.Assasin
+            Suerte = Int(((0.00003 * Skill - 0.002) * Skill + 0.098) * Skill + 4.25)
+        
+        Case eClass.Cleric, eClass.Paladin, eClass.Pirat
+            Suerte = Int(((0.000003 * Skill + 0.0006) * Skill + 0.0107) * Skill + 4.93)
+        
+        Case eClass.Bard
+            Suerte = Int(((0.000002 * Skill + 0.0002) * Skill + 0.032) * Skill + 4.81)
+        
+        Case Else
+            Suerte = Int(0.0361 * Skill + 4.39)
+    End Select
     
-    Case Else
-        Suerte = Int(0.0361 * Skill + 4.39)
-End Select
-
-
-If RandomNumber(0, 100) < Suerte Then
-    If VictimUserIndex <> 0 Then
-        If UserList(UserIndex).clase = eClass.Assasin Then
-            daño = Round(daño * 1.4, 0)
+    
+    If RandomNumber(0, 100) < Suerte Then
+        If VictimUserIndex <> 0 Then
+            If UserList(UserIndex).clase = eClass.Assasin Then
+                daño = Round(daño * 1.4, 0)
+            Else
+                daño = Round(daño * 1.5, 0)
+            End If
+            
+            With UserList(VictimUserIndex)
+                .Stats.MinHp = .Stats.MinHp - daño
+                Call WriteConsoleMsg(UserIndex, "Has apuñalado a " & .Name & " por " & daño, FontTypeNames.FONTTYPE_FIGHT)
+                Call WriteConsoleMsg(VictimUserIndex, "Te ha apuñalado " & UserList(UserIndex).Name & " por " & daño, FontTypeNames.FONTTYPE_FIGHT)
+            End With
+            
+            Call FlushBuffer(VictimUserIndex)
         Else
-            daño = Round(daño * 1.5, 0)
+            Npclist(VictimNpcIndex).Stats.MinHp = Npclist(VictimNpcIndex).Stats.MinHp - Int(daño * 2)
+            Call WriteConsoleMsg(UserIndex, "Has apuñalado la criatura por " & Int(daño * 2), FontTypeNames.FONTTYPE_FIGHT)
+            '[Alejo]
+            Call CalcularDarExp(UserIndex, VictimNpcIndex, daño * 2)
         End If
         
-        With UserList(VictimUserIndex)
-            .Stats.MinHp = .Stats.MinHp - daño
-            Call WriteConsoleMsg(UserIndex, "Has apuñalado a " & .Name & " por " & daño, FontTypeNames.FONTTYPE_FIGHT)
-            Call WriteConsoleMsg(VictimUserIndex, "Te ha apuñalado " & UserList(UserIndex).Name & " por " & daño, FontTypeNames.FONTTYPE_FIGHT)
-        End With
-        
-        Call FlushBuffer(VictimUserIndex)
+        Call SubirSkill(UserIndex, eSkill.Apuñalar, True)
     Else
-        Npclist(VictimNpcIndex).Stats.MinHp = Npclist(VictimNpcIndex).Stats.MinHp - Int(daño * 2)
-        Call WriteConsoleMsg(UserIndex, "Has apuñalado la criatura por " & Int(daño * 2), FontTypeNames.FONTTYPE_FIGHT)
-        '[Alejo]
-        Call CalcularDarExp(UserIndex, VictimNpcIndex, daño * 2)
+        Call WriteConsoleMsg(UserIndex, "¡No has logrado apuñalar a tu enemigo!", FontTypeNames.FONTTYPE_FIGHT)
+        Call SubirSkill(UserIndex, eSkill.Apuñalar, False)
     End If
-    
-    Call SubirSkill(UserIndex, eSkill.Apuñalar, True)
-Else
-    Call WriteConsoleMsg(UserIndex, "¡No has logrado apuñalar a tu enemigo!", FontTypeNames.FONTTYPE_FIGHT)
-    Call SubirSkill(UserIndex, eSkill.Apuñalar, False)
-End If
 
 End Sub
 
@@ -2093,7 +2110,7 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-    Call LogError("Error en QuitarSta. Error " & Err.Number & " : " & Err.description)
+    Call LogError("Error en QuitarSta. Error " & Err.Number & " : " & Err.Description)
     
 End Sub
 
@@ -2144,13 +2161,13 @@ With UserList(UserIndex)
             Call TirarItemAlPiso(.Pos, MiObj)
         End If
         
-        Call WriteConsoleMsg(UserIndex, "¡Has conseguido algo de leña!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "¡Has conseguido algo de leña!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
         
         Call SubirSkill(UserIndex, eSkill.Talar, True)
     Else
         '[CDT 17-02-2004]
         If Not .flags.UltimoMensaje = 8 Then
-            Call WriteConsoleMsg(UserIndex, "¡No has obtenido leña!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¡No has obtenido leña!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             .flags.UltimoMensaje = 8
         End If
         '[/CDT]
@@ -2220,13 +2237,13 @@ With UserList(UserIndex)
         If Not MeterItemEnInventario(UserIndex, MiObj) Then _
             Call TirarItemAlPiso(.Pos, MiObj)
         
-        Call WriteConsoleMsg(UserIndex, "¡Has extraido algunos minerales!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "¡Has extraido algunos minerales!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
         
         Call SubirSkill(UserIndex, eSkill.Mineria, True)
     Else
         '[CDT 17-02-2004]
         If Not .flags.UltimoMensaje = 9 Then
-            Call WriteConsoleMsg(UserIndex, "¡No has conseguido nada!", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "¡No has conseguido nada!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
             .flags.UltimoMensaje = 9
         End If
         '[/CDT]
@@ -2285,7 +2302,7 @@ Public Sub DoMeditar(ByVal UserIndex As Integer)
             Call WriteMeditateToggle(UserIndex)
             .flags.Meditando = False
             .Char.FX = 0
-            .Char.loops = 0
+            .Char.Loops = 0
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0))
             Exit Sub
         End If
@@ -2443,6 +2460,74 @@ Public Sub DoDesequipar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer
 
 End Sub
 
+Public Sub DoDesequiparLadron(ByVal UserIndex As Integer, ByVal VictimIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modif: 05/09/2012
+'Unequips either armour or shield from target user.
+'***************************************************
+
+    Dim Probabilidad As Integer
+    Dim Resultado As Integer
+    Dim WrestlingSkill As Byte
+    
+    With UserList(UserIndex)
+        ' Si no tiene guantes de hurto no desequipa.
+        If .Invent.AnilloEqpObjIndex <> GUANTE_HURTO Then Exit Sub
+        
+        ' Si no esta solo con manos, no desequipa tampoco.
+        If .Invent.WeaponEqpObjIndex > 0 Then Exit Sub
+        
+        WrestlingSkill = .Stats.UserSkills(eSkill.Wrestling)
+        
+        Probabilidad = WrestlingSkill * 0.2 + .Stats.ELV * 0.66
+   End With
+   
+   With UserList(VictimIndex)
+   
+        Resultado = RandomNumber(1, 100)
+            
+        ' Desequica armadura?
+        If Resultado <= Probabilidad Then
+            
+            If .Invent.ArmourEqpObjIndex > 0 Then
+                ' Se lo desequipo
+                Call Desequipar(VictimIndex, .Invent.ArmourEqpSlot, True)
+                
+                Call WriteConsoleMsg(UserIndex, "Has logrado desequipar la armadura de tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
+                
+                If .Stats.ELV < 20 Then
+                    Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desequipado la armadura!", FontTypeNames.FONTTYPE_FIGHT)
+                End If
+                
+                Call FlushBuffer(VictimIndex)
+            End If
+        Else
+            ' Desequipa escudo?
+            Probabilidad = Int(Probabilidad * 0.3)
+            Resultado = RandomNumber(1, 100)
+            
+            If Resultado <= Probabilidad Then
+            
+                If .Invent.EscudoEqpObjIndex > 0 Then
+                    ' Se lo desequipo
+                    Call Desequipar(VictimIndex, .Invent.EscudoEqpSlot, True)
+                    
+                    Call WriteConsoleMsg(UserIndex, "Has logrado desequipar el escudo de tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
+                    
+                    If .Stats.ELV < 20 Then
+                        Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desequipado el escudo!", FontTypeNames.FONTTYPE_FIGHT)
+                    End If
+                    
+                    Call FlushBuffer(VictimIndex)
+                End If
+            End If
+        End If
+    End With
+
+
+End Sub
+
 Public Sub DoHurtar(ByVal UserIndex As Integer, ByVal VictimaIndex As Integer)
 '***************************************************
 'Author: Pablo (ToxicWaste)
@@ -2465,10 +2550,10 @@ res = RandomNumber(1, 100)
 If (res < 20) Then
     If TieneObjetosRobables(VictimaIndex) Then
     
-        If UserList(VictimaIndex).flags.Comerciando Then
-            OtroUserIndex = UserList(VictimaIndex).ComUsu.DestUsu
+        If isTradingWithUser(VictimaIndex) Then
+            OtroUserIndex = getTradingUser(VictimaIndex)
                 
-            If OtroUserIndex > 0 And OtroUserIndex <= MaxUsers Then
+            If (OtroUserIndex > 0) And (OtroUserIndex <= MaxUsers) Then
                 Call WriteConsoleMsg(VictimaIndex, "¡¡Comercio cancelado, te están robando!!", FontTypeNames.FONTTYPE_TALK)
                 Call WriteConsoleMsg(OtroUserIndex, "¡¡Comercio cancelado por el otro usuario!!", FontTypeNames.FONTTYPE_TALK)
                 
@@ -2493,8 +2578,6 @@ Public Sub DoHandInmo(ByVal UserIndex As Integer, ByVal VictimaIndex As Integer)
 'Implements the special Skill of the Thief
 '***************************************************
     If UserList(VictimaIndex).flags.Paralizado = 1 Then Exit Sub
-    If UserList(UserIndex).clase <> eClass.Thief Then Exit Sub
-        
     
     If UserList(UserIndex).Invent.AnilloEqpObjIndex <> GUANTE_HURTO Then Exit Sub
         
@@ -2512,6 +2595,32 @@ Public Sub DoHandInmo(ByVal UserIndex As Integer, ByVal VictimaIndex As Integer)
         Call WriteConsoleMsg(VictimaIndex, "¡El golpe te ha dejado inmóvil!", FontTypeNames.FONTTYPE_INFO)
     End If
 
+End Sub
+
+Public Sub DoHandInmoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modif: 05/09/2012
+'Implements the special Skill of the Thief
+'***************************************************
+    
+    With Npclist(NpcIndex)
+        If .flags.Paralizado = 1 Then Exit Sub
+        If .flags.Inmovilizado = 1 Then Exit Sub
+        
+        If UserList(UserIndex).Invent.AnilloEqpObjIndex <> GUANTE_HURTO Then Exit Sub
+            
+        Dim res As Integer
+        res = RandomNumber(0, 100)
+        If res < (UserList(UserIndex).Stats.UserSkills(eSkill.Wrestling) / 4) Then
+        
+            .flags.Inmovilizado = 1
+            .flags.Paralizado = 0
+            .Contadores.Paralisis = IntervaloParalizado
+            
+            Call WriteConsoleMsg(UserIndex, "Tu golpe ha dejado inmóvil a la criatura", FontTypeNames.FONTTYPE_INFO)
+        End If
+    End With
 End Sub
 
 Public Sub Desarmar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer)
@@ -2602,3 +2711,249 @@ Public Sub ImitateNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
     
 End Sub
 
+Public Sub PerformMenuAction(ByVal UserIndex As Integer, ByVal iAction As Integer, ByVal Slot As Byte)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 23/03/2012
+'Performs menu action.
+'***************************************************
+On Error GoTo ErrHandler
+
+    With UserList(UserIndex)
+        
+        ' Dead is invalid
+        If (.flags.Muerto = 1) Then Exit Sub
+    
+        If Slot > 0 And Slot <= .CurrentInventorySlots Then
+            .flags.TargetObjInvSlot = Slot
+            .flags.TargetObjInvIndex = .Invent.Object(Slot).ObjIndex
+        End If
+
+        Select Case iAction
+            
+            Case eMenuAction.ieBlacksmith
+                If CanBlacksmith(UserIndex) Then
+                    Call EnivarArmasConstruibles(UserIndex)
+                    Call EnivarArmadurasConstruibles(UserIndex)
+                    Call WriteShowBlacksmithForm(UserIndex)
+                End If
+                
+            Case eMenuAction.ieMakeLingot
+                If CanMelt(UserIndex, True) Then
+                    Call FundirMineral(UserIndex)
+                End If
+                
+            Case eMenuAction.ieMeltDown
+                If CanMelt(UserIndex, False) Then
+                    If ObjData(.Invent.Object(.flags.TargetObjInvSlot).ObjIndex).SkHerreria > 0 Then
+                        Call FundirArmas(UserIndex)
+                    End If
+                End If
+                
+            Case eMenuAction.ieTameNpc
+                
+                Dim NpcIndex As Integer
+                NpcIndex = .flags.TargetNPC
+                If NpcIndex > 0 Then
+                    If CanTameNpc(UserIndex, NpcIndex) Then
+                        Call DoDomar(UserIndex, NpcIndex)
+                    End If
+                End If
+                
+            Case eMenuAction.ieMakeFireWood
+                
+                If CanMakeFireWood(UserIndex, Slot) Then
+                    Call TratarDeHacerFogata(.flags.TargetObjMap, _
+                            .flags.TargetObjX, .flags.TargetObjY, UserIndex)
+                End If
+                
+            Case eMenuAction.ieLightFire
+                If .flags.TargetObj = FOGATA_APAG Then
+                    Call AccionParaRamita(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY, UserIndex)
+                End If
+        End Select
+    End With
+    
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error en PerformMenuAction. Userindex: " & UserIndex & " Action: " & iAction & " Slot: " & Slot)
+End Sub
+
+Public Function CanTameNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 23/03/2012
+'Checks if user can tame npc.
+'***************************************************
+
+    With Npclist(NpcIndex)
+        If .flags.Domable = 0 Then
+            Call WriteConsoleMsg(UserIndex, "No puedes domar a esa criatura.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+    
+        If Abs(UserList(UserIndex).Pos.X - .Pos.X) + Abs(UserList(UserIndex).Pos.Y - .Pos.Y) > 2 Then
+            Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+        
+        If LenB(.flags.AttackedBy) <> 0 Then
+            Call WriteConsoleMsg(UserIndex, "No puedes domar una criatura que está luchando con un jugador.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+    End With
+    
+    CanTameNpc = True
+    
+End Function
+
+Public Function CanMelt(ByVal UserIndex As Integer, ByVal ValidarMinerales As Boolean) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 23/03/2012
+'Checks if user can melt weapon or mineral.
+'***************************************************
+
+    'Check interval
+    If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Function
+    
+    Dim ObjIndex As Integer
+    
+    'Check there is a proper item there
+    With UserList(UserIndex)
+        
+        ObjIndex = .flags.TargetObj
+    
+        If ObjIndex = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Ahí no hay ninguna fragua.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+        
+        If ObjData(ObjIndex).OBJType <> eOBJType.otFragua Then
+            Call WriteConsoleMsg(UserIndex, "Ahí no hay ninguna fragua.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+            
+        Dim TargetObjInvSlot As Integer
+        TargetObjInvSlot = .flags.TargetObjInvSlot
+    
+        'Validate other items
+        If TargetObjInvSlot < 1 Or TargetObjInvSlot > .CurrentInventorySlots Then
+            Exit Function
+        End If
+        
+        Dim ObjSlotIndex As Integer
+        ObjSlotIndex = .Invent.Object(TargetObjInvSlot).ObjIndex
+        
+        If ObjSlotIndex = 0 Then
+            Exit Function
+        End If
+        
+        ''chequeamos que no se zarpe duplicando oro
+        If ValidarMinerales Then
+            If (ObjData(ObjSlotIndex).OBJType = eOBJType.otMinerales) Then
+                If .Invent.Object(TargetObjInvSlot).ObjIndex <> .flags.TargetObjInvIndex Then
+                    If .Invent.Object(TargetObjInvSlot).ObjIndex = 0 Or .Invent.Object(TargetObjInvSlot).Amount = 0 Then
+                        Call WriteConsoleMsg(UserIndex, "No tienes más minerales.", FontTypeNames.FONTTYPE_INFO)
+                        Exit Function
+                    End If
+                    
+                    ''FUISTE
+                    Call WriteErrorMsg(UserIndex, "Has sido expulsado por el sistema anti cheats.")
+                    Call FlushBuffer(UserIndex)
+                    Call CloseSocket(UserIndex)
+                    Exit Function
+                End If
+            Else
+                Call WriteConsoleMsg(UserIndex, "Debes seleccionar algún mineral para hacer lingotes.", FontTypeNames.FONTTYPE_INFO)
+                Exit Function
+            End If
+        End If
+    End With
+    
+    CanMelt = True
+    
+End Function
+
+Public Function CanBlacksmith(ByRef UserIndex As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 23/03/2012
+'Checks if user can blackmith.
+'***************************************************
+
+    Dim Slot As Integer
+
+    With UserList(UserIndex)
+        
+        Slot = .flags.TargetObjInvSlot
+        
+        If Slot < 1 Or Slot > .CurrentInventorySlots Then Exit Function
+    
+        If .flags.TargetObj = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Ahí no hay ningún yunque.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+        
+        If ObjData(.flags.TargetObj).OBJType <> eOBJType.otYunque Then
+            Call WriteConsoleMsg(UserIndex, "Ahí no hay ningún yunque.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+        
+        ' Using hammer?
+        If (.Invent.Object(Slot).ObjIndex <> MARTILLO_HERRERO And .Invent.Object(Slot).ObjIndex <> MARTILLO_HERRERO_NEWBIE) Then
+            Call WriteConsoleMsg(UserIndex, "Debes seleccionar el martillo de herrero para usar el yunque.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+        
+        ' Equiped?
+        If (.Invent.Object(Slot).Equipped = 0) Then
+            Call WriteConsoleMsg(UserIndex, "Antes de usar la herramienta deberías equipartela.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+
+    End With
+    
+    CanBlacksmith = True
+    
+End Function
+
+Public Function CanMakeFireWood(ByVal UserIndex As Integer, ByVal Slot As Integer) As Boolean
+'***************************************************
+'Author: ZaMa
+'Last Modification: 23/03/2012
+'Checks if user can make FireWood.
+'***************************************************
+
+    With UserList(UserIndex)
+    
+        If (.flags.Meditando) Then
+            Exit Function    'The error message should have been provided by the client.
+        End If
+
+        ' Target is wood?
+        If (.flags.TargetObj <> Leña) Then
+            Exit Function
+        End If
+        
+        ' Using dagger?
+        If (.Invent.Object(Slot).ObjIndex <> DAGA) Then
+            Call WriteConsoleMsg(UserIndex, "Debes seleccionar una daga común no newbie para hacer ramitas.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+        
+        ' Valid interval?
+        If Not IntervaloPermiteUsar(UserIndex) Then
+            Exit Function
+        End If
+        
+        ' Equiped?
+        If (.Invent.Object(Slot).Equipped = 0) Then
+            Call WriteConsoleMsg(UserIndex, "Antes de usar la herramienta deberías equipartela.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+    End With
+    
+    CanMakeFireWood = True
+End Function

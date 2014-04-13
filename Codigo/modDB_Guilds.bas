@@ -1,0 +1,462 @@
+Attribute VB_Name = "modDB_Guilds"
+'This program is free software; you can redistribute it and/or modify
+'it under the terms of the Affero General Public License;
+'either version 1 of the License, or any later version.
+'
+'This program is distributed in the hope that it will be useful,
+'but WITHOUT ANY WARRANTY; without even the implied warranty of
+'MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+'Affero General Public License for more details.
+'
+'You should have received a copy of the Affero General Public License
+'along with this program; if not, you can find it at http://www.affero.org/oagpl.html
+'
+'Argentum Online is based on Baronsoft's VB6 Online RPG
+'You can contact the original creator of ORE at aaron@baronsoft.com
+'for more information about ORE please visit http://www.baronsoft.com/
+
+Option Explicit
+
+Public Sub SaveGuildInfoDB(ByRef GuildIndex As Long, _
+    ByVal FounderID As Long, _
+    ByRef sDescription As String, _
+    ByRef sGuildName As String, _
+    ByRef sURL As String, _
+    ByVal alignment As ALINEACION_GUILD, _
+    ByRef sNews As String, _
+    ByRef GuildSpecialName As String, _
+    ByVal GuildPoints As Long, _
+    ByVal level As Byte, _
+    ByVal AprovalPoints As Long)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 29/09/2012
+'Last Modification: -
+'Saves guild info into DB
+'***************************************************
+            
+    Dim Sql As String
+    Sql = _
+        "INSERT INTO GUILD_INFO VALUES ('" & _
+            "0','" & _
+            Left$(sGuildName, 30) & "','" & _
+            Replace$(Left$(GuildSpecialName, 30), "'", "\'") & "','" & _
+            CStr(FounderID) & "','" & _
+            CStr(FounderID) & "','" & _
+            Left$(sDescription, 100) & "','" & _
+            "0','" & _
+            CStr(alignment) & "','" & _
+            Left$(sNews, 100) & "','" & _
+            Format$(Date, "yyyy-mm-dd") & "','" & _
+            Left$(sURL, 30) & "','" & _
+            "0', '" & _
+            Format$(Date, "yyyy-mm-dd") & "','" & _
+            CStr(GuildPoints) & "','" & _
+            CStr(level) & "','" & _
+            CStr(AprovalPoints) & "' " & _
+        ")"
+    
+    Call ExecuteSql(Sql)
+End Sub
+
+Public Sub UpdateGuildInfoFieldDB(ByVal GuildIndex As Integer, ByRef sField As String, ByRef sNewValue As String)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 29/09/2012
+'Last Modification: -
+'Updates guild info field from DB
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "UPDATE GUILD_INFO SET " & _
+            sField & " = '" & sNewValue & "' " & _
+        "WHERE ID_GUILD = '" & CStr(GuildIndex) & "' "
+    
+    Call ExecuteSql(Sql)
+    
+End Sub
+
+Public Sub SaveGuildCodexDB(ByVal GuildID As Long, ByVal CodexIndex As Integer, _
+    ByRef sCodex As String, ByVal NewGuild As Boolean)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 29/09/2012
+'Last Modification: -
+'Saves guild codex into DB
+'***************************************************
+
+                
+    Dim Sql As String
+    
+    If NewGuild Then
+        Sql = _
+            "INSERT INTO GUILD_CODEX VALUES ('" & _
+                CStr(GuildID) & "','" & _
+                CStr(CodexIndex) & "','" & _
+                Left$(sCodex, 30) & "' " & _
+            ")"
+    Else
+        Sql = _
+            "UPDATE GUILD_CODEX SET " & _
+                "CODEX ='" & Left$(sCodex, 30) & "' " & _
+            "WHERE ID_GUILD = '" & CStr(GuildID) & "' " & _
+                "AND CODEX_INDEX = '" & CStr(CodexIndex) & "' "
+    End If
+    
+    Call ExecuteSql(Sql)
+    
+End Sub
+
+Public Sub SaveGuildMemberDB(ByRef MemberID As Long, ByVal GuildID As Long, ByVal UserID As Long)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 09/10/2012
+'Last Modification: -
+'Saves guild member into DB
+'***************************************************
+                
+    Dim Sql As String
+    Sql = _
+        "INSERT INTO GUILD_MEMBER VALUES ('" & _
+            "0','" & _
+            CStr(GuildID) & "','" & _
+            CStr(UserID) & "' " & _
+        ")"
+    
+    Call ExecuteSql(Sql)
+    
+    ' Get Member ID
+    Sql = _
+        "SELECT " & _
+            "MAX(ID_MEMBER) " & _
+        "FROM " & _
+            "GUILD_MEMBER "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    MemberID = CLng(Rs.Fields(0))
+    
+End Sub
+
+Public Sub SaveGuildRequestDB(ByVal GuildID As Long, ByVal UserID As Long, ByRef RequestDetail As String)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 09/10/2012
+'Last Modification: -
+'Saves guild request into DB
+'***************************************************
+
+                
+    Dim Sql As String
+    
+    Sql = _
+        "INSERT INTO GUILD_REQUEST VALUES ('" & _
+            "0','" & _
+            CStr(GuildID) & "','" & _
+            CStr(UserID) & "','" & _
+            Left$(RequestDetail, 100) & "' " & _
+        ")"
+    
+    Call ExecuteSql(Sql)
+    
+End Sub
+
+Public Sub SaveGuildRelationDB(ByVal GuildID As Long, ByVal OtherGuildID As Long, _
+    ByVal iRelation As Integer, ByVal NewGuild As Boolean)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 09/10/2012
+'Last Modification: -
+'Saves guild relation into DB
+'***************************************************
+
+                
+    Dim Sql As String
+    
+    If NewGuild Then
+        Sql = _
+            "INSERT INTO GUILD_RELATION VALUES ('" & _
+                CStr(GuildID) & "','" & _
+                CStr(OtherGuildID) & "','" & _
+                CStr(iRelation) & "' " & _
+            ")"
+    Else
+        Sql = _
+            "UPDATE GUILD_RELATION SET " & _
+                "RELATION ='" & CStr(iRelation) & "' " & _
+            "WHERE ID_GUILD = '" & CStr(GuildID) & "' " & _
+                "AND ID_GUILD_RELATION = '" & CStr(OtherGuildID) & "' "
+    End If
+    
+    Call ExecuteSql(Sql)
+    
+End Sub
+
+Public Sub SaveGuildProposalDB(ByVal GuildID As Long, ByVal ProposalGuildID As Long, _
+    ByRef ProposalDetail As String, ByVal iRelation As Integer)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 09/10/2012
+'Last Modification: -
+'Saves guild proposal into DB
+'***************************************************
+    
+    ' Delete previous (if exists)
+    Call RemoveGuildProposalDB(GuildID, ProposalGuildID)
+    
+    Dim Sql As String
+    Sql = _
+        "INSERT INTO GUILD_PROPOSAL VALUES ('" & _
+            CStr(GuildID) & "','" & _
+            CStr(ProposalGuildID) & "','" & _
+            Left$(ProposalDetail, 100) & "','" & _
+            CStr(iRelation) & "' " & _
+        ")"
+    
+    Call ExecuteSql(Sql)
+    
+End Sub
+
+Public Sub RemoveGuildProposalDB(ByVal GuildID As Long, ByVal ProposalGuildID As Long)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 09/10/2012
+'Last Modification: -
+'Removes guild proposal from DB
+'***************************************************
+    
+    ' Delete previous (if exists)
+    Dim Sql As String
+    Sql = _
+        "DELETE FROM " & _
+            "GUILD_PROPOSAL " & _
+        "WHERE ID_GUILD = '" & CStr(GuildID) & "' " & _
+            "AND ID_GUILD_PROPOSAL = '" & CStr(ProposalGuildID) & "' "
+    
+    Call ExecuteSql(Sql)
+    
+End Sub
+
+Public Function IsGuildMemberDB(ByRef Name As String, ByVal GuildIndex As Integer, _
+    ByRef UserID As Long) As Boolean
+'***************************************************
+'Author: ZaMa
+'Creation Date: 09/10/2012
+'Last Modification: -
+'Returns true and UserID if userName is a guild member.
+'***************************************************
+
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "USER_INFO.ID_USER " & _
+        "FROM " & _
+            "USER_INFO, " & _
+            "GUILD_MEMBER " & _
+        "WHERE UPPER(USER_INFO.NAME) ='" & Name & "' " & _
+            "AND USER_INFO.ID_USER = GUILD_MEMBER.ID_USER " & _
+            "AND GUILD_MEMBER.ID_GUILD ='" & CStr(GuildIndex) & "' "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    If Not Rs.EOF Then
+        UserID = CLng(Rs.Fields("ID_USER"))
+        IsGuildMemberDB = True
+    End If
+    
+End Function
+
+Public Sub ExpellGuildMemberDB(ByVal GuildIndex As Integer, ByVal UserID As Long)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 09/10/2012
+'Last Modification: -
+'Removes guild member from DB.
+'***************************************************
+
+    Dim Sql As String
+    Sql = _
+        "DELETE FROM " & _
+            "GUILD_MEMBER " & _
+        "WHERE ID_USER ='" & CStr(UserID) & "' " & _
+            "AND ID_GUILD ='" & CStr(GuildIndex) & "' "
+    
+    Call ExecuteSql(Sql)
+
+End Sub
+
+Public Function IsGuildApplicantDB(ByRef Name As String, ByVal GuildIndex As Integer, _
+    ByRef UserID As Long) As Boolean
+'***************************************************
+'Author: ZaMa
+'Creation Date: 09/10/2012
+'Last Modification: -
+'Returns true and UserID if userName is a guild applicant.
+'***************************************************
+
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "USER_INFO.ID_USER " & _
+        "FROM " & _
+            "USER_INFO, " & _
+            "GUILD_REQUEST " & _
+        "WHERE UPPER(USER_INFO.NAME) ='" & Name & "' " & _
+            "AND USER_INFO.ID_USER = GUILD_REQUEST.ID_USER " & _
+            "AND GUILD_REQUEST.ID_GUILD ='" & CStr(GuildIndex) & "' "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    If Not Rs.EOF Then
+        UserID = CLng(Rs.Fields("ID_USER"))
+        IsGuildApplicantDB = True
+    End If
+    
+End Function
+
+Public Sub RemoveGuildRequestDB(ByVal GuildIndex As Integer, ByVal UserID As Long)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 09/10/2012
+'Last Modification: -
+'Removes guild request from DB.
+'***************************************************
+
+    Dim Sql As String
+    Sql = _
+        "DELETE FROM " & _
+            "GUILD_REQUEST " & _
+        "WHERE ID_USER ='" & CStr(UserID) & "' " & _
+            "AND ID_GUILD ='" & CStr(GuildIndex) & "' "
+    
+    Call ExecuteSql(Sql)
+
+End Sub
+
+Public Function GetMaxGuilID() As Long
+'***************************************************
+'Author: ZaMa
+'Creation Date: 10/10/2012
+'Last Modification: -
+'REturns max guildIndex
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "MAX(ID_GUILD) " & _
+        "FROM " & _
+            "GUILD_INFO "
+            
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    If Not Rs.EOF Then
+        If Not IsNull(Rs.Fields(0)) Then
+            GetMaxGuilID = CLng(Rs.Fields(0))
+        End If
+    End If
+End Function
+
+Public Sub OpenGuildElectionsDB(ByVal GuildIndex As Integer, ByRef GuildElectionsEndDate As String)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 15/10/2012
+'Last Modification: -
+'Opens Guilds elections.
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "UPDATE GUILD_INFO SET " & _
+            "ELECTIONS_END_DATE = '" & Format$(GuildElectionsEndDate, "yyyy-mm-dd") & "', " & _
+            "ELECTIONS_OPENED = '1' " & _
+        "WHERE ID_GUILD = '" & CStr(GuildIndex) & "' "
+    
+    Call ExecuteSql(Sql)
+    
+End Sub
+
+Public Sub SaveMemberVotationDB(ByVal GuildIndex As Integer, ByVal UserID As Long, ByVal VotedID As Long)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 15/10/2012
+'Last Modification: -
+'Saves member vote.
+'***************************************************
+
+    Dim Sql As String
+    Sql = _
+        "INSERT INTO GUILD_VOTATION VALUES ('" & _
+            CStr(GuildIndex) & "','" & _
+            CStr(UserID) & "','" & _
+            CStr(VotedID) & "' " & _
+        ")"
+    
+    Call ExecuteSql(Sql)
+    
+End Sub
+
+Public Sub RemoveGuildVotationsDB(ByVal GuildID As Long)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 15/10/2012
+'Last Modification: -
+'Removes guild votations form DB
+'***************************************************
+    
+    ' Delete all votations
+    Dim Sql As String
+    Sql = _
+        "DELETE FROM " & _
+            "GUILD_VOTATION '" & _
+        "WHERE ID_GUILD = '" & CStr(GuildID) & "' "
+    
+    Call ExecuteSql(Sql)
+    
+End Sub
+
+Public Sub SaveUserGuildRecordDB(ByVal ID As Long, ByVal GuildID As Long)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 18/01/2014
+'Last Modification: -
+'Saves user guild history into DB
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim Sql As String
+    Sql = _
+        "INSERT INTO USER_GUILD_RECORD VALUES ('" & _
+            CStr(ID) & "','" & _
+            CStr(GuildID) & "','" & _
+            CStr(CStr(Date) & " " & Time$) & "' " & _
+        ")"
+ErrHandler:
+' Por si ya había estado en el clan (?)
+End Sub
+
+Public Sub SaveUserGuildPetitionRecordDB(ByVal ID As Long, ByVal GuildID As Long)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 18/01/2014
+'Last Modification: -
+'Saves user guild petitions history into DB
+'***************************************************
+On Error GoTo ErrHandler
+
+    Dim Sql As String
+    Sql = _
+        "INSERT INTO USER_GUILD_PETITIONS_RECORD VALUES ('" & _
+            CStr(ID) & "','" & _
+            CStr(GuildID) & "','" & _
+            CStr(CStr(Date) & " " & Time$) & "' " & _
+        ")"
+ErrHandler:
+' Por si ya había estado en el clan (?)
+End Sub
+

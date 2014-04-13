@@ -58,7 +58,7 @@ Dim j As Long
             .Fecha = Reader.GetValue("RECORD" & i, "Fecha")
             .Motivo = Reader.GetValue("RECORD" & i, "Motivo")
 
-            .NumObs = val(Reader.GetValue("RECORD" & i, "NumObs"))
+            .NumObs = Val(Reader.GetValue("RECORD" & i, "NumObs"))
             If .NumObs Then ReDim .Obs(1 To .NumObs)
             
             For j = 1 To .NumObs
@@ -177,4 +177,24 @@ Dim intFile As Integer
         Print #intFile, "[INIT]"
         Print #intFile, "NumRecords=0"
     Close #intFile
+End Sub
+
+Public Sub CheckIsBeingFollowed(ByVal UserIndex As Integer)
+'**************************************************************
+'Author: Zama
+'Last Modify Date: 17/01/2014
+'Checks if is being followed and warns admins of its conection.
+'**************************************************************
+    
+    Dim UserName As String
+    UserName = UCase$(UserList(UserIndex).Name)
+    
+    Dim lCounter As Long
+    For lCounter = 1 To NumRecords
+        If Records(lCounter).Usuario = UserName Then
+            Call SendData(SendTarget.ToAdminsButCounselorsAndRms, 0, PrepareMessageConsoleMsg("SEGUIMIENTO> " & UserName & " se conectó con ip: " & UserList(UserIndex).ip, FontTypeNames.FONTTYPE_FIGHT))
+            Exit Sub
+        End If
+    Next lCounter
+    
 End Sub

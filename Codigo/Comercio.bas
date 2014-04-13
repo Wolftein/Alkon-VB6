@@ -45,6 +45,7 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
 '27/07/08 (MarKoxX) | New changes in the way of trading (now when you buy it rounds to ceil and when you sell it rounds to floor)
 '  - 06/13/08 (NicoNZ)
 '07/06/2010: ZaMa - Los objetos se loguean si superan la cantidad de 1k (antes era solo si eran 1k).
+'10/04/2012: ZaMa - Muevo una conidición para que los sastres reales compren cualquier objeto real.
 '*************************************************
     Dim Precio As Long
     Dim Objeto As Obj
@@ -56,7 +57,7 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
             Exit Sub
         ElseIf Cantidad > MAX_INVENTORY_OBJS Then
             Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(UserList(UserIndex).Name & " ha sido baneado por el sistema anti-cheats.", FontTypeNames.FONTTYPE_FIGHT))
-            Call Ban(UserList(UserIndex).Name, "Sistema Anti Cheats", "Intentar hackear el sistema de comercio. Quiso comprar demasiados ítems:" & Cantidad)
+            Call LogBan(UserList(UserIndex).Name, "Sistema Anti Cheats", "Intentar hackear el sistema de comercio. Quiso comprar demasiados ítems:" & Cantidad)
             UserList(UserIndex).flags.Ban = 1
             Call WriteErrorMsg(UserIndex, "Has sido baneado por el Sistema AntiCheat.")
             Call FlushBuffer(UserIndex)
@@ -66,7 +67,7 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
             Exit Sub
         End If
         
-        If Cantidad > Npclist(NpcIndex).Invent.Object(Slot).Amount Then Cantidad = Npclist(UserList(UserIndex).flags.TargetNPC).Invent.Object(Slot).Amount
+        If Cantidad > Npclist(NpcIndex).Invent.Object(Slot).Amount Then Cantidad = Npclist(NpcIndex).Invent.Object(Slot).Amount
         
         Objeto.Amount = Cantidad
         Objeto.ObjIndex = Npclist(NpcIndex).Invent.Object(Slot).ObjIndex
@@ -81,17 +82,16 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
             Exit Sub
         End If
         
-        
         If MeterItemEnInventario(UserIndex, Objeto) = False Then
             'Call WriteConsoleMsg(UserIndex, "No puedes cargar mas objetos.", FontTypeNames.FONTTYPE_INFO)
-            Call EnviarNpcInv(UserIndex, UserList(UserIndex).flags.TargetNPC)
-            Call WriteTradeOK(UserIndex)
+            'Call WriteTradeOK(UserIndex)
             Exit Sub
         End If
         
         UserList(UserIndex).Stats.GLD = UserList(UserIndex).Stats.GLD - Precio
         
-        Call QuitarNpcInvItem(UserList(UserIndex).flags.TargetNPC, CByte(Slot), Cantidad)
+        Call QuitarNpcInvItem(NpcIndex, CByte(Slot), Cantidad)
+        Call UpdateNpcInv(NpcIndex, CByte(Slot))
         
         'Bien, ahora logueo de ser necesario. Pablo (ToxicWaste) 07/09/07
         'Es un Objeto que tenemos que loguear?
@@ -119,38 +119,37 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
         
         If Objeto.ObjIndex = 0 Then
             Exit Sub
-            
+        
         ElseIf ObjData(Objeto.ObjIndex).Intransferible = 1 Or ObjData(Objeto.ObjIndex).NoComerciable = 1 Then
             Call WriteConsoleMsg(UserIndex, "No puedes vender este tipo de objeto.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         ElseIf (Npclist(NpcIndex).TipoItems <> ObjData(Objeto.ObjIndex).OBJType And Npclist(NpcIndex).TipoItems <> eOBJType.otCualquiera) Or Objeto.ObjIndex = iORO Then
-            Call WriteConsoleMsg(UserIndex, "Lo siento, no estoy interesado en este tipo de objetos.", FontTypeNames.FONTTYPE_INFO)
-            Call EnviarNpcInv(UserIndex, UserList(UserIndex).flags.TargetNPC)
-            Call WriteTradeOK(UserIndex)
-            Exit Sub
-        ElseIf ObjData(Objeto.ObjIndex).Real = 1 Then
-            If Npclist(NpcIndex).Name <> "SR" Then
-                Call WriteConsoleMsg(UserIndex, "Las armaduras del ejército real sólo pueden ser vendidas a los sastres reales.", FontTypeNames.FONTTYPE_INFO)
-                Call EnviarNpcInv(UserIndex, UserList(UserIndex).flags.TargetNPC)
-                Call WriteTradeOK(UserIndex)
+            If ObjData(Objeto.ObjIndex).Real = 0 And ObjData(Objeto.ObjIndex).Caos = 0 Then
+                Call WriteConsoleMsg(UserIndex, "Lo siento, no estoy interesado en este tipo de objetos.", FontTypeNames.FONTTYPE_INFO)
+                'Call WriteTradeOK(UserIndex)
                 Exit Sub
             End If
-        ElseIf ObjData(Objeto.ObjIndex).Caos = 1 Then
+        End If
+        
+        If ObjData(Objeto.ObjIndex).Real <> 0 Then
+            If Npclist(NpcIndex).Name <> "SR" Then
+                Call WriteConsoleMsg(UserIndex, "Las armaduras y equipo del ejército real sólo pueden ser vendidos a los sastres reales.", FontTypeNames.FONTTYPE_INFO)
+                'Call WriteTradeOK(UserIndex)
+                Exit Sub
+            End If
+        ElseIf ObjData(Objeto.ObjIndex).Caos <> 0 Then
             If Npclist(NpcIndex).Name <> "SC" Then
-                Call WriteConsoleMsg(UserIndex, "Las armaduras de la legión oscura sólo pueden ser vendidas a los sastres del demonio.", FontTypeNames.FONTTYPE_INFO)
-                Call EnviarNpcInv(UserIndex, UserList(UserIndex).flags.TargetNPC)
-                Call WriteTradeOK(UserIndex)
+                Call WriteConsoleMsg(UserIndex, "Las armaduras y equipo de la legión oscura sólo pueden ser vendidos a los sastres del demonio.", FontTypeNames.FONTTYPE_INFO)
+                'Call WriteTradeOK(UserIndex)
                 Exit Sub
             End If
         ElseIf UserList(UserIndex).Invent.Object(Slot).Amount < 0 Or Cantidad = 0 Then
             Exit Sub
         ElseIf Slot < LBound(UserList(UserIndex).Invent.Object()) Or Slot > UBound(UserList(UserIndex).Invent.Object()) Then
-            Call EnviarNpcInv(UserIndex, UserList(UserIndex).flags.TargetNPC)
             Exit Sub
         ElseIf UserList(UserIndex).flags.Privilegios And PlayerType.Consejero Then
             Call WriteConsoleMsg(UserIndex, "No puedes vender ítems.", FontTypeNames.FONTTYPE_WARNING)
-            Call EnviarNpcInv(UserIndex, UserList(UserIndex).flags.TargetNPC)
-            Call WriteTradeOK(UserIndex)
+            'Call WriteTradeOK(UserIndex)
             Exit Sub
         End If
         
@@ -173,6 +172,8 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
             If Npclist(NpcIndex).Invent.Object(NpcSlot).Amount > MAX_INVENTORY_OBJS Then
                 Npclist(NpcIndex).Invent.Object(NpcSlot).Amount = MAX_INVENTORY_OBJS
             End If
+            
+            Call UpdateNpcInv(NpcIndex, CByte(NpcSlot))
         End If
         
         'Bien, ahora logueo de ser necesario. Pablo (ToxicWaste) 07/09/07
@@ -185,13 +186,10 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
                 Call LogDesarrollo(UserList(UserIndex).Name & " vendió al NPC " & Objeto.Amount & " " & ObjData(Objeto.ObjIndex).Name)
             End If
         End If
-        
     End If
     
-    Call UpdateUserInv(True, UserIndex, 0)
     Call WriteUpdateUserStats(UserIndex)
-    Call EnviarNpcInv(UserIndex, UserList(UserIndex).flags.TargetNPC)
-    Call WriteTradeOK(UserIndex)
+    'Call WriteTradeOK(UserIndex)
         
     Call SubirSkill(UserIndex, eSkill.Comerciar, True)
 End Sub
@@ -202,7 +200,7 @@ Public Sub IniciarComercioNPC(ByVal UserIndex As Integer)
 'Last modified: 2/8/06
 '*************************************************
     Call EnviarNpcInv(UserIndex, UserList(UserIndex).flags.TargetNPC)
-    UserList(UserIndex).flags.Comerciando = True
+    UserList(UserIndex).flags.Comerciando = UserList(UserIndex).flags.TargetNPC
     Call WriteCommerceInit(UserIndex)
 End Sub
 
@@ -225,14 +223,11 @@ Private Function SlotEnNPCInv(ByVal NpcIndex As Integer, ByVal Objeto As Integer
         SlotEnNPCInv = 1
         
         Do Until Npclist(NpcIndex).Invent.Object(SlotEnNPCInv).ObjIndex = 0
-        
             SlotEnNPCInv = SlotEnNPCInv + 1
             If SlotEnNPCInv > MAX_INVENTORY_SLOTS Then Exit Do
-            
         Loop
         
         If SlotEnNPCInv <= MAX_INVENTORY_SLOTS Then Npclist(NpcIndex).Invent.NroItems = Npclist(NpcIndex).Invent.NroItems + 1
-    
     End If
     
 End Function
@@ -254,27 +249,74 @@ End Function
 Private Sub EnviarNpcInv(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '*************************************************
 'Author: Nacho (Integer)
-'Last Modified: 06/14/08
-'Last Modified By: Nicolás Ezequiel Bouhid (NicoNZ)
+'Last Modified: 03/05/2012
+'Last Modified By: ZaMa
+'03/05/2012: ZaMa - Solo envío los slots con items
 '*************************************************
-    Dim Slot As Byte
-    Dim val As Single
+
+    Dim Slot As Long
+    Dim Price As Single
+    Dim ObjIndex As Integer
+    
+    ' Reset
+    Call WriteChangeNPCInventorySlot(UserIndex, 0, 0, 0, 0)
+    
+    Dim siDescuento As Single
+    siDescuento = Descuento(UserIndex)
     
     For Slot = 1 To MAX_NORMAL_INVENTORY_SLOTS
-        If Npclist(NpcIndex).Invent.Object(Slot).ObjIndex > 0 Then
-            Dim thisObj As Obj
+        
+        ObjIndex = Npclist(NpcIndex).Invent.Object(Slot).ObjIndex
+        
+        If ObjIndex > 0 Then
+            Price = ObjData(ObjIndex).Valor / siDescuento
             
-            thisObj.ObjIndex = Npclist(NpcIndex).Invent.Object(Slot).ObjIndex
-            thisObj.Amount = Npclist(NpcIndex).Invent.Object(Slot).Amount
-            
-            val = (ObjData(thisObj.ObjIndex).Valor) / Descuento(UserIndex)
-            
-            Call WriteChangeNPCInventorySlot(UserIndex, Slot, thisObj, val)
-        Else
-            Dim DummyObj As Obj
-            Call WriteChangeNPCInventorySlot(UserIndex, Slot, DummyObj, 0)
+            Call WriteChangeNPCInventorySlot(UserIndex, CByte(Slot), Npclist(NpcIndex).Invent.Object(Slot).Amount, _
+                Price, ObjIndex)
         End If
     Next Slot
+    
+End Sub
+
+Private Sub UpdateNpcInv(ByVal NpcIndex As Integer, ByVal NpcSlot As Byte)
+'*************************************************
+'Author: Torres Patricio (Pato)
+'Last Modified: 05/05/2012
+'
+'*************************************************
+
+    Dim Price As Single
+    Dim ObjIndex As Integer
+    Dim i As Long
+    Dim siDescuento As Single
+    Dim Map As Integer
+    Dim tempIndex As Integer
+    
+    Map = Npclist(NpcIndex).Pos.Map
+    
+    If Not MapaValido(Map) Then Exit Sub
+    
+    ObjIndex = Npclist(NpcIndex).Invent.Object(NpcSlot).ObjIndex
+    
+    For i = 1 To ConnGroups(Map).CountEntrys
+        tempIndex = ConnGroups(Map).UserEntrys(i)
+        
+        If getTradingNPC(tempIndex) = NpcIndex Then
+            If UserList(tempIndex).ConnIDValida Then
+                
+                If ObjIndex > 0 Then
+                    siDescuento = Descuento(tempIndex)
+                    Price = ObjData(ObjIndex).Valor / siDescuento
+                End If
+                
+                Call WriteChangeNPCInventorySlot(tempIndex, NpcSlot, Npclist(NpcIndex).Invent.Object(NpcSlot).Amount, _
+                        Price, ObjIndex)
+                        
+                ''Call WriteTradeOK(tempIndex)
+                Call FlushBuffer(tempIndex)
+            End If
+        End If
+    Next i
 End Sub
 
 ''

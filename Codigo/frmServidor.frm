@@ -326,7 +326,7 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
-'Argentum Online 0.12.2
+'Argentum Online 0.14.0
 'Copyright (C) 2002 Márquez Pablo Ignacio
 '
 'This program is free software; you can redistribute it and/or modify
@@ -357,21 +357,15 @@ Attribute VB_Exposed = False
 Option Explicit
 
 Private Sub Form_Load()
-
-#If UsarQueSocket = 1 Then
     cmdResetSockets.Visible = True
     cmdResetListen.Visible = True
-#ElseIf UsarQueSocket = 0 Then
-    cmdResetSockets.Visible = False
-    cmdResetListen.Visible = False
-#ElseIf UsarQueSocket = 2 Then
-    cmdResetSockets.Visible = True
-    cmdResetListen.Visible = False
-#End If
-
 End Sub
 
 Private Sub cmdApagarServer_Click()
+    ApagarConBackup
+End Sub
+
+Public Sub ApagarConBackup()
     
     If MsgBox("¿Está seguro que desea hacer WorldSave, guardar pjs y cerrar?", vbYesNo, _
         "Apagar Magicamente") = vbNo Then Exit Sub
@@ -433,22 +427,13 @@ On Error Resume Next
     If FileExist(App.Path & "\logs\Resurrecciones.log", vbNormal) Then Kill App.Path & "\logs\Resurrecciones.log"
     If FileExist(App.Path & "\logs\Teleports.Log", vbNormal) Then Kill App.Path & "\logs\Teleports.Log"
 
-
-#If UsarQueSocket = 1 Then
     Call apiclosesocket(SockListen)
-#ElseIf UsarQueSocket = 0 Then
-    frmMain.Socket1.Cleanup
-    frmMain.Socket2(0).Cleanup
-#ElseIf UsarQueSocket = 2 Then
-    frmMain.Serv.Detener
-#End If
-
+    
     Dim LoopC As Integer
     
     For LoopC = 1 To MaxUsers
         Call CloseSocket(LoopC)
-    Next
-      
+    Next LoopC
     
     LastUser = 0
     NumUsers = 0
@@ -459,31 +444,10 @@ On Error Resume Next
     Call LoadSini
     Call CargarBackUp
     Call LoadOBJData
-
-#If UsarQueSocket = 1 Then
+    
     SockListen = ListenForConnect(Puerto, hWndMsg, "")
-
-#ElseIf UsarQueSocket = 0 Then
-    frmMain.Socket1.AddressFamily = AF_INET
-    frmMain.Socket1.Protocol = IPPROTO_IP
-    frmMain.Socket1.SocketType = SOCK_STREAM
-    frmMain.Socket1.Binary = False
-    frmMain.Socket1.Blocking = False
-    frmMain.Socket1.BufferSize = 1024
     
-    frmMain.Socket2(0).AddressFamily = AF_INET
-    frmMain.Socket2(0).Protocol = IPPROTO_IP
-    frmMain.Socket2(0).SocketType = SOCK_STREAM
-    frmMain.Socket2(0).Blocking = False
-    frmMain.Socket2(0).BufferSize = 2048
-    
-    'Escucha
-    frmMain.Socket1.LocalPort = Puerto
-    frmMain.Socket1.listen
-#End If
-
     If frmMain.Visible Then frmMain.txStatus.Caption = "Escuchando conexiones entrantes ..."
-
 End Sub
 
 Private Sub cmdPausarServidor_Click()
@@ -546,42 +510,17 @@ Private Sub cmdReiniciar_Click()
 End Sub
 
 Private Sub cmdResetListen_Click()
-
-#If UsarQueSocket = 1 Then
     'Cierra el socket de escucha
     If SockListen >= 0 Then Call apiclosesocket(SockListen)
     
     'Inicia el socket de escucha
     SockListen = ListenForConnect(Puerto, hWndMsg, "")
-#End If
-
 End Sub
 
 Private Sub cmdResetSockets_Click()
-
-#If UsarQueSocket = 1 Then
-
     If MsgBox("¿Está seguro que desea reiniciar los sockets? Se cerrarán todas las conexiones activas.", vbYesNo, "Reiniciar Sockets") = vbYes Then
         Call WSApiReiniciarSockets
     End If
-
-#ElseIf UsarQueSocket = 2 Then
-
-    Dim LoopC As Integer
-    
-    If MsgBox("¿Está seguro que desea reiniciar los sockets? Se cerrarán todas las conexiones activas.", vbYesNo, "Reiniciar Sockets") = vbYes Then
-        For LoopC = 1 To MaxUsers
-            If UserList(LoopC).ConnID <> -1 And UserList(LoopC).ConnIDValida Then
-                Call CloseSocket(LoopC)
-            End If
-        Next LoopC
-        
-        Call frmMain.Serv.Detener
-        Call frmMain.Serv.Iniciar(Puerto)
-    End If
-
-#End If
-
 End Sub
 
 Private Sub cmdStatsSlots_Click()
@@ -608,7 +547,7 @@ On Error Resume Next
             Do While Not EOF(N)
                 k = k + 1
                 Input #N, cad$
-                Call UnBan(cad$)
+                Call UnBan(cad$, "UnbanAll")
                 
             Loop
             Close #N
