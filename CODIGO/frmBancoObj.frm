@@ -122,12 +122,12 @@ Begin VB.Form frmBancoObj
    End
    Begin VB.Image imgCerrar 
       Height          =   255
-      Left            =   6150
+      Left            =   6120
       Tag             =   "0"
       Top             =   360
       Width           =   255
    End
-   Begin VB.Image Image1 
+   Begin VB.Image imgFlecha 
       Height          =   255
       Index           =   1
       Left            =   3360
@@ -135,7 +135,7 @@ Begin VB.Form frmBancoObj
       Top             =   3480
       Width           =   255
    End
-   Begin VB.Image Image1 
+   Begin VB.Image imgFlecha 
       Height          =   255
       Index           =   0
       Left            =   3360
@@ -353,8 +353,8 @@ Private Sub LoadButtons()
     Call cBotonRetirarOro.Initialize(imgRetirarOro, "", GrhPath & "BotonRetirarOroApretado.jpg", GrhPath & "BotonRetirarOroApretado.jpg", Me)
     Call cBotonCerrar.Initialize(imgCerrar, "", GrhPath & "xPrendida.bmp", GrhPath & "xPrendida.bmp", Me)
     
-    Image1(0).MouseIcon = picMouseIcon
-    Image1(1).MouseIcon = picMouseIcon
+    imgFlecha(0).MouseIcon = picMouseIcon
+    imgFlecha(1).MouseIcon = picMouseIcon
     
 End Sub
 
@@ -362,7 +362,7 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
     Call LastButtonPressed.ToggleToNormal
 End Sub
 
-Private Sub Image1_Click(Index As Integer)
+Private Sub imgFlecha_Click(Index As Integer)
     
     Call Audio.PlayWave(SND_CLICK)
     
@@ -470,6 +470,14 @@ Private Sub PicInv_MouseMove(Button As Integer, Shift As Integer, X As Single, Y
 End Sub
 
 Private Sub imgCerrar_Click()
+    Call CerrarVentana
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
     Call WriteBankEnd
     NoPuedeMover = False
 End Sub

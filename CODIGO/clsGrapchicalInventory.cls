@@ -157,7 +157,7 @@ Public Sub DeselectItem()
 
 End Sub
 
-Public Sub ChangeSlotItemAmount(ByVal slot As Byte, ByVal Amount As Long)
+Public Sub ChangeSlotItemAmount(ByVal Slot As Byte, ByVal Amount As Long)
 '***************************************************
 'Author: ZaMa
 'Created Date: 30/11/2009
@@ -165,10 +165,10 @@ Public Sub ChangeSlotItemAmount(ByVal slot As Byte, ByVal Amount As Long)
 'Change the amount of the required item, and update the slot.
 '***************************************************
     
-    Inventory(slot).Amount = Amount
+    Inventory(Slot).Amount = Amount
     
     'Update Amount
-    Call DrawInventorySlot(slot)
+    Call DrawInventorySlot(Slot)
 
 End Sub
 
@@ -181,107 +181,107 @@ Public Property Get SelectedItem() As Long
     SelectedItem = InvSelectedItem
 End Property
 
-Public Property Get MaxHit(ByVal slot As Byte) As Integer
+Public Property Get MaxHit(ByVal Slot As Byte) As Integer
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the max hit of the selected item
 '***************************************************
-    MaxHit = Inventory(slot).MaxHit
+    MaxHit = Inventory(Slot).MaxHit
 End Property
 
-Public Property Get MinHit(ByVal slot As Byte) As Integer
+Public Property Get MinHit(ByVal Slot As Byte) As Integer
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the min hit of the selected item
 '***************************************************
-    MinHit = Inventory(slot).MinHit
+    MinHit = Inventory(Slot).MinHit
 End Property
 
-Public Property Get MaxDef(ByVal slot As Byte) As Integer
+Public Property Get MaxDef(ByVal Slot As Byte) As Integer
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the defense of the selected item
 '***************************************************
-    MaxDef = Inventory(slot).MaxDef
+    MaxDef = Inventory(Slot).MaxDef
 End Property
 
-Public Property Get MinDef(ByVal slot As Byte) As Integer
+Public Property Get MinDef(ByVal Slot As Byte) As Integer
 '***************************************************
 'Author: Budi
 'Last Modify Date: 02/1209
 'Retrieves the defense of the selected item
 '***************************************************
-    MinDef = Inventory(slot).MinDef
+    MinDef = Inventory(Slot).MinDef
 End Property
 
-Public Property Get GrhIndex(ByVal slot As Byte) As Integer
+Public Property Get GrhIndex(ByVal Slot As Byte) As Integer
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the grh index of the selected item
 '***************************************************
-    GrhIndex = Inventory(slot).GrhIndex
+    GrhIndex = Inventory(Slot).GrhIndex
 End Property
 
-Public Property Get Valor(ByVal slot As Byte) As Single
+Public Property Get Valor(ByVal Slot As Byte) As Single
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the value of the selected item
 '***************************************************
-    Valor = Inventory(slot).Valor
+    Valor = Inventory(Slot).Valor
 End Property
 
-Public Property Get Amount(ByVal slot As Byte) As Long
+Public Property Get Amount(ByVal Slot As Byte) As Long
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the selected item's amount
 '***************************************************
-    If slot = FLAGORO Then
+    If Slot = FLAGORO Then
         Amount = UserGLD
-    ElseIf slot >= LBound(Inventory) And slot <= UBound(Inventory) Then
-        Amount = Inventory(slot).Amount
+    ElseIf Slot >= LBound(Inventory) And Slot <= UBound(Inventory) Then
+        Amount = Inventory(Slot).Amount
     End If
 End Property
 
-Public Property Get OBJIndex(ByVal slot As Byte) As Integer
+Public Property Get ObjIndex(ByVal Slot As Byte) As Integer
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the selected item's object index
 '***************************************************
-    OBJIndex = Inventory(slot).OBJIndex
+    ObjIndex = Inventory(Slot).ObjIndex
 End Property
 
-Public Property Get OBJType(ByVal slot As Byte) As Integer
+Public Property Get OBJType(ByVal Slot As Byte) As Integer
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the selected item's object type
 '***************************************************
-    OBJType = Inventory(slot).OBJType
+    OBJType = Inventory(Slot).OBJType
 End Property
 
-Public Property Get ItemName(ByVal slot As Byte) As String
+Public Property Get ItemName(ByVal Slot As Byte) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves the selected item's name
 '***************************************************
-    ItemName = Inventory(slot).Name
+    ItemName = Inventory(Slot).Name
 End Property
 
-Public Property Get Equipped(ByVal slot As Byte) As Boolean
+Public Property Get Equipped(ByVal Slot As Byte) As Boolean
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
 'Retrieves True if the item at the given pos is eqiupped
 '***************************************************
-    Equipped = Inventory(slot).Equipped
+    Equipped = Inventory(Slot).Equipped
 End Property
 
 Public Property Get MaxObjs() As Byte
@@ -312,11 +312,11 @@ Public Sub ToggleShowValue(ByVal bShow As Boolean)
 '***************************************************
     ShowValue = bShow
     
-    Dim slot As Integer
+    Dim Slot As Integer
     ' Update Inventory
-    For slot = 1 To Me.MaxObjs
-        DrawInventorySlot (slot)
-    Next slot
+    For Slot = 1 To Me.MaxObjs
+        DrawInventorySlot (Slot)
+    Next Slot
 End Sub
 
 Public Sub ClearAllSlots()
@@ -326,24 +326,25 @@ Public Sub ClearAllSlots()
 'Clear All Slots.
 '***************************************************
 
-    Dim slot As Long
-    For slot = 1 To Me.MaxObjs
-        Call SetItem(slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, vbNullString)
-    Next slot
+    Dim Slot As Long
+    For Slot = 1 To Me.MaxObjs
+        Call SetItem(Slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, vbNullString, 0)
+    Next Slot
 
 End Sub
 
-Public Sub SetItem(ByVal slot As Byte, ByVal eOBJIndex As Integer, ByVal eAmount As Long, ByVal eEquipped As Byte, _
-                        ByVal eGrhIndex As Integer, ByVal eObjType As Integer, ByVal eMaxHit As Integer, ByVal eMinHit As Integer, _
-                        ByVal MaxDef As Integer, ByVal MinDef As Integer, ByVal eValor As Single, ByVal eName As String)
+Public Sub SetItem(ByVal Slot As Byte, ByVal eOBJIndex As Integer, ByVal eAmount As Long, ByVal eEquipped As Byte, _
+    ByVal eGrhIndex As Integer, ByVal eObjType As Integer, ByVal eMaxHit As Integer, ByVal eMinHit As Integer, _
+    ByVal MaxDef As Integer, ByVal MinDef As Integer, ByVal eValor As Single, ByVal eName As String, _
+    ByVal MaxAmount As Long)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/04/06
 'Sets all data for a given inventory slot
 '***************************************************
-    If slot < 1 Or slot > UBound(Inventory) Then Exit Sub
+    If Slot < 1 Or Slot > UBound(Inventory) Then Exit Sub
     
-    With Inventory(slot)
+    With Inventory(Slot)
         .Amount = eAmount
         .MaxDef = MaxDef
         .MinDef = MinDef
@@ -352,15 +353,16 @@ Public Sub SetItem(ByVal slot As Byte, ByVal eOBJIndex As Integer, ByVal eAmount
         .MaxHit = eMaxHit
         .MinHit = eMinHit
         .Name = eName
-        .OBJIndex = eOBJIndex
+        .ObjIndex = eOBJIndex
         .OBJType = eObjType
         .Valor = eValor
+        .MaxAmount = MaxAmount
     End With
     
     'If InventoryWindow.Visible = False Then InventoryWindow.Visible = True
     
     'Render inventory slot (we don't need to render the whole inventory)
-    Call DrawInventorySlot(slot)
+    Call DrawInventorySlot(Slot)
 End Sub
 
 Private Function ClickItem(ByVal X As Long, ByVal Y As Long) As Long
@@ -521,7 +523,7 @@ Private Sub InventoryWindow_MouseDown(Button As Integer, Shift As Integer, X As 
     End If
 End Sub
 
-Private Sub DrawFloatingItem(ByVal slot As Integer, ByVal X As Integer, ByVal Y As Integer)
+Private Sub DrawFloatingItem(ByVal Slot As Integer, ByVal X As Integer, ByVal Y As Integer)
 '***************************************************
 'Author: Ignacio Mariano Tirabasso (Budi)
 'Last Modify Date: 03/01/11
@@ -541,23 +543,23 @@ Private Sub DrawFloatingItem(ByVal slot As Integer, ByVal X As Integer, ByVal Y 
     upperLeftSlot = InventoryOffset * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
     
     'If not in renderable area we exit
-    If slot < upperLeftSlot Then Exit Sub
+    If Slot < upperLeftSlot Then Exit Sub
     
-    If Inventory(slot).GrhIndex Then
+    If Inventory(Slot).GrhIndex Then
         'Get source rect
         With SrcRectSlot
-            .Left = GrhData(Inventory(slot).GrhIndex).sX
-            .Top = GrhData(Inventory(slot).GrhIndex).sY
+            .Left = GrhData(Inventory(Slot).GrhIndex).sX
+            .Top = GrhData(Inventory(Slot).GrhIndex).sY
             .Right = .Left + TilePixelWidth
             .Bottom = .Top + TilePixelHeight
         End With
         
         'Render the item grh and the amount
         bufferInvSurface.SetForeColor vbWhite
-        Call bufferInvSurface.BltFast(X, Y, SurfaceDB.Surface(CLng(GrhData(Inventory(slot).GrhIndex).FileNum)), SrcRectSlot, DDBLTFAST_WAIT Or DDBLTFAST_SRCCOLORKEY)
+        Call bufferInvSurface.BltFast(X, Y, SurfaceDB.Surface(CLng(GrhData(Inventory(Slot).GrhIndex).FileNum)), SrcRectSlot, DDBLTFAST_WAIT Or DDBLTFAST_SRCCOLORKEY)
         
         'If equipped we render "E"
-        If Inventory(slot).Equipped Then
+        If Inventory(Slot).Equipped Then
             bufferInvSurface.SetForeColor vbYellow
             bufferInvSurface.DrawText X + 20, Y + 20, "E", False
         End If
@@ -569,7 +571,7 @@ Private Sub DrawFloatingItem(ByVal slot As Integer, ByVal X As Integer, ByVal Y 
     Call InventoryWindow.Refresh
 End Sub
 
-Private Sub DrawInventorySlot(ByVal slot As Integer)
+Private Sub DrawInventorySlot(ByVal Slot As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/04/06
@@ -582,11 +584,11 @@ Private Sub DrawInventorySlot(ByVal slot As Integer)
     upperLeftSlot = InventoryOffset * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
     
     'If not in renderable area we exit
-    If slot < upperLeftSlot Then Exit Sub
+    If Slot < upperLeftSlot Then Exit Sub
     
     With destRect
-        .Top = ((slot - upperLeftSlot) \ (InventoryWindow.ScaleWidth \ ownTilePixelWidth)) * ownTilePixelHeight
-        .Left = ((slot - 1) Mod (InventoryWindow.ScaleWidth \ ownTilePixelWidth)) * ownTilePixelWidth
+        .Top = ((Slot - upperLeftSlot) \ (InventoryWindow.ScaleWidth \ ownTilePixelWidth)) * ownTilePixelHeight
+        .Left = ((Slot - 1) Mod (InventoryWindow.ScaleWidth \ ownTilePixelWidth)) * ownTilePixelWidth
         .Bottom = .Top + ownTilePixelHeight
         .Right = .Left + ownTilePixelWidth
     End With
@@ -594,34 +596,42 @@ Private Sub DrawInventorySlot(ByVal slot As Integer)
     'Clear the slot area
     Call InvSurface.BltColorFill(destRect, InventoryWindow.BackColor)
     
-    If Inventory(slot).GrhIndex Then
+    If Inventory(Slot).GrhIndex Then
         'Get source rect
         With SrcRectSlot
-            .Left = GrhData(Inventory(slot).GrhIndex).sX
-            .Top = GrhData(Inventory(slot).GrhIndex).sY
+            .Left = GrhData(Inventory(Slot).GrhIndex).sX
+            .Top = GrhData(Inventory(Slot).GrhIndex).sY
             .Right = .Left + TilePixelWidth
             .Bottom = .Top + TilePixelHeight
         End With
         
         'Render the item grh and the amount
         InvSurface.SetForeColor vbWhite
-        InvSurface.BltFast destRect.Left + startdX, destRect.Top + startdY, SurfaceDB.Surface(CLng(GrhData(Inventory(slot).GrhIndex).FileNum)), SrcRectSlot, DDBLTFAST_WAIT Or DDBLTFAST_NOCOLORKEY
+        InvSurface.BltFast destRect.Left + startdX, destRect.Top + startdY, SurfaceDB.Surface(CLng(GrhData(Inventory(Slot).GrhIndex).FileNum)), SrcRectSlot, DDBLTFAST_WAIT Or DDBLTFAST_NOCOLORKEY
         
         If ShowValue Then
             Dim sValue As String
-            sValue = IIf(ValueFormated, Format(Inventory(slot).Amount, "#,###,###,###"), Inventory(slot).Amount)
-       '     sValue = Inventory(slot).Amount
+            
+            With Inventory(Slot)
+                
+                sValue = IIf(ValueFormated, Format(.Amount, "#,###,###,###"), .Amount)
+                
+                If .MaxAmount <> 0 Then
+                    sValue = sValue & "/" & IIf(ValueFormated, Format(.MaxAmount, "#,###,###,###"), .MaxAmount)
+                End If
+                
+            End With
             InvSurface.DrawText destRect.Left + startdX / 2, destRect.Top + startdY / 2, sValue, False
         End If
         
         'If equipped we render "E"
-        If Inventory(slot).Equipped Then
+        If Inventory(Slot).Equipped Then
             InvSurface.SetForeColor vbYellow
             InvSurface.DrawText destRect.Left + 20, destRect.Top + 20, "E", False
         End If
         
         'Render a box around the selected item
-        If InvSelectedItem = slot Then
+        If InvSelectedItem = Slot Then
             If ImgContainer Then
                 InvSurface.SetForeColor vbGreen
                 InvSurface.setDrawStyle DrawStyleConstants.vbDot
@@ -653,8 +663,6 @@ End Sub
 'Sets the reference to the picture box on which to render the inventory
 '03/12/09: I added the optionals args FontSize, TileWidth, TileHeight, startX and startY. (Budi)
 '***************************************************
-
-    Dim ddck As DDCOLORKEY
 
     Set InventoryWindow = InvPic
     ValueFormated = FormatValue
@@ -732,7 +740,6 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
 '***************************************************
     'Store previously selected item
     Dim prevSelItem As Long
-    Dim TempItem As Long
     Dim temp_x As Long
     Dim temp_y As Long
     

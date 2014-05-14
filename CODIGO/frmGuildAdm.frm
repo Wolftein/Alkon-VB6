@@ -168,8 +168,16 @@ Private Sub guildslist_MouseMove(Button As Integer, Shift As Integer, X As Singl
 End Sub
 
 Private Sub imgCerrar_Click()
+    CerrarVentana
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
     Unload Me
-    frmMain.SetFocus
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
 Private Sub imgDetalles_Click()

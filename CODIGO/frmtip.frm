@@ -124,7 +124,12 @@ Else
     tipf = "0"
 End If
 
-Unload Me
+CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
+    Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
 Private Sub Form_Deactivate()

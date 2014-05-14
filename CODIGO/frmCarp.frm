@@ -636,7 +636,7 @@ Private Sub Construir(ByVal Index As Integer)
         
             If UsarMacro Then
                 CantItemsCiclo = Val(cboItemsCiclo.Text)
-                MacroBltIndex = ObjCarpintero(ItemIndex).OBJIndex
+                MacroBltIndex = ObjCarpintero(ItemIndex).ObjIndex
                 frmMain.ActivarMacroTrabajo
             Else
                 ' Que cosntruya el maximo, total si sobra no importa, valida el server
@@ -644,13 +644,13 @@ Private Sub Construir(ByVal Index As Integer)
             End If
             
             Call WriteInitCrafting(Val(txtCantItems.Text), CantItemsCiclo)
-            Call WriteCraftCarpenter(ObjCarpintero(ItemIndex).OBJIndex)
+            Call WriteCraftCarpenter(ObjCarpintero(ItemIndex).ObjIndex)
             
         Case ePestania.ieMejorar
-            Call WriteItemUpgrade(CarpinteroMejorar(ItemIndex).OBJIndex)
+            Call WriteItemUpgrade(CarpinteroMejorar(ItemIndex).ObjIndex)
     End Select
         
-    Unload Me
+    CerrarVentana
 
 End Sub
 
@@ -733,8 +733,8 @@ For i = 1 To MAX_LIST_ITEMS
             picItem(i).ToolTipText = .Name
         
             ' Inventario de leños
-            Call InvMaderasCarpinteria(i).SetItem(1, 0, .Madera, 0, MADERA_GRH, 0, 0, 0, 0, 0, 0, "Leña")
-            Call InvMaderasCarpinteria(i).SetItem(2, 0, .MaderaElfica, 0, MADERA_ELFICA_GRH, 0, 0, 0, 0, 0, 0, "Leña élfica")
+            Call InvMaderasCarpinteria(i).SetItem(1, 0, .Madera, 0, MADERA_GRH, 0, 0, 0, 0, 0, 0, "Leña", 0)
+            Call InvMaderasCarpinteria(i).SetItem(2, 0, .MaderaElfica, 0, MADERA_ELFICA_GRH, 0, 0, 0, 0, 0, 0, "Leña élfica", 0)
         End With
     End If
 Next i
@@ -758,8 +758,8 @@ For i = 1 To MAX_LIST_ITEMS
             picUpgrade(i).ToolTipText = .UpgradeName
         
             ' Inventario de leños
-            Call InvMaderasCarpinteria(i).SetItem(1, 0, .Madera, 0, MADERA_GRH, 0, 0, 0, 0, 0, 0, "Leña")
-            Call InvMaderasCarpinteria(i).SetItem(2, 0, .MaderaElfica, 0, MADERA_ELFICA_GRH, 0, 0, 0, 0, 0, 0, "Leña élfica")
+            Call InvMaderasCarpinteria(i).SetItem(1, 0, .Madera, 0, MADERA_GRH, 0, 0, 0, 0, 0, 0, "Leña", 0)
+            Call InvMaderasCarpinteria(i).SetItem(2, 0, .MaderaElfica, 0, MADERA_ELFICA_GRH, 0, 0, 0, 0, 0, 0, "Leña élfica", 0)
         End With
     End If
 Next i
@@ -778,6 +778,8 @@ Private Sub Form_Unload(Cancel As Integer)
     Next i
 
     MirandoCarpinteria = False
+    
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
 Private Sub imgCerrar_Click()
@@ -830,7 +832,6 @@ Private Sub imgMejorar3_Click()
 End Sub
 
 Private Sub imgPestania_Click(Index As Integer)
-    Dim i As Integer
     Dim NumItems As Integer
     
     If Cargando Then Exit Sub
@@ -881,3 +882,13 @@ Private Sub Scroll_Change()
             Call RenderUpgradeList(i + 1)
     End Select
 End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
+    Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
+End Sub
+

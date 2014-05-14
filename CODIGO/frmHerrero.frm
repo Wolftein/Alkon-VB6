@@ -562,7 +562,7 @@ Private Sub ConstruirItem(ByVal Index As Integer)
         
             If UsarMacro Then
                 CantItemsCiclo = Val(cboItemsCiclo.Text)
-                MacroBltIndex = ArmasHerrero(ItemIndex).OBJIndex
+                MacroBltIndex = ArmasHerrero(ItemIndex).ObjIndex
                 frmMain.ActivarMacroTrabajo
             Else
                 ' Que cosntruya el maximo, total si sobra no importa, valida el server
@@ -570,13 +570,13 @@ Private Sub ConstruirItem(ByVal Index As Integer)
             End If
             
             Call WriteInitCrafting(Val(txtCantItems.Text), CantItemsCiclo)
-            Call WriteCraftBlacksmith(ArmasHerrero(ItemIndex).OBJIndex)
+            Call WriteCraftBlacksmith(ArmasHerrero(ItemIndex).ObjIndex)
             
         Case ePestania.ieArmaduras
         
             If UsarMacro Then
                 CantItemsCiclo = Val(cboItemsCiclo.Text)
-                MacroBltIndex = ArmadurasHerrero(ItemIndex).OBJIndex
+                MacroBltIndex = ArmadurasHerrero(ItemIndex).ObjIndex
                 frmMain.ActivarMacroTrabajo
              Else
                 ' Que cosntruya el maximo, total si sobra no importa, valida el server
@@ -584,13 +584,13 @@ Private Sub ConstruirItem(ByVal Index As Integer)
             End If
             
             Call WriteInitCrafting(Val(txtCantItems.Text), CantItemsCiclo)
-            Call WriteCraftBlacksmith(ArmadurasHerrero(ItemIndex).OBJIndex)
+            Call WriteCraftBlacksmith(ArmadurasHerrero(ItemIndex).ObjIndex)
         
         Case ePestania.ieMejorar
-            Call WriteItemUpgrade(HerreroMejorar(ItemIndex).OBJIndex)
+            Call WriteItemUpgrade(HerreroMejorar(ItemIndex).ObjIndex)
     End Select
     
-    Unload Me
+    CerrarVentana
 
 End Sub
 
@@ -711,9 +711,9 @@ For i = 1 To MAX_LIST_ITEMS
             picItem(i).ToolTipText = .Name
             
              ' Inventariode lingotes
-            Call InvLingosHerreria(i).SetItem(1, 0, .LinH, 0, LH_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Hierro")
-            Call InvLingosHerreria(i).SetItem(2, 0, .LinP, 0, LP_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Plata")
-            Call InvLingosHerreria(i).SetItem(3, 0, .LinO, 0, LO_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Oro")
+            Call InvLingosHerreria(i).SetItem(1, 0, .LinH, 0, LH_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Hierro", 0)
+            Call InvLingosHerreria(i).SetItem(2, 0, .LinP, 0, LP_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Plata", 0)
+            Call InvLingosHerreria(i).SetItem(3, 0, .LinO, 0, LO_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Oro", 0)
         End With
     End If
 Next i
@@ -737,9 +737,9 @@ For i = 1 To MAX_LIST_ITEMS
             picUpgradeItem(i).ToolTipText = .UpgradeName
             
              ' Inventariode lingotes
-            Call InvLingosHerreria(i).SetItem(1, 0, .LinH, 0, LH_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Hierro")
-            Call InvLingosHerreria(i).SetItem(2, 0, .LinP, 0, LP_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Plata")
-            Call InvLingosHerreria(i).SetItem(3, 0, .LinO, 0, LO_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Oro")
+            Call InvLingosHerreria(i).SetItem(1, 0, .LinH, 0, LH_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Hierro", 0)
+            Call InvLingosHerreria(i).SetItem(2, 0, .LinP, 0, LP_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Plata", 0)
+            Call InvLingosHerreria(i).SetItem(3, 0, .LinO, 0, LO_GRH, 0, 0, 0, 0, 0, 0, "Lingotes de Oro", 0)
         End With
     End If
 Next i
@@ -760,7 +760,16 @@ Private Sub Form_Unload(Cancel As Integer)
 End Sub
 
 Private Sub imgCerrar_Click()
+    CerrarVentana
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
     Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
 Private Sub picCheckBox_Click()
@@ -826,7 +835,6 @@ Private Sub picMejorar3_Click()
 End Sub
 
 Private Sub picPestania_Click(Index As Integer)
-    Dim i As Integer
     Dim NumItems As Integer
     
     If Cargando Then Exit Sub

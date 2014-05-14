@@ -17,6 +17,7 @@ Begin VB.Form frmCharInfo
       Italic          =   0   'False
       Strikethrough   =   0   'False
    EndProperty
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
@@ -68,6 +69,45 @@ Begin VB.Form frmCharInfo
       TabIndex        =   0
       Top             =   4695
       Width           =   5730
+   End
+   Begin VB.Label lblPuntosJugador 
+      BackStyle       =   0  'Transparent
+      Caption         =   "1234"
+      BeginProperty Font 
+         Name            =   "Tahoma"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
+      Height          =   195
+      Left            =   3960
+      TabIndex        =   16
+      Top             =   720
+      Width           =   2175
+   End
+   Begin VB.Label Label 
+      AutoSize        =   -1  'True
+      BackStyle       =   0  'Transparent
+      Caption         =   "Puntos:"
+      BeginProperty Font 
+         Name            =   "Tahoma"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
+      Height          =   195
+      Left            =   3120
+      TabIndex        =   15
+      Top             =   720
+      Width           =   630
    End
    Begin VB.Image imgAceptar 
       Height          =   510
@@ -450,18 +490,18 @@ Private Sub imgAceptar_Click()
     Call WriteGuildAcceptNewMember(Nombre)
     Unload frmGuildLeader
     Call WriteRequestGuildLeaderInfo
-    Unload Me
+    CerrarVentana
 End Sub
 
 Private Sub imgCerrar_Click()
-    Unload Me
+    CerrarVentana
 End Sub
 
 Private Sub imgEchar_Click()
     Call WriteGuildKickMember(Nombre)
     Unload frmGuildLeader
     Call WriteRequestGuildLeaderInfo
-    Unload Me
+    CerrarVentana
 End Sub
 
 Private Sub imgPeticion_Click()
@@ -476,4 +516,13 @@ End Sub
 
 Private Sub txtMiembro_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
+    Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub

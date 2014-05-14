@@ -72,6 +72,7 @@ Public Type tSetupMods
     bActive     As Boolean
     bGldMsgConsole As Boolean
     bCantMsgs   As Byte
+    bRightClick As Boolean
 End Type
 
 Public ClientSetup As tSetupMods
@@ -108,3 +109,4 @@ Put #N, , MiCabecera
 Put #N, , GameIniConfiguration
 Close #N
 End Sub
+

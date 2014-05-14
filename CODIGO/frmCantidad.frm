@@ -137,7 +137,7 @@ Private Sub imgTirar_Click()
         frmCantidad.txtCantidad.Text = ""
     End If
     
-    Unload Me
+    CerrarVentana
 End Sub
 
 Private Sub imgTirarTodo_Click()
@@ -145,14 +145,14 @@ Private Sub imgTirarTodo_Click()
     
     If Inventario.SelectedItem <> FLAGORO Then
         Call WriteDrop(Inventario.SelectedItem, Inventario.Amount(Inventario.SelectedItem))
-        Unload Me
+        CerrarVentana
     Else
         If UserGLD > 10000 Then
             Call WriteDrop(Inventario.SelectedItem, 10000)
-            Unload Me
+            CerrarVentana
         Else
             Call WriteDrop(Inventario.SelectedItem, UserGLD)
-            Unload Me
+            CerrarVentana
         End If
     End If
 
@@ -186,4 +186,13 @@ End Sub
 
 Private Sub txtCantidad_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
+    Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub

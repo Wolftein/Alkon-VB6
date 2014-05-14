@@ -1,18 +1,18 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "mscomctl.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.ocx"
 Begin VB.Form frmPanelGm 
    BorderStyle     =   1  'Fixed Single
    Caption         =   "Panel GM"
    ClientHeight    =   8475
    ClientLeft      =   45
    ClientTop       =   630
-   ClientWidth     =   4215
+   ClientWidth     =   4320
    ClipControls    =   0   'False
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
    ScaleHeight     =   8475
-   ScaleWidth      =   4215
+   ScaleWidth      =   4320
    StartUpPosition =   1  'CenterOwner
    Begin VB.Frame Frame 
       BorderStyle     =   0  'None
@@ -36,7 +36,7 @@ Begin VB.Form frmPanelGm
          MaxLength       =   40
          MultiLine       =   -1  'True
          ScrollBars      =   2  'Vertical
-         TabIndex        =   107
+         TabIndex        =   105
          Top             =   6120
          Width           =   3735
       End
@@ -53,7 +53,7 @@ Begin VB.Form frmPanelGm
          EndProperty
          Height          =   375
          Left            =   120
-         TabIndex        =   105
+         TabIndex        =   106
          Top             =   6960
          Width           =   3735
       End
@@ -164,7 +164,7 @@ Begin VB.Form frmPanelGm
          EndProperty
          Height          =   255
          Left            =   120
-         TabIndex        =   106
+         TabIndex        =   107
          Top             =   5880
          Width           =   1575
       End
@@ -315,6 +315,7 @@ Begin VB.Form frmPanelGm
       End
    End
    Begin VB.CommandButton cmdCerrar 
+      Cancel          =   -1  'True
       Caption         =   "Cerrar"
       CausesValidation=   0   'False
       Height          =   375
@@ -1660,8 +1661,8 @@ End Sub
 
 Private Sub cmdNOCAOS_Click()
     '/NOCAOS
-    Dim tStr As String
     Dim Nick As String
+    Dim tStr As String
 
     Nick = cboListaUsus.Text
     
@@ -1959,11 +1960,20 @@ Private Sub cmdActualiza_Click()
 End Sub
 
 Private Sub cmdCerrar_Click()
-    Unload Me
+    CerrarVentana
 End Sub
 
 Private Sub Form_QueryUnload(Cancel As Integer, UnloadMode As Integer)
+    CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
     Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
 End Sub
 
 Private Sub lstUsers_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)

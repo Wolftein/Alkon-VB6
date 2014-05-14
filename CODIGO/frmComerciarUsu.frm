@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.ocx"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.OCX"
 Begin VB.Form frmComerciarUsu 
    BorderStyle     =   0  'None
    ClientHeight    =   8850
@@ -346,16 +346,16 @@ Private Sub imgAgregar_Click()
                 Amount = InvOfferComUsu(0).Amount(OfferSlot) + Val(txtAgregar.Text)
                 
                 ' Actualizo los inventarios
-                If InvOfferComUsu(0).OBJIndex(OfferSlot) > 0 Then
+                If InvOfferComUsu(0).ObjIndex(OfferSlot) > 0 Then
                     ' Si ya esta el item, solo actualizo su cantidad en el invenatario
                     Call InvOfferComUsu(0).ChangeSlotItemAmount(OfferSlot, Amount)
                 Else
                     InvSlot = .SelectedItem
                     ' Si no agrego todo
-                    Call InvOfferComUsu(0).SetItem(OfferSlot, .OBJIndex(InvSlot), _
+                    Call InvOfferComUsu(0).SetItem(OfferSlot, .ObjIndex(InvSlot), _
                                                     Amount, 0, .GrhIndex(InvSlot), .OBJType(InvSlot), _
                                                     .MaxHit(InvSlot), .MinHit(InvSlot), .MaxDef(InvSlot), .MinDef(InvSlot), _
-                                                    .Valor(InvSlot), .ItemName(InvSlot))
+                                                    .Valor(InvSlot), .ItemName(InvSlot), 0)
                 End If
             End If
         End If
@@ -380,7 +380,6 @@ End Sub
 
 Private Sub imgQuitar_Click()
     Dim Amount As Long
-    Dim InvComSlot As Byte
 
     ' No tiene seleccionado ningun item
     If InvOfferComUsu(0).SelectedItem = 0 Then
@@ -424,12 +423,12 @@ Private Sub imgQuitar_Click()
                 Call WriteUserCommerceOffer(0, Amount, .SelectedItem)
             
                 ' Actualizo el inventario general
-                Call UpdateInvCom(.OBJIndex(.SelectedItem), Abs(Amount))
+                Call UpdateInvCom(.ObjIndex(.SelectedItem), Abs(Amount))
                  
                  ' Actualizo el inventario de oferta
                  If .Amount(.SelectedItem) + Amount = 0 Then
                      ' Borro el item
-                     Call .SetItem(.SelectedItem, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "")
+                     Call .SetItem(.SelectedItem, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0)
                  Else
                      ' Le resto la cantidad deseada
                      Call .ChangeSlotItemAmount(.SelectedItem, .Amount(.SelectedItem) + Amount)
@@ -502,11 +501,6 @@ Private Sub Form_LostFocus()
     Me.SetFocus
 End Sub
 
-Private Sub SubtxtAgregar_Change()
-    If Val(txtAgregar.Text) < 1 Then txtAgregar.Text = "1"
-
-    If Val(txtAgregar.Text) > 2147483647 Then txtAgregar.Text = "2147483647"
-End Sub
 
 Private Sub picInvComercio_Click()
     Call InvOroComUsu(0).DeselectItem
@@ -640,7 +634,7 @@ Private Function CheckAvailableSlot(ByVal InvSlot As Byte, ByVal Amount As Long)
 On Error GoTo Err
     ' Primero chequeo si puedo sumar esa cantidad en algun slot que ya tenga ese item
     For Slot = 1 To INV_OFFER_SLOTS
-        If InvComUsu.OBJIndex(InvSlot) = InvOfferComUsu(0).OBJIndex(Slot) Then
+        If InvComUsu.ObjIndex(InvSlot) = InvOfferComUsu(0).ObjIndex(Slot) Then
             If InvOfferComUsu(0).Amount(Slot) + Amount <= MAX_INVENTORY_OBJS Then
                 ' Puedo sumarlo aca
                 CheckAvailableSlot = Slot
@@ -651,7 +645,7 @@ On Error GoTo Err
     
     ' No lo puedo sumar, me fijo si hay alguno vacio
     For Slot = 1 To INV_OFFER_SLOTS
-        If InvOfferComUsu(0).OBJIndex(Slot) = 0 Then
+        If InvOfferComUsu(0).ObjIndex(Slot) = 0 Then
             ' Esta vacio, lo dejo aca
             CheckAvailableSlot = Slot
             Exit Function
@@ -662,7 +656,7 @@ Err:
     Debug.Print "Slot: " & Slot
 End Function
 
-Public Sub UpdateInvCom(ByVal OBJIndex As Integer, ByVal Amount As Long)
+Public Sub UpdateInvCom(ByVal ObjIndex As Integer, ByVal Amount As Long)
     Dim Slot As Byte
     Dim RemainingAmount As Long
     Dim DifAmount As Long
@@ -671,7 +665,7 @@ Public Sub UpdateInvCom(ByVal OBJIndex As Integer, ByVal Amount As Long)
     
     For Slot = 1 To MAX_INVENTORY_SLOTS
         
-        If InvComUsu.OBJIndex(Slot) = OBJIndex Then
+        If InvComUsu.ObjIndex(Slot) = ObjIndex Then
             DifAmount = Inventario.Amount(Slot) - InvComUsu.Amount(Slot)
             If DifAmount > 0 Then
                 If RemainingAmount > DifAmount Then

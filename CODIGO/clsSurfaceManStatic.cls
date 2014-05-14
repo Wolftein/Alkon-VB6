@@ -64,7 +64,7 @@ Private DirectDraw As DirectDraw7
 
 Private useVideoMemory As Boolean
 
-Private Const DIB_PAL_COLORS As Long = 1
+'Private Const DIB_PAL_COLORS As Long = 1
 Private Const DIB_RGB_COLORS As Long = 0
 Private Declare Function SetDIBitsToDevice Lib "GDI32.dll" _
     (ByVal hdc As Long, ByVal XDest As Long, ByVal YDest As Long, _
@@ -141,7 +141,7 @@ Exit Property
 
 ErrHandler:
     MsgBox "Un error inesperado ocurrió a intentar cargar el archivo " & CStr(fileIndex) & ".bmp. & vbcrlf" _
-        & "Error: " & CStr(Err.number), vbOKOnly Or vbCritical Or vbExclamation, "Error"
+        & "Error: " & CStr(Err.Number), vbOKOnly Or vbCritical Or vbExclamation, "Error"
     
     End
 End Property
@@ -217,14 +217,14 @@ On Error GoTo ErrHandler
 Exit Sub
 
 ErrHandler:
-    If Err.number = DDERR_OUTOFVIDEOMEMORY Then
+    If Err.Number = DDERR_OUTOFVIDEOMEMORY Then
         ' No video memory? Try system memory! We want all surfaces loaded!
         ddsd.ddsCaps.lCaps = DDSCAPS_OFFSCREENPLAIN Or DDSCAPS_SYSTEMMEMORY
         Resume
     End If
     
     MsgBox "Un error inesperado ocurrió al intentar cargar el gráfico " & CStr(fileIndex) & ".BMP" & ". " & vbCrLf & _
-            "El código de error es " & CStr(Err.number) & " - " & Err.Description & vbCrLf & vbCrLf & "Copia este mensaje y notifica a los administradores.", _
+            "El código de error es " & CStr(Err.Number) & " - " & Err.Description & vbCrLf & vbCrLf & "Copia este mensaje y notifica a los administradores.", _
             vbOKOnly Or vbCritical Or vbExclamation, "Error"
         End
 End Sub

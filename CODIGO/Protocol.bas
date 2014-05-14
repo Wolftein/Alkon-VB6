@@ -42,6 +42,34 @@ Option Explicit
 'having too many string lengths in the queue. Yes, each string is NULL-terminated :P
 Private Const SEPARATOR As String * 1 = vbNullChar
 
+Public Const CustomPath As String = "\INIT\custom.dat"
+
+Public AdminMsg As Byte
+Public InfoMsg As Byte
+Public GuildMsg As Byte
+Public PartyMsg As Byte
+Public CombateMsg As Byte
+Public TrabajoMsg As Byte
+
+Public Enum eMessageType
+    None = -1
+    info = 0
+    Admin = 1
+    guild = 2
+    Party = 3
+    combate = 4
+    Trabajo = 5
+    m_MOTD = 6
+End Enum
+
+Public Enum eConsoleType
+    General '0
+    Acciones
+    Agrupaciones
+    Custom
+    Last '4 (Used for redim)
+End Enum
+
 Private Type tFont
     red As Byte
     green As Byte
@@ -50,7 +78,6 @@ Private Type tFont
     italic As Boolean
 End Type
 
-#If SeguridadAlkon = 0 Then
 Private Enum ServerPacketID
     logged                  ' LOGGED
     RemoveDialogs           ' QTDL
@@ -73,6 +100,8 @@ Private Enum ServerPacketID
     UpdateGold              ' ASG
     UpdateBankGold
     UpdateExp               ' ASE
+    UpdateChallenge
+    UpdateChallengeStat
     ChangeMap               ' CM
     PosUpdate               ' PU
     ChatOverHead            ' ||
@@ -85,6 +114,7 @@ Private Enum ServerPacketID
     CharacterRemove         ' BP
     CharacterChangeNick
     CharacterMove           ' MP, +, * and _ '
+    CharacterAttackMovement
     ForceCharMove
     CharacterChange         ' CP
     ObjectCreate            ' HO
@@ -162,6 +192,26 @@ Private Enum ServerPacketID
     MultiMessage
     StopWorking
     CancelOfferItem
+    ShowMenu
+    StrDextRunningOut
+    ChatPersonalizado
+
+    ' Quest
+    ShowNpcQuestList
+    ChangeQuestInventorySlot
+    ChangeQuestSlotInfo
+    UpdateStageSlotProgress
+    ClearQuestSlot
+    OpenQuestPanel
+    
+    ' Tournament
+    TournamentCompetitorList
+    TournamentConfig
+    
+    ' Account
+    AccountShow
+    AccountPersonaje
+    AccountQuestion
 End Enum
 
 Private Enum ClientPacketID
@@ -178,10 +228,8 @@ Private Enum ClientPacketID
     SafeToggle              '/SEG & SEG  (SEG's behaviour has to be coded in the client)
     ResuscitationSafeToggle
     RequestGuildLeaderInfo  'GLINFO
-    RequestAtributes        'ATR
-    RequestFame             'FAMA
     RequestSkills           'ESKI
-    RequestMiniStats        'FEST
+    RequestStadictis
     CommerceEnd             'FINCOM
     UserCommerceEnd         'FINCOMUSU
     UserCommerceConfirm
@@ -296,8 +344,38 @@ Private Enum ClientPacketID
     StopSharingNpc          '/NOCOMPARTIRNPC
     Consultation
     MoveItem                'Drag and drop
+    RightClick
+    
+    PMDeleteList
+    PMList
+    
+    MenuAction
+
+        ' Quest
+    Quest                   '/QUEST
+    QuestAccept
+    QuestAbandon
+    OpenQuestPanel
+    RequestQuestReward
+    
+    'TODO_TORNEO
+    Participar              '/PARTICIPAR
+    
+    ' Account
+    AccountLogin
+    AccountLoginChar
+    AccountCreateChar
+    AccountCreate
+    AccountDeleteChar
+    AccountRecover
+    
+    'Desafio
+    Guild_desafio
+    Chat_desafio
+    Cancel_desafio
+    Accept_desafio
+    Enviardatos_desafio
 End Enum
-#End If
 
 Public Enum FontTypeNames
     FONTTYPE_TALK
@@ -474,7 +552,7 @@ On Error Resume Next
     Dim Packet As Byte
 
     Packet = incomingData.PeekByte()
-    Debug.Print Packet
+    Debug.Print "Srv Paquete: " & Packet
     
     Select Case Packet
         Case ServerPacketID.logged                  ' LOGGED
@@ -540,6 +618,12 @@ On Error Resume Next
         Case ServerPacketID.UpdateExp               ' ASE
             Call HandleUpdateExp
         
+        Case ServerPacketID.UpdateChallenge
+            Call HandleUpdateChallenge
+            
+        Case ServerPacketID.UpdateChallengeStat
+            Call HandleUpdateChallengeStat
+            
         Case ServerPacketID.ChangeMap               ' CM
             Call HandleChangeMap
         
@@ -575,6 +659,9 @@ On Error Resume Next
             
         Case ServerPacketID.CharacterMove           ' MP, +, * and _ '
             Call HandleCharacterMove
+        
+        Case ServerPacketID.CharacterAttackMovement
+            Call HandleCharacterAttackMovement
             
         Case ServerPacketID.ForceCharMove
             Call HandleForceCharMove
@@ -747,7 +834,23 @@ On Error Resume Next
         Case ServerPacketID.GuildMemberInfo
             Call HandleGuildMemberInfo
             
+        Case ServerPacketID.ShowNpcQuestList
+            Call HandleShowNpcQuestList
         
+        Case ServerPacketID.ChangeQuestInventorySlot
+            Call HandleChangeQuestInventorySlot
+            
+        Case ServerPacketID.ChangeQuestSlotInfo
+            Call HandleChangeQuestSlotInfo
+        
+        Case ServerPacketID.UpdateStageSlotProgress
+            Call HandleUpdateStageSlotProgress
+            
+        Case ServerPacketID.ClearQuestSlot
+            Call HandleClearQuestSlot
+        
+        Case ServerPacketID.OpenQuestPanel
+            Call HandleOpenQuestPanel
         
         '*******************
         'GM messages
@@ -803,6 +906,30 @@ On Error Resume Next
         Case ServerPacketID.CancelOfferItem
             Call HandleCancelOfferItem
             
+        Case ServerPacketID.ShowMenu
+            Call HandleShowMenu
+            
+        Case ServerPacketID.StrDextRunningOut
+            Call HandleStrDextRunningOut
+            
+        Case ServerPacketID.ChatPersonalizado
+            Call HandleChatPersonalizado
+
+        Case ServerPacketID.TournamentCompetitorList
+            Call HandleTournamentCompetitorList
+            
+        Case ServerPacketID.TournamentConfig
+            Call HandleTournamentConfig
+        
+        Case ServerPacketID.AccountShow
+            Call HandleAccountShow
+       
+        Case ServerPacketID.AccountPersonaje
+            Call HandleAccountPersonaje
+       
+        Case ServerPacketID.AccountQuestion
+            Call HandleAccountQuestion
+            
 #If SeguridadAlkon Then
         Case Else
             Call HandleIncomingDataEx
@@ -814,7 +941,7 @@ On Error Resume Next
     End Select
     
     'Done with this packet, move on to next one
-    If incomingData.Length > 0 And Err.number <> incomingData.NotEnoughDataErrCode Then
+    If incomingData.length > 0 And Err.Number <> incomingData.NotEnoughDataErrCode Then
         Err.Clear
         Call HandleIncomingData
     End If
@@ -836,22 +963,22 @@ With incomingData
     
     Select Case .ReadByte
         Case eMessages.DontSeeAnything
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_NO_VES_NADA_INTERESANTE, 65, 190, 156, False, False, True)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_NO_VES_NADA_INTERESANTE, 65, 190, 156, False, False, True, eMessageType.info)
         
         Case eMessages.NPCSwing
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_CRIATURA_FALLA_GOLPE, 255, 0, 0, True, False, True)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_CRIATURA_FALLA_GOLPE, 255, 0, 0, True, False, True, eMessageType.combate)
         
         Case eMessages.NPCKillUser
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_CRIATURA_MATADO, 255, 0, 0, True, False, True)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_CRIATURA_MATADO, 255, 0, 0, True, False, True, eMessageType.combate)
         
         Case eMessages.BlockedWithShieldUser
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_RECHAZO_ATAQUE_ESCUDO, 255, 0, 0, True, False, True)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_RECHAZO_ATAQUE_ESCUDO, 255, 0, 0, True, False, True, eMessageType.combate)
         
         Case eMessages.BlockedWithShieldOther
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_USUARIO_RECHAZO_ATAQUE_ESCUDO, 255, 0, 0, True, False, True)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_USUARIO_RECHAZO_ATAQUE_ESCUDO, 255, 0, 0, True, False, True, eMessageType.combate)
         
         Case eMessages.UserSwing
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_FALLADO_GOLPE, 255, 0, 0, True, False, True)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_FALLADO_GOLPE, 255, 0, 0, True, False, True, eMessageType.combate)
         
         Case eMessages.SafeModeOn
             Call frmMain.ControlSM(eSMType.sSafemode, True)
@@ -866,37 +993,37 @@ With incomingData
             Call frmMain.ControlSM(eSMType.sResucitation, True)
         
         Case eMessages.NobilityLost
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_PIERDE_NOBLEZA, 255, 0, 0, False, False, True)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PIERDE_NOBLEZA, 255, 0, 0, False, False, True, eMessageType.info)
         
         Case eMessages.CantUseWhileMeditating
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_USAR_MEDITANDO, 255, 0, 0, False, False, True)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_USAR_MEDITANDO, 255, 0, 0, False, False, True, eMessageType.info)
         
         Case eMessages.NPCHitUser
             Select Case incomingData.ReadByte()
                 Case bCabeza
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_GOLPE_CABEZA & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_CABEZA & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bBrazoIzquierdo
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_GOLPE_BRAZO_IZQ & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_BRAZO_IZQ & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bBrazoDerecho
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_GOLPE_BRAZO_DER & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_BRAZO_DER & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bPiernaIzquierda
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_GOLPE_PIERNA_IZQ & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_PIERNA_IZQ & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bPiernaDerecha
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_GOLPE_PIERNA_DER & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_PIERNA_DER & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bTorso
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_GOLPE_TORSO & CStr(incomingData.ReadInteger() & "!!"), 255, 0, 0, True, False, True)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_TORSO & CStr(incomingData.ReadInteger() & "!!"), 255, 0, 0, True, False, True, eMessageType.combate)
             End Select
         
         Case eMessages.UserHitNPC
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_GOLPE_CRIATURA_1 & CStr(incomingData.ReadLong()) & MENSAJE_2, 255, 0, 0, True, False, True)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_CRIATURA_1 & CStr(incomingData.ReadLong()) & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
         
         Case eMessages.UserAttackedSwing
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_1 & charlist(incomingData.ReadInteger()).Nombre & MENSAJE_ATAQUE_FALLO, 255, 0, 0, True, False, True)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & charlist(incomingData.ReadInteger()).Nombre & MENSAJE_ATAQUE_FALLO, 255, 0, 0, True, False, True, eMessageType.combate)
         
         Case eMessages.UserHittedByUser
             Dim AttackerName As String
@@ -907,22 +1034,22 @@ With incomingData
             
             Select Case BodyPart
                 Case bCabeza
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_1 & AttackerName & MENSAJE_RECIBE_IMPACTO_CABEZA & Daño & MENSAJE_2, 255, 0, 0, True, False, True)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & AttackerName & MENSAJE_RECIVE_IMPACTO_CABEZA & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bBrazoIzquierdo
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_1 & AttackerName & MENSAJE_RECIBE_IMPACTO_BRAZO_IZQ & Daño & MENSAJE_2, 255, 0, 0, True, False, True)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & AttackerName & MENSAJE_RECIVE_IMPACTO_BRAZO_IZQ & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bBrazoDerecho
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_1 & AttackerName & MENSAJE_RECIBE_IMPACTO_BRAZO_DER & Daño & MENSAJE_2, 255, 0, 0, True, False, True)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & AttackerName & MENSAJE_RECIVE_IMPACTO_BRAZO_DER & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bPiernaIzquierda
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_1 & AttackerName & MENSAJE_RECIBE_IMPACTO_PIERNA_IZQ & Daño & MENSAJE_2, 255, 0, 0, True, False, True)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & AttackerName & MENSAJE_RECIVE_IMPACTO_PIERNA_IZQ & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bPiernaDerecha
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_1 & AttackerName & MENSAJE_RECIBE_IMPACTO_PIERNA_DER & Daño & MENSAJE_2, 255, 0, 0, True, False, True)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & AttackerName & MENSAJE_RECIVE_IMPACTO_PIERNA_DER & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bTorso
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_1 & AttackerName & MENSAJE_RECIBE_IMPACTO_TORSO & Daño & MENSAJE_2, 255, 0, 0, True, False, True)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & AttackerName & MENSAJE_RECIVE_IMPACTO_TORSO & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
             End Select
         
         Case eMessages.UserHittedUser
@@ -935,22 +1062,22 @@ With incomingData
             
             Select Case BodyPart
                 Case bCabeza
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_CABEZA & Daño & MENSAJE_2, 255, 0, 0, True, False, True)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_CABEZA & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bBrazoIzquierdo
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_BRAZO_IZQ & Daño & MENSAJE_2, 255, 0, 0, True, False, True)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_BRAZO_IZQ & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bBrazoDerecho
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_BRAZO_DER & Daño & MENSAJE_2, 255, 0, 0, True, False, True)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_BRAZO_DER & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bPiernaIzquierda
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_PIERNA_IZQ & Daño & MENSAJE_2, 255, 0, 0, True, False, True)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_PIERNA_IZQ & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bPiernaDerecha
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_PIERNA_DER & Daño & MENSAJE_2, 255, 0, 0, True, False, True)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_PIERNA_DER & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bTorso
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_TORSO & Daño & MENSAJE_2, 255, 0, 0, True, False, True)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PRODUCE_IMPACTO_1 & VictimName & MENSAJE_PRODUCE_IMPACTO_TORSO & Daño & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
             End Select
         
         Case eMessages.WorkRequestTarget
@@ -960,25 +1087,28 @@ With incomingData
             
             Select Case UsingSkill
                 Case Magia
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_TRABAJO_MAGIA, 100, 100, 120, 0, 0)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_MAGIA, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
                 
                 Case Pesca
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_TRABAJO_PESCA, 100, 100, 120, 0, 0)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_PESCA, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
                 
                 Case Robar
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_TRABAJO_ROBAR, 100, 100, 120, 0, 0)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_ROBAR, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
                 
                 Case Talar
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_TRABAJO_TALAR, 100, 100, 120, 0, 0)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_TALAR, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
                 
                 Case Mineria
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_TRABAJO_MINERIA, 100, 100, 120, 0, 0)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_MINERIA, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
                 
                 Case FundirMetal
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_TRABAJO_FUNDIRMETAL, 100, 100, 120, 0, 0)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_FUNDIRMETAL, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
                 
                 Case Proyectiles
-                    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_TRABAJO_PROYECTILES, 100, 100, 120, 0, 0)
+                    If Autorun_Activado Then
+                        CancelAutorun
+                    End If
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_PROYECTILES, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
             End Select
 
         Case eMessages.HaveKilledUser
@@ -988,9 +1118,9 @@ With incomingData
             KilledUser = .ReadInteger
             Exp = .ReadLong
             
-            Call ShowConsoleMsg(MENSAJE_HAS_MATADO_A & charlist(KilledUser).Nombre & MENSAJE_22, 255, 0, 0, True, False)
-            Call ShowConsoleMsg(MENSAJE_HAS_GANADO_EXPE_1 & Exp & MENSAJE_HAS_GANADO_EXPE_2, 255, 0, 0, True, False)
-            
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_HAS_MATADO_A & charlist(KilledUser).Nombre & MENSAJE_22, 255, 0, 0, True, False, True, eMessageType.combate)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_HAS_GANADO_EXPE_1 & Exp & MENSAJE_HAS_GANADO_EXPE_2, 255, 0, 0, True, False, True, eMessageType.combate)
+ 
             'Sacamos un screenshot si está activado el FragShooter:
             If ClientSetup.bKill And ClientSetup.bActive Then
                 If Exp \ 2 > ClientSetup.byMurderedLevel Then
@@ -1022,24 +1152,24 @@ With incomingData
         Case eMessages.GoHome
             Dim Distance As Byte
             Dim Hogar As String
-            Dim tiempo As Integer
+            Dim Tiempo As Integer
             Dim msg As String
             
             Distance = .ReadByte
-            tiempo = .ReadInteger
+            Tiempo = .ReadInteger
             Hogar = .ReadASCIIString
             
-            If tiempo >= 60 Then
-                If tiempo Mod 60 = 0 Then
-                    msg = tiempo / 60 & " minutos."
+            If Tiempo >= 60 Then
+                If Tiempo Mod 60 = 0 Then
+                    msg = Tiempo / 60 & " minuto" & IIf(Tiempo = 60, ".", "s.")
                 Else
-                    msg = CInt(tiempo \ 60) & " minutos y " & tiempo Mod 60 & " segundos."  'Agregado el CInt() asi el número no es con , [C4b3z0n - 09/28/2010]
+                    msg = CInt(Tiempo \ 60) & " minuto" & IIf(Tiempo = 60, "s", "") & " y " & Tiempo Mod 60 & " segundos."  'Agregado el CInt() asi el número no es con , [C4b3z0n - 09/28/2010]
                 End If
             Else
-                msg = tiempo & " segundos."
+                msg = Tiempo & " segundos."
             End If
             
-            Call ShowConsoleMsg("Te encuentras a " & Distance & " mapas de la " & Hogar & ", este viaje durará " & msg, 255, 0, 0, True)
+            Call ShowConsoleMsg("Te encuentras a " & Distance & " mapa" & IIf(Distance = 1, "", "s") & " de la " & Hogar & ", este viaje durará " & msg, 255, 0, 0, True)
             Traveling = True
         
         Case eMessages.FinishHome
@@ -1111,7 +1241,7 @@ Private Sub HandleRemoveCharDialog()
 '
 '***************************************************
     'Check if the packet is complete
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1146,7 +1276,6 @@ Private Sub HandleDisconnect()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    Dim i As Long
     
     'Remove packet ID
     Call incomingData.ReadByte
@@ -1225,24 +1354,24 @@ Private Sub HandleCommerceInit()
 
     'Fill user inventory
     For i = 1 To MAX_INVENTORY_SLOTS
-        If Inventario.OBJIndex(i) <> 0 Then
+        If Inventario.ObjIndex(i) <> 0 Then
             With Inventario
-                Call InvComUsu.SetItem(i, .OBJIndex(i), _
-                .Amount(i), .Equipped(i), .GrhIndex(i), _
-                .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
-                .Valor(i), .ItemName(i))
+                Call InvComUsu.SetItem(i, .ObjIndex(i), _
+                    .Amount(i), .Equipped(i), .GrhIndex(i), _
+                    .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
+                    .Valor(i), .ItemName(i), 0)
             End With
         End If
     Next i
     
     ' Fill Npc inventory
-    For i = 1 To 50
-        If NPCInventory(i).OBJIndex <> 0 Then
+    For i = 1 To MAX_NPC_INVENTORY_SLOTS
+        If NPCInventory(i).ObjIndex <> 0 Then
             With NPCInventory(i)
-                Call InvComNpc.SetItem(i, .OBJIndex, _
-                .Amount, 0, .GrhIndex, _
-                .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
-                .Valor, .Name)
+                Call InvComNpc.SetItem(i, .ObjIndex, _
+                    .Amount, 0, .GrhIndex, _
+                    .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
+                    .Valor, .name, 0)
             End With
         End If
     Next i
@@ -1276,19 +1405,19 @@ Private Sub HandleBankInit()
     
     For i = 1 To Inventario.MaxObjs
         With Inventario
-            Call InvBanco(1).SetItem(i, .OBJIndex(i), _
+            Call InvBanco(1).SetItem(i, .ObjIndex(i), _
                 .Amount(i), .Equipped(i), .GrhIndex(i), _
                 .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
-                .Valor(i), .ItemName(i))
+                .Valor(i), .ItemName(i), 0)
         End With
     Next i
     
     For i = 1 To MAX_BANCOINVENTORY_SLOTS
         With UserBancoInventory(i)
-            Call InvBanco(0).SetItem(i, .OBJIndex, _
+            Call InvBanco(0).SetItem(i, .ObjIndex, _
                 .Amount, .Equipped, .GrhIndex, _
                 .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
-                .Valor, .Name)
+                .Valor, .name, 0)
         End With
     Next i
     
@@ -1333,20 +1462,20 @@ Private Sub HandleUserCommerceInit()
 
     'Fill user inventory
     For i = 1 To MAX_INVENTORY_SLOTS
-        If Inventario.OBJIndex(i) <> 0 Then
+        If Inventario.ObjIndex(i) <> 0 Then
             With Inventario
-                Call InvComUsu.SetItem(i, .OBJIndex(i), _
-                .Amount(i), .Equipped(i), .GrhIndex(i), _
-                .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
-                .Valor(i), .ItemName(i))
+                Call InvComUsu.SetItem(i, .ObjIndex(i), _
+                    .Amount(i), .Equipped(i), .GrhIndex(i), _
+                    .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
+                    .Valor(i), .ItemName(i), 0)
             End With
         End If
     Next i
 
     ' Inventarios de oro
-    Call InvOroComUsu(0).SetItem(1, ORO_INDEX, UserGLD, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Oro")
-    Call InvOroComUsu(1).SetItem(1, ORO_INDEX, 0, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Oro")
-    Call InvOroComUsu(2).SetItem(1, ORO_INDEX, 0, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Oro")
+    Call InvOroComUsu(0).SetItem(1, ORO_INDEX, UserGLD, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Oro", 0)
+    Call InvOroComUsu(1).SetItem(1, ORO_INDEX, 0, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Oro", 0)
+    Call InvOroComUsu(2).SetItem(1, ORO_INDEX, 0, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Oro", 0)
 
 
     'Set state and show form
@@ -1393,7 +1522,7 @@ Private Sub HandleUserOfferConfirm()
         ' Now he can accept the offer or reject it
         .HabilitarAceptarRechazar True
         
-        .PrintCommerceMsg "¡" & TradingUserName & " ha confirmado su oferta!", FontTypeNames.FONTTYPE_CONSE
+        .PrintCommerceMsg TradingUserName & " ha confirmado su oferta!", FontTypeNames.FONTTYPE_CONSE
     End With
     
 End Sub
@@ -1439,169 +1568,6 @@ Private Sub HandleShowCarpenterForm()
 End Sub
 
 ''
-' Handles the NPCSwing message.
-
-Private Sub HandleNPCSwing()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_CRIATURA_FALLA_GOLPE, 255, 0, 0, True, False, True)
-End Sub
-
-''
-' Handles the NPCKillUser message.
-
-Private Sub HandleNPCKillUser()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_CRIATURA_MATADO, 255, 0, 0, True, False, True)
-End Sub
-
-''
-' Handles the BlockedWithShieldUser message.
-
-Private Sub HandleBlockedWithShieldUser()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_RECHAZO_ATAQUE_ESCUDO, 255, 0, 0, True, False, True)
-End Sub
-
-''
-' Handles the BlockedWithShieldOther message.
-
-Private Sub HandleBlockedWithShieldOther()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_USUARIO_RECHAZO_ATAQUE_ESCUDO, 255, 0, 0, True, False, True)
-End Sub
-
-''
-' Handles the UserSwing message.
-
-Private Sub HandleUserSwing()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_FALLADO_GOLPE, 255, 0, 0, True, False, True)
-End Sub
-
-''
-' Handles the SafeModeOn message.
-
-Private Sub HandleSafeModeOn()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    Call frmMain.ControlSM(eSMType.sSafemode, True)
-End Sub
-
-''
-' Handles the SafeModeOff message.
-
-Private Sub HandleSafeModeOff()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    Call frmMain.ControlSM(eSMType.sSafemode, False)
-End Sub
-
-''
-' Handles the ResuscitationSafeOff message.
-
-Private Sub HandleResuscitationSafeOff()
-'***************************************************
-'Author: Rapsodius
-'Creation date: 10/10/07
-'***************************************************
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    Call frmMain.ControlSM(eSMType.sResucitation, False)
-End Sub
-
-''
-' Handles the ResuscitationSafeOn message.
-
-Private Sub HandleResuscitationSafeOn()
-'***************************************************
-'Author: Rapsodius
-'Creation date: 10/10/07
-'***************************************************
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    Call frmMain.ControlSM(eSMType.sResucitation, True)
-End Sub
-
-''
-' Handles the NobilityLost message.
-
-Private Sub HandleNobilityLost()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_PIERDE_NOBLEZA, 255, 0, 0, False, False, True)
-End Sub
-
-''
-' Handles the CantUseWhileMeditating message.
-
-Private Sub HandleCantUseWhileMeditating()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_USAR_MEDITANDO, 255, 0, 0, False, False, True)
-End Sub
-
-''
 ' Handles the UpdateSta message.
 
 Private Sub HandleUpdateSta()
@@ -1611,7 +1577,7 @@ Private Sub HandleUpdateSta()
 '
 '***************************************************
     'Check packet is complete
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1645,7 +1611,7 @@ Private Sub HandleUpdateMana()
 '
 '***************************************************
     'Check packet is complete
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1679,7 +1645,7 @@ Private Sub HandleUpdateHP()
 '
 '***************************************************
     'Check packet is complete
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1711,6 +1677,94 @@ Private Sub HandleUpdateHP()
     End If
 End Sub
 
+Private Sub HandleUpdateChallenge()
+'***************************************************
+'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Last Modification: 05/17/06
+'
+'***************************************************
+    'Check packet is complete
+    If incomingData.length < 3 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    'Remove packet ID
+    Call incomingData.ReadByte
+    
+    Dim Amount_gold As Long
+    Dim Maxim_dead As Byte
+    
+    Dim Event_time As Byte
+    Dim Time_start As Byte
+    Dim Event_map As Byte
+    
+    Dim Invisibility As Byte
+    Dim Resucitar As Byte
+    Dim Elementary As Byte
+    
+    
+    'Get data and update form
+    Amount_gold = incomingData.ReadLong()
+    Maxim_dead = incomingData.ReadByte()
+    
+    Event_time = incomingData.ReadByte()
+    Time_start = incomingData.ReadByte()
+    Event_map = incomingData.ReadByte()
+    
+    Invisibility = incomingData.ReadByte()
+    Resucitar = incomingData.ReadByte()
+    Elementary = incomingData.ReadByte()
+    
+    frmGuildWar.Info.Caption = "Oro: " & Amount_gold & vbCrLf _
+                               & "Maximo muertes: " & Maxim_dead & vbCrLf _
+                               & "Tiempo evento: " & Event_time & vbCrLf _
+                               & "Mapa evento: " & Event_map & vbCrLf _
+                               & "Invisibilidad: " & Invisibility & vbCrLf _
+                               & "Resucitar: " & Resucitar & vbCrLf _
+                               & "Elementales: " & Elementary
+                               
+End Sub
+
+'paquete para todos los usuarios del desafio, se muestran en pantalla
+Private Sub HandleUpdateChallengeStat()
+    'Check packet is complete
+    If incomingData.length < 3 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    'Remove packet ID
+    Call incomingData.ReadByte
+    
+    With Desafio
+        .Arena = incomingData.ReadByte()
+        .Oro = incomingData.ReadLong()
+        
+        .Maxim_dead = incomingData.ReadByte()
+        .Event_time = incomingData.ReadByte()
+        
+        .Time_start = incomingData.ReadByte()
+        .Event_map = incomingData.ReadByte()
+ 
+        .Invisibility = incomingData.ReadByte()
+        .Resucitar = incomingData.ReadByte()
+        .Elementary = incomingData.ReadByte()
+        
+        .Team = incomingData.ReadByte()
+        .Point(1) = incomingData.ReadByte()
+        .Point(2) = incomingData.ReadByte()
+    End With
+End Sub
+
+Private Function Activated(ByVal value As Byte) As String
+    If value = 0 Then
+        Activated = "No permitido"
+    Else
+        Activated = "Permitido"
+    End If
+End Function
+
 ''
 ' Handles the UpdateGold message.
 
@@ -1723,7 +1777,7 @@ Private Sub HandleUpdateGold()
 '- 09/21/10: C4b3z0n - Modified color change of gold ONLY if the player's level is greater than 12 (NOT newbie).
 '***************************************************
     'Check packet is complete
-    If incomingData.Length < 5 Then
+    If incomingData.length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1755,7 +1809,7 @@ Private Sub HandleUpdateBankGold()
 '
 '***************************************************
     'Check packet is complete
-    If incomingData.Length < 5 Then
+    If incomingData.length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1777,7 +1831,7 @@ Private Sub HandleUpdateExp()
 '
 '***************************************************
     'Check packet is complete
-    If incomingData.Length < 5 Then
+    If incomingData.length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1800,7 +1854,7 @@ Private Sub HandleUpdateStrenghtAndDexterity()
 'Last Modification: 11/26/09
 '***************************************************
     'Check packet is complete
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1813,8 +1867,11 @@ Private Sub HandleUpdateStrenghtAndDexterity()
     UserAgilidad = incomingData.ReadByte
     frmMain.lblStrg.Caption = UserFuerza
     frmMain.lblDext.Caption = UserAgilidad
-    frmMain.lblStrg.ForeColor = getStrenghtColor()
-    frmMain.lblDext.ForeColor = getDexterityColor()
+    
+    frmMain.tmrBlink.Enabled = False
+    
+    frmMain.lblStrg.ForeColor = getStrenghtColor(UserFuerza)
+    frmMain.lblDext.ForeColor = getDexterityColor(UserAgilidad)
 End Sub
 
 ' Handles the UpdateStrenghtAndDexterity message.
@@ -1825,7 +1882,7 @@ Private Sub HandleUpdateStrenght()
 'Last Modification: 11/26/09
 '***************************************************
     'Check packet is complete
-    If incomingData.Length < 2 Then
+    If incomingData.length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1836,7 +1893,8 @@ Private Sub HandleUpdateStrenght()
     'Get data and update form
     UserFuerza = incomingData.ReadByte
     frmMain.lblStrg.Caption = UserFuerza
-    frmMain.lblStrg.ForeColor = getStrenghtColor()
+    frmMain.lblStrg.ForeColor = getStrenghtColor(UserFuerza)
+    frmMain.tmrBlink.Enabled = False
 End Sub
 
 ' Handles the UpdateStrenghtAndDexterity message.
@@ -1847,7 +1905,7 @@ Private Sub HandleUpdateDexterity()
 'Last Modification: 11/26/09
 '***************************************************
     'Check packet is complete
-    If incomingData.Length < 2 Then
+    If incomingData.length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1858,7 +1916,8 @@ Private Sub HandleUpdateDexterity()
     'Get data and update form
     UserAgilidad = incomingData.ReadByte
     frmMain.lblDext.Caption = UserAgilidad
-    frmMain.lblDext.ForeColor = getDexterityColor()
+    frmMain.lblDext.ForeColor = getDexterityColor(UserAgilidad)
+    frmMain.tmrBlink.Enabled = False
 End Sub
 
 ''
@@ -1869,7 +1928,7 @@ Private Sub HandleChangeMap()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 5 Then
+    If incomingData.length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1913,7 +1972,7 @@ Private Sub HandlePosUpdate()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -1944,153 +2003,6 @@ Private Sub HandlePosUpdate()
 End Sub
 
 ''
-' Handles the NPCHitUser message.
-
-Private Sub HandleNPCHitUser()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-    If incomingData.Length < 4 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    Select Case incomingData.ReadByte()
-        Case bCabeza
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_GOLPE_CABEZA & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True)
-        Case bBrazoIzquierdo
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_GOLPE_BRAZO_IZQ & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True)
-        Case bBrazoDerecho
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_GOLPE_BRAZO_DER & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True)
-        Case bPiernaIzquierda
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_GOLPE_PIERNA_IZQ & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True)
-        Case bPiernaDerecha
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_GOLPE_PIERNA_DER & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True)
-        Case bTorso
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_GOLPE_TORSO & CStr(incomingData.ReadInteger() & "!!"), 255, 0, 0, True, False, True)
-    End Select
-End Sub
-
-''
-' Handles the UserHitNPC message.
-
-Private Sub HandleUserHitNPC()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-    If incomingData.Length < 5 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_GOLPE_CRIATURA_1 & CStr(incomingData.ReadLong()) & MENSAJE_2, 255, 0, 0, True, False, True)
-End Sub
-
-''
-' Handles the UserAttackedSwing message.
-
-Private Sub HandleUserAttackedSwing()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-    If incomingData.Length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_1 & charlist(incomingData.ReadInteger()).Nombre & MENSAJE_ATAQUE_FALLO, 255, 0, 0, True, False, True)
-End Sub
-
-''
-' Handles the UserHittingByUser message.
-
-Private Sub HandleUserHittedByUser()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-    If incomingData.Length < 6 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    Dim attacker As String
-    
-    attacker = charlist(incomingData.ReadInteger()).Nombre
-    
-    Select Case incomingData.ReadByte
-        Case bCabeza
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_1 & attacker & MENSAJE_RECIBE_IMPACTO_CABEZA & CStr(incomingData.ReadInteger() & MENSAJE_2), 255, 0, 0, True, False, True)
-        Case bBrazoIzquierdo
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_1 & attacker & MENSAJE_RECIBE_IMPACTO_BRAZO_IZQ & CStr(incomingData.ReadInteger() & MENSAJE_2), 255, 0, 0, True, False, True)
-        Case bBrazoDerecho
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_1 & attacker & MENSAJE_RECIBE_IMPACTO_BRAZO_DER & CStr(incomingData.ReadInteger() & MENSAJE_2), 255, 0, 0, True, False, True)
-        Case bPiernaIzquierda
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_1 & attacker & MENSAJE_RECIBE_IMPACTO_PIERNA_IZQ & CStr(incomingData.ReadInteger() & MENSAJE_2), 255, 0, 0, True, False, True)
-        Case bPiernaDerecha
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_1 & attacker & MENSAJE_RECIBE_IMPACTO_PIERNA_DER & CStr(incomingData.ReadInteger() & MENSAJE_2), 255, 0, 0, True, False, True)
-        Case bTorso
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_1 & attacker & MENSAJE_RECIBE_IMPACTO_TORSO & CStr(incomingData.ReadInteger() & MENSAJE_2), 255, 0, 0, True, False, True)
-    End Select
-End Sub
-
-''
-' Handles the UserHittedUser message.
-
-Private Sub HandleUserHittedUser()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-    If incomingData.Length < 6 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    Dim Victim As String
-    
-    Victim = charlist(incomingData.ReadInteger()).Nombre
-    
-    Select Case incomingData.ReadByte
-        Case bCabeza
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_PRODUCE_IMPACTO_1 & Victim & MENSAJE_PRODUCE_IMPACTO_CABEZA & CStr(incomingData.ReadInteger() & MENSAJE_2), 255, 0, 0, True, False, True)
-        Case bBrazoIzquierdo
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_PRODUCE_IMPACTO_1 & Victim & MENSAJE_PRODUCE_IMPACTO_BRAZO_IZQ & CStr(incomingData.ReadInteger() & MENSAJE_2), 255, 0, 0, True, False, True)
-        Case bBrazoDerecho
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_PRODUCE_IMPACTO_1 & Victim & MENSAJE_PRODUCE_IMPACTO_BRAZO_DER & CStr(incomingData.ReadInteger() & MENSAJE_2), 255, 0, 0, True, False, True)
-        Case bPiernaIzquierda
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_PRODUCE_IMPACTO_1 & Victim & MENSAJE_PRODUCE_IMPACTO_PIERNA_IZQ & CStr(incomingData.ReadInteger() & MENSAJE_2), 255, 0, 0, True, False, True)
-        Case bPiernaDerecha
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_PRODUCE_IMPACTO_1 & Victim & MENSAJE_PRODUCE_IMPACTO_PIERNA_DER & CStr(incomingData.ReadInteger() & MENSAJE_2), 255, 0, 0, True, False, True)
-        Case bTorso
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_PRODUCE_IMPACTO_1 & Victim & MENSAJE_PRODUCE_IMPACTO_TORSO & CStr(incomingData.ReadInteger() & MENSAJE_2), 255, 0, 0, True, False, True)
-    End Select
-End Sub
-
-''
 ' Handles the ChatOverHead message.
 
 Private Sub HandleChatOverHead()
@@ -2099,7 +2011,7 @@ Private Sub HandleChatOverHead()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 8 Then
+    If incomingData.length < 8 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2134,7 +2046,7 @@ On Error GoTo ErrHandler
 
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -2145,15 +2057,62 @@ On Error GoTo 0
 End Sub
 
 ''
-' Handles the ConsoleMessage message.
+' Handles the ChatPersonalizado message.
 
+Private Sub HandleChatPersonalizado()
+'***************************************************
+'Author: Juan Dalmasso (CHOTS)
+'Last Modification: 11/06/2011
+'***************************************************
+    If incomingData.length < 5 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+On Error GoTo ErrHandler
+    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
+    Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+    Call Buffer.CopyBuffer(incomingData)
+    
+    'Remove packet ID
+    Call Buffer.ReadByte
+    
+    Dim chat As String
+    Dim CharIndex As Integer
+    Dim TIPO As Byte
+
+    
+    chat = Buffer.ReadASCIIString()
+    CharIndex = Buffer.ReadInteger()
+    
+    TIPO = Buffer.ReadByte()
+
+    
+    'Only add the chat if the character exists (a CharacterRemove may have been sent to the PC / NPC area before the buffer was flushed)
+    If charlist(CharIndex).Active Then _
+        Call Dialogos.CreateDialog(Trim$(chat), CharIndex, RGB(ColoresDialogos(TIPO).r, ColoresDialogos(TIPO).g, ColoresDialogos(TIPO).b))
+    
+    'If we got here then packet is complete, copy data back to original queue
+    Call incomingData.CopyBuffer(Buffer)
+
+ErrHandler:
+    Dim error As Long
+    error = Err.Number
+On Error GoTo 0
+    
+    'Destroy auxiliar buffer
+    Set Buffer = Nothing
+    
+    If error <> 0 Then _
+        Err.Raise error
+End Sub
 Private Sub HandleConsoleMessage()
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
+'Last Modification: 12/05/11
+'D'Artagnan: Agrego la división de consolas
 '***************************************************
-    If incomingData.Length < 4 Then
+    If incomingData.length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2168,6 +2127,7 @@ On Error GoTo ErrHandler
     
     Dim chat As String
     Dim FontIndex As Integer
+    Dim MessageType As eMessageType
     Dim str As String
     Dim r As Byte
     Dim g As Byte
@@ -2175,6 +2135,7 @@ On Error GoTo ErrHandler
     
     chat = Buffer.ReadASCIIString()
     FontIndex = Buffer.ReadByte()
+    MessageType = Buffer.ReadByte()
 
     If InStr(1, chat, "~") Then
         str = ReadField(2, chat, 126)
@@ -2197,12 +2158,16 @@ On Error GoTo ErrHandler
             Else
                 b = Val(str)
             End If
-            
-        Call AddtoRichTextBox(frmMain.RecTxt, Left$(chat, InStr(1, chat, "~") - 1), r, g, b, Val(ReadField(5, chat, 126)) <> 0, Val(ReadField(6, chat, 126)) <> 0)
+        
+        Call AddtoRichTextBox(frmMain.RecTxt(0), Left$(chat, InStr(1, chat, "~") - 1), r, g, b, Val(ReadField(5, chat, 126)) <> 0, Val(ReadField(6, chat, 126)) <> 0, , MessageType)
     Else
-        With FontTypes(FontIndex)
-            Call AddtoRichTextBox(frmMain.RecTxt, chat, .red, .green, .blue, .bold, .italic)
-        End With
+        If FontIndex = FontTypeNames.FONTTYPE_PARTY Then 'CHOTS | Mensajes personalizados de Party
+            Call AddtoRichTextBox(frmMain.RecTxt(0), chat, ColoresDialogos(3).r, ColoresDialogos(3).g, ColoresDialogos(3).b, False, False, , MessageType)
+        Else
+            With FontTypes(FontIndex)
+                Call AddtoRichTextBox(frmMain.RecTxt(0), chat, .red, .green, .blue, .bold, .italic, , MessageType)
+            End With
+        End If
         
         ' Para no perder el foco cuando chatea por party
         If FontIndex = FontTypeNames.FONTTYPE_PARTY Then
@@ -2215,7 +2180,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -2231,10 +2196,10 @@ End Sub
 Private Sub HandleGuildChat()
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 04/07/08 (NicoNZ)
-'
+'Last Modification: 12/05/11 (D'Artagnan)
+'Mensajes de clan van a la consola guild
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2248,15 +2213,14 @@ On Error GoTo ErrHandler
     Call Buffer.ReadByte
     
     Dim chat As String
+    Dim IsMOTD As Boolean
     Dim str As String
     Dim r As Byte
     Dim g As Byte
     Dim b As Byte
-    Dim tmp As Integer
-    Dim Cont As Integer
-    
     
     chat = Buffer.ReadASCIIString()
+    IsMOTD = Buffer.ReadBoolean()
     
     If Not DialogosClanes.Activo Then
         If InStr(1, chat, "~") Then
@@ -2281,10 +2245,18 @@ On Error GoTo ErrHandler
                 b = Val(str)
             End If
             
-            Call AddtoRichTextBox(frmMain.RecTxt, Left$(chat, InStr(1, chat, "~") - 1), r, g, b, Val(ReadField(5, chat, 126)) <> 0, Val(ReadField(6, chat, 126)) <> 0)
+            If IsMOTD = True Then
+                Call AddtoRichTextBox(frmMain.RecTxt(0), Left$(chat, InStr(1, chat, "~") - 1), r, g, b, Val(ReadField(5, chat, 126)) <> 0, Val(ReadField(6, chat, 126)) <> 0, , eMessageType.m_MOTD)
+            Else
+                Call AddtoRichTextBox(frmMain.RecTxt(0), Left$(chat, InStr(1, chat, "~") - 1), r, g, b, Val(ReadField(5, chat, 126)) <> 0, Val(ReadField(6, chat, 126)) <> 0, , eMessageType.guild)
+            End If
         Else
             With FontTypes(FontTypeNames.FONTTYPE_GUILDMSG)
-                Call AddtoRichTextBox(frmMain.RecTxt, chat, .red, .green, .blue, .bold, .italic)
+                If IsMOTD = True Then
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), chat, ColoresDialogos(2).r, ColoresDialogos(2).g, ColoresDialogos(2).b, .bold, .italic, , eMessageType.m_MOTD)
+                Else
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), chat, ColoresDialogos(2).r, ColoresDialogos(2).g, ColoresDialogos(2).b, .bold, .italic, , eMessageType.guild)
+                End If
             End With
         End If
     Else
@@ -2296,7 +2268,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -2315,7 +2287,7 @@ Private Sub HandleCommerceChat()
 'Last Modification: 03/12/2009
 '
 '***************************************************
-    If incomingData.Length < 4 Then
+    If incomingData.length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2372,7 +2344,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -2391,7 +2363,7 @@ Private Sub HandleShowMessageBox()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2412,7 +2384,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -2431,7 +2403,7 @@ Private Sub HandleUserIndexInServer()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2451,7 +2423,7 @@ Private Sub HandleUserCharIndexInServer()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2479,7 +2451,7 @@ Private Sub HandleCharacterCreate()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 24 Then
+    If incomingData.length < 24 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2562,7 +2534,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -2578,7 +2550,7 @@ Private Sub HandleCharacterChangeNick()
 'Last Modification: 07/23/09
 '
 '***************************************************
-    If incomingData.Length < 6 Then
+    If incomingData.length < 6 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2600,7 +2572,7 @@ Private Sub HandleCharacterRemove()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2625,7 +2597,7 @@ Private Sub HandleCharacterMove()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 5 Then
+    If incomingData.length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2662,7 +2634,7 @@ End Sub
 
 Private Sub HandleForceCharMove()
     
-    If incomingData.Length < 2 Then
+    If incomingData.length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2690,7 +2662,7 @@ Private Sub HandleCharacterChange()
 '25/08/2009: ZaMa - Changed a variable used incorrectly.
 '21/09/2010: C4b3z0n - Added code for FragShooter. If its waiting for the death of certain UserIndex, and it dies, then the capture of the screen will occur.
 '***************************************************
-    If incomingData.Length < 18 Then
+    If incomingData.length < 18 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2708,8 +2680,11 @@ Private Sub HandleCharacterChange()
         tempint = incomingData.ReadInteger()
         
         If tempint < LBound(BodyData()) Or tempint > UBound(BodyData()) Then
-            .Body = BodyData(0)
-            .iBody = 0
+            tempint = Not tempint
+            InitGrh .Body.Walk(1), tempint
+            InitGrh .Body.Walk(2), tempint
+            InitGrh .Body.Walk(3), tempint
+            InitGrh .Body.Walk(4), tempint
         Else
             .Body = BodyData(tempint)
             .iBody = tempint
@@ -2754,7 +2729,7 @@ Private Sub HandleObjectCreate()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 5 Then
+    If incomingData.length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2782,7 +2757,7 @@ Private Sub HandleObjectDelete()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2807,7 +2782,7 @@ Private Sub HandleBlockPosition()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 4 Then
+    If incomingData.length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2837,7 +2812,7 @@ Private Sub HandlePlayMIDI()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 5 Then
+    If incomingData.length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2871,7 +2846,7 @@ Private Sub HandlePlayWave()
 'Last Modified by: Rapsodius
 'Added support for 3D Sounds.
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2899,7 +2874,7 @@ Private Sub HandleGuildList()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2931,7 +2906,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -2950,7 +2925,7 @@ Private Sub HandleAreaChanged()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3025,7 +3000,7 @@ Private Sub HandleCreateFX()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 7 Then
+    If incomingData.length < 7 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3053,7 +3028,7 @@ Private Sub HandleUpdateUserStats()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 26 Then
+    If incomingData.length < 26 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3124,7 +3099,7 @@ Private Sub HandleUpdateUserStats()
         UserEstado = 0
     End If
     
-    If UserGLD >= CLng(UserLvl) * 10000 Then
+    If UserGLD >= CLng(UserLvl) * 10000 And UserLvl > 12 Then
         'Changes color
         frmMain.GldLbl.ForeColor = &HFF& 'Red
     Else
@@ -3142,7 +3117,7 @@ Private Sub HandleWorkRequestTarget()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 2 Then
+    If incomingData.length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3156,19 +3131,19 @@ Private Sub HandleWorkRequestTarget()
     
     Select Case UsingSkill
         Case Magia
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_TRABAJO_MAGIA, 100, 100, 120, 0, 0)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_MAGIA, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
         Case Pesca
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_TRABAJO_PESCA, 100, 100, 120, 0, 0)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_PESCA, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
         Case Robar
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_TRABAJO_ROBAR, 100, 100, 120, 0, 0)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_ROBAR, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
         Case Talar
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_TRABAJO_TALAR, 100, 100, 120, 0, 0)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_TALAR, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
         Case Mineria
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_TRABAJO_MINERIA, 100, 100, 120, 0, 0)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_MINERIA, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
         Case FundirMetal
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_TRABAJO_FUNDIRMETAL, 100, 100, 120, 0, 0)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_FUNDIRMETAL, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
         Case Proyectiles
-            Call AddtoRichTextBox(frmMain.RecTxt, MENSAJE_TRABAJO_PROYECTILES, 100, 100, 120, 0, 0)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_TRABAJO_PROYECTILES, 100, 100, 120, 0, 0, , eMessageType.Trabajo)
     End Select
 End Sub
 
@@ -3181,22 +3156,16 @@ Private Sub HandleChangeInventorySlot()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 22 Then
+    If incomingData.length < 7 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
-On Error GoTo ErrHandler
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
-    Call Buffer.CopyBuffer(incomingData)
-    
-    'Remove packet ID
-    Call Buffer.ReadByte
-    
-    Dim slot As Byte
-    Dim OBJIndex As Integer
-    Dim Name As String
+    Dim Slot As Byte
+    Dim ObjIndex As Integer
+    Dim oldObjIndex As Integer
+    Dim name As String
+    Dim OldName As String
     Dim Amount As Integer
     Dim Equipped As Boolean
     Dim GrhIndex As Integer
@@ -3207,66 +3176,115 @@ On Error GoTo ErrHandler
     Dim MinDef As Integer
     Dim value As Single
     
-    slot = Buffer.ReadByte()
-    OBJIndex = Buffer.ReadInteger()
-    Name = Buffer.ReadASCIIString()
-    Amount = Buffer.ReadInteger()
-    Equipped = Buffer.ReadBoolean()
-    GrhIndex = Buffer.ReadInteger()
-    OBJType = Buffer.ReadByte()
-    MaxHit = Buffer.ReadInteger()
-    MinHit = Buffer.ReadInteger()
-    MaxDef = Buffer.ReadInteger()
-    MinDef = Buffer.ReadInteger
-    value = Buffer.ReadSingle()
+    Dim tempInventory As clsGrapchicalInventory
     
-    If Equipped Then
-        Select Case OBJType
-            Case eObjType.otWeapon
-                frmMain.lblWeapon = MinHit & "/" & MaxHit
-                UserWeaponEqpSlot = slot
-            Case eObjType.otArmadura
-                frmMain.lblArmor = MinDef & "/" & MaxDef
-                UserArmourEqpSlot = slot
-            Case eObjType.otescudo
-                frmMain.lblShielder = MinDef & "/" & MaxDef
-                UserHelmEqpSlot = slot
-            Case eObjType.otcasco
-                frmMain.lblHelm = MinDef & "/" & MaxDef
-                UserShieldEqpSlot = slot
-        End Select
+    ' Remove packet
+    incomingData.ReadByte
+    
+    Slot = incomingData.ReadByte()
+    ObjIndex = incomingData.ReadInteger()
+    Amount = incomingData.ReadInteger()
+    Equipped = incomingData.ReadBoolean()
+    
+    ' Limpio todo
+    If Slot = 0 Then
+        Inventario.ClearAllSlots
+        frmMain.lblWeapon = "0/0"
+        UserWeaponEqpSlot = 0
+        frmMain.lblArmor = "0/0"
+        UserArmourEqpSlot = 0
+        frmMain.lblShielder = "0/0"
+        UserHelmEqpSlot = 0
+        frmMain.lblHelm = "0/0"
+        UserShieldEqpSlot = 0
+                    
+    ' Actualiza
     Else
-        Select Case slot
-            Case UserWeaponEqpSlot
-                frmMain.lblWeapon = "0/0"
-                UserWeaponEqpSlot = 0
-            Case UserArmourEqpSlot
-                frmMain.lblArmor = "0/0"
-                UserArmourEqpSlot = 0
-            Case UserHelmEqpSlot
-                frmMain.lblShielder = "0/0"
-                UserHelmEqpSlot = 0
-            Case UserShieldEqpSlot
-                frmMain.lblHelm = "0/0"
-                UserShieldEqpSlot = 0
-        End Select
+        If ObjIndex > 0 Then
+            Dim sMain As String
+            sMain = "OBJ" & CStr(ObjIndex)
+            
+            With clsObjs
+                name = .GetValue(sMain, "Name")
+                GrhIndex = CInt(Val(.GetValue(sMain, "GrhIndex")))
+                OBJType = CInt(Val(.GetValue(sMain, "OBJType")))
+                MaxHit = CInt(Val(.GetValue(sMain, "MaxHit")))
+                MinHit = CInt(Val(.GetValue(sMain, "MinHit")))
+                MaxDef = CInt(Val(.GetValue(sMain, "MaxDef")))
+                MinDef = CInt(Val(.GetValue(sMain, "MinDef")))
+                value = CSng(Val(.GetValue(sMain, "Valor")) / REDUCTOR_PRECIOVENTA)
+                
+                If Equipped Then
+                    Dim Bonus As Boolean
+                    If UserArmourEqpSlot <> 0 Then
+                        Bonus = (.GetValue(sMain, "Real") = "2" Or .GetValue(sMain, "Caos") = "2")
+                    End If
+                    
+                    If Bonus Then
+                        MaxDef = MaxDef * MOD_DEF_SEG_JERARQUIA
+                        MinDef = MinDef * MOD_DEF_SEG_JERARQUIA
+                    End If
+                End If
+            End With
+        End If
+        
+        If Equipped Then
+            Select Case OBJType
+                Case eObjType.otWeapon
+                    frmMain.lblWeapon = MinHit & "/" & MaxHit
+                    UserWeaponEqpSlot = Slot
+                Case eObjType.otArmadura
+                    frmMain.lblArmor = MinDef & "/" & MaxDef
+                    UserArmourEqpSlot = Slot
+                Case eObjType.otescudo
+                    frmMain.lblShielder = MinDef & "/" & MaxDef
+                    UserHelmEqpSlot = Slot
+                Case eObjType.otcasco
+                    frmMain.lblHelm = MinDef & "/" & MaxDef
+                    UserShieldEqpSlot = Slot
+            End Select
+        Else
+            Select Case Slot
+                Case UserWeaponEqpSlot
+                    frmMain.lblWeapon = "0/0"
+                    UserWeaponEqpSlot = 0
+                Case UserArmourEqpSlot
+                    frmMain.lblArmor = "0/0"
+                    UserArmourEqpSlot = 0
+                Case UserHelmEqpSlot
+                    frmMain.lblShielder = "0/0"
+                    UserHelmEqpSlot = 0
+                Case UserShieldEqpSlot
+                    frmMain.lblHelm = "0/0"
+                    UserShieldEqpSlot = 0
+            End Select
+        End If
+        
+        OldName = Inventario.ItemName(Slot)
+        oldObjIndex = Inventario.ObjIndex(Slot)
+        
+        Call Inventario.SetItem(Slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
+            MaxHit, MinHit, MaxDef, MinDef, value, name, 0)
+    
+        If Not (InvBanco(1) Is Nothing) Then
+            Set tempInventory = InvBanco(1)
+        ElseIf Not (InvComUsu Is Nothing) Then
+            Set tempInventory = InvComUsu
+        End If
+        
+        If Not (tempInventory Is Nothing) Then
+            Call tempInventory.SetItem(Slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
+                MaxHit, MinHit, MaxDef, MinDef, value, name, 0)
+        End If
+        
+        ' Update old obj
+        Call UpdateStagesObjProgress(oldObjIndex, OldName, True)
+        
+        If ObjIndex <> oldObjIndex Then
+            ' Update new object
+            If ObjIndex <> 0 Then Call UpdateStagesObjProgress(ObjIndex, name, True)
+        End If
     End If
-    
-    Call Inventario.SetItem(slot, OBJIndex, Amount, Equipped, GrhIndex, OBJType, MaxHit, MinHit, MaxDef, MinDef, value, Name)
-
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(Buffer)
-    
-ErrHandler:
-    Dim error As Long
-    error = Err.number
-On Error GoTo 0
-    
-    'Destroy auxiliar buffer
-    Set Buffer = Nothing
-
-    If error <> 0 Then _
-        Err.Raise error
 End Sub
 
 ' Handles the AddSlots message.
@@ -3307,23 +3325,23 @@ Private Sub HandleCancelOfferItem()
 'Last Modification: 05/03/10
 '
 '***************************************************
-    Dim slot As Byte
+    Dim Slot As Byte
     Dim Amount As Long
     
     Call incomingData.ReadByte
     
-    slot = incomingData.ReadByte
+    Slot = incomingData.ReadByte
     
     With InvOfferComUsu(0)
-        Amount = .Amount(slot)
+        Amount = .Amount(Slot)
         
         ' No tiene sentido que se quiten 0 unidades
         If Amount <> 0 Then
             ' Actualizo el inventario general
-            Call frmComerciarUsu.UpdateInvCom(.OBJIndex(slot), Amount)
+            Call frmComerciarUsu.UpdateInvCom(.ObjIndex(Slot), Amount)
             
             ' Borro el item
-            Call .SetItem(slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "")
+            Call .SetItem(Slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0)
         End If
     End With
     
@@ -3345,39 +3363,102 @@ Private Sub HandleChangeBankSlot()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 21 Then
+    If incomingData.length < 6 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    ' Remove packet
+    Call incomingData.ReadByte
+    
+    Dim Slot As Byte
+    Slot = incomingData.ReadByte()
+    
+    Dim ObjIndex As Integer
+    ObjIndex = incomingData.ReadInteger()
+    
+    Dim Amount As Integer
+    Amount = incomingData.ReadInteger()
+    
+    If Slot = 0 Then
+        ReDim UserBancoInventory(1 To MAX_BANCOINVENTORY_SLOTS) As Inventory
+    Else
+        Dim sMain As String
+        sMain = "OBJ" & CStr(ObjIndex)
+        
+        With UserBancoInventory(Slot)
+            .ObjIndex = ObjIndex
+            .name = clsObjs.GetValue(sMain, "Name")
+            .Amount = Amount
+            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
+            .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
+            .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
+            .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
+            .MaxDef = CInt(Val(clsObjs.GetValue(sMain, "MaxDef")))
+            .MinDef = CInt(Val(clsObjs.GetValue(sMain, "MinDef")))
+            .Valor = CSng(Val(clsObjs.GetValue(sMain, "Valor")))
+            
+            If Comerciando Then
+                Call InvBanco(0).SetItem(Slot, .ObjIndex, .Amount, _
+                    .Equipped, .GrhIndex, .OBJType, .MaxHit, _
+                    .MinHit, .MaxDef, .MinDef, .Valor, .name, 0)
+            End If
+        End With
+    End If
+End Sub
+''
+
+' Handles the ChangeQuestInventorySlot message.
+
+Private Sub HandleChangeQuestInventorySlot()
+'***************************************************
+'Author: ZaMa
+'Last Modification: 20/01/11
+'
+'***************************************************
+    If incomingData.length < 9 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
 On Error GoTo ErrHandler
     'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+    Dim Buffer As New clsByteQueue
     Call Buffer.CopyBuffer(incomingData)
     
     'Remove packet ID
     Call Buffer.ReadByte
     
-    Dim slot As Byte
-    slot = Buffer.ReadByte()
+    Dim OldName As String
+    Dim oldObjIndex As Integer
     
-    With UserBancoInventory(slot)
-        .OBJIndex = Buffer.ReadInteger()
-        .Name = Buffer.ReadASCIIString()
+    Dim Slot As Byte
+    Slot = Buffer.ReadByte()
+    
+    With UserQuestInventory(Slot)
+        
+        OldName = .name
+        oldObjIndex = .ObjIndex
+        
+        .ObjIndex = Buffer.ReadInteger()
+        .name = Buffer.ReadASCIIString()
         .Amount = Buffer.ReadInteger()
         .GrhIndex = Buffer.ReadInteger()
         .OBJType = Buffer.ReadByte()
-        .MaxHit = Buffer.ReadInteger()
-        .MinHit = Buffer.ReadInteger()
-        .MaxDef = Buffer.ReadInteger()
-        .MinDef = Buffer.ReadInteger
-        .Valor = Buffer.ReadLong()
+    
+        ' Update old obj
+        Call UpdateStagesObjProgress(oldObjIndex, OldName, False)
         
-        If Comerciando Then
-            Call InvBanco(0).SetItem(slot, .OBJIndex, .Amount, _
-                .Equipped, .GrhIndex, .OBJType, .MaxHit, _
-                .MinHit, .MaxDef, .MinDef, .Valor, .Name)
+        If .ObjIndex <> oldObjIndex Then
+            ' Update new object
+            If .ObjIndex <> 0 Then Call UpdateStagesObjProgress(.ObjIndex, .name, False)
         End If
+    
+        ' Update inventory
+        If MirandoPanelQuest Then
+            Call InvQuest.SetItem(Slot, .ObjIndex, .Amount, 0, .GrhIndex, .OBJType, 0, 0, 0, 0, 0, .name, 0)
+        End If
+    
     End With
     
     'If we got here then packet is complete, copy data back to original queue
@@ -3385,7 +3466,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -3404,7 +3485,7 @@ Private Sub HandleChangeSpellSlot()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 6 Then
+    If incomingData.length < 6 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3417,13 +3498,13 @@ On Error GoTo ErrHandler
     'Remove packet ID
     Call Buffer.ReadByte
     
-    Dim slot As Byte
-    slot = Buffer.ReadByte()
+    Dim Slot As Byte
+    Slot = Buffer.ReadByte()
     
-    UserHechizos(slot) = Buffer.ReadInteger()
+    UserHechizos(Slot) = Buffer.ReadInteger()
     
-    If slot <= frmMain.hlst.ListCount Then
-        frmMain.hlst.List(slot - 1) = Buffer.ReadASCIIString()
+    If Slot <= frmMain.hlst.ListCount Then
+        frmMain.hlst.List(Slot - 1) = Buffer.ReadASCIIString()
     Else
         Call frmMain.hlst.AddItem(Buffer.ReadASCIIString())
     End If
@@ -3433,7 +3514,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -3452,7 +3533,7 @@ Private Sub HandleAtributes()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 1 + NUMATRIBUTES Then
+    If incomingData.length < 1 + NUMATRIBUTES Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3477,8 +3558,6 @@ Private Sub HandleAtributes()
                 .UpdateStats
             End If
         End With
-    Else
-        LlegaronAtrib = True
     End If
 End Sub
 
@@ -3491,7 +3570,7 @@ Private Sub HandleBlacksmithWeapons()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3516,12 +3595,12 @@ On Error GoTo ErrHandler
     
     For i = 1 To Count
         With ArmasHerrero(i)
-            .Name = Buffer.ReadASCIIString()    'Get the object's name
+            .name = Buffer.ReadASCIIString()    'Get the object's name
             .GrhIndex = Buffer.ReadInteger()
             .LinH = Buffer.ReadInteger()        'The iron needed
             .LinP = Buffer.ReadInteger()        'The silver needed
             .LinO = Buffer.ReadInteger()        'The gold needed
-            .OBJIndex = Buffer.ReadInteger()
+            .ObjIndex = Buffer.ReadInteger()
             .Upgrade = Buffer.ReadInteger()
         End With
     Next i
@@ -3545,15 +3624,15 @@ On Error GoTo ErrHandler
         With ArmasHerrero(i)
             If .Upgrade Then
                 For k = 1 To Count
-                    If .Upgrade = ArmasHerrero(k).OBJIndex Then
+                    If .Upgrade = ArmasHerrero(k).ObjIndex Then
                         j = j + 1
                 
                         ReDim Preserve HerreroMejorar(j) As tItemsConstruibles
                         
-                        HerreroMejorar(j).Name = .Name
+                        HerreroMejorar(j).name = .name
                         HerreroMejorar(j).GrhIndex = .GrhIndex
-                        HerreroMejorar(j).OBJIndex = .OBJIndex
-                        HerreroMejorar(j).UpgradeName = ArmasHerrero(k).Name
+                        HerreroMejorar(j).ObjIndex = .ObjIndex
+                        HerreroMejorar(j).UpgradeName = ArmasHerrero(k).name
                         HerreroMejorar(j).UpgradeGrhIndex = ArmasHerrero(k).GrhIndex
                         HerreroMejorar(j).LinH = ArmasHerrero(k).LinH - .LinH * 0.85
                         HerreroMejorar(j).LinP = ArmasHerrero(k).LinP - .LinP * 0.85
@@ -3571,7 +3650,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -3590,7 +3669,7 @@ Private Sub HandleBlacksmithArmors()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3614,12 +3693,12 @@ On Error GoTo ErrHandler
     
     For i = 1 To Count
         With ArmadurasHerrero(i)
-            .Name = Buffer.ReadASCIIString()    'Get the object's name
+            .name = Buffer.ReadASCIIString()    'Get the object's name
             .GrhIndex = Buffer.ReadInteger()
             .LinH = Buffer.ReadInteger()        'The iron needed
             .LinP = Buffer.ReadInteger()        'The silver needed
             .LinO = Buffer.ReadInteger()        'The gold needed
-            .OBJIndex = Buffer.ReadInteger()
+            .ObjIndex = Buffer.ReadInteger()
             .Upgrade = Buffer.ReadInteger()
         End With
     Next i
@@ -3630,15 +3709,15 @@ On Error GoTo ErrHandler
         With ArmadurasHerrero(i)
             If .Upgrade Then
                 For k = 1 To Count
-                    If .Upgrade = ArmadurasHerrero(k).OBJIndex Then
+                    If .Upgrade = ArmadurasHerrero(k).ObjIndex Then
                         j = j + 1
                 
                         ReDim Preserve HerreroMejorar(j) As tItemsConstruibles
                         
-                        HerreroMejorar(j).Name = .Name
+                        HerreroMejorar(j).name = .name
                         HerreroMejorar(j).GrhIndex = .GrhIndex
-                        HerreroMejorar(j).OBJIndex = .OBJIndex
-                        HerreroMejorar(j).UpgradeName = ArmadurasHerrero(k).Name
+                        HerreroMejorar(j).ObjIndex = .ObjIndex
+                        HerreroMejorar(j).UpgradeName = ArmadurasHerrero(k).name
                         HerreroMejorar(j).UpgradeGrhIndex = ArmadurasHerrero(k).GrhIndex
                         HerreroMejorar(j).LinH = ArmadurasHerrero(k).LinH - .LinH * 0.85
                         HerreroMejorar(j).LinP = ArmadurasHerrero(k).LinP - .LinP * 0.85
@@ -3656,7 +3735,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -3675,7 +3754,7 @@ Private Sub HandleCarpenterObjects()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3700,11 +3779,11 @@ On Error GoTo ErrHandler
     
     For i = 1 To Count
         With ObjCarpintero(i)
-            .Name = Buffer.ReadASCIIString()        'Get the object's name
+            .name = Buffer.ReadASCIIString()        'Get the object's name
             .GrhIndex = Buffer.ReadInteger()
             .Madera = Buffer.ReadInteger()          'The wood needed
             .MaderaElfica = Buffer.ReadInteger()    'The elfic wood needed
-            .OBJIndex = Buffer.ReadInteger()
+            .ObjIndex = Buffer.ReadInteger()
             .Upgrade = Buffer.ReadInteger()
         End With
     Next i
@@ -3728,15 +3807,15 @@ On Error GoTo ErrHandler
         With ObjCarpintero(i)
             If .Upgrade Then
                 For k = 1 To Count
-                    If .Upgrade = ObjCarpintero(k).OBJIndex Then
+                    If .Upgrade = ObjCarpintero(k).ObjIndex Then
                         j = j + 1
                 
                         ReDim Preserve CarpinteroMejorar(j) As tItemsConstruibles
                         
-                        CarpinteroMejorar(j).Name = .Name
+                        CarpinteroMejorar(j).name = .name
                         CarpinteroMejorar(j).GrhIndex = .GrhIndex
-                        CarpinteroMejorar(j).OBJIndex = .OBJIndex
-                        CarpinteroMejorar(j).UpgradeName = ObjCarpintero(k).Name
+                        CarpinteroMejorar(j).ObjIndex = .ObjIndex
+                        CarpinteroMejorar(j).UpgradeName = ObjCarpintero(k).name
                         CarpinteroMejorar(j).UpgradeGrhIndex = ObjCarpintero(k).GrhIndex
                         CarpinteroMejorar(j).Madera = ObjCarpintero(k).Madera - .Madera * 0.85
                         CarpinteroMejorar(j).MaderaElfica = ObjCarpintero(k).MaderaElfica - .MaderaElfica * 0.85
@@ -3753,7 +3832,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -3787,7 +3866,7 @@ Private Sub HandleErrorMessage()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3817,7 +3896,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -3866,7 +3945,7 @@ Private Sub HandleShowSignal()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 5 Then
+    If incomingData.length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3889,7 +3968,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -3908,48 +3987,59 @@ Private Sub HandleChangeNPCInventorySlot()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 21 Then
+    If incomingData.length < 8 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
-On Error GoTo ErrHandler
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
-    Call Buffer.CopyBuffer(incomingData)
-    
     'Remove packet ID
-    Call Buffer.ReadByte
+    Call incomingData.ReadByte
     
-    Dim slot As Byte
-    slot = Buffer.ReadByte()
+    Dim Slot As Byte
+    Slot = incomingData.ReadByte()
     
-    With NPCInventory(slot)
-        .Name = Buffer.ReadASCIIString()
-        .Amount = Buffer.ReadInteger()
-        .Valor = Buffer.ReadSingle()
-        .GrhIndex = Buffer.ReadInteger()
-        .OBJIndex = Buffer.ReadInteger()
-        .OBJType = Buffer.ReadByte()
-        .MaxHit = Buffer.ReadInteger()
-        .MinHit = Buffer.ReadInteger()
-        .MaxDef = Buffer.ReadInteger()
-        .MinDef = Buffer.ReadInteger
-    End With
+    Dim Amount As Integer
+    Amount = incomingData.ReadInteger()
+    
+    Dim Price As Single
+    Price = incomingData.ReadSingle()
+    
+    Dim ObjIndex As Integer
+    ObjIndex = incomingData.ReadInteger()
+    
+    ' Clear
+    If Slot = 0 Then
+        ReDim NPCInventory(1 To MAX_NPC_INVENTORY_SLOTS) As NpCinV
+    Else
+        Dim sMain As String
+        sMain = "OBJ" & CStr(ObjIndex)
         
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(Buffer)
-    
-ErrHandler:
-    Dim error As Long
-    error = Err.number
-On Error GoTo 0
-    
-    'Destroy auxiliar buffer
-    Set Buffer = Nothing
-
-    If error <> 0 Then _
-        Err.Raise error
+        With NPCInventory(Slot)
+            .ObjIndex = ObjIndex
+            .name = clsObjs.GetValue(sMain, "Name")
+            .Amount = Amount
+            .Valor = Price
+            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
+            .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
+            .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
+            .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
+            .MaxDef = CInt(Val(clsObjs.GetValue(sMain, "MaxDef")))
+            .MinDef = CInt(Val(clsObjs.GetValue(sMain, "MinDef")))
+            
+            If Comerciando Then
+                ' Compraron la totalidad de un item, o vendieron un item que el npc no tenia
+                If .ObjIndex <> InvComNpc.ObjIndex(Slot) Then
+                    Call InvComNpc.SetItem(Slot, .ObjIndex, _
+                        .Amount, 0, .GrhIndex, _
+                        .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
+                        .Valor, .name, 0)
+                ' Compraron o vendieron cierta cantidad (no su totalidad)
+                ElseIf .Amount <> InvComNpc.Amount(Slot) Then
+                    Call InvComNpc.ChangeSlotItemAmount(Slot, .Amount)
+                End If
+            End If
+        End With
+    End If
 End Sub
 
 ''
@@ -3961,7 +4051,7 @@ Private Sub HandleUpdateHungerAndThirst()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 5 Then
+    If incomingData.length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4004,7 +4094,7 @@ Private Sub HandleFame()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 29 Then
+    If incomingData.length < 29 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4021,8 +4111,6 @@ Private Sub HandleFame()
         .PlebeRep = incomingData.ReadLong()
         .Promedio = incomingData.ReadLong()
     End With
-    
-    LlegoFama = True
 End Sub
 
 ''
@@ -4034,7 +4122,7 @@ Private Sub HandleMiniStats()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 20 Then
+    If incomingData.length < 20 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4061,7 +4149,7 @@ Private Sub HandleLevelUp()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4083,7 +4171,7 @@ Private Sub HandleAddForumMessage()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 8 Then
+    If incomingData.length < 8 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4100,8 +4188,6 @@ On Error GoTo ErrHandler
     Dim Title As String
     Dim Message As String
     Dim Author As String
-    Dim bAnuncio As Boolean
-    Dim bSticky As Boolean
     
     ForumType = Buffer.ReadByte
     
@@ -4121,7 +4207,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -4160,7 +4246,7 @@ Private Sub HandleSetInvisible()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 4 Then
+    If incomingData.length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4194,7 +4280,7 @@ Private Sub HandleDiceRoll()
 '
 '***************************************************
 
-    If incomingData.Length < 6 Then
+    If incomingData.length < 6 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4273,7 +4359,7 @@ Private Sub HandleSendSkills()
 'Last Modification: 11/19/09
 '11/19/09: Pato - Now the server send the percentage of progress of the skills.
 '***************************************************
-    If incomingData.Length < 2 + NUMSKILLS * 2 Then
+    If incomingData.length < 1 + NUMSKILLS * 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4288,7 +4374,13 @@ Private Sub HandleSendSkills()
         PorcentajeSkills(i) = incomingData.ReadByte()
     Next i
     
-    LlegaronSkills = True
+    If OrigenSkills = eOrigenSkills.ieAsignacion Then
+        frmSkills3.Show , frmMain
+        
+    ElseIf OrigenSkills = eOrigenSkills.ieEstadisticas Then
+        frmEstadisticas.Show , frmMain
+    End If
+    
 End Sub
 
 ''
@@ -4300,7 +4392,7 @@ Private Sub HandleTrainerCreatureList()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4328,7 +4420,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -4347,7 +4439,7 @@ Private Sub HandleGuildNews()
 'Last Modification: 11/19/09
 '11/19/09: Pato - Is optional show the frmGuildNews form
 '***************************************************
-    If incomingData.Length < 7 Then
+    If incomingData.length < 7 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4390,7 +4482,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -4409,7 +4501,7 @@ Private Sub HandleOfferDetails()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4429,7 +4521,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -4448,7 +4540,7 @@ Private Sub HandleAlianceProposalsList()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4479,7 +4571,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -4498,7 +4590,7 @@ Private Sub HandlePeaceProposalsList()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4529,7 +4621,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -4548,7 +4640,7 @@ Private Sub HandleCharacterInfo()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 35 Then
+    If incomingData.length < 39 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4598,14 +4690,14 @@ On Error GoTo ErrHandler
         .txtMiembro.Text = Buffer.ReadASCIIString()
         
         Dim armada As Boolean
-        Dim caos As Boolean
+        Dim Caos As Boolean
         
         armada = Buffer.ReadBoolean()
-        caos = Buffer.ReadBoolean()
+        Caos = Buffer.ReadBoolean()
         
         If armada Then
             .ejercito.Caption = "Armada Real"
-        ElseIf caos Then
+        ElseIf Caos Then
             .ejercito.Caption = "Legión Oscura"
         End If
         
@@ -4613,12 +4705,15 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(Buffer.ReadLong())
         
         If reputation > 0 Then
-            .Status.Caption = " Ciudadano"
-            .Status.ForeColor = vbBlue
+            .status.Caption = " Ciudadano"
+            .status.ForeColor = vbBlue
         Else
-            .Status.Caption = " Criminal"
-            .Status.ForeColor = vbRed
+            .status.Caption = " Criminal"
+            .status.ForeColor = vbRed
         End If
+        
+        ' Player Points
+        .lblPuntosJugador.Caption = CStr(Buffer.ReadLong())
         
         Call .Show(vbModeless, frmMain)
     End With
@@ -4628,7 +4723,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -4647,7 +4742,7 @@ Private Sub HandleGuildLeaderInfo()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 9 Then
+    If incomingData.length < 9 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4705,7 +4800,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -4724,7 +4819,7 @@ Private Sub HandleGuildDetails()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 26 Then
+    If incomingData.length < 26 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4779,7 +4874,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -4844,7 +4939,7 @@ Private Sub HandleShowUserRequest()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4865,7 +4960,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -4893,12 +4988,12 @@ Private Sub HandleTradeOK()
         'Update user inventory
         For i = 1 To MAX_INVENTORY_SLOTS
             ' Agrego o quito un item en su totalidad
-            If Inventario.OBJIndex(i) <> InvComUsu.OBJIndex(i) Then
+            If Inventario.ObjIndex(i) <> InvComUsu.ObjIndex(i) Then
                 With Inventario
-                    Call InvComUsu.SetItem(i, .OBJIndex(i), _
-                    .Amount(i), .Equipped(i), .GrhIndex(i), _
-                    .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
-                    .Valor(i), .ItemName(i))
+                    Call InvComUsu.SetItem(i, .ObjIndex(i), _
+                        .Amount(i), .Equipped(i), .GrhIndex(i), _
+                        .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
+                        .Valor(i), .ItemName(i), 0)
                 End With
             ' Vendio o compro cierta cantidad de un item que ya tenia
             ElseIf Inventario.Amount(i) <> InvComUsu.Amount(i) Then
@@ -4909,12 +5004,12 @@ Private Sub HandleTradeOK()
         ' Fill Npc inventory
         For i = 1 To 20
             ' Compraron la totalidad de un item, o vendieron un item que el npc no tenia
-            If NPCInventory(i).OBJIndex <> InvComNpc.OBJIndex(i) Then
+            If NPCInventory(i).ObjIndex <> InvComNpc.ObjIndex(i) Then
                 With NPCInventory(i)
-                    Call InvComNpc.SetItem(i, .OBJIndex, _
-                    .Amount, 0, .GrhIndex, _
-                    .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
-                    .Valor, .Name)
+                    Call InvComNpc.SetItem(i, .ObjIndex, _
+                        .Amount, 0, .GrhIndex, _
+                        .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
+                        .Valor, .name, 0)
                 End With
             ' Compraron o vendieron cierta cantidad (no su totalidad)
             ElseIf NPCInventory(i).Amount <> InvComNpc.Amount(i) Then
@@ -4940,12 +5035,11 @@ Private Sub HandleBankOK()
     Dim i As Long
     
     If frmBancoObj.Visible Then
-        
         For i = 1 To Inventario.MaxObjs
             With Inventario
-                Call InvBanco(1).SetItem(i, .OBJIndex(i), .Amount(i), _
+                Call InvBanco(1).SetItem(i, .ObjIndex(i), .Amount(i), _
                     .Equipped(i), .GrhIndex(i), .OBJType(i), .MaxHit(i), _
-                    .MinHit(i), .MaxDef(i), .MinDef(i), .Valor(i), .ItemName(i))
+                    .MinHit(i), .MaxDef(i), .MinDef(i), .Valor(i), .ItemName(i), 0)
             End With
         Next i
         
@@ -4972,50 +5066,47 @@ Private Sub HandleChangeUserTradeSlot()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 22 Then
+    If incomingData.length < 8 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
-    
-On Error GoTo ErrHandler
-    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-    Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
-    Call Buffer.CopyBuffer(incomingData)
+        
+    'Remove packet ID
+    Call incomingData.ReadByte
     
     Dim OfferSlot As Byte
+    OfferSlot = incomingData.ReadByte
     
-    'Remove packet ID
-    Call Buffer.ReadByte
+    Dim ObjIndex As Integer
+    ObjIndex = incomingData.ReadInteger
     
-    OfferSlot = Buffer.ReadByte
+    Dim Amount As Long
+    Amount = incomingData.ReadLong
     
-    With Buffer
-        If OfferSlot = GOLD_OFFER_SLOT Then
-            Call InvOroComUsu(2).SetItem(1, .ReadInteger(), .ReadLong(), 0, _
-                                            .ReadInteger(), .ReadByte(), .ReadInteger(), _
-                                            .ReadInteger(), .ReadInteger(), .ReadInteger(), .ReadLong(), .ReadASCIIString())
-        Else
-            Call InvOfferComUsu(1).SetItem(OfferSlot, .ReadInteger(), .ReadLong(), 0, _
-                                            .ReadInteger(), .ReadByte(), .ReadInteger(), _
-                                            .ReadInteger(), .ReadInteger(), .ReadInteger(), .ReadLong(), .ReadASCIIString())
-        End If
+    Dim tempInventory As clsGrapchicalInventory
+    If OfferSlot = GOLD_OFFER_SLOT Then
+        OfferSlot = 1
+        Set tempInventory = InvOroComUsu(2)
+    Else
+        Set tempInventory = InvOfferComUsu(1)
+    End If
+    
+    Dim sMain As String
+    sMain = "OBJ" & CStr(ObjIndex)
+    
+    With clsObjs
+        Call tempInventory.SetItem(OfferSlot, ObjIndex, Amount, 0, _
+            CInt(Val(.GetValue(sMain, "GrhIndex"))), _
+            CInt(Val(.GetValue(sMain, "OBJType"))), _
+            CInt(Val(.GetValue(sMain, "MaxHit"))), _
+            CInt(Val(.GetValue(sMain, "MinHit"))), _
+            CInt(Val(.GetValue(sMain, "MaxDef"))), _
+            CInt(Val(.GetValue(sMain, "MinDef"))), _
+            CSng(Val(.GetValue(sMain, "Valor")) / REDUCTOR_PRECIOVENTA), _
+            .GetValue(sMain, "Name"), 0)
     End With
     
     Call frmComerciarUsu.PrintCommerceMsg(TradingUserName & " ha modificado su oferta.", FontTypeNames.FONTTYPE_VENENO)
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(Buffer)
-    
-ErrHandler:
-    Dim error As Long
-    error = Err.number
-On Error GoTo 0
-    
-    'Destroy auxiliar buffer
-    Set Buffer = Nothing
-
-    If error <> 0 Then _
-        Err.Raise error
 End Sub
 
 ''
@@ -5027,7 +5118,7 @@ Private Sub HandleSendNight()
 'Last Modification: 01/08/07
 '
 '***************************************************
-    If incomingData.Length < 2 Then
+    If incomingData.length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5048,7 +5139,7 @@ Private Sub HandleSpawnList()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5076,7 +5167,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -5095,7 +5186,7 @@ Private Sub HandleShowSOSForm()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5124,7 +5215,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -5143,7 +5234,7 @@ Private Sub HandleShowDenounces()
 'Last Modification: 14/11/2010
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5163,7 +5254,7 @@ On Error GoTo ErrHandler
     
     With FontTypes(FontTypeNames.FONTTYPE_GUILDMSG)
         For DenounceIndex = 0 To UBound(DenounceList())
-            Call AddtoRichTextBox(frmMain.RecTxt, DenounceList(DenounceIndex), .red, .green, .blue, .bold, .italic)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), DenounceList(DenounceIndex), .red, .green, .blue, .bold, .italic, True, eMessageType.info)
         Next DenounceIndex
     End With
     
@@ -5172,7 +5263,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -5191,7 +5282,7 @@ Private Sub HandleShowPartyForm()
 'Last Modification: 11/26/09
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5222,7 +5313,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -5243,7 +5334,7 @@ Private Sub HandleShowMOTDEditionForm()
 'Last Modification: 05/17/06
 '
 '*************************************Su**************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5264,7 +5355,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -5298,7 +5389,7 @@ Private Sub HandleUserNameList()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5329,7 +5420,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -5350,7 +5441,7 @@ Private Sub HandlePong()
 '***************************************************
     Call incomingData.ReadByte
     
-    Call AddtoRichTextBox(frmMain.RecTxt, "El ping es " & (GetTickCount - pingTime) & " ms.", 255, 0, 0, True, False, True)
+    Call AddtoRichTextBox(frmMain.RecTxt(0), "El ping es " & (GetTickCount - pingTime) & " ms.", 255, 0, 0, True, False, True, eMessageType.info)
     
     pingTime = 0
 End Sub
@@ -5364,7 +5455,7 @@ Private Sub HandleGuildMemberInfo()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 3 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5407,7 +5498,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -5426,7 +5517,7 @@ Private Sub HandleUpdateTagAndStatus()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.Length < 6 Then
+    If incomingData.length < 6 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -5465,7 +5556,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -5475,6 +5566,349 @@ On Error GoTo 0
         Err.Raise error
 End Sub
 
+Private Sub HandleShowNpcQuestList()
+'***************************************************
+'Autor: Amraphen
+'Last modified: 25/01/2011 by ZaMa
+'Recibe y maneja el paquete ShowNpcQuestList del servidor.
+'25/01/2011: ZaMa - Sincronizo el paquete acorde a lo modficado en el server
+'***************************************************
+    If incomingData.length < 3 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    'Leemos el id del paquete
+    Call incomingData.ReadByte
+    
+    Dim NpcIndex As Integer
+    NpcIndex = incomingData.ReadInteger
+    
+    
+    Dim sMain As String
+    sMain = "NPC" & NpcIndex
+    
+    Dim sMainQuest As String
+    Dim NumQuest As Long
+    Dim QuestIndex As Integer
+    Dim iTemp As Integer
+    Dim sTemp As String
+    Dim lCounter As Long
+    
+    NumNpcQuests = CLng(Val(clsNpcs.GetValue(sMain, "NumQuests")))
+    If NumNpcQuests <> 0 Then ReDim NpcQuestList(1 To NumNpcQuests)
+    
+    For NumQuest = 1 To NumNpcQuests
+        
+        QuestIndex = Val(clsNpcs.GetValue(sMain, "Quest" & NumQuest))
+        sMainQuest = "QUEST" & QuestIndex
+        
+        With NpcQuestList(NumQuest)
+            .Number = QuestIndex
+            .Nombre = clsQuests.GetValue(sMainQuest, "Nombre")
+            .Desc = clsQuests.GetValue(sMainQuest, "Desc")
+            
+            .RequiredLevelMin = CByte(Val(clsQuests.GetValue(sMainQuest, "RequiredLevelMin")))
+            .RequiredLevelMax = CByte(Val(clsQuests.GetValue(sMainQuest, "RequiredLevelMin")))
+            
+            .RequiredStatus = CByte(Val(clsQuests.GetValue(sMainQuest, "RequiredStatus")))
+            .RequiredRace = CByte(Val(clsQuests.GetValue(sMainQuest, "RequiredRace")))
+            .RequiredClass = CByte(Val(clsQuests.GetValue(sMainQuest, "RequiredClass")))
+            .RequiredGender = CByte(Val(clsQuests.GetValue(sMainQuest, "RequiredGender")))
+            .RequiredFaction = CByte(Val(clsQuests.GetValue(sMainQuest, "RequiredFaction")))
+            
+            .ForbiddenRace = CByte(Val(clsQuests.GetValue(sMainQuest, "ForbiddenRace")))
+            .ForbiddenClass = CByte(Val(clsQuests.GetValue(sMainQuest, "ForbiddenClass")))
+            
+            iTemp = CInt(Val(clsQuests.GetValue(sMainQuest, "RequiredQuest")))
+            If iTemp <> 0 Then
+                .RequiredQuest = clsQuests.GetValue("QUEST" & iTemp, "Nombre")
+            End If
+            
+            iTemp = CInt(Val(clsQuests.GetValue(sMainQuest, "ForbiddenQuest")))
+            If iTemp <> 0 Then
+                .ForbiddenQuest = clsQuests.GetValue("QUEST" & iTemp, "Nombre")
+            End If
+            
+            .Repeatable = CByte(Val(clsQuests.GetValue(sMainQuest, "Repeatable")))
+            
+            .Time = CLng(Val(clsQuests.GetValue(sMainQuest, "Time")))
+            
+            With .Rewards
+                .RewardEXP = CLng(Val(clsQuests.GetValue(sMainQuest, "RewardEXP")))
+                .RewardGLD = CLng(Val(clsQuests.GetValue(sMainQuest, "RewardGLD")))
+                
+                .RewardOBJs = CByte(Val(clsQuests.GetValue(sMainQuest, "RewardOBJs")))
+                If .RewardOBJs <> 0 Then
+                    
+                    ReDim .RewardOBJ(1 To .RewardOBJs)
+                    For lCounter = 1 To .RewardOBJs
+                        sTemp = clsQuests.GetValue(sMainQuest, "RewardOBJ" & lCounter)
+                        
+                        .RewardOBJ(lCounter).ObjIndex = CInt(Val(ReadField(1, sTemp, 45)))
+                        .RewardOBJ(lCounter).Amount = CInt(Val(ReadField(2, sTemp, 45)))
+                    Next lCounter
+                End If
+                
+                .RewardSkills = CByte(Val(clsQuests.GetValue(sMainQuest, "RewardSkills")))
+                If .RewardSkills <> 0 Then
+                    
+                    ReDim .RewardSkill(1 To .RewardSkills)
+                    For lCounter = 1 To .RewardSkills
+                        sTemp = clsQuests.GetValue(sMainQuest, "RewardSkill" & lCounter)
+                        
+                        .RewardSkill(lCounter).Skill = CByte(Val(ReadField(1, sTemp, 45)))
+                        .RewardSkill(lCounter).Amount = CByte(Val(ReadField(2, sTemp, 45)))
+                    Next lCounter
+                End If
+                
+            End With
+        End With
+    Next NumQuest
+    
+    ' Show window
+    frmQuestInfo.Show , frmMain
+    
+End Sub
+
+Public Sub HandleChangeQuestSlotInfo()
+'***************************************************
+'Autor: ZaMa
+'Last modified: 26/01/2011 by ZaMa
+'Recibe y maneja el paquete ChangeQuestSlotInfo del servidor.
+'20/05/2012: ZaMa - Rewritten so tha client handles all dat's info
+'***************************************************
+    
+    'Leemos el id del paquete
+    Call incomingData.ReadByte
+     
+    Dim QuestSlot As Byte
+    QuestSlot = incomingData.ReadByte
+    
+    Dim QuestIndex As Integer
+    QuestIndex = incomingData.ReadInteger
+    
+    Dim StageSlot As Integer
+    StageSlot = incomingData.ReadByte
+    
+    Dim sMain As String
+    sMain = "QUEST" & QuestIndex
+    
+    With QuestList(QuestSlot)
+        .Index = QuestIndex
+        .name = clsQuests.GetValue(sMain, "Nombre")
+        .Desc = clsQuests.GetValue(sMain, "Desc")
+        .Time.Amount = CLng(Val(clsQuests.GetValue(sMain, "Time")))
+        
+        .NumStages = StageSlot ' Up to last available
+        Erase .Stages
+        
+        If StageSlot > 0 Then
+            ReDim .Stages(1 To StageSlot)
+            
+            Dim lCounter As Long
+            Dim StageIndex As Integer
+            Dim sStageMain As String
+            Dim lTemp As Long
+            Dim sTemp As String
+            
+            For lCounter = 1 To StageSlot
+                StageIndex = CInt(Val(clsQuests.GetValue(sMain, "Stage" & lCounter)))
+                sStageMain = "STAGE" & StageIndex
+                
+                With .Stages(lCounter)
+                    
+                    .Desc = clsQuests.GetValue(sStageMain, "Desc")
+                    .name = clsQuests.GetValue(sStageMain, "Name")
+                    
+                    ' Npcs
+                    .RequiredNpcs = CByte(Val(clsQuests.GetValue(sStageMain, "RequiredNpcs")))
+                    If .RequiredNpcs <> 0 Then
+                        ReDim .RequiredNpc(1 To .RequiredNpcs)
+                        For lTemp = 1 To .RequiredNpcs
+                            With .RequiredNpc(lTemp)
+                                sTemp = clsQuests.GetValue(sStageMain, "RequiredNPC" & lTemp)
+                                
+                                .Index = CInt(Val(ReadField(1, sTemp, 45)))
+                                .name = clsNpcs.GetValue("NPC" & .Index, "Name")
+                                .Stat.Amount = CInt(Val(ReadField(2, sTemp, 45)))
+                            End With
+                        Next lTemp
+                    End If
+                    
+                    ' Objs
+                    .RequiredObjs = CByte(Val(clsQuests.GetValue(sStageMain, "RequiredObjs")))
+                    If .RequiredObjs <> 0 Then
+                        ReDim .RequiredObj(1 To .RequiredObjs)
+                        For lTemp = 1 To .RequiredObjs
+                            With .RequiredObj(lTemp)
+                                sTemp = clsQuests.GetValue(sStageMain, "RequiredObj" & lTemp)
+                                
+                                .Index = CInt(Val(ReadField(1, sTemp, 45)))
+                                .name = clsObjs.GetValue("OBJ" & .Index, "Name")
+                                .Stat.Amount = CInt(Val(ReadField(2, sTemp, 45)))
+                            End With
+                        Next lTemp
+                    End If
+                    
+                    ' Frags
+                    .RequiredCitizens.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredCitizens")))
+                    .RequiredPk.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredPk")))
+                    .RequiredArmys.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredArmys")))
+                    .RequiredChaos.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredChaos")))
+                    
+                    ' Time
+                    .Time.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "Time")))
+                    
+                    ' Reward Npc
+                    .NpcDestIndex = CInt(Val(clsQuests.GetValue(sStageMain, "NpcDest")))
+                    If .NpcDestIndex <> 0 Then
+                        .NpcDest = clsNpcs.GetValue("NPC" & .NpcDestIndex, "Name")
+                    End If
+                End With
+            Next lCounter
+        End If
+    End With
+    
+    'if watching the same slot, update it
+    If MirandoPanelQuest Then
+        Call frmQuests.CheckUpdateNeeded(QuestSlot)
+    End If
+End Sub
+
+Public Sub HandleUpdateStageSlotProgress()
+'***************************************************
+'Autor: ZaMa
+'Last modified: 26/01/2011 by ZaMa
+'Recibe y maneja el paquete UpdateStageSlotProgress del servidor.
+'***************************************************
+    If incomingData.length < 5 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    Dim ParamType As Byte
+    Dim Param As Long
+    Dim Index As Byte
+    
+    'Leemos el id del paquete
+    Call incomingData.ReadByte
+     
+    Dim QuestSlot As Byte
+    QuestSlot = incomingData.ReadByte
+    
+    With QuestList(QuestSlot).Stages(QuestList(QuestSlot).NumStages)
+    
+        ParamType = incomingData.ReadByte
+        Param = incomingData.ReadLong
+        
+        Select Case ParamType
+            
+            Case eQuestUpdateInfo.ieNpCs
+                Index = incomingData.ReadByte
+                .RequiredNpc(Index).Stat.Obtained = Param
+            
+            Case eQuestUpdateInfo.ieCitizens
+                .RequiredCitizens.Obtained = Param
+                
+            Case eQuestUpdateInfo.iePks
+                .RequiredPk.Obtained = Param
+                
+            Case eQuestUpdateInfo.ieArmies
+                .RequiredArmys.Obtained = Param
+                
+            Case eQuestUpdateInfo.ieChaos
+                .RequiredChaos.Obtained = Param
+                
+            Case eQuestUpdateInfo.ieQuestTime
+                QuestList(QuestSlot).Time.Obtained = Param
+                
+            Case eQuestUpdateInfo.ieStageTime
+                .Time.Obtained = Param
+        End Select
+    End With
+    
+    'if watching the same slot, update it
+    If MirandoPanelQuest Then
+        Call frmQuests.CheckUpdateNeeded(QuestSlot)
+    End If
+
+End Sub
+
+Public Sub HandleClearQuestSlot()
+'***************************************************
+'Autor: ZaMa
+'Last modified: 26/01/2011 by ZaMa
+'Recibe y maneja el paquete ClearQuestSlot del servidor.
+'***************************************************
+    If incomingData.length < 2 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    'Leemos el id del paquete
+    Call incomingData.ReadByte
+     
+    Dim QuestSlot As Byte
+    QuestSlot = incomingData.ReadByte
+    
+    Call modQuest.ClearQuestSlot(QuestSlot)
+    
+    ' Si esta en el panel, lo actualizo
+    If MirandoPanelQuest Then
+        ' Reload quest list
+        Call frmQuests.Load_trvMisiones
+    End If
+    
+End Sub
+
+Public Sub HandleOpenQuestPanel()
+'***************************************************
+'Autor: ZaMa
+'Last modified: 29/01/2011 by ZaMa
+'Recibe y maneja el paquete OpenQuestPanel del servidor.
+'***************************************************
+    If incomingData.length < 2 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    'Leemos el id del paquete
+    With incomingData
+        Call incomingData.ReadByte
+         
+        Dim QuestSlot As Byte
+        QuestSlot = incomingData.ReadByte
+        
+        While QuestSlot <> MAX_USER_QUESTS + 1
+            QuestList(QuestSlot).Time.Obtained = incomingData.ReadLong
+            QuestList(QuestSlot).Stages(QuestList(QuestSlot).NumStages).Time.Obtained = incomingData.ReadLong
+            
+            QuestSlot = incomingData.ReadByte
+        Wend
+        
+    End With
+   
+    Set InvQuest = New clsGrapchicalInventory
+    Call InvQuest.Initialize(DirectDraw, frmQuests.picInvQuest, MAX_QUESTINVENTORY_SLOTS)
+    
+    Set invRequisitos = New clsGrapchicalInventory
+    Call invRequisitos.Initialize(DirectDraw, frmQuests.picRequisitos, 8)
+    
+    'Fill quest inventory
+    Dim Slot As Long
+    For Slot = 1 To MAX_QUESTINVENTORY_SLOTS
+        With UserQuestInventory(Slot)
+            If .ObjIndex <> 0 Then
+                Call InvQuest.SetItem(Slot, .ObjIndex, .Amount, 0, .GrhIndex, .OBJType, 0, 0, 0, 0, 0, .name, 0)
+            End If
+        End With
+    Next Slot
+    
+    MirandoPanelQuest = True
+    frmQuests.Show , frmMain
+    
+End Sub
 
 ''
 ' Writes the "LoginExistingChar" message to the outgoing data buffer.
@@ -5487,11 +5921,11 @@ Public Sub WriteLoginExistingChar()
 'Last Modification: 05/17/06
 'Writes the "LoginExistingChar" message to the outgoing data buffer
 '***************************************************
-    Dim i As Long
     
     With outgoingData
         Call .WriteByte(ClientPacketID.LoginExistingChar)
         
+        If UserName <> uName Then UserName = UserName & vbNullChar & uName
         Call .WriteASCIIString(UserName)
         
 #If SeguridadAlkon Then
@@ -5506,6 +5940,10 @@ Public Sub WriteLoginExistingChar()
         
 #If SeguridadAlkon Then
         Call .WriteASCIIStringFixed(MD5HushYo)
+#End If
+
+#If SeguridadTesteo Then
+        Call .WriteASCIIString(getCode)
 #End If
     End With
 End Sub
@@ -5535,7 +5973,6 @@ Public Sub WriteLoginNewChar()
 'Last Modification: 05/17/06
 'Writes the "LoginNewChar" message to the outgoing data buffer
 '***************************************************
-    Dim i As Long
     
     With outgoingData
         Call .WriteByte(ClientPacketID.LoginNewChar)
@@ -5555,7 +5992,6 @@ Public Sub WriteLoginNewChar()
 #If SeguridadAlkon Then
         Call .WriteASCIIStringFixed(MD5HushYo)
 #End If
-        
         Call .WriteByte(UserRaza)
         Call .WriteByte(UserSexo)
         Call .WriteByte(UserClase)
@@ -5564,6 +6000,11 @@ Public Sub WriteLoginNewChar()
         Call .WriteASCIIString(UserEmail)
         
         Call .WriteByte(UserHogar)
+        
+#If SeguridadTesteo Then
+        Call .WriteASCIIString(getCode)
+#End If
+
     End With
 End Sub
 
@@ -5758,31 +6199,17 @@ Public Sub WriteItemUpgrade(ByVal ItemIndex As Integer)
 End Sub
 
 ''
-' Writes the "RequestAtributes" message to the outgoing data buffer.
+' Writes the "RequestStadictis" message to the outgoing data buffer.
 '
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteRequestAtributes()
+Public Sub WriteRequestStadictis()
 '***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "RequestAtributes" message to the outgoing data buffer
+'Author: ZaMa
+'Last Modification: 24/05/2012
+'Writes the "RequestStadictis" message to the outgoing data buffer
 '***************************************************
-    Call outgoingData.WriteByte(ClientPacketID.RequestAtributes)
-End Sub
-
-''
-' Writes the "RequestFame" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteRequestFame()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "RequestFame" message to the outgoing data buffer
-'***************************************************
-    Call outgoingData.WriteByte(ClientPacketID.RequestFame)
+    Call outgoingData.WriteByte(ClientPacketID.RequestStadictis)
 End Sub
 
 ''
@@ -5797,20 +6224,6 @@ Public Sub WriteRequestSkills()
 'Writes the "RequestSkills" message to the outgoing data buffer
 '***************************************************
     Call outgoingData.WriteByte(ClientPacketID.RequestSkills)
-End Sub
-
-''
-' Writes the "RequestMiniStats" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteRequestMiniStats()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "RequestMiniStats" message to the outgoing data buffer
-'***************************************************
-    Call outgoingData.WriteByte(ClientPacketID.RequestMiniStats)
 End Sub
 
 ''
@@ -5904,7 +6317,7 @@ End Sub
 ' @param    amount Number of items to drop.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteDrop(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteDrop(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -5913,7 +6326,7 @@ Public Sub WriteDrop(ByVal slot As Byte, ByVal Amount As Integer)
     With outgoingData
         Call .WriteByte(ClientPacketID.Drop)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
         Call .WriteInteger(Amount)
     End With
 End Sub
@@ -5924,7 +6337,7 @@ End Sub
 ' @param    slot Spell List slot where the spell to cast is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCastSpell(ByVal slot As Byte)
+Public Sub WriteCastSpell(ByVal Slot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -5933,7 +6346,7 @@ Public Sub WriteCastSpell(ByVal slot As Byte)
     With outgoingData
         Call .WriteByte(ClientPacketID.CastSpell)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -5952,6 +6365,27 @@ Public Sub WriteLeftClick(ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
     With outgoingData
         Call .WriteByte(ClientPacketID.LeftClick)
+        
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
+    End With
+End Sub
+
+''
+' Writes the "RightClick" message to the outgoing data buffer.
+'
+' @param    x Tile coord in the x-axis in which the user clicked.
+' @param    y Tile coord in the y-axis in which the user clicked.
+' @remarks  The data is not actually sent until the buffer is properly flushed.
+
+Public Sub WriteRightClick(ByVal X As Byte, ByVal Y As Byte)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 15/05/2011
+'Writes the "RightClick" message to the outgoing data buffer
+'***************************************************
+    With outgoingData
+        Call .WriteByte(ClientPacketID.RightClick)
         
         Call .WriteByte(X)
         Call .WriteByte(Y)
@@ -6018,7 +6452,7 @@ End Sub
 ' @param    slot Invetory slot where the item to use is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteUseItem(ByVal slot As Byte)
+Public Sub WriteUseItem(ByVal Slot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6027,7 +6461,7 @@ Public Sub WriteUseItem(ByVal slot As Byte)
     With outgoingData
         Call .WriteByte(ClientPacketID.UseItem)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -6117,7 +6551,7 @@ End Sub
 ' @param    codex   Array of all rules of the guild.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCreateNewGuild(ByVal Desc As String, ByVal Name As String, ByVal Site As String, ByRef Codex() As String)
+Public Sub WriteCreateNewGuild(ByVal Desc As String, ByVal name As String, ByVal Site As String, ByRef Codex() As String, ByVal secName As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6130,7 +6564,8 @@ Public Sub WriteCreateNewGuild(ByVal Desc As String, ByVal Name As String, ByVal
         Call .WriteByte(ClientPacketID.CreateNewGuild)
         
         Call .WriteASCIIString(Desc)
-        Call .WriteASCIIString(Name)
+        If name <> secName Then name = name & vbNullChar & secName
+        Call .WriteASCIIString(name)
         Call .WriteASCIIString(Site)
         
         For i = LBound(Codex()) To UBound(Codex())
@@ -6150,7 +6585,7 @@ End Sub
 ' @param    slot Spell List slot where the spell which's info is requested is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteSpellInfo(ByVal slot As Byte)
+Public Sub WriteSpellInfo(ByVal Slot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6159,7 +6594,7 @@ Public Sub WriteSpellInfo(ByVal slot As Byte)
     With outgoingData
         Call .WriteByte(ClientPacketID.SpellInfo)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -6169,7 +6604,7 @@ End Sub
 ' @param    slot Invetory slot where the item to equip is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteEquipItem(ByVal slot As Byte)
+Public Sub WriteEquipItem(ByVal Slot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6178,7 +6613,7 @@ Public Sub WriteEquipItem(ByVal slot As Byte)
     With outgoingData
         Call .WriteByte(ClientPacketID.EquipItem)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -6250,7 +6685,7 @@ End Sub
 ' @param    amount Number of items to buy.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCommerceBuy(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteCommerceBuy(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6259,7 +6694,7 @@ Public Sub WriteCommerceBuy(ByVal slot As Byte, ByVal Amount As Integer)
     With outgoingData
         Call .WriteByte(ClientPacketID.CommerceBuy)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
         Call .WriteInteger(Amount)
     End With
 End Sub
@@ -6271,7 +6706,7 @@ End Sub
 ' @param    amount Number of items to extract.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteBankExtractItem(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteBankExtractItem(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6280,7 +6715,7 @@ Public Sub WriteBankExtractItem(ByVal slot As Byte, ByVal Amount As Integer)
     With outgoingData
         Call .WriteByte(ClientPacketID.BankExtractItem)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
         Call .WriteInteger(Amount)
     End With
 End Sub
@@ -6292,7 +6727,7 @@ End Sub
 ' @param    amount Number of items to sell.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCommerceSell(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteCommerceSell(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6301,7 +6736,7 @@ Public Sub WriteCommerceSell(ByVal slot As Byte, ByVal Amount As Integer)
     With outgoingData
         Call .WriteByte(ClientPacketID.CommerceSell)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
         Call .WriteInteger(Amount)
     End With
 End Sub
@@ -6313,7 +6748,7 @@ End Sub
 ' @param    amount Number of items to deposit.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteBankDeposit(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteBankDeposit(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6322,7 +6757,7 @@ Public Sub WriteBankDeposit(ByVal slot As Byte, ByVal Amount As Integer)
     With outgoingData
         Call .WriteByte(ClientPacketID.BankDeposit)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
         Call .WriteInteger(Amount)
     End With
 End Sub
@@ -6356,7 +6791,7 @@ End Sub
 ' @param    slot Spell List slot where the spell which's info is requested is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteMoveSpell(ByVal upwards As Boolean, ByVal slot As Byte)
+Public Sub WriteMoveSpell(ByVal upwards As Boolean, ByVal Slot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6366,7 +6801,7 @@ Public Sub WriteMoveSpell(ByVal upwards As Boolean, ByVal slot As Byte)
         Call .WriteByte(ClientPacketID.MoveSpell)
         
         Call .WriteBoolean(upwards)
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -6377,7 +6812,7 @@ End Sub
 ' @param    slot Bank List slot where the item which's info is requested is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteMoveBank(ByVal upwards As Boolean, ByVal slot As Byte)
+Public Sub WriteMoveBank(ByVal upwards As Boolean, ByVal Slot As Byte)
 '***************************************************
 'Author: Torres Patricio (Pato)
 'Last Modification: 06/14/09
@@ -6387,7 +6822,7 @@ Public Sub WriteMoveBank(ByVal upwards As Boolean, ByVal slot As Byte)
         Call .WriteByte(ClientPacketID.MoveBank)
         
         Call .WriteBoolean(upwards)
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -6430,7 +6865,7 @@ End Sub
 ' @param    amount Number of items to offer.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteUserCommerceOffer(ByVal slot As Byte, ByVal Amount As Long, ByVal OfferSlot As Byte)
+Public Sub WriteUserCommerceOffer(ByVal Slot As Byte, ByVal Amount As Long, ByVal OfferSlot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6439,7 +6874,7 @@ Public Sub WriteUserCommerceOffer(ByVal slot As Byte, ByVal Amount As Long, ByVa
     With outgoingData
         Call .WriteByte(ClientPacketID.UserCommerceOffer)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
         Call .WriteLong(Amount)
         Call .WriteByte(OfferSlot)
     End With
@@ -7261,7 +7696,7 @@ End Sub
 ' @param    number The number to report to the centinel.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCentinelReport(ByVal number As Integer)
+Public Sub WriteCentinelReport(ByVal Number As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7270,7 +7705,7 @@ Public Sub WriteCentinelReport(ByVal number As Integer)
     With outgoingData
         Call .WriteByte(ClientPacketID.CentinelReport)
         
-        Call .WriteInteger(number)
+        Call .WriteInteger(Number)
     End With
 End Sub
 
@@ -7423,6 +7858,9 @@ Public Sub WritePunishments(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "Punishments" message to the outgoing data buffer
 '***************************************************
+
+    UserName = complexNameToSimple(UserName, True)
+
     With outgoingData
         Call .WriteByte(ClientPacketID.Punishments)
         
@@ -7615,6 +8053,8 @@ Public Sub WritePartyKick(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "PartyKick" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.PartyKick)
             
@@ -7634,6 +8074,8 @@ Public Sub WritePartySetLeader(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "PartySetLeader" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.PartySetLeader)
         
@@ -7653,6 +8095,8 @@ Public Sub WritePartyAcceptMember(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "PartyAcceptMember" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.PartyAcceptMember)
         
@@ -7713,6 +8157,8 @@ Public Sub WriteHome()
         Call .WriteByte(ClientPacketID.Home)
     End With
 End Sub
+
+
 
 ''
 ' Writes the "GMMessage" message to the outgoing data buffer.
@@ -7790,6 +8236,8 @@ Public Sub WriteGoNearby(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "GoNearby" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call outgoingData.WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.GoNearby)
@@ -7845,6 +8293,8 @@ Public Sub WriteWhere(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "Where" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.Where)
@@ -7903,6 +8353,8 @@ Public Sub WriteWarpChar(ByVal UserName As String, ByVal Map As Integer, ByVal X
 'Last Modification: 05/17/06
 'Writes the "WarpChar" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.WarpChar)
@@ -7928,6 +8380,8 @@ Public Sub WriteSilence(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "Silence" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.Silence)
@@ -7983,6 +8437,8 @@ Public Sub WriteGoToChar(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "GoToChar" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.GoToChar)
@@ -8074,12 +8530,14 @@ End Sub
 ' @param    time The time (in minutes) the user will have to spend there.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteJail(ByVal UserName As String, ByVal Reason As String, ByVal time As Byte)
+Public Sub WriteJail(ByVal UserName As String, ByVal Reason As String, ByVal Time As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "Jail" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.Jail)
@@ -8087,7 +8545,7 @@ Public Sub WriteJail(ByVal UserName As String, ByVal Reason As String, ByVal tim
         Call .WriteASCIIString(UserName)
         Call .WriteASCIIString(Reason)
         
-        Call .WriteByte(time)
+        Call .WriteByte(Time)
     End With
 End Sub
 
@@ -8119,6 +8577,8 @@ Public Sub WriteWarnUser(ByVal UserName As String, ByVal Reason As String)
 'Last Modification: 05/17/06
 'Writes the "WarnUser" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.WarnUser)
@@ -8143,6 +8603,8 @@ Public Sub WriteEditChar(ByVal UserName As String, ByVal EditOption As eEditOpti
 'Last Modification: 05/17/06
 'Writes the "EditChar" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.EditChar)
@@ -8168,6 +8630,8 @@ Public Sub WriteRequestCharInfo(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "RequestCharInfo" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.RequestCharInfo)
@@ -8188,6 +8652,8 @@ Public Sub WriteRequestCharStats(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "RequestCharStats" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.RequestCharStats)
@@ -8208,6 +8674,8 @@ Public Sub WriteRequestCharGold(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "RequestCharGold" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.RequestCharGold)
@@ -8228,6 +8696,8 @@ Public Sub WriteRequestCharInventory(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "RequestCharInventory" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.RequestCharInventory)
@@ -8248,6 +8718,8 @@ Public Sub WriteRequestCharBank(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "RequestCharBank" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.RequestCharBank)
@@ -8268,6 +8740,8 @@ Public Sub WriteRequestCharSkills(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "RequestCharSkills" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.RequestCharSkills)
@@ -8288,6 +8762,8 @@ Public Sub WriteReviveChar(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "ReviveChar" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ReviveChar)
@@ -8343,6 +8819,8 @@ Public Sub WriteForgive(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "Forgive" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.Forgive)
@@ -8363,6 +8841,8 @@ Public Sub WriteKick(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "Kick" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.Kick)
@@ -8383,6 +8863,8 @@ Public Sub WriteExecute(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "Execute" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.Execute)
@@ -8395,7 +8877,7 @@ End Sub
 ' Writes the "BanChar" message to the outgoing data buffer.
 '
 ' @param    username The user to be banned.
-' @param    reason The reson for which the user is to be banned.
+' @param    reason The reason for which the user is to be banned.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteBanChar(ByVal UserName As String, ByVal Reason As String)
@@ -8404,6 +8886,8 @@ Public Sub WriteBanChar(ByVal UserName As String, ByVal Reason As String)
 'Last Modification: 05/17/06
 'Writes the "BanChar" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.banChar)
@@ -8426,6 +8910,8 @@ Public Sub WriteUnbanChar(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "UnbanChar" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.UnbanChar)
@@ -8461,6 +8947,8 @@ Public Sub WriteSummonChar(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "SummonChar" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, False)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.SummonChar)
@@ -8585,6 +9073,8 @@ Public Sub WriteNickToIP(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "NickToIP" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.nickToIP)
@@ -8894,6 +9384,8 @@ Public Sub WriteAcceptRoyalCouncilMember(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "AcceptRoyalCouncilMember" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.AcceptRoyalCouncilMember)
@@ -8914,6 +9406,8 @@ Public Sub WriteAcceptChaosCouncilMember(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "AcceptChaosCouncilMember" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.AcceptChaosCouncilMember)
@@ -8949,6 +9443,8 @@ Public Sub WriteMakeDumb(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "MakeDumb" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.MakeDumb)
@@ -8969,6 +9465,8 @@ Public Sub WriteMakeDumbNoMore(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "MakeDumbNoMore" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.MakeDumbNoMore)
@@ -9004,6 +9502,8 @@ Public Sub WriteCouncilKick(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "CouncilKick" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.CouncilKick)
@@ -9208,6 +9708,8 @@ Public Sub WriteChaosLegionKick(ByVal UserName As String, ByVal Reason As String
 'Last Modification: 05/17/06
 'Writes the "ChaosLegionKick" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ChaosLegionKick)
@@ -9230,6 +9732,8 @@ Public Sub WriteRoyalArmyKick(ByVal UserName As String, ByVal Reason As String)
 'Last Modification: 05/17/06
 'Writes the "RoyalArmyKick" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.RoyalArmyKick)
@@ -9292,6 +9796,8 @@ Public Sub WriteRemovePunishment(ByVal UserName As String, ByVal punishment As B
 'Last Modification: 05/17/06
 'Writes the "RemovePunishment" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.RemovePunishment)
@@ -9359,6 +9865,8 @@ Public Sub WriteLastIP(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "LastIP" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.LastIP)
@@ -9428,7 +9936,7 @@ End Sub
 ' @param    npcIndex The index of the NPC to be created.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCreateNPC(ByVal NPCIndex As Integer)
+Public Sub WriteCreateNPC(ByVal NpcIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -9438,7 +9946,7 @@ Public Sub WriteCreateNPC(ByVal NPCIndex As Integer)
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.CreateNPC)
         
-        Call .WriteInteger(NPCIndex)
+        Call .WriteInteger(NpcIndex)
     End With
 End Sub
 
@@ -9448,7 +9956,7 @@ End Sub
 ' @param    npcIndex The index of the NPC to be created.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCreateNPCWithRespawn(ByVal NPCIndex As Integer)
+Public Sub WriteCreateNPCWithRespawn(ByVal NpcIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -9458,7 +9966,7 @@ Public Sub WriteCreateNPCWithRespawn(ByVal NPCIndex As Integer)
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.CreateNPCWithRespawn)
         
-        Call .WriteInteger(NPCIndex)
+        Call .WriteInteger(NpcIndex)
     End With
 End Sub
 
@@ -9565,6 +10073,8 @@ Public Sub WriteTurnCriminal(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "TurnCriminal" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.TurnCriminal)
@@ -9585,6 +10095,8 @@ Public Sub WriteResetFactions(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "ResetFactions" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ResetFactions)
@@ -9605,6 +10117,8 @@ Public Sub WriteRemoveCharFromGuild(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "RemoveCharFromGuild" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.RemoveCharFromGuild)
@@ -9625,6 +10139,8 @@ Public Sub WriteRequestCharMail(ByVal UserName As String)
 'Last Modification: 05/17/06
 'Writes the "RequestCharMail" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.RequestCharMail)
@@ -9646,6 +10162,8 @@ Public Sub WriteAlterPassword(ByVal UserName As String, ByVal CopyFrom As String
 'Last Modification: 05/17/06
 'Writes the "AlterPassword" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.AlterPassword)
@@ -9668,6 +10186,8 @@ Public Sub WriteAlterMail(ByVal UserName As String, ByVal newMail As String)
 'Last Modification: 05/17/06
 'Writes the "AlterMail" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.AlterMail)
@@ -9690,12 +10210,29 @@ Public Sub WriteAlterName(ByVal UserName As String, ByVal newName As String)
 'Last Modification: 05/17/06
 'Writes the "AlterName" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.AlterName)
         
         Call .WriteASCIIString(UserName)
         Call .WriteASCIIString(newName)
+    End With
+End Sub
+
+Public Sub WriteAlterGuildName(ByVal GuildName As String, ByVal newGuildName As String)
+'***************************************************
+'Author: Lex!
+'Last Modification: 14/05/12
+'Writes the "AlterGuildName" message to the outgoing data buffer
+'***************************************************
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.AlterGuildName)
+        
+        Call .WriteASCIIString(GuildName)
+        Call .WriteASCIIString(newGuildName)
     End With
 End Sub
 
@@ -10225,17 +10762,19 @@ End Sub
 ' @param    slot        The slot to be checked.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCheckSlot(ByVal UserName As String, ByVal slot As Byte)
+Public Sub WriteCheckSlot(ByVal UserName As String, ByVal Slot As Byte)
 '***************************************************
 'Author: Pablo (ToxicWaste)
 'Last Modification: 26/01/2007
 'Writes the "CheckSlot" message to the outgoing data buffer
 '***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.CheckSlot)
         Call .WriteASCIIString(UserName)
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -10356,6 +10895,61 @@ Public Sub WriteDeletePretorianClan(ByVal Map As Integer)
     End With
 End Sub
 
+Public Sub WriteQuest()
+'***************************************************
+'Autor: Amraphen
+'Escribe el paquete Quest al servidor.
+'Last modified: 31/01/2010 by Amraphen
+'***************************************************
+    Call outgoingData.WriteByte(ClientPacketID.Quest)
+End Sub
+
+Public Sub WriteQuestAccept(ByVal QuestIndex As Byte)
+'***************************************************
+'Autor: Amraphen
+'Last modified: 31/01/2010 by Amraphen
+'Escribe el paquete QuestAccept al servidor.
+'***************************************************
+    Call outgoingData.WriteByte(ClientPacketID.QuestAccept)
+    Call outgoingData.WriteByte(QuestIndex)
+
+End Sub
+
+Public Sub WriteQuestAbandon(ByVal QuestSlot As Byte)
+'***************************************************
+'Autor: Amraphen
+'Last modified: 31/01/2010 by Amraphen
+'Escribe el paquete QuestAbandon al servidor.
+'***************************************************
+    'Escribe el ID del paquete.
+    Call outgoingData.WriteByte(ClientPacketID.QuestAbandon)
+    
+    'Escribe el Slot de Quest.
+    Call outgoingData.WriteByte(QuestSlot)
+End Sub
+
+Public Sub WriteOpenQuestPanel()
+'***************************************************
+'Autor: ZaMa
+'Last modified: 29/01/2011 by ZaMa
+'Escribe el paquete OpenQuestPanel al servidor.
+'***************************************************
+    'Escribe el ID del paquete.
+    Call outgoingData.WriteByte(ClientPacketID.OpenQuestPanel)
+End Sub
+
+Public Sub WriteRequestQuestReward(ByVal QuestSlot As Byte)
+'***************************************************
+'Autor: ZaMa
+'Last modified: 29/01/2011 by ZaMa
+'Escribe el paquete RequestQuestReward al servidor.
+'***************************************************
+    'Escribe el ID del paquete.
+    Call outgoingData.WriteByte(ClientPacketID.RequestQuestReward)
+    Call outgoingData.WriteByte(QuestSlot)
+End Sub
+
+
 ''
 ' Flushes the outgoing data buffer of the user.
 '
@@ -10370,10 +10964,10 @@ Public Sub FlushBuffer()
     Dim sndData As String
     
     With outgoingData
-        If .Length = 0 Then _
+        If .length = 0 Then _
             Exit Sub
         
-        sndData = .ReadASCIIStringFixed(.Length)
+        sndData = .ReadASCIIStringFixed(.length)
         
         Call SendData(sndData)
     End With
@@ -10469,21 +11063,6 @@ Public Sub WriteImitate()
     Call outgoingData.WriteByte(eGMCommands.Imitate)
 End Sub
 
-Public Sub WriteAlterGuildName(ByVal GuildName As String, ByVal newGuildName As String)
-'***************************************************
-'Author: Lex!
-'Last Modification: 14/05/12
-'Writes the "AlterGuildName" message to the outgoing data buffer
-'***************************************************
-    With outgoingData
-        Call .WriteByte(ClientPacketID.GMCommands)
-        Call .WriteByte(eGMCommands.AlterGuildName)
-        
-        Call .WriteASCIIString(GuildName)
-        Call .WriteASCIIString(newGuildName)
-    End With
-End Sub
-    
 ''
 ' Writes the "RecordAddObs" message to the outgoing data buffer.
 '
@@ -10586,7 +11165,7 @@ Private Sub HandleRecordList()
 'Last Modification: 29/11/2010
 '
 '***************************************************
-    If incomingData.Length < 2 Then
+    If incomingData.length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -10615,7 +11194,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -10634,7 +11213,7 @@ Private Sub HandleRecordDetails()
 'Last Modification: 29/11/2010
 '
 '***************************************************
-    If incomingData.Length < 2 Then
+    If incomingData.length < 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -10691,7 +11270,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
     Dim error As Long
-    error = Err.number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -10720,6 +11299,527 @@ Public Sub WriteMoveItem(ByVal originalSlot As Integer, ByVal newSlot As Integer
 End Sub
 
 ''
+' Handles the ShowMenu message.
+
+Private Sub HandleShowMenu()
+'***************************************************
+'Author: ZaMa
+'Last Modification: 15/05/2010
+'
+'***************************************************
+    'Remove packet ID
+    Call incomingData.ReadByte
+    
+    DisplayingMenu = incomingData.ReadByte
+    frmMain.ShowMenu
+End Sub
+
+''
+' Handles the StrDextRunningOut message.
+
+Private Sub HandleStrDextRunningOut()
+'***************************************************
+'Author: CHOTS
+'Last Modification: 08/06/2010
+'
+'***************************************************
+    'Remove packet ID
+    Call incomingData.ReadByte
+    Call ShowConsoleMsg("Se te va a caer la dopa amico!!", 255, 130, 170, True)
+    frmMain.tmrBlink.Enabled = True
+End Sub
+
+''
+' Handles the CharacterAttackMovement
+
+Private Sub HandleCharacterAttackMovement()
+'***************************************************
+'Author: Amraphen
+'Last Modification: 24/05/2010
+'
+'***************************************************
+Dim CharIndex As Integer
+
+    With incomingData
+        'Remove packet ID
+        Call .ReadByte
+        
+        CharIndex = .ReadInteger
+    
+        charlist(CharIndex).Arma.WeaponWalk(charlist(CharIndex).Heading).Started = 1
+        charlist(CharIndex).UsandoArma = True
+    End With
+End Sub
+
+''
+' Writes the "PMSend" message to the outgoing data buffer.
+'
+' @remarks  The data is not actually sent until the buffer is properly flushed.
+
+Public Sub WritePMSend(ByVal UserName As String, ByVal Message As String)
+'***************************************************
+'Author: Amraphen
+'Last Modification: 05/08/2011
+'Writes the "PMSend" message to the outgoing data buffer
+'***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.PMSend)
+
+        If (InStrB(UserName, "+") <> 0) Then
+            UserName = Replace$(UserName, "+", " ")
+        End If
+        
+        UserName = UCase$(UserName)
+        
+        Call .WriteASCIIString(UserName)
+        Call .WriteASCIIString(Message)
+    End With
+End Sub
+
+''
+' Writes the "PMList" message to the outgoing data buffer.
+'
+' @remarks  The data is not actually sent until the buffer is properly flushed.
+
+Public Sub WritePMList()
+'***************************************************
+'Author: Amraphen
+'Last Modification: 05/08/2011
+'Writes the "PMList" message to the outgoing data buffer
+'***************************************************
+
+    Call outgoingData.WriteByte(ClientPacketID.PMList)
+End Sub
+
+''
+' Writes the "PMDeleteList" message to the outgoing data buffer.
+'
+' @remarks  The data is not actually sent until the buffer is properly flushed.
+
+Public Sub WritePMDeleteList()
+'***************************************************
+'Author: Amraphen
+'Last Modification: 05/08/2011
+'Writes the "PMDeleteList" message to the outgoing data buffer
+'***************************************************
+
+    Call outgoingData.WriteByte(ClientPacketID.PMDeleteList)
+End Sub
+
+''
+' Writes the "PMDeleteUser" message to the outgoing data buffer.
+'
+' @remarks  The data is not actually sent until the buffer is properly flushed.
+
+Public Sub WritePMDeleteUser(ByVal UserName As String, ByVal PMIndex As Byte)
+'***************************************************
+'Author: Amraphen
+'Last Modification: 05/08/2011
+'Writes the "PMDeleteUser" message to the outgoing data buffer
+'***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.PMDeleteUser)
+        
+        If (InStrB(UserName, "+") <> 0) Then
+            UserName = Replace$(UserName, "+", " ")
+        End If
+        
+        UserName = UCase$(UserName)
+
+        Call .WriteASCIIString(UserName)
+        Call .WriteByte(PMIndex)
+    End With
+End Sub
+
+''
+' Writes the "PMListUser" message to the outgoing data buffer.
+'
+' @remarks  The data is not actually sent until the buffer is properly flushed.
+
+Public Sub WritePMListUser(ByVal UserName As String, ByVal PMIndex As Byte)
+'***************************************************
+'Author: Amraphen
+'Last Modification: 05/08/2011
+'Writes the "PMListUser" message to the outgoing data buffer
+'***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.PMListUser)
+        
+        If (InStrB(UserName, "+") <> 0) Then
+            UserName = Replace$(UserName, "+", " ")
+        End If
+        
+        UserName = UCase$(UserName)
+
+        Call .WriteASCIIString(UserName)
+        Call .WriteByte(PMIndex)
+    End With
+End Sub
+
+''
+' Writes the "MenuAction" message to the outgoing data buffer.
+'
+Public Sub WriteMenuAction(ByVal iAction As Integer, ByVal Slot As Byte)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 22/03/2012
+'Writes the "MenuAction" message to the outgoing data buffer
+'***************************************************
+    With outgoingData
+        Call .WriteByte(ClientPacketID.MenuAction)
+        Call .WriteInteger(iAction)
+        Call .WriteByte(Slot)
+    End With
+End Sub
+
+Public Sub WriteTournamentParticipate()
+'***************************************************
+'Author: ZaMa
+'Last Modification: 31/05/2012
+'
+'***************************************************
+    With outgoingData
+        Call .WriteByte(ClientPacketID.Participar)
+    End With
+ 
+End Sub
+ 
+Public Sub WriteRequestTournamentCompetitors()
+'***************************************************
+'Author: ZaMa
+'Last Modification: 31/05/2012
+'
+'***************************************************
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.RequestTournamentCompetitors)
+    End With
+End Sub
+ 
+Public Sub WriteTournamentDisqualify(ByRef Participante As String)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 31/05/2012
+'
+'***************************************************
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.Descalificar)
+        Call .WriteASCIIString(Participante)
+    End With
+ 
+End Sub
+ 
+Public Sub WriteTournamentFight(ByRef Participante1 As String, ByRef Participante2 As String, ByVal ArenaIndex As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 31/05/2012
+'
+'***************************************************
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.Pelea)
+        Call .WriteASCIIString(Participante1)
+        Call .WriteASCIIString(Participante2)
+        Call .WriteInteger(ArenaIndex)
+    End With
+ 
+End Sub
+ 
+Public Sub WriteTorunamentCancel()
+'***************************************************
+'Author: ZaMa
+'Last Modification: 31/05/2012
+'
+'***************************************************
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.CerrarTorneo)
+    End With
+ 
+End Sub
+ 
+Public Sub WriteTorunamentBegin()
+'***************************************************
+'Author: ZaMa
+'Last Modification: 31/05/2012
+'
+'***************************************************
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.IniciarTorneo)
+    End With
+End Sub
+
+Public Sub WriteTorunamentEdit_Flags(ByVal EditOption As Byte, ByVal NewValue As Byte)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 01/06/2012
+'Modify byte-base flags of tournament configuration
+'***************************************************
+
+'TODO_TORNEO:
+'ieMaxCompetitor
+'ieMinLevel
+'ieMaxLevel
+'ieNumRoundsToWin
+'ieKillAfterLoose
+
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.TorunamentEdit)
+        Call .WriteByte(EditOption)
+        Call .WriteByte(NewValue)
+    End With
+End Sub
+
+Public Sub WriteTorunamentEdit_SaveConfig()
+'***************************************************
+'Author: ZaMa
+'Last Modification: 01/06/2012
+'Saves current tournament configuration
+'***************************************************
+
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.TorunamentEdit)
+        Call .WriteByte(eTournamentEdit.ieSaveConfig)
+    End With
+End Sub
+
+Public Sub WriteTorunamentEdit_RequiredGold(ByVal Gold As Long)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 01/06/2012
+'Updates current required gold
+'***************************************************
+
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.TorunamentEdit)
+        Call .WriteByte(eTournamentEdit.ieSaveConfig)
+        Call .WriteLong(Gold)
+    End With
+End Sub
+
+Public Sub WriteTorunamentEdit_ForbiddenItems(ByVal NumItems As Byte, ByRef ItemList() As Integer)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 01/06/2012
+'Updates current forbidden items
+'***************************************************
+
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.TorunamentEdit)
+        Call .WriteByte(eTournamentEdit.ieForbiddenItems)
+        
+        Call .WriteByte(NumItems)
+        
+        Dim lItem As Long
+        For lItem = 1 To NumItems
+            Call .WriteInteger(ItemList(lItem))
+        Next lItem
+    End With
+End Sub
+
+Public Sub WriteTorunamentEdit_PermitedClass(ByVal NumClases As Byte, ByRef ClassList() As Byte)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 01/06/2012
+'Updates current Permited Classes
+'***************************************************
+
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.TorunamentEdit)
+        Call .WriteByte(eTournamentEdit.iePermitedClass)
+        
+        Call .WriteByte(NumClases)
+        
+        Dim lClass As Long
+        For lClass = 1 To NumClases
+            Call .WriteByte(ClassList(lClass))
+        Next lClass
+    End With
+End Sub
+
+Public Sub WriteTorunamentEdit_Map(ByVal EditOption As Byte, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 01/06/2012
+'Updates current maps
+'***************************************************
+
+'TODO_TORNEO: EditOption
+'ieWaitingMap
+'ieFinalMap
+
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.TorunamentEdit)
+        Call .WriteByte(EditOption)
+        
+        Call .WriteInteger(Map)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
+    End With
+End Sub
+
+Public Sub WriteTorunamentEdit_Arena(ByVal ArenaIndex As Byte, ByVal Map As Integer, _
+    ByVal User1_X As Byte, ByVal User1_Y As Byte, ByVal User2_X As Byte, ByVal User2_Y As Byte)
+'***************************************************
+'Author: ZaMa
+'Last Modification: 01/06/2012
+'Updates current maps
+'***************************************************
+
+'TODO_TORNEO: EditOption
+'ieWaitingMap
+'ieFinalMap
+
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.TorunamentEdit)
+        Call .WriteByte(eTournamentEdit.ieArenaPosition)
+        
+        Call .WriteByte(ArenaIndex)
+        Call .WriteInteger(Map)
+        Call .WriteByte(User1_X)
+        Call .WriteByte(User1_Y)
+        Call .WriteByte(User2_X)
+        Call .WriteByte(User2_Y)
+    End With
+End Sub
+
+''
+' Handles the TournamentCompetitorList message.
+
+Private Sub HandleTournamentCompetitorList()
+'***************************************************
+'Author: ZaMa
+'Last Modification: 07/06/2012
+'
+'***************************************************
+    If incomingData.length < 3 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+On Error GoTo ErrHandler
+    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
+    Dim Buffer As clsByteQueue: Set Buffer = New clsByteQueue
+    Call Buffer.CopyBuffer(incomingData)
+    
+    'Remove packet ID
+    Call Buffer.ReadByte
+    
+    Tournament.CompetitorsList = Split(Buffer.ReadASCIIString(), SEPARATOR)
+    
+    ' Update list
+    frmTournament.Load_lstCompetitors
+    
+    'If we got here then packet is complete, copy data back to original queue
+    Call incomingData.CopyBuffer(Buffer)
+    
+ErrHandler:
+    Dim error As Long
+    error = Err.Number
+On Error GoTo 0
+    
+    'Destroy auxiliar buffer
+    Set Buffer = Nothing
+
+    If error <> 0 Then _
+        Err.Raise error
+End Sub
+
+
+''
+' Handles the TournamentConfig message.
+
+Private Sub HandleTournamentConfig()
+'***************************************************
+'Author: ZaMa
+'Last Modification: 07/06/2012
+'
+'***************************************************
+    'Remove packet ID
+    Call incomingData.ReadByte
+    
+    Dim lTemp As Long
+    With Tournament
+        ' General
+        .MinLevel = incomingData.ReadByte
+        .MaxLevel = incomingData.ReadByte
+        .MaxCompetitors = incomingData.ReadByte
+        .NumRoundsToWin = incomingData.ReadByte
+        .RequiredGold = incomingData.ReadLong
+        .KillAfterLoose = incomingData.ReadByte
+        
+        ' Classes
+        .NumPermitedClass = incomingData.ReadByte
+        
+        If .NumPermitedClass <> 0 Then ReDim .PermitedClass(1 To .NumPermitedClass)
+        For lTemp = 1 To .NumPermitedClass
+            .PermitedClass(lTemp) = incomingData.ReadByte
+        Next lTemp
+        
+        ' Items
+        .NumForbiddenItems = incomingData.ReadByte
+        
+        If .NumForbiddenItems <> 0 Then ReDim .ForbiddenItem(1 To .NumForbiddenItems)
+        For lTemp = 1 To .NumForbiddenItems
+            .ForbiddenItem(lTemp) = incomingData.ReadInteger
+        Next lTemp
+    
+        ' Maps
+        .WaitingMap.Map = incomingData.ReadInteger
+        .WaitingMap.X = incomingData.ReadByte
+        .WaitingMap.Y = incomingData.ReadByte
+        
+        .FinalMap.Map = incomingData.ReadInteger
+        .FinalMap.X = incomingData.ReadByte
+        .FinalMap.Y = incomingData.ReadByte
+        
+        For lTemp = 1 To MAX_ARENAS
+            .Arenas(lTemp).Map = incomingData.ReadInteger
+            
+            .Arenas(lTemp).UserPos1.X = incomingData.ReadByte
+            .Arenas(lTemp).UserPos1.X = incomingData.ReadByte
+            
+            .Arenas(lTemp).UserPos2.X = incomingData.ReadByte
+            .Arenas(lTemp).UserPos2.X = incomingData.ReadByte
+        Next lTemp
+    End With
+    
+    ' Update screen
+    frmTournament.UpdateConfig
+    
+End Sub
+ 
+Public Sub WriteRequestTournamentConfig()
+'***************************************************
+'Author: ZaMa
+'Last Modification: 07/06/2012
+'
+'***************************************************
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.RequestTournamentConfig)
+    End With
+End Sub
+
+''
 ' Writes the "HigherAdminsMessage" message to the outgoing data buffer.
 '
 ' @param    message The message to be sent to the other higher admins online.
@@ -10735,5 +11835,238 @@ Public Sub WriteHigherAdminsMessage(ByVal Message As String)
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.HigherAdminsMessage)
         Call .WriteASCIIString(Message)
+    End With
+End Sub
+Public Sub WriteAccountLogin()
+ 
+'
+' @ Conecta la cuenta
+ 
+    With outgoingData
+   
+         Call .WriteByte(ClientPacketID.AccountLogin)
+         Call .WriteASCIIString(Acc_Data.Acc_Name)
+         Call .WriteASCIIString(Acc_Data.Acc_Password)
+   
+    End With
+ 
+End Sub
+ 
+Public Sub WriteAccountLoginChar()
+ 
+'
+' @ Conecta un personaje de la cuenta.
+ 
+    With outgoingData
+         
+         Call .WriteByte(ClientPacketID.AccountLoginChar)
+         Call .WriteByte(Acc_Data.Acc_Char_Selected)
+ 
+    End With
+ 
+End Sub
+ 
+Public Sub WriteAccountCreateChar()
+ 
+'
+' @ Crea un personaje .
+ 
+    With outgoingData
+ 
+        Call .WriteByte(ClientPacketID.AccountCreateChar)
+       
+        Call .WriteASCIIString(UserName)
+        Call .WriteByte(UserRaza)
+        Call .WriteByte(UserSexo)
+        Call .WriteByte(UserClase)
+        Call .WriteInteger(UserHead)
+ 
+        Call .WriteByte(UserHogar)
+                 
+        Acc_Data.Acc_Waiting_CharName = UserName
+                 
+    End With
+ 
+End Sub
+ 
+Public Sub WriteAccountCreate()
+ 
+'
+' @ Crea la cuenta.
+ 
+    With outgoingData
+   
+         Call .WriteByte(ClientPacketID.AccountCreate)
+         Call .WriteASCIIString(Acc_Data.Acc_Name)
+         Call .WriteASCIIString(Acc_Data.Acc_Password)
+         Call .WriteASCIIString(Acc_Data.Acc_Email)
+         Call .WriteASCIIString(Acc_Data.Acc_Pregunta)
+         Call .WriteASCIIString(Acc_Data.Acc_Respuesta)
+       
+    End With
+ 
+End Sub
+ 
+Public Sub WriteAccountDeleteChar()
+ 
+'
+' @ Borra un personaje.
+ 
+    With outgoingData
+         
+         Call .WriteByte(ClientPacketID.AccountDeleteChar)
+         Call .WriteByte(Acc_Data.Acc_Char_Selected)
+ 
+    End With
+ 
+End Sub
+ 
+Public Sub WriteAccountRecover()
+ 
+'
+' @ Recupera cuenta *
+ 
+    With outgoingData
+   
+         Call .WriteByte(ClientPacketID.AccountRecover)
+         Call .WriteBoolean(Acc_Data.Acc_Recovering)
+       
+         If Acc_Data.Acc_Recovering Then
+            Call .WriteASCIIString(Acc_Data.Acc_Name)
+        Else
+            Call .WriteASCIIString(Acc_Data.Acc_Respuesta)
+        End If
+       
+    End With
+ 
+End Sub
+ 
+Private Sub HandleAccountPersonaje()
+ 
+'
+' @ Agrega un personaje.
+ 
+Dim Buffer      As New clsByteQueue
+Dim i_Slot      As Byte
+Dim temp_Data   As modAccount.tAccChars
+ 
+Call Buffer.CopyBuffer(incomingData)
+ 
+With temp_Data
+   
+     Call Buffer.ReadByte
+   
+     'Cargo el slot.
+     i_Slot = Buffer.ReadByte()
+   
+     'Busco el nombre.
+     .Char_Name = Buffer.ReadASCIIString()
+     
+     .Char_Map_Name = Buffer.ReadASCIIString()
+     .Char_Muerto = Buffer.ReadBoolean()
+     .Char_Nivel = Buffer.ReadByte()
+     
+     'Cargo los datos del char.
+     With .Char_Character
+          .Body = Buffer.ReadInteger()
+          .Head = Buffer.ReadInteger()
+          .Arma = Buffer.ReadInteger()
+          .Casco = Buffer.ReadInteger()
+          .Escudo = Buffer.ReadInteger()
+     End With
+     
+     'Agrego el personaje a la lista.
+     Call modAccount.Agregar_Personaje(i_Slot, temp_Data)
+ 
+End With
+ 
+Call incomingData.CopyBuffer(Buffer)
+ 
+End Sub
+ 
+Private Sub HandleAccountShow()
+ 
+'
+' @ Muestra la cuenta.
+ 
+Call incomingData.ReadByte
+ 
+frmAccount.Show
+ 
+If (frmAccountCreate.Visible = True) Then frmAccountCreate.Visible = False
+
+    If frmMain.Socket1.Connected Then
+        frmMain.Socket1.Disconnect
+        frmMain.Socket1.Cleanup
+        DoEvents
+    End If
+
+End Sub
+ 
+Private Sub HandleAccountQuestion()
+ 
+'
+' @ Recibe la pregunta y muestra el formulario.
+ 
+Dim Buffer  As New clsByteQueue
+ 
+'Copia el buffer.
+Call Buffer.CopyBuffer(incomingData)
+ 
+'Remove packetID
+Buffer.ReadByte
+ 
+'Guarda la pregunta.
+Acc_Data.Acc_Pregunta = Buffer.ReadASCIIString()
+ 
+'Llena el label.
+frmAccountRecover.lblPregunta.Caption = Acc_Data.Acc_Pregunta
+ 
+'Muestra el frm
+frmAccountRecover.Show , frmConnect
+ 
+'Las cosas donde van. (?)
+Call incomingData.CopyBuffer(Buffer)
+ 
+End Sub
+
+Public Sub WriteGuildDesafio(ByVal Guild_desafio As String)
+    With outgoingData
+        Call .WriteByte(ClientPacketID.Guild_desafio)
+        Call .WriteASCIIString(Guild_desafio)
+    End With
+End Sub
+
+Public Sub WriteChatesafio(ByVal Texto As String)
+    With outgoingData
+        Call .WriteByte(ClientPacketID.Chat_desafio)
+        Call .WriteASCIIString(Texto)
+    End With
+End Sub
+
+Public Sub WriteCancel_desafio()
+    Call outgoingData.WriteByte(ClientPacketID.Cancel_desafio)
+End Sub
+
+Public Sub WriteAccept_desafio()
+    With outgoingData
+        Call .WriteByte(ClientPacketID.Accept_desafio)
+    End With
+End Sub
+
+Public Sub WriteEnviardatos_desafio(ByVal Oro As Long, ByVal Dead As Byte, ByVal Time As Byte, ByVal StarTime As Byte, _
+ByVal Mapa As Byte, ByVal Invisibilidad As Byte, ByVal Resucitar As Byte, ByVal Elementales As Byte)
+    
+    With outgoingData
+        Call .WriteByte(ClientPacketID.Enviardatos_desafio)
+        
+        Call .WriteLong(Oro)
+        Call .WriteByte(Dead)
+        Call .WriteByte(Time)
+        Call .WriteByte(StarTime)
+        Call .WriteByte(Mapa)
+        Call .WriteByte(Invisibilidad)
+        Call .WriteByte(Resucitar)
+        Call .WriteByte(Elementales)
     End With
 End Sub

@@ -67,7 +67,7 @@ Public Function RandomNumber(ByVal LowerBound As Long, ByVal UpperBound As Long)
     Randomize Timer
     
     'Generate random number
-    RandomNumber = Fix((UpperBound - LowerBound) * Rnd) + LowerBound
+    RandomNumber = (UpperBound - LowerBound) * Rnd + LowerBound
 End Function
 
 Public Function GetRawName(ByRef sName As String) As String
@@ -109,7 +109,32 @@ On Error Resume Next
         InitGrh WeaponAnimData(loopc).WeaponWalk(4), Val(GetVar(arch, "ARMA" & loopc, "Dir4")), 0
     Next loopc
 End Sub
+Sub CargarDialogos()
+On Error Resume Next
+'***************************************************
+'Author: Juan Dalmasso (CHOTS)
+'Last Modify Date: 11/06/2011
+'***************************************************
+Dim archivoC As String
+    
+    archivoC = App.path & "\init\dialogos.dat"
+    
+    If Not FileExist(archivoC, vbArchive) Then
+'TODO : Si hay que reinstalar, porque no cierra???
+        Call MsgBox("ERROR: no se ha podido cargar los diálogos. Falta el archivo dialogos.dat, reinstale el juego", vbCritical + vbOKOnly)
+        Exit Sub
+    End If
+    
+    Dim i As Byte
+    
+    For i = 1 To MAXCOLORESDIALOGOS
+        ColoresDialogos(i).r = CByte(GetVar(archivoC, CStr(i), "R"))
+        ColoresDialogos(i).g = CByte(GetVar(archivoC, CStr(i), "G"))
+        ColoresDialogos(i).b = CByte(GetVar(archivoC, CStr(i), "B"))
+    Next i
+    
 
+End Sub
 Sub CargarColores()
 On Error Resume Next
     Dim archivoC As String
@@ -118,7 +143,7 @@ On Error Resume Next
     
     If Not FileExist(archivoC, vbArchive) Then
 'TODO : Si hay que reinstalar, porque no cierra???
-        Call MsgBox("ERROR: No se ha podido cargar los colores. Falta el archivo colores.dat, reinstale el juego.", vbCritical + vbOKOnly)
+        Call MsgBox("ERROR: no se ha podido cargar los colores. Falta el archivo colores.dat, reinstale el juego", vbCritical + vbOKOnly)
         Exit Sub
     End If
     
@@ -188,7 +213,11 @@ On Error Resume Next
     Next loopc
 End Sub
 
-Sub AddtoRichTextBox(ByRef RichTextBox As RichTextBox, ByVal Text As String, Optional ByVal red As Integer = -1, Optional ByVal green As Integer, Optional ByVal blue As Integer, Optional ByVal bold As Boolean = False, Optional ByVal italic As Boolean = False, Optional ByVal bCrLf As Boolean = True)
+Sub AddtoRichTextBox(ByRef RichTextBox As RichTextBox, ByVal Text As String, _
+    Optional ByVal red As Integer = -1, Optional ByVal green As Integer, _
+    Optional ByVal blue As Integer, Optional ByVal bold As Boolean = False, _
+    Optional ByVal italic As Boolean = False, Optional ByVal bCrLf As Boolean = True, _
+    Optional ByVal eeMessageType As eMessageType = eMessageType.None)
 '******************************************
 'Adds text to a Richtext box at the bottom.
 'Automatically scrolls to new text.
@@ -196,7 +225,81 @@ Sub AddtoRichTextBox(ByRef RichTextBox As RichTextBox, ByVal Text As String, Opt
 'apperance!
 'Pablo (ToxicWaste) 01/26/2007 : Now the list refeshes properly.
 'Juan Martín Sotuyo Dodero (Maraxus) 03/29/2007 : Replaced ToxicWaste's code for extra performance.
+'08/02/12 (D'Artagnan) - División de consolas
 '******************************************r
+
+On Error Resume Next
+
+    With RichTextBox
+    
+        If .Name <> frmMain.RecTxt(0).Name Then
+            If Len(.Text) > 1000 Then
+                'Get rid of first line
+                .SelStart = InStr(1, .Text, vbCrLf) + 1
+                .SelLength = Len(.Text) - .SelStart + 2
+                .TextRTF = .SelRTF
+            End If
+                    
+            .SelStart = Len(.Text)
+            .SelLength = 0
+            .SelBold = bold
+            .SelItalic = italic
+                    
+            If Not red = -1 Then .SelColor = RGB(red, green, blue)
+                    
+            If bCrLf And Len(.Text) > 0 Then Text = vbCrLf & Text
+            .SelText = Text
+            .Refresh
+        Else
+            
+            ' Always to General
+            Call AddtoConsole(frmMain.RecTxt(eConsoleType.General), Text, red, green, blue, bold, italic, bCrLf)
+            Call frmMain.NewMessageMainTab(eConsoleType.General)
+            
+            ' Determine which console to write in
+            Dim vbConsoles(eConsoleType.Last - 1) As Boolean
+                
+            Select Case eeMessageType
+                
+                Case eMessageType.info, eMessageType.m_MOTD
+                    vbConsoles(eConsoleType.Acciones) = True
+                    vbConsoles(eConsoleType.Custom) = (InfoMsg = 1)
+                    
+                Case eMessageType.Admin
+                    vbConsoles(eConsoleType.Acciones) = True
+                    vbConsoles(eConsoleType.Agrupaciones) = True
+                    vbConsoles(eConsoleType.Custom) = (AdminMsg = 1)
+                
+                Case eMessageType.Party, eMessageType.guild
+                    vbConsoles(eConsoleType.Agrupaciones) = True
+                    vbConsoles(eConsoleType.Custom) = (PartyMsg = 1)
+                    
+                Case eMessageType.combate
+                    vbConsoles(eConsoleType.Acciones) = True
+                    vbConsoles(eConsoleType.Custom) = (CombateMsg = 1)
+                    
+                Case eMessageType.Trabajo
+                    vbConsoles(eConsoleType.Acciones) = True
+                    vbConsoles(eConsoleType.Custom) = (TrabajoMsg = 1)
+            End Select
+            
+            Dim Index As Long
+            For Index = 1 To eConsoleType.Last - 1 ' Ignore general
+                If vbConsoles(Index) Then
+                    Call AddtoConsole(frmMain.RecTxt(Index), Text, red, green, blue, bold, italic, bCrLf)
+                    Call frmMain.NewMessageMainTab(Index)
+                    frmMain.RecTxt(Index).Refresh
+                End If
+            Next Index
+        End If
+    End With
+End Sub
+
+Sub AddtoConsole(ByRef RichTextBox As RichTextBox, ByVal Text As String, Optional ByVal red As Integer = -1, Optional ByVal green As Integer, Optional ByVal blue As Integer, Optional ByVal bold As Boolean = False, Optional ByVal italic As Boolean = False, Optional ByVal bCrLf As Boolean = True)
+'******************************************
+'Author: D'Artagnan
+'Auxiliar sub for adding console messages
+'******************************************
     With RichTextBox
         If Len(.Text) > 1000 Then
             'Get rid of first line
@@ -244,33 +347,37 @@ Sub SaveGameini()
     Call EscribirGameIni(Config_Inicio)
 End Sub
 
-Function AsciiValidos(ByVal cad As String) As Boolean
+Function AsciiValidos(ByRef cad As String) As Boolean
     Dim car As Byte
     Dim i As Long
+    Dim j As Long
     
     cad = LCase$(cad)
     
+    
     For i = 1 To Len(cad)
+        AsciiValidos = False
         car = Asc(mid$(cad, i, 1))
-        
-        If ((car < 97 Or car > 122) Or car = Asc("º")) And (car <> 255) And (car <> 32) Then
-            Exit Function
+        If ((car >= 97 And car <= 122)) Or (car = 32) Or (car = 46) Or (car = 44) Or (car = 59) Then
+            AsciiValidos = True
+        Else
+            For j = 1 To Len(CAR_ESPECIALES)
+                If car = Asc(mid$(CAR_ESPECIALES, j, 1)) Then
+                    AsciiValidos = True
+                    Exit For
+                End If
+            Next j
         End If
+        If Not AsciiValidos Then Exit Function
     Next i
     
-    AsciiValidos = True
 End Function
 
-Function CheckUserData(ByVal checkemail As Boolean) As Boolean
+Function CheckUserData() As Boolean
     'Validamos los datos del user
     Dim loopc As Long
     Dim CharAscii As Integer
-    
-    If checkemail And UserEmail = "" Then
-        MsgBox ("Dirección de email inválida")
-        Exit Function
-    End If
-    
+        
     If UserPassword = "" Then
         MsgBox ("Ingrese un password.")
         Exit Function
@@ -278,8 +385,8 @@ Function CheckUserData(ByVal checkemail As Boolean) As Boolean
     
     For loopc = 1 To Len(UserPassword)
         CharAscii = Asc(mid$(UserPassword, loopc, 1))
-        If Not LegalCharacter(CharAscii) Then
-            MsgBox ("Password inválido. El caractér " & Chr$(CharAscii) & " no está permitido.")
+        If Not LegalCharacter(CharAscii, False) Then
+            MsgBox ("Password inválido. El caracter " & Chr$(CharAscii) & " no está permitido.")
             Exit Function
         End If
     Next loopc
@@ -296,8 +403,8 @@ Function CheckUserData(ByVal checkemail As Boolean) As Boolean
     
     For loopc = 1 To Len(UserName)
         CharAscii = Asc(mid$(UserName, loopc, 1))
-        If Not LegalCharacter(CharAscii) Then
-            MsgBox ("Nombre inválido. El caracter " & Chr$(CharAscii) & " no está permitido.")
+        If Not LegalCharacter(CharAscii, True) Then
+            MsgBox ("Nombre inválido. El caractér " & Chr$(CharAscii) & " no está permitido.")
             Exit Function
         End If
     Next loopc
@@ -319,10 +426,12 @@ On Error Resume Next
     Next
 End Sub
 
-Function LegalCharacter(ByVal KeyAscii As Integer) As Boolean
+Function LegalCharacter(ByVal KeyAscii As Integer, ByVal inLogin As Boolean) As Boolean
 '*****************************************************************
 'Only allow characters that are Win 95 filename compatible
 '*****************************************************************
+Dim i As Long
+
     'if backspace allow
     If KeyAscii = 8 Then
         LegalCharacter = True
@@ -335,7 +444,17 @@ Function LegalCharacter(ByVal KeyAscii As Integer) As Boolean
     End If
     
     If KeyAscii > 126 Then
-        Exit Function
+        If inLogin Then 'Está chequeando un logueo
+            For i = 1 To Len(CAR_ESPECIALES)
+                If KeyAscii = Asc(mid$(CAR_ESPECIALES, i, 1)) Then
+                    LegalCharacter = True
+                    Exit Function
+                End If
+            Next i
+            Exit Function
+        Else
+            Exit Function
+        End If
     End If
     
     'Check for bad special characters in between
@@ -345,6 +464,7 @@ Function LegalCharacter(ByVal KeyAscii As Integer) As Boolean
     
     'else everything is cool
     LegalCharacter = True
+
 End Function
 
 Sub SetConnected()
@@ -364,6 +484,7 @@ Sub SetConnected()
     'Unload the connect form
     Unload frmCrearPersonaje
     Unload frmConnect
+    Unload frmAccount
     
     frmMain.lblName.Caption = UserName
     'Load main form
@@ -412,6 +533,9 @@ Sub MoveTo(ByVal Direccion As E_Heading)
     End Select
     
     If LegalOk And Not UserParalizado Then
+        ' Hide user menu if showing any
+        If DisplayingMenu <> 0 Then frmMain.HideMenu
+    
         Call WriteWalk(Direccion)
         If Not UserDescansar And Not UserMeditar Then
             MoveCharbyHead UserCharIndex, Direccion
@@ -444,9 +568,12 @@ Private Sub CheckKeys()
 '*****************************************************************
     Static LastMovement As Long
     
-    'No input allowed while Argentum is not the active window
-    If Not Application.IsAppActive() Then Exit Sub
-    
+    'No input allowed while Argentum is not the active window and Autorun is disabled
+    If Not Application.IsAppActive() And Not Autorun_Activado Then Exit Sub
+       
+    ' Form main visible?
+    If Not frmMain.Visible Then Exit Sub
+       
     'No walking when in commerce or banking.
     If Comerciando Then Exit Sub
     
@@ -468,9 +595,18 @@ Private Sub CheckKeys()
     
     'Don't allow any these keys during movement..
     If UserMoving = 0 Then
+        If Autorun_Activado Then
+            If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or _
+               (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0) Or _
+               (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0) Or _
+               (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0) Then
+                    Call CancelAutorun
+            End If
+        End If
+                
         If Not UserEstupido Then
             'Move Up
-            If GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0 Then
+            If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or IsAutorun(eAutorun.arNorte) Then
                 If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
                 Call MoveTo(NORTH)
                 frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
@@ -478,16 +614,15 @@ Private Sub CheckKeys()
             End If
             
             'Move Right
-            If GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0 Then
+            If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0) Or IsAutorun(eAutorun.arEste) Then
                 If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
                 Call MoveTo(EAST)
-                'frmMain.Coord.Caption = "(" & UserMap & "," & UserPos.x & "," & UserPos.y & ")"
                 frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
                 Exit Sub
             End If
         
             'Move down
-            If GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0 Then
+            If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0) Or IsAutorun(eAutorun.arSur) Then
                 If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
                 Call MoveTo(SOUTH)
                 frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
@@ -495,7 +630,7 @@ Private Sub CheckKeys()
             End If
         
             'Move left
-            If GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0 Then
+            If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0) Or IsAutorun(eAutorun.arOeste) Then
                 If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
                 Call MoveTo(WEST)
                 frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
@@ -607,6 +742,8 @@ Sub SwitchMap(ByVal Map As Integer)
     MapInfo.Music = ""
     
     CurMap = Map
+    
+    GenerarMiniMapa
 End Sub
 
 Function ReadField(ByVal Pos As Integer, ByRef Text As String, ByVal SepASCII As Byte) As String
@@ -658,8 +795,8 @@ Function FieldCount(ByRef Text As String, ByVal SepASCII As Byte) As Long
     FieldCount = Count
 End Function
 
-Function FileExist(ByVal file As String, ByVal FileType As VbFileAttribute) As Boolean
-    FileExist = (Dir$(file, FileType) <> "")
+Function FileExist(ByVal File As String, ByVal FileType As VbFileAttribute) As Boolean
+    FileExist = (Dir$(File, FileType) <> "")
 End Function
 
 Sub WriteClientVer()
@@ -722,7 +859,6 @@ End Sub
 
 Public Sub InitServersList()
 On Error Resume Next
-    Dim NumServers As Integer
     Dim i As Integer
     Dim Cont As Integer
     
@@ -759,6 +895,7 @@ Public Function CurServerIp() As String
     If CurServer <> 0 Then
         CurServerIp = ServersLst(CurServer).Ip
     Else
+        'CurServerIp = "localhost"
         CurServerIp = frmConnect.IPTxt
     End If
 End Function
@@ -767,11 +904,17 @@ Public Function CurServerPort() As Integer
     If CurServer <> 0 Then
         CurServerPort = ServersLst(CurServer).Puerto
     Else
+        'CurServerPort = 7666
         CurServerPort = Val(frmConnect.PortTxt)
     End If
 End Function
 
 Sub Main()
+' Compila sin ejecutar nada..
+#If SOLO_COMPILAR = 1 Then
+    End
+#End If
+
     Call WriteClientVer
     
     'Load config file
@@ -790,7 +933,7 @@ Sub Main()
  
 #If Testeo = 0 Then
     If FindPreviousInstance Then
-        Call MsgBox("¡Argentum Online ya está corriendo! No es posible correr otra instancia del juego. Haga click en Aceptar para salir.", vbApplicationModal + vbInformation + vbOKOnly, "Error al ejecutar")
+        Call MsgBox("Argentum Online ya esta corriendo! No es posible correr otra instancia del juego. Haga click en Aceptar para salir.", vbApplicationModal + vbInformation + vbOKOnly, "Error al ejecutar")
         End
     End If
 #End If
@@ -848,6 +991,9 @@ Sub Main()
     
     ' Intervals
     LoadTimerIntervals
+    
+    ' Initializes Autorun
+    InicializarAutorun
         
     'Set the dialog's font
     Dialogos.font = frmMain.font
@@ -865,9 +1011,10 @@ Sub Main()
             
             'Play ambient sounds
             Call RenderSounds
-            
-            Call CheckKeys
         End If
+        
+        Call CheckKeys
+
         'FPS Counter - mostramos las FPS
         If GetTickCount - lFrameTimer >= 1000 Then
             If FPSFLAG Then frmMain.lblFPS.Caption = Mod_TileEngine.FPS
@@ -894,8 +1041,6 @@ Private Sub LoadInitialConfig()
 'Last Modification: 15/03/2011
 '15/03/2011: ZaMa - Initialize classes lazy way.
 '***************************************************
-
-    Dim i As Long
 
     frmCargando.Show
     frmCargando.Refresh
@@ -936,6 +1081,7 @@ Private Sub LoadInitialConfig()
     Set Dialogos = New clsDialogs
     Set Audio = New clsAudio
     Set Inventario = New clsGrapchicalInventory
+    Set frmMain.UserMenu = New clsMenuManager
     Set CustomKeys = New clsCustomKeys
     Set CustomMessages = New clsCustomMessages
     Set incomingData = New clsByteQueue
@@ -943,17 +1089,24 @@ Private Sub LoadInitialConfig()
     Set MainTimer = New clsTimer
     Set clsForos = New clsForum
     
+    
 #If SeguridadAlkon Then
     Set md5 = New clsMD5
 #End If
     Set DirectX = New DirectX7
     Call AddtoRichTextBox(frmCargando.Status, "Hecho", 255, 0, 0, True, False, False)
     
+    '#######
+    ' DATS
+    Call AddtoRichTextBox(frmCargando.Status, "Cargando dats... ", 255, 255, 255, True, False, True)
+    Call InicializarDats
+    Call AddtoRichTextBox(frmCargando.Status, "Hecho", 255, 0, 0, True, False, False)
+    
     '##############
     ' MOTOR GRÁFICO
     Call AddtoRichTextBox(frmCargando.Status, "Iniciando motor gráfico... ", 255, 255, 255, True, False, True)
     
-    If Not InitTileEngine(frmMain.hwnd, 149, 13, 32, 32, 13, 17, 9, 8, 8, 0.018) Then
+    If Not InitTileEngine(frmMain.hWnd, 149, 13, 32, 32, 13, 17, 9, 8, 8, 0.018) Then
         Call CloseClient
     End If
     Call AddtoRichTextBox(frmCargando.Status, "Hecho", 255, 0, 0, True, False, False)
@@ -966,13 +1119,15 @@ Private Sub LoadInitialConfig()
     Call CargarAnimArmas
     Call CargarAnimEscudos
     Call CargarColores
+    Call CargarDialogos
+    Call LoadMenuInfo
     Call AddtoRichTextBox(frmCargando.Status, "Hecho", 255, 0, 0, True, False, False)
     
     '#############
     ' DIRECT SOUND
     Call AddtoRichTextBox(frmCargando.Status, "Iniciando DirectSound... ", 255, 255, 255, True, False, True)
     'Inicializamos el sonido
-    Call Audio.Initialize(DirectX, frmMain.hwnd, App.path & "\" & Config_Inicio.DirSonidos & "\", App.path & "\" & Config_Inicio.DirMusica & "\")
+    Call Audio.Initialize(DirectX, frmMain.hWnd, App.path & "\" & Config_Inicio.DirSonidos & "\", App.path & "\" & Config_Inicio.DirMusica & "\")
     'Enable / Disable audio
     Audio.MusicActivated = Not ClientSetup.bNoMusic
     Audio.SoundActivated = Not ClientSetup.bNoSound
@@ -980,6 +1135,11 @@ Private Sub LoadInitialConfig()
     'Inicializamos el inventario gráfico
     Call Inventario.Initialize(DirectDraw, frmMain.picInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
     Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3")
+    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain)
+    
+    ' Inicializo aca para que se asigne bien el inventario
+    Call frmMain.Inicializar
+    
     Call AddtoRichTextBox(frmCargando.Status, "Hecho", 255, 0, 0, True, False, False)
     
 #If SeguridadAlkon Then
@@ -1011,6 +1171,7 @@ Private Sub LoadTimerIntervals()
     Call MainTimer.SetInterval(TimersIndex.CastSpell, INT_CAST_SPELL)
     Call MainTimer.SetInterval(TimersIndex.Arrows, INT_ARROWS)
     Call MainTimer.SetInterval(TimersIndex.CastAttack, INT_CAST_ATTACK)
+    Call MainTimer.SetInterval(TimersIndex.Connections, INT_PER_CONNECTION)
     
     frmMain.macrotrabajo.Interval = INT_MACRO_TRABAJO
     frmMain.macrotrabajo.Enabled = False
@@ -1027,14 +1188,14 @@ Private Sub LoadTimerIntervals()
 
 End Sub
 
-Sub WriteVar(ByVal file As String, ByVal Main As String, ByVal Var As String, ByVal value As String)
+Sub WriteVar(ByVal File As String, ByVal Main As String, ByVal Var As String, ByVal value As String)
 '*****************************************************************
 'Writes a var to a text file
 '*****************************************************************
-    writeprivateprofilestring Main, Var, value, file
+    writeprivateprofilestring Main, Var, value, File
 End Sub
 
-Function GetVar(ByVal file As String, ByVal Main As String, ByVal Var As String) As String
+Function GetVar(ByVal File As String, ByVal Main As String, ByVal Var As String) As String
 '*****************************************************************
 'Gets a Var from a text file
 '*****************************************************************
@@ -1042,7 +1203,7 @@ Function GetVar(ByVal file As String, ByVal Main As String, ByVal Var As String)
     
     sSpaces = Space$(500) ' This tells the computer how long the longest string can be. If you want, you can change the number 100 to any number you wish
     
-    getprivateprofilestring Main, Var, vbNullString, sSpaces, Len(sSpaces), file
+    getprivateprofilestring Main, Var, vbNullString, sSpaces, Len(sSpaces), File
     
     GetVar = RTrim$(sSpaces)
     GetVar = Left$(GetVar, Len(GetVar) - 1)
@@ -1127,7 +1288,6 @@ Public Sub LeerLineaComandos()
     Dim i As Long
     
     Dim UpToDate As Boolean
-    Dim Patch As String
     
     'Parseo los comandos
     T = Split(Command, " ")
@@ -1143,7 +1303,8 @@ Public Sub LeerLineaComandos()
 #If Testeo = 0 Then
     Call AoUpdate(UpToDate, NoRes)
 #Else
-    NoRes = True
+    If App.LogMode = 0 Then NoRes = True
+    If App.LogMode <> 0 Then Call AoUpdate(UpToDate, NoRes)
 #End If
 
 End Sub
@@ -1185,11 +1346,11 @@ On Error GoTo error
 Exit Sub
 
 error:
-    If Err.number = 75 Then 'Si el archivo AoUpdateTMP.exe está en uso, entonces esperamos 5 ms y volvemos a intentarlo hasta que nos deje.
+    If Err.Number = 75 Then 'Si el archivo AoUpdateTMP.exe está en uso, entonces esperamos 5 ms y volvemos a intentarlo hasta que nos deje.
         Sleep 5
         Resume
     Else
-        MsgBox Err.Description & vbCrLf, vbInformation, "[ " & Err.number & " ]" & " Error "
+        MsgBox Err.Description & vbCrLf, vbInformation, "[ " & Err.Number & " ]" & " Error "
         End
     End If
 End Sub
@@ -1225,6 +1386,8 @@ Private Sub LoadClientSetup()
     Set DialogosClanes = New clsGuildDlg
     DialogosClanes.Activo = Not ClientSetup.bGldMsgConsole
     DialogosClanes.CantidadDialogos = ClientSetup.bCantMsgs
+    
+    rightClickActivated = Not ClientSetup.bRightClick
 End Sub
 
 Private Sub SaveClientSetup()
@@ -1268,14 +1431,14 @@ Private Sub InicializarNombres()
     ListaRazas(eRaza.Enano) = "Enano"
 
     ListaClases(eClass.Mage) = "Mago"
-    ListaClases(eClass.Cleric) = "Clérigo"
+    ListaClases(eClass.Cleric) = "Clerigo"
     ListaClases(eClass.Warrior) = "Guerrero"
     ListaClases(eClass.Assasin) = "Asesino"
-    ListaClases(eClass.Thief) = "Ladrón"
+    ListaClases(eClass.Thief) = "Ladron"
     ListaClases(eClass.Bard) = "Bardo"
     ListaClases(eClass.Druid) = "Druida"
     ListaClases(eClass.Bandit) = "Bandido"
-    ListaClases(eClass.Paladin) = "Paladín"
+    ListaClases(eClass.Paladin) = "Paladin"
     ListaClases(eClass.Hunter) = "Cazador"
     ListaClases(eClass.Worker) = "Trabajador"
     ListaClases(eClass.Pirat) = "Pirata"
@@ -1292,20 +1455,53 @@ Private Sub InicializarNombres()
     SkillsNames(eSkill.Comerciar) = "Comercio"
     SkillsNames(eSkill.Defensa) = "Defensa con escudos"
     SkillsNames(eSkill.Pesca) = "Pesca"
-    SkillsNames(eSkill.Mineria) = "Minería"
-    SkillsNames(eSkill.Carpinteria) = "Carpintería"
-    SkillsNames(eSkill.Herreria) = "Herrería"
+    SkillsNames(eSkill.Mineria) = "Mineria"
+    SkillsNames(eSkill.Carpinteria) = "Carpinteria"
+    SkillsNames(eSkill.Herreria) = "Herreria"
     SkillsNames(eSkill.Liderazgo) = "Liderazgo"
     SkillsNames(eSkill.Domar) = "Domar animales"
     SkillsNames(eSkill.Proyectiles) = "Combate a distancia"
     SkillsNames(eSkill.Wrestling) = "Combate sin armas"
-    SkillsNames(eSkill.Navegacion) = "Navegación"
+    SkillsNames(eSkill.Navegacion) = "Navegacion"
 
     AtributosNames(eAtributos.Fuerza) = "Fuerza"
     AtributosNames(eAtributos.Agilidad) = "Agilidad"
     AtributosNames(eAtributos.Inteligencia) = "Inteligencia"
     AtributosNames(eAtributos.Carisma) = "Carisma"
-    AtributosNames(eAtributos.Constitucion) = "Constitución"
+    AtributosNames(eAtributos.Constitucion) = "Constitucion"
+End Sub
+
+Private Sub InicializarDats()
+'**************************************************************
+'Author: ZaMa
+'Last Modify Date: 03/05/2012
+'Inicializa los dats de objetos, npcs y quests.
+'**************************************************************
+    Dim sPath As String
+    
+    ' Obj.dat
+    Set clsObjs = New clsIniManager
+    sPath = App.path & DAT_PATH & "OBJ.DAT"
+    
+    If FileExist(sPath, vbArchive) Then
+        clsObjs.Initialize sPath
+    End If
+    
+    ' Npcs.dat
+    Set clsNpcs = New clsIniManager
+    sPath = App.path & DAT_PATH & "NPCS.DAT"
+    
+    If FileExist(sPath, vbArchive) Then
+        clsNpcs.Initialize sPath
+    End If
+    
+    ' Quests.dat
+    Set clsQuests = New clsIniManager
+    sPath = App.path & DAT_PATH & "QUESTS.DAT"
+    
+    If FileExist(sPath, vbArchive) Then
+        clsQuests.Initialize sPath
+    End If
 End Sub
 
 ''
@@ -1318,7 +1514,10 @@ Public Sub CleanDialogs()
 'Removes all text from the console and dialogs
 '**************************************************************
     'Clean console and dialogs
-    frmMain.RecTxt.Text = vbNullString
+    Dim Index As Long
+    For Index = 0 To eConsoleType.Last - 1
+        frmMain.RecTxt(Index).Text = vbNullString
+    Next Index
     
     Call DialogosClanes.RemoveDialogs
     
@@ -1392,34 +1591,52 @@ getTagPosition = Len(Nick) + 2
 End Function
 
 Public Sub checkText(ByVal Text As String)
-Dim Nivel As Integer
-If Right$(Text, Len(MENSAJE_FRAGSHOOTER_TE_HA_MATADO)) = MENSAJE_FRAGSHOOTER_TE_HA_MATADO Then
-    Call ScreenCapture(True)
-    Exit Sub
-End If
-If Left$(Text, Len(MENSAJE_FRAGSHOOTER_HAS_MATADO)) = MENSAJE_FRAGSHOOTER_HAS_MATADO Then
-    EsperandoLevel = True
-    Exit Sub
-End If
-If EsperandoLevel Then
-    If Right$(Text, Len(MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA)) = MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA Then
-        If CInt(mid$(Text, Len(MENSAJE_FRAGSHOOTER_HAS_GANADO), (Len(Text) - (Len(MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA) + Len(MENSAJE_FRAGSHOOTER_HAS_GANADO))))) / 2 > ClientSetup.byMurderedLevel Then
-            Call ScreenCapture(True)
+    If Right$(Text, Len(MENSAJE_FRAGSHOOTER_TE_HA_MATADO)) = MENSAJE_FRAGSHOOTER_TE_HA_MATADO Then
+        Call ScreenCapture(True)
+        Exit Sub
+    End If
+    If Left$(Text, Len(MENSAJE_FRAGSHOOTER_HAS_MATADO)) = MENSAJE_FRAGSHOOTER_HAS_MATADO Then
+        EsperandoLevel = True
+        Exit Sub
+    End If
+    If EsperandoLevel Then
+        If Right$(Text, Len(MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA)) = MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA Then
+            If CInt(mid(Text, Len(MENSAJE_FRAGSHOOTER_HAS_GANADO), (Len(Text) - (Len(MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA) + Len(MENSAJE_FRAGSHOOTER_HAS_GANADO))))) / 2 > ClientSetup.byMurderedLevel Then
+                Call ScreenCapture(True)
+            End If
         End If
     End If
-End If
-EsperandoLevel = False
+    EsperandoLevel = False
 End Sub
 
-Public Function getStrenghtColor() As Long
-Dim M As Long
-M = 255 / MAXATRIBUTOS
-getStrenghtColor = RGB(255 - (M * UserFuerza), (M * UserFuerza), 0)
+Public Function getStrenghtColor(ByVal iFuerza As Integer) As Long
+
+    Dim M As Long
+    Dim green As Byte
+    Dim red As Byte
+    
+    M = 255 / MAXATRIBUTOS
+    If M * iFuerza > 255 Then
+        green = 255
+        red = 255
+    Else
+        green = CByte(M * iFuerza)
+    End If
+    
+    getStrenghtColor = RGB(red, green, 0)
+
 End Function
-Public Function getDexterityColor() As Long
-Dim M As Long
-M = 255 / MAXATRIBUTOS
-getDexterityColor = RGB(255, M * UserAgilidad, 0)
+
+Public Function getDexterityColor(ByVal iAgilidad As Integer) As Long
+    
+    Dim M As Long
+    Dim green As Byte
+    M = 255 / MAXATRIBUTOS
+    
+    If M * iAgilidad > 255 Then green = 255 Else green = CByte(M * iAgilidad)
+    
+    getDexterityColor = RGB(255, green, 0)
+    
 End Function
 
 Public Function getCharIndexByName(ByVal Name As String) As Integer
@@ -1473,13 +1690,21 @@ Public Function ForumAlignment(ByVal yForumType As Byte) As Byte
 End Function
 
 Public Sub ResetAllInfo()
-    
+'***************************************************
+'Author: ZaMa
+'Last Modification: 14/06/2011
+'
+'***************************************************
+
     ' Save config.ini
     SaveGameini
     
     ' Disable timers
     frmMain.Second.Enabled = False
     frmMain.macrotrabajo.Enabled = False
+    frmMain.tmrBlink.Enabled = False
+    If DisplayingMenu <> 0 Then frmMain.HideMenu
+    
     Connected = False
     
     'Unload all forms except frmMain, frmConnect and frmCrearPersonaje
@@ -1517,7 +1742,9 @@ Public Sub ResetAllInfo()
     bFogata = False
     Comerciando = False
     bShowTutorial = False
-    
+    LastNpcSummoned = 0
+    iLastBet = 0
+
     MirandoAsignarSkills = False
     MirandoCarpinteria = False
     MirandoEstadisticas = False
@@ -1577,25 +1804,168 @@ Public Sub ResetAllInfo()
 
 End Sub
 
-Public Function stringSinTildes(ByRef str As String) As String
-Dim temp As String
+Public Sub InicializarAutorun()
+'***************************************************
+'Author: CHOTS
+'Last Modification: 07/06/2011
+'Put the AutoRun mode in "nada", which means that the Character is not using it
+'***************************************************
 
-temp = str
+    Autorun = arNada
+    Autorun_Activado = False
+End Sub
 
-If InStr(1, str, "á") > 0 Then temp = Replace(temp, "á", "a")
-If InStr(1, str, "Á") > 0 Then temp = Replace(temp, "Á", "A")
+Public Sub SetAutorun(ByRef Direccion As eAutorun)
+'***************************************************
+'Author: CHOTS
+'Last Modification: 07/06/2011
+'Put the AutoRun mode in the direction passed by parameter
+'***************************************************
 
-If InStr(1, str, "é") > 0 Then temp = Replace(temp, "é", "e")
-If InStr(1, str, "É") > 0 Then temp = Replace(temp, "É", "E")
+    Autorun = Direccion
+End Sub
 
-If InStr(1, str, "í") > 0 Then temp = Replace(temp, "í", "i")
-If InStr(1, str, "Í") > 0 Then temp = Replace(temp, "Í", "I")
+Public Function IsAutorun(ByRef Direccion As eAutorun) As Boolean
+'***************************************************
+'Author: CHOTS
+'Last Modification: 07/06/2011
+'Returns TRUE if Autorun is setted with the direction passed by parameter
+'***************************************************
 
-If InStr(1, str, "ó") > 0 Then temp = Replace(temp, "ó", "o")
-If InStr(1, str, "Ó") > 0 Then temp = Replace(temp, "Ó", "O")
+    IsAutorun = (Autorun = Direccion)
+End Function
 
-If InStr(1, str, "ú") > 0 Then temp = Replace(temp, "ú", "u")
-If InStr(1, str, "Ú") > 0 Then temp = Replace(temp, "Ú", "U")
+Public Sub ActivateAutorun()
+'***************************************************
+'Author: CHOTS
+'Last Modification: 07/06/2011
+'Activates the Autorun, when a character clicks, it call the Sub "SetAutorun()"
+'***************************************************
 
-stringSinTildes = temp
+    Call frmMain.ActivarAutorun
+End Sub
+
+Public Function ObtenerDireccion(ByVal clickX As Integer, ByVal clickY As Integer, ByVal posX As Integer, ByVal posY As Integer) As eAutorun
+'***************************************************
+'Author: CHOTS
+'Last Modification: 08/06/2011
+'Return the direction where the character is going to run at, depending on the screen click
+'***************************************************
+    Dim diferenciaX As Double
+    Dim diferenciaY As Double
+    Dim Resultado As eAutorun
+    
+    Resultado = arNada
+    
+    diferenciaX = clickX - posX
+    diferenciaY = clickY - posY
+    
+    If diferenciaX = 0 And diferenciaY = 0 Then
+        ObtenerDireccion = arNada
+        Exit Function
+    End If
+    
+    If Abs(diferenciaY) < Abs(diferenciaX) Then
+        If diferenciaX > 0 Then
+            Resultado = arEste
+        Else
+            Resultado = arOeste
+        End If
+    Else
+        If diferenciaY > 0 Then
+            Resultado = arSur
+        Else
+            Resultado = arNorte
+        End If
+    End If
+    
+    ObtenerDireccion = Resultado
+End Function
+
+Public Sub CancelAutorun()
+'***************************************************
+'Author: CHOTS
+'Last Modification: 07/06/2011
+'Put the AutoRun mode in "nada" and call the method in frmMain, which put the message in console
+'***************************************************
+    If Autorun_Activado = False Then Exit Sub
+    
+    Autorun = arNada
+    Call frmMain.DesactivarAutorun
+End Sub
+
+Function complexNameToSimple(ByVal str As String, ByVal isGuild As Boolean) As String
+'***************************************************
+'Author: Torres Patricio (Pato)
+'Last Modification: 06/12/2011
+'
+'***************************************************
+Dim i As Long
+Dim aux As String
+
+    For i = 1 To Len(CAR_ESPECIALES)
+    aux = mid$(CAR_ESPECIALES, i, 1)
+        If InStr(1, str, aux) Then
+            str = Replace(str, aux, mid$(CAR_COMUNES, i, 1))
+        End If
+    Next i
+    
+    If isGuild Then
+    
+        For i = 1 To Len(CAR_ESPECIALES_CLANES)
+        aux = mid$(CAR_ESPECIALES_CLANES, i, 1)
+            If InStr(1, str, aux) Then
+                str = Replace(str, aux, mid$(CAR_COMUNES_CLANES, i, 1))
+            End If
+        Next i
+    End If
+    
+    complexNameToSimple = str
+End Function
+
+Public Sub LoadCustomConsole()
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 01/27/2012
+'
+'***************************************************
+    AdminMsg = 1
+    GuildMsg = Val(GetVar(App.path & CustomPath, "CONFIG", "Clan"))
+    PartyMsg = Val(GetVar(App.path & CustomPath, "CONFIG", "Party"))
+    CombateMsg = Val(GetVar(App.path & CustomPath, "CONFIG", "Combate"))
+    TrabajoMsg = Val(GetVar(App.path & CustomPath, "CONFIG", "Trabajo"))
+    InfoMsg = Val(GetVar(App.path & CustomPath, "CONFIG", "Info"))
+End Sub
+
+Public Function UpdateUserClass(ByVal sClase As String) As eClass
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 29/03/2012
+'
+'***************************************************
+
+If UCase$(sClase) = "MAGO" Then
+    UpdateUserClass = eClass.Mage
+ElseIf UCase$(sClase) = "CLERIGO" Then
+    UpdateUserClass = eClass.Cleric
+ElseIf UCase$(sClase) = "GUERRERO" Then
+    UpdateUserClass = eClass.Warrior
+ElseIf UCase$(sClase) = "ASESINO" Then
+    UpdateUserClass = eClass.Assasin
+ElseIf UCase$(sClase) = "LADRON" Then
+    UpdateUserClass = eClass.Thief
+ElseIf UCase$(sClase) = "BARDO" Then
+    UpdateUserClass = eClass.Druid
+ElseIf UCase$(sClase) = "BANDIDO" Then
+    UpdateUserClass = eClass.Bandit
+ElseIf UCase$(sClase) = "PALADIN" Then
+    UpdateUserClass = eClass.Paladin
+ElseIf UCase$(sClase) = "CAZADOR" Then
+    UpdateUserClass = eClass.Hunter
+ElseIf UCase$(sClase) = "TRABAJADOR" Then
+    UpdateUserClass = eClass.Worker
+ElseIf UCase$(sClase) = "PIRATA" Then
+    UpdateUserClass = eClass.Pirat
+End If
+
 End Function

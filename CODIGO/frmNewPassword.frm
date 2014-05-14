@@ -139,7 +139,12 @@ Private Sub imgAceptar_Click()
     End If
     
     Call WriteChangePassword(Text1.Text, Text2.Text)
+    CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
     Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
 Private Sub Text3_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)

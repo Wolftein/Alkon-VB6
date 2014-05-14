@@ -74,13 +74,14 @@ Private Const MS_ADD_EXTRA As Integer = 5000
 '                           (used to skip dialogs from people outside render area).
 Private Type dialog
     textLine()  As String
-    x           As Integer
-    y           As Integer
+    X           As Integer
+    Y           As Integer
     startTime   As Long
     lifeTime    As Long
     CharIndex   As Integer
-    color       As Long
+    Color       As Long
     renderable  As Boolean
+    Sube        As Byte
 End Type
 
 ''
@@ -166,38 +167,39 @@ End Function
 ' @remarks  If there are no more free slots, and the char didn't have a previous dialog,
 '           the chat is ignored.
 
-Public Sub CreateDialog(ByRef chat As String, ByVal CharIndex As Integer, ByVal color As Long)
+Public Sub CreateDialog(ByRef chat As String, ByVal CharIndex As Integer, ByVal Color As Long)
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero
 'Last Modification: 08/29/07 by Rapsodius
 'Changed life time of the dialogs to a variable amount,
 'depending on the number of chars
 '**************************************************************
-    Dim slot As Integer
+    Dim Slot As Integer
     Dim i As Long
     
-    slot = BinarySearch(CharIndex)
+    Slot = BinarySearch(CharIndex)
     
-    If slot < 0 Then
+    If Slot < 0 Then
         If dialogCount = MAX_DIALOGS Then Exit Sub  'Out of space! Should never happen....
         
         'We need to add it. Get insertion index and move list backwards.
-        slot = Not slot
+        Slot = Not Slot
         
-        For i = dialogCount To slot + 1 Step -1
+        For i = dialogCount To Slot + 1 Step -1
             dialogs(i) = dialogs(i - 1)
         Next i
         
         dialogCount = dialogCount + 1
     End If
     
-    With dialogs(slot)
+    With dialogs(Slot)
         .CharIndex = CharIndex
-        .color = color
+        .Color = Color
         .renderable = False
         .startTime = GetTickCount()
         .textLine = FormatChat(chat)
         .lifeTime = MS_ADD_EXTRA + (MS_PER_CHAR * Len(chat))
+        .Sube = 8
     End With
 End Sub
 
@@ -285,20 +287,20 @@ End Function
 ' @param    y           The Y coord where to start rendering.
 ' @param    charIndex   The character whose dialog's position is being updated.
 
-Public Sub UpdateDialogPos(ByVal x As Integer, ByVal y As Integer, ByVal CharIndex As Integer)
+Public Sub UpdateDialogPos(ByVal X As Integer, ByVal Y As Integer, ByVal CharIndex As Integer)
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero
 'Last Modify Date: 07/28/07
 'Updates a dialog's position.
 '**************************************************************
-    Dim slot As Integer
+    Dim Slot As Integer
     
-    slot = BinarySearch(CharIndex)
+    Slot = BinarySearch(CharIndex)
     
-    If slot >= 0 Then
-        With dialogs(slot)
-            .x = x - (MAX_LENGTH \ 2) * 3
-            .y = y - (UBound(.textLine()) * 3)
+    If Slot >= 0 Then
+        With dialogs(Slot)
+            .X = X - (MAX_LENGTH \ 2) * 3
+            .Y = Y - (UBound(.textLine()) * 3)
             .renderable = True
         End With
     End If
@@ -327,12 +329,17 @@ Public Sub Render()
                 
                 removedDialogs = removedDialogs + 1
             ElseIf .renderable Then
-                offset = -(usedFont.Size + 2) * UBound(.textLine())
+                offset = -(usedFont.size + 2) * UBound(.textLine())
+                
+                If .lifeTime >= 292 Then
+                    If .Sube > 0 Then .Sube = .Sube - 1
+                    If .Sube > 0 Then .Y = .Y + .Sube
+                End If
                 
                 'Render it
                 For j = 0 To UBound(.textLine())
-                    Call RenderText(.x, .y + offset, .textLine(j), .color, usedFont)
-                    offset = offset + usedFont.Size + 5
+                    Call RenderText(.X, .Y + offset, .textLine(j), .Color, usedFont)
+                    offset = offset + usedFont.size + 5
                 Next j
                 
                 'Won't render it unless it's updated in next frmae
@@ -353,14 +360,14 @@ Public Sub RemoveDialog(ByVal CharIndex As Integer)
 'Last Modify Date: 07/28/07
 'Removes the dialog from the requested char.
 '**************************************************************
-    Dim slot As Integer
+    Dim Slot As Integer
     Dim i As Long
     
-    slot = BinarySearch(CharIndex)
+    Slot = BinarySearch(CharIndex)
     
-    If slot < 0 Then Exit Sub
+    If Slot < 0 Then Exit Sub
     
-    For i = slot To MAX_DIALOGS - 2
+    For i = Slot To MAX_DIALOGS - 2
         dialogs(i) = dialogs(i + 1)
     Next i
     

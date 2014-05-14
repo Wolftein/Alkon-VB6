@@ -40,6 +40,7 @@ Begin VB.Form frmGuildDetails
       ForeColor       =   &H00FFFFFF&
       Height          =   1500
       Left            =   405
+      MaxLength       =   100
       MultiLine       =   -1  'True
       TabIndex        =   0
       Top             =   420
@@ -61,6 +62,7 @@ Begin VB.Form frmGuildDetails
       Height          =   255
       Index           =   0
       Left            =   480
+      MaxLength       =   30
       TabIndex        =   1
       Top             =   3255
       Width           =   5835
@@ -81,6 +83,7 @@ Begin VB.Form frmGuildDetails
       Height          =   255
       Index           =   1
       Left            =   480
+      MaxLength       =   30
       TabIndex        =   2
       Top             =   3645
       Width           =   5835
@@ -101,6 +104,7 @@ Begin VB.Form frmGuildDetails
       Height          =   255
       Index           =   2
       Left            =   480
+      MaxLength       =   30
       TabIndex        =   3
       Top             =   4020
       Width           =   5835
@@ -121,6 +125,7 @@ Begin VB.Form frmGuildDetails
       Height          =   255
       Index           =   3
       Left            =   480
+      MaxLength       =   30
       TabIndex        =   4
       Top             =   4380
       Width           =   5835
@@ -141,6 +146,7 @@ Begin VB.Form frmGuildDetails
       Height          =   255
       Index           =   4
       Left            =   480
+      MaxLength       =   30
       TabIndex        =   5
       Top             =   4755
       Width           =   5835
@@ -161,6 +167,7 @@ Begin VB.Form frmGuildDetails
       Height          =   255
       Index           =   5
       Left            =   480
+      MaxLength       =   30
       TabIndex        =   6
       Top             =   5130
       Width           =   5835
@@ -181,6 +188,7 @@ Begin VB.Form frmGuildDetails
       Height          =   255
       Index           =   6
       Left            =   480
+      MaxLength       =   30
       TabIndex        =   7
       Top             =   5505
       Width           =   5835
@@ -201,6 +209,7 @@ Begin VB.Form frmGuildDetails
       Height          =   255
       Index           =   7
       Left            =   480
+      MaxLength       =   30
       TabIndex        =   8
       Top             =   5865
       Width           =   5835
@@ -328,17 +337,26 @@ Private Sub imgConfirmar_Click()
     Next k
 
     If CreandoClan Then
-        Call WriteCreateNewGuild(fdesc, ClanName, Site, Codex)
+        Call WriteCreateNewGuild(fdesc, ClanName, Site, Codex, secClanName)
     Else
         Call WriteClanCodexUpdate(fdesc, Codex)
     End If
 
     CreandoClan = False
-    Unload Me
+    CerrarVentana
 End Sub
 
 Private Sub imgSalir_Click()
+    CerrarVentana
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
     Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
 Private Sub txtCodex1_Change(Index As Integer)

@@ -3,7 +3,7 @@ Begin VB.Form frmCustomKeys
    BackColor       =   &H8000000B&
    BorderStyle     =   0  'None
    Caption         =   "Form1"
-   ClientHeight    =   8085
+   ClientHeight    =   7935
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   8220
@@ -11,7 +11,7 @@ Begin VB.Form frmCustomKeys
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   539
+   ScaleHeight     =   529
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   548
    ShowInTaskbar   =   0   'False
@@ -31,9 +31,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00FFFFFF&
       Height          =   225
       Index           =   6
-      Left            =   6375
+      Left            =   6270
       TabIndex        =   17
-      Top             =   2475
+      Top             =   2055
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -51,9 +51,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00FFFFFF&
       Height          =   225
       Index           =   7
-      Left            =   6375
+      Left            =   6270
       TabIndex        =   18
-      Top             =   2835
+      Top             =   2415
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -71,9 +71,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00FFFFFF&
       Height          =   225
       Index           =   9
-      Left            =   6375
+      Left            =   6270
       TabIndex        =   16
-      Top             =   2100
+      Top             =   1680
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -91,9 +91,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00FFFFFF&
       Height          =   225
       Index           =   8
-      Left            =   6375
+      Left            =   6270
       TabIndex        =   15
-      Top             =   1740
+      Top             =   1320
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -111,9 +111,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00FFFFFF&
       Height          =   225
       Index           =   5
-      Left            =   6375
+      Left            =   6270
       TabIndex        =   14
-      Top             =   1365
+      Top             =   945
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -131,9 +131,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00FFFFFF&
       Height          =   225
       Index           =   22
-      Left            =   6360
+      Left            =   6270
       TabIndex        =   19
-      Top             =   3810
+      Top             =   3270
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -151,9 +151,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00FFFFFF&
       Height          =   225
       Index           =   23
-      Left            =   6360
+      Left            =   6270
       TabIndex        =   20
-      Top             =   4215
+      Top             =   3675
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -171,9 +171,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00FFFFFF&
       Height          =   225
       Index           =   24
-      Left            =   6360
+      Left            =   6270
       TabIndex        =   21
-      Top             =   4635
+      Top             =   4095
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -191,9 +191,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00FFFFFF&
       Height          =   225
       Index           =   25
-      Left            =   6360
+      Left            =   6270
       TabIndex        =   22
-      Top             =   5055
+      Top             =   4515
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -211,9 +211,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00FFFFFF&
       Height          =   225
       Index           =   26
-      Left            =   6360
+      Left            =   6270
       TabIndex        =   23
-      Top             =   5460
+      Top             =   4920
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -231,9 +231,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00FFFFFF&
       Height          =   225
       Index           =   27
-      Left            =   6360
+      Left            =   6270
       TabIndex        =   24
-      Top             =   5865
+      Top             =   5325
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -251,9 +251,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00FFFFFF&
       Height          =   225
       Index           =   15
-      Left            =   6360
+      Left            =   6270
       TabIndex        =   26
-      Top             =   6660
+      Top             =   6120
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -271,9 +271,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H00FFFFFF&
       Height          =   225
       Index           =   14
-      Left            =   6360
+      Left            =   6270
       TabIndex        =   25
-      Top             =   6255
+      Top             =   5715
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -293,7 +293,7 @@ Begin VB.Form frmCustomKeys
       Index           =   20
       Left            =   2070
       TabIndex        =   12
-      Top             =   6480
+      Top             =   6000
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -313,7 +313,7 @@ Begin VB.Form frmCustomKeys
       Index           =   21
       Left            =   2070
       TabIndex        =   13
-      Top             =   6840
+      Top             =   6360
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -331,9 +331,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H80000004&
       Height          =   225
       Index           =   10
-      Left            =   2085
+      Left            =   2070
       TabIndex        =   4
-      Top             =   3180
+      Top             =   2760
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -351,9 +351,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H80000004&
       Height          =   225
       Index           =   11
-      Left            =   2085
+      Left            =   2070
       TabIndex        =   5
-      Top             =   3540
+      Top             =   3120
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -371,9 +371,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H80000004&
       Height          =   225
       Index           =   12
-      Left            =   2085
+      Left            =   2070
       TabIndex        =   6
-      Top             =   3900
+      Top             =   3480
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -391,9 +391,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H80000004&
       Height          =   225
       Index           =   13
-      Left            =   2085
+      Left            =   2070
       TabIndex        =   7
-      Top             =   4260
+      Top             =   3840
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -411,9 +411,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H80000004&
       Height          =   225
       Index           =   16
-      Left            =   2085
+      Left            =   2070
       TabIndex        =   8
-      Top             =   4620
+      Top             =   4200
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -431,9 +431,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H80000004&
       Height          =   225
       Index           =   17
-      Left            =   2085
+      Left            =   2070
       TabIndex        =   9
-      Top             =   4980
+      Top             =   4560
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -451,9 +451,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H80000004&
       Height          =   225
       Index           =   18
-      Left            =   2085
+      Left            =   2070
       TabIndex        =   10
-      Top             =   5340
+      Top             =   4920
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -471,9 +471,9 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H80000004&
       Height          =   225
       Index           =   19
-      Left            =   2085
+      Left            =   2070
       TabIndex        =   11
-      Top             =   5700
+      Top             =   5280
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -491,8 +491,28 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H80000004&
       Height          =   225
       Index           =   1
-      Left            =   2055
+      Left            =   2070
       TabIndex        =   0
+      Top             =   945
+      Width           =   1620
+   End
+   Begin VB.TextBox Text1 
+      BackColor       =   &H00000000&
+      BorderStyle     =   0  'None
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H80000004&
+      Height          =   225
+      Index           =   2
+      Left            =   2070
+      TabIndex        =   1
       Top             =   1320
       Width           =   1620
    End
@@ -510,30 +530,10 @@ Begin VB.Form frmCustomKeys
       EndProperty
       ForeColor       =   &H80000004&
       Height          =   225
-      Index           =   2
-      Left            =   2055
-      TabIndex        =   1
-      Top             =   1695
-      Width           =   1620
-   End
-   Begin VB.TextBox Text1 
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H80000004&
-      Height          =   225
       Index           =   3
-      Left            =   2055
+      Left            =   2070
       TabIndex        =   2
-      Top             =   2055
+      Top             =   1680
       Width           =   1620
    End
    Begin VB.TextBox Text1 
@@ -551,143 +551,116 @@ Begin VB.Form frmCustomKeys
       ForeColor       =   &H80000004&
       Height          =   225
       Index           =   4
-      Left            =   2040
+      Left            =   2070
       TabIndex        =   3
-      Top             =   2415
+      Top             =   2040
       Width           =   1620
    End
-   Begin VB.Label lblTab 
-      BackStyle       =   0  'Transparent
-      Height          =   375
-      Index           =   2
-      Left            =   2040
-      MousePointer    =   99  'Custom
-      TabIndex        =   36
-      Top             =   360
-      Width           =   855
+   Begin VB.Image imgchkActivo 
+      Height          =   405
+      Left            =   720
+      Picture         =   "frmCustomKeys.frx":0000
+      Top             =   7050
+      Width           =   405
    End
-   Begin VB.Label lblTab 
-      BackStyle       =   0  'Transparent
-      Height          =   375
-      Index           =   3
-      Left            =   2880
-      MousePointer    =   99  'Custom
-      TabIndex        =   35
-      Top             =   360
-      Width           =   735
-   End
-   Begin VB.Label lblTab 
-      BackStyle       =   0  'Transparent
-      Height          =   375
-      Index           =   4
-      Left            =   3600
-      MousePointer    =   99  'Custom
-      TabIndex        =   34
-      Top             =   360
-      Width           =   615
-   End
-   Begin VB.Label lblTab 
-      BackStyle       =   0  'Transparent
-      Height          =   375
-      Index           =   5
-      Left            =   4200
-      MousePointer    =   99  'Custom
-      TabIndex        =   33
-      Top             =   360
-      Width           =   735
-   End
-   Begin VB.Label lblTab 
-      BackStyle       =   0  'Transparent
-      Height          =   375
-      Index           =   6
-      Left            =   4920
-      MousePointer    =   99  'Custom
-      TabIndex        =   32
-      Top             =   360
-      Width           =   735
-   End
-   Begin VB.Label lblTab 
-      BackStyle       =   0  'Transparent
-      Height          =   375
-      Index           =   7
-      Left            =   5640
-      MousePointer    =   99  'Custom
-      TabIndex        =   31
-      Top             =   360
-      Width           =   735
-   End
-   Begin VB.Label lblTab 
-      BackStyle       =   0  'Transparent
-      Height          =   375
-      Index           =   8
-      Left            =   6360
-      MousePointer    =   99  'Custom
-      TabIndex        =   30
-      Top             =   360
-      Width           =   735
-   End
-   Begin VB.Label lblTab 
-      BackStyle       =   0  'Transparent
+   Begin VB.Image imgConfig 
       Height          =   375
       Index           =   9
-      Left            =   7080
+      Left            =   7050
       MousePointer    =   99  'Custom
-      TabIndex        =   29
-      Top             =   360
-      Width           =   735
+      Top             =   120
+      Width           =   645
    End
-   Begin VB.Label lblTab 
-      BackStyle       =   0  'Transparent
+   Begin VB.Image imgConfig 
+      Height          =   375
+      Index           =   8
+      Left            =   6390
+      MousePointer    =   99  'Custom
+      Top             =   120
+      Width           =   645
+   End
+   Begin VB.Image imgConfig 
+      Height          =   375
+      Index           =   7
+      Left            =   5715
+      MousePointer    =   99  'Custom
+      Top             =   120
+      Width           =   645
+   End
+   Begin VB.Image imgConfig 
+      Height          =   375
+      Index           =   6
+      Left            =   5055
+      MousePointer    =   99  'Custom
+      Top             =   120
+      Width           =   645
+   End
+   Begin VB.Image imgConfig 
+      Height          =   375
+      Index           =   5
+      Left            =   4395
+      MousePointer    =   99  'Custom
+      Top             =   120
+      Width           =   645
+   End
+   Begin VB.Image imgConfig 
+      Height          =   375
+      Index           =   4
+      Left            =   3735
+      MousePointer    =   99  'Custom
+      Top             =   120
+      Width           =   645
+   End
+   Begin VB.Image imgConfig 
+      Height          =   375
+      Index           =   3
+      Left            =   3075
+      MousePointer    =   99  'Custom
+      Top             =   120
+      Width           =   645
+   End
+   Begin VB.Image imgConfig 
+      Height          =   375
+      Index           =   2
+      Left            =   2415
+      MousePointer    =   99  'Custom
+      Top             =   120
+      Width           =   645
+   End
+   Begin VB.Image imgConfig 
       Height          =   375
       Index           =   1
-      Left            =   1200
+      Left            =   1755
       MousePointer    =   99  'Custom
-      TabIndex        =   28
-      Top             =   360
-      Width           =   855
+      Top             =   120
+      Width           =   645
    End
-   Begin VB.Label lblTab 
-      BackStyle       =   0  'Transparent
-      Height          =   375
-      Index           =   0
-      Left            =   360
+   Begin VB.Image imgchkInactivo 
+      Height          =   615
+      Left            =   600
       MousePointer    =   99  'Custom
-      TabIndex        =   27
-      Top             =   360
-      Width           =   855
+      Top             =   6960
+      Width           =   615
+   End
+   Begin VB.Image imgConfig 
+      Height          =   465
+      Index           =   0
+      Left            =   495
+      MousePointer    =   99  'Custom
+      Top             =   120
+      Width           =   1245
    End
    Begin VB.Image imgDefaultKeys 
-      Height          =   375
-      Left            =   240
-      Top             =   7440
-      Width           =   2655
+      Height          =   360
+      Left            =   4680
+      Top             =   7350
+      Width           =   2700
    End
    Begin VB.Image imgGuardar 
-      Height          =   375
-      Left            =   3120
-      Top             =   7440
-      Width           =   2655
-   End
-   Begin VB.Image imgTab 
-      Height          =   900
-      Left            =   0
-      Top             =   0
-      Width           =   8220
-   End
-   Begin VB.Image chkActivo 
-      Height          =   450
-      Left            =   5880
-      Picture         =   "frmCustomKeys.frx":0000
-      Top             =   7440
-      Width           =   390
-   End
-   Begin VB.Image chkInactivo 
-      Height          =   420
-      Left            =   5880
-      MousePointer    =   99  'Custom
-      Picture         =   "frmCustomKeys.frx":2EE5
-      Top             =   7440
-      Width           =   390
+      Height          =   360
+      Left            =   4680
+      Top             =   6870
+      Width           =   2700
    End
 End
 Attribute VB_Name = "frmCustomKeys"
@@ -748,11 +721,11 @@ Public LastButtonPressed As clsGraphicalButton
 
 'Index de la configuración que seleccionó como activa
 Private SelectedConfig As Byte
-Private CurrentTab As Integer
 Private InitialConfig As Byte
+Private CurrentTab As Byte
+Private Pestanias() As Picture
 
 Private Sub Form_Load()
-    Dim i As Long
     
     ' Handles Form movement (drag and drop).
     Set clsFormulario = New clsFormMovementManager
@@ -784,7 +757,7 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonDefaultKeysRollover.jpg", _
                                     GrhPath & "BotonDefaultKeysClick.jpg", Me)
                                     
-    chkInactivo.MouseIcon = picMouseIcon
+    imgchkInactivo.MouseIcon = picMouseIcon
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -800,9 +773,10 @@ Private Sub ShowConfig()
     Next i
 End Sub
 
-Private Sub chkInactivo_Click()
+Private Sub imgchkInactivo_Click()
     SelectedConfig = CustomKeys.CurrentConfig
-    chkActivo.Visible = True
+    imgchkActivo.Visible = True
+    imgchkInactivo.Visible = False
     Call Audio.PlayWave(SND_CLICK)
 End Sub
 
@@ -810,32 +784,29 @@ Private Sub TabInitialize()
         
     Dim i As Long
     
+    ReDim Pestanias(CustomKeys.ConfigCount)
+    
     For i = 0 To CustomKeys.ConfigCount
-        lblTab(i).MouseIcon = picMouseIcon
+        imgConfig(i).MouseIcon = picMouseIcon
+        
+        If i = 0 Then
+            Set Pestanias(i) = LoadPicture(App.path & "\graficos\PestaniaDefaultKeys.jpg")
+        Else
+            Set Pestanias(i) = LoadPicture(App.path & "\graficos\PestaniaConfig" & i & "Keys.jpg")
+        End If
     Next i
     
     SelectedConfig = CustomKeys.CurrentConfig
     InitialConfig = SelectedConfig
     
     CurrentTab = SelectedConfig
-    Call LoadTab(CurrentTab)
+    Set imgConfig(CurrentTab).Picture = Pestanias(CurrentTab)
     
-    chkActivo.Visible = True
+    imgchkActivo.Visible = True
+    imgchkInactivo.Visible = False
     
     Call ShowConfig
     
-End Sub
-
-Private Sub LoadTab(ByVal TabIndex As Byte)
-    
-    If TabIndex = 0 Then
-        imgTab.Visible = False
-    Else
-        imgTab.Picture = LoadPicture(DirGraficos & "ConfigTeclas_Tab" & CStr(TabIndex) & ".jpg")
-        imgTab.Visible = True
-    End If
-    
-    CurrentTab = TabIndex
 End Sub
 
 Private Sub imgDefaultKeys_Click()
@@ -872,20 +843,25 @@ Private Sub imgGuardar_Click()
     End If
     
     Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
-Private Sub lblTab_Click(Index As Integer)
+Private Sub imgConfig_Click(Index As Integer)
 
+    Set imgConfig(CurrentTab).Picture = Nothing
     CustomKeys.CurrentConfig = Index
-    Call LoadTab(Index)
+    CurrentTab = Index
+    Set imgConfig(CurrentTab).Picture = Pestanias(CurrentTab)
     
     Call ShowConfig
     
     If SelectedConfig = Index Then
-        chkActivo.Visible = True
+        imgchkActivo.Visible = True
     Else
-        chkActivo.Visible = False
+        imgchkActivo.Visible = False
     End If
+
+    imgchkInactivo.Visible = (Not imgchkActivo.Visible)
 
     Call Audio.PlayWave(SND_CLICK)
 

@@ -84,8 +84,8 @@ Private oldFrequency As Long
 Private bNoResChange As Boolean
 
 
-Private Declare Function EnumDisplaySettings Lib "user32" Alias "EnumDisplaySettingsA" (ByVal lpszDeviceName As Long, ByVal iModeNum As Long, lptypDevMode As Any) As Boolean
-Private Declare Function ChangeDisplaySettings Lib "user32" Alias "ChangeDisplaySettingsA" (lptypDevMode As Any, ByVal dwFlags As Long) As Long
+Private Declare Function EnumDisplaySettings Lib "User32" Alias "EnumDisplaySettingsA" (ByVal lpszDeviceName As Long, ByVal iModeNum As Long, lptypDevMode As Any) As Boolean
+Private Declare Function ChangeDisplaySettings Lib "User32" Alias "ChangeDisplaySettingsA" (lptypDevMode As Any, ByVal dwFlags As Long) As Long
 
 
 'TODO : Change this to not depend on any external public variable using args instead!
@@ -93,19 +93,32 @@ Private Declare Function ChangeDisplaySettings Lib "user32" Alias "ChangeDisplay
 Public Sub SetResolution()
 '***************************************************
 'Autor: Unknown
-'Last Modification: 03/29/08
+'Last Modification: 03/29/12
 'Changes the display resolution if needed.
 'Last Modified By: Juan Martín Sotuyo Dodero (Maraxus)
 ' 03/29/2008: Maraxus - Retrieves current settings storing display depth and frequency for proper restoration.
+' 03/29/2012: D'Artagnan - New messagebox for change or not resolution
 '***************************************************
     Dim lRes As Long
     Dim MidevM As typDevMODE
     Dim CambiarResolucion As Boolean
+    Dim ChangeRes As Long
     
     lRes = EnumDisplaySettings(0, ENUM_CURRENT_SETTINGS, MidevM)
     
     oldResWidth = Screen.Width \ Screen.TwipsPerPixelX
     oldResHeight = Screen.Height \ Screen.TwipsPerPixelY
+    
+    
+    ChangeRes = SHMessageBoxCheck(frmCargando.hWnd, "¿Desea jugar en pantalla completa (800 x 600)?", "Argentum Online", vbYesNo, 0, "AORes")
+      
+    If ChangeRes = 6 Then
+        ClientSetup.bNoRes = False
+        NoRes = False
+    ElseIf ChangeRes = 7 Then
+        ClientSetup.bNoRes = True
+        NoRes = True
+    End If
     
     If NoRes Then
         CambiarResolucion = (oldResWidth < 800 Or oldResHeight < 600)

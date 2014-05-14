@@ -286,7 +286,16 @@ Private Sub imgDejarMsg_Click()
 End Sub
 
 Private Sub imgCerrar_Click()
+    CerrarVentana
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
     Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
 Private Sub imgListaMsg_Click()

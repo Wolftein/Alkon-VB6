@@ -158,9 +158,9 @@ Private Type JPEG_CORE_PROPERTIES_VB ' Sadly, due to a limitation in VB (UDT var
 End Type
 
 '
-Private Declare Function GetDC Lib "user32" (ByVal hwnd As Long) As Long
-Private Declare Function ReleaseDC Lib "user32" (ByVal hwnd As Long, ByVal hdc As Long) As Long
-Private Declare Sub CopyMemory Lib "kernel32" Alias "RtlMoveMemory" (ByRef dest As Any, ByRef Source As Any, ByVal byteCount As Long)
+Private Declare Function GetDC Lib "User32" (ByVal hWnd As Long) As Long
+Private Declare Function ReleaseDC Lib "User32" (ByVal hWnd As Long, ByVal hdc As Long) As Long
+Private Declare Sub CopyMemory Lib "kernel32" Alias "RtlMoveMemory" (ByRef dest As Any, ByRef source As Any, ByVal byteCount As Long)
 
 '
 
@@ -512,24 +512,21 @@ Public Sub ScreenCapture(Optional ByVal Autofragshooter As Boolean = False)
 '11/16/2010: Amraphen - Now the FragShooter screenshots are stored in different directories.
 '**************************************************************
 On Error GoTo Err:
-    Dim hwnd As Long
-    Dim file As String
-    Dim sI As String
+    Dim File As String
     Dim c As cDIBSection
     Set c = New cDIBSection
-    Dim i As Long
     Dim hdcc As Long
     
     Dim dirFile As String
     
-    hdcc = GetDC(frmMain.hwnd)
+    hdcc = GetDC(frmMain.hWnd)
     
     frmScreenshots.Picture1.AutoRedraw = True
     frmScreenshots.Picture1.Width = 12090
     frmScreenshots.Picture1.Height = 9075
 
     Call BitBlt(frmScreenshots.Picture1.hdc, 0, 0, 800, 600, hdcc, 0, 0, SRCCOPY)
-    Call ReleaseDC(frmMain.hwnd, hdcc)
+    Call ReleaseDC(frmMain.hWnd, hdcc)
     
     hdcc = INVALID_HANDLE
     
@@ -551,10 +548,10 @@ On Error GoTo Err:
         If Not FileExist(dirFile, vbDirectory) Then Call MkDir(dirFile)
         
         'Nuevo formato de las screenshots del FragShooter: "VICTIMA/ASESINO(DD-MM-YYYY hh-mm-ss).jpg"
-        file = dirFile & "\" & FragShooterNickname & "(" & Format(Now, "DD-MM-YYYY hh-mm-ss") & ").jpg"
+        File = dirFile & "\" & FragShooterNickname & "(" & Format(Now, "DD-MM-YYYY hh-mm-ss") & ").jpg"
     Else
         'Si no es screenshot del FragShooter, entonces se usa el formato "DD-MM-YYYY hh-mm-ss.jpg"
-        file = dirFile & "\" & Format(Now, "DD-MM-YYYY hh-mm-ss") & ".jpg"
+        File = dirFile & "\" & Format(Now, "DD-MM-YYYY hh-mm-ss") & ".jpg"
     End If
     
     frmScreenshots.Picture1.Refresh
@@ -562,19 +559,19 @@ On Error GoTo Err:
     
     c.CreateFromPicture frmScreenshots.Picture1.Picture
     
-    SaveJPG c, file
+    SaveJPG c, File
     
-    AddtoRichTextBox frmMain.RecTxt, "Screen Capturada!", 200, 200, 200, False, False, True
+    AddtoRichTextBox frmMain.RecTxt(0), "Screen Capturada!", 200, 200, 200, False, False, True, eMessageType.info
 Exit Sub
 
 Err:
-    Call AddtoRichTextBox(frmMain.RecTxt, Err.number & "-" & Err.Description, 200, 200, 200, False, False, True)
+    Call AddtoRichTextBox(frmMain.RecTxt(0), Err.Number & "-" & Err.Description, 200, 200, 200, False, False, True, eMessageType.info)
     
     If hdcc <> INVALID_HANDLE Then _
-        Call ReleaseDC(frmMain.hwnd, hdcc)
+        Call ReleaseDC(frmMain.hWnd, hdcc)
 End Sub
 
-Public Function FullScreenCapture(ByVal file As String) As Boolean
+Public Function FullScreenCapture(ByVal File As String) As Boolean
 'Medio desprolijo donde pongo la pic, pero es lo que hay por ahora
     Dim c As cDIBSection
     Set c = New cDIBSection
@@ -608,7 +605,7 @@ Public Function FullScreenCapture(ByVal file As String) As Boolean
     
     c.CreateFromPicture frmScreenshots.Picture1.Picture
     
-    SaveJPG c, file
+    SaveJPG c, File
     
     FullScreenCapture = True
 End Function

@@ -246,7 +246,6 @@ Public LastIndex1 As Integer
 Public LastIndex2 As Integer
 Public LasActionBuy As Boolean
 Private ClickNpcInv As Boolean
-Private lIndex As Byte
 
 Private cBotonVender As clsGraphicalButton
 Private cBotonComprar As clsGraphicalButton
@@ -346,7 +345,7 @@ Private Function CalculateSellPrice(ByRef objValue As Single, ByVal objAmount As
     
     Exit Function
 error:
-    MsgBox Err.Description, vbExclamation, "Error: " & Err.number
+    MsgBox Err.Description, vbExclamation, "Error: " & Err.Number
 End Function
 ''
 ' Calculates the buying price of an item (The price that a merchant will buy you the item)
@@ -366,7 +365,7 @@ Private Function CalculateBuyPrice(ByRef objValue As Single, ByVal objAmount As 
     
     Exit Function
 error:
-    MsgBox Err.Description, vbExclamation, "Error: " & Err.number
+    MsgBox Err.Description, vbExclamation, "Error: " & Err.Number
 End Function
 
 Private Sub imgComprar_Click()
@@ -381,10 +380,14 @@ Private Sub imgComprar_Click()
     If UserGLD >= CalculateSellPrice(NPCInventory(InvComNpc.SelectedItem).Valor, Val(cantidad.Text)) Then
         Call WriteCommerceBuy(InvComNpc.SelectedItem, Val(cantidad.Text))
     Else
-        Call AddtoRichTextBox(frmMain.RecTxt, "No tienes suficiente oro.", 2, 51, 223, 1, 1)
+        Call AddtoRichTextBox(frmMain.RecTxt(0), "No tienes suficiente oro.", 2, 51, 223, 1, 1, , eMessageType.info)
         Exit Sub
     End If
     
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    Call WriteCommerceEnd
 End Sub
 
 Private Sub imgCross_Click()

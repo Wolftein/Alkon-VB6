@@ -189,14 +189,21 @@ Private Sub imgAceptar_Click()
         Call WriteGuildAcceptAlliance(lista.List(lista.ListIndex))
     End If
     
-    Me.Hide
-    
-    Unload Me
+    CerrarVentana
 
 End Sub
 
 Private Sub imgCerrar_Click()
+    CerrarVentana
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
     Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
 Private Sub imgDetalle_Click()

@@ -261,8 +261,13 @@ Private Sub imgAceptar_Click()
     Next i
     
     Call WriteSetMOTD(txtMotd.Text)
-    Unload Me
+    CerrarVentana
+    
+End Sub
 
+Private Sub CerrarVentana()
+    Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
 Private Sub imgAmarillo_Click()

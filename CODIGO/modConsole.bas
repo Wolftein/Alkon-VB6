@@ -56,17 +56,17 @@ Private Type TEXTRANGE
     lpstrText As String
 End Type
 
-Private Declare Function SetWindowLong Lib "user32" Alias "SetWindowLongA" _
-    (ByVal hwnd As Long, ByVal nIndex As Long, ByVal dwNewLong As Long) As Long
-Private Declare Function CallWindowProc Lib "user32" Alias "CallWindowProcA" _
-    (ByVal lpPrevWndFunc As Long, ByVal hwnd As Long, ByVal msg As Long, _
+Private Declare Function SetWindowLong Lib "User32" Alias "SetWindowLongA" _
+    (ByVal hWnd As Long, ByVal nIndex As Long, ByVal dwNewLong As Long) As Long
+Private Declare Function CallWindowProc Lib "User32" Alias "CallWindowProcA" _
+    (ByVal lpPrevWndFunc As Long, ByVal hWnd As Long, ByVal msg As Long, _
     ByVal wParam As Long, ByVal lParam As Long) As Long
-Private Declare Function SendMessage Lib "user32" Alias "SendMessageA" _
-    (ByVal hwnd As Long, ByVal wMsg As Long, ByVal wParam As Long, lParam As Any) As Long
+Private Declare Function SendMessage Lib "User32" Alias "SendMessageA" _
+    (ByVal hWnd As Long, ByVal wMsg As Long, ByVal wParam As Long, lParam As Any) As Long
 Private Declare Sub CopyMemory Lib "kernel32" Alias "RtlMoveMemory" _
-    (Destination As Any, Source As Any, ByVal Length As Long)
+    (destination As Any, source As Any, ByVal length As Long)
 Private Declare Function ShellExecute Lib "shell32" Alias "ShellExecuteA" _
-    (ByVal hwnd As Long, ByVal lpOperation As String, ByVal lpFile As String, _
+    (ByVal hWnd As Long, ByVal lpOperation As String, ByVal lpFile As String, _
     ByVal lpParameters As String, ByVal lpDirectory As String, ByVal nShowCmd As Long) As Long
 
 Private Const WM_NOTIFY = &H4E
@@ -82,29 +82,34 @@ Private Const GWL_WNDPROC = (-4)
 Private Const SW_SHOW = 5
 
 Private lOldProc As Long
-Private hWndRTB As Long
+Private hWndRTB(0 To 3) As Long
 Private hWndParent As Long
 
-Public Sub EnableURLDetect(ByVal hWndRichTextbox As Long, ByVal hWndOwner As Long)
+Public Sub EnableURLDetect(ByVal hWndRichTextbox As Long, ByVal hWndOwner As Long, ByVal Console As eConsoleType)
 '***************************************************
 'Author: ZaMa
-'Last Modification: 18/11/2010
+'Last Modification: 13/12/2012
 'Enables url detection in richtexbox.
+'D'Artagnan: Now we use four hooks for all consoles
 '***************************************************
     SendMessage hWndRichTextbox, EM_SETEVENTMASK, 0, ByVal ENM_LINK Or SendMessage(hWndRichTextbox, EM_GETEVENTMASK, 0, 0)
     SendMessage hWndRichTextbox, EM_AUTOURLDETECT, 1, ByVal 0
     
     hWndParent = hWndOwner
-    hWndRTB = hWndRichTextbox
+    hWndRTB(Console) = hWndRichTextbox
 End Sub
 
 Public Sub DisableURLDetect()
 '***************************************************
 'Author: ZaMa
-'Last Modification: 18/11/2010
+'Last Modification: 13/12/2012
 'Disables url detection in richtexbox.
+'D'Artagnan: Disable url detection in all consoles
 '***************************************************
-    SendMessage hWndRTB, EM_AUTOURLDETECT, 0, ByVal 0
+    Dim i As Integer
+    For i = 0 To 3
+        SendMessage hWndRTB(i), EM_AUTOURLDETECT, 0, ByVal 0
+    Next i
     StopCheckingLinks
 End Sub
 
@@ -114,6 +119,7 @@ Public Sub StartCheckingLinks()
 'Last Modification: 18/11/2010
 'Starts checking links (in console range)
 '***************************************************
+    
     If App.LogMode = 0 Then Exit Sub
     
     If lOldProc = 0 Then
@@ -127,6 +133,7 @@ Public Sub StopCheckingLinks()
 'Last Modification: 18/11/2010
 'Stops checking links (out of console range)
 '***************************************************
+    
     If App.LogMode = 0 Then Exit Sub
     
     If lOldProc Then
@@ -135,11 +142,12 @@ Public Sub StopCheckingLinks()
     End If
 End Sub
 
-Public Function WndProc(ByVal hwnd As Long, ByVal uMsg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long
+Public Function WndProc(ByVal hWnd As Long, ByVal uMsg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long
 '***************************************************
 'Author: ZaMa
-'Last Modification: 18/11/2010
+'Last Modification: 13/02/2012
 'Get "Click" event on link and open browser.
+'D'Artagnan: Get click event of all consoles
 '***************************************************
     Dim uHead As NMHDR
     Dim eLink As ENLINK
@@ -149,7 +157,11 @@ Public Function WndProc(ByVal hwnd As Long, ByVal uMsg As Long, ByVal wParam As 
     
     If uMsg = WM_NOTIFY Then
         CopyMemory uHead, ByVal lParam, Len(uHead)
-        If (uHead.hWndFrom = hWndRTB) And (uHead.code = EN_LINK) Then
+        If (uHead.hWndFrom = hWndRTB(eConsoleType.General)) And (uHead.code = EN_LINK) Or _
+            (uHead.hWndFrom = hWndRTB(eConsoleType.Agrupaciones)) And (uHead.code = EN_LINK) Or _
+                (uHead.hWndFrom = hWndRTB(eConsoleType.Acciones)) And (uHead.code = EN_LINK) Or _
+                    (uHead.hWndFrom = hWndRTB(eConsoleType.Custom)) And (uHead.code = EN_LINK) Then
+                    
             CopyMemory eLink, ByVal lParam, Len(eLink)
             
             Select Case eLink.msg
@@ -158,13 +170,21 @@ Public Function WndProc(ByVal hwnd As Long, ByVal uMsg As Long, ByVal wParam As 
                     eText.chrg.cpMax = eLink.chrg.cpMax
                     eText.lpstrText = Space$(1024)
                     
-                    lLen = SendMessage(hWndRTB, EM_GETTEXTRANGE, 0, eText)
-                    
+                    If frmMain.RecTxt(eConsoleType.General).Visible Then _
+                        lLen = SendMessage(hWndRTB(eConsoleType.General), EM_GETTEXTRANGE, 0, eText)
+                    If frmMain.RecTxt(eConsoleType.Agrupaciones).Visible Then _
+                        lLen = SendMessage(hWndRTB(eConsoleType.Agrupaciones), EM_GETTEXTRANGE, 0, eText)
+                    If frmMain.RecTxt(eConsoleType.Acciones).Visible Then _
+                        lLen = SendMessage(hWndRTB(eConsoleType.Acciones), EM_GETTEXTRANGE, 0, eText)
+                    If frmMain.RecTxt(eConsoleType.Custom).Visible Then _
+                        lLen = SendMessage(hWndRTB(eConsoleType.Custom), EM_GETTEXTRANGE, 0, eText)
+
                     sText = Left$(eText.lpstrText, lLen)
                     ShellExecute hWndParent, vbNullString, sText, vbNullString, vbNullString, SW_SHOW
             End Select
         End If
     End If
     
-    WndProc = CallWindowProc(lOldProc, hwnd, uMsg, wParam, lParam)
+    WndProc = CallWindowProc(lOldProc, hWnd, uMsg, wParam, lParam)
 End Function
+

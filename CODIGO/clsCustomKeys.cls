@@ -58,7 +58,7 @@ Private Const NUM_CUSTOM_CONFIGS As Byte = 9
 
 ''
 'Error Raised in case the key file doesn't exist
-Private Const ERROR_NO_KEY_FILE As Long = vbObjectError + 16
+'Private Const ERROR_NO_KEY_FILE As Long = vbObjectError + 16
 
 ''
 'The relative path from the application's location where the key config file is.

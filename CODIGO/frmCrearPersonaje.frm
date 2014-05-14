@@ -54,6 +54,7 @@ Begin VB.Form frmCrearPersonaje
       ForeColor       =   &H00FFFFFF&
       Height          =   225
       Left            =   3480
+      MaxLength       =   50
       TabIndex        =   3
       Top             =   2280
       Width           =   5055
@@ -74,6 +75,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   225
       IMEMode         =   3  'DISABLE
       Left            =   6120
+      MaxLength       =   20
       PasswordChar    =   "*"
       TabIndex        =   2
       Top             =   1800
@@ -95,6 +97,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   225
       IMEMode         =   3  'DISABLE
       Left            =   3480
+      MaxLength       =   20
       PasswordChar    =   "*"
       TabIndex        =   1
       Top             =   1800
@@ -1283,7 +1286,7 @@ Private Sub Form_Load()
     
     Call LoadHelp
     
-    Call DrawImageInPicture(picPJ, Me.Picture, 0, 0, , , picPJ.Left, picPJ.Top)
+    Call DrawImageInPicture(picPj, Me.Picture, 0, 0, , , picPj.Left, picPj.Top)
     Dir = SOUTH
     
     Call TirarDados
@@ -1573,7 +1576,7 @@ Private Sub imgCrear_Click()
     Dim i As Integer
     Dim CharAscii As Byte
     
-    UserName = txtNombre.Text
+    UserName = complexNameToSimple(txtNombre.Text, True)
             
     If Right$(UserName, 1) = " " Then
         UserName = RTrim$(UserName)
@@ -1601,8 +1604,8 @@ Private Sub imgCrear_Click()
     
     For i = 1 To Len(UserPassword)
         CharAscii = Asc(mid$(UserPassword, i, 1))
-        If Not LegalCharacter(CharAscii) Then
-            MsgBox ("Password inválido. El caracter " & Chr$(CharAscii) & " no está permitido.")
+        If Not LegalCharacter(CharAscii, False) Then
+            MsgBox ("Password inválido. El caractér " & Chr$(CharAscii) & " no está permitido.")
             Exit Sub
         End If
     Next i
@@ -1740,11 +1743,17 @@ Private Sub imgalineacion_MouseMove(Button As Integer, Shift As Integer, X As Si
     lblHelp.Caption = vHelp(eHelp.ieAlineacion)
 End Sub
 
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
+
 Private Sub imgVolver_Click()
+    Call CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
     Call Audio.PlayMIDI("2.mid")
-    
     bShowTutorial = False
-    
     Unload Me
 End Sub
 
@@ -1811,7 +1820,7 @@ Private Sub tAnimacion_Timer()
     
     Frame = Frame + 1
     If Frame >= GrhData(currentGrh).NumFrames Then Frame = 1
-    Call DrawImageInPicture(picPJ, Me.Picture, 0, 0, , , picPJ.Left, picPJ.Top)
+    Call DrawImageInPicture(picPj, Me.Picture, 0, 0, , , picPj.Left, picPj.Top)
     
     Grh = GrhData(currentGrh).Frames(Frame)
     
@@ -1821,10 +1830,10 @@ Private Sub tAnimacion_Timer()
         SR.Right = SR.Left + .pixelWidth
         SR.Bottom = SR.Top + .pixelHeight
         
-        X = picPJ.Width / 2 - .pixelWidth / 2
-        Y = (picPJ.Height - .pixelHeight) - 5
+        X = picPj.Width / 2 - .pixelWidth / 2
+        Y = (picPj.Height - .pixelHeight) - 5
         
-        Call DrawTransparentGrhtoHdc(picPJ.hdc, X, Y, Grh, SR, vbBlack)
+        Call DrawTransparentGrhtoHdc(picPj.hdc, X, Y, Grh, SR, vbBlack)
         Y = Y + .pixelHeight
     End With
     
@@ -1836,10 +1845,10 @@ Private Sub tAnimacion_Timer()
         SR.Right = SR.Left + .pixelWidth
         SR.Bottom = SR.Top + .pixelHeight
         
-        X = picPJ.Width / 2 - .pixelWidth / 2
+        X = picPj.Width / 2 - .pixelWidth / 2
         Y = Y + BodyData(UserBody).HeadOffset.Y - .pixelHeight
         
-        Call DrawTransparentGrhtoHdc(picPJ.hdc, X, Y, Grh, SR, vbBlack)
+        Call DrawTransparentGrhtoHdc(picPj.hdc, X, Y, Grh, SR, vbBlack)
     End With
 End Sub
 
@@ -1881,7 +1890,7 @@ Private Sub txtNombre_Change()
 End Sub
 
 Private Sub txtNombre_KeyPress(KeyAscii As Integer)
-    KeyAscii = Asc(UCase(Chr$(KeyAscii)))
+    KeyAscii = Asc(UCase$(Chr$(KeyAscii)))
 End Sub
 
 Private Sub DarCuerpoYCabeza()
@@ -2270,7 +2279,7 @@ Private Sub LoadCharInfo()
     'Modificadores de Clase
     For i = 1 To NroClases
         With ModClase(i)
-            SearchVar = stringSinTildes(ListaClases(i))
+            SearchVar = ListaClases(i)
             
             .Evasion = Val(GetVar(IniPath & "CharInfo.dat", "MODEVASION", SearchVar))
             .AtaqueArmas = Val(GetVar(IniPath & "CharInfo.dat", "MODATAQUEARMAS", SearchVar))

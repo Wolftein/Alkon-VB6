@@ -45,7 +45,13 @@ Public InvComUsu As clsGrapchicalInventory  ' Inventario del usuario visible en 
 Public InvOroComUsu(2) As clsGrapchicalInventory  ' Inventarios de oro (ambos usuarios)
 Public InvOfferComUsu(1) As clsGrapchicalInventory  ' Inventarios de ofertas (ambos usuarios)
 
-Public InvComNpc As clsGrapchicalInventory  ' Inventario con los items que ofrece el npc
+' Inventarios de quest
+Public InvQuest As clsGrapchicalInventory
+Public invRequisitos As clsGrapchicalInventory
+Public invRecompenzas As clsGrapchicalInventory
+Public invNpcDestino As clsGrapchicalInventory
+
+Public InvComNpc As New clsGrapchicalInventory ' Inventario con los items que ofrece el npc
 
 'Inventarios de herreria
 Public Const MAX_LIST_ITEMS As Byte = 4
@@ -97,6 +103,7 @@ Public Const INT_WORK As Integer = 700
 Public Const INT_USEITEMU As Integer = 450
 Public Const INT_USEITEMDCK As Integer = 125
 Public Const INT_SENTRPU As Integer = 2000
+Public Const INT_PER_CONNECTION As Integer = 5600
 
 Public MacroBltIndex As Integer
 
@@ -148,6 +155,8 @@ Public Const GNOMO_M_CUERPO_DESNUDO As Integer = 260
 'Musica
 Public Const MP3_Inicio As Byte = 101
 
+Public ConsoleIndex As Byte
+
 Public RawServersList As String
 
 Public Type tColor
@@ -157,6 +166,19 @@ Public Type tColor
 End Type
 
 Public ColoresPJ(0 To 50) As tColor
+
+'CHOTS | Colores de di·logos customizables
+Public Const MAXCOLORESDIALOGOS As Byte = 6
+
+Public ColoresDialogos(1 To MAXCOLORESDIALOGOS) As tColor
+'Referencias:
+'1=Normal
+'2=Clan
+'3=Party
+'4=Gritar
+'5=Palabras M·gicas
+'6=Susurrar
+'CHOTS
 
 
 Public Type tServerInfo
@@ -173,6 +195,7 @@ Public CurServer As Integer
 
 Public CreandoClan As Boolean
 Public ClanName As String
+Public secClanName As String
 Public Site As String
 
 Public UserCiego As Boolean
@@ -211,12 +234,18 @@ Public CnTd As Byte
 
 
 Public Const MAX_BANCOINVENTORY_SLOTS As Byte = 40
-Public UserBancoInventory(1 To MAX_BANCOINVENTORY_SLOTS) As Inventory
+Public UserBancoInventory() As Inventory
+
+Public Const MAX_QUESTINVENTORY_SLOTS As Byte = 20
+Public UserQuestInventory(1 To MAX_QUESTINVENTORY_SLOTS) As Inventory
 
 Public TradingUserName As String
 
 Public Tips() As String * 255
 Public Const LoopAdEternum As Integer = 999
+
+Public LastNpcSummoned As Byte
+Public iLastBet As Integer
 
 'Direcciones
 Public Enum E_Heading
@@ -230,7 +259,7 @@ End Enum
 Public Const MAX_INVENTORY_OBJS As Integer = 10000
 Public Const MAX_INVENTORY_SLOTS As Byte = 30
 Public Const MAX_NORMAL_INVENTORY_SLOTS As Byte = 20
-Public Const MAX_NPC_INVENTORY_SLOTS As Byte = 50
+Public Const MAX_NPC_INVENTORY_SLOTS As Byte = 20
 Public Const MAXHECHI As Byte = 35
 
 Public Const INV_OFFER_SLOTS As Byte = 20
@@ -238,7 +267,7 @@ Public Const INV_GOLD_SLOTS As Byte = 1
 
 Public Const MAXSKILLPOINTS As Byte = 100
 
-Public Const MAXATRIBUTOS As Byte = 38
+Public Const MAXATRIBUTOS As Byte = 40
 
 Public Const FLAGORO As Integer = MAX_INVENTORY_SLOTS + 1
 Public Const GOLD_OFFER_SLOT As Integer = INV_OFFER_SLOTS + 1
@@ -522,6 +551,16 @@ Public Enum eGMCommands
     RecordAddObs
     RecordListRequest
     RecordDetailsRequest
+    PMSend
+    PMDeleteUser
+    PMListUser
+    RequestTournamentCompetitors
+    Descalificar
+    Pelea
+    CerrarTorneo
+    IniciarTorneo
+    TorunamentEdit
+    RequestTournamentConfig
     AlterGuildName
     HigherAdminsMessage
 End Enum
@@ -562,12 +601,12 @@ Public Const MENSAJE_GOLPE_CRIATURA_1 As String = "°°Le has pegado a la criatura
 
 Public Const MENSAJE_ATAQUE_FALLO As String = " te atacÛ y fallÛ!!"
 
-Public Const MENSAJE_RECIBE_IMPACTO_CABEZA As String = " te ha pegado en la cabeza por "
-Public Const MENSAJE_RECIBE_IMPACTO_BRAZO_IZQ As String = " te ha pegado el brazo izquierdo por "
-Public Const MENSAJE_RECIBE_IMPACTO_BRAZO_DER As String = " te ha pegado el brazo derecho por "
-Public Const MENSAJE_RECIBE_IMPACTO_PIERNA_IZQ As String = " te ha pegado la pierna izquierda por "
-Public Const MENSAJE_RECIBE_IMPACTO_PIERNA_DER As String = " te ha pegado la pierna derecha por "
-Public Const MENSAJE_RECIBE_IMPACTO_TORSO As String = " te ha pegado en el torso por "
+Public Const MENSAJE_RECIVE_IMPACTO_CABEZA As String = " te ha pegado en la cabeza por "
+Public Const MENSAJE_RECIVE_IMPACTO_BRAZO_IZQ As String = " te ha pegado el brazo izquierdo por "
+Public Const MENSAJE_RECIVE_IMPACTO_BRAZO_DER As String = " te ha pegado el brazo derecho por "
+Public Const MENSAJE_RECIVE_IMPACTO_PIERNA_IZQ As String = " te ha pegado la pierna izquierda por "
+Public Const MENSAJE_RECIVE_IMPACTO_PIERNA_DER As String = " te ha pegado la pierna derecha por "
+Public Const MENSAJE_RECIVE_IMPACTO_TORSO As String = " te ha pegado en el torso por "
 
 Public Const MENSAJE_PRODUCE_IMPACTO_1 As String = "°°Le has pegado a "
 Public Const MENSAJE_PRODUCE_IMPACTO_CABEZA As String = " en la cabeza por "
@@ -583,7 +622,7 @@ Public Const MENSAJE_TRABAJO_ROBAR As String = "Haz click sobre la vÌctima..."
 Public Const MENSAJE_TRABAJO_TALAR As String = "Haz click sobre el ·rbol..."
 Public Const MENSAJE_TRABAJO_MINERIA As String = "Haz click sobre el yacimiento..."
 Public Const MENSAJE_TRABAJO_FUNDIRMETAL As String = "Haz click sobre la fragua..."
-Public Const MENSAJE_TRABAJO_PROYECTILES As String = "Haz click sobre la vÌctima..."
+Public Const MENSAJE_TRABAJO_PROYECTILES As String = "Haz click sobre la victima..."
 
 Public Const MENSAJE_ENTRAR_PARTY_1 As String = "Si deseas entrar en una party con "
 Public Const MENSAJE_ENTRAR_PARTY_2 As String = ", escribe /entrarparty"
@@ -603,6 +642,10 @@ Public Const MENSAJE_TE_HA_MATADO As String = " te ha matado!"
 
 Public Const MENSAJE_HOGAR As String = "Has llegado a tu hogar. El viaje ha finalizado."
 Public Const MENSAJE_HOGAR_CANCEL As String = "Tu viaje ha sido cancelado."
+
+'CHOTS | Mensaes Autorun
+Public Const MENSAJE_AUTORUN_ACTIVADO As String = "Autorun Activado, haz click en el punto cardinal hacia donde quieres dirigirte."
+Public Const MENSAJE_AUTORUN_DESACTIVADO As String = "Autorun Desactivado."
 
 Public Enum eMessages
     DontSeeAnything
@@ -633,8 +676,8 @@ End Enum
 
 'Inventario
 Type Inventory
-    OBJIndex As Integer
-    Name As String
+    ObjIndex As Integer
+    name As String
     GrhIndex As Integer
     '[Alejo]: tipo de datos ahora es Long
     Amount As Long
@@ -646,11 +689,12 @@ Type Inventory
     MinDef As Integer 'Budi
     MaxHit As Integer
     MinHit As Integer
+    MaxAmount As Long
 End Type
 
 Type NpCinV
-    OBJIndex As Integer
-    Name As String
+    ObjIndex As Integer
+    name As String
     GrhIndex As Integer
     Amount As Integer
     Valor As Single
@@ -689,8 +733,8 @@ Type tEstadisticasUsu
 End Type
 
 Type tItemsConstruibles
-    Name As String
-    OBJIndex As Integer
+    name As String
+    ObjIndex As Integer
     GrhIndex As Integer
     LinH As Integer
     LinP As Integer
@@ -709,9 +753,10 @@ Global OtroInventario(1 To MAX_INVENTORY_SLOTS) As Inventory
 
 Public UserHechizos(1 To MAXHECHI) As Integer
 
-Public NPCInventory(1 To MAX_NPC_INVENTORY_SLOTS) As NpCinV
+Public NPCInventory() As NpCinV
 Public UserMeditar As Boolean
 Public UserName As String
+Public uName As String 'nick con caracteres especiales
 Public UserPassword As String
 Public UserMaxHP As Integer
 Public UserMinHP As Integer
@@ -758,6 +803,7 @@ Public MirandoEstadisticas As Boolean
 Public MirandoParty As Boolean
 Public MirandoCarpinteria As Boolean
 Public MirandoHerreria As Boolean
+Public MirandoPanelQuest As Boolean
 '<-------------------------NUEVO-------------------------->
 
 Public UserClase As eClass
@@ -768,7 +814,7 @@ Public UserEmail As String
 Public Const NUMCIUDADES As Byte = 5
 Public Const NUMSKILLS As Byte = 20
 Public Const NUMATRIBUTOS As Byte = 5
-Public Const NUMCLASES As Byte = 12
+Public Const NumClases As Byte = 12
 Public Const NUMRAZAS As Byte = 5
 
 Public UserSkills(1 To NUMSKILLS) As Byte
@@ -781,7 +827,7 @@ Public AtributosNames(1 To NUMATRIBUTOS) As String
 Public Ciudades(1 To NUMCIUDADES) As String
 
 Public ListaRazas(1 To NUMRAZAS) As String
-Public ListaClases(1 To NUMCLASES) As String
+Public ListaClases(1 To NumClases) As String
 
 Public SkillPoints As Integer
 Public Alocados As Integer
@@ -801,6 +847,11 @@ Public Enum E_MODO
     Normal = 1
     CrearNuevoPj = 2
     Dados = 3
+    AccountCreate = 4
+    AccountLogin = 5
+    AccountDeleteChar = 6
+    AccountLoginChar = 7
+    AccountRecover = 8
 End Enum
 
 Public EstadoLogin As E_MODO
@@ -840,6 +891,7 @@ Public Enum eEditOptions
     eo_addGold
     eo_Vida
     eo_Poss
+    eo_PlayerPoints
 End Enum
 
 ''
@@ -852,6 +904,8 @@ End Enum
 ' @param ZONASEGURA no se puede robar o pelear desde este trigger
 ' @param ANTIPIQUETE
 ' @param ZONAPELEA al pelear en este trigger no se caen las cosas y no cambia el estado de ciuda o crimi
+' @param ZONAOSCURA lo que haya en este trigger no ser· visible
+' @param CASA todo lo que tenga este trigger forma parte de una casa
 '
 Public Enum eTrigger
     NADA = 0
@@ -861,6 +915,8 @@ Public Enum eTrigger
     ZONASEGURA = 4
     ANTIPIQUETE = 5
     ZONAPELEA = 6
+    ZONAOSCURA = 7
+    CASA = 8
 End Enum
 
 'Server stuff
@@ -886,17 +942,20 @@ Public Declare Function GetTickCount Lib "kernel32" () As Long
 
 'para escribir y leer variables
 Public Declare Function writeprivateprofilestring Lib "kernel32" Alias "WritePrivateProfileStringA" (ByVal lpApplicationname As String, ByVal lpKeyname As Any, ByVal lpString As String, ByVal lpFileName As String) As Long
-Public Declare Function getprivateprofilestring Lib "kernel32" Alias "GetPrivateProfileStringA" (ByVal lpApplicationname As String, ByVal lpKeyname As Any, ByVal lpdefault As String, ByVal lpreturnedstring As String, ByVal nsize As Long, ByVal lpFileName As String) As Long
+Public Declare Function getprivateprofilestring Lib "kernel32" Alias "GetPrivateProfileStringA" (ByVal lpApplicationname As String, ByVal lpKeyname As Any, ByVal lpdefault As String, ByVal lpreturnedstring As String, ByVal nSize As Long, ByVal lpFileName As String) As Long
 
 'Teclado
-Public Declare Function GetKeyState Lib "user32" (ByVal nVirtKey As Long) As Integer
-Public Declare Function GetAsyncKeyState Lib "user32" (ByVal nVirtKey As Long) As Integer
+Public Declare Function GetKeyState Lib "User32" (ByVal nVirtKey As Long) As Integer
+Public Declare Function GetAsyncKeyState Lib "User32" (ByVal nVirtKey As Long) As Integer
 
 Public Declare Sub Sleep Lib "kernel32" (ByVal dwMilliseconds As Long)
 
 'Para ejecutar el browser y programas externos
 Public Const SW_SHOWNORMAL As Long = 1
-Public Declare Function ShellExecute Lib "shell32.dll" Alias "ShellExecuteA" (ByVal hwnd As Long, ByVal lpOperation As String, ByVal lpFile As String, ByVal lpParameters As String, ByVal lpDirectory As String, ByVal nShowCmd As Long) As Long
+Public Declare Function ShellExecute Lib "shell32.dll" Alias "ShellExecuteA" (ByVal hWnd As Long, ByVal lpOperation As String, ByVal lpFile As String, ByVal lpParameters As String, ByVal lpDirectory As String, ByVal nShowCmd As Long) As Long
+
+'Cambio de resoluciÛn
+Public Declare Function SHMessageBoxCheck Lib "shlwapi" Alias "#185" (ByVal hWnd As Long, ByVal lpszText As String, ByVal lpszTitle As String, ByVal dwType As VbMsgBoxStyle, ByVal iDefault As Long, ByVal lpszId As String) As Long
 
 'Lista de cabezas
 Public Type tIndiceCabeza
@@ -962,6 +1021,12 @@ Public Foros(0 To 2) As tForo
 ' Forum info handler
 Public clsForos As clsForum
 
+' Dats
+Public clsObjs As clsIniManager
+Public clsNpcs As clsIniManager
+Public clsQuests As clsIniManager
+
+
 'FragShooter variables
 Public FragShooterCapturePending As Boolean
 Public FragShooterNickname As String
@@ -1011,3 +1076,75 @@ Public Enum eMoveType
 End Enum
 
 Public Const MP3_INITIAL_INDEX As Integer = 1000
+
+'#######
+' MENUES
+Public Type tMenuAction
+    NormalGrh As Integer
+    FocusGrh As Integer
+    ActionIndex As Byte
+End Type
+
+Public Type tMenu
+    NumActions As Byte
+    Actions() As tMenuAction
+End Type
+
+Public MenuInfo() As tMenu
+
+Public Enum eMenuAction
+    ieCommerce = 1
+    iePriestHeal
+    ieHogar
+    iePetStand
+    iePetFollow
+    ieReleasePet
+    ieTrain
+    ieSummonLastNpc
+    ieRestToggle
+    ieBank
+    ieFactionEnlist
+    ieFactionReward
+    ieFactionWithdraw
+    ieFactionInfo
+    ieGamble
+    ieBlacksmith
+    ieMakeLingot
+    ieMeltDown
+    ieShareNpc
+    ieStopSharingNpc
+    ieTameNpc
+    ieMakeFireWood
+    ieLightFire
+End Enum
+
+Public Enum eAutorun
+    arActivado '1
+    arNada '2
+    arNorte '3
+    arOeste '4
+    arSur '5
+    arEste '6
+End Enum
+
+Public Autorun As eAutorun
+Public Autorun_Activado As Boolean
+
+'Caracteres
+Public Const CAR_ESPECIALES = "·‡‰‚¡¿ƒ¬ÈËÎÍ…»À ÌÏÔÓÕÃœŒÛÚˆÙ”“÷‘˙˘¸˚⁄Ÿ‹€Ò—'"
+Public Const CAR_COMUNES = "aaaaAAAAeeeeEEEEiiiiIIIIooooOOOOuuuuUUUUnN "
+Public Const CAR_ESPECIALES_CLANES = ".;,'"
+Public Const CAR_COMUNES_CLANES = "    "
+
+Public Const DAT_PATH As String = "\DAT\"
+
+Public Const REDUCTOR_PRECIOVENTA As Byte = 3
+
+'Modificador de defensa para armaduras de segunda jerarquÌa.
+Public Const MOD_DEF_SEG_JERARQUIA As Single = 1.25
+
+'Mini map
+Public miniMapOpened As Boolean
+
+'Right click
+Public rightClickActivated As Boolean

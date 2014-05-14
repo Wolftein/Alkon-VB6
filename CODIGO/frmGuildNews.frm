@@ -8,6 +8,7 @@ Begin VB.Form frmGuildNews
    ClientWidth     =   5010
    ClipControls    =   0   'False
    ControlBox      =   0   'False
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
@@ -134,10 +135,6 @@ Private cBotonAceptar As clsGraphicalButton
 
 Public LastButtonPressed As clsGraphicalButton
 
-Private Sub aliados_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    LastButtonPressed.ToggleToNormal
-End Sub
-
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
     Set clsFormulario = New clsFormMovementManager
@@ -170,9 +167,19 @@ Private Sub Form_Unload(Cancel As Integer)
 End Sub
 
 Private Sub imgAceptar_Click()
-    On Error Resume Next
+    CerrarVentana
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Or KeyCode = vbKeyReturn Then
+        KeyCode = 0
+        CerrarVentana
+    End If
+End Sub
+
+Private Sub CerrarVentana()
     Unload Me
-    frmMain.SetFocus
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
 Private Sub imgAceptar_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)

@@ -160,29 +160,38 @@ End Sub
 
 Private Sub imgCaos_Click()
     Call WriteGuildFundation(eAlineacion.ieCAOS)
-    Unload Me
+    CerrarVentana
 End Sub
 
 Private Sub imgCriminal_Click()
     Call WriteGuildFundation(eAlineacion.ieCriminal)
-    Unload Me
+    CerrarVentana
 End Sub
 
 Private Sub imgLegal_Click()
     Call WriteGuildFundation(eAlineacion.ieLegal)
-    Unload Me
+    CerrarVentana
 End Sub
 
 Private Sub imgNeutral_Click()
     Call WriteGuildFundation(eAlineacion.ieNeutral)
-    Unload Me
+    CerrarVentana
 End Sub
 
 Private Sub imgReal_Click()
     Call WriteGuildFundation(eAlineacion.ieREAL)
-    Unload Me
+    CerrarVentana
 End Sub
 
 Private Sub imgSalir_Click()
+    CerrarVentana
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
     Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub

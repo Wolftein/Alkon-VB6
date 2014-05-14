@@ -70,10 +70,10 @@ Public Type BITMAPINFO
 End Type
 
 Private Const BI_RGB As Long = 0
-Private Const BI_RLE8 As Long = 1
-Private Const BI_RLE4 As Long = 2
+'Private Const BI_RLE8 As Long = 1
+'Private Const BI_RLE4 As Long = 2
 Private Const BI_BITFIELDS As Long = 3
-Private Const BI_JPG As Long = 4
+'Private Const BI_JPG As Long = 4
 Private Const BI_PNG As Long = 5
 
 
@@ -103,7 +103,7 @@ End Function
 ' @param    first The first index in the list.
 ' @param    last The last index in the list.
 
-Private Sub Sort_Info_Headers(ByRef InfoHead() As INFOHEADER, ByVal first As Long, ByVal last As Long)
+Private Sub Sort_Info_Headers(ByRef InfoHead() As INFOHEADER, ByVal First As Long, ByVal Last As Long)
 '*****************************************************************
 'Author: Nicolas Matias Gonzalez (NIGO)
 'Last Modify Date: 08/20/2007
@@ -114,16 +114,16 @@ Private Sub Sort_Info_Headers(ByRef InfoHead() As INFOHEADER, ByVal first As Lon
     Dim max As Long
     Dim comp As String
     
-    min = first
-    max = last
+    min = First
+    max = Last
     
     comp = InfoHead((min + max) \ 2).strFileName
     
     Do While min <= max
-        Do While InfoHead(min).strFileName < comp And min < last
+        Do While InfoHead(min).strFileName < comp And min < Last
             min = min + 1
         Loop
-        Do While InfoHead(max).strFileName > comp And max > first
+        Do While InfoHead(max).strFileName > comp And max > First
             max = max - 1
         Loop
         If min <= max Then
@@ -135,8 +135,8 @@ Private Sub Sort_Info_Headers(ByRef InfoHead() As INFOHEADER, ByVal first As Lon
         End If
     Loop
     
-    If first < max Then Call Sort_Info_Headers(InfoHead, first, max)
-    If min < last Then Call Sort_Info_Headers(InfoHead, min, last)
+    If First < max Then Call Sort_Info_Headers(InfoHead, First, max)
+    If min < Last Then Call Sort_Info_Headers(InfoHead, min, Last)
 End Sub
 
 ''
@@ -244,7 +244,7 @@ Exit Function
 ErrHandler:
     Close ResourceFile
     
-    Call MsgBox("Error al intentar leer el archivo " & ResourceFilePath & ". Razón: " & Err.number & " : " & Err.Description, vbOKOnly, "Error")
+    Call MsgBox("Error al intentar leer el archivo " & ResourceFilePath & ". Razón: " & Err.Number & " : " & Err.Description, vbOKOnly, "Error")
 End Function
 
 ''
@@ -261,7 +261,6 @@ Private Sub Compress_Data(ByRef data() As Byte)
     Dim Dimensions As Long
     Dim DimBuffer As Long
     Dim BufTemp() As Byte
-    Dim loopc As Long
     
     Dimensions = UBound(data) + 1
     
@@ -361,7 +360,7 @@ On Local Error GoTo ErrHandler
     Wend
     
     If FileHead.lngNumFiles = 0 Then
-        MsgBox "No se encontraron archivos de extensión " & GRH_SOURCE_FILE_EXT & " en " & SourcePath & ".", , "Error"
+        MsgBox "No se encontraron archivos de extención " & GRH_SOURCE_FILE_EXT & " en " & SourcePath & ".", , "Error"
         Exit Function
     End If
     
@@ -456,7 +455,7 @@ ErrHandler:
     Erase InfoHead
     Close OutputFile
     
-    Call MsgBox("No se pudo crear el archivo binario. Razón: " & Err.number & " : " & Err.Description, vbOKOnly, "Error")
+    Call MsgBox("No se pudo crear el archivo binario. Razón: " & Err.Number & " : " & Err.Description, vbOKOnly, "Error")
 End Function
 
 ''
@@ -531,7 +530,7 @@ On Local Error GoTo ErrHandler
 Exit Function
 
 ErrHandler:
-    Call MsgBox("Error al intentar decodificar recursos. Razón: " & Err.number & " : " & Err.Description, vbOKOnly, "Error")
+    Call MsgBox("Error al intentar decodificar recursos. Razon: " & Err.Number & " : " & Err.Description, vbOKOnly, "Error")
 End Function
 
 ''
@@ -645,7 +644,7 @@ ErrHandler:
     Erase SourceData
     Erase InfoHead
     
-    Call MsgBox("No se pudo extraer el archivo binario correctamente. Razón: " & Err.number & " : " & Err.Description, vbOKOnly, "Error")
+    Call MsgBox("No se pudo extraer el archivo binario correctamente. Razon: " & Err.Number & " : " & Err.Description, vbOKOnly, "Error")
 End Function
 
 ''
@@ -744,13 +743,13 @@ Private Function Compare_Datas(ByRef data1() As Byte, ByRef data2() As Byte) As 
 'Last Modify Date: 02/11/2007
 'Compare two byte arrays to detect any difference
 '*****************************************************************
-    Dim Length As Long
+    Dim length As Long
     Dim act As Long
     
-    Length = UBound(data1) + 1
+    length = UBound(data1) + 1
     
-    If (UBound(data2) + 1) = Length Then
-        While act < Length
+    If (UBound(data2) + 1) = length Then
+        While act < length
             If data1(act) Xor data2(act) Then Exit Function
             
             act = act + 1
@@ -862,14 +861,12 @@ Public Function Make_Patch(ByRef NewResourcePath As String, ByRef OldResourcePat
     Dim NewFileHead As FILEHEADER
     Dim NewInfoHead As INFOHEADER
     Dim NewReadFiles As Long
-    Dim NewReadNext As Boolean
     
     Dim OldResourceFile As Integer
     Dim OldResourceFilePath As String
     Dim OldFileHead As FILEHEADER
     Dim OldInfoHead As INFOHEADER
     Dim OldReadFiles As Long
-    Dim OldReadNext As Boolean
     
     Dim OutputFile As Integer
     Dim OutputFilePath As String
@@ -1102,7 +1099,7 @@ ErrHandler:
     Close NewResourceFile
     Close OldResourceFile
     
-    Call MsgBox("No se pudo terminar de crear el parche. Razón: " & Err.number & " : " & Err.Description, vbOKOnly, "Error")
+    Call MsgBox("No se pudo terminar de crear el parche. Razon: " & Err.Number & " : " & Err.Description, vbOKOnly, "Error")
 End Function
 
 ''
@@ -1385,7 +1382,7 @@ ErrHandler:
     'Destroy file if created
     If FileExist(OutputFilePath, vbNormal) Then Call Kill(OutputFilePath)
     
-    Call MsgBox("No se pudo parchear. Razón: " & Err.number & " : " & Err.Description, vbOKOnly, "Error")
+    Call MsgBox("No se pudo parchear. Razon: " & Err.Number & " : " & Err.Description, vbOKOnly, "Error")
 End Function
 
 Private Function AlignScan(ByVal inWidth As Long, ByVal inDepth As Integer) As Long

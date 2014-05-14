@@ -1024,7 +1024,7 @@ Public LastButtonPressed As clsGraphicalButton
 Private Const ANCHO_BARRA As Byte = 73 'pixeles
 Private Const BAR_LEFT_POS As Integer = 361 'pixeles
 
-Public Sub Iniciar_Labels()
+Private Sub Iniciar_Labels()
 'Iniciamos los labels con los valores de los atributos y los skills
 Dim i As Integer
 Dim Ancho As Integer
@@ -1068,9 +1068,14 @@ End With
 End Sub
 
 Private Sub Form_Load()
+    
+    MirandoEstadisticas = True
+    
     ' Handles Form movement (drag and drop).
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
+    
+    Iniciar_Labels
     
     Me.Picture = LoadPicture(App.path & "\graficos\VentanaEstadisticas.jpg")
     
@@ -1097,11 +1102,24 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub Form_QueryUnload(Cancel As Integer, UnloadMode As Integer)
-Unload Me
+    CerrarVentana
+End Sub
+
+Private Sub Form_Unload(Cancel As Integer)
+    MirandoEstadisticas = False
 End Sub
 
 Private Sub imgCerrar_Click()
+    CerrarVentana
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
     Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
 Private Sub imgCerrar_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)

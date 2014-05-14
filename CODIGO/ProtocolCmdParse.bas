@@ -306,7 +306,7 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                         Call WriteInquiryVote(ArgumentosRaw)
                     Else
                         'No es numerico
-                        Call ShowConsoleMsg("Para votar una opción, escribe /encuesta NUMERODEOPCION, por ejemplo para votar la opcion 1, escribe /encuesta 1.")
+                        Call ShowConsoleMsg("Para votar una opcion, escribe /encuesta NUMERODEOPCION, por ejemplo para votar la opcion 1, escribe /encuesta 1.")
                     End If
                 End If
         
@@ -334,7 +334,7 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                         Call WriteCentinelReport(CInt(ArgumentosRaw))
                     Else
                         'No es numerico
-                        Call ShowConsoleMsg("El código de verificación debe ser numérico. Utilice /centinela X, siendo X el código de verificación.")
+                        Call ShowConsoleMsg("El código de verificación debe ser numerico. Utilice /centinela X, siendo X el código de verificación.")
                     End If
                 Else
                     'Avisar que falta el parametro
@@ -412,7 +412,8 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                 End If
                 If notNullArguments Then
                     If ValidNumber(ArgumentosRaw, eNumber_Types.ent_Integer) Then
-                        Call WriteGamble(ArgumentosRaw)
+                        iLastBet = CInt(ArgumentosRaw)
+                        Call WriteGamble(iLastBet)
                     Else
                         'No es numerico
                         Call ShowConsoleMsg("Cantidad incorrecta. Utilice /apostar CANTIDAD.")
@@ -467,7 +468,7 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                     End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /depositar CANTIDAD.")
+                    Call ShowConsoleMsg("Faltan paramtetros. Utilice /depositar CANTIDAD.")
                 End If
                 
             Case "/DENUNCIAR"
@@ -482,7 +483,7 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                 If UserLvl >= 25 Then
                     Call WriteGuildFundate
                 Else
-                    Call ShowConsoleMsg("Para fundar un clan tienes que ser nivel 25 y tener 90 skills en liderazgo.")
+                    Call ShowConsoleMsg("Para fundar un clan tenés que ser nivel 25 y tener 90 skills en liderazgo.")
                 End If
             
             Case "/FUNDARCLANGM"
@@ -512,6 +513,58 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                     Call ShowConsoleMsg("Faltan parámetros. Utilice /acceptparty NICKNAME.")
                 End If
                     
+            Case "/DESAFIO"
+                If UserEstado = 1 Then 'Muerto
+                    With FontTypes(FontTypeNames.FONTTYPE_INFO)
+                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                    End With
+                    Exit Sub
+                End If
+
+                Call WriteGuildDesafio(ArgumentosRaw)
+                
+            'TODO_TORNEO
+            Case "/PARTICIPAR"
+                Call WriteTournamentParticipate
+ 
+            Case "/DESCALIFICAR"
+                If notNullArguments Then
+                    Call WriteTournamentDisqualify(ArgumentosRaw)
+                Else
+                    Call ShowConsoleMsg("Faltan parámetros. Utilice /DESCALIFICAR <NICK> .")
+                End If
+ 
+'            Case "/PELEA"
+'                If notNullArguments Then
+'                    tmpArr = Split(ArgumentosRaw, "@")
+'                    If UBound(tmpArr) = 1 Then
+'                        Call WriteTournamentFight(tmpArr(0), tmpArr(1))
+'                    Else
+'                        Call ShowConsoleMsg("Faltan parámetros. Utilice /PELEA <Participante1> @ <Participante2>.")
+'                    End If
+'                Else
+'                    Call ShowConsoleMsg("Faltan parámetros. Utilice /PELEA <Participante1> @ <Participante2>.")
+'                End If
+ 
+            Case "/CERRARTORNEO"
+                Call WriteTorunamentCancel
+ 
+'            Case "/HTORNEO"
+'                If notNullArguments Then
+'                    tmpArr = Split(ArgumentosRaw, "@")
+'                    If UBound(tmpArr) = 1 Then
+'                        If ValidNumber(tmpArr(0), eNumber_Types.ent_Byte) And ValidNumber(tmpArr(1), eNumber_Types.ent_Byte) Then
+'                            Call WriteTorunamentBegin(CByte(tmpArr(0)), CByte(tmpArr(1)))
+'                        Else
+'                            'No es numerico
+'                            Call ShowConsoleMsg("Cupos y nivel incorrecto. Utilice /HTORNEO CUPOS@NIVEL.")
+'                        End If
+'                    Else
+'                        Call ShowConsoleMsg("Faltan parámetros. Utilice /HTORNEO CUPOS@NIVEL.")
+'                    End If
+'                End If
+            '/TODO_TORNEO
+            
             '
             ' BEGIN GM COMMANDS
             '
@@ -742,7 +795,10 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                          
                         Case "POSS"
                             tmpInt = eEditOptions.eo_Poss
-                         
+                        
+                        Case "PP"
+                            tmpInt = eEditOptions.eo_PlayerPoints
+                            
                         Case Else
                             tmpInt = -1
                     End Select
@@ -751,6 +807,10 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                         
                         If CantidadArgumentos = 3 Then
                             Call WriteEditChar(ArgumentosAll(0), tmpInt, ArgumentosAll(2), "")
+                            ' D'Artagnan: Update user class
+                            If tmpInt = eEditOptions.eo_Class And UCase$(ArgumentosAll(0)) = UCase$(UserName) Then
+                                UserClase = UpdateUserClass(ArgumentosAll(2))
+                            End If
                         Else
                             Call WriteEditChar(ArgumentosAll(0), tmpInt, ArgumentosAll(2), ArgumentosAll(3))
                         End If
@@ -818,6 +878,9 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                     'Avisar que falta el parametro
                     Call ShowConsoleMsg("Faltan parámetros. Utilice /revivir NICKNAME.")
                 End If
+                
+            Case "/QUEST"
+                Call WriteQuest
                 
             Case "/ONLINEGM"
                 Call WriteOnlineGM
@@ -1123,7 +1186,7 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                         Call WriteSetTrigger(ArgumentosRaw)
                     Else
                         'No es numerico
-                        Call ShowConsoleMsg("Número incorrecto. Utilice /trigger NUMERO.")
+                        Call ShowConsoleMsg("Numero incorrecto. Utilice /trigger NUMERO.")
                     End If
                 Else
                     'Version sin parametro
@@ -1539,7 +1602,7 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                     End Select
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Opciones: PK, BACKUP, RESTRINGIR, MAGIASINEFECTO, INVISINEFECTO, RESUSINEFECTO, TERRENO, ZONA")
+                    Call ShowConsoleMsg("Faltan parametros. Opciones: PK, BACKUP, RESTRINGIR, MAGIASINEFECTO, INVISINEFECTO, RESUSINEFECTO, TERRENO, ZONA")
                 End If
                 
             Case "/GRABAR"
@@ -1547,7 +1610,7 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                 
             Case "/BORRAR"
                 If notNullArguments Then
-                    Select Case UCase(ArgumentosAll(0))
+                    Select Case UCase$(ArgumentosAll(0))
                         Case "SOS" ' "/BORRAR SOS"
                             Call WriteCleanSOS
                             
@@ -1604,7 +1667,7 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                     ArgumentosAll(2) = Replace(ArgumentosAll(2), "+", " ")
                     Call WriteSetIniVar(ArgumentosAll(0), ArgumentosAll(1), ArgumentosAll(2))
                 Else
-                    Call ShowConsoleMsg("Prámetros incorrectos. Utilice /SETINIVAR LLAVE CLAVE VALOR")
+                    Call ShowConsoleMsg("Parámetros incorrectos. Utilice /SETINIVAR LLAVE CLAVE VALOR")
                 End If
             
             Case "/HOGAR"
@@ -1631,6 +1694,40 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                     'Avisar que falta el parametro
                     Call ShowConsoleMsg("Escriba un mensaje.")
                 End If
+                
+            'Mensajes privados:
+            Case "/ENVIARMP"
+                If CantidadArgumentos >= 2 Then
+                    Call WritePMSend(Argumentos2(0), Argumentos2(1))
+                Else
+                    Call ShowConsoleMsg("Faltan parámetros. Utilice /ENVIARMP USUARIO MENSAJE.")
+                End If
+            
+            Case "/LISTAMPS"
+                If CantidadArgumentos = 0 Then 'Usuarios comunes, sin parámetros
+                    Call WritePMList
+                ElseIf CantidadArgumentos = 1 Then 'GMs, con parámetros.
+                    Call WritePMListUser(ArgumentosAll(0), 0)
+                ElseIf CantidadArgumentos = 2 Then 'GMs, con parámetros.
+                    If ValidNumber(ArgumentosAll(1), eNumber_Types.ent_Byte) Then
+                        Call WritePMListUser(ArgumentosAll(0), ArgumentosAll(1))
+                    End If
+                Else
+                    Call ShowConsoleMsg("Parámetros incorrectos. Utilice /LISTAMPS.")
+                End If
+            
+            Case "/BORRARMPS"
+                If CantidadArgumentos = 0 Then 'Usuarios comunes, sin parámetros
+                    Call WritePMDeleteList
+                ElseIf CantidadArgumentos = 1 Then 'GMs, con parámetros.
+                    Call WritePMDeleteUser(ArgumentosAll(0), 0)
+                ElseIf CantidadArgumentos = 2 Then 'GMs, con parámetros.
+                    If ValidNumber(ArgumentosAll(1), eNumber_Types.ent_Byte) Then
+                        Call WritePMDeleteUser(ArgumentosAll(0), ArgumentosAll(1))
+                    End If
+                Else
+                    Call ShowConsoleMsg("Parámetros incorrectos. Utilice /BORRARMPS.")
+                End If
             
             Case "/ACLAN"
                 If notNullArguments Then
@@ -1639,13 +1736,14 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                         Call WriteAlterGuildName(tmpArr(0), tmpArr(1))
                     Else
                         'Faltan los parametros con el formato propio
-                        Call ShowConsoleMsg("Formato incorrecto. Utilice /ACLAN ORIGEN@DESTINO.")
+                        Call ShowConsoleMsg("Formato incorrecto. Utilice /CLAN ORIGEN@DESTINO.")
                     End If
                 Else
                     'Avisar que falta el parametro
                     Call ShowConsoleMsg("Faltan parámetros. Utilice /ACLAN ORIGEN@DESTINO.")
                 End If
-                
+                    
+            
 #If SeguridadAlkon Then
             Case Else
                 Call ParseUserCommandEx(Comando, CantidadArgumentos, ArgumentosAll, ArgumentosRaw)
@@ -1660,7 +1758,7 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
             Exit Sub
         End If
         ' Mensaje Privado
-        Call AuxWriteWhisper(mid$(Comando, 2), ArgumentosRaw)
+        Call AuxWriteWhisper(complexNameToSimple(mid$(Comando, 2), False), ArgumentosRaw)
         
     ElseIf Left$(Comando, 1) = "-" Then
         If UserEstado = 1 Then 'Muerto
@@ -1688,13 +1786,16 @@ End Sub
 ' @param    bold Sets the font bold style.
 ' @param    italic Sets the font italic style.
 
-Public Sub ShowConsoleMsg(ByVal Message As String, Optional ByVal red As Integer = 255, Optional ByVal green As Integer = 255, Optional ByVal blue As Integer = 255, Optional ByVal bold As Boolean = False, Optional ByVal italic As Boolean = False)
+Public Sub ShowConsoleMsg(ByVal Message As String, Optional ByVal red As Integer = 255, _
+    Optional ByVal green As Integer = 255, Optional ByVal blue As Integer = 255, _
+    Optional ByVal bold As Boolean = False, Optional ByVal italic As Boolean = False, _
+    Optional ByVal eeMessageType As eMessageType = eMessageType.Info)
 '***************************************************
 'Author: Nicolas Matias Gonzalez (NIGO)
 'Last Modification: 01/03/07
 '
 '***************************************************
-    Call AddtoRichTextBox(frmMain.RecTxt, Message, red, green, blue, bold, italic)
+    Call AddtoRichTextBox(frmMain.RecTxt(0), Message, red, green, blue, bold, italic, , eeMessageType)
 End Sub
 
 ''
@@ -1730,7 +1831,7 @@ Public Function ValidNumber(ByVal Numero As String, ByVal TIPO As eNumber_Types)
         
         Case eNumber_Types.ent_Trigger
             Minimo = 0
-            Maximo = 6
+            Maximo = 8
     End Select
     
     If Val(Numero) >= Minimo And Val(Numero) <= Maximo Then _

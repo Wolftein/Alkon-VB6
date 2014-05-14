@@ -919,6 +919,15 @@ Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
+    Dim lSkill As Long
+    For lSkill = 1 To NUMSKILLS
+        Text1(lSkill).Caption = UserSkills(lSkill)
+    Next lSkill
+    
+    Alocados = SkillPoints
+    puntos.Caption = SkillPoints
+
+    
     'Flags para saber que skills se modificaron
     ReDim flags(1 To NUMSKILLS)
     
@@ -1264,7 +1273,7 @@ Private Sub imgAceptar_Click()
     
     SkillPoints = Alocados
     
-    Unload Me
+    CerrarVentana
 End Sub
 
 Private Sub imgApunialar_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -1272,7 +1281,16 @@ Private Sub imgApunialar_MouseMove(Button As Integer, Shift As Integer, X As Sin
 End Sub
 
 Private Sub imgCancelar_Click()
+    CerrarVentana
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
     Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
 Private Sub imgCarpinteria_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)

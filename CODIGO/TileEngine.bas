@@ -167,17 +167,13 @@ Public Type Char
     
     pie As Boolean
     muerto As Boolean
-    
-#If SeguridadAlkon = 0 Then
     invisible As Boolean
-#End If
-    
     priv As Byte
 End Type
 
 'Info de un objeto
 Public Type Obj
-    OBJIndex As Integer
+    ObjIndex As Integer
     Amount As Integer
 End Type
 
@@ -187,7 +183,7 @@ Public Type MapBlock
     CharIndex As Integer
     ObjGrh As Grh
     
-    NPCIndex As Integer
+    NpcIndex As Integer
     OBJInfo As Obj
     TileExit As WorldPos
     Blocked As Byte
@@ -209,6 +205,10 @@ Public DirectDraw As DirectDraw7
 Private PrimarySurface As DirectDrawSurface7
 Private PrimaryClipper As DirectDrawClipper
 Private BackBufferSurface As DirectDrawSurface7
+
+'Mini map
+Public SupBMiniMap As DirectDrawSurface7
+Public SupMiniMap As DirectDrawSurface7
 
 Public IniPath As String
 Public MapPath As String
@@ -560,9 +560,17 @@ On Error Resume Next
         .iHead = Head
         .iBody = Body
         .Head = HeadData(Head)
-        .Body = BodyData(Body)
-        .Arma = WeaponAnimData(Arma)
+        If Body < 0 Then
+            Body = Not Body
+            InitGrh .Body.Walk(1), Body
+            InitGrh .Body.Walk(2), Body
+            InitGrh .Body.Walk(3), Body
+            InitGrh .Body.Walk(4), Body
+        Else
+            .Body = BodyData(Body)
+        End If
         
+        .Arma = WeaponAnimData(Arma)
         .Escudo = ShieldAnimData(Escudo)
         .Casco = CascoAnimData(Casco)
         
@@ -591,11 +599,10 @@ Sub ResetCharInfo(ByVal CharIndex As Integer)
         .Criminal = 0
         .Atacable = False
         .FxIndex = 0
+        .invisible = False
         
 #If SeguridadAlkon Then
         Call MI(CualMI).ResetInvisible(CharIndex)
-#Else
-        .invisible = False
 #End If
         
         .Moving = 0
@@ -639,6 +646,7 @@ Public Sub InitGrh(ByRef Grh As Grh, ByVal GrhIndex As Integer, Optional ByVal S
 'Sets up a grh. MUST be done before rendering
 '*****************************************************************
     Grh.GrhIndex = GrhIndex
+    If GrhIndex = 0 Then Exit Sub
     
     If Started = 2 Then
         If GrhData(Grh.GrhIndex).NumFrames > 1 Then
@@ -997,6 +1005,7 @@ On Error GoTo ErrorHandler
 Exit Function
 
 ErrorHandler:
+    Close handle
     LoadGrhData = False
 End Function
 
@@ -1069,11 +1078,7 @@ Function MoveToLegalPos(ByVal X As Integer, ByVal Y As Integer) As Boolean
                 
                 ' Los admins no pueden intercambiar pos con caspers cuando estan invisibles
                 If charlist(UserCharIndex).priv > 0 And charlist(UserCharIndex).priv < 6 Then
-#If SeguridadAlkon Then
-                    If MI(CualMI).IsInvisible(UserCharIndex) Then Exit Function
-#Else
-                    If charlist(UserCharIndex).invisible Then Exit Function
-#End If
+                    If charlist(UserCharIndex).invisible = True Then Exit Function
                 End If
             End If
         End With
@@ -1146,12 +1151,12 @@ On Error GoTo error
 Exit Sub
 
 error:
-    If Err.number = 9 And Grh.FrameCounter < 1 Then
+    If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
     Else
-        MsgBox "Ocurrió un error inesperado, por favor comuníquelo a los administradores del juego." & vbCrLf & "Descripción del error: " & _
-        vbCrLf & Err.Description, vbExclamation, "[ " & Err.number & " ] Error"
+        MsgBox "Ocurrió un error inesperado, por favor comuniquelo a los administradores del juego." & vbCrLf & "Descripción del error: " & _
+        vbCrLf & Err.Description, vbExclamation, "[ " & Err.Number & " ] Error"
         End
     End If
 End Sub
@@ -1245,12 +1250,12 @@ On Error GoTo error
 Exit Sub
 
 error:
-    If Err.number = 9 And Grh.FrameCounter < 1 Then
+    If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
     Else
-        MsgBox "Ocurrió un error inesperado, por favor comuníquelo a los administradores del juego." & vbCrLf & "Descripción del error: " & _
-        vbCrLf & Err.Description, vbExclamation, "[ " & Err.number & " ] Error"
+        MsgBox "Ocurrió un error inesperado, por favor comuniquelo a los administradores del juego." & vbCrLf & "Descripción del error: " & _
+        vbCrLf & Err.Description, vbExclamation, "[ " & Err.Number & " ] Error"
         End
     End If
 End Sub
@@ -1409,7 +1414,7 @@ Public Sub DrawTransparentGrhtoHdc(ByVal dsthdc As Long, ByVal dstX As Long, ByV
 'This method is SLOW... Don't use in a loop if you care about
 'speed!
 '*************************************************************
-    Dim color As Long
+    Dim Color As Long
     Dim X As Long
     Dim Y As Long
     Dim srchdc As Long
@@ -1421,10 +1426,10 @@ Public Sub DrawTransparentGrhtoHdc(ByVal dsthdc As Long, ByVal dstX As Long, ByV
     
     For X = SourceRect.Left To SourceRect.Right - 1
         For Y = SourceRect.Top To SourceRect.Bottom - 1
-            color = GetPixel(srchdc, X, Y)
+            Color = GetPixel(srchdc, X, Y)
             
-            If color <> TransparentColor Then
-                Call SetPixel(dsthdc, dstX + (X - SourceRect.Left), dstY + (Y - SourceRect.Top), color)
+            If Color <> TransparentColor Then
+                Call SetPixel(dsthdc, dstX + (X - SourceRect.Left), dstY + (Y - SourceRect.Top), Color)
             End If
         Next Y
     Next X
@@ -1580,9 +1585,15 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
                 'Char layer ************************************
                 If .CharIndex <> 0 Then
                     Call CharRender(.CharIndex, PixelOffsetXTemp, PixelOffsetYTemp)
+                    
+                    If (LenB(charlist(.CharIndex).Nombre) = 0) Then
+                        Call MiniMapDrawPoint(X, Y, 255, 0, 0)
+                    ElseIf (.CharIndex = UserCharIndex) Then
+                        Call MiniMapDrawPoint(X, Y, 0, 0, 0)
+                    End If
                 End If
                 '*************************************************
-                
+            
                 
                 'Layer 3 *****************************************
                 If .Graphic(3).GrhIndex <> 0 Then
@@ -1646,6 +1657,9 @@ Public Function RenderSounds()
 'Last Modify Date: 3/30/2008
 'Actualiza todos los sonidos del mapa.
 '**************************************************************
+    
+    If Not Audio.SoundActivated Then Exit Function
+    
     If bLluvia(UserMap) = 1 Then
         If bRain Then
             If bTecho Then
@@ -1774,7 +1788,7 @@ On Error Resume Next
     Set DirectX = New DirectX7
     
     If Err Then
-        MsgBox "No se puede iniciar DirectX. Por favor asegúrese de tener la última versión correctamente instalada."
+        MsgBox "No se puede iniciar DirectX. Por favor asegurese de tener la ultima version correctamente instalada."
         Exit Function
     End If
 
@@ -1784,7 +1798,7 @@ On Error Resume Next
     Set DirectDraw = DirectX.DirectDrawCreate("")
     
     If Err Then
-        MsgBox "No se puede iniciar DirectX. Por favor asegúrese de tener la última versión correctamente instalada."
+        MsgBox "No se puede iniciar DirectDraw. Por favor asegurese de tener la ultima version correctamente instalada."
         Exit Function
     End If
     
@@ -1802,7 +1816,7 @@ On Error GoTo 0
     
     'Create Primary Clipper
     Set PrimaryClipper = DirectDraw.CreateClipper(0)
-    Call PrimaryClipper.SetHWnd(frmMain.hwnd)
+    Call PrimaryClipper.SetHWnd(frmMain.hWnd)
     Call PrimarySurface.SetClipper(PrimaryClipper)
     
     With BackBufferRect
@@ -1834,6 +1848,21 @@ On Error GoTo 0
     'Set font transparency
     Call BackBufferSurface.SetFontTransparency(D_TRUE)
     
+    'Mini map
+    With SurfaceDesc
+        .lFlags = DDSD_CAPS Or DDSD_HEIGHT Or DDSD_WIDTH
+        If ClientSetup.bUseVideo Then
+            .ddsCaps.lCaps = DDSCAPS_OFFSCREENPLAIN Or DDSCAPS_VIDEOMEMORY
+        Else
+            .ddsCaps.lCaps = DDSCAPS_OFFSCREENPLAIN Or DDSCAPS_SYSTEMMEMORY
+        End If
+        .lHeight = 200
+        .lWidth = 200
+    End With
+    
+    Set SupMiniMap = DirectDraw.CreateSurface(SurfaceDesc)
+    Set SupBMiniMap = DirectDraw.CreateSurface(SurfaceDesc)
+    
     Call LoadGrhData
     Call CargarCuerpos
     Call CargarCabezas
@@ -1858,6 +1887,10 @@ Public Sub DeinitTileEngine()
 'Destroys all DX objects
 '***************************************************
 On Error Resume Next
+    'Mini map
+    Set SupMiniMap = Nothing
+    Set SupBMiniMap = Nothing
+    
     Set PrimarySurface = Nothing
     Set PrimaryClipper = Nothing
     Set BackBufferSurface = Nothing
@@ -1914,6 +1947,11 @@ Sub ShowNextFrame(ByVal DisplayFormTop As Integer, ByVal DisplayFormLeft As Inte
             Call CleanViewPort
         Else
             Call RenderScreen(UserPos.X - AddtoUserPos.X, UserPos.Y - AddtoUserPos.Y, OffsetCounterX, OffsetCounterY)
+            
+            If miniMapOpened Then
+                RenderMiniMap
+                ResetMiniMap
+            End If
         End If
         
         Call Dialogos.Render
@@ -2061,14 +2099,16 @@ End Function
 Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, ByVal PixelOffsetY As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modify Date: 16/09/2010 (Zama)
+'Last Modify Date: 25/05/2011 (Amraphen)
 'Draw char's to screen without offcentering them
 '16/09/2010: ZaMa - Ya no se dibujan los bodies cuando estan invisibles.
+'25/05/2011: Amraphen - Agregado movimiento de armas al golpear.
 '***************************************************
     Dim moved As Boolean
+    Dim attacked As Boolean
     Dim Pos As Integer
     Dim line As String
-    Dim color As Long
+    Dim Color As Long
     
     With charlist(CharIndex)
         If .Moving Then
@@ -2117,14 +2157,20 @@ Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, B
             End If
         End If
         
+        If .UsandoArma And .Arma.WeaponWalk(.Heading).Started Then _
+            attacked = True
+        
         'If done moving stop animation
         If Not moved Then
             'Stop animations
             .Body.Walk(.Heading).Started = 0
             .Body.Walk(.Heading).FrameCounter = 1
             
-            .Arma.WeaponWalk(.Heading).Started = 0
-            .Arma.WeaponWalk(.Heading).FrameCounter = 1
+            If Not attacked Then
+                .Arma.WeaponWalk(.Heading).Started = 0
+                .Arma.WeaponWalk(.Heading).FrameCounter = 1
+                .UsandoArma = False
+            End If
             
             .Escudo.ShieldWalk(.Heading).Started = 0
             .Escudo.ShieldWalk(.Heading).FrameCounter = 1
@@ -2135,11 +2181,7 @@ Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, B
         PixelOffsetX = PixelOffsetX + .MoveOffsetX
         PixelOffsetY = PixelOffsetY + .MoveOffsetY
         
-#If SeguridadAlkon Then
-        If Not MI(CualMI).IsInvisible(CharIndex) Then
-#Else
         If Not .invisible Then
-#End If
             'Draw Body
             If .Body.Walk(.Heading).GrhIndex Then _
                 Call DDrawTransGrhtoSurface(.Body.Walk(.Heading), PixelOffsetX, PixelOffsetY, 1, 1, 0)
@@ -2170,25 +2212,25 @@ Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, B
                         
                         If .priv = 0 Then
                             If .Atacable Then
-                                color = RGB(ColoresPJ(48).r, ColoresPJ(48).g, ColoresPJ(48).b)
+                                Color = RGB(ColoresPJ(48).r, ColoresPJ(48).g, ColoresPJ(48).b)
                             Else
                                 If .Criminal Then
-                                    color = RGB(ColoresPJ(50).r, ColoresPJ(50).g, ColoresPJ(50).b)
+                                    Color = RGB(ColoresPJ(50).r, ColoresPJ(50).g, ColoresPJ(50).b)
                                 Else
-                                    color = RGB(ColoresPJ(49).r, ColoresPJ(49).g, ColoresPJ(49).b)
+                                    Color = RGB(ColoresPJ(49).r, ColoresPJ(49).g, ColoresPJ(49).b)
                                 End If
                             End If
                         Else
-                            color = RGB(ColoresPJ(.priv).r, ColoresPJ(.priv).g, ColoresPJ(.priv).b)
+                            Color = RGB(ColoresPJ(.priv).r, ColoresPJ(.priv).g, ColoresPJ(.priv).b)
                         End If
                         
                         'Nick
                         line = Left$(.Nombre, Pos - 2)
-                        Call RenderTextCentered(PixelOffsetX + TilePixelWidth \ 2 + 5, PixelOffsetY + 30, line, color, frmMain.font)
+                        Call RenderTextCentered(PixelOffsetX + TilePixelWidth \ 2 + 5, PixelOffsetY + 30, line, Color, frmMain.font)
                         
                         'Clan
                         line = mid$(.Nombre, Pos)
-                        Call RenderTextCentered(PixelOffsetX + TilePixelWidth \ 2 + 5, PixelOffsetY + 45, line, color, frmMain.font)
+                        Call RenderTextCentered(PixelOffsetX + TilePixelWidth \ 2 + 5, PixelOffsetY + 45, line, Color, frmMain.font)
                     End If
                 End If
             End If
@@ -2237,4 +2279,141 @@ Private Sub CleanViewPort()
 '***************************************************
     Dim r As RECT
     Call BackBufferSurface.BltColorFill(r, vbBlack)
+End Sub
+
+Public Sub GenerarMiniMapa()
+    Dim X As Integer
+    Dim Y As Integer
+    Dim Grh As Integer
+    Dim dr As RECT
+    Dim SR As RECT
+   
+    For Y = 1 To 100
+        For X = 1 To 100
+            Grh = MapData(X, Y).Graphic(1).GrhIndex
+            
+            If Grh > 0 Then
+                Grh = GrhData(Grh).Frames(1)
+                
+                 With GrhData(Grh)
+                    SR.Left = .sX
+                    SR.Top = .sY
+                    SR.Right = SR.Left + .pixelWidth
+                    SR.Bottom = SR.Top + .pixelHeight
+                    
+                    dr.Left = (X - 1) * 2
+                    dr.Top = (Y - 1) * 2
+                    dr.Right = dr.Left + .pixelWidth / 16
+                    dr.Bottom = dr.Top + .pixelHeight / 16
+                    
+                    Call SupBMiniMap.Blt(dr, SurfaceDB.Surface(.FileNum), SR, DDBLT_DONOTWAIT)
+                End With
+            End If
+        Next X
+    Next Y
+    
+    For Y = 1 To 100
+        For X = 1 To 100
+            Grh = MapData(X, Y).Graphic(2).GrhIndex
+        
+            If Grh > 0 Then
+                Grh = GrhData(Grh).Frames(1)
+                
+                With GrhData(Grh)
+                    SR.Left = .sX
+                    SR.Top = .sY
+                    SR.Right = SR.Left + .pixelWidth
+                    SR.Bottom = SR.Top + .pixelHeight
+                    
+                    dr.Left = (X - 1) * 2 - .pixelWidth / 32 + 1
+                    dr.Top = (Y - 1) * 2 - .pixelHeight / 32 + 2
+                    dr.Right = dr.Left + .pixelWidth / 16
+                    dr.Bottom = dr.Top + .pixelHeight / 16
+                    
+                    Call SupBMiniMap.Blt(dr, SurfaceDB.Surface(.FileNum), SR, DDBLT_DONOTWAIT Or DDBLT_KEYSRC)
+                End With
+            End If
+        Next X
+    Next Y
+    
+    For Y = 1 To 100
+        For X = 1 To 100
+            Grh = MapData(X, Y).Graphic(3).GrhIndex
+        
+            If Grh > 0 Then
+                Grh = GrhData(Grh).Frames(1)
+                
+                With GrhData(Grh)
+                    SR.Left = .sX
+                    SR.Top = .sY
+                    SR.Right = SR.Left + .pixelWidth
+                    SR.Bottom = SR.Top + .pixelHeight
+                    
+                    dr.Left = (X - 1) * 2 - .pixelWidth / 32 + 1
+                    dr.Top = (Y - 1) * 2 - .pixelHeight / 16 + 2
+                    dr.Right = dr.Left + .pixelWidth / 16
+                    dr.Bottom = dr.Top + .pixelHeight / 16
+                    
+                    Call SupBMiniMap.Blt(dr, SurfaceDB.Surface(.FileNum), SR, DDBLT_DONOTWAIT Or DDBLT_KEYSRC)
+                End With
+            End If
+        Next X
+    Next Y
+End Sub
+
+Public Sub MiniMapDrawPoint(ByVal X As Byte, ByVal Y As Byte, ByVal r As Byte, ByVal g As Byte, ByVal b As Byte)
+    Dim dr As RECT
+       
+    dr.Left = X * 2 - 2
+    dr.Top = Y * 2 - 2
+    dr.Right = dr.Left + 2
+    dr.Bottom = dr.Top + 2
+    
+    Call SupMiniMap.BltColorFill(dr, CLng(b) Or (CLng(g) * &HFF) Or (CLng(r) * &HFF00&))
+End Sub
+
+Public Sub RenderMiniMap()
+Dim dr As RECT
+Dim SR As RECT
+
+SR.Left = 0
+SR.Top = 0
+SR.Bottom = 200
+SR.Right = 200
+
+dr.Left = 0
+dr.Top = 0
+dr.Bottom = 200
+dr.Right = 200
+
+Call SupMiniMap.BltToDC(frmMiniMap.hdc, SR, dr)
+frmMiniMap.Refresh
+End Sub
+
+Public Sub ResetMiniMap()
+Dim dr As RECT
+
+dr.Left = 0
+dr.Top = 0
+dr.Bottom = 200
+dr.Right = 200
+    
+Call SupMiniMap.BltFast(0, 0, SupBMiniMap, dr, DDBLTFAST_WAIT)
+End Sub
+
+Public Sub Draw_Account_Grh(ByVal c_Slot As Byte, ByVal X As Byte, ByVal Y As Byte, ByVal file_Index As Long, ByRef N_Rect As RECT, ByRef AUX_Rect As RECT)
+ 
+'
+' @ Dibuja un grh en el formulario de cuentas.
+ 
+ 
+With BackBufferSurface
+ 
+     Call .BltFast(X, Y, SurfaceDB.Surface(file_Index), N_Rect, DDBLTFAST_SRCCOLORKEY Or DDBLTFAST_WAIT)
+     Call .BltToDC(frmAccount.picPj(c_Slot - 1).hdc, AUX_Rect, AUX_Rect)
+     
+     Call frmAccount.picPj(c_Slot - 1).Refresh
+ 
+End With
+ 
 End Sub

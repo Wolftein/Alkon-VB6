@@ -479,7 +479,16 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub imgCerrar_Click()
+    CerrarVentana
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
     Unload Me
+    If frmConnect.Visible Then frmConnect.SetFocus
 End Sub
 
 Private Sub imgEspacio_Click()
@@ -525,7 +534,7 @@ End Sub
 Private Sub txtPassword_KeyPress(KeyAscii As Integer)
     If KeyAscii = 13 Then
         frmConnect.txtPasswd.Text = Me.txtPassword.Text
-        Unload Me
+        CerrarVentana
     Else
         Me.txtPassword.Text = vbNullString
     End If

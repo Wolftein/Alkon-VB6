@@ -1,0 +1,281 @@
+Attribute VB_Name = "modAccount"
+' Programado por maTih.-
+ 
+Option Explicit
+ 
+'Máximos pjs por cuenta.
+Public Const ACCPJS          As Byte = 8
+ 
+Public Type Acc_Chars
+       Body                  As Integer
+       Head                  As Integer
+       Arma                  As Integer
+       Escudo                As Integer
+       Casco                 As Integer
+End Type
+ 
+Public Type tAccChars
+       Char_Name             As String
+       Char_Map_Name         As String
+       Char_Nivel            As Byte
+       Char_Muerto           As Boolean
+       Char_Character        As Acc_Chars
+End Type
+ 
+Public Type tAccData
+       Acc_Char_Selected     As Byte
+       Acc_Name              As String
+       Acc_Password          As String
+       Acc_Email             As String
+       Acc_Pregunta          As String
+       Acc_Recovering        As Boolean
+       Acc_Respuesta         As String
+       Acc_Char(1 To ACCPJS) As tAccChars
+       Acc_Waiting_Response  As Boolean
+       Acc_Waiting_CharName  As String
+End Type
+ 
+Public Acc_Data              As tAccData
+ 
+Public Sub Agregar_Personaje(ByVal char_Slot As Byte, ByRef acc_Type As tAccChars)
+ 
+'
+' @ Agrega un personaje a la cuenta.
+ 
+With Acc_Data
+     .Acc_Char(char_Slot) = acc_Type
+     
+     Call Draw_All_Chars
+     
+     frmAccount.lblInfoChar(char_Slot - 1).Caption = .Acc_Char(char_Slot).Char_Name & vbNewLine & _
+     "Nivel : " & .Acc_Char(char_Slot).Char_Nivel
+     
+     If (.Acc_Waiting_Response = True) Then
+        If (.Acc_Waiting_CharName = .Acc_Char(char_Slot).Char_Name) Then
+            Unload frmCrearPersonaje
+            frmAccount.SetFocus
+            .Acc_Waiting_CharName = vbNullString
+            .Acc_Waiting_Response = False
+        End If
+    End If
+     
+End With
+ 
+End Sub
+ 
+Public Sub Prepare_And_Connect(ByVal state_Login As E_MODO)
+ 
+    '
+    ' @ Prepara y conecta el socket.
+     
+    EstadoLogin = state_Login
+ 
+'    If frmMain.Socket1.Connected Then
+'        frmMain.Socket1.Disconnect
+'        frmMain.Socket1.Cleanup
+'        DoEvents
+'    End If
+
+    frmMain.Socket1.HostName = CurServerIp
+    frmMain.Socket1.RemotePort = CurServerPort
+    frmMain.Socket1.Connect
+
+ 
+End Sub
+ 
+Public Sub Set_Acc_Data_To_Login_Char(ByVal s_Index As Integer)
+ 
+'
+' @ Setea el personaje a conectarse.
+ 
+    With Acc_Data
+         
+         .Acc_Char_Selected = (s_Index + 1)
+         
+    End With
+ 
+End Sub
+ 
+Public Sub Set_Acc_Data_To_Create()
+ 
+'
+' @ Setea los datos de la cuenta a crearse.
+ 
+With Acc_Data
+ 
+     .Acc_Name = frmAccountCreate.txtName.Text
+     .Acc_Password = frmAccountCreate.txtPassword.Text
+     .Acc_Email = frmAccountCreate.txtEmail.Text
+     .Acc_Pregunta = frmAccountCreate.txtPregunta.Text
+     .Acc_Respuesta = frmAccountCreate.txtRespuesta.Text
+ 
+End With
+ 
+End Sub
+ 
+Public Sub Set_Acc_Data_To_Login()
+ 
+'
+' @ Setea los datos de la cuenta para conectarse.
+ 
+With Acc_Data
+ 
+     .Acc_Name = frmConnect.txtNombre.Text
+     .Acc_Password = frmConnect.txtPasswd.Text
+ 
+End With
+ 
+End Sub
+ 
+Public Sub Set_Acc_Data_To_Recover(ByVal e_State As Boolean)
+ 
+'
+' @ Setea los datos de la cuenta para recuperar.
+ 
+With Acc_Data
+ 
+     .Acc_Recovering = e_State
+     
+     If (e_State = True) Then
+        .Acc_Name = frmAccountRecover.txtName.Text
+     Else
+        .Acc_Respuesta = frmAccountRecover.txtResponse.Text
+     End If
+ 
+End With
+ 
+End Sub
+ 
+Public Sub Draw_All_Chars()
+ 
+'
+' @ Dibuja todos los personajes
+ 
+Dim i   As Long
+ 
+ 
+For i = 1 To UBound(Acc_Data.Acc_Char())
+    With Acc_Data.Acc_Char(i)
+         If .Char_Name <> vbNullString Then
+            Call Draw_Char_Slot(CByte(i))
+         End If
+    End With
+Next i
+ 
+End Sub
+ 
+Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
+ 
+'
+' @ Dibuja un personaje.
+ 
+    With Acc_Data.Acc_Char(char_Slot)
+   
+         Dim s_Rect     As RECT
+         Dim t_Grh      As Grh
+         Dim t_Position As Integer
+         
+         'Setea el tamaño.
+         With s_Rect
+              .Left = 0
+              .Top = 0
+              .Bottom = frmAccount.picPj(char_Slot - 1).ScaleHeight
+              .Right = frmAccount.picPj(char_Slot - 1).ScaleWidth
+         End With
+         
+         'Limpia el pic.
+         frmAccount.picPj(char_Slot - 1).Cls
+         
+         'Char muerto?
+         If (.Char_Muerto = True) Then
+            t_Grh = BodyData(8).Walk(3)
+           
+            DrawGrh t_Grh, 12, 15, char_Slot
+           
+            'prepara el offset de la cabeza.
+            t_Position = BodyData(8).HeadOffset.Y + GrhData(t_Grh.GrhIndex).pixelWidth
+           
+            t_Grh = HeadData(CASPER_HEAD).Head(3)
+           
+            'Draw head.
+            DrawGrh t_Grh, 12, (t_Position - 15), char_Slot
+           
+        Else
+ 
+            'Está vivo, dibuja.
+            With .Char_Character
+ 
+                 'Cuerpo
+                 If (.Body <> 0) And (.Body <= UBound(BodyData())) Then
+                   
+                    'Prepara el grh del body.
+                    t_Grh = BodyData(.Body).Walk(3)
+                   
+                    DrawGrh t_Grh, 12, 15, char_Slot
+                 End If
+                 
+                 'Cabeza
+                 If (.Head <> 0) And (.Head <= UBound(HeadData())) Then
+                    'Prepara la cabeza.
+                    t_Grh = HeadData(.Head).Head(3)
+                   
+                    DrawGrh t_Grh, 16, 8, char_Slot
+                 End If
+                 
+                 'Arma.
+                 If (.Arma <> 2) Then
+                    t_Grh = WeaponAnimData(.Arma).WeaponWalk(3)
+                   
+                    DrawGrh t_Grh, 12, 15, char_Slot
+                End If
+               
+                 'Casco
+                 If (.Casco <> 2) Then
+                    t_Grh = CascoAnimData(.Casco).Head(3)
+                   
+                   ' DrawGrh t_Grh, 16, 8, char_Slot
+                 End If
+                 
+                 'Escudo
+                 If (.Escudo <> 2) Then
+                    t_Grh = ShieldAnimData(.Escudo).ShieldWalk(3)
+                   
+                   ' DrawGrh t_Grh, 12, 15, char_Slot
+                 End If
+                   
+            End With
+           
+        End If
+           
+    End With
+ 
+End Sub
+ 
+ 
+Sub DrawGrh(Grh As Grh, ByVal X As Byte, ByVal Y As Byte, ByVal char_Slot As Byte)
+ 
+Dim N_Rect As RECT, AUX_Rect As RECT
+Dim iGrhIndex As Integer
+ 
+    If Grh.GrhIndex <= 0 Then Exit Sub
+   
+    iGrhIndex = GrhData(Grh.GrhIndex).Frames(Grh.FrameCounter)
+       
+    With N_Rect
+        .Left = GrhData(iGrhIndex).sX
+        .Top = GrhData(iGrhIndex).sY
+        .Right = .Left + GrhData(iGrhIndex).pixelWidth
+        .Bottom = .Top + GrhData(iGrhIndex).pixelHeight
+    End With
+   
+    With AUX_Rect
+        .Left = 0
+        .Top = 0
+        .Right = 50
+        .Bottom = 65
+    End With
+   
+    Call Mod_TileEngine.Draw_Account_Grh(char_Slot, X, Y, GrhData(iGrhIndex).FileNum, N_Rect, AUX_Rect)
+   
+End Sub
+

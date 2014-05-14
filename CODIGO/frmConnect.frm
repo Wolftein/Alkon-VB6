@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{EAB22AC0-30C1-11CF-A7EB-0000C05BAE0B}#1.1#0"; "ieframe.dll"
+Object = "{EAB22AC0-30C1-11CF-A7EB-0000C05BAE0B}#1.1#0"; "shdocvw.dll"
 Begin VB.Form frmConnect 
    BackColor       =   &H00E0E0E0&
    BorderStyle     =   0  'None
@@ -22,6 +22,28 @@ Begin VB.Form frmConnect
    ScaleWidth      =   800
    StartUpPosition =   2  'CenterScreen
    Visible         =   0   'False
+   Begin VB.Timer tmrIntPerConn 
+      Enabled         =   0   'False
+      Left            =   9720
+      Top             =   3840
+   End
+   Begin VB.CommandButton cmdRecuperarCuenta 
+      Caption         =   "Recuperar Cuenta"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      Height          =   495
+      Left            =   5160
+      TabIndex        =   7
+      Top             =   4680
+      Width           =   2175
+   End
    Begin SHDocVwCtl.WebBrowser webNoticias 
       Height          =   4440
       Left            =   435
@@ -45,7 +67,7 @@ Begin VB.Form frmConnect
       NoFolders       =   0   'False
       Transparent     =   0   'False
       ViewID          =   "{0057D0E0-3573-11CF-AE69-08002B2E1262}"
-      Location        =   ""
+      Location        =   "http:///"
    End
    Begin VB.TextBox txtPasswd 
       BackColor       =   &H00000000&
@@ -155,7 +177,7 @@ Begin VB.Form frmConnect
       NoFolders       =   0   'False
       Transparent     =   0   'False
       ViewID          =   "{0057D0E0-3573-11CF-AE69-08002B2E1262}"
-      Location        =   ""
+      Location        =   "http:///"
    End
    Begin VB.Image imgTeclas 
       Height          =   375
@@ -304,7 +326,13 @@ Private cBotonForo As clsGraphicalButton
 Private cBotonConectarse As clsGraphicalButton
 Private cBotonTeclas As clsGraphicalButton
 
+Private bWaitingForInterval As Boolean
+
 Public LastButtonPressed As clsGraphicalButton
+
+Private Sub cmdRecuperarCuenta_Click()
+    frmAccountRecover.Show , frmConnect
+End Sub
 
 Private Sub Form_Activate()
 'On Error Resume Next
@@ -322,9 +350,7 @@ End If
 End Sub
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
-    If KeyCode = 27 Then
-        prgRun = False
-    End If
+    If KeyCode = vbKeyEscape Then prgRun = False
 End Sub
 
 Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
@@ -374,7 +400,7 @@ Private Sub Form_Load()
     Call LoadButtons
 
     Call CheckLicenseAgreement
-        
+    
 End Sub
 
 Private Sub CheckLicenseAgreement()
@@ -382,7 +408,7 @@ Private Sub CheckLicenseAgreement()
     Dim i As Long
     
     For i = 0 To Me.Controls.Count - 1
-        If Me.Controls(i).Name = "imgCodigoFuente" Then
+        If Me.Controls(i).name = "imgCodigoFuente" Then
             Exit For
         End If
     Next i
@@ -508,54 +534,90 @@ Private Sub imgCodigoFuente_Click()
 
 End Sub
 
-Private Sub imgConectarse_Click()
-    Call CheckServers
-    
-#If UsarWrench = 1 Then
-    If frmMain.Socket1.Connected Then
-        frmMain.Socket1.Disconnect
-        frmMain.Socket1.Cleanup
-        DoEvents
+Private Sub Connect()
+    If bWaitingForInterval Then
+        Call MsgBox("Intentando conectar. Por favor espere.", vbInformation, "Argentum Online")
+        Exit Sub
     End If
-#Else
-    If frmMain.Winsock1.State <> sckClosed Then
-        frmMain.Winsock1.Close
-        DoEvents
-    End If
-#End If
-    
-    'update user info
-    UserName = txtNombre.Text
-    
-    Dim aux As String
-    aux = txtPasswd.Text
-    
-#If SeguridadAlkon Then
-    UserPassword = md5.GetMD5String(aux)
-    Call md5.MD5Reset
-#Else
-    UserPassword = aux
-#End If
-    If CheckUserData(False) = True Then
-        EstadoLogin = Normal
         
-#If UsarWrench = 1 Then
-    frmMain.Socket1.HostName = CurServerIp
-    frmMain.Socket1.RemotePort = CurServerPort
-    frmMain.Socket1.Connect
-#Else
-    frmMain.Winsock1.Connect CurServerIp, CurServerPort
-#End If
-
-    End If
+    ' Checks if available for connecting.
+    ' Just to get better performance. This is really handled by the server.
+    ' Removing this won't make re-connection faster.
+    With MainTimer
+        ' Must be enabled first
+        If .IsEnabled(TimersIndex.Connections) Then
+            If Not .Check(TimersIndex.Connections, True) Then
+                ' Wait until the timer ends
+                Call AsyncSleep(INT_PER_CONNECTION - .GetElapsedTime(TimersIndex.Connections))
+            End If
+        Else
+            ' Not running
+            Call .Start(TimersIndex.Connections)
+        End If
+    End With
     
+    #If ACCOUNT = 1 Then
+        Call modAccount.Set_Acc_Data_To_Login
+     
+        Call modAccount.Prepare_And_Connect(E_MODO.AccountLogin)
+    #Else
+        Call CheckServers
+        
+    #If UsarWrench = 1 Then
+        If frmMain.Socket1.Connected Then
+            frmMain.Socket1.Disconnect
+            frmMain.Socket1.Cleanup
+            DoEvents
+        End If
+    #Else
+        If frmMain.Winsock1.State <> sckClosed Then
+            frmMain.Winsock1.Close
+            DoEvents
+        End If
+    #End If
+        
+        'update user info
+        UserName = txtNombre.Text
+        uName = complexNameToSimple(UserName, False)
+        
+        Dim aux As String
+        aux = txtPasswd.Text
+        
+    #If SeguridadAlkon Then
+        UserPassword = md5.GetMD5String(aux)
+        Call md5.MD5Reset
+    #Else
+        UserPassword = aux
+    #End If
+        If CheckUserData() = True Then
+            EstadoLogin = Normal
+            
+    #If UsarWrench = 1 Then
+        frmMain.Socket1.HostName = CurServerIp
+        frmMain.Socket1.RemotePort = CurServerPort
+        frmMain.Socket1.Connect
+    #Else
+        frmMain.Winsock1.Connect CurServerIp, CurServerPort
+    #End If
+    
+        End If
+    #End If ' ACCOUNT
+End Sub
+
+Private Sub imgConectarse_Click()
+    Call Connect
 End Sub
 
 Private Sub imgCrearPj_Click()
     
     Call CheckServers
     
+#If ACCOUNT = 1 Then
+    EstadoLogin = E_MODO.AccountCreate
+#Else
     EstadoLogin = E_MODO.Dados
+#End If
+
 #If UsarWrench = 1 Then
     If frmMain.Socket1.Connected Then
         frmMain.Socket1.Disconnect
@@ -573,10 +635,6 @@ Private Sub imgCrearPj_Click()
     frmMain.Winsock1.Connect CurServerIp, CurServerPort
 #End If
 
-End Sub
-
-Private Sub imgLeerMas_Click()
-    Call ShellExecute(0, "Open", "http://argentumonline.3dgames.com.ar", "", App.path, SW_SHOWNORMAL)
 End Sub
 
 Private Sub imgManual_Click()
@@ -618,14 +676,48 @@ Private Sub imgVerForo_Click()
     Call ShellExecute(0, "Open", "http://foros.3dgames.com.ar/argentum-online-oficial.408", "", App.path, SW_SHOWNORMAL)
 End Sub
 
-Private Sub txtPasswd_KeyPress(KeyAscii As Integer)
-    If KeyAscii = vbKeyReturn Then imgConectarse_Click
+Private Sub AsyncSleep(ByVal nInterval As Long)
+'******************************************
+'Author: D'Artagnan
+'Last Modification: -
+'
+'******************************************
+    bWaitingForInterval = True
+    
+    tmrIntPerConn.Interval = nInterval
+    tmrIntPerConn.Enabled = True
+End Sub
+
+
+Private Sub tmrIntPerConn_Timer()
+'******************************************
+'Author: D'Artagnan
+'Last Modification: -
+'This is used to emulate threads, since
+'VB6 doesn't support them natively. Otherwise,
+'the main screen will be blocked until the
+'interval per connection has ended.
+'******************************************
+    bWaitingForInterval = False
+    
+    ' Reset timer data
+    tmrIntPerConn.Interval = 0
+    tmrIntPerConn.Enabled = False
+    
+    Call Connect
+End Sub
+
+Private Sub txtPasswd_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyReturn Then
+        KeyCode = 0
+        imgConectarse_Click
+    End If
 End Sub
 
 Private Sub WebAuxiliar_BeforeNavigate2(ByVal pDisp As Object, URL As Variant, flags As Variant, TargetFrameName As Variant, PostData As Variant, Headers As Variant, Cancel As Boolean)
     
     If InStr(1, URL, "3dgames") <> 0 Then
-        Call ShellExecute(hwnd, "open", URL, vbNullString, vbNullString, SW_SHOWNORMAL)
+        Call ShellExecute(hWnd, "open", URL, vbNullString, vbNullString, SW_SHOWNORMAL)
         Cancel = True
     End If
     

@@ -284,7 +284,16 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub imgCancelar_Click()
+    CerrarVentana
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
     Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
 Private Sub imgGuardar_Click()
@@ -295,12 +304,12 @@ On Error GoTo ErrHandler
         CustomMessages.Message(i) = messageTxt(i)
     Next i
     
-    Unload Me
+    CerrarVentana
 Exit Sub
 
 ErrHandler:
     'Did detected an invalid message??
-    If Err.number = CustomMessages.InvalidMessageErrCode Then
+    If Err.Number = CustomMessages.InvalidMessageErrCode Then
         Call MsgBox("El Mensaje " & CStr(i + 1) & " es inválido. Modifiquelo por favor.")
     End If
 

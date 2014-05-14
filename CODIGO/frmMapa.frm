@@ -118,7 +118,7 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
         Case vbKeyDown, vbKeyUp 'Cambiamos el "nivel" del mapa, al estilo Zelda ;D
             ToggleImgMaps
         Case Else
-            Unload Me
+            CerrarVentana
     End Select
     
 End Sub
@@ -177,12 +177,17 @@ On Error GoTo error
     
     Exit Sub
 error:
-    MsgBox Err.Description, vbInformation, "Error: " & Err.number
-    Unload Me
+    MsgBox Err.Description, vbInformation, "Error: " & Err.Number
+    CerrarVentana
 End Sub
 
 Private Sub imgCerrar_Click()
+    CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
     Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
 Private Sub imgToogleMap_Click(Index As Integer)

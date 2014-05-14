@@ -47,7 +47,7 @@ Option Explicit
 ' How many timers we are going to use-
 '
 ' @see See MainTimer.CreateAll
-    Private Const CANTIDADTIMERS As Byte = 8
+    Private Const CANTIDADTIMERS As Byte = 9
 
 ''
 ' A Timer data structure.
@@ -77,6 +77,7 @@ Dim Timer(1 To CANTIDADTIMERS) As Timer
 ' @param SendRPU                Controls the use of the "L" to request a pos update.
 ' @param CastSpell              Controls the casting of spells.
 ' @param Arrows                 Controls the shooting of arrows.
+' @param Connections            Controls the interval per connection.
 Public Enum TimersIndex
     Attack = 1
     Work = 2
@@ -86,6 +87,7 @@ Public Enum TimersIndex
     CastSpell = 6
     Arrows = 7
     CastAttack = 8
+    Connections = 9
 End Enum
 
 
@@ -142,13 +144,31 @@ End Function
 Public Sub Start(ByVal TimerIndex As TimersIndex)
 '*************************************************
 'Author: Nacho (Integer)
-'Last modified:
+'Last modified: 18/04/2014 (D'Artagnan)
 'Desc: Starts running the Timer.
+'
+' * 18/04/2014 - Sets the StartTick value (D'Artagnan)
 '*************************************************
     If TimerIndex < 1 Or TimerIndex > CANTIDADTIMERS Then Exit Sub
     
     Timer(TimerIndex).Run = True 'We allow the Timer to run.
+    
+    Timer(TimerIndex).StartTick = GetTickCount()  ' First tick
 End Sub
+
+''
+' Returns True if the specified timer is enabled (running).
+' False otherwise.
+'
+' @param TimerIndex Timer´s Index
+Public Function IsEnabled(ByVal TimerIndex As TimersIndex) As Boolean
+'*************************************************
+'Author: D'Artagnan
+'Last modified: -
+'
+'*************************************************
+    IsEnabled = Timer(TimerIndex).Run
+End Function
 
 ''
 ' Resume the timer form where we had stoped.
@@ -223,6 +243,19 @@ Public Function Check(ByVal TimerIndex As TimersIndex, Optional Restart As Boole
             End If
         End If
     End If
+End Function
+
+''
+' Retrieves the time elapsed since the timer was enabled (in milliseconds).
+'
+' @param TimerIndex Timer´s Index
+Public Function GetElapsedTime(ByVal TimerIndex As TimersIndex) As Long
+'*************************************************
+'Author: D'Artagnan
+'Last modified: -
+'
+'*************************************************
+    GetElapsedTime = GetTickCount() - Timer(TimerIndex).StartTick
 End Function
 
 ''

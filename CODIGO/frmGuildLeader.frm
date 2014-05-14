@@ -17,6 +17,7 @@ Begin VB.Form frmGuildLeader
       Italic          =   0   'False
       Strikethrough   =   0   'False
    EndProperty
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
@@ -78,6 +79,7 @@ Begin VB.Form frmGuildLeader
       ForeColor       =   &H00FFFFFF&
       Height          =   690
       Left            =   195
+      MaxLength       =   100
       MultiLine       =   -1  'True
       TabIndex        =   4
       Top             =   3435
@@ -379,8 +381,16 @@ Private Sub imgActualizar_Click()
 End Sub
 
 Private Sub imgCerrar_Click()
+    CerrarVentana
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
     Unload Me
-    frmMain.SetFocus
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
 Private Sub imgDetallesClan_Click()
@@ -411,6 +421,9 @@ Private Sub imgEditarURL_Click()
 End Sub
 
 Private Sub imgElecciones_Click()
+    
+    If MsgBox("Al abrir las elecciones los miembros del clan podrán votar un nuevo lider." & vbCrLf & _
+        "Desea abrirlas de todas formas?", vbYesNo + vbInformation, "Abrir elecciones") = vbNo Then Exit Sub
     Call WriteGuildOpenElections
     Unload Me
 End Sub

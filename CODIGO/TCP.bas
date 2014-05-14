@@ -33,12 +33,14 @@ Attribute VB_Name = "Mod_TCP"
 
 
 Option Explicit
+
+Public Enum eOrigenSkills
+    ieAsignacion = 1
+    ieEstadisticas = 2
+End Enum
+
 Public Warping As Boolean
-Public LlegaronSkills As Boolean
-Public LlegaronAtrib As Boolean
-Public LlegoFama As Boolean
-
-
+Public OrigenSkills As eOrigenSkills
 
 Public Function PuedoQuitarFoco() As Boolean
 PuedoQuitarFoco = True
@@ -57,11 +59,35 @@ PuedoQuitarFoco = True
 End Function
 
 Sub Login()
+
+
     If EstadoLogin = E_MODO.Normal Then
         Call WriteLoginExistingChar
+        
+#If ACCOUNT <> 1 Then
     ElseIf EstadoLogin = E_MODO.CrearNuevoPj Then
         Call WriteLoginNewChar
+#Else
+    ElseIf EstadoLogin = E_MODO.CrearNuevoPj Then
+        Call WriteAccountCreateChar
+    ElseIf EstadoLogin = E_MODO.AccountCreate Then
+        Call WriteAccountCreate
+    ElseIf EstadoLogin = E_MODO.AccountLogin Then
+        Call WriteAccountLogin
+    ElseIf EstadoLogin = E_MODO.AccountLoginChar Then
+        Call WriteAccountLoginChar
+    ElseIf EstadoLogin = E_MODO.AccountDeleteChar Then
+        Call WriteAccountDeleteChar
+    ElseIf EstadoLogin = E_MODO.AccountRecover Then
+        Call WriteAccountRecover
+#End If
     End If
+    
+    Dim QuestSlot As Long
+    
+    For QuestSlot = 1 To MAX_USER_QUESTS
+        Call ClearQuestSlot(QuestSlot)
+    Next QuestSlot
     
     DoEvents
     

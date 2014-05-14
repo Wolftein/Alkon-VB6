@@ -1,0 +1,114 @@
+Attribute VB_Name = "modMenues"
+Option Explicit
+
+Public DisplayingMenu As Byte
+
+Public Sub LoadMenuInfo()
+On Error Resume Next
+
+    Dim FilePath As String
+    
+    FilePath = App.path & "\init\Menu.dat"
+    
+    If Not FileExist(FilePath, vbArchive) Then
+        Call MsgBox("ERROR: no se ha podido cargar los menues. Falta el archivo menu.dat, reinstale el juego", vbCritical + vbOKOnly)
+        Exit Sub
+    End If
+    
+    Dim NumMenues As Long
+    NumMenues = Val(GetVar(FilePath, "INIT", "NumMenues"))
+    
+    If NumMenues > 0 Then ReDim MenuInfo(1 To NumMenues)
+    
+    Dim Index As Long
+    Dim ActionIndex As Long
+    Dim iTemp As Integer
+    
+    For Index = 1 To NumMenues
+        
+        iTemp = Val(GetVar(FilePath, "MENU" & Index, "NumActions"))
+        
+        With MenuInfo(Index)
+            .NumActions = CByte(iTemp)
+        
+            If iTemp > 0 Then
+                ReDim .Actions(1 To iTemp)
+                
+                For ActionIndex = 1 To iTemp
+                    .Actions(ActionIndex).ActionIndex = Val(GetVar(FilePath, "MENU" & Index, "Action" & ActionIndex))
+                    .Actions(ActionIndex).NormalGrh = Val(GetVar(FilePath, "MENU" & Index, "NormalGrh" & ActionIndex))
+                    .Actions(ActionIndex).FocusGrh = Val(GetVar(FilePath, "MENU" & Index, "FocusGrh" & ActionIndex))
+                Next ActionIndex
+            End If
+        End With
+    Next Index
+    
+End Sub
+
+Public Sub PerformMenuAction(ByVal Action As Byte)
+
+    Debug.Print "Perform: " & Action
+    Select Case Action
+    
+        Case eMenuAction.ieCommerce
+            Call WriteCommerceStart
+            
+        Case eMenuAction.iePriestHeal
+            'si está muerto resucita, sino cura
+            If UserMinHP = 0 Then
+                Call WriteResucitate
+            Else
+                Call WriteHeal
+            End If
+            
+        Case eMenuAction.ieHogar
+            Call WriteHome
+            
+        Case eMenuAction.iePetStand
+            Call WritePetStand
+            
+        Case eMenuAction.iePetFollow
+            Call WritePetFollow
+            
+        Case eMenuAction.ieReleasePet
+            Call WriteReleasePet
+            
+        Case eMenuAction.ieTrain
+            Call WriteTrainList
+            
+        Case eMenuAction.ieSummonLastNpc
+            If LastNpcSummoned <> 0 Then Call WriteTrain(LastNpcSummoned)
+        
+        Case eMenuAction.ieRestToggle
+            Call WriteRest
+            
+        Case eMenuAction.ieBank
+            Call WriteBankStart
+            
+        Case eMenuAction.ieFactionEnlist
+            Call WriteEnlist
+            
+        Case eMenuAction.ieFactionReward
+            Call WriteReward
+            
+        Case eMenuAction.ieFactionWithdraw
+            Call WriteLeaveFaction
+            
+        Case eMenuAction.ieFactionInfo
+            Call WriteInformation
+            
+        Case eMenuAction.ieGamble
+            If iLastBet <> 0 Then Call WriteGamble(iLastBet)
+        
+        Case eMenuAction.ieShareNpc
+            Call WriteShareNpc
+            
+        Case eMenuAction.ieStopSharingNpc
+            Call WriteStopSharingNpc
+        
+        Case eMenuAction.ieBlacksmith, eMenuAction.ieMakeLingot, eMenuAction.ieMeltDown, _
+            eMenuAction.ieTameNpc, eMenuAction.ieMakeFireWood, eMenuAction.ieLightFire
+            
+            Call WriteMenuAction(Action, Inventario.SelectedItem)
+    End Select
+End Sub

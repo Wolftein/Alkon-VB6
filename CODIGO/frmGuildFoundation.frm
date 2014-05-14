@@ -31,6 +31,7 @@ Begin VB.Form frmGuildFoundation
       ForeColor       =   &H00FFFFFF&
       Height          =   285
       Left            =   360
+      MaxLength       =   30
       TabIndex        =   0
       Top             =   1815
       Width           =   3345
@@ -41,6 +42,7 @@ Begin VB.Form frmGuildFoundation
       ForeColor       =   &H00FFFFFF&
       Height          =   285
       Left            =   360
+      MaxLength       =   30
       TabIndex        =   1
       Top             =   2760
       Width           =   3345
@@ -117,16 +119,6 @@ Private Sub Form_Load()
     Me.Picture = LoadPicture(App.path & "\graficos\VentanaNombreClan.jpg")
         
     Call LoadButtons
-    
-    If Len(txtClanName.Text) <= 30 Then
-        If Not AsciiValidos(txtClanName) Then
-            MsgBox "Nombre invalido."
-            Exit Sub
-        End If
-    Else
-        MsgBox "Nombre demasiado extenso."
-        Exit Sub
-    End If
 
 End Sub
 
@@ -157,16 +149,41 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub imgCancelar_Click()
+    CerrarVentana
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
     Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
 Private Sub imgSiguiente_Click()
-    ClanName = txtClanName.Text
+
+    If Len(txtClanName.Text) <= 30 Then
+        If Not AsciiValidos(txtClanName.Text) Then
+            MsgBox "Nombre invalido."
+            Exit Sub
+        End If
+    Else
+        MsgBox "Nombre demasiado extenso."
+        Exit Sub
+    End If
+    
+    ClanName = complexNameToSimple(txtClanName.Text, True) 'string común
+    ClanName = Trim$(ClanName)
+    secClanName = txtClanName.Text 'string con caracteres especiales
     Site = txtWeb.Text
     Unload Me
     frmGuildDetails.Show , frmMain
+    
 End Sub
 
 Private Sub txtWeb_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
+
+

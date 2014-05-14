@@ -265,19 +265,23 @@ Private Sub imgAgregar_Click()
     If Len(txtToAdd) > 0 Then
         If Not IsNumeric(txtToAdd) Then
             Call WritePartyAcceptMember(Trim$(txtToAdd.Text))
-            Unload Me
+            CerrarVentana
             Call WriteRequestPartyForm
         End If
     End If
 End Sub
 
 Private Sub imgCerrar_Click()
-    Unload Me
+    CerrarVentana
+End Sub
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then CerrarVentana
 End Sub
 
 Private Sub imgDisolver_Click()
     Call WritePartyLeave
-    Unload Me
+    CerrarVentana
 End Sub
 
 Private Sub imgExpulsar_Click()
@@ -289,7 +293,7 @@ Private Sub imgExpulsar_Click()
     
     If fName <> "" Then
         Call WritePartyKick(fName)
-        Unload Me
+        CerrarVentana
         
         ' Para que no llame al form si disolvió la party
         If UCase$(fName) <> UCase$(UserName) Then Call WriteRequestPartyForm
@@ -304,7 +308,7 @@ Private Function GetName() As String
 '**************************************************************
     Dim sName As String
     
-    sName = Trim$(mid$(lstMembers.List(lstMembers.ListIndex), 1, InStr(lstMembers.List(lstMembers.ListIndex), " (")))
+    sName = Trim$(mid(lstMembers.List(lstMembers.ListIndex), 1, InStr(lstMembers.List(lstMembers.ListIndex), " (")))
     If Len(sName) > 0 Then GetName = sName
         
 End Function
@@ -318,14 +322,19 @@ Private Sub imgLiderGrupo_Click()
     
     If sName <> "" Then
         Call WritePartySetLeader(sName)
-        Unload Me
+        CerrarVentana
         Call WriteRequestPartyForm
     End If
 End Sub
 
 Private Sub imgSalirParty_Click()
     Call WritePartyLeave
+    CerrarVentana
+End Sub
+
+Private Sub CerrarVentana()
     Unload Me
+    If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
 Private Sub lstMembers_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
