@@ -934,7 +934,6 @@ On Error Resume Next
                         vbTab & " LastDllError: " & Err.LastDllError & vbTab & _
                         " - UserIndex: " & UserIndex & "(" & UserList(UserIndex).Name & ") - producido al manejar el paquete: " & CStr(packetID))
         Call CloseSocket(UserIndex)
-    
     Else
         'Flush buffer - send everything that has been written
         Call FlushBuffer(UserIndex)
@@ -2911,7 +2910,7 @@ Private Sub HandleWork(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
         
         Dim Skill As eSkill
-        Dim dwCurrentTicks As Integer
+        Dim dwCurrentTicks As Long
         
         Skill = .incomingData.ReadByte()
         
@@ -2961,16 +2960,14 @@ Private Sub HandleWork(ByVal UserIndex As Integer)
                 End If
                 
                 dwCurrentTicks = GetTickCount()
-                
+               
                 ' Check if the timer is initialized
                 If .Counters.TimerHide Then
                     ' Interval checking
-                    If Not checkInterval(.Counters.TimerHide, dwCurrentTicks, 1000) Then
-                        Call WriteConsoleMsg(UserIndex, "¡No tan rápido joder!", FontTypeNames.FONTTYPE_INFO)
+                    If Not checkInterval(.Counters.TimerHide, dwCurrentTicks, 1000) Then _
                         Exit Sub
-                    End If
                 End If
-                
+               
                 ' Update timer
                 .Counters.TimerHide = dwCurrentTicks
                 

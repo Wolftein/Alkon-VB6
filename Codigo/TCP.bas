@@ -576,6 +576,7 @@ Sub CloseSocketSL(ByVal UserIndex As Integer)
 If UserList(UserIndex).ConnID <> -1 And UserList(UserIndex).ConnIDValida Then
     Call WSApiCloseSocket(UserList(UserIndex).ConnID, UserIndex)
     UserList(UserIndex).ConnIDValida = False
+    Debug.Print "Closed without cleaning!"
 End If
 End Sub
 
@@ -601,6 +602,7 @@ Public Function EnviarDatosASlot(ByVal UserIndex As Integer, ByRef Datos As Stri
     If ret <> 0 And ret <> WSAEWOULDBLOCK Then
         ' Close the socket avoiding any critical error
         Call CloseSocketSL(UserIndex)
+        Debug.Print "Cerrado en EnviarDatosASlot()"
         Call Cerrar_Usuario(UserIndex)
     End If
 Exit Function

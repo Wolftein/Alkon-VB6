@@ -243,7 +243,7 @@ On Error GoTo ErrHandler
 Dim nfile As Integer
 nfile = FreeFile ' obtenemos un canal
 Open App.Path & "\logs\wsapi.log" For Append Shared As #nfile
-Print #nfile, Date & " " & time & " " & str
+Print #nfile, Date & " " & Time & " " & str
 Close #nfile
 
 Exit Sub
