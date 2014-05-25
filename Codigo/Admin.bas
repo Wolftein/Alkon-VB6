@@ -78,6 +78,7 @@ Public IntervaloFlechasCazadores As Long
 Public IntervaloPuedeSerAtacado As Long
 Public IntervaloAtacable As Long
 Public IntervaloOwnedNpc As Long
+Public IntervaloOcultar As Long
 
 'BALANCE
 

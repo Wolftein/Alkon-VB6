@@ -3,13 +3,13 @@ Begin VB.Form FrmInterv
    BackColor       =   &H00FFC0C0&
    BorderStyle     =   1  'Fixed Single
    Caption         =   "Intervalos"
-   ClientHeight    =   4920
+   ClientHeight    =   5445
    ClientLeft      =   45
    ClientTop       =   330
    ClientWidth     =   7650
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
-   ScaleHeight     =   4920
+   ScaleHeight     =   5445
    ScaleWidth      =   7650
    StartUpPosition =   2  'CenterScreen
    Begin VB.CommandButton Command2 
@@ -28,7 +28,7 @@ Begin VB.Form FrmInterv
       Left            =   4680
       Style           =   1  'Graphical
       TabIndex        =   36
-      Top             =   4320
+      Top             =   4920
       Width           =   2895
    End
    Begin VB.CommandButton Command1 
@@ -47,7 +47,7 @@ Begin VB.Form FrmInterv
       Left            =   2880
       Style           =   1  'Graphical
       TabIndex        =   0
-      Top             =   4320
+      Top             =   4920
       Width           =   1695
    End
    Begin VB.Frame Frame11 
@@ -65,7 +65,7 @@ Begin VB.Form FrmInterv
       Height          =   2055
       Left            =   2880
       TabIndex        =   49
-      Top             =   2160
+      Top             =   2760
       Width           =   1695
       Begin VB.Frame Frame4 
          BackColor       =   &H00FFC0C0&
@@ -175,7 +175,7 @@ Begin VB.Form FrmInterv
       Height          =   2055
       Left            =   4680
       TabIndex        =   39
-      Top             =   2160
+      Top             =   2760
       Width           =   2865
       Begin VB.Frame Frame7 
          BackColor       =   &H00FFC0C0&
@@ -356,7 +356,7 @@ Begin VB.Form FrmInterv
          Italic          =   0   'False
          Strikethrough   =   0   'False
       EndProperty
-      Height          =   2055
+      Height          =   2655
       Left            =   120
       TabIndex        =   3
       Top             =   0
@@ -373,11 +373,29 @@ Begin VB.Form FrmInterv
             Italic          =   0   'False
             Strikethrough   =   0   'False
          EndProperty
-         Height          =   1710
+         Height          =   2310
          Left            =   90
          TabIndex        =   24
          Top             =   210
          Width           =   1410
+         Begin VB.TextBox txtIntervaloOcultar 
+            BackColor       =   &H00C0FFFF&
+            BeginProperty Font 
+               Name            =   "MS Sans Serif"
+               Size            =   8.25
+               Charset         =   0
+               Weight          =   700
+               Underline       =   0   'False
+               Italic          =   0   'False
+               Strikethrough   =   0   'False
+            EndProperty
+            Height          =   300
+            Left            =   240
+            TabIndex        =   55
+            Text            =   "0"
+            Top             =   1900
+            Width           =   930
+         End
          Begin VB.TextBox txtIntervaloParaConexion 
             BackColor       =   &H00C0FFFF&
             BeginProperty Font 
@@ -413,6 +431,25 @@ Begin VB.Form FrmInterv
             Text            =   "0"
             Top             =   1200
             Width           =   930
+         End
+         Begin VB.Label Label21 
+            AutoSize        =   -1  'True
+            BackStyle       =   0  'Transparent
+            Caption         =   "Ocultar"
+            BeginProperty Font 
+               Name            =   "MS Sans Serif"
+               Size            =   8.25
+               Charset         =   0
+               Weight          =   700
+               Underline       =   0   'False
+               Italic          =   0   'False
+               Strikethrough   =   0   'False
+            EndProperty
+            Height          =   195
+            Left            =   240
+            TabIndex        =   56
+            Top             =   1680
+            Width           =   630
          End
          Begin VB.Label Label14 
             AutoSize        =   -1  'True
@@ -465,7 +502,7 @@ Begin VB.Form FrmInterv
             Italic          =   0   'False
             Strikethrough   =   0   'False
          EndProperty
-         Height          =   1710
+         Height          =   2310
          Left            =   1545
          TabIndex        =   19
          Top             =   210
@@ -557,7 +594,7 @@ Begin VB.Form FrmInterv
             Italic          =   0   'False
             Strikethrough   =   0   'False
          EndProperty
-         Height          =   1710
+         Height          =   2310
          Left            =   5925
          TabIndex        =   14
          Top             =   210
@@ -649,7 +686,7 @@ Begin VB.Form FrmInterv
             Italic          =   0   'False
             Strikethrough   =   0   'False
          EndProperty
-         Height          =   1710
+         Height          =   2310
          Left            =   4470
          TabIndex        =   9
          Top             =   210
@@ -741,7 +778,7 @@ Begin VB.Form FrmInterv
             Italic          =   0   'False
             Strikethrough   =   0   'False
          EndProperty
-         Height          =   1710
+         Height          =   2310
          Left            =   3015
          TabIndex        =   4
          Top             =   210
@@ -837,7 +874,7 @@ Begin VB.Form FrmInterv
       Height          =   2055
       Left            =   120
       TabIndex        =   2
-      Top             =   2160
+      Top             =   2760
       Width           =   2655
       Begin VB.Frame Frame10 
          BackColor       =   &H00FFC0C0&
@@ -889,7 +926,7 @@ Begin VB.Form FrmInterv
             Left            =   1170
             TabIndex        =   34
             Text            =   "0"
-            Top             =   495
+            Top             =   510
             Width           =   900
          End
          Begin VB.TextBox txtIntervaloParalizado 
@@ -1023,7 +1060,7 @@ Begin VB.Form FrmInterv
       Left            =   120
       Style           =   1  'Graphical
       TabIndex        =   1
-      Top             =   4320
+      Top             =   4920
       Width           =   1695
    End
 End
@@ -1078,6 +1115,7 @@ IntervaloFrio = Val(txtIntervaloFrio.Text)
 IntervaloWavFx = Val(txtIntervaloWAVFX.Text)
 IntervaloInvocacion = Val(txtInvocacion.Text)
 IntervaloParaConexion = Val(txtIntervaloParaConexion.Text)
+IntervaloOcultar = Val(txtIntervaloOcultar.Text)
 
 '///////////////// TIMERS \\\\\\\\\\\\\\\\\\\
 
@@ -1116,6 +1154,7 @@ Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloFrio", str(Interva
 Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloWAVFX", str(IntervaloWavFx))
 Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloInvocacion", str(IntervaloInvocacion))
 Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloParaConexion", str(IntervaloParaConexion))
+Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloOcultar", str(IntervaloOcultar))
 
 '&&&&&&&&&&&&&&&&&&&&& TIMERS &&&&&&&&&&&&&&&&&&&&&&&
 

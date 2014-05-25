@@ -2964,7 +2964,7 @@ Private Sub HandleWork(ByVal UserIndex As Integer)
                 ' Check if the timer is initialized
                 If .Counters.TimerHide Then
                     ' Interval checking
-                    If Not checkInterval(.Counters.TimerHide, dwCurrentTicks, 1000) Then _
+                    If Not checkInterval(.Counters.TimerHide, dwCurrentTicks, IntervaloOcultar) Then _
                         Exit Sub
                 End If
                

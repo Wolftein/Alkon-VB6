@@ -1849,6 +1849,9 @@ Sub LoadSini()
     IntervaloParaConexion = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloParaConexion"))
     FrmInterv.txtIntervaloParaConexion.Text = IntervaloParaConexion
     
+    IntervaloOcultar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloOcultar"))
+    FrmInterv.txtIntervaloOcultar.Text = IntervaloOcultar
+    
     '&&&&&&&&&&&&&&&&&&&&& TIMERS &&&&&&&&&&&&&&&&&&&&&&&
     
     IntervaloPuedeSerAtacado = 5000 ' Cargar desde balance.dat
