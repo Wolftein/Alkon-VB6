@@ -226,7 +226,7 @@ On Error Resume Next
     If Not ConnectDB Then End
     
     ' Updates
-    frmCargando.Label1(2).Caption = "Aplicando actualizaciones a db..."
+    'frmCargando.Label1(2).Caption = "Aplicando actualizaciones a db..."
     CheckDbUpdates
     
     DoEvents

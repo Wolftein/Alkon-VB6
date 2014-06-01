@@ -30,7 +30,7 @@ Public Sub CheckDbUpdates()
     Dim UpdateCode As Integer
     UpdateCode = NextUpdateCode
     
-    ' Aply DB updates
+    ' Apply DB updates
     Dim LastUpdateCode As Integer
     LastUpdateCode = ApplyUpdate(UpdateCode)
     
@@ -99,19 +99,21 @@ On Error GoTo ErrHandler
             ApplyUpdate = ApplyUpdate(NumUpdate + 1)
             
         Case 1
-                
+            
+            ' This is created in CreateInitialTables()
+            ' ****************************************
             ' TABLE: USER_QUEST_INVENTORY
-            Sql = _
-                "CREATE TABLE USER_QUEST_INVENTORY (" & _
-                    "ID_USER INT(10), " & _
-                    "SLOT TINYINT, " & _
-                    "OBJ_INDEX MEDIUMINT, " & _
-                    "AMOUNT MEDIUMINT, " & _
-                    "PRIMARY KEY (ID_USER, SLOT)" & _
-                ")" & _
-                "ENGINE=InnoDB "
-                
-            Call ExecuteSql(Sql)
+            'Sql = _
+            '    "CREATE TABLE USER_QUEST_INVENTORY (" & _
+            '        "ID_USER INT(10), " & _
+            '        "SLOT TINYINT, " & _
+            '        "OBJ_INDEX MEDIUMINT, " & _
+            '        "AMOUNT MEDIUMINT, " & _
+            '        "PRIMARY KEY (ID_USER, SLOT)" & _
+            '    ")" & _
+            '    "ENGINE=InnoDB "
+            '
+            'Call ExecuteSql(Sql)
             
             ' TABLE: USER_QUEST_RECORD
             Sql = _
