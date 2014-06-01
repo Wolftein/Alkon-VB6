@@ -408,7 +408,7 @@ Private Sub CheckLicenseAgreement()
     Dim i As Long
     
     For i = 0 To Me.Controls.Count - 1
-        If Me.Controls(i).name = "imgCodigoFuente" Then
+        If Me.Controls(i).Name = "imgCodigoFuente" Then
             Exit For
         End If
     Next i
@@ -536,7 +536,7 @@ End Sub
 
 Private Sub Connect()
     If bWaitingForInterval Then
-        Call MsgBox("Intentando conectar. Por favor espere.", vbInformation, "Argentum Online")
+        Call MsgBox("Intentando conectar. Por favor espere.", vbInformation)
         Exit Sub
     End If
         
@@ -556,13 +556,13 @@ Private Sub Connect()
         End If
     End With
     
+    Call CheckServers
+    
     #If ACCOUNT = 1 Then
         Call modAccount.Set_Acc_Data_To_Login
      
         Call modAccount.Prepare_And_Connect(E_MODO.AccountLogin)
     #Else
-        Call CheckServers
-        
     #If UsarWrench = 1 Then
         If frmMain.Socket1.Connected Then
             frmMain.Socket1.Disconnect

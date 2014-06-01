@@ -235,7 +235,7 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
-Private elejido As Integer
+Private Selected As Integer
 
 Private Sub cmdCreate_Click()
 
@@ -255,14 +255,14 @@ End Sub
 
 Private Sub cmdLog_Click()
 
-Call modAccount.Set_Acc_Data_To_Login_Char(elejido)
+Call modAccount.Set_Acc_Data_To_Login_Char(Selected)
  
 Call modAccount.Prepare_And_Connect(E_MODO.AccountLoginChar)
 
 End Sub
 
 Private Sub picPj_Click(Index As Integer)
-    elejido = Index
+    Selected = Index
 End Sub
 
 Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)

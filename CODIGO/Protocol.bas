@@ -53,7 +53,7 @@ Public TrabajoMsg As Byte
 
 Public Enum eMessageType
     None = -1
-    info = 0
+    Info = 0
     Admin = 1
     guild = 2
     Party = 3
@@ -963,7 +963,7 @@ With incomingData
     
     Select Case .ReadByte
         Case eMessages.DontSeeAnything
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_NO_VES_NADA_INTERESANTE, 65, 190, 156, False, False, True, eMessageType.info)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_NO_VES_NADA_INTERESANTE, 65, 190, 156, False, False, True, eMessageType.Info)
         
         Case eMessages.NPCSwing
             Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_CRIATURA_FALLA_GOLPE, 255, 0, 0, True, False, True, eMessageType.combate)
@@ -993,10 +993,10 @@ With incomingData
             Call frmMain.ControlSM(eSMType.sResucitation, True)
         
         Case eMessages.NobilityLost
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PIERDE_NOBLEZA, 255, 0, 0, False, False, True, eMessageType.info)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PIERDE_NOBLEZA, 255, 0, 0, False, False, True, eMessageType.Info)
         
         Case eMessages.CantUseWhileMeditating
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_USAR_MEDITANDO, 255, 0, 0, False, False, True, eMessageType.info)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_USAR_MEDITANDO, 255, 0, 0, False, False, True, eMessageType.Info)
         
         Case eMessages.NPCHitUser
             Select Case incomingData.ReadByte()
@@ -1371,7 +1371,7 @@ Private Sub HandleCommerceInit()
                 Call InvComNpc.SetItem(i, .ObjIndex, _
                     .Amount, 0, .GrhIndex, _
                     .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
-                    .Valor, .name, 0)
+                    .Valor, .Name, 0)
             End With
         End If
     Next i
@@ -1417,7 +1417,7 @@ Private Sub HandleBankInit()
             Call InvBanco(0).SetItem(i, .ObjIndex, _
                 .Amount, .Equipped, .GrhIndex, _
                 .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
-                .Valor, .name, 0)
+                .Valor, .Name, 0)
         End With
     Next i
     
@@ -3164,7 +3164,7 @@ Private Sub HandleChangeInventorySlot()
     Dim Slot As Byte
     Dim ObjIndex As Integer
     Dim oldObjIndex As Integer
-    Dim name As String
+    Dim Name As String
     Dim OldName As String
     Dim Amount As Integer
     Dim Equipped As Boolean
@@ -3205,7 +3205,7 @@ Private Sub HandleChangeInventorySlot()
             sMain = "OBJ" & CStr(ObjIndex)
             
             With clsObjs
-                name = .GetValue(sMain, "Name")
+                Name = .GetValue(sMain, "Name")
                 GrhIndex = CInt(Val(.GetValue(sMain, "GrhIndex")))
                 OBJType = CInt(Val(.GetValue(sMain, "OBJType")))
                 MaxHit = CInt(Val(.GetValue(sMain, "MaxHit")))
@@ -3264,7 +3264,7 @@ Private Sub HandleChangeInventorySlot()
         oldObjIndex = Inventario.ObjIndex(Slot)
         
         Call Inventario.SetItem(Slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
-            MaxHit, MinHit, MaxDef, MinDef, value, name, 0)
+            MaxHit, MinHit, MaxDef, MinDef, value, Name, 0)
     
         If Not (InvBanco(1) Is Nothing) Then
             Set tempInventory = InvBanco(1)
@@ -3274,7 +3274,7 @@ Private Sub HandleChangeInventorySlot()
         
         If Not (tempInventory Is Nothing) Then
             Call tempInventory.SetItem(Slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
-                MaxHit, MinHit, MaxDef, MinDef, value, name, 0)
+                MaxHit, MinHit, MaxDef, MinDef, value, Name, 0)
         End If
         
         ' Update old obj
@@ -3282,7 +3282,7 @@ Private Sub HandleChangeInventorySlot()
         
         If ObjIndex <> oldObjIndex Then
             ' Update new object
-            If ObjIndex <> 0 Then Call UpdateStagesObjProgress(ObjIndex, name, True)
+            If ObjIndex <> 0 Then Call UpdateStagesObjProgress(ObjIndex, Name, True)
         End If
     End If
 End Sub
@@ -3388,7 +3388,7 @@ Private Sub HandleChangeBankSlot()
         
         With UserBancoInventory(Slot)
             .ObjIndex = ObjIndex
-            .name = clsObjs.GetValue(sMain, "Name")
+            .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
             .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
             .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
@@ -3401,7 +3401,7 @@ Private Sub HandleChangeBankSlot()
             If Comerciando Then
                 Call InvBanco(0).SetItem(Slot, .ObjIndex, .Amount, _
                     .Equipped, .GrhIndex, .OBJType, .MaxHit, _
-                    .MinHit, .MaxDef, .MinDef, .Valor, .name, 0)
+                    .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0)
             End If
         End With
     End If
@@ -3437,11 +3437,11 @@ On Error GoTo ErrHandler
     
     With UserQuestInventory(Slot)
         
-        OldName = .name
+        OldName = .Name
         oldObjIndex = .ObjIndex
         
         .ObjIndex = Buffer.ReadInteger()
-        .name = Buffer.ReadASCIIString()
+        .Name = Buffer.ReadASCIIString()
         .Amount = Buffer.ReadInteger()
         .GrhIndex = Buffer.ReadInteger()
         .OBJType = Buffer.ReadByte()
@@ -3451,12 +3451,12 @@ On Error GoTo ErrHandler
         
         If .ObjIndex <> oldObjIndex Then
             ' Update new object
-            If .ObjIndex <> 0 Then Call UpdateStagesObjProgress(.ObjIndex, .name, False)
+            If .ObjIndex <> 0 Then Call UpdateStagesObjProgress(.ObjIndex, .Name, False)
         End If
     
         ' Update inventory
         If MirandoPanelQuest Then
-            Call InvQuest.SetItem(Slot, .ObjIndex, .Amount, 0, .GrhIndex, .OBJType, 0, 0, 0, 0, 0, .name, 0)
+            Call InvQuest.SetItem(Slot, .ObjIndex, .Amount, 0, .GrhIndex, .OBJType, 0, 0, 0, 0, 0, .Name, 0)
         End If
     
     End With
@@ -3595,7 +3595,7 @@ On Error GoTo ErrHandler
     
     For i = 1 To Count
         With ArmasHerrero(i)
-            .name = Buffer.ReadASCIIString()    'Get the object's name
+            .Name = Buffer.ReadASCIIString()    'Get the object's name
             .GrhIndex = Buffer.ReadInteger()
             .LinH = Buffer.ReadInteger()        'The iron needed
             .LinP = Buffer.ReadInteger()        'The silver needed
@@ -3629,10 +3629,10 @@ On Error GoTo ErrHandler
                 
                         ReDim Preserve HerreroMejorar(j) As tItemsConstruibles
                         
-                        HerreroMejorar(j).name = .name
+                        HerreroMejorar(j).Name = .Name
                         HerreroMejorar(j).GrhIndex = .GrhIndex
                         HerreroMejorar(j).ObjIndex = .ObjIndex
-                        HerreroMejorar(j).UpgradeName = ArmasHerrero(k).name
+                        HerreroMejorar(j).UpgradeName = ArmasHerrero(k).Name
                         HerreroMejorar(j).UpgradeGrhIndex = ArmasHerrero(k).GrhIndex
                         HerreroMejorar(j).LinH = ArmasHerrero(k).LinH - .LinH * 0.85
                         HerreroMejorar(j).LinP = ArmasHerrero(k).LinP - .LinP * 0.85
@@ -3693,7 +3693,7 @@ On Error GoTo ErrHandler
     
     For i = 1 To Count
         With ArmadurasHerrero(i)
-            .name = Buffer.ReadASCIIString()    'Get the object's name
+            .Name = Buffer.ReadASCIIString()    'Get the object's name
             .GrhIndex = Buffer.ReadInteger()
             .LinH = Buffer.ReadInteger()        'The iron needed
             .LinP = Buffer.ReadInteger()        'The silver needed
@@ -3714,10 +3714,10 @@ On Error GoTo ErrHandler
                 
                         ReDim Preserve HerreroMejorar(j) As tItemsConstruibles
                         
-                        HerreroMejorar(j).name = .name
+                        HerreroMejorar(j).Name = .Name
                         HerreroMejorar(j).GrhIndex = .GrhIndex
                         HerreroMejorar(j).ObjIndex = .ObjIndex
-                        HerreroMejorar(j).UpgradeName = ArmadurasHerrero(k).name
+                        HerreroMejorar(j).UpgradeName = ArmadurasHerrero(k).Name
                         HerreroMejorar(j).UpgradeGrhIndex = ArmadurasHerrero(k).GrhIndex
                         HerreroMejorar(j).LinH = ArmadurasHerrero(k).LinH - .LinH * 0.85
                         HerreroMejorar(j).LinP = ArmadurasHerrero(k).LinP - .LinP * 0.85
@@ -3779,7 +3779,7 @@ On Error GoTo ErrHandler
     
     For i = 1 To Count
         With ObjCarpintero(i)
-            .name = Buffer.ReadASCIIString()        'Get the object's name
+            .Name = Buffer.ReadASCIIString()        'Get the object's name
             .GrhIndex = Buffer.ReadInteger()
             .Madera = Buffer.ReadInteger()          'The wood needed
             .MaderaElfica = Buffer.ReadInteger()    'The elfic wood needed
@@ -3812,10 +3812,10 @@ On Error GoTo ErrHandler
                 
                         ReDim Preserve CarpinteroMejorar(j) As tItemsConstruibles
                         
-                        CarpinteroMejorar(j).name = .name
+                        CarpinteroMejorar(j).Name = .Name
                         CarpinteroMejorar(j).GrhIndex = .GrhIndex
                         CarpinteroMejorar(j).ObjIndex = .ObjIndex
-                        CarpinteroMejorar(j).UpgradeName = ObjCarpintero(k).name
+                        CarpinteroMejorar(j).UpgradeName = ObjCarpintero(k).Name
                         CarpinteroMejorar(j).UpgradeGrhIndex = ObjCarpintero(k).GrhIndex
                         CarpinteroMejorar(j).Madera = ObjCarpintero(k).Madera - .Madera * 0.85
                         CarpinteroMejorar(j).MaderaElfica = ObjCarpintero(k).MaderaElfica - .MaderaElfica * 0.85
@@ -4016,7 +4016,7 @@ Private Sub HandleChangeNPCInventorySlot()
         
         With NPCInventory(Slot)
             .ObjIndex = ObjIndex
-            .name = clsObjs.GetValue(sMain, "Name")
+            .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
             .Valor = Price
             .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
@@ -4032,7 +4032,7 @@ Private Sub HandleChangeNPCInventorySlot()
                     Call InvComNpc.SetItem(Slot, .ObjIndex, _
                         .Amount, 0, .GrhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
-                        .Valor, .name, 0)
+                        .Valor, .Name, 0)
                 ' Compraron o vendieron cierta cantidad (no su totalidad)
                 ElseIf .Amount <> InvComNpc.Amount(Slot) Then
                     Call InvComNpc.ChangeSlotItemAmount(Slot, .Amount)
@@ -5009,7 +5009,7 @@ Private Sub HandleTradeOK()
                     Call InvComNpc.SetItem(i, .ObjIndex, _
                         .Amount, 0, .GrhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
-                        .Valor, .name, 0)
+                        .Valor, .Name, 0)
                 End With
             ' Compraron o vendieron cierta cantidad (no su totalidad)
             ElseIf NPCInventory(i).Amount <> InvComNpc.Amount(i) Then
@@ -5254,7 +5254,7 @@ On Error GoTo ErrHandler
     
     With FontTypes(FontTypeNames.FONTTYPE_GUILDMSG)
         For DenounceIndex = 0 To UBound(DenounceList())
-            Call AddtoRichTextBox(frmMain.RecTxt(0), DenounceList(DenounceIndex), .red, .green, .blue, .bold, .italic, True, eMessageType.info)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), DenounceList(DenounceIndex), .red, .green, .blue, .bold, .italic, True, eMessageType.Info)
         Next DenounceIndex
     End With
     
@@ -5441,7 +5441,7 @@ Private Sub HandlePong()
 '***************************************************
     Call incomingData.ReadByte
     
-    Call AddtoRichTextBox(frmMain.RecTxt(0), "El ping es " & (GetTickCount - pingTime) & " ms.", 255, 0, 0, True, False, True, eMessageType.info)
+    Call AddtoRichTextBox(frmMain.RecTxt(0), "El ping es " & (GetTickCount - pingTime) & " ms.", 255, 0, 0, True, False, True, eMessageType.Info)
     
     pingTime = 0
 End Sub
@@ -5696,7 +5696,7 @@ Public Sub HandleChangeQuestSlotInfo()
     
     With QuestList(QuestSlot)
         .Index = QuestIndex
-        .name = clsQuests.GetValue(sMain, "Nombre")
+        .Name = clsQuests.GetValue(sMain, "Nombre")
         .Desc = clsQuests.GetValue(sMain, "Desc")
         .Time.Amount = CLng(Val(clsQuests.GetValue(sMain, "Time")))
         
@@ -5719,7 +5719,7 @@ Public Sub HandleChangeQuestSlotInfo()
                 With .Stages(lCounter)
                     
                     .Desc = clsQuests.GetValue(sStageMain, "Desc")
-                    .name = clsQuests.GetValue(sStageMain, "Name")
+                    .Name = clsQuests.GetValue(sStageMain, "Name")
                     
                     ' Npcs
                     .RequiredNpcs = CByte(Val(clsQuests.GetValue(sStageMain, "RequiredNpcs")))
@@ -5730,7 +5730,7 @@ Public Sub HandleChangeQuestSlotInfo()
                                 sTemp = clsQuests.GetValue(sStageMain, "RequiredNPC" & lTemp)
                                 
                                 .Index = CInt(Val(ReadField(1, sTemp, 45)))
-                                .name = clsNpcs.GetValue("NPC" & .Index, "Name")
+                                .Name = clsNpcs.GetValue("NPC" & .Index, "Name")
                                 .Stat.Amount = CInt(Val(ReadField(2, sTemp, 45)))
                             End With
                         Next lTemp
@@ -5745,7 +5745,7 @@ Public Sub HandleChangeQuestSlotInfo()
                                 sTemp = clsQuests.GetValue(sStageMain, "RequiredObj" & lTemp)
                                 
                                 .Index = CInt(Val(ReadField(1, sTemp, 45)))
-                                .name = clsObjs.GetValue("OBJ" & .Index, "Name")
+                                .Name = clsObjs.GetValue("OBJ" & .Index, "Name")
                                 .Stat.Amount = CInt(Val(ReadField(2, sTemp, 45)))
                             End With
                         Next lTemp
@@ -5900,7 +5900,7 @@ Public Sub HandleOpenQuestPanel()
     For Slot = 1 To MAX_QUESTINVENTORY_SLOTS
         With UserQuestInventory(Slot)
             If .ObjIndex <> 0 Then
-                Call InvQuest.SetItem(Slot, .ObjIndex, .Amount, 0, .GrhIndex, .OBJType, 0, 0, 0, 0, 0, .name, 0)
+                Call InvQuest.SetItem(Slot, .ObjIndex, .Amount, 0, .GrhIndex, .OBJType, 0, 0, 0, 0, 0, .Name, 0)
             End If
         End With
     Next Slot
@@ -6551,7 +6551,7 @@ End Sub
 ' @param    codex   Array of all rules of the guild.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCreateNewGuild(ByVal Desc As String, ByVal name As String, ByVal Site As String, ByRef Codex() As String, ByVal secName As String)
+Public Sub WriteCreateNewGuild(ByVal Desc As String, ByVal Name As String, ByVal Site As String, ByRef Codex() As String, ByVal secName As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6564,8 +6564,8 @@ Public Sub WriteCreateNewGuild(ByVal Desc As String, ByVal name As String, ByVal
         Call .WriteByte(ClientPacketID.CreateNewGuild)
         
         Call .WriteASCIIString(Desc)
-        If name <> secName Then name = name & vbNullChar & secName
-        Call .WriteASCIIString(name)
+        If Name <> secName Then Name = Name & vbNullChar & secName
+        Call .WriteASCIIString(Name)
         Call .WriteASCIIString(Site)
         
         For i = LBound(Codex()) To UBound(Codex())
@@ -11841,7 +11841,9 @@ Public Sub WriteAccountLogin()
  
 '
 ' @ Conecta la cuenta
- 
+    
+    Debug.Print "WriteAccountLogin"
+    
     With outgoingData
    
          Call .WriteByte(ClientPacketID.AccountLogin)
@@ -11985,21 +11987,23 @@ Call incomingData.CopyBuffer(Buffer)
 End Sub
  
 Private Sub HandleAccountShow()
- 
+
 '
 ' @ Muestra la cuenta.
- 
-Call incomingData.ReadByte
- 
-frmAccount.Show
- 
-If (frmAccountCreate.Visible = True) Then frmAccountCreate.Visible = False
 
-    If frmMain.Socket1.Connected Then
-        frmMain.Socket1.Disconnect
-        frmMain.Socket1.Cleanup
-        DoEvents
-    End If
+Call incomingData.ReadByte
+
+If frmAccountCreate.Visible Then
+    Unload frmAccountCreate
+End If
+
+frmAccount.Show
+
+If frmMain.Socket1.Connected Then
+    frmMain.Socket1.Disconnect
+    frmMain.Socket1.Cleanup
+    DoEvents
+End If
 
 End Sub
  
@@ -12008,7 +12012,7 @@ Private Sub HandleAccountQuestion()
 '
 ' @ Recibe la pregunta y muestra el formulario.
  
-Dim Buffer  As New clsByteQueue
+Dim Buffer As New clsByteQueue
  
 'Copia el buffer.
 Call Buffer.CopyBuffer(incomingData)

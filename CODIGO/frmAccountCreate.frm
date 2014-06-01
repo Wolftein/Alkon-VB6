@@ -116,6 +116,7 @@ Private Sub cmd_Crear_Click()
 
 Call modAccount.Set_Acc_Data_To_Create
 
-Call modAccount.Prepare_And_Connect(E_MODO.AccountCreate)
+' Already connected.
+Call Login
 
 End Sub
