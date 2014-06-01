@@ -2334,7 +2334,7 @@ Public Function SaveAccountInfoDB(ByRef AccountID As Long, ByRef sName As String
 'Saves account info in DB.
 '***************************************************
 On Error GoTo ErrHandler
-
+    
     Dim Sql As String
     Sql = _
         "INSERT INTO ACCOUNT_INFO VALUES ('" & _

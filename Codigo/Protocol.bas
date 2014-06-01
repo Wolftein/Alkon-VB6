@@ -21177,7 +21177,7 @@ On Error GoTo ErrHandler
         
         AccountName = buffer.ReadASCIIString()
         Password = buffer.ReadASCIIString()
-         
+        
         If Not modAccount.connect(UserIndex, AccountName, Password) Then Exit Sub
         
         Call .incomingData.CopyBuffer(buffer)
@@ -21232,7 +21232,9 @@ On Error GoTo ErrHandler
         SecretQuestion = buffer.ReadASCIIString()
         Answer = buffer.ReadASCIIString()
         
-        If Not modAccount.CreateAccount(UserIndex, AccountName, Password, SecretQuestion, Answer, Email) Then Exit Sub
+        If Not modAccount.CreateAccount(UserIndex, AccountName, Password, SecretQuestion, Answer, Email) Then
+            Exit Sub
+        End If
          
         Call .incomingData.CopyBuffer(buffer)
     End With
