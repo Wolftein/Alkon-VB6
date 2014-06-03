@@ -1401,7 +1401,7 @@ Private Sub HandleBankInit()
     
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(DirectDraw, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS)
-    Call InvBanco(1).Initialize(DirectDraw, frmBancoObj.PicInv, Inventario.MaxObjs)
+    Call InvBanco(1).Initialize(DirectDraw, frmBancoObj.picInv, Inventario.MaxObjs)
     
     For i = 1 To Inventario.MaxObjs
         With Inventario
@@ -11991,17 +11991,21 @@ Private Sub HandleAccountShow()
 
 Call incomingData.ReadByte
 
+' Logging account
 If frmAccountCreate.Visible Then
     Unload frmAccountCreate
+' Just finished with character creation
+ElseIf frmCrearPersonaje.Visible Then
+    Unload frmCrearPersonaje
 End If
-
-frmAccount.Show
 
 If frmMain.Socket1.Connected Then
     frmMain.Socket1.Disconnect
     frmMain.Socket1.Cleanup
     DoEvents
 End If
+
+frmAccount.Show vbModal
 
 End Sub
  
@@ -12039,7 +12043,7 @@ Public Sub WriteGuildDesafio(ByVal Guild_desafio As String)
     End With
 End Sub
 
-Public Sub WriteChatesafio(ByVal Texto As String)
+Public Sub WriteChatDesafio(ByVal Texto As String)
     With outgoingData
         Call .WriteByte(ClientPacketID.Chat_desafio)
         Call .WriteASCIIString(Texto)
