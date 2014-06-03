@@ -215,29 +215,21 @@ ValidateSkills = True
     
 End Function
 
-Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, ByVal UserRaza As eRaza, ByVal UserSexo As eGenero, ByVal UserClase As eClass, _
-                    ByRef UserEmail As String, ByVal Hogar As eCiudad, ByVal Head As Integer)
+Public Function ValidCharacterData(ByVal UserIndex As Integer, ByRef Name As String, ByVal UserRaza As eRaza, _
+                                   ByVal UserSexo As eGenero, ByVal Head As Integer) As Boolean
 '*************************************************
-'Author: Unknown
-'Last modified: 3/12/2009
-'Conecta un nuevo Usuario
-'23/01/2007 Pablo (ToxicWaste) - Agregué ResetFaccion al crear usuario
-'24/01/2007 Pablo (ToxicWaste) - Agregué el nuevo mana inicial de los magos.
-'12/02/2007 Pablo (ToxicWaste) - Puse + 1 de const al Elfo normal.
-'20/04/2007 Pablo (ToxicWaste) - Puse -1 de fuerza al Elfo.
-'09/01/2008 Pablo (ToxicWaste) - Ahora los modificadores de Raza se controlan desde Balance.dat
-'11/19/2009: Pato - Modifico la maná inicial del bandido.
-'11/19/2009: Pato - Asigno los valores iniciales de ExpSkills y EluSkills.
-'03/12/2009: Budi - Optimización del código.
+'Author: D'Artagnan (Taken from ConnecNewUser)
+'Date: 02/06/2014
+'Return True if all provided values are valid. False otherwise.
 '*************************************************
-Dim i As Long
+
+ValidCharacterData = False
 
 With UserList(UserIndex)
-    
     Name = Left$(Name, 30)
     If Not AsciiValidos(Name, False) Or LenB(Name) = 0 Then
         Call WriteErrorMsg(UserIndex, "Nombre inválido.")
-        Exit Sub
+        Exit Function
     End If
     
     If UserList(UserIndex).flags.UserLogged Then
@@ -247,7 +239,7 @@ With UserList(UserIndex)
         Call CloseSocketSL(UserIndex)
         Call Cerrar_Usuario(UserIndex)
         
-        Exit Sub
+        Exit Function
     End If
     
     '¿Existe el personaje?
@@ -258,22 +250,41 @@ With UserList(UserIndex)
     If FileExist(CharPath & UCase$(Name) & ".chr", vbNormal) = True Then
 #End If
         Call WriteErrorMsg(UserIndex, "Ya existe el personaje.")
-        Exit Sub
+        Exit Function
     End If
     
     'Tiró los dados antes de llegar acá??
     If .Stats.UserAtributos(eAtributos.Fuerza) = 0 Then
         Call WriteErrorMsg(UserIndex, "Debe tirar los dados antes de poder crear un personaje.")
-        Exit Sub
+        Exit Function
     End If
     
     If Not ValidarCabeza(UserRaza, UserSexo, Head) Then
         Call LogCheating("El usuario " & Name & " ha seleccionado la cabeza " & Head & " desde la IP " & .ip)
         
         Call WriteErrorMsg(UserIndex, "Cabeza inválida, elija una cabeza seleccionable.")
-        Exit Sub
+        Exit Function
     End If
-    
+End With
+
+ValidCharacterData = True
+
+End Function
+
+Public Sub CreateCharacter(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, ByVal UserRaza As eRaza, _
+                           ByVal UserSexo As eGenero, ByVal UserClase As eClass, ByRef UserEmail As String, _
+                           ByVal Hogar As eCiudad, ByVal Head As Integer, Optional ByVal nAccountID As Integer = -1)
+'*************************************************
+'Author: D'Artagnan (Taken from ConnecNewUser)
+'Date: 02/06/2014
+'Set initial values and store them in the database.
+'The account ID is optional, since the accounts system
+'may be disabled.
+'*************************************************
+
+Dim i As Long
+
+With UserList(UserIndex)
     .flags.Muerto = 0
     .flags.Escondido = 0
     
@@ -292,6 +303,7 @@ With UserList(UserIndex)
     .Genero = UserSexo
     .Email = UserEmail
     .Hogar = Hogar
+    .AccountID = nAccountID
     
     '[Pablo (Toxic Waste) 9/01/08]
     .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + ModRaza(UserRaza).Fuerza
@@ -490,6 +502,33 @@ End With
     Call WriteVar(CharPath & UCase$(Name) & ".chr", "INIT", "Password", Password) 'grabamos el password aqui afuera, para no mantenerlo cargado en memoria
     Call SaveUser(UserIndex, CharPath & UCase$(Name) & ".chr")
 #End If
+
+End Sub
+
+Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, ByVal UserRaza As eRaza, ByVal UserSexo As eGenero, ByVal UserClase As eClass, _
+                   ByRef UserEmail As String, ByVal Hogar As eCiudad, ByVal Head As Integer)
+'*************************************************
+'Author: Unknown
+'Last modified: 3/12/2009
+'Conecta un nuevo Usuario
+'23/01/2007 Pablo (ToxicWaste) - Agregué ResetFaccion al crear usuario
+'24/01/2007 Pablo (ToxicWaste) - Agregué el nuevo mana inicial de los magos.
+'12/02/2007 Pablo (ToxicWaste) - Puse + 1 de const al Elfo normal.
+'20/04/2007 Pablo (ToxicWaste) - Puse -1 de fuerza al Elfo.
+'09/01/2008 Pablo (ToxicWaste) - Ahora los modificadores de Raza se controlan desde Balance.dat
+'11/19/2009: Pato - Modifico la maná inicial del bandido.
+'11/19/2009: Pato - Asigno los valores iniciales de ExpSkills y EluSkills.
+'03/12/2009: Budi - Optimización del código.
+'02/06/2014: D'Artagnan - Code splitted in many functions.
+'*************************************************
+    
+    ' Look for valid input values.
+    If Not ValidCharacterData(UserIndex, Name, UserRaza, UserSexo, Head) Then
+        Exit Sub
+    End If
+    
+    ' Store user information.
+    Call CreateCharacter(UserIndex, Name, Password, UserRaza, UserSexo, UserClase, UserEmail, Hogar, Head)
       
     'Open User
     Call ConnectUser(UserIndex, Name, Password, Name, True)

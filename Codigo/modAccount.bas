@@ -72,19 +72,26 @@ Public Function CreateAccount(ByVal UserIndex As Integer, ByRef sName As String,
     CreateAccount = True
 End Function
  
-Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer)
+Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As String, ByVal nGender As eGenero, _
+                                  ByVal nRace As eRaza, ByVal nClass As eClass, ByVal nHead As Integer, ByVal nHome As Byte)
 '***************************************************
 'Author: Unknown
-'Last Modification: -
+'Last Modification: 02/06/2014 (D'Artagnan)
 'Conecta un nuevo personaje.
+'02/06/2014: D'Artagnan - New arguments.
 '***************************************************
  
  'FALTA_DB:
     With UserList(UserIndex)
         'Agrega el personaje a la cuenta.
-        If Not Account_AddChar(UserIndex, .AccountName, "") Then
+        If Not Account_AddChar(UserIndex, .AccountName, sName, nGender, nRace, nClass, nHead, nHome) Then
+            Call WriteErrorMsg(UserIndex, "Ha ocurrido un error durante la creación del personaje.")
+            Call FlushBuffer(UserIndex)
+            Call CloseSocket(UserIndex)
             Exit Sub
         End If
+        
+        Call WriteErrorMsg(UserIndex, "¡El personaje ha sido creado con éxito!")
                  
         'Envia nuevamente los personajes.
         Call SendCharList(UserIndex, .AccountName)
@@ -229,13 +236,18 @@ Public Function connect(ByVal UserIndex As Integer, ByVal AccountName As String,
     
 End Function
  
-Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal AccountName As String, ByVal charName As String) As Boolean
+Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName As String, ByVal sName As String, _
+                                ByVal nGender As eGenero, ByVal nRace As eRaza, ByVal nClass As eClass, _
+                                ByVal nHead As Integer, ByVal nHome As Byte) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
-'Last Modification: 23/01/2014
+'Last Modification: 02/06/2014 (D'Artagnan)
 'Agrega un personaje a la cuenta.
+'02/06/2014: D'Artagnan - Error handling and set user info into the db.
 '***************************************************
+ 
+ On Error GoTo ErrHandler
  
     ' Next free slot
     Dim CharSlot  As Byte
@@ -250,15 +262,27 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal AccountName As
         Exit Function
     End If
     
+    ' Look for valid input values.
+    If Not ValidCharacterData(UserIndex, sName, nRace, nGender, nHead) Then
+        Exit Function
+    End If
+
 #If USE_DB = 1 Then
-    'FALTA_DB: agregar pj a db
-    UserList(UserIndex).AccountCharNames(CharSlot) = charName
+    ' Append user info into the database.
+    Call CreateCharacter(UserIndex, sName, "", nRace, nGender, nClass, "", nHome, nHead, GetAccountID(sAccountName))
+    
+    UserList(UserIndex).AccountCharNames(CharSlot) = sName
 #Else
     'Agrega.
-    WriteVar GetAccountPath & AccountName & ".cuenta", "PERSONAJES", "PERSONAJE" & CByte(CharSlot), charName
+    WriteVar GetAccountPath & sAccountName & ".cuenta", "PERSONAJES", "PERSONAJE" & CByte(CharSlot), sName
 #End If
     
     Account_AddChar = True
+    Exit Function
+
+ErrHandler:
+    Call LogError("Account_AddChar failed. Error " & Err.Number & ": " & Err.Description & ".")
+    Account_AddChar = False
     
 End Function
  

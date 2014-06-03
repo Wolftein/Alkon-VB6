@@ -556,7 +556,6 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
             Sql = _
                 "INSERT INTO USER_INFO VALUES ('" & _
                     "0','" & _
-                    "0','" & _
                     .Name & "','" & _
                     .Email & "','" & _
                     Password & "','" & _
