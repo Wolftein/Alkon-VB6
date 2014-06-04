@@ -108,7 +108,7 @@ Public Sub ConnectChar(ByVal UserIndex As Integer, ByRef AccountName As String, 
 'Validates and connects Account Char.
 '***************************************************
     
-    Dim UserName  As String
+    Dim UserName As String
     
 #If USE_DB = 1 Then
     UserName = UserList(UserIndex).AccountCharNames(CharSlot)
@@ -290,20 +290,35 @@ Public Sub SendCharList(ByVal UserIndex As Integer, ByVal AccountName As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
-'Last Modification: 23/01/2014
+'Last Modification: 04/06/2014 (D'Artagnan)
 'Sends account char list.
+'04/06/2014: D'Artagnan - Look for the user data in the database (if enabled).
 '***************************************************
- 
+
     Dim Slot As Long
     Dim CharDetail As Char_Acc_Data
-     
+    
+#If USE_DB = 1 Then
+    Dim charactersData(1 To MAX_ACCOUNT_CHARS) As Char_Acc_Data
+    
+    Call GetAccountCharacters(UserIndex, AccountName, charactersData)
+#End If
+    
+    ' Send information of each character
     For Slot = 1 To MAX_ACCOUNT_CHARS
+    #If USE_DB <> 1 Then
         ' Any char in slot?
         If (GetAccountCharName(AccountName, CByte(Slot)) <> vbNullString) Then
-           CharDetail = GetAccountCharDetail(AccountName, CByte(Slot))
-           
-           Call Protocol.WriteAccountPersonaje(UserIndex, CByte(Slot), CharDetail)
+            CharDetail = GetAccountCharDetail(AccountName, CByte(Slot))
+            
+            Call Protocol.WriteAccountPersonaje(UserIndex, CByte(Slot), CharDetail)
         End If
+    #Else
+        ' Make sure it's not an empty item
+        If (charactersData(Slot).Nick_Name <> vbNullString) Then
+            Call Protocol.WriteAccountPersonaje(UserIndex, CByte(Slot), charactersData(Slot))
+        End If
+    #End If
     Next Slot
      
     ' Shows account form
@@ -709,7 +724,71 @@ Public Function GetAccountAnswer(ByRef AccountName As String, ByVal AccountID As
 #End If
  
 End Function
- 
+
+Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal sAccountName As String, ByRef aBuffer() As Char_Acc_Data)
+'***************************************************
+'Author: D'Artagnan
+'Creation Date: 04/06/2014
+'Last Modification: -
+'Fill the buffer with the user info stored in the specified account.
+'***************************************************
+
+On Error GoTo ErrHandler
+
+    Dim nSlot As Integer
+    Dim nAccountID As Integer
+    Dim currentCharacter As Char_Acc_Data
+    Dim nCurrentCharacterID As Integer
+    Dim rsQuery As Recordset
+    
+    ' Get Account ID by name
+    nAccountID = GetAccountID(sAccountName)
+    
+    ' Get those characters which match with the account ID
+    Set rsQuery = ExecuteSql("SELECT NAME, LAST_POS, BODY, HEAD, WEAPON_ANIM, SHIELD_ANIM, HELMET_ANIM " & _
+                             "FROM user_info WHERE ID_ACCOUNT=" & CStr(nAccountID))
+    
+    ' Iterate until reach the maximum slots
+    For nSlot = 1 To MAX_ACCOUNT_CHARS
+        ' Less than MAX_ACCOUNT_CHARS slots
+        If rsQuery.EOF Then Exit Sub
+        
+        ' TODO: get user level from user_stats
+        '           the "dead" flag from user_flags
+        
+        With currentCharacter
+            ' General
+            .Nick_Name = CStr(rsQuery.Fields("NAME"))
+            .Nivel = 1
+            .Muerto = False
+            .Pos_Map = CStr(rsQuery.Fields("LAST_POS"))
+          
+            ' Graphics
+            .Character.body = CInt(rsQuery.Fields("BODY"))
+            .Character.Head = CInt(rsQuery.Fields("HEAD"))
+            .Character.WeaponAnim = CInt(rsQuery.Fields("WEAPON_ANIM"))
+            .Character.ShieldAnim = CInt(rsQuery.Fields("SHIELD_ANIM"))
+            .Character.CascoAnim = CInt(rsQuery.Fields("HELMET_ANIM"))
+            
+            If .Nick_Name <> vbNullString Then
+                UserList(nUserIndex).AccountCharNames(nSlot) = .Nick_Name
+            End If
+        End With
+        
+        ' Store data in the buffer
+        aBuffer(nSlot) = currentCharacter
+        
+        ' Next row
+        rsQuery.MoveNext
+    Next nSlot
+    
+    Exit Sub
+
+ErrHandler:
+    Call LogError("Error " & Err.Number & " in GetAccountCharacters(). " & Err.Description)
+    
+End Sub
+
 Private Function GetAccountCharName(ByRef AccountName As String, ByVal CharSlot As Byte) As String
 '***************************************************
 'Author: Zama

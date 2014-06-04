@@ -100,21 +100,6 @@ On Error GoTo ErrHandler
             
         Case 1
             
-            ' This is created in CreateInitialTables()
-            ' ****************************************
-            ' TABLE: USER_QUEST_INVENTORY
-            'Sql = _
-            '    "CREATE TABLE USER_QUEST_INVENTORY (" & _
-            '        "ID_USER INT(10), " & _
-            '        "SLOT TINYINT, " & _
-            '        "OBJ_INDEX MEDIUMINT, " & _
-            '        "AMOUNT MEDIUMINT, " & _
-            '        "PRIMARY KEY (ID_USER, SLOT)" & _
-            '    ")" & _
-            '    "ENGINE=InnoDB "
-            '
-            'Call ExecuteSql(Sql)
-            
             ' TABLE: USER_QUEST_RECORD
             Sql = _
                 "CREATE TABLE USER_QUEST_RECORD (" & _
@@ -245,8 +230,9 @@ Private Sub CreateInitialTables()
 '***************************************************
 'Author: ZaMa
 'Creation Date: 09/06/2012
-'Last Modification: -
+'Last Modification: 04/06/2014 (D'Artagnan)
 'Initial tables/values
+'04/06/2014: D'Artagnan - Increased 'DESCRIP' field size in the errors table.
 '***************************************************
 
     Dim Sql As String
@@ -634,7 +620,7 @@ Private Sub CreateInitialTables()
             "ID_ERROR INT(10) AUTO_INCREMENT, " & _
             "EVENT_DATE DATE, " & _
             "EVENT_TIME VARCHAR(20), " & _
-            "DESCRIP VARCHAR(100), " & _
+            "DESCRIP VARCHAR(200), " & _
             "PRIMARY KEY(ID_ERROR) " & _
         ")" & _
         "ENGINE=InnoDB "

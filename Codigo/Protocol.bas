@@ -21089,7 +21089,7 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
 'Last Modification: 23/01/2014
 'Logs account char.
 '***************************************************
-        
+    
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub

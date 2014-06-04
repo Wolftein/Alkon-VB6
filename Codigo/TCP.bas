@@ -722,11 +722,11 @@ Validatechr = UserList(UserIndex).Char.Head <> 0 _
 
 End Function
 
-Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, _
-    ByRef Password As String, ByRef uName As String, ByVal IsNewChar As Boolean) As Boolean
+Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, _
+                            ByRef uName As String, ByVal IsNewChar As Boolean) As Boolean
 '***************************************************
 'Autor: Unknown (orginal version)
-'Last Modification: 16/02/2014 (D'Artagnan)
+'Last Modification: 04/06/2014 (D'Artagnan)
 '26/03/2009: ZaMa - Agrego por default que el color de dialogo de los dioses, sea como el de su nick.
 '12/06/2009: ZaMa - Agrego chequeo de nivel al loguear
 '14/09/2009: ZaMa - Ahora el usuario esta protegido del ataque de npcs al loguear
@@ -734,6 +734,7 @@ Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, _
 '03/12/2009: Budi - Optimización del código
 '24/07/2010: ZaMa - La posicion de comienzo es namehuak, como se habia definido inicialmente.
 '16/02/2014: D'Artagnan - Bug fix: head visible on factional users when sailing.
+'04/06/2014: D'Artagnan - Removed password checking when using accounts.
 '***************************************************
 Dim N As Integer
 Dim tStr As String
@@ -804,17 +805,20 @@ With UserList(UserIndex)
             Exit Function
         End If
         
+' Password checking is done when logging the account.
+#If ACCOUNTS <> 0 Then
         '¿Es el passwd valido?
-#If USE_DB = 1 Then
+    #If USE_DB = 1 Then
         If UCase$(Password) <> UCase$(PassDB) Then
-#Else
+    #Else
         If UCase$(Password) <> UCase$(GetVar(CharPath & UCase$(Name) & ".chr", "INIT", "Password")) Then
-#End If
+    #End If
             Call WriteErrorMsg(UserIndex, "Password incorrecto.")
             Call FlushBuffer(UserIndex)
             Call CloseSocket(UserIndex)
             Exit Function
         End If
+#End If
         
         '¿Ya esta conectado el personaje?
         If CheckForSameName(Name) Then
