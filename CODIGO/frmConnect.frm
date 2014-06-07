@@ -527,8 +527,8 @@ Private Sub imgCodigoFuente_Click()
 
 End Sub
 
-Public Sub Connect()
-    If Not IntervalAllowConnection(Me, "Connect") Then Exit Sub
+Public Sub imgConectarse_Click()
+    If Not IntervalAllowConnection(Me, "imgConectarse_Click") Then Exit Sub
     
     Call CheckServers
     
@@ -576,10 +576,6 @@ Public Sub Connect()
     
         End If
     #End If ' ACCOUNT
-End Sub
-
-Private Sub imgConectarse_Click()
-    Call Connect
 End Sub
 
 Private Sub imgCrearPj_Click()
