@@ -77,7 +77,6 @@ Dim Timer(1 To CANTIDADTIMERS) As Timer
 ' @param SendRPU                Controls the use of the "L" to request a pos update.
 ' @param CastSpell              Controls the casting of spells.
 ' @param Arrows                 Controls the shooting of arrows.
-' @param Connections            Controls the interval per connection.
 Public Enum TimersIndex
     Attack = 1
     Work = 2
@@ -87,7 +86,6 @@ Public Enum TimersIndex
     CastSpell = 6
     Arrows = 7
     CastAttack = 8
-    Connections = 9
 End Enum
 
 

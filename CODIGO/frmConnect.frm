@@ -528,37 +528,6 @@ Private Sub imgCodigoFuente_Click()
 End Sub
 
 Public Sub Connect()
-    'If bWaitingForInterval Then
-    '    Call MsgBox("Intentando conectar. Por favor espere.", vbInformation)
-    '    Exit Sub
-    'End If
-    '
-    ' Checks if available for connecting.
-    ' Just to get better performance. This is really handled by the server.
-    ' Removing this won't make re-connection faster.
-    'With MainTimer
-    '    ' Must be enabled first
-    '    If .IsEnabled(TimersIndex.Connections) Then
-    '        If Not .Check(TimersIndex.Connections, True) Then
-    '            ' Wait until the timer ends
-    '            Call AsyncSleep(INT_PER_CONNECTION - .GetElapsedTime(TimersIndex.Connections))
-    '        End If
-    '    Else
-    '        ' Not running
-    '        Call .Start(TimersIndex.Connections)
-    '    End If
-    'End With
-    
-    'If IsWaitingForInterval Then
-    '    Call MsgBox("Conectando con el servidor. Por favor espere.", vbInformation)
-    '    Exit Sub
-    'If IntervalAllowConnection Then
-    '    Call SetFirstAttempt
-    'Else
-    '    Call WaitForInterval(Me, "Connect")
-    '    Exit Sub
-    'End If
-    
     If Not IntervalAllowConnection(Me, "Connect") Then Exit Sub
     
     Call CheckServers
