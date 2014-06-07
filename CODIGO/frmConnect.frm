@@ -22,11 +22,6 @@ Begin VB.Form frmConnect
    ScaleWidth      =   800
    StartUpPosition =   2  'CenterScreen
    Visible         =   0   'False
-   Begin VB.Timer tmrIntPerConn 
-      Enabled         =   0   'False
-      Left            =   9720
-      Top             =   3840
-   End
    Begin VB.CommandButton cmdRecuperarCuenta 
       Caption         =   "Recuperar Cuenta"
       BeginProperty Font 
@@ -326,8 +321,6 @@ Private cBotonForo As clsGraphicalButton
 Private cBotonConectarse As clsGraphicalButton
 Private cBotonTeclas As clsGraphicalButton
 
-Private bWaitingForInterval As Boolean
-
 Public LastButtonPressed As clsGraphicalButton
 
 Private Sub cmdRecuperarCuenta_Click()
@@ -534,27 +527,39 @@ Private Sub imgCodigoFuente_Click()
 
 End Sub
 
-Private Sub Connect()
-    If bWaitingForInterval Then
-        Call MsgBox("Intentando conectar. Por favor espere.", vbInformation)
-        Exit Sub
-    End If
-        
+Public Sub Connect()
+    'If bWaitingForInterval Then
+    '    Call MsgBox("Intentando conectar. Por favor espere.", vbInformation)
+    '    Exit Sub
+    'End If
+    '
     ' Checks if available for connecting.
     ' Just to get better performance. This is really handled by the server.
     ' Removing this won't make re-connection faster.
-    With MainTimer
-        ' Must be enabled first
-        If .IsEnabled(TimersIndex.Connections) Then
-            If Not .Check(TimersIndex.Connections, True) Then
-                ' Wait until the timer ends
-                Call AsyncSleep(INT_PER_CONNECTION - .GetElapsedTime(TimersIndex.Connections))
-            End If
-        Else
-            ' Not running
-            Call .Start(TimersIndex.Connections)
-        End If
-    End With
+    'With MainTimer
+    '    ' Must be enabled first
+    '    If .IsEnabled(TimersIndex.Connections) Then
+    '        If Not .Check(TimersIndex.Connections, True) Then
+    '            ' Wait until the timer ends
+    '            Call AsyncSleep(INT_PER_CONNECTION - .GetElapsedTime(TimersIndex.Connections))
+    '        End If
+    '    Else
+    '        ' Not running
+    '        Call .Start(TimersIndex.Connections)
+    '    End If
+    'End With
+    
+    'If IsWaitingForInterval Then
+    '    Call MsgBox("Conectando con el servidor. Por favor espere.", vbInformation)
+    '    Exit Sub
+    'If IntervalAllowConnection Then
+    '    Call SetFirstAttempt
+    'Else
+    '    Call WaitForInterval(Me, "Connect")
+    '    Exit Sub
+    'End If
+    
+    If Not IntervalAllowConnection(Me, "Connect") Then Exit Sub
     
     Call CheckServers
     
@@ -676,37 +681,6 @@ Private Sub imgVerForo_Click()
     Call ShellExecute(0, "Open", "http://foros.3dgames.com.ar/argentum-online-oficial.408", "", App.path, SW_SHOWNORMAL)
 End Sub
 
-Private Sub AsyncSleep(ByVal nInterval As Long)
-'******************************************
-'Author: D'Artagnan
-'Last Modification: -
-'
-'******************************************
-    bWaitingForInterval = True
-    
-    tmrIntPerConn.Interval = nInterval
-    tmrIntPerConn.Enabled = True
-End Sub
-
-
-Private Sub tmrIntPerConn_Timer()
-'******************************************
-'Author: D'Artagnan
-'Last Modification: -
-'This is used to emulate threads, since
-'VB6 doesn't support them natively. Otherwise,
-'the main screen will be blocked until the
-'interval per connection has ended.
-'******************************************
-    bWaitingForInterval = False
-    
-    ' Reset timer data
-    tmrIntPerConn.Interval = 0
-    tmrIntPerConn.Enabled = False
-    
-    Call Connect
-End Sub
-
 Private Sub txtPasswd_KeyDown(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyReturn Then
         KeyCode = 0
@@ -730,6 +704,6 @@ End Sub
 Private Sub webNoticias_NewWindow2(ppDisp As Object, Cancel As Boolean)
     
     WebAuxiliar.RegisterAsBrowser = True
-    Set ppDisp = WebAuxiliar.Object
+    Set ppDisp = WebAuxiliar.object
     
 End Sub

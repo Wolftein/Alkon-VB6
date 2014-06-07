@@ -101,6 +101,7 @@ Form=CODIGO\frmAccount.frm
 Form=CODIGO\frmAccountCreate.frm
 Form=CODIGO\frmAccountRecover.frm
 Form=CODIGO\frmGuildWar.frm
+Module=modIntPerConn; CODIGO\modIntPerConn.bas
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""

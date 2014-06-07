@@ -53,7 +53,7 @@ Public TrabajoMsg As Byte
 
 Public Enum eMessageType
     None = -1
-    info = 0
+    Info = 0
     Admin = 1
     guild = 2
     Party = 3
@@ -963,7 +963,7 @@ With incomingData
     
     Select Case .ReadByte
         Case eMessages.DontSeeAnything
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_NO_VES_NADA_INTERESANTE, 65, 190, 156, False, False, True, eMessageType.info)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_NO_VES_NADA_INTERESANTE, 65, 190, 156, False, False, True, eMessageType.Info)
         
         Case eMessages.NPCSwing
             Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_CRIATURA_FALLA_GOLPE, 255, 0, 0, True, False, True, eMessageType.combate)
@@ -993,10 +993,10 @@ With incomingData
             Call frmMain.ControlSM(eSMType.sResucitation, True)
         
         Case eMessages.NobilityLost
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PIERDE_NOBLEZA, 255, 0, 0, False, False, True, eMessageType.info)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PIERDE_NOBLEZA, 255, 0, 0, False, False, True, eMessageType.Info)
         
         Case eMessages.CantUseWhileMeditating
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_USAR_MEDITANDO, 255, 0, 0, False, False, True, eMessageType.info)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_USAR_MEDITANDO, 255, 0, 0, False, False, True, eMessageType.Info)
         
         Case eMessages.NPCHitUser
             Select Case incomingData.ReadByte()
@@ -1194,8 +1194,6 @@ Private Sub HandleLogged()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    Debug.Print "[DEBUG] HandleLogged()"
-    
     'Remove packet ID
     Call incomingData.ReadByte
     
@@ -1206,9 +1204,7 @@ Private Sub HandleLogged()
     bRain = False
     
     'Set connected state
-    Debug.Print "[DEBUG] Calling SetConnected()..."
     Call SetConnected
-    Debug.Print "[DEBUG] Done."
     
     If bShowTutorial Then frmTutorial.Show vbModeless
     
@@ -1405,7 +1401,7 @@ Private Sub HandleBankInit()
     
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(DirectDraw, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS)
-    Call InvBanco(1).Initialize(DirectDraw, frmBancoObj.picInv, Inventario.MaxObjs)
+    Call InvBanco(1).Initialize(DirectDraw, frmBancoObj.PicInv, Inventario.MaxObjs)
     
     For i = 1 To Inventario.MaxObjs
         With Inventario
@@ -1720,7 +1716,7 @@ Private Sub HandleUpdateChallenge()
     Resucitar = incomingData.ReadByte()
     Elementary = incomingData.ReadByte()
     
-    frmGuildWar.info.Caption = "Oro: " & Amount_gold & vbCrLf _
+    frmGuildWar.Info.Caption = "Oro: " & Amount_gold & vbCrLf _
                                & "Maximo muertes: " & Maxim_dead & vbCrLf _
                                & "Tiempo evento: " & Event_time & vbCrLf _
                                & "Mapa evento: " & Event_map & vbCrLf _
@@ -4709,11 +4705,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(Buffer.ReadLong())
         
         If reputation > 0 Then
-            .Status.Caption = " Ciudadano"
-            .Status.ForeColor = vbBlue
+            .status.Caption = " Ciudadano"
+            .status.ForeColor = vbBlue
         Else
-            .Status.Caption = " Criminal"
-            .Status.ForeColor = vbRed
+            .status.Caption = " Criminal"
+            .status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -5258,7 +5254,7 @@ On Error GoTo ErrHandler
     
     With FontTypes(FontTypeNames.FONTTYPE_GUILDMSG)
         For DenounceIndex = 0 To UBound(DenounceList())
-            Call AddtoRichTextBox(frmMain.RecTxt(0), DenounceList(DenounceIndex), .red, .green, .blue, .bold, .italic, True, eMessageType.info)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), DenounceList(DenounceIndex), .red, .green, .blue, .bold, .italic, True, eMessageType.Info)
         Next DenounceIndex
     End With
     
@@ -5445,7 +5441,7 @@ Private Sub HandlePong()
 '***************************************************
     Call incomingData.ReadByte
     
-    Call AddtoRichTextBox(frmMain.RecTxt(0), "El ping es " & (GetTickCount - pingTime) & " ms.", 255, 0, 0, True, False, True, eMessageType.info)
+    Call AddtoRichTextBox(frmMain.RecTxt(0), "El ping es " & (GetTickCount - pingTime) & " ms.", 255, 0, 0, True, False, True, eMessageType.Info)
     
     pingTime = 0
 End Sub
@@ -11860,8 +11856,6 @@ Public Sub WriteAccountLoginChar()
  
 '
 ' @ Conecta un personaje de la cuenta.
-
-    Debug.Print "[DEBUG] WriteAccountLoginChar()"
  
     With outgoingData
          

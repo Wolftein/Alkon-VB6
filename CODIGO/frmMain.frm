@@ -226,7 +226,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -290,7 +289,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -319,7 +317,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -348,7 +345,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -2558,6 +2554,8 @@ Private Sub Socket1_Connect()
     Cleanup
 #End If
 
+    Call SetFirstAttempt
+
     Select Case EstadoLogin
 
 #If ACCOUNT = 1 Then
@@ -2595,12 +2593,9 @@ Private Sub Socket1_Connect()
             
             frmCrearPersonaje.Show vbModal
     End Select
-    
-    Debug.Print "[DEBUG] Connected."
 End Sub
 
 Private Sub Socket1_Disconnect()
-    Debug.Print "[DEBUG] Disconnected."
     ResetAllInfo
     Socket1.Cleanup
 End Sub

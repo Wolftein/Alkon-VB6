@@ -237,7 +237,9 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Private Selected As Integer
 
-Private Sub cmdCreate_Click()
+Public Sub cmdCreate_Click()
+
+If Not IntervalAllowConnection(Me, "cmdCreate_Click") Then Exit Sub
 
 Call modAccount.Prepare_And_Connect(E_MODO.Dados)
 
@@ -245,7 +247,9 @@ Acc_Data.Acc_Waiting_Response = True
 
 End Sub
 
-Private Sub cmdKill_Click()
+Public Sub cmdKill_Click()
+
+If Not IntervalAllowConnection(Me, "cmdKill_Click") Then Exit Sub
 
 Acc_Data.Acc_Char_Selected = (Index + 1)
 
@@ -253,7 +257,9 @@ Call modAccount.Prepare_And_Connect(E_MODO.AccountDeleteChar)
 
 End Sub
 
-Private Sub cmdLog_Click()
+Public Sub cmdLog_Click()
+
+If Not IntervalAllowConnection(Me, "cmdLog_Click") Then Exit Sub
 
 Call modAccount.Set_Acc_Data_To_Login_Char(Selected)
  
