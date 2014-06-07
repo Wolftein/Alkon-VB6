@@ -90,8 +90,6 @@ Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As Str
             Call CloseSocket(UserIndex)
             Exit Sub
         End If
-        
-        Call WriteErrorMsg(UserIndex, "¡El personaje ha sido creado con éxito!")
                  
         'Envia nuevamente los personajes.
         Call SendCharList(UserIndex, .AccountName)
@@ -217,15 +215,6 @@ Public Function connect(ByVal UserIndex As Integer, ByVal AccountName As String,
         Exit Function
     End If
     
-    ' Account logged?
-    If IsAccountLogged(AccountName, AccountID) Then
-        Call Protocol.WriteErrorMsg(UserIndex, "Ya hay alguien conectado en la cuenta.")
-        Call Protocol.FlushBuffer(UserIndex)
-        Call TCP.CloseSocket(UserIndex)
-        
-        Exit Function
-    End If
-    
     UserList(UserIndex).AccountID = AccountID
     UserList(UserIndex).AccountName = AccountName
      
@@ -299,9 +288,9 @@ Public Sub SendCharList(ByVal UserIndex As Integer, ByVal AccountName As String)
     Dim CharDetail As Char_Acc_Data
     
 #If USE_DB = 1 Then
-    Dim charactersData(1 To MAX_ACCOUNT_CHARS) As Char_Acc_Data
+    Dim aCharactersData(1 To MAX_ACCOUNT_CHARS) As Char_Acc_Data
     
-    Call GetAccountCharacters(UserIndex, AccountName, charactersData)
+    Call GetAccountCharacters(UserIndex, AccountName, aCharactersData)
 #End If
     
     ' Send information of each character
@@ -315,8 +304,8 @@ Public Sub SendCharList(ByVal UserIndex As Integer, ByVal AccountName As String)
         End If
     #Else
         ' Make sure it's not an empty item
-        If (charactersData(Slot).Nick_Name <> vbNullString) Then
-            Call Protocol.WriteAccountPersonaje(UserIndex, CByte(Slot), charactersData(Slot))
+        If (aCharactersData(Slot).Nick_Name <> vbNullString) Then
+            Call Protocol.WriteAccountPersonaje(UserIndex, CByte(Slot), aCharactersData(Slot))
         End If
     #End If
     Next Slot
@@ -730,45 +719,55 @@ Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal sAccountName
 'Author: D'Artagnan
 'Creation Date: 04/06/2014
 'Last Modification: -
-'Fill the buffer with the user info stored in the specified account.
+'Fill the buffer with the user(s) info stored in the specified account.
 '***************************************************
 
 On Error GoTo ErrHandler
 
     Dim nSlot As Integer
     Dim nAccountID As Integer
-    Dim currentCharacter As Char_Acc_Data
     Dim nCurrentCharacterID As Integer
-    Dim rsQuery As Recordset
+    Dim currentCharacter As Char_Acc_Data
+    Dim rsQuery(0 To 2) As Recordset
     
     ' Get Account ID by name
     nAccountID = GetAccountID(sAccountName)
     
     ' Get those characters which match with the account ID
-    Set rsQuery = ExecuteSql("SELECT NAME, LAST_POS, BODY, HEAD, WEAPON_ANIM, SHIELD_ANIM, HELMET_ANIM " & _
-                             "FROM user_info WHERE ID_ACCOUNT=" & CStr(nAccountID))
+    Set rsQuery(0) = ExecuteSql("SELECT ID_USER, NAME, LAST_POS, BODY, HEAD, WEAPON_ANIM, SHIELD_ANIM, HELMET_ANIM " & _
+                                "FROM user_info WHERE ID_ACCOUNT=" & CStr(nAccountID))
     
     ' Iterate until reach the maximum slots
     For nSlot = 1 To MAX_ACCOUNT_CHARS
         ' Less than MAX_ACCOUNT_CHARS slots
-        If rsQuery.EOF Then Exit Sub
+        If rsQuery(0).EOF Then Exit Sub
         
         ' TODO: get user level from user_stats
         '           the "dead" flag from user_flags
         
         With currentCharacter
+            ' User ID
+            nCurrentCharacterID = CInt(rsQuery(0).Fields("ID_USER"))
+            
             ' General
-            .Nick_Name = CStr(rsQuery.Fields("NAME"))
-            .Nivel = 1
-            .Muerto = False
-            .Pos_Map = CStr(rsQuery.Fields("LAST_POS"))
+            .Nick_Name = CStr(rsQuery(0).Fields("NAME"))
+            .Pos_Map = CStr(rsQuery(0).Fields("LAST_POS"))
+            
+            ' Level
+            Set rsQuery(1) = ExecuteSql("SELECT NIVEL FROM user_stats WHERE ID_USER=" & CStr(nCurrentCharacterID))
+            .Nivel = CInt(rsQuery(1).Fields("NIVEL"))
+            
+            ' Dead flag
+            Set rsQuery(1) = ExecuteSql("SELECT MUERTO FROM user_flags WHERE ID_USER=" & CStr(nCurrentCharacterID))
+            .Muerto = CInt(rsQuery(1).Fields("MUERTO"))
           
             ' Graphics
-            .Character.body = CInt(rsQuery.Fields("BODY"))
-            .Character.Head = CInt(rsQuery.Fields("HEAD"))
-            .Character.WeaponAnim = CInt(rsQuery.Fields("WEAPON_ANIM"))
-            .Character.ShieldAnim = CInt(rsQuery.Fields("SHIELD_ANIM"))
-            .Character.CascoAnim = CInt(rsQuery.Fields("HELMET_ANIM"))
+            .Character.body = CInt(rsQuery(0).Fields("BODY"))
+            .Character.Head = CInt(rsQuery(0).Fields("HEAD"))
+            .Character.WeaponAnim = CInt(rsQuery(0).Fields("WEAPON_ANIM"))
+            .Character.ShieldAnim = CInt(rsQuery(0).Fields("SHIELD_ANIM"))
+            .Character.CascoAnim = CInt(rsQuery(0).Fields("HELMET_ANIM"))
+            
             
             If .Nick_Name <> vbNullString Then
                 UserList(nUserIndex).AccountCharNames(nSlot) = .Nick_Name
@@ -778,9 +777,15 @@ On Error GoTo ErrHandler
         ' Store data in the buffer
         aBuffer(nSlot) = currentCharacter
         
+        ' Free
+        Set rsQuery(1) = Nothing
+        
         ' Next row
-        rsQuery.MoveNext
+        rsQuery(0).MoveNext
     Next nSlot
+    
+    ' Free
+    Set rsQuery(0) = Nothing
     
     Exit Sub
 
