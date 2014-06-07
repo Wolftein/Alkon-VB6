@@ -1401,7 +1401,7 @@ Private Sub HandleBankInit()
     
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(DirectDraw, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS)
-    Call InvBanco(1).Initialize(DirectDraw, frmBancoObj.PicInv, Inventario.MaxObjs)
+    Call InvBanco(1).Initialize(DirectDraw, frmBancoObj.picInv, Inventario.MaxObjs)
     
     For i = 1 To Inventario.MaxObjs
         With Inventario
@@ -11974,8 +11974,6 @@ With temp_Data
           .Escudo = Buffer.ReadInteger()
           .Casco = Buffer.ReadInteger()
      End With
-     
-     Debug.Print "Char '" & .Char_Name & "' received."
      
      'Agrego el personaje a la lista.
      Call modAccount.Agregar_Personaje(i_Slot, temp_Data)

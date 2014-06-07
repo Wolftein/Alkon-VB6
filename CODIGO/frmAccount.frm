@@ -261,6 +261,15 @@ Public Sub cmdLog_Click()
 
 If Not IntervalAllowConnection(Me, "cmdLog_Click") Then Exit Sub
 
+' Get user name
+Dim nLimit As Long  ' New line position
+Dim sCharInfo As String
+
+sCharInfo = lblInfoChar(Selected).Caption
+nLimit = InStr(1, sCharInfo, vbNewLine)
+UserName = mid(sCharInfo, 1, nLimit)
+uName = complexNameToSimple(UserName, False)
+
 Call modAccount.Set_Acc_Data_To_Login_Char(Selected)
  
 Call modAccount.Prepare_And_Connect(E_MODO.AccountLoginChar)
