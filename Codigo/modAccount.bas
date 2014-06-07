@@ -97,27 +97,35 @@ Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As Str
  
 End Sub
  
-Public Sub ConnectChar(ByVal UserIndex As Integer, ByRef AccountName As String, _
-    ByVal CharSlot As Byte, ByRef sPassword As String, ByRef sSpecialName As String)
+Public Sub ConnectChar(ByVal UserIndex As Integer, ByRef AccountName As String, ByVal CharSlot As Byte)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
-'Last Modification: 23/01/2014
+'Last Modification: 06/07/2014
 'Validates and connects Account Char.
+'06/07/2014: D'Artagnan - Solve special name.
 '***************************************************
     
-    Dim UserName As String
+    Dim sUserName As String
+    Dim sSpecialName As String
     
 #If USE_DB = 1 Then
-    UserName = UserList(UserIndex).AccountCharNames(CharSlot)
+    sUserName = UserList(UserIndex).AccountCharNames(CharSlot)
 #Else
-    UserName = GetAccountCharName(AccountName, CharSlot)
+    sUserName = GetAccountCharName(AccountName, CharSlot)
 #End If
 
+    If InStr(1, sUserName, vbNullChar) > 0 Then
+        sSpecialName = ReadField(1, sUserName, Asc(vbNullChar))
+        sUserName = ReadField(2, sUserName, Asc(vbNullChar))
+    Else
+        sSpecialName = sUserName
+    End If
+
     'No hay personaje.
-    If (LenB(UserName) = 0) Then Exit Sub
+    If (LenB(sUserName) = 0) Then Exit Sub
  
-    Call ConnectUser(UserIndex, UserName, sPassword, sSpecialName, False)
+    Call ConnectUser(UserIndex, sUserName, "", sSpecialName, False)
     
 End Sub
  
@@ -714,7 +722,8 @@ Public Function GetAccountAnswer(ByRef AccountName As String, ByVal AccountID As
  
 End Function
 
-Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal sAccountName As String, ByRef aBuffer() As Char_Acc_Data)
+Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal sAccountName As String, _
+                                 ByRef aBuffer() As Char_Acc_Data)
 '***************************************************
 'Author: D'Artagnan
 'Creation Date: 04/06/2014
@@ -734,16 +743,13 @@ On Error GoTo ErrHandler
     nAccountID = GetAccountID(sAccountName)
     
     ' Get those characters which match with the account ID
-    Set rsQuery(0) = ExecuteSql("SELECT ID_USER, NAME, LAST_POS, BODY, HEAD, WEAPON_ANIM, SHIELD_ANIM, HELMET_ANIM " & _
-                                "FROM user_info WHERE ID_ACCOUNT=" & CStr(nAccountID))
+    Set rsQuery(0) = ExecuteSql("SELECT ID_USER, NAME, LAST_POS, BODY, HEAD, WEAPON_ANIM, SHIELD_ANIM, " & _
+                                "HELMET_ANIM FROM user_info WHERE ID_ACCOUNT=" & CStr(nAccountID))
     
     ' Iterate until reach the maximum slots
     For nSlot = 1 To MAX_ACCOUNT_CHARS
         ' Less than MAX_ACCOUNT_CHARS slots
         If rsQuery(0).EOF Then Exit Sub
-        
-        ' TODO: get user level from user_stats
-        '           the "dead" flag from user_flags
         
         With currentCharacter
             ' User ID
@@ -754,11 +760,13 @@ On Error GoTo ErrHandler
             .Pos_Map = CStr(rsQuery(0).Fields("LAST_POS"))
             
             ' Level
-            Set rsQuery(1) = ExecuteSql("SELECT NIVEL FROM user_stats WHERE ID_USER=" & CStr(nCurrentCharacterID))
+            Set rsQuery(1) = ExecuteSql("SELECT NIVEL FROM user_stats WHERE ID_USER=" & _
+                                        CStr(nCurrentCharacterID))
             .Nivel = CInt(rsQuery(1).Fields("NIVEL"))
             
             ' Dead flag
-            Set rsQuery(1) = ExecuteSql("SELECT MUERTO FROM user_flags WHERE ID_USER=" & CStr(nCurrentCharacterID))
+            Set rsQuery(1) = ExecuteSql("SELECT MUERTO FROM user_flags WHERE ID_USER=" & _
+                                        CStr(nCurrentCharacterID))
             .Muerto = CInt(rsQuery(1).Fields("MUERTO"))
           
             ' Graphics
@@ -767,7 +775,6 @@ On Error GoTo ErrHandler
             .Character.WeaponAnim = CInt(rsQuery(0).Fields("WEAPON_ANIM"))
             .Character.ShieldAnim = CInt(rsQuery(0).Fields("SHIELD_ANIM"))
             .Character.CascoAnim = CInt(rsQuery(0).Fields("HELMET_ANIM"))
-            
             
             If .Nick_Name <> vbNullString Then
                 UserList(nUserIndex).AccountCharNames(nSlot) = .Nick_Name

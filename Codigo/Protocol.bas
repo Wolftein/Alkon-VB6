@@ -21106,7 +21106,7 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
         If CharSlot > MAX_ACCOUNT_CHARS Then Exit Sub
         
         ' Connect
-        Call modAccount.ConnectChar(UserIndex, .AccountName, CharSlot, "", "")  'FALTA_DB: traer datos
+        Call modAccount.ConnectChar(UserIndex, .AccountName, CharSlot)  'FALTA_DB: traer datos
     End With
  
 End Sub
