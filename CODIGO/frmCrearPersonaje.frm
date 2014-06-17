@@ -1286,7 +1286,7 @@ Private Sub Form_Load()
     
     Call LoadHelp
     
-    Call DrawImageInPicture(picPj, Me.Picture, 0, 0, , , picPj.Left, picPj.Top)
+    Call DrawImageInPicture(picPJ, Me.Picture, 0, 0, , , picPJ.Left, picPJ.Top)
     Dir = SOUTH
     
     Call TirarDados
@@ -1580,7 +1580,7 @@ Private Sub imgCrear_Click()
             
     If Right$(UserName, 1) = " " Then
         UserName = RTrim$(UserName)
-        MsgBox "Nombre invalido, se han removido los espacios al final del nombre"
+        MsgBox "Nombre invalido, se han removido los espacios al final del nombre."
     End If
     
     UserRaza = lstRaza.ListIndex + 1
@@ -1820,7 +1820,7 @@ Private Sub tAnimacion_Timer()
     
     Frame = Frame + 1
     If Frame >= GrhData(currentGrh).NumFrames Then Frame = 1
-    Call DrawImageInPicture(picPj, Me.Picture, 0, 0, , , picPj.Left, picPj.Top)
+    Call DrawImageInPicture(picPJ, Me.Picture, 0, 0, , , picPJ.Left, picPJ.Top)
     
     Grh = GrhData(currentGrh).Frames(Frame)
     
@@ -1830,10 +1830,10 @@ Private Sub tAnimacion_Timer()
         SR.Right = SR.Left + .pixelWidth
         SR.Bottom = SR.Top + .pixelHeight
         
-        X = picPj.Width / 2 - .pixelWidth / 2
-        Y = (picPj.Height - .pixelHeight) - 5
+        X = picPJ.Width / 2 - .pixelWidth / 2
+        Y = (picPJ.Height - .pixelHeight) - 5
         
-        Call DrawTransparentGrhtoHdc(picPj.hdc, X, Y, Grh, SR, vbBlack)
+        Call DrawTransparentGrhtoHdc(picPJ.hdc, X, Y, Grh, SR, vbBlack)
         Y = Y + .pixelHeight
     End With
     
@@ -1845,10 +1845,10 @@ Private Sub tAnimacion_Timer()
         SR.Right = SR.Left + .pixelWidth
         SR.Bottom = SR.Top + .pixelHeight
         
-        X = picPj.Width / 2 - .pixelWidth / 2
+        X = picPJ.Width / 2 - .pixelWidth / 2
         Y = Y + BodyData(UserBody).HeadOffset.Y - .pixelHeight
         
-        Call DrawTransparentGrhtoHdc(picPj.hdc, X, Y, Grh, SR, vbBlack)
+        Call DrawTransparentGrhtoHdc(picPJ.hdc, X, Y, Grh, SR, vbBlack)
     End With
 End Sub
 
