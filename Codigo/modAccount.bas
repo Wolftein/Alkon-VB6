@@ -76,7 +76,7 @@ Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As Str
                                   ByVal nRace As eRaza, ByVal nClass As eClass, ByVal nHead As Integer, ByVal nHome As Byte)
 '***************************************************
 'Author: Unknown
-'Last Modification: 02/06/2014 (D'Artagnan)
+'Last Modification: 17/06/2014 (D'Artagnan)
 'Conecta un nuevo personaje.
 '02/06/2014: D'Artagnan - New arguments.
 '***************************************************
@@ -90,9 +90,8 @@ Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As Str
             Call CloseSocket(UserIndex)
             Exit Sub
         End If
-                 
-        'Envia nuevamente los personajes.
-        Call SendCharList(UserIndex, .AccountName)
+        
+        Call ConnectUser(UserIndex, sName, "", sName, False)
     End With
  
 End Sub

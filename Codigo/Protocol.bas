@@ -21200,8 +21200,9 @@ Private Sub HandleAccountCreate(ByVal UserIndex As Integer)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
-'Last Modification: 23/01/2014
+'Last Modification: 17/06/2014 (D'Artagnan)
 'Creates Account
+'17/06/2014: D'Artagnan - Show the account form if succeed.
 '***************************************************
 
     If UserList(UserIndex).incomingData.length < 11 Then
@@ -21232,7 +21233,14 @@ On Error GoTo ErrHandler
         SecretQuestion = buffer.ReadASCIIString()
         Answer = buffer.ReadASCIIString()
         
-        If Not modAccount.CreateAccount(UserIndex, AccountName, Password, SecretQuestion, Answer, Email) Then
+        If modAccount.CreateAccount(UserIndex, AccountName, Password, SecretQuestion, Answer, Email) Then
+            ' Send data and show the account form
+            Call modAccount.connect(UserIndex, AccountName, Password)
+        Else
+            ' Failed
+            Call WriteErrorMsg(UserIndex, "Ha ocurrido un error. Póngase en contacto con los administradores.")
+            Call FlushBuffer(UserIndex)
+            Call TCP.CloseSocket(UserIndex)
             Exit Sub
         End If
          
