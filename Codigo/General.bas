@@ -1822,27 +1822,34 @@ End Sub
 Sub PasarSegundo()
 '***************************************************
 'Author: Unknown
-'Last Modification: -
-'
+'Last Modification: 18/06/2014
+'18/06/2014: D'Artagnan - Show the account form when logged out.
 '***************************************************
 
 On Error GoTo ErrHandler
     Dim i As Long
     
     For i = 1 To LastUser
-        If UserList(i).flags.UserLogged Then
-            'Cerrar usuario
-            If UserList(i).Counters.Saliendo Then
-                UserList(i).Counters.Salir = UserList(i).Counters.Salir - 1
-                If UserList(i).Counters.Salir <= 0 Then
-                    Call WriteConsoleMsg(i, "Gracias por jugar Argentum Online", FontTypeNames.FONTTYPE_INFO)
-                    Call WriteDisconnect(i)
-                    Call FlushBuffer(i)
-                    
-                    Call CloseSocket(i)
+        With UserList(i)
+            If .flags.UserLogged Then
+                'Cerrar usuario
+                If .Counters.Saliendo Then
+                    .Counters.Salir = .Counters.Salir - 1
+                    If .Counters.Salir <= 0 Then
+                        Call WriteConsoleMsg(i, "Gracias por jugar Argentum Online", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteDisconnect(i)
+                        
+                    #If ACCOUNTS = 1 Then
+                        ' Show the account form when logged out.
+                        Call modAccount.connect(i, .AccountName, "", False)
+                    #End If
+                        
+                        Call FlushBuffer(i)
+                        Call CloseSocket(i)
+                    End If
                 End If
             End If
-        End If
+        End With
     Next i
     
 Exit Sub

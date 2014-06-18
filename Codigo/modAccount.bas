@@ -205,7 +205,8 @@ Private Sub CharList_Reorder(ByRef AccountName As String)
  
 End Sub
  
-Public Function connect(ByVal UserIndex As Integer, ByVal AccountName As String, ByVal sPassword As String) As Boolean
+Public Function connect(ByVal UserIndex As Integer, ByVal AccountName As String, ByVal sPassword As String, _
+                        Optional ByVal bCheckPassword As Boolean = True) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
@@ -216,7 +217,7 @@ Public Function connect(ByVal UserIndex As Integer, ByVal AccountName As String,
     ' valid?
     Dim sError As String
     Dim AccountID As Long
-    If Not AccountLogin_Validate(AccountID, AccountName, sPassword, sError) Then
+    If Not AccountLogin_Validate(AccountID, AccountName, sPassword, sError, bCheckPassword) Then
         Call Protocol.WriteErrorMsg(UserIndex, sError)
         Call Protocol.FlushBuffer(UserIndex)
         Call TCP.CloseSocket(UserIndex)
@@ -469,25 +470,20 @@ Public Function AccountInfo_Validate(ByRef sName As String, ByRef sPassword As S
    
 End Function
  
-Public Function AccountLogin_Validate(ByRef AccountID As Long, ByRef AccountName As String, ByRef sPassword As String, ByRef sError As String) As Boolean
+Public Function AccountLogin_Validate(ByRef AccountID As Long, ByRef AccountName As String, ByRef sPassword As String, _
+                                      ByRef sError As String, Optional ByVal bCheckPassword As Boolean = True) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
-'Last Modification: 23/01/2014
+'Last Modification: 18/06/2014
 'Validates account login.
+'18/06/2014: D'Artagnan - Optional password checking.
 '***************************************************
 
     ' Valid name?
     AccountName = Trim$(AccountName)
     If (AccountName = vbNullString) Then
-        sError = "El nombre de la cuenta inválido!"
-        Exit Function
-    End If
-    
-    ' Valid Password?
-    sPassword = Trim$(sPassword)
-    If (sPassword = vbNullString) Then
-        sError = "La contraseña es inválida!"
+        sError = "El nombre de la es cuenta inválido."
         Exit Function
     End If
     
@@ -517,10 +513,13 @@ Public Function AccountLogin_Validate(ByRef AccountID As Long, ByRef AccountName
         Exit Function
     End If
     
-    ' Valid Pass?
-    If CurrentPassword <> sPassword Then
-        sError = "La contraseña no es correcta."
-        Exit Function
+    ' Valid Password?
+    If bCheckPassword Then
+        sPassword = Trim$(sPassword)
+        If (sPassword = vbNullString) Or CurrentPassword <> sPassword Then
+            sError = "La contraseña es incorrecta."
+            Exit Function
+        End If
     End If
     
     ' Banned?
