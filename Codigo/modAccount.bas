@@ -15,6 +15,8 @@ Attribute VB_Name = "modAccount"
 Option Explicit
 
 ' Creado por Zama (Basado en código de maTih.-)
+
+#If ACCOUNTS = 1 Then
  
 Public Enum eAccountStatus
     ActivationPending = 0
@@ -817,3 +819,4 @@ Private Function GetAccountCharName(ByRef AccountName As String, ByVal CharSlot 
     
 End Function
 
+#End If ' ACCOUNTS

@@ -16,6 +16,8 @@ Attribute VB_Name = "modDB"
 'for more information about ORE please visit http://www.baronsoft.com/
 Option Explicit
 
+#If USE_DB = 1 Then
+
 ' DB Connection
 Private Conn As ADODB.Connection
 
@@ -63,3 +65,5 @@ Public Function ExecuteSql(ByRef Sql As String) As ADODB.Recordset
     
     Set ExecuteSql = Conn.Execute(Sql)
 End Function
+
+#End If ' USE_DB

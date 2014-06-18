@@ -1252,6 +1252,7 @@ Private Sub LoadCharFromFile(ByVal UserIndex As Integer, ByRef Name As String)
     Set Leer = Nothing
 End Sub
 
+#If USE_DB = 1 Then
 Private Sub LoadCharFromDB(ByVal UserIndex As Integer, ByRef Name As String)
 '***************************************************
 'Author: ZaMa
@@ -1274,6 +1275,7 @@ Private Sub LoadCharFromDB(ByVal UserIndex As Integer, ByRef Name As String)
     Call LoadUserQuestRecordDB(UserIndex, UserID)
 
 End Sub
+#End If ' USE_DB
 
 Sub SendMOTD(ByVal UserIndex As Integer)
 '***************************************************

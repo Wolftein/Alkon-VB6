@@ -144,6 +144,7 @@ Public Sub LoadGuilds()
     Call LoadAprovalPoints
 End Sub
 
+#If USE_DB = 1 Then
 Public Sub LoadGuildsDB()
 '***************************************************
 'Author: ZaMa
@@ -385,6 +386,7 @@ Public Sub LoadGuildsDB()
     Wend
 
 End Sub
+#End If ' USE_DB
 
 Private Sub LoadDefaultRelations()
 '***************************************************

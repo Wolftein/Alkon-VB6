@@ -17,6 +17,8 @@ Attribute VB_Name = "modDB_Functions"
 
 Option Explicit
 
+#If USE_DB = 1 Then
+
 Public Sub UpdateDBCode(ByRef Descrip As String, ByVal NumUpdate As Integer)
 '***************************************************
 'Author: ZaMa
@@ -2506,3 +2508,5 @@ Public Sub UpdateAccountPassword(ByVal AccountID As Long, ByRef sNewPassword As 
     Call ExecuteSql(Sql)
     
 End Sub
+
+#End If ' USE_DB

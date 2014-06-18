@@ -876,7 +876,7 @@ On Error Resume Next
             
         Case ClientPacketID.Participar
            Call HandleTournamentParticipate(UserIndex)
-               
+#If ACCOUNTS = 1 Then
         Case ClientPacketID.AccountCreate
             Call HandleAccountCreate(UserIndex)
              
@@ -894,7 +894,7 @@ On Error Resume Next
            
         Case ClientPacketID.AccountRecover
             Call HandleAccountRecover(UserIndex)
-
+#End If ' ACCOUNTS
         'Desafio
         Case ClientPacketID.Guild_desafio
             Call HandleGuildDesafio(UserIndex)
@@ -21082,6 +21082,7 @@ Public Sub WriteTournamentConfig(ByVal UserIndex As Integer)
     End With
 End Sub
 
+#If ACCOUNTS = 1 Then
 Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
 '***************************************************
 'Author: ZaMa
@@ -21195,7 +21196,7 @@ On Error GoTo 0
     If error <> 0 Then _
         Err.Raise error
 End Sub
- 
+
 Private Sub HandleAccountCreate(ByVal UserIndex As Integer)
 '***************************************************
 'Author: ZaMa
@@ -21443,6 +21444,7 @@ Public Sub WriteAccountQuestion(ByVal UserIndex As Integer, ByRef sQuestion As S
     End With
  
 End Sub
+#End If ' ACCOUNTS
 
 Private Sub HandleGuildDesafio(ByVal UserIndex As Integer)
     If UserList(UserIndex).incomingData.length < 3 Then

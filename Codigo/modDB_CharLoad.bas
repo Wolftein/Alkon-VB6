@@ -17,6 +17,8 @@ Attribute VB_Name = "modDB_CharLoad"
 
 Option Explicit
 
+#If USE_DB = 1 Then
+
 Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRef UserID As Long)
 '***************************************************
 'Author: ZaMa
@@ -189,7 +191,7 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             .Counters.Pena = CLng(Rs.Fields("PUNISHMENT"))
             .Counters.AsignedSkills = CByte(Rs.Fields("SKILLS_ASSIGNED"))
             
-            .email = CStr(Rs.Fields("EMAIL"))
+            .Email = CStr(Rs.Fields("EMAIL"))
             
             .Genero = CByte(Rs.Fields("GENDER"))
             .clase = CByte(Rs.Fields("CLASS"))
@@ -239,10 +241,10 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             Dim sGuildRejectDetail As String
             
             ' Sends message and update
-            Dim reason As String
-            reason = CStr(Rs.Fields("GUILD_REJECT_DETAIL"))
-            If Val(Rs.Fields("GUILD_INDEX")) <> 0 And Len(reason) > 0 Then
-                Call WriteShowMessageBox(UserIndex, "Tu solicitud de ingreso al clan ha sido rechazada. El clan te explica que: " & reason)
+            Dim Reason As String
+            Reason = CStr(Rs.Fields("GUILD_REJECT_DETAIL"))
+            If Val(Rs.Fields("GUILD_INDEX")) <> 0 And Len(Reason) > 0 Then
+                Call WriteShowMessageBox(UserIndex, "Tu solicitud de ingreso al clan ha sido rechazada. El clan te explica que: " & Reason)
                 Call UpdateCharInfo("GUILD_REJECT_DETAIL", .Name, "")
             End If
             
@@ -791,3 +793,5 @@ Public Sub LoadUserQuestRecordDB(ByVal UserIndex As Integer, ByVal UserID As Lon
     UserList(UserIndex).QuestStats.NumQuestsDone = NumQuestsDone
     
 End Sub
+
+#End If ' USE_DB

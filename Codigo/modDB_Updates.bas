@@ -16,6 +16,8 @@ Attribute VB_Name = "modDB_Updates"
 'for more information about ORE please visit http://www.baronsoft.com/
 Option Explicit
 
+#If USE_DB = 1 Then
+
 Private Const TABLE_NOT_EXISTS As Long = -2147217865
 
 Public Sub CheckDbUpdates()
@@ -670,3 +672,5 @@ Private Sub CreateInitialTables()
     Call ExecuteSql(Sql)
 
 End Sub
+
+#End If ' USE_DB

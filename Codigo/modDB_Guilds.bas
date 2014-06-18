@@ -17,6 +17,8 @@ Attribute VB_Name = "modDB_Guilds"
 
 Option Explicit
 
+#If USE_DB = 1 Then
+
 Public Sub SaveGuildInfoDB(ByRef GuildIndex As Long, _
     ByVal FounderID As Long, _
     ByRef sDescription As String, _
@@ -460,3 +462,4 @@ ErrHandler:
 ' Por si ya había estado en el clan (?)
 End Sub
 
+#End If
