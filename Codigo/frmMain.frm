@@ -525,6 +525,8 @@ End If
 Call PurgarPenas
 Call CheckIdleUser
 
+Call SessionRemoveExpiredSessions
+
 '<<<<<-------- Log the number of users online ------>>>
 Dim N As Integer
 N = FreeFile()

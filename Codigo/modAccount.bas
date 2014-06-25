@@ -69,7 +69,7 @@ Public Function CreateAccount(ByVal UserIndex As Integer, ByRef sName As String,
 #End If
 
     'Envia el formulario de cuenta vacía.
-    Call Protocol.WriteAccountShow(UserIndex)
+    Call Protocol.WriteAccountShow(UserIndex, vbNullString)
     
     CreateAccount = True
 End Function
@@ -206,12 +206,14 @@ Private Sub CharList_Reorder(ByRef AccountName As String)
 End Sub
  
 Public Function connect(ByVal UserIndex As Integer, ByVal AccountName As String, ByVal sPassword As String, _
+                        Optional ByVal sPreviousToken As String = vbNullString, _
                         Optional ByVal bCheckPassword As Boolean = True) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
-'Last Modification: 23/01/2014
+'Last Modification: 20/06/2014 (D'Artagnan)
 'Conecta la cuenta.
+'20/06/2014: D'Artagnan - Create new session.
 '***************************************************
  
     ' valid?
@@ -225,8 +227,13 @@ Public Function connect(ByVal UserIndex As Integer, ByVal AccountName As String,
         Exit Function
     End If
     
-    UserList(UserIndex).AccountID = AccountID
-    UserList(UserIndex).AccountName = AccountName
+    With UserList(UserIndex)
+        .AccountID = AccountID
+        .AccountName = AccountName
+        
+        ' Create new session.
+        .AccountSessionID = SessionAppend(UserIndex, sPreviousToken)
+    End With
      
     ' Send char List
     Call SendCharList(UserIndex, AccountName)
@@ -289,9 +296,10 @@ Public Sub SendCharList(ByVal UserIndex As Integer, ByVal AccountName As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
-'Last Modification: 04/06/2014 (D'Artagnan)
+'Last Modification: 20/06/2014 (D'Artagnan)
 'Sends account char list.
 '04/06/2014: D'Artagnan - Look for the user data in the database (if enabled).
+'20/06/2014: D'Artagnan - Send the session token.
 '***************************************************
 
     Dim Slot As Long
@@ -319,9 +327,10 @@ Public Sub SendCharList(ByVal UserIndex As Integer, ByVal AccountName As String)
         End If
     #End If
     Next Slot
-     
-    ' Shows account form
-    Call Protocol.WriteAccountShow(UserIndex)
+    
+    ' Shows account form. Send the session token.
+    Call Protocol.WriteAccountShow(UserIndex, _
+        SessionGetToken(UserList(UserIndex).AccountSessionID))
  
 End Sub
  

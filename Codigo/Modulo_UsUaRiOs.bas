@@ -2212,11 +2212,12 @@ End Sub
 '
 ' @param    UserIndex   El index del usuario que va a salir
 
-Sub Cerrar_Usuario(ByVal UserIndex As Integer)
+Sub Cerrar_Usuario(ByVal UserIndex As Integer, Optional ByVal bShowAccountForm As Boolean = False)
 '***************************************************
 'Author: Unknown
-'Last Modification: 16/09/2010
+'Last Modification: 25/06/2014
 '16/09/2010 - ZaMa: Cuando se va el invi estando navegando, no se saca el invi (ya esta visible).
+'25/06/2014 - D'Artagnan: Show account form if necessary.
 '***************************************************
     Dim isNotVisible As Boolean
     Dim HiddenPirat As Boolean
@@ -2225,6 +2226,8 @@ Sub Cerrar_Usuario(ByVal UserIndex As Integer)
         If .flags.UserLogged And Not .Counters.Saliendo Then
             .Counters.Saliendo = True
             .Counters.Salir = IIf((.flags.Privilegios And PlayerType.User) And MapInfo(.Pos.Map).Pk, IntervaloCerrarConexion, 0)
+            
+            .bShowAccountForm = bShowAccountForm
             
             isNotVisible = (.flags.Oculto Or .flags.invisible)
             If isNotVisible Then

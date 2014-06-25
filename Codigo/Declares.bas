@@ -1545,6 +1545,7 @@ Public Type User
     AccountID As Long
     AccountName As String   'Nombre de la cuenta
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String ' Lista de UserNames de la cuenta
+    AccountSessionID As Integer
     
     showName As Boolean 'Permite que los GMs oculten su nick con el comando /SHOWNAME
     
@@ -1572,6 +1573,7 @@ Public Type User
     '[/KEVIN]
     
     Counters As UserCounters
+    bShowAccountForm As Boolean
     
     Construir As tCrafting
     

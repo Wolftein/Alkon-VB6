@@ -185,6 +185,7 @@ Private Enum ServerPacketID
     TournamentConfig
     
     ' Account
+    AccountClose
     AccountShow
     AccountPersonaje
     AccountQuestion
@@ -5402,7 +5403,7 @@ Private Sub HandleQuit(ByVal UserIndex As Integer)
             Call FinComerciarUsu(UserIndex)
         End If
         
-        Call Cerrar_Usuario(UserIndex)
+        Call Cerrar_Usuario(UserIndex, True)
     End With
 End Sub
 
@@ -21087,8 +21088,9 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
-'Last Modification: 23/01/2014
+'Last Modification: 20/06/2014 (D'Artagnan)
 'Logs account char.
+'20/06/2014: D'Artagnan - Read account session token.
 '***************************************************
     
     If UserList(UserIndex).incomingData.length < 2 Then
@@ -21101,13 +21103,28 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
         
         Dim CharSlot As Byte
+        Dim sToken As String
+        
         CharSlot = .incomingData.ReadByte()
+        sToken = .incomingData.ReadASCIIString()
         
         ' Valid slot?
         If CharSlot > MAX_ACCOUNT_CHARS Then Exit Sub
         
-        ' Connect
-        Call modAccount.ConnectChar(UserIndex, .AccountName, CharSlot)  'FALTA_DB: traer datos
+        ' Valid token?
+        If SessionIsValidToken(.AccountSessionID, sToken) Then
+            ' Connect
+            Call modAccount.ConnectChar(UserIndex, .AccountName, CharSlot)  'FALTA_DB: traer datos
+        Else
+            ' Not valid, close connection.
+            Call WriteErrorMsg(UserIndex, "Su sesión ha expirado. Por favor vuelva a ingresar.") ' REMOVE THIS MESSAGE
+            Call WriteAccountClose(UserIndex)
+            Call FlushBuffer(UserIndex)
+            Call TCP.CloseSocket(UserIndex)
+        End If
+        
+        ' Remove token once used.
+        Call SessionRemove(.AccountSessionID)
     End With
  
 End Sub
@@ -21154,7 +21171,7 @@ Private Sub HandleAccountLogin(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Creation Date: 23/01/2014
 'Last Modification: 23/01/2014
-'Logins account.
+'Logs in an account.
 '***************************************************
 
     If UserList(UserIndex).incomingData.length < 5 Then
@@ -21172,14 +21189,19 @@ On Error GoTo ErrHandler
     
         Dim AccountName As String
         Dim Password As String
+        Dim sPreviousToken As String
         
         'Remove packetID.
         Call buffer.ReadByte
         
         AccountName = buffer.ReadASCIIString()
         Password = buffer.ReadASCIIString()
+        sPreviousToken = buffer.ReadASCIIString()
         
-        If Not modAccount.connect(UserIndex, AccountName, Password) Then Exit Sub
+        ' No previous token?
+        If Len(sPreviousToken) = 1 Then sPreviousToken = vbNullString
+        
+        If Not modAccount.connect(UserIndex, AccountName, Password, sPreviousToken) Then Exit Sub
         
         Call .incomingData.CopyBuffer(buffer)
              
@@ -21416,16 +21438,28 @@ Public Sub WriteAccountPersonaje(ByVal UserIndex As Integer, ByVal CharSlot As B
  
 End Sub
  
-Public Sub WriteAccountShow(ByVal UserIndex As Integer)
+Public Sub WriteAccountClose(ByVal UserIndex As Integer)
+'***************************************************
+'Author: D'Artagnan
+'Date: 20/06/2014
+'Last Modification: 20/06/2014
+'Close the account form.
+'***************************************************
+    Call UserList(UserIndex).outgoingData.WriteByte(ServerPacketID.AccountClose)
+End Sub
+
+Public Sub WriteAccountShow(ByVal UserIndex As Integer, ByVal sToken As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
-'Last Modification: 23/01/2014
+'Last Modification: 20/06/2014 (D'Artagnan)
 'Shows Account form.
+'20/06/2014: D'Artagnan - Send account session token.
 '***************************************************
  
     With UserList(UserIndex).outgoingData
          Call .WriteByte(ServerPacketID.AccountShow)
+         Call .WriteASCIIString(sToken)
     End With
  
 End Sub

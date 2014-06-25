@@ -78,6 +78,7 @@ Module=modDB_Guilds; Codigo\modDB_Guilds.bas
 Module=modTriggers; Codigo\modTriggers.bas
 Module=modAccount; Codigo\modAccount.bas
 Module=modDesafio; Codigo\modDesafio.bas
+Module=modSession; Codigo\modSession.bas
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""

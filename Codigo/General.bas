@@ -1840,8 +1840,10 @@ On Error GoTo ErrHandler
                         Call WriteDisconnect(i)
                         
                     #If ACCOUNTS = 1 Then
-                        ' Show the account form when logged out.
-                        Call modAccount.connect(i, .AccountName, "", False)
+                        If .bShowAccountForm Then
+                            ' Show the account form when logged out.
+                            Call modAccount.connect(i, .AccountName, "", vbNullString, False)
+                        End If
                     #End If
                         
                         Call FlushBuffer(i)
