@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.OCX"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "richtx32.ocx"
 Begin VB.Form frmGuildWar 
    BorderStyle     =   0  'None
    ClientHeight    =   4635
@@ -235,7 +235,8 @@ End Sub
 Private Sub SendTxt_KeyUp(KeyCode As Integer, Shift As Integer)
     'Send text
     If KeyCode = vbKeyReturn Then
-        If LenB(Text_War) <> 0 Then Call WriteChatesafio(Text_War)
+        ' Uncomment this
+        'If LenB(Text_War) <> 0 Then Call WriteChatesafio(Text_War)
         
         Text_War = ""
         SendTxt.Text = ""

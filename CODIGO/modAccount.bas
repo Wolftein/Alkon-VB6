@@ -31,6 +31,7 @@ Public Type tAccData
        Acc_Recovering        As Boolean
        Acc_Respuesta         As String
        Acc_Char(1 To ACCPJS) As tAccChars
+       Acc_Token             As String
        Acc_Waiting_Response  As Boolean
        Acc_Waiting_CharName  As String
 End Type
@@ -179,12 +180,12 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
          With s_Rect
               .Left = 0
               .Top = 0
-              .Bottom = frmAccount.picPj(char_Slot - 1).ScaleHeight
-              .Right = frmAccount.picPj(char_Slot - 1).ScaleWidth
+              .Bottom = frmAccount.picPJ(char_Slot - 1).ScaleHeight
+              .Right = frmAccount.picPJ(char_Slot - 1).ScaleWidth
          End With
          
          'Limpia el pic.
-         frmAccount.picPj(char_Slot - 1).Cls
+         frmAccount.picPJ(char_Slot - 1).Cls
          
          'Char muerto?
          If (.Char_Muerto = True) Then

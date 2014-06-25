@@ -209,6 +209,7 @@ Private Enum ServerPacketID
     TournamentConfig
     
     ' Account
+    AccountClose
     AccountShow
     AccountPersonaje
     AccountQuestion
@@ -921,6 +922,9 @@ On Error Resume Next
         Case ServerPacketID.TournamentConfig
             Call HandleTournamentConfig
         
+        Case ServerPacketID.AccountClose
+            Call HandleAccountClose
+        
         Case ServerPacketID.AccountShow
             Call HandleAccountShow
        
@@ -1191,8 +1195,8 @@ End Sub
 Private Sub HandleLogged()
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
+'Last Modification: 20/06/2014 (D'Artagnan)
+'20/06/2014: D'Artagnan - Clean account session token.
 '***************************************************
     'Remove packet ID
     Call incomingData.ReadByte
@@ -1202,6 +1206,9 @@ Private Sub HandleLogged()
     EngineRun = True
     Nombres = True
     bRain = False
+    
+    ' Clean account session token.
+    Acc_Data.Acc_Token = vbNullString
     
     'Set connected state
     Call SetConnected
@@ -1401,7 +1408,7 @@ Private Sub HandleBankInit()
     
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(DirectDraw, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS)
-    Call InvBanco(1).Initialize(DirectDraw, frmBancoObj.PicInv, Inventario.MaxObjs)
+    Call InvBanco(1).Initialize(DirectDraw, frmBancoObj.picInv, Inventario.MaxObjs)
     
     For i = 1 To Inventario.MaxObjs
         With Inventario
@@ -1737,24 +1744,25 @@ Private Sub HandleUpdateChallengeStat()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    With Desafio
-        .Arena = incomingData.ReadByte()
-        .Oro = incomingData.ReadLong()
-        
-        .Maxim_dead = incomingData.ReadByte()
-        .Event_time = incomingData.ReadByte()
-        
-        .Time_start = incomingData.ReadByte()
-        .Event_map = incomingData.ReadByte()
- 
-        .Invisibility = incomingData.ReadByte()
-        .Resucitar = incomingData.ReadByte()
-        .Elementary = incomingData.ReadByte()
-        
-        .Team = incomingData.ReadByte()
-        .Point(1) = incomingData.ReadByte()
-        .Point(2) = incomingData.ReadByte()
-    End With
+    ' Uncomment this
+    'With Desafio
+    '    .Arena = incomingData.ReadByte()
+    '    .Oro = incomingData.ReadLong()
+    '
+    '    .Maxim_dead = incomingData.ReadByte()
+    '    .Event_time = incomingData.ReadByte()
+    '
+    '    .Time_start = incomingData.ReadByte()
+    '    .Event_map = incomingData.ReadByte()
+    '
+    '    .Invisibility = incomingData.ReadByte()
+    '    .Resucitar = incomingData.ReadByte()
+    '    .Elementary = incomingData.ReadByte()
+    '
+    '    .Team = incomingData.ReadByte()
+    '    .Point(1) = incomingData.ReadByte()
+    '    .Point(2) = incomingData.ReadByte()
+    'End With
 End Sub
 
 Private Function Activated(ByVal value As Byte) As String
@@ -11841,12 +11849,19 @@ Public Sub WriteAccountLogin()
  
 '
 ' @ Conecta la cuenta
-    
+
     With outgoingData
-   
-         Call .WriteByte(ClientPacketID.AccountLogin)
-         Call .WriteASCIIString(Acc_Data.Acc_Name)
-         Call .WriteASCIIString(Acc_Data.Acc_Password)
+        
+        Call .WriteByte(ClientPacketID.AccountLogin)
+        Call .WriteASCIIString(Acc_Data.Acc_Name)
+        Call .WriteASCIIString(Acc_Data.Acc_Password)
+        
+        If Acc_Data.Acc_Token <> vbNullString Then
+            Call .WriteASCIIString(Acc_Data.Acc_Token)
+        Else
+            ' Null character means there's no token available.
+            Call .WriteASCIIString(Chr(0))
+        End If
    
     End With
  
@@ -11861,6 +11876,7 @@ Public Sub WriteAccountLoginChar()
          
          Call .WriteByte(ClientPacketID.AccountLoginChar)
          Call .WriteByte(Acc_Data.Acc_Char_Selected)
+         Call .WriteASCIIString(Acc_Data.Acc_Token)
  
     End With
  
@@ -11983,30 +11999,46 @@ End With
 Call incomingData.CopyBuffer(Buffer)
  
 End Sub
- 
-Private Sub HandleAccountShow()
 
+Private Sub HandleAccountClose()
+'***************************************************
+'Author: D'Artagnan
+'Date: 20/06/2014
+'Last Modification: 20/06/2014
+'
+'***************************************************
+    ' Remove packet ID
+    Call incomingData.ReadByte
+    
+    If frmAccount.Visible Then
+        Unload frmAccount
+    End If
+End Sub
+
+Private Sub HandleAccountShow()
 '
 ' @ Muestra la cuenta.
-
-Call incomingData.ReadByte
-
-' Logging account
-If frmAccountCreate.Visible Then
-    Unload frmAccountCreate
-' Just finished with character creation
-ElseIf frmCrearPersonaje.Visible Then
-    Unload frmCrearPersonaje
-End If
-
-If frmMain.Socket1.Connected Then
-    frmMain.Socket1.Disconnect
-    frmMain.Socket1.Cleanup
-    DoEvents
-End If
-
-frmAccount.Show
-
+'
+    With incomingData
+        Call .ReadByte
+        Acc_Data.Acc_Token = .ReadASCIIString()
+    End With
+        
+    ' Logging in account.
+    If frmAccountCreate.Visible Then
+        Unload frmAccountCreate
+    ' Just finished with character creation.
+    ElseIf frmCrearPersonaje.Visible Then
+        Unload frmCrearPersonaje
+    End If
+    
+    If frmMain.Socket1.Connected Then
+        frmMain.Socket1.Disconnect
+        frmMain.Socket1.Cleanup
+        DoEvents
+    End If
+    
+    frmAccount.Show vbModal
 End Sub
  
 Private Sub HandleAccountQuestion()
