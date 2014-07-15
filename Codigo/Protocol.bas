@@ -21104,27 +21104,32 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
         
         Dim CharSlot As Byte
         Dim sToken As String
+        Dim sAccountName As String
         
         CharSlot = .incomingData.ReadByte()
         sToken = .incomingData.ReadASCIIString()
+        sAccountName = SessionGetAccountName(sToken)
+        
+        If sAccountName = vbNullString Then Exit Sub
         
         ' Valid slot?
         If CharSlot > MAX_ACCOUNT_CHARS Then Exit Sub
         
         ' Valid token?
-        If SessionIsValidToken(.AccountSessionID, sToken) Then
+        If SessionIsValidToken(sToken) Then
             ' Connect
-            Call modAccount.ConnectChar(UserIndex, .AccountName, CharSlot)  'FALTA_DB: traer datos
+            .AccountName = sAccountName
+            Call modAccount.ConnectChar(UserIndex, sToken, sAccountName, CharSlot)  'FALTA_DB: traer datos
         Else
             ' Not valid, close connection.
-            Call WriteErrorMsg(UserIndex, "Su sesión ha expirado. Por favor vuelva a ingresar.") ' REMOVE THIS MESSAGE
+            Call WriteErrorMsg(UserIndex, "Su sesión ha expirado. Por favor vuelva a ingresar.")
             Call WriteAccountClose(UserIndex)
             Call FlushBuffer(UserIndex)
             Call TCP.CloseSocket(UserIndex)
         End If
         
         ' Remove token once used.
-        Call SessionRemove(.AccountSessionID)
+        Call SessionRemove(sToken)
     End With
  
 End Sub

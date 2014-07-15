@@ -98,7 +98,8 @@ Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As Str
  
 End Sub
  
-Public Sub ConnectChar(ByVal UserIndex As Integer, ByRef AccountName As String, ByVal CharSlot As Byte)
+Public Sub ConnectChar(ByVal UserIndex As Integer, ByVal sToken As String, _
+                       ByRef AccountName As String, ByVal CharSlot As Byte)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
@@ -111,7 +112,7 @@ Public Sub ConnectChar(ByVal UserIndex As Integer, ByRef AccountName As String, 
     Dim sSpecialName As String
     
 #If USE_DB = 1 Then
-    sUserName = UserList(UserIndex).AccountCharNames(CharSlot)
+    sUserName = SessionGetAccountCharName(sToken, CharSlot)
 #Else
     sUserName = GetAccountCharName(AccountName, CharSlot)
 #End If
@@ -125,7 +126,7 @@ Public Sub ConnectChar(ByVal UserIndex As Integer, ByRef AccountName As String, 
 
     'No hay personaje.
     If (LenB(sUserName) = 0) Then Exit Sub
- 
+    
     Call ConnectUser(UserIndex, sUserName, "", sSpecialName, False)
     
 End Sub
@@ -134,12 +135,13 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
-'Last Modification: 23/01/2014
+'Last Modification: 02/07/2014 (D'Artagnan)
 'Deletes char.
+'02/07/2014: D'Artagnan - Remove all user info from db.
 '***************************************************
      
     Dim sError As String
-    If Not AccountCharDelete_Validate(AccountName, CharSlot, sError) Then
+    If Not AccountCharDelete_Validate(UserIndex, AccountName, CharSlot, sError) Then
         Call Protocol.WriteErrorMsg(UserIndex, sError)
         Call Protocol.FlushBuffer(UserIndex)
         Call TCP.CloseSocket(UserIndex)
@@ -150,6 +152,29 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
 #If USE_DB = 1 Then
     UserList(UserIndex).AccountCharNames(CharSlot) = vbNullString
     'FALTA_DB: ver como eliminar un pj
+    
+    Dim i As Integer
+    Dim nUserID As Integer
+    Dim asUserInfoTables() As String
+    Dim sUserInfoTables As String
+    
+    ' Tables which contain user information
+    sUserInfoTables = "account_char_share, guild_member, guild_request, guild_votation, statictics, " & _
+                      "user_attributes, user_bank, user_ban_detail, user_faction, user_flags, " & _
+                      "user_guild_petitions_record, user_guild_record, user_info, " & _
+                      "user_inventory, user_messages, user_pets, user_polls, user_punishment, " & _
+                      "user_quest_info, user_quest_inventory, user_quest_record, user_reputation, " & _
+                      "user_skills, user_spells, user_stats"
+    
+    ' Store them in a new array
+    asUserInfoTables = Split(sUserInfoTables, ", ")
+    
+    nUserID = GetUserID(UserList(UserIndex).AccountCharNames(CharSlot))
+    
+    ' Execute deletion queries
+    For i = 0 To 24
+        Call ExecuteSql("DELETE FROM " & asUserInfoTables(i) & " WHERE ID_USER=" & nUserID)
+    Next i
 #Else
     Kill CharPath & GetAccountCharName(AccountName, CharSlot) & ".chr"
     WriteVar GetAccountPath & AccountName & ".cuenta", "PERSONAJES", "PERSONAJE" & CStr(CharSlot), "NoUsado"
@@ -216,9 +241,12 @@ Public Function connect(ByVal UserIndex As Integer, ByVal AccountName As String,
 '20/06/2014: D'Artagnan - Create new session.
 '***************************************************
  
-    ' valid?
+    
     Dim sError As String
+    Dim sToken As String
     Dim AccountID As Long
+    
+    ' valid?
     If Not AccountLogin_Validate(AccountID, AccountName, sPassword, sError, bCheckPassword) Then
         Call Protocol.WriteErrorMsg(UserIndex, sError)
         Call Protocol.FlushBuffer(UserIndex)
@@ -228,15 +256,12 @@ Public Function connect(ByVal UserIndex As Integer, ByVal AccountName As String,
     End If
     
     With UserList(UserIndex)
-        .AccountID = AccountID
-        .AccountName = AccountName
-        
         ' Create new session.
-        .AccountSessionID = SessionAppend(UserIndex, sPreviousToken)
+        sToken = SessionAppend(sPreviousToken, AccountID, AccountName)
     End With
      
     ' Send char List
-    Call SendCharList(UserIndex, AccountName)
+    Call SendCharList(UserIndex, sToken, AccountName)
     
     connect = True
     
@@ -292,7 +317,7 @@ ErrHandler:
     
 End Function
  
-Public Sub SendCharList(ByVal UserIndex As Integer, ByVal AccountName As String)
+Public Sub SendCharList(ByVal UserIndex As Integer, ByVal sToken As String, ByVal AccountName As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
@@ -318,28 +343,33 @@ Public Sub SendCharList(ByVal UserIndex As Integer, ByVal AccountName As String)
         If (GetAccountCharName(AccountName, CByte(Slot)) <> vbNullString) Then
             CharDetail = GetAccountCharDetail(AccountName, CByte(Slot))
             
+            ' Send character to client.
             Call Protocol.WriteAccountPersonaje(UserIndex, CByte(Slot), CharDetail)
         End If
     #Else
         ' Make sure it's not an empty item
         If (aCharactersData(Slot).Nick_Name <> vbNullString) Then
+            ' Store character in session.
+            Call SessionSetAccountCharName(sToken, Slot, aCharactersData(Slot).Nick_Name)
+            ' Send character to client.
             Call Protocol.WriteAccountPersonaje(UserIndex, CByte(Slot), aCharactersData(Slot))
         End If
     #End If
     Next Slot
     
-    ' Shows account form. Send the session token.
-    Call Protocol.WriteAccountShow(UserIndex, _
-        SessionGetToken(UserList(UserIndex).AccountSessionID))
+    ' Shows account form.
+    Call Protocol.WriteAccountShow(UserIndex, sToken)
  
 End Sub
  
-Public Function AccountCharDelete_Validate(ByRef AccountName As String, ByVal CharSlot As Byte, ByRef sError As String) As Boolean
+Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef AccountName As String, _
+                                           ByVal CharSlot As Byte, ByRef sError As String) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
-'Last Modification: 23/01/2014
+'Last Modification: 02/07/2014 (D'Artagnan)
 'Validates account char delete
+'02/07/2014: D'Artagnan - Get username from database.
 '***************************************************
  
     ' Valid account?
@@ -356,7 +386,11 @@ Public Function AccountCharDelete_Validate(ByRef AccountName As String, ByVal Ch
     
     ' Valid char?
     Dim charName As String
+#If USE_DB = 1 Then
+    charName = UserList(UserIndex).AccountCharNames(CharSlot)
+#Else
     charName = GetAccountCharName(AccountName, CharSlot)
+#End If
     If LenB(charName) = 0 Then
         sError = "Personaje inválido!"
         Exit Function

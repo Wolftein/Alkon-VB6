@@ -22,25 +22,31 @@ Attribute VB_Name = "modSession"
 Option Explicit
 
 ' REMOVE THIS
-Private Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)
+Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)
 
 Private Const SESSION_LIFE_TIME As Long = 300000  ' 5 minutes
 Private Const ACTIVE_SESSIONS_LIMIT As Integer = 200
 Private Const TOKEN_CODE_SIZE As Byte = 6
 
 Private Type Session
+    ' General session data.
     sToken As String
-    nOwner As Integer
     dwTicks As Long
+    
+    ' Account info.
+    nAccountID As Long
+    sAccountName As String
+    asAccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
 End Type
 
 Private aActiveSessions(ACTIVE_SESSIONS_LIMIT) As Session
 
-Public Function SessionAppend(ByVal nOwner As Integer, ByVal sPreviousToken As String) As Integer
+Public Function SessionAppend(ByVal sPreviousToken As String, ByVal nAccountID As Integer, _
+                              ByVal sAccountName As String) As String
 '******************************************
 'Author: D'Artagnan
 'Date: 18/06/2014
-'Create a new session and return the associated ID.
+'Create a new session.
 '******************************************
     Dim sToken As String
     Dim nSlot As Integer
@@ -74,11 +80,13 @@ Public Function SessionAppend(ByVal nOwner As Integer, ByVal sPreviousToken As S
     ' Append it.
     With aActiveSessions(nSlot)
         .sToken = sToken
-        .nOwner = nOwner
         .dwTicks = GetTickCount()
+        
+        .nAccountID = nAccountID
+        .sAccountName = sAccountName
     End With
     
-    SessionAppend = nSlot
+    SessionAppend = sToken
     
     ' REMOVE THIS
     Call OutputDebugString("[SESSION] New Token appended with ID " & nSlot & " (" & sToken & ").")
@@ -107,6 +115,25 @@ Private Function SessionGenerateRandomCode() As String
     Next i
 End Function
 
+Public Function SessionGetAccountCharName(ByVal sToken As String, ByVal nCharSlot As Integer) As String
+'******************************************
+'Author: D'Artagnan
+'Date: 18/06/2014
+'Given a token, return the associated account char name.
+'******************************************
+    SessionGetAccountCharName = _
+        aActiveSessions(SessionGetIDByToken(sToken)).asAccountCharNames(nCharSlot)
+End Function
+
+Public Function SessionGetAccountName(ByVal sToken As String) As String
+'******************************************
+'Author: D'Artagnan
+'Date: 18/06/2014
+'Given a token, return the associated account name.
+'******************************************
+    SessionGetAccountName = aActiveSessions(SessionGetIDByToken(sToken)).sAccountName
+End Function
+
 Private Function SessionGetAvailableSlot() As Integer
 '******************************************
 'Author: D'Artagnan
@@ -126,6 +153,15 @@ Private Function SessionGetAvailableSlot() As Integer
     Next i
 End Function
 
+Private Function SessionGetIDByToken(ByVal sToken As String) As Integer
+'******************************************
+'Author: D'Artagnan
+'Date: 18/06/2014
+'Given a token, return the associated session ID.
+'******************************************
+    SessionGetIDByToken = Asc(mid(sToken, 1, 2))
+End Function
+
 Public Function SessionGetToken(ByVal nSessionID As Integer) As String
 '******************************************
 'Author: D'Artagnan
@@ -135,13 +171,17 @@ Public Function SessionGetToken(ByVal nSessionID As Integer) As String
     SessionGetToken = aActiveSessions(nSessionID).sToken
 End Function
 
-Public Function SessionIsValidToken(ByVal nSessionID As Integer, ByVal sToken As String) As Boolean
+Public Function SessionIsValidToken(ByVal sToken As String) As Boolean
 '******************************************
 'Author: D'Artagnan
 'Date: 18/06/2014
 'Return True if the specified token is valid.
 'False othrwise.
 '******************************************
+    Dim nSessionID As Integer
+    
+    nSessionID = SessionGetIDByToken(sToken)
+    
     ' Must not be expired.
     If Not SessionExpired(nSessionID) Then
         SessionIsValidToken = sToken = aActiveSessions(nSessionID).sToken
@@ -185,23 +225,40 @@ Public Sub SessionRemoveExpiredSessions()
                 ' REMOVE THIS
                 Call OutputDebugString("[SESSION] Session with ID " & i & " expired.")
                 
-                Call SessionRemove(i)
+                Call SessionRemoveByID(i)
             End If
         End If
     Next i
 End Sub
 
+Private Sub SessionRemoveByID(ByVal nSessionID As Integer)
+'******************************************
+'Author: D'Artagnan
+'Date: 18/06/2014
+'
+'******************************************
+    aActiveSessions(nSessionID).sToken = vbNullString
+    aActiveSessions(nSessionID).dwTicks = 0
+    
+    ' REMOVE THIS
+    Call OutputDebugString("[SESSION] Token with ID " & nSessionID & " removed.")
+End Sub
 
-Public Sub SessionRemove(ByVal nSessionID As Integer)
+Public Sub SessionRemove(ByVal sToken As String)
 '******************************************
 'Author: D'Artagnan
 'Date: 18/06/2014
 'Remove the session and free the specified slot.
 '******************************************
-    aActiveSessions(nSessionID).sToken = vbNullString
-    aActiveSessions(nSessionID).nOwner = -1
-    aActiveSessions(nSessionID).dwTicks = 0
-    
-    ' REMOVE THIS
-    Call OutputDebugString("[SESSION] Token with ID " & nSessionID & " removed.")
+    Call SessionRemoveByID(SessionGetIDByToken(sToken))
+End Sub
+
+Public Sub SessionSetAccountCharName(ByVal sToken As String, ByVal nCharSlot As Integer, _
+                                     ByVal sCharName As String)
+'******************************************
+'Author: D'Artagnan
+'Date: 18/06/2014
+'
+'******************************************
+    aActiveSessions(SessionGetIDByToken(sToken)).asAccountCharNames(nCharSlot) = sCharName
 End Sub

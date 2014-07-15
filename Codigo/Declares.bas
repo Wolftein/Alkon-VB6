@@ -1541,11 +1541,9 @@ Public Type User
     secName As String
     ID As Long
     
-    ' Account Info
+    AccountName As String
     AccountID As Long
-    AccountName As String   'Nombre de la cuenta
-    AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String ' Lista de UserNames de la cuenta
-    AccountSessionID As Integer
+    AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
     
     showName As Boolean 'Permite que los GMs oculten su nick con el comando /SHOWNAME
     
