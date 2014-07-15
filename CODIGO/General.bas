@@ -261,7 +261,7 @@ On Error Resume Next
                 
             Select Case eeMessageType
                 
-                Case eMessageType.info, eMessageType.m_MOTD
+                Case eMessageType.Info, eMessageType.m_MOTD
                     vbConsoles(eConsoleType.Acciones) = True
                     vbConsoles(eConsoleType.Custom) = (InfoMsg = 1)
                     

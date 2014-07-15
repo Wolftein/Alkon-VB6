@@ -4713,11 +4713,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(Buffer.ReadLong())
         
         If reputation > 0 Then
-            .status.Caption = " Ciudadano"
-            .status.ForeColor = vbBlue
+            .Status.Caption = " Ciudadano"
+            .Status.ForeColor = vbBlue
         Else
-            .status.Caption = " Criminal"
-            .status.ForeColor = vbRed
+            .Status.Caption = " Criminal"
+            .Status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -12038,7 +12038,7 @@ Private Sub HandleAccountShow()
         DoEvents
     End If
     
-    frmAccount.Show vbModal
+    frmAccount.Show ' vbModal
 End Sub
  
 Private Sub HandleAccountQuestion()
