@@ -98,8 +98,7 @@ Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As Str
  
 End Sub
  
-Public Sub ConnectChar(ByVal UserIndex As Integer, ByVal sToken As String, _
-                       ByRef AccountName As String, ByVal CharSlot As Byte)
+Public Sub ConnectChar(ByVal UserIndex As Integer, ByVal CharSlot As Byte)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
@@ -112,9 +111,9 @@ Public Sub ConnectChar(ByVal UserIndex As Integer, ByVal sToken As String, _
     Dim sSpecialName As String
     
 #If USE_DB = 1 Then
-    sUserName = SessionGetAccountCharName(sToken, CharSlot)
+    sUserName = SessionGetAccountCharName(UserList(UserIndex).nSessionID, CharSlot)
 #Else
-    sUserName = GetAccountCharName(AccountName, CharSlot)
+    sUserName = GetAccountCharName(UserList(UserIndex).AccountName, CharSlot)
 #End If
 
     If InStr(1, sUserName, vbNullChar) > 0 Then
@@ -255,10 +254,8 @@ Public Function connect(ByVal UserIndex As Integer, ByVal AccountName As String,
         Exit Function
     End If
     
-    With UserList(UserIndex)
-        ' Create new session.
-        sToken = SessionAppend(sPreviousToken, AccountID, AccountName)
-    End With
+    ' Create new session.
+    UserList(UserIndex).nSessionID = SessionAppend(sPreviousToken, AccountID, AccountName, sToken)
      
     ' Send char List
     Call SendCharList(UserIndex, sToken, AccountName)
@@ -317,7 +314,7 @@ ErrHandler:
     
 End Function
  
-Public Sub SendCharList(ByVal UserIndex As Integer, ByVal sToken As String, ByVal AccountName As String)
+Public Sub SendCharList(ByVal UserIndex As Integer, ByRef sToken As String, ByVal AccountName As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
@@ -350,7 +347,8 @@ Public Sub SendCharList(ByVal UserIndex As Integer, ByVal sToken As String, ByVa
         ' Make sure it's not an empty item
         If (aCharactersData(Slot).Nick_Name <> vbNullString) Then
             ' Store character in session.
-            Call SessionSetAccountCharName(sToken, Slot, aCharactersData(Slot).Nick_Name)
+            Call SessionSetAccountCharName(UserList(UserIndex).nSessionID, Slot, _
+                                           aCharactersData(Slot).Nick_Name)
             ' Send character to client.
             Call Protocol.WriteAccountPersonaje(UserIndex, CByte(Slot), aCharactersData(Slot))
         End If

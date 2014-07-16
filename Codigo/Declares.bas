@@ -1544,6 +1544,7 @@ Public Type User
     AccountName As String
     AccountID As Long
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
+    nSessionID As Integer
     
     showName As Boolean 'Permite que los GMs oculten su nick con el comando /SHOWNAME
     
