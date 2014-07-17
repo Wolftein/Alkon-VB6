@@ -1,4 +1,5 @@
 VERSION 5.00
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
 Begin VB.Form frmMain 
    BackColor       =   &H00FFC0C0&
    BorderStyle     =   3  'Fixed Dialog
@@ -28,6 +29,21 @@ Begin VB.Form frmMain
    ScaleWidth      =   5190
    StartUpPosition =   2  'CenterScreen
    WindowState     =   1  'Minimized
+   Begin MSWinsockLib.Winsock sckMQReceiver 
+      Index           =   0
+      Left            =   4440
+      Top             =   360
+      _ExtentX        =   741
+      _ExtentY        =   741
+      _Version        =   393216
+   End
+   Begin MSWinsockLib.Winsock sckMQListener 
+      Left            =   3840
+      Top             =   360
+      _ExtentX        =   741
+      _ExtentY        =   741
+      _Version        =   393216
+   End
    Begin VB.CheckBox chkServerHabilitado 
       BackColor       =   &H00FFC0C0&
       Caption         =   "Server Habilitado Solo Gms"
@@ -1039,3 +1055,51 @@ Exit Sub
 ErrHandler:
     Call LogError("Error en tPiqueteC_Timer " & Err.Number & ": " & Err.Description)
 End Sub
+
+Private Sub sckMQListener_ConnectionRequest(ByVal requestID As Long)
+    Dim i As Integer
+    i = getFreeSocket()
+        
+    If i <> -1 Then
+        Call sckMQReceiver.Item(i).accept(requestID)
+        Debug.Print "Connection accepted: " & requestID & "(" & CStr(i) & ")"
+    End If
+End Sub
+
+Private Sub sckMQReceiver_DataArrival(index As Integer, ByVal bytesTotal As Long)
+    Dim strData As String
+    
+    sckMQReceiver(index).GetData strData
+    
+    Call modMQ.HandleMQMessage(strData, index)
+    
+    Debug.Print "Received data:" & strData
+End Sub
+
+Private Sub sckMQReceiver_Close(index As Integer)
+    sckMQReceiver(index).Close
+    Debug.Print "Closed " & CStr(index)
+End Sub
+
+Private Function getFreeSocket() As Integer
+    Dim i As Integer
+    i = 0
+    
+    getFreeSocket = -1
+    
+    For i = 0 To sckMQReceiver.Count - 1
+        If sckMQReceiver(i).State = sckClosed Then
+            getFreeSocket = i
+            Exit For
+        End If
+    Next i
+
+End Function
+
+Public Sub ListenMQ()
+    sckMQListener.LocalPort = 9999
+    sckMQListener.listen
+    
+    Load sckMQReceiver(1)
+End Sub
+
