@@ -303,6 +303,12 @@ On Error Resume Next
     ' Sockets
     Call SocketConfig
     
+#If USE_MQ = 1 Then
+    ' Start listening to the MQ
+    Call frmMain.ListenMQ
+#End If
+
+    
     ' End loading..
     Unload frmCargando
     
