@@ -4713,11 +4713,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(Buffer.ReadLong())
         
         If reputation > 0 Then
-            .Status.Caption = " Ciudadano"
-            .Status.ForeColor = vbBlue
+            .status.Caption = " Ciudadano"
+            .status.ForeColor = vbBlue
         Else
-            .Status.Caption = " Criminal"
-            .Status.ForeColor = vbRed
+            .status.Caption = " Criminal"
+            .status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -11855,13 +11855,7 @@ Public Sub WriteAccountLogin()
         Call .WriteByte(ClientPacketID.AccountLogin)
         Call .WriteASCIIString(Acc_Data.Acc_Name)
         Call .WriteASCIIString(Acc_Data.Acc_Password)
-        
-        If Acc_Data.Acc_Token <> vbNullString Then
-            Call .WriteASCIIString(Acc_Data.Acc_Token)
-        Else
-            ' Null character means there's no token available.
-            Call .WriteASCIIString(Chr(0))
-        End If
+        Call .WriteASCIIString(AccountGetToken())
    
     End With
  
@@ -11876,7 +11870,7 @@ Public Sub WriteAccountLoginChar()
          
          Call .WriteByte(ClientPacketID.AccountLoginChar)
          Call .WriteByte(Acc_Data.Acc_Char_Selected)
-         Call .WriteASCIIString(Acc_Data.Acc_Token)
+         Call .WriteASCIIString(AccountGetToken())
  
     End With
  
@@ -11932,6 +11926,7 @@ Public Sub WriteAccountDeleteChar()
          
          Call .WriteByte(ClientPacketID.AccountDeleteChar)
          Call .WriteByte(Acc_Data.Acc_Char_Selected)
+         Call .WriteASCIIString(AccountGetToken())
  
     End With
  

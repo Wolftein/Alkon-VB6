@@ -37,7 +37,22 @@ Public Type tAccData
 End Type
  
 Public Acc_Data              As tAccData
- 
+
+Public Function AccountGetToken() As String
+'******************************************
+'Author: D'Artagnan
+'Date: 19/07/2014
+'Return the current account token, if any.
+'Otherwise, a null string is retrieved.
+'******************************************
+    If Acc_Data.Acc_Token <> vbNullString Then
+        AccountGetToken = Acc_Data.Acc_Token
+    Else
+        ' Null character means there's no token available.
+        AccountGetToken = Chr(0)
+    End If
+End Function
+
 Public Sub Agregar_Personaje(ByVal char_Slot As Byte, ByRef acc_Type As tAccChars)
  
 '
@@ -180,12 +195,12 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
          With s_Rect
               .Left = 0
               .Top = 0
-              .Bottom = frmAccount.picPJ(char_Slot - 1).ScaleHeight
-              .Right = frmAccount.picPJ(char_Slot - 1).ScaleWidth
+              .Bottom = frmAccount.picPj(char_Slot - 1).ScaleHeight
+              .Right = frmAccount.picPj(char_Slot - 1).ScaleWidth
          End With
          
          'Limpia el pic.
-         frmAccount.picPJ(char_Slot - 1).Cls
+         frmAccount.picPj(char_Slot - 1).Cls
          
          'Char muerto?
          If (.Char_Muerto = True) Then
