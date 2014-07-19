@@ -149,7 +149,7 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
     End If
 
 #If USE_DB = 1 Then
-    UserList(UserIndex).AccountCharNames(CharSlot) = vbNullString
+    'UserList(UserIndex).AccountCharNames(CharSlot) = vbNullString
     'FALTA_DB: ver como eliminar un pj
     
     Dim i As Integer
@@ -168,12 +168,16 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
     ' Store them in a new array
     asUserInfoTables = Split(sUserInfoTables, ", ")
     
-    nUserID = GetUserID(UserList(UserIndex).AccountCharNames(CharSlot))
+    'nUserID = GetUserID(UserList(UserIndex).AccountCharNames(CharSlot))
+    nUserID = GetUserID(SessionGetAccountCharName(UserList(UserIndex).nSessionID, CharSlot))
     
-    ' Execute deletion queries
+    ' Remove character from database: xecute deletion queries.
     For i = 0 To 24
         Call ExecuteSql("DELETE FROM " & asUserInfoTables(i) & " WHERE ID_USER=" & nUserID)
     Next i
+    
+    ' Remove character from session.
+    Call SessionSetAccountCharName(UserList(UserIndex).nSessionID, CharSlot, vbNullString)
 #Else
     Kill CharPath & GetAccountCharName(AccountName, CharSlot) & ".chr"
     WriteVar GetAccountPath & AccountName & ".cuenta", "PERSONAJES", "PERSONAJE" & CStr(CharSlot), "NoUsado"
@@ -385,7 +389,8 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
     ' Valid char?
     Dim charName As String
 #If USE_DB = 1 Then
-    charName = UserList(UserIndex).AccountCharNames(CharSlot)
+    'charName = UserList(UserIndex).AccountCharNames(CharSlot)
+    charName = SessionGetAccountCharName(UserList(UserIndex).nSessionID, CharSlot)
 #Else
     charName = GetAccountCharName(AccountName, CharSlot)
 #End If
@@ -687,7 +692,8 @@ Private Function GetFreeSlot(ByVal UserIndex As Integer) As Byte
     For Slot = 1 To MAX_ACCOUNT_CHARS
     
 #If USE_DB = 1 Then
-        charName = UserList(UserIndex).AccountCharNames(Slot)
+        'charName = UserList(UserIndex).AccountCharNames(Slot)
+        charName = SessionGetAccountCharName(UserList(UserIndex).nSessionID, Slot)
 #Else
         charName = GetAccountCharName(AccountName, CByte(Slot))
 #End If
@@ -818,7 +824,9 @@ On Error GoTo ErrHandler
             .Character.CascoAnim = CInt(rsQuery(0).Fields("HELMET_ANIM"))
             
             If .Nick_Name <> vbNullString Then
-                UserList(nUserIndex).AccountCharNames(nSlot) = .Nick_Name
+                ' UserList(nUserIndex).AccountCharNames(nSlot) = .Nick_Name
+                Call SessionSetAccountCharName(UserList(nUserIndex).nSessionID, _
+                                               nSlot, .Nick_Name)
             End If
         End With
         

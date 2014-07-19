@@ -21310,12 +21310,19 @@ Private Sub HandleAccountDeleteChar(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
         
         Dim CharSlot As Byte
+        Dim sToken As String
+        Dim nSessionID As Integer
+        
         CharSlot = .incomingData.ReadByte()
+        sToken = .incomingData.ReadASCIIString()
         
         ' Valid slot?
         If CharSlot > MAX_ACCOUNT_CHARS Then Exit Sub
         
-        Call modAccount.AccountChar_Delete(UserIndex, .AccountName, CharSlot)
+        ' Valid token?
+        If SessionIsValidToken(sToken, nSessionID) Then
+            Call modAccount.AccountChar_Delete(UserIndex, SessionGetAccountName(nSessionID), CharSlot)
+        End If
     End With
  
 End Sub
