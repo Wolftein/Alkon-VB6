@@ -251,8 +251,6 @@ Public Sub cmdKill_Click()
 
 If Not IntervalAllowConnection(Me, "cmdKill_Click") Then Exit Sub
 
-Acc_Data.Acc_Char_Selected = (Index + 1)
-
 Call modAccount.Prepare_And_Connect(E_MODO.AccountDeleteChar)
 
 End Sub
@@ -262,36 +260,22 @@ Public Sub cmdLog_Click()
 If Not IntervalAllowConnection(Me, "cmdLog_Click") Then Exit Sub
 
 ' Get user name
-UserName = Acc_Data.Acc_Char(Selected + 1).Char_Name
+UserName = Acc_Data.Acc_Char(Acc_Data.Acc_Char_Selected).Char_Name
 uName = complexNameToSimple(UserName, False)
-
-Call modAccount.Set_Acc_Data_To_Login_Char(Selected)
  
 Call modAccount.Prepare_And_Connect(E_MODO.AccountLoginChar)
 
 End Sub
 
-Private Sub picPj_Click(Index As Integer)
-    Selected = Index
-End Sub
-
 Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
 
+' Update current selected char.
+Acc_Data.Acc_Char_Selected = Index + 1
+
 If (Button = vbRightButton) Then
-   Acc_Data.Acc_Char_Selected = Index + 1
-   
-   EstadoLogin = E_MODO.AccountDeleteChar
-   
+    EstadoLogin = E_MODO.AccountDeleteChar
 Else
-    Call modAccount.Set_Acc_Data_To_Login_Char(Index)
-    
     EstadoLogin = E_MODO.AccountLoginChar
-
 End If
-
-'
-'    frmMain.Socket1.HostName = CurServerIp
-'    frmMain.Socket1.RemotePort = CurServerPort
-'    frmMain.Socket1.Connect
 
 End Sub
