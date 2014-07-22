@@ -21103,28 +21103,18 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
         
         Dim CharSlot As Byte
-        Dim nSessionID As Integer
-        Dim sToken As String
-        Dim sAccountName As String
         
         CharSlot = .incomingData.ReadByte()
-        sToken = .incomingData.ReadASCIIString()
         
         ' Valid slot?
         If CharSlot > MAX_ACCOUNT_CHARS Then Exit Sub
         
-        ' Valid token?
-        If SessionIsValidToken(sToken, nSessionID) Then
+        If AccountUpdateFromSession(UserIndex, .incomingData.ReadASCIIString()) Then
             ' Look for a valid account name.
-            sAccountName = SessionGetAccountName(nSessionID)
-            If sAccountName = vbNullString Then Exit Sub
-            
-            ' Temporary stuff.
-            .AccountName = sAccountName
-            .nSessionID = nSessionID
+            If .AccountName = vbNullString Then Exit Sub
             
             ' Remove token once used.
-            Call SessionRemove(nSessionID)
+            Call SessionRemove(.nSessionID)
             
             ' Connect user.
             Call modAccount.ConnectChar(UserIndex, CharSlot)  'FALTA_DB: traer datos
@@ -21150,29 +21140,30 @@ Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
 '
 ' @ Crea un personaje.
  
-Dim buffer      As New clsByteQueue
-Dim s_name      As String
-Dim s_Genero    As eGenero
-Dim s_Raza      As eRaza
-Dim s_Clase     As eClass
-Dim s_Head      As Integer
-Dim s_Home      As Byte
- 
+    Dim buffer      As New clsByteQueue
+    Dim s_name      As String
+    Dim s_Genero    As eGenero
+    Dim s_Raza      As eRaza
+    Dim s_Clase     As eClass
+    Dim s_Head      As Integer
+    Dim s_Home      As Byte
+    
     Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
-   'FALTA_DB: no es necesario otro paquete
+    'FALTA_DB: no es necesario otro paquete
     'Remove packetID.
     Call buffer.ReadByte
-   
+    
     s_name = buffer.ReadASCIIString()
     s_Raza = buffer.ReadByte()
     s_Genero = buffer.ReadByte()
     s_Clase = buffer.ReadByte()
     s_Head = buffer.ReadInteger()
     s_Home = buffer.ReadByte()
-   
-    Call modAccount.ConectarNuevoPersonaje(UserIndex, s_name, s_Genero, s_Raza, s_Clase, s_Head, s_Home)
- 
-    Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+    
+    If AccountUpdateFromSession(UserIndex, buffer.ReadASCIIString()) Then
+        Call modAccount.ConectarNuevoPersonaje(UserIndex, s_name, s_Genero, s_Raza, s_Clase, s_Head, s_Home)
+        Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+    End If
  
 End Sub
  
@@ -21296,7 +21287,7 @@ Private Sub HandleAccountDeleteChar(ByVal UserIndex As Integer)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
-'Last Modification: 23/01/2014
+'Last Modification: 19/07/2014 (D'Artagnan)
 'Deletes char slot.
 '***************************************************
      
@@ -21310,18 +21301,13 @@ Private Sub HandleAccountDeleteChar(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
         
         Dim CharSlot As Byte
-        Dim sToken As String
-        Dim nSessionID As Integer
-        
         CharSlot = .incomingData.ReadByte()
-        sToken = .incomingData.ReadASCIIString()
         
         ' Valid slot?
         If CharSlot > MAX_ACCOUNT_CHARS Then Exit Sub
         
-        ' Valid token?
-        If SessionIsValidToken(sToken, nSessionID) Then
-            Call modAccount.AccountChar_Delete(UserIndex, SessionGetAccountName(nSessionID), CharSlot)
+        If AccountUpdateFromSession(UserIndex, .incomingData.ReadASCIIString()) Then
+            Call modAccount.AccountChar_Delete(UserIndex, .AccountName, CharSlot)
         End If
     End With
  

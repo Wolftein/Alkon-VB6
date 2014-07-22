@@ -26,6 +26,39 @@ End Enum
  
 'Cuenta multi-logeable , 1 activado 0 desactivado.
 Private Const MULTI_LOG As Byte = 0
+
+Public Function AccountUpdateFromSession(ByVal nUserIndex As Integer, ByRef sToken As String) As Boolean
+'******************************************
+'Author: D'Artagnan
+'Date: 19/07/2014
+'Update account information.
+'Return True on succeed. False otherwise.
+'******************************************
+    Dim nSessionID As Integer
+    
+    ' Validate token.
+    AccountUpdateFromSession = SessionIsValidToken(sToken, nSessionID)
+    
+    If AccountUpdateFromSession Then
+        With UserList(nUserIndex)
+            ' Update account data.
+            .nSessionID = nSessionID
+            .AccountName = SessionGetAccountName(nSessionID)
+            .AccountID = GetAccountID(.AccountName)
+
+        ' REMOVE THIS
+        Call OutputDebugString("[DEBUG] Account " & .AccountName & " updated.")
+        End With
+    Else
+        ' Invalid token, disconnect.
+        Call WriteAccountClose(nUserIndex)
+        Call FlushBuffer(nUserIndex)
+        Call TCP.CloseSocket(nUserIndex)
+        
+        ' REMOVE THIS
+        Call OutputDebugString("[DEBUG] Account update failed.")
+    End If
+End Function
  
 Public Function CreateAccount(ByVal UserIndex As Integer, ByRef sName As String, _
     ByRef sPassword As String, ByRef sPregunta As String, _
@@ -175,6 +208,9 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
     For i = 0 To 24
         Call ExecuteSql("DELETE FROM " & asUserInfoTables(i) & " WHERE ID_USER=" & nUserID)
     Next i
+    
+    Call OutputDebugString("[DEBUG] Deleted " & SessionGetAccountCharName(UserList(UserIndex).nSessionID, CharSlot) & _
+                           " at slot " & CharSlot & ".")
     
     ' Remove character from session.
     Call SessionSetAccountCharName(UserList(UserIndex).nSessionID, CharSlot, vbNullString)
@@ -354,6 +390,7 @@ Public Sub SendCharList(ByVal UserIndex As Integer, ByRef sToken As String, ByVa
             Call SessionSetAccountCharName(UserList(UserIndex).nSessionID, Slot, _
                                            aCharactersData(Slot).Nick_Name)
             ' Send character to client.
+            Call OutputDebugString("[DEBUG] Sending character " & aCharactersData(Slot).Nick_Name)
             Call Protocol.WriteAccountPersonaje(UserIndex, CByte(Slot), aCharactersData(Slot))
         End If
     #End If
