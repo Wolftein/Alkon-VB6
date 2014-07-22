@@ -99,19 +99,6 @@ Public Sub Prepare_And_Connect(ByVal state_Login As E_MODO)
  
 End Sub
  
-Public Sub Set_Acc_Data_To_Login_Char(ByVal s_Index As Integer)
- 
-'
-' @ Setea el personaje a conectarse.
- 
-    With Acc_Data
-         
-         .Acc_Char_Selected = (s_Index + 1)
-         
-    End With
- 
-End Sub
- 
 Public Sub Set_Acc_Data_To_Create()
  
 '

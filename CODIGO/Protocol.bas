@@ -11927,8 +11927,6 @@ Public Sub WriteAccountDeleteChar()
          Call .WriteByte(ClientPacketID.AccountDeleteChar)
          Call .WriteByte(Acc_Data.Acc_Char_Selected)
          Call .WriteASCIIString(AccountGetToken())
-         
-         Debug.Print "Delete char " & Acc_Data.Acc_Char(Acc_Data.Acc_Char_Selected).Char_Name & " at slot " & Acc_Data.Acc_Char_Selected
  
     End With
  
@@ -11975,9 +11973,7 @@ With temp_Data
      'Busco el nombre.
      .Char_Name = Buffer.ReadASCIIString()
      
-     Debug.Print "Getting Map_Name..."
      .Char_Map_Name = Buffer.ReadASCIIString()
-     Debug.Print "Map_Name: " & .Char_Map_Name
      .Char_Muerto = Buffer.ReadBoolean()
      .Char_Nivel = Buffer.ReadByte()
      
