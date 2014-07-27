@@ -163,7 +163,7 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
 'Creation Date: 23/01/2014
 'Last Modification: 02/07/2014 (D'Artagnan)
 'Deletes char.
-'02/07/2014: D'Artagnan - Remove all user info from db.
+'02/07/2014: D'Artagnan - Remove user from database.
 '***************************************************
      
     Dim sError As String
@@ -177,14 +177,13 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
 
 #If USE_DB = 1 Then
     'UserList(UserIndex).AccountCharNames(CharSlot) = vbNullString
-    'FALTA_DB: ver como eliminar un pj
     
     Dim i As Integer
     Dim nUserID As Integer
     Dim asUserInfoTables() As String
     Dim sUserInfoTables As String
     
-    ' Tables which contain user information
+    ' Tables which contain user information.
     sUserInfoTables = "account_char_share, guild_member, guild_request, guild_votation, statictics, " & _
                       "user_attributes, user_bank, user_ban_detail, user_faction, user_flags, " & _
                       "user_guild_petitions_record, user_guild_record, user_info, " & _
@@ -192,7 +191,7 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
                       "user_quest_info, user_quest_inventory, user_quest_record, user_reputation, " & _
                       "user_skills, user_spells, user_stats"
     
-    ' Store them in a new array
+    ' Store them in a new array.
     asUserInfoTables = Split(sUserInfoTables, ", ")
     
     'nUserID = GetUserID(UserList(UserIndex).AccountCharNames(CharSlot))
@@ -202,17 +201,19 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
     For i = 0 To 24
         Call ExecuteSql("DELETE FROM " & asUserInfoTables(i) & " WHERE ID_USER=" & nUserID)
     Next i
-    
-    ' Remove character from session.
-    Call SessionSetAccountCharName(UserList(UserIndex).nSessionID, CharSlot, vbNullString)
 #Else
     Kill CharPath & GetAccountCharName(AccountName, CharSlot) & ".chr"
     WriteVar GetAccountPath & AccountName & ".cuenta", "PERSONAJES", "PERSONAJE" & CStr(CharSlot), "NoUsado"
     Call CharList_Reorder(AccountName)
 #End If
     
+    ' Remove character from session.
+    ' Call SessionSetAccountCharName(UserList(UserIndex).nSessionID, CharSlot, vbNullString)
+    Call SessionRemoveAccountCharName(UserList(UserIndex).nSessionID, CharSlot)
+    
     Call Protocol.WriteErrorMsg(UserIndex, "El personaje ha sido borrado.")
-    Dim EmptyChar  As Char_Acc_Data
+    
+    Dim EmptyChar As Char_Acc_Data
     Call Protocol.WriteAccountPersonaje(UserIndex, CharSlot, EmptyChar)
     Call Protocol.FlushBuffer(UserIndex)
  

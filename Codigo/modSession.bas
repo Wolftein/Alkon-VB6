@@ -212,6 +212,46 @@ Private Function SessionPreviousID(ByRef sToken As String) As Integer
     Next i
 End Function
 
+Public Sub SessionRemove(ByVal nSessionID As Integer)
+'******************************************
+'Author: D'Artagnan
+'Date: 18/06/2014
+'Remove the session and free the specified slot.
+'******************************************
+    aActiveSessions(nSessionID).sToken = vbNullString
+    aActiveSessions(nSessionID).dwTicks = 0
+    
+    ' REMOVE THIS
+    Call OutputDebugString("[SESSION] Token with ID " & nSessionID & " removed.")
+End Sub
+
+Public Sub SessionRemoveAccountCharName(ByVal nSessionID, ByVal nCharSlot As Integer)
+'******************************************
+'Author: D'Artagnan
+'Date: 18/06/2014
+'Remove the character data at the specified slot.
+'Remaining charaters will be reordered to fill the free slot.
+'******************************************
+    Dim i As Integer
+    Dim sTempCharName As String
+    
+    ' Erase data at specified slot.
+    Call SessionSetAccountCharName(nSessionID, nCharSlot, vbNullString)
+    
+    ' Reorder array if necessary.
+    If nCharSlot < MAX_ACCOUNT_CHARS Then
+        For i = nCharSlot + 1 To MAX_ACCOUNT_CHARS
+            ' Get character data at the current slot.
+            sTempCharName = SessionGetAccountCharName(nSessionID, i)
+            
+            If sTempCharName <> vbNullString Then
+                ' Store it in the previous slot.
+                Call SessionSetAccountCharName(nSessionID, i - 1, sTempCharName)
+            End If
+        Next i
+    End If
+End Sub
+
 Public Sub SessionRemoveExpiredSessions()
 '******************************************
 'Author: D'Artagnan
@@ -233,25 +273,12 @@ Public Sub SessionRemoveExpiredSessions()
     Next i
 End Sub
 
-Public Sub SessionRemove(ByVal nSessionID As Integer)
-'******************************************
-'Author: D'Artagnan
-'Date: 18/06/2014
-'Remove the session and free the specified slot.
-'******************************************
-    aActiveSessions(nSessionID).sToken = vbNullString
-    aActiveSessions(nSessionID).dwTicks = 0
-    
-    ' REMOVE THIS
-    Call OutputDebugString("[SESSION] Token with ID " & nSessionID & " removed.")
-End Sub
-
 Public Sub SessionSetAccountCharName(ByVal nSessionID As Integer, ByVal nCharSlot As Integer, _
                                      ByVal sCharName As String)
 '******************************************
 'Author: D'Artagnan
 'Date: 18/06/2014
-'
+'Set (or replace) a character name at the specified slot.
 '******************************************
     aActiveSessions(nSessionID).asAccountCharNames(nCharSlot) = sCharName
 End Sub
