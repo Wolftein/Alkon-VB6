@@ -11964,31 +11964,34 @@ Dim temp_Data   As modAccount.tAccChars
 Call Buffer.CopyBuffer(incomingData)
  
 With temp_Data
-   
-     Call Buffer.ReadByte
-   
-     'Cargo el slot.
-     i_Slot = Buffer.ReadByte()
-   
-     'Busco el nombre.
-     .Char_Name = Buffer.ReadASCIIString()
-     
-     .Char_Map_Name = Buffer.ReadASCIIString()
-     .Char_Muerto = Buffer.ReadBoolean()
-     .Char_Nivel = Buffer.ReadByte()
-     
-     'Cargo los datos del char.
-     With .Char_Character
-          .Body = Buffer.ReadInteger()
-          .Head = Buffer.ReadInteger()
-          .Arma = Buffer.ReadInteger()
-          .Escudo = Buffer.ReadInteger()
-          .Casco = Buffer.ReadInteger()
-     End With
-     
-     'Agrego el personaje a la lista.
-     Call modAccount.Agregar_Personaje(i_Slot, temp_Data)
- 
+    Call Buffer.ReadByte
+    
+    'Cargo el slot.
+    i_Slot = Buffer.ReadByte()
+    
+    'Busco el nombre.
+    .Char_Name = Buffer.ReadASCIIString()
+    
+    .Char_Map_Name = Buffer.ReadASCIIString()
+    .Char_Muerto = Buffer.ReadBoolean()
+    .Char_Nivel = Buffer.ReadByte()
+    
+    'Cargo los datos del char.
+    With .Char_Character
+        .Body = Buffer.ReadInteger()
+        .Head = Buffer.ReadInteger()
+        .Arma = Buffer.ReadInteger()
+        .Escudo = Buffer.ReadInteger()
+        .Casco = Buffer.ReadInteger()
+    End With
+    
+    'Agrego el personaje a la lista.
+    Call modAccount.Agregar_Personaje(i_Slot, temp_Data)
+    
+    ' An empty character might be sent after deletion.
+    If .Char_Name = vbNullString Then
+        Call AccountRemoveCharacter(i_Slot)
+    End If
 End With
  
 Call incomingData.CopyBuffer(Buffer)

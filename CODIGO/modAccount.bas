@@ -38,6 +38,18 @@ End Type
  
 Public Acc_Data              As tAccData
 
+Private Sub AccountCleanSlot(ByVal nCharSlot As Byte)
+'******************************************
+'Author: D'Artagnan
+'Date: 19/07/2014
+'Clean character picture and info.
+'******************************************
+    With frmAccount
+        .picPj(nCharSlot - 1).Cls
+        .lblInfoChar(nCharSlot - 1).Caption = vbNullString
+    End With
+End Sub
+
 Public Function AccountGetToken() As String
 '******************************************
 'Author: D'Artagnan
@@ -53,6 +65,34 @@ Public Function AccountGetToken() As String
     End If
 End Function
 
+Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
+'******************************************
+'Author: D'Artagnan
+'Date: 19/07/2014
+'Reorder remaining characters to fill the free slot.
+'******************************************
+    Dim i As Integer
+    Dim tempCharacter As tAccChars
+    
+    Call AccountCleanSlot(i)
+    
+    ' Reorder array if necessary.
+    If nCharSlot < ACCPJS Then
+        For i = nCharSlot + 1 To ACCPJS
+            ' Get character data at the current slot.
+            tempCharacter = Acc_Data.Acc_Char(i)
+            
+            If tempCharacter.Char_Name <> vbNullString Then
+                ' Store it in the previous slot.
+                Acc_Data.Acc_Char(i - 1) = tempCharacter
+                Call Draw_Char_Slot(i - 1)
+                
+                Call AccountCleanSlot(i)
+            End If
+        Next i
+    End If
+End Sub
+
 Public Sub Agregar_Personaje(ByVal char_Slot As Byte, ByRef acc_Type As tAccChars)
  
 '
@@ -62,9 +102,6 @@ With Acc_Data
      .Acc_Char(char_Slot) = acc_Type
      
      Call Draw_All_Chars
-     
-     frmAccount.lblInfoChar(char_Slot - 1).Caption = .Acc_Char(char_Slot).Char_Name & vbNewLine & _
-     "Nivel : " & .Acc_Char(char_Slot).Char_Nivel
      
      If (.Acc_Waiting_Response = True) Then
         If (.Acc_Waiting_CharName = .Acc_Char(char_Slot).Char_Name) Then
@@ -188,6 +225,9 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
          
          'Limpia el pic.
          frmAccount.picPj(char_Slot - 1).Cls
+         
+         frmAccount.lblInfoChar(char_Slot - 1).Caption = .Char_Name & vbNewLine & _
+                                                         "Nivel : " & .Char_Nivel
          
          'Char muerto?
          If (.Char_Muerto = True) Then
