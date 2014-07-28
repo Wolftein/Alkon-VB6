@@ -38,7 +38,7 @@ End Type
  
 Public Acc_Data              As tAccData
 
-Private Sub AccountCleanSlot(ByVal nCharSlot As Byte)
+Private Sub AccountCleanGUISlot(ByVal nCharSlot As Byte)
 '******************************************
 'Author: D'Artagnan
 'Date: 19/07/2014
@@ -69,12 +69,14 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
 '******************************************
 'Author: D'Artagnan
 'Date: 19/07/2014
+'Remove the character at the specified slot.
 'Reorder remaining characters to fill the free slot.
 '******************************************
     Dim i As Integer
     Dim tempCharacter As tAccChars
+    Dim emptyCharacter As tAccChars
     
-    Call AccountCleanSlot(i)
+    Call AccountCleanGUISlot(nCharSlot)
     
     ' Reorder array if necessary.
     If nCharSlot < ACCPJS Then
@@ -87,10 +89,12 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
                 Acc_Data.Acc_Char(i - 1) = tempCharacter
                 Call Draw_Char_Slot(i - 1)
                 
-                Call AccountCleanSlot(i)
+                Call AccountCleanGUISlot(i)
             End If
         Next i
     End If
+    
+    Acc_Data.Acc_Char(nCharSlot) = emptyCharacter
 End Sub
 
 Public Sub Agregar_Personaje(ByVal char_Slot As Byte, ByRef acc_Type As tAccChars)
@@ -101,7 +105,7 @@ Public Sub Agregar_Personaje(ByVal char_Slot As Byte, ByRef acc_Type As tAccChar
 With Acc_Data
      .Acc_Char(char_Slot) = acc_Type
      
-     Call Draw_All_Chars
+     Call Draw_Char_Slot(char_Slot)
      
      If (.Acc_Waiting_Response = True) Then
         If (.Acc_Waiting_CharName = .Acc_Char(char_Slot).Char_Name) Then
@@ -122,12 +126,6 @@ Public Sub Prepare_And_Connect(ByVal state_Login As E_MODO)
     ' @ Prepara y conecta el socket.
      
     EstadoLogin = state_Login
- 
-'    If frmMain.Socket1.Connected Then
-'        frmMain.Socket1.Disconnect
-'        frmMain.Socket1.Cleanup
-'        DoEvents
-'    End If
 
     frmMain.Socket1.HostName = CurServerIp
     frmMain.Socket1.RemotePort = CurServerPort
@@ -210,7 +208,6 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
 ' @ Dibuja un personaje.
  
     With Acc_Data.Acc_Char(char_Slot)
-   
          Dim s_Rect     As RECT
          Dim t_Grh      As Grh
          Dim t_Position As Integer
@@ -253,6 +250,7 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
                    
                     'Prepara el grh del body.
                     t_Grh = BodyData(.Body).Walk(3)
+                    t_Position = BodyData(.Body).HeadOffset.Y + GrhData(t_Grh.GrhIndex).pixelWidth
                    
                     DrawGrh t_Grh, 12, 15, char_Slot
                  End If
@@ -262,7 +260,7 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
                     'Prepara la cabeza.
                     t_Grh = HeadData(.Head).Head(3)
                    
-                    DrawGrh t_Grh, 16, 8, char_Slot
+                    DrawGrh t_Grh, 16, (t_Position - 15), char_Slot
                  End If
                  
                  'Arma.
