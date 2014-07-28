@@ -1848,7 +1848,7 @@ On Error GoTo ErrHandler
                     #If ACCOUNTS = 1 Then
                         If .bShowAccountForm Then
                             ' Show the account form when logged out.
-                            Call modAccount.connect(i, .AccountName, "", vbNullString, False)
+                            Call modAccount.connect(i, .AccountName, vbNullString, vbNullString, False)
                         End If
                     #End If
                         

@@ -176,8 +176,6 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
     End If
 
 #If USE_DB = 1 Then
-    'UserList(UserIndex).AccountCharNames(CharSlot) = vbNullString
-    
     Dim i As Integer
     Dim nUserID As Integer
     Dim asUserInfoTables() As String
@@ -194,7 +192,6 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
     ' Store them in a new array.
     asUserInfoTables = Split(sUserInfoTables, ", ")
     
-    'nUserID = GetUserID(UserList(UserIndex).AccountCharNames(CharSlot))
     nUserID = GetUserID(SessionGetAccountCharName(UserList(UserIndex).nSessionID, CharSlot))
     
     ' Remove character from database: xecute deletion queries.
@@ -208,13 +205,9 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
 #End If
     
     ' Remove character from session.
-    ' Call SessionSetAccountCharName(UserList(UserIndex).nSessionID, CharSlot, vbNullString)
     Call SessionRemoveAccountCharName(UserList(UserIndex).nSessionID, CharSlot)
     
-    Call Protocol.WriteErrorMsg(UserIndex, "El personaje ha sido borrado.")
-    
-    Dim EmptyChar As Char_Acc_Data
-    Call Protocol.WriteAccountPersonaje(UserIndex, CharSlot, EmptyChar)
+    Call WriteAccountRemoveChar(UserIndex, CharSlot)
     Call Protocol.FlushBuffer(UserIndex)
  
 End Sub
@@ -271,8 +264,6 @@ Public Function connect(ByVal UserIndex As Integer, ByVal AccountName As String,
 'Conecta la cuenta.
 '20/06/2014: D'Artagnan - Create new session.
 '***************************************************
- 
-    
     Dim sError As String
     Dim sToken As String
     Dim AccountID As Long
@@ -365,7 +356,7 @@ Public Sub SendCharList(ByVal UserIndex As Integer, ByRef sToken As String, ByVa
     Call GetAccountCharacters(UserIndex, AccountName, aCharactersData)
 #End If
     
-    ' Send information of each character
+    ' Send information of each character.
     For Slot = 1 To MAX_ACCOUNT_CHARS
     #If USE_DB <> 1 Then
         ' Any char in slot?
@@ -376,7 +367,7 @@ Public Sub SendCharList(ByVal UserIndex As Integer, ByRef sToken As String, ByVa
             Call Protocol.WriteAccountPersonaje(UserIndex, CByte(Slot), CharDetail)
         End If
     #Else
-        ' Make sure it's not an empty item
+        ' Make sure it's not an empty item.
         If (aCharactersData(Slot).Nick_Name <> vbNullString) Then
             ' Store character in session.
             Call SessionSetAccountCharName(UserList(UserIndex).nSessionID, Slot, _

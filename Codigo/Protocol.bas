@@ -186,6 +186,7 @@ Private Enum ServerPacketID
     
     ' Account
     AccountClose
+    AccountRemoveChar
     AccountShow
     AccountPersonaje
     AccountQuestion
@@ -21451,7 +21452,20 @@ Public Sub WriteAccountClose(ByVal UserIndex As Integer)
     Call UserList(UserIndex).outgoingData.WriteByte(ServerPacketID.AccountClose)
 End Sub
 
-Public Sub WriteAccountShow(ByVal UserIndex As Integer, ByVal sToken As String)
+Public Sub WriteAccountRemoveChar(ByVal UserIndex As Integer, ByVal nCharSlot As Byte)
+'***************************************************
+'Author: D'Artagnan
+'Date: 20/06/2014
+'Last Modification: 20/06/2014
+'Remove the character at the specified slot from the account form.
+'***************************************************
+    With UserList(UserIndex).outgoingData
+        Call .WriteByte(ServerPacketID.AccountRemoveChar)
+        Call .WriteByte(nCharSlot)
+    End With
+End Sub
+
+Public Sub WriteAccountShow(ByVal UserIndex As Integer, ByRef sToken As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
