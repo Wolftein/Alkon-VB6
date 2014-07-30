@@ -1847,13 +1847,15 @@ On Error GoTo ErrHandler
                         
                     #If ACCOUNTS = 1 Then
                         If .bShowAccountForm Then
+                            ' Save user first to update data.
+                            Call SaveUserDB(i, True, False, vbNullString)
                             ' Show the account form when logged out.
                             Call modAccount.connect(i, .AccountName, vbNullString, vbNullString, False)
                         End If
                     #End If
                         
                         Call FlushBuffer(i)
-                        Call CloseSocket(i)
+                        Call CloseSocket(i, Not .bShowAccountForm)
                     End If
                 End If
             End If

@@ -21351,6 +21351,7 @@ On Error GoTo ErrHandler
 #If USE_DB = 1 Then
         AccountID = GetAccountID(AccountName, , sSecretQuestion)
         If AccountID <> 0 Then
+            UserList(UserIndex).AccountID = AccountID
 #Else
         If FileExist(GetAccountPath & AccountName & ".cuenta") Then
             sSecretQuestion = modAccount.GetAccountQuestion(AccountName, AccountID)
@@ -21379,11 +21380,11 @@ On Error GoTo ErrHandler
             
             ' Update Password
 #If USE_DB = 1 Then
-            Call UpdateAccountPassword(AccountID, CStr(NewPass))
+            Call UpdateAccountPassword(UserList(UserIndex).AccountID, CStr(NewPass))
 #Else
             WriteVar GetAccountPath & UserList(UserIndex).AccountName & ".cuenta", "INIT", "Password", CStr(s_Code)
 #End If
-            Call WriteErrorMsg(UserIndex, "¡Has recuperado la cuenta! La nueva contraseña de " & UserList(UserIndex).AccountName & " es : " & CStr(NewPass) & ".")
+            Call WriteErrorMsg(UserIndex, "¡Has recuperado la cuenta! La nueva contraseña de " & UserList(UserIndex).AccountName & " es: " & CStr(NewPass) & ".")
             Call FlushBuffer(UserIndex)
             Call TCP.CloseSocket(UserIndex)
            
@@ -21424,7 +21425,6 @@ Public Sub WriteAccountPersonaje(ByVal UserIndex As Integer, ByVal CharSlot As B
 '***************************************************
  
     With UserList(UserIndex).outgoingData
-         
          Call .WriteByte(ServerPacketID.AccountPersonaje)
          Call .WriteByte(CharSlot)
          

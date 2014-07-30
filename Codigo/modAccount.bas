@@ -120,7 +120,7 @@ Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As Str
             Exit Sub
         End If
         
-        Call ConnectUser(UserIndex, sName, "", sName, False)
+        Call ConnectUser(UserIndex, sName, vbNullString, sName, False)
     End With
  
 End Sub

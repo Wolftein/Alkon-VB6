@@ -535,11 +535,11 @@ Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Passw
   
 End Sub
 
-Sub CloseSocket(ByVal UserIndex As Integer)
+Sub CloseSocket(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean = True)
 '***************************************************
 'Author: Unknown
-'Last Modification: -
-'
+'Last Modification: 28/07/2014 (D'Artagnan)
+'28/07/2014: D'Artagnan - Closing an user is now optional.
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -584,10 +584,7 @@ On Error GoTo ErrHandler
         Call .incomingData.ReadASCIIStringFixed(.incomingData.length)
         
         If .flags.UserLogged Then
-            If NumUsers > 0 Then NumUsers = NumUsers - 1
-            Call CloseUser(UserIndex)
-            
-            Call EstadisticasWeb.Informar(CANTIDAD_ONLINE, NumUsers)
+            Call CloseUser(UserIndex, bSaveUser)
         Else
             Call ResetUserSlot(UserIndex)
         End If
@@ -1663,7 +1660,7 @@ End With
 
 End Sub
 
-Sub CloseUser(ByVal UserIndex As Integer)
+Sub CloseUser(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean = True)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -1678,6 +1675,8 @@ Dim Name As String
 Dim i As Integer
 
 Dim aN As Integer
+
+If NumUsers > 0 Then NumUsers = NumUsers - 1
 
 With UserList(UserIndex)
     aN = .flags.AtacadoPorNpc
@@ -1721,7 +1720,9 @@ With UserList(UserIndex)
     
     ' Grabamos el personaje del usuario
 #If USE_DB = 1 Then
-    Call SaveUserDB(UserIndex, True, False, "")
+    If bSaveUser Then
+        Call SaveUserDB(UserIndex, True, False, "")
+    End If
     Call SetUserLoggedStateDB(.ID, 0)
 #Else
     Call SaveUser(UserIndex, CharPath & Name & ".chr")
@@ -1768,6 +1769,8 @@ With UserList(UserIndex)
     Call ResetUserSlot(UserIndex)
     
     Call MostrarNumUsers
+    
+    Call EstadisticasWeb.Informar(CANTIDAD_ONLINE, NumUsers)
     
 #If USE_DB = 1 Then
     Call SaveUserConnectEventDB(Name, UserIndex, "Ha dejado el juego.", .ip)

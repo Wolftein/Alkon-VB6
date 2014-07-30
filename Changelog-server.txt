@@ -625,3 +625,4 @@ ARGENTUM ONLINE - CHANGELOG DEL SERVER
  * 31/03/2012: Permite usar click derecho estando muerto si el objetivo es un sacerdote (Lex)
  * 16/02/2014: Corrección de bugs varios. (D'Artagnan)
  * 01/05/2014: Añadido intervalo al ocultar. (D'Artagnan)
+ * 30/07/2014: Sistema de cuentas. (Zama, D'Artagnan)
