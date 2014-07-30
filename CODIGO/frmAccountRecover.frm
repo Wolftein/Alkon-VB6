@@ -19,6 +19,7 @@ Begin VB.Form frmAccountRecover
       Left            =   240
       TabIndex        =   3
       Top             =   1800
+      Visible         =   0   'False
       Width           =   1935
       Begin VB.CommandButton cmd_Recover_All 
          Caption         =   "Recuperar"
@@ -32,7 +33,6 @@ Begin VB.Form frmAccountRecover
          Height          =   375
          Left            =   120
          TabIndex        =   5
-         Text            =   "Nombre"
          Top             =   1200
          Width           =   1695
       End
@@ -107,7 +107,7 @@ Private Sub cmd_Recover_All_Click()
 
 Call modAccount.Set_Acc_Data_To_Recover(False)
 
-Call modAccount.Prepare_And_Connect(E_MODO.AccountRecover)
+Call WriteAccountRecover
 
 End Sub
 
@@ -118,4 +118,3 @@ Call modAccount.Set_Acc_Data_To_Recover(True)
 Call modAccount.Prepare_And_Connect(E_MODO.AccountRecover)
 
 End Sub
-

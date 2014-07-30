@@ -1471,6 +1471,7 @@ Private Sub CargarCombos()
 End Sub
 
 Function CheckData() As Boolean
+#If ACCOUNT = 0 Then
     If txtPasswd.Text <> txtConfirmPasswd.Text Then
         MsgBox "Los passwords que tipeo no coinciden, por favor vuelva a ingresarlos."
         Exit Function
@@ -1480,6 +1481,7 @@ Function CheckData() As Boolean
         MsgBox "Direccion de mail invalida."
         Exit Function
     End If
+#End If
 
     If UserRaza = 0 Then
         MsgBox "Seleccione la raza del personaje."

@@ -480,7 +480,7 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
     LastButtonPressed.ToggleToNormal
 End Sub
 
-Private Sub CheckServers()
+Public Sub CheckServers()
     If ServersRecibidos Then
         If Not IsIp(IPTxt) And CurServer <> 0 Then
             If MsgBox("Atencion, está intentando conectarse a un servidor no oficial, NoLand Studios no se hace responsable de los posibles problemas que estos servidores presenten. ¿Desea continuar?", vbYesNo) = vbNo Then
@@ -530,13 +530,12 @@ End Sub
 Public Sub imgConectarse_Click()
     If Not IntervalAllowConnection(Me, "imgConectarse_Click") Then Exit Sub
     
-    Call CheckServers
-    
     #If ACCOUNT = 1 Then
         Call modAccount.Set_Acc_Data_To_Login
      
         Call modAccount.Prepare_And_Connect(E_MODO.AccountLogin)
     #Else
+        Call CheckServers
     #If UsarWrench = 1 Then
         If frmMain.Socket1.Connected Then
             frmMain.Socket1.Disconnect

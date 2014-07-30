@@ -126,7 +126,9 @@ Public Sub Prepare_And_Connect(ByVal state_Login As E_MODO)
     ' @ Prepara y conecta el socket.
      
     EstadoLogin = state_Login
-
+    
+    Call frmConnect.CheckServers
+    
     frmMain.Socket1.HostName = CurServerIp
     frmMain.Socket1.RemotePort = CurServerPort
     frmMain.Socket1.Connect

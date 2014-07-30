@@ -306,3 +306,4 @@ ARGENTUM ONLINE - CHANGELOG DEL CLIENTE
  * 31/03/2012: Ahora se visualizan los links en todas las consolas (D'Artagnan)
  * 31/03/2012: Acción del click derecho en sacerdote te revive estando muerto y te cura estando vivo (Lex)
  * 16/02/2014: Corrección de bugs varios (D'Artagnan)
+ * 30/07/2014: Sistema de cuentas. (Zama, D'Artagnan)
