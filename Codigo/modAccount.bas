@@ -183,11 +183,11 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
     
     ' Tables which contain user information.
     sUserInfoTables = "account_char_share, guild_member, guild_request, guild_votation, statictics, " & _
-                      "user_attributes, user_bank, user_ban_detail, user_faction, user_flags, " & _
+                      "user_attributes, user_bank, user_ban_detail, user_faction, USER_FLAGS, " & _
                       "user_guild_petitions_record, user_guild_record, user_info, " & _
                       "user_inventory, user_messages, user_pets, user_polls, user_punishment, " & _
                       "user_quest_info, user_quest_inventory, user_quest_record, user_reputation, " & _
-                      "user_skills, user_spells, user_stats"
+                      "user_skills, USER_SPELLS, USER_STATS"
     
     ' Store them in a new array.
     asUserInfoTables = Split(sUserInfoTables, ", ")
