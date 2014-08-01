@@ -1,0 +1,12 @@
+DAT/
+EXTRAS/
+Graficos/
+INIT
+Mapas
+MIDI
+MP3
+TEMP
+WAV
+*.exe
+*.dll
+*.url
