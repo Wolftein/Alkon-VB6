@@ -183,11 +183,11 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
     
     ' Tables which contain user information.
     sUserInfoTables = "account_char_share, guild_member, guild_request, guild_votation, statictics, " & _
-                      "user_attributes, user_bank, user_ban_detail, user_faction, user_flags, " & _
+                      "user_attributes, user_bank, user_ban_detail, user_faction, USER_FLAGS, " & _
                       "user_guild_petitions_record, user_guild_record, user_info, " & _
                       "user_inventory, user_messages, user_pets, user_polls, user_punishment, " & _
                       "user_quest_info, user_quest_inventory, user_quest_record, user_reputation, " & _
-                      "user_skills, user_spells, user_stats"
+                      "user_skills, USER_SPELLS, USER_STATS"
     
     ' Store them in a new array.
     asUserInfoTables = Split(sUserInfoTables, ", ")
@@ -810,7 +810,7 @@ On Error GoTo ErrHandler
     
     ' Get those characters which match with the account ID
     Set rsQuery(0) = ExecuteSql("SELECT ID_USER, NAME, LAST_POS, BODY, HEAD, WEAPON_ANIM, SHIELD_ANIM, " & _
-                                "HELMET_ANIM FROM user_info WHERE ID_ACCOUNT=" & CStr(nAccountID))
+                                "HELMET_ANIM FROM USER_INFO WHERE ID_ACCOUNT=" & CStr(nAccountID))
     
     ' Iterate until reach the maximum slots
     For nSlot = 1 To MAX_ACCOUNT_CHARS
@@ -826,12 +826,12 @@ On Error GoTo ErrHandler
             .Pos_Map = CStr(rsQuery(0).Fields("LAST_POS"))
             
             ' Level
-            Set rsQuery(1) = ExecuteSql("SELECT NIVEL FROM user_stats WHERE ID_USER=" & _
+            Set rsQuery(1) = ExecuteSql("SELECT NIVEL FROM USER_STATS WHERE ID_USER=" & _
                                         CStr(nCurrentCharacterID))
             .Nivel = CInt(rsQuery(1).Fields("NIVEL"))
             
             ' Dead flag
-            Set rsQuery(1) = ExecuteSql("SELECT MUERTO FROM user_flags WHERE ID_USER=" & _
+            Set rsQuery(1) = ExecuteSql("SELECT MUERTO FROM USER_FLAGS WHERE ID_USER=" & _
                                         CStr(nCurrentCharacterID))
             .Muerto = CInt(rsQuery(1).Fields("MUERTO"))
           
