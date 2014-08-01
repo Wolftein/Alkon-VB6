@@ -1,40 +1,40 @@
 VERSION 5.00
 Begin VB.Form frmAccount 
-   BorderStyle     =   4  'Fixed ToolWindow
+   BorderStyle     =   0  'None
    Caption         =   "Cuenta - maTih.-"
-   ClientHeight    =   4485
-   ClientLeft      =   45
-   ClientTop       =   360
-   ClientWidth     =   7650
+   ClientHeight    =   9000
+   ClientLeft      =   0
+   ClientTop       =   45
+   ClientWidth     =   11985
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   4485
-   ScaleWidth      =   7650
+   ScaleHeight     =   9000
+   ScaleWidth      =   11985
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
    Begin VB.CommandButton cmdKill 
       Caption         =   "BORRAR"
       Height          =   375
-      Left            =   3120
+      Left            =   5280
       TabIndex        =   10
-      Top             =   3960
+      Top             =   6000
       Width           =   975
    End
    Begin VB.CommandButton cmdLog 
       Caption         =   "LOGEAR"
       Height          =   375
-      Left            =   1800
+      Left            =   3960
       TabIndex        =   9
-      Top             =   3960
+      Top             =   6000
       Width           =   975
    End
    Begin VB.CommandButton cmdCreate 
       Caption         =   "CREAR"
       Height          =   375
-      Left            =   600
+      Left            =   2760
       TabIndex        =   8
-      Top             =   3960
+      Top             =   6000
       Width           =   975
    End
    Begin VB.PictureBox picPj 
@@ -43,12 +43,12 @@ Begin VB.Form frmAccount
       BorderStyle     =   0  'None
       Height          =   1095
       Index           =   7
-      Left            =   5760
+      Left            =   7920
       ScaleHeight     =   73
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   65
       TabIndex        =   7
-      Top             =   2040
+      Top             =   4080
       Width           =   975
    End
    Begin VB.PictureBox picPj 
@@ -57,12 +57,12 @@ Begin VB.Form frmAccount
       BorderStyle     =   0  'None
       Height          =   1095
       Index           =   6
-      Left            =   3960
+      Left            =   6120
       ScaleHeight     =   73
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   65
       TabIndex        =   6
-      Top             =   2040
+      Top             =   4080
       Width           =   975
    End
    Begin VB.PictureBox picPj 
@@ -71,12 +71,12 @@ Begin VB.Form frmAccount
       BorderStyle     =   0  'None
       Height          =   1095
       Index           =   5
-      Left            =   2280
+      Left            =   4440
       ScaleHeight     =   73
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   65
       TabIndex        =   5
-      Top             =   2040
+      Top             =   4080
       Width           =   975
    End
    Begin VB.PictureBox picPj 
@@ -85,12 +85,12 @@ Begin VB.Form frmAccount
       BorderStyle     =   0  'None
       Height          =   1095
       Index           =   4
-      Left            =   480
+      Left            =   2640
       ScaleHeight     =   73
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   65
       TabIndex        =   4
-      Top             =   2040
+      Top             =   4080
       Width           =   975
    End
    Begin VB.PictureBox picPj 
@@ -99,12 +99,12 @@ Begin VB.Form frmAccount
       BorderStyle     =   0  'None
       Height          =   1095
       Index           =   3
-      Left            =   5760
+      Left            =   7920
       ScaleHeight     =   73
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   65
       TabIndex        =   3
-      Top             =   120
+      Top             =   2160
       Width           =   975
    End
    Begin VB.PictureBox picPj 
@@ -113,12 +113,12 @@ Begin VB.Form frmAccount
       BorderStyle     =   0  'None
       Height          =   1095
       Index           =   2
-      Left            =   3960
+      Left            =   6120
       ScaleHeight     =   73
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   65
       TabIndex        =   2
-      Top             =   120
+      Top             =   2160
       Width           =   975
    End
    Begin VB.PictureBox picPj 
@@ -127,12 +127,12 @@ Begin VB.Form frmAccount
       BorderStyle     =   0  'None
       Height          =   1095
       Index           =   1
-      Left            =   2280
+      Left            =   4440
       ScaleHeight     =   73
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   65
       TabIndex        =   1
-      Top             =   120
+      Top             =   2160
       Width           =   975
    End
    Begin VB.PictureBox picPj 
@@ -141,12 +141,12 @@ Begin VB.Form frmAccount
       BorderStyle     =   0  'None
       Height          =   1095
       Index           =   0
-      Left            =   480
+      Left            =   2640
       ScaleHeight     =   73
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   65
       TabIndex        =   0
-      Top             =   120
+      Top             =   2160
       Width           =   975
    End
    Begin VB.Label lblInfoChar 
@@ -154,9 +154,9 @@ Begin VB.Form frmAccount
       Caption         =   "Personaje"
       Height          =   495
       Index           =   7
-      Left            =   5760
+      Left            =   7920
       TabIndex        =   18
-      Top             =   3240
+      Top             =   5280
       Width           =   1335
    End
    Begin VB.Label lblInfoChar 
@@ -164,9 +164,9 @@ Begin VB.Form frmAccount
       Caption         =   "Personaje"
       Height          =   495
       Index           =   6
-      Left            =   3960
+      Left            =   6120
       TabIndex        =   17
-      Top             =   3240
+      Top             =   5280
       Width           =   1335
    End
    Begin VB.Label lblInfoChar 
@@ -174,9 +174,9 @@ Begin VB.Form frmAccount
       Caption         =   "Personaje"
       Height          =   495
       Index           =   5
-      Left            =   2280
+      Left            =   4440
       TabIndex        =   16
-      Top             =   3240
+      Top             =   5280
       Width           =   1335
    End
    Begin VB.Label lblInfoChar 
@@ -184,9 +184,9 @@ Begin VB.Form frmAccount
       Caption         =   "Personaje"
       Height          =   495
       Index           =   4
-      Left            =   480
+      Left            =   2640
       TabIndex        =   15
-      Top             =   3240
+      Top             =   5280
       Width           =   1335
    End
    Begin VB.Label lblInfoChar 
@@ -194,9 +194,9 @@ Begin VB.Form frmAccount
       Caption         =   "Personaje"
       Height          =   495
       Index           =   3
-      Left            =   5760
+      Left            =   7920
       TabIndex        =   14
-      Top             =   1320
+      Top             =   3360
       Width           =   1335
    End
    Begin VB.Label lblInfoChar 
@@ -204,9 +204,9 @@ Begin VB.Form frmAccount
       Caption         =   "Personaje"
       Height          =   495
       Index           =   2
-      Left            =   3960
+      Left            =   6120
       TabIndex        =   13
-      Top             =   1320
+      Top             =   3360
       Width           =   1335
    End
    Begin VB.Label lblInfoChar 
@@ -214,9 +214,9 @@ Begin VB.Form frmAccount
       Caption         =   "Personaje"
       Height          =   495
       Index           =   1
-      Left            =   2280
+      Left            =   4440
       TabIndex        =   12
-      Top             =   1320
+      Top             =   3360
       Width           =   1335
    End
    Begin VB.Label lblInfoChar 
@@ -224,9 +224,9 @@ Begin VB.Form frmAccount
       Caption         =   "Personaje"
       Height          =   495
       Index           =   0
-      Left            =   480
+      Left            =   2640
       TabIndex        =   11
-      Top             =   1320
+      Top             =   3360
       Width           =   1335
    End
 End

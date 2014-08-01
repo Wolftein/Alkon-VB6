@@ -12049,7 +12049,7 @@ Private Sub HandleAccountShow()
     End If
     
     Call frmMain.Disconnect
-    frmAccount.Show ' vbModal
+    frmAccount.Show
 End Sub
  
 Private Sub HandleAccountQuestion()
