@@ -803,64 +803,57 @@ On Error GoTo ErrHandler
     Dim nAccountID As Integer
     Dim nCurrentCharacterID As Integer
     Dim currentCharacter As Char_Acc_Data
-    Dim rsQuery(0 To 2) As Recordset
+    Dim sQuery As String
+    Dim rsQuery As Recordset
     
     ' Get Account ID by name
     nAccountID = GetAccountID(sAccountName)
     
     ' Get those characters which match with the account ID
-    Set rsQuery(0) = ExecuteSql("SELECT ID_USER, NAME, LAST_POS, BODY, HEAD, WEAPON_ANIM, SHIELD_ANIM, " & _
-                                "HELMET_ANIM FROM user_info WHERE ID_ACCOUNT=" & CStr(nAccountID))
+    sQuery = "SELECT UI.ID_USER, UI.NAME, UI.LAST_POS, UI.BODY, UI.HEAD, UI.WEAPON_ANIM, " & _
+             "UI.SHIELD_ANIM, UI.HELMET_ANIM, US.NIVEL, UF.Muerto FROM USER_INFO AS UI " & _
+             "INNER JOIN USER_STATS AS US ON UI.ID_USER = US.ID_USER " & _
+             "INNER JOIN USER_FLAGS AS UF ON UI.ID_USER = UF.ID_USER " & _
+             "WHERE ID_ACCOUNT = " & CStr(nAccountID)
+    
+    Set rsQuery = ExecuteSql(sQuery)
     
     ' Iterate until reach the maximum slots
     For nSlot = 1 To MAX_ACCOUNT_CHARS
-        ' Less than MAX_ACCOUNT_CHARS slots
-        If rsQuery(0).EOF Then Exit Sub
+        If rsQuery.EOF Then Exit Sub
         
         With currentCharacter
             ' User ID
-            nCurrentCharacterID = CInt(rsQuery(0).Fields("ID_USER"))
-            
+            nCurrentCharacterID = CInt(rsQuery.Fields("ID_USER"))
+    
             ' General
-            .Nick_Name = CStr(rsQuery(0).Fields("NAME"))
-            .Pos_Map = CStr(rsQuery(0).Fields("LAST_POS"))
-            
+            .Nick_Name = CStr(rsQuery.Fields("NAME"))
+            .Pos_Map = CStr(rsQuery.Fields("LAST_POS"))
+    
             ' Level
-            Set rsQuery(1) = ExecuteSql("SELECT NIVEL FROM user_stats WHERE ID_USER=" & _
-                                        CStr(nCurrentCharacterID))
-            .Nivel = CInt(rsQuery(1).Fields("NIVEL"))
-            
+            .Nivel = CInt(rsQuery.Fields("NIVEL"))
+    
             ' Dead flag
-            Set rsQuery(1) = ExecuteSql("SELECT MUERTO FROM user_flags WHERE ID_USER=" & _
-                                        CStr(nCurrentCharacterID))
-            .Muerto = CInt(rsQuery(1).Fields("MUERTO"))
-          
+            .Muerto = CInt(rsQuery.Fields("MUERTO"))
+    
             ' Graphics
-            .Character.body = CInt(rsQuery(0).Fields("BODY"))
-            .Character.Head = CInt(rsQuery(0).Fields("HEAD"))
-            .Character.WeaponAnim = CInt(rsQuery(0).Fields("WEAPON_ANIM"))
-            .Character.ShieldAnim = CInt(rsQuery(0).Fields("SHIELD_ANIM"))
-            .Character.CascoAnim = CInt(rsQuery(0).Fields("HELMET_ANIM"))
-            
+            .Character.body = CInt(rsQuery.Fields("BODY"))
+            .Character.Head = CInt(rsQuery.Fields("HEAD"))
+            .Character.WeaponAnim = CInt(rsQuery.Fields("WEAPON_ANIM"))
+            .Character.ShieldAnim = CInt(rsQuery.Fields("SHIELD_ANIM"))
+            .Character.CascoAnim = CInt(rsQuery.Fields("HELMET_ANIM"))
+    
             If .Nick_Name <> vbNullString Then
-                ' UserList(nUserIndex).AccountCharNames(nSlot) = .Nick_Name
                 Call SessionSetAccountCharName(UserList(nUserIndex).nSessionID, _
                                                nSlot, .Nick_Name)
             End If
         End With
-        
+    
         ' Store data in the buffer
         aBuffer(nSlot) = currentCharacter
         
-        ' Free
-        Set rsQuery(1) = Nothing
-        
-        ' Next row
-        rsQuery(0).MoveNext
+        rsQuery.MoveNext
     Next nSlot
-    
-    ' Free
-    Set rsQuery(0) = Nothing
     
     Exit Sub
 
