@@ -803,7 +803,7 @@ With UserList(UserIndex)
         End If
         
 ' Password checking is done when logging the account.
-#If ACCOUNTS <> 0 Then
+#If ACCOUNTS = 0 Then
         '¿Es el passwd valido?
     #If USE_DB = 1 Then
         If UCase$(Password) <> UCase$(PassDB) Then
