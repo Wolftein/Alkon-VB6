@@ -280,13 +280,19 @@ Private cBotonRetirarOro As clsGraphicalButton
 Private cBotonDepositarOro As clsGraphicalButton
 Private cBotonCerrar As clsGraphicalButton
 
-Public LastButtonPressed As clsGraphicalButton
+Private WithEvents dragInventory As clsGrapchicalInventory
+Attribute dragInventory.VB_VarHelpID = -1
 
+Public LastButtonPressed As clsGraphicalButton
 
 Public LasActionBuy As Boolean
 Public LastIndex1 As Integer
 Public LastIndex2 As Integer
 Public NoPuedeMover As Boolean
+
+Private Sub dragInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer)
+    Call Protocol.WriteMoveItem(originalSlot, newSlot, eMoveType.bank)
+End Sub
 
 Private Sub cantidad_Change()
 
@@ -326,7 +332,9 @@ Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
-
+    
+    Set dragInventory = InvBanco(0)
+    
     'Cargamos la interfase
     Me.Picture = LoadPicture(App.path & "\Graficos\Boveda.jpg")
     
