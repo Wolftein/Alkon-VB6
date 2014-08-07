@@ -223,6 +223,11 @@ Public Enum eClanType
     ct_Criminal
 End Enum
 
+Public Enum eMoveType
+    Inventory = 1
+    bank
+End Enum
+
 Public Const LimiteNewbie As Byte = 12
 
 Public Type tCabecera 'Cabecera de los con

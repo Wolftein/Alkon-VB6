@@ -357,3 +357,31 @@ Sub SendUserBovedaTxtFromChar(ByVal sendIndex As Integer, ByVal charName As Stri
     End If
 
 End Sub
+
+Public Sub MoveBankItem(ByVal UserIndex As Integer, ByVal nOriginalSlot As Integer, ByVal nNewSlot As Integer)
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 07/08/2014
+'
+'***************************************************
+    Dim previousObject As UserOBJ
+    Dim emptyObject As UserOBJ
+    
+    With UserList(UserIndex)
+        ' Save item in target slot.
+        previousObject = .BancoInvent.Object(nNewSlot)
+        
+        ' Store dragged item in the target slot.
+        .BancoInvent.Object(nNewSlot) = .BancoInvent.Object(nOriginalSlot)
+        
+        ' Store replaced item in the original slot (if any).
+        If previousObject.ObjIndex > 0 Then
+            .BancoInvent.Object(nOriginalSlot) = previousObject
+        Else
+            .BancoInvent.Object(nOriginalSlot) = emptyObject
+        End If
+    End With
+    
+    Call UpdateBanUserInv(False, UserIndex, nOriginalSlot)
+    Call UpdateBanUserInv(False, UserIndex, nNewSlot)
+End Sub

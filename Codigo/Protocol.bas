@@ -20152,21 +20152,28 @@ End Sub
 Public Sub HandleMoveItem(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Ignacio Mariano Tirabasso (Budi)
-'Last Modification: 01/01/2011
-'
+'Last Modification: 07/08/2014 (D'Artagnan)
+'07/08/2014: D'Artagnan - Bank item support.
 '***************************************************
 With UserList(UserIndex)
 
     Dim originalSlot As Byte
     Dim newSlot As Byte
+    Dim moveType As eMoveType
     
     Call .incomingData.ReadByte
     
     originalSlot = .incomingData.ReadByte
     newSlot = .incomingData.ReadByte
-    Call .incomingData.ReadByte
+    moveType = .incomingData.ReadByte
     
-    Call InvUsuario.moveItem(UserIndex, originalSlot, newSlot)
+    Select Case moveType
+        Case eMoveType.Inventory
+            Call InvUsuario.moveItem(UserIndex, originalSlot, newSlot)
+        
+        Case eMoveType.bank
+            Call MoveBankItem(UserIndex, originalSlot, newSlot)
+    End Select
     
 End With
 
