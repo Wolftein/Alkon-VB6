@@ -208,8 +208,6 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
  
 '
 ' @ Dibuja un personaje.
-    
-    Debug.Print "Drawing " & char_Slot
  
     With Acc_Data.Acc_Char(char_Slot)
          Dim s_Rect     As RECT
