@@ -1412,7 +1412,7 @@ Private Sub HandleBankInit()
     
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(DirectDraw, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True)
-    Call InvBanco(1).Initialize(DirectDraw, frmBancoObj.PicInv, Inventario.MaxObjs)
+    Call InvBanco(1).Initialize(DirectDraw, frmBancoObj.picInv, Inventario.MaxObjs)
     
     For i = 1 To Inventario.MaxObjs
         With Inventario
@@ -11965,6 +11965,8 @@ Dim Buffer      As New clsByteQueue
 Dim i_Slot      As Byte
 Dim temp_Data   As modAccount.tAccChars
 
+On Error GoTo ErrHandler
+
 Call Buffer.CopyBuffer(incomingData)
  
 With temp_Data
@@ -11994,8 +11996,9 @@ With temp_Data
         Call modAccount.Agregar_Personaje(i_Slot, temp_Data)
     End If
 End With
- 
-Call incomingData.CopyBuffer(Buffer)
+
+ErrHandler:
+    Call incomingData.CopyBuffer(Buffer)
  
 End Sub
 
