@@ -626,3 +626,4 @@ ARGENTUM ONLINE - CHANGELOG DEL SERVER
  * 16/02/2014: Corrección de bugs varios. (D'Artagnan)
  * 01/05/2014: Añadido intervalo al ocultar. (D'Artagnan)
  * 30/07/2014: Sistema de cuentas. (Zama, D'Artagnan)
+ * 07/08/2014: Animación al subir de nivel. (D'Artagnan)

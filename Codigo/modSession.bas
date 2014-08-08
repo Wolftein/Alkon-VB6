@@ -274,7 +274,7 @@ Public Sub SessionRemoveExpiredSessions()
 End Sub
 
 Public Sub SessionSetAccountCharName(ByVal nSessionID As Integer, ByVal nCharSlot As Integer, _
-                                     ByVal sCharName As String)
+                                     ByRef sCharName As String)
 '******************************************
 'Author: D'Artagnan
 'Date: 18/06/2014

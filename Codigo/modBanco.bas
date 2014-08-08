@@ -365,7 +365,6 @@ Public Sub MoveBankItem(ByVal UserIndex As Integer, ByVal nOriginalSlot As Integ
 '
 '***************************************************
     Dim previousObject As UserOBJ
-    Dim emptyObject As UserOBJ
     
     With UserList(UserIndex)
         ' Save item in target slot.
@@ -375,11 +374,7 @@ Public Sub MoveBankItem(ByVal UserIndex As Integer, ByVal nOriginalSlot As Integ
         .BancoInvent.Object(nNewSlot) = .BancoInvent.Object(nOriginalSlot)
         
         ' Store replaced item in the original slot (if any).
-        If previousObject.ObjIndex > 0 Then
-            .BancoInvent.Object(nOriginalSlot) = previousObject
-        Else
-            .BancoInvent.Object(nOriginalSlot) = emptyObject
-        End If
+        .BancoInvent.Object(nOriginalSlot) = previousObject
     End With
     
     Call UpdateBanUserInv(False, UserIndex, nOriginalSlot)

@@ -547,6 +547,7 @@ Public Sub CheckUserLevel(ByVal UserIndex As Integer)
 '11/19/2009 Pato - Modifico la nueva fórmula de maná ganada para el bandido y se la limito a 499
 '02/04/2010: ZaMa - Modifico la ganancia de hit por nivel del ladron.
 '08/04/2011: Amraphen - Arreglada la distribución de probabilidades para la vida en el caso de promedio entero.
+'07/08/2014: D'Artagnan - Level up animation.
 '*************************************************
     Dim Pts As Integer
     Dim AumentoHIT As Integer
@@ -567,8 +568,8 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
     
         If .Stats.Exp > MAXEXP Then .Stats.Exp = MAXEXP
-    
-        Do While .Stats.Exp >= .Stats.ELU
+        
+        Do While .Stats.Exp >= .Stats.ELU And .Stats.Exp > 0 And .Stats.ELU > 0
             
             'Checkea si alcanzó el máximo nivel
             If .Stats.ELV >= STAT_MAXELV Then
@@ -584,6 +585,11 @@ On Error GoTo ErrHandler
             
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_NIVEL, .Pos.X, .Pos.Y))
             Call WriteConsoleMsg(UserIndex, "¡Has subido de nivel!", FontTypeNames.FONTTYPE_INFO)
+            
+            If Not (.flags.invisible = 1) And Not (.flags.AdminInvisible = 1) Then
+                Call SendData(SendTarget.ToPCArea, UserIndex, _
+                              PrepareMessageCreateFX(.Char.CharIndex, 43, 0))
+            End If
             
             If .Stats.ELV = 1 Then
                 Pts = 10

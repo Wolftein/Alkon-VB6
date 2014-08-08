@@ -708,15 +708,14 @@ Private Function GetFreeSlot(ByVal UserIndex As Integer) As Byte
     
     Dim charName As String
     Dim Slot As Long
-    For Slot = 1 To MAX_ACCOUNT_CHARS
     
+    For Slot = 1 To MAX_ACCOUNT_CHARS
 #If USE_DB = 1 Then
-        'charName = UserList(UserIndex).AccountCharNames(Slot)
         charName = SessionGetAccountCharName(UserList(UserIndex).nSessionID, Slot)
 #Else
         charName = GetAccountCharName(AccountName, CByte(Slot))
 #End If
-        If LenB(charName) = 0 Then
+        If LenB(charName) = 0 Or charName = vbNullString Then
            GetFreeSlot = CByte(Slot)
            Exit Function
         End If
