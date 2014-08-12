@@ -791,7 +791,7 @@ On Error GoTo ErrHandler
         "INSERT INTO CRITIC_EVENTS VALUES ('" & _
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "', " & _
+            CStr(Time) & "', '" & _
             sEvent & "' " & _
         ")"
     
