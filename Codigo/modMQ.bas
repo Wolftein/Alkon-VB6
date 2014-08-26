@@ -28,6 +28,10 @@ Public Sub HandleMQMessage(ByRef message As String, ByVal socketIndex As Integer
     Select Case msgSpltd(0)
         Case "KU" ' Kick a char
             Call HandleKick(CInt(msgSpltd(1)))
+        Case "CH" ' Change Head
+            Call HandleChangeHead(msgSpltd(1), msgSpltd(2))
+        Case "CG" ' Change Gender
+            Call HandleChangeGender(msgSpltd(1), msgSpltd(2))
         Case "CS" ' Closes the socket connection by request
             Call CloseConnection(socketIndex)
     End Select
@@ -73,6 +77,8 @@ Private Sub HandleKick(ByVal charId As Integer)
             ' Do shit here.
         End If
 
+        tUser = getTradingUser(UserIndex)
+
         'exit secure commerce
         If tUser > 0 Then
             If UserList(tUser).flags.UserLogged Then
@@ -90,5 +96,89 @@ Private Sub HandleKick(ByVal charId As Integer)
     End With
 End Sub
 
+Private Sub HandleChangeHead(ByRef charId As String, ByRef headNum As String)
+'***************************************************
+'Author: Lucas Ezequiel Figelj (Luke)
+'Last Modification: -
+'Changes user head from Web Request
+'***************************************************
+    Dim userID As String
+    Dim head As String
+    Dim UserIndex As Integer
+    Dim userOnline As Boolean
+    Dim i As Integer
+    
+    userOnline = False
+    
+    For i = 1 To UBound(UserList)
+        If UserList(i).ID = charId Then
+            UserIndex = i
+            userOnline = True
+            Exit For
+        End If
+    Next i
+    
+    userID = charId
+    head = headNum
+    
+    If userOnline = True Then
+    
+        With UserList(UserIndex)
+    
+            Call WriteConsoleMsg(UserIndex, "La apariencia de tu personaje fue modificada desde la web. Reloguea para ver el cambio.", FontTypeNames.FONTTYPE_WARNING)
+        
+        End With
+    
+    End If
+    
+    Call UpdateCharData("USER_INFO", "HEAD", userID, head)
+    
+    
 
+End Sub
 
+Private Sub HandleChangeGender(ByRef charId As String, ByRef genderNum As String)
+'***************************************************
+'Author: Lucas Ezequiel Figelj (Luke)
+'Last Modification: -
+'Changes user gender from Web Request
+'***************************************************
+    Dim userID As String
+    Dim gender As String
+    Dim UserIndex As Integer
+    Dim userOnline As Boolean
+    Dim i As Integer
+    Dim defaultHead As String
+    Dim defaultBody As String
+    
+    defaultBody = "1"
+    defaultHead = "70"
+    userOnline = False
+    
+    For i = 1 To UBound(UserList)
+        If UserList(i).ID = charId Then
+            UserIndex = i
+            userOnline = True
+            Exit For
+        End If
+    Next i
+    
+    userID = charId
+    gender = genderNum
+    
+    If userOnline = True Then
+    
+        With UserList(UserIndex)
+    
+            Call WriteConsoleMsg(UserIndex, "La apariencia de tu personaje fue modificada desde la web. Reloguea para ver el cambio.", FontTypeNames.FONTTYPE_WARNING)
+        
+        End With
+    
+    End If
+    
+    Call UpdateCharData("USER_INFO", "GENDER", userID, gender)
+    Call UpdateCharData("USER_INFO", "HEAD", userID, defaultHead)
+    Call UpdateCharData("USER_INFO", "BODY", userID, defaultBody)
+    
+
+End Sub
