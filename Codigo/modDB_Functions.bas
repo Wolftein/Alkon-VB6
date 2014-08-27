@@ -92,7 +92,7 @@ On Error GoTo ErrHandler
         End If
         
         'Devuelve el head de muerto
-        If .flags.Muerto = 1 Then .Char.Head = iCabezaMuerto
+        If .flags.Muerto = 1 Then .Char.head = iCabezaMuerto
     End With
     
     Exit Sub
@@ -569,7 +569,7 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     CStr(.Counters.Pena) & "','" & _
                     CStr(.Counters.AsignedSkills) & "','" & _
                     CStr(.Char.heading) & "','" & _
-                    CStr(.OrigChar.Head) & "','" & _
+                    CStr(.OrigChar.head) & "','" & _
                     CStr(.Char.body) & "','" & _
                     CStr(.Char.WeaponAnim) & "','" & _
                     CStr(.Char.ShieldAnim) & "','" & _
@@ -607,7 +607,7 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     "PUNISHMENT ='" & CStr(.Counters.Pena) & "', " & _
                     "SKILLS_ASSIGNED ='" & CStr(.Counters.AsignedSkills) & "', " & _
                     "HEADING ='" & CStr(.Char.heading) & "', " & _
-                    "HEAD ='" & CStr(.OrigChar.Head) & "', "
+                    "HEAD ='" & CStr(.OrigChar.head) & "', "
                     
             If .flags.Muerto = 0 Then
                 If .Char.body <> 0 Then
@@ -1785,7 +1785,8 @@ End Sub
 Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal UserID As Long, ByRef UserName As String)
 '***************************************************
 'Author: Zama
-'Last Modification: 17/10/2014
+'Last Modification: 05/08/2014
+'05/08/2014 thesword: send current guild requests after previous requests
 'Sends given user id char data to requesting userindex.
 '***************************************************
     
@@ -1842,6 +1843,10 @@ Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal UserID As Long, 
     PrevGuildsList = GetPrevPetitionsListDB(UserID)
     If Len(PrevPetitionsList) > 400 Then PrevPetitionsList = ".." & Right$(PrevPetitionsList, 400)
     
+    'Get current guild requests
+    Dim CurrentPetitionsList As String
+    CurrentPetitionsList = GetCurrentPetitionsListDB(UserID)
+    
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
         
@@ -1878,6 +1883,7 @@ Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal UserID As Long, 
                 PrevPetitionsList, _
                 GuildName, _
                 PrevGuildsList, _
+                CurrentPetitionsList, _
                 CByte(.Fields("ARMY")) = 1, _
                 CByte(.Fields("CHAOS")) = 1, _
                 CLng(.Fields("CITY_KILLED")), _
@@ -2266,6 +2272,43 @@ Public Function GetPrevPetitionsListDB(ByVal UserID As Long) As String
     End If
     
     GetPrevPetitionsListDB = GuildList
+    
+End Function
+
+Public Function GetCurrentPetitionsListDB(ByVal UserID As Long) As String
+'***************************************************
+'Author: thesword
+'Last Modification: 05/08/2014
+'Returns user current active guild requests
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "ID_GUILD " & _
+        "FROM " & _
+            "GUILD_REQUEST " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+
+    Dim GuildList As String
+    With Rs
+        While Not .EOF
+            
+            GuildList = GuildList & _
+                modGuilds.GuildName(CInt(.Fields("ID_GUILD"))) & ", "
+            
+            .MoveNext
+        Wend
+    End With
+    
+    If Len(GuildList) > 0 Then
+        GuildList = Left$(GuildList, Len(GuildList) - 2)
+    End If
+    
+    GetCurrentPetitionsListDB = GuildList
     
 End Function
 

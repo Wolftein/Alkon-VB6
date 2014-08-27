@@ -110,7 +110,7 @@ Public Sub SaveGuildCodexDB(ByVal GuildID As Long, ByVal CodexIndex As Integer, 
     
 End Sub
 
-Public Sub SaveGuildMemberDB(ByRef MemberID As Long, ByVal GuildID As Long, ByVal UserID As Long)
+Public Sub SaveGuildMemberDB(ByRef MemberID As Long, ByVal GuildID As Long, ByVal userID As Long)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 09/10/2012
@@ -123,7 +123,7 @@ Public Sub SaveGuildMemberDB(ByRef MemberID As Long, ByVal GuildID As Long, ByVa
         "INSERT INTO GUILD_MEMBER VALUES ('" & _
             "0','" & _
             CStr(GuildID) & "','" & _
-            CStr(UserID) & "' " & _
+            CStr(userID) & "' " & _
         ")"
     
     Call ExecuteSql(Sql)
@@ -142,7 +142,7 @@ Public Sub SaveGuildMemberDB(ByRef MemberID As Long, ByVal GuildID As Long, ByVa
     
 End Sub
 
-Public Sub SaveGuildRequestDB(ByVal GuildID As Long, ByVal UserID As Long, ByRef RequestDetail As String)
+Public Sub SaveGuildRequestDB(ByVal GuildID As Long, ByVal userID As Long, ByRef RequestDetail As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 09/10/2012
@@ -157,7 +157,7 @@ Public Sub SaveGuildRequestDB(ByVal GuildID As Long, ByVal UserID As Long, ByRef
         "INSERT INTO GUILD_REQUEST VALUES ('" & _
             "0','" & _
             CStr(GuildID) & "','" & _
-            CStr(UserID) & "','" & _
+            CStr(userID) & "','" & _
             Left$(RequestDetail, 100) & "' " & _
         ")"
     
@@ -242,7 +242,7 @@ Public Sub RemoveGuildProposalDB(ByVal GuildID As Long, ByVal ProposalGuildID As
 End Sub
 
 Public Function IsGuildMemberDB(ByRef Name As String, ByVal GuildIndex As Integer, _
-    ByRef UserID As Long) As Boolean
+    ByRef userID As Long) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 09/10/2012
@@ -265,13 +265,13 @@ Public Function IsGuildMemberDB(ByRef Name As String, ByVal GuildIndex As Intege
     Set Rs = ExecuteSql(Sql)
     
     If Not Rs.EOF Then
-        UserID = CLng(Rs.Fields("ID_USER"))
+        userID = CLng(Rs.Fields("ID_USER"))
         IsGuildMemberDB = True
     End If
     
 End Function
 
-Public Sub ExpellGuildMemberDB(ByVal GuildIndex As Integer, ByVal UserID As Long)
+Public Sub ExpellGuildMemberDB(ByVal GuildIndex As Integer, ByVal userID As Long)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 09/10/2012
@@ -283,7 +283,7 @@ Public Sub ExpellGuildMemberDB(ByVal GuildIndex As Integer, ByVal UserID As Long
     Sql = _
         "DELETE FROM " & _
             "GUILD_MEMBER " & _
-        "WHERE ID_USER ='" & CStr(UserID) & "' " & _
+        "WHERE ID_USER ='" & CStr(userID) & "' " & _
             "AND ID_GUILD ='" & CStr(GuildIndex) & "' "
     
     Call ExecuteSql(Sql)
@@ -291,7 +291,7 @@ Public Sub ExpellGuildMemberDB(ByVal GuildIndex As Integer, ByVal UserID As Long
 End Sub
 
 Public Function IsGuildApplicantDB(ByRef Name As String, ByVal GuildIndex As Integer, _
-    ByRef UserID As Long) As Boolean
+    ByRef userID As Long) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 09/10/2012
@@ -314,13 +314,13 @@ Public Function IsGuildApplicantDB(ByRef Name As String, ByVal GuildIndex As Int
     Set Rs = ExecuteSql(Sql)
     
     If Not Rs.EOF Then
-        UserID = CLng(Rs.Fields("ID_USER"))
+        userID = CLng(Rs.Fields("ID_USER"))
         IsGuildApplicantDB = True
     End If
     
 End Function
 
-Public Sub RemoveGuildRequestDB(ByVal GuildIndex As Integer, ByVal UserID As Long)
+Public Sub RemoveGuildRequestDB(ByVal GuildIndex As Integer, ByVal userID As Long)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 09/10/2012
@@ -332,7 +332,7 @@ Public Sub RemoveGuildRequestDB(ByVal GuildIndex As Integer, ByVal UserID As Lon
     Sql = _
         "DELETE FROM " & _
             "GUILD_REQUEST " & _
-        "WHERE ID_USER ='" & CStr(UserID) & "' " & _
+        "WHERE ID_USER ='" & CStr(userID) & "' " & _
             "AND ID_GUILD ='" & CStr(GuildIndex) & "' "
     
     Call ExecuteSql(Sql)
@@ -364,6 +364,33 @@ Public Function GetMaxGuilID() As Long
     End If
 End Function
 
+
+Public Function GetGuildRequestsByUserID(ByVal UserIndex As Integer) As Long
+'***************************************************
+'Author: thesword
+'Creation Date: 03/08/2014
+'Last Modification: -
+'Returns current count of guild request by val user
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "COUNT(ID_GUILD) " & _
+        "FROM " & _
+            "GUILD_REQUEST " & _
+        "WHERE ID_USER = '" & CStr(UserIndex) & "' "
+            
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    If Not Rs.EOF Then
+        If Not IsNull(Rs.Fields(0)) Then
+            GetGuildRequestsByUserID = CLng(Rs.Fields(0))
+        End If
+    End If
+End Function
+
 Public Sub OpenGuildElectionsDB(ByVal GuildIndex As Integer, ByRef GuildElectionsEndDate As String)
 '***************************************************
 'Author: ZaMa
@@ -383,7 +410,7 @@ Public Sub OpenGuildElectionsDB(ByVal GuildIndex As Integer, ByRef GuildElection
     
 End Sub
 
-Public Sub SaveMemberVotationDB(ByVal GuildIndex As Integer, ByVal UserID As Long, ByVal VotedID As Long)
+Public Sub SaveMemberVotationDB(ByVal GuildIndex As Integer, ByVal userID As Long, ByVal VotedID As Long)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 15/10/2012
@@ -395,7 +422,7 @@ Public Sub SaveMemberVotationDB(ByVal GuildIndex As Integer, ByVal UserID As Lon
     Sql = _
         "INSERT INTO GUILD_VOTATION VALUES ('" & _
             CStr(GuildIndex) & "','" & _
-            CStr(UserID) & "','" & _
+            CStr(userID) & "','" & _
             CStr(VotedID) & "' " & _
         ")"
     

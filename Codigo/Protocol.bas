@@ -1721,7 +1721,7 @@ On Error GoTo ErrHandler
     Dim gender As eGenero
     Dim homeland As eCiudad
     Dim Class As eClass
-    Dim Head As Integer
+    Dim head As Integer
     Dim mail As String
     
 #If SeguridadAlkon Then
@@ -1770,7 +1770,7 @@ On Error GoTo ErrHandler
     race = buffer.ReadByte()
     gender = buffer.ReadByte()
     Class = buffer.ReadByte()
-    Head = buffer.ReadInteger
+    head = buffer.ReadInteger
     mail = buffer.ReadASCIIString()
     homeland = buffer.ReadByte()
   
@@ -1787,7 +1787,7 @@ On Error GoTo ErrHandler
         If Not VersionOK(version) Then
             Call WriteErrorMsg(UserIndex, "Esta versión del juego es obsoleta, la versión correcta es la " & ULTIMAVERSION & ". La misma se encuentra disponible en www.argentumonline.com.ar")
         Else
-            Call ConnectNewUser(UserIndex, UserName, Password, race, gender, Class, mail, homeland, Head)
+            Call ConnectNewUser(UserIndex, UserName, Password, race, gender, Class, mail, homeland, head)
         End If
 #If SeguridadAlkon Or SeguridadTesteo Then
     End If
@@ -1855,7 +1855,7 @@ On Error GoTo ErrHandler
                     ' Pierde la apariencia de fragata fantasmal
                     Call ToggleBoatBody(UserIndex)
                     Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
-                    Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, NingunArma, _
+                    Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, NingunArma, _
                                         NingunEscudo, NingunCasco)
                 End If
             Else
@@ -1946,7 +1946,7 @@ On Error GoTo ErrHandler
                     ' Pierde la apariencia de fragata fantasmal
                     Call ToggleBoatBody(UserIndex)
                     Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
-                    Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, NingunArma, _
+                    Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, NingunArma, _
                                         NingunEscudo, NingunCasco)
                 End If
             Else
@@ -2349,7 +2349,7 @@ Private Sub HandleAttack(ByVal UserIndex As Integer)
                     ' Pierde la apariencia de fragata fantasmal
                     Call ToggleBoatBody(UserIndex)
                     Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
-                    Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, NingunArma, _
+                    Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, NingunArma, _
                                         NingunEscudo, NingunCasco)
                 End If
             Else
@@ -3669,7 +3669,7 @@ Private Sub HandleChangeHeading(ByVal UserIndex As Integer)
         'Validate heading (VB won't say invalid cast if not a valid index like .Net languages would do... *sigh*)
         If heading > 0 And heading < 5 Then
             .Char.heading = heading
-            Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
         End If
     End With
 End Sub
@@ -9395,7 +9395,7 @@ On Error GoTo ErrHandler
 #End If
                             Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                         Else
-                            Call ChangeUserChar(tUser, Val(Arg1), UserList(tUser).Char.Head, UserList(tUser).Char.heading, UserList(tUser).Char.WeaponAnim, UserList(tUser).Char.ShieldAnim, UserList(tUser).Char.CascoAnim)
+                            Call ChangeUserChar(tUser, Val(Arg1), UserList(tUser).Char.head, UserList(tUser).Char.heading, UserList(tUser).Char.WeaponAnim, UserList(tUser).Char.ShieldAnim, UserList(tUser).Char.CascoAnim)
                         End If
                         
                         ' Log it
@@ -10313,7 +10313,7 @@ On Error GoTo ErrHandler
                             Call EndTravel(tUser, True)
                         End If
                         
-                        Call ChangeUserChar(tUser, .Char.body, .OrigChar.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                        Call ChangeUserChar(tUser, .Char.body, .OrigChar.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                         
                         Call WriteConsoleMsg(tUser, UserList(UserIndex).Name & " te ha resucitado.", FontTypeNames.FONTTYPE_INFO)
                     Else
@@ -16729,7 +16729,7 @@ End Sub
 ' @param    privileges Sets if the character is a normal one or any kind of administrative character.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCharacterCreate(ByVal UserIndex As Integer, ByVal body As Integer, ByVal Head As Integer, ByVal heading As eHeading, _
+Public Sub WriteCharacterCreate(ByVal UserIndex As Integer, ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
                                 ByVal CharIndex As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal weapon As Integer, ByVal shield As Integer, _
                                 ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal Name As String, ByVal NickColor As Byte, _
                                 ByVal Privileges As Byte)
@@ -16739,7 +16739,7 @@ Public Sub WriteCharacterCreate(ByVal UserIndex As Integer, ByVal body As Intege
 'Writes the "CharacterCreate" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed(PrepareMessageCharacterCreate(body, Head, heading, CharIndex, X, Y, weapon, shield, FX, FXLoops, _
+    Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed(PrepareMessageCharacterCreate(body, head, heading, CharIndex, X, Y, weapon, shield, FX, FXLoops, _
                                                             helmet, Name, NickColor, Privileges))
 Exit Sub
 
@@ -16832,7 +16832,7 @@ End Sub
 ' @param    helmet Helmet index of the new character.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCharacterChange(ByVal UserIndex As Integer, ByVal body As Integer, ByVal Head As Integer, ByVal heading As eHeading, _
+Public Sub WriteCharacterChange(ByVal UserIndex As Integer, ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
                                 ByVal CharIndex As Integer, ByVal weapon As Integer, ByVal shield As Integer, _
                                 ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer)
 '***************************************************
@@ -16841,7 +16841,7 @@ Public Sub WriteCharacterChange(ByVal UserIndex As Integer, ByVal body As Intege
 'Writes the "CharacterChange" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed(PrepareMessageCharacterChange(body, Head, heading, CharIndex, weapon, shield, FX, FXLoops, helmet))
+    Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed(PrepareMessageCharacterChange(body, head, heading, CharIndex, weapon, shield, FX, FXLoops, helmet))
 Exit Sub
 
 ErrHandler:
@@ -18229,6 +18229,7 @@ End Sub
 ' @param    previousPetitions The requested char's previous petitions to enter guilds.
 ' @param    currentGuild The requested char's current guild.
 ' @param    previousGuilds The requested char's previous guilds.
+' @param    currentPetitions The requested char's current active guild requests.
 ' @param    RoyalArmy True if tha char belongs to the Royal Army.
 ' @param    CaosLegion True if tha char belongs to the Caos Legion.
 ' @param    citicensKilled The number of citicens killed by the requested char.
@@ -18237,12 +18238,13 @@ End Sub
 
 Public Sub WriteCharacterInfo(ByVal UserIndex As Integer, ByVal charName As String, ByVal race As eRaza, ByVal Class As eClass, _
     ByVal gender As eGenero, ByVal level As Byte, ByVal gold As Long, ByVal bank As Long, ByVal reputation As Long, _
-    ByVal previousPetitions As String, ByVal CurrentGuild As String, ByVal previousGuilds As String, ByVal RoyalArmy As Boolean, _
+    ByVal previousPetitions As String, ByVal CurrentGuild As String, ByVal previousGuilds As String, ByVal currentPetitions As String, ByVal RoyalArmy As Boolean, _
     ByVal CaosLegion As Boolean, ByVal citicensKilled As Long, ByVal criminalsKilled As Long, _
     ByVal PlayerPoints As Long)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
+'Last Modification: 12/08/06
+'12/08/2014 thesword: adding current petitions list to the parameters
 'Writes the "CharacterInfo" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
@@ -18262,6 +18264,7 @@ On Error GoTo ErrHandler
         Call .WriteASCIIString(previousPetitions)
         Call .WriteASCIIString(CurrentGuild)
         Call .WriteASCIIString(previousGuilds)
+        Call .WriteASCIIString(currentPetitions)
         
         Call .WriteBoolean(RoyalArmy)
         Call .WriteBoolean(CaosLegion)
@@ -19475,7 +19478,7 @@ End Function
 ' @return   The formated message ready to be writen as is on outgoing buffers.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Function PrepareMessageCharacterCreate(ByVal body As Integer, ByVal Head As Integer, ByVal heading As eHeading, _
+Public Function PrepareMessageCharacterCreate(ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
                                 ByVal CharIndex As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal weapon As Integer, ByVal shield As Integer, _
                                 ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal Name As String, ByVal NickColor As Byte, _
                                 ByVal Privileges As Byte) As String
@@ -19489,7 +19492,7 @@ Public Function PrepareMessageCharacterCreate(ByVal body As Integer, ByVal Head 
         
         Call .WriteInteger(CharIndex)
         Call .WriteInteger(body)
-        Call .WriteInteger(Head)
+        Call .WriteInteger(head)
         Call .WriteByte(heading)
         Call .WriteByte(X)
         Call .WriteByte(Y)
@@ -19521,7 +19524,7 @@ End Function
 ' @return   The formated message ready to be writen as is on outgoing buffers.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Function PrepareMessageCharacterChange(ByVal body As Integer, ByVal Head As Integer, ByVal heading As eHeading, _
+Public Function PrepareMessageCharacterChange(ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
                                 ByVal CharIndex As Integer, ByVal weapon As Integer, ByVal shield As Integer, _
                                 ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer) As String
 '***************************************************
@@ -19534,7 +19537,7 @@ Public Function PrepareMessageCharacterChange(ByVal body As Integer, ByVal Head 
         
         Call .WriteInteger(CharIndex)
         Call .WriteInteger(body)
-        Call .WriteInteger(Head)
+        Call .WriteInteger(head)
         Call .WriteByte(heading)
         Call .WriteInteger(weapon)
         Call .WriteInteger(shield)
@@ -21441,7 +21444,7 @@ Public Sub WriteAccountPersonaje(ByVal UserIndex As Integer, ByVal CharSlot As B
          Call .WriteByte(CharDetail.Nivel)
          
          Call .WriteInteger(CharDetail.Character.body)
-         Call .WriteInteger(CharDetail.Character.Head)
+         Call .WriteInteger(CharDetail.Character.head)
          Call .WriteInteger(CharDetail.Character.WeaponAnim)
          Call .WriteInteger(CharDetail.Character.ShieldAnim)
          Call .WriteInteger(CharDetail.Character.CascoAnim)

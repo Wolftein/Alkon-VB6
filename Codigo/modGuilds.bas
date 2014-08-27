@@ -41,6 +41,10 @@ Public GUILDPATH As String
 ' Guild foulder path
 #End If
 
+''thesword
+Public Const MAXGUILDREQUESTS As Byte = 5
+' The maximum number of guild requests.
+
 Private Const MAX_GUILDS As Integer = 1000
 'cantidad maxima de guilds en el servidor
 
@@ -518,8 +522,9 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
     ByVal alignment As ALINEACION_GUILD, ByRef GuildSpecialName As String) As Boolean
 '***************************************************
 'Author: Unknown
-'Last Modification: 13/11/2010
+'Last Modification: 05/08/2014
 '13/11/2010 - ZaMa: Adapted to new clsGuildManager + Code Improvements.
+'05/08/2014 - thesword: Delete user guild request after creating a guild.
 '***************************************************
 
     Dim GuildIndex As Long
@@ -564,6 +569,9 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
             .Description = Description
             .News = "Clan creado con alineación: " & Alineacion2String(alignment)
             
+            'delete user guild requests
+            RemoveApplicantFromEverywhere (FounderName)
+            
             Call .SetLeader(FounderName, UserList(FounderIndex).ID)
             
             .URL = URL
@@ -604,7 +612,6 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
     FundateNewGuild = True
     
 End Function
-
 Private Sub SetInitialRelations(ByVal GuildIndex As Integer)
 '***************************************************
 'Autor: ZaMa
@@ -1696,8 +1703,9 @@ Public Function AcceptApplicant(ByVal UserIndex As Integer, ByRef ApplicantName 
     ByRef refError As String) As Boolean
 '***************************************************
 'Author: ZaMa
-'Last Modification: 13/03/2011
+'Last Modification: 03/08/2014
 'Accepts or rejects a new applicant.
+'03/08/2014 thesword: delete user guild requests when accepted in a guild
 '***************************************************
 
     Dim GuildIndex As Integer
@@ -1785,8 +1793,8 @@ Public Function AcceptApplicant(ByVal UserIndex As Integer, ByRef ApplicantName 
     End If
     
     
+    RemoveApplicantFromEverywhere (ApplicantName)
     
-    Call Guilds(GuildIndex).RemoveApplicant(ApplicantName, NumApplicant)
     Call Guilds(GuildIndex).AddNewMember(ApplicantName)
     
     ' If player is online, update tag
@@ -2263,11 +2271,11 @@ Public Sub ExpellFactionaryMembers(ByVal GuildIndex As Integer, ByVal ExpellArmi
                 Else
                     ' Expell him from faction. Doen't count as a renlist.
 #If USE_DB = 1 Then
-                    Dim UserID As Long
-                    UserID = GetUserID(MemberName)
+                    Dim userID As Long
+                    userID = GetUserID(MemberName)
                     
-                    If UserID <> 0 Then
-                        Call ExpellUserFromFactionDB(UserID, _
+                    If userID <> 0 Then
+                        Call ExpellUserFromFactionDB(userID, _
                             CStr(IIf(ExpellArmies, "ARMY", "CHAOS")), "GuildLeader", _
                             "IF(NUM_SIGNS>0, NUM_SIGNS-1, '0')")
 #Else
@@ -2414,10 +2422,10 @@ On Error GoTo ErrHandler
     End With
     
 #If USE_DB = 1 Then
-    Dim UserID As Long
-    UserID = GetUserID(charName)
+    Dim userID As Long
+    userID = GetUserID(charName)
     
-    Call SendCharsDetailsDB(UserIndex, UserID, charName)
+    Call SendCharsDetailsDB(UserIndex, userID, charName)
 #Else
     Dim UserFile As clsIniManager
     Set UserFile = New clsIniManager
@@ -2453,7 +2461,7 @@ On Error GoTo ErrHandler
 ErrHandler:
 
 #If USE_DB = 1 Then
-    If UserID = 0 Then
+    If userID = 0 Then
 #Else
     Set UserFile = Nothing
     If Not (FileExist(CharPath & charName & ".chr", vbArchive)) Then
@@ -2507,8 +2515,10 @@ Public Function AddApplicantRequest(ByVal UserIndex As Integer, ByRef GuildName 
     ByRef request As String, ByRef refError As String) As Boolean
 '***************************************************
 'Autor: ZaMa
-'Last Modification: 14/03/2011
+'Last Modification: 03/08/2014
+'03/08/2014 thesword: removed part where old application was removed and added condition if max current guild request been reached
 'Adds a new applicant request and removes any previous requests done.
+'Not removing previous requests anymore
 '***************************************************
 
     Dim OldRequestGuildIndex As Integer
@@ -2546,19 +2556,14 @@ Public Function AddApplicantRequest(ByVal UserIndex As Integer, ByRef GuildName 
         refError = "El clan tiene demasiados aspirantes. Contáctate con un miembro para que procese las solicitudes."
         Exit Function
     End If
-    
-    UserName = UserList(UserIndex).Name
-    
-    OldRequestGuildIndex = UserList(UserIndex).AspiranteA
 
-    If ValidGuild(OldRequestGuildIndex) Then
-        ' Get old applicant index
-        OldApplicantIndex = Guilds(OldRequestGuildIndex).GetApplicantIndex(UserName)
-        If OldApplicantIndex > 0 Then
-            Call Guilds(OldRequestGuildIndex).RemoveApplicant(UserName, OldApplicantIndex)
-        End If
+    ' Is there already max number of guild requests? thesword
+    If GetGuildRequestsByUserID(UserList(UserIndex).ID) >= MAXGUILDREQUESTS Then
+        refError = "Alcanzaste el máximo numero de solicitudes."
+        Exit Function
     End If
     
+    UserName = UserList(UserIndex).Name
     ' Add applicant's request
     Call Guilds(NewGuildIndex).AddApplicant(UserList(UserIndex).ID, UserName, request)
     UserList(UserIndex).AspiranteA = NewGuildIndex
@@ -2701,6 +2706,22 @@ Public Sub RemoveAdminFromGuild(ByVal UserIndex As Integer, ByVal GuildIndex As 
     
     If Not ValidGuild(GuildIndex) Then Exit Sub
     Call Guilds(GuildIndex).RemoveOnlineAdmin(UserIndex)
+End Sub
+
+Public Sub RemoveApplicantFromEverywhere(ByRef ApplicantName As String)
+'***************************************************
+'Autor: thesword
+'Last Modification: 03/08/2014
+'Removes an user from every guild application
+'***************************************************
+Dim NumApplicant As Integer
+Dim i As Integer
+For i = 1 To NroClanes
+    NumApplicant = Guilds(i).GetApplicantIndex(ApplicantName)
+    If NumApplicant <> 0 Then
+        Call Guilds(i).RemoveApplicant(ApplicantName, NumApplicant)
+    End If
+Next
 End Sub
 
 Private Function CanDeclareWar(ByVal GuildIndex As Integer, ByVal OtherGuildIndex As Integer) As Boolean
