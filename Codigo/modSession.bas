@@ -21,9 +21,6 @@ Attribute VB_Name = "modSession"
 
 Option Explicit
 
-' REMOVE THIS
-Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)
-
 Private Const SESSION_LIFE_TIME As Long = 300000  ' 5 minutes
 Private Const ACTIVE_SESSIONS_LIMIT As Integer = 200
 Private Const TOKEN_CODE_SIZE As Byte = 6
@@ -64,15 +61,9 @@ Public Function SessionAppend(ByRef sPreviousToken As String, ByVal nAccountID A
     If nPreviousID = -1 Then
         ' Get a new ID.
         nSlot = SessionGetAvailableSlot
-        
-        ' REMOVE THIS
-        Call OutputDebugString("[SESSION] Use new ID " & nSlot & ".")
     Else
         ' Use the existing ID.
         nSlot = nPreviousID
-        
-        ' REMOVE THIS
-        Call OutputDebugString("[SESSION] Reuse session with ID " & nSlot & ".")
     End If
     
     ' Create random string.
@@ -89,9 +80,6 @@ Public Function SessionAppend(ByRef sPreviousToken As String, ByVal nAccountID A
     
     psToken = sToken
     SessionAppend = nSlot
-    
-    ' REMOVE THIS
-    Call OutputDebugString("[SESSION] New Token appended with ID " & nSlot & " (" & sToken & ").")
 End Function
 
 Private Function SessionExpired(ByVal nSessionID As Integer) As Boolean
@@ -220,9 +208,6 @@ Public Sub SessionRemove(ByVal nSessionID As Integer)
 '******************************************
     aActiveSessions(nSessionID).sToken = vbNullString
     aActiveSessions(nSessionID).dwTicks = 0
-    
-    ' REMOVE THIS
-    Call OutputDebugString("[SESSION] Token with ID " & nSessionID & " removed.")
 End Sub
 
 Public Sub SessionRemoveAccountCharName(ByVal nSessionID, ByVal nCharSlot As Integer)
@@ -264,9 +249,6 @@ Public Sub SessionRemoveExpiredSessions()
         ' Must be still alive.
         If aActiveSessions(i).sToken <> vbNullString Then
             If SessionExpired(i) Then
-                ' REMOVE THIS
-                Call OutputDebugString("[SESSION] Session with ID " & i & " expired.")
-                
                 Call SessionRemove(i)
             End If
         End If
