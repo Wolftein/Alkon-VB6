@@ -53,7 +53,7 @@ Public TrabajoMsg As Byte
 
 Public Enum eMessageType
     None = -1
-    Info = 0
+    info = 0
     Admin = 1
     guild = 2
     Party = 3
@@ -971,7 +971,7 @@ With incomingData
     
     Select Case .ReadByte
         Case eMessages.DontSeeAnything
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_NO_VES_NADA_INTERESANTE, 65, 190, 156, False, False, True, eMessageType.Info)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_NO_VES_NADA_INTERESANTE, 65, 190, 156, False, False, True, eMessageType.info)
         
         Case eMessages.NPCSwing
             Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_CRIATURA_FALLA_GOLPE, 255, 0, 0, True, False, True, eMessageType.combate)
@@ -1001,10 +1001,10 @@ With incomingData
             Call frmMain.ControlSM(eSMType.sResucitation, True)
         
         Case eMessages.NobilityLost
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PIERDE_NOBLEZA, 255, 0, 0, False, False, True, eMessageType.Info)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_PIERDE_NOBLEZA, 255, 0, 0, False, False, True, eMessageType.info)
         
         Case eMessages.CantUseWhileMeditating
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_USAR_MEDITANDO, 255, 0, 0, False, False, True, eMessageType.Info)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_USAR_MEDITANDO, 255, 0, 0, False, False, True, eMessageType.info)
         
         Case eMessages.NPCHitUser
             Select Case incomingData.ReadByte()
@@ -1731,7 +1731,7 @@ Private Sub HandleUpdateChallenge()
     Resucitar = incomingData.ReadByte()
     Elementary = incomingData.ReadByte()
     
-    frmGuildWar.Info.Caption = "Oro: " & Amount_gold & vbCrLf _
+    frmGuildWar.info.Caption = "Oro: " & Amount_gold & vbCrLf _
                                & "Maximo muertes: " & Maxim_dead & vbCrLf _
                                & "Tiempo evento: " & Event_time & vbCrLf _
                                & "Mapa evento: " & Event_map & vbCrLf _
@@ -4653,7 +4653,8 @@ End Sub
 Private Sub HandleCharacterInfo()
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
+'Last Modification: 10/08/2014
+'14/08/2014 - thesword: txtPeticiones is now loaded with current active guild request from the character
 '
 '***************************************************
     If incomingData.length < 39 Then
@@ -4704,6 +4705,8 @@ On Error GoTo ErrHandler
         .txtPeticiones.Text = Buffer.ReadASCIIString()
         .guildactual.Caption = Buffer.ReadASCIIString()
         .txtMiembro.Text = Buffer.ReadASCIIString()
+        .txtPeticiones.Text = Replace(Replace(Buffer.ReadASCIIString(), ",", vbCrLf), " ", vbNullString)
+        'thesword: txtPeticiones se esta cargando dos veces porque habia una lista para cargar con el historico de las peticiones pero nunca se uso
         
         Dim armada As Boolean
         Dim Caos As Boolean
@@ -4721,11 +4724,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(Buffer.ReadLong())
         
         If reputation > 0 Then
-            .status.Caption = " Ciudadano"
-            .status.ForeColor = vbBlue
+            .Status.Caption = " Ciudadano"
+            .Status.ForeColor = vbBlue
         Else
-            .status.Caption = " Criminal"
-            .status.ForeColor = vbRed
+            .Status.Caption = " Criminal"
+            .Status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -5270,7 +5273,7 @@ On Error GoTo ErrHandler
     
     With FontTypes(FontTypeNames.FONTTYPE_GUILDMSG)
         For DenounceIndex = 0 To UBound(DenounceList())
-            Call AddtoRichTextBox(frmMain.RecTxt(0), DenounceList(DenounceIndex), .red, .green, .blue, .bold, .italic, True, eMessageType.Info)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), DenounceList(DenounceIndex), .red, .green, .blue, .bold, .italic, True, eMessageType.info)
         Next DenounceIndex
     End With
     
@@ -5457,7 +5460,7 @@ Private Sub HandlePong()
 '***************************************************
     Call incomingData.ReadByte
     
-    Call AddtoRichTextBox(frmMain.RecTxt(0), "El ping es " & (GetTickCount - pingTime) & " ms.", 255, 0, 0, True, False, True, eMessageType.Info)
+    Call AddtoRichTextBox(frmMain.RecTxt(0), "El ping es " & (GetTickCount - pingTime) & " ms.", 255, 0, 0, True, False, True, eMessageType.info)
     
     pingTime = 0
 End Sub
