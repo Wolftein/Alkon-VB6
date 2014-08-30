@@ -156,7 +156,7 @@ Private Declare Function SendMessage Lib "User32" Alias "SendMessageA" _
 'Mensajes para SendMessage
 Private Const TVM_SETBKCOLOR = 4381& 'Establece el BackGround
 
-Private InvReward As clsGrapchicalInventory
+Private InvReward As clsGraphicalInventory
 
 Private Sub cmdAceptar_Click()
 '***************************************************
@@ -179,7 +179,7 @@ End Sub
 Private Sub Form_Load()
 
     ' Graphical inventory
-    Set InvReward = New clsGrapchicalInventory
+    Set InvReward = New clsGraphicalInventory
     Call InvReward.Initialize(DirectDraw, picInvRewards, 10)
     
     Load_trvMisiones

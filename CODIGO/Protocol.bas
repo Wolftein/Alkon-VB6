@@ -1356,12 +1356,14 @@ Private Sub HandleCommerceInit()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Set InvComUsu = New clsGrapchicalInventory
-    Set InvComNpc = New clsGrapchicalInventory
+    Set InvComUsu = New clsGraphicalInventory
+    Set InvComNpc = New clsGraphicalInventory
     
     ' Initialize commerce inventories
-    Call InvComUsu.Initialize(DirectDraw, frmComerciar.picInvUser, Inventario.MaxObjs)
-    Call InvComNpc.Initialize(DirectDraw, frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS)
+    Call InvComUsu.Initialize(DirectDraw, frmComerciar.picInvUser, Inventario.MaxObjs, , , , , , , , , True, _
+                              eMoveType.Inventory, InvComNpc)
+    Call InvComNpc.Initialize(DirectDraw, frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS, , , , , , , , , True, _
+                              eMoveType.Target, InvComUsu)
 
     'Fill user inventory
     For i = 1 To MAX_INVENTORY_SLOTS
@@ -1407,12 +1409,14 @@ Private Sub HandleBankInit()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Set InvBanco(0) = New clsGrapchicalInventory
-    Set InvBanco(1) = New clsGrapchicalInventory
+    Set InvBanco(0) = New clsGraphicalInventory
+    Set InvBanco(1) = New clsGraphicalInventory
     
     BankGold = incomingData.ReadLong
-    Call InvBanco(0).Initialize(DirectDraw, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True)
-    Call InvBanco(1).Initialize(DirectDraw, frmBancoObj.picInv, Inventario.MaxObjs)
+    Call InvBanco(0).Initialize(DirectDraw, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
+                                eMoveType.Target, InvBanco(1))
+    Call InvBanco(1).Initialize(DirectDraw, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+                                eMoveType.Inventory, InvBanco(0))
     
     For i = 1 To Inventario.MaxObjs
         With Inventario
@@ -1456,12 +1460,12 @@ Private Sub HandleUserCommerceInit()
     
     TradingUserName = incomingData.ReadASCIIString
     
-    Set InvComUsu = New clsGrapchicalInventory
-    Set InvOfferComUsu(0) = New clsGrapchicalInventory
-    Set InvOfferComUsu(1) = New clsGrapchicalInventory
-    Set InvOroComUsu(0) = New clsGrapchicalInventory
-    Set InvOroComUsu(1) = New clsGrapchicalInventory
-    Set InvOroComUsu(2) = New clsGrapchicalInventory
+    Set InvComUsu = New clsGraphicalInventory
+    Set InvOfferComUsu(0) = New clsGraphicalInventory
+    Set InvOfferComUsu(1) = New clsGraphicalInventory
+    Set InvOroComUsu(0) = New clsGraphicalInventory
+    Set InvOroComUsu(1) = New clsGraphicalInventory
+    Set InvOroComUsu(2) = New clsGraphicalInventory
     
     ' Initialize commerce inventories
     Call InvComUsu.Initialize(DirectDraw, frmComerciarUsu.picInvComercio, Inventario.MaxObjs)
@@ -3188,7 +3192,7 @@ Private Sub HandleChangeInventorySlot()
     Dim MinDef As Integer
     Dim value As Single
     
-    Dim tempInventory As clsGrapchicalInventory
+    Dim tempInventory As clsGraphicalInventory
     
     ' Remove packet
     incomingData.ReadByte
@@ -3618,7 +3622,7 @@ On Error GoTo ErrHandler
     Next i
     
     For i = 1 To MAX_LIST_ITEMS
-        Set InvLingosHerreria(i) = New clsGrapchicalInventory
+        Set InvLingosHerreria(i) = New clsGraphicalInventory
     Next i
     
     With frmHerrero
@@ -3801,7 +3805,7 @@ On Error GoTo ErrHandler
     Next i
     
     For i = 1 To MAX_LIST_ITEMS
-        Set InvMaderasCarpinteria(i) = New clsGrapchicalInventory
+        Set InvMaderasCarpinteria(i) = New clsGraphicalInventory
     Next i
     
     With frmCarp
@@ -5095,7 +5099,7 @@ Private Sub HandleChangeUserTradeSlot()
     Dim Amount As Long
     Amount = incomingData.ReadLong
     
-    Dim tempInventory As clsGrapchicalInventory
+    Dim tempInventory As clsGraphicalInventory
     If OfferSlot = GOLD_OFFER_SLOT Then
         OfferSlot = 1
         Set tempInventory = InvOroComUsu(2)
@@ -5901,10 +5905,10 @@ Public Sub HandleOpenQuestPanel()
         
     End With
    
-    Set InvQuest = New clsGrapchicalInventory
+    Set InvQuest = New clsGraphicalInventory
     Call InvQuest.Initialize(DirectDraw, frmQuests.picInvQuest, MAX_QUESTINVENTORY_SLOTS)
     
-    Set invRequisitos = New clsGrapchicalInventory
+    Set invRequisitos = New clsGraphicalInventory
     Call invRequisitos.Initialize(DirectDraw, frmQuests.picRequisitos, 8)
     
     'Fill quest inventory

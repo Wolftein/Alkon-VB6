@@ -48,8 +48,6 @@ Private Declare Function SetWindowLong Lib "User32" Alias "SetWindowLongA" ( _
     ByVal dwNewLong As Long) As Long
 
 Private Const GWL_WNDPROC = -4
-'Private Const WM_KILLFOCUS = &H8
-'Private Const WM_SETFOCUS = &H7
 Private Const WM_ACTIVATEAPP = &H1C
 
 Private lpPrevWndProc As Long
@@ -70,8 +68,7 @@ Public Sub DelMusicHook()
 'Last Modification: 31/03/2012
 'Remove music hook
 '***************************************************
-    Dim ret As Long
-    ret = SetWindowLong(frmMain.hWnd, GWL_WNDPROC, lpPrevWndProc)
+    Call SetWindowLong(frmMain.hWnd, GWL_WNDPROC, lpPrevWndProc)
 End Sub
 
 Private Function WindowProc(ByVal hWnd As Long, ByVal uMsg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long

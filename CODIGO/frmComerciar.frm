@@ -13,7 +13,7 @@ Begin VB.Form frmComerciar
    MinButton       =   0   'False
    MousePointer    =   99  'Custom
    ScaleHeight     =   486
-   ScaleMode       =   3  'Pixel
+   ScaleMode       =   0  'User
    ScaleWidth      =   462
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
@@ -55,9 +55,9 @@ Begin VB.Form frmComerciar
       EndProperty
       ForeColor       =   &H80000008&
       Height          =   3840
-      Left            =   3945
+      Left            =   3960
       ScaleHeight     =   256
-      ScaleMode       =   3  'Pixel
+      ScaleMode       =   0  'User
       ScaleWidth      =   160
       TabIndex        =   5
       Top             =   1965
@@ -83,7 +83,7 @@ Begin VB.Form frmComerciar
       Height          =   3840
       Left            =   600
       ScaleHeight     =   256
-      ScaleMode       =   3  'Pixel
+      ScaleMode       =   0  'User
       ScaleWidth      =   160
       TabIndex        =   4
       Top             =   1965
@@ -251,7 +251,35 @@ Private cBotonVender As clsGraphicalButton
 Private cBotonComprar As clsGraphicalButton
 Private cBotonCruz As clsGraphicalButton
 
+' WithEvents not allowed in arrays.
+Private WithEvents dragNPCInventory As clsGraphicalInventory
+Attribute dragNPCInventory.VB_VarHelpID = -1
+Private WithEvents dragUserInventory As clsGraphicalInventory
+Attribute dragUserInventory.VB_VarHelpID = -1
+
 Public LastButtonPressed As clsGraphicalButton
+
+Private Sub dragNPCInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
+                                      ByVal moveType As eMoveType)
+    If moveType = eMoveType.InventoryToTarget Then
+        Call imgVender_Click
+    End If
+    
+    Me.Refresh
+End Sub
+
+Private Sub dragUserInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
+                                       ByVal moveType As eMoveType)
+    Select Case moveType
+        Case eMoveType.Inventory
+            Call Protocol.WriteMoveItem(originalSlot, newSlot, eMoveType.Inventory)
+        
+        Case eMoveType.TargetToInventory
+            Call imgComprar_Click
+    End Select
+    
+    Me.Refresh
+End Sub
 
 Private Sub cantidad_Change()
     If Val(cantidad.Text) < 1 Then
@@ -286,7 +314,9 @@ Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
-
+    
+    Set dragUserInventory = InvComUsu
+    Set dragNPCInventory = InvComNpc
     
     'Cargamos la interfase
     Me.Picture = LoadPicture(DirGraficos & "ventanacomercio.jpg")
@@ -380,7 +410,7 @@ Private Sub imgComprar_Click()
     If UserGLD >= CalculateSellPrice(NPCInventory(InvComNpc.SelectedItem).Valor, Val(cantidad.Text)) Then
         Call WriteCommerceBuy(InvComNpc.SelectedItem, Val(cantidad.Text))
     Else
-        Call AddtoRichTextBox(frmMain.RecTxt(0), "No tienes suficiente oro.", 2, 51, 223, 1, 1, , eMessageType.info)
+        Call AddtoRichTextBox(frmMain.RecTxt(0), "No tienes suficiente oro.", 2, 51, 223, 1, 1, , eMessageType.Info)
         Exit Sub
     End If
     
@@ -397,7 +427,7 @@ End Sub
 Private Sub imgVender_Click()
     ' Debe tener seleccionado un item para comprarlo.
     If InvComUsu.SelectedItem = 0 Then Exit Sub
-
+    
     If Not IsNumeric(cantidad.Text) Or cantidad.Text = 0 Then Exit Sub
     
     Call Audio.PlayWave(SND_CLICK)

@@ -280,8 +280,11 @@ Private cBotonRetirarOro As clsGraphicalButton
 Private cBotonDepositarOro As clsGraphicalButton
 Private cBotonCerrar As clsGraphicalButton
 
-Private WithEvents dragInventory As clsGrapchicalInventory
-Attribute dragInventory.VB_VarHelpID = -1
+' WithEvents not allowed in arrays.
+Private WithEvents dragBankInventory As clsGraphicalInventory
+Attribute dragBankInventory.VB_VarHelpID = -1
+Private WithEvents dragUserInventory As clsGraphicalInventory
+Attribute dragUserInventory.VB_VarHelpID = -1
 
 Public LastButtonPressed As clsGraphicalButton
 
@@ -290,8 +293,30 @@ Public LastIndex1 As Integer
 Public LastIndex2 As Integer
 Public NoPuedeMover As Boolean
 
-Private Sub dragInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer)
-    Call Protocol.WriteMoveItem(originalSlot, newSlot, eMoveType.bank)
+Private Sub dragBankInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
+                                       ByVal moveType As eMoveType)
+    Select Case moveType
+        Case eMoveType.Target
+            Call Protocol.WriteMoveItem(originalSlot, newSlot, eMoveType.Target)
+        
+        Case eMoveType.InventoryToTarget
+            Call Protocol.WriteBankDeposit(originalSlot, Val(cantidad.Text))
+    End Select
+    
+    Me.Refresh
+End Sub
+
+Private Sub dragUserInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
+                                       ByVal moveType As eMoveType)
+    Select Case moveType
+        Case eMoveType.Inventory
+            Call Protocol.WriteMoveItem(originalSlot, newSlot, eMoveType.Inventory)
+        
+        Case eMoveType.TargetToInventory
+            Call Protocol.WriteBankExtractItem(originalSlot, Val(cantidad.Text))
+    End Select
+    
+    Me.Refresh
 End Sub
 
 Private Sub cantidad_Change()
@@ -333,7 +358,8 @@ Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Set dragInventory = InvBanco(0)
+    Set dragBankInventory = InvBanco(0)
+    Set dragUserInventory = InvBanco(1)
     
     'Cargamos la interfase
     Me.Picture = LoadPicture(App.path & "\Graficos\Boveda.jpg")
@@ -442,7 +468,7 @@ End Sub
 
 Private Sub PicInv_Click()
     
-    If InvBanco(1).SelectedItem <> 0 Then
+    If InvBanco(1).SelectedItem <> 0 And InvBanco(1).SelectedItem <= InvBanco(1).MaxObjs Then
         With Inventario
             Label1(0).Caption = .ItemName(InvBanco(1).SelectedItem)
             
