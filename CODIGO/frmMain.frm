@@ -226,6 +226,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -289,6 +290,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -317,6 +319,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -345,6 +348,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1050,14 +1054,6 @@ Begin VB.Form frmMain
       Top             =   8160
       Width           =   1125
    End
-   Begin VB.Shape MainViewShp 
-      BorderColor     =   &H00000000&
-      Height          =   6240
-      Left            =   180
-      Top             =   2235
-      Visible         =   0   'False
-      Width           =   8160
-   End
    Begin VB.Image imgPestania 
       Height          =   315
       Index           =   3
@@ -1065,6 +1061,14 @@ Begin VB.Form frmMain
       MousePointer    =   99  'Custom
       Top             =   1860
       Width           =   1260
+   End
+   Begin VB.Shape MainViewShp 
+      BorderColor     =   &H00000000&
+      Height          =   6240
+      Left            =   180
+      Top             =   2235
+      Visible         =   0   'False
+      Width           =   8160
    End
    Begin VB.Menu mnuObj 
       Caption         =   "Objeto"

@@ -298,7 +298,7 @@ Private Sub dragBankInventory_dragDone(ByVal originalSlot As Integer, ByVal newS
     Select Case moveType
         Case eMoveType.Target
             Call Protocol.WriteMoveItem(originalSlot, newSlot, eMoveType.Target)
-        
+
         Case eMoveType.InventoryToTarget
             Call Protocol.WriteBankDeposit(originalSlot, Val(cantidad.Text))
     End Select
@@ -512,6 +512,12 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+    Call dragBankInventory.Release
+    Call dragUserInventory.Release
+    
+    Set dragBankInventory = Nothing
+    Set dragUserInventory = Nothing
+    
     Call WriteBankEnd
     NoPuedeMover = False
 End Sub

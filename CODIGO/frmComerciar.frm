@@ -421,6 +421,12 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub imgCross_Click()
+    Call dragNPCInventory.Release
+    Call dragUserInventory.Release
+    
+    Set dragNPCInventory = Nothing
+    Set dragUserInventory = Nothing
+    
     Call WriteCommerceEnd
 End Sub
 
