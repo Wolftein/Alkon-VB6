@@ -45,7 +45,7 @@ Private Sub AccountCleanGUISlot(ByVal nCharSlot As Byte)
 'Clean character picture and info.
 '******************************************
     With frmAccount
-        .picPj(nCharSlot - 1).Cls
+        .picPJ(nCharSlot - 1).Cls
         .lblInfoChar(nCharSlot - 1).Caption = vbNullString
     End With
 End Sub
@@ -143,11 +143,15 @@ Public Sub Set_Acc_Data_To_Create()
  
 With Acc_Data
  
-     .Acc_Name = frmAccountCreate.txtName.Text
-     .Acc_Password = frmAccountCreate.txtPassword.Text
-     .Acc_Email = frmAccountCreate.txtEmail.Text
-     .Acc_Pregunta = frmAccountCreate.txtPregunta.Text
-     .Acc_Respuesta = frmAccountCreate.txtRespuesta.Text
+    .Acc_Name = frmAccountCreate.txtName.Text
+    .Acc_Password = frmAccountCreate.txtPassword.Text
+#If SeguridadAlkon Then
+    .Acc_Password = md5.GetMD5String(.Acc_Password)
+    Call md5.MD5Reset
+#End If
+    .Acc_Email = frmAccountCreate.txtEmail.Text
+    .Acc_Pregunta = frmAccountCreate.txtPregunta.Text
+    .Acc_Respuesta = frmAccountCreate.txtRespuesta.Text
  
 End With
  
@@ -218,12 +222,12 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
          With s_Rect
               .Left = 0
               .Top = 0
-              .Bottom = frmAccount.picPj(char_Slot - 1).ScaleHeight
-              .Right = frmAccount.picPj(char_Slot - 1).ScaleWidth
+              .Bottom = frmAccount.picPJ(char_Slot - 1).ScaleHeight
+              .Right = frmAccount.picPJ(char_Slot - 1).ScaleWidth
          End With
          
          'Limpia el pic.
-         frmAccount.picPj(char_Slot - 1).Cls
+         frmAccount.picPJ(char_Slot - 1).Cls
          
          frmAccount.lblInfoChar(char_Slot - 1).Caption = .Char_Name & vbNewLine & _
                                                          "Nivel : " & .Char_Nivel

@@ -4724,11 +4724,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(Buffer.ReadLong())
         
         If reputation > 0 Then
-            .status.Caption = " Ciudadano"
-            .status.ForeColor = vbBlue
+            .Status.Caption = " Ciudadano"
+            .Status.ForeColor = vbBlue
         Else
-            .status.Caption = " Criminal"
-            .status.ForeColor = vbRed
+            .Status.Caption = " Criminal"
+            .Status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -11865,7 +11865,11 @@ Public Sub WriteAccountLogin()
         
         Call .WriteByte(ClientPacketID.AccountLogin)
         Call .WriteASCIIString(Acc_Data.Acc_Name)
+    #If SeguridadAlkon Then
+        Call .WriteASCIIStringFixed(Acc_Data.Acc_Password)
+    #Else
         Call .WriteASCIIString(Acc_Data.Acc_Password)
+    #End If
         Call .WriteASCIIString(AccountGetToken())
    
     End With
@@ -11916,14 +11920,18 @@ Public Sub WriteAccountCreate()
 ' @ Crea la cuenta.
  
     With outgoingData
-   
-         Call .WriteByte(ClientPacketID.AccountCreate)
-         Call .WriteASCIIString(Acc_Data.Acc_Name)
-         Call .WriteASCIIString(Acc_Data.Acc_Password)
-         Call .WriteASCIIString(Acc_Data.Acc_Email)
-         Call .WriteASCIIString(Acc_Data.Acc_Pregunta)
-         Call .WriteASCIIString(Acc_Data.Acc_Respuesta)
-       
+    
+        Call .WriteByte(ClientPacketID.AccountCreate)
+        Call .WriteASCIIString(Acc_Data.Acc_Name)
+    #If SeguridadAlkon Then
+        Call .WriteASCIIStringFixed(Acc_Data.Acc_Password)
+    #Else
+        Call .WriteASCIIString(Acc_Data.Acc_Password)
+    #End If
+        Call .WriteASCIIString(Acc_Data.Acc_Email)
+        Call .WriteASCIIString(Acc_Data.Acc_Pregunta)
+        Call .WriteASCIIString(Acc_Data.Acc_Respuesta)
+    
     End With
  
 End Sub
