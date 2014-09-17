@@ -669,14 +669,14 @@ Function CheckForSameName(ByVal Name As String) As Boolean
     CheckForSameName = False
 End Function
 
-Sub HeadtoPos(ByVal Head As eHeading, ByRef Pos As WorldPos)
+Sub HeadtoPos(ByVal head As eHeading, ByRef Pos As WorldPos)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 'Toma una posicion y se mueve hacia donde esta perfilado
 '*****************************************************************
 
-    Select Case Head
+    Select Case head
         Case eHeading.NORTH
             Pos.Y = Pos.Y - 1
         
@@ -938,9 +938,10 @@ End Sub
 Sub LookatTile(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
 '***************************************************
 'Autor: Unknown (orginal version)
-'Last Modification: 26/03/2009
+'Last Modification: 16/09/2014
 '13/02/2009: ZaMa - El nombre del gm que aparece por consola al clickearlo, tiene el color correspondiente a su rango
 '07/10/2010: ZaMa - Adaptado para que funcione mas de un centinela en paralelo.
+'16/09/2014: D'Artagnan - Citizen or criminal tags unvisible if enlisted.
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -1090,10 +1091,12 @@ With UserList(UserIndex)
                                 End If
                                 
                             ElseIf criminal(TempCharIndex) Then
-                                Stat = Stat & " <CRIMINAL>"
+                                If .Faccion.FuerzasCaos = 0 Then _
+                                    Stat = Stat & " <CRIMINAL>"
                                 ft = FontTypeNames.FONTTYPE_FIGHT
                             Else
-                                Stat = Stat & " <CIUDADANO>"
+                                If .Faccion.ArmadaReal = 0 Then _
+                                    Stat = Stat & " <CIUDADANO>"
                                 ft = FontTypeNames.FONTTYPE_CITIZEN
                             End If
                         End If

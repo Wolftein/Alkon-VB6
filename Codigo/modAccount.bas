@@ -187,10 +187,10 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
                       "user_guild_petitions_record, user_guild_record, user_info, " & _
                       "user_inventory, user_messages, user_pets, user_polls, user_punishment, " & _
                       "user_quest_info, user_quest_inventory, user_quest_record, user_reputation, " & _
-                      "user_skills, USER_SPELLS, USER_STATS"
+                      "user_skills, user_spells, user_stats"
     
     ' Store them in a new array.
-    asUserInfoTables = Split(sUserInfoTables, ", ")
+    asUserInfoTables = Split(UCase$(sUserInfoTables), ", ")
     
     nUserID = GetUserID(SessionGetAccountCharName(UserList(UserIndex).nSessionID, CharSlot))
     
@@ -419,10 +419,10 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
     End If
     
     ' Exists?
-    Dim UserID As Long
+    Dim userID As Long
 #If USE_DB = 1 Then
-    UserID = GetUserID(charName)
-    If UserID = 0 Then
+    userID = GetUserID(charName)
+    If userID = 0 Then
 #Else
     If Not PersonajeExiste(charName) Then
 #End If
@@ -441,7 +441,7 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
     ' Has guild?
     Dim GuildIndex As Integer
 #If USE_DB = 1 Then
-    GuildIndex = Val(GetCharData("USER_INFO", "GUILD_INDEX", UserID))
+    GuildIndex = Val(GetCharData("USER_INFO", "GUILD_INDEX", userID))
 #Else
     GuildIndex = Val(GetVar(CharPath & charName & ".chr", "GUILD", "GUILDINDEX"))
 #End If
@@ -642,7 +642,7 @@ Public Function GetAccountCharDetail(ByVal AccountName As String, ByVal CharSlot
         ' Char data
         With .Character
             .body = Val(CharReader.GetValue("INIT", "Body"))
-            .Head = Val(CharReader.GetValue("INIT", "Head"))
+            .head = Val(CharReader.GetValue("INIT", "Head"))
             .WeaponAnim = Val(CharReader.GetValue("INIT", "Arma"))
             .CascoAnim = Val(CharReader.GetValue("INIT", "Casco"))
             .ShieldAnim = Val(CharReader.GetValue("INIT", "Escudo"))
@@ -837,7 +837,7 @@ On Error GoTo ErrHandler
     
             ' Graphics
             .Character.body = CInt(rsQuery.Fields("BODY"))
-            .Character.Head = CInt(rsQuery.Fields("HEAD"))
+            .Character.head = CInt(rsQuery.Fields("HEAD"))
             .Character.WeaponAnim = CInt(rsQuery.Fields("WEAPON_ANIM"))
             .Character.ShieldAnim = CInt(rsQuery.Fields("SHIELD_ANIM"))
             .Character.CascoAnim = CInt(rsQuery.Fields("HELMET_ANIM"))
