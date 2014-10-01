@@ -230,6 +230,10 @@ On Error Resume Next
     CheckDbUpdates
     
     DoEvents
+    
+    frmCargando.Label1(2).Caption = "Cargando lista de penas..."
+    Call LoadPunishmentList
+    
 #End If
     
     ' Arrays
@@ -862,7 +866,7 @@ Public Sub LogGM(Nombre As String, texto As String)
 'Author: Unknown
 'Last Modification: -
 '
-'***************************************************ç
+'***************************************************
 
 On Error GoTo ErrHandler
 
@@ -1311,7 +1315,7 @@ Public Sub EfectoMimetismo(ByVal UserIndex As Integer)
             Call EndMimic(UserIndex, True, True)
             
             With .Char
-                Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
+                Call ChangeUserChar(UserIndex, .body, .head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
             End With
         End If
     End With
@@ -1686,7 +1690,7 @@ Public Sub CargaNpcsDat()
                 .NPCtype = Val(Leer.GetValue("NPC" & NpcNumber, "NpcType"))
                 
                 .Char.body = Val(Leer.GetValue("NPC" & NpcNumber, "Body"))
-                .Char.Head = Val(Leer.GetValue("NPC" & NpcNumber, "Head"))
+                .Char.head = Val(Leer.GetValue("NPC" & NpcNumber, "Head"))
                 .Char.heading = Val(Leer.GetValue("NPC" & NpcNumber, "Heading"))
                 
                 .Attackable = Val(Leer.GetValue("NPC" & NpcNumber, "Attackable"))
