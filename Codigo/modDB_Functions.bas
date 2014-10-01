@@ -1072,7 +1072,65 @@ Public Sub UpdateCharSkills(ByVal userID As Long, ByVal Skill As Byte, _
     
 End Sub
 
-Public Sub AddPunishmentDB(ByVal userID As Long, ByRef PunisherName As String, ByRef Description As String)
+Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType As Long) As Date
+'***************************************************
+'Author: Nightw
+'Creation Date: 10/09/2014
+'Last Modification: -
+'Get the amount of time that applies to a specific punishment
+'***************************************************
+    Dim EndDate As Date
+    Dim pAmount As Integer
+    Dim Sql As String
+    Dim Rs As Recordset
+    
+    ' Get the amount of punishment of the same previously applied to the user
+    Sql = "SELECT COUNT(1) as COUNT FROM USER_PUNISHMENT WHERE ID_PUNISHMENT_TYPE = " & CStr(punishmentType)
+    
+    Set Rs = ExecuteSql(Sql)
+    If Not Rs.EOF Then
+        pAmount = CInt(Rs.Fields("COUNT").value)
+    End If
+     
+     
+    ' Get the punishment rules that applies to the next round
+    Sql = "SELECT * FROM PUNISHMENT_TYPE_RULES TR " & _
+            " INNER JOIN PUNISHMENT_TYPE T ON TR.ID_PUNISHMENT_TYPE = T.ID " & _
+            " Where ID_PUNISHMENT_TYPE = " & CStr(punishmentType) & _
+            " AND PUNISHMENT_COUNT > " & CStr(pAmount) & _
+            " AND ENABLED = 1" & _
+            " ORDER BY PUNISHMENT_COUNT LIMIT 1"
+
+    Set Rs = ExecuteSql(Sql)
+    If Not Rs.EOF Then
+        
+        'yyyy Year
+        'q Quarter
+        'M Month
+        'y   Day of year
+        'd Day
+        'W Weekday
+        'ww Week
+        'H Hour
+        'N Minute
+        'S Second
+        
+        Select Case CStr(Rs.Fields("BASE_TYPE").value)
+            Case PUNISHMENT_SUBTYPE_JAIL ' Jail
+                EndDate = DateAdd("N", Rs.Fields("PUNISHMENT_SEVERITY").value, Now)
+            Case PUNISHMENT_SUBTYPE_BAN ' Ban
+                EndDate = DateAdd("d", Rs.Fields("PUNISHMENT_SEVERITY").value, Now)
+        End Select
+        
+        Debug.Print EndDate
+    
+    End If
+    
+    GetPunishmentEndDate = EndDate 'Return
+
+End Function
+
+Public Sub AddPunishmentDB2(ByVal userID As Long, ByRef PunisherName As String, ByRef Description As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 11/08/2012
@@ -1093,6 +1151,36 @@ Public Sub AddPunishmentDB(ByVal userID As Long, ByRef PunisherName As String, B
     
     Call ExecuteSql(Sql)
 End Sub
+
+Public Function GetPunishmentTypes(ByVal BaseType As Byte)
+    
+End Function
+
+Public Sub AddPunishmentDB(ByVal userID As Long, ByVal punisherID As Long, ByVal punishmentType As Integer, ByRef EndDate As Date, ByRef Reason As String, ByRef AdminNotes As String)
+'***************************************************
+'Author: Nightw
+'Creation Date: 18/09/2014
+'Last Modification: Added some missing values because schema was changed
+'Saves user punishment into DB
+'***************************************************
+                
+    Dim Sql As String
+        
+    Sql = _
+    "INSERT INTO USER_PUNISHMENT VALUES (0," & _
+            CStr(userID) & "," & _
+            CStr(punisherID) & "," & _
+            CStr(punishmentType) & ",'" & _
+            Format(Now, "yyyy-mm-dd ttttt") & "','" & _
+            Format(EndDate, "yyyy-mm-dd ttttt") & "','" & _
+            Reason & "','" & _
+            AdminNotes & "'" & _
+            ")"
+            
+    
+    Call ExecuteSql(Sql)
+End Sub
+
 
 Public Sub ExpellFromCouncilDB(ByVal userID As Long)
 '***************************************************
@@ -2574,6 +2662,119 @@ Public Sub GetBanDetails(ByVal nUserID As Long, ByRef sAdminName As String, ByRe
         sDesc = Right(sDesc, Len(sDesc) - 8)  ' Remove unnecessary data.
         sDesc = IIf(Right(sDesc, 1) = ".", sDesc, sDesc & ".")  ' Add period.
     End If
+End Sub
+
+Public Sub GetPunishmentTypeCount()
+'***************************************************
+'Author: Nightw
+'Last Modification: 01/09/2014
+'Retrieve punisher name and description.
+'***************************************************
+    Dim JailCount As Integer
+    Dim BanCount As Integer
+    Dim i As Integer, j As Integer
+    i = 0
+    j = 0
+    
+    Dim rsQuery As Recordset
+    Set rsQuery = ExecuteSql("SELECT (SELECT COUNT(1) " & _
+                            "FROM PUNISHMENT_TYPE " & _
+                            "WHERE BASE_TYPE = 1) as JAIL,(SELECT COUNT(1) " & _
+                            "FROM PUNISHMENT_TYPE " & _
+                            "WHERE BASE_TYPE = 2) as BAN")
+    
+    
+    If Not rsQuery.EOF Then
+        JailCount = rsQuery.Fields("JAIL")
+        BanCount = rsQuery.Fields("BAN")
+    End If
+    
+    
+    ReDim listBanTypes(BanCount)
+    ReDim listJailTypes(JailCount)
+    
+    
+    Call GetPunishmentListByType(PUNISHMENT_SUBTYPE_BAN, listBanTypes)
+    Call GetPunishmentListByType(PUNISHMENT_SUBTYPE_JAIL, listJailTypes)
+    
+
+    
+    'While Not rsQuery.EOF
+    '    Select Case rsQuery.Fields("ID_GUILD")
+    '        Case PUNISHMENT_SUBTYPE_BAN
+    '            With PunishmenBanList(i)
+    '                .ID = rsQuery.Fields("ID_GUILD")
+    '                .Name = rsQuery.Fields("ID_GUILD")
+    '                .BaseType = PUNISHMENT_SUBTYPE_BAN
+    '            End With
+    '            i = i + 1
+    '        Case PUNISHMENT_SUBTYPE_JAIL
+    '            With PunishmenBanList(j)
+    '                .ID = rsQuery.Fields("ID_GUILD")
+    '                .Name = rsQuery.Fields("ID_GUILD")
+    '                .BaseType = PUNISHMENT_SUBTYPE_BAN
+    '            End With
+    '            j = j + 1
+    '    End Select
+
+        'rsQuery.MoveNext
+    'Wend
+    
+    
+
+    
+    
+    
+    
+End Sub
+
+Public Sub GetPunishmentListByType(ByVal punishmentType As Integer, ByRef PunishmentList() As tPunishmentType)
+    Dim i As Integer, j As Integer
+    i = 0
+    j = 0
+    Dim rsQuery As Recordset
+    Set rsQuery = ExecuteSql("SELECT * FROM PUNISHMENT_TYPE WHERE ENABLED = 1 AND BASE_TYPE = " & CStr(punishmentType))
+                            
+    While Not rsQuery.EOF
+        With PunishmentList(i)
+            .ID = rsQuery.Fields("ID")
+            .Name = rsQuery.Fields("DESCRIPTION")
+            .BaseType = PUNISHMENT_SUBTYPE_BAN
+            ReDim .Rules(0)
+        End With
+        i = i + 1
+        rsQuery.MoveNext
+    Wend
+    
+    i = 0
+    j = 0
+
+    Set rsQuery = ExecuteSql("SELECT * FROM PUNISHMENT_TYPE_RULES WHERE PUNISHMENT_TYPE_RULES.ID_PUNISHMENT_TYPE IN (SELECT ID FROM PUNISHMENT_TYPE WHERE BASE_TYPE = " & CStr(punishmentType) & ")")
+                    
+    While Not rsQuery.EOF
+        For i = 0 To UBound(PunishmentList)
+            If PunishmentList(i).ID = rsQuery.Fields("ID_PUNISHMENT_TYPE") Then
+                On Error Resume Next
+                j = UBound(PunishmentList(i).Rules) + 1
+                On Error GoTo Err:
+                
+                ReDim Preserve PunishmentList(i).Rules(j)
+                PunishmentList(i).Rules(j).Count = rsQuery.Fields("PUNISHMENT_COUNT")
+                PunishmentList(i).Rules(j).Severity = rsQuery.Fields("PUNISHMENT_SEVERITY")
+            End If
+        Next i
+        rsQuery.MoveNext
+    Wend
+    
+    On Error Resume Next
+    'For i = 0 To UBound(PunishmentList)
+        
+        'Call MsgBox(PunishmentList(i).Name & ": " & UBound(PunishmentList(i).Rules))
+        
+        
+    'Next i
+    Exit Sub
+Err:
 End Sub
 
 #End If ' USE_DB

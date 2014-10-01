@@ -866,7 +866,7 @@ End Type
 'Datos de user o npc
 Public Type Char
     CharIndex As Integer
-    Head As Integer
+    head As Integer
     body As Integer
     
     WeaponAnim As Integer
@@ -2189,6 +2189,7 @@ Public Enum eGMCommands
     RequestTournamentConfig
     AlterGuildName
     HigherAdminsMessage
+    GetPunishmentTypeList   ' Get the list of punishment type enabled in the server.
 End Enum
 
 Public Const GOHOME_PENALTY As Integer = 5
@@ -2269,3 +2270,48 @@ Public Const CAR_COMUNES_CLANES = "    "
 ''
 ' Constante para indicar que estamos bovedeando
 Public Const TRADING_BANK As Integer = MAXNPCS + 1
+
+
+' PUNISHMENT SUBTYTPES
+
+Public listBanTypes() As tPunishmentType
+Public listJailTypes() As tPunishmentType
+
+Public Const PUNISHMENT_SUBTYPE_JAIL As Byte = 1
+Public Const PUNISHMENT_SUBTYPE_BAN As Byte = 2
+
+Public Type tPunishmentRule
+    Count As Integer
+    Severity As Integer
+End Type
+
+
+Public Type tPunishmentType
+    ID As String
+    Name As String
+    BaseType As Byte
+    Rules() As tPunishmentRule
+End Type
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+'
+

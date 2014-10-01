@@ -297,12 +297,12 @@ Public Function UnBan(ByRef Name As String, ByRef sUnbanerName As String) As Boo
     'Unban the character
 #If USE_DB = 1 Then
     
-    Dim UserID As Long
-    UserID = GetUserID(Name)
+    Dim userID As Long
+    userID = GetUserID(Name)
     
-    If UserID <> 0 Then
+    If userID <> 0 Then
         Call UpdateCharInfo("BANNED", Name, "0")
-        Call SaveUserBanDetailDB(UserID, sUnbanerName, "Unban")
+        Call SaveUserBanDetailDB(userID, sUnbanerName, "Unban")
     End If
 #Else
     Call WriteVar(App.Path & "\charfile\" & Name & ".chr", "FLAGS", "Ban", "0")
@@ -513,7 +513,7 @@ Public Function UserDarPrivilegioLevel(ByVal Name As String) As PlayerType
     End If
 End Function
 
-Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As String, ByVal Reason As String)
+Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As String, ByVal Reason As String, ByRef AdminNotes As String, ByVal punishmentType As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 03/02/07
@@ -538,18 +538,18 @@ Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As Stri
             Call WriteConsoleMsg(bannerUserIndex, "El usuario no está online.", FontTypeNames.FONTTYPE_TALK)
 
 #If USE_DB = 1 Then
-            Dim UserID As Long
+            Dim userID As Long
             Dim bUserBanned As Boolean
             
-            Call GetCharInfo(UserName, UserID, "", bUserBanned)
-            If UserID <> 0 Then
+            Call GetCharInfo(UserName, userID, "", bUserBanned)
+            If userID <> 0 Then
 #Else
             If FileExist(CharPath & UserName & ".chr", vbNormal) Then
 #End If
                 UserPriv = UserDarPrivilegioLevel(UserName)
                 
                 If (UserPriv And rank) > (.flags.Privilegios And rank) Then
-                    Call WriteConsoleMsg(bannerUserIndex, "No puedes banear a al alguien de mayor jerarquía.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(bannerUserIndex, "No puedes banear a alguien de mayor jerarquía.", FontTypeNames.FONTTYPE_INFO)
                 Else
 #If USE_DB = 1 Then
                     If bUserBanned Then
@@ -563,7 +563,12 @@ Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As Stri
                         
 #If USE_DB = 1 Then
                         Call UpdateCharInfo("BANNED", UserName, "1")
-                        Call AddPunishmentDB(UserID, .Name, "BAN POR " & LCase$(Reason))
+                        'Call AddPunishmentDB2(userID, .Name, "BAN POR " & LCase$(Reason))
+                        
+                        Dim EndDate As Date
+                        EndDate = GetPunishmentEndDate(userID, punishmentType)
+                        
+                        Call AddPunishmentDB(userID, .ID, punishmentType, EndDate, Reason, AdminNotes)
 #Else
                         'ponemos el flag de ban a 1
                         Call WriteVar(CharPath & UserName & ".chr", "FLAGS", "Ban", "1")
@@ -605,7 +610,7 @@ Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As Stri
                 
 #If USE_DB = 1 Then
                 ' El ban=1 se actualiza con el update de user_info al cerrar
-                Call AddPunishmentDB(UserList(tUser).ID, .Name, "BAN POR " & LCase$(Reason))
+                Call AddPunishmentDB2(UserList(tUser).ID, .Name, "BAN POR " & LCase$(Reason))
 #Else
                 'ponemos el flag de ban a 1
                 Call WriteVar(CharPath & UserName & ".chr", "FLAGS", "Ban", "1")

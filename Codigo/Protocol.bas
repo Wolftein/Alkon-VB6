@@ -190,6 +190,9 @@ Private Enum ServerPacketID
     AccountShow
     AccountPersonaje
     AccountQuestion
+        
+    'Punishment
+    PunishmentTypeList
 End Enum
 
 Private Enum ClientPacketID
@@ -352,6 +355,9 @@ Private Enum ClientPacketID
     Cancel_desafio
     Accept_desafio
     Enviardatos_desafio
+    
+    'Punishments
+    RequestPunishmentList
 End Enum
 #End If
  
@@ -913,6 +919,9 @@ On Error Resume Next
         Case ClientPacketID.Enviardatos_desafio
             Call HandleDatosDesafio(UserIndex)
         'Desafio
+        Case ClientPacketID.RequestPunishmentList
+            '
+            
         
 #If SeguridadAlkon Then
         Case Else
@@ -1498,6 +1507,8 @@ With UserList(UserIndex)
         Case eGMCommands.RequestTournamentConfig
             Call HandleRequestTournamentConfig(UserIndex)
         
+        Case eGMCommands.GetPunishmentTypeList
+            Call HandleGetPunishmentList(UserIndex)
     End Select
 End With
 
@@ -9054,7 +9065,7 @@ On Error GoTo ErrHandler
                         userID = GetUserID(UserName)
                         
                         If userID <> 0 Then
-                            Call AddPunishmentDB(userID, LCase$(.Name), "CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason))
+                            Call AddPunishmentDB2(userID, LCase$(.Name), "CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason))
                         End If
 #Else
                         If FileExist(CharPath & UserName & ".chr", vbNormal) Then
@@ -9186,7 +9197,7 @@ On Error GoTo ErrHandler
                     userID = GetUserID(UserName)
                     
                     If userID <> 0 Then
-                        Call AddPunishmentDB(userID, LCase$(.Name), "ADVERTENCIA por: " & LCase$(Reason))
+                        Call AddPunishmentDB2(userID, LCase$(.Name), "ADVERTENCIA por: " & LCase$(Reason))
 #Else
 
                     If FileExist(CharPath & UserName & ".chr", vbNormal) Then
@@ -10664,12 +10675,17 @@ On Error GoTo ErrHandler
         
         Dim UserName As String
         Dim Reason As String
+        Dim AdminNotes As String
+        Dim PunishmentTypeId As Integer
         
         UserName = buffer.ReadASCIIString()
         Reason = buffer.ReadASCIIString()
+        AdminNotes = buffer.ReadASCIIString()
+        PunishmentTypeId = buffer.ReadInteger()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
-            Call BanCharacter(UserIndex, UserName, Reason)
+            ' TODO: Nightw - Remove hardcoded values
+            Call BanCharacter(UserIndex, UserName, Reason, AdminNotes, PunishmentTypeId)
         End If
         
         'If we got here then packet is complete, copy data back to original queue
@@ -10747,7 +10763,7 @@ On Error GoTo ErrHandler
                     Call UnBan(UserName, UserList(UserIndex).Name)
                 
 #If USE_DB = 1 Then
-                    Call AddPunishmentDB(userID, LCase$(.Name), "UNBAN. ")
+                    Call AddPunishmentDB2(userID, LCase$(.Name), "UNBAN. ")
 #Else
                     'penas
                     cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
@@ -12520,7 +12536,7 @@ On Error GoTo ErrHandler
                     End If
                     
 #If USE_DB = 1 Then
-                    Call AddPunishmentDB(userID, LCase$(.Name), "BAN AL CLAN: " & GuildName)
+                    Call AddPunishmentDB2(userID, LCase$(.Name), "BAN AL CLAN: " & GuildName)
 #Else
                     'ponemos la pena
                     Count = Val(GetVar(CharPath & member & ".chr", "PENAS", "Cant"))
@@ -12608,7 +12624,8 @@ On Error GoTo ErrHandler
                     For i = 1 To LastUser
                         If UserList(i).ConnIDValida Then
                             If UserList(i).ip = bannedIP Then
-                                Call BanCharacter(UserIndex, UserList(i).Name, "IP POR " & Reason)
+                                ' TODO: Nightw - Remove hardcoded values
+                                Call BanCharacter(UserIndex, UserList(i).Name, "IP POR " & Reason, "", 1)
                             End If
                         End If
                     Next i
@@ -12832,7 +12849,7 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(tUser, .Name & " te ha expulsado en forma definitiva de las fuerzas del caos.", FontTypeNames.FONTTYPE_FIGHT)
 
 #If USE_DB = 1 Then
-                Call AddPunishmentDB(UserList(tUser).ID, .Name, "EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & Time)
+                Call AddPunishmentDB2(UserList(tUser).ID, .Name, "EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & Time)
 #Else
                 cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                 Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
@@ -12847,7 +12864,7 @@ On Error GoTo ErrHandler
                 
                 If userID <> 0 Then
                     Call ExpellUserFromFactionDB(userID, "CHAOS", .Name, "200")
-                    Call AddPunishmentDB(userID, .Name, "EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & Time)
+                    Call AddPunishmentDB2(userID, .Name, "EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & Time)
 #Else
                 If FileExist(CharPath & UserName & ".chr") Then
                     Call WriteVar(CharPath & UserName & ".chr", "FACCIONES", "EjercitoCaos", 0)
@@ -12938,7 +12955,7 @@ On Error GoTo ErrHandler
                 Call FlushBuffer(tUser)
 
 #If USE_DB = 1 Then
-                Call AddPunishmentDB(UserList(tUser).ID, .Name, "EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & Time)
+                Call AddPunishmentDB2(UserList(tUser).ID, .Name, "EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & Time)
 #Else
                 cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                 Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
@@ -12951,7 +12968,7 @@ On Error GoTo ErrHandler
                 
                 If userID <> 0 Then
                     Call ExpellUserFromFactionDB(userID, "ARMY", .Name, "200")
-                    Call AddPunishmentDB(userID, .Name, "EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & Time)
+                    Call AddPunishmentDB2(userID, .Name, "EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & Time)
 #Else
 
                 If FileExist(CharPath & UserName & ".chr") Then
@@ -14395,7 +14412,7 @@ On Error GoTo ErrHandler
                             
                             If TempID = 0 Then
                                 Call UpdateUserNameDB(userID, newName)
-                                Call AddPunishmentDB(userID, LCase$(.Name), " cambio el nick de " & UCase$(UserName) & " a " & UCase$(newName))
+                                Call AddPunishmentDB2(userID, LCase$(.Name), " cambio el nick de " & UCase$(UserName) & " a " & UCase$(newName))
 #Else
                             If Not FileExist(CharPath & newName & ".chr") Then
                                 Call FileCopy(CharPath & UserName & ".chr", CharPath & UCase$(newName) & ".chr")
@@ -15079,7 +15096,7 @@ On Error GoTo ErrHandler
                 Call ResetFacciones(tUser)
                 
 #If USE_DB = 1 Then
-                Call AddPunishmentDB(UserList(tUser).ID, .Name, "Personaje reincorporado a la facción. " & Date & " " & Time)
+                Call AddPunishmentDB2(UserList(tUser).ID, .Name, "Personaje reincorporado a la facción. " & Date & " " & Time)
 #Else
                 cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                 Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
@@ -15091,7 +15108,7 @@ On Error GoTo ErrHandler
                 Dim userID As Long
                 userID = GetUserID(UserName)
                 If userID <> 0 Then
-                    Call AddPunishmentDB(userID, .Name, "Personaje reincorporado a la facción. " & Date & " " & Time)
+                    Call AddPunishmentDB2(userID, .Name, "Personaje reincorporado a la facción. " & Date & " " & Time)
                     Call ResetUserFactionDB(userID)
 #Else
 
@@ -21718,4 +21735,80 @@ Private Sub HandleDatosDesafio(ByVal UserIndex As Integer)
         'Call WriteGuildWar(.Challenge.IndexOther, 3) 'le habilito el aceptar al otro
         Call WriteConsoleMsg(UserIndex, "WriteGuildWar() no existe.", FontTypeNames.FONTTYPE_INFO)
     End With
+    
 End Sub
+
+Private Sub HandleGetPunishmentList(ByVal UserIndex As Integer)
+    Call WriteGetPunishmentTypeList(UserIndex)
+End Sub
+
+Public Sub WriteGetPunishmentTypeList(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Nightw
+'Creation Date: 30/09/2014
+'Last Modification:
+'Write the list of punishment types
+'***************************************************
+    On Error GoTo ErrHandler
+    Dim UserName As String
+    Dim PunishmentSubtype As Byte
+    
+    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
+    'Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
+
+    'Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
+    'Remove packet ID
+
+    With UserList(UserIndex).incomingData
+        .ReadByte
+        PunishmentSubtype = .ReadByte()
+        UserName = .ReadASCIIString()
+    End With
+
+    With UserList(UserIndex).outgoingData
+    
+         Call .WriteByte(ServerPacketID.PunishmentTypeList)
+
+         
+         Dim i As Integer, j As Integer
+         Dim list() As tPunishmentType
+         
+         Select Case PunishmentSubtype
+            Case PUNISHMENT_SUBTYPE_BAN
+                'Call CopyMemory(list, listBanTypes, UBound(listBanTypes))
+            Case PUNISHMENT_SUBTYPE_JAIL
+                'Call CopyMemory(list, listJailTypes, UBound(listJailTypes))
+         End Select
+         
+         list = listBanTypes
+         If UBound(list) >= 0 Then
+            Call .WriteByte(PunishmentSubtype)
+            Call .WriteASCIIString(UserName)
+            
+            ' Write the amount of punishment types
+            Call .WriteInteger(UBound(list))
+            For i = 0 To UBound(listBanTypes) - 1
+                Call .WriteInteger(listBanTypes(i).ID)
+                Call .WriteASCIIString(list(i).Name)
+                ' Write the amount of rules
+                Call .WriteInteger(UBound(list(i).Rules))
+                Debug.Print ("T: " & listBanTypes(i).ID)
+                For j = 0 To UBound(list(i).Rules)
+                    Debug.Print ("--->: " & list(i).Rules(j).Severity)
+                    Call .WriteInteger(list(i).Rules(j).Count)
+                    Call .WriteInteger(list(i).Rules(j).Severity)
+                Next j
+            Next i
+         End If
+    End With
+    
+    'If we got here then packet is complete, copy data back to original queue
+    'Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+ 
+    Exit Sub
+    
+ErrHandler:
+    Debug.Print ""
+End Sub
+
+
