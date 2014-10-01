@@ -1,7 +1,7 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "richtx32.ocx"
-Object = "{33101C00-75C3-11CF-A8A0-444553540000}#1.0#0"; "CSWSK32.OCX"
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.ocx"
+Object = "{33101C00-75C3-11CF-A8A0-444553540000}#1.0#0"; "CSWSK32.ocx"
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
 Begin VB.Form frmMain 
    BorderStyle     =   0  'None
    ClientHeight    =   8700
@@ -389,6 +389,15 @@ Begin VB.Form frmMain
       TabIndex        =   42
       Top             =   6120
       Width           =   495
+   End
+   Begin VB.Label lblPunishment 
+      Caption         =   "Banear"
+      Height          =   255
+      Index           =   1
+      Left            =   10560
+      TabIndex        =   42
+      Top             =   720
+      Width           =   1335
    End
    Begin VB.Image imgPestania 
       Height          =   315
@@ -1728,14 +1737,14 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
     End Select
 End Sub
 
-Private Sub Form_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub Form_MouseDown(Button As Integer, Shift As Integer, x As Single, y As Single)
     MouseBoton = Button
     MouseShift = Shift
 End Sub
 
-Private Sub Form_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    clicX = X
-    clicY = Y
+Private Sub Form_MouseUp(Button As Integer, Shift As Integer, x As Single, y As Single)
+    clicX = x
+    clicY = y
 End Sub
 
 Private Sub Form_QueryUnload(Cancel As Integer, UnloadMode As Integer)
@@ -1789,7 +1798,7 @@ Private Sub imgOpciones_Click()
     Call frmOpciones.Show(vbModeless, frmMain)
 End Sub
 
-Private Sub InvEqu_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub InvEqu_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -1825,6 +1834,10 @@ End Sub
 
 Private Sub lblMinimizar_Click()
     Me.WindowState = 1
+End Sub
+
+Private Sub lblPunishment_Click(Index As Integer)
+    frmPunishmentAdm.Show
 End Sub
 
 Private Sub Macro_Timer()
@@ -1982,7 +1995,7 @@ Else
 End If
 End Sub
 
-Private Sub RecTxt_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub RecTxt_MouseMove(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
     StartCheckingLinks
     RestoreTabs
 End Sub
@@ -2189,7 +2202,7 @@ Private Sub cmdLanzar_Click()
     End If
 End Sub
 
-Private Sub CmdLanzar_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub CmdLanzar_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     UsaMacro = False
     CnTd = 0
 End Sub
@@ -2227,7 +2240,7 @@ Private Sub Form_Click()
                 If UsingSkill = 0 Then
                     If Autorun_Activado Then
                         Dim destino As eAutorun
-                        destino = ObtenerDireccion(tx, tY, UserPos.X, UserPos.Y)
+                        destino = ObtenerDireccion(tx, tY, UserPos.x, UserPos.y)
                         SetAutorun (destino)
                     End If
                     
@@ -2337,9 +2350,9 @@ Private Sub Form_DblClick()
     End If
 End Sub
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    MouseX = X - MainViewShp.Left
-    MouseY = Y - MainViewShp.Top
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+    MouseX = x - MainViewShp.Left
+    MouseY = y - MainViewShp.Top
     
     'Trim to fit screen
     If MouseX < 0 Then
@@ -2456,7 +2469,7 @@ Private Sub picInv_DblClick()
     Call UsarItem
 End Sub
 
-Private Sub picInv_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picInv_MouseUp(Button As Integer, Shift As Integer, x As Single, y As Single)
     Call Audio.PlayWave(SND_CLICK)
 End Sub
 
@@ -2935,7 +2948,7 @@ Private Sub imgPestania_Click(Index As Integer)
     Call Audio.PlayWave(SND_CLICK)
 End Sub
 
-Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
     
     ' No updates
     If Index = eeCurrentRolloverTab Then Exit Sub

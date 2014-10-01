@@ -562,6 +562,7 @@ Public Enum eGMCommands
     RequestTournamentConfig
     AlterGuildName
     HigherAdminsMessage
+    GetPunishmentTypeList
 End Enum
 
 '
