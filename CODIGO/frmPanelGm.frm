@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "Mscomctl.ocx"
 Begin VB.Form frmPanelGm 
    BorderStyle     =   1  'Fixed Single
    Caption         =   "Panel GM"
@@ -1293,9 +1293,9 @@ Private Sub cmdBAN_Click()
     If LenB(Nick) <> 0 Then
         tStr = InputBox("Escriba el motivo del ban.", "BAN a " & Nick)
                 
-        If LenB(tStr) <> 0 Then _
-            If MsgBox("¿Seguro desea banear a " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
-                Call WriteBanChar(Nick, tStr)
+        'If LenB(tStr) <> 0 Then _
+            'If MsgBox("¿Seguro desea banear a " & Nick & "?", vbYesNo, "Atencion!") = vbYes Then _
+            '    Call WriteBanChar(Nick, tStr)
     End If
 End Sub
 
@@ -1976,7 +1976,7 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyEscape Then CerrarVentana
 End Sub
 
-Private Sub lstUsers_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub lstUsers_MouseUp(Button As Integer, Shift As Integer, x As Single, y As Single)
     If Button = vbRightButton Then
         PopUpMenu mnuSeguimientos
     Else

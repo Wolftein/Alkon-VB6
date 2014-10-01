@@ -214,6 +214,9 @@ Private Enum ServerPacketID
     AccountShow
     AccountPersonaje
     AccountQuestion
+    
+    'Punishment
+    PunishmentTypeList
 End Enum
 
 Private Enum ClientPacketID
@@ -377,6 +380,9 @@ Private Enum ClientPacketID
     Cancel_desafio
     Accept_desafio
     Enviardatos_desafio
+    
+    'Punishments
+    RequestPunishmentList
 End Enum
 
 Public Enum FontTypeNames
@@ -937,6 +943,10 @@ On Error Resume Next
        
         Case ServerPacketID.AccountQuestion
             Call HandleAccountQuestion
+        
+        Case ServerPacketID.PunishmentTypeList
+            Call HandleGetPunishmentTypeList
+            
             
 #If SeguridadAlkon Then
         Case Else
@@ -1370,7 +1380,7 @@ Private Sub HandleCommerceInit()
         If Inventario.ObjIndex(i) <> 0 Then
             With Inventario
                 Call InvComUsu.SetItem(i, .ObjIndex(i), _
-                    .Amount(i), .Equipped(i), .GrhIndex(i), _
+                    .amount(i), .Equipped(i), .GrhIndex(i), _
                     .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
                     .Valor(i), .ItemName(i), 0)
             End With
@@ -1382,7 +1392,7 @@ Private Sub HandleCommerceInit()
         If NPCInventory(i).ObjIndex <> 0 Then
             With NPCInventory(i)
                 Call InvComNpc.SetItem(i, .ObjIndex, _
-                    .Amount, 0, .GrhIndex, _
+                    .amount, 0, .GrhIndex, _
                     .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                     .Valor, .Name, 0)
             End With
@@ -1421,7 +1431,7 @@ Private Sub HandleBankInit()
     For i = 1 To Inventario.MaxObjs
         With Inventario
             Call InvBanco(1).SetItem(i, .ObjIndex(i), _
-                .Amount(i), .Equipped(i), .GrhIndex(i), _
+                .amount(i), .Equipped(i), .GrhIndex(i), _
                 .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
                 .Valor(i), .ItemName(i), 0)
         End With
@@ -1430,7 +1440,7 @@ Private Sub HandleBankInit()
     For i = 1 To MAX_BANCOINVENTORY_SLOTS
         With UserBancoInventory(i)
             Call InvBanco(0).SetItem(i, .ObjIndex, _
-                .Amount, .Equipped, .GrhIndex, _
+                .amount, .Equipped, .GrhIndex, _
                 .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                 .Valor, .Name, 0)
         End With
@@ -1480,7 +1490,7 @@ Private Sub HandleUserCommerceInit()
         If Inventario.ObjIndex(i) <> 0 Then
             With Inventario
                 Call InvComUsu.SetItem(i, .ObjIndex(i), _
-                    .Amount(i), .Equipped(i), .GrhIndex(i), _
+                    .amount(i), .Equipped(i), .GrhIndex(i), _
                     .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
                     .Valor(i), .ItemName(i), 0)
             End With
@@ -1997,25 +2007,25 @@ Private Sub HandlePosUpdate()
     Call incomingData.ReadByte
     
     'Remove char from old position
-    If MapData(UserPos.X, UserPos.Y).CharIndex = UserCharIndex Then
-        MapData(UserPos.X, UserPos.Y).CharIndex = 0
+    If MapData(UserPos.x, UserPos.y).CharIndex = UserCharIndex Then
+        MapData(UserPos.x, UserPos.y).CharIndex = 0
     End If
     
     'Set new pos
-    UserPos.X = incomingData.ReadByte()
-    UserPos.Y = incomingData.ReadByte()
+    UserPos.x = incomingData.ReadByte()
+    UserPos.y = incomingData.ReadByte()
     
     'Set char
-    MapData(UserPos.X, UserPos.Y).CharIndex = UserCharIndex
+    MapData(UserPos.x, UserPos.y).CharIndex = UserCharIndex
     charlist(UserCharIndex).Pos = UserPos
     
     'Are we under a roof?
-    bTecho = IIf(MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
-            MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
-            MapData(UserPos.X, UserPos.Y).Trigger = 4, True, False)
+    bTecho = IIf(MapData(UserPos.x, UserPos.y).Trigger = 1 Or _
+            MapData(UserPos.x, UserPos.y).Trigger = 2 Or _
+            MapData(UserPos.x, UserPos.y).Trigger = 4, True, False)
                 
     'Update pos label
-    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
+    frmMain.Coord.Caption = UserMap & " X: " & UserPos.x & " Y: " & UserPos.y
 End Sub
 
 ''
@@ -2451,11 +2461,11 @@ Private Sub HandleUserCharIndexInServer()
     UserPos = charlist(UserCharIndex).Pos
     
     'Are we under a roof?
-    bTecho = IIf(MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
-            MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
-            MapData(UserPos.X, UserPos.Y).Trigger = 4, True, False)
+    bTecho = IIf(MapData(UserPos.x, UserPos.y).Trigger = 1 Or _
+            MapData(UserPos.x, UserPos.y).Trigger = 2 Or _
+            MapData(UserPos.x, UserPos.y).Trigger = 4, True, False)
 
-    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
+    frmMain.Coord.Caption = UserMap & " X: " & UserPos.x & " Y: " & UserPos.y
 End Sub
 
 ''
@@ -2484,8 +2494,8 @@ On Error GoTo ErrHandler
     Dim Body As Integer
     Dim Head As Integer
     Dim Heading As E_Heading
-    Dim X As Byte
-    Dim Y As Byte
+    Dim x As Byte
+    Dim y As Byte
     Dim weapon As Integer
     Dim shield As Integer
     Dim helmet As Integer
@@ -2496,8 +2506,8 @@ On Error GoTo ErrHandler
     Body = Buffer.ReadInteger()
     Head = Buffer.ReadInteger()
     Heading = Buffer.ReadByte()
-    X = Buffer.ReadByte()
-    Y = Buffer.ReadByte()
+    x = Buffer.ReadByte()
+    y = Buffer.ReadByte()
     weapon = Buffer.ReadInteger()
     shield = Buffer.ReadInteger()
     helmet = Buffer.ReadInteger()
@@ -2541,7 +2551,7 @@ On Error GoTo ErrHandler
         End If
     End With
     
-    Call MakeChar(CharIndex, Body, Head, Heading, X, Y, weapon, shield, helmet)
+    Call MakeChar(CharIndex, Body, Head, Heading, x, y, weapon, shield, helmet)
     
     Call RefreshAllChars
     
@@ -2622,12 +2632,12 @@ Private Sub HandleCharacterMove()
     Call incomingData.ReadByte
     
     Dim CharIndex As Integer
-    Dim X As Byte
-    Dim Y As Byte
+    Dim x As Byte
+    Dim y As Byte
     
     CharIndex = incomingData.ReadInteger()
-    X = incomingData.ReadByte()
-    Y = incomingData.ReadByte()
+    x = incomingData.ReadByte()
+    y = incomingData.ReadByte()
     
     With charlist(CharIndex)
         If .FxIndex >= 40 And .FxIndex <= 49 Then   'If it's meditating, we remove the FX
@@ -2640,7 +2650,7 @@ Private Sub HandleCharacterMove()
         End If
     End With
     
-    Call MoveCharbyPos(CharIndex, X, Y)
+    Call MoveCharbyPos(CharIndex, x, y)
     
     Call RefreshAllChars
 End Sub
@@ -2753,15 +2763,15 @@ Private Sub HandleObjectCreate()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim X As Byte
-    Dim Y As Byte
+    Dim x As Byte
+    Dim y As Byte
     
-    X = incomingData.ReadByte()
-    Y = incomingData.ReadByte()
+    x = incomingData.ReadByte()
+    y = incomingData.ReadByte()
     
-    MapData(X, Y).ObjGrh.GrhIndex = incomingData.ReadInteger()
+    MapData(x, y).ObjGrh.GrhIndex = incomingData.ReadInteger()
     
-    Call InitGrh(MapData(X, Y).ObjGrh, MapData(X, Y).ObjGrh.GrhIndex)
+    Call InitGrh(MapData(x, y).ObjGrh, MapData(x, y).ObjGrh.GrhIndex)
 End Sub
 
 ''
@@ -2781,12 +2791,12 @@ Private Sub HandleObjectDelete()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim X As Byte
-    Dim Y As Byte
+    Dim x As Byte
+    Dim y As Byte
     
-    X = incomingData.ReadByte()
-    Y = incomingData.ReadByte()
-    MapData(X, Y).ObjGrh.GrhIndex = 0
+    x = incomingData.ReadByte()
+    y = incomingData.ReadByte()
+    MapData(x, y).ObjGrh.GrhIndex = 0
 End Sub
 
 ''
@@ -2806,16 +2816,16 @@ Private Sub HandleBlockPosition()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim X As Byte
-    Dim Y As Byte
+    Dim x As Byte
+    Dim y As Byte
     
-    X = incomingData.ReadByte()
-    Y = incomingData.ReadByte()
+    x = incomingData.ReadByte()
+    y = incomingData.ReadByte()
     
     If incomingData.ReadBoolean() Then
-        MapData(X, Y).Blocked = 1
+        MapData(x, y).Blocked = 1
     Else
-        MapData(X, Y).Blocked = 0
+        MapData(x, y).Blocked = 0
     End If
 End Sub
 
@@ -2949,13 +2959,13 @@ Private Sub HandleAreaChanged()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim X As Byte
-    Dim Y As Byte
+    Dim x As Byte
+    Dim y As Byte
     
-    X = incomingData.ReadByte()
-    Y = incomingData.ReadByte()
+    x = incomingData.ReadByte()
+    y = incomingData.ReadByte()
         
-    Call CambioDeArea(X, Y)
+    Call CambioDeArea(x, y)
 End Sub
 
 ''
@@ -2985,11 +2995,11 @@ Private Sub HandleRainToggle()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    If Not InMapBounds(UserPos.X, UserPos.Y) Then Exit Sub
+    If Not InMapBounds(UserPos.x, UserPos.y) Then Exit Sub
     
-    bTecho = (MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
-            MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
-            MapData(UserPos.X, UserPos.Y).Trigger = 4)
+    bTecho = (MapData(UserPos.x, UserPos.y).Trigger = 1 Or _
+            MapData(UserPos.x, UserPos.y).Trigger = 2 Or _
+            MapData(UserPos.x, UserPos.y).Trigger = 4)
     If bRain Then
         If bLluvia(UserMap) Then
             'Stop playing the rain sound
@@ -3182,7 +3192,7 @@ Private Sub HandleChangeInventorySlot()
     Dim oldObjIndex As Integer
     Dim Name As String
     Dim OldName As String
-    Dim Amount As Integer
+    Dim amount As Integer
     Dim Equipped As Boolean
     Dim GrhIndex As Integer
     Dim OBJType As Byte
@@ -3199,7 +3209,7 @@ Private Sub HandleChangeInventorySlot()
     
     Slot = incomingData.ReadByte()
     ObjIndex = incomingData.ReadInteger()
-    Amount = incomingData.ReadInteger()
+    amount = incomingData.ReadInteger()
     Equipped = incomingData.ReadBoolean()
     
     ' Limpio todo
@@ -3279,7 +3289,7 @@ Private Sub HandleChangeInventorySlot()
         OldName = Inventario.ItemName(Slot)
         oldObjIndex = Inventario.ObjIndex(Slot)
         
-        Call Inventario.SetItem(Slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
+        Call Inventario.SetItem(Slot, ObjIndex, amount, Equipped, GrhIndex, OBJType, _
             MaxHit, MinHit, MaxDef, MinDef, value, Name, 0)
     
         If Not (InvBanco(1) Is Nothing) Then
@@ -3289,7 +3299,7 @@ Private Sub HandleChangeInventorySlot()
         End If
         
         If Not (tempInventory Is Nothing) Then
-            Call tempInventory.SetItem(Slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
+            Call tempInventory.SetItem(Slot, ObjIndex, amount, Equipped, GrhIndex, OBJType, _
                 MaxHit, MinHit, MaxDef, MinDef, value, Name, 0)
         End If
         
@@ -3342,19 +3352,19 @@ Private Sub HandleCancelOfferItem()
 '
 '***************************************************
     Dim Slot As Byte
-    Dim Amount As Long
+    Dim amount As Long
     
     Call incomingData.ReadByte
     
     Slot = incomingData.ReadByte
     
     With InvOfferComUsu(0)
-        Amount = .Amount(Slot)
+        amount = .amount(Slot)
         
         ' No tiene sentido que se quiten 0 unidades
-        If Amount <> 0 Then
+        If amount <> 0 Then
             ' Actualizo el inventario general
-            Call frmComerciarUsu.UpdateInvCom(.ObjIndex(Slot), Amount)
+            Call frmComerciarUsu.UpdateInvCom(.ObjIndex(Slot), amount)
             
             ' Borro el item
             Call .SetItem(Slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0)
@@ -3393,8 +3403,8 @@ Private Sub HandleChangeBankSlot()
     Dim ObjIndex As Integer
     ObjIndex = incomingData.ReadInteger()
     
-    Dim Amount As Integer
-    Amount = incomingData.ReadInteger()
+    Dim amount As Integer
+    amount = incomingData.ReadInteger()
     
     If Slot = 0 Then
         ReDim UserBancoInventory(1 To MAX_BANCOINVENTORY_SLOTS) As Inventory
@@ -3405,7 +3415,7 @@ Private Sub HandleChangeBankSlot()
         With UserBancoInventory(Slot)
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
-            .Amount = Amount
+            .amount = amount
             .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
             .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
             .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
@@ -3415,7 +3425,7 @@ Private Sub HandleChangeBankSlot()
             .Valor = CSng(Val(clsObjs.GetValue(sMain, "Valor")))
             
             If Comerciando Then
-                Call InvBanco(0).SetItem(Slot, .ObjIndex, .Amount, _
+                Call InvBanco(0).SetItem(Slot, .ObjIndex, .amount, _
                     .Equipped, .GrhIndex, .OBJType, .MaxHit, _
                     .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0)
             End If
@@ -3458,7 +3468,7 @@ On Error GoTo ErrHandler
         
         .ObjIndex = Buffer.ReadInteger()
         .Name = Buffer.ReadASCIIString()
-        .Amount = Buffer.ReadInteger()
+        .amount = Buffer.ReadInteger()
         .GrhIndex = Buffer.ReadInteger()
         .OBJType = Buffer.ReadByte()
     
@@ -3472,7 +3482,7 @@ On Error GoTo ErrHandler
     
         ' Update inventory
         If MirandoPanelQuest Then
-            Call InvQuest.SetItem(Slot, .ObjIndex, .Amount, 0, .GrhIndex, .OBJType, 0, 0, 0, 0, 0, .Name, 0)
+            Call InvQuest.SetItem(Slot, .ObjIndex, .amount, 0, .GrhIndex, .OBJType, 0, 0, 0, 0, 0, .Name, 0)
         End If
     
     End With
@@ -4014,8 +4024,8 @@ Private Sub HandleChangeNPCInventorySlot()
     Dim Slot As Byte
     Slot = incomingData.ReadByte()
     
-    Dim Amount As Integer
-    Amount = incomingData.ReadInteger()
+    Dim amount As Integer
+    amount = incomingData.ReadInteger()
     
     Dim Price As Single
     Price = incomingData.ReadSingle()
@@ -4033,7 +4043,7 @@ Private Sub HandleChangeNPCInventorySlot()
         With NPCInventory(Slot)
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
-            .Amount = Amount
+            .amount = amount
             .Valor = Price
             .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
             .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
@@ -4046,12 +4056,12 @@ Private Sub HandleChangeNPCInventorySlot()
                 ' Compraron la totalidad de un item, o vendieron un item que el npc no tenia
                 If .ObjIndex <> InvComNpc.ObjIndex(Slot) Then
                     Call InvComNpc.SetItem(Slot, .ObjIndex, _
-                        .Amount, 0, .GrhIndex, _
+                        .amount, 0, .GrhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                         .Valor, .Name, 0)
                 ' Compraron o vendieron cierta cantidad (no su totalidad)
-                ElseIf .Amount <> InvComNpc.Amount(Slot) Then
-                    Call InvComNpc.ChangeSlotItemAmount(Slot, .Amount)
+                ElseIf .amount <> InvComNpc.amount(Slot) Then
+                    Call InvComNpc.ChangeSlotItemAmount(Slot, .amount)
                 End If
             End If
         End With
@@ -4724,11 +4734,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(Buffer.ReadLong())
         
         If reputation > 0 Then
-            .Status.Caption = " Ciudadano"
-            .Status.ForeColor = vbBlue
+            .status.Caption = " Ciudadano"
+            .status.ForeColor = vbBlue
         Else
-            .Status.Caption = " Criminal"
-            .Status.ForeColor = vbRed
+            .status.Caption = " Criminal"
+            .status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -5010,13 +5020,13 @@ Private Sub HandleTradeOK()
             If Inventario.ObjIndex(i) <> InvComUsu.ObjIndex(i) Then
                 With Inventario
                     Call InvComUsu.SetItem(i, .ObjIndex(i), _
-                        .Amount(i), .Equipped(i), .GrhIndex(i), _
+                        .amount(i), .Equipped(i), .GrhIndex(i), _
                         .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
                         .Valor(i), .ItemName(i), 0)
                 End With
             ' Vendio o compro cierta cantidad de un item que ya tenia
-            ElseIf Inventario.Amount(i) <> InvComUsu.Amount(i) Then
-                Call InvComUsu.ChangeSlotItemAmount(i, Inventario.Amount(i))
+            ElseIf Inventario.amount(i) <> InvComUsu.amount(i) Then
+                Call InvComUsu.ChangeSlotItemAmount(i, Inventario.amount(i))
             End If
         Next i
         
@@ -5026,13 +5036,13 @@ Private Sub HandleTradeOK()
             If NPCInventory(i).ObjIndex <> InvComNpc.ObjIndex(i) Then
                 With NPCInventory(i)
                     Call InvComNpc.SetItem(i, .ObjIndex, _
-                        .Amount, 0, .GrhIndex, _
+                        .amount, 0, .GrhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                         .Valor, .Name, 0)
                 End With
             ' Compraron o vendieron cierta cantidad (no su totalidad)
-            ElseIf NPCInventory(i).Amount <> InvComNpc.Amount(i) Then
-                Call InvComNpc.ChangeSlotItemAmount(i, NPCInventory(i).Amount)
+            ElseIf NPCInventory(i).amount <> InvComNpc.amount(i) Then
+                Call InvComNpc.ChangeSlotItemAmount(i, NPCInventory(i).amount)
             End If
         Next i
     
@@ -5056,7 +5066,7 @@ Private Sub HandleBankOK()
     If frmBancoObj.Visible Then
         For i = 1 To Inventario.MaxObjs
             With Inventario
-                Call InvBanco(1).SetItem(i, .ObjIndex(i), .Amount(i), _
+                Call InvBanco(1).SetItem(i, .ObjIndex(i), .amount(i), _
                     .Equipped(i), .GrhIndex(i), .OBJType(i), .MaxHit(i), _
                     .MinHit(i), .MaxDef(i), .MinDef(i), .Valor(i), .ItemName(i), 0)
             End With
@@ -5099,8 +5109,8 @@ Private Sub HandleChangeUserTradeSlot()
     Dim ObjIndex As Integer
     ObjIndex = incomingData.ReadInteger
     
-    Dim Amount As Long
-    Amount = incomingData.ReadLong
+    Dim amount As Long
+    amount = incomingData.ReadLong
     
     Dim tempInventory As clsGraphicalInventory
     If OfferSlot = GOLD_OFFER_SLOT Then
@@ -5114,7 +5124,7 @@ Private Sub HandleChangeUserTradeSlot()
     sMain = "OBJ" & CStr(ObjIndex)
     
     With clsObjs
-        Call tempInventory.SetItem(OfferSlot, ObjIndex, Amount, 0, _
+        Call tempInventory.SetItem(OfferSlot, ObjIndex, amount, 0, _
             CInt(Val(.GetValue(sMain, "GrhIndex"))), _
             CInt(Val(.GetValue(sMain, "OBJType"))), _
             CInt(Val(.GetValue(sMain, "MaxHit"))), _
@@ -5665,7 +5675,7 @@ Private Sub HandleShowNpcQuestList()
                         sTemp = clsQuests.GetValue(sMainQuest, "RewardOBJ" & lCounter)
                         
                         .RewardOBJ(lCounter).ObjIndex = CInt(Val(ReadField(1, sTemp, 45)))
-                        .RewardOBJ(lCounter).Amount = CInt(Val(ReadField(2, sTemp, 45)))
+                        .RewardOBJ(lCounter).amount = CInt(Val(ReadField(2, sTemp, 45)))
                     Next lCounter
                 End If
                 
@@ -5677,7 +5687,7 @@ Private Sub HandleShowNpcQuestList()
                         sTemp = clsQuests.GetValue(sMainQuest, "RewardSkill" & lCounter)
                         
                         .RewardSkill(lCounter).Skill = CByte(Val(ReadField(1, sTemp, 45)))
-                        .RewardSkill(lCounter).Amount = CByte(Val(ReadField(2, sTemp, 45)))
+                        .RewardSkill(lCounter).amount = CByte(Val(ReadField(2, sTemp, 45)))
                     Next lCounter
                 End If
                 
@@ -5717,7 +5727,7 @@ Public Sub HandleChangeQuestSlotInfo()
         .Index = QuestIndex
         .Name = clsQuests.GetValue(sMain, "Nombre")
         .Desc = clsQuests.GetValue(sMain, "Desc")
-        .Time.Amount = CLng(Val(clsQuests.GetValue(sMain, "Time")))
+        .Time.amount = CLng(Val(clsQuests.GetValue(sMain, "Time")))
         
         .NumStages = StageSlot ' Up to last available
         Erase .Stages
@@ -5750,7 +5760,7 @@ Public Sub HandleChangeQuestSlotInfo()
                                 
                                 .Index = CInt(Val(ReadField(1, sTemp, 45)))
                                 .Name = clsNpcs.GetValue("NPC" & .Index, "Name")
-                                .Stat.Amount = CInt(Val(ReadField(2, sTemp, 45)))
+                                .Stat.amount = CInt(Val(ReadField(2, sTemp, 45)))
                             End With
                         Next lTemp
                     End If
@@ -5765,19 +5775,19 @@ Public Sub HandleChangeQuestSlotInfo()
                                 
                                 .Index = CInt(Val(ReadField(1, sTemp, 45)))
                                 .Name = clsObjs.GetValue("OBJ" & .Index, "Name")
-                                .Stat.Amount = CInt(Val(ReadField(2, sTemp, 45)))
+                                .Stat.amount = CInt(Val(ReadField(2, sTemp, 45)))
                             End With
                         Next lTemp
                     End If
                     
                     ' Frags
-                    .RequiredCitizens.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredCitizens")))
-                    .RequiredPk.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredPk")))
-                    .RequiredArmys.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredArmys")))
-                    .RequiredChaos.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredChaos")))
+                    .RequiredCitizens.amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredCitizens")))
+                    .RequiredPk.amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredPk")))
+                    .RequiredArmys.amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredArmys")))
+                    .RequiredChaos.amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredChaos")))
                     
                     ' Time
-                    .Time.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "Time")))
+                    .Time.amount = CLng(Val(clsQuests.GetValue(sStageMain, "Time")))
                     
                     ' Reward Npc
                     .NpcDestIndex = CInt(Val(clsQuests.GetValue(sStageMain, "NpcDest")))
@@ -5919,7 +5929,7 @@ Public Sub HandleOpenQuestPanel()
     For Slot = 1 To MAX_QUESTINVENTORY_SLOTS
         With UserQuestInventory(Slot)
             If .ObjIndex <> 0 Then
-                Call InvQuest.SetItem(Slot, .ObjIndex, .Amount, 0, .GrhIndex, .OBJType, 0, 0, 0, 0, 0, .Name, 0)
+                Call InvQuest.SetItem(Slot, .ObjIndex, .amount, 0, .GrhIndex, .OBJType, 0, 0, 0, 0, 0, .Name, 0)
             End If
         End With
     Next Slot
@@ -6336,7 +6346,7 @@ End Sub
 ' @param    amount Number of items to drop.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteDrop(ByVal Slot As Byte, ByVal Amount As Integer)
+Public Sub WriteDrop(ByVal Slot As Byte, ByVal amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6346,7 +6356,7 @@ Public Sub WriteDrop(ByVal Slot As Byte, ByVal Amount As Integer)
         Call .WriteByte(ClientPacketID.Drop)
         
         Call .WriteByte(Slot)
-        Call .WriteInteger(Amount)
+        Call .WriteInteger(amount)
     End With
 End Sub
 
@@ -6376,7 +6386,7 @@ End Sub
 ' @param    y Tile coord in the y-axis in which the user clicked.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteLeftClick(ByVal X As Byte, ByVal Y As Byte)
+Public Sub WriteLeftClick(ByVal x As Byte, ByVal y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6385,8 +6395,8 @@ Public Sub WriteLeftClick(ByVal X As Byte, ByVal Y As Byte)
     With outgoingData
         Call .WriteByte(ClientPacketID.LeftClick)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call .WriteByte(x)
+        Call .WriteByte(y)
     End With
 End Sub
 
@@ -6397,7 +6407,7 @@ End Sub
 ' @param    y Tile coord in the y-axis in which the user clicked.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteRightClick(ByVal X As Byte, ByVal Y As Byte)
+Public Sub WriteRightClick(ByVal x As Byte, ByVal y As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 15/05/2011
@@ -6406,8 +6416,8 @@ Public Sub WriteRightClick(ByVal X As Byte, ByVal Y As Byte)
     With outgoingData
         Call .WriteByte(ClientPacketID.RightClick)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call .WriteByte(x)
+        Call .WriteByte(y)
     End With
 End Sub
 
@@ -6418,7 +6428,7 @@ End Sub
 ' @param    y Tile coord in the y-axis in which the user clicked.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteDoubleClick(ByVal X As Byte, ByVal Y As Byte)
+Public Sub WriteDoubleClick(ByVal x As Byte, ByVal y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6427,8 +6437,8 @@ Public Sub WriteDoubleClick(ByVal X As Byte, ByVal Y As Byte)
     With outgoingData
         Call .WriteByte(ClientPacketID.DoubleClick)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call .WriteByte(x)
+        Call .WriteByte(y)
     End With
 End Sub
 
@@ -6545,7 +6555,7 @@ End Sub
 ' @param    skill The skill which the user attempts to use.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteWorkLeftClick(ByVal X As Byte, ByVal Y As Byte, ByVal Skill As eSkill)
+Public Sub WriteWorkLeftClick(ByVal x As Byte, ByVal y As Byte, ByVal Skill As eSkill)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6554,8 +6564,8 @@ Public Sub WriteWorkLeftClick(ByVal X As Byte, ByVal Y As Byte, ByVal Skill As e
     With outgoingData
         Call .WriteByte(ClientPacketID.WorkLeftClick)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call .WriteByte(x)
+        Call .WriteByte(y)
         
         Call .WriteByte(Skill)
     End With
@@ -6704,7 +6714,7 @@ End Sub
 ' @param    amount Number of items to buy.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCommerceBuy(ByVal Slot As Byte, ByVal Amount As Integer)
+Public Sub WriteCommerceBuy(ByVal Slot As Byte, ByVal amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6714,7 +6724,7 @@ Public Sub WriteCommerceBuy(ByVal Slot As Byte, ByVal Amount As Integer)
         Call .WriteByte(ClientPacketID.CommerceBuy)
         
         Call .WriteByte(Slot)
-        Call .WriteInteger(Amount)
+        Call .WriteInteger(amount)
     End With
 End Sub
 
@@ -6725,7 +6735,7 @@ End Sub
 ' @param    amount Number of items to extract.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteBankExtractItem(ByVal Slot As Byte, ByVal Amount As Integer)
+Public Sub WriteBankExtractItem(ByVal Slot As Byte, ByVal amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6735,7 +6745,7 @@ Public Sub WriteBankExtractItem(ByVal Slot As Byte, ByVal Amount As Integer)
         Call .WriteByte(ClientPacketID.BankExtractItem)
         
         Call .WriteByte(Slot)
-        Call .WriteInteger(Amount)
+        Call .WriteInteger(amount)
     End With
 End Sub
 
@@ -6746,7 +6756,7 @@ End Sub
 ' @param    amount Number of items to sell.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCommerceSell(ByVal Slot As Byte, ByVal Amount As Integer)
+Public Sub WriteCommerceSell(ByVal Slot As Byte, ByVal amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6756,7 +6766,7 @@ Public Sub WriteCommerceSell(ByVal Slot As Byte, ByVal Amount As Integer)
         Call .WriteByte(ClientPacketID.CommerceSell)
         
         Call .WriteByte(Slot)
-        Call .WriteInteger(Amount)
+        Call .WriteInteger(amount)
     End With
 End Sub
 
@@ -6767,7 +6777,7 @@ End Sub
 ' @param    amount Number of items to deposit.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteBankDeposit(ByVal Slot As Byte, ByVal Amount As Integer)
+Public Sub WriteBankDeposit(ByVal Slot As Byte, ByVal amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6777,7 +6787,7 @@ Public Sub WriteBankDeposit(ByVal Slot As Byte, ByVal Amount As Integer)
         Call .WriteByte(ClientPacketID.BankDeposit)
         
         Call .WriteByte(Slot)
-        Call .WriteInteger(Amount)
+        Call .WriteInteger(amount)
     End With
 End Sub
 
@@ -6884,7 +6894,7 @@ End Sub
 ' @param    amount Number of items to offer.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteUserCommerceOffer(ByVal Slot As Byte, ByVal Amount As Long, ByVal OfferSlot As Byte)
+Public Sub WriteUserCommerceOffer(ByVal Slot As Byte, ByVal amount As Long, ByVal OfferSlot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6894,7 +6904,7 @@ Public Sub WriteUserCommerceOffer(ByVal Slot As Byte, ByVal Amount As Long, ByVa
         Call .WriteByte(ClientPacketID.UserCommerceOffer)
         
         Call .WriteByte(Slot)
-        Call .WriteLong(Amount)
+        Call .WriteLong(amount)
         Call .WriteByte(OfferSlot)
     End With
 End Sub
@@ -7922,7 +7932,7 @@ End Sub
 ' @param    amount The amount to gamble.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteGamble(ByVal Amount As Integer)
+Public Sub WriteGamble(ByVal amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7931,7 +7941,7 @@ Public Sub WriteGamble(ByVal Amount As Integer)
     With outgoingData
         Call .WriteByte(ClientPacketID.Gamble)
         
-        Call .WriteInteger(Amount)
+        Call .WriteInteger(amount)
     End With
 End Sub
 
@@ -7974,7 +7984,7 @@ End Sub
 ' @param    amount The amount of money to extract from the bank.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteBankExtractGold(ByVal Amount As Long)
+Public Sub WriteBankExtractGold(ByVal amount As Long)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7983,7 +7993,7 @@ Public Sub WriteBankExtractGold(ByVal Amount As Long)
     With outgoingData
         Call .WriteByte(ClientPacketID.BankExtractGold)
         
-        Call .WriteLong(Amount)
+        Call .WriteLong(amount)
     End With
 End Sub
 
@@ -7993,7 +8003,7 @@ End Sub
 ' @param    amount The amount of money to deposit in the bank.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteBankDepositGold(ByVal Amount As Long)
+Public Sub WriteBankDepositGold(ByVal amount As Long)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -8002,7 +8012,7 @@ Public Sub WriteBankDepositGold(ByVal Amount As Long)
     With outgoingData
         Call .WriteByte(ClientPacketID.BankDepositGold)
         
-        Call .WriteLong(Amount)
+        Call .WriteLong(amount)
     End With
 End Sub
 
@@ -8366,7 +8376,7 @@ End Sub
 ' @param    y The y position in the map to which to waro the character.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteWarpChar(ByVal UserName As String, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
+Public Sub WriteWarpChar(ByVal UserName As String, ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -8382,8 +8392,8 @@ Public Sub WriteWarpChar(ByVal UserName As String, ByVal Map As Integer, ByVal X
         
         Call .WriteInteger(Map)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call .WriteByte(x)
+        Call .WriteByte(y)
     End With
 End Sub
 
@@ -8899,7 +8909,7 @@ End Sub
 ' @param    reason The reason for which the user is to be banned.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteBanChar(ByVal UserName As String, ByVal Reason As String)
+Public Sub WriteBanChar(ByVal UserName As String, ByVal Reason As String, ByRef AdminNotes As String, ByVal PunishmentTypeId As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -8910,10 +8920,35 @@ Public Sub WriteBanChar(ByVal UserName As String, ByVal Reason As String)
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.banChar)
-        
         Call .WriteASCIIString(UserName)
-        
         Call .WriteASCIIString(Reason)
+        Call .WriteASCIIString(AdminNotes)
+        Call .WriteInteger(PunishmentTypeId)
+    End With
+End Sub
+
+''
+' Writes the "RequestPunishmentList" message to the outgoing data buffer.
+'
+' @param    username The user to be banned.
+' @param    reason The reason for which the user is to be banned.
+' @remarks  The data is not actually sent until the buffer is properly flushed.
+
+Public Sub WriteRequestPunishmentList(ByVal UserName As String, ByVal Reason As String, ByRef AdminNotes As String, ByVal PunishmentTypeId As Integer)
+'***************************************************
+'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Last Modification: 05/17/06
+'Writes the "BanChar" message to the outgoing data buffer
+'***************************************************
+    UserName = complexNameToSimple(UserName, True)
+    
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.banChar)
+        Call .WriteASCIIString(UserName)
+        Call .WriteASCIIString(Reason)
+        Call .WriteASCIIString(AdminNotes)
+        Call .WriteInteger(PunishmentTypeId)
     End With
 End Sub
 
@@ -9156,7 +9191,7 @@ End Sub
 ' @param    y The position in the y axis to which the teleport will lead.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteTeleportCreate(ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte, Optional ByVal Radio As Byte = 0)
+Public Sub WriteTeleportCreate(ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte, Optional ByVal Radio As Byte = 0)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -9168,8 +9203,8 @@ Public Sub WriteTeleportCreate(ByVal Map As Integer, ByVal X As Byte, ByVal Y As
         
         Call .WriteInteger(Map)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call .WriteByte(x)
+        Call .WriteByte(y)
         
         Call .WriteByte(Radio)
     End With
@@ -9257,7 +9292,7 @@ End Sub
 ' @param    y       The position in the y axis in which to play the given wave.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteForceWAVEToMap(ByVal waveID As Byte, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
+Public Sub WriteForceWAVEToMap(ByVal waveID As Byte, ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -9271,8 +9306,8 @@ Public Sub WriteForceWAVEToMap(ByVal waveID As Byte, ByVal Map As Integer, ByVal
         
         Call .WriteInteger(Map)
         
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call .WriteByte(x)
+        Call .WriteByte(y)
     End With
 End Sub
 
@@ -10880,7 +10915,7 @@ End Sub
 ' @param    Y           The y pos where the king is settled.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCreatePretorianClan(ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
+Public Sub WriteCreatePretorianClan(ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 29/10/2010
@@ -10890,8 +10925,8 @@ Public Sub WriteCreatePretorianClan(ByVal Map As Integer, ByVal X As Byte, ByVal
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.CreatePretorianClan)
         Call .WriteInteger(Map)
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call .WriteByte(x)
+        Call .WriteByte(y)
     End With
 End Sub
 
@@ -11672,7 +11707,7 @@ Public Sub WriteTorunamentEdit_PermitedClass(ByVal NumClases As Byte, ByRef Clas
     End With
 End Sub
 
-Public Sub WriteTorunamentEdit_Map(ByVal EditOption As Byte, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
+Public Sub WriteTorunamentEdit_Map(ByVal EditOption As Byte, ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 01/06/2012
@@ -11689,8 +11724,8 @@ Public Sub WriteTorunamentEdit_Map(ByVal EditOption As Byte, ByVal Map As Intege
         Call .WriteByte(EditOption)
         
         Call .WriteInteger(Map)
-        Call .WriteByte(X)
-        Call .WriteByte(Y)
+        Call .WriteByte(x)
+        Call .WriteByte(y)
     End With
 End Sub
 
@@ -11803,21 +11838,21 @@ Private Sub HandleTournamentConfig()
     
         ' Maps
         .WaitingMap.Map = incomingData.ReadInteger
-        .WaitingMap.X = incomingData.ReadByte
-        .WaitingMap.Y = incomingData.ReadByte
+        .WaitingMap.x = incomingData.ReadByte
+        .WaitingMap.y = incomingData.ReadByte
         
         .FinalMap.Map = incomingData.ReadInteger
-        .FinalMap.X = incomingData.ReadByte
-        .FinalMap.Y = incomingData.ReadByte
+        .FinalMap.x = incomingData.ReadByte
+        .FinalMap.y = incomingData.ReadByte
         
         For lTemp = 1 To MAX_ARENAS
             .Arenas(lTemp).Map = incomingData.ReadInteger
             
-            .Arenas(lTemp).UserPos1.X = incomingData.ReadByte
-            .Arenas(lTemp).UserPos1.X = incomingData.ReadByte
+            .Arenas(lTemp).UserPos1.x = incomingData.ReadByte
+            .Arenas(lTemp).UserPos1.x = incomingData.ReadByte
             
-            .Arenas(lTemp).UserPos2.X = incomingData.ReadByte
-            .Arenas(lTemp).UserPos2.X = incomingData.ReadByte
+            .Arenas(lTemp).UserPos2.x = incomingData.ReadByte
+            .Arenas(lTemp).UserPos2.x = incomingData.ReadByte
         Next lTemp
     End With
     
@@ -12139,3 +12174,53 @@ ByVal Mapa As Byte, ByVal Invisibilidad As Byte, ByVal Resucitar As Byte, ByVal 
         Call .WriteByte(Elementales)
     End With
 End Sub
+
+Public Sub WriteGetPunishmentTypeList(ByRef userToPunish As String, ByVal punishmentType As Byte)
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.GetPunishmentTypeList)
+        Call .WriteByte(punishmentType)
+        Call .WriteASCIIString(userToPunish)
+    
+    End With
+End Sub
+
+Public Sub HandleGetPunishmentTypeList()
+    Dim amountOfTypes As Integer
+    Dim amountOfRules As Integer
+    
+    Dim i As Integer, j As Integer
+    With incomingData
+        'Remove the packet id
+        Call incomingData.ReadByte
+        frmPunishmentAdm.punishmentType = incomingData.ReadByte()
+        frmPunishmentAdm.userToPunish = .ReadASCIIString()
+        
+        'Get the amount of punishment types
+        amountOfTypes = .ReadInteger
+                
+        ReDim ModPunishments.punishmentList(amountOfTypes)
+        
+        For i = 0 To amountOfTypes - 1
+            ModPunishments.punishmentList(i).ID = .ReadInteger()
+            ModPunishments.punishmentList(i).Name = .ReadASCIIString()
+            ModPunishments.punishmentList(i).BaseType = frmPunishmentAdm.punishmentType
+            
+            'Get the amount of rules
+            amountOfRules = .ReadInteger()
+            ReDim ModPunishments.punishmentList(i).Rules(amountOfRules)
+            
+            For j = 0 To amountOfRules
+                ModPunishments.punishmentList(i).Rules(j).Count = .ReadInteger()
+                ModPunishments.punishmentList(i).Rules(j).Severity = .ReadInteger()
+            Next j
+            
+        Next i
+        
+        frmPunishmentAdm.Show
+        
+    End With
+    
+End Sub
+
+

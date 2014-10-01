@@ -922,16 +922,21 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                 
             Case "/BAN"
                 If notNullArguments Then
-                    tmpArr = Split(ArgumentosRaw, "@", 2)
-                    If UBound(tmpArr) = 1 Then
-                        Call WriteBanChar(tmpArr(0), tmpArr(1))
-                    Else
+                    Call WriteGetPunishmentTypeList(ArgumentosRaw, PUNISHMENT_SUBTYPE_BAN)
+                    
+                    'frmPunishmentAdm.UserToPunish = ArgumentosRaw
+                    'frmPunishmentAdm.PunishmentType = 2
+                    'frmPunishmentAdm.Show
+                    'tmpArr = Split(ArgumentosRaw, "@", 2)
+                    'If UBound(tmpArr) = 1 Then
+                    '    Call WriteBanChar(tmpArr(0), tmpArr(1))
+                    'Else
                         'Faltan los parametros con el formato propio
-                        Call ShowConsoleMsg("Formato incorrecto. Utilice /ban NICKNAME@MOTIVO.")
-                    End If
+                    '    Call ShowConsoleMsg("Formato incorrecto. Utilice /ban NICKNAME@MOTIVO.")
+                    'End If
                 Else
                     'Avisar que falta el parametro
-                    Call ShowConsoleMsg("Faltan parámetros. Utilice /ban NICKNAME@MOTIVO.")
+                    'Call ShowConsoleMsg("Faltan parámetros. Utilice /ban NICKNAME@MOTIVO.")
                 End If
                 
             Case "/UNBAN"

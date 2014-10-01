@@ -1,4 +1,4 @@
-Attribute VB_Name = "modTournaments"
+Attribute VB_Name = "modTournament"
 Option Explicit
 
 ' NOTA: Dejo esto aparte, sino se provocan referencias circulares..
