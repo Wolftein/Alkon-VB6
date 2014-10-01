@@ -2464,8 +2464,9 @@ End Sub
 Private Sub HandleCharacterCreate()
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
+'Last Modification: 17/09/14
 '
+'17/09/14: D'Artagnan - Hostile and merchant attributes.
 '***************************************************
     If incomingData.length < 24 Then
         Err.Raise incomingData.NotEnoughDataErrCode
@@ -2539,6 +2540,9 @@ On Error GoTo ErrHandler
         Else
             .priv = 0
         End If
+        
+        .bHostile = Buffer.ReadBoolean()
+        .bMerchant = Buffer.ReadBoolean()
     End With
     
     Call MakeChar(CharIndex, Body, Head, Heading, X, Y, weapon, shield, helmet)
@@ -4724,11 +4728,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(Buffer.ReadLong())
         
         If reputation > 0 Then
-            .Status.Caption = " Ciudadano"
-            .Status.ForeColor = vbBlue
+            .status.Caption = " Ciudadano"
+            .status.ForeColor = vbBlue
         Else
-            .Status.Caption = " Criminal"
-            .Status.ForeColor = vbRed
+            .status.Caption = " Criminal"
+            .status.ForeColor = vbRed
         End If
         
         ' Player Points
