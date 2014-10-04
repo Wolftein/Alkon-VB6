@@ -16743,20 +16743,27 @@ End Sub
 ' @param    name Name of the new character.
 ' @param    criminal Determines if the character is a criminal or not.
 ' @param    privileges Sets if the character is a normal one or any kind of administrative character.
+' @param    bHostile Determines if the NPC is hostile or not.
+' @param    bMerchant Determines if the NPC is merchant or not.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteCharacterCreate(ByVal UserIndex As Integer, ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
                                 ByVal CharIndex As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal weapon As Integer, ByVal shield As Integer, _
                                 ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal Name As String, ByVal NickColor As Byte, _
-                                ByVal Privileges As Byte)
+                                ByVal Privileges As Byte, ByVal bHostile As Boolean, ByVal bMerchant As Boolean)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
+'Last Modification: 17/09/14
 'Writes the "CharacterCreate" message to the given user's outgoing data buffer
+'17/09/14: D'Artagnan - bHostile and bMerchant parameters.
 '***************************************************
 On Error GoTo ErrHandler
-    Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed(PrepareMessageCharacterCreate(body, head, heading, CharIndex, X, Y, weapon, shield, FX, FXLoops, _
-                                                            helmet, Name, NickColor, Privileges))
+    Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed( _
+        PrepareMessageCharacterCreate( _
+            body, head, heading, CharIndex, X, Y, weapon, shield, FX, FXLoops, _
+            helmet, Name, NickColor, Privileges, bHostile, bMerchant _
+        ) _
+    )
 Exit Sub
 
 ErrHandler:
@@ -19491,17 +19498,20 @@ End Function
 ' @param    name Name of the new character.
 ' @param    NickColor Determines if the character is a criminal or not, and if can be atacked by someone
 ' @param    privileges Sets if the character is a normal one or any kind of administrative character.
+' @param    bHostile Determines if the NPC is hostile or not.
+' @param    bMerchant Determines if the NPC is merchant or not.
 ' @return   The formated message ready to be writen as is on outgoing buffers.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Function PrepareMessageCharacterCreate(ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading, _
                                 ByVal CharIndex As Integer, ByVal X As Byte, ByVal Y As Byte, ByVal weapon As Integer, ByVal shield As Integer, _
                                 ByVal FX As Integer, ByVal FXLoops As Integer, ByVal helmet As Integer, ByVal Name As String, ByVal NickColor As Byte, _
-                                ByVal Privileges As Byte) As String
+                                ByVal Privileges As Byte, ByVal bHostile As Boolean, ByVal bMerchant As Boolean) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
+'Last Modification: 17/09/14
 'Prepares the "CharacterCreate" message and returns it
+'17/09/14: D'Artagnan - bHostile and bMerchant parameters.
 '***************************************************
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.CharacterCreate)
@@ -19520,6 +19530,8 @@ Public Function PrepareMessageCharacterCreate(ByVal body As Integer, ByVal head 
         Call .WriteASCIIString(Name)
         Call .WriteByte(NickColor)
         Call .WriteByte(Privileges)
+        Call .WriteBoolean(bHostile)
+        Call .WriteBoolean(bMerchant)
         
         PrepareMessageCharacterCreate = .ReadASCIIStringFixed(.length)
     End With

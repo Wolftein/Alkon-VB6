@@ -330,7 +330,7 @@ Private Sub ResetNpcCharInfo(ByVal NpcIndex As Integer)
         .CascoAnim = 0
         .CharIndex = 0
         .FX = 0
-        .Head = 0
+        .head = 0
         .heading = 0
         .Loops = 0
         .ShieldAnim = 0
@@ -566,7 +566,7 @@ Public Function CrearNPC(NroNPC As Integer, mapa As Integer, OrigPos As WorldPos
     If nIndex > MAXNPCS Then Exit Function
     
     ' Cabeza customizada
-    If CustomHead <> 0 Then Npclist(nIndex).Char.Head = CustomHead
+    If CustomHead <> 0 Then Npclist(nIndex).Char.head = CustomHead
     
     PuedeAgua = Npclist(nIndex).flags.AguaValida
     PuedeTierra = IIf(Npclist(nIndex).flags.TierraInvalida = 1, False, True)
@@ -663,8 +663,9 @@ End Function
 Public Sub MakeNPCChar(ByVal toMap As Boolean, sndIndex As Integer, NpcIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
 '***************************************************
 'Author: Unknown
-'Last Modification: -
+'Last Modification: 17/09/2014
 '
+'17/09/2014: D'Artagnan - Send Hostile and Merchant attributes.
 '***************************************************
     
     Dim CharIndex As Integer
@@ -678,14 +679,17 @@ Public Sub MakeNPCChar(ByVal toMap As Boolean, sndIndex As Integer, NpcIndex As 
     MapData(Map, X, Y).NpcIndex = NpcIndex
     
     If Not toMap Then
-        Call WriteCharacterCreate(sndIndex, Npclist(NpcIndex).Char.body, Npclist(NpcIndex).Char.Head, Npclist(NpcIndex).Char.heading, Npclist(NpcIndex).Char.CharIndex, X, Y, 0, 0, 0, 0, 0, vbNullString, 0, 0)
+        With Npclist(NpcIndex)
+            Call WriteCharacterCreate(sndIndex, .Char.body, .Char.head, .Char.heading, .Char.CharIndex, X, Y, _
+                                      0, 0, 0, 0, 0, vbNullString, 0, 0, CBool(.Hostile), CBool(.Comercia))
+        End With
         Call FlushBuffer(sndIndex)
     Else
         Call AgregarNpc(NpcIndex)
     End If
 End Sub
 
-Public Sub ChangeNPCChar(ByVal NpcIndex As Integer, ByVal body As Integer, ByVal Head As Integer, ByVal heading As eHeading)
+Public Sub ChangeNPCChar(ByVal NpcIndex As Integer, ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -695,10 +699,10 @@ Public Sub ChangeNPCChar(ByVal NpcIndex As Integer, ByVal body As Integer, ByVal
     If NpcIndex > 0 Then
         With Npclist(NpcIndex).Char
             .body = body
-            .Head = Head
+            .head = head
             .heading = heading
             
-            Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCharacterChange(body, Head, heading, .CharIndex, 0, 0, 0, 0, 0))
+            Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCharacterChange(body, head, heading, .CharIndex, 0, 0, 0, 0, 0))
         End With
     End If
 End Sub
@@ -1016,7 +1020,7 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, By
         .NPCtype = NpcData(NpcNumber).NPCtype
         
         .Char.body = NpcData(NpcNumber).Char.body
-        .Char.Head = NpcData(NpcNumber).Char.Head
+        .Char.head = NpcData(NpcNumber).Char.head
         .Char.heading = NpcData(NpcNumber).Char.heading
         
         .Attackable = NpcData(NpcNumber).Attackable
