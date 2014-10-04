@@ -2474,8 +2474,9 @@ End Sub
 Private Sub HandleCharacterCreate()
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
+'Last Modification: 17/09/14
 '
+'17/09/14: D'Artagnan - Hostile and merchant attributes.
 '***************************************************
     If incomingData.length < 24 Then
         Err.Raise incomingData.NotEnoughDataErrCode
@@ -2549,6 +2550,9 @@ On Error GoTo ErrHandler
         Else
             .priv = 0
         End If
+        
+        .bHostile = Buffer.ReadBoolean()
+        .bMerchant = Buffer.ReadBoolean()
     End With
     
     Call MakeChar(CharIndex, Body, Head, Heading, x, y, weapon, shield, helmet)

@@ -45,7 +45,7 @@ Private Sub AccountCleanGUISlot(ByVal nCharSlot As Byte)
 'Clean character picture and info.
 '******************************************
     With frmAccount
-        .picPJ(nCharSlot - 1).Cls
+        .picPj(nCharSlot - 1).Cls
         .lblInfoChar(nCharSlot - 1).Caption = vbNullString
     End With
 End Sub
@@ -212,7 +212,9 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
  
 '
 ' @ Dibuja un personaje.
- 
+    
+    Call CleanViewPort
+    
     With Acc_Data.Acc_Char(char_Slot)
          Dim s_Rect     As RECT
          Dim t_Grh      As Grh
@@ -222,12 +224,12 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
          With s_Rect
               .Left = 0
               .Top = 0
-              .Bottom = frmAccount.picPJ(char_Slot - 1).ScaleHeight
-              .Right = frmAccount.picPJ(char_Slot - 1).ScaleWidth
+              .Bottom = frmAccount.picPj(char_Slot - 1).ScaleHeight
+              .Right = frmAccount.picPj(char_Slot - 1).ScaleWidth
          End With
          
          'Limpia el pic.
-         frmAccount.picPJ(char_Slot - 1).Cls
+         frmAccount.picPj(char_Slot - 1).Cls
          
          frmAccount.lblInfoChar(char_Slot - 1).Caption = .Char_Name & vbNewLine & _
                                                          "Nivel : " & .Char_Nivel

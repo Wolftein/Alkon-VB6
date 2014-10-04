@@ -382,6 +382,14 @@ Begin VB.Form frmMain
       Visible         =   0   'False
       Width           =   8190
    End
+   Begin VB.Label Label3 
+      Caption         =   "Label3"
+      Height          =   615
+      Left            =   8400
+      TabIndex        =   42
+      Top             =   6120
+      Width           =   495
+   End
    Begin VB.Label lblPunishment 
       Caption         =   "Banear"
       Height          =   255
@@ -1236,7 +1244,7 @@ Public Sub Inicializar()
     Dim cs As Integer
     
     For cs = 0 To 3
-        EnableURLDetect RecTxt(cs).hWnd, Me.hWnd, cs
+        EnableURLDetect RecTxt(cs).hwnd, Me.hwnd, cs
     Next cs
     
     ' Sets music hook
@@ -1810,6 +1818,10 @@ End Sub
 
 Private Sub Label2_Click()
 frmDialogos.Show
+End Sub
+
+Private Sub Label3_Click()
+    Coord_DblClick
 End Sub
 
 Private Sub Label5_Click()

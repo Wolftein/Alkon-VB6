@@ -169,6 +169,10 @@ Public Type Char
     muerto As Boolean
     invisible As Boolean
     priv As Byte
+    
+    ' NPC attributes
+    bHostile As Boolean
+    bMerchant As Boolean
 End Type
 
 'Info de un objeto
@@ -209,6 +213,7 @@ Private BackBufferSurface As DirectDrawSurface7
 'Mini map
 Public SupBMiniMap As DirectDrawSurface7
 Public SupMiniMap As DirectDrawSurface7
+Public fMiniMapMod As Single  ' Size modifier
 
 Public IniPath As String
 Public MapPath As String
@@ -1586,9 +1591,11 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
                 If .CharIndex <> 0 Then
                     Call CharRender(.CharIndex, PixelOffsetXTemp, PixelOffsetYTemp)
                     
-                    If (LenB(charlist(.CharIndex).Nombre) = 0) Then
+                    If charlist(.CharIndex).bHostile Then
                         Call MiniMapDrawPoint(X, Y, 255, 0, 0)
-                    ElseIf (.CharIndex = UserCharIndex) Then
+                    ElseIf charlist(.CharIndex).bMerchant Then
+                        Call MiniMapDrawPoint(X, Y, 255, 255, 0)
+                    ElseIf .CharIndex = UserCharIndex Then
                         Call MiniMapDrawPoint(X, Y, 0, 0, 0)
                     End If
                 End If
@@ -1816,7 +1823,7 @@ On Error GoTo 0
     
     'Create Primary Clipper
     Set PrimaryClipper = DirectDraw.CreateClipper(0)
-    Call PrimaryClipper.SetHWnd(frmMain.hWnd)
+    Call PrimaryClipper.SetHWnd(frmMain.hwnd)
     Call PrimarySurface.SetClipper(PrimaryClipper)
     
     With BackBufferRect
@@ -1856,9 +1863,11 @@ On Error GoTo 0
         Else
             .ddsCaps.lCaps = DDSCAPS_OFFSCREENPLAIN Or DDSCAPS_SYSTEMMEMORY
         End If
-        .lHeight = 200
-        .lWidth = 200
+        .lHeight = 400
+        .lWidth = 400
     End With
+    
+    fMiniMapMod = 1
     
     Set SupMiniMap = DirectDraw.CreateSurface(SurfaceDesc)
     Set SupBMiniMap = DirectDraw.CreateSurface(SurfaceDesc)
@@ -2271,7 +2280,7 @@ Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal
     End With
 End Sub
 
-Private Sub CleanViewPort()
+Public Sub CleanViewPort()
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/03/04
@@ -2287,6 +2296,12 @@ Public Sub GenerarMiniMapa()
     Dim Grh As Integer
     Dim DR As RECT
     Dim SR As RECT
+    Dim fPixelSize As Single
+    
+    fPixelSize = 32 / (16 / fMiniMapMod)
+    
+    Dim rcEmpty As RECT
+    Call SupBMiniMap.BltColorFill(rcEmpty, vbBlack)
    
     For Y = 1 To 100
         For X = 1 To 100
@@ -2295,65 +2310,57 @@ Public Sub GenerarMiniMapa()
             If Grh > 0 Then
                 Grh = GrhData(Grh).Frames(1)
                 
-                 With GrhData(Grh)
+                With GrhData(Grh)
                     SR.Left = .sX
                     SR.Top = .sY
                     SR.Right = SR.Left + .pixelWidth
                     SR.Bottom = SR.Top + .pixelHeight
-                    
-                    DR.Left = (X - 1) * 2
-                    DR.Top = (Y - 1) * 2
-                    DR.Right = DR.Left + .pixelWidth / 16
-                    DR.Bottom = DR.Top + .pixelHeight / 16
+                   
+                    DR.Left = (X - 1) * fPixelSize
+                    DR.Top = (Y - 1) * fPixelSize
+                    DR.Right = DR.Left + fPixelSize
+                    DR.Bottom = DR.Top + fPixelSize
                     
                     Call SupBMiniMap.Blt(DR, SurfaceDB.Surface(.FileNum), SR, DDBLT_DONOTWAIT)
                 End With
             End If
-        Next X
-    Next Y
-    
-    For Y = 1 To 100
-        For X = 1 To 100
+            
             Grh = MapData(X, Y).Graphic(2).GrhIndex
-        
+            
             If Grh > 0 Then
                 Grh = GrhData(Grh).Frames(1)
-                
+            
                 With GrhData(Grh)
                     SR.Left = .sX
                     SR.Top = .sY
                     SR.Right = SR.Left + .pixelWidth
                     SR.Bottom = SR.Top + .pixelHeight
-                    
-                    DR.Left = (X - 1) * 2 - .pixelWidth / 32 + 1
-                    DR.Top = (Y - 1) * 2 - .pixelHeight / 32 + 2
-                    DR.Right = DR.Left + .pixelWidth / 16
-                    DR.Bottom = DR.Top + .pixelHeight / 16
-                    
+            
+                    DR.Left = (X - 1) * (2 * fMiniMapMod) - .pixelWidth / (32 / fMiniMapMod) + (1 * fMiniMapMod)
+                    DR.Top = (Y - 1) * (2 * fMiniMapMod) - .pixelHeight / (32 / fMiniMapMod) + (2 * fMiniMapMod)
+                    DR.Right = DR.Left + .pixelWidth / (16 / fMiniMapMod)
+                    DR.Bottom = DR.Top + .pixelHeight / (16 / fMiniMapMod)
+            
                     Call SupBMiniMap.Blt(DR, SurfaceDB.Surface(.FileNum), SR, DDBLT_DONOTWAIT Or DDBLT_KEYSRC)
                 End With
             End If
-        Next X
-    Next Y
-    
-    For Y = 1 To 100
-        For X = 1 To 100
+            
             Grh = MapData(X, Y).Graphic(3).GrhIndex
-        
+            
             If Grh > 0 Then
                 Grh = GrhData(Grh).Frames(1)
-                
+            
                 With GrhData(Grh)
                     SR.Left = .sX
                     SR.Top = .sY
                     SR.Right = SR.Left + .pixelWidth
                     SR.Bottom = SR.Top + .pixelHeight
-                    
-                    DR.Left = (X - 1) * 2 - .pixelWidth / 32 + 1
-                    DR.Top = (Y - 1) * 2 - .pixelHeight / 16 + 2
-                    DR.Right = DR.Left + .pixelWidth / 16
-                    DR.Bottom = DR.Top + .pixelHeight / 16
-                    
+            
+                    DR.Left = (X - 1) * (2 * fMiniMapMod) - .pixelWidth / (32 / fMiniMapMod) + (1 * fMiniMapMod)
+                    DR.Top = (Y - 1) * (2 * fMiniMapMod) - .pixelHeight / (16 / fMiniMapMod) + (2 * fMiniMapMod)
+                    DR.Right = DR.Left + .pixelWidth / (16 / fMiniMapMod)
+                    DR.Bottom = DR.Top + .pixelHeight / (16 / fMiniMapMod)
+            
                     Call SupBMiniMap.Blt(DR, SurfaceDB.Surface(.FileNum), SR, DDBLT_DONOTWAIT Or DDBLT_KEYSRC)
                 End With
             End If
@@ -2364,12 +2371,27 @@ End Sub
 Public Sub MiniMapDrawPoint(ByVal X As Byte, ByVal Y As Byte, ByVal r As Byte, ByVal g As Byte, ByVal b As Byte)
     Dim DR As RECT
        
-    DR.Left = X * 2 - 2
-    DR.Top = Y * 2 - 2
-    DR.Right = DR.Left + 2
-    DR.Bottom = DR.Top + 2
-    
+    DR.Left = X * (2 * fMiniMapMod) - (2 * fMiniMapMod)
+    DR.Top = Y * (2 * fMiniMapMod) - (2 * fMiniMapMod)
+    DR.Right = DR.Left + (2 * fMiniMapMod)
+    DR.Bottom = DR.Top + (2 * fMiniMapMod)
+
     Call SupMiniMap.BltColorFill(DR, CLng(b) Or (CLng(g) * &HFF) Or (CLng(r) * &HFF00&))
+End Sub
+
+Public Sub MiniMapUpdateSizeModifier()
+'***************************************************
+'Author: D'Artagnan
+'Date: 17/09/2014
+'Last Modification: 17/09/2014
+'Update the minimap size modifier.
+'***************************************************
+    ' Redraw with the new size.
+    If miniMapOpened Then
+        fMiniMapMod = frmMiniMap.ScaleWidth / 200
+        
+        Call GenerarMiniMapa
+    End If
 End Sub
 
 Public Sub RenderMiniMap()
@@ -2378,13 +2400,13 @@ Dim SR As RECT
 
 SR.Left = 0
 SR.Top = 0
-SR.Bottom = 200
-SR.Right = 200
+SR.Bottom = 200 * fMiniMapMod
+SR.Right = 200 * fMiniMapMod
 
 DR.Left = 0
 DR.Top = 0
-DR.Bottom = 200
-DR.Right = 200
+DR.Bottom = 200 * fMiniMapMod
+DR.Right = 200 * fMiniMapMod
 
 Call SupMiniMap.BltToDC(frmMiniMap.hdc, SR, DR)
 frmMiniMap.Refresh
@@ -2395,8 +2417,8 @@ Dim DR As RECT
 
 DR.Left = 0
 DR.Top = 0
-DR.Bottom = 200
-DR.Right = 200
+DR.Bottom = 200 * fMiniMapMod
+DR.Right = 200 * fMiniMapMod
     
 Call SupMiniMap.BltFast(0, 0, SupBMiniMap, DR, DDBLTFAST_WAIT)
 End Sub
