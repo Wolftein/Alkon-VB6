@@ -2697,35 +2697,6 @@ Public Sub GetPunishmentTypeCount()
     Call GetPunishmentListByType(PUNISHMENT_SUBTYPE_BAN, listBanTypes)
     Call GetPunishmentListByType(PUNISHMENT_SUBTYPE_JAIL, listJailTypes)
     
-
-    
-    'While Not rsQuery.EOF
-    '    Select Case rsQuery.Fields("ID_GUILD")
-    '        Case PUNISHMENT_SUBTYPE_BAN
-    '            With PunishmenBanList(i)
-    '                .ID = rsQuery.Fields("ID_GUILD")
-    '                .Name = rsQuery.Fields("ID_GUILD")
-    '                .BaseType = PUNISHMENT_SUBTYPE_BAN
-    '            End With
-    '            i = i + 1
-    '        Case PUNISHMENT_SUBTYPE_JAIL
-    '            With PunishmenBanList(j)
-    '                .ID = rsQuery.Fields("ID_GUILD")
-    '                .Name = rsQuery.Fields("ID_GUILD")
-    '                .BaseType = PUNISHMENT_SUBTYPE_BAN
-    '            End With
-    '            j = j + 1
-    '    End Select
-
-        'rsQuery.MoveNext
-    'Wend
-    
-    
-
-    
-    
-    
-    
 End Sub
 
 Public Sub GetPunishmentListByType(ByVal punishmentType As Integer, ByRef PunishmentList() As tPunishmentType)

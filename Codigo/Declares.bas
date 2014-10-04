@@ -2273,7 +2273,6 @@ Public Const TRADING_BANK As Integer = MAXNPCS + 1
 
 
 ' PUNISHMENT SUBTYTPES
-
 Public listBanTypes() As tPunishmentType
 Public listJailTypes() As tPunishmentType
 

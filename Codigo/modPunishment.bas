@@ -7,12 +7,7 @@ Public Function LoadPunishmentList()
     Dim BanCount As Integer
     
     Call GetPunishmentTypeCount
-    
-    Call MsgBox(UBound(listBanTypes))
-    'ReDim listBanTypes(BanCount)
-    'ReDim listJailTypes(JailCount)
-    
-    
+  
     
 End Function
 
