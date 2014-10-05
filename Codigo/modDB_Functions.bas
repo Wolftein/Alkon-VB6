@@ -2665,23 +2665,26 @@ Public Sub GetBanDetails(ByVal nUserID As Long, ByRef sAdminName As String, ByRe
 '***************************************************
 'Author: D'Artagnan
 'Last Modification: 01/09/2014
+'26/03/2009: Nightw -  Changed the way we retrieve the punishment information
 'Retrieve punisher name and description.
 '***************************************************
     Dim rsQuery As Recordset
     
-    ' Get the last punishment.
-    Set rsQuery = ExecuteSql("SELECT PUNISHER_NAME, DESCRIP FROM USER_PUNISHMENT WHERE " & _
-                             "ID_PUNISHMENT=(SELECT MAX(ID_PUNISHMENT) FROM USER_PUNISHMENT) AND " & _
-                             "LEFT(DESCRIP, 8)='BAN POR '")
+    ' Get the info of the punishment associated
+    Set rsQuery = ExecuteSql("SELECT UI.NAME, PT.DESCRIPTION " & _
+                                "FROM USER_PUNISHMENT UP " & _
+                                "INNER JOIN USER_INFO UI " & _
+                                    "ON UI.ID_USER = UP.ID_PUNISHER " & _
+                                "INNER JOIN PUNISHMENT_TYPE PT " & _
+                                    "ON PT.ID = ID_PUNISHMENT_TYPE " & _
+                                "WHERE UP.ID_USER = " & nUserID)
     
-    sAdminName = CStr(rsQuery.Fields("PUNISHER_NAME"))
-    sDesc = CStr(rsQuery.Fields("DESCRIP"))
+    sAdminName = CStr(rsQuery.Fields("NAME"))
+    sDesc = CStr(rsQuery.Fields("DESCRIPTION"))
     
+    ' TODO: Agregar la fecha en la que se le va el ban al usuario.
     If sDesc = vbNullString Then
         sDesc = "desconocido."
-    Else
-        sDesc = Right(sDesc, Len(sDesc) - 8)  ' Remove unnecessary data.
-        sDesc = IIf(Right(sDesc, 1) = ".", sDesc, sDesc & ".")  ' Add period.
     End If
 End Sub
 
