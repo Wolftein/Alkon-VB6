@@ -1161,7 +1161,7 @@ Public Sub AddPunishmentDB(ByVal userID As Long, ByVal punisherID As Long, ByVal
 'Author: Nightw
 'Creation Date: 18/09/2014
 'Last Modification: Added some missing values because schema was changed
-'Saves user punishment into DB
+'Saves user punishment into DB and returns the ID of the
 '***************************************************
                 
     Dim Sql As String
@@ -1180,6 +1180,27 @@ Public Sub AddPunishmentDB(ByVal userID As Long, ByVal punisherID As Long, ByVal
     
     Call ExecuteSql(Sql)
 End Sub
+
+Public Function GetLastPunishmentApplied(ByVal userID As Long)
+    
+    Dim Sql As String
+    Dim rsQuery As ADODB.Recordset
+        
+    Sql = _
+        "SELECT ID_PUNISHMENT " & _
+        "FROM USER_PUNISHMENT " & _
+        "Where ID_USER = " & CStr(userID) & _
+        " ORDER BY ID_PUNISHMENT DESC " & _
+        "LIMIT 0, 1 "
+        
+        
+    Set rsQuery = ExecuteSql(Sql)
+    
+    If Not rsQuery.EOF Then
+        GetLastPunishmentApplied = CInt(rsQuery.Fields("ID_PUNISHMENT").value)
+    End If
+
+End Function
 
 
 Public Sub ExpellFromCouncilDB(ByVal userID As Long)
@@ -2668,7 +2689,7 @@ Public Sub GetPunishmentTypeCount()
 '***************************************************
 'Author: Nightw
 'Last Modification: 01/09/2014
-'Retrieve punisher name and description.
+'Retrieve punishment types
 '***************************************************
     Dim JailCount As Integer
     Dim BanCount As Integer
@@ -2699,6 +2720,11 @@ Public Sub GetPunishmentTypeCount()
     
 End Sub
 
+'***************************************************
+'Author: Nightw
+'Last Modification: 01/09/2014
+'Get a a list of punishments by type
+'***************************************************
 Public Sub GetPunishmentListByType(ByVal punishmentType As Integer, ByRef PunishmentList() As tPunishmentType)
     Dim i As Integer, j As Integer
     i = 0

@@ -567,8 +567,11 @@ Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As Stri
                         
                         Dim EndDate As Date
                         EndDate = GetPunishmentEndDate(userID, punishmentType)
-                        
                         Call AddPunishmentDB(userID, .ID, punishmentType, EndDate, Reason, AdminNotes)
+                        
+                        ' Set the ID of the punishment that correspond to the ban applied to the user.
+                        Call UpdateCharInfo("ID_BAN_PUNISHMENT", UserName, GetLastPunishmentApplied(userID))
+                        
 #Else
                         'ponemos el flag de ban a 1
                         Call WriteVar(CharPath & UserName & ".chr", "FLAGS", "Ban", "1")
