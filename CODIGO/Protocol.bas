@@ -1380,7 +1380,7 @@ Private Sub HandleCommerceInit()
         If Inventario.ObjIndex(i) <> 0 Then
             With Inventario
                 Call InvComUsu.SetItem(i, .ObjIndex(i), _
-                    .amount(i), .Equipped(i), .GrhIndex(i), _
+                    .Amount(i), .Equipped(i), .GrhIndex(i), _
                     .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
                     .Valor(i), .ItemName(i), 0)
             End With
@@ -1392,7 +1392,7 @@ Private Sub HandleCommerceInit()
         If NPCInventory(i).ObjIndex <> 0 Then
             With NPCInventory(i)
                 Call InvComNpc.SetItem(i, .ObjIndex, _
-                    .amount, 0, .GrhIndex, _
+                    .Amount, 0, .GrhIndex, _
                     .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                     .Valor, .Name, 0)
             End With
@@ -1431,7 +1431,7 @@ Private Sub HandleBankInit()
     For i = 1 To Inventario.MaxObjs
         With Inventario
             Call InvBanco(1).SetItem(i, .ObjIndex(i), _
-                .amount(i), .Equipped(i), .GrhIndex(i), _
+                .Amount(i), .Equipped(i), .GrhIndex(i), _
                 .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
                 .Valor(i), .ItemName(i), 0)
         End With
@@ -1440,7 +1440,7 @@ Private Sub HandleBankInit()
     For i = 1 To MAX_BANCOINVENTORY_SLOTS
         With UserBancoInventory(i)
             Call InvBanco(0).SetItem(i, .ObjIndex, _
-                .amount, .Equipped, .GrhIndex, _
+                .Amount, .Equipped, .GrhIndex, _
                 .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                 .Valor, .Name, 0)
         End With
@@ -1490,7 +1490,7 @@ Private Sub HandleUserCommerceInit()
         If Inventario.ObjIndex(i) <> 0 Then
             With Inventario
                 Call InvComUsu.SetItem(i, .ObjIndex(i), _
-                    .amount(i), .Equipped(i), .GrhIndex(i), _
+                    .Amount(i), .Equipped(i), .GrhIndex(i), _
                     .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
                     .Valor(i), .ItemName(i), 0)
             End With
@@ -3196,7 +3196,7 @@ Private Sub HandleChangeInventorySlot()
     Dim oldObjIndex As Integer
     Dim Name As String
     Dim OldName As String
-    Dim amount As Integer
+    Dim Amount As Integer
     Dim Equipped As Boolean
     Dim GrhIndex As Integer
     Dim OBJType As Byte
@@ -3213,7 +3213,7 @@ Private Sub HandleChangeInventorySlot()
     
     Slot = incomingData.ReadByte()
     ObjIndex = incomingData.ReadInteger()
-    amount = incomingData.ReadInteger()
+    Amount = incomingData.ReadInteger()
     Equipped = incomingData.ReadBoolean()
     
     ' Limpio todo
@@ -3293,7 +3293,7 @@ Private Sub HandleChangeInventorySlot()
         OldName = Inventario.ItemName(Slot)
         oldObjIndex = Inventario.ObjIndex(Slot)
         
-        Call Inventario.SetItem(Slot, ObjIndex, amount, Equipped, GrhIndex, OBJType, _
+        Call Inventario.SetItem(Slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
             MaxHit, MinHit, MaxDef, MinDef, value, Name, 0)
     
         If Not (InvBanco(1) Is Nothing) Then
@@ -3303,7 +3303,7 @@ Private Sub HandleChangeInventorySlot()
         End If
         
         If Not (tempInventory Is Nothing) Then
-            Call tempInventory.SetItem(Slot, ObjIndex, amount, Equipped, GrhIndex, OBJType, _
+            Call tempInventory.SetItem(Slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
                 MaxHit, MinHit, MaxDef, MinDef, value, Name, 0)
         End If
         
@@ -3356,19 +3356,19 @@ Private Sub HandleCancelOfferItem()
 '
 '***************************************************
     Dim Slot As Byte
-    Dim amount As Long
+    Dim Amount As Long
     
     Call incomingData.ReadByte
     
     Slot = incomingData.ReadByte
     
     With InvOfferComUsu(0)
-        amount = .amount(Slot)
+        Amount = .Amount(Slot)
         
         ' No tiene sentido que se quiten 0 unidades
-        If amount <> 0 Then
+        If Amount <> 0 Then
             ' Actualizo el inventario general
-            Call frmComerciarUsu.UpdateInvCom(.ObjIndex(Slot), amount)
+            Call frmComerciarUsu.UpdateInvCom(.ObjIndex(Slot), Amount)
             
             ' Borro el item
             Call .SetItem(Slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0)
@@ -3407,8 +3407,8 @@ Private Sub HandleChangeBankSlot()
     Dim ObjIndex As Integer
     ObjIndex = incomingData.ReadInteger()
     
-    Dim amount As Integer
-    amount = incomingData.ReadInteger()
+    Dim Amount As Integer
+    Amount = incomingData.ReadInteger()
     
     If Slot = 0 Then
         ReDim UserBancoInventory(1 To MAX_BANCOINVENTORY_SLOTS) As Inventory
@@ -3419,7 +3419,7 @@ Private Sub HandleChangeBankSlot()
         With UserBancoInventory(Slot)
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
-            .amount = amount
+            .Amount = Amount
             .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
             .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
             .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
@@ -3429,7 +3429,7 @@ Private Sub HandleChangeBankSlot()
             .Valor = CSng(Val(clsObjs.GetValue(sMain, "Valor")))
             
             If Comerciando Then
-                Call InvBanco(0).SetItem(Slot, .ObjIndex, .amount, _
+                Call InvBanco(0).SetItem(Slot, .ObjIndex, .Amount, _
                     .Equipped, .GrhIndex, .OBJType, .MaxHit, _
                     .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0)
             End If
@@ -3472,7 +3472,7 @@ On Error GoTo ErrHandler
         
         .ObjIndex = Buffer.ReadInteger()
         .Name = Buffer.ReadASCIIString()
-        .amount = Buffer.ReadInteger()
+        .Amount = Buffer.ReadInteger()
         .GrhIndex = Buffer.ReadInteger()
         .OBJType = Buffer.ReadByte()
     
@@ -3486,7 +3486,7 @@ On Error GoTo ErrHandler
     
         ' Update inventory
         If MirandoPanelQuest Then
-            Call InvQuest.SetItem(Slot, .ObjIndex, .amount, 0, .GrhIndex, .OBJType, 0, 0, 0, 0, 0, .Name, 0)
+            Call InvQuest.SetItem(Slot, .ObjIndex, .Amount, 0, .GrhIndex, .OBJType, 0, 0, 0, 0, 0, .Name, 0)
         End If
     
     End With
@@ -4028,8 +4028,8 @@ Private Sub HandleChangeNPCInventorySlot()
     Dim Slot As Byte
     Slot = incomingData.ReadByte()
     
-    Dim amount As Integer
-    amount = incomingData.ReadInteger()
+    Dim Amount As Integer
+    Amount = incomingData.ReadInteger()
     
     Dim Price As Single
     Price = incomingData.ReadSingle()
@@ -4047,7 +4047,7 @@ Private Sub HandleChangeNPCInventorySlot()
         With NPCInventory(Slot)
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
-            .amount = amount
+            .Amount = Amount
             .Valor = Price
             .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
             .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
@@ -4060,12 +4060,12 @@ Private Sub HandleChangeNPCInventorySlot()
                 ' Compraron la totalidad de un item, o vendieron un item que el npc no tenia
                 If .ObjIndex <> InvComNpc.ObjIndex(Slot) Then
                     Call InvComNpc.SetItem(Slot, .ObjIndex, _
-                        .amount, 0, .GrhIndex, _
+                        .Amount, 0, .GrhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                         .Valor, .Name, 0)
                 ' Compraron o vendieron cierta cantidad (no su totalidad)
-                ElseIf .amount <> InvComNpc.amount(Slot) Then
-                    Call InvComNpc.ChangeSlotItemAmount(Slot, .amount)
+                ElseIf .Amount <> InvComNpc.Amount(Slot) Then
+                    Call InvComNpc.ChangeSlotItemAmount(Slot, .Amount)
                 End If
             End If
         End With
@@ -5024,13 +5024,13 @@ Private Sub HandleTradeOK()
             If Inventario.ObjIndex(i) <> InvComUsu.ObjIndex(i) Then
                 With Inventario
                     Call InvComUsu.SetItem(i, .ObjIndex(i), _
-                        .amount(i), .Equipped(i), .GrhIndex(i), _
+                        .Amount(i), .Equipped(i), .GrhIndex(i), _
                         .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
                         .Valor(i), .ItemName(i), 0)
                 End With
             ' Vendio o compro cierta cantidad de un item que ya tenia
-            ElseIf Inventario.amount(i) <> InvComUsu.amount(i) Then
-                Call InvComUsu.ChangeSlotItemAmount(i, Inventario.amount(i))
+            ElseIf Inventario.Amount(i) <> InvComUsu.Amount(i) Then
+                Call InvComUsu.ChangeSlotItemAmount(i, Inventario.Amount(i))
             End If
         Next i
         
@@ -5040,13 +5040,13 @@ Private Sub HandleTradeOK()
             If NPCInventory(i).ObjIndex <> InvComNpc.ObjIndex(i) Then
                 With NPCInventory(i)
                     Call InvComNpc.SetItem(i, .ObjIndex, _
-                        .amount, 0, .GrhIndex, _
+                        .Amount, 0, .GrhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                         .Valor, .Name, 0)
                 End With
             ' Compraron o vendieron cierta cantidad (no su totalidad)
-            ElseIf NPCInventory(i).amount <> InvComNpc.amount(i) Then
-                Call InvComNpc.ChangeSlotItemAmount(i, NPCInventory(i).amount)
+            ElseIf NPCInventory(i).Amount <> InvComNpc.Amount(i) Then
+                Call InvComNpc.ChangeSlotItemAmount(i, NPCInventory(i).Amount)
             End If
         Next i
     
@@ -5070,7 +5070,7 @@ Private Sub HandleBankOK()
     If frmBancoObj.Visible Then
         For i = 1 To Inventario.MaxObjs
             With Inventario
-                Call InvBanco(1).SetItem(i, .ObjIndex(i), .amount(i), _
+                Call InvBanco(1).SetItem(i, .ObjIndex(i), .Amount(i), _
                     .Equipped(i), .GrhIndex(i), .OBJType(i), .MaxHit(i), _
                     .MinHit(i), .MaxDef(i), .MinDef(i), .Valor(i), .ItemName(i), 0)
             End With
@@ -5113,8 +5113,8 @@ Private Sub HandleChangeUserTradeSlot()
     Dim ObjIndex As Integer
     ObjIndex = incomingData.ReadInteger
     
-    Dim amount As Long
-    amount = incomingData.ReadLong
+    Dim Amount As Long
+    Amount = incomingData.ReadLong
     
     Dim tempInventory As clsGraphicalInventory
     If OfferSlot = GOLD_OFFER_SLOT Then
@@ -5128,7 +5128,7 @@ Private Sub HandleChangeUserTradeSlot()
     sMain = "OBJ" & CStr(ObjIndex)
     
     With clsObjs
-        Call tempInventory.SetItem(OfferSlot, ObjIndex, amount, 0, _
+        Call tempInventory.SetItem(OfferSlot, ObjIndex, Amount, 0, _
             CInt(Val(.GetValue(sMain, "GrhIndex"))), _
             CInt(Val(.GetValue(sMain, "OBJType"))), _
             CInt(Val(.GetValue(sMain, "MaxHit"))), _
@@ -5679,7 +5679,7 @@ Private Sub HandleShowNpcQuestList()
                         sTemp = clsQuests.GetValue(sMainQuest, "RewardOBJ" & lCounter)
                         
                         .RewardOBJ(lCounter).ObjIndex = CInt(Val(ReadField(1, sTemp, 45)))
-                        .RewardOBJ(lCounter).amount = CInt(Val(ReadField(2, sTemp, 45)))
+                        .RewardOBJ(lCounter).Amount = CInt(Val(ReadField(2, sTemp, 45)))
                     Next lCounter
                 End If
                 
@@ -5691,7 +5691,7 @@ Private Sub HandleShowNpcQuestList()
                         sTemp = clsQuests.GetValue(sMainQuest, "RewardSkill" & lCounter)
                         
                         .RewardSkill(lCounter).Skill = CByte(Val(ReadField(1, sTemp, 45)))
-                        .RewardSkill(lCounter).amount = CByte(Val(ReadField(2, sTemp, 45)))
+                        .RewardSkill(lCounter).Amount = CByte(Val(ReadField(2, sTemp, 45)))
                     Next lCounter
                 End If
                 
@@ -5731,7 +5731,7 @@ Public Sub HandleChangeQuestSlotInfo()
         .Index = QuestIndex
         .Name = clsQuests.GetValue(sMain, "Nombre")
         .Desc = clsQuests.GetValue(sMain, "Desc")
-        .Time.amount = CLng(Val(clsQuests.GetValue(sMain, "Time")))
+        .Time.Amount = CLng(Val(clsQuests.GetValue(sMain, "Time")))
         
         .NumStages = StageSlot ' Up to last available
         Erase .Stages
@@ -5764,7 +5764,7 @@ Public Sub HandleChangeQuestSlotInfo()
                                 
                                 .Index = CInt(Val(ReadField(1, sTemp, 45)))
                                 .Name = clsNpcs.GetValue("NPC" & .Index, "Name")
-                                .Stat.amount = CInt(Val(ReadField(2, sTemp, 45)))
+                                .Stat.Amount = CInt(Val(ReadField(2, sTemp, 45)))
                             End With
                         Next lTemp
                     End If
@@ -5779,19 +5779,19 @@ Public Sub HandleChangeQuestSlotInfo()
                                 
                                 .Index = CInt(Val(ReadField(1, sTemp, 45)))
                                 .Name = clsObjs.GetValue("OBJ" & .Index, "Name")
-                                .Stat.amount = CInt(Val(ReadField(2, sTemp, 45)))
+                                .Stat.Amount = CInt(Val(ReadField(2, sTemp, 45)))
                             End With
                         Next lTemp
                     End If
                     
                     ' Frags
-                    .RequiredCitizens.amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredCitizens")))
-                    .RequiredPk.amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredPk")))
-                    .RequiredArmys.amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredArmys")))
-                    .RequiredChaos.amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredChaos")))
+                    .RequiredCitizens.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredCitizens")))
+                    .RequiredPk.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredPk")))
+                    .RequiredArmys.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredArmys")))
+                    .RequiredChaos.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredChaos")))
                     
                     ' Time
-                    .Time.amount = CLng(Val(clsQuests.GetValue(sStageMain, "Time")))
+                    .Time.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "Time")))
                     
                     ' Reward Npc
                     .NpcDestIndex = CInt(Val(clsQuests.GetValue(sStageMain, "NpcDest")))
@@ -5933,7 +5933,7 @@ Public Sub HandleOpenQuestPanel()
     For Slot = 1 To MAX_QUESTINVENTORY_SLOTS
         With UserQuestInventory(Slot)
             If .ObjIndex <> 0 Then
-                Call InvQuest.SetItem(Slot, .ObjIndex, .amount, 0, .GrhIndex, .OBJType, 0, 0, 0, 0, 0, .Name, 0)
+                Call InvQuest.SetItem(Slot, .ObjIndex, .Amount, 0, .GrhIndex, .OBJType, 0, 0, 0, 0, 0, .Name, 0)
             End If
         End With
     Next Slot
@@ -6350,7 +6350,7 @@ End Sub
 ' @param    amount Number of items to drop.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteDrop(ByVal Slot As Byte, ByVal amount As Integer)
+Public Sub WriteDrop(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6360,7 +6360,7 @@ Public Sub WriteDrop(ByVal Slot As Byte, ByVal amount As Integer)
         Call .WriteByte(ClientPacketID.Drop)
         
         Call .WriteByte(Slot)
-        Call .WriteInteger(amount)
+        Call .WriteInteger(Amount)
     End With
 End Sub
 
@@ -6718,7 +6718,7 @@ End Sub
 ' @param    amount Number of items to buy.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCommerceBuy(ByVal Slot As Byte, ByVal amount As Integer)
+Public Sub WriteCommerceBuy(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6728,7 +6728,7 @@ Public Sub WriteCommerceBuy(ByVal Slot As Byte, ByVal amount As Integer)
         Call .WriteByte(ClientPacketID.CommerceBuy)
         
         Call .WriteByte(Slot)
-        Call .WriteInteger(amount)
+        Call .WriteInteger(Amount)
     End With
 End Sub
 
@@ -6739,7 +6739,7 @@ End Sub
 ' @param    amount Number of items to extract.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteBankExtractItem(ByVal Slot As Byte, ByVal amount As Integer)
+Public Sub WriteBankExtractItem(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6749,7 +6749,7 @@ Public Sub WriteBankExtractItem(ByVal Slot As Byte, ByVal amount As Integer)
         Call .WriteByte(ClientPacketID.BankExtractItem)
         
         Call .WriteByte(Slot)
-        Call .WriteInteger(amount)
+        Call .WriteInteger(Amount)
     End With
 End Sub
 
@@ -6760,7 +6760,7 @@ End Sub
 ' @param    amount Number of items to sell.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCommerceSell(ByVal Slot As Byte, ByVal amount As Integer)
+Public Sub WriteCommerceSell(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6770,7 +6770,7 @@ Public Sub WriteCommerceSell(ByVal Slot As Byte, ByVal amount As Integer)
         Call .WriteByte(ClientPacketID.CommerceSell)
         
         Call .WriteByte(Slot)
-        Call .WriteInteger(amount)
+        Call .WriteInteger(Amount)
     End With
 End Sub
 
@@ -6781,7 +6781,7 @@ End Sub
 ' @param    amount Number of items to deposit.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteBankDeposit(ByVal Slot As Byte, ByVal amount As Integer)
+Public Sub WriteBankDeposit(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6791,7 +6791,7 @@ Public Sub WriteBankDeposit(ByVal Slot As Byte, ByVal amount As Integer)
         Call .WriteByte(ClientPacketID.BankDeposit)
         
         Call .WriteByte(Slot)
-        Call .WriteInteger(amount)
+        Call .WriteInteger(Amount)
     End With
 End Sub
 
@@ -6898,7 +6898,7 @@ End Sub
 ' @param    amount Number of items to offer.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteUserCommerceOffer(ByVal Slot As Byte, ByVal amount As Long, ByVal OfferSlot As Byte)
+Public Sub WriteUserCommerceOffer(ByVal Slot As Byte, ByVal Amount As Long, ByVal OfferSlot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6908,7 +6908,7 @@ Public Sub WriteUserCommerceOffer(ByVal Slot As Byte, ByVal amount As Long, ByVa
         Call .WriteByte(ClientPacketID.UserCommerceOffer)
         
         Call .WriteByte(Slot)
-        Call .WriteLong(amount)
+        Call .WriteLong(Amount)
         Call .WriteByte(OfferSlot)
     End With
 End Sub
@@ -7936,7 +7936,7 @@ End Sub
 ' @param    amount The amount to gamble.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteGamble(ByVal amount As Integer)
+Public Sub WriteGamble(ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7945,7 +7945,7 @@ Public Sub WriteGamble(ByVal amount As Integer)
     With outgoingData
         Call .WriteByte(ClientPacketID.Gamble)
         
-        Call .WriteInteger(amount)
+        Call .WriteInteger(Amount)
     End With
 End Sub
 
@@ -7988,7 +7988,7 @@ End Sub
 ' @param    amount The amount of money to extract from the bank.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteBankExtractGold(ByVal amount As Long)
+Public Sub WriteBankExtractGold(ByVal Amount As Long)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7997,7 +7997,7 @@ Public Sub WriteBankExtractGold(ByVal amount As Long)
     With outgoingData
         Call .WriteByte(ClientPacketID.BankExtractGold)
         
-        Call .WriteLong(amount)
+        Call .WriteLong(Amount)
     End With
 End Sub
 
@@ -8007,7 +8007,7 @@ End Sub
 ' @param    amount The amount of money to deposit in the bank.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteBankDepositGold(ByVal amount As Long)
+Public Sub WriteBankDepositGold(ByVal Amount As Long)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -8016,7 +8016,7 @@ Public Sub WriteBankDepositGold(ByVal amount As Long)
     With outgoingData
         Call .WriteByte(ClientPacketID.BankDepositGold)
         
-        Call .WriteLong(amount)
+        Call .WriteLong(Amount)
     End With
 End Sub
 
@@ -12106,7 +12106,7 @@ Private Sub HandleAccountShow()
     End If
     
     Call frmMain.Disconnect
-    frmAccount.Show vbModal
+    Call frmAccount.Show(vbModal)
 End Sub
  
 Private Sub HandleAccountQuestion()

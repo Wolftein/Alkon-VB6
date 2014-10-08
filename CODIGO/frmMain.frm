@@ -1,7 +1,7 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.ocx"
-Object = "{33101C00-75C3-11CF-A8A0-444553540000}#1.0#0"; "CSWSK32.ocx"
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "richtx32.ocx"
+Object = "{33101C00-75C3-11CF-A8A0-444553540000}#1.0#0"; "CSWSK32.OCX"
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
 Begin VB.Form frmMain 
    BorderStyle     =   0  'None
    ClientHeight    =   8700
@@ -383,19 +383,19 @@ Begin VB.Form frmMain
       Width           =   8190
    End
    Begin VB.Label Label3 
-      Caption         =   "Label3"
-      Height          =   615
+      Caption         =   "Minimap"
+      Height          =   375
       Left            =   8400
       TabIndex        =   42
-      Top             =   6120
-      Width           =   495
+      Top             =   1200
+      Width           =   735
    End
    Begin VB.Label lblPunishment 
       Caption         =   "Banear"
       Height          =   255
       Index           =   1
       Left            =   10560
-      TabIndex        =   42
+      TabIndex        =   43
       Top             =   720
       Width           =   1335
    End
@@ -1244,7 +1244,7 @@ Public Sub Inicializar()
     Dim cs As Integer
     
     For cs = 0 To 3
-        EnableURLDetect RecTxt(cs).hwnd, Me.hwnd, cs
+        EnableURLDetect RecTxt(cs).hWnd, Me.hWnd, cs
     Next cs
     
     ' Sets music hook
@@ -1977,8 +1977,8 @@ ElseIf (Not Comerciando) And (Not MirandoAsignarSkills) And _
     (Not frmMSG.Visible) And (Not MirandoForo) And _
     (Not MirandoEstadisticas) And (Not frmCantidad.Visible) And (Not MirandoParty) Then
              
-    If picInv.Visible Then
-        picInv.SetFocus
+    If PicInv.Visible Then
+        PicInv.SetFocus
     ElseIf hlst.Visible Then
         hlst.SetFocus
     End If
@@ -1988,8 +1988,8 @@ End If
 End Sub
 
 Private Sub RecTxt_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer)
-If picInv.Visible Then
-    picInv.SetFocus
+If PicInv.Visible Then
+    PicInv.SetFocus
 Else
     hlst.SetFocus
 End If
@@ -2054,8 +2054,8 @@ Private Sub SendTxt_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         SendTxt.Visible = False
         
-        If picInv.Visible Then
-            picInv.SetFocus
+        If PicInv.Visible Then
+            PicInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2419,13 +2419,13 @@ Private Sub Label4_Click()
     InvEqu.Picture = LoadPicture(App.path & "\Graficos\Centroinventario.jpg")
 
     ' Activo controles de inventario
-    picInv.Visible = True
+    PicInv.Visible = True
     imgInvScrollUp.Visible = True
     imgInvScrollDown.Visible = True
 
     ' Desactivo controles de hechizo
     hlst.Visible = False
-    cmdInfo.Visible = False
+    cmdINFO.Visible = False
     CmdLanzar.Visible = False
     
     cmdMoverHechi(0).Visible = False
@@ -2445,14 +2445,14 @@ Private Sub Label7_Click()
     
     ' Activo controles de hechizos
     hlst.Visible = True
-    cmdInfo.Visible = True
+    cmdINFO.Visible = True
     CmdLanzar.Visible = True
     
     cmdMoverHechi(0).Visible = True
     cmdMoverHechi(1).Visible = True
     
     ' Desactivo controles de inventario
-    picInv.Visible = False
+    PicInv.Visible = False
     imgInvScrollUp.Visible = False
     imgInvScrollDown.Visible = False
 
@@ -2523,8 +2523,8 @@ Private Sub SendCMSTXT_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         Me.SendCMSTXT.Visible = False
         
-        If picInv.Visible Then
-            picInv.SetFocus
+        If PicInv.Visible Then
+            PicInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2570,6 +2570,8 @@ End Sub
 #If UsarWrench = 1 Then
 
 Private Sub Socket1_Connect()
+    
+    Debug.Print "Connected."
     
     'Clean input and output buffers
     Call incomingData.ReadASCIIStringFixed(incomingData.length)
@@ -2630,6 +2632,7 @@ End Sub
 Private Sub Socket1_Disconnect()
     ResetAllInfo
     Socket1.Cleanup
+    Debug.Print "Disconnected."
 End Sub
 
 Private Sub Socket1_LastError(ErrorCode As Integer, ErrorString As String, Response As Integer)
@@ -2980,7 +2983,6 @@ End Sub
 Public Sub Disconnect()
     If frmMain.Socket1.Connected Then
         frmMain.Socket1.Disconnect
-        frmMain.Socket1.Cleanup
-        DoEvents
+        Call Socket1_Disconnect
     End If
 End Sub

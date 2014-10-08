@@ -1286,7 +1286,7 @@ Private Sub Form_Load()
     
     Call LoadHelp
     
-    Call DrawImageInPicture(picPj, Me.Picture, 0, 0, , , picPj.Left, picPj.Top)
+    Call DrawImageInPicture(picPJ, Me.Picture, 0, 0, , , picPJ.Left, picPJ.Top)
     Dir = SOUTH
     
     Call TirarDados
@@ -1536,7 +1536,7 @@ Private Sub DirPJ_Click(Index As Integer)
     Call UpdateHeadSelection
 End Sub
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     ClearLabel
 End Sub
 
@@ -1641,107 +1641,107 @@ Private Sub imgDados_Click()
             Call TirarDados
 End Sub
 
-Private Sub imgEspecialidad_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgEspecialidad_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieEspecialidad)
 End Sub
 
-Private Sub imgNombre_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgNombre_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieNombre)
 End Sub
 
-Private Sub imgPasswd_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgPasswd_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.iePasswd)
 End Sub
 
-Private Sub imgConfirmPasswd_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgConfirmPasswd_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieConfirmPasswd)
 End Sub
 
-Private Sub imgAtributos_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgAtributos_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieAtributos)
 End Sub
 
-Private Sub imgD_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgD_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieD)
 End Sub
 
-Private Sub imgM_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgM_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieM)
 End Sub
 
-Private Sub imgF_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgF_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieF)
 End Sub
 
-Private Sub imgFuerza_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgFuerza_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieFuerza)
 End Sub
 
-Private Sub imgAgilidad_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgAgilidad_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieAgilidad)
 End Sub
 
-Private Sub imgInteligencia_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgInteligencia_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieInteligencia)
 End Sub
 
-Private Sub imgCarisma_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgCarisma_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieCarisma)
 End Sub
 
-Private Sub imgConstitucion_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgConstitucion_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieConstitucion)
 End Sub
 
-Private Sub imgArcos_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgArcos_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieArcos)
 End Sub
 
-Private Sub imgArmas_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgArmas_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieArmas)
 End Sub
 
-Private Sub imgEscudos_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgEscudos_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieEscudos)
 End Sub
 
-Private Sub imgEvasion_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgEvasion_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieEvasion)
 End Sub
 
-Private Sub imgMagia_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgMagia_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieMagia)
 End Sub
 
-Private Sub imgMail_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgMail_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieMail)
 End Sub
 
-Private Sub imgVida_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgVida_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieVida)
 End Sub
 
-Private Sub imgTirarDados_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgTirarDados_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieTirarDados)
 End Sub
 
-Private Sub imgPuebloOrigen_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgPuebloOrigen_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.iePuebloOrigen)
 End Sub
 
-Private Sub imgRaza_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgRaza_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieRaza)
 End Sub
 
-Private Sub imgClase_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgClase_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieClase)
 End Sub
 
-Private Sub imgGenero_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgGenero_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieGenero)
 End Sub
 
-Private Sub imgalineacion_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgalineacion_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieAlineacion)
 End Sub
 
@@ -1757,6 +1757,9 @@ Private Sub CerrarVentana()
     Call Audio.PlayMIDI("2.mid")
     bShowTutorial = False
     Unload Me
+#If ACCOUNT = 1 Then
+    Call frmAccount.Show(vbModal)
+#End If
 End Sub
 
 Private Sub lstGenero_Click()
@@ -1813,8 +1816,8 @@ End Sub
 Private Sub tAnimacion_Timer()
     Dim SR As RECT
     Dim Grh As Long
-    Dim X As Long
-    Dim Y As Long
+    Dim x As Long
+    Dim y As Long
     Static Frame As Byte
     
     If currentGrh = 0 Then Exit Sub
@@ -1822,7 +1825,7 @@ Private Sub tAnimacion_Timer()
     
     Frame = Frame + 1
     If Frame >= GrhData(currentGrh).NumFrames Then Frame = 1
-    Call DrawImageInPicture(picPj, Me.Picture, 0, 0, , , picPj.Left, picPj.Top)
+    Call DrawImageInPicture(picPJ, Me.Picture, 0, 0, , , picPJ.Left, picPJ.Top)
     
     Grh = GrhData(currentGrh).Frames(Frame)
     
@@ -1832,11 +1835,11 @@ Private Sub tAnimacion_Timer()
         SR.Right = SR.Left + .pixelWidth
         SR.Bottom = SR.Top + .pixelHeight
         
-        X = picPj.Width / 2 - .pixelWidth / 2
-        Y = (picPj.Height - .pixelHeight) - 5
+        x = picPJ.Width / 2 - .pixelWidth / 2
+        y = (picPJ.Height - .pixelHeight) - 5
         
-        Call DrawTransparentGrhtoHdc(picPj.hdc, X, Y, Grh, SR, vbBlack)
-        Y = Y + .pixelHeight
+        Call DrawTransparentGrhtoHdc(picPJ.hdc, x, y, Grh, SR, vbBlack)
+        y = y + .pixelHeight
     End With
     
     Grh = HeadData(UserHead).Head(Dir).GrhIndex
@@ -1847,10 +1850,10 @@ Private Sub tAnimacion_Timer()
         SR.Right = SR.Left + .pixelWidth
         SR.Bottom = SR.Top + .pixelHeight
         
-        X = picPj.Width / 2 - .pixelWidth / 2
-        Y = Y + BodyData(UserBody).HeadOffset.Y - .pixelHeight
+        x = picPJ.Width / 2 - .pixelWidth / 2
+        y = y + BodyData(UserBody).HeadOffset.y - .pixelHeight
         
-        Call DrawTransparentGrhtoHdc(picPj.hdc, X, Y, Grh, SR, vbBlack)
+        Call DrawTransparentGrhtoHdc(picPJ.hdc, x, y, Grh, SR, vbBlack)
     End With
 End Sub
 
@@ -1858,8 +1861,8 @@ Private Sub DrawHead(ByVal Head As Integer, ByVal PicIndex As Integer)
 
     Dim SR As RECT
     Dim Grh As Long
-    Dim X As Long
-    Dim Y As Long
+    Dim x As Long
+    Dim y As Long
     
     Call DrawImageInPicture(picHead(PicIndex), Me.Picture, 0, 0, , , picHead(PicIndex).Left, picHead(PicIndex).Top)
     
@@ -1871,19 +1874,19 @@ Private Sub DrawHead(ByVal Head As Integer, ByVal PicIndex As Integer)
         SR.Right = SR.Left + .pixelWidth
         SR.Bottom = SR.Top + .pixelHeight
         
-        X = picHead(PicIndex).Width / 2 - .pixelWidth / 2
-        Y = 1
+        x = picHead(PicIndex).Width / 2 - .pixelWidth / 2
+        y = 1
         
-        Call DrawTransparentGrhtoHdc(picHead(PicIndex).hdc, X, Y, Grh, SR, vbBlack)
+        Call DrawTransparentGrhtoHdc(picHead(PicIndex).hdc, x, y, Grh, SR, vbBlack)
     End With
     
 End Sub
 
-Private Sub txtConfirmPasswd_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub txtConfirmPasswd_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieConfirmPasswd)
 End Sub
 
-Private Sub txtMail_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub txtMail_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieMail)
 End Sub
 
@@ -2141,11 +2144,11 @@ Private Sub ClearLabel()
     lblHelp = ""
 End Sub
 
-Private Sub txtNombre_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub txtNombre_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.ieNombre)
 End Sub
 
-Private Sub txtPasswd_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub txtPasswd_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     lblHelp.Caption = vHelp(eHelp.iePasswd)
 End Sub
 
