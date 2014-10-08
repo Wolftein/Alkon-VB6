@@ -62,7 +62,6 @@ Public Function ExecuteSql(ByRef Sql As String) As ADODB.Recordset
     Print #nfile, Date & " " & Time & " " & Sql
     Close #nfile
 
-    
     Set ExecuteSql = Conn.Execute(Sql)
 End Function
 

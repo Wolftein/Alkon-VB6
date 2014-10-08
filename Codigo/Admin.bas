@@ -286,6 +286,7 @@ Public Function PersonajeExiste(ByVal Name As String) As Boolean
 
 End Function
 
+
 Public Function UnBan(ByRef Name As String, ByRef sUnbanerName As String) As Boolean
 '***************************************************
 'Author: Unknown
@@ -302,7 +303,7 @@ Public Function UnBan(ByRef Name As String, ByRef sUnbanerName As String) As Boo
     
     If userID <> 0 Then
         Call UpdateCharInfo("BANNED", Name, "0")
-        Call SaveUserBanDetailDB(userID, sUnbanerName, "Unban")
+        'Call SaveUserBanDetailDB(userID, sUnbanerName, "Unban")
     End If
 #Else
     Call WriteVar(App.Path & "\charfile\" & Name & ".chr", "FLAGS", "Ban", "0")
@@ -558,7 +559,7 @@ Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As Stri
 #End If
                         Call WriteConsoleMsg(bannerUserIndex, "El personaje ya se encuentra baneado.", FontTypeNames.FONTTYPE_INFO)
                     Else
-                        Call LogBan(UserName, UserList(bannerUserIndex).Name, Reason)
+                        'Call LogBan(UserName, UserList(bannerUserIndex).Name, Reason)
                         Call SendData(SendTarget.ToAdminsButCounselorsAndRms, 0, PrepareMessageConsoleMsg("Servidor> " & .Name & " ha baneado a " & UserName & ".", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
                         
 #If USE_DB = 1 Then

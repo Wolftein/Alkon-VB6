@@ -798,16 +798,24 @@ With UserList(UserIndex)
 #End If
             Dim sAdminName As String
             Dim sDesc As String
+            Dim dEndDate As Date
             
-            Call GetBanDetails(userID, sAdminName, sDesc)
+            Call GetBanDetails(userID, sAdminName, sDesc, dEndDate)
             
-            Call WriteErrorMsg(UserIndex, _
+            If dEndDate <= Now Then
+                Call UnBan(Name, .Name)
+                Call AddPunishmentDB(userID, -1, 16, Now, "Automatic UNBAN", "")
+            Else
+                Call WriteErrorMsg(UserIndex, _
                 "Se te ha prohibido la entrada a Argentum Online debido a tu mal comportamiento. " & _
-                "Puedes consultar el reglamento y el sistema de soporte desde www.argentumonline.com.ar." & _
+                "Puedes consultar el reglamento y el sistema de soporte desde www.comunidadargentum.com" & _
                 vbNewLine & vbNewLine & "Motivo: " & sDesc & vbNewLine & "Sanción aplicada por: " & sAdminName & ".")
-            Call FlushBuffer(UserIndex)
-            Call CloseSocket(UserIndex)
-            Exit Function
+                Call FlushBuffer(UserIndex)
+                Call CloseSocket(UserIndex)
+                Exit Function
+            End If
+            
+            
         End If
         
 ' Password checking is done when logging the account.

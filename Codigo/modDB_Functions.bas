@@ -1100,7 +1100,6 @@ Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType 
             " AND PUNISHMENT_COUNT > " & CStr(pAmount) & _
             " AND ENABLED = 1" & _
             " ORDER BY PUNISHMENT_COUNT LIMIT 1"
-
     Set Rs = ExecuteSql(Sql)
     If Not Rs.EOF Then
         
@@ -1123,7 +1122,7 @@ Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType 
         End Select
         
         Debug.Print EndDate
-    
+
     End If
     
     GetPunishmentEndDate = EndDate 'Return
@@ -2661,7 +2660,7 @@ Public Sub UpdateAccountPassword(ByVal AccountID As Long, ByRef sNewPassword As 
     
 End Sub
 
-Public Sub GetBanDetails(ByVal nUserID As Long, ByRef sAdminName As String, ByRef sDesc As String)
+Public Sub GetBanDetails(ByVal nUserID As Long, ByRef sAdminName As String, ByRef sDesc As String, ByRef dEndDate As Date)
 '***************************************************
 'Author: D'Artagnan
 'Last Modification: 01/09/2014
@@ -2671,21 +2670,39 @@ Public Sub GetBanDetails(ByVal nUserID As Long, ByRef sAdminName As String, ByRe
     Dim rsQuery As Recordset
     
     ' Get the info of the punishment associated
-    Set rsQuery = ExecuteSql("SELECT UI.NAME, PT.DESCRIPTION " & _
-                                "FROM USER_PUNISHMENT UP " & _
-                                "INNER JOIN USER_INFO UI " & _
-                                    "ON UI.ID_USER = UP.ID_PUNISHER " & _
-                                "INNER JOIN PUNISHMENT_TYPE PT " & _
-                                    "ON PT.ID = ID_PUNISHMENT_TYPE " & _
-                                "WHERE UP.ID_USER = " & nUserID)
+    'Set rsQuery = ExecuteSql("SELECT UI.NAME, PT.DESCRIPTION " & _
+    '                            "FROM USER_PUNISHMENT UP " & _
+    '                            "INNER JOIN USER_INFO UI " & _
+    '                                "ON UI.ID_USER = UP.ID_PUNISHER " & _
+    '                            "INNER JOIN PUNISHMENT_TYPE PT " & _
+    '                                "ON PT.ID = ID_PUNISHMENT_TYPE " & _
+    '                            "WHERE UP.ID_USER = " & nUserID)
+                                
+    Dim str As String
+    str = "SELECT UIP.NAME, PT.Description, UP.END_DATE " & _
+                                "FROM USER_INFO UI " & _
+                                "LEFT JOIN USER_PUNISHMENT UP " & _
+                                "   ON UI.ID_BAN_PUNISHMENT = UP.ID_PUNISHMENT " & _
+                                "LEFT JOIN PUNISHMENT_TYPE PT " & _
+                                "   ON UP.ID_PUNISHMENT_TYPE = PT.ID " & _
+                                "LEFT JOIN USER_INFO UIP " & _
+                                "   ON UIP.ID_USER = UP.ID_PUNISHER " & _
+                                "WHERE UI.ID_USER = " & nUserID
+                                
+    Set rsQuery = ExecuteSql(str)
+
+
+    
     
     sAdminName = CStr(rsQuery.Fields("NAME"))
     sDesc = CStr(rsQuery.Fields("DESCRIPTION"))
+    dEndDate = CDate(rsQuery.Fields("END_DATE"))
     
     ' TODO: Agregar la fecha en la que se le va el ban al usuario.
     If sDesc = vbNullString Then
         sDesc = "desconocido."
     End If
+
 End Sub
 
 Public Sub GetPunishmentTypeCount()

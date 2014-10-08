@@ -10762,7 +10762,9 @@ On Error GoTo ErrHandler
                     Call UnBan(UserName, UserList(UserIndex).Name)
                 
 #If USE_DB = 1 Then
-                    Call AddPunishmentDB2(userID, LCase$(.Name), "UNBAN. ")
+
+                    Call AddPunishmentDB(userID, .ID, 4, Now(), "UNBAN manual", "")
+                    'Call AddPunishmentDB2(userID, LCase$(.Name), "UNBAN. ")
 #Else
                     'penas
                     cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
