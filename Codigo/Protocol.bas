@@ -10762,6 +10762,7 @@ On Error GoTo ErrHandler
                     Call UnBan(UserName, UserList(UserIndex).Name)
                 
 #If USE_DB = 1 Then
+
                     Call AddPunishmentDB(userID, .ID, 4, Now(), "UNBAN manual", "")
                     'Call AddPunishmentDB2(userID, LCase$(.Name), "UNBAN. ")
 #Else
@@ -21157,7 +21158,7 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
             Call SessionRemove(.nSessionID)
             
             ' Connect user.
-            Call modAccount.ConnectChar(UserIndex, CharSlot)  'FALTA_DB: traer datos
+            Call modAccount.ConnectChar(UserIndex, CharSlot)
         Else
             ' Not valid, close connection.
             Call WriteErrorMsg(UserIndex, "Su sesión ha expirado. Por favor vuelva a ingresar.")

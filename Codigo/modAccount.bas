@@ -94,9 +94,6 @@ Public Function CreateAccount(ByVal UserIndex As Integer, ByRef sName As String,
         WriteVar GetAccountPath & sName & ".cuenta", "PERSONAJES", "PERSONAJE" & CStr(Counter), "NoUsado"
     Next Counter
 #End If
-
-    'Envia el formulario de cuenta vacía.
-    Call Protocol.WriteAccountShow(UserIndex, vbNullString)
     
     CreateAccount = True
 End Function
