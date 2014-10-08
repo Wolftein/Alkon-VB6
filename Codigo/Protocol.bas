@@ -21248,7 +21248,6 @@ On Error GoTo ErrHandler
         If Not modAccount.connect(UserIndex, AccountName, Password, sPreviousToken) Then Exit Sub
         
         Call .incomingData.CopyBuffer(buffer)
-             
     End With
     
 ErrHandler:

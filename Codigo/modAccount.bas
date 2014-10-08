@@ -377,7 +377,6 @@ Public Sub SendCharList(ByVal UserIndex As Integer, ByRef sToken As String, ByVa
     
     ' Shows account form.
     Call Protocol.WriteAccountShow(UserIndex, sToken)
- 
 End Sub
  
 Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef AccountName As String, _
