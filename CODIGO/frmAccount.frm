@@ -1,7 +1,6 @@
 VERSION 5.00
 Begin VB.Form frmAccount 
    BorderStyle     =   0  'None
-   Caption         =   "Cuenta - maTih.-"
    ClientHeight    =   9000
    ClientLeft      =   0
    ClientTop       =   45
@@ -11,8 +10,15 @@ Begin VB.Form frmAccount
    MinButton       =   0   'False
    ScaleHeight     =   9000
    ScaleWidth      =   11985
-   ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
+   Begin VB.CommandButton cmdExit 
+      Caption         =   "Salir"
+      Height          =   375
+      Left            =   7800
+      TabIndex        =   19
+      Top             =   6000
+      Width           =   1095
+   End
    Begin VB.CommandButton cmdKill 
       Caption         =   "BORRAR"
       Height          =   375
@@ -151,7 +157,6 @@ Begin VB.Form frmAccount
    End
    Begin VB.Label lblInfoChar 
       BackStyle       =   0  'Transparent
-      Caption         =   "Personaje"
       Height          =   495
       Index           =   7
       Left            =   7920
@@ -161,7 +166,6 @@ Begin VB.Form frmAccount
    End
    Begin VB.Label lblInfoChar 
       BackStyle       =   0  'Transparent
-      Caption         =   "Personaje"
       Height          =   495
       Index           =   6
       Left            =   6120
@@ -171,7 +175,6 @@ Begin VB.Form frmAccount
    End
    Begin VB.Label lblInfoChar 
       BackStyle       =   0  'Transparent
-      Caption         =   "Personaje"
       Height          =   495
       Index           =   5
       Left            =   4440
@@ -181,7 +184,6 @@ Begin VB.Form frmAccount
    End
    Begin VB.Label lblInfoChar 
       BackStyle       =   0  'Transparent
-      Caption         =   "Personaje"
       Height          =   495
       Index           =   4
       Left            =   2640
@@ -191,7 +193,6 @@ Begin VB.Form frmAccount
    End
    Begin VB.Label lblInfoChar 
       BackStyle       =   0  'Transparent
-      Caption         =   "Personaje"
       Height          =   495
       Index           =   3
       Left            =   7920
@@ -201,7 +202,6 @@ Begin VB.Form frmAccount
    End
    Begin VB.Label lblInfoChar 
       BackStyle       =   0  'Transparent
-      Caption         =   "Personaje"
       Height          =   495
       Index           =   2
       Left            =   6120
@@ -211,7 +211,6 @@ Begin VB.Form frmAccount
    End
    Begin VB.Label lblInfoChar 
       BackStyle       =   0  'Transparent
-      Caption         =   "Personaje"
       Height          =   495
       Index           =   1
       Left            =   4440
@@ -221,7 +220,6 @@ Begin VB.Form frmAccount
    End
    Begin VB.Label lblInfoChar 
       BackStyle       =   0  'Transparent
-      Caption         =   "Personaje"
       Height          =   495
       Index           =   0
       Left            =   2640
@@ -247,6 +245,10 @@ Acc_Data.Acc_Waiting_Response = True
 
 End Sub
 
+Private Sub cmdExit_Click()
+    Call Form_KeyUp(vbKeyEscape, 0)
+End Sub
+
 Public Sub cmdKill_Click()
 
 If Not IntervalAllowConnection(Me, "cmdKill_Click") Then Exit Sub
@@ -267,7 +269,19 @@ Call modAccount.Prepare_And_Connect(E_MODO.AccountLoginChar)
 
 End Sub
 
-Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then
+        Me.Visible = False
+        Call AccountReset
+        frmConnect.Visible = True
+    End If
+End Sub
+
+Private Sub Form_Load()
+    Me.Icon = Nothing
+End Sub
+
+Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
 
 ' Update current selected char.
 Acc_Data.Acc_Char_Selected = Index + 1

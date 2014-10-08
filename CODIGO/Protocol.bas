@@ -12106,7 +12106,13 @@ Private Sub HandleAccountShow()
     End If
     
     Call frmMain.Disconnect
-    Call frmAccount.Show(vbModal)
+    
+    frmConnect.txtNombre = vbNullString
+    frmConnect.txtPasswd = vbNullString
+    frmConnect.Visible = False
+    
+    frmAccount.Caption = Acc_Data.Acc_Name & " - " & App.Title
+    frmAccount.Visible = True
 End Sub
  
 Private Sub HandleAccountQuestion()

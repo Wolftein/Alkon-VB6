@@ -97,6 +97,34 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
     Acc_Data.Acc_Char(nCharSlot) = emptyCharacter
 End Sub
 
+Public Sub AccountReset()
+'******************************************
+'Author: D'Artagnan
+'Date: 19/07/2014
+'Reset account data.
+'******************************************
+    Dim i As Long
+    Dim emptyCharacter As tAccChars
+    
+    With Acc_Data
+        .Acc_Char_Selected = 0
+        .Acc_Name = vbNullString
+        .Acc_Password = vbNullString
+        .Acc_Email = vbNullString
+        .Acc_Pregunta = vbNullString
+        .Acc_Recovering = False
+        .Acc_Respuesta = vbNullString
+        .Acc_Token = vbNullString
+        .Acc_Waiting_Response = False
+        .Acc_Waiting_CharName = False
+        
+        For i = 1 To ACCPJS
+            .Acc_Char(i) = emptyCharacter
+            Call AccountCleanGUISlot(i)
+        Next i
+    End With
+End Sub
+
 Public Sub Agregar_Personaje(ByVal char_Slot As Byte, ByRef acc_Type As tAccChars)
  
 '
@@ -212,7 +240,7 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
  
 '
 ' @ Dibuja un personaje.
-    
+
     Call CleanViewPort
     
     With Acc_Data.Acc_Char(char_Slot)
@@ -241,7 +269,7 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
             DrawGrh t_Grh, 12, 15, char_Slot
            
             'prepara el offset de la cabeza.
-            t_Position = BodyData(8).HeadOffset.Y + GrhData(t_Grh.GrhIndex).pixelWidth
+            t_Position = BodyData(8).HeadOffset.y + GrhData(t_Grh.GrhIndex).pixelWidth
            
             t_Grh = HeadData(CASPER_HEAD).Head(3)
            
@@ -258,7 +286,7 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
                    
                     'Prepara el grh del body.
                     t_Grh = BodyData(.Body).Walk(3)
-                    t_Position = BodyData(.Body).HeadOffset.Y + GrhData(t_Grh.GrhIndex).pixelWidth
+                    t_Position = BodyData(.Body).HeadOffset.y + GrhData(t_Grh.GrhIndex).pixelWidth
                    
                      DrawGrh t_Grh, 12, 15, char_Slot
                  End If
@@ -301,7 +329,7 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
 End Sub
  
  
-Sub DrawGrh(Grh As Grh, ByVal X As Byte, ByVal Y As Byte, ByVal char_Slot As Byte)
+Sub DrawGrh(Grh As Grh, ByVal x As Byte, ByVal y As Byte, ByVal char_Slot As Byte)
  
 Dim N_Rect As RECT, AUX_Rect As RECT
 Dim iGrhIndex As Integer
@@ -324,7 +352,7 @@ Dim iGrhIndex As Integer
         .Bottom = 65
     End With
    
-    Call Mod_TileEngine.Draw_Account_Grh(char_Slot, X, Y, GrhData(iGrhIndex).FileNum, N_Rect, AUX_Rect)
+    Call Mod_TileEngine.Draw_Account_Grh(char_Slot, x, y, GrhData(iGrhIndex).FileNum, N_Rect, AUX_Rect)
    
 End Sub
 
