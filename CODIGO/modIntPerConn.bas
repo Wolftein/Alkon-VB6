@@ -98,7 +98,7 @@ Public Sub SetFirstAttempt()
 '******************************************
 'Author: D'Artagnan
 'Date: 06/06/2014
-'
+'Initialize counter.
 '******************************************
     dwTicks = GetTickCount()
 End Sub

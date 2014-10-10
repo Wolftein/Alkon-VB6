@@ -1305,10 +1305,11 @@ Private Sub HandleDisconnect()
 #If UsarWrench = 1 Then
     frmMain.Socket1.Disconnect
 #Else
-    If frmMain.Winsock1.State <> sckClosed Then _
+    If frmMain.Winsock1.State <> sckClosed Then
         frmMain.Winsock1.Close
+        ResetAllInfo
+    End If
 #End If
-    ResetAllInfo
 End Sub
 
 ''
