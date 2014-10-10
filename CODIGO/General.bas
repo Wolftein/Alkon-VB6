@@ -894,8 +894,7 @@ Public Function CurServerIp() As String
     If CurServer <> 0 Then
         CurServerIp = ServersLst(CurServer).Ip
     Else
-        'CurServerIp = "localhost"
-        CurServerIp = frmConnect.IPTxt
+        CurServerIp = frmConnect.IPTxt.Text
     End If
 End Function
 
@@ -903,8 +902,7 @@ Public Function CurServerPort() As Integer
     If CurServer <> 0 Then
         CurServerPort = ServersLst(CurServer).Puerto
     Else
-        'CurServerPort = 7666
-        CurServerPort = Val(frmConnect.PortTxt)
+        CurServerPort = CInt(frmConnect.PortTxt.Text)
     End If
 End Function
 

@@ -160,8 +160,6 @@ Public Sub Prepare_And_Connect(ByVal state_Login As E_MODO)
     frmMain.Socket1.HostName = CurServerIp
     frmMain.Socket1.RemotePort = CurServerPort
     frmMain.Socket1.Connect
-
- 
 End Sub
  
 Public Sub Set_Acc_Data_To_Create()

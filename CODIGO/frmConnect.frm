@@ -378,7 +378,7 @@ Private Sub Form_Load()
     webNoticias.Navigate ("http://argentumonline.3dgames.com.ar/noticiascliente/noticias.php")
 #End If
 
-    PortTxt.Text = Config_Inicio.Puerto
+    'PortTxt.Text = Config_Inicio.Puerto
  
      '[CODE]:MatuX
     '
@@ -643,6 +643,14 @@ End Sub
 
 Private Sub imgVerForo_Click()
     Call ShellExecute(0, "Open", "http://foros.3dgames.com.ar/argentum-online-oficial.408", "", App.path, SW_SHOWNORMAL)
+End Sub
+
+Private Sub IPTxt_Change()
+    sServerIPAddress = IPTxt.Text
+End Sub
+
+Private Sub PortTxt_Change()
+    sServerPort = PortTxt.Text
 End Sub
 
 Private Sub txtPasswd_KeyDown(KeyCode As Integer, Shift As Integer)
