@@ -97,7 +97,7 @@ Private Sub ButtonHolder_Click()
     Call Audio.PlayWave(SND_CLICK)
 End Sub
 
-Private Sub ButtonHolder_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub ButtonHolder_MouseDown(Button As Integer, Shift As Integer, x As Single, y As Single)
 '***************************************************
 'Author: ZaMa
 'Last Modify Date: 29/12/09
@@ -109,7 +109,7 @@ Private Sub ButtonHolder_MouseDown(Button As Integer, Shift As Integer, X As Sin
     ButtonHolder.Picture = ClickButtonImage
 End Sub
 
-Private Sub ButtonHolder_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub ButtonHolder_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
 '***************************************************
 'Author: ZaMa
 'Last Modify Date: 22/12/09
@@ -144,7 +144,7 @@ Public Sub ToggleToNormal()
     OverButton = False
 End Sub
 
-Private Sub ButtonHolder_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub ButtonHolder_MouseUp(Button As Integer, Shift As Integer, x As Single, y As Single)
 '***************************************************
 'Author: ZaMa
 'Last Modify Date: 29/12/09

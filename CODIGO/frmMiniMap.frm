@@ -15,23 +15,17 @@ Begin VB.Form frmMiniMap
    ScaleWidth      =   200
    ShowInTaskbar   =   0   'False
    StartUpPosition =   3  'Windows Default
-   Begin VB.CommandButton cmdSize 
-      Caption         =   "+"
-      Height          =   255
-      Index           =   1
-      Left            =   480
-      TabIndex        =   1
-      Top             =   120
-      Width           =   255
-   End
-   Begin VB.CommandButton cmdSize 
-      Caption         =   "-"
-      Height          =   255
-      Index           =   0
+   Begin VB.Image imgSizeDecrease 
+      Height          =   300
       Left            =   120
-      TabIndex        =   0
       Top             =   120
-      Width           =   255
+      Width           =   300
+   End
+   Begin VB.Image imgSizeIncrease 
+      Height          =   300
+      Left            =   480
+      Top             =   120
+      Width           =   300
    End
 End
 Attribute VB_Name = "frmMiniMap"
@@ -68,55 +62,73 @@ Private Declare Function SetLayeredWindowAttributes _
         
 Private FormMove As New clsFormMovementManager
 
+Private btnSizeIncrease As clsGraphicalButton
+Private btnSizeDecrease As clsGraphicalButton
+Public LastButtonPressed As clsGraphicalButton
+
 Private nAvailableSizes(0 To 7) As Integer
 Private nCurrentSize As Integer
 
-Private Sub cmdSize_Click(Index As Integer)
-    
-    Select Case Index
-        Case 0
-            If nCurrentSize > 0 Then
-                nCurrentSize = nCurrentSize - 1
-            Else
-                Exit Sub
-            End If
-            
-        Case 1
-            If nCurrentSize < UBound(nAvailableSizes) Then
-                nCurrentSize = nCurrentSize + 1
-            Else
-                Exit Sub
-            End If
-    End Select
-    
+Private Sub UpdateSize()
     Me.Width = ScaleX(nAvailableSizes(nCurrentSize), vbPixels, vbTwips)
     Me.Height = ScaleY(nAvailableSizes(nCurrentSize), vbPixels, vbTwips)
     
     Call MiniMapUpdateSizeModifier
 End Sub
 
-Private Sub Form_Load()
-Call SetWindowLong(Me.hWnd, GWL_EXSTYLE, GetWindowLong(Me.hWnd, GWL_EXSTYLE) Or WS_EX_LAYERED)
-Call SetLayeredWindowAttributes(Me.hWnd, 0, (75 / 100) * 255, LWA_ALPHA)
-
-Call FormMove.Initialize(Me)
-
-nAvailableSizes(0) = 100
-nAvailableSizes(1) = 150
-nAvailableSizes(2) = 175
-nAvailableSizes(3) = 200
-nAvailableSizes(4) = 251
-nAvailableSizes(5) = 275
-nAvailableSizes(6) = 300
-nAvailableSizes(7) = 350
-
-nCurrentSize = 3
+Private Sub imgSizeDecrease_Click()
+    If nCurrentSize > 0 Then
+        nCurrentSize = nCurrentSize - 1
+        Call UpdateSize
+    End If
 End Sub
 
-Private Sub Form_MouseUp(Button As Integer, Shift As Integer, x As Single, y As Single)
-If frmMain.Visible Then frmMain.SetFocus
+Private Sub imgSizeIncrease_Click()
+    If nCurrentSize < UBound(nAvailableSizes) Then
+        nCurrentSize = nCurrentSize + 1
+        Call UpdateSize
+    End If
+End Sub
+
+Private Sub Form_Load()
+    Dim sInterfacesDir As String
+    
+    Call SetWindowLong(Me.hWnd, GWL_EXSTYLE, GetWindowLong(Me.hWnd, GWL_EXSTYLE) Or WS_EX_LAYERED)
+    Call SetLayeredWindowAttributes(Me.hWnd, 0, (75 / 100) * 255, LWA_ALPHA)
+    
+    Call FormMove.Initialize(Me)
+    
+    sInterfacesDir = DirGraficos & "Interfaces\"
+    
+    Set btnSizeDecrease = New clsGraphicalButton
+    Set btnSizeIncrease = New clsGraphicalButton
+    Set LastButtonPressed = New clsGraphicalButton
+    
+    Call btnSizeDecrease.Initialize(imgSizeDecrease, sInterfacesDir & "MinusDisabled.bmp", _
+                                    sInterfacesDir & "MinusEnabled.bmp", sInterfacesDir & "MinusEnabled.bmp", Me)
+    Call btnSizeIncrease.Initialize(imgSizeIncrease, sInterfacesDir & "PlusDisabled.bmp", _
+                                    sInterfacesDir & "PlusEnabled.bmp", sInterfacesDir & "PlusEnabled.bmp", Me)
+    
+    nAvailableSizes(0) = 100
+    nAvailableSizes(1) = 150
+    nAvailableSizes(2) = 175
+    nAvailableSizes(3) = 200
+    nAvailableSizes(4) = 251
+    nAvailableSizes(5) = 275
+    nAvailableSizes(6) = 300
+    nAvailableSizes(7) = 350
+    
+    nCurrentSize = 3
+End Sub
+
+Private Sub Form_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    If frmMain.Visible Then frmMain.SetFocus
+End Sub
+
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    LastButtonPressed.ToggleToNormal
 End Sub
 
 Private Sub Form_Unload(Cancel As Integer)
-miniMapOpened = False
+    miniMapOpened = False
 End Sub
