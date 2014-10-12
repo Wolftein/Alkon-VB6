@@ -138,8 +138,8 @@ End Sub
 Sub WorldSave()
 '***************************************************
 'Author: Unknown
-'Last Modification: -
-'
+'Last Modification: 12/10/2014
+'12/10/2014: D'Artagnan - Create backup folder.
 '***************************************************
 
 On Error Resume Next
@@ -147,8 +147,11 @@ On Error Resume Next
     Dim loopX As Integer
     Dim hFile As Integer
     
-    
     Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> Iniciando WorldSave", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
+    
+    If Not FileExist(App.Path & "\WorldBackUp", vbDirectory) Then
+        Call MkDir(App.Path & "\WorldBackUp")
+    End If
     
     #If SeguridadAlkon Then
         Encriptacion.StringValidacion = Encriptacion.ArmarStringValidacion

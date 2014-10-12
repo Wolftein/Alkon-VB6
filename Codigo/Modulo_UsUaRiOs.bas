@@ -116,14 +116,14 @@ Public Sub RevivirUsuario(ByVal UserIndex As Integer)
         Else
             Call DarCuerpoDesnudo(UserIndex)
             
-            .Char.head = .OrigChar.head
+            .Char.Head = .OrigChar.Head
         End If
         
         If .flags.Traveling Then
             Call EndTravel(UserIndex, True)
         End If
         
-        Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+        Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
         Call WriteUpdateUserStats(UserIndex)
     End With
 End Sub
@@ -142,7 +142,7 @@ Public Sub ToggleBoatBody(ByVal UserIndex As Integer)
     
     With UserList(UserIndex)
  
-        .Char.head = 0
+        .Char.Head = 0
         If .Invent.BarcoObjIndex = 0 Then Exit Sub
         
         Ropaje = ObjData(.Invent.BarcoObjIndex).Ropaje
@@ -244,7 +244,7 @@ Public Sub ToggleBoatBody(ByVal UserIndex As Integer)
 
 End Sub
 
-Public Sub ChangeUserChar(ByVal UserIndex As Integer, ByVal body As Integer, ByVal head As Integer, ByVal heading As Byte, _
+Public Sub ChangeUserChar(ByVal UserIndex As Integer, ByVal body As Integer, ByVal Head As Integer, ByVal heading As Byte, _
                     ByVal Arma As Integer, ByVal Escudo As Integer, ByVal casco As Integer)
 '***************************************************
 'Author: Unknown
@@ -253,13 +253,13 @@ Public Sub ChangeUserChar(ByVal UserIndex As Integer, ByVal body As Integer, ByV
 '***************************************************
     With UserList(UserIndex).Char
         .body = body
-        .head = head
+        .Head = Head
         .heading = heading
         .WeaponAnim = Arma
         .ShieldAnim = Escudo
         .CascoAnim = casco
         
-        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterChange(body, head, heading, .CharIndex, Arma, Escudo, .FX, .Loops, casco))
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterChange(body, Head, heading, .CharIndex, Arma, Escudo, .FX, .Loops, casco))
     End With
 End Sub
 
@@ -401,7 +401,7 @@ Public Sub RefreshCharStatus(ByVal UserIndex As Integer, ByVal CheckGuildAlignme
                 Call ToggleBoatBody(UserIndex)
             End If
             
-            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+            Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
         End If
     End With
 End Sub
@@ -486,7 +486,7 @@ On Error GoTo ErrHandler
                     End If
                 End If
             
-                Call WriteCharacterCreate(sndIndex, .Char.body, .Char.head, .Char.heading, _
+                Call WriteCharacterCreate(sndIndex, .Char.body, .Char.Head, .Char.heading, _
                                           .Char.CharIndex, X, Y, .Char.WeaponAnim, .Char.ShieldAnim, _
                                           .Char.FX, 999, .Char.CascoAnim, UserName, NickColor, Privileges, _
                                           False, False)
@@ -570,7 +570,6 @@ On Error GoTo ErrHandler
         If .Stats.Exp > MAXEXP Then .Stats.Exp = MAXEXP
         
         Do While .Stats.Exp >= .Stats.ELU And .Stats.Exp > 0 And .Stats.ELU > 0
-            
             'Checkea si alcanzó el máximo nivel
             If .Stats.ELV >= STAT_MAXELV Then
                 .Stats.Exp = 0
@@ -808,7 +807,6 @@ On Error GoTo ErrHandler
         Else
             Call WriteUpdateExp(UserIndex)
         End If
-        
     End With
     
     Exit Sub
@@ -1690,7 +1688,7 @@ On Error GoTo ErrorHandler
         '<< Cambiamos la apariencia del char >>
         If .flags.Navegando = 0 Then
             .Char.body = iCuerpoMuerto
-            .Char.head = iCabezaMuerto
+            .Char.Head = iCabezaMuerto
             .Char.ShieldAnim = NingunEscudo
             .Char.WeaponAnim = NingunArma
             .Char.CascoAnim = NingunCasco
@@ -1711,7 +1709,7 @@ On Error GoTo ErrorHandler
         .NroMascotas = 0
         
         '<< Actualizamos clientes >>
-        Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, NingunArma, NingunEscudo, NingunCasco)
+        Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, NingunArma, NingunEscudo, NingunCasco)
         Call WriteUpdateUserStats(UserIndex)
         Call WriteUpdateStrenghtAndDexterity(UserIndex)
         '<<Castigos por party>>
@@ -2245,7 +2243,7 @@ Sub Cerrar_Usuario(ByVal UserIndex As Integer, Optional ByVal bShowAccountForm A
                             ' Pierde la apariencia de fragata fantasmal
                             Call ToggleBoatBody(UserIndex)
                             Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
-                            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, NingunArma, _
+                            Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, NingunArma, _
                                                 NingunEscudo, NingunCasco)
                             HiddenPirat = True
                         End If
@@ -2882,7 +2880,7 @@ Public Sub HomeArrival(ByVal UserIndex As Integer)
         'Antes de que el pj llegue a la ciudad, lo hacemos dejar de navegar para que no se buguee.
         If .flags.Navegando = 1 Then
             .Char.body = iCuerpoMuerto
-            .Char.head = iCabezaMuerto
+            .Char.Head = iCabezaMuerto
             .Char.ShieldAnim = NingunEscudo
             .Char.WeaponAnim = NingunArma
             .Char.CascoAnim = NingunCasco
@@ -2938,7 +2936,7 @@ Public Sub EndMimic(ByVal UserIndex As Integer, ByVal ValidateSaling As Boolean,
             Call ToggleBoatBody(UserIndex)
         Else
             .Char.body = .OrigChar.body
-            .Char.head = .OrigChar.head
+            .Char.Head = .OrigChar.Head
             .Char.CascoAnim = .OrigChar.CascoAnim
             .Char.ShieldAnim = .OrigChar.ShieldAnim
             .Char.WeaponAnim = .OrigChar.WeaponAnim

@@ -1592,8 +1592,8 @@ End Sub
 Public Sub DoPescarRed(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Unknown
-'Last Modification: -
-'
+'Last Modification: 12/10/2014
+'12/10/2014: D'Artagnan - Surprise items.
 '***************************************************
 On Error GoTo ErrHandler
 
@@ -1641,6 +1641,17 @@ On Error GoTo ErrHandler
                 End If
                 
                 Call WriteConsoleMsg(UserIndex, "¡Has pescado algunos peces!", FontTypeNames.FONTTYPE_INFO)
+                
+                If .flags.Navegando = 1 Then
+                    If RandomNumber(0, 10) > 5 Then
+                        MiObj.Amount = 1
+                        MiObj.ObjIndex = 1126
+                        
+                        If Not MeterItemEnInventario(UserIndex, MiObj) Then Call TirarItemAlPiso(.Pos, MiObj)
+                        
+                        Call WriteConsoleMsg(UserIndex, "¡Has obtenido un cofre!", FontTypeNames.FONTTYPE_INFOBOLD)
+                    End If
+                End If
                 
                 Call SubirSkill(UserIndex, eSkill.Pesca, True)
             Else
