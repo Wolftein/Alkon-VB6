@@ -1596,7 +1596,7 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
                     ElseIf charlist(.CharIndex).bMerchant Then
                         Call MiniMapDrawPoint(X, Y, 255, 255, 0)
                     ElseIf .CharIndex = UserCharIndex Then
-                        Call MiniMapDrawPoint(X, Y, 0, 0, 0)
+                        Call MiniMapDrawPoint(X, Y, 100, 100, 255)
                     End If
                 End If
                 '*************************************************
@@ -1823,7 +1823,7 @@ On Error GoTo 0
     
     'Create Primary Clipper
     Set PrimaryClipper = DirectDraw.CreateClipper(0)
-    Call PrimaryClipper.SetHWnd(frmMain.hwnd)
+    Call PrimaryClipper.SetHWnd(frmMain.hWnd)
     Call PrimarySurface.SetClipper(PrimaryClipper)
     
     With BackBufferRect
