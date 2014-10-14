@@ -1855,7 +1855,10 @@ On Error GoTo ErrHandler
                             Call SaveUserDB(i, True, False, vbNullString)
                             ' Show the account form when logged out.
                             Call modAccount.connect(i, .AccountName, vbNullString, vbNullString, False)
+                        ElseIf .bForceCloseAccount Then
+                            Call WriteLoginScreenShow(i)
                         End If
+                                                                      
                     #End If
                         
                         Call FlushBuffer(i)

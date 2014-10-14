@@ -1578,6 +1578,7 @@ Public Type User
     
     Counters As UserCounters
     bShowAccountForm As Boolean
+    bForceCloseAccount As Boolean
     
     Construir As tCrafting
     
