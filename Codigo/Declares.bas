@@ -866,7 +866,7 @@ End Type
 'Datos de user o npc
 Public Type Char
     CharIndex As Integer
-    head As Integer
+    Head As Integer
     body As Integer
     
     WeaponAnim As Integer
@@ -2293,7 +2293,8 @@ Public Type tPunishmentType
     Rules() As tPunishmentRule
 End Type
 
-
+' Let's try to avoid the MySQL Timeout
+Public mysql_requery_time As Byte
 
 
 
