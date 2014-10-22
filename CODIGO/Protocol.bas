@@ -217,6 +217,8 @@ Private Enum ServerPacketID
     
     'Punishment
     PunishmentTypeList
+    
+    LoginScreenShow
 End Enum
 
 Private Enum ClientPacketID
@@ -947,6 +949,9 @@ On Error Resume Next
         Case ServerPacketID.PunishmentTypeList
             Call HandleGetPunishmentTypeList
             
+        Case ServerPacketID.LoginScreenShow
+            Call HandleShowLoginScreen
+            
             
 #If SeguridadAlkon Then
         Case Else
@@ -1301,15 +1306,15 @@ Private Sub HandleDisconnect()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    'Close connection
-#If UsarWrench = 1 Then
-    frmMain.Socket1.Disconnect
-#Else
-    If frmMain.Winsock1.State <> sckClosed Then
-        frmMain.Winsock1.Close
-        ResetAllInfo
-    End If
-#End If
+        'Close connection
+    #If UsarWrench = 1 Then
+        frmMain.Socket1.Disconnect
+    #Else
+        If frmMain.Winsock1.State <> sckClosed Then
+            frmMain.Winsock1.Close
+        End If
+    #End If
+    ResetAllInfo
 End Sub
 
 ''
@@ -12111,9 +12116,14 @@ Private Sub HandleAccountShow()
     frmConnect.txtNombre = vbNullString
     frmConnect.txtPasswd = vbNullString
     frmConnect.Visible = False
+
     
     frmAccount.Caption = Acc_Data.Acc_Name & " - " & App.Title
     frmAccount.Visible = True
+    frmAccount.SetFocus
+    frmConnect.txtNombre.SetFocus
+    Unload frmMain
+    
 End Sub
  
 Private Sub HandleAccountQuestion()
@@ -12232,6 +12242,13 @@ Public Sub HandleGetPunishmentTypeList()
         
     End With
     
+End Sub
+
+
+Private Sub HandleShowLoginScreen()
+    Call incomingData.ReadByte
+    frmMain.Hide
+    frmConnect.Show
 End Sub
 
 

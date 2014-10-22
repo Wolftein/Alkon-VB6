@@ -183,13 +183,9 @@ Private Sub btnCancel_Click()
 End Sub
 
 Private Sub Form_Load()
-    'ReDim punishmentList(2)
     Dim i As Integer
-    
-    'Call LoadPunishmentList
-    
+        
     For i = 0 To UBound(punishmentList) - 1
-        'Call cboPunishmentList.AddItem(punishmentList(i).Name, punishmentList(i).Id)
         cboPunishmentList.AddItem punishmentList(i).Name
     Next i
     
@@ -201,6 +197,5 @@ Private Sub Form_Load()
     End Select
     
      lblUserToPunish = userToPunish
-    
-    
+
 End Sub
