@@ -48,7 +48,6 @@ Public Sub SaveUserDB(ByVal UserIndex As Integer, ByVal SaveTimeOnline As Boolea
 On Error GoTo ErrHandler
 
     With UserList(UserIndex)
-    
         'ESTO TIENE QUE EVITAR ESE BUGAZO QUE NO SE POR QUE GRABA USUARIOS NULOS
         'clase=0 es el error, porq el enum empieza de 1!!
         If .clase = 0 Or .Stats.ELV = 0 Then
@@ -92,7 +91,7 @@ On Error GoTo ErrHandler
         End If
         
         'Devuelve el head de muerto
-        If .flags.Muerto = 1 Then .Char.head = iCabezaMuerto
+        If .flags.Muerto = 1 Then .Char.Head = iCabezaMuerto
     End With
     
     Exit Sub
@@ -569,7 +568,7 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     CStr(.Counters.Pena) & "','" & _
                     CStr(.Counters.AsignedSkills) & "','" & _
                     CStr(.Char.heading) & "','" & _
-                    CStr(.OrigChar.head) & "','" & _
+                    CStr(.OrigChar.Head) & "','" & _
                     CStr(.Char.body) & "','" & _
                     CStr(.Char.WeaponAnim) & "','" & _
                     CStr(.Char.ShieldAnim) & "','" & _
@@ -607,7 +606,7 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     "PUNISHMENT ='" & CStr(.Counters.Pena) & "', " & _
                     "SKILLS_ASSIGNED ='" & CStr(.Counters.AsignedSkills) & "', " & _
                     "HEADING ='" & CStr(.Char.heading) & "', " & _
-                    "HEAD ='" & CStr(.OrigChar.head) & "', "
+                    "HEAD ='" & CStr(.OrigChar.Head) & "', "
                     
             If .flags.Muerto = 0 Then
                 If .Char.body <> 0 Then
