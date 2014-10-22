@@ -224,6 +224,7 @@ On Error Resume Next
     ' DB
     frmCargando.Label1(2).Caption = "Conectando a db..."
     If Not ConnectDB Then End
+    mysql_requery_time = 20
     
     ' Updates
     'frmCargando.Label1(2).Caption = "Aplicando actualizaciones a db..."
@@ -1855,7 +1856,10 @@ On Error GoTo ErrHandler
                             Call SaveUserDB(i, True, False, vbNullString)
                             ' Show the account form when logged out.
                             Call modAccount.connect(i, .AccountName, vbNullString, vbNullString, False)
+                        ElseIf .bForceCloseAccount Then
+                            Call WriteLoginScreenShow(i)
                         End If
+                                                                      
                     #End If
                         
                         Call FlushBuffer(i)

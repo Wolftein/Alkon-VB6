@@ -178,6 +178,11 @@ Begin VB.Form frmMain
       TabIndex        =   2
       Top             =   720
       Width           =   4935
+      Begin VB.Timer tMySQL 
+         Interval        =   25000
+         Left            =   2880
+         Top             =   1440
+      End
       Begin VB.TextBox txtChat 
          BackColor       =   &H00C0FFFF&
          Height          =   2175
@@ -1022,6 +1027,10 @@ Exit Sub
 ErrorHandler:
 Call LogError("Error tLluviaTimer")
 
+End Sub
+
+Private Sub tMySQL_Timer()
+    Call ExecuteSql("SELECT 1")
 End Sub
 
 Private Sub tPiqueteC_Timer()

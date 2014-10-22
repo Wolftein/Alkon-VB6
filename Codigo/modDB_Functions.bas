@@ -588,7 +588,8 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     CStr(.GuildIndex) & "','" & _
                     "0" & "', '" & _
                     "" & "', '" & _
-                    "0" & "', '" & _
+                    "0" & "', " & _
+                    "NULL,'" & _
                     "1" & "', '" & _
                     "0" & "', '" & _
                     CStr(.AccountID) & "' " & _

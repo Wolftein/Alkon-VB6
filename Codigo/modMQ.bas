@@ -87,10 +87,15 @@ Private Sub HandleKick(ByVal charId As Integer)
                     Call FinComerciarUsu(tUser)
                 End If
             End If
-            
         
             Call FinComerciarUsu(UserIndex)
         End If
+        
+        ' Remove token once used.
+        Call SessionRemove(.nSessionID)
+        
+        .bForceCloseAccount = True
+        .bShowAccountForm = False
         
         Call Cerrar_Usuario(UserIndex)
     End With
