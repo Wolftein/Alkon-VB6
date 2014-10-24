@@ -8,8 +8,9 @@ Begin VB.Form frmAccount
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   9000
-   ScaleWidth      =   11985
+   ScaleHeight     =   600
+   ScaleMode       =   3  'Pixel
+   ScaleWidth      =   799
    StartUpPosition =   1  'CenterOwner
    Begin VB.CommandButton cmdExit 
       Caption         =   "Salir"
@@ -233,8 +234,6 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
-Private Selected As Integer
-
 Public Sub cmdCreate_Click()
 
 If Not IntervalAllowConnection(Me, "cmdCreate_Click") Then Exit Sub
@@ -281,15 +280,60 @@ Private Sub Form_Load()
     Me.Icon = Nothing
 End Sub
 
-Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+    Dim i As Long
+    
+    If Acc_Data.Acc_Char_Selected <> Index + 1 Then
+        ' Remove previous selection, if any.
+        If Acc_Data.Acc_Char_Selected > 0 Then
+            Call DrawPictureBorder(Acc_Data.Acc_Char_Selected - 1, True)
+        End If
+        ' Update current selected char.
+        Acc_Data.Acc_Char_Selected = Index + 1
+        ' Set the new one.
+        Call DrawPictureBorder(Index, False)
+    End If
+    
+    If (Button = vbRightButton) Then
+        EstadoLogin = E_MODO.AccountDeleteChar
+    Else
+        EstadoLogin = E_MODO.AccountLoginChar
+    End If
+End Sub
 
-' Update current selected char.
-Acc_Data.Acc_Char_Selected = Index + 1
-
-If (Button = vbRightButton) Then
-    EstadoLogin = E_MODO.AccountDeleteChar
-Else
-    EstadoLogin = E_MODO.AccountLoginChar
-End If
-
+Public Sub DrawPictureBorder(ByVal nIndex As Integer, ByVal bRemove As Boolean)
+'******************************************
+'Author: D'Artagnan
+'Date: 24/10/2014
+'Draw or remove a rectangle.
+'******************************************
+    Dim pixelArray As clsPixelArray
+    Dim crColor As Long
+    Dim i As Long
+    
+    Set pixelArray = New clsPixelArray
+    crColor = IIf(bRemove, vbBlack, vbYellow)
+    
+    With picPj(nIndex)
+        Call pixelArray.LoadDC(.hdc, .ScaleWidth, .ScaleHeight)
+        
+        While i < .ScaleHeight
+            ' Horizontal lines
+            If i < .ScaleWidth Then
+                Call pixelArray.SetPixel(i, 0, crColor)
+                Call pixelArray.SetPixel(i, .ScaleHeight - 1, crColor)
+            End If
+            
+            ' Vertical lines
+            Call pixelArray.SetPixel(0, i, crColor)
+            Call pixelArray.SetPixel(.ScaleWidth - 1, i, crColor)
+            
+            i = i + 1
+        Wend
+        
+        Call pixelArray.Refresh(0, 0, .ScaleWidth, .ScaleHeight)
+        Call .Refresh
+    End With
+    
+    Set pixelArray = Nothing
 End Sub
