@@ -143,7 +143,10 @@ With Acc_Data
             .Acc_Waiting_Response = False
         End If
     End If
-     
+    
+    If Acc_Data.Acc_Char_Selected = char_Slot Then
+        Call frmAccount.DrawPictureBorder(char_Slot - 1, False)
+    End If
 End With
  
 End Sub
@@ -267,7 +270,7 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
             DrawGrh t_Grh, 12, 15, char_Slot
            
             'prepara el offset de la cabeza.
-            t_Position = BodyData(8).HeadOffset.y + GrhData(t_Grh.GrhIndex).pixelWidth
+            t_Position = BodyData(8).HeadOffset.Y + GrhData(t_Grh.GrhIndex).pixelWidth
            
             t_Grh = HeadData(CASPER_HEAD).Head(3)
            
@@ -284,7 +287,7 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
                    
                     'Prepara el grh del body.
                     t_Grh = BodyData(.Body).Walk(3)
-                    t_Position = BodyData(.Body).HeadOffset.y + GrhData(t_Grh.GrhIndex).pixelWidth
+                    t_Position = BodyData(.Body).HeadOffset.Y + GrhData(t_Grh.GrhIndex).pixelWidth
                    
                      DrawGrh t_Grh, 12, 15, char_Slot
                  End If
@@ -327,7 +330,7 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
 End Sub
  
  
-Sub DrawGrh(Grh As Grh, ByVal x As Byte, ByVal y As Byte, ByVal char_Slot As Byte)
+Sub DrawGrh(Grh As Grh, ByVal X As Byte, ByVal Y As Byte, ByVal char_Slot As Byte)
  
 Dim N_Rect As RECT, AUX_Rect As RECT
 Dim iGrhIndex As Integer
@@ -350,7 +353,7 @@ Dim iGrhIndex As Integer
         .Bottom = 65
     End With
    
-    Call Mod_TileEngine.Draw_Account_Grh(char_Slot, x, y, GrhData(iGrhIndex).FileNum, N_Rect, AUX_Rect)
+    Call Mod_TileEngine.Draw_Account_Grh(char_Slot, X, Y, GrhData(iGrhIndex).FileNum, N_Rect, AUX_Rect)
    
 End Sub
 

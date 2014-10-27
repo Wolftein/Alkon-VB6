@@ -1620,6 +1620,7 @@ Private Sub imgCrear_Click()
 #End If
     
     EstadoLogin = E_MODO.CrearNuevoPj
+    bShowTutorial = True
     
 #If UsarWrench = 1 Then
     If Not frmMain.Socket1.Connected Then
@@ -1627,13 +1628,10 @@ Private Sub imgCrear_Click()
     If frmMain.Winsock1.State <> sckConnected Then
 #End If
         MsgBox "Error: Se ha perdido la conexion con el server."
-        Unload Me
-        
+        Call CerrarVentana
     Else
         Call Login
     End If
-    
-    bShowTutorial = True
 End Sub
 
 Private Sub imgDados_Click()
@@ -1756,9 +1754,15 @@ End Sub
 Private Sub CerrarVentana()
     Call Audio.PlayMIDI("2.mid")
     bShowTutorial = False
+    
+    ' Disconnect before going back.
+    If frmMain.Socket1.Connected Then
+        Call frmMain.Socket1.Disconnect
+    End If
+    
     Unload Me
 #If ACCOUNT = 1 Then
-    Call frmAccount.Show(vbModal)
+    frmAccount.Visible = True
 #End If
 End Sub
 
@@ -1892,10 +1896,6 @@ End Sub
 
 Private Sub txtNombre_Change()
     txtNombre.Text = LTrim$(txtNombre.Text)
-End Sub
-
-Private Sub txtNombre_KeyPress(KeyAscii As Integer)
-    KeyAscii = Asc(UCase$(Chr$(KeyAscii)))
 End Sub
 
 Private Sub DarCuerpoYCabeza()
