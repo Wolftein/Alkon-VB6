@@ -12247,7 +12247,6 @@ End Sub
 
 Private Sub HandleShowLoginScreen()
     Call incomingData.ReadByte
-    frmMain.Hide
     frmConnect.Show
 End Sub
 
