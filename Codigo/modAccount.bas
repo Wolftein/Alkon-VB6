@@ -117,7 +117,7 @@ Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As Str
             Exit Sub
         End If
         
-        Call ConnectUser(UserIndex, sName, vbNullString, sName, False)
+        Call ConnectUser(UserIndex, sName, vbNullString, sName, True)
     End With
  
 End Sub
@@ -638,7 +638,7 @@ Public Function GetAccountCharDetail(ByVal AccountName As String, ByVal CharSlot
         ' Char data
         With .Character
             .body = Val(CharReader.GetValue("INIT", "Body"))
-            .head = Val(CharReader.GetValue("INIT", "Head"))
+            .Head = Val(CharReader.GetValue("INIT", "Head"))
             .WeaponAnim = Val(CharReader.GetValue("INIT", "Arma"))
             .CascoAnim = Val(CharReader.GetValue("INIT", "Casco"))
             .ShieldAnim = Val(CharReader.GetValue("INIT", "Escudo"))
@@ -833,7 +833,7 @@ On Error GoTo ErrHandler
     
             ' Graphics
             .Character.body = CInt(rsQuery.Fields("BODY"))
-            .Character.head = CInt(rsQuery.Fields("HEAD"))
+            .Character.Head = CInt(rsQuery.Fields("HEAD"))
             .Character.WeaponAnim = CInt(rsQuery.Fields("WEAPON_ANIM"))
             .Character.ShieldAnim = CInt(rsQuery.Fields("SHIELD_ANIM"))
             .Character.CascoAnim = CInt(rsQuery.Fields("HELMET_ANIM"))
