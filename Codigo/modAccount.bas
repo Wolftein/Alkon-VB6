@@ -110,14 +110,9 @@ Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As Str
  'FALTA_DB:
     With UserList(UserIndex)
         'Agrega el personaje a la cuenta.
-        If Not Account_AddChar(UserIndex, .AccountName, sName, nGender, nRace, nClass, nHead, nHome) Then
-            Call WriteErrorMsg(UserIndex, "Ha ocurrido un error durante la creación del personaje.")
-            Call FlushBuffer(UserIndex)
-            Call CloseSocket(UserIndex)
-            Exit Sub
+        If Account_AddChar(UserIndex, .AccountName, sName, nGender, nRace, nClass, nHead, nHome) Then
+            Call ConnectUser(UserIndex, sName, vbNullString, sName, False)
         End If
-        
-        Call ConnectUser(UserIndex, sName, vbNullString, sName, True)
     End With
  
 End Sub
