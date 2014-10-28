@@ -122,15 +122,17 @@ Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As Str
  
 End Sub
  
-Public Sub ConnectChar(ByVal UserIndex As Integer, ByVal CharSlot As Byte)
+Public Function ConnectChar(ByVal UserIndex As Integer, ByVal CharSlot As Byte) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
-'Last Modification: 06/07/2014
+'Last Modification: 28/10/2014
 'Validates and connects Account Char.
+'Return True if the character has been successfully connected.
+'False otherwise.
 '06/07/2014: D'Artagnan - Solve special name.
+'28/10/2014: D'Artagnan - Return value.
 '***************************************************
-    
     Dim sUserName As String
     Dim sSpecialName As String
     
@@ -148,11 +150,10 @@ Public Sub ConnectChar(ByVal UserIndex As Integer, ByVal CharSlot As Byte)
     End If
 
     'No hay personaje.
-    If (LenB(sUserName) = 0) Then Exit Sub
+    If (LenB(sUserName) = 0) Then Exit Function
     
-    Call ConnectUser(UserIndex, sUserName, "", sSpecialName, False)
-    
-End Sub
+    ConnectChar = ConnectUser(UserIndex, sUserName, "", sSpecialName, False)
+End Function
  
 Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As String, ByVal CharSlot As Byte)
 '***************************************************
@@ -638,7 +639,7 @@ Public Function GetAccountCharDetail(ByVal AccountName As String, ByVal CharSlot
         ' Char data
         With .Character
             .body = Val(CharReader.GetValue("INIT", "Body"))
-            .head = Val(CharReader.GetValue("INIT", "Head"))
+            .Head = Val(CharReader.GetValue("INIT", "Head"))
             .WeaponAnim = Val(CharReader.GetValue("INIT", "Arma"))
             .CascoAnim = Val(CharReader.GetValue("INIT", "Casco"))
             .ShieldAnim = Val(CharReader.GetValue("INIT", "Escudo"))
@@ -833,7 +834,7 @@ On Error GoTo ErrHandler
     
             ' Graphics
             .Character.body = CInt(rsQuery.Fields("BODY"))
-            .Character.head = CInt(rsQuery.Fields("HEAD"))
+            .Character.Head = CInt(rsQuery.Fields("HEAD"))
             .Character.WeaponAnim = CInt(rsQuery.Fields("WEAPON_ANIM"))
             .Character.ShieldAnim = CInt(rsQuery.Fields("SHIELD_ANIM"))
             .Character.CascoAnim = CInt(rsQuery.Fields("HELMET_ANIM"))
