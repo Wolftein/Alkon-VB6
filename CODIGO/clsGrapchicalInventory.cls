@@ -715,6 +715,22 @@ Private Sub LoadFloatingItem(ByVal nSlot As Integer)
     
 End Sub
 
+Private Sub DeleteFloatingItem()
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 28/10/2014
+'Remove floating item, update inventory and free resources.
+'***************************************************
+    Call DrawInventory
+    
+    If hdcScreen <> 0 Then
+        Call ReleaseDC(0, hdcScreen)
+        hdcScreen = 0
+    End If
+    
+    Set pixelArray = Nothing
+End Sub
+
 Private Sub DrawInventorySlot(ByVal Slot As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
@@ -919,7 +935,8 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
         moveType = inventoryMoveType + 2
     Else
         ' Invalid target.
-        slotDragged = 0
+        Call DeleteFloatingItem
+        Call dropInventory.RaiseDragDoneEvent(0, 0, eMoveType.None)  ' Just refresh.
         Exit Sub
     End If
     
@@ -933,14 +950,7 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
         
             nDropSlot = temp_x + (temp_y + InventoryOffset) * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
             
-            Call DrawInventory
-            
-            If hdcScreen <> 0 Then
-                Call ReleaseDC(0, hdcScreen)
-                hdcScreen = 0
-            End If
-            
-            Set pixelArray = Nothing
+            Call DeleteFloatingItem
             
             If InvSelectedItem <= MaxObjs Then
                 If moveType <= 2 Then
