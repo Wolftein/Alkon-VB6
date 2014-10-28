@@ -117,7 +117,7 @@ Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As Str
             Exit Sub
         End If
         
-        Call ConnectUser(UserIndex, sName, vbNullString, sName, False)
+        Call ConnectUser(UserIndex, sName, vbNullString, sName, True)
     End With
  
 End Sub
