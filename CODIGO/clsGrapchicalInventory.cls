@@ -325,7 +325,6 @@ Public Property Get UsableHeight() As Long
 'Last Modify Date: 24/08/14
 'The inventory usable height (where an item might be), in pixels.
 '***************************************************
-    ' UsableHeight = MaxObjs * ownTilePixelHeight / (InventoryWindow.ScaleHeight / MaxObjs) + ownTilePixelHeight / 2
     UsableHeight = MaxObjs / 5 * ownTilePixelHeight
 End Property
 
