@@ -103,7 +103,9 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
-Private Sub cmd_Recover_All_Click()
+Public Sub cmd_Recover_All_Click()
+
+If Not IntervalAllowConnection(Me, "cmd_Recover_All_Click") Then Exit Sub
 
 Call modAccount.Set_Acc_Data_To_Recover(False)
 
@@ -111,7 +113,9 @@ Call WriteAccountRecover
 
 End Sub
 
-Private Sub cmdRecover_Click()
+Public Sub cmdRecover_Click()
+
+If Not IntervalAllowConnection(Me, "cmdRecover_Click") Then Exit Sub
 
 Call modAccount.Set_Acc_Data_To_Recover(True)
 
