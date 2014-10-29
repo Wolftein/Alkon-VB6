@@ -66,16 +66,7 @@ On Error Resume Next
                 .flags.TargetNPC = tempIndex
                 
                 If Npclist(tempIndex).Comercia = 1 Then
-                    '¿Esta el user muerto? Si es asi no puede comerciar
-                    If .flags.Muerto = 1 Then
-                        Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
-                        Exit Sub
-                    End If
-                    
-                    'Is it already in commerce mode??
-                    If isTrading(UserIndex) Then
-                        Exit Sub
-                    End If
+                    If Not CommerceAllowed(UserIndex) Then Exit Sub
                     
                     If Distancia(Npclist(tempIndex).Pos, .Pos) > 3 Then
                         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
@@ -86,16 +77,7 @@ On Error Resume Next
                     Call IniciarComercioNPC(UserIndex)
                 
                 ElseIf Npclist(tempIndex).NPCtype = eNPCType.Banquero Then
-                    '¿Esta el user muerto? Si es asi no puede comerciar
-                    If .flags.Muerto = 1 Then
-                        Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
-                        Exit Sub
-                    End If
-                    
-                    'Is it already in commerce mode??
-                    If isTrading(UserIndex) Then
-                        Exit Sub
-                    End If
+                    If Not CommerceAllowed(UserIndex) Then Exit Sub
                     
                     If Distancia(Npclist(tempIndex).Pos, .Pos) > 3 Then
                         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)

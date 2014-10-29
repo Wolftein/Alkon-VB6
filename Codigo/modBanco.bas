@@ -220,22 +220,24 @@ Sub UserDepositaItem(ByVal UserIndex As Integer, ByVal SlotIndex As Integer, ByV
 On Error GoTo ErrHandler
 
     Dim ObjIndex As Integer
-
-    If UserList(UserIndex).Invent.Object(SlotIndex).Amount > 0 And Cantidad > 0 Then
     
-        If Cantidad > UserList(UserIndex).Invent.Object(SlotIndex).Amount Then _
-            Cantidad = UserList(UserIndex).Invent.Object(SlotIndex).Amount
+    With UserList(UserIndex)
+        If .Invent.Object(SlotIndex).Amount > 0 And Cantidad > 0 Then
         
-        ObjIndex = UserList(UserIndex).Invent.Object(SlotIndex).ObjIndex
-        
-        'Agregamos el obj que deposita al banco
-        Call UserDejaObj(UserIndex, CInt(SlotIndex), Cantidad)
-        
-        If ObjData(ObjIndex).Log = 1 Then
-            Call LogDesarrollo(UserList(UserIndex).Name & " depositó " & Cantidad & " " & _
-                ObjData(ObjIndex).Name & "[" & ObjIndex & "]")
+            If Cantidad > .Invent.Object(SlotIndex).Amount Then _
+                Cantidad = .Invent.Object(SlotIndex).Amount
+            
+            ObjIndex = .Invent.Object(SlotIndex).ObjIndex
+            
+            'Agregamos el obj que deposita al banco
+            Call UserDejaObj(UserIndex, CInt(SlotIndex), Cantidad)
+            
+            If ObjData(ObjIndex).Log = 1 Then
+                Call LogDesarrollo(.Name & " depositó " & Cantidad & " " & _
+                    ObjData(ObjIndex).Name & "[" & ObjIndex & "]")
+            End If
         End If
-    End If
+    End With
     
     'Actualizamos la ventana del banco
     'Call UpdateVentanaBanco(UserIndex)
@@ -333,11 +335,11 @@ Sub SendUserBovedaTxtFromChar(ByVal sendIndex As Integer, ByVal charName As Stri
     Dim ObjInd As Long, ObjCant As Long
     
 #If USE_DB = 1 Then
-    Dim UserID As Long
-    UserID = GetUserID(charName)
+    Dim userID As Long
+    userID = GetUserID(charName)
     
-    If UserID <> 0 Then
-        Call SendUserBovedaTxtFromDB(sendIndex, UserID, charName)
+    If userID <> 0 Then
+        Call SendUserBovedaTxtFromDB(sendIndex, userID, charName)
 #Else
     CharFile = CharPath & charName & ".chr"
     If FileExist(CharFile, vbNormal) Then

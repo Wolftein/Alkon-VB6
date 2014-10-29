@@ -2991,3 +2991,29 @@ Public Function GetPromedioReputacion(ByVal NobleRep As Long, _
     GetPromedioReputacion = Round(lPromedio / 6)
     
 End Function
+
+Public Function CommerceAllowed(ByVal nUserIndex As Integer) As Boolean
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 28/10/2014
+'Return True if the specified user can commerce. False otherwise.
+'***************************************************
+    With UserList(nUserIndex)
+        'Dead people can't commerce.
+        If .flags.Muerto = 1 Then
+            Call WriteConsoleMsg(nUserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        ' Can't commerce while sailing.
+        ElseIf .flags.Navegando = 1 Then
+            Call WriteConsoleMsg(nUserIndex, "¡Estás navegando!", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        ' Already trading.
+        ElseIf isTrading(nUserIndex) Then
+            Call WriteConsoleMsg(nUserIndex, "Ya estás comerciando.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+    End With
+    
+    CommerceAllowed = True
+End Function
+
