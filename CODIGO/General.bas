@@ -226,7 +226,7 @@ Sub AddtoRichTextBox(ByRef RichTextBox As RichTextBox, ByVal Text As String, _
 'Pablo (ToxicWaste) 01/26/2007 : Now the list refeshes properly.
 'Juan Martín Sotuyo Dodero (Maraxus) 03/29/2007 : Replaced ToxicWaste's code for extra performance.
 '08/02/12 (D'Artagnan) - División de consolas
-'******************************************r
+'******************************************
 
 On Error Resume Next
 
@@ -262,7 +262,6 @@ On Error Resume Next
             Select Case eeMessageType
                 
                 Case eMessageType.Info, eMessageType.m_MOTD
-                    vbConsoles(eConsoleType.Acciones) = True
                     vbConsoles(eConsoleType.Custom) = (InfoMsg = 1)
                     
                 Case eMessageType.Admin
@@ -333,7 +332,7 @@ Public Sub RefreshAllChars()
     
     For loopc = 1 To LastChar
         If charlist(loopc).Active = 1 Then
-            MapData(charlist(loopc).Pos.x, charlist(loopc).Pos.y).CharIndex = loopc
+            MapData(charlist(loopc).Pos.X, charlist(loopc).Pos.Y).CharIndex = loopc
         End If
     Next loopc
 End Sub
@@ -522,13 +521,13 @@ Sub MoveTo(ByVal Direccion As E_Heading)
     
     Select Case Direccion
         Case E_Heading.NORTH
-            LegalOk = MoveToLegalPos(UserPos.x, UserPos.y - 1)
+            LegalOk = MoveToLegalPos(UserPos.X, UserPos.Y - 1)
         Case E_Heading.EAST
-            LegalOk = MoveToLegalPos(UserPos.x + 1, UserPos.y)
+            LegalOk = MoveToLegalPos(UserPos.X + 1, UserPos.Y)
         Case E_Heading.SOUTH
-            LegalOk = MoveToLegalPos(UserPos.x, UserPos.y + 1)
+            LegalOk = MoveToLegalPos(UserPos.X, UserPos.Y + 1)
         Case E_Heading.WEST
-            LegalOk = MoveToLegalPos(UserPos.x - 1, UserPos.y)
+            LegalOk = MoveToLegalPos(UserPos.X - 1, UserPos.Y)
     End Select
     
     If LegalOk And Not UserParalizado Then
@@ -549,7 +548,7 @@ Sub MoveTo(ByVal Direccion As E_Heading)
     If frmMain.macrotrabajo.Enabled Then Call frmMain.DesactivarMacroTrabajo
     
     ' Update 3D sounds!
-    Call Audio.MoveListener(UserPos.x, UserPos.y)
+    Call Audio.MoveListener(UserPos.X, UserPos.Y)
 End Sub
 
 Sub RandomMove()
@@ -608,7 +607,7 @@ Private Sub CheckKeys()
             If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or IsAutorun(eAutorun.arNorte) Then
                 If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
                 Call MoveTo(NORTH)
-                frmMain.Coord.Caption = UserMap & " X: " & UserPos.x & " Y: " & UserPos.y
+                frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
                 Exit Sub
             End If
             
@@ -616,7 +615,7 @@ Private Sub CheckKeys()
             If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0) Or IsAutorun(eAutorun.arEste) Then
                 If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
                 Call MoveTo(EAST)
-                frmMain.Coord.Caption = UserMap & " X: " & UserPos.x & " Y: " & UserPos.y
+                frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
                 Exit Sub
             End If
         
@@ -624,7 +623,7 @@ Private Sub CheckKeys()
             If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0) Or IsAutorun(eAutorun.arSur) Then
                 If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
                 Call MoveTo(SOUTH)
-                frmMain.Coord.Caption = UserMap & " X: " & UserPos.x & " Y: " & UserPos.y
+                frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
                 Exit Sub
             End If
         
@@ -632,12 +631,12 @@ Private Sub CheckKeys()
             If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0) Or IsAutorun(eAutorun.arOeste) Then
                 If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
                 Call MoveTo(WEST)
-                frmMain.Coord.Caption = UserMap & " X: " & UserPos.x & " Y: " & UserPos.y
+                frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
                 Exit Sub
             End If
             
             ' We haven't moved - Update 3D sounds!
-            Call Audio.MoveListener(UserPos.x, UserPos.y)
+            Call Audio.MoveListener(UserPos.X, UserPos.Y)
         Else
             Dim kp As Boolean
             kp = (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or _
@@ -649,12 +648,12 @@ Private Sub CheckKeys()
                 Call RandomMove
             Else
                 ' We haven't moved - Update 3D sounds!
-                Call Audio.MoveListener(UserPos.x, UserPos.y)
+                Call Audio.MoveListener(UserPos.X, UserPos.Y)
             End If
             
             If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
             'frmMain.Coord.Caption = "(" & UserPos.x & "," & UserPos.y & ")"
-            frmMain.Coord.Caption = "X: " & UserPos.x & " Y: " & UserPos.y
+            frmMain.Coord.Caption = "X: " & UserPos.X & " Y: " & UserPos.Y
         End If
     End If
 End Sub
@@ -665,8 +664,8 @@ Sub SwitchMap(ByVal Map As Integer)
 'Formato de mapas optimizado para reducir el espacio que ocupan.
 'Diseñado y creado por Juan Martín Sotuyo Dodero (Maraxus) (juansotuyo@hotmail.com)
 '**************************************************************
-    Dim y As Long
-    Dim x As Long
+    Dim Y As Long
+    Dim X As Long
     Dim tempint As Integer
     Dim ByFlags As Byte
     Dim handle As Integer
@@ -685,55 +684,55 @@ Sub SwitchMap(ByVal Map As Integer)
     Get handle, , tempint
     
     'Load arrays
-    For y = YMinMapSize To YMaxMapSize
-        For x = XMinMapSize To XMaxMapSize
+    For Y = YMinMapSize To YMaxMapSize
+        For X = XMinMapSize To XMaxMapSize
             Get handle, , ByFlags
             
-            MapData(x, y).Blocked = (ByFlags And 1)
+            MapData(X, Y).Blocked = (ByFlags And 1)
             
-            Get handle, , MapData(x, y).Graphic(1).GrhIndex
-            InitGrh MapData(x, y).Graphic(1), MapData(x, y).Graphic(1).GrhIndex
+            Get handle, , MapData(X, Y).Graphic(1).GrhIndex
+            InitGrh MapData(X, Y).Graphic(1), MapData(X, Y).Graphic(1).GrhIndex
             
             'Layer 2 used?
             If ByFlags And 2 Then
-                Get handle, , MapData(x, y).Graphic(2).GrhIndex
-                InitGrh MapData(x, y).Graphic(2), MapData(x, y).Graphic(2).GrhIndex
+                Get handle, , MapData(X, Y).Graphic(2).GrhIndex
+                InitGrh MapData(X, Y).Graphic(2), MapData(X, Y).Graphic(2).GrhIndex
             Else
-                MapData(x, y).Graphic(2).GrhIndex = 0
+                MapData(X, Y).Graphic(2).GrhIndex = 0
             End If
                 
             'Layer 3 used?
             If ByFlags And 4 Then
-                Get handle, , MapData(x, y).Graphic(3).GrhIndex
-                InitGrh MapData(x, y).Graphic(3), MapData(x, y).Graphic(3).GrhIndex
+                Get handle, , MapData(X, Y).Graphic(3).GrhIndex
+                InitGrh MapData(X, Y).Graphic(3), MapData(X, Y).Graphic(3).GrhIndex
             Else
-                MapData(x, y).Graphic(3).GrhIndex = 0
+                MapData(X, Y).Graphic(3).GrhIndex = 0
             End If
                 
             'Layer 4 used?
             If ByFlags And 8 Then
-                Get handle, , MapData(x, y).Graphic(4).GrhIndex
-                InitGrh MapData(x, y).Graphic(4), MapData(x, y).Graphic(4).GrhIndex
+                Get handle, , MapData(X, Y).Graphic(4).GrhIndex
+                InitGrh MapData(X, Y).Graphic(4), MapData(X, Y).Graphic(4).GrhIndex
             Else
-                MapData(x, y).Graphic(4).GrhIndex = 0
+                MapData(X, Y).Graphic(4).GrhIndex = 0
             End If
             
             'Trigger used?
             If ByFlags And 16 Then
-                Get handle, , MapData(x, y).Trigger
+                Get handle, , MapData(X, Y).Trigger
             Else
-                MapData(x, y).Trigger = 0
+                MapData(X, Y).Trigger = 0
             End If
             
             'Erase NPCs
-            If MapData(x, y).CharIndex > 0 Then
-                Call EraseChar(MapData(x, y).CharIndex)
+            If MapData(X, Y).CharIndex > 0 Then
+                Call EraseChar(MapData(X, Y).CharIndex)
             End If
             
             'Erase OBJs
-            MapData(x, y).ObjGrh.GrhIndex = 0
-        Next x
-    Next y
+            MapData(X, Y).ObjGrh.GrhIndex = 0
+        Next X
+    Next Y
     
     Close handle
     
@@ -1247,11 +1246,11 @@ Private Function CMSValidateChar_(ByVal iAsc As Integer) As Boolean
 End Function
 
 'TODO : como todo lo relativo a mapas, no tiene nada que hacer acá....
-Function HayAgua(ByVal x As Integer, ByVal y As Integer) As Boolean
-    HayAgua = ((MapData(x, y).Graphic(1).GrhIndex >= 1505 And MapData(x, y).Graphic(1).GrhIndex <= 1520) Or _
-            (MapData(x, y).Graphic(1).GrhIndex >= 5665 And MapData(x, y).Graphic(1).GrhIndex <= 5680) Or _
-            (MapData(x, y).Graphic(1).GrhIndex >= 13547 And MapData(x, y).Graphic(1).GrhIndex <= 13562)) And _
-                MapData(x, y).Graphic(2).GrhIndex = 0
+Function HayAgua(ByVal X As Integer, ByVal Y As Integer) As Boolean
+    HayAgua = ((MapData(X, Y).Graphic(1).GrhIndex >= 1505 And MapData(X, Y).Graphic(1).GrhIndex <= 1520) Or _
+            (MapData(X, Y).Graphic(1).GrhIndex >= 5665 And MapData(X, Y).Graphic(1).GrhIndex <= 5680) Or _
+            (MapData(X, Y).Graphic(1).GrhIndex >= 13547 And MapData(X, Y).Graphic(1).GrhIndex <= 13562)) And _
+                MapData(X, Y).Graphic(2).GrhIndex = 0
                 
 End Function
 
