@@ -926,25 +926,27 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
             temp_y > dropInventory.Top And temp_y < dropInventory.Top + dropInventory.UsableHeight
     End If
     
-    If temp_x > Me.Left And temp_x < Me.Left + Me.Width And _
-       temp_y > Me.Top And temp_y < Me.Top + Me.UsableHeight Then
-        ' Drop in the current box.
-        moveType = inventoryMoveType
-    ElseIf bValidDropInventory Then
-        ' Drop in a different box.
-        moveType = inventoryMoveType + 2
-    Else
-        ' Invalid target.
-        Call DeleteFloatingItem
-        Call dropInventory.RaiseDragDoneEvent(0, 0, eMoveType.None)  ' Just refresh.
-        Exit Sub
-    End If
-    
     prevSelItem = InvSelectedItem
     InvSelectedItem = slotDragged
     
     If Button = vbRightButton Then
         If dragAndDropOn Then
+            If Dragging Then
+                If temp_x > Me.Left And temp_x < Me.Left + Me.Width And _
+                   temp_y > Me.Top And temp_y < Me.Top + Me.UsableHeight Then
+                    ' Drop in the current box.
+                    moveType = inventoryMoveType
+                ElseIf bValidDropInventory Then
+                    ' Drop in a different box.
+                    moveType = inventoryMoveType + 2
+                Else
+                    ' Invalid target.
+                    Call DeleteFloatingItem
+                    Call dropInventory.RaiseDragDoneEvent(0, 0, eMoveType.None)  ' Just refresh.
+                    Exit Sub
+                End If
+            End If
+            
             temp_x = X \ ownTilePixelWidth
             temp_y = Y \ ownTilePixelHeight
         
