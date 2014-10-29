@@ -380,9 +380,10 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
-'Last Modification: 02/07/2014 (D'Artagnan)
+'Last Modification: 29/10/2014 (D'Artagnan)
 'Validates account char delete
 '02/07/2014: D'Artagnan - Get username from database.
+'29/10/2014: D'Artagnan - Ban check.
 '***************************************************
  
     ' Valid account?
@@ -400,7 +401,6 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
     ' Valid char?
     Dim charName As String
 #If USE_DB = 1 Then
-    'charName = UserList(UserIndex).AccountCharNames(CharSlot)
     charName = SessionGetAccountCharName(UserList(UserIndex).nSessionID, CharSlot)
 #Else
     charName = GetAccountCharName(AccountName, CharSlot)
@@ -410,15 +410,25 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
         Exit Function
     End If
     
-    ' Exists?
     Dim userID As Long
+    Dim sPassword As String
+    Dim isBanned As Boolean
+    
+    Call GetCharInfo(charName, userID, sPassword, isBanned)
+    
+    ' Exists?
 #If USE_DB = 1 Then
-    userID = GetUserID(charName)
     If userID = 0 Then
 #Else
     If Not PersonajeExiste(charName) Then
 #End If
         sError = "Personaje inexistente!"
+        Exit Function
+    End If
+    
+    ' Ban check
+    If isBanned Then
+        sError = "Este personaje no puede ser eliminado."
         Exit Function
     End If
     
