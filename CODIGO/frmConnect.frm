@@ -1,4 +1,5 @@
 VERSION 5.00
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
 Object = "{EAB22AC0-30C1-11CF-A7EB-0000C05BAE0B}#1.1#0"; "ieframe.dll"
 Begin VB.Form frmConnect 
    BackColor       =   &H00E0E0E0&
@@ -38,6 +39,19 @@ Begin VB.Form frmConnect
       TabIndex        =   7
       Top             =   4680
       Width           =   2175
+   End
+   Begin MSWinsockLib.Winsock wskPortDownloader 
+      Left            =   1200
+      Top             =   480
+      _ExtentX        =   741
+      _ExtentY        =   741
+      _Version        =   393216
+   End
+   Begin VB.Timer tmrTimeOut 
+      Enabled         =   0   'False
+      Interval        =   1000
+      Left            =   600
+      Top             =   480
    End
    Begin SHDocVwCtl.WebBrowser webNoticias 
       Height          =   4440
@@ -174,6 +188,13 @@ Begin VB.Form frmConnect
       ViewID          =   "{0057D0E0-3573-11CF-AE69-08002B2E1262}"
       Location        =   "http:///"
    End
+   Begin MSWinsockLib.Winsock wskDownload 
+      Left            =   0
+      Top             =   480
+      _ExtentX        =   741
+      _ExtentY        =   741
+      _Version        =   393216
+   End
    Begin VB.Image imgTeclas 
       Height          =   375
       Left            =   6120
@@ -309,6 +330,12 @@ Attribute VB_Exposed = False
 
 Option Explicit
 
+
+#If SeguridadAlkon Then
+Public WithEvents Download As CDownload
+Attribute Download.VB_VarHelpID = -1
+#End If
+
 Private cBotonCrearPj As clsGraphicalButton
 Private cBotonRecuperarPass As clsGraphicalButton
 Private cBotonManual As clsGraphicalButton
@@ -321,6 +348,8 @@ Private cBotonForo As clsGraphicalButton
 Private cBotonConectarse As clsGraphicalButton
 Private cBotonTeclas As clsGraphicalButton
 
+Public GettingPort As Boolean
+Public sPuertoActual As String
 Public LastButtonPressed As clsGraphicalButton
 
 Private Sub cmdRecuperarCuenta_Click()
@@ -375,7 +404,7 @@ Private Sub Form_Load()
 #If Testeo = 1 Then
     webNoticias.Visible = False
 #Else
-    webNoticias.Navigate ("http://argentumonline.3dgames.com.ar/noticiascliente/noticias.php")
+    webNoticias.Navigate ("http://www.comunidadargentum.com.ar/noticiascliente/noticias.php")
 #End If
 
     'PortTxt.Text = Config_Inicio.Puerto
@@ -607,7 +636,7 @@ Private Sub imgCrearPj_Click()
 End Sub
 
 Private Sub imgManual_Click()
-    Call ShellExecute(0, "Open", "http://argentumonline.3dgames.com.ar/manual/", "", App.path, SW_SHOWNORMAL)
+    Call ShellExecute(0, "Open", "http://comunidadargentum.com/manual/", "", App.path, SW_SHOWNORMAL)
 End Sub
 
 Private Sub imgRecuperar_Click()
@@ -621,7 +650,7 @@ errH:
 End Sub
 
 Private Sub imgReglamento_Click()
-    Call ShellExecute(0, "Open", "http://argentumonline.3dgames.com.ar/reglamento.html", "", App.path, SW_SHOWNORMAL)
+    Call ShellExecute(0, "Open", "http://comunidadargentum.com/reglamento.html", "", App.path, SW_SHOWNORMAL)
 End Sub
 
 Private Sub imgSalir_Click()
@@ -668,6 +697,6 @@ End Sub
 Private Sub webNoticias_NewWindow2(ppDisp As Object, Cancel As Boolean)
     
     WebAuxiliar.RegisterAsBrowser = True
-    Set ppDisp = WebAuxiliar.object
+    Set ppDisp = WebAuxiliar.Object
     
 End Sub
