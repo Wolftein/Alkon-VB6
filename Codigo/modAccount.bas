@@ -110,27 +110,24 @@ Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As Str
  'FALTA_DB:
     With UserList(UserIndex)
         'Agrega el personaje a la cuenta.
-        If Not Account_AddChar(UserIndex, .AccountName, sName, nGender, nRace, nClass, nHead, nHome) Then
-            Call WriteErrorMsg(UserIndex, "Ha ocurrido un error durante la creación del personaje.")
-            Call FlushBuffer(UserIndex)
-            Call CloseSocket(UserIndex)
-            Exit Sub
+        If Account_AddChar(UserIndex, .AccountName, sName, nGender, nRace, nClass, nHead, nHome) Then
+            Call ConnectUser(UserIndex, sName, vbNullString, sName, False)
         End If
-        
-        Call ConnectUser(UserIndex, sName, vbNullString, sName, True)
     End With
  
 End Sub
  
-Public Sub ConnectChar(ByVal UserIndex As Integer, ByVal CharSlot As Byte)
+Public Function ConnectChar(ByVal UserIndex As Integer, ByVal CharSlot As Byte) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
-'Last Modification: 06/07/2014
+'Last Modification: 28/10/2014
 'Validates and connects Account Char.
+'Return True if the character has been successfully connected.
+'False otherwise.
 '06/07/2014: D'Artagnan - Solve special name.
+'28/10/2014: D'Artagnan - Return value.
 '***************************************************
-    
     Dim sUserName As String
     Dim sSpecialName As String
     
@@ -148,11 +145,10 @@ Public Sub ConnectChar(ByVal UserIndex As Integer, ByVal CharSlot As Byte)
     End If
 
     'No hay personaje.
-    If (LenB(sUserName) = 0) Then Exit Sub
+    If (LenB(sUserName) = 0) Then Exit Function
     
-    Call ConnectUser(UserIndex, sUserName, "", sSpecialName, False)
-    
-End Sub
+    ConnectChar = ConnectUser(UserIndex, sUserName, "", sSpecialName, False)
+End Function
  
 Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As String, ByVal CharSlot As Byte)
 '***************************************************
@@ -384,9 +380,10 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
-'Last Modification: 02/07/2014 (D'Artagnan)
+'Last Modification: 29/10/2014 (D'Artagnan)
 'Validates account char delete
 '02/07/2014: D'Artagnan - Get username from database.
+'29/10/2014: D'Artagnan - Ban check.
 '***************************************************
  
     ' Valid account?
@@ -404,7 +401,6 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
     ' Valid char?
     Dim charName As String
 #If USE_DB = 1 Then
-    'charName = UserList(UserIndex).AccountCharNames(CharSlot)
     charName = SessionGetAccountCharName(UserList(UserIndex).nSessionID, CharSlot)
 #Else
     charName = GetAccountCharName(AccountName, CharSlot)
@@ -414,15 +410,25 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
         Exit Function
     End If
     
-    ' Exists?
     Dim userID As Long
+    Dim sPassword As String
+    Dim isBanned As Boolean
+    
+    Call GetCharInfo(charName, userID, sPassword, isBanned)
+    
+    ' Exists?
 #If USE_DB = 1 Then
-    userID = GetUserID(charName)
     If userID = 0 Then
 #Else
     If Not PersonajeExiste(charName) Then
 #End If
         sError = "Personaje inexistente!"
+        Exit Function
+    End If
+    
+    ' Ban check
+    If isBanned Then
+        sError = "Este personaje no puede ser eliminado."
         Exit Function
     End If
     

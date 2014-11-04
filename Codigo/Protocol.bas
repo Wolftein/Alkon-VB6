@@ -6016,25 +6016,15 @@ End Sub
 Private Sub HandleCommerceStart(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
+'Last Modification: 28/10/2014
+'28/10/2014: D'Artagnan - Can't commerce while sailing.
 '***************************************************
     Dim i As Integer
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
         
-        'Dead people can't commerce
-        If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
-            Exit Sub
-        End If
-        
-        'Is it already in commerce mode??
-        If isTrading(UserIndex) Then
-            Call WriteConsoleMsg(UserIndex, "Ya estás comerciando.", FontTypeNames.FONTTYPE_INFO)
-            Exit Sub
-        End If
+        If Not CommerceAllowed(UserIndex) Then Exit Sub
         
         'Validate target NPC
         If .flags.TargetNPC > 0 Then
@@ -6117,23 +6107,14 @@ End Sub
 Private Sub HandleBankStart(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
+'Last Modification: 28/10/2014
+'28/10/2014: D'Artagnan - Can't commerce while sailing.
 '***************************************************
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
         
-        'Dead people can't commerce
-        If .flags.Muerto = 1 Then
-            Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
-            Exit Sub
-        End If
-        
-        If isTrading(UserIndex) Then
-            Call WriteConsoleMsg(UserIndex, "Ya estás comerciando.", FontTypeNames.FONTTYPE_INFO)
-            Exit Sub
-        End If
+        If Not CommerceAllowed(UserIndex) Then Exit Sub
         
         'Validate target NPC
         If .flags.TargetNPC > 0 Then
@@ -21156,11 +21137,11 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
             ' Look for a valid account name.
             If .AccountName = vbNullString Then Exit Sub
             
-            ' Remove token once used.
-            Call SessionRemove(.nSessionID)
-            
             ' Connect user.
-            Call modAccount.ConnectChar(UserIndex, CharSlot)
+            If modAccount.ConnectChar(UserIndex, CharSlot) Then
+                ' Remove token once used.
+                Call SessionRemove(.nSessionID)
+            End If
         Else
             ' Not valid, close connection.
             Call WriteErrorMsg(UserIndex, "Su sesión ha expirado. Por favor vuelva a ingresar.")

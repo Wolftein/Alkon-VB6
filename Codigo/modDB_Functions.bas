@@ -48,7 +48,6 @@ Public Sub SaveUserDB(ByVal UserIndex As Integer, ByVal SaveTimeOnline As Boolea
 On Error GoTo ErrHandler
 
     With UserList(UserIndex)
-    
         'ESTO TIENE QUE EVITAR ESE BUGAZO QUE NO SE POR QUE GRABA USUARIOS NULOS
         'clase=0 es el error, porq el enum empieza de 1!!
         If .clase = 0 Or .Stats.ELV = 0 Then
