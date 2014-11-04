@@ -444,6 +444,8 @@ Private Sub imgVender_Click()
 End Sub
 
 Private Sub picInvNpc_Click()
+    If dragNPCInventory.Dragging Then Exit Sub
+    
     Dim ItemSlot As Byte
     
     ItemSlot = InvComNpc.SelectedItem
@@ -484,6 +486,8 @@ End Sub
 
 
 Private Sub picInvUser_Click()
+    If dragUserInventory.Dragging Then Exit Sub
+    
     Dim ItemSlot As Byte
     
     ItemSlot = InvComUsu.SelectedItem

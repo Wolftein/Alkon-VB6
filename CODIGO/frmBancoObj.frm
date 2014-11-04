@@ -428,7 +428,8 @@ Private Sub imgRetirarOro_Click()
 End Sub
 
 Private Sub PicBancoInv_Click()
-
+    If dragBankInventory.Dragging Then Exit Sub
+    
     If InvBanco(0).SelectedItem <> 0 Then
         With UserBancoInventory(InvBanco(0).SelectedItem)
             Label1(0).Caption = .Name
@@ -467,7 +468,8 @@ Private Sub PicBancoInv_MouseMove(Button As Integer, Shift As Integer, X As Sing
 End Sub
 
 Private Sub PicInv_Click()
-    
+    If dragUserInventory.Dragging Then Exit Sub
+        
     If InvBanco(1).SelectedItem <> 0 And InvBanco(1).SelectedItem <= InvBanco(1).MaxObjs Then
         With Inventario
             Label1(0).Caption = .ItemName(InvBanco(1).SelectedItem)

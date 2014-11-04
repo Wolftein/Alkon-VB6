@@ -267,7 +267,7 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
          If (.Char_Muerto = True) Then
             t_Grh = BodyData(8).Walk(3)
            
-            DrawGrh t_Grh, 12, 15, char_Slot
+            DrawGrh t_Grh, 18, 22, char_Slot
            
             'prepara el offset de la cabeza.
             t_Position = BodyData(8).HeadOffset.Y + GrhData(t_Grh.GrhIndex).pixelWidth
@@ -275,7 +275,7 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
             t_Grh = HeadData(CASPER_HEAD).Head(3)
            
             'Draw head.
-            DrawGrh t_Grh, 12, (t_Position - 15), char_Slot
+            DrawGrh t_Grh, 24, (t_Position - 25), char_Slot
            
         Else
  
@@ -289,7 +289,7 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
                     t_Grh = BodyData(.Body).Walk(3)
                     t_Position = BodyData(.Body).HeadOffset.Y + GrhData(t_Grh.GrhIndex).pixelWidth
                    
-                     DrawGrh t_Grh, 12, 15, char_Slot
+                     DrawGrh t_Grh, 19, 15, char_Slot
                  End If
                  
                  'Cabeza
@@ -297,28 +297,28 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
                     'Prepara la cabeza.
                     t_Grh = HeadData(.Head).Head(3)
                    
-                     DrawGrh t_Grh, 16, (t_Position - 15), char_Slot
+                     DrawGrh t_Grh, 23, (t_Position - 15), char_Slot
                  End If
                  
                  'Arma.
                  If (.Arma <> 2) Then
                     t_Grh = WeaponAnimData(.Arma).WeaponWalk(3)
                    
-                     DrawGrh t_Grh, 12, 15, char_Slot
+                     DrawGrh t_Grh, 19, 15, char_Slot
                 End If
                
                  'Casco
                  If (.Casco <> 2) Then
                     t_Grh = CascoAnimData(.Casco).Head(3)
                     
-                    DrawGrh t_Grh, 16, 8, char_Slot
+                    DrawGrh t_Grh, 23, 8, char_Slot
                  End If
                  
                  'Escudo
                  If (.Escudo <> 2) Then
                     t_Grh = ShieldAnimData(.Escudo).ShieldWalk(3)
                    
-                    DrawGrh t_Grh, 12, 15, char_Slot
+                    DrawGrh t_Grh, 19, 15, char_Slot
                  End If
                    
             End With
