@@ -66,8 +66,8 @@ Public Function ExecuteSql(ByRef Sql As String) As ADODB.Recordset
 End Function
 
 Public Function GetNewCommand(ByRef Sql As String) As ADODB.Command
-    Dim cmd As New ADODB.Command
-        With cmd
+    Dim Cmd As New ADODB.Command
+        With Cmd
         .ActiveConnection = Conn
         .CommandText = Sql
         .CommandType = adCmdText
@@ -76,34 +76,34 @@ End Function
 
 
 Public Sub AddStringParameter(ByRef Command As ADODB.Command, ByRef ParameterName As String, ByRef ParameterValue As String)
-    cmd.Parameters.Append Command.CreateParameter(ParameterName, adVarChar, adParamInput, 5, ParameterValue)
+    Command.Parameters.Append Command.CreateParameter(ParameterName, adVarChar, adParamInput, 5, ParameterValue)
 End Sub
 
 Public Sub AddIntegerParameter(ByRef Command As ADODB.Command, ByRef ParameterName As String, ByRef ParameterValue As Integer)
 
-    cmd.Parameters.Append Command.CreateParameter(ParameterName, adInteger, adParamInput, 5, ParameterValue)
+    Command.Parameters.Append Command.CreateParameter(ParameterName, adInteger, adParamInput, 5, ParameterValue)
 End Sub
 
 Public Sub AddLongParameter(ByRef Command As ADODB.Command, ByRef ParameterName As String, ByRef ParameterValue As Long)
 
-    cmd.Parameters.Append Command.CreateParameter(ParameterName, adBigInt, adParamInput, 5, ParameterValue)
+    Command.Parameters.Append Command.CreateParameter(ParameterName, adBigInt, adParamInput, 5, ParameterValue)
 End Sub
 
 Public Sub AddBooleanParameter(ByRef Command As ADODB.Command, ByRef ParameterName As String, ByRef ParameterValue As Boolean)
-    cmd.Parameters.Append Command.CreateParameter(ParameterName, adBoolean, adParamInput, 5, ParameterValue)
+    Command.Parameters.Append Command.CreateParameter(ParameterName, adBoolean, adParamInput, 5, ParameterValue)
 End Sub
 
-Public Function ExecuteSqlFromCommand(ByRef Sql As String, ByRef cmd As ADODB.Command) As ADODB.Recordset
-    Dim rs As New ADODB.Recordset
+Public Function ExecuteSqlFromCommand(ByRef Sql As String, ByRef Cmd As ADODB.Command) As ADODB.Recordset
+    Dim Rs As New ADODB.Recordset
     
-    With rs
+    With Rs
         .CursorType = adOpenStatic
         .CursorLocation = adUseClient
         .LockType = adLockOptimistic
         .Open Command
     End With
 
-    ExecuteSqlWithParameters = rs
+    Set ExecuteSqlFromCommand = Rs
 End Function
 
 
