@@ -1525,7 +1525,8 @@ Public Sub EfectoVeneno(ByVal UserIndex As Integer)
         If .Counters.Veneno < IntervaloVeneno Then
           .Counters.Veneno = .Counters.Veneno + 1
         Else
-          Call WriteConsoleMsg(UserIndex, "Estás envenenado, si no te curas morirás.", FontTypeNames.FONTTYPE_VENENO)
+          Call WriteConsoleMsg(UserIndex, "Estás envenenado, si no te curas morirás.", FontTypeNames.FONTTYPE_VENENO, _
+                               eMessageType.Combate)
           .Counters.Veneno = 0
           N = RandomNumber(1, 5)
           .Stats.MinHp = .Stats.MinHp - N
