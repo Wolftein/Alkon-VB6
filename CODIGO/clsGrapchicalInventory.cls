@@ -35,8 +35,8 @@ Attribute VB_Exposed = False
 
 Option Explicit
 
-Private Declare Function GetDC Lib "user32" (ByVal hwnd As Long) As Long
-Private Declare Function ReleaseDC Lib "user32" (ByVal hwnd As Long, ByVal hdc As Long) As Long
+Private Declare Function GetDC Lib "User32" (ByVal hWnd As Long) As Long
+Private Declare Function ReleaseDC Lib "User32" (ByVal hWnd As Long, ByVal hdc As Long) As Long
 
 
 Private InventoryOffset As Long             'Number of lines we scrolled down from topmost
@@ -942,6 +942,8 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
                 Else
                     ' Invalid target.
                     Call DeleteFloatingItem
+                    ' Might cause an error, ignore it.
+                    On Error Resume Next
                     Call dropInventory.RaiseDragDoneEvent(0, 0, eMoveType.None)  ' Just refresh.
                     Exit Sub
                 End If
