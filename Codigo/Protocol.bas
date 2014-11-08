@@ -38,6 +38,8 @@ Option Explicit
 'having too many string lengths in the queue. Yes, each string is NULL-terminated :P
 Private Const SEPARATOR As String * 1 = vbNullChar
 
+Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)
+
 Public Enum eMessageType
     info = 0
     Admin = 1
@@ -185,7 +187,6 @@ Private Enum ServerPacketID
     TournamentConfig
     
     ' Account
-    AccountClose
     AccountRemoveChar
     AccountShow
     AccountPersonaje
@@ -195,6 +196,7 @@ Private Enum ServerPacketID
     PunishmentTypeList
     
     LoginScreenShow
+    CloseForm
 End Enum
 
 Private Enum ClientPacketID
@@ -350,6 +352,7 @@ Private Enum ClientPacketID
     AccountCreate
     AccountDeleteChar
     AccountRecover
+    AccountChangePassword
 
 'desafios - Mithrandir: Se podría crear 1 paquete, en vez de 2 (para aceptar y cancelar)
     Guild_desafio
@@ -444,7 +447,7 @@ On Error Resume Next
         Or packetID = ClientPacketID.LoginNewChar Or packetID = ClientPacketID.AccountCreate _
         Or packetID = ClientPacketID.AccountLogin Or packetID = ClientPacketID.AccountLoginChar Or _
         packetID = ClientPacketID.AccountDeleteChar Or packetID = ClientPacketID.AccountRecover Or _
-        packetID = ClientPacketID.AccountCreateChar) Then
+        packetID = ClientPacketID.AccountCreateChar Or packetID = ClientPacketID.AccountChangePassword) Then
 #Else
     If Not (packetID = ClientPacketID.ThrowDices _
       Or packetID = ClientPacketID.LoginExistingChar _
@@ -904,6 +907,9 @@ On Error Resume Next
            
         Case ClientPacketID.AccountRecover
             Call HandleAccountRecover(UserIndex)
+        
+        Case ClientPacketID.AccountChangePassword
+            Call HandleAccountChangePassword(UserIndex)
 #End If ' ACCOUNTS
         'Desafio
         Case ClientPacketID.Guild_desafio
@@ -21146,6 +21152,7 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
             ' Not valid, close connection.
             Call WriteErrorMsg(UserIndex, "Su sesión ha expirado. Por favor vuelva a ingresar.")
             Call WriteAccountClose(UserIndex)
+            Call WriteCloseForm(UserIndex, "frmAccount")
             Call FlushBuffer(UserIndex)
             Call TCP.CloseSocket(UserIndex)
         End If
@@ -21326,10 +21333,10 @@ On Error GoTo ErrHandler
             Call modAccount.connect(UserIndex, AccountName, Password)
         Else
             ' Failed
+            Call OutputDebugString("Account creation failed. Message sent.")
             Call WriteErrorMsg(UserIndex, "Ha ocurrido un error. Póngase en contacto con los administradores.")
             Call FlushBuffer(UserIndex)
             Call TCP.CloseSocket(UserIndex)
-            Exit Sub
         End If
          
         Call .incomingData.CopyBuffer(buffer)
@@ -21477,6 +21484,72 @@ On Error GoTo 0
     If error <> 0 Then _
         Err.Raise error
 End Sub
+
+Private Sub HandleAccountChangePassword(ByVal UserIndex As Integer)
+'***************************************************
+'Author: D'Artagnan
+'Creation Date: 07/11/2014
+'Last Modification: 07/11/2014
+'
+'***************************************************
+    
+    If UserList(UserIndex).incomingData.length < 4 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+
+On Error GoTo ErrHandler
+
+    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
+    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
+    Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
+ 
+    'Remove packetID.
+    Call buffer.ReadByte
+    
+    Dim sCurrentPassword As String
+    Dim sCurrentPasswordInput As String
+    Dim sNewPassword As String
+    Dim sToken As String
+    
+    With UserList(UserIndex)
+        sCurrentPasswordInput = buffer.ReadASCIIString()
+        sNewPassword = buffer.ReadASCIIString()
+        sToken = buffer.ReadASCIIString()
+        
+        If AccountUpdateFromSession(UserIndex, sToken) Then
+            ' Get account password.
+            Call GetAccountID(.AccountName, sCurrentPassword)
+            
+            ' Must match.
+            If sCurrentPassword = sCurrentPasswordInput Then
+                Call UpdateAccountPassword(.AccountID, sNewPassword)
+                Call WriteErrorMsg(UserIndex, "La contraseña ha sido cambiada con éxito.")
+                Call WriteCloseForm(UserIndex, "frmAccountChangePassword")
+            Else
+                ' Invalid password.
+                Call WriteErrorMsg(UserIndex, "Contraseña incorrecta.")
+            End If
+        End If
+        
+        Call FlushBuffer(UserIndex)
+        Call CloseSocket(UserIndex)
+        Exit Sub
+        
+        Call .incomingData.CopyBuffer(buffer)
+    End With
+     
+ErrHandler:
+    Dim error As Long
+    error = Err.Number
+On Error GoTo 0
+    
+    'Destroy auxiliar buffer
+    Set buffer = Nothing
+    
+    If error <> 0 Then _
+        Err.Raise error
+End Sub
  
 Public Sub WriteAccountPersonaje(ByVal UserIndex As Integer, ByVal CharSlot As Byte, _
     ByRef CharDetail As Char_Acc_Data)
@@ -21555,6 +21628,19 @@ Public Sub WriteLoginScreenShow(ByVal UserIndex As Integer)
          Call .WriteByte(ServerPacketID.LoginScreenShow)
     End With
  
+End Sub
+
+Public Sub WriteCloseForm(ByVal UserIndex As Integer, ByRef sFormName As String)
+'***************************************************
+'Author: D'Artagnan
+'Creation Date: 07/11/2014
+'Last Modification: 07/11/2014
+'Close the specified form.
+'***************************************************
+    With UserList(UserIndex).outgoingData
+        Call .WriteByte(ServerPacketID.CloseForm)
+        Call .WriteASCIIString(sFormName)
+    End With
 End Sub
  
 Public Sub WriteAccountQuestion(ByVal UserIndex As Integer, ByRef sQuestion As String)

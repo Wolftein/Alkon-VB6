@@ -48,7 +48,7 @@ Public Function AccountUpdateFromSession(ByVal nUserIndex As Integer, ByRef sTok
         End With
     Else
         ' Invalid token, disconnect.
-        Call WriteAccountClose(nUserIndex)
+        Call WriteCloseForm(nUserIndex, "frmAccount")
         Call FlushBuffer(nUserIndex)
         Call TCP.CloseSocket(nUserIndex)
     End If
