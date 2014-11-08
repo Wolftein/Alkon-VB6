@@ -114,9 +114,14 @@ Option Explicit
 
 Private Sub cmd_Crear_Click()
 
-Call modAccount.Set_Acc_Data_To_Create
-
-' Already connected.
-Call Login
+If ValidInput(txtName.Text, txtPassword.Text, txtEmail.Text, _
+              txtPregunta.Text, txtRespuesta.Text) Then
+    Call modAccount.Set_Acc_Data_To_Create
+    
+    ' Already connected.
+    Call Login
+Else
+    Call MsgBox("Complete todos los campos.")
+End If
 
 End Sub

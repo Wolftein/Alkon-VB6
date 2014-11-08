@@ -1129,7 +1129,7 @@ Private Sub LoadInitialConfig()
     Audio.SoundActivated = Not ClientSetup.bNoSound
     Audio.SoundEffectsActivated = Not ClientSetup.bNoSoundEffects
     'Inicializamos el inventario gráfico
-    Call Inventario.Initialize(DirectDraw, frmMain.PicInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
+    Call Inventario.Initialize(DirectDraw, frmMain.picInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
     Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3")
     Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain)
     
@@ -1706,7 +1706,8 @@ Public Sub ResetAllInfo()
     Dim frm As Form
     For Each frm In Forms
         If frm.Name <> frmMain.Name And frm.Name <> frmConnect.Name And _
-            frm.Name <> frmCrearPersonaje.Name And frm.Name <> frmAccount.Name Then
+            frm.Name <> frmCrearPersonaje.Name And frm.Name <> frmAccount.Name And _
+            frm.Name <> frmAccountChangePassword.Name Then
             
             Unload frm
         End If
@@ -1962,4 +1963,23 @@ ElseIf UCase$(sClase) = "PIRATA" Then
     UpdateUserClass = eClass.Pirat
 End If
 
+End Function
+
+Public Function ValidInput(ParamArray args() As Variant) As Boolean
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 07/11/2014
+'Return True if all provided strings are not empty.
+'False otherwise.
+'Use ValidInput(arg1, arg2, ...).
+'***************************************************
+    Dim i As Long
+    
+    For i = 0 To UBound(args) - 1
+        If LenB(args(i)) = 0 Then
+            Exit Function
+        End If
+    Next i
+    
+    ValidInput = True
 End Function

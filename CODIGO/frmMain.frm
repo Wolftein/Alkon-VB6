@@ -226,6 +226,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -289,6 +290,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -317,6 +319,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -345,6 +348,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1235,7 +1239,7 @@ Public Sub Inicializar()
     Dim cs As Integer
     
     For cs = 0 To 3
-        EnableURLDetect RecTxt(cs).hwnd, Me.hwnd, cs
+        EnableURLDetect RecTxt(cs).hWnd, Me.hWnd, cs
     Next cs
     
     ' Sets music hook
@@ -1439,19 +1443,19 @@ picSM(Index).Refresh
 Select Case Index
     Case eSMType.sResucitation
         If Mostrar Then
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_RESU_ON, 0, 255, 0, True, False, True, eMessageType.Info)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_RESU_ON, 0, 255, 0, True, False, True, eMessageType.info)
             picSM(Index).ToolTipText = "Seguro de resucitación activado."
         Else
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_RESU_OFF, 255, 0, 0, True, False, True, eMessageType.Info)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_RESU_OFF, 255, 0, 0, True, False, True, eMessageType.info)
             picSM(Index).ToolTipText = "Seguro de resucitación desactivado."
         End If
         
     Case eSMType.sSafemode
         If Mostrar Then
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_ACTIVADO, 0, 255, 0, True, False, True, eMessageType.Info)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_ACTIVADO, 0, 255, 0, True, False, True, eMessageType.info)
             picSM(Index).ToolTipText = "Seguro activado."
         Else
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_DESACTIVADO, 255, 0, 0, True, False, True, eMessageType.Info)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_DESACTIVADO, 255, 0, 0, True, False, True, eMessageType.info)
             picSM(Index).ToolTipText = "Seguro desactivado."
         End If
         
@@ -1658,7 +1662,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
             End If
                 
             If Not PuedeMacrear Then
-                AddtoRichTextBox frmMain.RecTxt(0), "No tan rápido..!", 255, 255, 255, False, False, True, eMessageType.Info
+                AddtoRichTextBox frmMain.RecTxt(0), "No tan rápido..!", 255, 255, 255, False, False, True, eMessageType.info
             Else
                 Call WriteMeditate
                 PuedeMacrear = False
@@ -1904,7 +1908,7 @@ Private Sub mnuUsar_Click()
 End Sub
 
 Private Sub Coord_Click()
-    Call AddtoRichTextBox(frmMain.RecTxt(0), "Estas coordenadas son tu ubicación en el mapa. Utiliza la letra L para corregirla si esta no se corresponde con la del servidor por efecto del Lag.", 255, 255, 255, False, False, True, eMessageType.Info)
+    Call AddtoRichTextBox(frmMain.RecTxt(0), "Estas coordenadas son tu ubicación en el mapa. Utiliza la letra L para corregirla si esta no se corresponde con la del servidor por efecto del Lag.", 255, 255, 255, False, False, True, eMessageType.info)
 End Sub
 
 Private Sub picSM_DblClick(Index As Integer)
@@ -2585,6 +2589,8 @@ Private Sub Socket1_Connect()
         Case E_MODO.AccountRecover
             Call WriteAccountRecover
         
+        Case E_MODO.AccountChangePassword
+            Call WriteAccountChangePassword
 #Else
         Case E_MODO.CrearNuevoPj, E_MODO.Normal
 #End If

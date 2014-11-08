@@ -12,6 +12,14 @@ Begin VB.Form frmAccount
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   799
    StartUpPosition =   1  'CenterOwner
+   Begin VB.CommandButton cmdChangePwd 
+      Caption         =   "Cambiar contraseña"
+      Height          =   375
+      Left            =   6840
+      TabIndex        =   20
+      Top             =   6720
+      Width           =   2055
+   End
    Begin VB.CommandButton cmdExit 
       Caption         =   "Salir"
       Height          =   375
@@ -234,6 +242,10 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
+Private Sub cmdChangePwd_Click()
+    Call frmAccountChangePassword.Show(vbModal, Me)
+End Sub
+
 Public Sub cmdCreate_Click()
 
 If Not IntervalAllowConnection(Me, "cmdCreate_Click") Then Exit Sub

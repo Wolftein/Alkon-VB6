@@ -26,6 +26,7 @@ Public Type tAccData
        Acc_Char_Selected     As Byte
        Acc_Name              As String
        Acc_Password          As String
+       Acc_New_Password      As String
        Acc_Email             As String
        Acc_Pregunta          As String
        Acc_Recovering        As Boolean
