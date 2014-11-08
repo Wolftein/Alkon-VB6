@@ -48,7 +48,7 @@ Public Function AccountUpdateFromSession(ByVal nUserIndex As Integer, ByRef sTok
         End With
     Else
         ' Invalid token, disconnect.
-        Call WriteAccountClose(nUserIndex)
+        Call WriteCloseForm(nUserIndex, "frmAccount")
         Call FlushBuffer(nUserIndex)
         Call TCP.CloseSocket(nUserIndex)
     End If
@@ -67,10 +67,7 @@ Public Function CreateAccount(ByVal UserIndex As Integer, ByRef sName As String,
     ' Valid info?
     Dim sError As String
     If Not AccountInfo_Validate(sName, sPassword, sPregunta, sRespuesta, sEmail, sError) Then
-        Call Protocol.WriteErrorMsg(UserIndex, sError)
-        Call Protocol.FlushBuffer(UserIndex)
-        Call TCP.CloseSocket(UserIndex)
-        
+        Call Protocol.WriteErrorMsg(UserIndex, sError, False)
         Exit Function
     End If
     
@@ -463,14 +460,21 @@ Public Function AccountInfo_Validate(ByRef sName As String, ByRef sPassword As S
 '***************************************************
 'Author: Zama
 'Creation Date: 23/01/2014
-'Last Modification: 23/01/2014
+'Last Modification: 07/11/2014 (D'Artagnan)
 'Checkea la creación de una nueva cuenta.
+'07/11/2014: D'Artagnan - Check maximum fields length.
 '***************************************************
  
     ' Valid name?
     sName = Trim$(sName)
     If (sName = vbNullString) Then
         sError = "El nombre de la cuenta inválido!"
+        Exit Function
+    End If
+    
+    ' Maximum account name length.
+    If Len(sName) > 30 Then
+        sError = "El nombre de la cuenta es demasiado extenso."
         Exit Function
     End If
     
@@ -481,10 +485,22 @@ Public Function AccountInfo_Validate(ByRef sName As String, ByRef sPassword As S
         Exit Function
     End If
     
+    ' Maximum password length.
+    If Len(sPassword) > 32 Then
+        sError = "La contraseña es demasiado extensa."
+        Exit Function
+    End If
+    
     ' Valid Question?
     sPregunta = Trim$(sPregunta)
     If (sPregunta = vbNullString) Then
         sError = "Falta ingresar la pregunta!"
+        Exit Function
+    End If
+    
+    ' Maximum question length.
+    If Len(sPregunta) > 50 Then
+        sError = "La pregunta es demasiado extensa."
         Exit Function
     End If
     
@@ -495,10 +511,22 @@ Public Function AccountInfo_Validate(ByRef sName As String, ByRef sPassword As S
         Exit Function
     End If
     
+    ' Maximum answer length.
+    If Len(sEmail) > 50 Then
+        sError = "La respuesta es demasiado extensa."
+        Exit Function
+    End If
+    
     ' Valid email?
     sEmail = Trim$(sEmail)
     If (sEmail = vbNullString) Then
         sError = "Falta ingresar el email!"
+        Exit Function
+    End If
+    
+    ' Maximum email length.
+    If Len(sEmail) > 50 Then
+        sError = "La dirección de correo es demasiado extensa."
         Exit Function
     End If
     

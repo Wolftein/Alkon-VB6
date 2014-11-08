@@ -119,7 +119,8 @@ End Select
         
 End Function
 
-Function AsciiValidos(ByVal cad As String, ByVal cEspec As Boolean) As Boolean
+Function AsciiValidos(ByVal cad As String, ByVal cEspec As Boolean, _
+                      Optional ByVal bIncludeNumbers As Boolean = False) As Boolean
     Dim car As Byte
     Dim i As Long
     Dim j As Long
@@ -130,8 +131,7 @@ Function AsciiValidos(ByVal cad As String, ByVal cEspec As Boolean) As Boolean
     For i = 1 To Len(cad)
         AsciiValidos = False
         car = Asc(mid$(cad, i, 1))
-        
-        If ((car >= 97 And car <= 122)) Or (car = 32) Then
+        If ((car >= 97 And car <= 122)) Or (car = 32) Or (IIf(bIncludeNumbers, car >= 48 And car <= 57, False)) Then
             AsciiValidos = True
         Else
             If cEspec Then 'Asciivalidos especiales
