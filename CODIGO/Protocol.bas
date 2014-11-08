@@ -3915,9 +3915,12 @@ On Error GoTo ErrHandler
     'Remove packet ID
     Call Buffer.ReadByte
     
-    Call MsgBox(Buffer.ReadASCIIString())
+    Dim bCloseConnection As Boolean
     
-    If frmConnect.Visible And (Not frmCrearPersonaje.Visible) Then
+    Call MsgBox(Buffer.ReadASCIIString())
+    bCloseConnection = Buffer.ReadBoolean()
+    
+    If bCloseConnection And frmConnect.Visible And (Not frmCrearPersonaje.Visible) Then
 #If UsarWrench = 1 Then
         frmMain.Socket1.Disconnect
         frmMain.Socket1.Cleanup
@@ -11982,7 +11985,6 @@ Public Sub WriteAccountCreate()
         Call .WriteASCIIString(Acc_Data.Acc_Email)
         Call .WriteASCIIString(Acc_Data.Acc_Pregunta)
         Call .WriteASCIIString(Acc_Data.Acc_Respuesta)
-    
     End With
  
 End Sub

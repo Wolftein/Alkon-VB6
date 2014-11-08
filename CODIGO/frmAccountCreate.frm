@@ -116,10 +116,15 @@ Private Sub cmd_Crear_Click()
 
 If ValidInput(txtName.Text, txtPassword.Text, txtEmail.Text, _
               txtPregunta.Text, txtRespuesta.Text) Then
-    Call modAccount.Set_Acc_Data_To_Create
     
-    ' Already connected.
-    Call Login
+    If CheckMailString(txtEmail.Text) Then
+        Call modAccount.Set_Acc_Data_To_Create
+        
+        ' Already connected.
+        Call Login
+    Else
+        Call MsgBox("Ingrese una dirección de correo electrónico válida.")
+    End If
 Else
     Call MsgBox("Complete todos los campos.")
 End If

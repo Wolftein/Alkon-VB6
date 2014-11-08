@@ -2127,7 +2127,6 @@ Private Sub EquiparItem()
     End If
 End Sub
 
-
 Private Sub tmrBlink_Timer()
     If bLastBrightBlink Then
         frmMain.lblStrg.ForeColor = getStrenghtColor(15)
