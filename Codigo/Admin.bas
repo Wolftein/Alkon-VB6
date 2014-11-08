@@ -569,12 +569,12 @@ Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As Stri
                         Call UpdateCharInfo("BANNED", UserName, "1")
                         'Call AddPunishmentDB2(userID, .Name, "BAN POR " & LCase$(Reason))
                         
-                        Dim EndDate As Date
-                        EndDate = GetPunishmentEndDate(userID, punishmentType)
-                        Call AddPunishmentDB(userID, .ID, punishmentType, EndDate, Reason, AdminNotes)
+                        'Dim EndDate As Date
+                        'EndDate = GetPunishmentEndDate(userID, punishmentType)
+                        'Call AddPunishmentDB(userID, .ID, punishmentType, EndDate, Reason, AdminNotes)
                         
-                        ' Set the ID of the punishment that correspond to the ban applied to the user.
-                        Call UpdateCharInfo("ID_BAN_PUNISHMENT", UserName, GetLastPunishmentApplied(userID))
+                        '' Set the ID of the punishment that correspond to the ban applied to the user.
+                        'Call UpdateCharInfo("ID_BAN_PUNISHMENT", UserName, GetLastPunishmentApplied(userID))
                         
 #Else
                         'ponemos el flag de ban a 1
@@ -615,20 +615,30 @@ Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As Stri
                 
                 Call LogGM(.Name, "BAN a " & UserName & ". Razón: " & Reason)
                 
-#If USE_DB = 1 Then
+'#If USE_DB = 1 Then
                 ' El ban=1 se actualiza con el update de user_info al cerrar
-                Call AddPunishmentDB2(UserList(tUser).ID, .Name, "BAN POR " & LCase$(Reason))
-#Else
-                'ponemos el flag de ban a 1
-                Call WriteVar(CharPath & UserName & ".chr", "FLAGS", "Ban", "1")
-                'ponemos la pena
-                cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
-                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
-                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": BAN POR " & LCase$(Reason) & " " & Date & " " & Time)
-#End If
+                'Call AddPunishmentDB2(UserList(tUser).ID, .Name, "BAN POR " & LCase$(Reason))
+'#Else
+'                'ponemos el flag de ban a 1
+'                Call WriteVar(CharPath & UserName & ".chr", "FLAGS", "Ban", "1")
+'                'ponemos la pena
+'                cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
+'                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
+'                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": BAN POR " & LCase$(Reason) & " " & Date & " " & Time)
+'#End If
                 Call CloseSocket(tUser)
             End If
         End If
+        
+        Dim EndDate As Date
+        EndDate = GetPunishmentEndDate(userID, punishmentType)
+        Call AddPunishmentDB(userID, .ID, punishmentType, EndDate, Reason, AdminNotes)
+        
+        ' Set the ID of the punishment that correspond to the ban applied to the user.
+        Call UpdateCharInfo("ID_BAN_PUNISHMENT", UserName, GetLastPunishmentApplied(userID))
+        
+        
+        
     End With
 End Sub
 
