@@ -606,7 +606,8 @@ Public Sub imgConectarse_Click()
     #End If ' ACCOUNT
 End Sub
 
-Private Sub imgCrearPj_Click()
+Public Sub imgCrearPj_Click()
+    If Not IntervalAllowConnection(Me, "imgCrearPj_Click") Then Exit Sub
     
     Call CheckServers
     
