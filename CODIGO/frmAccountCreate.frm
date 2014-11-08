@@ -51,7 +51,9 @@ Begin VB.Form frmAccountCreate
       End
       Begin VB.TextBox txtPassword 
          Height          =   285
+         IMEMode         =   3  'DISABLE
          Left            =   120
+         PasswordChar    =   "*"
          TabIndex        =   4
          Top             =   1560
          Width           =   1575
