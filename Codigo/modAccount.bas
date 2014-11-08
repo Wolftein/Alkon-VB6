@@ -23,7 +23,9 @@ Public Enum eAccountStatus
     Activated = 1
     Banned = 2
 End Enum
- 
+
+Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)
+
 'Cuenta multi-logeable , 1 activado 0 desactivado.
 Private Const MULTI_LOG As Byte = 0
 
@@ -184,8 +186,8 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
     
     nUserID = GetUserID(SessionGetAccountCharName(UserList(UserIndex).nSessionID, CharSlot))
     
-    ' Remove character from database: xecute deletion queries.
-    For i = 0 To 24
+    ' Remove character from database: execute deletion queries.
+    For i = 0 To UBound(asUserInfoTables)
         Call ExecuteSql("DELETE FROM " & asUserInfoTables(i) & " WHERE ID_USER=" & nUserID)
     Next i
 #Else
@@ -464,11 +466,12 @@ Public Function AccountInfo_Validate(ByRef sName As String, ByRef sPassword As S
 'Checkea la creación de una nueva cuenta.
 '07/11/2014: D'Artagnan - Check maximum fields length.
 '***************************************************
- 
+    AccountInfo_Validate = False
+    
     ' Valid name?
     sName = Trim$(sName)
     If (sName = vbNullString) Then
-        sError = "El nombre de la cuenta inválido!"
+        sError = "El nombre de la cuenta es inválido."
         Exit Function
     End If
     
@@ -481,7 +484,7 @@ Public Function AccountInfo_Validate(ByRef sName As String, ByRef sPassword As S
     ' Valid Password?
     sPassword = Trim$(sPassword)
     If (sPassword = vbNullString) Then
-        sError = "La contraseña es inválida!"
+        sError = "La contraseña es inválida."
         Exit Function
     End If
     
@@ -494,7 +497,7 @@ Public Function AccountInfo_Validate(ByRef sName As String, ByRef sPassword As S
     ' Valid Question?
     sPregunta = Trim$(sPregunta)
     If (sPregunta = vbNullString) Then
-        sError = "Falta ingresar la pregunta!"
+        sError = "Falta ingresar la pregunta."
         Exit Function
     End If
     
@@ -507,7 +510,7 @@ Public Function AccountInfo_Validate(ByRef sName As String, ByRef sPassword As S
     ' Valid Answer?
     sRespuesta = Trim$(sRespuesta)
     If (sRespuesta = vbNullString) Then
-        sError = "Falta ingresar la respuesta!"
+        sError = "Falta ingresar la respuesta."
         Exit Function
     End If
     
@@ -520,7 +523,7 @@ Public Function AccountInfo_Validate(ByRef sName As String, ByRef sPassword As S
     ' Valid email?
     sEmail = Trim$(sEmail)
     If (sEmail = vbNullString) Then
-        sError = "Falta ingresar el email!"
+        sError = "Falta ingresar el email."
         Exit Function
     End If
     
@@ -532,13 +535,13 @@ Public Function AccountInfo_Validate(ByRef sName As String, ByRef sPassword As S
     
 #If USE_DB = 1 Then
     If AccountEmailExists(sEmail) Then
-        sError = "Ya existe una cuenta asociada al email!"
+        sError = "Ya existe una cuenta asociada al email."
         Exit Function
     End If
 #End If
     
     ' Valid name chars?
-    If Not AsciiValidos(sName, False) Then
+    If Not AsciiValidos(sName, False, True) Then
         sError = "El nombre posee carácteres inválidos."
         Exit Function
     End If
@@ -583,7 +586,7 @@ Public Function AccountLogin_Validate(ByRef AccountID As Long, ByRef AccountName
     End If
     
     ' Valid name chars?
-    If Not AsciiValidos(AccountName, False) Then
+    If Not AsciiValidos(AccountName, False, True) Then
         sError = "El nombre posee carácteres inválidos."
         Exit Function
     End If

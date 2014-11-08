@@ -127,7 +127,6 @@ Function AsciiValidos(ByVal cad As String, ByVal cEspec As Boolean, _
     
     cad = LCase$(cad)
     
-    
     For i = 1 To Len(cad)
         AsciiValidos = False
         car = Asc(mid$(cad, i, 1))
