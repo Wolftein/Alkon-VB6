@@ -38,8 +38,6 @@ Option Explicit
 'having too many string lengths in the queue. Yes, each string is NULL-terminated :P
 Private Const SEPARATOR As String * 1 = vbNullChar
 
-Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)
-
 Public Enum eMessageType
     info = 0
     Admin = 1
@@ -17563,14 +17561,19 @@ End Sub
 ' @param    message The error message to be displayed.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteErrorMsg(ByVal UserIndex As Integer, ByVal message As String)
+Public Sub WriteErrorMsg(ByVal UserIndex As Integer, ByVal message As String, _
+                         Optional ByVal bCloseConnection As Boolean = True)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
+'Last Modification: 07/14/2014 (D'Artagnan)
 'Writes the "ErrorMsg" message to the given user's outgoing data buffer
+'07/14/2014: D'Artagnan - New optional parameter: bCloseConnection.
 '***************************************************
 On Error GoTo ErrHandler
-    Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed(PrepareMessageErrorMsg(message))
+    With UserList(UserIndex).outgoingData
+        Call .WriteASCIIStringFixed(PrepareMessageErrorMsg(message))
+        Call .WriteBoolean(bCloseConnection)
+    End With
 Exit Sub
 
 ErrHandler:
@@ -21151,7 +21154,6 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
         Else
             ' Not valid, close connection.
             Call WriteErrorMsg(UserIndex, "Su sesión ha expirado. Por favor vuelva a ingresar.")
-            Call WriteAccountClose(UserIndex)
             Call WriteCloseForm(UserIndex, "frmAccount")
             Call FlushBuffer(UserIndex)
             Call TCP.CloseSocket(UserIndex)
@@ -21331,12 +21333,6 @@ On Error GoTo ErrHandler
         If modAccount.CreateAccount(UserIndex, AccountName, Password, SecretQuestion, Answer, Email) Then
             ' Send data and show the account form
             Call modAccount.connect(UserIndex, AccountName, Password)
-        Else
-            ' Failed
-            Call OutputDebugString("Account creation failed. Message sent.")
-            Call WriteErrorMsg(UserIndex, "Ha ocurrido un error. Póngase en contacto con los administradores.")
-            Call FlushBuffer(UserIndex)
-            Call TCP.CloseSocket(UserIndex)
         End If
          
         Call .incomingData.CopyBuffer(buffer)
@@ -21577,16 +21573,7 @@ Public Sub WriteAccountPersonaje(ByVal UserIndex As Integer, ByVal CharSlot As B
     End With
  
 End Sub
- 
-Public Sub WriteAccountClose(ByVal UserIndex As Integer)
-'***************************************************
-'Author: D'Artagnan
-'Date: 20/06/2014
-'Last Modification: 20/06/2014
-'Close the account form.
-'***************************************************
-    Call UserList(UserIndex).outgoingData.WriteByte(ServerPacketID.AccountClose)
-End Sub
+
 
 Public Sub WriteAccountRemoveChar(ByVal UserIndex As Integer, ByVal nCharSlot As Byte)
 '***************************************************
