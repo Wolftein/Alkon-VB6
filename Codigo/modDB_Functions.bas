@@ -36,6 +36,16 @@ Public Sub UpdateDBCode(ByRef Descrip As String, ByVal NumUpdate As Integer)
     Call ExecuteSql(Sql)
 End Sub
 
+Public Sub ImportStruct(ByVal actualVersion As Integer, ByVal newVersion As Integer)
+    Dim i As Integer
+    
+    For i = actualVersion To newVersion
+    
+    Next i
+    
+    
+End Sub
+
 Public Sub SaveUserDB(ByVal UserIndex As Integer, ByVal SaveTimeOnline As Boolean, _
     ByVal NewChar As Boolean, ByRef Password As String)
 '***************************************************
@@ -2694,15 +2704,17 @@ Public Sub GetBanDetails(ByVal nUserID As Long, ByRef sAdminName As String, ByRe
 
     
     
-    sAdminName = CStr(rsQuery.Fields("NAME"))
-    sDesc = CStr(rsQuery.Fields("DESCRIPTION"))
-    dEndDate = CDate(rsQuery.Fields("END_DATE"))
-    
-    ' TODO: Agregar la fecha en la que se le va el ban al usuario.
-    If sDesc = vbNullString Then
-        sDesc = "desconocido."
+   If rsQuery.RecordCount > 0 Then
+                
+        sAdminName = CStr(rsQuery.Fields("NAME"))
+        sDesc = CStr(rsQuery.Fields("DESCRIPTION"))
+        dEndDate = CDate(rsQuery.Fields("END_DATE"))
+        
+        ' TODO: Agregar la fecha en la que se le va el ban al usuario.
+        If sDesc = vbNullString Then
+            sDesc = "desconocido."
+        End If
     End If
-
 End Sub
 
 Public Sub GetPunishmentTypeCount()
