@@ -20,6 +20,7 @@ Public Type tAccChars
        Char_Nivel            As Byte
        Char_Muerto           As Boolean
        Char_Character        As Acc_Chars
+       bSailing              As Boolean
 End Type
  
 Public Type tAccData
@@ -246,28 +247,28 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
     Call CleanViewPort
     
     With Acc_Data.Acc_Char(char_Slot)
-         Dim s_Rect     As RECT
-         Dim t_Grh      As Grh
-         Dim t_Position As Integer
+        Dim s_Rect     As RECT
+        Dim t_Grh      As Grh
+        Dim t_Position As Integer
+        
+        'Setea el tamaño.
+        With s_Rect
+             .Left = 0
+             .Top = 0
+             .Bottom = frmAccount.picPj(char_Slot - 1).ScaleHeight
+             .Right = frmAccount.picPj(char_Slot - 1).ScaleWidth
+        End With
+        
+        'Limpia el pic.
+        frmAccount.picPj(char_Slot - 1).Cls
+        
+        frmAccount.lblInfoChar(char_Slot - 1).Caption = .Char_Name & vbNewLine & _
+                                                        "Nivel : " & .Char_Nivel
          
-         'Setea el tamaño.
-         With s_Rect
-              .Left = 0
-              .Top = 0
-              .Bottom = frmAccount.picPj(char_Slot - 1).ScaleHeight
-              .Right = frmAccount.picPj(char_Slot - 1).ScaleWidth
-         End With
-         
-         'Limpia el pic.
-         frmAccount.picPj(char_Slot - 1).Cls
-         
-         frmAccount.lblInfoChar(char_Slot - 1).Caption = .Char_Name & vbNewLine & _
-                                                         "Nivel : " & .Char_Nivel
-         
-         'Char muerto?
-         If (.Char_Muerto = True) Then
+        'Char muerto?
+        If (.Char_Muerto = True) Then
             t_Grh = BodyData(8).Walk(3)
-           
+          
             DrawGrh t_Grh, 18, 22, char_Slot
            
             'prepara el offset de la cabeza.
@@ -279,55 +280,50 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
             DrawGrh t_Grh, 24, (t_Position - 25), char_Slot
            
         Else
- 
+            Dim bSailing As Boolean
+            bSailing = .bSailing
+            
             'Está vivo, dibuja.
             With .Char_Character
- 
-                 'Cuerpo
-                 If (.Body <> 0) And (.Body <= UBound(BodyData())) Then
-                   
+                'Cuerpo
+                If (.Body <> 0) And (.Body <= UBound(BodyData())) Then
                     'Prepara el grh del body.
                     t_Grh = BodyData(.Body).Walk(3)
                     t_Position = BodyData(.Body).HeadOffset.Y + GrhData(t_Grh.GrhIndex).pixelWidth
-                   
-                     DrawGrh t_Grh, 19, 15, char_Slot
-                 End If
-                 
-                 'Cabeza
-                 If (.Head <> 0) And (.Head <= UBound(HeadData())) Then
-                    'Prepara la cabeza.
-                    t_Grh = HeadData(.Head).Head(3)
-                   
-                     DrawGrh t_Grh, 23, (t_Position - 15), char_Slot
-                 End If
-                 
-                 'Arma.
-                 If (.Arma <> 2) Then
-                    t_Grh = WeaponAnimData(.Arma).WeaponWalk(3)
-                   
-                     DrawGrh t_Grh, 19, 15, char_Slot
-                End If
-               
-                 'Casco
-                 If (.Casco <> 2) Then
-                    t_Grh = CascoAnimData(.Casco).Head(3)
                     
-                    DrawGrh t_Grh, 23, 8, char_Slot
-                 End If
+                    DrawGrh t_Grh, IIf(bSailing, 0, 19), IIf(bSailing, 0, 15), char_Slot
+                End If
                  
-                 'Escudo
-                 If (.Escudo <> 2) Then
-                    t_Grh = ShieldAnimData(.Escudo).ShieldWalk(3)
-                   
-                    DrawGrh t_Grh, 19, 15, char_Slot
-                 End If
-                   
+                ' Just body if sailing.
+                If Not bSailing Then
+                    'Cabeza
+                    If (.Head <> 0) And (.Head <= UBound(HeadData())) Then
+                        'Prepara la cabeza.
+                        t_Grh = HeadData(.Head).Head(3)
+                        DrawGrh t_Grh, 23, (t_Position - 15), char_Slot
+                    End If
+                  
+                    'Arma.
+                    If (.Arma <> 2) Then
+                        t_Grh = WeaponAnimData(.Arma).WeaponWalk(3)
+                        DrawGrh t_Grh, 19, 15, char_Slot
+                    End If
+                
+                    'Casco
+                    If (.Casco <> 2) Then
+                        t_Grh = CascoAnimData(.Casco).Head(3)
+                        DrawGrh t_Grh, 23, 8, char_Slot
+                    End If
+                    
+                    'Escudo
+                    If (.Escudo <> 2) Then
+                        t_Grh = ShieldAnimData(.Escudo).ShieldWalk(3)
+                        DrawGrh t_Grh, 19, 15, char_Slot
+                    End If
+                End If
             End With
-           
         End If
-           
     End With
- 
 End Sub
  
  

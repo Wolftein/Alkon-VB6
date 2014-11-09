@@ -12057,6 +12057,7 @@ With temp_Data
     
     .Char_Map_Name = Buffer.ReadASCIIString()
     .Char_Muerto = Buffer.ReadBoolean()
+    .bSailing = Buffer.ReadBoolean()
     .Char_Nivel = Buffer.ReadByte()
     
     'Cargo los datos del char.
