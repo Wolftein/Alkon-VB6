@@ -195,7 +195,7 @@ Public Function Dragging() As Boolean
 'Last Modify Date: 28/10/2014
 'Return True if an item is being dragged. False otherwise.
 '***************************************************
-    Dragging = IIf(dragAndDropOn, slotDragged > 0, False)
+    Dragging = CBool(slotDragged)
 End Function
 
 Public Property Get SelectedItem() As Long
@@ -945,6 +945,7 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
                     ' Might cause an error, ignore it.
                     On Error Resume Next
                     Call dropInventory.RaiseDragDoneEvent(0, 0, eMoveType.None)  ' Just refresh.
+                    slotDragged = 0
                     Exit Sub
                 End If
             End If
@@ -964,6 +965,7 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
                     End If
                 Else
                     Call dropInventory.RaiseDragDoneEvent(slotDragged, nDropSlot, moveType)
+                    slotDragged = 0
                 End If
             End If
         End If
