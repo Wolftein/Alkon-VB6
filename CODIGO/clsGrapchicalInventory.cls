@@ -66,6 +66,7 @@ Attribute InventoryWindow.VB_VarHelpID = -1
 
 Public Event dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                       ByVal moveType As eMoveType)
+Public Event updateSlotInfo(ByVal nSlot As Integer)
 
 Private acrFloatingItem(0 To 32, 0 To 32) As Long
 Private dropInventory As clsGraphicalInventory
@@ -555,7 +556,7 @@ Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, X As 
     Dim TempItem As Integer
     
     If Button = vbRightButton Then
-        If dragAndDropOn Then
+        If dragAndDropOn And Dragging Then
             Call DrawFloatingItem(slotDragged, X, Y)
         End If
     Else
@@ -588,8 +589,10 @@ Private Sub InventoryWindow_MouseDown(Button As Integer, Shift As Integer, X As 
         
             TempItem = temp_x + (temp_y + InventoryOffset) * (Me.Width \ ownTilePixelWidth) + 1
             
-            slotDragged = TempItem
-            Call LoadFloatingItem(slotDragged)
+            If DragAllowed(TempItem) Then
+                slotDragged = TempItem
+                Call LoadFloatingItem(slotDragged)
+            End If
         End If
     End If
 End Sub
@@ -604,7 +607,7 @@ Private Function DragAllowed(ByVal nSlot As Integer) As Boolean
     
     upperLeftSlot = InventoryOffset * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
     
-    DragAllowed = nSlot >= upperLeftSlot And nSlot <= MaxObjs And Inventory(nSlot).GrhIndex
+    DragAllowed = IIf(nSlot >= upperLeftSlot And nSlot <= MaxObjs, Inventory(nSlot).GrhIndex, False)
 End Function
 
 Private Sub DrawFloatingItem(ByVal Slot As Integer, ByVal X As Integer, ByVal Y As Integer)
@@ -614,7 +617,7 @@ Private Sub DrawFloatingItem(ByVal Slot As Integer, ByVal X As Integer, ByVal Y 
 'Renders a floating item
 '18/08/14: D'Artagnan - Code rewritten completely.
 '***************************************************
-    If Not DragAllowed(Slot) Then Exit Sub
+    'If Not DragAllowed(Slot) Then Exit Sub
         
     Dim nItemX As Long, nItemY As Long
     Dim nOffsetX As Long, nOffsetY As Long
@@ -962,11 +965,12 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
                     If nDropSlot <> slotDragged Then
                         InvSelectedItem = nDropSlot
                         Call Me.RaiseDragDoneEvent(slotDragged, nDropSlot, moveType)
+                        
                     End If
                 Else
                     Call dropInventory.RaiseDragDoneEvent(slotDragged, nDropSlot, moveType)
-                    slotDragged = 0
                 End If
+                slotDragged = 0
             End If
         End If
     Else
@@ -982,6 +986,12 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
             If InvSelectedItem Then Call DrawInventorySlot(InvSelectedItem)
         End If
     End If
+    
+    ' Keep previous item if nothing selected.
+    If InvSelectedItem = 0 Or InvSelectedItem > MaxObjs Then
+        InvSelectedItem = prevSelItem
+    End If
+    
 #If ConMenuesConextuales = 1 Then
     'If it was a right click on the same item we had selected before, show popup menu
     If Button = vbRightButton And prevSelItem = InvSelectedItem Then
@@ -1000,6 +1010,15 @@ Public Sub RaiseDragDoneEvent(ByVal nOriginalSlot As Integer, ByVal nNewSlot As 
 '***************************************************
     RaiseEvent dragDone(nOriginalSlot, nNewSlot, moveType)
     slotDragged = 0
+End Sub
+
+Public Sub RaiseUpdateSlotInfoEvent(ByVal nSlot As Integer)
+'***************************************************
+'Author: D'Artagnan
+'Last Modify Date: 24/08/14
+'
+'***************************************************
+    RaiseEvent updateSlotInfo(nSlot)
 End Sub
 
 Public Sub Release()

@@ -184,7 +184,6 @@ Begin VB.Form frmComerciarUsu
       _ExtentY        =   2858
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -278,7 +277,7 @@ Private Const GOLD_OFFER_SLOT As Byte = INV_OFFER_SLOTS + 1
 
 Private sCommerceChat As String
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -507,11 +506,11 @@ Private Sub picInvComercio_Click()
     Call InvOroComUsu(0).DeselectItem
 End Sub
 
-Private Sub picInvComercio_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picInvComercio_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
-Private Sub picInvOfertaOtro_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picInvOfertaOtro_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -519,7 +518,7 @@ Private Sub picInvOfertaProp_Click()
     InvOroComUsu(1).DeselectItem
 End Sub
 
-Private Sub picInvOfertaProp_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picInvOfertaProp_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 

@@ -281,6 +281,11 @@ Private Sub dragUserInventory_dragDone(ByVal originalSlot As Integer, ByVal newS
     Me.Refresh
 End Sub
 
+Private Sub dragUserInventory_updateSlotInfo(ByVal nSlot As Integer)
+    ' Current slot.
+    Call picInvUser_Click
+End Sub
+
 Private Sub cantidad_Change()
     If Val(cantidad.Text) < 1 Then
         cantidad.Text = 1

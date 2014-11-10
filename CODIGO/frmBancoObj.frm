@@ -306,6 +306,11 @@ Private Sub dragBankInventory_dragDone(ByVal originalSlot As Integer, ByVal newS
     Me.Refresh
 End Sub
 
+Private Sub dragbankInventory_updateSlotInfo(ByVal nSlot As Integer)
+    ' Current slot.
+    Call PicBancoInv_Click
+End Sub
+
 Private Sub dragUserInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                                        ByVal moveType As eMoveType)
     Select Case moveType
@@ -317,6 +322,11 @@ Private Sub dragUserInventory_dragDone(ByVal originalSlot As Integer, ByVal newS
     End Select
     
     Me.Refresh
+End Sub
+
+Private Sub dragUserInventory_updateSlotInfo(ByVal nSlot As Integer)
+    ' Current slot.
+    Call PicInv_Click
 End Sub
 
 Private Sub cantidad_Change()
@@ -460,7 +470,6 @@ Private Sub PicBancoInv_Click()
         Label1(1).Visible = False
         Label1(2).Visible = False
     End If
-
 End Sub
 
 Private Sub PicBancoInv_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
