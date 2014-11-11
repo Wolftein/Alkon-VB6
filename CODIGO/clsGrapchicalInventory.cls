@@ -64,6 +64,7 @@ Private Inventory() As Inventory    'User's inventory
 Private WithEvents InventoryWindow As PictureBox    'Placeholder where to render the inventory
 Attribute InventoryWindow.VB_VarHelpID = -1
 
+Public Event changeMovable(ByVal bMovable As Boolean)
 Public Event dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                       ByVal moveType As eMoveType)
 Public Event updateSlotInfo(ByVal nSlot As Integer)
@@ -592,6 +593,7 @@ Private Sub InventoryWindow_MouseDown(Button As Integer, Shift As Integer, X As 
             If DragAllowed(TempItem) Then
                 slotDragged = TempItem
                 Call LoadFloatingItem(slotDragged)
+                RaiseEvent changeMovable(False)
             End If
         End If
     End If
@@ -931,6 +933,8 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
     
     prevSelItem = InvSelectedItem
     InvSelectedItem = slotDragged
+    
+    RaiseEvent changeMovable(True)
     
     If Button = vbRightButton Then
         If dragAndDropOn Then

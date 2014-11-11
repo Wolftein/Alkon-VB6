@@ -40,16 +40,21 @@ Attribute Formulario.VB_VarHelpID = -1
 Private DragX As Single
 Private Dragy As Single
 
+Private bRightClick As Boolean
+
 Private LimitY As Integer
 
-Public Sub Initialize(ByRef tForm As Form, Optional ByVal VerticalLimit As Integer = 0)
+Public Sub Initialize(ByRef tForm As Form, Optional ByVal VerticalLimit As Integer = 0, _
+                      Optional ByVal bRightClickEnabled As Boolean = True)
 '***************************************************
 'Author: ZaMa
-'Last Modify Date: 29/12/09
+'Last Modify Date: 10/11/14
 'Sets the reference to the form
+'10/11/14: D'Artagnan - New parameter: bRightClickEnabled.
 '***************************************************
     Set Formulario = tForm
     
+    bRightClick = bRightClickEnabled
     LimitY = VerticalLimit
 End Sub
 
@@ -70,14 +75,15 @@ End Sub
 Private Sub Formulario_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
 '***************************************************
 'Author: ZaMa
-'Last Modify Date: 01/07/10
+'Last Modify Date: 10/11/14
 'Implements the mouse move event of the form.
+'10/11/14: D'Artagnan - Validate right click.
 '***************************************************
     If LimitY > 0 Then
         If Y > LimitY Then Exit Sub
     End If
     
-    If Button > 0 Then
+    If Button > 0 And IIf(bRightClick, True, Button <> vbRightButton) Then
         Formulario.Left = Formulario.Left + (X - DragX)
         Formulario.Top = Formulario.Top + (Y - Dragy)
     End If

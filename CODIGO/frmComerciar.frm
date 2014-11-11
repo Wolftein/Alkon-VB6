@@ -318,7 +318,7 @@ End Sub
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
     Set clsFormulario = New clsFormMovementManager
-    clsFormulario.Initialize Me
+    clsFormulario.Initialize Me, , False
     
     Set dragUserInventory = InvComUsu
     Set dragNPCInventory = InvComNpc

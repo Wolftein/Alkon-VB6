@@ -306,7 +306,7 @@ Private Sub dragBankInventory_dragDone(ByVal originalSlot As Integer, ByVal newS
     Me.Refresh
 End Sub
 
-Private Sub dragbankInventory_updateSlotInfo(ByVal nSlot As Integer)
+Private Sub dragBankInventory_updateSlotInfo(ByVal nSlot As Integer)
     ' Current slot.
     Call PicBancoInv_Click
 End Sub
@@ -366,8 +366,9 @@ End Sub
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
     Set clsFormulario = New clsFormMovementManager
-    clsFormulario.Initialize Me
-    
+    clsFormulario.Initialize Me, , False
+
+    ' Inventories.
     Set dragBankInventory = InvBanco(0)
     Set dragUserInventory = InvBanco(1)
     
