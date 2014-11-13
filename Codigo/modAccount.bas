@@ -657,6 +657,7 @@ Public Function GetAccountCharDetail(ByVal AccountName As String, ByVal CharSlot
         ' General
         .Nick_Name = UserName
         .Muerto = Val(CharReader.GetValue("FLAGS", "Muerto")) = 1
+        .bSailing = Val(CharReader.GetValue("FLAGS", "Navegando")) = 1
         .Nivel = Val(CharReader.GetValue("STATS", "ELV"))
         
         ' Position
@@ -843,7 +844,7 @@ On Error GoTo ErrHandler
     
     ' Get those characters which match with the account ID
     sQuery = "SELECT UI.ID_USER, UI.NAME, UI.LAST_POS, UI.BODY, UI.HEAD, UI.WEAPON_ANIM, " & _
-             "UI.SHIELD_ANIM, UI.HELMET_ANIM, US.NIVEL, UF.Muerto FROM USER_INFO AS UI " & _
+             "UI.SHIELD_ANIM, UI.HELMET_ANIM, US.NIVEL, UF.Muerto, UF.Navegando FROM USER_INFO AS UI " & _
              "INNER JOIN USER_STATS AS US ON UI.ID_USER = US.ID_USER " & _
              "INNER JOIN USER_FLAGS AS UF ON UI.ID_USER = UF.ID_USER " & _
              "WHERE ID_ACCOUNT = " & CStr(nAccountID)
@@ -865,8 +866,9 @@ On Error GoTo ErrHandler
             ' Level
             .Nivel = CInt(rsQuery.Fields("NIVEL"))
     
-            ' Dead flag
+            ' Flags
             .Muerto = CInt(rsQuery.Fields("MUERTO"))
+            .bSailing = CInt(rsQuery.Fields("NAVEGANDO"))
     
             ' Graphics
             .Character.body = CInt(rsQuery.Fields("BODY"))

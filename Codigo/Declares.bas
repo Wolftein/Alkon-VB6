@@ -1734,6 +1734,7 @@ Public Type Char_Acc_Data
     Nivel            As Byte
     Pos_Map          As String
     Muerto           As Boolean
+    bSailing         As Boolean
 End Type
 
 Public Const MAX_NPC_DROPS As Byte = 5

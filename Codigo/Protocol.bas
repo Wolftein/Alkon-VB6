@@ -21563,6 +21563,7 @@ Public Sub WriteAccountPersonaje(ByVal UserIndex As Integer, ByVal CharSlot As B
          Call .WriteASCIIString(CharDetail.Nick_Name)
          Call .WriteASCIIString(CharDetail.Pos_Map)
          Call .WriteBoolean(CharDetail.Muerto)
+         Call .WriteBoolean(CharDetail.bSailing)
          Call .WriteByte(CharDetail.Nivel)
          
          Call .WriteInteger(CharDetail.Character.body)
