@@ -357,18 +357,17 @@ Private Sub cmdRecuperarCuenta_Click()
 End Sub
 
 Private Sub Form_Activate()
-'On Error Resume Next
-
-If ServersRecibidos Then
-    If CurServer <> 0 Then
-        IPTxt = ServersLst(1).Ip
-        PortTxt = ServersLst(1).Puerto
-    Else
-        IPTxt = IPdelServidor
-        PortTxt = PuertoDelServidor
+    'On Error Resume Next
+    
+    If ServersRecibidos Then
+        If CurServer <> 0 Then
+            IPTxt = ServersLst(1).Ip
+            PortTxt = ServersLst(1).Puerto
+        Else
+            IPTxt = IPdelServidor
+            PortTxt = PuertoDelServidor
+        End If
     End If
-End If
-
 End Sub
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
@@ -423,6 +422,8 @@ Private Sub Form_Load()
 
     Call CheckLicenseAgreement
     
+    IPTxt.Text = IPdelServidor
+    PortTxt.Text = PuertoDelServidor
 End Sub
 
 Private Sub CheckLicenseAgreement()
