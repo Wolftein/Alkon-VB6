@@ -21144,22 +21144,28 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
         
         If AccountUpdateFromSession(UserIndex, .incomingData.ReadASCIIString()) Then
             ' Look for a valid account name.
-            If .AccountName = vbNullString Then Exit Sub
+            If LenB(.AccountName) = 0 Then Exit Sub
             
             ' Connect user.
             If modAccount.ConnectChar(UserIndex, CharSlot) Then
                 ' Remove token once used.
                 Call SessionRemove(.nSessionID)
+            Else
+                GoTo Disconnect
             End If
         Else
             ' Not valid, close connection.
             Call WriteErrorMsg(UserIndex, "Su sesión ha expirado. Por favor vuelva a ingresar.")
-            Call WriteCloseForm(UserIndex, "frmAccount")
-            Call FlushBuffer(UserIndex)
-            Call TCP.CloseSocket(UserIndex)
+            GoTo Disconnect
         End If
     End With
- 
+    
+    Exit Sub
+    
+Disconnect:
+    Call WriteCloseForm(UserIndex, "frmAccount")
+    Call FlushBuffer(UserIndex)
+    Call TCP.CloseSocket(UserIndex)
 End Sub
  
 Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)

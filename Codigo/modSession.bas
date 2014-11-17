@@ -22,7 +22,7 @@ Attribute VB_Name = "modSession"
 Option Explicit
 
 Private Const SESSION_LIFE_TIME As Long = 300000  ' 5 minutes
-Private Const ACTIVE_SESSIONS_LIMIT As Integer = 200
+Private Const ACTIVE_SESSIONS_LIMIT As Integer = 1000 ' 200
 Private Const TOKEN_CODE_SIZE As Byte = 6
 
 Private Type Session
@@ -51,11 +51,11 @@ Public Function SessionAppend(ByRef sPreviousToken As String, ByVal nAccountID A
     Dim nPreviousID As Integer
     
     ' Look for a previous and not used session.
-    If sPreviousToken <> vbNullString Then
-        nPreviousID = SessionPreviousID(sPreviousToken)
-    Else
+    'If sPreviousToken <> vbNullString Then
+    '    nPreviousID = SessionPreviousID(sPreviousToken)
+    'Else
         nPreviousID = -1
-    End If
+    'End If
     
     ' Where to store the new token.
     If nPreviousID = -1 Then
