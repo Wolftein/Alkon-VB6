@@ -894,7 +894,6 @@ Public Function CurServerIp() As String
         CurServerIp = ServersLst(CurServer).Ip
     Else
         CurServerIp = frmConnect.IPTxt.Text
-        MsgBox CurServerIp
     End If
 End Function
 
