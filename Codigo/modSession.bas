@@ -51,11 +51,11 @@ Public Function SessionAppend(ByRef sPreviousToken As String, ByVal nAccountID A
     Dim nPreviousID As Integer
     
     ' Look for a previous and not used session.
-    'If sPreviousToken <> vbNullString Then
-    '    nPreviousID = SessionPreviousID(sPreviousToken)
-    'Else
+    If sPreviousToken <> vbNullString Then
+        nPreviousID = SessionPreviousID(sPreviousToken)
+    Else
         nPreviousID = -1
-    'End If
+    End If
     
     ' Where to store the new token.
     If nPreviousID = -1 Then
@@ -206,8 +206,9 @@ Public Sub SessionRemove(ByVal nSessionID As Integer)
 'Date: 18/06/2014
 'Remove the session and free the specified slot.
 '******************************************
-    aActiveSessions(nSessionID).sToken = vbNullString
-    aActiveSessions(nSessionID).dwTicks = 0
+    Dim emptySession As Session
+    
+    aActiveSessions(nSessionID) = emptySession
 End Sub
 
 Public Sub SessionRemoveAccountCharName(ByVal nSessionID, ByVal nCharSlot As Integer)
