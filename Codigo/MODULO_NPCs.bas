@@ -330,7 +330,7 @@ Private Sub ResetNpcCharInfo(ByVal NpcIndex As Integer)
         .CascoAnim = 0
         .CharIndex = 0
         .FX = 0
-        .head = 0
+        .Head = 0
         .heading = 0
         .Loops = 0
         .ShieldAnim = 0
@@ -566,7 +566,7 @@ Public Function CrearNPC(NroNPC As Integer, mapa As Integer, OrigPos As WorldPos
     If nIndex > MAXNPCS Then Exit Function
     
     ' Cabeza customizada
-    If CustomHead <> 0 Then Npclist(nIndex).Char.head = CustomHead
+    If CustomHead <> 0 Then Npclist(nIndex).Char.Head = CustomHead
     
     PuedeAgua = Npclist(nIndex).flags.AguaValida
     PuedeTierra = IIf(Npclist(nIndex).flags.TierraInvalida = 1, False, True)
@@ -680,7 +680,7 @@ Public Sub MakeNPCChar(ByVal toMap As Boolean, sndIndex As Integer, NpcIndex As 
     
     If Not toMap Then
         With Npclist(NpcIndex)
-            Call WriteCharacterCreate(sndIndex, .Char.body, .Char.head, .Char.heading, .Char.CharIndex, X, Y, _
+            Call WriteCharacterCreate(sndIndex, .Char.body, .Char.Head, .Char.heading, .Char.CharIndex, X, Y, _
                                       0, 0, 0, 0, 0, vbNullString, 0, 0, CBool(.Hostile), CBool(.Comercia))
         End With
         Call FlushBuffer(sndIndex)
@@ -689,7 +689,7 @@ Public Sub MakeNPCChar(ByVal toMap As Boolean, sndIndex As Integer, NpcIndex As 
     End If
 End Sub
 
-Public Sub ChangeNPCChar(ByVal NpcIndex As Integer, ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading)
+Public Sub ChangeNPCChar(ByVal NpcIndex As Integer, ByVal body As Integer, ByVal Head As Integer, ByVal heading As eHeading)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -699,10 +699,10 @@ Public Sub ChangeNPCChar(ByVal NpcIndex As Integer, ByVal body As Integer, ByVal
     If NpcIndex > 0 Then
         With Npclist(NpcIndex).Char
             .body = body
-            .head = head
+            .Head = Head
             .heading = heading
             
-            Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCharacterChange(body, head, heading, .CharIndex, 0, 0, 0, 0, 0))
+            Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCharacterChange(body, Head, heading, .CharIndex, 0, 0, 0, 0, 0))
         End With
     End If
 End Sub
@@ -891,7 +891,8 @@ Sub NpcEnvenenarUser(ByVal UserIndex As Integer)
         N = RandomNumber(1, 100)
         If N < 30 Then
             .flags.Envenenado = 1
-            Call WriteConsoleMsg(UserIndex, "¡¡La criatura te ha envenenado!!", FontTypeNames.FONTTYPE_FIGHT)
+            Call WriteConsoleMsg(UserIndex, "¡¡La criatura te ha envenenado!!", FontTypeNames.FONTTYPE_FIGHT, _
+                                 eMessageType.Combate)
         End If
     End With
     
@@ -1020,7 +1021,7 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, By
         .NPCtype = NpcData(NpcNumber).NPCtype
         
         .Char.body = NpcData(NpcNumber).Char.body
-        .Char.head = NpcData(NpcNumber).Char.head
+        .Char.Head = NpcData(NpcNumber).Char.Head
         .Char.heading = NpcData(NpcNumber).Char.heading
         
         .Attackable = NpcData(NpcNumber).Attackable

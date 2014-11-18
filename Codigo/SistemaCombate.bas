@@ -2193,8 +2193,10 @@ Sub UserEnvenena(ByVal AtacanteIndex As Integer, ByVal VictimaIndex As Integer)
                 
                 If RandomNumber(1, 100) < 60 Then
                     UserList(VictimaIndex).flags.Envenenado = 1
-                    Call WriteConsoleMsg(VictimaIndex, "　" & UserList(AtacanteIndex).Name & " te ha envenenado!!", FontTypeNames.FONTTYPE_FIGHT)
-                    Call WriteConsoleMsg(AtacanteIndex, "　Has envenenado a " & UserList(VictimaIndex).Name & "!!", FontTypeNames.FONTTYPE_FIGHT)
+                    Call WriteConsoleMsg(VictimaIndex, "　" & UserList(AtacanteIndex).Name & " te ha envenenado!!", _
+                                         FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                    Call WriteConsoleMsg(AtacanteIndex, "　Has envenenado a " & UserList(VictimaIndex).Name & "!!", _
+                                         FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 End If
             End If
         End If
