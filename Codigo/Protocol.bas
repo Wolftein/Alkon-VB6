@@ -4803,12 +4803,7 @@ On Error GoTo ErrHandler
         User = buffer.ReadASCIIString()
         
         Details = modGuilds.GetApplicantDetail(UserIndex, User, refError)
-        
-        If LenB(Details) = 0 Then
-            Call WriteConsoleMsg(UserIndex, refError, FontTypeNames.FONTTYPE_GUILD)
-        Else
-            Call WriteShowUserRequest(UserIndex, Details)
-        End If
+        Call WriteShowUserRequest(UserIndex, Details)
         
         'If we got here then packet is complete, copy data back to original queue
         Call .incomingData.CopyBuffer(buffer)
