@@ -12278,6 +12278,11 @@ Private Sub HandleCloseForm()
                 Unload frmForm
             End If
         Next
+        
+        ' Specific behavior.
+        If sFormName = "frmAccount" Then
+            frmConnect.Visible = True
+        End If
     End With
 End Sub
 

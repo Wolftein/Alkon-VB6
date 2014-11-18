@@ -37,6 +37,7 @@ Begin VB.Form frmUserRequest
       ForeColor       =   &H00FFFFFF&
       Height          =   1395
       Left            =   225
+      Locked          =   -1  'True
       MultiLine       =   -1  'True
       TabIndex        =   0
       Top             =   405

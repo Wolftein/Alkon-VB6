@@ -106,25 +106,13 @@ Public Sub AccountReset()
 'Reset account data.
 '******************************************
     Dim i As Long
-    Dim emptyCharacter As tAccChars
+    Dim emptyData As tAccData
     
-    With Acc_Data
-        .Acc_Char_Selected = 0
-        .Acc_Name = vbNullString
-        .Acc_Password = vbNullString
-        .Acc_Email = vbNullString
-        .Acc_Pregunta = vbNullString
-        .Acc_Recovering = False
-        .Acc_Respuesta = vbNullString
-        .Acc_Token = vbNullString
-        .Acc_Waiting_Response = False
-        .Acc_Waiting_CharName = False
-        
-        For i = 1 To ACCPJS
-            .Acc_Char(i) = emptyCharacter
-            Call AccountCleanGUISlot(i)
-        Next i
-    End With
+    Acc_Data = emptyData
+    
+    For i = 1 To ACCPJS
+        Call AccountCleanGUISlot(i)
+    Next i
 End Sub
 
 Public Sub Agregar_Personaje(ByVal char_Slot As Byte, ByRef acc_Type As tAccChars)
@@ -312,7 +300,8 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
                     'Casco
                     If (.Casco <> 2) Then
                         t_Grh = CascoAnimData(.Casco).Head(3)
-                        DrawGrh t_Grh, 23, 8, char_Slot
+                        
+                        DrawGrh t_Grh, 23, t_Position - 15, char_Slot
                     End If
                     
                     'Escudo
