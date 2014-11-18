@@ -141,6 +141,8 @@ Function AsciiValidos(ByVal cad As String, ByVal cEspec As Boolean, _
                     End If
                 Next j
                 If AsciiValidos = False Then Exit Function
+            Else
+                Exit Function
             End If
         End If
     Next i
