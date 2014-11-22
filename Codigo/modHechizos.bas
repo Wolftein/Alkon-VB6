@@ -2592,7 +2592,12 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
             If Not IsDruid Then
                 WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con objetos!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
                 Exit Function
-                
+            
+            ' Not allowed while sailing.
+            ElseIf UserList(UserIndex).flags.Navegando = 1 Then
+                Call WriteConsoleMsg(UserIndex, "¡Estás navegando!", FontTypeNames.FONTTYPE_INFO)
+                Exit Function
+            
             ' Only with trees
             ElseIf (ObjData(TargetIndex).OBJType <> otArboles) And (ObjData(TargetIndex).OBJType <> otArbolElfico) Then
                 WriteConsoleMsg UserIndex, "¡No puedes mimetizarte con ese objeto!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
