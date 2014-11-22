@@ -1713,6 +1713,10 @@ Public Sub ResetAllInfo()
         End If
     Next
     
+    If Not frmConnect.Visible Then
+        Call frmConnect.Show
+    End If
+    
     On Local Error GoTo 0
     
     ' Return to connection screen
