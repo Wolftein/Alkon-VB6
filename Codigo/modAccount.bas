@@ -49,6 +49,8 @@ Public Function AccountUpdateFromSession(ByVal nUserIndex As Integer, ByRef sTok
             .AccountID = GetAccountID(.AccountName)
             Call OutputDebugString("Updated. Session ID: " & .nSessionID & ", Name: " & .AccountName & ", Account ID: " & _
                                    .AccountID)
+            
+            AccountUpdateFromSession = LenB(.AccountName) > 0
         End With
     Else
         ' Invalid token, disconnect.

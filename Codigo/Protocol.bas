@@ -21142,9 +21142,6 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
         If CharSlot > MAX_ACCOUNT_CHARS Then Exit Sub
         
         If AccountUpdateFromSession(UserIndex, .incomingData.ReadASCIIString()) Then
-            ' Look for a valid account name.
-            If LenB(.AccountName) = 0 Then Exit Sub
-            
             ' Connect user.
             If modAccount.ConnectChar(UserIndex, CharSlot) Then
                 ' Remove token once used.
