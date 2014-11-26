@@ -21493,7 +21493,6 @@ Private Sub HandleAccountChangePassword(ByVal UserIndex As Integer)
 'Last Modification: 07/11/2014
 '
 '***************************************************
-    
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
