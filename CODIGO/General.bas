@@ -1713,7 +1713,8 @@ Public Sub ResetAllInfo()
         End If
     Next
     
-    If Not frmConnect.Visible Then
+    If Not frmAccount.Visible And Not frmConnect.Visible And _
+       Not frmCrearPersonaje.Visible Then
         Call frmConnect.Show
     End If
     
