@@ -55,22 +55,12 @@ On Error GoTo ErrHandler
             .Counters.TiempoOculto = 0
             .flags.Oculto = 0
             
-            If .flags.Navegando = 1 Then
-                If .clase = eClass.Pirat Then
-                    ' Pierde la apariencia de fragata fantasmal
-                    Call ToggleBoatBody(UserIndex)
-                    Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
-                    Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, NingunArma, _
-                                        NingunEscudo, NingunCasco)
-                End If
-            Else
-                If .flags.invisible = 0 Then
-                    Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
-                    
-                    'Si está en el oscuro no lo hacemos visible
-                    If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> eTrigger.zonaOscura Then
-                        Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
-                    End If
+            If Not PirateRestoreBoatAppearance(UserIndex) And .flags.invisible = 0 Then
+                Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
+                
+                'Si está en el oscuro no lo hacemos visible
+                If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> eTrigger.zonaOscura Then
+                    Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
                 End If
             End If
         End If
@@ -133,6 +123,8 @@ On Error GoTo ErrHandler
                 ' Actualizamos clientes
                 Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, NingunArma, _
                                     NingunEscudo, NingunCasco)
+                
+                Call WriteConsoleMsg(UserIndex, "¡Has adquirido una apariencia fantasmal!", FontTypeNames.FONTTYPE_INFO)
             End If
             
             Call SubirSkill(UserIndex, eSkill.Ocultarse, True)
@@ -1893,6 +1885,28 @@ Public Function ObjEsRobable(ByVal VictimaIndex As Integer, ByVal Slot As Intege
             Not ItemNewbie(OI) And _
             .Intransferible = 0 And _
             .NoRobable = 0
+    End With
+End Function
+
+Public Function PirateRestoreBoatAppearance(ByVal UserIndex As Integer) As Boolean
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 13/01/2010
+'Switch from ghostly boat to normal appearance.
+'Retrun True if succeed, False otherwise.
+'***************************************************
+    With UserList(UserIndex)
+        ' Must be Pirate and sailing.
+        If .flags.Navegando = 1 And .clase = eClass.Pirat Then
+            ' Switch to normal boat body.
+            Call ToggleBoatBody(UserIndex)
+            ' Update client.
+            Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, NingunArma, _
+                                NingunEscudo, NingunCasco)
+            Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", _
+                                 FontTypeNames.FONTTYPE_INFO)
+            PirateRestoreBoatAppearance = True
+        End If
     End With
 End Function
 
