@@ -669,14 +669,14 @@ Function CheckForSameName(ByVal Name As String) As Boolean
     CheckForSameName = False
 End Function
 
-Sub HeadtoPos(ByVal head As eHeading, ByRef Pos As WorldPos)
+Sub HeadtoPos(ByVal Head As eHeading, ByRef Pos As WorldPos)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 'Toma una posicion y se mueve hacia donde esta perfilado
 '*****************************************************************
 
-    Select Case head
+    Select Case Head
         Case eHeading.NORTH
             Pos.Y = Pos.Y - 1
         
@@ -1306,8 +1306,9 @@ Public Sub ShowMenu(ByVal UserIndex As Integer, ByVal Map As Integer, _
     ByVal X As Integer, ByVal Y As Integer)
 '***************************************************
 'Autor: ZaMa
-'Last Modification: 10/05/2010
+'Last Modification: 27/11/2014 (D'Artagnan)
 'Shows menu according to user, npc or object right clicked.
+'27/11/2014: D'Artagnan - Bug fixes.
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -1322,7 +1323,7 @@ On Error GoTo ErrHandler
         
         With .flags
             ' Alive or priest target?
-            If .Muerto = 1 And MapData(Map, X, Y).NpcIndex <> 23 Then Exit Sub
+            If .Muerto = 1 And Npclist(MapData(Map, X, Y).NpcIndex).NPCtype <> 1 Then Exit Sub
             
             ' Trading?
             If .Comerciando Then Exit Sub
