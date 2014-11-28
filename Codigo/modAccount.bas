@@ -250,8 +250,8 @@ Private Sub CharList_Reorder(ByRef AccountName As String)
  
 End Sub
  
-Public Function connect(ByVal UserIndex As Integer, ByVal AccountName As String, ByVal sPassword As String, _
-                        Optional ByVal sPreviousToken As String = vbNullString, _
+Public Function connect(ByVal UserIndex As Integer, ByRef AccountName As String, ByRef sPassword As String, _
+                        Optional ByRef sPreviousToken As String = vbNullString, _
                         Optional ByVal bCheckPassword As Boolean = True) As Boolean
 '***************************************************
 'Author: ZaMa

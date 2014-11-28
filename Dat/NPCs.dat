@@ -2921,9 +2921,6 @@ DEF=30
 PoderAtaque=400
 PoderEvasion=190
 BackUp=0
-NumQuests=2
-Quest1=1
-Quest2=2
 
 #############################################
 

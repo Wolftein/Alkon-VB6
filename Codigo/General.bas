@@ -1860,7 +1860,6 @@ On Error GoTo ErrHandler
                         ElseIf .bForceCloseAccount Then
                             Call WriteLoginScreenShow(i)
                         End If
-                                                                      
                     #End If
                         
                         Call FlushBuffer(i)

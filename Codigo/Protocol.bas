@@ -21122,7 +21122,7 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
             ' Connect user.
             If modAccount.ConnectChar(UserIndex, CharSlot) Then
                 ' Remove token once used.
-                Call SessionRemove(.nSessionID)
+                Call SessionRemove(.nSessionID, True)
             Else
                 GoTo Disconnect
             End If
@@ -21248,6 +21248,7 @@ On Error GoTo ErrHandler
         If Len(sPreviousToken) = 1 Then sPreviousToken = vbNullString
         
         If isValidData Then
+            Call OutputDebugString("Previous token: " & sPreviousToken & " " & Len(sPreviousToken))
             If Not modAccount.connect(UserIndex, AccountName, Password, sPreviousToken) Then Exit Sub
         End If
         

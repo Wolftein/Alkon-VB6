@@ -49,6 +49,7 @@ Public Function SessionAppend(ByRef sPreviousToken As String, ByVal nAccountID A
     Dim sToken As String
     Dim nSlot As Integer
     Dim nPreviousID As Integer
+    Dim emptySession As Session
     
     ' Look for a previous and not used session.
     If sPreviousToken <> vbNullString Then
@@ -61,15 +62,18 @@ Public Function SessionAppend(ByRef sPreviousToken As String, ByVal nAccountID A
     If nPreviousID = -1 Then
         ' Get a new ID.
         nSlot = SessionGetAvailableSlot
+        Call OutputDebugString("Using new slot " & nSlot & ".")
     Else
         ' Use the existing ID.
         nSlot = nPreviousID
+        Call OutputDebugString("Re-used slot " & nSlot & ". " & aActiveSessions(nSlot).sToken)
     End If
     
     ' Create random string.
     sToken = Chr(nSlot) & SessionGenerateRandomCode
     
     ' Append it.
+    aActiveSessions(nSlot) = emptySession
     With aActiveSessions(nSlot)
         .sToken = sToken
         .dwTicks = GetTickCount()
@@ -194,21 +198,32 @@ Private Function SessionPreviousID(ByRef sToken As String) As Integer
             If .sToken <> vbNullString Then
                 If .sToken = sToken Then
                     SessionPreviousID = i
+                    Exit Function
                 End If
             End If
         End With
     Next i
 End Function
 
-Public Sub SessionRemove(ByVal nSessionID As Integer)
+Public Sub SessionRemove(ByVal nSessionID As Integer, Optional ByVal bExpired As Boolean = False)
 '******************************************
 'Author: D'Artagnan
 'Date: 18/06/2014
 'Remove the session and free the specified slot.
 '******************************************
     Dim emptySession As Session
+    Dim sToken As String
+    
+    sToken = aActiveSessions(nSessionID).sToken
+    Call OutputDebugString(sToken)
     
     aActiveSessions(nSessionID) = emptySession
+    
+    ' Keep token.
+    If Not bExpired Then
+        aActiveSessions(nSessionID).sToken = sToken
+        Call OutputDebugString("Removed ID " & nSessionID & " but kept token " & sToken & ".")
+    End If
 End Sub
 
 Public Sub SessionRemoveAccountCharName(ByVal nSessionID, ByVal nCharSlot As Integer)
@@ -250,7 +265,7 @@ Public Sub SessionRemoveExpiredSessions()
         ' Must be still alive.
         If aActiveSessions(i).sToken <> vbNullString Then
             If SessionExpired(i) Then
-                Call SessionRemove(i)
+                Call SessionRemove(i, True)
             End If
         End If
     Next i
