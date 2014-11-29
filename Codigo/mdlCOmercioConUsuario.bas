@@ -82,7 +82,7 @@ Public Sub IniciarComercioConUsuario(ByVal Origen As Integer, ByVal Destino As I
     Else
         'Es el primero que comercia ?
         Call WriteConsoleMsg(Destino, UserList(Origen).Name & " desea comerciar. Si deseas aceptar, escribe /COMERCIAR.", FontTypeNames.FONTTYPE_TALK)
-        UserList(Destino).flags.TargetUser = Origen
+        UserList(Destino).flags.targetUser = Origen
         
     End If
     
@@ -128,11 +128,12 @@ ErrHandler:
     LogError "Error en EnviarOferta. Error: " & Err.Description & ". UserIndex: " & UserIndex & ". OfferSlot: " & OfferSlot
 End Sub
 
-Public Sub FinComerciarUsu(ByVal UserIndex As Integer)
+Public Sub FinComerciarUsu(ByVal UserIndex As Integer, Optional ByVal bResetTargetUser As Boolean = False)
 '***************************************************
 'Autor: Unkown
-'Last Modification: 25/11/2009
+'Last Modification: 29/11/2014
 '25/11/2009: ZaMa - Limpio los arrays (por el nuevo sistema)
+'29/11/2014: D'Artagnan - New parameter: bResetTargetUser.
 '***************************************************
 On Error GoTo ErrHandler
 
@@ -154,6 +155,7 @@ On Error GoTo ErrHandler
         .ComUsu.GoldAmount = 0
         .ComUsu.DestNick = vbNullString
         .flags.Comerciando = 0
+        If bResetTargetUser Then .flags.targetUser = 0
     End With
     
     Exit Sub

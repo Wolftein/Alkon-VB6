@@ -3294,7 +3294,7 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                     'Target whatever is in that tile
                     Call LookatTile(UserIndex, UserList(UserIndex).Pos.Map, X, Y)
                     
-                    tU = .flags.TargetUser
+                    tU = .flags.targetUser
                     
                     If tU > 0 And tU <> UserIndex Then
                         'Can't steal administrative players
@@ -5860,7 +5860,7 @@ Private Sub HandleConsultation(ByVal UserIndex As String)
         ' Comando exclusivo para gms
         If Not EsGm(UserIndex) Then Exit Sub
         
-        UserConsulta = .flags.TargetUser
+        UserConsulta = .flags.targetUser
         
         'Se asegura que el target es un usuario
         If UserConsulta = 0 Then
@@ -6025,7 +6025,7 @@ Private Sub HandleCommerceStart(ByVal UserIndex As Integer)
             'Start commerce....
             Call IniciarComercioNPC(UserIndex)
         '[Alejo]
-        ElseIf .flags.TargetUser > 0 Then
+        ElseIf .flags.targetUser > 0 Then
             'User commerce...
             'Can he commerce??
             If .flags.Privilegios And PlayerType.Consejero Then
@@ -6034,32 +6034,32 @@ Private Sub HandleCommerceStart(ByVal UserIndex As Integer)
             End If
             
             'Is the other one dead??
-            If UserList(.flags.TargetUser).flags.Muerto = 1 Then
+            If UserList(.flags.targetUser).flags.Muerto = 1 Then
                 Call WriteConsoleMsg(UserIndex, "¡¡No puedes comerciar con los muertos!!", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             
             'Is it me??
-            If .flags.TargetUser = UserIndex Then
+            If .flags.targetUser = UserIndex Then
                 Call WriteConsoleMsg(UserIndex, "¡¡No puedes comerciar con vos mismo!!", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             
             'Check distance
-            If Distancia(UserList(.flags.TargetUser).Pos, .Pos) > 3 Then
+            If Distancia(UserList(.flags.targetUser).Pos, .Pos) > 3 Then
                 Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del usuario.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             
             'Is he already trading?? is it with me or someone else??
-            If isTrading(.flags.TargetUser) And (getTradingUser(.flags.TargetUser) <> UserIndex) Then
+            If isTrading(.flags.targetUser) And (getTradingUser(.flags.targetUser) <> UserIndex) Then
                 Call WriteConsoleMsg(UserIndex, "No puedes comerciar con el usuario en este momento.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
             
             'Initialize some variables...
-            .flags.Comerciando = (Not .flags.TargetUser)
-            .ComUsu.DestNick = UserList(.flags.TargetUser).Name
+            .flags.Comerciando = (Not .flags.targetUser)
+            .ComUsu.DestNick = UserList(.flags.targetUser).Name
             
             For i = 1 To MAX_OFFER_SLOTS
                 .ComUsu.cant(i) = 0
@@ -6072,7 +6072,7 @@ Private Sub HandleCommerceStart(ByVal UserIndex As Integer)
             .ComUsu.Confirmo = False
             
             'Rutina para comerciar con otro usuario
-            Call IniciarComercioConUsuario(UserIndex, .flags.TargetUser)
+            Call IniciarComercioConUsuario(UserIndex, .flags.targetUser)
         Else
             Call WriteConsoleMsg(UserIndex, "Primero haz click izquierdo sobre el personaje.", FontTypeNames.FONTTYPE_INFO)
         End If
@@ -6392,7 +6392,7 @@ Private Sub HandleShareNpc(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
         
         ' Didn't target any user
-        TargetUserIndex = .flags.TargetUser
+        TargetUserIndex = .flags.targetUser
         If TargetUserIndex = 0 Then Exit Sub
         
         ' Can't share with admins
@@ -11502,7 +11502,7 @@ On Error GoTo ErrHandler
         desc = buffer.ReadASCIIString()
         
         If (.flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin)) <> 0 Or (.flags.Privilegios And PlayerType.RoleMaster) <> 0 Then
-            tUser = .flags.TargetUser
+            tUser = .flags.targetUser
             If tUser > 0 Then
                 UserList(tUser).DescRM = desc
             Else
