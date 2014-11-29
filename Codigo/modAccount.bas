@@ -543,7 +543,7 @@ Public Function AccountInfo_Validate(ByRef sName As String, ByRef sPassword As S
 #End If
     
     ' Valid name chars?
-    If Not AsciiValidos(sName, False, True) Then
+    If Not AsciiValidos(sName, False, True, False) Then
         sError = "El nombre posee carácteres inválidos."
         Exit Function
     End If
