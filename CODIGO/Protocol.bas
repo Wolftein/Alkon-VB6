@@ -1228,7 +1228,6 @@ Private Sub HandleLogged()
     
     ' Clean account session token.
     Acc_Data.Acc_Token = vbNullString
-    Debug.Print "Token cleaned."
     
     'Set connected state
     Call SetConnected
@@ -11921,7 +11920,6 @@ Public Sub WriteAccountLogin()
     #Else
         Call .WriteASCIIString(Acc_Data.Acc_Password)
     #End If
-        Debug.Print "Send ", AccountGetToken(), Len(AccountGetToken())
         Call .WriteASCIIString(AccountGetToken())
         
         Call .WriteByte(App.Major)
@@ -12108,7 +12106,6 @@ Private Sub HandleAccountShow()
     With incomingData
         Call .ReadByte
         Acc_Data.Acc_Token = .ReadASCIIString()
-        Debug.Print "Toked setted: ", Acc_Data.Acc_Token, Len(Acc_Data.Acc_Token)
     End With
         
     ' Logging in account.

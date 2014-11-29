@@ -281,6 +281,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
         Me.Visible = False
         Call AccountReset
         frmConnect.Visible = True
+        Call frmConnect.txtNombre.SetFocus
     End If
 End Sub
 

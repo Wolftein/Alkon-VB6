@@ -225,7 +225,7 @@ Sub AddtoRichTextBox(ByRef RichTextBox As RichTextBox, ByVal Text As String, _
 'apperance!
 'Pablo (ToxicWaste) 01/26/2007 : Now the list refeshes properly.
 'Juan Martín Sotuyo Dodero (Maraxus) 03/29/2007 : Replaced ToxicWaste's code for extra performance.
-'08/02/12 (D'Artagnan) - División de consolas
+'08/02/12 (D'Artagnan) - Multiple consoles.
 '******************************************
 
 On Error Resume Next
@@ -269,9 +269,13 @@ On Error Resume Next
                     vbConsoles(eConsoleType.Agrupaciones) = True
                     vbConsoles(eConsoleType.Custom) = (AdminMsg = 1)
                 
-                Case eMessageType.Party, eMessageType.guild
+                Case eMessageType.Party
                     vbConsoles(eConsoleType.Agrupaciones) = True
                     vbConsoles(eConsoleType.Custom) = (PartyMsg = 1)
+                
+                Case eMessageType.guild
+                    vbConsoles(eConsoleType.Agrupaciones) = True
+                    vbConsoles(eConsoleType.Custom) = (GuildMsg = 1)
                     
                 Case eMessageType.combate
                     vbConsoles(eConsoleType.Acciones) = True
@@ -1129,7 +1133,7 @@ Private Sub LoadInitialConfig()
     Audio.SoundActivated = Not ClientSetup.bNoSound
     Audio.SoundEffectsActivated = Not ClientSetup.bNoSoundEffects
     'Inicializamos el inventario gráfico
-    Call Inventario.Initialize(DirectDraw, frmMain.PicInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
+    Call Inventario.Initialize(DirectDraw, frmMain.picInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
     Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3")
     Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain)
     
