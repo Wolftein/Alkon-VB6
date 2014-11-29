@@ -59,7 +59,7 @@ Public Function AccountGetToken() As String
 'Return the current account token, if any.
 'Otherwise, a null string is retrieved.
 '******************************************
-    If Acc_Data.Acc_Token <> vbNullString Then
+    If LenB(Acc_Data.Acc_Token) > 0 Then
         AccountGetToken = Acc_Data.Acc_Token
     Else
         ' Null character means there's no token available.
@@ -107,8 +107,11 @@ Public Sub AccountReset()
 '******************************************
     Dim i As Long
     Dim emptyData As tAccData
+    Dim sToken As String
     
+    sToken = Acc_Data.Acc_Token
     Acc_Data = emptyData
+    Acc_Data.Acc_Token = sToken
     
     For i = 1 To ACCPJS
         Call AccountCleanGUISlot(i)
