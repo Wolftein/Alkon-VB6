@@ -62,11 +62,9 @@ Public Function SessionAppend(ByRef sPreviousToken As String, ByVal nAccountID A
     If nPreviousID = -1 Then
         ' Get a new ID.
         nSlot = SessionGetAvailableSlot
-        Call OutputDebugString("Using new slot " & nSlot & ".")
     Else
         ' Use the existing ID.
         nSlot = nPreviousID
-        Call OutputDebugString("Re-used slot " & nSlot & ". " & aActiveSessions(nSlot).sToken)
     End If
     
     ' Create random string.
@@ -215,14 +213,11 @@ Public Sub SessionRemove(ByVal nSessionID As Integer, Optional ByVal bExpired As
     Dim sToken As String
     
     sToken = aActiveSessions(nSessionID).sToken
-    Call OutputDebugString(sToken)
-    
     aActiveSessions(nSessionID) = emptySession
     
     ' Keep token.
     If Not bExpired Then
         aActiveSessions(nSessionID).sToken = sToken
-        Call OutputDebugString("Removed ID " & nSessionID & " but kept token " & sToken & ".")
     End If
 End Sub
 
