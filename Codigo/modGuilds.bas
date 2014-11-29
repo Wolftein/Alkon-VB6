@@ -825,6 +825,29 @@ Public Sub PrepareGuildList()
 
 End Sub
 
+Public Function PreviousGuildPetition(ByVal nUserIndex As Integer, ByVal nGuildID As Integer) As Boolean
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 28/11/2014
+'Return True if there's a pending petition related with
+'the specified guild. False otherwise.
+'***************************************************
+    Dim asCurrentPetitions() As String
+    Dim sGuildName As String
+    Dim i As Long
+    
+    asCurrentPetitions = Split(GetCurrentPetitionsListDB(UserList(nUserIndex).ID), ", ")
+    sGuildName = GuildName(nGuildID)
+    
+    For i = 0 To UBound(asCurrentPetitions)
+        If sGuildName = asCurrentPetitions(i) Then
+            PreviousGuildPetition = True
+            Exit Function
+        End If
+    Next i
+End Function
+
+
 Public Sub AddToGuildList(ByRef GuildName As String)
 '***************************************************
 'Author: ZaMa
@@ -2515,10 +2538,11 @@ Public Function AddApplicantRequest(ByVal UserIndex As Integer, ByRef GuildName 
     ByRef request As String, ByRef refError As String) As Boolean
 '***************************************************
 'Autor: ZaMa
-'Last Modification: 03/08/2014
+'Last Modification: 28/11/2014
 '03/08/2014 thesword: removed part where old application was removed and added condition if max current guild request been reached
 'Adds a new applicant request and removes any previous requests done.
 'Not removing previous requests anymore
+'28/11/2014: D'Artagnan - Only one petition per guild.
 '***************************************************
 
     Dim OldRequestGuildIndex As Integer
@@ -2560,6 +2584,12 @@ Public Function AddApplicantRequest(ByVal UserIndex As Integer, ByRef GuildName 
     ' Is there already max number of guild requests? thesword
     If GetGuildRequestsByUserID(UserList(UserIndex).ID) >= MAXGUILDREQUESTS Then
         refError = "Alcanzaste el máximo numero de solicitudes."
+        Exit Function
+    End If
+    
+    ' Only one petition per guild.
+    If PreviousGuildPetition(UserIndex, NewGuildIndex) Then
+        refError = "Ya tienes una petición pendiente para este clan."
         Exit Function
     End If
     

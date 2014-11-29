@@ -1867,19 +1867,9 @@ On Error GoTo ErrHandler
             .flags.Oculto = 0
             .Counters.TiempoOculto = 0
             
-            If .flags.Navegando = 1 Then
-                If .clase = eClass.Pirat Then
-                    ' Pierde la apariencia de fragata fantasmal
-                    Call ToggleBoatBody(UserIndex)
-                    Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
-                    Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, NingunArma, _
-                                        NingunEscudo, NingunCasco)
-                End If
-            Else
-                If .flags.invisible = 0 Then
-                    Call UsUaRiOs.SetInvisible(UserIndex, UserList(UserIndex).Char.CharIndex, False)
-                    Call WriteConsoleMsg(UserIndex, "¡Has vuelto a ser visible!", FontTypeNames.FONTTYPE_INFO)
-                End If
+            If Not PirateRestoreBoatAppearance(UserIndex) And .flags.invisible = 0 Then
+                Call UsUaRiOs.SetInvisible(UserIndex, UserList(UserIndex).Char.CharIndex, False)
+                Call WriteConsoleMsg(UserIndex, "¡Has vuelto a ser visible!", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
         
@@ -2255,13 +2245,10 @@ On Error GoTo ErrHandler
                         If .clase <> eClass.Thief And .clase <> eClass.Bandit Then
                             .flags.Oculto = 0
                             .Counters.TiempoOculto = 0
-                        
-                            If .flags.Navegando = 0 Then
-                                'If not under a spell effect, show char
-                                If .flags.invisible = 0 Then
-                                    Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
-                                    Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
-                                End If
+                            
+                            If Not PirateRestoreBoatAppearance(UserIndex) And .flags.invisible = 0 Then
+                                Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
+                                Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
                             End If
                         End If
                     End If
@@ -2361,19 +2348,9 @@ Private Sub HandleAttack(ByVal UserIndex As Integer)
             .flags.Oculto = 0
             .Counters.TiempoOculto = 0
             
-            If .flags.Navegando = 1 Then
-                If .clase = eClass.Pirat Then
-                    ' Pierde la apariencia de fragata fantasmal
-                    Call ToggleBoatBody(UserIndex)
-                    Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
-                    Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, NingunArma, _
-                                        NingunEscudo, NingunCasco)
-                End If
-            Else
-                If .flags.invisible = 0 Then
-                    Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
-                    Call WriteConsoleMsg(UserIndex, "¡Has vuelto a ser visible!", FontTypeNames.FONTTYPE_INFO)
-                End If
+            If Not PirateRestoreBoatAppearance(UserIndex) And .flags.invisible = 0 Then
+                Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
+                Call WriteConsoleMsg(UserIndex, "¡Has vuelto a ser visible!", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
     End With
@@ -21142,13 +21119,10 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
         If CharSlot > MAX_ACCOUNT_CHARS Then Exit Sub
         
         If AccountUpdateFromSession(UserIndex, .incomingData.ReadASCIIString()) Then
-            ' Look for a valid account name.
-            If LenB(.AccountName) = 0 Then Exit Sub
-            
             ' Connect user.
             If modAccount.ConnectChar(UserIndex, CharSlot) Then
                 ' Remove token once used.
-                Call SessionRemove(.nSessionID)
+                Call SessionRemove(.nSessionID, True)
             Else
                 GoTo Disconnect
             End If
@@ -21493,7 +21467,6 @@ Private Sub HandleAccountChangePassword(ByVal UserIndex As Integer)
 'Last Modification: 07/11/2014
 '
 '***************************************************
-    
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub

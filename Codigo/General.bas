@@ -1339,7 +1339,7 @@ Public Sub EfectoInvisibilidad(ByVal UserIndex As Integer)
                 Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
                 
                 ' Si navega ya esta visible..
-                If Not .flags.Navegando = 1 Then
+                If Not PirateRestoreBoatAppearance(UserIndex) Then
                     'Si está en un oscuro no lo hacemos visible
                     If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> eTrigger.zonaOscura Then
                         Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
@@ -1860,7 +1860,6 @@ On Error GoTo ErrHandler
                         ElseIf .bForceCloseAccount Then
                             Call WriteLoginScreenShow(i)
                         End If
-                                                                      
                     #End If
                         
                         Call FlushBuffer(i)

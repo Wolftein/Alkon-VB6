@@ -2925,7 +2925,7 @@ End Sub
 Public Sub EndMimic(ByVal UserIndex As Integer, ByVal ValidateSaling As Boolean, ByVal ShowMessage As Boolean)
 '**************************************************************
 'Author: ZaMa
-'Last Modify Date: 21/02/2014 (D'Artagnan)
+'Last Modify Date: 25/11/2014 (D'Artagnan)
 'Ends user mimic and returns char to original
 '21/02/2014: D'Artagnan - Restore nickname
 '**************************************************************
@@ -2947,9 +2947,11 @@ Public Sub EndMimic(ByVal UserIndex As Integer, ByVal ValidateSaling As Boolean,
         .flags.MimetizadoType = 0
         .flags.Ignorado = False
         
-        ' Restore nickname
-        If Not .showName Then _
+        ' Restore nickname.
+        If Not .showName Then
             .showName = True
+            Call RefreshCharStatus(UserIndex, False)
+        End If
     End With
 
     If ShowMessage Then

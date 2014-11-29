@@ -47,8 +47,8 @@ Public Function AccountUpdateFromSession(ByVal nUserIndex As Integer, ByRef sTok
             .nSessionID = nSessionID
             .AccountName = SessionGetAccountName(nSessionID)
             .AccountID = GetAccountID(.AccountName)
-            Call OutputDebugString("Updated. Session ID: " & .nSessionID & ", Name: " & .AccountName & ", Account ID: " & _
-                                   .AccountID)
+            
+            AccountUpdateFromSession = LenB(.AccountName) > 0
         End With
     Else
         ' Invalid token, disconnect.
@@ -248,8 +248,8 @@ Private Sub CharList_Reorder(ByRef AccountName As String)
  
 End Sub
  
-Public Function connect(ByVal UserIndex As Integer, ByVal AccountName As String, ByVal sPassword As String, _
-                        Optional ByVal sPreviousToken As String = vbNullString, _
+Public Function connect(ByVal UserIndex As Integer, ByRef AccountName As String, ByRef sPassword As String, _
+                        Optional ByRef sPreviousToken As String = vbNullString, _
                         Optional ByVal bCheckPassword As Boolean = True) As Boolean
 '***************************************************
 'Author: ZaMa
