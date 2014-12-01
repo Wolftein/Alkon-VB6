@@ -249,8 +249,23 @@ End Sub
 Public Sub cmdCreate_Click()
     If Not IntervalAllowConnection(Me, "cmdCreate_Click") Then Exit Sub
     
-    Call modAccount.Prepare_And_Connect(E_MODO.Dados)
-    Acc_Data.Acc_Waiting_Response = True
+    Dim i As Long
+    Dim bAvailableSlot As Boolean
+    
+    ' Look for a free slot. However, this is checked by the server.
+    For i = 1 To UBound(Acc_Data.Acc_Char)
+        If LenB(Acc_Data.Acc_Char(i).Char_Name) = 0 Then
+            bAvailableSlot = True
+            Exit For
+        End If
+    Next i
+    
+    If bAvailableSlot Then
+        Call modAccount.Prepare_And_Connect(E_MODO.Dados)
+        Acc_Data.Acc_Waiting_Response = True
+    Else
+        Call MsgBox("Has alcanzado el número máximo de personajes.", vbInformation)
+    End If
 End Sub
 
 Private Sub cmdExit_Click()
@@ -324,7 +339,7 @@ Public Sub DrawPictureBorder(ByVal nIndex As Integer, ByVal bRemove As Boolean)
     Set pixelArray = New clsPixelArray
     crColor = IIf(bRemove, vbBlack, vbYellow)
     
-    With picPj(nIndex)
+    With picPJ(nIndex)
         Call pixelArray.LoadDC(.hdc, .ScaleWidth, .ScaleHeight)
         
         While i < .ScaleHeight

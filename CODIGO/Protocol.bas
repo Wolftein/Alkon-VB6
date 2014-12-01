@@ -11389,12 +11389,12 @@ End Sub
 Private Sub HandleStrDextRunningOut()
 '***************************************************
 'Author: CHOTS
-'Last Modification: 08/06/2010
-'
+'Last Modification: 01/12/2014
+'01/12/2014: D'Artagnan - Text changed.
 '***************************************************
     'Remove packet ID
     Call incomingData.ReadByte
-    Call ShowConsoleMsg("Se te va a caer la dopa amico!!", 255, 130, 170, True)
+    Call ShowConsoleMsg("¡Tus atributos están próximos a regresar a su estado original!", 255, 130, 170, True)
     frmMain.tmrBlink.Enabled = True
 End Sub
 
