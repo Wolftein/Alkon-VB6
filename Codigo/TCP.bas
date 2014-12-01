@@ -843,7 +843,7 @@ With UserList(UserIndex)
             If UserList(NameIndex(Name)).Counters.Saliendo Then
                 Call WriteErrorMsg(UserIndex, "El usuario está saliendo.")
             Else
-                Call WriteErrorMsg(UserIndex, "Perdón, un usuario con el mismo nombre se ha logueado.")
+                Call WriteErrorMsg(UserIndex, "El personaje está conectado.")
             End If
             
             Call FlushBuffer(UserIndex)

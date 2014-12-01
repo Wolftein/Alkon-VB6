@@ -1451,6 +1451,7 @@ Public Type UserFlags
     LastNpcInvocked As Byte
     
     TournamentState As Byte
+    bStrDextRunningOutNotified As Boolean
 End Type
 
 Public Type UserCounters

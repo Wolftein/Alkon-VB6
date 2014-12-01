@@ -1553,11 +1553,13 @@ Const SEGUNDOS_AVISO As Byte = 5
         'Controla la duracion de las pociones
         If .flags.DuracionEfecto > 0 Then
             .flags.DuracionEfecto = .flags.DuracionEfecto - 1
-            If ((.flags.DuracionEfecto / 25) <= SEGUNDOS_AVISO) And (.flags.UltimoMensaje <> 221) Then 'CHOTS | Lo divide por 25 por el intervalo del Timer (40x25=1000=1seg)
-                
+            'If ((.flags.DuracionEfecto / 25) <= SEGUNDOS_AVISO) And (.flags.UltimoMensaje <> 221) Then 'CHOTS | Lo divide por 25 por el intervalo del Timer (40x25=1000=1seg)
+            If ((.flags.DuracionEfecto / 25) <= SEGUNDOS_AVISO) And (Not .flags.bStrDextRunningOutNotified) Then
+            
                 If .Stats.UserAtributos(eAtributos.Agilidad) > .Stats.UserAtributosBackUP(eAtributos.Agilidad) Or .Stats.UserAtributos(eAtributos.Fuerza) > .Stats.UserAtributosBackUP(eAtributos.Fuerza) Then
                     Call WriteStrDextRunningOut(UserIndex)
-                    .flags.UltimoMensaje = 221
+                    '.flags.UltimoMensaje = 221
+                    .flags.bStrDextRunningOutNotified = True
                 End If
             End If
             If .flags.DuracionEfecto = 0 Then
@@ -1572,6 +1574,7 @@ Const SEGUNDOS_AVISO As Byte = 5
                 Next loopX
                 
                 Call WriteUpdateStrenghtAndDexterity(UserIndex)
+                .flags.bStrDextRunningOutNotified = False
            End If
         End If
     End With
