@@ -1291,13 +1291,13 @@ With UserList(UserIndex)
             End If
             
             'No usar resu en desafios si no lo permite
-            If .Challenge.InSand > 0 And .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map Then
-                If SandsChallenge(.Challenge.InSand).Resucitar > 0 Then
-                    Call WriteConsoleMsg(UserIndex, "¡Revivir no está permitido aquí!", FontTypeNames.FONTTYPE_INFO)
-                    HechizoCasteado = False
-                    Exit Sub
-                End If
-            End If
+            'If .Challenge.InSand > 0 And .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map Then
+            '    If SandsChallenge(.Challenge.InSand).Resucitar > 0 Then
+            '        Call WriteConsoleMsg(UserIndex, "¡Revivir no está permitido aquí!", FontTypeNames.FONTTYPE_INFO)
+            '        HechizoCasteado = False
+            '        Exit Sub
+            '    End If
+            'End If
             
             'No podemos resucitar si nuestra barra de energía no está llena. (GD: 29/04/07)
             If .Stats.MaxSta <> .Stats.MinSta Then
@@ -1305,8 +1305,6 @@ With UserList(UserIndex)
                 HechizoCasteado = False
                 Exit Sub
             End If
-            
-            
             
             'revisamos si necesita vara
             If .clase = eClass.Mage Then
