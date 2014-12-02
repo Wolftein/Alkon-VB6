@@ -618,7 +618,7 @@ Private Sub DrawFloatingItem(ByVal Slot As Integer, ByVal X As Integer, ByVal Y 
 '18/08/14: D'Artagnan - Code rewritten completely.
 '***************************************************
     'If Not DragAllowed(Slot) Then Exit Sub
-        
+    
     Dim nItemX As Long, nItemY As Long
     Dim nOffsetX As Long, nOffsetY As Long
     Dim ptScreen As POINTAPI
@@ -649,9 +649,9 @@ Private Sub DrawFloatingItem(ByVal Slot As Integer, ByVal X As Integer, ByVal Y 
     Next nItemX
     
     nOffsetX = InventoryWindow.Parent.ScaleX( _
-        InventoryWindow.Parent.Left, vbTwips, vbPixels) + InventoryWindow.Left
+        InventoryWindow.Parent.Left, vbTwips, vbPixels) + InventoryWindow.Left + 1
     nOffsetY = InventoryWindow.Parent.ScaleY( _
-        InventoryWindow.Parent.Top, vbTwips, vbPixels) + InventoryWindow.Top
+        InventoryWindow.Parent.Top, vbTwips, vbPixels) + InventoryWindow.Top + 1
     
     ' Draw floating item
     For nItemX = 0 To 32

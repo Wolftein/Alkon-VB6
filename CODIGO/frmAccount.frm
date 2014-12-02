@@ -1,17 +1,23 @@
 VERSION 5.00
 Begin VB.Form frmAccount 
    BorderStyle     =   0  'None
+   Caption         =   "Argentum Online"
    ClientHeight    =   9000
    ClientLeft      =   0
-   ClientTop       =   45
-   ClientWidth     =   11985
+   ClientTop       =   0
+   ClientWidth     =   12000
+   ClipControls    =   0   'False
+   ControlBox      =   0   'False
+   KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
+   PaletteMode     =   1  'UseZOrder
    ScaleHeight     =   600
    ScaleMode       =   3  'Pixel
-   ScaleWidth      =   799
-   StartUpPosition =   1  'CenterOwner
+   ScaleWidth      =   800
+   StartUpPosition =   2  'CenterScreen
+   Visible         =   0   'False
    Begin VB.CommandButton cmdChangePwd 
       Caption         =   "Cambiar contraseña"
       Height          =   375
@@ -339,7 +345,7 @@ Public Sub DrawPictureBorder(ByVal nIndex As Integer, ByVal bRemove As Boolean)
     Set pixelArray = New clsPixelArray
     crColor = IIf(bRemove, vbBlack, vbYellow)
     
-    With picPJ(nIndex)
+    With picPj(nIndex)
         Call pixelArray.LoadDC(.hdc, .ScaleWidth, .ScaleHeight)
         
         While i < .ScaleHeight

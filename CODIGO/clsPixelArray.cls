@@ -33,18 +33,18 @@ Attribute VB_Exposed = False
 
 Option Explicit
 
-Private Declare Function BitBlt Lib "gdi32" (ByVal hDestDC As Long, ByVal x As Long, ByVal y As Long, _
+Private Declare Function BitBlt Lib "gdi32" (ByVal hDestDC As Long, ByVal X As Long, ByVal Y As Long, _
     ByVal nWidth As Long, ByVal nHeight As Long, ByVal hSrcDC As Long, ByVal xSrc As Long, _
     ByVal ySrc As Long, ByVal dwRop As Long) As Long
 Private Declare Sub CopyMemory Lib "kernel32" Alias "RtlMoveMemory" (Destination As Any, _
-    Source As Any, ByVal length As Long)
+    source As Any, ByVal length As Long)
 Private Declare Function CreateCompatibleDC Lib "gdi32" (ByVal hdc As Long) As Long
 Private Declare Function CreateDIBSection Lib "gdi32" (ByVal hdc As Long, pBitmapInfo As BITMAPINFO, _
     ByVal un As Long, ByRef lplpVoid As Long, ByVal handle As Long, ByVal dw As Long) As Long
 Private Declare Function GetDeviceCaps Lib "gdi32" (ByVal hdc As Long, ByVal nIndex As Long) As Long
 Private Declare Function SelectObject Lib "gdi32" (ByVal hdc As Long, ByVal hObject As Long) As Long
-Private Declare Function SetDIBitsToDevice Lib "gdi32" (ByVal hdc As Long, ByVal x As Long, _
-    ByVal y As Long, ByVal dX As Long, ByVal dy As Long, ByVal srcX As Long, ByVal srcY As Long, _
+Private Declare Function SetDIBitsToDevice Lib "gdi32" (ByVal hdc As Long, ByVal X As Long, _
+    ByVal Y As Long, ByVal dX As Long, ByVal dy As Long, ByVal srcX As Long, ByVal srcY As Long, _
     ByVal Scan As Long, ByVal NumScans As Long, lpBits As Any, BitsInfo As BITMAPINFO, _
     ByVal wUsage As Long) As Long
 Private Declare Function VarPtrArray Lib "msvbvm60.dll" Alias "VarPtr" (Var() As Any) As Long
@@ -120,7 +120,7 @@ Private Sub Class_Terminate()
     Call CopyMemory(ByVal VarPtrArray(abBitValues), 0&, 4)
 End Sub
 
-Public Function GetPixel(ByVal x As Long, ByVal y As Long) As Long
+Public Function GetPixel(ByVal X As Long, ByVal Y As Long) As Long
 '******************************************
 'Author: D'Artagnan
 'Date: 24/08/2014
@@ -129,13 +129,13 @@ Public Function GetPixel(ByVal x As Long, ByVal y As Long) As Long
     Dim nIndex As Long
     
     ' Make sure it's a valid position.
-    If y < 0 Or y > nBitmapHeight Or x < 0 Or x > nBitmapWidth Then
+    If Not ValidCoords(X, Y) Then
         GetPixel = -1
     Else
         ' Colors are stored as BGR.
-        nIndex = x * 3
-        GetPixel = RGB(abBitValues(nIndex + 2, y), abBitValues(nIndex + 1, y), _
-                       abBitValues(nIndex, y))
+        nIndex = X * 3
+        GetPixel = RGB(abBitValues(nIndex + 2, Y), abBitValues(nIndex + 1, Y), _
+                       abBitValues(nIndex, Y))
     End If
 End Function
 
@@ -216,7 +216,7 @@ Public Sub Refresh(Optional ByVal nRectX As Long, Optional ByVal nRectY As Long,
                            DIB_RGB_COLORS)
 End Sub
 
-Public Sub SetPixel(ByVal x As Long, ByVal y As Long, ByVal crColor As Long)
+Public Sub SetPixel(ByVal X As Long, ByVal Y As Long, ByVal crColor As Long)
 '******************************************
 'Author: D'Artagnan
 'Date: 24/08/2014
@@ -225,11 +225,22 @@ Public Sub SetPixel(ByVal x As Long, ByVal y As Long, ByVal crColor As Long)
 '******************************************
     Dim nIndex As Long
     
-    nIndex = x * 3
+    nIndex = X * 3
     
-    abBitValues(nIndex + 2, y) = crColor And &HFF&            ' Red
-    abBitValues(nIndex + 1, y) = (crColor And &HFF00&) \ 256  ' Green
-    abBitValues(nIndex, y) = (crColor And &HFF0000) \ 65536   ' Blue
+    If ValidCoords(X, Y) Then
+        abBitValues(nIndex + 2, Y) = crColor And &HFF&            ' Red
+        abBitValues(nIndex + 1, Y) = (crColor And &HFF00&) \ 256  ' Green
+        abBitValues(nIndex, Y) = (crColor And &HFF0000) \ 65536   ' Blue
+    End If
 End Sub
 
+Public Function ValidCoords(ByVal X As Long, ByVal Y As Long) As Boolean
+'******************************************
+'Author: D'Artagnan
+'Date: 24/08/2014
+'Return True if the (X, Y) point is inside the screen limits.
+'False othersie.
+'******************************************
+    ValidCoords = X >= 0 And X < nBitmapWidth And Y >= 0 And Y < nBitmapHeight
+End Function
 
