@@ -3000,11 +3000,33 @@ Public Function CommerceAllowed(ByVal nUserIndex As Integer) As Boolean
 'Last Modification: 28/10/2014
 'Return True if the specified user can commerce. False otherwise.
 '***************************************************
+    Dim nTargetUserIndex As Integer
+    
     With UserList(nUserIndex)
         'Dead people can't commerce.
         If .flags.Muerto = 1 Then
             Call WriteConsoleMsg(nUserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
             Exit Function
+        ' Cancel previous opertaion.
+        ElseIf isTradingWithUser(nUserIndex) And Not UserList(getTradingUser(nUserIndex)).ComUsu.Acepto Then
+            nTargetUserIndex = getTradingUser(nUserIndex)
+            
+            If .flags.targetUser = nTargetUserIndex Then
+                ' Same target.
+                Call WriteConsoleMsg(nUserIndex, "Ya has enviado una solicitud de comercio.", _
+                                     FontTypeNames.FONTTYPE_TALK)
+                Exit Function
+            Else
+                Call WriteConsoleMsg(nUserIndex, "Has cancelado la operación con " & _
+                                     UserList(nTargetUserIndex).Name & ".", _
+                                     FontTypeNames.FONTTYPE_TALK)
+                Call WriteConsoleMsg(nTargetUserIndex, .Name & " ha cancelado la operación.", _
+                                     FontTypeNames.FONTTYPE_TALK)
+                
+                ' Clean up both users.
+                Call FinComerciarUsu(nUserIndex)
+                Call FinComerciarUsu(nTargetUserIndex, True)
+            End If
         ' Can't commerce while sailing.
         ElseIf .flags.Navegando = 1 Then
             Call WriteConsoleMsg(nUserIndex, "¡Estás navegando!", FontTypeNames.FONTTYPE_INFO)

@@ -16382,10 +16382,13 @@ Public Sub WriteUpdateStrenghtAndDexterity(ByVal UserIndex As Integer)
 'Writes the "UpdateStrenghtAndDexterity" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    With UserList(UserIndex).outgoingData
-        Call .WriteByte(ServerPacketID.UpdateStrenghtAndDexterity)
-        Call .WriteByte(UserList(UserIndex).Stats.UserAtributos(eAtributos.Fuerza))
-        Call .WriteByte(UserList(UserIndex).Stats.UserAtributos(eAtributos.Agilidad))
+    With UserList(UserIndex)
+        .flags.bStrDextRunningOutNotified = False
+        With .outgoingData
+            Call .WriteByte(ServerPacketID.UpdateStrenghtAndDexterity)
+            Call .WriteByte(UserList(UserIndex).Stats.UserAtributos(eAtributos.Fuerza))
+            Call .WriteByte(UserList(UserIndex).Stats.UserAtributos(eAtributos.Agilidad))
+        End With
     End With
 Exit Sub
 
@@ -16408,9 +16411,12 @@ Public Sub WriteUpdateDexterity(ByVal UserIndex As Integer)
 'Writes the "UpdateStrenghtAndDexterity" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    With UserList(UserIndex).outgoingData
-        Call .WriteByte(ServerPacketID.UpdateDexterity)
-        Call .WriteByte(UserList(UserIndex).Stats.UserAtributos(eAtributos.Agilidad))
+    With UserList(UserIndex)
+        .flags.bStrDextRunningOutNotified = False
+        With .outgoingData
+            Call .WriteByte(ServerPacketID.UpdateDexterity)
+            Call .WriteByte(UserList(UserIndex).Stats.UserAtributos(eAtributos.Agilidad))
+        End With
     End With
 Exit Sub
 
@@ -16433,9 +16439,12 @@ Public Sub WriteUpdateStrenght(ByVal UserIndex As Integer)
 'Writes the "UpdateStrenghtAndDexterity" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    With UserList(UserIndex).outgoingData
-        Call .WriteByte(ServerPacketID.UpdateStrenght)
-        Call .WriteByte(UserList(UserIndex).Stats.UserAtributos(eAtributos.Fuerza))
+    With UserList(UserIndex)
+        .flags.bStrDextRunningOutNotified = False
+        With .outgoingData
+            Call .WriteByte(ServerPacketID.UpdateStrenght)
+            Call .WriteByte(UserList(UserIndex).Stats.UserAtributos(eAtributos.Fuerza))
+        End With
     End With
 Exit Sub
 

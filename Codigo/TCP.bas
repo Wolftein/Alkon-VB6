@@ -120,7 +120,8 @@ End Select
 End Function
 
 Function AsciiValidos(ByVal cad As String, ByVal cEspec As Boolean, _
-                      Optional ByVal bIncludeNumbers As Boolean = False) As Boolean
+                      Optional ByVal bIncludeNumbers As Boolean = False, _
+                      Optional ByVal bIncludeSpaces As Boolean = True) As Boolean
     Dim car As Byte
     Dim i As Long
     Dim j As Long
@@ -130,7 +131,8 @@ Function AsciiValidos(ByVal cad As String, ByVal cEspec As Boolean, _
     For i = 1 To Len(cad)
         AsciiValidos = False
         car = Asc(mid$(cad, i, 1))
-        If ((car >= 97 And car <= 122)) Or (car = 32) Or (IIf(bIncludeNumbers, car >= 48 And car <= 57, False)) Then
+        If ((car >= 97 And car <= 122)) Or (bIncludeSpaces And car = 32) Or _
+           (bIncludeNumbers And car >= 48 And car <= 57) Then
             AsciiValidos = True
         Else
             If cEspec Then 'Asciivalidos especiales
@@ -841,7 +843,7 @@ With UserList(UserIndex)
             If UserList(NameIndex(Name)).Counters.Saliendo Then
                 Call WriteErrorMsg(UserIndex, "El usuario está saliendo.")
             Else
-                Call WriteErrorMsg(UserIndex, "Perdón, un usuario con el mismo nombre se ha logueado.")
+                Call WriteErrorMsg(UserIndex, "El personaje está conectado.")
             End If
             
             Call FlushBuffer(UserIndex)
