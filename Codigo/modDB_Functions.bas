@@ -2673,21 +2673,13 @@ End Sub
 Public Sub GetBanDetails(ByVal nUserID As Long, ByRef sAdminName As String, ByRef sDesc As String, ByRef dEndDate As Date)
 '***************************************************
 'Author: D'Artagnan
-'Last Modification: 01/09/2014
-'26/03/2009: Nightw -  Changed the way we retrieve the punishment information
+'Last Modification: 07/12/2014
+'26/03/2012: Nightw -  Changed the way we retrieve the punishment information
 'Retrieve punisher name and description.
+'07/12/2014: Changed the rsQuery.RecordCount to use the rsQuery.EOF and removed some garbage code.
 '***************************************************
     Dim rsQuery As Recordset
-    
-    ' Get the info of the punishment associated
-    'Set rsQuery = ExecuteSql("SELECT UI.NAME, PT.DESCRIPTION " & _
-    '                            "FROM USER_PUNISHMENT UP " & _
-    '                            "INNER JOIN USER_INFO UI " & _
-    '                                "ON UI.ID_USER = UP.ID_PUNISHER " & _
-    '                            "INNER JOIN PUNISHMENT_TYPE PT " & _
-    '                                "ON PT.ID = ID_PUNISHMENT_TYPE " & _
-    '                            "WHERE UP.ID_USER = " & nUserID)
-                                
+
     Dim str As String
     str = "SELECT UIP.NAME, PT.Description, UP.END_DATE " & _
                                 "FROM USER_INFO UI " & _
@@ -2700,17 +2692,13 @@ Public Sub GetBanDetails(ByVal nUserID As Long, ByRef sAdminName As String, ByRe
                                 "WHERE UI.ID_USER = " & nUserID
                                 
     Set rsQuery = ExecuteSql(str)
-
-
     
-    
-   If rsQuery.RecordCount > 0 Then
+   If Not rsQuery.EOF > 0 Then
                 
         sAdminName = CStr(rsQuery.Fields("NAME"))
         sDesc = CStr(rsQuery.Fields("DESCRIPTION"))
         dEndDate = CDate(rsQuery.Fields("END_DATE"))
         
-        ' TODO: Agregar la fecha en la que se le va el ban al usuario.
         If sDesc = vbNullString Then
             sDesc = "desconocido."
         End If

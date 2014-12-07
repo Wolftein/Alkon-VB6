@@ -807,7 +807,7 @@ With UserList(UserIndex)
             
             Call GetBanDetails(userID, sAdminName, sDesc, dEndDate)
             
-            If dEndDate <= Now Then
+            If dEndDate <= Now And dEndDate > "0:00:00" Then
                 Call UnBan(Name, .Name)
                 Call AddPunishmentDB(userID, -1, 16, Now, "Automatic UNBAN", "")
             Else
