@@ -21241,7 +21241,7 @@ On Error GoTo ErrHandler
         version = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
 
     #If SeguridadAlkon Then
-        clientMD5 = buffer.ReadASCIIString()
+        'clientMD5 = buffer.ReadASCIIString()
         
         If MD5ClientesActivado Then
             If Not MD5ok(buffer.ReadASCIIStringFixed(16)) Then
