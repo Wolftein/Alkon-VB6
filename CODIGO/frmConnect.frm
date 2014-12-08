@@ -18,7 +18,6 @@ Begin VB.Form frmConnect
    MaxButton       =   0   'False
    MinButton       =   0   'False
    PaletteMode     =   1  'UseZOrder
-   Picture         =   "frmConnect.frx":000C
    ScaleHeight     =   600
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   800
@@ -200,7 +199,7 @@ Begin VB.Form frmConnect
    Begin VB.Image imgSalir 
       Height          =   255
       Left            =   11565
-      Picture         =   "frmConnect.frx":1B6A4
+      Picture         =   "frmConnect.frx":000C
       Top             =   300
       Width           =   255
    End
