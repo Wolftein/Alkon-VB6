@@ -1235,23 +1235,25 @@ Public Sub SendUserPunishments(ByVal UserIndex As Integer, ByVal userID As Long)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 12/09/2012
-'Last Modification: -
+'Last Modification: 8/12/2014
 'Sends user punishments list
+' 8/12/2014 - Nightw: Some changes to the way we retreive the punishment list.
 '***************************************************
 
     Dim Sql As String
-    Sql = _
-        "SELECT " & _
-            "PUNISHER_NAME, " & _
-            "EVENT_DATE, " & _
-            "EVENT_TIME, " & _
-            "DESCRIP " & _
-        "FROM " & _
-            "USER_PUNISHMENT " & _
-        "WHERE " & _
-            "ID_USER = '" & CStr(userID) & "' " & _
-        "ORDER BY " & _
-            "ID_PUNISHMENT "
+    
+    Sql = "SELECT  PT.DESCRIPTION, " & _
+                "UP.REASON, " & _
+                "CASE WHEN ISNULL(UI.`NAME`) THEN '@SYSTEM@' ELSE UI.`NAME` END AS PUNISHER_NAME, " & _
+                "UP.EVENT_DATE, " & _
+                "UP.END_DATE " & _
+                "FROM USER_PUNISHMENT UP " & _
+                "LEFT JOIN USER_INFO UI " & _
+                "    ON UP.ID_PUNISHER = UI.ID_USER " & _
+                "INNER JOIN PUNISHMENT_TYPE PT " & _
+                "    ON PT.ID = UP.ID_PUNISHMENT_TYPE " & _
+                "WHERE UP.ID_USER = " & CStr(userID) & _
+                " ORDER BY ID_PUNISHMENT"
         
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
@@ -1263,9 +1265,10 @@ Public Sub SendUserPunishments(ByVal UserIndex As Integer, ByVal userID As Long)
             NumPunishment = NumPunishment + 1
             Call WriteConsoleMsg(UserIndex, _
                 NumPunishment & " - " & CStr(.Fields("PUNISHER_NAME")) & ": " & _
-                CStr(.Fields("DESCRIP")) & " " & _
-                Format(.Fields("EVENT_DATE"), "dd/mm/yyyy") & " " & _
-                CStr(.Fields("EVENT_TIME")), FontTypeNames.FONTTYPE_INFO)
+                CStr(.Fields("DESCRIPTION")) & " (" & _
+                CStr(.Fields("REASON")) & ") - " & _
+                Format(.Fields("EVENT_DATE"), "dd/mm/yyyy") & " - " & _
+                CStr(.Fields("END_DATE")), FontTypeNames.FONTTYPE_INFO)
         
             .MoveNext
         Wend
