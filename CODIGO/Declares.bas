@@ -179,6 +179,8 @@ Public ColoresDialogos(1 To MAXCOLORESDIALOGOS) As tColor
 '6=Susurrar
 'CHOTS
 
+'Usado para definir cuál es el nombre de la UI por defecto que el cliente va a usar.
+Public Const DEFAULT_UI As String = "Default\"
 
 Public Type tServerInfo
     Ip As String
