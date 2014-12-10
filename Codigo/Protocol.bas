@@ -12459,18 +12459,17 @@ On Error GoTo ErrHandler
         Dim LoopC As Long
         Dim member As String
         Dim Count As Byte
-        Dim tIndex As Integer
+        Dim GuildIndex As Integer
         Dim tFile As String
         
         GuildName = buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
-            tFile = App.Path & "\guilds\" & GuildName & "-members.mem"
-#If USE_DB = 1 Then
-            If GetGuildIndex(GuildName) = 0 Then
-#Else
-            If Not FileExist(tFile) Then
-#End If
+            'tFile = App.Path & "\guilds\" & GuildName & "-members.mem"
+            
+            GuildIndex = GetGuildIndex(GuildName)
+            
+            If GuildIndex = 0 Then
                 Call WriteConsoleMsg(UserIndex, "No existe el clan: " & GuildName & ".", FontTypeNames.FONTTYPE_INFO)
             Else
                 Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(.Name & " baneó al clan " & UCase$(GuildName), FontTypeNames.FONTTYPE_FIGHT))
@@ -12478,40 +12477,9 @@ On Error GoTo ErrHandler
                 'baneamos a los miembros
                 Call LogGM(.Name, "BANCLAN a " & UCase$(GuildName))
                 
-                cantMembers = Val(GetVar(tFile, "INIT", "NroMembers"))
-                Dim userID As Long
+                '' Llamar al banclan
+                Call BanGuild(GuildIndex, .ID)
                 
-                For LoopC = 1 To cantMembers
-                    member = GetVar(tFile, "Members", "Member" & LoopC)
-                    'member es la victima
-                    Call LogBan(member, "Adm. del servidor", "Clan Banned")
-                    
-                    Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("   " & member & "<" & GuildName & "> ha sido expulsado del servidor.", FontTypeNames.FONTTYPE_FIGHT))
-                    
-                    tIndex = NameIndex(member)
-                    If tIndex > 0 Then
-                        'esta online
-                        userID = UserList(tIndex).ID
-                        UserList(tIndex).flags.Ban = 1
-                        Call CloseSocket(tIndex)
-                    Else
-#If USE_DB = 1 Then
-                        userID = GetUserID(member)
-#Else
-                        'ponemos el flag de ban a 1
-                        Call WriteVar(CharPath & member & ".chr", "FLAGS", "Ban", "1")
-#End If
-                    End If
-                    
-#If USE_DB = 1 Then
-                    Call AddPunishmentDB2(userID, LCase$(.Name), "BAN AL CLAN: " & GuildName)
-#Else
-                    'ponemos la pena
-                    Count = Val(GetVar(CharPath & member & ".chr", "PENAS", "Cant"))
-                    Call WriteVar(CharPath & member & ".chr", "PENAS", "Cant", Count + 1)
-                    Call WriteVar(CharPath & member & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": BAN AL CLAN: " & GuildName & " " & Date & " " & Time)
-#End If
-                Next LoopC
             End If
         End If
         
