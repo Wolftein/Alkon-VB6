@@ -64,7 +64,7 @@ Begin VB.Form frmAccount
       BorderStyle     =   0  'None
       Height          =   1095
       Index           =   7
-      Left            =   7920
+      Left            =   7800
       ScaleHeight     =   73
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   65
