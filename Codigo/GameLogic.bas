@@ -669,14 +669,14 @@ Function CheckForSameName(ByVal Name As String) As Boolean
     CheckForSameName = False
 End Function
 
-Sub HeadtoPos(ByVal Head As eHeading, ByRef Pos As WorldPos)
+Sub HeadtoPos(ByVal head As eHeading, ByRef Pos As WorldPos)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 'Toma una posicion y se mueve hacia donde esta perfilado
 '*****************************************************************
 
-    Select Case Head
+    Select Case head
         Case eHeading.NORTH
             Pos.Y = Pos.Y - 1
         
@@ -1322,9 +1322,7 @@ On Error GoTo ErrHandler
         If Not InMapBounds(Map, X, Y) Then Exit Sub
         
         With .flags
-            ' Alive or priest target?
-            If .Muerto = 1 And Npclist(MapData(Map, X, Y).NpcIndex).NPCtype <> 1 Then Exit Sub
-            
+
             ' Trading?
             If .Comerciando Then Exit Sub
             
@@ -1415,6 +1413,9 @@ On Error GoTo ErrHandler
                 ' Has menu attached?
                 If Npclist(tmpIndex).MenuIndex <> 0 Then
                     MenuIndex = Npclist(tmpIndex).MenuIndex
+                    
+                ' Alive or priest target?
+                If .Muerto = 1 And Npclist(MapData(Map, X, Y).NpcIndex).NPCtype <> 1 Then Exit Sub
                      
                 ElseIf Npclist(tmpIndex).flags.Domable <> 0 Then
                     MenuIndex = eMenues.ieNpcDomable
