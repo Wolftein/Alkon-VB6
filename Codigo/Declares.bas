@@ -56,6 +56,11 @@ Public Const CHAT_COLOR_DEAD_CHAR As Long = &HC0C0C0
 ' The color of yells made by any kind of game administrator.
 Public Const CHAT_COLOR_GM_YELL As Long = &HF82FF
 
+
+' Automatic Ban System
+Public Const ID_BAN_PERMA = 17
+Public Const ID_UNBAN = 16
+
 ''
 ' Coordinates for normal sounds (not 3D, like rain)
 Public Const NO_3D_SOUND As Byte = 0
@@ -866,7 +871,7 @@ End Type
 'Datos de user o npc
 Public Type Char
     CharIndex As Integer
-    Head As Integer
+    head As Integer
     body As Integer
     
     WeaponAnim As Integer

@@ -3133,6 +3133,73 @@ Private Function GetGuildPoints(ByVal GuildIndexWin As Integer, ByVal GuildIndex
     
 End Function
 
+
+Public Sub BanGuild(ByVal GuildIndex As Integer, ByVal punisherID As Integer)
+'***************************************************
+'Author: Nightw
+'Last Modification: 12/12/2014
+'Ban the entire guild, including the founder.
+'***************************************************
+
+    Dim strQuery As String
+    Dim Rs As Recordset
+    Dim MemberName As String
+    Dim userID As Integer
+    Dim tIndex As Integer
+    Dim endDate As Date
+    
+    strQuery = "SELECT  ID_USER, " & _
+                        "NAME " & _
+                "FROM USER_INFO UI " & _
+                "WHERE UI.GUILD_INDEX = " & GuildIndex
+
+    Set Rs = ExecuteSql(strQuery)
+    
+    
+    endDate = DateAdd("yyyy", 500, Now)
+    
+    While Not Rs.EOF
+        userID = CInt(Rs.Fields("ID_USER"))
+        MemberName = CStr(Rs.Fields("NAME"))
+        
+        tIndex = NameIndex(MemberName)
+    
+        ' Modify this function to use the right one
+        'Call AddPunishmentDB2(userId, LCase$(.Name), "BAN AL CLAN: " & GuildName)
+        
+        Call AddPunishmentDB(userID, punisherID, ID_BAN_PERMA, endDate, "BAN CLAN", "Personaje baneado automáticamente por el comando /BANCLAN.")
+        
+        ' Set the ID of the punishment that correspond to the ban applied to the user.
+        Call UpdateCharInfo("ID_BAN_PUNISHMENT", MemberName, GetLastPunishmentApplied(userID))
+    
+        ' Save a log for the action
+        Call LogBan(MemberName, "Adm. del servidor", "Clan Banned")
+            
+        ' Is the user online?
+        If tIndex > 0 Then
+            
+            userID = UserList(tIndex).ID
+            UserList(tIndex).flags.Ban = 1
+            
+            ' Close the connection. This operation will also save the Ban flag in the database
+            Call CloseSocket(tIndex)
+        End If
+        
+        
+        'Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("   " & member & "<" & GuildName & "> ha sido expulsado del servidor.", FontTypeNames.FONTTYPE_FIGHT))
+               
+        Rs.MoveNext
+    Wend
+    
+    ' Lets update all the BAN flag of all the chars. We include the previous assigned one, just in case.
+    strQuery = "UPDATE USER_INFO SET BANNED = 1 " & _
+                "WHERE GUILD_INDEX = " & GuildIndex
+
+    Set Rs = ExecuteSql(strQuery)
+  
+
+End Sub
+
 Private Function GetAprovalPoints(ByVal UserLevel As Integer) As Integer
 '***************************************************
 'Author: ZaMa
