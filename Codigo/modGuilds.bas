@@ -1034,11 +1034,11 @@ On Error GoTo ErrHandler
 
     Call SendData(SendTarget.ToAll, 0, _
         PrepareMessageConsoleMsg("Servidor> Revisando elecciones", FontTypeNames.FONTTYPE_SERVER))
-        
-    For GuildIndex = 1 To NroClanes
     
+    For GuildIndex = 1 To NroClanes
+        
         If Not Guilds(GuildIndex) Is Nothing Then
-            
+        
             With Guilds(GuildIndex)
                 ' Anybody won?
                 If .CheckElections Then
@@ -2519,7 +2519,7 @@ Public Function OpenElections(ByVal UserIndex As Integer, ByRef refError As Stri
     
     ' Is leader?
     If Not IsLeader(UserIndex, GuildIndex) Then
-        refError = "No eres el líder de tu clan"
+        refError = "No eres el líder de tu clan."
         Exit Function
     End If
     
@@ -3146,7 +3146,7 @@ Public Sub BanGuild(ByVal GuildIndex As Integer, ByVal punisherID As Integer)
     Dim MemberName As String
     Dim userID As Integer
     Dim tIndex As Integer
-    Dim endDate As Date
+    Dim EndDate As Date
     
     strQuery = "SELECT  ID_USER, " & _
                         "NAME " & _
@@ -3156,7 +3156,7 @@ Public Sub BanGuild(ByVal GuildIndex As Integer, ByVal punisherID As Integer)
     Set Rs = ExecuteSql(strQuery)
     
     
-    endDate = DateAdd("yyyy", 500, Now)
+    EndDate = DateAdd("yyyy", 500, Now)
     
     While Not Rs.EOF
         userID = CInt(Rs.Fields("ID_USER"))
@@ -3167,7 +3167,7 @@ Public Sub BanGuild(ByVal GuildIndex As Integer, ByVal punisherID As Integer)
         ' Modify this function to use the right one
         'Call AddPunishmentDB2(userId, LCase$(.Name), "BAN AL CLAN: " & GuildName)
         
-        Call AddPunishmentDB(userID, punisherID, ID_BAN_PERMA, endDate, "BAN CLAN", "Personaje baneado automáticamente por el comando /BANCLAN.")
+        Call AddPunishmentDB(userID, punisherID, ID_BAN_PERMA, EndDate, "BAN CLAN", "Personaje baneado automáticamente por el comando /BANCLAN.")
         
         ' Set the ID of the punishment that correspond to the ban applied to the user.
         Call UpdateCharInfo("ID_BAN_PUNISHMENT", MemberName, GetLastPunishmentApplied(userID))
