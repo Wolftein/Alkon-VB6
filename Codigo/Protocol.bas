@@ -5372,8 +5372,6 @@ Private Sub HandleQuit(ByVal UserIndex As Integer)
 'visible before doing the countdown to exit
 '04/15/2008 - No se reseteaban lso contadores de invi ni de ocultar. (NicoNZ)
 '***************************************************
-    Dim tUser As Integer
-    
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -5383,21 +5381,7 @@ Private Sub HandleQuit(ByVal UserIndex As Integer)
             Exit Sub
         End If
         
-        tUser = getTradingUser(UserIndex)
-        
-        'exit secure commerce
-        If tUser > 0 Then
-            If UserList(tUser).flags.UserLogged Then
-                If getTradingUser(tUser) = UserIndex Then
-                    Call WriteConsoleMsg(tUser, "Comercio cancelado por el otro usuario.", FontTypeNames.FONTTYPE_TALK)
-                    Call FinComerciarUsu(tUser)
-                End If
-            End If
-            
-            Call WriteConsoleMsg(UserIndex, "Comercio cancelado.", FontTypeNames.FONTTYPE_TALK)
-            Call FinComerciarUsu(UserIndex)
-        End If
-        
+        Call ExitSecureCommerce(UserIndex)
         Call Cerrar_Usuario(UserIndex, True)
     End With
 End Sub

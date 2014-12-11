@@ -1336,6 +1336,38 @@ Private Function EsMascotaCiudadano(ByVal NpcIndex As Integer, ByVal UserIndex A
     End If
 End Function
 
+Public Sub ExitSecureCommerce(ByVal nUserIndex As Integer)
+'**********************************************
+'Author: D'Artagnan (built from repeated code around the project)
+'Last Modification: 11/12/2014
+'Exit and reset secure commerce flags.
+'**********************************************
+    Dim tUser As Integer
+    
+    With UserList(nUserIndex)
+        ' Received trade petition.
+        If .flags.TargetUser > 0 Then
+            Call WriteConsoleMsg(.flags.TargetUser, .Name & " ha cancelado la operación.", FontTypeNames.FONTTYPE_TALK)
+            Call FinComerciarUsu(.flags.TargetUser, True)
+        End If
+        
+        tUser = getTradingUser(nUserIndex)
+        
+        ' Already trading.
+        If tUser > 0 Then
+            If UserList(tUser).flags.UserLogged Then
+                If getTradingUser(tUser) = nUserIndex Then
+                    Call WriteConsoleMsg(tUser, "Comercio cancelado por el otro usuario.", FontTypeNames.FONTTYPE_TALK)
+                    Call FinComerciarUsu(tUser)
+                End If
+            End If
+        
+            Call WriteConsoleMsg(nUserIndex, "Comercio cancelado.", FontTypeNames.FONTTYPE_TALK)
+            Call FinComerciarUsu(nUserIndex)
+        End If
+    End With
+End Sub
+
 Sub NPCAtacado(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
 '**********************************************
 'Author: Unknown
@@ -3018,9 +3050,14 @@ Public Function CommerceAllowed(ByVal nUserIndex As Integer) As Boolean
                                              FontTypeNames.FONTTYPE_TALK)
                         Exit Function
                     Else
-                        Call WriteConsoleMsg(nUserIndex, "Has cancelado la operación con " & _
-                                             UserList(nTargetUserIndex).Name & ".", _
-                                             FontTypeNames.FONTTYPE_TALK)
+                        Call WriteConsoleMsg(nUserIndex, _
+                            IIf( _
+                                LenB(UserList(nTargetUserIndex).Name) > 0, _
+                                "Has cancelado la operación con " & UserList(nTargetUserIndex).Name & ".", _
+                                "Has cancelado la operación." _
+                            ), _
+                            FontTypeNames.FONTTYPE_TALK)
+                                             
                         Call WriteConsoleMsg(nTargetUserIndex, .Name & " ha cancelado la operación.", _
                                              FontTypeNames.FONTTYPE_TALK)
                         

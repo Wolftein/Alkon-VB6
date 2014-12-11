@@ -52,7 +52,6 @@ Private Sub HandleKick(ByVal charId As Integer)
 'If user is invisible, it automatically becomes
 'visible before doing the countdown to exit
 '***************************************************
-    Dim tUser As Integer
     Dim i As Integer
     Dim UserIndex As Integer
     Dim userOnline As Boolean
@@ -77,19 +76,7 @@ Private Sub HandleKick(ByVal charId As Integer)
             ' Do shit here.
         End If
 
-        tUser = getTradingUser(UserIndex)
-
-        'exit secure commerce
-        If tUser > 0 Then
-            If UserList(tUser).flags.UserLogged Then
-                If getTradingUser(tUser) = UserIndex Then
-                    Call WriteConsoleMsg(tUser, "Comercio cancelado por el otro usuario.", FontTypeNames.FONTTYPE_TALK)
-                    Call FinComerciarUsu(tUser)
-                End If
-            End If
-        
-            Call FinComerciarUsu(UserIndex)
-        End If
+        Call ExitSecureCommerce(UserIndex)
         
         ' Remove token once used.
         Call SessionRemove(.nSessionID)
