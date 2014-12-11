@@ -669,14 +669,14 @@ Function CheckForSameName(ByVal Name As String) As Boolean
     CheckForSameName = False
 End Function
 
-Sub HeadtoPos(ByVal Head As eHeading, ByRef Pos As WorldPos)
+Sub HeadtoPos(ByVal head As eHeading, ByRef Pos As WorldPos)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 'Toma una posicion y se mueve hacia donde esta perfilado
 '*****************************************************************
 
-    Select Case Head
+    Select Case head
         Case eHeading.NORTH
             Pos.Y = Pos.Y - 1
         
@@ -742,7 +742,6 @@ Function MoveToLegalPos(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Int
 Dim UserIndex As Integer
 Dim IsDeadChar As Boolean
 Dim IsAdminInvisible As Boolean
-
 
 '¿Es un mapa valido?
 If (Map <= 0 Or Map > NumMaps) Or _

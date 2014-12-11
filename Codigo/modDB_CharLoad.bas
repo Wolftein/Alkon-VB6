@@ -19,7 +19,7 @@ Option Explicit
 
 #If USE_DB = 1 Then
 
-Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRef UserID As Long)
+Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRef userID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 25/08/2012
@@ -29,6 +29,7 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
     Sql = _
         "SELECT " & _
             "USER_INFO.ID_USER, " & _
+            "USER_INFO.NAME, " & _
             "USER_INFO.GENDER, " & _
             "USER_INFO.EMAIL, " & _
             "USER_INFO.RACE, " & _
@@ -142,8 +143,8 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
     With UserList(UserIndex)
         If Not Rs.EOF Then
         
-            UserID = CLng(Rs.Fields("ID_USER"))
-            .ID = UserID
+            userID = CLng(Rs.Fields("ID_USER"))
+            .ID = userID
             
             With .Faccion
                 .ArmadaReal = CByte(Rs.Fields("ARMY"))
@@ -204,7 +205,7 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             .trainningData.startTick = (GetTickCount() And &H7FFFFFFF)
         
             With .OrigChar
-                .Head = CInt(Rs.Fields("HEAD"))
+                .head = CInt(Rs.Fields("HEAD"))
                 .body = CInt(Rs.Fields("BODY"))
                 .WeaponAnim = CInt(Rs.Fields("WEAPON_ANIM"))
                 .ShieldAnim = CInt(Rs.Fields("SHIELD_ANIM"))
@@ -221,7 +222,7 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
                 .Char = .OrigChar
             Else
                 .Char.body = iCuerpoMuerto
-                .Char.Head = iCabezaMuerto
+                .Char.head = iCabezaMuerto
                 .Char.WeaponAnim = NingunArma
                 .Char.ShieldAnim = NingunEscudo
                 .Char.CascoAnim = NingunCasco
@@ -243,9 +244,9 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             ' Sends message and update
             Dim Reason As String
             Reason = CStr(Rs.Fields("GUILD_REJECT_DETAIL"))
-            If Val(Rs.Fields("GUILD_INDEX")) <> 0 And Len(Reason) > 0 Then
+            If Len(Reason) > 0 Then
                 Call WriteShowMessageBox(UserIndex, "Tu solicitud de ingreso al clan ha sido rechazada. El clan te explica que: " & Reason)
-                Call UpdateCharInfo("GUILD_REJECT_DETAIL", .Name, "")
+                Call UpdateCharInfo("GUILD_REJECT_DETAIL", CStr(Rs.Fields("NAME")), "")
             End If
             
             ' Reputacion
@@ -259,7 +260,7 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
                 .Promedio = GetPromedioReputacion(.NobleRep, .BurguesRep, .PlebeRep, .LadronesRep, .BandidoRep, .AsesinoRep)
             End With
             
-            Call LoadUserInventoryDB(UserIndex, UserID)
+            Call LoadUserInventoryDB(UserIndex, userID)
 
             'Obtiene el indice-objeto del arma
             .Invent.WeaponEqpSlot = CByte(Rs.Fields("WEAPON_SLOT"))
@@ -365,7 +366,7 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
     
 End Sub
 
-Private Sub LoadUserInventoryDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+Private Sub LoadUserInventoryDB(ByVal UserIndex As Integer, ByVal userID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 25/08/2012
@@ -381,7 +382,7 @@ Private Sub LoadUserInventoryDB(ByVal UserIndex As Integer, ByVal UserID As Long
             "EQUIPPED " & _
         "FROM " & _
             "USER_INVENTORY " & _
-        "WHERE ID_USER = '" & CStr(UserID) & "' "
+        "WHERE ID_USER = '" & CStr(userID) & "' "
     
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
@@ -403,7 +404,7 @@ Private Sub LoadUserInventoryDB(ByVal UserIndex As Integer, ByVal UserID As Long
     End With
 End Sub
 
-Public Sub LoadUserBankDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+Public Sub LoadUserBankDB(ByVal UserIndex As Integer, ByVal userID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 25/08/2012
@@ -418,7 +419,7 @@ Public Sub LoadUserBankDB(ByVal UserIndex As Integer, ByVal UserID As Long)
             "AMOUNT " & _
         "FROM " & _
             "USER_BANK " & _
-        "WHERE ID_USER = '" & CStr(UserID) & "' "
+        "WHERE ID_USER = '" & CStr(userID) & "' "
     
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
@@ -439,7 +440,7 @@ Public Sub LoadUserBankDB(ByVal UserIndex As Integer, ByVal UserID As Long)
     End With
 End Sub
 
-Public Sub LoadUserSpellsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+Public Sub LoadUserSpellsDB(ByVal UserIndex As Integer, ByVal userID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 25/08/2012
@@ -453,7 +454,7 @@ Public Sub LoadUserSpellsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
             "SPELL_INDEX " & _
         "FROM " & _
             "USER_SPELLS " & _
-        "WHERE ID_USER = '" & CStr(UserID) & "' "
+        "WHERE ID_USER = '" & CStr(userID) & "' "
     
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
@@ -471,7 +472,7 @@ Public Sub LoadUserSpellsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
     End With
 End Sub
 
-Public Sub LoadUserSkillsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+Public Sub LoadUserSkillsDB(ByVal UserIndex As Integer, ByVal userID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 25/08/2012
@@ -487,7 +488,7 @@ Public Sub LoadUserSkillsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
             "SKILL_EXP " & _
         "FROM " & _
             "USER_SKILLS " & _
-        "WHERE ID_USER = '" & CStr(UserID) & "' "
+        "WHERE ID_USER = '" & CStr(userID) & "' "
     
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
@@ -508,7 +509,7 @@ Public Sub LoadUserSkillsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
     End With
 End Sub
 
-Public Sub LoadUserPetsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+Public Sub LoadUserPetsDB(ByVal UserIndex As Integer, ByVal userID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 25/08/2012
@@ -524,7 +525,7 @@ Public Sub LoadUserPetsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
             "NPC_LIFE " & _
         "FROM " & _
             "USER_PETS " & _
-        "WHERE ID_USER = '" & CStr(UserID) & "' "
+        "WHERE ID_USER = '" & CStr(userID) & "' "
     
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
@@ -546,7 +547,7 @@ Public Sub LoadUserPetsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
     End With
 End Sub
 
-Public Sub LoadUserMessagesDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+Public Sub LoadUserMessagesDB(ByVal UserIndex As Integer, ByVal userID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 12/09/2012
@@ -561,7 +562,7 @@ Public Sub LoadUserMessagesDB(ByVal UserIndex As Integer, ByVal UserID As Long)
             "UNREAD " & _
         "FROM " & _
             "USER_MESSAGES " & _
-        "WHERE ID_USER = '" & CStr(UserID) & "' " & _
+        "WHERE ID_USER = '" & CStr(userID) & "' " & _
         "ORDER BY MSG_INDEX "
     
     Dim Rs As Recordset
@@ -583,7 +584,7 @@ Public Sub LoadUserMessagesDB(ByVal UserIndex As Integer, ByVal UserID As Long)
     End With
 End Sub
 
-Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal userID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 18/01/2014
@@ -612,7 +613,7 @@ Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal UserID As Long)
             "DATE_TIME " & _
         "FROM " & _
             "USER_QUEST_INFO " & _
-        "WHERE ID_USER = '" & CStr(UserID) & "' "
+        "WHERE ID_USER = '" & CStr(userID) & "' "
     
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
@@ -725,7 +726,7 @@ Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal UserID As Long)
     
 End Sub
 
-Public Sub LoadUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+Public Sub LoadUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal userID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 18/01/2014
@@ -740,7 +741,7 @@ Public Sub LoadUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal UserID As 
             "AMOUNT " & _
         "FROM " & _
             "USER_QUEST_INVENTORY " & _
-        "WHERE ID_USER = '" & CStr(UserID) & "' "
+        "WHERE ID_USER = '" & CStr(userID) & "' "
     
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
@@ -761,7 +762,7 @@ Public Sub LoadUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal UserID As 
     End With
 End Sub
 
-Public Sub LoadUserQuestRecordDB(ByVal UserIndex As Integer, ByVal UserID As Long)
+Public Sub LoadUserQuestRecordDB(ByVal UserIndex As Integer, ByVal userID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 18/01/2014
@@ -774,7 +775,7 @@ Public Sub LoadUserQuestRecordDB(ByVal UserIndex As Integer, ByVal UserID As Lon
             "QUEST_ID " & _
         "FROM " & _
             "USER_QUEST_RECORD " & _
-        "WHERE ID_USER = '" & CStr(UserID) & "' "
+        "WHERE ID_USER = '" & CStr(userID) & "' "
     
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)

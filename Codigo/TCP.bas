@@ -75,45 +75,45 @@ End Select
 UserList(UserIndex).Char.body = NewBody
 End Sub
 
-Public Function ValidarCabeza(ByVal UserRaza As Byte, ByVal UserGenero As Byte, ByVal Head As Integer) As Boolean
+Public Function ValidarCabeza(ByVal UserRaza As Byte, ByVal UserGenero As Byte, ByVal head As Integer) As Boolean
 
 Select Case UserGenero
     Case eGenero.Hombre
         Select Case UserRaza
             Case eRaza.Humano
-                ValidarCabeza = (Head >= HUMANO_H_PRIMER_CABEZA And _
-                                Head <= HUMANO_H_ULTIMA_CABEZA)
+                ValidarCabeza = (head >= HUMANO_H_PRIMER_CABEZA And _
+                                head <= HUMANO_H_ULTIMA_CABEZA)
             Case eRaza.Elfo
-                ValidarCabeza = (Head >= ELFO_H_PRIMER_CABEZA And _
-                                Head <= ELFO_H_ULTIMA_CABEZA)
+                ValidarCabeza = (head >= ELFO_H_PRIMER_CABEZA And _
+                                head <= ELFO_H_ULTIMA_CABEZA)
             Case eRaza.Drow
-                ValidarCabeza = (Head >= DROW_H_PRIMER_CABEZA And _
-                                Head <= DROW_H_ULTIMA_CABEZA)
+                ValidarCabeza = (head >= DROW_H_PRIMER_CABEZA And _
+                                head <= DROW_H_ULTIMA_CABEZA)
             Case eRaza.Enano
-                ValidarCabeza = (Head >= ENANO_H_PRIMER_CABEZA And _
-                                Head <= ENANO_H_ULTIMA_CABEZA)
+                ValidarCabeza = (head >= ENANO_H_PRIMER_CABEZA And _
+                                head <= ENANO_H_ULTIMA_CABEZA)
             Case eRaza.Gnomo
-                ValidarCabeza = (Head >= GNOMO_H_PRIMER_CABEZA And _
-                                Head <= GNOMO_H_ULTIMA_CABEZA)
+                ValidarCabeza = (head >= GNOMO_H_PRIMER_CABEZA And _
+                                head <= GNOMO_H_ULTIMA_CABEZA)
         End Select
     
     Case eGenero.Mujer
         Select Case UserRaza
             Case eRaza.Humano
-                ValidarCabeza = (Head >= HUMANO_M_PRIMER_CABEZA And _
-                                Head <= HUMANO_M_ULTIMA_CABEZA)
+                ValidarCabeza = (head >= HUMANO_M_PRIMER_CABEZA And _
+                                head <= HUMANO_M_ULTIMA_CABEZA)
             Case eRaza.Elfo
-                ValidarCabeza = (Head >= ELFO_M_PRIMER_CABEZA And _
-                                Head <= ELFO_M_ULTIMA_CABEZA)
+                ValidarCabeza = (head >= ELFO_M_PRIMER_CABEZA And _
+                                head <= ELFO_M_ULTIMA_CABEZA)
             Case eRaza.Drow
-                ValidarCabeza = (Head >= DROW_M_PRIMER_CABEZA And _
-                                Head <= DROW_M_ULTIMA_CABEZA)
+                ValidarCabeza = (head >= DROW_M_PRIMER_CABEZA And _
+                                head <= DROW_M_ULTIMA_CABEZA)
             Case eRaza.Enano
-                ValidarCabeza = (Head >= ENANO_M_PRIMER_CABEZA And _
-                                Head <= ENANO_M_ULTIMA_CABEZA)
+                ValidarCabeza = (head >= ENANO_M_PRIMER_CABEZA And _
+                                head <= ENANO_M_ULTIMA_CABEZA)
             Case eRaza.Gnomo
-                ValidarCabeza = (Head >= GNOMO_M_PRIMER_CABEZA And _
-                                Head <= GNOMO_M_ULTIMA_CABEZA)
+                ValidarCabeza = (head >= GNOMO_M_PRIMER_CABEZA And _
+                                head <= GNOMO_M_ULTIMA_CABEZA)
         End Select
 End Select
         
@@ -219,7 +219,7 @@ ValidateSkills = True
 End Function
 
 Public Function ValidCharacterData(ByVal UserIndex As Integer, ByRef Name As String, ByVal UserRaza As eRaza, _
-                                   ByVal UserSexo As eGenero, ByVal Head As Integer) As Boolean
+                                   ByVal UserSexo As eGenero, ByVal head As Integer) As Boolean
 '*************************************************
 'Author: D'Artagnan (Taken from ConnecNewUser)
 'Date: 02/06/2014
@@ -262,8 +262,8 @@ With UserList(UserIndex)
         Exit Function
     End If
     
-    If Not ValidarCabeza(UserRaza, UserSexo, Head) Then
-        Call LogCheating("El usuario " & Name & " ha seleccionado la cabeza " & Head & " desde la IP " & .ip)
+    If Not ValidarCabeza(UserRaza, UserSexo, head) Then
+        Call LogCheating("El usuario " & Name & " ha seleccionado la cabeza " & head & " desde la IP " & .ip)
         
         Call WriteErrorMsg(UserIndex, "Cabeza inválida, elija una cabeza seleccionable.")
         Exit Function
@@ -276,7 +276,7 @@ End Function
 
 Public Sub CreateCharacter(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, ByVal UserRaza As eRaza, _
                            ByVal UserSexo As eGenero, ByVal UserClase As eClass, ByRef UserEmail As String, _
-                           ByVal Hogar As eCiudad, ByVal Head As Integer, Optional ByVal nAccountID As Integer = -1)
+                           ByVal Hogar As eCiudad, ByVal head As Integer, Optional ByVal nAccountID As Integer = -1)
 '*************************************************
 'Author: D'Artagnan (Taken from ConnecNewUser)
 'Date: 02/06/2014
@@ -326,7 +326,7 @@ With UserList(UserIndex)
     .Char.heading = eHeading.SOUTH
     
     Call DarCuerpo(UserIndex)
-    .Char.Head = Head
+    .Char.head = head
     
     .OrigChar = .Char
     
@@ -509,7 +509,7 @@ End With
 End Sub
 
 Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, ByVal UserRaza As eRaza, ByVal UserSexo As eGenero, ByVal UserClase As eClass, _
-                   ByRef UserEmail As String, ByVal Hogar As eCiudad, ByVal Head As Integer)
+                   ByRef UserEmail As String, ByVal Hogar As eCiudad, ByVal head As Integer)
 '*************************************************
 'Author: Unknown
 'Last modified: 3/12/2009
@@ -526,12 +526,12 @@ Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Passw
 '*************************************************
     
     ' Look for valid input values.
-    If Not ValidCharacterData(UserIndex, Name, UserRaza, UserSexo, Head) Then
+    If Not ValidCharacterData(UserIndex, Name, UserRaza, UserSexo, head) Then
         Exit Sub
     End If
     
     ' Store user information.
-    Call CreateCharacter(UserIndex, Name, Password, UserRaza, UserSexo, UserClase, UserEmail, Hogar, Head)
+    Call CreateCharacter(UserIndex, Name, Password, UserRaza, UserSexo, UserClase, UserEmail, Hogar, head)
       
     'Open User
     Call ConnectUser(UserIndex, Name, Password, Name, True)
@@ -716,7 +716,7 @@ Function Validatechr(ByVal UserIndex As Integer) As Boolean
 '
 '***************************************************
 
-Validatechr = UserList(UserIndex).Char.Head <> 0 _
+Validatechr = UserList(UserIndex).Char.head <> 0 _
                 And UserList(UserIndex).Char.body <> 0 _
                 And ValidateSkills(UserIndex)
 
@@ -1031,7 +1031,7 @@ With UserList(UserIndex)
     If .Invent.BarcoObjIndex > 0 And _
             (HayAgua(mapa, .Pos.X, .Pos.Y) Or BodyIsBoat(.Char.body)) Then
     
-        .Char.Head = 0
+        .Char.head = 0
         If .flags.Muerto = 0 Then
             Call ToggleBoatBody(UserIndex)
         Else
@@ -1068,8 +1068,8 @@ With UserList(UserIndex)
     #End If
     
     ' Sometimes the head is visible even when sailing
-    If .Char.Head > 0 And .flags.Navegando Then _
-        .Char.Head = 0
+    If .Char.head > 0 And .flags.Navegando Then _
+        .Char.head = 0
     
     'Crea  el personaje del usuario
     If Not MakeUserChar(True, .Pos.Map, UserIndex, .Pos.Map, .Pos.X, .Pos.Y) Then
@@ -1399,7 +1399,7 @@ Sub ResetCharInfo(ByVal UserIndex As Integer)
         .CascoAnim = 0
         .CharIndex = 0
         .FX = 0
-        .Head = 0
+        .head = 0
         .Loops = 0
         .heading = 0
         .Loops = 0
@@ -1729,7 +1729,7 @@ With UserList(UserIndex)
     'Le devolvemos el body y head originales
     If .flags.AdminInvisible = 1 Then
         .Char.body = .flags.OldBody
-        .Char.Head = .flags.OldHead
+        .Char.head = .flags.OldHead
         .flags.AdminInvisible = 0
     End If
     
