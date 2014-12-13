@@ -453,7 +453,7 @@ Private Function ClickItem(ByVal X As Long, ByVal Y As Long) As Long
     TempItem = temp_x + (temp_y + InventoryOffset) * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
     
     'Make sure it's within limits
-    If TempItem <= UBound(Inventory) Then
+    If TempItem > 0 And TempItem <= UBound(Inventory) Then
         'Make sure slot isn't empty
         If Inventory(TempItem).GrhIndex Then
             ClickItem = TempItem
@@ -489,7 +489,7 @@ Private Sub DrawInventory()
     
     'Clear the slot area
     Call InvSurface.BltColorFill(TempRect, InventoryWindow.BackColor)
-    
+    Debug.Print InvSelectedItem
     For loopc = InventoryOffset * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1 To UBound(Inventory)
     'For loopc = 1 To UBound(Inventory)
     
@@ -979,7 +979,7 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
         
         'Get the currently clickced item
         InvSelectedItem = ClickItem(CInt(X), CInt(Y))
-    
+        
         'Update needed inventory slots
         If prevSelItem <> InvSelectedItem Then
             If prevSelItem <> 0 And prevSelItem <> FLAGORO Then Call DrawInventorySlot(prevSelItem)

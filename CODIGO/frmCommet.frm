@@ -195,6 +195,7 @@ Private Sub imgEnviar_Click()
         Unload frmCharInfo
     End If
     
+    Call WriteRequestGuildLeaderInfo
     CerrarVentana
 
 End Sub
