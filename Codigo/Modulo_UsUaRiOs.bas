@@ -1345,16 +1345,16 @@ Public Sub ExitSecureCommerce(ByVal nUserIndex As Integer)
     Dim tUser As Integer
     
     With UserList(nUserIndex)
-        ' Received trade petition.
-        If .flags.TargetUser > 0 Then
-            Call WriteConsoleMsg(.flags.TargetUser, .Name & " ha cancelado la operación.", FontTypeNames.FONTTYPE_TALK)
-            Call FinComerciarUsu(.flags.TargetUser, True)
-        End If
-        
         tUser = getTradingUser(nUserIndex)
         
         ' Already trading.
         If tUser > 0 Then
+            ' Received trade petition.
+            If .flags.TargetUser > 0 Then
+                Call WriteConsoleMsg(.flags.TargetUser, .Name & " ha cancelado la operación.", FontTypeNames.FONTTYPE_TALK)
+                Call FinComerciarUsu(.flags.TargetUser, True)
+            End If
+            
             If UserList(tUser).flags.UserLogged Then
                 If getTradingUser(tUser) = nUserIndex Then
                     Call WriteConsoleMsg(tUser, "Comercio cancelado por el otro usuario.", FontTypeNames.FONTTYPE_TALK)
