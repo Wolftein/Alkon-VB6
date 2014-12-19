@@ -2250,9 +2250,10 @@ End Sub
 Sub Cerrar_Usuario(ByVal UserIndex As Integer, Optional ByVal bShowAccountForm As Boolean = False)
 '***************************************************
 'Author: Unknown
-'Last Modification: 25/06/2014
+'Last Modification: 19/12/2014
 '16/09/2010 - ZaMa: Cuando se va el invi estando navegando, no se saca el invi (ya esta visible).
 '25/06/2014 - D'Artagnan: Show account form if necessary.
+'19/12/2014 - D'Artagnan: Bug fixes.
 '***************************************************
     Dim isNotVisible As Boolean
     Dim HiddenPirat As Boolean
@@ -2290,6 +2291,12 @@ Sub Cerrar_Usuario(ByVal UserIndex As Integer, Optional ByVal bShowAccountForm A
                 If .flags.Navegando = 0 Then
                     Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
                 End If
+            End If
+            
+            ' The sailing flag will cause no head the next time, so remove it
+            ' if we have privileges.
+            If EsGm(UserIndex) And .flags.Navegando = 1 And Not BodyIsBoat(.Char.body) Then
+                .flags.Navegando = 0
             End If
             
             If .flags.Traveling = 1 Then
@@ -2958,7 +2965,7 @@ Public Sub EndMimic(ByVal UserIndex As Integer, ByVal ValidateSaling As Boolean,
 'Author: ZaMa
 'Last Modify Date: 25/11/2014 (D'Artagnan)
 'Ends user mimic and returns char to original
-'21/02/2014: D'Artagnan - Restore nickname
+'21/02/2014: D'Artagnan - Restore nickname.
 '**************************************************************
 
     With UserList(UserIndex)
