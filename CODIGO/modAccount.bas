@@ -36,6 +36,7 @@ Public Type tAccData
        Acc_Token             As String
        Acc_Waiting_Response  As Boolean
        Acc_Waiting_CharName  As String
+       nCharCount            As Integer
 End Type
  
 Public Acc_Data              As tAccData
@@ -81,8 +82,9 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
     Call AccountCleanGUISlot(nCharSlot)
     
     ' Reorder array if necessary.
-    If nCharSlot < ACCPJS Then
-        For i = nCharSlot + 1 To ACCPJS
+    If nCharSlot < Acc_Data.nCharCount Then
+        ' 5 to 5
+        For i = nCharSlot + 1 To Acc_Data.nCharCount
             ' Get character data at the current slot.
             tempCharacter = Acc_Data.Acc_Char(i)
             
@@ -96,7 +98,13 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
         Next i
     End If
     
+    Acc_Data.nCharCount = Acc_Data.nCharCount - 1
     Acc_Data.Acc_Char(nCharSlot) = emptyCharacter
+    
+    ' Deselect current slot.
+    If Acc_Data.Acc_Char_Selected = nCharSlot Then
+        Acc_Data.Acc_Char_Selected = 0
+    End If
 End Sub
 
 Public Sub AccountReset()

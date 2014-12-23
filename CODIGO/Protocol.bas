@@ -1431,7 +1431,7 @@ Private Sub HandleBankInit()
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(DirectDraw, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.Target, InvBanco(1))
-    Call InvBanco(1).Initialize(DirectDraw, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(DirectDraw, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For i = 1 To Inventario.MaxObjs
@@ -12077,6 +12077,11 @@ With temp_Data
     End With
     
     If .Char_Name <> vbNullString Then
+        ' Increase character counter.
+        If i_Slot > Acc_Data.nCharCount Then
+            Acc_Data.nCharCount = i_Slot
+        End If
+        
         'Agrego el personaje a la lista.
         Call modAccount.Agregar_Personaje(i_Slot, temp_Data)
     End If
