@@ -1,20 +1,24 @@
 VERSION 5.00
 Begin VB.Form frmPunishmentAdm 
-   Caption         =   "Form1"
-   ClientHeight    =   4950
-   ClientLeft      =   120
-   ClientTop       =   450
+   BorderStyle     =   1  'Fixed Single
+   Caption         =   "Aplicando pena..."
+   ClientHeight    =   4755
+   ClientLeft      =   45
+   ClientTop       =   375
    ClientWidth     =   6465
    LinkTopic       =   "Form1"
-   ScaleHeight     =   4950
+   MaxButton       =   0   'False
+   MinButton       =   0   'False
+   NegotiateMenus  =   0   'False
+   ScaleHeight     =   4755
    ScaleWidth      =   6465
-   StartUpPosition =   3  'Windows Default
+   StartUpPosition =   2  'CenterScreen
    Begin VB.CommandButton btnCancel 
       Caption         =   "&Cancelar"
       Height          =   255
       Left            =   3600
       TabIndex        =   8
-      Top             =   4560
+      Top             =   4320
       Width           =   855
    End
    Begin VB.CommandButton btnAccept 
@@ -22,7 +26,7 @@ Begin VB.Form frmPunishmentAdm
       Height          =   255
       Left            =   2280
       TabIndex        =   7
-      Top             =   4560
+      Top             =   4320
       Width           =   855
    End
    Begin VB.TextBox txtNotes 
@@ -31,7 +35,7 @@ Begin VB.Form frmPunishmentAdm
       MaxLength       =   255
       MultiLine       =   -1  'True
       TabIndex        =   3
-      Top             =   2880
+      Top             =   2640
       Width           =   4215
    End
    Begin VB.TextBox txtReason 
@@ -40,7 +44,7 @@ Begin VB.Form frmPunishmentAdm
       MaxLength       =   255
       MultiLine       =   -1  'True
       TabIndex        =   2
-      Top             =   1440
+      Top             =   1200
       Width           =   4215
    End
    Begin VB.ComboBox cboPunishmentList 
@@ -50,32 +54,6 @@ Begin VB.Form frmPunishmentAdm
       TabIndex        =   1
       Top             =   660
       Width           =   4455
-   End
-   Begin VB.Label Label2 
-      Caption         =   "Dias"
-      Height          =   255
-      Left            =   3360
-      TabIndex        =   11
-      Top             =   1080
-      Width           =   495
-   End
-   Begin VB.Label Label1 
-      AutoSize        =   -1  'True
-      Caption         =   "30"
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      Height          =   195
-      Left            =   3000
-      TabIndex        =   10
-      Top             =   1080
-      Width           =   225
    End
    Begin VB.Label lblUserToPunish 
       Caption         =   "NOMBRE"
@@ -108,7 +86,7 @@ Begin VB.Form frmPunishmentAdm
       Height          =   735
       Left            =   360
       TabIndex        =   5
-      Top             =   3000
+      Top             =   2760
       Width           =   1095
    End
    Begin VB.Label lblReason 
@@ -116,7 +94,7 @@ Begin VB.Form frmPunishmentAdm
       Height          =   255
       Left            =   360
       TabIndex        =   4
-      Top             =   1680
+      Top             =   1440
       Width           =   1095
    End
    Begin VB.Label lblPunishmentType 
@@ -174,10 +152,16 @@ Public punishmentType As Byte
 
 
 Private Sub btnAccept_Click()
+    Call Audio.PlayWave("click.wav")
+    
     Call WriteBanChar(userToPunish, txtReason.Text, txtNotes.Text, punishmentList(cboPunishmentList.ListIndex).ID)
+    cboPunishmentList.Clear
+    
+    Unload Me
 End Sub
 
 Private Sub btnCancel_Click()
+    Call Audio.PlayWave("click.wav")
     cboPunishmentList.Clear
     Unload Me
 End Sub
