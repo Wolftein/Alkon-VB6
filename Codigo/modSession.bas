@@ -34,6 +34,7 @@ Private Type Session
     nAccountID As Long
     sAccountName As String
     asAccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
+    nCharCount As Integer
 End Type
 
 Private aActiveSessions(ACTIVE_SESSIONS_LIMIT) As Session
@@ -235,17 +236,21 @@ Public Sub SessionRemoveAccountCharName(ByVal nSessionID, ByVal nCharSlot As Int
     Call SessionSetAccountCharName(nSessionID, nCharSlot, vbNullString)
     
     ' Reorder array if necessary.
-    If nCharSlot < MAX_ACCOUNT_CHARS Then
-        For i = nCharSlot + 1 To MAX_ACCOUNT_CHARS
+    If nCharSlot < aActiveSessions(nSessionID).nCharCount Then
+        For i = nCharSlot + 1 To aActiveSessions(nSessionID).nCharCount
             ' Get character data at the current slot.
             sTempCharName = SessionGetAccountCharName(nSessionID, i)
             
             If sTempCharName <> vbNullString Then
                 ' Store it in the previous slot.
                 Call SessionSetAccountCharName(nSessionID, i - 1, sTempCharName)
+                ' Delete remaining slot.
+                Call SessionSetAccountCharName(nSessionID, i, vbNullString)
             End If
         Next i
     End If
+    
+    aActiveSessions(nSessionID).nCharCount = aActiveSessions(nSessionID).nCharCount - 1
 End Sub
 
 Public Sub SessionRemoveExpiredSessions()
@@ -273,5 +278,10 @@ Public Sub SessionSetAccountCharName(ByVal nSessionID As Integer, ByVal nCharSlo
 'Date: 18/06/2014
 'Set (or replace) a character name at the specified slot.
 '******************************************
-    aActiveSessions(nSessionID).asAccountCharNames(nCharSlot) = sCharName
+    With aActiveSessions(nSessionID)
+        If LenB(sCharName) > 0 And nCharSlot > .nCharCount Then
+            .nCharCount = nCharSlot
+        End If
+        .asAccountCharNames(nCharSlot) = sCharName
+    End With
 End Sub

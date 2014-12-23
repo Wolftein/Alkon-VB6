@@ -740,9 +740,6 @@ Dim N As Integer
 Dim tStr As String
 
 With UserList(UserIndex)
-    
-    Call OutputDebugString("Log " & Name & " from " & .AccountName & ". Account ID: " & .AccountID)
-    
     If .flags.UserLogged Then
         Call LogCheating("El usuario " & .Name & " ha intentado loguear a " & Name & " desde la IP " & .ip)
         'Kick player ( and leave character inside :D )!

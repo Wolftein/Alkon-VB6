@@ -169,7 +169,6 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
         Exit Sub
     End If
 
-#If USE_DB = 1 Then
     Dim i As Integer
     Dim nUserID As Integer
     Dim asUserInfoTables() As String
@@ -192,18 +191,12 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
     For i = 0 To UBound(asUserInfoTables)
         Call ExecuteSql("DELETE FROM " & asUserInfoTables(i) & " WHERE ID_USER=" & nUserID)
     Next i
-#Else
-    Kill CharPath & GetAccountCharName(AccountName, CharSlot) & ".chr"
-    WriteVar GetAccountPath & AccountName & ".cuenta", "PERSONAJES", "PERSONAJE" & CStr(CharSlot), "NoUsado"
-    Call CharList_Reorder(AccountName)
-#End If
     
     ' Remove character from session.
     Call SessionRemoveAccountCharName(UserList(UserIndex).nSessionID, CharSlot)
     
     Call WriteAccountRemoveChar(UserIndex, CharSlot)
     Call Protocol.FlushBuffer(UserIndex)
- 
 End Sub
  
 Private Sub CharList_Reorder(ByRef AccountName As String)
@@ -437,7 +430,7 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
     Dim CharIndex As Integer
     CharIndex = NameIndex(charName)
     If (CharIndex <> 0) Then
-       sError = "El personaje se encuentra logeado, no puede ser eliminado."
+       sError = "El personaje está conectado, no puede ser eliminado."
        Exit Function
     End If
     
@@ -678,7 +671,7 @@ Public Function GetAccountCharDetail(ByVal AccountName As String, ByVal CharSlot
         ' Char data
         With .Character
             .body = Val(CharReader.GetValue("INIT", "Body"))
-            .Head = Val(CharReader.GetValue("INIT", "Head"))
+            .head = Val(CharReader.GetValue("INIT", "Head"))
             .WeaponAnim = Val(CharReader.GetValue("INIT", "Arma"))
             .CascoAnim = Val(CharReader.GetValue("INIT", "Casco"))
             .ShieldAnim = Val(CharReader.GetValue("INIT", "Escudo"))
@@ -874,7 +867,7 @@ On Error GoTo ErrHandler
     
             ' Graphics
             .Character.body = CInt(rsQuery.Fields("BODY"))
-            .Character.Head = CInt(rsQuery.Fields("HEAD"))
+            .Character.head = CInt(rsQuery.Fields("HEAD"))
             .Character.WeaponAnim = CInt(rsQuery.Fields("WEAPON_ANIM"))
             .Character.ShieldAnim = CInt(rsQuery.Fields("SHIELD_ANIM"))
             .Character.CascoAnim = CInt(rsQuery.Fields("HELMET_ANIM"))

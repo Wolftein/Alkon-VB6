@@ -2444,51 +2444,16 @@ On Error GoTo ErrHandler
         End If
     End With
     
-#If USE_DB = 1 Then
     Dim userID As Long
     userID = GetUserID(charName)
     
     Call SendCharsDetailsDB(UserIndex, userID, charName)
-#Else
-    Dim UserFile As clsIniManager
-    Set UserFile = New clsIniManager
-    
-    With UserFile
-        .Initialize (CharPath & charName & ".chr")
-        
-        ' Get the character's current guild
-        GuildActual = Val(.GetValue("GUILD", "GuildIndex"))
-        If ValidGuild(GuildActual) Then
-            GuildName = "<" & Guilds(GuildActual).SpecialName & ">"
-        Else
-            GuildName = "Ninguno"
-        End If
-        
-        'Get previous guilds
-        PrevGuildsList = .GetValue("GUILD", "Miembro")
-        If Len(PrevGuildsList) > 400 Then PrevGuildsList = ".." & Right$(PrevGuildsList, 400)
-        
-        Call Protocol.WriteCharacterInfo(UserIndex, charName, .GetValue("INIT", "Raza"), .GetValue("INIT", "Clase"), _
-            .GetValue("INIT", "Genero"), .GetValue("STATS", "ELV"), .GetValue("STATS", "GLD"), _
-            .GetValue("STATS", "Banco"), .GetValue("REP", "Promedio"), .GetValue("GUILD", "Pedidos"), _
-            GuildName, PrevGuildsList, .GetValue("FACCIONES", "EjercitoReal"), .GetValue("FACCIONES", "EjercitoCaos"), _
-            .GetValue("FACCIONES", "CiudMatados"), .GetValue("FACCIONES", "CrimMatados"), _
-            .GetValue("STATS", "PlayerPoints"))
-    End With
-    
-    Set UserFile = Nothing
-#End If
 
     Exit Sub
     
 ErrHandler:
 
-#If USE_DB = 1 Then
     If userID = 0 Then
-#Else
-    Set UserFile = Nothing
-    If Not (FileExist(CharPath & charName & ".chr", vbArchive)) Then
-#End If
         Call LogError("El usuario " & UserList(UserIndex).Name & " (" & UserIndex & _
                     " ) ha pedido los detalles del personaje " & charName & " que no se encuentra." & _
                     "Solicitud eliminada.")
