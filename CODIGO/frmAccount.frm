@@ -286,7 +286,7 @@ Public Sub cmdKill_Click()
 End Sub
 
 Public Sub cmdLog_Click()
-    'If Acc_Data.Acc_Char_Selected > 0 Then
+    If Acc_Data.Acc_Char_Selected > 0 Then
         If Not IntervalAllowConnection(Me, "cmdLog_Click") Then Exit Sub
         
         ' Get user name
@@ -294,7 +294,7 @@ Public Sub cmdLog_Click()
         uName = complexNameToSimple(UserName, False)
          
         Call modAccount.Prepare_And_Connect(E_MODO.AccountLoginChar)
-    'End If
+    End If
 End Sub
 
 Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
