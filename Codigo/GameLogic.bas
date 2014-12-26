@@ -1245,7 +1245,7 @@ With UserList(UserIndex)
                             
                             Call WriteConsoleMsg(UserIndex, sDesc, FontTypeNames.FONTTYPE_INFO)
                             
-                            If .Privilegios And (PlayerType.Dios Or PlayerType.Admin) Then
+                            If .Privilegios And (PlayerType.Dios Or PlayerType.Admin) And Npclist(TempCharIndex).flags.AttackedFirstBy <> "" Then
                                 Call WriteConsoleMsg(UserIndex, "Le pegó primero: " & Npclist(TempCharIndex).flags.AttackedFirstBy & ".", FontTypeNames.FONTTYPE_INFO)
                             End If
                         End If
