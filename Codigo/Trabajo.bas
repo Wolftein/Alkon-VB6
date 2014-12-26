@@ -1634,14 +1634,24 @@ On Error GoTo ErrHandler
                 
                 Call WriteConsoleMsg(UserIndex, "¡Has pescado algunos peces!", FontTypeNames.FONTTYPE_INFO)
                 
+                ' Surprise items.
                 If .flags.Navegando = 1 Then
                     If RandomNumber(0, 10) > 5 Then
                         MiObj.Amount = 1
-                        MiObj.ObjIndex = 1126
+                        
+                        If .Pos.Map = 201 Or .Pos.Map = 283 Then
+                            ' Pirate chest.
+                            MiObj.ObjIndex = 1127
+                        Else
+                            ' Common chest.
+                            MiObj.ObjIndex = 1126
+                        End If
                         
                         If Not MeterItemEnInventario(UserIndex, MiObj) Then Call TirarItemAlPiso(.Pos, MiObj)
                         
-                        Call WriteConsoleMsg(UserIndex, "¡Has obtenido un cofre!", FontTypeNames.FONTTYPE_INFOBOLD)
+                        Call WriteConsoleMsg(UserIndex, _
+                            "¡Has obtenido un cofre" & IIf(MiObj.ObjIndex = 1127, " pirata", "") & "!", _
+                            FontTypeNames.FONTTYPE_INFOBOLD)
                     End If
                 End If
                 
