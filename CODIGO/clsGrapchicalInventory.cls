@@ -79,8 +79,8 @@ Private pixelArray As clsPixelArray
 #End If
 
 Private Type POINTAPI
-    X As Long
-    Y As Long
+    x As Long
+    y As Long
 End Type
 
 
@@ -437,7 +437,7 @@ Public Sub SetItem(ByVal Slot As Byte, ByVal eOBJIndex As Integer, ByVal eAmount
     Call DrawInventorySlot(Slot)
 End Sub
 
-Private Function ClickItem(ByVal X As Long, ByVal Y As Long) As Long
+Private Function ClickItem(ByVal x As Long, ByVal y As Long) As Long
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
@@ -447,8 +447,8 @@ Private Function ClickItem(ByVal X As Long, ByVal Y As Long) As Long
     Dim temp_x As Long
     Dim temp_y As Long
     
-    temp_x = X \ ownTilePixelWidth
-    temp_y = Y \ ownTilePixelHeight
+    temp_x = x \ ownTilePixelWidth
+    temp_y = y \ ownTilePixelHeight
     
     TempItem = temp_x + (temp_y + InventoryOffset) * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
     
@@ -544,7 +544,7 @@ Private Sub DrawInventory()
     Call InventoryWindow.Refresh
 End Sub
 
-Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
@@ -557,14 +557,14 @@ Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, X As 
     
     If Button = vbRightButton Then
         If dragAndDropOn And Dragging Then
-            Call DrawFloatingItem(slotDragged, X, Y)
+            Call DrawFloatingItem(slotDragged, x, y)
         End If
     Else
         'Exit if it got outside the control's area
-        If X < 0 Or Y < 0 Or X > Me.Width Or Y > Me.UsableHeight Then Exit Sub
+        If x < 0 Or y < 0 Or x > Me.Width Or y > Me.UsableHeight Then Exit Sub
         
-        temp_x = X \ ownTilePixelWidth
-        temp_y = Y \ ownTilePixelHeight
+        temp_x = x \ ownTilePixelWidth
+        temp_y = y \ ownTilePixelHeight
         
         TempItem = temp_x + (temp_y + InventoryOffset) * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
     
@@ -574,18 +574,18 @@ Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, X As 
     End If
 End Sub
 
-Private Sub InventoryWindow_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub InventoryWindow_MouseDown(Button As Integer, Shift As Integer, x As Single, y As Single)
     Dim temp_x As Integer
     Dim temp_y As Integer
     Dim TempItem As Integer
     
     If dragAndDropOn Then
         'Exit if it got outside the control's area
-        If X < 0 Or Y < 0 Or X > Me.Width Or Y > Me.UsableHeight Then Exit Sub
+        If x < 0 Or y < 0 Or x > Me.Width Or y > Me.UsableHeight Then Exit Sub
         
         If Button = vbRightButton Then
-            temp_x = X \ ownTilePixelWidth
-            temp_y = Y \ ownTilePixelHeight
+            temp_x = x \ ownTilePixelWidth
+            temp_y = y \ ownTilePixelHeight
         
             TempItem = temp_x + (temp_y + InventoryOffset) * (Me.Width \ ownTilePixelWidth) + 1
             
@@ -610,7 +610,7 @@ Private Function DragAllowed(ByVal nSlot As Integer) As Boolean
     DragAllowed = IIf(nSlot >= upperLeftSlot And nSlot <= MaxObjs, Inventory(nSlot).GrhIndex, False)
 End Function
 
-Private Sub DrawFloatingItem(ByVal Slot As Integer, ByVal X As Integer, ByVal Y As Integer)
+Private Sub DrawFloatingItem(ByVal Slot As Integer, ByVal x As Integer, ByVal y As Integer)
 '***************************************************
 'Author: Ignacio Mariano Tirabasso (Budi)
 'Last Modify Date: 18/08/14 (D'Artagnan)
@@ -640,9 +640,9 @@ Private Sub DrawFloatingItem(ByVal Slot As Integer, ByVal X As Integer, ByVal Y 
     ' Delete previous data
     For nItemX = 0 To 32
         For nItemY = 0 To 32
-            If aptPreviousPos(nItemX, nItemY).X > 0 Then
-                Call pixelArray.SetPixel(aptPreviousPos(nItemX, nItemY).X, _
-                                         aptPreviousPos(nItemX, nItemY).Y, _
+            If aptPreviousPos(nItemX, nItemY).x > 0 Then
+                Call pixelArray.SetPixel(aptPreviousPos(nItemX, nItemY).x, _
+                                         aptPreviousPos(nItemX, nItemY).y, _
                                          acrPreviousColor(nItemX, nItemY))
             End If
         Next nItemY
@@ -657,13 +657,13 @@ Private Sub DrawFloatingItem(ByVal Slot As Integer, ByVal X As Integer, ByVal Y 
     For nItemX = 0 To 32
         For nItemY = 0 To 32
             If acrFloatingItem(nItemX, nItemY) > 0 Then
-                ptScreen.X = nOffsetX + nItemX + X
-                ptScreen.Y = nOffsetY + nItemY + Y
+                ptScreen.x = nOffsetX + nItemX + x
+                ptScreen.y = nOffsetY + nItemY + y
     
                 aptPreviousPos(nItemX, nItemY) = ptScreen
-                acrPreviousColor(nItemX, nItemY) = pixelArray.GetPixel(ptScreen.X, ptScreen.Y)
+                acrPreviousColor(nItemX, nItemY) = pixelArray.GetPixel(ptScreen.x, ptScreen.y)
     
-                Call pixelArray.SetPixel(ptScreen.X, ptScreen.Y, acrFloatingItem(nItemX, nItemY))
+                Call pixelArray.SetPixel(ptScreen.x, ptScreen.y, acrFloatingItem(nItemX, nItemY))
             End If
         Next nItemY
     Next nItemX
@@ -685,7 +685,7 @@ Private Sub LoadFloatingItem(ByVal nSlot As Integer)
 'Last Modification: 18/08/2014
 'Load a floating item. Call this before using DrawFloatingItem().
 '***************************************************
-    Dim X As Long, Y As Long
+    Dim x As Long, y As Long
     Dim crCurPixelColor As Long
     Dim itemPixelArray As clsPixelArray
     
@@ -703,14 +703,14 @@ Private Sub LoadFloatingItem(ByVal nSlot As Integer)
     Set itemPixelArray = New clsPixelArray
     Call itemPixelArray.LoadDC(hdcSurface)
     
-    For X = 0 To 32
-        For Y = 0 To 32
+    For x = 0 To 32
+        For y = 0 To 32
             ' Read pixel.
-            crCurPixelColor = itemPixelArray.GetPixel(X, Y)
+            crCurPixelColor = itemPixelArray.GetPixel(x, y)
             ' Store data.
-            acrFloatingItem(X, Y) = crCurPixelColor
-        Next Y
-    Next X
+            acrFloatingItem(x, y) = crCurPixelColor
+        Next y
+    Next x
     
     ' Release resources.
     Call Surface.ReleaseDC(hdcSurface)
@@ -902,7 +902,7 @@ End Sub
 #End If
 End Sub
 
-Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, x As Single, y As Single)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 24/08/14 (D'Artagnan)
@@ -919,8 +919,8 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
     Dim moveType As eMoveType
     Dim bValidDropInventory As Boolean
     
-    temp_x = Me.Left + X
-    temp_y = Me.Top + Y
+    temp_x = Me.Left + x
+    temp_y = Me.Top + y
     
     ' There might not be a drop inventory.
     If Not dropInventory Is Nothing Then
@@ -953,8 +953,8 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
                 End If
             End If
             
-            temp_x = X \ ownTilePixelWidth
-            temp_y = Y \ ownTilePixelHeight
+            temp_x = x \ ownTilePixelWidth
+            temp_y = y \ ownTilePixelHeight
         
             nDropSlot = temp_x + (temp_y + InventoryOffset) * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
             
@@ -973,12 +973,17 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
                 slotDragged = 0
             End If
         End If
+        
+        ' Keep previous item if nothing selected.
+        If InvSelectedItem = 0 Or InvSelectedItem > MaxObjs Then
+            InvSelectedItem = prevSelItem
+        End If
     Else
         ' Still dragging item.
         If Dragging Then Exit Sub
         
         'Get the currently clickced item
-        InvSelectedItem = ClickItem(CInt(X), CInt(Y))
+        InvSelectedItem = ClickItem(CInt(x), CInt(y))
         
         'Update needed inventory slots
         If prevSelItem <> InvSelectedItem Then
@@ -987,16 +992,11 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
         End If
     End If
     
-    ' Keep previous item if nothing selected.
-    If InvSelectedItem = 0 Or InvSelectedItem > MaxObjs Then
-        InvSelectedItem = prevSelItem
-    End If
-    
 #If ConMenuesConextuales = 1 Then
     'If it was a right click on the same item we had selected before, show popup menu
     If Button = vbRightButton And prevSelItem = InvSelectedItem Then
         'Show the provided menu as a popup
-        Call InventoryWindow.Parent.PopUpMenu(ItemMenu, , X, Y)
+        Call InventoryWindow.Parent.PopUpMenu(ItemMenu, , x, y)
     End If
 #End If
 End Sub
