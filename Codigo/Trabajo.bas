@@ -1639,7 +1639,8 @@ On Error GoTo ErrHandler
                     If RandomNumber(0, 10) > 5 Then
                         MiObj.Amount = 1
                         
-                        If .Pos.Map = 201 Or .Pos.Map = 283 Then
+                        If .Pos.Map = 201 Or .Pos.Map = 283 Or .Pos.Map = 284 Or _
+                           .Pos.Map = 285 Then
                             ' Pirate chest.
                             MiObj.ObjIndex = 1127
                         Else

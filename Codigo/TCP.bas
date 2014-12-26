@@ -1564,6 +1564,7 @@ Sub ResetUserFlags(ByVal UserIndex As Integer)
         .MimetizadoType = 0
         .LastNpcInvocked = 0
         .TournamentState = 0
+        .nCommerceSourceUser = 0
         
         If .OwnedNpc <> 0 Then
             Call PerdioNpc(UserIndex)
