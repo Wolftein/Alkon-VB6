@@ -121,7 +121,7 @@ On Error GoTo ErrHandler
                 ' Le cambiamos el body a galeon fantasmal
                 .Char.body = iFragataFantasmal
                 ' Actualizamos clientes
-                Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, NingunArma, _
+                Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, NingunArma, _
                                     NingunEscudo, NingunCasco)
                 
                 Call WriteConsoleMsg(UserIndex, "¡Has adquirido una apariencia fantasmal!", FontTypeNames.FONTTYPE_INFO)
@@ -174,7 +174,7 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
             .Invent.BarcoObjIndex = .Invent.Object(Slot).ObjIndex
             .Invent.BarcoSlot = Slot
             
-            .Char.Head = 0
+            .Char.head = 0
             
             ' No esta muerto
             If .flags.Muerto = 0 Then
@@ -224,7 +224,7 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
         
             ' No esta muerto
             If .flags.Muerto = 0 Then
-                .Char.Head = .OrigChar.Head
+                .Char.head = .OrigChar.head
                 
                 ' Cheks if remains mimetized
                 If (.flags.Mimetizado <> 0) Then
@@ -264,7 +264,7 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
             ' Esta muerto
             Else
                 .Char.body = iCuerpoMuerto
-                .Char.Head = iCabezaMuerto
+                .Char.head = iCabezaMuerto
                 .Char.ShieldAnim = NingunEscudo
                 .Char.WeaponAnim = NingunArma
                 .Char.CascoAnim = NingunCasco
@@ -275,7 +275,7 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
         End If
         
         ' Actualizo clientes
-        Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+        Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
     End With
     
     Call WriteNavigateToggle(UserIndex)
@@ -969,7 +969,7 @@ Dim ItemIndex As Integer
         
         Call QuitarUserInvItem(UserIndex, Slot, 1)
         
-        num = RandomNumber(10, 30)
+        num = RandomNumber(10, 25)
         
         Lingotes(0) = Int((ObjData(.flags.TargetObjInvIndex).LingH * num) * 0.01)
         Lingotes(1) = Int((ObjData(.flags.TargetObjInvIndex).LingP * num) * 0.01)
@@ -1398,9 +1398,9 @@ Sub DoAdminInvisible(ByVal UserIndex As Integer)
             .flags.invisible = 1
             .flags.Oculto = 1
             .flags.OldBody = .Char.body
-            .flags.OldHead = .Char.Head
+            .flags.OldHead = .Char.head
             .Char.body = 0
-            .Char.Head = 0
+            .Char.head = 0
             
             ' Solo el admin sabe que se hace invi
             Call EnviarDatosASlot(UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
@@ -1412,10 +1412,10 @@ Sub DoAdminInvisible(ByVal UserIndex As Integer)
             .flags.Oculto = 0
             .Counters.TiempoOculto = 0
             .Char.body = .flags.OldBody
-            .Char.Head = .flags.OldHead
+            .Char.head = .flags.OldHead
             
             ' Solo el admin sabe que se hace visible
-            Call EnviarDatosASlot(UserIndex, PrepareMessageCharacterChange(.Char.body, .Char.Head, .Char.heading, _
+            Call EnviarDatosASlot(UserIndex, PrepareMessageCharacterChange(.Char.body, .Char.head, .Char.heading, _
             .Char.CharIndex, .Char.WeaponAnim, .Char.ShieldAnim, .Char.FX, .Char.Loops, .Char.CascoAnim))
             Call EnviarDatosASlot(UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
              
@@ -1901,7 +1901,7 @@ Public Function PirateRestoreBoatAppearance(ByVal UserIndex As Integer) As Boole
             ' Switch to normal boat body.
             Call ToggleBoatBody(UserIndex)
             ' Update client.
-            Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, NingunArma, _
+            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, NingunArma, _
                                 NingunEscudo, NingunCasco)
             Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", _
                                  FontTypeNames.FONTTYPE_INFO)
@@ -2724,12 +2724,12 @@ Public Sub ImitateNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
         If .flags.AdminInvisible = 1 Or .flags.invisible = 1 Or .flags.Oculto = 1 Then
             
             .flags.OldBody = Npclist(NpcIndex).Char.body
-            .flags.OldHead = Npclist(NpcIndex).Char.Head
+            .flags.OldHead = Npclist(NpcIndex).Char.head
         Else
             .Char.body = Npclist(NpcIndex).Char.body
-            .Char.Head = Npclist(NpcIndex).Char.Head
+            .Char.head = Npclist(NpcIndex).Char.head
             
-            Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
         End If
     
     End With
