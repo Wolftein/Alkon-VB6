@@ -2397,8 +2397,8 @@ End Sub
 Private Sub HandleSafeToggle(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
+'Last Modification: 27/12/2014
+'27/12/2014: D'Artagnan - Warn criminal users.
 '***************************************************
     With UserList(UserIndex)
         'Remove packet ID
@@ -2406,6 +2406,11 @@ Private Sub HandleSafeToggle(ByVal UserIndex As Integer)
         
         If .flags.Seguro Then
             Call WriteMultiMessage(UserIndex, eMessages.SafeModeOff) 'Call WriteSafeModeOff(UserIndex)
+            If criminal(UserIndex) Then
+                ' Message type?
+                Call WriteConsoleMsg(UserIndex, "Recuerda que ahora puedes ganar puntos de nobleza.", _
+                                     FontTypeNames.FONTTYPE_INFO)
+            End If
         Else
             Call WriteMultiMessage(UserIndex, eMessages.SafeModeOn) 'Call WriteSafeModeOn(UserIndex)
         End If
