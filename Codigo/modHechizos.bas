@@ -1337,10 +1337,8 @@ With UserList(UserIndex)
             EraCriminal = criminal(UserIndex)
             
             If Not criminal(TargetIndex) Then
-                If TargetIndex <> UserIndex Then
-                    .Reputacion.NobleRep = .Reputacion.NobleRep + 500
-                    If .Reputacion.NobleRep > MAXREP Then _
-                        .Reputacion.NobleRep = MAXREP
+                If TargetIndex <> UserIndex And Not .flags.Seguro Then
+                    Call EarnNobility(UserIndex, 500)
                     Call WriteConsoleMsg(UserIndex, "¡Los Dioses te sonríen, has ganado 500 puntos de nobleza!", FontTypeNames.FONTTYPE_INFO)
                 End If
             End If
@@ -2608,7 +2606,7 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
         ' Save original char
         If .flags.Navegando = 0 Then
             .OrigChar.body = .Char.body
-            .OrigChar.Head = .Char.Head
+            .OrigChar.head = .Char.head
             .OrigChar.CascoAnim = .Char.CascoAnim
             .OrigChar.ShieldAnim = .Char.ShieldAnim
             .OrigChar.WeaponAnim = .Char.WeaponAnim
@@ -2618,7 +2616,7 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
         If TargetType = eTargetType.ieUser Then
             ' Copy
             .Char.body = UserList(TargetIndex).Char.body
-            .Char.Head = UserList(TargetIndex).Char.Head
+            .Char.head = UserList(TargetIndex).Char.head
             .Char.CascoAnim = UserList(TargetIndex).Char.CascoAnim
             .Char.ShieldAnim = UserList(TargetIndex).Char.ShieldAnim
             .Char.WeaponAnim = UserList(TargetIndex).Char.WeaponAnim
@@ -2636,7 +2634,7 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
         ElseIf TargetType = eTargetType.ieNpc Then
         
             .Char.body = Npclist(TargetIndex).Char.body
-            .Char.Head = Npclist(TargetIndex).Char.Head
+            .Char.head = Npclist(TargetIndex).Char.head
             .Char.CascoAnim = Npclist(TargetIndex).Char.CascoAnim
             .Char.ShieldAnim = Npclist(TargetIndex).Char.ShieldAnim
             .Char.WeaponAnim = Npclist(TargetIndex).Char.WeaponAnim
@@ -2658,7 +2656,7 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
         ' Object
         Else
             .Char.body = Not ObjData(TargetIndex).GrhIndex
-            .Char.Head = 0
+            .Char.head = 0
             .Char.CascoAnim = NingunCasco
             .Char.ShieldAnim = NingunEscudo
             .Char.WeaponAnim = NingunArma
@@ -2666,7 +2664,7 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
             .flags.Mimetizado = 2
         End If
         
-        Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+        Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
     End With
     
     DoMimetizar = True

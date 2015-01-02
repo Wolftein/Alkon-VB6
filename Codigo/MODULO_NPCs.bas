@@ -79,12 +79,13 @@ Public Sub MuereNpc(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
 '********************************************************
 'Author: Unknown
 'Llamado cuando la vida de un NPC llega a cero.
-'Last Modify Date: 13/07/2010
+'Last Modify Date: 27/12/2014
 '22/06/06: (Nacho) Chequeamos si es pretoriano
 '24/01/2007: Pablo (ToxicWaste): Agrego para actualización de tag si cambia de status.
 '22/05/2010: ZaMa - Los caos ya no suben nobleza ni plebe al atacar npcs.
 '23/05/2010: ZaMa - El usuario pierde la pertenencia del npc.
 '13/07/2010: ZaMa - Optimizaciones de logica en la seleccion de pretoriano, y el posible cambio de alencion del usuario.
+'27/12/2014: D'Artagnan - Criminal users don't earn nobility if the safe mode is enabled.
 '********************************************************
 On Error GoTo ErrHandler
 
@@ -162,9 +163,14 @@ On Error GoTo ErrHandler
                         .Reputacion.PlebeRep = MAXREP
                         
                 ElseIf MiNPC.Stats.Alineacion = 2 Then
-                    .Reputacion.NobleRep = .Reputacion.NobleRep + vlASESINO / 2
-                    If .Reputacion.NobleRep > MAXREP Then _
-                        .Reputacion.NobleRep = MAXREP
+                    If EraCriminal Then
+                        If Not .flags.Seguro Then
+                            Call EarnNobility(UserIndex, vlASESINO / 2)
+                        Else
+                        End If
+                    Else
+                        Call EarnNobility(UserIndex, vlASESINO / 2)
+                    End If
                         
                 ElseIf MiNPC.Stats.Alineacion = 4 Then
                     .Reputacion.PlebeRep = .Reputacion.PlebeRep + vlCAZADOR
@@ -330,7 +336,7 @@ Private Sub ResetNpcCharInfo(ByVal NpcIndex As Integer)
         .CascoAnim = 0
         .CharIndex = 0
         .FX = 0
-        .Head = 0
+        .head = 0
         .heading = 0
         .Loops = 0
         .ShieldAnim = 0
@@ -566,7 +572,7 @@ Public Function CrearNPC(NroNPC As Integer, mapa As Integer, OrigPos As WorldPos
     If nIndex > MAXNPCS Then Exit Function
     
     ' Cabeza customizada
-    If CustomHead <> 0 Then Npclist(nIndex).Char.Head = CustomHead
+    If CustomHead <> 0 Then Npclist(nIndex).Char.head = CustomHead
     
     PuedeAgua = Npclist(nIndex).flags.AguaValida
     PuedeTierra = IIf(Npclist(nIndex).flags.TierraInvalida = 1, False, True)
@@ -680,7 +686,7 @@ Public Sub MakeNPCChar(ByVal toMap As Boolean, sndIndex As Integer, NpcIndex As 
     
     If Not toMap Then
         With Npclist(NpcIndex)
-            Call WriteCharacterCreate(sndIndex, .Char.body, .Char.Head, .Char.heading, .Char.CharIndex, X, Y, _
+            Call WriteCharacterCreate(sndIndex, .Char.body, .Char.head, .Char.heading, .Char.CharIndex, X, Y, _
                                       0, 0, 0, 0, 0, vbNullString, 0, 0, CBool(.Hostile), CBool(.Comercia))
         End With
         Call FlushBuffer(sndIndex)
@@ -689,7 +695,7 @@ Public Sub MakeNPCChar(ByVal toMap As Boolean, sndIndex As Integer, NpcIndex As 
     End If
 End Sub
 
-Public Sub ChangeNPCChar(ByVal NpcIndex As Integer, ByVal body As Integer, ByVal Head As Integer, ByVal heading As eHeading)
+Public Sub ChangeNPCChar(ByVal NpcIndex As Integer, ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -699,10 +705,10 @@ Public Sub ChangeNPCChar(ByVal NpcIndex As Integer, ByVal body As Integer, ByVal
     If NpcIndex > 0 Then
         With Npclist(NpcIndex).Char
             .body = body
-            .Head = Head
+            .head = head
             .heading = heading
             
-            Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCharacterChange(body, Head, heading, .CharIndex, 0, 0, 0, 0, 0))
+            Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCharacterChange(body, head, heading, .CharIndex, 0, 0, 0, 0, 0))
         End With
     End If
 End Sub
@@ -1021,7 +1027,7 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, By
         .NPCtype = NpcData(NpcNumber).NPCtype
         
         .Char.body = NpcData(NpcNumber).Char.body
-        .Char.Head = NpcData(NpcNumber).Char.Head
+        .Char.head = NpcData(NpcNumber).Char.head
         .Char.heading = NpcData(NpcNumber).Char.heading
         
         .Attackable = NpcData(NpcNumber).Attackable

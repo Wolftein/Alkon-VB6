@@ -627,3 +627,4 @@ ARGENTUM ONLINE - CHANGELOG DEL SERVER
  * 30/07/2014: Sistema de cuentas. (Zama, D'Artagnan)
  * 07/08/2014: Animación al subir de nivel. (D'Artagnan)
  * 01/09/2014: Mensaje de bloqueo de personaje detallado. (D'Artagnan)
+ * 27/12/2014: Seguro de status. (D'Artagnan)

@@ -101,7 +101,7 @@ On Error GoTo ErrHandler
         End If
         
         'Devuelve el head de muerto
-        If .flags.Muerto = 1 Then .Char.Head = iCabezaMuerto
+        If .flags.Muerto = 1 Then .Char.head = iCabezaMuerto
     End With
     
     Exit Sub
@@ -578,7 +578,7 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     CStr(.Counters.Pena) & "','" & _
                     CStr(.Counters.AsignedSkills) & "','" & _
                     CStr(.Char.heading) & "','" & _
-                    CStr(.OrigChar.Head) & "','" & _
+                    CStr(.OrigChar.head) & "','" & _
                     CStr(.Char.body) & "','" & _
                     CStr(.Char.WeaponAnim) & "','" & _
                     CStr(.Char.ShieldAnim) & "','" & _
@@ -617,7 +617,7 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     "PUNISHMENT ='" & CStr(.Counters.Pena) & "', " & _
                     "SKILLS_ASSIGNED ='" & CStr(.Counters.AsignedSkills) & "', " & _
                     "HEADING ='" & CStr(.Char.heading) & "', " & _
-                    "HEAD ='" & CStr(.OrigChar.Head) & "', "
+                    "HEAD ='" & CStr(.OrigChar.head) & "', "
                     
             If .flags.Muerto = 0 Then
                 If .Char.body <> 0 Then

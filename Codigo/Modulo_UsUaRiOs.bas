@@ -1361,10 +1361,14 @@ Public Sub ExitSecureCommerce(ByVal nUserIndex As Integer)
                     Call FinComerciarUsu(tUser)
                 End If
             End If
-        
-            Call WriteConsoleMsg(nUserIndex, "Comercio cancelado.", FontTypeNames.FONTTYPE_TALK)
-            Call FinComerciarUsu(nUserIndex)
+        ' Not accepted yet.
+        ElseIf .flags.nCommerceSourceUser > 0 Then
+            Call WriteConsoleMsg(.flags.nCommerceSourceUser, .Name & " ha cancelado la operación.", _
+                                 FontTypeNames.FONTTYPE_TALK)
+            Call FinComerciarUsu(.flags.nCommerceSourceUser)
         End If
+        
+        Call FinComerciarUsu(nUserIndex)
     End With
 End Sub
 
@@ -3089,3 +3093,18 @@ Public Function CommerceAllowed(ByVal nUserIndex As Integer) As Boolean
     CommerceAllowed = True
 End Function
 
+Public Sub EarnNobility(ByVal nUserIndex As Integer, ByVal nPoints As Integer)
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 27/12/2014
+'Update the user nobility adding the specified points.
+'***************************************************
+    With UserList(nUserIndex)
+        ' Add points.
+        .Reputacion.NobleRep = .Reputacion.NobleRep + nPoints
+        ' Set the maximum if reached the limit.
+        If .Reputacion.NobleRep > MAXREP Then
+            .Reputacion.NobleRep = MAXREP
+        End If
+    End With
+End Sub

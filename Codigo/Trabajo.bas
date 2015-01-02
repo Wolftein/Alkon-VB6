@@ -1639,7 +1639,8 @@ On Error GoTo ErrHandler
                     If RandomNumber(0, 10) > 5 Then
                         MiObj.Amount = 1
                         
-                        If .Pos.Map = 201 Or .Pos.Map = 283 Then
+                        If .Pos.Map = 201 Or .Pos.Map = 283 Or .Pos.Map = 284 Or _
+                           .Pos.Map = 285 Then
                             ' Pirate chest.
                             MiObj.ObjIndex = 1127
                         Else
@@ -2529,7 +2530,7 @@ Public Sub DoDesequiparLadron(ByVal UserIndex As Integer, ByVal VictimIndex As I
                 ' Se lo desequipo
                 Call Desequipar(VictimIndex, .Invent.ArmourEqpSlot, True)
                 
-                Call WriteConsoleMsg(UserIndex, "Has logrado desequipar la armadura de tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
+                Call WriteConsoleMsg(UserIndex, "¡Has logrado desequipar la armadura de tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
                 
                 If .Stats.ELV < 20 Then
                     Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desequipado la armadura!", FontTypeNames.FONTTYPE_FIGHT)
@@ -2548,7 +2549,7 @@ Public Sub DoDesequiparLadron(ByVal UserIndex As Integer, ByVal VictimIndex As I
                     ' Se lo desequipo
                     Call Desequipar(VictimIndex, .Invent.EscudoEqpSlot, True)
                     
-                    Call WriteConsoleMsg(UserIndex, "Has logrado desequipar el escudo de tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
+                    Call WriteConsoleMsg(UserIndex, "¡Has logrado desequipar el escudo de tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
                     
                     If .Stats.ELV < 20 Then
                         Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desequipado el escudo!", FontTypeNames.FONTTYPE_FIGHT)

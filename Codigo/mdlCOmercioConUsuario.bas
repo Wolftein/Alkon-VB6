@@ -46,8 +46,8 @@ End Type
 Public Sub IniciarComercioConUsuario(ByVal Origen As Integer, ByVal Destino As Integer)
 '***************************************************
 'Autor: Unkown
-'Last Modification: 25/11/2009
-'
+'Last Modification: 25/12/2014
+'25/12/2014: D'Artagnan - Store source user in a new flag.
 '***************************************************
     On Error GoTo ErrHandler
     
@@ -66,6 +66,8 @@ Public Sub IniciarComercioConUsuario(ByVal Origen As Integer, ByVal Destino As I
         'Actualiza el inventario del usuario
         'Call UpdateUserInv(True, Origen, 0)
         
+        UserList(Destino).flags.nCommerceSourceUser = 0
+        
         'Decirle al origen que abra la ventanita.
         Call WriteUserCommerceInit(Origen)
         UserList(Origen).flags.Comerciando = (Not Destino)
@@ -82,7 +84,8 @@ Public Sub IniciarComercioConUsuario(ByVal Origen As Integer, ByVal Destino As I
     Else
         'Es el primero que comercia ?
         Call WriteConsoleMsg(Destino, UserList(Origen).Name & " desea comerciar. Si deseas aceptar, escribe /COMERCIAR.", FontTypeNames.FONTTYPE_TALK)
-        UserList(Destino).flags.targetUser = Origen
+        UserList(Destino).flags.TargetUser = Origen
+        UserList(Destino).flags.nCommerceSourceUser = Origen
         
     End If
     
@@ -155,7 +158,8 @@ On Error GoTo ErrHandler
         .ComUsu.GoldAmount = 0
         .ComUsu.DestNick = vbNullString
         .flags.Comerciando = 0
-        If bResetTargetUser Then .flags.targetUser = 0
+        .flags.nCommerceSourceUser = 0
+        If bResetTargetUser Then .flags.TargetUser = 0
     End With
     
     Exit Sub

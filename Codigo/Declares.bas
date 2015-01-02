@@ -1457,6 +1457,7 @@ Public Type UserFlags
     
     TournamentState As Byte
     bStrDextRunningOutNotified As Boolean
+    nCommerceSourceUser As Integer
 End Type
 
 Public Type UserCounters
