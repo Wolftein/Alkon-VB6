@@ -15144,8 +15144,9 @@ End Sub
 Public Sub HandleRequestCharMail(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 12/26/06
+'Last Modification: 01/01/2015 (D'Artagnan)
 'Request user mail
+'01/01/2015: D'Artagnan - Retrieve email from the accounts table.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
@@ -15167,19 +15168,12 @@ On Error GoTo ErrHandler
         UserName = buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Or .flags.PrivEspecial Then
-            
-#If USE_DB <> 0 Then
             Dim userID As Long
             userID = GetUserID(UserName)
             
             If userID <> 0 Then
-                mail = GetCharData("USER_INFO", "EMAIL", userID)
-#Else
-            If FileExist(CharPath & UserName & ".chr") Then
-                mail = GetVar(CharPath & UserName & ".chr", "CONTACTO", "email")
-#End If
-
-                Call WriteConsoleMsg(UserIndex, "Last email de " & UserName & ":" & mail, FontTypeNames.FONTTYPE_INFO)
+                mail = GetAccountData("EMAIL", .AccountID)
+                Call WriteConsoleMsg(UserIndex, "Last email de " & UserName & ": " & mail, FontTypeNames.FONTTYPE_INFO)
             End If
         End If
         

@@ -1476,8 +1476,7 @@ Sub UsuarioAtacadoPorUsuario(ByVal AttackerIndex As Integer, ByVal VictimIndex A
                 .NobleRep = .NobleRep * 0.5
                 If .NobleRep < 0 Then .NobleRep = 0
             Else
-                .NobleRep = .NobleRep + vlNoble
-                If .NobleRep > MAXREP Then .NobleRep = MAXREP
+                Call EarnNobility(AttackerIndex, vlNoble)
             End If
         End With
     End If
@@ -2307,7 +2306,7 @@ On Error GoTo ErrHandler
                     .Counters.TiempoOculto = 0
                     Call ToggleBoatBody(UserIndex)
                     Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
-                    Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, NingunArma, _
+                    Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, NingunArma, _
                                         NingunEscudo, NingunCasco)
                 End If
             End If
