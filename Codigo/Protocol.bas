@@ -8979,7 +8979,7 @@ On Error GoTo ErrHandler
         
         UserName = buffer.ReadASCIIString()
         Reason = buffer.ReadASCIIString()
-        jailTime = buffer.ReadByte()
+        'jailTime = buffer.ReadByte()
         PunishmentTypeId = buffer.ReadInteger()
         AdminNotes = buffer.ReadASCIIString()
         
@@ -14347,23 +14347,48 @@ On Error GoTo ErrHandler
                 If changeNameUI > 0 Then
                     Call WriteConsoleMsg(UserIndex, "El Pj está online, debe salir para hacer el cambio.", FontTypeNames.FONTTYPE_WARNING)
                 Else
+#If USE_DB = 1 Then
                     Dim userID As Long
                     userID = GetUserID(UserName)
                     
                     If userID = 0 Then
+#Else
+
+                    If Not FileExist(CharPath & UserName & ".chr") Then
+#End If
                         Call WriteConsoleMsg(UserIndex, "El pj " & UserName & " es inexistente.", FontTypeNames.FONTTYPE_INFO)
                     Else
+#If USE_DB = 1 Then
                         GuildIndex = CInt(Val(GetCharData("USER_INFO", "GUILD_INDEX", userID)))
+#Else
+                        GuildIndex = Val(GetVar(CharPath & UserName & ".chr", "GUILD", "GUILDINDEX"))
+#End If
                         
                         If GuildIndex > 0 Then
                             Call WriteConsoleMsg(UserIndex, "El pj " & UserName & " pertenece a un clan, debe salir del mismo con /salirclan para ser transferido.", FontTypeNames.FONTTYPE_INFO)
                         Else
+                        
+#If USE_DB = 1 Then
                             Dim TempID As Long
                             TempID = GetUserID(newName)
                             
                             If TempID = 0 Then
                                 Call UpdateUserNameDB(userID, newName)
                                 Call AddPunishmentDB2(userID, LCase$(.Name), " cambio el nick de " & UCase$(UserName) & " a " & UCase$(newName))
+#Else
+                            If Not FileExist(CharPath & newName & ".chr") Then
+                                Call FileCopy(CharPath & UserName & ".chr", CharPath & UCase$(newName) & ".chr")
+                                
+                                Call WriteVar(CharPath & UserName & ".chr", "FLAGS", "Ban", "1")
+                                
+                                Dim cantPenas As Byte
+                                
+                                cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
+                                
+                                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", CStr(cantPenas + 1))
+                                
+                                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & CStr(cantPenas + 1), LCase$(.Name) & ": BAN POR Cambio de nick a " & UCase$(newName) & " " & Date & " " & Time)
+#End If
                                 Call WriteConsoleMsg(UserIndex, "Transferencia exitosa.", FontTypeNames.FONTTYPE_INFO)
                                 Call LogGM(.Name, "Ha cambiado de nombre al usuario " & UserName & ". Ahora se llama " & newName)
                             Else
@@ -21857,24 +21882,16 @@ Public Sub WriteGetPunishmentTypeList(ByVal UserIndex As Integer)
                 list = listJailTypes
         End Select
         
-        'list = listBanTypes
         If UBound(list) >= 0 Then
            Call .WriteByte(PunishmentSubtype)
            Call .WriteASCIIString(UserName)
            
            ' Write the amount of punishment types
            Call .WriteInteger(UBound(list))
-           For i = 0 To UBound(listBanTypes) - 1
-               Call .WriteInteger(listBanTypes(i).ID)
+           For i = 0 To UBound(list) - 1
+               Call .WriteInteger(list(i).ID)
                Call .WriteASCIIString(list(i).Name)
-               ' Write the amount of rules
-               Call .WriteInteger(UBound(list(i).Rules))
-               Debug.Print ("T: " & listBanTypes(i).ID)
-               For j = 0 To UBound(list(i).Rules) - 1
-                   Debug.Print ("--->: " & list(i).Rules(j).severity)
-                   Call .WriteInteger(list(i).Rules(j).Count)
-                   Call .WriteInteger(list(i).Rules(j).severity)
-               Next j
+               
            Next i
         End If
     End With
