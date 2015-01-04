@@ -12244,16 +12244,6 @@ Public Sub HandleGetPunishmentTypeList()
             ModPunishments.punishmentList(i).ID = .ReadInteger()
             ModPunishments.punishmentList(i).Name = .ReadASCIIString()
             ModPunishments.punishmentList(i).BaseType = frmPunishmentAdm.punishmentType
-            
-            'Get the amount of rules
-            amountOfRules = .ReadInteger()
-            ReDim ModPunishments.punishmentList(i).Rules(amountOfRules)
-            
-            For j = 0 To amountOfRules
-                ModPunishments.punishmentList(i).Rules(j).Count = .ReadInteger()
-                ModPunishments.punishmentList(i).Rules(j).Severity = .ReadInteger()
-            Next j
-            
         Next i
         
         frmPunishmentAdm.Show
