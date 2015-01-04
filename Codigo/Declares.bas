@@ -57,9 +57,9 @@ Public Const CHAT_COLOR_DEAD_CHAR As Long = &HC0C0C0
 Public Const CHAT_COLOR_GM_YELL As Long = &HF82FF
 
 
-' Automatic Ban System
-Public Const ID_BAN_PERMA = 17
-Public Const ID_UNBAN = 16
+' Punishment type ids for reserved types.
+Public Const ID_BAN_PERMA = 2
+Public Const ID_UNBAN = 1
 
 ''
 ' Coordinates for normal sounds (not 3D, like rain)

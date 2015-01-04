@@ -2829,7 +2829,7 @@ Public Sub GetPunishmentListByType(ByVal punishmentType As Integer, ByRef Punish
     While Not rsQuery.EOF
         With PunishmentList(i)
             .ID = rsQuery.Fields("ID")
-            Debug.Print ("Punishment ->: " & .ID)
+            
             .Name = rsQuery.Fields("DESCRIPTION")
             .BaseType = PUNISHMENT_SUBTYPE_BAN
             ReDim .Rules(0)
@@ -2845,7 +2845,7 @@ Public Sub GetPunishmentListByType(ByVal punishmentType As Integer, ByRef Punish
                     
     While Not rsQuery.EOF
         For i = 0 To UBound(PunishmentList) - 1
-            Debug.Print ("Punishment ->: " & PunishmentList(i).ID)
+
             If PunishmentList(i).ID = rsQuery.Fields("ID_PUNISHMENT_TYPE") Then
                 On Error Resume Next
                 j = UBound(PunishmentList(i).Rules) + 1
@@ -2854,22 +2854,12 @@ Public Sub GetPunishmentListByType(ByVal punishmentType As Integer, ByRef Punish
                 ReDim Preserve PunishmentList(i).Rules(j)
                 PunishmentList(i).Rules(j).Count = rsQuery.Fields("PUNISHMENT_COUNT")
                 PunishmentList(i).Rules(j).severity = rsQuery.Fields("PUNISHMENT_SEVERITY")
-                
-                Debug.Print ("Rule --->: " & rsQuery.Fields("ID"))
-                Debug.Print ("     --->: " & PunishmentList(i).Rules(j).severity)
-                
+
             End If
         Next i
         rsQuery.MoveNext
     Wend
-    
-    On Error Resume Next
-    'For i = 0 To UBound(PunishmentList)
-        
-        'Call MsgBox(PunishmentList(i).Name & ": " & UBound(PunishmentList(i).Rules))
-        
-        
-    'Next i
+
     Exit Sub
 Err:
 End Sub
