@@ -21887,7 +21887,7 @@ Public Sub WriteGetPunishmentTypeList(ByVal UserIndex As Integer)
            Call .WriteASCIIString(UserName)
            
            ' Write the amount of punishment types
-           Call .WriteInteger(UBound(list))
+           Call .WriteInteger(UBound(list) - 1)
            For i = 0 To UBound(list) - 1
                Call .WriteInteger(list(i).ID)
                Call .WriteASCIIString(list(i).Name)

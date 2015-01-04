@@ -256,19 +256,19 @@ Public Sub EncarcelarUserOffline(ByVal userID As Integer, ByVal Minutos As Long,
 '
 '***************************************************
 
-    UserList(UserIndex).Counters.Pena = Minutos
+    'UserList(UserIndex).Counters.Pena = Minutos
     
     
-    Call WarpUserChar(UserIndex, Prision.Map, Prision.X, Prision.Y, True)
+    'Call WarpUserChar(UserIndex, Prision.Map, Prision.X, Prision.Y, True)
     
-    If LenB(GmName) = 0 Then
-        Call WriteConsoleMsg(UserIndex, "Has sido encarcelado, deberás permanecer en la cárcel " & Minutos & " minutos.", FontTypeNames.FONTTYPE_INFO)
-    Else
-        Call WriteConsoleMsg(UserIndex, GmName & " te ha encarcelado, deberás permanecer en la cárcel " & Minutos & " minutos.", FontTypeNames.FONTTYPE_INFO)
-    End If
-    If UserList(UserIndex).flags.Traveling = 1 Then
-        Call EndTravel(UserIndex, True)
-    End If
+    'If LenB(GmName) = 0 Then
+    '    Call WriteConsoleMsg(UserIndex, "Has sido encarcelado, deberás permanecer en la cárcel " & Minutos & " minutos.", FontTypeNames.FONTTYPE_INFO)
+    'Else
+    '    Call WriteConsoleMsg(UserIndex, GmName & " te ha encarcelado, deberás permanecer en la cárcel " & Minutos & " minutos.", FontTypeNames.FONTTYPE_INFO)
+    'End If
+    'If UserList(UserIndex).flags.Traveling = 1 Then
+    '    Call EndTravel(UserIndex, True)
+    'End If
 End Sub
 
 
