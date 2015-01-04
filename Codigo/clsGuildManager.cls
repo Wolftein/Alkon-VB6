@@ -169,11 +169,13 @@ End Sub
 Public Sub Initilize(ByVal index As Integer)
 '***************************************************
 'Author: ZaMa
-'Last Modification: 10/10/2012
+'Last Modification: 02/01/2015 (D'Artagnan)
 'Initialize guild's basic info.
+'02/01/2015: D'Artagnan - Load the amount of guild members.
 '***************************************************
     
     GuildIndex = index
+    GuildMembers = GetGuildMembers(GuildIndex)
     
     ' Load Relations and Proposals
     ReDim Relations(1 To NroClanes) As tRelations

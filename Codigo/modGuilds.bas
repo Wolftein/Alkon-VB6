@@ -1975,6 +1975,20 @@ Private Function GetGuildIndexFromChar(ByRef UserName As String) As Integer
 
 End Function
 
+Public Function GetGuildMembers(ByVal nGuildIndex As Integer) As Integer
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 02/01/2015
+'Return the amount of guild members.
+'***************************************************
+    Dim rsQuery As ADODB.Recordset
+    
+    Set rsQuery = ExecuteSql( _
+        "SELECT COUNT(ID_MEMBER) FROM GUILD_MEMBER WHERE ID_GUILD=" & nGuildIndex)
+    
+    GetGuildMembers = rsQuery.Fields(0)
+End Function
+
 Public Function ExpellGuildMember(ByVal Expulsador As Integer, ByVal ExpelldUser As String) As Integer
 '***************************************************
 'Author: ZaMa
