@@ -154,7 +154,14 @@ Public punishmentType As Byte
 Private Sub btnAccept_Click()
     Call Audio.PlayWave("click.wav")
     
-    Call WriteBanChar(userToPunish, txtReason.Text, txtNotes.Text, punishmentList(cboPunishmentList.ListIndex).ID)
+    Select Case punishmentType
+        Case PUNISHMENT_SUBTYPE_BAN
+            Call WriteBanChar(userToPunish, txtReason.Text, txtNotes.Text, punishmentList(cboPunishmentList.ListIndex).ID)
+        Case PUNISHMENT_SUBTYPE_JAIL
+            Call WriteJail(userToPunish, txtReason.Text, txtNotes.Text, punishmentList(cboPunishmentList.ListIndex).ID)
+    End Select
+    
+    
     cboPunishmentList.Clear
     
     Unload Me
