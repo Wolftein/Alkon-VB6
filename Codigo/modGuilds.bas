@@ -1984,9 +1984,9 @@ Public Function GetGuildMembers(ByVal nGuildIndex As Integer) As Integer
     Dim rsQuery As ADODB.Recordset
     
     Set rsQuery = ExecuteSql( _
-        "SELECT COUNT(ID_MEMBER) FROM GUILD_MEMBER WHERE ID_GUILD=" & nGuildIndex)
+        "SELECT COUNT(1) FROM GUILD_MEMBER WHERE ID_GUILD=" & nGuildIndex)
     
-    GetGuildMembers = rsQuery.Fields(0)
+    GetGuildMembers = CInt(rsQuery.Fields(0))
 End Function
 
 Public Function ExpellGuildMember(ByVal Expulsador As Integer, ByVal ExpelldUser As String) As Integer

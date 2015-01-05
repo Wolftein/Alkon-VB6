@@ -14320,10 +14320,16 @@ On Error GoTo ErrHandler
                             TempID = GetUserID(newName)
                             
                             If TempID = 0 Then
-                                Call UpdateUserNameDB(userID, newName)
-                                Call AddPunishmentDB2(userID, LCase$(.Name), " cambio el nick de " & UCase$(UserName) & " a " & UCase$(newName))
-                                Call WriteConsoleMsg(UserIndex, "Transferencia exitosa.", FontTypeNames.FONTTYPE_INFO)
-                                Call LogGM(.Name, "Ha cambiado de nombre al usuario " & UserName & ". Ahora se llama " & newName)
+                                If BlacklistIsValidNickname(newName) Then
+                                    Call UpdateUserNameDB(userID, newName)
+                                    Call BlacklistAppend(UserName)
+                                    Call WriteConsoleMsg(UserIndex, "Transferencia exitosa.", FontTypeNames.FONTTYPE_INFO)
+                                    Call LogGM(.Name, "Ha cambiado de nombre al usuario " & _
+                                               UserName & ". Ahora se llama " & newName)
+                                Else
+                                    Call WriteConsoleMsg(UserIndex, "El nombre solicitado es inválido.", _
+                                                         FontTypeNames.FONTTYPE_INFO)
+                                End If
                             Else
                                 Call WriteConsoleMsg(UserIndex, "El nick solicitado ya existe.", FontTypeNames.FONTTYPE_INFO)
                             End If

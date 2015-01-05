@@ -230,7 +230,7 @@ ValidCharacterData = False
 
 With UserList(UserIndex)
     Name = Left$(Name, 30)
-    If Not AsciiValidos(Name, False) Or LenB(Name) = 0 Then
+    If Not AsciiValidos(Name, False) Or LenB(Name) = 0 Or Not BlacklistIsValidNickname(Name) Then
         Call WriteErrorMsg(UserIndex, "Nombre inválido.")
         Exit Function
     End If
