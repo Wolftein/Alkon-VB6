@@ -2725,6 +2725,16 @@ Public Function AccountEmailExists(ByRef sEmail As String) As Boolean
     
 End Function
 
+Public Sub UpdateAccountMail(ByVal nAccountID As Long, ByRef sMail As String)
+'***************************************************
+'Author: D'Artagnan
+'Date: 05/01/2015
+'Update the account email.
+'***************************************************
+    Call ExecuteSql("UPDATE ACCOUNT_INFO SET EMAIL = '" & sMail & _
+                    "' WHERE ID_ACCOUNT = '" & CStr(nAccountID) & "'")
+End Sub
+
 Public Sub UpdateAccountPassword(ByVal AccountID As Long, ByRef sNewPassword As String)
 '***************************************************
 'Author: ZaMa
