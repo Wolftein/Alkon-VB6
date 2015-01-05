@@ -965,6 +965,31 @@ Public Function GetCharData(ByRef sTable As String, ByRef sField As String, _
     End If
 End Function
 
+Public Function GetUserNameDataByID(ByRef sTable As String, ByRef sField As String, _
+    ByRef userID As Long) As String
+'***************************************************
+'Author: Nightw
+'Creation Date: 08/09/2012
+'Last Modification: -
+'Returns a char field by userID
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            sField & " " & _
+        "FROM " & _
+            sTable & " " & _
+        "WHERE ID_USER = " & CStr(userID)
+        
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    If Not Rs.EOF Then
+        GetUserNameDataByID = CStr(Rs.Fields(sField))
+    End If
+End Function
+
 Public Function GetUserNameData(ByRef sTable As String, ByRef sField As String, _
     ByRef UserName As String) As String
 '***************************************************
@@ -989,6 +1014,8 @@ Public Function GetUserNameData(ByRef sTable As String, ByRef sField As String, 
         GetUserNameData = CStr(Rs.Fields(sField))
     End If
 End Function
+
+
 
 Public Function GetCharDataWithName(ByRef sTable As String, ByRef sField As String, _
     ByRef UserName As String) As String
@@ -1082,7 +1109,7 @@ Public Sub UpdateCharSkills(ByVal userID As Long, ByVal Skill As Byte, _
     
 End Sub
 
-Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType As Long) As Date
+Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType As Long) As tPunishmentType
 '***************************************************
 'Author: Nightw
 'Creation Date: 10/09/2014
@@ -1124,18 +1151,43 @@ Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType 
         'N Minute
         'S Second
         
-        Select Case CStr(Rs.Fields("BASE_TYPE").value)
-            Case PUNISHMENT_SUBTYPE_JAIL ' Jail
-                EndDate = DateAdd("N", Rs.Fields("PUNISHMENT_SEVERITY").value, Now)
-            Case PUNISHMENT_SUBTYPE_BAN ' Ban
-                EndDate = DateAdd("d", Rs.Fields("PUNISHMENT_SEVERITY").value, Now)
-        End Select
+        Dim retPunishment As tPunishmentType
         
-        Debug.Print EndDate
+        With retPunishment
+            .ID = CInt(Rs.Fields("ID").value)
+            .BaseType = Rs.Fields("BASE_TYPE").value
+            .Name = Rs.Fields("DESCRIPTION").value
+            
+            .AddBan = CBool(Rs.Fields("ADD_BAN").value)
+            .AddJail = CBool(Rs.Fields("ADD_JAIL").value)
+            .NextPunishment = CInt(Rs.Fields("NEXT_PUNISHMENT_ID").value)
+            
+            ReDim .Rules(0)
+            .Rules(0).Count = CInt(Rs.Fields("PUNISHMENT_COUNT").value)
+            .Rules(0).severity = CInt(Rs.Fields("PUNISHMENT_SEVERITY").value)
+            
+            Select Case CStr(Rs.Fields("BASE_TYPE").value)
+                Case PUNISHMENT_SUBTYPE_JAIL ' Jail
+                    If Rs.Fields("PUNISHMENT_SEVERITY").value >= 999 Then
+                        .EndDate = DateValue("01/01/2050")
+                    Else
+                        .EndDate = DateAdd("N", Rs.Fields("PUNISHMENT_SEVERITY").value, Now)
+                    End If
+                Case PUNISHMENT_SUBTYPE_BAN ' Ban
+                    If Rs.Fields("PUNISHMENT_SEVERITY").value >= 999 Then
+                        .EndDate = DateValue("01/01/2050")
+                    Else
+                        .EndDate = DateAdd("d", Rs.Fields("PUNISHMENT_SEVERITY").value, Now)
+                    End If
+            End Select
+            
+        End With
+
+        Debug.Print retPunishment.EndDate
 
     End If
     
-    GetPunishmentEndDate = EndDate 'Return
+    GetPunishmentEndDate = retPunishment 'Return
 
 End Function
 
@@ -1189,6 +1241,25 @@ Public Sub AddPunishmentDB(ByVal userID As Long, ByVal punisherID As Long, ByVal
     
     Call ExecuteSql(Sql)
 End Sub
+
+Public Sub AdjustPunishmentEndDate(ByVal punishmentID As Long, ByRef EndDate As Date)
+'***************************************************
+'Author: Nightw
+'Creation Date: 04/01/2015
+'Adjust the end date for a given punishmentID
+'***************************************************
+                
+    Dim Sql As String
+        
+    Sql = _
+    "UPDATE USER_PUNISHMENT " & _
+    "SET END_DATE = '" & Format(EndDate, "yyyy-mm-dd ttttt") & "' " & _
+    "WHERE ID_PUNISHMENT = " & punishmentID
+    
+    Call ExecuteSql(Sql)
+End Sub
+
+
 
 Public Function GetLastPunishmentApplied(ByVal userID As Long)
     
@@ -1314,7 +1385,7 @@ Public Function GetUserPunishmentDB(ByVal userID As Long, ByVal PunishmentIndex 
     
 End Function
 
-Public Sub UpdateUserPunishmentDB(ByVal userID As Long, ByVal PunishmentID As Long, ByRef NewPunishmentDescrip As String)
+Public Sub UpdateUserPunishmentDB(ByVal userID As Long, ByVal punishmentID As Long, ByRef NewPunishmentDescrip As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 12/09/2012
@@ -1330,7 +1401,7 @@ Public Sub UpdateUserPunishmentDB(ByVal userID As Long, ByVal PunishmentID As Lo
             "DESCRIP ='" & Left$(NewPunishmentDescrip, 100) & "' " & _
         "WHERE " & _
             "ID_USER ='" & CStr(userID) & "' " & _
-            "AND ID_PUNISHMENT ='" & CStr(PunishmentID) & "' "
+            "AND ID_PUNISHMENT ='" & CStr(punishmentID) & "' "
 
     Call ExecuteSql(Sql)
 End Sub
@@ -2758,6 +2829,7 @@ Public Sub GetPunishmentListByType(ByVal punishmentType As Integer, ByRef Punish
     While Not rsQuery.EOF
         With PunishmentList(i)
             .ID = rsQuery.Fields("ID")
+            
             .Name = rsQuery.Fields("DESCRIPTION")
             .BaseType = PUNISHMENT_SUBTYPE_BAN
             ReDim .Rules(0)
@@ -2772,27 +2844,22 @@ Public Sub GetPunishmentListByType(ByVal punishmentType As Integer, ByRef Punish
     Set rsQuery = ExecuteSql("SELECT * FROM PUNISHMENT_TYPE_RULES WHERE PUNISHMENT_TYPE_RULES.ID_PUNISHMENT_TYPE IN (SELECT ID FROM PUNISHMENT_TYPE WHERE BASE_TYPE = " & CStr(punishmentType) & ")")
                     
     While Not rsQuery.EOF
-        For i = 0 To UBound(PunishmentList)
+        For i = 0 To UBound(PunishmentList) - 1
+
             If PunishmentList(i).ID = rsQuery.Fields("ID_PUNISHMENT_TYPE") Then
                 On Error Resume Next
                 j = UBound(PunishmentList(i).Rules) + 1
                 On Error GoTo Err:
-                
+
                 ReDim Preserve PunishmentList(i).Rules(j)
                 PunishmentList(i).Rules(j).Count = rsQuery.Fields("PUNISHMENT_COUNT")
-                PunishmentList(i).Rules(j).Severity = rsQuery.Fields("PUNISHMENT_SEVERITY")
+                PunishmentList(i).Rules(j).severity = rsQuery.Fields("PUNISHMENT_SEVERITY")
+
             End If
         Next i
         rsQuery.MoveNext
     Wend
-    
-    On Error Resume Next
-    'For i = 0 To UBound(PunishmentList)
-        
-        'Call MsgBox(PunishmentList(i).Name & ": " & UBound(PunishmentList(i).Rules))
-        
-        
-    'Next i
+
     Exit Sub
 Err:
 End Sub

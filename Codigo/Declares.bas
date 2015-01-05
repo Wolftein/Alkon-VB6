@@ -57,9 +57,9 @@ Public Const CHAT_COLOR_DEAD_CHAR As Long = &HC0C0C0
 Public Const CHAT_COLOR_GM_YELL As Long = &HF82FF
 
 
-' Automatic Ban System
-Public Const ID_BAN_PERMA = 17
-Public Const ID_UNBAN = 16
+' Punishment type ids for reserved types.
+Public Const ID_BAN_PERMA = 2
+Public Const ID_UNBAN = 1
 
 ''
 ' Coordinates for normal sounds (not 3D, like rain)
@@ -2290,15 +2290,19 @@ Public Const PUNISHMENT_SUBTYPE_BAN As Byte = 2
 
 Public Type tPunishmentRule
     Count As Integer
-    Severity As Integer
+    severity As Integer
 End Type
 
 
 Public Type tPunishmentType
-    ID As String
+    ID As Integer
     Name As String
     BaseType As Byte
     Rules() As tPunishmentRule
+    EndDate As Date
+    AddJail As Boolean
+    AddBan As Boolean
+    NextPunishment As Integer
 End Type
 
 ' Let's try to avoid the MySQL Timeout

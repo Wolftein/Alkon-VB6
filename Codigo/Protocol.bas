@@ -5952,7 +5952,7 @@ Private Sub HandleRequestStats(ByVal UserIndex As Integer)
 '***************************************************
     'Remove packet ID
     Call UserList(UserIndex).incomingData.ReadByte
-    
+
     Call SendUserStatsTxt(UserIndex, UserIndex)
 End Sub
 
@@ -8971,13 +8971,17 @@ On Error GoTo ErrHandler
         
         Dim UserName As String
         Dim Reason As String
+        Dim AdminNotes As String
         Dim jailTime As Byte
         Dim Count As Byte
         Dim tUser As Integer
+        Dim PunishmentTypeId As Integer
         
         UserName = buffer.ReadASCIIString()
         Reason = buffer.ReadASCIIString()
-        jailTime = buffer.ReadByte()
+        'jailTime = buffer.ReadByte()
+        PunishmentTypeId = buffer.ReadInteger()
+        AdminNotes = buffer.ReadASCIIString()
         
         If InStr(1, UserName, "+") Then
             UserName = Replace(UserName, "+", " ")
@@ -8985,8 +8989,8 @@ On Error GoTo ErrHandler
         
         '/carcel nick@motivo@<tiempo>
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (Not .flags.Privilegios And PlayerType.User) <> 0 Then
-            If LenB(UserName) = 0 Or LenB(Reason) = 0 Then
-                Call WriteConsoleMsg(UserIndex, "Utilice /carcel nick@motivo@tiempo", FontTypeNames.FONTTYPE_INFO)
+            If LenB(UserName) = 0 Then
+                Call WriteConsoleMsg(UserIndex, "Utilice /carcel nick", FontTypeNames.FONTTYPE_INFO)
             Else
                 tUser = NameIndex(UserName)
                 
@@ -8997,10 +9001,16 @@ On Error GoTo ErrHandler
                         Call WriteConsoleMsg(UserIndex, "El usuario no está online.", FontTypeNames.FONTTYPE_INFO)
                     End If
                 Else
+                    Dim userID As Long
+                    Dim punishment As tPunishmentType
+                    
+                    userID = GetUserID(UserName)
+                    punishment = GetPunishmentEndDate(userID, PunishmentTypeId)
+
                     If Not UserList(tUser).flags.Privilegios And PlayerType.User Then
                         Call WriteConsoleMsg(UserIndex, "No puedes encarcelar a administradores.", FontTypeNames.FONTTYPE_INFO)
-                    ElseIf jailTime > 60 Then
-                        Call WriteConsoleMsg(UserIndex, "No puedés encarcelar por más de 60 minutos.", FontTypeNames.FONTTYPE_INFO)
+                    'ElseIf jailTime > 60 Then
+                    '    Call WriteConsoleMsg(UserIndex, "No puedés encarcelar por más de 60 minutos.", FontTypeNames.FONTTYPE_INFO)
                     Else
                         If (InStrB(UserName, "\") <> 0) Then
                             UserName = Replace(UserName, "\", "")
@@ -9008,24 +9018,55 @@ On Error GoTo ErrHandler
                         If (InStrB(UserName, "/") <> 0) Then
                             UserName = Replace(UserName, "/", "")
                         End If
-#If USE_DB = 1 Then
-                        Dim userID As Long
-                        userID = GetUserID(UserName)
-                        
+'#If USE_DB = 1 Then
+                       
+                        ' The user exists online
                         If userID <> 0 Then
-                            Call AddPunishmentDB2(userID, LCase$(.Name), "CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason))
-                        End If
-#Else
-                        If FileExist(CharPath & UserName & ".chr", vbNormal) Then
-                            Count = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
+                            'Call AddPunishmentDB2(userID, LCase$(.Name), "CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason))
+                            Call AddPunishmentDB(userID, .ID, PunishmentTypeId, punishment.EndDate, Reason, AdminNotes)
+                        
+                            If punishment.AddBan = True Then
+                                Call BanCharacter(UserIndex, UserName, Reason, AdminNotes, punishment.NextPunishment)
+                                
+                                'Get the applied punishment id (The ban!)
+                                Dim banPunishmentID As Integer
+                                Dim newDate As Date
+     
+                                banPunishmentID = CLng(GetUserNameDataByID("USER_INFO", "ID_BAN_PUNISHMENT", userID))
+                                
+                                ' newDate the new punishment date based on the severity of the base jail
+                                newDate = DateAdd("d", punishment.Rules(0).severity, Now)
+                                
+                                'Update the ban date applied in the "BanCharacter" function call based on the jail rules.
+                                Call AdjustPunishmentEndDate(banPunishmentID, newDate)
+                                
+                            Else
+                                jailTime = DateDiff("n", Now, punishment.EndDate)
+                                
+                                If tUser >= 0 Then
+                                    Call Encarcelar(tUser, jailTime, .Name)
+                                Else
+                                    Call EncarcelarUserOffline(userID, jailTime, .Name)
+                                End If
+                            End If
 
-                            Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", Count + 1)
-                            Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason) & " " & Date & " " & Time)
+                            
+                            
+                            
+                            Call LogGM(.Name, " encarceló a " & UserName)
+                            
                         End If
-#End If
+'#Else
+'                        If FileExist(CharPath & UserName & ".chr", vbNormal) Then
+'                            Count = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
 
-                        Call Encarcelar(tUser, jailTime, .Name)
-                        Call LogGM(.Name, " encarceló a " & UserName)
+'                            Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", Count + 1)
+'                            Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason) & " " & Date & " " & Time)
+'                        End If
+'#End If
+
+                                          
+                        
                     End If
                 End If
             End If
@@ -9038,6 +9079,7 @@ On Error GoTo ErrHandler
 ErrHandler:
     Dim error As Long
     error = Err.Number
+
 On Error GoTo 0
     
     'Destroy auxiliar buffer
@@ -13028,15 +13070,15 @@ On Error GoTo ErrHandler
                 
                 If userID <> 0 Then
                     
-                    Dim PunishmentID As Long
+                    Dim punishmentID As Long
                     Dim PunishmentDescrip As String
-                    PunishmentID = GetUserPunishmentDB(userID, punishment, PunishmentDescrip)
+                    punishmentID = GetUserPunishmentDB(userID, punishment, PunishmentDescrip)
                     
-                    If PunishmentID <> 0 Then
+                    If punishmentID <> 0 Then
                         Call LogGM(.Name, " borro la pena: " & punishment & "-" & _
                             PunishmentDescrip & " de " & UserName & " y la cambió por: " & NewText)
                       
-                        Call UpdateUserPunishmentDB(userID, PunishmentID, NewText)
+                        Call UpdateUserPunishmentDB(userID, punishmentID, NewText)
                     Else
                         Call WriteConsoleMsg(UserIndex, "El usuario no posee esa pena.", FontTypeNames.FONTTYPE_INFO)
                     End If
@@ -18876,7 +18918,7 @@ ErrHandler:
 End Sub
 
 Public Sub WriteUpdateStageSlotProgress(ByVal UserIndex As Integer, ByVal QuestSlot As Byte, _
-    ByVal UpdateParamType As eQuestUpdateInfo, ByVal Param As Long, Optional ByVal index As Byte = 0)
+    ByVal UpdateParamType As eQuestUpdateInfo, ByVal param As Long, Optional ByVal index As Byte = 0)
 '***************************************************
 'Autor: ZaMa
 'Last modified: 26/01/2011 by ZaMa
@@ -18888,7 +18930,7 @@ On Error GoTo ErrHandler
         Call .WriteByte(ServerPacketID.UpdateStageSlotProgress)
         Call .WriteByte(QuestSlot)
         Call .WriteByte(UpdateParamType)
-        Call .WriteLong(Param)
+        Call .WriteLong(param)
         If index <> 0 Then Call .WriteByte(index)
     End With
     
@@ -21803,11 +21845,11 @@ Public Sub WriteGetPunishmentTypeList(ByVal UserIndex As Integer)
     
     ' Check if the char is already banned.
     Call GetCharInfo(UserName, 0, "", bUserBanned)
-    If bUserBanned Then
-        Call WriteConsoleMsg(UserIndex, "El personaje ya se encuentra baneado.", FontTypeNames.FONTTYPE_INFO)
-        Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
-        Exit Sub
-    End If
+    'If bUserBanned Then
+    '    Call WriteConsoleMsg(UserIndex, "El personaje ya se encuentra baneado.", FontTypeNames.FONTTYPE_INFO)
+    '    Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+    '    Exit Sub
+    'End If
 
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.PunishmentTypeList)
@@ -21821,24 +21863,16 @@ Public Sub WriteGetPunishmentTypeList(ByVal UserIndex As Integer)
                 list = listJailTypes
         End Select
         
-        list = listBanTypes
         If UBound(list) >= 0 Then
            Call .WriteByte(PunishmentSubtype)
            Call .WriteASCIIString(UserName)
            
            ' Write the amount of punishment types
-           Call .WriteInteger(UBound(list))
-           For i = 0 To UBound(listBanTypes) - 1
-               Call .WriteInteger(listBanTypes(i).ID)
+           Call .WriteInteger(UBound(list) - 1)
+           For i = 0 To UBound(list) - 1
+               Call .WriteInteger(list(i).ID)
                Call .WriteASCIIString(list(i).Name)
-               ' Write the amount of rules
-               Call .WriteInteger(UBound(list(i).Rules))
-               Debug.Print ("T: " & listBanTypes(i).ID)
-               For j = 0 To UBound(list(i).Rules)
-                   Debug.Print ("--->: " & list(i).Rules(j).Severity)
-                   Call .WriteInteger(list(i).Rules(j).Count)
-                   Call .WriteInteger(list(i).Rules(j).Severity)
-               Next j
+               
            Next i
         End If
     End With

@@ -19,7 +19,7 @@ Option Explicit
 #If USE_DB = 1 Then
 
 ' DB Connection
-Private Conn As ADODB.Connection
+Private conn As ADODB.Connection
 
 Public Function ConnectDB() As Boolean
 '***************************************************
@@ -38,8 +38,8 @@ On Error GoTo ErrHandler
         "UID=" & GetVar(IniPath & "Server.ini", "DATABASE", "UID") & ";" & _
         "Password=" & GetVar(IniPath & "Server.ini", "DATABASE", "Password") & ";"
         
-    Set Conn = New ADODB.Connection
-    Conn.Open ConectionString
+    Set conn = New ADODB.Connection
+    conn.Open ConectionString
     
     ConnectDB = True
     
@@ -47,6 +47,12 @@ On Error GoTo ErrHandler
 ErrHandler:
     MsgBox "Imposible conectar a la DB: " & vbCrLf & _
         Err.Description
+End Function
+
+Public Function EscapeString(ByRef parameter As String)
+    Dim ret As String
+
+    EscapeString = Replace$(parameter, "'", "''")
 End Function
 
 Public Function ExecuteSql(ByRef Sql As String) As ADODB.Recordset
@@ -62,48 +68,8 @@ Public Function ExecuteSql(ByRef Sql As String) As ADODB.Recordset
     Print #nfile, Date & " " & Time & " " & Sql
     Close #nfile
 
-    Set ExecuteSql = Conn.Execute(Sql)
+    Set ExecuteSql = conn.Execute(Sql)
 End Function
-
-'Public Function GetNewCommand(ByRef Sql As String) As ADODB.Command
-'    Dim Cmd As New ADODB.Command
-'        With Cmd
-'        .ActiveConnection = Conn
-'        .CommandText = Sql
-'        .CommandType = adCmdText
-'    End With
-'End Function
-
-
-'Public Sub AddStringParameter(ByRef Command As ADODB.Command, ByRef ParameterName As String, ByRef ParameterValue As String)
-'    Cmd.Append Command.CreateParameter(ParameterName, adVarChar, adParamInput, 5, ParameterValue)
-'End Sub
-
-'Public Sub AddIntegerParameter(ByRef Command As ADODB.Command, ByRef ParameterName As String, ByRef ParameterValue As Integer)
-'    Cmd.Parameters.Append Command.CreateParameter(ParameterName, adInteger, adParamInput, 5, ParameterValue)
-'End Sub
-
-'Public Sub AddLongParameter(ByRef Command As ADODB.Command, ByRef ParameterName As String, ByRef ParameterValue As Long)
-
-'    Cmd.Parameters.Append Command.CreateParameter(ParameterName, adBigInt, adParamInput, 5, ParameterValue)
-'End Sub
-
-'Public Sub AddBooleanParameter(ByRef Command As ADODB.Command, ByRef ParameterName As String, ByRef ParameterValue As Boolean)
-'    Cmd.Parameters.Append Command.CreateParameter(ParameterName, adBoolean, adParamInput, 5, ParameterValue)
-'End Sub
-
-'Public Function ExecuteSqlFromCommand(ByRef Sql As String, ByRef Cmd As ADODB.Command) As ADODB.Recordset
-'    Dim Rs As New ADODB.Recordset
-'
-'    With Rs
-'        .CursorType = adOpenStatic
-'        .CursorLocation = adUseClient
-'        .LockType = adLockOptimistic
-'        .Open Command
-'    End With
-'
-'    ExecuteSqlWithParameters = Rs
-'End Function
 
 
 

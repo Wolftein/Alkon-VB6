@@ -969,7 +969,7 @@ Dim ItemIndex As Integer
         
         Call QuitarUserInvItem(UserIndex, Slot, 1)
         
-        num = RandomNumber(10, 30)
+        num = RandomNumber(10, 25)
         
         Lingotes(0) = Int((ObjData(.flags.TargetObjInvIndex).LingH * num) * 0.01)
         Lingotes(1) = Int((ObjData(.flags.TargetObjInvIndex).LingP * num) * 0.01)
