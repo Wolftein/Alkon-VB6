@@ -709,17 +709,23 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
             Case "/CARCEL"
                 If notNullArguments Then
                     tmpArr = Split(ArgumentosRaw, "@")
-                    If UBound(tmpArr) = 2 Then
-                        If ValidNumber(tmpArr(2), eNumber_Types.ent_Byte) Then
-                            Call WriteJail(tmpArr(0), tmpArr(1), tmpArr(2))
-                        Else
+                    
+                    Call WriteGetPunishmentTypeList(ArgumentosRaw, PUNISHMENT_SUBTYPE_JAIL)
+                    'Call WriteJail(tmpArr(0), "", 25)
+
+                    
+                    
+                    'If UBound(tmpArr) = 2 Then
+                    '    If ValidNumber(tmpArr(2), eNumber_Types.ent_Byte) Then
+                    '        Call WriteJail(tmpArr(0), tmpArr(1), tmpArr(2))
+                    '    Else
                             'No es numerico
-                            Call ShowConsoleMsg("Tiempo incorrecto. Utilice /carcel NICKNAME@MOTIVO@TIEMPO.")
-                        End If
-                    Else
+                    '        Call ShowConsoleMsg("Tiempo incorrecto. Utilice /carcel NICKNAME@MOTIVO@TIEMPO.")
+                    '    End If
+                    'Else
                         'Faltan los parametros con el formato propio
-                        Call ShowConsoleMsg("Formato incorrecto. Utilice /carcel NICKNAME@MOTIVO@TIEMPO.")
-                    End If
+                    '    Call ShowConsoleMsg("Formato incorrecto. Utilice /carcel NICKNAME@MOTIVO@TIEMPO.")
+                    'End If
                 Else
                     'Avisar que falta el parametro
                     Call ShowConsoleMsg("Faltan parámetros. Utilice /carcel NICKNAME@MOTIVO@TIEMPO.")
