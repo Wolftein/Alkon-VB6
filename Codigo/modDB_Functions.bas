@@ -801,7 +801,7 @@ On Error GoTo ErrHandler
         "INSERT INTO CRITIC_EVENTS VALUES ('" & _
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "', '" & _
+            CStr(time) & "', '" & _
             sEvent & "' " & _
         ")"
     
@@ -828,7 +828,7 @@ On Error GoTo ErrHandler
         "INSERT INTO USER_CONECTIONS VALUES ('" & _
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "', '" & _
+            CStr(time) & "', '" & _
             UserName & "', '" & _
             CStr(UserIndex) & "', '" & _
             sEvent & "', '" & _
@@ -1205,7 +1205,7 @@ Public Sub AddPunishmentDB2(ByVal userID As Long, ByRef PunisherName As String, 
             "0','" & _
             CStr(userID) & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "','" & _
+            CStr(time) & "','" & _
             PunisherName & "','" & _
             Left$(Description, 100) & "' " & _
         ")"
@@ -1232,8 +1232,8 @@ Public Sub AddPunishmentDB(ByVal userID As Long, ByVal punisherID As Long, ByVal
             CStr(userID) & "," & _
             CStr(punisherID) & "," & _
             CStr(punishmentType) & ",'" & _
-            Format(Now, "yyyy-mm-dd ttttt") & "','" & _
-            Format(EndDate, "yyyy-mm-dd ttttt") & "','" & _
+            FormatDateDB(Now) & "','" & _
+            FormatDateDB(EndDate) & "','" & _
             Reason & "','" & _
             AdminNotes & "'" & _
             ")"
@@ -1566,7 +1566,7 @@ On Error GoTo ErrHandler
         "INSERT INTO ERRORES VALUES ('" & _
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "', '" & _
+            CStr(time) & "', '" & _
             sError & "' " & _
         ")"
     
@@ -1592,7 +1592,7 @@ On Error GoTo ErrHandler
         "INSERT INTO STATICTICS VALUES ('" & _
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "','" & _
+            CStr(time) & "','" & _
             CStr(userID) & "','" & _
             sDescrip & "' " & _
         ")"
@@ -1637,7 +1637,7 @@ On Error GoTo ErrHandler
         "INSERT INTO USER_BAN_DETAIL VALUES ('" & _
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "','" & _
+            CStr(time) & "','" & _
             CStr(userID) & "','" & _
             Left$(sBanedBy, 30) & "','" & _
             Left$(sDetail, 50) & "' " & _
@@ -2389,7 +2389,7 @@ Public Sub SaveUserQuestRecordDB(ByVal ID As Long, ByVal QuestID As Long)
         "INSERT INTO USER_QUEST_RECORD VALUES ('" & _
             CStr(ID) & "','" & _
             CStr(QuestID) & "','" & _
-            CStr(CStr(Date) & " " & Time$) & "' " & _
+            CStr(CStr(Date) & " " & time$) & "' " & _
         ")"
 End Sub
 
@@ -2520,7 +2520,7 @@ Public Sub SaveUserVoteDB(ByVal ID As Long, ByVal PollID As Long, ByVal PollOpti
             CStr(PollID) & "','" & _
             CStr(PollOption) & "','" & _
             Email & "','" & _
-            CStr(CStr(Date) & " " & Time$) & "' " & _
+            CStr(CStr(Date) & " " & time$) & "' " & _
         ")"
 End Sub
 
@@ -2585,7 +2585,7 @@ On Error GoTo ErrHandler
             CStr(eAccountStatus.ActivationPending) & "','" & _
             CStr(dActivationCode) & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "' " & _
+            CStr(time) & "' " & _
         ")"
     
     Call ExecuteSql(Sql)
@@ -2623,7 +2623,7 @@ On Error GoTo ErrHandler
             CStr(SharedAccountID) & "', " & _
             CStr(userID) & "', " & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "' " & _
+            CStr(time) & "' " & _
         ")"
     
     Call ExecuteSql(Sql)
@@ -2863,5 +2863,14 @@ Public Sub GetPunishmentListByType(ByVal punishmentType As Integer, ByRef Punish
     Exit Sub
 Err:
 End Sub
+
+Public Function FormatDateDB(ByVal value As Date) As String
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 05/02/2015
+'Just for dates consistency.
+'***************************************************
+    FormatDateDB = Format(value, "yyyy-mm-dd ttttt")
+End Function
 
 #End If ' USE_DB
