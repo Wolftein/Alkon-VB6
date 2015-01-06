@@ -1153,7 +1153,7 @@ With UserList(UserIndex)
         Case eGMCommands.BanChar                 '/BAN
             Call HandleBanChar(UserIndex)
         
-        Case eGMCommands.UnbanChar               '/UNBAN
+        Case eGMCommands.UnBanChar               '/UNBAN
             Call HandleUnbanChar(UserIndex)
         
         Case eGMCommands.NPCFollow               '/SEGUIR
@@ -10753,7 +10753,7 @@ On Error GoTo ErrHandler
                 
 #If USE_DB = 1 Then
 
-                    Call AddPunishmentDB(userID, .ID, 4, Now(), "UNBAN manual", "")
+                    Call AddPunishmentDB(userID, .ID, PunishmentStaticIds.UnBanChar, Now(), "UNBAN manual", "")
                     'Call AddPunishmentDB2(userID, LCase$(.Name), "UNBAN. ")
 #Else
                     'penas

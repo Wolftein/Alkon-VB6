@@ -58,8 +58,11 @@ Public Const CHAT_COLOR_GM_YELL As Long = &HF82FF
 
 
 ' Punishment type ids for reserved types.
-Public Const ID_BAN_PERMA = 2
-Public Const ID_UNBAN = 1
+Public Enum PunishmentStaticIds
+    UnBanChar = 1
+    PermanentBan = 2
+End Enum
+
 
 ''
 ' Coordinates for normal sounds (not 3D, like rain)
@@ -2077,7 +2080,7 @@ Public Enum eGMCommands
     Kick                    '/ECHAR
     Execute                 '/EJECUTAR
     BanChar                 '/BAN
-    UnbanChar               '/UNBAN
+    UnBanChar               '/UNBAN
     NPCFollow               '/SEGUIR
     SummonChar              '/SUM
     SpawnListRequest        '/CC

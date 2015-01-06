@@ -806,7 +806,7 @@ With UserList(UserIndex)
             
             If dEndDate <= Now And dEndDate > "0:00:00" Then
                 Call UnBan(Name, .Name)
-                Call AddPunishmentDB(userID, -1, 16, Now, "Automatic UNBAN", "")
+                Call AddPunishmentDB(userID, -1, PunishmentStaticIds.UnBan, Now, "Automatic UNBAN", "")
             Else
                 Call WriteErrorMsg(UserIndex, _
                 "Se te ha prohibido la entrada a Argentum Online debido a tu mal comportamiento. " & _

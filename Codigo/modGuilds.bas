@@ -3146,7 +3146,7 @@ Public Sub BanGuild(ByVal GuildIndex As Integer, ByVal punisherID As Integer)
         ' Modify this function to use the right one
         'Call AddPunishmentDB2(userId, LCase$(.Name), "BAN AL CLAN: " & GuildName)
         
-        Call AddPunishmentDB(userID, punisherID, ID_BAN_PERMA, EndDate, "BAN CLAN", "Personaje baneado automáticamente por el comando /BANCLAN.")
+        Call AddPunishmentDB(userID, punisherID, PunishmentStaticIds.PermanentBan, EndDate, "BAN CLAN", "Personaje baneado automáticamente por el comando /BANCLAN.")
         
         ' Set the ID of the punishment that correspond to the ban applied to the user.
         Call UpdateCharInfo("ID_BAN_PUNISHMENT", MemberName, GetLastPunishmentApplied(userID))
