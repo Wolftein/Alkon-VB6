@@ -806,7 +806,7 @@ With UserList(UserIndex)
             
             If dEndDate <= Now And dEndDate > "0:00:00" Then
                 Call UnBan(Name, .Name)
-                Call AddPunishmentDB(userID, -1, PunishmentStaticIds.UnBan, Now, "Automatic UNBAN", "")
+                Call AddPunishmentDB(userID, -1, PunishmentStaticIds.UnBanChar, Now, "Automatic UNBAN", "")
             Else
                 Call WriteErrorMsg(UserIndex, _
                 "Se te ha prohibido la entrada a Argentum Online debido a tu mal comportamiento. " & _
@@ -1230,7 +1230,7 @@ With UserList(UserIndex)
     N = FreeFile
     'Log
     Open App.Path & "\logs\Connect.log" For Append Shared As #N
-    Print #N, .Name & " ha entrado al juego. UserIndex:" & UserIndex & " " & time & " " & Date
+    Print #N, .Name & " ha entrado al juego. UserIndex:" & UserIndex & " " & Time & " " & Date
     Close #N
 #End If
     
@@ -1796,7 +1796,7 @@ With UserList(UserIndex)
 #Else
     N = FreeFile(1)
     Open App.Path & "\logs\Connect.log" For Append Shared As #N
-        Print #N, Name & " ha dejado el juego. " & "User Index:" & UserIndex & " " & time & " " & Date
+        Print #N, Name & " ha dejado el juego. " & "User Index:" & UserIndex & " " & Time & " " & Date
     Close #N
 #End If
 End With
