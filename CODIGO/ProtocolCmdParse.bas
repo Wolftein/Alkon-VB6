@@ -929,20 +929,9 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
             Case "/BAN"
                 If notNullArguments Then
                     Call WriteGetPunishmentTypeList(ArgumentosRaw, PUNISHMENT_SUBTYPE_BAN)
-                    
-                    'frmPunishmentAdm.UserToPunish = ArgumentosRaw
-                    'frmPunishmentAdm.PunishmentType = 2
-                    'frmPunishmentAdm.Show
-                    'tmpArr = Split(ArgumentosRaw, "@", 2)
-                    'If UBound(tmpArr) = 1 Then
-                    '    Call WriteBanChar(tmpArr(0), tmpArr(1))
-                    'Else
-                        'Faltan los parametros con el formato propio
-                    '    Call ShowConsoleMsg("Formato incorrecto. Utilice /ban NICKNAME@MOTIVO.")
-                    'End If
                 Else
                     'Avisar que falta el parametro
-                    'Call ShowConsoleMsg("Faltan parámetros. Utilice /ban NICKNAME@MOTIVO.")
+                    Call ShowConsoleMsg("Faltan parámetros. Utilice /ban NICKNAME.")
                 End If
                 
             Case "/UNBAN"
@@ -1800,7 +1789,7 @@ End Sub
 Public Sub ShowConsoleMsg(ByVal Message As String, Optional ByVal red As Integer = 255, _
     Optional ByVal green As Integer = 255, Optional ByVal blue As Integer = 255, _
     Optional ByVal bold As Boolean = False, Optional ByVal italic As Boolean = False, _
-    Optional ByVal eeMessageType As eMessageType = eMessageType.Info)
+    Optional ByVal eeMessageType As eMessageType = eMessageType.info)
 '***************************************************
 'Author: Nicolas Matias Gonzalez (NIGO)
 'Last Modification: 01/03/07
