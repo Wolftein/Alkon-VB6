@@ -767,6 +767,15 @@ Private Function GetAccountBanned(ByVal AccountName As String, ByVal AccountID A
 #End If
 
 End Function
+
+Public Function GetAccountIDByUserID(ByVal nUserID As Long) As Long
+'***************************************************
+'Author: D'Artagnan
+'Date: 05/01/2015
+'Return the account ID associated with the specified user ID.
+'***************************************************
+    GetAccountIDByUserID = CLng(GetCharData("USER_INFO", "ID_ACCOUNT", nUserID))
+End Function
  
 Private Function GetAccountPassword(ByRef AccountName As String, ByVal AccountID As Long) As String
 '***************************************************
@@ -828,7 +837,7 @@ Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal sAccountName
 On Error GoTo ErrHandler
 
     Dim nSlot As Integer
-    Dim nAccountID As Integer
+    Dim nAccountID As Long
     Dim nCurrentCharacterID As Integer
     Dim currentCharacter As Char_Acc_Data
     Dim sQuery As String

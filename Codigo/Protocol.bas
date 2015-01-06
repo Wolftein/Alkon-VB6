@@ -6279,26 +6279,26 @@ Private Sub HandleUpTime(ByVal UserIndex As Integer)
     'Remove packet ID
     Call UserList(UserIndex).incomingData.ReadByte
     
-    Dim Time As Long
+    Dim time As Long
     Dim UpTimeStr As String
     
     'Get total time in seconds
-    Time = getInterval((GetTickCount() And &H7FFFFFFF), tInicioServer) \ 1000
+    time = getInterval((GetTickCount() And &H7FFFFFFF), tInicioServer) \ 1000
     
     'Get times in dd:hh:mm:ss format
-    UpTimeStr = (Time Mod 60) & " segundos."
-    Time = Time \ 60
+    UpTimeStr = (time Mod 60) & " segundos."
+    time = time \ 60
     
-    UpTimeStr = (Time Mod 60) & " minutos, " & UpTimeStr
-    Time = Time \ 60
+    UpTimeStr = (time Mod 60) & " minutos, " & UpTimeStr
+    time = time \ 60
     
-    UpTimeStr = (Time Mod 24) & " horas, " & UpTimeStr
-    Time = Time \ 24
+    UpTimeStr = (time Mod 24) & " horas, " & UpTimeStr
+    time = time \ 24
     
-    If Time = 1 Then
-        UpTimeStr = Time & " día, " & UpTimeStr
+    If time = 1 Then
+        UpTimeStr = time & " día, " & UpTimeStr
     Else
-        UpTimeStr = Time & " días, " & UpTimeStr
+        UpTimeStr = time & " días, " & UpTimeStr
     End If
     
     Call WriteConsoleMsg(UserIndex, "Server Online: " & UpTimeStr, FontTypeNames.FONTTYPE_INFO)
@@ -6825,7 +6825,7 @@ On Error GoTo ErrHandler
         
         N = FreeFile
         Open App.Path & "\LOGS\BUGs.log" For Append Shared As N
-        Print #N, "Usuario:" & .Name & "  Fecha:" & Date & "    Hora:" & Time
+        Print #N, "Usuario:" & .Name & "  Fecha:" & Date & "    Hora:" & time
         Print #N, "BUG:"
         Print #N, bugReport
         Print #N, "########################################################################"
@@ -8216,7 +8216,7 @@ Private Sub HandleServerTime(ByVal UserIndex As Integer)
         Call LogGM(.Name, "Hora.")
     End With
     
-    Call modSendData.SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Hora: " & Time & " " & Date, FontTypeNames.FONTTYPE_INFO))
+    Call modSendData.SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Hora: " & time & " " & Date, FontTypeNames.FONTTYPE_INFO))
 End Sub
 
 ''
@@ -9194,7 +9194,7 @@ On Error GoTo ErrHandler
                         Count = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
 
                         Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", Count + 1)
-                        Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": ADVERTENCIA por: " & LCase$(Reason) & " " & Date & " " & Time)
+                        Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": ADVERTENCIA por: " & LCase$(Reason) & " " & Date & " " & time)
 #End If
                         Call WriteConsoleMsg(UserIndex, "Has advertido a " & UCase$(UserName) & ".", FontTypeNames.FONTTYPE_INFO)
                         Call LogGM(.Name, " advirtio a " & UserName)
@@ -10760,7 +10760,7 @@ On Error GoTo ErrHandler
                     cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
 
                     Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
-                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": UNBAN. " & Date & " " & Time)
+                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": UNBAN. " & Date & " " & time)
 #End If
                     Call LogGM(.Name, "/UNBAN a " & UserName)
                     Call WriteConsoleMsg(UserIndex, UserName & " unbanned.", FontTypeNames.FONTTYPE_INFO)
@@ -12811,11 +12811,11 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(tUser, .Name & " te ha expulsado en forma definitiva de las fuerzas del caos.", FontTypeNames.FONTTYPE_FIGHT)
 
 #If USE_DB = 1 Then
-                Call AddPunishmentDB2(UserList(tUser).ID, .Name, "EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & Time)
+                Call AddPunishmentDB2(UserList(tUser).ID, .Name, "EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & time)
 #Else
                 cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                 Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
-                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & Time)
+                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & time)
 #End If
                 Call RefreshCharStatus(tUser, True)
                 Call FlushBuffer(tUser)
@@ -12826,7 +12826,7 @@ On Error GoTo ErrHandler
                 
                 If userID <> 0 Then
                     Call ExpellUserFromFactionDB(userID, "CHAOS", .Name, "200")
-                    Call AddPunishmentDB2(userID, .Name, "EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & Time)
+                    Call AddPunishmentDB2(userID, .Name, "EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & time)
 #Else
                 If FileExist(CharPath & UserName & ".chr") Then
                     Call WriteVar(CharPath & UserName & ".chr", "FACCIONES", "EjercitoCaos", 0)
@@ -12835,7 +12835,7 @@ On Error GoTo ErrHandler
                     
                     cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                     Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
-                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & Time)
+                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & time)
 
 #End If
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas del caos y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
@@ -12917,11 +12917,11 @@ On Error GoTo ErrHandler
                 Call FlushBuffer(tUser)
 
 #If USE_DB = 1 Then
-                Call AddPunishmentDB2(UserList(tUser).ID, .Name, "EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & Time)
+                Call AddPunishmentDB2(UserList(tUser).ID, .Name, "EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & time)
 #Else
                 cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                 Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
-                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & Time)
+                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & time)
 #End If
             Else
 #If USE_DB = 1 Then
@@ -12930,7 +12930,7 @@ On Error GoTo ErrHandler
                 
                 If userID <> 0 Then
                     Call ExpellUserFromFactionDB(userID, "ARMY", .Name, "200")
-                    Call AddPunishmentDB2(userID, .Name, "EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & Time)
+                    Call AddPunishmentDB2(userID, .Name, "EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & time)
 #Else
 
                 If FileExist(CharPath & UserName & ".chr") Then
@@ -12940,7 +12940,7 @@ On Error GoTo ErrHandler
                     
                     cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                     Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
-                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & Time)
+                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & time)
 
 #End If
                     Call WriteConsoleMsg(UserIndex, UserName & " expulsado de las fuerzas reales y prohibida la reenlistada.", FontTypeNames.FONTTYPE_INFO)
@@ -13096,7 +13096,7 @@ On Error GoTo ErrHandler
                       GetVar(CharPath & UserName & ".chr", "PENAS", "P" & punishment) _
                       & " de " & UserName & " y la cambió por: " & NewText)
                     
-                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & punishment, LCase$(.Name) & ": <" & NewText & "> " & Date & " " & Time)
+                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & punishment, LCase$(.Name) & ": <" & NewText & "> " & Date & " " & time)
 #End If
                     Call WriteConsoleMsg(UserIndex, "Pena modificada.", FontTypeNames.FONTTYPE_INFO)
                 End If
@@ -14347,50 +14347,31 @@ On Error GoTo ErrHandler
                 If changeNameUI > 0 Then
                     Call WriteConsoleMsg(UserIndex, "El Pj está online, debe salir para hacer el cambio.", FontTypeNames.FONTTYPE_WARNING)
                 Else
-#If USE_DB = 1 Then
                     Dim userID As Long
                     userID = GetUserID(UserName)
                     
                     If userID = 0 Then
-#Else
-
-                    If Not FileExist(CharPath & UserName & ".chr") Then
-#End If
                         Call WriteConsoleMsg(UserIndex, "El pj " & UserName & " es inexistente.", FontTypeNames.FONTTYPE_INFO)
                     Else
-#If USE_DB = 1 Then
                         GuildIndex = CInt(Val(GetCharData("USER_INFO", "GUILD_INDEX", userID)))
-#Else
-                        GuildIndex = Val(GetVar(CharPath & UserName & ".chr", "GUILD", "GUILDINDEX"))
-#End If
                         
                         If GuildIndex > 0 Then
                             Call WriteConsoleMsg(UserIndex, "El pj " & UserName & " pertenece a un clan, debe salir del mismo con /salirclan para ser transferido.", FontTypeNames.FONTTYPE_INFO)
                         Else
-                        
-#If USE_DB = 1 Then
                             Dim TempID As Long
                             TempID = GetUserID(newName)
                             
                             If TempID = 0 Then
-                                Call UpdateUserNameDB(userID, newName)
-                                Call AddPunishmentDB2(userID, LCase$(.Name), " cambio el nick de " & UCase$(UserName) & " a " & UCase$(newName))
-#Else
-                            If Not FileExist(CharPath & newName & ".chr") Then
-                                Call FileCopy(CharPath & UserName & ".chr", CharPath & UCase$(newName) & ".chr")
-                                
-                                Call WriteVar(CharPath & UserName & ".chr", "FLAGS", "Ban", "1")
-                                
-                                Dim cantPenas As Byte
-                                
-                                cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
-                                
-                                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", CStr(cantPenas + 1))
-                                
-                                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & CStr(cantPenas + 1), LCase$(.Name) & ": BAN POR Cambio de nick a " & UCase$(newName) & " " & Date & " " & Time)
-#End If
-                                Call WriteConsoleMsg(UserIndex, "Transferencia exitosa.", FontTypeNames.FONTTYPE_INFO)
-                                Call LogGM(.Name, "Ha cambiado de nombre al usuario " & UserName & ". Ahora se llama " & newName)
+                                If BlacklistIsValidNickname(newName) Then
+                                    Call UpdateUserNameDB(userID, newName)
+                                    Call BlacklistAppend(UserName)
+                                    Call WriteConsoleMsg(UserIndex, "Transferencia exitosa.", FontTypeNames.FONTTYPE_INFO)
+                                    Call LogGM(.Name, "Ha cambiado de nombre al usuario " & _
+                                               UserName & ". Ahora se llama " & newName)
+                                Else
+                                    Call WriteConsoleMsg(UserIndex, "El nombre solicitado es inválido.", _
+                                                         FontTypeNames.FONTTYPE_INFO)
+                                End If
                             Else
                                 Call WriteConsoleMsg(UserIndex, "El nick solicitado ya existe.", FontTypeNames.FONTTYPE_INFO)
                             End If
@@ -14424,8 +14405,9 @@ End Sub
 Public Sub HandleAlterMail(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 12/26/06
+'Last Modification: 05/01/2015 (D'Artagnan)
 'Change user password
+'05/01/2015: D'Artagnan - Migrated to accounts.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
@@ -14443,33 +14425,33 @@ On Error GoTo ErrHandler
         
         Dim UserName As String
         Dim newMail As String
+        Dim nAccountID As Long
         
         UserName = buffer.ReadASCIIString()
         newMail = buffer.ReadASCIIString()
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
-            
             If LenB(UserName) = 0 Or LenB(newMail) = 0 Then
                 Call WriteConsoleMsg(UserIndex, "usar /AEMAIL <pj>-<nuevomail>", FontTypeNames.FONTTYPE_INFO)
             Else
-            
-#If USE_DB = 1 Then
                 Dim userID As Long
                 userID = GetUserID(UserName)
                 
                 If userID = 0 Then
-#Else
-
-                If Not FileExist(CharPath & UserName & ".chr") Then
-#End If
-                    Call WriteConsoleMsg(UserIndex, "No existe el charfile " & UserName & ".chr", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "No existe el personaje.", FontTypeNames.FONTTYPE_INFO)
                 Else
-#If USE_DB = 1 Then
-                    Call UpdateCharData("USER_INFO", "EMAIL", userID, newMail)
-#Else
-                    Call WriteVar(CharPath & UserName & ".chr", "CONTACTO", "Email", newMail)
-#End If
-                    Call WriteConsoleMsg(UserIndex, "Email de " & UserName & " cambiado a: " & newMail, FontTypeNames.FONTTYPE_INFO)
+                    nAccountID = GetAccountIDByUserID(userID)
+                    If Not AccountEmailExists(newMail) Then
+                        'Call UpdateCharData("USER_INFO", "EMAIL", userID, newMail)
+                        Call UpdateAccountMail(nAccountID, newMail)
+                        'Call WriteConsoleMsg(UserIndex, "Email de " & UserName & " cambiado a: " & newMail, FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(UserIndex, "Email de la cuenta perteneciente a " & _
+                                             UserName & " cambiado a: " & newMail & ".", _
+                                             FontTypeNames.FONTTYPE_INFO)
+                    Else
+                        Call WriteConsoleMsg(UserIndex, "La dirección ingresada ya está en uso.", _
+                                             FontTypeNames.FONTTYPE_INFO)
+                    End If
                 End If
                 
                 Call LogGM(.Name, "Le ha cambiado el mail a " & UserName)
@@ -14955,7 +14937,7 @@ Public Sub HandleTurnOffServer(ByVal UserIndex As Integer)
         handle = FreeFile
         Open App.Path & "\logs\Main.log" For Append Shared As #handle
         
-        Print #handle, Date & " " & Time & " server apagado por " & .Name & ". "
+        Print #handle, Date & " " & time & " server apagado por " & .Name & ". "
         
         Close #handle
         
@@ -15058,11 +15040,11 @@ On Error GoTo ErrHandler
                 Call ResetFacciones(tUser)
                 
 #If USE_DB = 1 Then
-                Call AddPunishmentDB2(UserList(tUser).ID, .Name, "Personaje reincorporado a la facción. " & Date & " " & Time)
+                Call AddPunishmentDB2(UserList(tUser).ID, .Name, "Personaje reincorporado a la facción. " & Date & " " & time)
 #Else
                 cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                 Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
-                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": Personaje reincorporado a la facción. " & Date & " " & Time)
+                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": Personaje reincorporado a la facción. " & Date & " " & time)
 #End If
             Else
                 
@@ -15070,7 +15052,7 @@ On Error GoTo ErrHandler
                 Dim userID As Long
                 userID = GetUserID(UserName)
                 If userID <> 0 Then
-                    Call AddPunishmentDB2(userID, .Name, "Personaje reincorporado a la facción. " & Date & " " & Time)
+                    Call AddPunishmentDB2(userID, .Name, "Personaje reincorporado a la facción. " & Date & " " & time)
                     Call ResetUserFactionDB(userID)
 #Else
 
@@ -15095,7 +15077,7 @@ On Error GoTo ErrHandler
                     
                     cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                     Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
-                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": Personaje reincorporado a la facción. " & Date & " " & Time)
+                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": Personaje reincorporado a la facción. " & Date & " " & time)
 #End If
                 Else
                     Call WriteConsoleMsg(UserIndex, "El personaje " & UserName & " no existe.", FontTypeNames.FONTTYPE_INFO)
@@ -15661,7 +15643,7 @@ Public Sub HandleQuestAccept(ByVal UserIndex As Integer)
             .CurrentStage = 1 ' Default stage
             
             ' Time
-            QuestTimeLimit = QuestList(QuestIndex).Time
+            QuestTimeLimit = QuestList(QuestIndex).time
             If QuestTimeLimit <> 0 Then
                 .QuestTimeLimit = QuestTimeLimit
                 .AceptedQuestTime = Now

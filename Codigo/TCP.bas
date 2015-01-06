@@ -230,7 +230,7 @@ ValidCharacterData = False
 
 With UserList(UserIndex)
     Name = Left$(Name, 30)
-    If Not AsciiValidos(Name, False) Or LenB(Name) = 0 Then
+    If Not AsciiValidos(Name, False) Or LenB(Name) = 0 Or Not BlacklistIsValidNickname(Name) Then
         Call WriteErrorMsg(UserIndex, "Nombre inválido.")
         Exit Function
     End If
@@ -276,7 +276,7 @@ End Function
 
 Public Sub CreateCharacter(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, ByVal UserRaza As eRaza, _
                            ByVal UserSexo As eGenero, ByVal UserClase As eClass, ByRef UserEmail As String, _
-                           ByVal Hogar As eCiudad, ByVal head As Integer, Optional ByVal nAccountID As Integer = -1)
+                           ByVal Hogar As eCiudad, ByVal head As Integer, Optional ByVal nAccountID As Long = -1)
 '*************************************************
 'Author: D'Artagnan (Taken from ConnecNewUser)
 'Date: 02/06/2014
@@ -1230,7 +1230,7 @@ With UserList(UserIndex)
     N = FreeFile
     'Log
     Open App.Path & "\logs\Connect.log" For Append Shared As #N
-    Print #N, .Name & " ha entrado al juego. UserIndex:" & UserIndex & " " & Time & " " & Date
+    Print #N, .Name & " ha entrado al juego. UserIndex:" & UserIndex & " " & time & " " & Date
     Close #N
 #End If
     
@@ -1796,7 +1796,7 @@ With UserList(UserIndex)
 #Else
     N = FreeFile(1)
     Open App.Path & "\logs\Connect.log" For Append Shared As #N
-        Print #N, Name & " ha dejado el juego. " & "User Index:" & UserIndex & " " & Time & " " & Date
+        Print #N, Name & " ha dejado el juego. " & "User Index:" & UserIndex & " " & time & " " & Date
     Close #N
 #End If
 End With

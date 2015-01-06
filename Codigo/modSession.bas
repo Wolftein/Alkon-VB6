@@ -39,7 +39,7 @@ End Type
 
 Private aActiveSessions(ACTIVE_SESSIONS_LIMIT) As Session
 
-Public Function SessionAppend(ByRef sPreviousToken As String, ByVal nAccountID As Integer, _
+Public Function SessionAppend(ByRef sPreviousToken As String, ByVal nAccountID As Long, _
                               ByRef sAccountName As String, ByRef psToken As String) As Integer
 '******************************************
 'Author: D'Artagnan

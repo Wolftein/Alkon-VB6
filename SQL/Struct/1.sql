@@ -544,6 +544,14 @@ CREATE TABLE `USER_STATS` (
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 -- ----------------------------
+-- Table structure for NICKNAMES_BLACKLIST
+-- ----------------------------
+DROP TABLE IF EXISTS `NICKNAMES_BLACKLIST`;
+CREATE TABLE `NICKNAMES_BLACKLIST` (
+    `NAME` varchar(30) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+-- ----------------------------
 -- Procedure structure for getAccountById
 -- ----------------------------
 DROP PROCEDURE IF EXISTS `getAccountById`;
