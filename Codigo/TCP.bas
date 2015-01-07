@@ -1225,7 +1225,7 @@ With UserList(UserIndex)
     Close #N
     
 #If USE_DB = 1 Then
-    Call SaveUserConnectEventDB(.Name, UserIndex, "Ha entrado al juego.", .ip)
+    Call SaveUserConnectEventDB(.Name, .ID, "Ha entrado al juego.", .ip)
 #Else
     N = FreeFile
     'Log
