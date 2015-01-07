@@ -811,7 +811,7 @@ With UserList(UserIndex)
                 Call WriteErrorMsg(UserIndex, _
                 "Se te ha prohibido la entrada a Argentum Online debido a tu mal comportamiento. " & _
                 "Puedes consultar el reglamento y el sistema de soporte desde www.comunidadargentum.com" & _
-                vbNewLine & vbNewLine & "Motivo: " & sDesc & vbNewLine & "Sanción aplicada por: " & sAdminName & ".")
+                vbNewLine & vbNewLine & "Motivo: " & sDesc & "." & vbNewLine & "Sanción aplicada por: " & sAdminName & ".")
                 Call FlushBuffer(UserIndex)
                 Call CloseSocket(UserIndex)
                 Exit Function
@@ -1230,7 +1230,7 @@ With UserList(UserIndex)
     N = FreeFile
     'Log
     Open App.Path & "\logs\Connect.log" For Append Shared As #N
-    Print #N, .Name & " ha entrado al juego. UserIndex:" & UserIndex & " " & Time & " " & Date
+    Print #N, .Name & " ha entrado al juego. UserIndex:" & UserIndex & " " & time & " " & Date
     Close #N
 #End If
     
@@ -1796,7 +1796,7 @@ With UserList(UserIndex)
 #Else
     N = FreeFile(1)
     Open App.Path & "\logs\Connect.log" For Append Shared As #N
-        Print #N, Name & " ha dejado el juego. " & "User Index:" & UserIndex & " " & Time & " " & Date
+        Print #N, Name & " ha dejado el juego. " & "User Index:" & UserIndex & " " & time & " " & Date
     Close #N
 #End If
 End With
