@@ -1610,7 +1610,7 @@ On Error GoTo ErrHandler
     End If
     
     'Tenes puesto el seguro?
-    If UserList(AttackerIndex).flags.Seguro Then
+    If Not criminal(AttackerIndex) And UserList(AttackerIndex).flags.Seguro Then
         If Not criminal(VictimIndex) Then
             Call WriteConsoleMsg(AttackerIndex, "No puedes atacar ciudadanos, para hacerlo debes desactivar el seguro.", FontTypeNames.FONTTYPE_WARNING)
             PuedeAtacar = False
