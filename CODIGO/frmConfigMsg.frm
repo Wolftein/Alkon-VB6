@@ -81,7 +81,7 @@ Begin VB.Form frmConfigMsg
       End
       Begin VB.CheckBox chkParty 
          BackColor       =   &H00000000&
-         Caption         =   "Party"
+         Caption         =   "Grupo"
          ForeColor       =   &H00FFFFFF&
          Height          =   255
          Left            =   240
@@ -103,7 +103,7 @@ Begin VB.Form frmConfigMsg
    Begin VB.Label lblTitle 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
-      Caption         =   "Configuración consola custom"
+      Caption         =   "Configuración de la consola personalizada"
       BeginProperty Font 
          Name            =   "Arial"
          Size            =   11.25
