@@ -83,7 +83,6 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
     
     ' Reorder array if necessary.
     If nCharSlot < Acc_Data.nCharCount Then
-        ' 5 to 5
         For i = nCharSlot + 1 To Acc_Data.nCharCount
             ' Get character data at the current slot.
             tempCharacter = Acc_Data.Acc_Char(i)
@@ -96,10 +95,11 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
                 Call AccountCleanGUISlot(i)
             End If
         Next i
+    Else
+        Acc_Data.Acc_Char(nCharSlot) = emptyCharacter
     End If
     
     Acc_Data.nCharCount = Acc_Data.nCharCount - 1
-    Acc_Data.Acc_Char(nCharSlot) = emptyCharacter
     
     ' Deselect current slot.
     If Acc_Data.Acc_Char_Selected = nCharSlot Then
@@ -271,7 +271,7 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
             DrawGrh t_Grh, 18, 22, char_Slot
            
             'prepara el offset de la cabeza.
-            t_Position = BodyData(8).HeadOffset.Y + GrhData(t_Grh.GrhIndex).pixelWidth
+            t_Position = BodyData(8).HeadOffset.y + GrhData(t_Grh.GrhIndex).pixelWidth
            
             t_Grh = HeadData(CASPER_HEAD).Head(3)
            
@@ -288,7 +288,7 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
                 If (.Body <> 0) And (.Body <= UBound(BodyData())) Then
                     'Prepara el grh del body.
                     t_Grh = BodyData(.Body).Walk(3)
-                    t_Position = BodyData(.Body).HeadOffset.Y + GrhData(t_Grh.GrhIndex).pixelWidth
+                    t_Position = BodyData(.Body).HeadOffset.y + GrhData(t_Grh.GrhIndex).pixelWidth
                     
                     DrawGrh t_Grh, IIf(bSailing, 0, 19), IIf(bSailing, 0, 15), char_Slot
                 End If
@@ -327,7 +327,7 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
 End Sub
  
  
-Sub DrawGrh(Grh As Grh, ByVal X As Byte, ByVal Y As Byte, ByVal char_Slot As Byte)
+Sub DrawGrh(Grh As Grh, ByVal x As Byte, ByVal y As Byte, ByVal char_Slot As Byte)
  
 Dim N_Rect As RECT, AUX_Rect As RECT
 Dim iGrhIndex As Integer
@@ -350,7 +350,7 @@ Dim iGrhIndex As Integer
         .Bottom = 65
     End With
    
-    Call Mod_TileEngine.Draw_Account_Grh(char_Slot, X, Y, GrhData(iGrhIndex).FileNum, N_Rect, AUX_Rect)
+    Call Mod_TileEngine.Draw_Account_Grh(char_Slot, x, y, GrhData(iGrhIndex).FileNum, N_Rect, AUX_Rect)
    
 End Sub
 
