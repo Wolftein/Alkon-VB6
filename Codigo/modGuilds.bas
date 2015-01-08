@@ -796,10 +796,11 @@ End Function
 Public Function IsFounderName(ByRef UserName As String, ByVal GuildIndex As Integer) As Boolean
 '***************************************************
 'Author: ZaMa
-'Last Modification: 15/10/2012
+'Last Modification: 07/01/2015 (D'Artagnan)
 'Returns true if it's the guild's founder's name.
+'07/01/2015: D'Artagnan - Use users IDs instead of names.
 '***************************************************
-    IsFounderName = (UCase$(Guilds(GuildIndex).Founder) = UCase$(UserName))
+    IsFounderName = (GetUserID(Guilds(GuildIndex).Founder) = GetUserID(UserName))
 End Function
 
 Public Sub PrepareGuildList()
