@@ -1864,48 +1864,50 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
     End If
     
     Dim Sql As String
-    Sql = _
-        "SELECT " & _
-            "USER_STATS.USERS_KILLED, " & _
-            "USER_STATS.NPCS_KILLED, " & _
-            "USER_FACTION.CITY_KILLED, " & _
-            "USER_FACTION.CRI_KILLED, " & _
-            "USER_FACTION.ARMY, " & _
-            "USER_FACTION.CHAOS, " & _
-            "USER_FACTION.CHAOS_EXP_GIVEN, " & _
-            "USER_FACTION.ARMY_EXP_GIVEN, " & _
-            "USER_FACTION.NUM_SIGNS, " & _
-            "USER_FACTION.SIGNING_LEVEL, " & _
-            "USER_FACTION.SIGNING_DATE, " & _
-            "USER_FACTION.SIGNING_KILLED, " & _
-            "USER_REPUTATION.ASSASIN, " & _
-            "USER_REPUTATION.BANDIT, " & _
-            "USER_REPUTATION.NOBLE, " & _
-            "USER_INFO.GUILD_INDEX, " & _
-            "USER_INFO.PUNISHMENT, " & _
-            "USER_INFO.CLASS, " & _
-            "USER_INFO.RACE, " & _
-            "USER_INFO.BANNED, " & _
-            "USER_BAN_DETAIL.BANED_BY, " & _
-            "USER_BAN_DETAIL.DETAIL "
+
+    Sql = "SELECT " & _
+                        "US.USERS_KILLED, " & _
+                        "US.NPCS_KILLED, " & _
+                        "UF.CITY_KILLED, " & _
+                        "UF.CRI_KILLED, " & _
+                        "UF.ARMY, " & _
+                        "UF.CHAOS, " & _
+                        "UF.CHAOS_EXP_GIVEN, " & _
+                        "UF.ARMY_EXP_GIVEN, " & _
+                        "UF.NUM_SIGNS, " & _
+                        "UF.SIGNING_LEVEL, " & _
+                        "UF.SIGNING_DATE, " & _
+                        "UF.SIGNING_KILLED, " & _
+                        "UR.ASSASIN, " & _
+                        "UR.BANDIT, " & _
+                        "UR.NOBLE, "
 
     Sql = Sql & _
-        "FROM " & _
-            "USER_STATS, " & _
-            "USER_FACTION, " & _
-            "USER_REPUTATION, " & _
-            "USER_FLAGS, " & _
-            "USER_INFO " & _
-        "LEFT JOIN " & _
-            "USER_BAN_DETAIL " & _
-        "ON " & _
-            "(USER_BAN_DETAIL.ID_USER = USER_INFO.ID_USER) " & _
-        "WHERE " & _
-            "USER_INFO.ID_USER = '" & CStr(userID) & "' " & _
-            "AND USER_STATS.ID_USER = USER_INFO.ID_USER " & _
-            "AND USER_FACTION.ID_USER = USER_INFO.ID_USER " & _
-            "AND USER_REPUTATION.ID_USER = USER_INFO.ID_USER " & _
-            "AND USER_FLAGS.ID_USER = USER_INFO.ID_USER "
+                        "UI.GUILD_INDEX, " & _
+                        "UI.PUNISHMENT, " & _
+                        "UI.CLASS, " & _
+                        "UI.RACE, " & _
+                        "UI.BANNED, " & _
+                        "UPUNISHER.`NAME` AS BANNED_BY, " & _
+                        "PTYPE.DESCRIPTION AS PUNISHMENT_DESC, " & _
+                        "UPUNISH.Reason AS PUNISHMENT_REASON " & _
+            "FROM USER_INFO  UI " & _
+            "INNER JOIN USER_STATS US " & _
+                "ON UI.ID_USER = US.ID_USER " & _
+            "INNER JOIN USER_FACTION UF " & _
+                "ON UI.ID_USER = UF.ID_USER " & _
+            "INNER JOIN USER_REPUTATION UR " & _
+                "ON UI.ID_USER = UR.ID_USER " & _
+            "INNER JOIN USER_FLAGS UFLAGS " & _
+                "ON UI.ID_USER = UFLAGS.ID_USER " & _
+            "LEFT JOIN USER_PUNISHMENT UPUNISH " & _
+                "ON UI.ID_BAN_PUNISHMENT = UPUNISH.ID_PUNISHMENT " & _
+            "LEFT JOIN PUNISHMENT_TYPE PTYPE " & _
+                "ON UPUNISH.ID_PUNISHMENT_TYPE = PTYPE.ID " & _
+            "LEFT JOIN USER_INFO UPUNISHER " & _
+                "ON UPUNISH.ID_PUNISHER = UPUNISHER.ID_USER " & _
+            "WHERE UI.ID_USER = 9 "
+            
         
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
@@ -1968,7 +1970,7 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
             
             If Ban = 1 Then
                 Call WriteConsoleMsg(UserIndex, "Ban por: " & CStr(.Fields("BANED_BY")) & _
-                    " Motivo: " & CStr(.Fields("DETAIL")), FontTypeNames.FONTTYPE_INFO)
+                    " - Motivo: " & CStr(.Fields("PUNISHMENT_DESC")) & "(" & CStr(.Fields("PUNISHMENT_REASON")) & ")", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
     End With
