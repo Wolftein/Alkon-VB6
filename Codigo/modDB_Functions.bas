@@ -1908,6 +1908,7 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
                 "ON UPUNISH.ID_PUNISHER = UPUNISHER.ID_USER " & _
             "WHERE UI.ID_USER = 9 "
             
+    Debug.Print (Sql)
         
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
@@ -1969,8 +1970,8 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
             Call WriteConsoleMsg(UserIndex, "Ban: " & Ban, FontTypeNames.FONTTYPE_INFO)
             
             If Ban = 1 Then
-                Call WriteConsoleMsg(UserIndex, "Ban por: " & CStr(.Fields("BANED_BY")) & _
-                    " - Motivo: " & CStr(.Fields("PUNISHMENT_DESC")) & "(" & CStr(.Fields("PUNISHMENT_REASON")) & ")", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "Ban por: " & CStr(.Fields("BANNED_BY")) & _
+                    " - Motivo: " & CStr(.Fields("PUNISHMENT_DESC")) & " (" & CStr(.Fields("PUNISHMENT_REASON")) & ")", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
     End With
