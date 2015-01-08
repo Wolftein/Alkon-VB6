@@ -726,7 +726,7 @@ Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, By
                             ByRef uName As String, ByVal IsNewChar As Boolean) As Boolean
 '***************************************************
 'Autor: Unknown (orginal version)
-'Last Modification: 04/06/2014 (D'Artagnan)
+'Last Modification: 08/01/2015 (D'Artagnan)
 '26/03/2009: ZaMa - Agrego por default que el color de dialogo de los dioses, sea como el de su nick.
 '12/06/2009: ZaMa - Agrego chequeo de nivel al loguear
 '14/09/2009: ZaMa - Ahora el usuario esta protegido del ataque de npcs al loguear
@@ -735,6 +735,7 @@ Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, By
 '24/07/2010: ZaMa - La posicion de comienzo es namehuak, como se habia definido inicialmente.
 '16/02/2014: D'Artagnan - Bug fix: head visible on factional users when sailing.
 '04/06/2014: D'Artagnan - Removed password checking when using accounts.
+'08/01/2015: D'Artagnan - Safe mode always on.
 '***************************************************
 Dim N As Integer
 Dim tStr As String
@@ -810,7 +811,7 @@ With UserList(UserIndex)
             Else
                 Call WriteErrorMsg(UserIndex, _
                 "Se te ha prohibido la entrada a Argentum Online debido a tu mal comportamiento. " & _
-                "Puedes consultar el reglamento y el sistema de soporte desde www.comunidadargentum.com" & _
+                "Puedes consultar el reglamento y el sistema de soporte desde www.comunidadargentum.com." & _
                 vbNewLine & vbNewLine & "Motivo: " & sDesc & "." & vbNewLine & "Sanción aplicada por: " & sAdminName & ".")
                 Call FlushBuffer(UserIndex)
                 Call CloseSocket(UserIndex)
@@ -1174,13 +1175,9 @@ With UserList(UserIndex)
         Call WriteNavigateToggle(UserIndex)
     End If
     
-    If criminal(UserIndex) Then
-        Call WriteMultiMessage(UserIndex, eMessages.SafeModeOff) 'Call WriteSafeModeOff(UserIndex)
-        .flags.Seguro = False
-    Else
-        .flags.Seguro = True
-        Call WriteMultiMessage(UserIndex, eMessages.SafeModeOn) 'Call WriteSafeModeOn(UserIndex)
-    End If
+    ' Safe mode always on.
+    .flags.Seguro = True
+    Call WriteMultiMessage(UserIndex, eMessages.SafeModeOn) 'Call WriteSafeModeOn(UserIndex)
     
     If .GuildIndex > 0 Then
         'welcome to the show baby...
