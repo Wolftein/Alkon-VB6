@@ -123,7 +123,7 @@ ServerSupportFiles=0
 VersionCompanyName="Argentum Online"
 VersionLegalCopyright="Argentum idea Pablo Ignacio Marquez - Copyright 2003    Code pieces are copyright of their respective authors."
 VersionProductName="Argentum Online"
-CondComp="Testeo = 1 : UsarWrench = 1 : ConMenuseConextuales = 0 : ConAlfaB = 0 : ACCOUNT = 1 : SOLO_COMPILAR = 0"
+CondComp="Testeo = 1 : UsarWrench = 1 : ConMenuseConextuales = 0 : ConAlfaB = 0 : Account = 1 : SOLO_COMPILAR = 0"
 CompilationType=0
 OptimizationType=0
 FavorPentiumPro(tm)=0
