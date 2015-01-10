@@ -585,7 +585,9 @@ On Error GoTo ErrHandler
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_NIVEL, .Pos.X, .Pos.Y))
             Call WriteConsoleMsg(UserIndex, "¡Has subido de nivel!", FontTypeNames.FONTTYPE_INFO)
             
-            If Not (.flags.invisible = 1) And Not (.flags.AdminInvisible = 1) Then
+            ' Level up animation.
+            If Not (.flags.invisible = 1) And Not (.flags.AdminInvisible = 1) And _
+               Not (.flags.Oculto = 1) Then
                 Call SendData(SendTarget.ToPCArea, UserIndex, _
                               PrepareMessageCreateFX(.Char.CharIndex, 43, 0))
             End If
