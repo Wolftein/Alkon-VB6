@@ -21818,13 +21818,11 @@ Public Sub WriteGetPunishmentTypeList(ByVal UserIndex As Integer)
     On Error GoTo ErrHandler
     Dim UserName As String
     Dim userID As Long
-    Dim bUserBanned As Boolean
     Dim PunishmentSubtype As Byte
     
     'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
     Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
     Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
-    
 
     With buffer
         'Remove packet ID
@@ -21832,39 +21830,34 @@ Public Sub WriteGetPunishmentTypeList(ByVal UserIndex As Integer)
         PunishmentSubtype = .ReadByte()
         UserName = .ReadASCIIString()
     End With
-    
-    
-    ' Check if the char is already banned.
-    Call GetCharInfo(UserName, 0, "", bUserBanned)
-    'If bUserBanned Then
-    '    Call WriteConsoleMsg(UserIndex, "El personaje ya se encuentra baneado.", FontTypeNames.FONTTYPE_INFO)
-    '    Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
-    '    Exit Sub
-    'End If
 
     With UserList(UserIndex).outgoingData
-        Call .WriteByte(ServerPacketID.PunishmentTypeList)
-        Dim i As Integer, j As Integer
-        Dim list() As tPunishmentType
-        
-        Select Case PunishmentSubtype
-            Case PUNISHMENT_SUBTYPE_BAN
-                list = listBanTypes
-            Case PUNISHMENT_SUBTYPE_JAIL
-                list = listJailTypes
-        End Select
-        
-        If UBound(list) >= 0 Then
-           Call .WriteByte(PunishmentSubtype)
-           Call .WriteASCIIString(UserName)
-           
-           ' Write the amount of punishment types
-           Call .WriteInteger(UBound(list) - 1)
-           For i = 0 To UBound(list) - 1
-               Call .WriteInteger(list(i).ID)
-               Call .WriteASCIIString(list(i).Name)
+        'Is the user a semi, dios or admin?
+        If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
+            Call .WriteByte(ServerPacketID.PunishmentTypeList)
+            Dim i As Integer, j As Integer
+            Dim list() As tPunishmentType
+            
+            Select Case PunishmentSubtype
+                Case PUNISHMENT_SUBTYPE_BAN
+                    list = listBanTypes
+                Case PUNISHMENT_SUBTYPE_JAIL
+                    list = listJailTypes
+            End Select
+            
+            If UBound(list) >= 0 Then
+               Call .WriteByte(PunishmentSubtype)
+               Call .WriteASCIIString(UserName)
                
-           Next i
+               ' Write the amount of punishment types
+               Call .WriteInteger(UBound(list) - 1)
+               For i = 0 To UBound(list) - 1
+                   Call .WriteInteger(list(i).ID)
+                   Call .WriteASCIIString(list(i).Name)
+                   
+               Next i
+            End If
+            
         End If
     End With
     
