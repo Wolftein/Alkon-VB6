@@ -11014,14 +11014,7 @@ On Error GoTo ErrHandler
         Dim message As String
         message = buffer.ReadASCIIString()
         
-
-#If TESTEO <> 1 Then
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
-#Else
-        If True Then ' Todos pueden hablar por /rmsg
-            If LenB(message) <> 0 Then _
-                frmMain.txtChat.Text = frmMain.txtChat.Text & vbNewLine & UserList(UserIndex).Name & " > " & message
-#End If
             If LenB(message) <> 0 Then
                 Call LogGM(.Name, "Mensaje Broadcast:" & message)
                 Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
@@ -21831,9 +21824,9 @@ Public Sub WriteGetPunishmentTypeList(ByVal UserIndex As Integer)
         UserName = .ReadASCIIString()
     End With
 
-    With UserList(UserIndex).outgoingData
-        'Is the user a semi, dios or admin?
-        If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
+    If (Not UserList(UserIndex).flags.Privilegios And PlayerType.RoleMaster) <> 0 And (UserList(UserIndex).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 Then
+        With UserList(UserIndex).outgoingData
+            'Is the user a semi, dios or admin?
             Call .WriteByte(ServerPacketID.PunishmentTypeList)
             Dim i As Integer, j As Integer
             Dim list() As tPunishmentType
@@ -21857,10 +21850,8 @@ Public Sub WriteGetPunishmentTypeList(ByVal UserIndex As Integer)
                    
                Next i
             End If
-            
-        End If
-    End With
-    
+        End With
+    End If
     'If we got here then packet is complete, copy data back to original queue
     Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
  
