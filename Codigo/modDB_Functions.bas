@@ -801,7 +801,7 @@ On Error GoTo ErrHandler
         "INSERT INTO CRITIC_EVENTS VALUES ('" & _
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(time) & "', '" & _
+            CStr(Time) & "', '" & _
             sEvent & "' " & _
         ")"
     
@@ -828,7 +828,7 @@ On Error GoTo ErrHandler
         "INSERT INTO USER_CONECTIONS VALUES ('" & _
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(time) & "', '" & _
+            CStr(Time) & "', '" & _
             UserName & "', '" & _
             CStr(UserIndex) & "', '" & _
             sEvent & "', '" & _
@@ -1205,7 +1205,7 @@ Public Sub AddPunishmentDB2(ByVal userID As Long, ByRef PunisherName As String, 
             "0','" & _
             CStr(userID) & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(time) & "','" & _
+            CStr(Time) & "','" & _
             PunisherName & "','" & _
             Left$(Description, 100) & "' " & _
         ")"
@@ -1566,7 +1566,7 @@ On Error GoTo ErrHandler
         "INSERT INTO ERRORES VALUES ('" & _
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(time) & "', '" & _
+            CStr(Time) & "', '" & _
             sError & "' " & _
         ")"
     
@@ -1592,7 +1592,7 @@ On Error GoTo ErrHandler
         "INSERT INTO STATICTICS VALUES ('" & _
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(time) & "','" & _
+            CStr(Time) & "','" & _
             CStr(userID) & "','" & _
             sDescrip & "' " & _
         ")"
@@ -1637,7 +1637,7 @@ On Error GoTo ErrHandler
         "INSERT INTO USER_BAN_DETAIL VALUES ('" & _
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(time) & "','" & _
+            CStr(Time) & "','" & _
             CStr(userID) & "','" & _
             Left$(sBanedBy, 30) & "','" & _
             Left$(sDetail, 50) & "' " & _
@@ -2392,7 +2392,7 @@ Public Sub SaveUserQuestRecordDB(ByVal ID As Long, ByVal QuestID As Long)
         "INSERT INTO USER_QUEST_RECORD VALUES ('" & _
             CStr(ID) & "','" & _
             CStr(QuestID) & "','" & _
-            CStr(CStr(Date) & " " & time$) & "' " & _
+            CStr(CStr(Date) & " " & Time$) & "' " & _
         ")"
 End Sub
 
@@ -2523,7 +2523,7 @@ Public Sub SaveUserVoteDB(ByVal ID As Long, ByVal PollID As Long, ByVal PollOpti
             CStr(PollID) & "','" & _
             CStr(PollOption) & "','" & _
             Email & "','" & _
-            CStr(CStr(Date) & " " & time$) & "' " & _
+            CStr(CStr(Date) & " " & Time$) & "' " & _
         ")"
 End Sub
 
@@ -2588,7 +2588,7 @@ On Error GoTo ErrHandler
             CStr(eAccountStatus.ActivationPending) & "','" & _
             CStr(dActivationCode) & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(time) & "' " & _
+            CStr(Time) & "' " & _
         ")"
     
     Call ExecuteSql(Sql)
@@ -2626,7 +2626,7 @@ On Error GoTo ErrHandler
             CStr(SharedAccountID) & "', " & _
             CStr(userID) & "', " & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(time) & "' " & _
+            CStr(Time) & "' " & _
         ")"
     
     Call ExecuteSql(Sql)
@@ -2736,6 +2736,25 @@ Public Sub UpdateAccountMail(ByVal nAccountID As Long, ByRef sMail As String)
 '***************************************************
     Call ExecuteSql("UPDATE ACCOUNT_INFO SET EMAIL = '" & sMail & _
                     "' WHERE ID_ACCOUNT = '" & CStr(nAccountID) & "'")
+End Sub
+
+Public Sub UpdateCharPassword(ByRef UserName As String, ByRef sNewPassword As String)
+'***************************************************
+'Author: ZaMa
+'Creation Date: 25/01/2014
+'Last Modification: -
+'Updates account password.
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "UPDATE " & _
+    "ACCOUNT_INFO " & _
+    "SET PASSWORD = '" & sNewPassword & "' " & _
+    "WHERE ID_ACCOUNT = (SELECT ID_ACCOUNT FROM USER_INFO WHERE Name = '" & UserName & "')"
+
+    Call ExecuteSql(Sql)
+    
 End Sub
 
 Public Sub UpdateAccountPassword(ByVal AccountID As Long, ByRef sNewPassword As String)
