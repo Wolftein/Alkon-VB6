@@ -310,7 +310,7 @@ Private Sub Form_Load()
     Me.Icon = Nothing
 End Sub
 
-Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
     Dim i As Long
     
     If Acc_Data.Acc_Char_Selected <> Index + 1 Then 'And _
@@ -323,12 +323,6 @@ Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer,
         Acc_Data.Acc_Char_Selected = Index + 1
         ' Set the new one.
         Call DrawPictureBorder(Index, False)
-    End If
-    
-    If (Button = vbRightButton) Then
-        EstadoLogin = E_MODO.AccountDeleteChar
-    Else
-        EstadoLogin = E_MODO.AccountLoginChar
     End If
 End Sub
 
