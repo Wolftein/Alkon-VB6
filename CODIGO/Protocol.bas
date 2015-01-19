@@ -1431,7 +1431,7 @@ Private Sub HandleBankInit()
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(DirectDraw, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.Target, InvBanco(1))
-    Call InvBanco(1).Initialize(DirectDraw, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(DirectDraw, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For i = 1 To Inventario.MaxObjs
@@ -12059,10 +12059,6 @@ With temp_Data
     'Cargo el slot.
     i_Slot = Buffer.ReadByte()
     
-    If i_Slot = 1 Then
-        'Call AccountReset
-    End If
-    
     'Busco el nombre.
     .Char_Name = Buffer.ReadASCIIString()
     
@@ -12137,6 +12133,7 @@ Private Sub HandleAccountShow()
     frmConnect.Visible = False
     
     frmAccount.Caption = Acc_Data.Acc_Name & " - " & App.Title
+    frmAccount.cmdLog.Enabled = CBool(Acc_Data.Acc_Char_Selected)
     frmAccount.Visible = True
     frmAccount.SetFocus
     frmConnect.txtNombre.SetFocus

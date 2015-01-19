@@ -1,18 +1,23 @@
 VERSION 5.00
 Begin VB.Form frmAccountCreate 
-   BorderStyle     =   5  'Sizable ToolWindow
    Caption         =   " Cuentas - maTih.-"
-   ClientHeight    =   5430
+   ClientHeight    =   5790
    ClientLeft      =   60
-   ClientTop       =   375
+   ClientTop       =   495
    ClientWidth     =   2430
+   ControlBox      =   0   'False
    LinkTopic       =   "Form1"
-   MaxButton       =   0   'False
-   MinButton       =   0   'False
-   ScaleHeight     =   5430
+   ScaleHeight     =   5790
    ScaleWidth      =   2430
-   ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
+   Begin VB.CommandButton cmdClose 
+      Caption         =   "Cerrar"
+      Height          =   375
+      Left            =   360
+      TabIndex        =   12
+      Top             =   5280
+      Width           =   1575
+   End
    Begin VB.CommandButton cmd_Crear 
       Caption         =   "CREAR"
       Height          =   375
@@ -131,4 +136,9 @@ Else
     Call MsgBox("Complete todos los campos.")
 End If
 
+End Sub
+
+Private Sub cmdClose_Click()
+    Call frmMain.Socket1.Disconnect
+    Unload Me
 End Sub

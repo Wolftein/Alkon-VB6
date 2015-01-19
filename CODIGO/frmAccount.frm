@@ -310,7 +310,9 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub Form_Load()
-    Me.Icon = Nothing
+    'If Not Acc_Data.Acc_Char_Selected Then
+    '    cmdLog.Enabled = False
+    'End If
 End Sub
 
 Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
