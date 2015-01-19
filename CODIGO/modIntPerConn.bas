@@ -22,7 +22,7 @@ Attribute VB_Name = "modIntPerConn"
 Option Explicit
 
 Private Declare Function SetTimer Lib "User32" (ByVal hWnd As Long, ByVal nIDEvent As Long, _
-                                               ByVal uElapse As Long, ByVal lpTimerFunc As Long) As Long
+                                                ByVal uElapse As Long, ByVal lpTimerFunc As Long) As Long
 Private Declare Function KillTimer Lib "User32" (ByVal hWnd As Long, ByVal nIDEvent As Long) As Long
 
 ' Current timer state

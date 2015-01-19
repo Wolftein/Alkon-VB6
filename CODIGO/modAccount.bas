@@ -104,6 +104,7 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
     ' Deselect current slot.
     If Acc_Data.Acc_Char_Selected = nCharSlot Then
         Acc_Data.Acc_Char_Selected = 0
+        frmAccount.cmdLog.Enabled = False
     End If
 End Sub
 

@@ -1,6 +1,6 @@
 VERSION 5.00
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
-Object = "{EAB22AC0-30C1-11CF-A7EB-0000C05BAE0B}#1.1#0"; "ieframe.dll"
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
+Object = "{EAB22AC0-30C1-11CF-A7EB-0000C05BAE0B}#1.1#0"; "shdocvw.dll"
 Begin VB.Form frmConnect 
    BackColor       =   &H00E0E0E0&
    BorderStyle     =   0  'None
@@ -492,7 +492,7 @@ Private Sub LoadButtons()
 
 End Sub
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -546,7 +546,7 @@ End Sub
 Public Sub imgConectarse_Click()
     If Not IntervalAllowConnection(Me, "imgConectarse_Click") Then Exit Sub
     
-    #If ACCOUNT = 1 Then
+    #If Account = 1 Then
         Call modAccount.Set_Acc_Data_To_Login
      
         Call modAccount.Prepare_And_Connect(E_MODO.AccountLogin)
@@ -598,7 +598,7 @@ Public Sub imgCrearPj_Click()
     
     Call CheckServers
     
-#If ACCOUNT = 1 Then
+#If Account = 1 Then
     EstadoLogin = E_MODO.AccountCreate
 #Else
     EstadoLogin = E_MODO.Dados

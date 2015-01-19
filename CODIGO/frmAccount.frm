@@ -297,7 +297,6 @@ Public Sub cmdLog_Click()
         If UserName <> "" Then
             Call modAccount.Prepare_And_Connect(E_MODO.AccountLoginChar)
         End If
-        
     End If
 End Sub
 
@@ -317,9 +316,7 @@ End Sub
 Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
     Dim i As Long
     
-    If Acc_Data.Acc_Char_Selected <> Index + 1 Then 'And _
-       'Acc_Data.Acc_Char(Index + 1).Char_Name <> vbNullString Then
-       
+    If Acc_Data.Acc_Char_Selected <> Index + 1 Then
         ' Remove previous selection, if any.
         If Acc_Data.Acc_Char_Selected > 0 Then
             Call DrawPictureBorder(Acc_Data.Acc_Char_Selected - 1, True)
@@ -330,7 +327,6 @@ Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer,
         Call DrawPictureBorder(Index, False)
         
         cmdLog.Enabled = Acc_Data.Acc_Char(Acc_Data.Acc_Char_Selected).Char_Name <> ""
-
     End If
 End Sub
 
