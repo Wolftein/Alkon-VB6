@@ -44,6 +44,7 @@ Begin VB.Form frmAccount
    End
    Begin VB.CommandButton cmdLog 
       Caption         =   "LOGEAR"
+      Enabled         =   0   'False
       Height          =   375
       Left            =   3960
       TabIndex        =   9
@@ -293,7 +294,10 @@ Public Sub cmdLog_Click()
         UserName = Acc_Data.Acc_Char(Acc_Data.Acc_Char_Selected).Char_Name
         uName = complexNameToSimple(UserName, False)
          
-        Call modAccount.Prepare_And_Connect(E_MODO.AccountLoginChar)
+        If UserName <> "" Then
+            Call modAccount.Prepare_And_Connect(E_MODO.AccountLoginChar)
+        End If
+        
     End If
 End Sub
 
@@ -315,6 +319,7 @@ Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer,
     
     If Acc_Data.Acc_Char_Selected <> Index + 1 Then 'And _
        'Acc_Data.Acc_Char(Index + 1).Char_Name <> vbNullString Then
+       
         ' Remove previous selection, if any.
         If Acc_Data.Acc_Char_Selected > 0 Then
             Call DrawPictureBorder(Acc_Data.Acc_Char_Selected - 1, True)
@@ -323,6 +328,9 @@ Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer,
         Acc_Data.Acc_Char_Selected = Index + 1
         ' Set the new one.
         Call DrawPictureBorder(Index, False)
+        
+        cmdLog.Enabled = Acc_Data.Acc_Char(Acc_Data.Acc_Char_Selected).Char_Name <> ""
+
     End If
     
     If (Button = vbRightButton) Then
