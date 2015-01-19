@@ -1801,8 +1801,11 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
                 ValidDeath = True
                 
                 .flags.LastCrimMatado = UserList(VictimIndex).Name
-                If .Faccion.CriminalesMatados < MAXUSERMATADOS Then _
+                If .Faccion.CriminalesMatados < MAXUSERMATADOS Then
                     .Faccion.CriminalesMatados = .Faccion.CriminalesMatados + 1
+                    Call UpdateCharData("USER_FACTION", "CRI_KILLED", GetUserID(.Name), _
+                                        CStr(.Faccion.CriminalesMatados), False)
+                End If
             End If
             
             ' Caos
@@ -1826,8 +1829,11 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
                 ValidDeath = True
                 
                 .flags.LastCiudMatado = UserList(VictimIndex).Name
-                If .Faccion.CiudadanosMatados < MAXUSERMATADOS Then _
+                If .Faccion.CiudadanosMatados < MAXUSERMATADOS Then
                     .Faccion.CiudadanosMatados = .Faccion.CiudadanosMatados + 1
+                    Call UpdateCharData("USER_FACTION", "CITY_KILLED", GetUserID(.Name), _
+                                        CStr(.Faccion.CiudadanosMatados), False)
+                End If
                     
                 If esArmada(VictimIndex) Then
                     ' Save quest frag
