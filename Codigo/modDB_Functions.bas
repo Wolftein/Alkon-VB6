@@ -594,8 +594,8 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     CStr(.Invent.BarcoSlot) & "','" & _
                     CStr(.Invent.MunicionEqpSlot) & "','" & _
                     CStr(.Invent.MochilaEqpSlot) & "','" & _
-                    CStr(.Invent.AnilloEqpSlot) & "','" & _
-                    CStr(.GuildIndex) & "','" & _
+                    CStr(.Invent.AnilloEqpSlot) & "'," & _
+                    "0,'" & _
                     "0" & "', '" & _
                     "" & "', '" & _
                     "0" & "', " & _

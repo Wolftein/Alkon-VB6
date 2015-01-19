@@ -129,7 +129,7 @@ Public Sub AreasOptimizacion()
     End If
 End Sub
 
-Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal Head As Byte, Optional ByVal ButIndex As Boolean = False)
+Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal head As Byte, Optional ByVal ButIndex As Boolean = False)
 '**************************************************************
 'Author: Lucio N. Tourrilhes (DuNga)
 'Last Modify Date: 28/10/2010
@@ -147,21 +147,21 @@ Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal Head As Byte,
         MinX = .AreasInfo.MinX
         MinY = .AreasInfo.MinY
         
-        If Head = eHeading.NORTH Then
+        If head = eHeading.NORTH Then
             MaxY = MinY - 1
             MinY = MinY - 9
             MaxX = MinX + 26
             .AreasInfo.MinX = CInt(MinX)
             .AreasInfo.MinY = CInt(MinY)
         
-        ElseIf Head = eHeading.SOUTH Then
+        ElseIf head = eHeading.SOUTH Then
             MaxY = MinY + 35
             MinY = MinY + 27
             MaxX = MinX + 26
             .AreasInfo.MinX = CInt(MinX)
             .AreasInfo.MinY = CInt(MinY - 18)
         
-        ElseIf Head = eHeading.WEST Then
+        ElseIf head = eHeading.WEST Then
             MaxX = MinX - 1
             MinX = MinX - 9
             MaxY = MinY + 26
@@ -169,7 +169,7 @@ Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal Head As Byte,
             .AreasInfo.MinY = CInt(MinY)
         
         
-        ElseIf Head = eHeading.EAST Then
+        ElseIf head = eHeading.EAST Then
             MaxX = MinX + 35
             MinX = MinX + 27
             MaxY = MinY + 26
@@ -177,7 +177,7 @@ Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal Head As Byte,
             .AreasInfo.MinY = CInt(MinY)
         
            
-        ElseIf Head = USER_NUEVO Then
+        ElseIf head = USER_NUEVO Then
             'Esto pasa por cuando cambiamos de mapa o logeamos...
             MinY = ((.Pos.Y \ 9) - 1) * 9
             MaxY = MinY + 26
@@ -188,7 +188,6 @@ Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal Head As Byte,
             .AreasInfo.MinX = CInt(MinX)
             .AreasInfo.MinY = CInt(MinY)
         End If
-        
         If MinY < 1 Then MinY = 1
         If MinX < 1 Then MinX = 1
         If MaxY > 100 Then MaxY = 100
@@ -204,18 +203,14 @@ Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal Head As Byte,
         'Actualizamos!!!
         For X = MinX To MaxX
             For Y = MinY To MaxY
-                
                 '<<< User >>>
                 If MapData(Map, X, Y).UserIndex Then
-                    
                     TempInt = MapData(Map, X, Y).UserIndex
                     
                     If UserIndex <> TempInt Then
-                        
                         ' Solo avisa al otro cliente si no es un admin invisible
                         If Not (UserList(TempInt).flags.AdminInvisible = 1) Then
                             If MakeUserChar(False, UserIndex, TempInt, Map, X, Y) Then
-                            
                                 ' Si esta navegando, siempre esta visible
                                 If UserList(TempInt).flags.Navegando = 0 Then
                                     If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then
@@ -231,7 +226,6 @@ Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal Head As Byte,
                                 End If
                             End If
                         End If
-                        
                         
                         ' Solo avisa al otro cliente si no es un admin invisible
                         If Not (.flags.AdminInvisible = 1) Then
@@ -252,10 +246,9 @@ Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal Head As Byte,
                             End If
                         End If
                         
-                        
                         Call FlushBuffer(TempInt)
                     
-                    ElseIf Head = USER_NUEVO Then
+                    ElseIf head = USER_NUEVO Then
                         If Not ButIndex Then
                             Call MakeUserChar(False, UserIndex, UserIndex, Map, X, Y)
                         End If
@@ -270,7 +263,7 @@ Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal Head As Byte,
                         Call SendData(SendTarget.ToNPCAreaButCounselors, MapData(Map, X, Y).NpcIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
                     End If
                 End If
-                 
+                
                 '<<< Item >>>
                 If MapData(Map, X, Y).ObjInfo.ObjIndex Then
                     If (MapData(Map, X, Y).Trigger <> eTrigger.zonaOscura) Or ((.flags.Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin)) <> 0) Then
@@ -312,7 +305,7 @@ Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal Head As Byte,
     End With
 End Sub
 
-Public Sub CheckUpdateNeededNpc(ByVal NpcIndex As Integer, ByVal Head As Byte)
+Public Sub CheckUpdateNeededNpc(ByVal NpcIndex As Integer, ByVal head As Byte)
 '**************************************************************
 'Author: Lucio N. Tourrilhes (DuNga)
 'Last Modify Date: Unknow
@@ -329,21 +322,21 @@ Public Sub CheckUpdateNeededNpc(ByVal NpcIndex As Integer, ByVal Head As Byte)
         MinX = .AreasInfo.MinX
         MinY = .AreasInfo.MinY
         
-        If Head = eHeading.NORTH Then
+        If head = eHeading.NORTH Then
             MaxY = MinY - 1
             MinY = MinY - 9
             MaxX = MinX + 26
             .AreasInfo.MinX = CInt(MinX)
             .AreasInfo.MinY = CInt(MinY)
         
-        ElseIf Head = eHeading.SOUTH Then
+        ElseIf head = eHeading.SOUTH Then
             MaxY = MinY + 35
             MinY = MinY + 27
             MaxX = MinX + 26
             .AreasInfo.MinX = CInt(MinX)
             .AreasInfo.MinY = CInt(MinY - 18)
         
-        ElseIf Head = eHeading.WEST Then
+        ElseIf head = eHeading.WEST Then
             MaxX = MinX - 1
             MinX = MinX - 9
             MaxY = MinY + 26
@@ -351,7 +344,7 @@ Public Sub CheckUpdateNeededNpc(ByVal NpcIndex As Integer, ByVal Head As Byte)
             .AreasInfo.MinY = CInt(MinY)
         
         
-        ElseIf Head = eHeading.EAST Then
+        ElseIf head = eHeading.EAST Then
             MaxX = MinX + 35
             MinX = MinX + 27
             MaxY = MinY + 26
@@ -359,7 +352,7 @@ Public Sub CheckUpdateNeededNpc(ByVal NpcIndex As Integer, ByVal Head As Byte)
             .AreasInfo.MinY = CInt(MinY)
         
            
-        ElseIf Head = USER_NUEVO Then
+        ElseIf head = USER_NUEVO Then
             'Esto pasa por cuando cambiamos de mapa o logeamos...
             MinY = ((.Pos.Y \ 9) - 1) * 9
             MaxY = MinY + 26
@@ -501,7 +494,6 @@ On Error GoTo ErrHandler
     End With
     
     Call CheckUpdateNeededUser(UserIndex, USER_NUEVO, ButIndex)
-    
      Exit Sub
 ErrHandler:
     LogError ("AgregarUser: num: " & Err.Number & " desc: " & Err.Description & _

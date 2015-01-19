@@ -156,6 +156,8 @@ Public Sub LoadGuildsDB()
 'Loads guilds info from DB
 '***************************************************
     
+    On Error GoTo ErrHandler
+    
     NroClanes = GetMaxGuilID()
     If NroClanes = 0 Then Exit Sub
     
@@ -239,7 +241,7 @@ Public Sub LoadGuildsDB()
         GuildIndex = CInt(Rs.Fields("ID_GUILD"))
         
         Guilds(GuildIndex).LoadingGuild = True
-        Call Guilds(GuildIndex).SetCodex(CInt(Rs.Fields("CODEX_INDEX")), CStr(Rs.Fields("CODEX")))
+        Call Guilds(GuildIndex).SetCodex(CInt(Rs.Fields("CODEX_INDEX")), CStr(Rs.Fields("CODEX"))) '' error
         Guilds(GuildIndex).LoadingGuild = False
         
         Rs.MoveNext
@@ -388,6 +390,11 @@ Public Sub LoadGuildsDB()
         
         Rs.MoveNext
     Wend
+    
+    Exit Sub
+    
+ErrHandler:
+    Call MsgBox("Error number " & Err.Number & ". " & Err.Description)
 
 End Sub
 #End If ' USE_DB
@@ -2950,11 +2957,8 @@ Public Function GuildSpecialName(ByVal GuildIndex As Integer) As String
 'Last Modification: -
 '
 '***************************************************
-
     If Not ValidGuild(GuildIndex) Then Exit Function
-        
     GuildSpecialName = Guilds(GuildIndex).SpecialName
-    
 End Function
 
 Public Sub SetNewGuildName(ByVal GuildIndex As Integer, ByRef newGuildName As String)

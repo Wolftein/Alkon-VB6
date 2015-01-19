@@ -446,6 +446,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
     
         If InMapBounds(Map, X, Y) Then
+            
             'If needed make a new character in list
             If .Char.CharIndex = 0 Then
                 CharIndex = NextOpenCharIndex
@@ -485,7 +486,7 @@ On Error GoTo ErrHandler
                         End If
                     End If
                 End If
-            
+                
                 Call WriteCharacterCreate(sndIndex, .Char.body, .Char.head, .Char.heading, _
                                           .Char.CharIndex, X, Y, .Char.WeaponAnim, .Char.ShieldAnim, _
                                           .Char.FX, 999, .Char.CascoAnim, UserName, NickColor, Privileges, _
@@ -521,7 +522,7 @@ ErrHandler:
     'Para ver si clona..
     sError = sError & ". MapUserIndex: " & MapData(Map, X, Y).UserIndex
     Call LogError(sError)
-        
+    
     
 End Function
 
