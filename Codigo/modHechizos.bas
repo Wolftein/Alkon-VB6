@@ -2639,6 +2639,7 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
             .Char.ShieldAnim = Npclist(TargetIndex).Char.ShieldAnim
             .Char.WeaponAnim = Npclist(TargetIndex).Char.WeaponAnim
             .showName = False
+            Call RefreshCharStatus(UserIndex, False)
             
             .flags.Mimetizado = 2
             

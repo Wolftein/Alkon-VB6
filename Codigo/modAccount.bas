@@ -17,14 +17,14 @@ Option Explicit
 ' Creado por Zama (Basado en código de maTih.-)
 
 #If ACCOUNTS = 1 Then
- 
+
+Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)
+
 Public Enum eAccountStatus
     ActivationPending = 0
     Activated = 1
     Banned = 2
 End Enum
-
-Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)
 
 'Cuenta multi-logeable , 1 activado 0 desactivado.
 Private Const MULTI_LOG As Byte = 0
