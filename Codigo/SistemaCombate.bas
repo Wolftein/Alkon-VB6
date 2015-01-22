@@ -205,7 +205,7 @@ Public Function UserImpactoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Int
     End If
     
     ' Chances are rounded
-    ProbExito = MaximoInt(10, MinimoInt(90, 50 + ((PoderAtaque - Npclist(NpcIndex).PoderEvasion) * 0.4)))
+    ProbExito = MaximoInt(1, MinimoInt(90, 50 + ((PoderAtaque - Npclist(NpcIndex).PoderEvasion) * 0.4)))
     
     UserImpactoNpc = (RandomNumber(1, 100) <= ProbExito)
     
@@ -1103,7 +1103,7 @@ On Error GoTo ErrHandler
         End If
         
         ' Chances are rounded
-        ProbExito = MaximoInt(10, MinimoInt(90, 50 + (PoderAtaque - UserPoderEvasion) * 0.4))
+        ProbExito = MaximoInt(1, MinimoInt(90, 50 + (PoderAtaque - UserPoderEvasion) * 0.4))
         
         ' Se reduce la evasion un 25%
         If .flags.Meditando Then
