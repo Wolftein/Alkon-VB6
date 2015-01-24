@@ -1508,12 +1508,13 @@ End Sub
 Public Sub DoPescar(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Unknown
-'Last Modification: 28/05/2010
+'Last Modification: 24/01/2015
 '16/11/2009: ZaMa - Implementado nuevo sistema de extraccion.
 '11/05/2010: ZaMa - Arreglo formula de maximo de items contruibles/extraibles.
 '05/13/2010: Pato - Refix a la formula de maximo de items construibles/extraibles.
 '22/05/2010: ZaMa - Los caos ya no suben plebe al trabajar.
 '28/05/2010: ZaMa - Los pks no suben plebe al trabajar.
+'24/01/2015: D'Artagnan - Fishing rod and code optimization.
 '***************************************************
 On Error GoTo ErrHandler
 
@@ -1521,6 +1522,7 @@ Dim Suerte As Integer
 Dim res As Integer
 Dim CantidadItems As Integer
 Dim Skill As Integer
+Dim nAmount As Integer
 
 With UserList(UserIndex)
     If .clase = eClass.Worker Then
@@ -1529,30 +1531,28 @@ With UserList(UserIndex)
         Call QuitarSta(UserIndex, EsfuerzoPescarGeneral)
     End If
     
-    
     Skill = .Stats.UserSkills(eSkill.Pesca)
     Suerte = Int(-0.00125 * Skill * Skill - 0.3 * Skill + 49)
     
     res = RandomNumber(1, Suerte)
     
     If res <= 6 Then
-        Dim MiObj As Obj
-        
         If .clase = eClass.Worker Then
             CantidadItems = MaxItemsExtraibles(.Stats.ELV)
-            
-            MiObj.Amount = RandomNumber(1, CantidadItems)
+            nAmount = RandomNumber(1, CantidadItems)
         Else
-            MiObj.Amount = 1
+            nAmount = 1
         End If
         
-        MiObj.ObjIndex = Pescado
-        
-        If Not MeterItemEnInventario(UserIndex, MiObj) Then
-            Call TirarItemAlPiso(.Pos, MiObj)
-        End If
-        
+        Call AddInventoryItem(UserIndex, Pescado, nAmount)
         Call WriteConsoleMsg(UserIndex, "¡Has pescado un lindo pez!", FontTypeNames.FONTTYPE_INFO, eMessageType.Trabajo)
+        
+        ' Fishing rod.
+        If RandomNumber(1, 10000) = 5000 Then
+            Call AddInventoryItem(UserIndex, 543, 1)
+            Call WriteConsoleMsg(UserIndex, "¡Has obtenido una red de pesca!", FontTypeNames.FONTTYPE_INFO, _
+                                 eMessageType.Trabajo)
+        End If
         
         Call SubirSkill(UserIndex, eSkill.Pesca, True)
     Else
@@ -1584,8 +1584,9 @@ End Sub
 Public Sub DoPescarRed(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Unknown
-'Last Modification: 12/10/2014
+'Last Modification: 24/01/2015
 '12/10/2014: D'Artagnan - Surprise items.
+'24/01/2015: D'Artagnan - New logic and code optimization.
 '***************************************************
 On Error GoTo ErrHandler
 
@@ -1594,6 +1595,8 @@ On Error GoTo ErrHandler
     Dim res As Integer
     Dim EsPescador As Boolean
     Dim CantidadItems As Integer
+    Dim nAmount As Integer
+    Dim nItemID As Integer
     
     With UserList(UserIndex)
     
@@ -1616,45 +1619,46 @@ On Error GoTo ErrHandler
             res = RandomNumber(1, Suerte)
             
             If res <= 6 Then
-            
-                Dim MiObj As Obj
-                
                 If EsPescador Then
                     CantidadItems = MaxItemsExtraibles(.Stats.ELV)
-                    MiObj.Amount = RandomNumber(1, CantidadItems)
+                    nAmount = RandomNumber(1, CantidadItems)
                 Else
-                    MiObj.Amount = 1
+                    nAmount = 1
                 End If
                 
-                MiObj.ObjIndex = ListaPeces(RandomNumber(1, NUM_PECES))
-                
-                If Not MeterItemEnInventario(UserIndex, MiObj) Then
-                    Call TirarItemAlPiso(.Pos, MiObj)
+                If RandomNumber(0, 100) < 50 Then
+                    nItemID = 544  ' "Pez dorado"
+                ElseIf RandomNumber(0, 100) < 25 Then
+                    nItemID = 546  ' "Merluza"
+                ElseIf RandomNumber(0, 100) < 12 Then
+                    nItemID = 545  ' "Pez espada"
+                ElseIf RandomNumber(1, 10000) = 5000 Then
+                    nItemID = 775  ' "Hipocampo"
+                Else
+                    nItemID = Pescado
                 End If
                 
+                Call AddInventoryItem(UserIndex, nItemID, nAmount)
                 Call WriteConsoleMsg(UserIndex, "¡Has pescado algunos peces!", FontTypeNames.FONTTYPE_INFO)
                 
                 ' Surprise items.
-                If .flags.Navegando = 1 Then
-                    If RandomNumber(0, 10) > 5 Then
-                        MiObj.Amount = 1
-                        
-                        If .Pos.Map = 201 Or .Pos.Map = 283 Or .Pos.Map = 284 Or _
-                           .Pos.Map = 285 Then
-                            ' Pirate chest.
-                            MiObj.ObjIndex = 1127
-                        Else
-                            ' Common chest.
-                            MiObj.ObjIndex = 1126
-                        End If
-                        
-                        If Not MeterItemEnInventario(UserIndex, MiObj) Then Call TirarItemAlPiso(.Pos, MiObj)
-                        
-                        Call WriteConsoleMsg(UserIndex, _
-                            "¡Has obtenido un cofre" & IIf(MiObj.ObjIndex = 1127, " pirata", "") & "!", _
-                            FontTypeNames.FONTTYPE_INFOBOLD)
-                    End If
-                End If
+                'If .flags.Navegando = 1 Then
+                '    If RandomNumber(0, 10) > 5 Then
+                '        If .Pos.Map = 201 Or .Pos.Map = 283 Or .Pos.Map = 284 Or _
+                '           .Pos.Map = 285 Then
+                '            ' Pirate chest.
+                '            nItemID = 1127
+                '        Else
+                '            ' Common chest.
+                '            nItemID = 1126
+                '        End If
+                '
+                '        Call AddInventoryItem(nUserIndex, nItemID, 1)
+                '        Call WriteConsoleMsg(UserIndex, _
+                '            "¡Has obtenido un cofre" & IIf(MiObj.ObjIndex = 1127, " pirata", "") & "!", _
+                '            FontTypeNames.FONTTYPE_INFOBOLD)
+                '    End If
+                'End If
                 
                 Call SubirSkill(UserIndex, eSkill.Pesca, True)
             Else

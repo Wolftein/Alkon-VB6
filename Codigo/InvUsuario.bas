@@ -662,7 +662,7 @@ On Error GoTo ErrHandler
                         .WeaponAnim = NingunArma
                         
                         If RefreshChar And UserList(UserIndex).flags.Navegando <> 1 Then
-                            Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
+                            Call ChangeUserChar(UserIndex, .body, .head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
                         End If
                     End With
                 End If
@@ -700,7 +700,7 @@ On Error GoTo ErrHandler
                             .Char.body = ObjData(.Invent.ArmourEqpObjIndex).Ropaje
                             
                             With .Char
-                                Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
+                                Call ChangeUserChar(UserIndex, .body, .head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
                             End With
                         End If
                     End If
@@ -729,7 +729,7 @@ On Error GoTo ErrHandler
                     
                     If RefreshChar Then
                         With .Char
-                            Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
+                            Call ChangeUserChar(UserIndex, .body, .head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
                         End With
                     End If
                 End If
@@ -746,7 +746,7 @@ On Error GoTo ErrHandler
                         .CascoAnim = NingunCasco
                         
                         If RefreshChar Then
-                            Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
+                            Call ChangeUserChar(UserIndex, .body, .head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
                         End If
                     End With
                 End If
@@ -763,7 +763,7 @@ On Error GoTo ErrHandler
                         .ShieldAnim = NingunEscudo
                         
                         If RefreshChar Then
-                            Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
+                            Call ChangeUserChar(UserIndex, .body, .head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
                         End If
                     End With
                 End If
@@ -918,7 +918,7 @@ On Error GoTo ErrHandler
                             .OrigChar.WeaponAnim = NingunArma
                         Else
                             .Char.WeaponAnim = NingunArma
-                            Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                         End If
                         Exit Sub
                     End If
@@ -940,7 +940,7 @@ On Error GoTo ErrHandler
                         .OrigChar.WeaponAnim = GetWeaponAnim(UserIndex, ObjIndex)
                     Else
                         .Char.WeaponAnim = GetWeaponAnim(UserIndex, ObjIndex)
-                        Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                        Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                     End If
                Else
                     Call WriteConsoleMsg(UserIndex, sMotivo, FontTypeNames.FONTTYPE_INFO)
@@ -1045,7 +1045,7 @@ On Error GoTo ErrHandler
                             Else
                                 If .flags.Navegando = 0 Then
                                     .Char.body = Obj.Ropaje
-                                    Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                                    Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                                 End If
                             End If
                         End If
@@ -1065,7 +1065,7 @@ On Error GoTo ErrHandler
                         Else
                             If .flags.Navegando = 0 Then
                                 .Char.body = Obj.Ropaje
-                                Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                                Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                             End If
                         End If
                             
@@ -1086,7 +1086,7 @@ On Error GoTo ErrHandler
                             .OrigChar.CascoAnim = NingunCasco
                         ElseIf .flags.Navegando = 0 Then
                             .Char.CascoAnim = NingunCasco
-                            Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                         End If
                         Exit Sub
                     End If
@@ -1105,7 +1105,7 @@ On Error GoTo ErrHandler
                         .OrigChar.CascoAnim = Obj.CascoAnim
                     Else
                         .Char.CascoAnim = Obj.CascoAnim
-                        Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                        Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                     End If
                 Else
                     Call WriteConsoleMsg(UserIndex, sMotivo, FontTypeNames.FONTTYPE_INFO)
@@ -1125,7 +1125,7 @@ On Error GoTo ErrHandler
                              .OrigChar.ShieldAnim = NingunEscudo
                          ElseIf .flags.Navegando = 0 Then
                              .Char.ShieldAnim = NingunEscudo
-                             Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                             Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                          End If
                          Exit Sub
                      End If
@@ -1146,7 +1146,7 @@ On Error GoTo ErrHandler
                      ElseIf .flags.Navegando = 0 Then
                         .Char.ShieldAnim = Obj.ShieldAnim
                          
-                        Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                        Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                         Call WriteUpdateUserStats(UserIndex)
                      End If
                  Else
@@ -2103,4 +2103,22 @@ With UserList(UserIndex)
     Call UpdateUserInv(False, UserIndex, originalSlot)
     Call UpdateUserInv(False, UserIndex, newSlot)
 End With
+End Sub
+
+Public Sub AddInventoryItem(ByVal nUserIndex As Integer, ByVal nItemID As Integer, ByVal nAmount As Integer, _
+                            Optional ByVal bPull As Boolean = True)
+'******************************************
+'Author: D'Artagnan
+'Date: 24/01/2015
+'If possible, add the specified item to the inventory.
+'Otherwise, pull the item to the floor if bPull is True.
+'******************************************
+    Dim item As Obj
+    
+    item.ObjIndex = nItemID
+    item.Amount = nAmount
+    
+    If Not MeterItemEnInventario(nUserIndex, item) And bPull Then
+        Call TirarItemAlPiso(UserList(nUserIndex).Pos, item)
+    End If
 End Sub
