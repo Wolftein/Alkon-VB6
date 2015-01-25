@@ -2371,9 +2371,6 @@ Private Sub HandlePickUp(ByVal UserIndex As Integer)
         'Remove packet ID
         Call .incomingData.ReadByte
         
-        'If dead, it can't pick up objects
-        If .flags.Muerto = 1 Then Exit Sub
-        
         'If user is trading items and attempts to pickup an item, he's cheating, so we kick him.
         If isTrading(UserIndex) Then Exit Sub
         

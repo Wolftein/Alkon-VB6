@@ -555,8 +555,9 @@ End Function
 Sub GetObj(ByVal UserIndex As Integer)
 '***************************************************
 'Autor: Unknown (orginal version)
-'Last Modification: 18/12/2009
+'Last Modification: 25/01/2015
 '18/12/2009: ZaMa - Oro directo a la billetera.
+'25/01/2015: D'Artagnan - Can't pick up items if dead.
 '***************************************************
 
     Dim Obj As ObjData
@@ -564,6 +565,8 @@ Sub GetObj(ByVal UserIndex As Integer)
     Dim ObjPos As String
     
     With UserList(UserIndex)
+        If .flags.Muerto = 1 Then Exit Sub
+        
         '¿Hay algun obj?
         If MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex > 0 Then
             '¿Esta permitido agarrar este obj?
@@ -2113,12 +2116,12 @@ Public Sub AddInventoryItem(ByVal nUserIndex As Integer, ByVal nItemID As Intege
 'If possible, add the specified item to the inventory.
 'Otherwise, pull the item to the floor if bPull is True.
 '******************************************
-    Dim item As Obj
+    Dim Item As Obj
     
-    item.ObjIndex = nItemID
-    item.Amount = nAmount
+    Item.ObjIndex = nItemID
+    Item.Amount = nAmount
     
-    If Not MeterItemEnInventario(nUserIndex, item) And bPull Then
-        Call TirarItemAlPiso(UserList(nUserIndex).Pos, item)
+    If Not MeterItemEnInventario(nUserIndex, Item) And bPull Then
+        Call TirarItemAlPiso(UserList(nUserIndex).Pos, Item)
     End If
 End Sub
