@@ -1652,7 +1652,7 @@ With Npclist(NpcIndex)
         daño = RandomNumber(Hechizos(SpellIndex).MinHp, Hechizos(SpellIndex).MaxHp)
         daño = daño + Porcentaje(daño, 3 * UserList(UserIndex).Stats.ELV)
     
-        If Hechizos(SpellIndex).StaffAffected Then
+        
             If UserList(UserIndex).clase = eClass.Mage Then
                 If UserList(UserIndex).Invent.WeaponEqpObjIndex > 0 Then
                     daño = (daño * (ObjData(UserList(UserIndex).Invent.WeaponEqpObjIndex).StaffDamageBonus + 70)) / 100
@@ -1662,7 +1662,7 @@ With Npclist(NpcIndex)
                     daño = daño * 0.7 'Baja daño a 70% del original
                 End If
             End If
-        End If
+        
         If UserList(UserIndex).Invent.AnilloEqpObjIndex = LAUDELFICO Or UserList(UserIndex).Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
             daño = daño * 1.04  'laud magico de los bardos
         End If
@@ -2013,15 +2013,15 @@ With UserList(TargetIndex)
         
         daño = daño + Porcentaje(daño, 3 * UserList(UserIndex).Stats.ELV)
         
-        If Hechizos(SpellIndex).StaffAffected Then
-            If UserList(UserIndex).clase = eClass.Mage Then
-                If UserList(UserIndex).Invent.WeaponEqpObjIndex > 0 Then
-                    daño = (daño * (ObjData(UserList(UserIndex).Invent.WeaponEqpObjIndex).StaffDamageBonus + 70)) / 100
-                Else
-                    daño = daño * 0.7 'Baja daño a 70% del original
-                End If
+
+        If UserList(UserIndex).clase = eClass.Mage Then
+            If UserList(UserIndex).Invent.WeaponEqpObjIndex > 0 Then
+                daño = (daño * (ObjData(UserList(UserIndex).Invent.WeaponEqpObjIndex).StaffDamageBonus + 70)) / 100
+            Else
+                daño = daño * 0.7 'Baja daño a 70% del original
             End If
         End If
+
         
         If UserList(UserIndex).Invent.AnilloEqpObjIndex = LAUDELFICO Or UserList(UserIndex).Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
             daño = daño * 1.04  'laud magico de los bardos
@@ -2502,7 +2502,8 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
     
     ' If already mimetized can't do it again
     If UserList(UserIndex).flags.Mimetizado <> 0 Then
-        WriteConsoleMsg UserIndex, "¡Ya te encuentras mimetizado!", FontTypeNames.FONTTYPE_INFO, eMessageType.info
+        UserList(UserIndex).Counters.Mimetismo = 0
+        DoMimetizar = True
         Exit Function
     End If
     
