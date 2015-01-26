@@ -1237,10 +1237,12 @@ End Function
 Sub DoDomar(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '***************************************************
 'Author: Nacho (Integer)
-'Last Modification: 01/05/2010
+'Last Modification: 25/05/2015
 '12/15/2008: ZaMa - Limits the number of the same type of pet to 2.
 '02/03/2009: ZaMa - Las criaturas domadas en zona segura, esperan afuera (desaparecen).
 '01/05/2010: ZaMa - Agrego bonificacion 11% para domar con flauta magica.
+'25/05/2015: Nightw - Added a new formula that uses the balance modificators
+'25/05/2015: Nightw - Added the ability to check if a creature needs an item to be tamed
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -1270,16 +1272,9 @@ On Error GoTo ErrHandler
                 Exit Sub
             End If
                         
-            Dim modificador As Double
-            modificador = 1
-            
-            Debug.Print CInt(.Stats.UserSkills(eSkill.Domar))
-            Debug.Print CInt(.Stats.UserAtributos(eAtributos.Carisma))
-            
-            puntosDomar = CInt(.Stats.UserSkills(eSkill.Domar)) * CInt(.Stats.UserAtributos(eAtributos.Carisma)) * modificador
-            '[Skills en doma*Carisma*Modificador]: Puntos de doma
-            'puntosDomar = CInt(.Stats.UserAtributos(eAtributos.Carisma)) * CInt(.Stats.UserSkills(eSkill.Domar))
-            
+            'Nueva fórmula para doma que usa un modificador de clase: [Skills en doma*Carisma*Modificador]: Puntos de doma
+            puntosDomar = CInt(.Stats.UserSkills(eSkill.Domar)) * CInt(.Stats.UserAtributos(eAtributos.Carisma)) * ModDoma(.clase)
+
             ' 20% de bonificacion
             If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
                 puntosRequeridos = Npclist(NpcIndex).flags.Domable * 0.8

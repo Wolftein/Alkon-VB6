@@ -1675,6 +1675,7 @@ End Type
 Public Type NPCFlags
     AfectaParalisis As Byte
     Domable As Integer
+    ItemToTame As Integer
     Respawn As Byte
     NPCActive As Boolean '¿Esta vivo?
     Follow As Boolean
