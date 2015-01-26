@@ -1269,8 +1269,16 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "No puedes domar más de dos criaturas del mismo tipo.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
+                        
+            Dim modificador As Double
+            modificador = 1
             
-            puntosDomar = CInt(.Stats.UserAtributos(eAtributos.Carisma)) * CInt(.Stats.UserSkills(eSkill.Domar))
+            Debug.Print CInt(.Stats.UserSkills(eSkill.Domar))
+            Debug.Print CInt(.Stats.UserAtributos(eAtributos.Carisma))
+            
+            puntosDomar = CInt(.Stats.UserSkills(eSkill.Domar)) * CInt(.Stats.UserAtributos(eAtributos.Carisma)) * modificador
+            '[Skills en doma*Carisma*Modificador]: Puntos de doma
+            'puntosDomar = CInt(.Stats.UserAtributos(eAtributos.Carisma)) * CInt(.Stats.UserSkills(eSkill.Domar))
             
             ' 20% de bonificacion
             If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
