@@ -17,6 +17,12 @@ Begin VB.Form frmComerciar
    ScaleWidth      =   462
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
+   Begin VB.Timer tmInv 
+      Enabled         =   0   'False
+      Interval        =   12
+      Left            =   6480
+      Top             =   6870
+   End
    Begin VB.TextBox cantidad 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
@@ -39,7 +45,6 @@ Begin VB.Form frmComerciar
    End
    Begin VB.PictureBox picInvUser 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       CausesValidation=   0   'False
@@ -58,14 +63,13 @@ Begin VB.Form frmComerciar
       Left            =   3960
       ScaleHeight     =   256
       ScaleMode       =   0  'User
-      ScaleWidth      =   160
+      ScaleWidth      =   162
       TabIndex        =   5
       Top             =   1965
-      Width           =   2400
+      Width           =   2430
    End
    Begin VB.PictureBox picInvNpc 
       Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       CausesValidation=   0   'False
@@ -84,10 +88,10 @@ Begin VB.Form frmComerciar
       Left            =   600
       ScaleHeight     =   256
       ScaleMode       =   0  'User
-      ScaleWidth      =   160
+      ScaleWidth      =   162
       TabIndex        =   4
       Top             =   1965
-      Width           =   2400
+      Width           =   2430
    End
    Begin VB.Image imgCross 
       Height          =   450
@@ -327,7 +331,7 @@ Private Sub Form_Load()
     Me.Picture = LoadPicture(DirGraficos & "ventanacomercio.jpg")
     
     Call LoadButtons
-    
+    tmInv.Enabled = True
 End Sub
 
 Private Sub LoadButtons()
@@ -380,7 +384,7 @@ Private Function CalculateSellPrice(ByRef objValue As Single, ByVal objAmount As
     
     Exit Function
 error:
-    MsgBox Err.Description, vbExclamation, "Error: " & Err.Number
+    MsgBox err.Description, vbExclamation, "Error: " & err.Number
 End Function
 ''
 ' Calculates the buying price of an item (The price that a merchant will buy you the item)
@@ -400,7 +404,7 @@ Private Function CalculateBuyPrice(ByRef objValue As Single, ByVal objAmount As 
     
     Exit Function
 error:
-    MsgBox Err.Description, vbExclamation, "Error: " & Err.Number
+    MsgBox err.Description, vbExclamation, "Error: " & err.Number
 End Function
 
 Private Sub imgComprar_Click()
@@ -530,4 +534,9 @@ End Sub
 
 Private Sub picInvUser_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
+End Sub
+
+Private Sub tmInv_Timer()
+    InvComUsu.DrawInventory
+    InvComNpc.DrawInventory
 End Sub

@@ -150,7 +150,7 @@ Option Explicit
 
  'Api SendMessage
 Private Declare Function SendMessage Lib "User32" Alias "SendMessageA" _
-                        (ByVal hWnd As Long, ByVal wMsg As Long, _
+                        (ByVal hwnd As Long, ByVal wMsg As Long, _
                         ByVal wParam As Long, lParam As Long) As Long
 
 'Mensajes para SendMessage
@@ -180,7 +180,7 @@ Private Sub Form_Load()
 
     ' Graphical inventory
     Set InvReward = New clsGraphicalInventory
-    Call InvReward.Initialize(DirectDraw, picInvRewards, 10)
+    Call InvReward.Initialize(ddexConfig, picInvRewards, 10)
     
     Load_trvMisiones
 End Sub
@@ -323,8 +323,8 @@ Private Sub LoadQuestInfo(ByVal QuestIndex As Integer)
     
 End Sub
 
-Function Color_TreeView(TreeView As TreeView, Color As Long) As Boolean
-    Color_TreeView = SendMessage(TreeView.hWnd, TVM_SETBKCOLOR, 0, ByVal Color)
+Function Color_TreeView(TreeView As TreeView, color As Long) As Boolean
+    Color_TreeView = SendMessage(TreeView.hwnd, TVM_SETBKCOLOR, 0, ByVal color)
 End Function
 
 Private Sub trvMisiones_Click()

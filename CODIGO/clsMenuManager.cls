@@ -15,18 +15,18 @@ Option Explicit
 
 Private Declare Function SetWindowLong _
    Lib "User32" Alias "SetWindowLongA" ( _
-       ByVal hWnd As Long, _
+       ByVal hwnd As Long, _
        ByVal nIndex As Long, _
        ByVal dwNewLong As Long) As Long
 
 Private Declare Function GetWindowLong _
    Lib "User32" Alias "GetWindowLongA" ( _
-       ByVal hWnd As Long, _
+       ByVal hwnd As Long, _
        ByVal nIndex As Long) As Long
 
 Private Declare Function SetLayeredWindowAttributes _
    Lib "User32" ( _
-       ByVal hWnd As Long, _
+       ByVal hwnd As Long, _
        ByVal crKey As Long, _
        ByVal bAlpha As Long, _
        ByVal dwFlags As Long) As Long
@@ -37,8 +37,8 @@ Private Const LWA_ALPHA As Long = &H2
 
 Private WithEvents picMenu As PictureBox
 Attribute picMenu.VB_VarHelpID = -1
-Private WithEvents frmContainer As Form
-Attribute frmContainer.VB_VarHelpID = -1
+Private WithEvents Container As PictureBox
+Attribute Container.VB_VarHelpID = -1
 
 Private InvSurface As DirectDrawSurface7            'DD Surface used to render everything
 
@@ -53,14 +53,14 @@ Private InPicArea As Boolean
 
 Private MenuActual As tMenu
 
-Public Sub Initialize(ByRef picDisplay As PictureBox, ByRef frmSource As Form)
+Public Sub Initialize(ByRef picDisplay As PictureBox, ByRef Source As PictureBox)
 '***************************************************
 'Author: ZaMa
 'Last Modify Date: 07/05/2011
 '
 '***************************************************
     Set picMenu = picDisplay
-    Set frmContainer = frmSource
+    Set Container = Source
     
     With picMenu
         'Make sure auto-redraw is set to true
@@ -207,7 +207,7 @@ Private Sub RenderOption(ByVal Index As Byte, ByVal Focus As Boolean)
        
    'Render the option grh
     InvSurface.BltFast 0, 0, _
-        SurfaceDB.Surface(GrhData(GrhIndex).FileNum), SrcRect, DDBLTFAST_WAIT Or DDBLTFAST_NOCOLORKEY
+        SurfaceDB.Surface(GrhData(GrhIndex).fileNum), SrcRect, DDBLTFAST_WAIT Or DDBLTFAST_NOCOLORKEY
        
     With TempRect
        .Right = GrhData(GrhIndex).pixelWidth
@@ -216,8 +216,8 @@ Private Sub RenderOption(ByVal Index As Byte, ByVal Focus As Boolean)
    
     InvSurface.BltToDC picMenu.hdc, TempRect, destRect
    
-    Call SetWindowLong(picMenu.hWnd, GWL_EXSTYLE, GetWindowLong(picMenu.hWnd, GWL_EXSTYLE) Or WS_EX_LAYERED)
-    Call SetLayeredWindowAttributes(picMenu.hWnd, 0, (255 * 10) / 100, LWA_ALPHA)
+    Call SetWindowLong(picMenu.hwnd, GWL_EXSTYLE, GetWindowLong(picMenu.hwnd, GWL_EXSTYLE) Or WS_EX_LAYERED)
+    Call SetLayeredWindowAttributes(picMenu.hwnd, 0, (255 * 10) / 100, LWA_ALPHA)
 
    
     picMenu.Refresh
@@ -225,7 +225,7 @@ Private Sub RenderOption(ByVal Index As Byte, ByVal Focus As Boolean)
 
 End Sub
 
-Private Sub frmContainer_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub Container_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
 '***************************************************
 'Author: ZaMa
 'Last Modify Date: 25/05/2011
@@ -239,7 +239,7 @@ Private Sub frmContainer_MouseMove(Button As Integer, Shift As Integer, X As Sin
     End If
 End Sub
 
-Private Sub frmContainer_Click()
+Private Sub Container_Click()
 '***************************************************
 'Author: ZaMa
 'Last Modify Date: 25/05/2011
@@ -251,6 +251,6 @@ End Sub
 
 Private Sub Class_Terminate()
 On Error Resume Next
-    Call SetWindowLong(picMenu.hWnd, GWL_EXSTYLE, GetWindowLong(picMenu.hWnd, GWL_EXSTYLE) And Not WS_EX_LAYERED)
+    Call SetWindowLong(picMenu.hwnd, GWL_EXSTYLE, GetWindowLong(picMenu.hwnd, GWL_EXSTYLE) And Not WS_EX_LAYERED)
 End Sub
 

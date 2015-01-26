@@ -1,10 +1,13 @@
 Attribute VB_Name = "modCompression"
 Option Explicit
-
+Declare Function VarPtrArray Lib "msvbvm60.dll" Alias "VarPtr" _
+(Var() As Any) As Long
+            Public imageBytes() As Byte
+Private Declare Function VB6_ArrayPointer Lib "msvbvm60" Alias "VarPtr" (arr As Any) As Long
 Public Const GRH_SOURCE_FILE_EXT As String = ".bmp"
 Public Const GRH_RESOURCE_FILE As String = "Graphics.AO"
 Public Const GRH_PATCH_FILE As String = "Graphics.PATCH"
-
+Public ab2 As DDEXFILEARR
 'This structure will describe our binary file's
 'size, number and version of contained files
 Public Type FILEHEADER
@@ -671,6 +674,38 @@ Public Function Get_File_Data(ByRef ResourcePath As String, ByRef FileName As St
         Get_File_Data = Extract_File(ResourcePath, InfoHead, data)
     Else
         Call MsgBox("No se se encontro el recurso " & FileName)
+    End If
+End Function
+
+
+
+Public Sub DDEXProxyGetBytes(ByRef data As DDEXFILEARR)
+    
+    
+    If GetImageFromNum(data.fileNum, imageBytes) Then
+        data.FileType = 1
+        data.pointer = VarPtr(imageBytes(0))
+        data.size = UBound(imageBytes)
+    Else
+        data.FileType = -1
+    End If
+    
+End Sub
+
+Public Function GetImageFromNum(ByVal fileNum As Long, ByRef data() As Byte) As Boolean
+'*****************************************************************
+'Author: Loopzer
+'Last Modify Date: 19/01/2015
+'Retrieves a byte array from image num
+'*****************************************************************
+    Dim InfoHead As INFOHEADER
+    
+    If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", fileNum & ".BMP", InfoHead) Then
+        'Extract!
+        GetImageFromNum = Extract_File(App.path & "\" & Config_Inicio.DirGraficos & "\", InfoHead, data)
+    Else
+        Call MsgBox("No se se encontro el recurso " & fileNum)
+        GetImageFromNum = False
     End If
 End Function
 

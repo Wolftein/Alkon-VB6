@@ -21,9 +21,9 @@ Attribute VB_Name = "modIntPerConn"
 
 Option Explicit
 
-Private Declare Function SetTimer Lib "User32" (ByVal hWnd As Long, ByVal nIDEvent As Long, _
-                                                ByVal uElapse As Long, ByVal lpTimerFunc As Long) As Long
-Private Declare Function KillTimer Lib "User32" (ByVal hWnd As Long, ByVal nIDEvent As Long) As Long
+Private Declare Function SetTimer Lib "User32" (ByVal hwnd As Long, ByVal nIDEvent As Long, _
+                                               ByVal uElapse As Long, ByVal lpTimerFunc As Long) As Long
+Private Declare Function KillTimer Lib "User32" (ByVal hwnd As Long, ByVal nIDEvent As Long) As Long
 
 ' Current timer state
 Private bWaitingForInterval As Boolean
@@ -39,7 +39,7 @@ Private dwRemainingTime As Long
 Private sTargetProcName As String
 Private objTargetObject As Object
 
-Private Sub Callback(ByVal hWnd As Long, ByVal uMsg As Long, ByVal idEvent As Long, _
+Private Sub Callback(ByVal hwnd As Long, ByVal uMsg As Long, ByVal idEvent As Long, _
                      ByVal dwTime As Long)
 '******************************************
 'Author: D'Artagnan
@@ -49,6 +49,7 @@ Private Sub Callback(ByVal hWnd As Long, ByVal uMsg As Long, ByVal idEvent As Lo
     ' Delete timer
     bWaitingForInterval = False
     Call KillTimer(0, hTimer)
+    
     
     ' Call target function
     Call CallByName(objTargetObject, sTargetProcName, VbMethod)

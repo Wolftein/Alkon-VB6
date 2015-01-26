@@ -35,9 +35,8 @@ Attribute VB_Exposed = False
 
 Option Explicit
 
-Private Declare Function GetDC Lib "User32" (ByVal hWnd As Long) As Long
-Private Declare Function ReleaseDC Lib "User32" (ByVal hWnd As Long, ByVal hdc As Long) As Long
-
+Private DDex As Cls_DDEx
+Private invFont As tFuente
 
 Private InventoryOffset As Long             'Number of lines we scrolled down from topmost
 Private InvSelectedItem As Long             'Currently selected item
@@ -55,9 +54,6 @@ Private ImgContainer As Boolean
 Private slotDragged As Integer
 
 Private dragAndDropOn As Boolean
-
-Private InvSurface As DirectDrawSurface7            'DD Surface used to render everything
-Private bufferInvSurface As DirectDrawSurface7
 
 Private Inventory() As Inventory    'User's inventory
 
@@ -79,8 +75,8 @@ Private pixelArray As clsPixelArray
 #End If
 
 Private Type POINTAPI
-    x As Long
-    y As Long
+    X As Long
+    Y As Long
 End Type
 
 
@@ -98,8 +94,7 @@ Private Sub Class_Terminate()
 'Last Modify Date: 27/07/04
 '
 '***************************************************
-    Set InvSurface = Nothing
-    Set bufferInvSurface = Nothing
+    DDex.Termina
 End Sub
 
 Public Sub ScrollInventory(ByVal Up As Boolean)
@@ -437,7 +432,7 @@ Public Sub SetItem(ByVal Slot As Byte, ByVal eOBJIndex As Integer, ByVal eAmount
     Call DrawInventorySlot(Slot)
 End Sub
 
-Private Function ClickItem(ByVal x As Long, ByVal y As Long) As Long
+Private Function ClickItem(ByVal X As Long, ByVal Y As Long) As Long
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
@@ -447,8 +442,8 @@ Private Function ClickItem(ByVal x As Long, ByVal y As Long) As Long
     Dim temp_x As Long
     Dim temp_y As Long
     
-    temp_x = x \ ownTilePixelWidth
-    temp_y = y \ ownTilePixelHeight
+    temp_x = X \ ownTilePixelWidth
+    temp_y = Y \ ownTilePixelHeight
     
     TempItem = temp_x + (temp_y + InventoryOffset) * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
     
@@ -463,7 +458,7 @@ Private Function ClickItem(ByVal x As Long, ByVal y As Long) As Long
     End If
 End Function
 
-Private Sub DrawInventory()
+Public Sub DrawInventory()
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
@@ -473,7 +468,8 @@ Private Sub DrawInventory()
     Dim SrcRect As RECT
     Dim TempRect As RECT
     Dim destRect As RECT
-    
+    Dim boxRect As RECT
+      
     With TempRect
         .Bottom = InventoryWindow.Height
         .Right = InventoryWindow.Width
@@ -484,12 +480,20 @@ Private Sub DrawInventory()
         .Right = ownTilePixelWidth
     End With
     
+      With boxRect
+        .Left = 32
+        .Top = 0
+        .Bottom = 32
+        .Right = 64
+    End With
+    
     'Clear the inventory window
-    InventoryWindow.Cls
+    
+    DDex.LimpiarPantalla
     
     'Clear the slot area
-    Call InvSurface.BltColorFill(TempRect, InventoryWindow.BackColor)
-    Debug.Print InvSelectedItem
+    'Call InvSurface.BltColorFill(TempRect, InventoryWindow.BackColor)
+    'Debug.Print InvSelectedItem
     For loopc = InventoryOffset * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1 To UBound(Inventory)
     'For loopc = 1 To UBound(Inventory)
     
@@ -503,22 +507,28 @@ Private Sub DrawInventory()
             End With
             
             'Render the item grh and the amount
-            InvSurface.SetForeColor vbWhite
-            InvSurface.BltFast destRect.Left + startdX, destRect.Top + startdY, SurfaceDB.Surface(GrhData(Inventory(loopc).GrhIndex).FileNum), SrcRect, DDBLTFAST_WAIT
-            InvSurface.DrawText destRect.Left + startdX / 2, destRect.Top + startdY / 2, Inventory(loopc).Amount, False
+            'InvSurface.SetForeColor vbWhite
+            'InvSurface.BltFast destRect.Left + startdX, destRect.Top + startdY, SurfaceDB.Surface(GrhData(Inventory(loopc).GrhIndex).FileNum), SrcRect, DDBLTFAST_WAIT
+            DDex.DBGrafico GrhData(Inventory(loopc).GrhIndex).fileNum, destRect.Left + startdX, destRect.Top + startdY, SrcRect
             
+            'InvSurface.DrawText destRect.Left + startdX / 2, destRect.Top + startdY / 2, Inventory(loopc).Amount, False
+            DDex.DBTexto Inventory(loopc).Amount, destRect.Left + startdX / 2, destRect.Top + startdY / 2, DDEXColors.White, invFont
             'If equipped we render "E"
             If Inventory(loopc).Equipped Then
-                InvSurface.SetForeColor vbYellow
-                InvSurface.DrawText destRect.Left + 20, destRect.Top + 20, "E", False
+                'InvSurface.SetForeColor vbYellow
+                'InvSurface.DrawText destRect.Left + 20, destRect.Top + 20, "E", False
+                DDex.DBTexto "E", destRect.Left + 20, destRect.Top + 20, DDEXColors.Yellow, invFont
             End If
             
             'Render a box around the selected item
             If InvSelectedItem = loopc Then
                 If ImgContainer Then
-                    InvSurface.SetForeColor vbGreen
-                    InvSurface.setDrawStyle DrawStyleConstants.vbDot
-                    InvSurface.DrawBox destRect.Left, destRect.Top, destRect.Left + ownTilePixelWidth, destRect.Top + ownTilePixelHeight
+                    'InvSurface.SetForeColor vbGreen
+                    'InvSurface.setDrawStyle DrawStyleConstants.vbDot
+                    'InvSurface.DrawBox destRect.Left, destRect.Top, destRect.Left + ownTilePixelWidth, destRect.Top + ownTilePixelHeight
+                    'DDex.DbCajaEx destRect.Left, destRect.Top, CLng(ownTilePixelWidth), CLng(ownTilePixelHeight), DDEXColors.Green
+                    'DDex.DBGrafico 2, destRect.Left, destRect.Top, boxRect
+                    DDex.DbCaja destRect.Left, destRect.Top, destRect.Right - destRect.Left, destRect.Bottom - destRect.Top, DDEXColors.White
                 End If
             End If
         End If
@@ -530,7 +540,7 @@ Private Sub DrawInventory()
                 .Left = 0
                 .Right = ownTilePixelWidth
                 .Bottom = .Bottom + ownTilePixelHeight
-                .Top = .Top + ownTilePixelHeight
+                .Top = .Top + ownTilePixelHeight + 1
             Else
                 .Left = .Left + ownTilePixelWidth
                 .Right = .Right + ownTilePixelWidth
@@ -538,13 +548,14 @@ Private Sub DrawInventory()
         End With
     Next loopc
 
-    Call bufferInvSurface.BltFast(0, 0, InvSurface, TempRect, DDBLTFAST_WAIT)
-    Call InvSurface.BltToDC(InventoryWindow.hdc, TempRect, TempRect)
+    'Call bufferInvSurface.BltFast(0, 0, InvSurface, TempRect, DDBLTFAST_WAIT)
+    'Call InvSurface.BltToDC(InventoryWindow.hdc, TempRect, TempRect)
+    DDex.MostrarPantalla
     
-    Call InventoryWindow.Refresh
+    'Call InventoryWindow.Refresh
 End Sub
 
-Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 27/07/04
@@ -557,14 +568,14 @@ Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, x As 
     
     If Button = vbRightButton Then
         If dragAndDropOn And Dragging Then
-            Call DrawFloatingItem(slotDragged, x, y)
+            Call DrawFloatingItem(slotDragged, X, Y)
         End If
     Else
         'Exit if it got outside the control's area
-        If x < 0 Or y < 0 Or x > Me.Width Or y > Me.UsableHeight Then Exit Sub
+        If X < 0 Or Y < 0 Or X > Me.Width Or Y > Me.UsableHeight Then Exit Sub
         
-        temp_x = x \ ownTilePixelWidth
-        temp_y = y \ ownTilePixelHeight
+        temp_x = X \ ownTilePixelWidth
+        temp_y = Y \ ownTilePixelHeight
         
         TempItem = temp_x + (temp_y + InventoryOffset) * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
     
@@ -574,18 +585,18 @@ Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, x As 
     End If
 End Sub
 
-Private Sub InventoryWindow_MouseDown(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub InventoryWindow_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
     Dim temp_x As Integer
     Dim temp_y As Integer
     Dim TempItem As Integer
     
     If dragAndDropOn Then
         'Exit if it got outside the control's area
-        If x < 0 Or y < 0 Or x > Me.Width Or y > Me.UsableHeight Then Exit Sub
+        If X < 0 Or Y < 0 Or X > Me.Width Or Y > Me.UsableHeight Then Exit Sub
         
         If Button = vbRightButton Then
-            temp_x = x \ ownTilePixelWidth
-            temp_y = y \ ownTilePixelHeight
+            temp_x = X \ ownTilePixelWidth
+            temp_y = Y \ ownTilePixelHeight
         
             TempItem = temp_x + (temp_y + InventoryOffset) * (Me.Width \ ownTilePixelWidth) + 1
             
@@ -610,7 +621,7 @@ Private Function DragAllowed(ByVal nSlot As Integer) As Boolean
     DragAllowed = IIf(nSlot >= upperLeftSlot And nSlot <= MaxObjs, Inventory(nSlot).GrhIndex, False)
 End Function
 
-Private Sub DrawFloatingItem(ByVal Slot As Integer, ByVal x As Integer, ByVal y As Integer)
+Private Sub DrawFloatingItem(ByVal Slot As Integer, ByVal X As Integer, ByVal Y As Integer)
 '***************************************************
 'Author: Ignacio Mariano Tirabasso (Budi)
 'Last Modify Date: 18/08/14 (D'Artagnan)
@@ -627,7 +638,7 @@ Private Sub DrawFloatingItem(ByVal Slot As Integer, ByVal x As Integer, ByVal y 
     Static acrPreviousColor(0 To 32, 0 To 32) As Long
     
     If hdcScreen = 0 Then
-        hdcScreen = GetDC(0)
+        'hdcScreen = GetDC(0)
         
         ' Delete data from previous dragged item.
         Erase aptPreviousPos
@@ -640,9 +651,9 @@ Private Sub DrawFloatingItem(ByVal Slot As Integer, ByVal x As Integer, ByVal y 
     ' Delete previous data
     For nItemX = 0 To 32
         For nItemY = 0 To 32
-            If aptPreviousPos(nItemX, nItemY).x > 0 Then
-                Call pixelArray.SetPixel(aptPreviousPos(nItemX, nItemY).x, _
-                                         aptPreviousPos(nItemX, nItemY).y, _
+            If aptPreviousPos(nItemX, nItemY).X > 0 Then
+                Call pixelArray.SetPixel(aptPreviousPos(nItemX, nItemY).X, _
+                                         aptPreviousPos(nItemX, nItemY).Y, _
                                          acrPreviousColor(nItemX, nItemY))
             End If
         Next nItemY
@@ -657,13 +668,13 @@ Private Sub DrawFloatingItem(ByVal Slot As Integer, ByVal x As Integer, ByVal y 
     For nItemX = 0 To 32
         For nItemY = 0 To 32
             If acrFloatingItem(nItemX, nItemY) > 0 Then
-                ptScreen.x = nOffsetX + nItemX + x
-                ptScreen.y = nOffsetY + nItemY + y
+                ptScreen.X = nOffsetX + nItemX + X
+                ptScreen.Y = nOffsetY + nItemY + Y
     
                 aptPreviousPos(nItemX, nItemY) = ptScreen
-                acrPreviousColor(nItemX, nItemY) = pixelArray.GetPixel(ptScreen.x, ptScreen.y)
+                acrPreviousColor(nItemX, nItemY) = pixelArray.GetPixel(ptScreen.X, ptScreen.Y)
     
-                Call pixelArray.SetPixel(ptScreen.x, ptScreen.y, acrFloatingItem(nItemX, nItemY))
+                Call pixelArray.SetPixel(ptScreen.X, ptScreen.Y, acrFloatingItem(nItemX, nItemY))
             End If
         Next nItemY
     Next nItemX
@@ -685,7 +696,7 @@ Private Sub LoadFloatingItem(ByVal nSlot As Integer)
 'Last Modification: 18/08/2014
 'Load a floating item. Call this before using DrawFloatingItem().
 '***************************************************
-    Dim x As Long, y As Long
+    Dim X As Long, Y As Long
     Dim crCurPixelColor As Long
     Dim itemPixelArray As clsPixelArray
     
@@ -696,21 +707,21 @@ Private Sub LoadFloatingItem(ByVal nSlot As Integer)
     If Not DragAllowed(nSlot) Then Exit Sub
     
     ' Create item surface.
-    Set Surface = SurfaceDB.Surface(CLng(GrhData(Inventory(nSlot).GrhIndex).FileNum))
+    Set Surface = SurfaceDB.Surface(CLng(GrhData(Inventory(nSlot).GrhIndex).fileNum))
     hdcSurface = Surface.GetDC
     
     ' Load pixel data.
     Set itemPixelArray = New clsPixelArray
     Call itemPixelArray.LoadDC(hdcSurface)
     
-    For x = 0 To 32
-        For y = 0 To 32
+    For X = 0 To 32
+        For Y = 0 To 32
             ' Read pixel.
-            crCurPixelColor = itemPixelArray.GetPixel(x, y)
+            crCurPixelColor = itemPixelArray.GetPixel(X, Y)
             ' Store data.
-            acrFloatingItem(x, y) = crCurPixelColor
-        Next y
-    Next x
+            acrFloatingItem(X, Y) = crCurPixelColor
+        Next Y
+    Next X
     
     ' Release resources.
     Call Surface.ReleaseDC(hdcSurface)
@@ -727,7 +738,7 @@ Private Sub DeleteFloatingItem()
     Call DrawInventory
     
     If hdcScreen <> 0 Then
-        Call ReleaseDC(0, hdcScreen)
+        'Call ReleaseDC(0, hdcScreen)
         hdcScreen = 0
     End If
     
@@ -740,6 +751,7 @@ Private Sub DrawInventorySlot(ByVal Slot As Integer)
 'Last Modify Date: 12/04/06
 'Renders a inventory slot to the given PictureBox
 '***************************************************
+Exit Sub
     Dim destRect As RECT
     Dim SrcRectSlot As RECT
     
@@ -757,7 +769,7 @@ Private Sub DrawInventorySlot(ByVal Slot As Integer)
     End With
     
     'Clear the slot area
-    Call InvSurface.BltColorFill(destRect, InventoryWindow.BackColor)
+    'Call InvSurface.BltColorFill(destRect, InventoryWindow.BackColor)
     
     If Inventory(Slot).GrhIndex Then
         'Get source rect
@@ -769,8 +781,8 @@ Private Sub DrawInventorySlot(ByVal Slot As Integer)
         End With
         
         'Render the item grh and the amount
-        InvSurface.SetForeColor vbWhite
-        InvSurface.BltFast destRect.Left + startdX, destRect.Top + startdY, SurfaceDB.Surface(CLng(GrhData(Inventory(Slot).GrhIndex).FileNum)), SrcRectSlot, DDBLTFAST_WAIT Or DDBLTFAST_NOCOLORKEY
+        'InvSurface.SetForeColor vbWhite
+        'InvSurface.BltFast destRect.Left + startdX, destRect.Top + startdY, SurfaceDB.Surface(CLng(GrhData(Inventory(Slot).GrhIndex).FileNum)), SrcRectSlot, DDBLTFAST_WAIT Or DDBLTFAST_NOCOLORKEY
         
         If ShowValue Then
             Dim sValue As String
@@ -784,37 +796,37 @@ Private Sub DrawInventorySlot(ByVal Slot As Integer)
                 End If
                 
             End With
-            InvSurface.DrawText destRect.Left + startdX / 2, destRect.Top + startdY / 2, sValue, False
+            'InvSurface.DrawText destRect.Left + startdX / 2, destRect.Top + startdY / 2, sValue, False
         End If
         
         'If equipped we render "E"
         If Inventory(Slot).Equipped Then
-            InvSurface.SetForeColor vbYellow
-            InvSurface.DrawText destRect.Left + 20, destRect.Top + 20, "E", False
+         '   InvSurface.SetForeColor vbYellow
+        '    InvSurface.DrawText destRect.Left + 20, destRect.Top + 20, "E", False
         End If
         
         'Render a box around the selected item
         If InvSelectedItem = Slot Then
             If ImgContainer Then
-                InvSurface.SetForeColor vbGreen
-                InvSurface.setDrawStyle DrawStyleConstants.vbDot
-                InvSurface.DrawBox destRect.Left, destRect.Top, destRect.Left + ownTilePixelWidth, destRect.Top + ownTilePixelHeight
+          '      InvSurface.SetForeColor vbGreen
+           '     InvSurface.setDrawStyle DrawStyleConstants.vbDot
+            '    InvSurface.DrawBox destRect.Left, destRect.Top, destRect.Left + ownTilePixelWidth, destRect.Top + ownTilePixelHeight
             End If
         End If
     End If
     
     'Render the item to the Inventory Window
-    InvSurface.BltToDC InventoryWindow.hdc, destRect, destRect
+    'InvSurface.BltToDC InventoryWindow.hdc, destRect, destRect
     
-    Call InventoryWindow.Refresh
+    'Call InventoryWindow.Refresh
 End Sub
 
 #If ConMenuesConextuales = 1 Then   'Argument list varies!!!
-    Public Sub Initialize(ByRef DirectDraw As DirectDraw7, ByRef InvPic As PictureBox, ByVal MaxObjs As Byte, _
-    ByRef PopUpMenu As Menu)
+    Friend Sub Initialize(ByRef ddexConfig As DDEXCFG, ByRef InvPic As PictureBox, ByVal MaxObjs As Byte, ByRef PopUpMenu As Menu)
+
 
 #Else   'Argument list varies!!!
-    Public Sub Initialize(ByRef DirectDraw As DirectDraw7, ByRef InvPic As PictureBox, ByVal MaxObjs As Byte, _
+    Friend Sub Initialize(ByRef ddexConfig As DDEXCFG, ByRef InvPic As PictureBox, ByVal MaxObjs As Byte, _
                           Optional ByVal FontSize As Integer = 7, Optional ByVal TileWidth As Integer = 32, _
                           Optional ByVal TileHeight As Integer = 32, Optional ByVal startX As Integer = 0, _
                           Optional ByVal startY As Integer = 0, Optional ByVal bImgContainer As Boolean = True, _
@@ -830,36 +842,17 @@ End Sub
 '03/12/09: I added the optionals args FontSize, TileWidth, TileHeight, startX and startY. (Budi)
 '24/08/14: Optional arguments: moveType and dropInventoryL. (D'Artagnan)
 '***************************************************
-
+    Set DDex = New Cls_DDEx
+    DDex.Iniciar InvPic.hwnd, "Graficos", ddexConfig
+        
     Set InventoryWindow = InvPic
     ValueFormated = FormatValue
-    
-    'Make sure auto-redraw is set to true
-    InventoryWindow.AutoRedraw = True
     
     'Set apropiate scale (pixel)
     InventoryWindow.ScaleMode = 3
     
     ReDim Inventory(1 To MaxObjs) As Inventory
-    
-    'initialize DX stuff
-    Dim SurfaceDesc As DDSURFACEDESC2
-    
-    'Make sure DirectDraw was correctly initialized
-    If DirectDraw Is Nothing Then Exit Sub
-            
-    'Set surface's description
-    With SurfaceDesc
-        .lFlags = DDSD_CAPS Or DDSD_HEIGHT Or DDSD_WIDTH
-        .ddsCaps.lCaps = DDSCAPS_OFFSCREENPLAIN Or DDSCAPS_SYSTEMMEMORY
-        .lHeight = InventoryWindow.Height
-        .lWidth = InventoryWindow.Width
-    End With
-    
-        'Create inventory surface
-    Set InvSurface = DirectDraw.CreateSurface(SurfaceDesc)
-    Set bufferInvSurface = DirectDraw.CreateSurface(SurfaceDesc)
-    
+      
     ownTilePixelHeight = TileHeight
     ownTilePixelWidth = TileWidth
     startdX = startX
@@ -873,26 +866,10 @@ End Sub
         inventoryMoveType = moveType
         Set dropInventory = dropInventoryL
     End If
+    DDex.SetGetBytes AddressOf DDEXProxyGetBytes
     
-    'Prepare surfaces for text rendering
-    InvSurface.SetFontTransparency True
-'TODO : Fonts should be in a separate class / collection
-    Dim font As StdFont
-    Set font = New StdFont
-    Dim Ifnt As IFont
-    
-    font.Name = "Verdana"
-    font.bold = True
-    font.italic = False
-    font.size = FontSize
-    font.Underline = False
-    font.Strikethrough = False
-    
-    Set Ifnt = font
-    
-    InvSurface.SetFont Ifnt
-    bufferInvSurface.SetFont Ifnt
-'\TODO
+    invFont = ModDDEX.CreateFontInDDEX(DDex, "Verdana", 7, True, False, 255, 255, 255, 255)
+    'invFont = DDex.CrearFuente("Verdana", 7, True, False)
     
     If ImgContainer Then _
         InvSelectedItem = ClickItem(1, 1)   'If there is anything there we select the top left item
@@ -902,7 +879,7 @@ End Sub
 #End If
 End Sub
 
-Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 24/08/14 (D'Artagnan)
@@ -919,8 +896,8 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, x As Si
     Dim moveType As eMoveType
     Dim bValidDropInventory As Boolean
     
-    temp_x = Me.Left + x
-    temp_y = Me.Top + y
+    temp_x = Me.Left + X
+    temp_y = Me.Top + Y
     
     ' There might not be a drop inventory.
     If Not dropInventory Is Nothing Then
@@ -953,8 +930,8 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, x As Si
                 End If
             End If
             
-            temp_x = x \ ownTilePixelWidth
-            temp_y = y \ ownTilePixelHeight
+            temp_x = X \ ownTilePixelWidth
+            temp_y = Y \ ownTilePixelHeight
         
             nDropSlot = temp_x + (temp_y + InventoryOffset) * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
             
@@ -983,7 +960,7 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, x As Si
         If Dragging Then Exit Sub
         
         'Get the currently clickced item
-        InvSelectedItem = ClickItem(CInt(x), CInt(y))
+        InvSelectedItem = ClickItem(CInt(X), CInt(Y))
         
         'Update needed inventory slots
         If prevSelItem <> InvSelectedItem Then
@@ -996,7 +973,7 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, x As Si
     'If it was a right click on the same item we had selected before, show popup menu
     If Button = vbRightButton And prevSelItem = InvSelectedItem Then
         'Show the provided menu as a popup
-        Call InventoryWindow.Parent.PopUpMenu(ItemMenu, , x, y)
+        Call InventoryWindow.Parent.PopUpMenu(ItemMenu, , X, Y)
     End If
 #End If
 End Sub

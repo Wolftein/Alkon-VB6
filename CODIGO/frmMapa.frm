@@ -4,8 +4,8 @@ Begin VB.Form frmMapa
    BorderStyle     =   0  'None
    Caption         =   "Form1"
    ClientHeight    =   8850
-   ClientLeft      =   0
-   ClientTop       =   0
+   ClientLeft      =   2520
+   ClientTop       =   1995
    ClientWidth     =   8595
    ClipControls    =   0   'False
    KeyPreview      =   -1  'True
@@ -177,7 +177,7 @@ On Error GoTo error
     
     Exit Sub
 error:
-    MsgBox Err.Description, vbInformation, "Error: " & Err.Number
+    MsgBox err.Description, vbInformation, "Error: " & err.Number
     CerrarVentana
 End Sub
 

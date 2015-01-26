@@ -55,7 +55,7 @@ Public Enum eMessageType
     None = -1
     Info = 0
     Admin = 1
-    guild = 2
+    Guild = 2
     Party = 3
     combate = 4
     Trabajo = 5
@@ -71,9 +71,9 @@ Public Enum eConsoleType
 End Enum
 
 Private Type tFont
-    red As Byte
-    green As Byte
-    blue As Byte
+    Red As Byte
+    Green As Byte
+    Blue As Byte
     bold As Boolean
     italic As Boolean
 End Type
@@ -424,89 +424,89 @@ Public Sub InitFonts()
 '
 '***************************************************
     With FontTypes(FontTypeNames.FONTTYPE_TALK)
-        .red = 255
-        .green = 255
-        .blue = 255
+        .Red = 255
+        .Green = 255
+        .Blue = 255
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_FIGHT)
-        .red = 255
+        .Red = 255
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_WARNING)
-        .red = 32
-        .green = 51
-        .blue = 223
+        .Red = 32
+        .Green = 51
+        .Blue = 223
         .bold = 1
         .italic = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-        .red = 65
-        .green = 190
-        .blue = 156
+        .Red = 65
+        .Green = 190
+        .Blue = 156
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_INFOBOLD)
-        .red = 65
-        .green = 190
-        .blue = 156
+        .Red = 65
+        .Green = 190
+        .Blue = 156
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_EJECUCION)
-        .red = 130
-        .green = 130
-        .blue = 130
+        .Red = 130
+        .Green = 130
+        .Blue = 130
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_PARTY)
-        .red = 255
-        .green = 180
-        .blue = 250
+        .Red = 255
+        .Green = 180
+        .Blue = 250
     End With
     
-    FontTypes(FontTypeNames.FONTTYPE_VENENO).green = 255
+    FontTypes(FontTypeNames.FONTTYPE_VENENO).Green = 255
     
     With FontTypes(FontTypeNames.FONTTYPE_GUILD)
-        .red = 255
-        .green = 255
-        .blue = 255
+        .Red = 255
+        .Green = 255
+        .Blue = 255
         .bold = 1
     End With
     
-    FontTypes(FontTypeNames.FONTTYPE_SERVER).green = 185
+    FontTypes(FontTypeNames.FONTTYPE_SERVER).Green = 185
     
     With FontTypes(FontTypeNames.FONTTYPE_GUILDMSG)
-        .red = 228
-        .green = 199
-        .blue = 27
+        .Red = 228
+        .Green = 199
+        .Blue = 27
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_CONSEJO)
-        .red = 130
-        .green = 130
-        .blue = 255
+        .Red = 130
+        .Green = 130
+        .Blue = 255
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_CONSEJOCAOS)
-        .red = 255
-        .green = 60
+        .Red = 255
+        .Green = 60
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_CONSEJOVesA)
-        .green = 200
-        .blue = 255
+        .Green = 200
+        .Blue = 255
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_CONSEJOCAOSVesA)
-        .red = 255
-        .green = 50
+        .Red = 255
+        .Green = 50
         .bold = 1
     End With
     
@@ -1268,7 +1268,7 @@ Private Sub HandleRemoveCharDialog()
 '***************************************************
     'Check if the packet is complete
     If incomingData.length < 3 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
+        err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -1376,9 +1376,9 @@ Private Sub HandleCommerceInit()
     Set InvComNpc = New clsGraphicalInventory
     
     ' Initialize commerce inventories
-    Call InvComUsu.Initialize(DirectDraw, frmComerciar.picInvUser, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvComUsu.Initialize(ddexConfig, frmComerciar.picInvUser, Inventario.MaxObjs, , , , , , , , , True, _
                               eMoveType.Inventory, InvComNpc)
-    Call InvComNpc.Initialize(DirectDraw, frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS, , , , , , , , , True, _
+    Call InvComNpc.Initialize(ddexConfig, frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS, , , , , , , , , True, _
                               eMoveType.Target, InvComUsu)
 
     'Fill user inventory
@@ -1429,9 +1429,9 @@ Private Sub HandleBankInit()
     Set InvBanco(1) = New clsGraphicalInventory
     
     BankGold = incomingData.ReadLong
-    Call InvBanco(0).Initialize(DirectDraw, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
+    Call InvBanco(0).Initialize(ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.Target, InvBanco(1))
-    Call InvBanco(1).Initialize(DirectDraw, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For i = 1 To Inventario.MaxObjs
@@ -1484,12 +1484,12 @@ Private Sub HandleUserCommerceInit()
     Set InvOroComUsu(2) = New clsGraphicalInventory
     
     ' Initialize commerce inventories
-    Call InvComUsu.Initialize(DirectDraw, frmComerciarUsu.picInvComercio, Inventario.MaxObjs)
-    Call InvOfferComUsu(0).Initialize(DirectDraw, frmComerciarUsu.picInvOfertaProp, INV_OFFER_SLOTS)
-    Call InvOfferComUsu(1).Initialize(DirectDraw, frmComerciarUsu.picInvOfertaOtro, INV_OFFER_SLOTS)
-    Call InvOroComUsu(0).Initialize(DirectDraw, frmComerciarUsu.picInvOroProp, INV_GOLD_SLOTS, , TilePixelWidth * 2, TilePixelHeight, TilePixelWidth / 2, , , , True)
-    Call InvOroComUsu(1).Initialize(DirectDraw, frmComerciarUsu.picInvOroOfertaProp, INV_GOLD_SLOTS, , TilePixelWidth * 2, TilePixelHeight, TilePixelWidth / 2, , , , True)
-    Call InvOroComUsu(2).Initialize(DirectDraw, frmComerciarUsu.picInvOroOfertaOtro, INV_GOLD_SLOTS, , TilePixelWidth * 2, TilePixelHeight, TilePixelWidth / 2, , , , True)
+    Call InvComUsu.Initialize(ddexConfig, frmComerciarUsu.picInvComercio, Inventario.MaxObjs)
+    Call InvOfferComUsu(0).Initialize(ddexConfig, frmComerciarUsu.picInvOfertaProp, INV_OFFER_SLOTS)
+    Call InvOfferComUsu(1).Initialize(ddexConfig, frmComerciarUsu.picInvOfertaOtro, INV_OFFER_SLOTS)
+    Call InvOroComUsu(0).Initialize(ddexConfig, frmComerciarUsu.picInvOroProp, INV_GOLD_SLOTS, , TilePixelWidth * 2, TilePixelHeight, TilePixelWidth / 2, , , , True)
+    Call InvOroComUsu(1).Initialize(ddexConfig, frmComerciarUsu.picInvOroOfertaProp, INV_GOLD_SLOTS, , TilePixelWidth * 2, TilePixelHeight, TilePixelWidth / 2, , , , True)
+    Call InvOroComUsu(2).Initialize(ddexConfig, frmComerciarUsu.picInvOroOfertaOtro, INV_GOLD_SLOTS, , TilePixelWidth * 2, TilePixelHeight, TilePixelWidth / 2, , , , True)
 
     'Fill user inventory
     For i = 1 To MAX_INVENTORY_SLOTS
@@ -2069,9 +2069,17 @@ On Error GoTo ErrHandler
     g = Buffer.ReadByte()
     b = Buffer.ReadByte()
     
+    Dim color As tDDEXRGBA
+    With color
+        .r = r
+        .g = g
+        .b = b
+        .a = 255
+    End With
+    
     'Only add the chat if the character exists (a CharacterRemove may have been sent to the PC / NPC area before the buffer was flushed)
     If charlist(CharIndex).Active Then _
-        Call Dialogos.CreateDialog(Trim$(chat), CharIndex, RGB(r, g, b))
+        Call Dialogos.CreateDialog(Trim$(chat), CharIndex, color)
     
     'If we got here then packet is complete, copy data back to original queue
     Call incomingData.CopyBuffer(Buffer)
@@ -2122,7 +2130,7 @@ On Error GoTo ErrHandler
     
     'Only add the chat if the character exists (a CharacterRemove may have been sent to the PC / NPC area before the buffer was flushed)
     If charlist(CharIndex).Active Then _
-        Call Dialogos.CreateDialog(Trim$(chat), CharIndex, RGB(ColoresDialogos(TIPO).r, ColoresDialogos(TIPO).g, ColoresDialogos(TIPO).b))
+        Call Dialogos.CreateDialog(Trim$(chat), CharIndex, Color_to_RGBA(RGB(ColoresDialogos(TIPO).r, ColoresDialogos(TIPO).g, ColoresDialogos(TIPO).b)))
     
     'If we got here then packet is complete, copy data back to original queue
     Call incomingData.CopyBuffer(Buffer)
@@ -3649,10 +3657,10 @@ On Error GoTo ErrHandler
     
     With frmHerrero
         ' Inicializo los inventarios
-        Call InvLingosHerreria(1).Initialize(DirectDraw, .picLingotes0, 3, , , , , , False)
-        Call InvLingosHerreria(2).Initialize(DirectDraw, .picLingotes1, 3, , , , , , False)
-        Call InvLingosHerreria(3).Initialize(DirectDraw, .picLingotes2, 3, , , , , , False)
-        Call InvLingosHerreria(4).Initialize(DirectDraw, .picLingotes3, 3, , , , , , False)
+        Call InvLingosHerreria(1).Initialize(ddexConfig, .picLingotes0, 3, , , , , , False)
+        Call InvLingosHerreria(2).Initialize(ddexConfig, .picLingotes1, 3, , , , , , False)
+        Call InvLingosHerreria(3).Initialize(ddexConfig, .picLingotes2, 3, , , , , , False)
+        Call InvLingosHerreria(4).Initialize(ddexConfig, .picLingotes3, 3, , , , , , False)
         
         Call .HideExtraControls(Count)
         Call .RenderList(1, True)
@@ -3832,10 +3840,10 @@ On Error GoTo ErrHandler
     
     With frmCarp
         ' Inicializo los inventarios
-        Call InvMaderasCarpinteria(1).Initialize(DirectDraw, .picMaderas0, 2, , , , , , False)
-        Call InvMaderasCarpinteria(2).Initialize(DirectDraw, .picMaderas1, 2, , , , , , False)
-        Call InvMaderasCarpinteria(3).Initialize(DirectDraw, .picMaderas2, 2, , , , , , False)
-        Call InvMaderasCarpinteria(4).Initialize(DirectDraw, .picMaderas3, 2, , , , , , False)
+        Call InvMaderasCarpinteria(1).Initialize(ddexConfig, .picMaderas0, 2, , , , , , False)
+        Call InvMaderasCarpinteria(2).Initialize(ddexConfig, .picMaderas1, 2, , , , , , False)
+        Call InvMaderasCarpinteria(3).Initialize(ddexConfig, .picMaderas2, 2, , , , , , False)
+        Call InvMaderasCarpinteria(4).Initialize(ddexConfig, .picMaderas3, 2, , , , , , False)
         
         Call .HideExtraControls(Count)
         Call .RenderList(1)
@@ -5935,10 +5943,10 @@ Public Sub HandleOpenQuestPanel()
     End With
    
     Set InvQuest = New clsGraphicalInventory
-    Call InvQuest.Initialize(DirectDraw, frmQuests.picInvQuest, MAX_QUESTINVENTORY_SLOTS)
+    Call InvQuest.Initialize(ddexConfig, frmQuests.picInvQuest, MAX_QUESTINVENTORY_SLOTS)
     
     Set invRequisitos = New clsGraphicalInventory
-    Call invRequisitos.Initialize(DirectDraw, frmQuests.picRequisitos, 8)
+    Call invRequisitos.Initialize(ddexConfig, frmQuests.picRequisitos, 8)
     
     'Fill quest inventory
     Dim Slot As Long

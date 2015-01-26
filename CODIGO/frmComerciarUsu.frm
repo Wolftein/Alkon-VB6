@@ -1,10 +1,10 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "richtx32.ocx"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.OCX"
 Begin VB.Form frmComerciarUsu 
    BorderStyle     =   0  'None
    ClientHeight    =   8850
-   ClientLeft      =   0
-   ClientTop       =   0
+   ClientLeft      =   8505
+   ClientTop       =   2505
    ClientWidth     =   9975
    ClipControls    =   0   'False
    ControlBox      =   0   'False
@@ -16,17 +16,23 @@ Begin VB.Form frmComerciarUsu
    ScaleWidth      =   665
    ShowInTaskbar   =   0   'False
    StartUpPosition =   2  'CenterScreen
+   Begin VB.Timer tmInv 
+      Enabled         =   0   'False
+      Interval        =   12
+      Left            =   3360
+      Top             =   4140
+   End
    Begin VB.PictureBox picInvOroProp 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
-      Height          =   480
+      Height          =   510
       Left            =   3450
-      ScaleHeight     =   32
+      ScaleHeight     =   34
       ScaleMode       =   3  'Pixel
-      ScaleWidth      =   64
+      ScaleWidth      =   66
       TabIndex        =   7
       Top             =   930
-      Width           =   960
+      Width           =   990
    End
    Begin VB.TextBox txtAgregar 
       BackColor       =   &H00000000&
@@ -106,10 +112,10 @@ Begin VB.Form frmComerciarUsu
       Left            =   6960
       ScaleHeight     =   192
       ScaleMode       =   3  'Pixel
-      ScaleWidth      =   160
+      ScaleWidth      =   162
       TabIndex        =   3
       Top             =   930
-      Width           =   2400
+      Width           =   2430
    End
    Begin VB.TextBox SendTxt 
       BackColor       =   &H00000000&
@@ -155,22 +161,22 @@ Begin VB.Form frmComerciarUsu
       Left            =   630
       ScaleHeight     =   192
       ScaleMode       =   3  'Pixel
-      ScaleWidth      =   160
+      ScaleWidth      =   162
       TabIndex        =   1
       Top             =   945
-      Width           =   2400
+      Width           =   2430
    End
    Begin VB.PictureBox picInvOroOfertaProp 
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
-      Height          =   480
+      Height          =   510
       Left            =   5610
-      ScaleHeight     =   32
+      ScaleHeight     =   34
       ScaleMode       =   3  'Pixel
-      ScaleWidth      =   64
+      ScaleWidth      =   66
       TabIndex        =   0
       Top             =   930
-      Width           =   960
+      Width           =   990
    End
    Begin RichTextLib.RichTextBox CommerceConsole 
       Height          =   1620
@@ -461,7 +467,7 @@ Private Sub Form_Load()
     Call PrintCommerceMsg("> Luego que el otro usuario confirme su oferta, podrás aceptarla o rechazarla. Si la rechazas, se terminará el comercio.", FontTypeNames.FONTTYPE_GUILDMSG)
     Call PrintCommerceMsg("> Cuando ambos acepten la oferta del otro, se realizará el intercambio.", FontTypeNames.FONTTYPE_GUILDMSG)
     Call PrintCommerceMsg("> Si se intercambian más ítems de los que pueden entrar en tu inventario, es probable que caigan al suelo, así que presta mucha atención a esto.", FontTypeNames.FONTTYPE_GUILDMSG)
-    
+    tmInv.Enabled = True
 End Sub
 
 Private Sub LoadButtons()
@@ -582,6 +588,15 @@ Private Sub SendTxt_KeyUp(KeyCode As Integer, Shift As Integer)
     End If
 End Sub
 
+Private Sub tmInv_Timer()
+    InvComUsu.DrawInventory
+    InvOfferComUsu(0).DrawInventory
+    InvOfferComUsu(1).DrawInventory
+    InvOroComUsu(0).DrawInventory
+    InvOroComUsu(1).DrawInventory
+    InvOroComUsu(2).DrawInventory
+End Sub
+
 Private Sub txtAgregar_Change()
 '**************************************************************
 'Author: Unknown
@@ -631,7 +646,7 @@ Private Function CheckAvailableSlot(ByVal InvSlot As Byte, ByVal Amount As Long)
 'Search for an available slot to put an item. If found returns the slot, else returns 0.
 '***************************************************
     Dim Slot As Long
-On Error GoTo Err
+On Error GoTo err
     ' Primero chequeo si puedo sumar esa cantidad en algun slot que ya tenga ese item
     For Slot = 1 To INV_OFFER_SLOTS
         If InvComUsu.ObjIndex(InvSlot) = InvOfferComUsu(0).ObjIndex(Slot) Then
@@ -652,7 +667,7 @@ On Error GoTo Err
         End If
     Next Slot
     Exit Function
-Err:
+err:
     Debug.Print "Slot: " & Slot
 End Function
 
@@ -683,7 +698,7 @@ End Sub
 Public Sub PrintCommerceMsg(ByRef msg As String, ByVal FontIndex As Integer)
     
     With FontTypes(FontIndex)
-        Call AddtoRichTextBox(frmComerciarUsu.CommerceConsole, msg, .red, .green, .blue, .bold, .italic)
+        Call AddtoRichTextBox(frmComerciarUsu.CommerceConsole, msg, .Red, .Green, .Blue, .bold, .italic)
     End With
     
 End Sub

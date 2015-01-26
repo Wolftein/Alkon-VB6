@@ -79,7 +79,7 @@ Private Type dialog
     startTime   As Long
     lifeTime    As Long
     CharIndex   As Integer
-    Color       As Long
+    color       As tDDEXRGBA
     renderable  As Boolean
     Sube        As Byte
 End Type
@@ -95,6 +95,7 @@ Private dialogCount As Byte
 ''
 ' the size of the font being used to render
 Private usedFont As StdFont
+Private userFont As tFuente
 
 ''
 ' A millisecond precision timer
@@ -167,7 +168,8 @@ End Function
 ' @remarks  If there are no more free slots, and the char didn't have a previous dialog,
 '           the chat is ignored.
 
-Public Sub CreateDialog(ByRef chat As String, ByVal CharIndex As Integer, ByVal Color As Long)
+
+Friend Sub CreateDialog(ByRef chat As String, ByVal CharIndex As Integer, ByRef color As tDDEXRGBA)
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero
 'Last Modification: 08/29/07 by Rapsodius
@@ -194,7 +196,7 @@ Public Sub CreateDialog(ByRef chat As String, ByVal CharIndex As Integer, ByVal 
     
     With dialogs(Slot)
         .CharIndex = CharIndex
-        .Color = Color
+        .color = color
         .renderable = False
         .startTime = GetTickCount()
         .textLine = FormatChat(chat)
@@ -270,9 +272,9 @@ Private Function FormatChat(ByRef chat As String) As String()
     Loop
     
     ' If it's only one line, center text
-    If curLine = 0 And length < MAX_LENGTH Then
-        chatLines(curLine) = String((MAX_LENGTH - length) \ 2 + 1, " ") & chatLines(curLine)
-    End If
+    'If curLine = 0 And length < MAX_LENGTH Then
+        'chatLines(curLine) = String((MAX_LENGTH - length) \ 2 + 1, " ") & chatLines(curLine)
+    'End If
     
     'Resize array to fit
     ReDim Preserve chatLines(curLine) As String
@@ -299,7 +301,7 @@ Public Sub UpdateDialogPos(ByVal X As Integer, ByVal Y As Integer, ByVal CharInd
     
     If Slot >= 0 Then
         With dialogs(Slot)
-            .X = X - (MAX_LENGTH \ 2) * 3
+            .X = X
             .Y = Y - (UBound(.textLine()) * 3)
             .renderable = True
         End With
@@ -329,17 +331,18 @@ Public Sub Render()
                 
                 removedDialogs = removedDialogs + 1
             ElseIf .renderable Then
-                offset = -(usedFont.size + 2) * UBound(.textLine())
+                offset = -(userFont.Tamanio + 2) * UBound(.textLine())
                 
                 If .lifeTime >= 292 Then
                     If .Sube > 0 Then .Sube = .Sube - 1
                     If .Sube > 0 Then .Y = .Y + .Sube
                 End If
                 
+                
                 'Render it
                 For j = 0 To UBound(.textLine())
-                    Call RenderText(.X, .Y + offset, .textLine(j), .Color, usedFont)
-                    offset = offset + usedFont.size + 5
+                    Call RenderTextCenteredDDex(.X, .Y + offset, .textLine(j), .color, FuentesJuego.FuenteBase)
+                    offset = offset + userFont.Tamanio + 5
                 Next j
                 
                 'Won't render it unless it's updated in next frmae
@@ -391,13 +394,13 @@ End Sub
 '
 ' @return   The font being used to render dialogs.
 
-Public Property Get font() As StdFont
+Friend Property Get font() As tFuente
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero
 'Last Modify Date: 07/28/07
 'Retrieves the font being used to render dialogs.
 '**************************************************************
-    font = usedFont
+    font = userFont
 End Property
 
 ''
@@ -405,11 +408,11 @@ End Property
 '
 ' @param    nValue  The new font to be used to render dialogs.
 
-Public Property Let font(ByRef nValue As StdFont)
+Friend Property Let font(ByRef nValue As tFuente)
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero
 'Last Modify Date: 07/28/07
 'Sets the font being used to render dialogs.
 '**************************************************************
-    Set usedFont = nValue
+    userFont = nValue
 End Property
