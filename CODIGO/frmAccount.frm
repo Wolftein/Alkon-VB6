@@ -8,6 +8,7 @@ Begin VB.Form frmAccount
    ClientWidth     =   12000
    ClipControls    =   0   'False
    ControlBox      =   0   'False
+   Icon            =   "frmAccount.frx":0000
    KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
@@ -315,7 +316,7 @@ Private Sub Form_Load()
     'End If
 End Sub
 
-Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     Dim i As Long
     
     If Acc_Data.Acc_Char_Selected <> Index + 1 Then
@@ -346,7 +347,7 @@ Public Sub DrawPictureBorder(ByVal nIndex As Integer, ByVal bRemove As Boolean)
     crColor = IIf(bRemove, vbBlack, vbYellow)
     
     With picPj(nIndex)
-        Call pixelArray.LoadDC(.hdc, .ScaleWidth, .ScaleHeight)
+        Call pixelArray.LoadDC(.HDC, .ScaleWidth, .ScaleHeight)
         
         While i < .ScaleHeight
             ' Horizontal lines

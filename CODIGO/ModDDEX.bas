@@ -1,0 +1,348 @@
+Attribute VB_Name = "ModDDEX"
+Option Explicit
+'Public TextoFX As New Cls_TextoFx
+
+Public ddexConfig As DDEXCFG
+
+Public Type tDDEXRGBA
+    a As Byte
+    r As Byte
+    g As Byte
+    b As Byte
+End Type
+
+Public Type DDEXFILEARR
+     fileNum As Long
+     pointer As Long
+     size As Long
+     FileType As Byte
+End Type
+
+Public Type tDDEXCONSTCOLORS
+    White As tDDEXRGBA
+    Black As tDDEXRGBA
+    Red As tDDEXRGBA
+    Blue As tDDEXRGBA
+    Yellow As tDDEXRGBA
+    Green As tDDEXRGBA
+End Type
+
+
+Public Type tFuente
+    Nombre As String
+    Tamanio As Long
+    HDC As Long
+    Negrita As Boolean
+    Cursiva As Boolean
+    Color As tDDEXRGBA
+    IDFuente As Long
+End Type
+
+Public Type tFuentesJuego
+    FuenteBase As tFuente
+    
+    'Nicks
+    NickCriminal As tFuente
+    NickCiudadano As tFuente
+    NickConcilio As tFuente
+    NickConsejo As tFuente
+    NickDios As tFuente
+    NickSemidios As tFuente
+    NickConsejero As tFuente
+    NickAdmins As tFuente
+    NickRolemasters As tFuente
+    
+    'General
+    Talk As tFuente
+    Fight As tFuente
+    Warning As tFuente
+    Info As tFuente
+    InfoBold As tFuente
+    Execution As tFuente
+    Party As tFuente
+    Poison As tFuente
+    Guild As tFuente
+    Server As tFuente
+    GuildMsg As tFuente
+    Centinela As tFuente
+    GMSG As tFuente
+    
+    ConsejoVesA As tFuente
+    ConcilioVesA As tFuente
+    
+    Inventarios As tFuente
+    
+    'GM As tFuente
+    'Ciudadano as
+    
+    'FONTTYPE_TALK
+    'FONTTYPE_FIGHT
+    'FONTTYPE_WARNING
+    'FONTTYPE_INFO
+    'FONTTYPE_INFOBOLD
+    'FONTTYPE_EJECUCION
+    'FONTTYPE_PARTY
+    'FONTTYPE_VENENO
+    'FONTTYPE_GUILD
+    'FONTTYPE_SERVER
+    'FONTTYPE_GUILDMSG
+    'FONTTYPE_CONSEJO
+    'FONTTYPE_CONSEJOCAOS
+    'FONTTYPE_CONSEJOVesA
+    'FONTTYPE_CONSEJOCAOSVesA
+    'FONTTYPE_CENTINELA
+    'FONTTYPE_GMMSG
+    'FONTTYPE_GM
+    'FONTTYPE_CITIZEN
+    'FONTTYPE_CONSE
+    'FONTTYPE_DIOS
+End Type
+
+Public FuentesJuego As tFuentesJuego
+
+
+
+Public DDEXColors As tDDEXCONSTCOLORS
+
+Public Type DDEXCFG
+    vsync As Byte
+    api As Byte
+    MODO As Byte
+    MODO2 As Byte
+    memoria As Byte
+End Type
+
+'Public Type RECT
+'        Left As Long
+'        Top As Long
+'        Right As Long
+'        Bottom As Long
+'End Type
+
+
+
+Dim rr As RECT
+
+Public Enum DDEXEFECTOS
+    CIRCULAR_1 = 0
+    CIRCULAR_2 = 1
+    CIRCULAR_3 = 2
+    CIRCULAR_4 = 3
+    SOPLETE_1 = 4
+    SOPLETE_2 = 5
+    SOPLETE_3 = 6
+    SOPLETE_4 = 7
+    PARED = 8
+End Enum
+
+Public Type CParticula
+    efecto As Long
+    X As Long
+    Y As Long
+    x2 As Long
+    y2 As Long
+    ancho As Long
+    alto As Long
+    Vida As Long
+    Color As tDDEXRGBA
+    RECT As RECT
+    archivo As Long
+    Intervalo As Long
+    diametro As Long
+    angulo  As Long
+End Type
+
+
+Public DDEXBlack As tDDEXRGBA
+
+Public Declare Function CrearParticulas Lib "DDEX.dll" (ByRef c As Any) As Long
+Public Declare Function DibujarParticulas Lib "DDEX.dll" (ByVal p As Long, ByVal X As Long, ByVal Y As Long) As Long
+Public Function IniciarParticulas()
+    Dim c As CParticula
+    c.Color.a = 180
+    
+    c.Color.r = 255
+    c.Color.g = 255
+    c.Color.b = 128
+        
+    c.diametro = 100
+    c.efecto = DDEXEFECTOS.CIRCULAR_1
+    c.efecto = DDEXEFECTOS.SOPLETE_1
+    c.X = 150
+    c.Y = 150
+    c.archivo = 2
+    c.RECT.Left = 0
+    c.RECT.Top = 0
+    c.RECT.Right = 32
+    c.RECT.Bottom = 32
+    c.Intervalo = 2
+    c.ancho = 20
+    c.alto = 200
+    IniciarParticulas = CrearParticulas(c)
+End Function
+Public Function IniciarParticulas2()
+    Dim c As CParticula
+    c.Color.a = 180
+    
+    c.Color.r = 255
+    c.Color.g = 255
+    c.Color.b = 128
+        
+    c.diametro = 100
+    c.efecto = DDEXEFECTOS.CIRCULAR_1
+    'c.efecto = DDEXEFECTOS.SOPLETE_1
+    c.X = 150
+    c.Y = 150
+    c.archivo = 2
+    c.RECT.Left = 0
+    c.RECT.Top = 0
+    c.RECT.Right = 32
+    c.RECT.Bottom = 32
+    c.Intervalo = 2
+    c.ancho = 20
+    c.alto = 200
+    IniciarParticulas2 = CrearParticulas(c)
+End Function
+Public Function DDEXRGBA(a As Byte, r As Byte, g As Byte, b As Byte) As tDDEXRGBA
+    DDEXRGBA.a = a
+    DDEXRGBA.r = r
+    DDEXRGBA.g = g
+    DDEXRGBA.b = b
+End Function
+Public Sub DDEXInit()
+    
+    DDEXColors.White = DDEXRGBA(255, 255, 255, 255)
+    DDEXColors.Black = DDEXRGBA(255, 0, 0, 0)
+    DDEXColors.Yellow = DDEXRGBA(255, 255, 255, 0)
+    DDEXColors.Green = DDEXRGBA(255, 0, 255, 0)
+     
+    
+    
+    ddexConfig.api = API_grafica.DX9
+    ddexConfig.api = MODO_MEMORIA.DX9_MEM_D
+    ddexConfig.MODO = MODO.DX9_HARD
+    ddexConfig.MODO2 = MODO2.DX9_VH
+    ddexConfig.vsync = True
+    Set MainDDEX = New Cls_DDEx
+    DDEXBlack = DDEXRGBA(255, 255, 255, 255)
+    
+
+End Sub
+Public Sub DDEXLoad(hwnd As Long)
+  If Not MainDDEX.Iniciar(hwnd, "Graficos", ddexConfig) Then
+        MsgBox "Error al iniciar video"
+        End
+    End If
+    
+    MainDDEX.SetGetBytes AddressOf DDEXProxyGetBytes
+    
+    Call LoadFontDescription
+    
+End Sub
+
+Public Sub LoadFontDescription()
+    FuentesJuego.FuenteBase = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 255, 255, 255, 255)
+    FuentesJuego.NickCriminal = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 255, 0, 0, 255)
+    FuentesJuego.NickCiudadano = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 0, 128, 255, 255)
+    FuentesJuego.NickDios = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 250, 250, 150, 255)
+    FuentesJuego.NickSemidios = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 30, 255, 30, 255)
+    FuentesJuego.NickConsejero = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 30, 150, 30, 255)
+    FuentesJuego.NickAdmins = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 255, 255, 255, 255)
+    FuentesJuego.NickAdmins = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 180, 180, 180, 255)
+    FuentesJuego.NickConcilio = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 255, 50, 0, 255)
+    FuentesJuego.NickConsejo = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 0, 195, 255, 255)
+        
+    FuentesJuego.Talk = CreateFontInDDEX(MainDDEX, "Tahoma", 8, False, False, 255, 255, 255, 255)
+    FuentesJuego.Fight = CreateFontInDDEX(MainDDEX, "Tahoma", 8, False, False, 255, 0, 0, 255)
+    FuentesJuego.Warning = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, True, 32, 51, 233, 255)
+    FuentesJuego.Info = CreateFontInDDEX(MainDDEX, "Tahoma", 8, False, False, 65, 190, 156, 255)
+    FuentesJuego.InfoBold = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 65, 190, 156, 255)
+    FuentesJuego.Execution = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 130, 130, 130, 255)
+    FuentesJuego.Party = CreateFontInDDEX(MainDDEX, "Tahoma", 8, False, False, 255, 180, 255, 255)
+    FuentesJuego.Poison = CreateFontInDDEX(MainDDEX, "Tahoma", 8, False, False, 0, 255, 0, 255)
+    
+    FuentesJuego.Guild = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 255, 255, 255, 255)
+    FuentesJuego.Server = CreateFontInDDEX(MainDDEX, "Tahoma", 8, False, False, 0, 185, 0, 0)
+    FuentesJuego.GuildMsg = CreateFontInDDEX(MainDDEX, "Tahoma", 8, False, False, 255, 199, 27, 255)
+    
+    FuentesJuego.ConsejoVesA = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 0, 200, 255, 255)
+    FuentesJuego.ConcilioVesA = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 255, 50, 0, 255)
+    
+    FuentesJuego.Centinela = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 0, 255, 0, 255)
+    FuentesJuego.GMSG = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, True, 255, 255, 255, 255)
+    
+    FuentesJuego.Inventarios = CreateFontInDDEX(MainDDEX, "Verdana", 7, True, False, 255, 255, 255, 255)
+    
+End Sub
+
+Public Function GetFontByPrivs(ByVal privs As Integer) As tFuente
+    Select Case privs
+        Case 1
+            GetFontByPrivs = FuentesJuego.NickConsejero
+        Case 2
+            GetFontByPrivs = FuentesJuego.NickSemidios
+        Case 3
+            GetFontByPrivs = FuentesJuego.NickDios
+    End Select
+End Function
+
+
+
+Public Function GetFontDescription(ByRef Nombre As String, ByVal Tamanio As Long, ByVal Negrita As Boolean, _
+                                    ByVal Cursiva As Boolean, ByVal r As Byte, ByVal g As Byte, ByVal b As Byte, ByVal a As Byte) As tFuente
+    Dim fnt As tFuente
+
+On Error GoTo err:
+
+    With fnt
+        .Nombre = Nombre
+        .Tamanio = Tamanio
+        .Negrita = Negrita
+        .Cursiva = Cursiva
+        .Color.r = r
+        .Color.g = g
+        .Color.b = b
+        .Color.a = a
+        
+        .IDFuente = MainDDEX.CrearFuente(.Nombre, .Tamanio, .Negrita, .Cursiva)
+        
+    End With
+    fnt.HDC = MainDDEX.GetFontHDC(fnt.IDFuente)
+    GetFontDescription = fnt
+    
+    Exit Function
+err:
+    Debug.Print err.Description
+    
+End Function
+
+
+Public Function CreateFontInDDEX(ByRef ddexInstance As Cls_DDEx, ByRef Nombre As String, ByVal Tamanio As Long, ByVal Negrita As Boolean, _
+                                    ByVal Cursiva As Boolean, ByVal r As Byte, ByVal g As Byte, ByVal b As Byte, ByVal a As Byte) As tFuente
+    Dim fnt As tFuente
+
+On Error GoTo err:
+
+    With fnt
+        .Nombre = Nombre
+        .Tamanio = Tamanio
+        .Negrita = Negrita
+        .Cursiva = Cursiva
+        .Color.r = r
+        .Color.g = g
+        .Color.b = b
+        .Color.a = a
+        
+        .IDFuente = ddexInstance.CrearFuente(.Nombre, .Tamanio, .Negrita, .Cursiva)
+        
+    End With
+    fnt.HDC = ddexInstance.GetFontHDC(fnt.IDFuente)
+    CreateFontInDDEX = fnt
+    
+    Exit Function
+err:
+    Debug.Print err.Description
+    
+End Function
+
+

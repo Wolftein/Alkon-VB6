@@ -8,6 +8,7 @@ Begin VB.Form frmCrearPersonaje
    ClientTop       =   0
    ClientWidth     =   11985
    ClipControls    =   0   'False
+   Icon            =   "frmCrearPersonaje.frx":0000
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
@@ -30,9 +31,9 @@ Begin VB.Form frmCrearPersonaje
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   315
-      ItemData        =   "frmCrearPersonaje.frx":0000
+      ItemData        =   "frmCrearPersonaje.frx":030A
       Left            =   6120
-      List            =   "frmCrearPersonaje.frx":000A
+      List            =   "frmCrearPersonaje.frx":0314
       Style           =   2  'Dropdown List
       TabIndex        =   8
       Top             =   5040
@@ -120,9 +121,9 @@ Begin VB.Form frmCrearPersonaje
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   315
-      ItemData        =   "frmCrearPersonaje.frx":001D
+      ItemData        =   "frmCrearPersonaje.frx":0327
       Left            =   6060
-      List            =   "frmCrearPersonaje.frx":001F
+      List            =   "frmCrearPersonaje.frx":0329
       Style           =   2  'Dropdown List
       TabIndex        =   6
       Top             =   4035
@@ -141,9 +142,9 @@ Begin VB.Form frmCrearPersonaje
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   315
-      ItemData        =   "frmCrearPersonaje.frx":0021
+      ItemData        =   "frmCrearPersonaje.frx":032B
       Left            =   6060
-      List            =   "frmCrearPersonaje.frx":002B
+      List            =   "frmCrearPersonaje.frx":0335
       Style           =   2  'Dropdown List
       TabIndex        =   7
       Top             =   4560
@@ -162,9 +163,9 @@ Begin VB.Form frmCrearPersonaje
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   315
-      ItemData        =   "frmCrearPersonaje.frx":003E
+      ItemData        =   "frmCrearPersonaje.frx":0348
       Left            =   6060
-      List            =   "frmCrearPersonaje.frx":0040
+      List            =   "frmCrearPersonaje.frx":034A
       Style           =   2  'Dropdown List
       TabIndex        =   5
       Top             =   3495
@@ -183,9 +184,9 @@ Begin VB.Form frmCrearPersonaje
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   315
-      ItemData        =   "frmCrearPersonaje.frx":0042
+      ItemData        =   "frmCrearPersonaje.frx":034C
       Left            =   6060
-      List            =   "frmCrearPersonaje.frx":0044
+      List            =   "frmCrearPersonaje.frx":034E
       Style           =   2  'Dropdown List
       TabIndex        =   4
       Top             =   2985
@@ -975,7 +976,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   225
       Index           =   1
       Left            =   7455
-      Picture         =   "frmCrearPersonaje.frx":0046
+      Picture         =   "frmCrearPersonaje.frx":0350
       Top             =   7320
       Visible         =   0   'False
       Width           =   240
@@ -984,7 +985,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   225
       Index           =   0
       Left            =   7080
-      Picture         =   "frmCrearPersonaje.frx":0358
+      Picture         =   "frmCrearPersonaje.frx":0662
       Top             =   7320
       Visible         =   0   'False
       Width           =   240
@@ -993,7 +994,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   225
       Index           =   1
       Left            =   8460
-      Picture         =   "frmCrearPersonaje.frx":066A
+      Picture         =   "frmCrearPersonaje.frx":0974
       Top             =   5925
       Visible         =   0   'False
       Width           =   240
@@ -1002,7 +1003,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   225
       Index           =   0
       Left            =   6075
-      Picture         =   "frmCrearPersonaje.frx":097C
+      Picture         =   "frmCrearPersonaje.frx":0C86
       Top             =   5925
       Visible         =   0   'False
       Width           =   240
@@ -1018,7 +1019,7 @@ Begin VB.Form frmCrearPersonaje
    Begin VB.Image imgDados 
       Height          =   885
       Left            =   195
-      MouseIcon       =   "frmCrearPersonaje.frx":0C8E
+      MouseIcon       =   "frmCrearPersonaje.frx":0F98
       MousePointer    =   99  'Custom
       Top             =   2775
       Width           =   900
@@ -1026,7 +1027,7 @@ Begin VB.Form frmCrearPersonaje
    Begin VB.Image imgHogar 
       Height          =   2850
       Left            =   5640
-      Picture         =   "frmCrearPersonaje.frx":0DE0
+      Picture         =   "frmCrearPersonaje.frx":10EA
       Top             =   9120
       Visible         =   0   'False
       Width           =   2985
@@ -1471,7 +1472,7 @@ Private Sub CargarCombos()
 End Sub
 
 Function CheckData() As Boolean
-#If ACCOUNT = 0 Then
+#If Account = 0 Then
     If txtPasswd.Text <> txtConfirmPasswd.Text Then
         MsgBox "Los passwords que tipeo no coinciden, por favor vuelva a ingresarlos."
         Exit Function
@@ -1761,7 +1762,7 @@ Private Sub CerrarVentana()
     End If
 
     Unload Me
-#If ACCOUNT = 1 Then
+#If Account = 1 Then
     frmAccount.Visible = True
 #End If
 End Sub
@@ -1842,7 +1843,7 @@ Private Sub tAnimacion_Timer()
         X = picPj.Width / 2 - .pixelWidth / 2
         Y = (picPj.Height - .pixelHeight) - 5
         
-        Call DrawTransparentGrhtoHdc(picPj.hdc, X, Y, Grh, SR, vbBlack)
+        Call DrawTransparentGrhtoHdc(picPj.HDC, X, Y, Grh, SR, vbBlack)
         Y = Y + .pixelHeight
     End With
     
@@ -1857,7 +1858,7 @@ Private Sub tAnimacion_Timer()
         X = picPj.Width / 2 - .pixelWidth / 2
         Y = Y + BodyData(UserBody).HeadOffset.Y - .pixelHeight
         
-        Call DrawTransparentGrhtoHdc(picPj.hdc, X, Y, Grh, SR, vbBlack)
+        Call DrawTransparentGrhtoHdc(picPj.HDC, X, Y, Grh, SR, vbBlack)
     End With
 End Sub
 
@@ -1881,7 +1882,7 @@ Private Sub DrawHead(ByVal Head As Integer, ByVal PicIndex As Integer)
         X = picHead(PicIndex).Width / 2 - .pixelWidth / 2
         Y = 1
         
-        Call DrawTransparentGrhtoHdc(picHead(PicIndex).hdc, X, Y, Grh, SR, vbBlack)
+        Call DrawTransparentGrhtoHdc(picHead(PicIndex).HDC, X, Y, Grh, SR, vbBlack)
     End With
     
 End Sub
