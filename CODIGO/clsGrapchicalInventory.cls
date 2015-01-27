@@ -489,7 +489,7 @@ Private Sub DrawInventory()
     
     'Clear the slot area
     Call InvSurface.BltColorFill(TempRect, InventoryWindow.BackColor)
-    Debug.Print InvSelectedItem
+    
     For loopc = InventoryOffset * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1 To UBound(Inventory)
     'For loopc = 1 To UBound(Inventory)
     
