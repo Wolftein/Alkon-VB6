@@ -33,8 +33,8 @@ Attribute VB_Name = "Carteles"
 
 Option Explicit
 
-Const XPosCartel = 360
-Const YPosCartel = 335
+Const XPosCartel = 100
+Const YPosCartel = 100
 Const MAXLONG = 40
 
 'Carteles
@@ -85,15 +85,15 @@ End Function
 
 Sub DibujarCartel()
 If Not Cartel Then Exit Sub
-Dim x As Integer, y As Integer
-x = XPosCartel + 20
-y = YPosCartel + 60
+Dim X As Integer, Y As Integer
+X = XPosCartel + 20
+Y = YPosCartel + 20
 Call DDrawTransGrhIndextoSurface(textura, XPosCartel, YPosCartel, 0)
 Dim j As Integer, desp As Integer
 
 For j = 0 To UBound(LeyendaFormateada)
-    RenderText x, y + desp, LeyendaFormateada(j), vbWhite, frmMain.font
-    desp = desp + (frmMain.font.Size) + 5
+    RenderText X, Y + desp, LeyendaFormateada(j), Color_to_RGBA(vbWhite), FuentesJuego.FuenteBase
+    desp = desp + (frmMain.font.size) + 5
 Next
 End Sub
 

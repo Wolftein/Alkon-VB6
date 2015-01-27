@@ -22,10 +22,9 @@ Private Type t_GuildDlg
     Segundos As Byte
 End Type
 
+
 Private p_Dialogos() As t_GuildDlg
 Private p_Activo As Boolean
-
-Private usedFont As StdFont
 
 Public Property Let CantidadDialogos(ByVal v As Byte)
     If v > 0 Then
@@ -78,20 +77,23 @@ Private Sub Class_Initialize()
     p_Activo = True
 End Sub
 
-Public Sub Draw()
-Dim i As Byte
-Dim Y As Long
 
-If Not p_Activo Then Exit Sub
+Friend Sub Draw(ByRef usedFont As tFuente)
 
-Y = 250
-'500 600 700 800 900
+    Dim i As Byte
+    Dim Y As Long
+    
+    If Not p_Activo Then Exit Sub
+    
+    Y = 0
+    '500 600 700 800 900
+        
     For i = 1 To p_CANTIDADDIALOGOS
         If Trim$(p_Dialogos(i).Texto) <> vbNullString Then
             If Left$(p_Dialogos(i).Texto, 1) = Chr$(3) Then
-                Call Mod_TileEngine.RenderText(260, Y + (i * 10), mid(p_Dialogos(i).Texto, 2), vbGreen, usedFont)
+                Call Mod_TileEngine.RenderText(10, Y + (i * 10), mid(p_Dialogos(i).Texto, 2), Color_to_RGBA(vbGreen), usedFont)
             Else
-                Call Mod_TileEngine.RenderText(260, Y + (i * 10), p_Dialogos(i).Texto, vbYellow, usedFont)
+                Call Mod_TileEngine.RenderText(10, Y + (i * 10), p_Dialogos(i).Texto, Color_to_RGBA(vbGreen), usedFont)
             End If
         End If
     Next i
@@ -181,7 +183,7 @@ Public Property Get font() As StdFont
 'Last Modify Date: 04/27/06
 'Retrieves the font being used to render dialogs.
 '**************************************************************
-    font = usedFont
+    'font = usedFont
 End Property
 
 ''
@@ -195,5 +197,5 @@ Public Property Let font(ByRef nValue As StdFont)
 'Last Modify Date: 04/27/06
 'Sets the font being used to render dialogs.
 '**************************************************************
-    Set usedFont = nValue
+    'Set usedFont = nValue
 End Property

@@ -35,6 +35,13 @@ Attribute VB_Name = "Mod_TileEngine"
 
 Option Explicit
 
+'''
+''' DDEX
+'''
+
+Public MainDDEX As Cls_DDEx
+
+''''''''''''''''''''''''''''''''''''''''''
 'Map sizes in tiles
 Public Const XMaxMapSize As Byte = 100
 Public Const XMinMapSize As Byte = 1
@@ -90,7 +97,7 @@ Public Type GrhData
     sX As Integer
     sY As Integer
     
-    FileNum As Long
+    fileNum As Long
     
     pixelWidth As Integer
     pixelHeight As Integer
@@ -362,8 +369,10 @@ Private Declare Function QueryPerformanceCounter Lib "kernel32" (lpPerformanceCo
 'Text width computation. Needed to center text.
 Private Declare Function GetTextExtentPoint32 Lib "gdi32" Alias "GetTextExtentPoint32A" (ByVal hdc As Long, ByVal lpsz As String, ByVal cbString As Long, lpSize As size) As Long
 
-Private Declare Function SetPixel Lib "gdi32" (ByVal hdc As Long, ByVal X As Long, ByVal Y As Long, ByVal crColor As Long) As Long
-Public Declare Function GetPixel Lib "gdi32" (ByVal hdc As Long, ByVal X As Long, ByVal Y As Long) As Long
+Private Declare Function SetPixel Lib "gdi32" (ByVal HDC As Long, ByVal X As Long, ByVal Y As Long, ByVal crColor As Long) As Long
+Public Declare Function GetPixel Lib "gdi32" (ByVal HDC As Long, ByVal X As Long, ByVal Y As Long) As Long
+Private midX As Integer
+Private midY As Integer
 
 Sub CargarCabezas()
     Dim N As Integer
@@ -544,8 +553,13 @@ Sub ConvertCPtoTP(ByVal viewPortX As Integer, ByVal viewPortY As Integer, ByRef 
 '******************************************
 'Converts where the mouse is in the main window to a tile position. MUST be called eveytime the mouse moves.
 '******************************************
-    tx = UserPos.X + viewPortX \ TilePixelWidth - WindowTileWidth \ 2
-    tY = UserPos.Y + viewPortY \ TilePixelHeight - WindowTileHeight \ 2
+midX = (WindowTileWidth / 2)
+midY = (WindowTileHeight / 2)
+
+    tx = (UserPos.X - midX) + viewPortX \ TilePixelWidth
+    tY = (UserPos.Y - midY) + viewPortY \ TilePixelHeight
+   If tx <= 0 Then tx = 1
+   If tY <= 0 Then tY = 1
 End Sub
 
 Sub MakeChar(ByVal CharIndex As Integer, ByVal Body As Integer, ByVal Head As Integer, ByVal Heading As Byte, ByVal X As Integer, ByVal Y As Integer, ByVal Arma As Integer, ByVal Escudo As Integer, ByVal Casco As Integer)
@@ -1151,7 +1165,8 @@ On Error GoTo error
         SourceRect.Bottom = SourceRect.Top + .pixelHeight
         
         'Draw
-        Call BackBufferSurface.BltFast(X, Y, SurfaceDB.Surface(.FileNum), SourceRect, DDBLTFAST_WAIT)
+        Call BackBufferSurface.BltFast(X, Y, SurfaceDB.Surface(.fileNum), SourceRect, DDBLTFAST_WAIT)
+        Call MainDDEX.DBGrafico(.fileNum, X, Y, SourceRect)
     End With
 Exit Sub
 
@@ -1187,7 +1202,7 @@ Sub DDrawTransGrhIndextoSurface(ByVal GrhIndex As Integer, ByVal X As Integer, B
         SourceRect.Bottom = SourceRect.Top + .pixelHeight
         
         'Draw
-        Call BackBufferSurface.BltFast(X, Y, SurfaceDB.Surface(.FileNum), SourceRect, DDBLTFAST_SRCCOLORKEY Or DDBLTFAST_WAIT)
+        Call MainDDEX.DBGrafico(.fileNum, X, Y, SourceRect)
     End With
 End Sub
 
@@ -1250,7 +1265,7 @@ On Error GoTo error
         End If
         
         'Draw
-        Call BackBufferSurface.BltFast(X, Y, SurfaceDB.Surface(.FileNum), SourceRect, DDBLTFAST_SRCCOLORKEY Or DDBLTFAST_WAIT)
+        Call MainDDEX.DBGrafico(.fileNum, X, Y, SourceRect)
     End With
 Exit Sub
 
@@ -1273,11 +1288,8 @@ Sub DDrawTransGrhtoSurfaceAlpha(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As
 '*****************************************************************
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
-    Dim Src As DirectDrawSurface7
-    Dim rDest As RECT
-    Dim dArray() As Byte, sArray() As Byte
-    Dim ddsdSrc As DDSURFACEDESC2, ddsdDest As DDSURFACEDESC2
-    Dim Modo As Long
+    
+On Error GoTo error
     
     If Animate Then
         If Grh.Started = 1 Then
@@ -1317,72 +1329,31 @@ Sub DDrawTransGrhtoSurfaceAlpha(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As
         SourceRect.Right = SourceRect.Left + .pixelWidth
         SourceRect.Bottom = SourceRect.Top + .pixelHeight
         
-        Set Src = SurfaceDB.Surface(.FileNum)
-        
-        Src.GetSurfaceDesc ddsdSrc
-        BackBufferSurface.GetSurfaceDesc ddsdDest
-        
-        rDest.Left = X
-        rDest.Top = Y
-        rDest.Right = X + .pixelWidth
-        rDest.Bottom = Y + .pixelHeight
-        
-        If rDest.Right > ddsdDest.lWidth Then
-            rDest.Right = ddsdDest.lWidth
+        If X < BackBufferRect.Left Then
+            SourceRect.Left = SourceRect.Left - X
+            X = 0
         End If
-        If rDest.Bottom > ddsdDest.lHeight Then
-            rDest.Bottom = ddsdDest.lHeight
+        
+        If Y < BackBufferRect.Top Then
+            SourceRect.Top = SourceRect.Top - Y
+            Y = 0
         End If
+        
+        'Draw
+        Call MainDDEX.DBAlfa(.fileNum, SourceRect, X, Y, DDEXRGBA(125, 255, 255, 255))
     End With
-    
-    ' 0 -> 16 bits 555
-    ' 1 -> 16 bits 565
-    ' 2 -> 16 bits raro (Sin implementar)
-    ' 3 -> 24 bits
-    ' 4 -> 32 bits
-    
-    If ddsdDest.ddpfPixelFormat.lGBitMask = &H3E0& And ddsdSrc.ddpfPixelFormat.lGBitMask = &H3E0& Then
-        Modo = 0
-    ElseIf ddsdDest.ddpfPixelFormat.lGBitMask = &H7E0& And ddsdSrc.ddpfPixelFormat.lGBitMask = &H7E0& Then
-        Modo = 1
-'TODO : Revisar las máscaras de 24!! Quizás mirando el campo lRGBBitCount para diferenciar 24 de 32...
-    ElseIf ddsdDest.ddpfPixelFormat.lGBitMask = &H7E0& And ddsdSrc.ddpfPixelFormat.lGBitMask = &H7E0& Then
-        Modo = 3
-    ElseIf ddsdDest.ddpfPixelFormat.lGBitMask = &HFF00& And ddsdSrc.ddpfPixelFormat.lGBitMask = &HFF00& Then
-        Modo = 4
-    Else
-        'Modo = 2 '16 bits raro ?
-        Call BackBufferSurface.BltFast(X, Y, Src, SourceRect, DDBLTFAST_SRCCOLORKEY Or DDBLTFAST_WAIT)
-        Exit Sub
-    End If
-    
-    Dim SrcLock As Boolean
-    Dim DstLock As Boolean
-    
-    SrcLock = False
-    DstLock = False
-    
-On Local Error GoTo HayErrorAlpha
-    
-    Call Src.Lock(SourceRect, ddsdSrc, DDLOCK_WAIT, 0)
-    SrcLock = True
-    Call BackBufferSurface.Lock(rDest, ddsdDest, DDLOCK_WAIT, 0)
-    DstLock = True
-    
-    Call BackBufferSurface.GetLockedArray(dArray())
-    Call Src.GetLockedArray(sArray())
-    
-    Call BltAlphaFast(ByVal VarPtr(dArray(X + X, Y)), ByVal VarPtr(sArray(SourceRect.Left * 2, SourceRect.Top)), rDest.Right - rDest.Left, rDest.Bottom - rDest.Top, ddsdSrc.lPitch, ddsdDest.lPitch, Modo)
-    
-    BackBufferSurface.Unlock rDest
-    DstLock = False
-    Src.Unlock SourceRect
-    SrcLock = False
 Exit Sub
 
-HayErrorAlpha:
-    If SrcLock Then Src.Unlock SourceRect
-    If DstLock Then BackBufferSurface.Unlock rDest
+error:
+    If err.Number = 9 And Grh.FrameCounter < 1 Then
+        Grh.FrameCounter = 1
+        Resume
+    Else
+        MsgBox "Ocurrió un error inesperado, por favor comuniquelo a los administradores del juego." & vbCrLf & "Descripción del error: " & _
+        vbCrLf & err.Description, vbExclamation, "[ " & err.Number & " ] Error"
+        End
+    End If
+
 End Sub
 
 #End If 'ConAlfaB = 1
@@ -1409,7 +1380,7 @@ Sub DrawGrhtoHdc(ByVal hdc As Long, ByVal GrhIndex As Integer, ByRef SourceRect 
 '*****************************************************************
 'Draws a Grh's portion to the given area of any Device Context
 '*****************************************************************
-    Call SurfaceDB.Surface(GrhData(GrhIndex).FileNum).BltToDC(hdc, SourceRect, destRect)
+'    Call SurfaceDB.Surface(GrhData(GrhIndex).FileNum).BltToDC(hdc, SourceRect, destRect)
 End Sub
 
 Public Sub DrawTransparentGrhtoHdc(ByVal dsthdc As Long, ByVal dstX As Long, ByVal dstY As Long, ByVal GrhIndex As Integer, ByRef SourceRect As RECT, ByVal TransparentColor As Long)
@@ -1425,31 +1396,31 @@ Public Sub DrawTransparentGrhtoHdc(ByVal dsthdc As Long, ByVal dstX As Long, ByV
     Dim srchdc As Long
     Dim Surface As DirectDrawSurface7
     
-    Set Surface = SurfaceDB.Surface(GrhData(GrhIndex).FileNum)
+  '  Set Surface = SurfaceDB.Surface(GrhData(GrhIndex).FileNum)
     
-    srchdc = Surface.GetDC
+  '  srchdc = Surface.GetDC
     
     For X = SourceRect.Left To SourceRect.Right - 1
         For Y = SourceRect.Top To SourceRect.Bottom - 1
             Color = GetPixel(srchdc, X, Y)
             
             If Color <> TransparentColor Then
-                Call SetPixel(dsthdc, dstX + (X - SourceRect.Left), dstY + (Y - SourceRect.Top), Color)
+'                Call SetPixel(dsthdc, dstX + (X - SourceRect.Left), dstY + (Y - SourceRect.Top), color)
             End If
         Next Y
     Next X
     
-    Call Surface.ReleaseDC(srchdc)
+'    Call Surface.ReleaseDC(srchdc)
 End Sub
 
-Public Sub DrawImageInPicture(ByRef PictureBox As PictureBox, ByRef Picture As StdPicture, ByVal X1 As Single, ByVal Y1 As Single, Optional Width1, Optional Height1, Optional X2, Optional Y2, Optional Width2, Optional Height2)
+Public Sub DrawImageInPicture(ByRef PictureBox As PictureBox, ByRef Picture As StdPicture, ByVal X1 As Single, ByVal Y1 As Single, Optional Width1, Optional Height1, Optional x2, Optional y2, Optional Width2, Optional Height2)
 '**************************************************************
 'Author: Torres Patricio (Pato)
 'Last Modify Date: 12/28/2009
 'Draw Picture in the PictureBox
 '*************************************************************
 
-Call PictureBox.PaintPicture(Picture, X1, Y1, Width1, Height1, X2, Y2, Width2, Height2)
+Call PictureBox.PaintPicture(Picture, X1, Y1, Width1, Height1, x2, y2, Width2, Height2)
 End Sub
 
 
@@ -1460,6 +1431,7 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
 'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
 'Renders everything to the viewport
 '**************************************************************
+
     Dim Y           As Long     'Keeps track of where on map we are
     Dim X           As Long     'Keeps track of where on map we are
     Dim screenminY  As Integer  'Start Y pos on current screen
@@ -1477,6 +1449,8 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
     Dim PixelOffsetXTemp As Integer 'For centering grhs
     Dim PixelOffsetYTemp As Integer 'For centering grhs
     
+    Dim startX  As Integer
+    Dim startY  As Integer
     
     'Figure out Ends and Starts of screen
     screenminY = tiley - HalfWindowTileHeight
@@ -1504,41 +1478,19 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
     
     If maxX > XMaxMapSize Then maxX = XMaxMapSize
     
-    'If we can, we render around the view area to make it smoother
-    If screenminY > YMinMapSize Then
-        screenminY = screenminY - 1
-    Else
-        screenminY = 1
-        ScreenY = 1
-    End If
     
-    If screenmaxY < YMaxMapSize Then
-        screenmaxY = screenmaxY + 1
-    ElseIf screenmaxY > YMaxMapSize Then
-        screenmaxY = YMaxMapSize
-    End If
-    
-    If screenminX > XMinMapSize Then
-        screenminX = screenminX - 1
-    Else
-        screenminX = 1
-        ScreenX = 1
-    End If
-    
-    If screenmaxX < XMaxMapSize Then
-        screenmaxX = screenmaxX + 1
-    ElseIf screenmaxX > XMaxMapSize Then
-        screenmaxX = XMaxMapSize
-    End If
-    
+    startY = minY - screenminY
+    startX = minX - screenminX
+    ScreenX = startX
+    ScreenY = startY
     'Draw floor layer
-    For Y = screenminY To screenmaxY
-        For X = screenminX To screenmaxX
+    For Y = minY To maxY
+        For X = minX To maxX
             
             'Layer 1 **********************************
             Call DDrawGrhtoSurface(MapData(X, Y).Graphic(1), _
-                (ScreenX - 1) * TilePixelWidth + PixelOffsetX + TileBufferPixelOffsetX, _
-                (ScreenY - 1) * TilePixelHeight + PixelOffsetY + TileBufferPixelOffsetY, _
+                (ScreenX) * TilePixelWidth + PixelOffsetX, _
+                (ScreenY) * TilePixelHeight + PixelOffsetY, _
                 0, 1)
             '******************************************
             
@@ -1546,39 +1498,51 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
         Next X
         
         'Reset ScreenX to original value and increment ScreenY
-        ScreenX = ScreenX - X + screenminX
+        ScreenX = startX
         ScreenY = ScreenY + 1
     Next Y
+    ScreenX = startX
+    ScreenY = startY
     
-    'Draw floor layer 2
-    ScreenY = minYOffset
-    For Y = minY To maxY
-        ScreenX = minXOffset
+        For Y = minY To maxY
         For X = minX To maxX
-            
-            'Layer 2 **********************************
-            If MapData(X, Y).Graphic(2).GrhIndex <> 0 Then
-                Call DDrawTransGrhtoSurface(MapData(X, Y).Graphic(2), _
-                        (ScreenX - 1) * TilePixelWidth + PixelOffsetX, _
-                        (ScreenY - 1) * TilePixelHeight + PixelOffsetY, _
-                        1, 1)
-            End If
-            '******************************************
-            
-            ScreenX = ScreenX + 1
-        Next X
-        ScreenY = ScreenY + 1
-    Next Y
-    
-    'Draw Transparent Layers
-    ScreenY = minYOffset
-    For Y = minY To maxY
-        ScreenX = minXOffset
-        For X = minX To maxX
-            PixelOffsetXTemp = (ScreenX - 1) * TilePixelWidth + PixelOffsetX
-            PixelOffsetYTemp = (ScreenY - 1) * TilePixelHeight + PixelOffsetY
             
             With MapData(X, Y)
+              If .Graphic(2).GrhIndex <> 0 Then
+                Call DDrawTransGrhtoSurface(.Graphic(2), _
+                        (ScreenX) * TilePixelWidth + PixelOffsetX, _
+                        (ScreenY) * TilePixelHeight + PixelOffsetY, _
+                        1, 1)
+                End If
+
+                     If .CharIndex > 0 Then
+                        If charlist(.CharIndex).bHostile Then
+                            Call MiniMapDrawPoint(X, Y, 255, 0, 0)
+                        ElseIf charlist(.CharIndex).bMerchant Then
+                            Call MiniMapDrawPoint(X, Y, 255, 255, 0)
+                        ElseIf .CharIndex = UserCharIndex Then
+                            Call MiniMapDrawPoint(X, Y, 100, 100, 255)
+                        End If
+                    End If
+
+            End With
+            ScreenX = ScreenX + 1
+        Next X
+        
+        'Reset ScreenX to original value and increment ScreenY
+        ScreenX = startX
+        ScreenY = ScreenY + 1
+    Next Y
+    
+    ScreenX = startX
+    ScreenY = startY
+    
+        For Y = minY To maxY
+        For X = minX To maxX
+            
+            PixelOffsetXTemp = (ScreenX) * TilePixelWidth + PixelOffsetX
+            PixelOffsetYTemp = (ScreenY) * TilePixelHeight + PixelOffsetY
+              With MapData(X, Y)
                 'Object Layer **********************************
                 If .ObjGrh.GrhIndex <> 0 Then
                     Call DDrawTransGrhtoSurface(.ObjGrh, _
@@ -1590,17 +1554,9 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
                 'Char layer ************************************
                 If .CharIndex <> 0 Then
                     Call CharRender(.CharIndex, PixelOffsetXTemp, PixelOffsetYTemp)
-                    
-                    If charlist(.CharIndex).bHostile Then
-                        Call MiniMapDrawPoint(X, Y, 255, 0, 0)
-                    ElseIf charlist(.CharIndex).bMerchant Then
-                        Call MiniMapDrawPoint(X, Y, 255, 255, 0)
-                    ElseIf .CharIndex = UserCharIndex Then
-                        Call MiniMapDrawPoint(X, Y, 100, 100, 255)
-                    End If
                 End If
                 '*************************************************
-            
+                
                 
                 'Layer 3 *****************************************
                 If .Graphic(3).GrhIndex <> 0 Then
@@ -1613,28 +1569,28 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
             
             ScreenX = ScreenX + 1
         Next X
+        
+        'Reset ScreenX to original value and increment ScreenY
+        ScreenX = startX
         ScreenY = ScreenY + 1
     Next Y
-    
+     
+   
     If Not bTecho Then
-        'Draw blocked tiles and grid
-        ScreenY = minYOffset
-        For Y = minY To maxY
-            ScreenX = minXOffset
-            For X = minX To maxX
-                
-                'Layer 4 **********************************
-                If MapData(X, Y).Graphic(4).GrhIndex Then
-                    'Draw
+    ScreenX = startX
+    ScreenY = startY
+    
+           For Y = minY To maxY
+        For X = minX To maxX
+               If MapData(X, Y).Graphic(4).GrhIndex Then
                     Call DDrawTransGrhtoSurface(MapData(X, Y).Graphic(4), _
-                        (ScreenX - 1) * TilePixelWidth + PixelOffsetX, _
-                        (ScreenY - 1) * TilePixelHeight + PixelOffsetY, _
-                        1, 1)
+                            (ScreenX) * TilePixelWidth + PixelOffsetX, _
+                            (ScreenY) * TilePixelHeight + PixelOffsetY, _
+                            1, 1)
                 End If
-                '**********************************
-                
                 ScreenX = ScreenX + 1
             Next X
+            ScreenX = startX
             ScreenY = ScreenY + 1
         Next Y
     End If
@@ -1651,7 +1607,8 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
 
             For Y = 0 To 4
                 For X = 0 To 4
-                    Call BackBufferSurface.BltFast(LTLluvia(Y), LTLluvia(X), SurfaceDB.Surface(15168), RLluvia(iFrameIndex), DDBLTFAST_SRCCOLORKEY + DDBLTFAST_WAIT)
+                    'Call BackBufferSurface.BltFast(LTLluvia(Y), LTLluvia(X), SurfaceDB.Surface(15168), RLluvia(iFrameIndex), DDBLTFAST_SRCCOLORKEY + DDBLTFAST_WAIT)
+                    Call MainDDEX.DBGrafico(15168, Y * 128, X * 128, RLluvia(iFrameIndex))
                 Next X
             Next Y
         End If
@@ -1950,26 +1907,27 @@ Sub ShowNextFrame(ByVal DisplayFormTop As Integer, ByVal DisplayFormLeft As Inte
         
         'Update mouse position within view area
         Call ConvertCPtoTP(MouseViewX, MouseViewY, MouseTileX, MouseTileY)
-        
+        MainDDEX.LimpiarPantalla
         '****** Update screen ******
         If UserCiego Then
             Call CleanViewPort
         Else
             Call RenderScreen(UserPos.X - AddtoUserPos.X, UserPos.Y - AddtoUserPos.Y, OffsetCounterX, OffsetCounterY)
-            
+            #If minimapa = 1 Then
             If miniMapOpened Then
                 RenderMiniMap
                 ResetMiniMap
             End If
+            #End If
         End If
         
         Call Dialogos.Render
         Call DibujarCartel
         
-        Call DialogosClanes.Draw
+        Call DialogosClanes.Draw(FuentesJuego.Guild)
         
         'Display front-buffer!
-        Call PrimarySurface.Blt(MainViewRect, BackBufferSurface, MainDestRect, DDBLT_WAIT)
+        MainDDEX.MostrarPantalla
         
         'Limit FPS to 100 (an easy number higher than monitor's vertical refresh rates)
         While (DirectX.TickCount - fpsLastCheck) \ 10 < FramesPerSecCounter
@@ -2047,38 +2005,52 @@ End Sub
 
 #End If
 
-Public Sub RenderText(ByVal lngXPos As Integer, ByVal lngYPos As Integer, ByRef strText As String, ByVal lngColor As Long, ByRef font As StdFont)
+Public Sub RenderText(ByVal lngXPos As Integer, ByVal lngYPos As Integer, ByRef strText As String, ByRef Color As tDDEXRGBA, ByRef ddexfont As tFuente)
     If strText <> "" Then
-        Call BackBufferSurface.SetForeColor(vbBlack)
-        Call BackBufferSurface.SetFont(font)
-        Call BackBufferSurface.DrawText(lngXPos - 2, lngYPos - 1, strText, False)
-        
-        Call BackBufferSurface.SetForeColor(lngColor)
-        Call BackBufferSurface.DrawText(lngXPos, lngYPos, strText, False)
+        'MainDDEX.DBTexto strText, lngXPos, lngYPos, DDEXBlack, DDEXDefFont
+        MainDDEX.DBTextoSombreado strText, lngXPos, lngYPos, Color, ddexfont.IDFuente, -1, -1, DDEXColors.Black
     End If
 End Sub
 
-Public Sub RenderTextCentered(ByVal lngXPos As Integer, ByVal lngYPos As Integer, ByRef strText As String, ByVal lngColor As Long, ByRef font As StdFont)
-    Dim hdc As Long
+Public Sub RenderTextCenteredDDex(ByVal lngXPos As Integer, ByVal lngYPos As Integer, ByRef strText As String, ByRef Color As tDDEXRGBA, ByRef ddexfont As tFuente)
+    Dim HDC As Long
     Dim ret As size
     
     If strText <> "" Then
-        Call BackBufferSurface.SetFont(font)
+      '  Call BackBufferSurface.SetFont(font)
         
         'Get width of text once rendered
-        hdc = BackBufferSurface.GetDC()
-        Call GetTextExtentPoint32(hdc, strText, Len(strText), ret)
-        Call BackBufferSurface.ReleaseDC(hdc)
+        'frmMain.PicInv.font = font
         
+        Call GetTextExtentPoint32(ddexfont.HDC, strText, Len(strText), ret)
+        'Call BackBufferSurface.ReleaseDC(hdc)
+                
         lngXPos = lngXPos - ret.cx \ 2
         
-        Call BackBufferSurface.SetForeColor(vbBlack)
-        Call BackBufferSurface.DrawText(lngXPos - 2, lngYPos - 1, strText, False)
-        
-        Call BackBufferSurface.SetForeColor(lngColor)
-        Call BackBufferSurface.DrawText(lngXPos, lngYPos, strText, False)
+       MainDDEX.DBTextoSombreado strText, lngXPos, lngYPos, Color, ddexfont.IDFuente, -1, -1, DDEXColors.Black
     End If
 End Sub
+
+'Public Sub RenderTextCentered(ByVal lngXPos As Integer, ByVal lngYPos As Integer, ByRef strText As String, ByVal lngColor As Long, ByRef font As tFuente)
+'    Dim HDC As Long
+'    Dim ret As size
+'
+'    If strText <> "" Then
+'      '  Call BackBufferSurface.SetFont(font)
+'
+'        'Get width of text once rendered
+'        'frmMain.PicInv.font = font
+'
+'
+'        HDC = frmMain.PicInv.HDC
+'        Call GetTextExtentPoint32(HDC, strText, Len(strText), ret)
+'        'Call BackBufferSurface.ReleaseDC(hdc)
+'
+'        lngXPos = lngXPos - ret.cx \ 2
+'
+'       MainDDEX.DBTexto strText, lngXPos, lngYPos, DDEXBlack, FuentesJuego.FuenteBase.IDFuente
+'    End If
+'End Sub
 
 Private Function GetElapsedTime() As Single
 '**************************************************************
@@ -2210,8 +2182,9 @@ Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, B
                 'Draw Shield
                 If .Escudo.ShieldWalk(.Heading).GrhIndex Then _
                     Call DDrawTransGrhtoSurface(.Escudo.ShieldWalk(.Heading), PixelOffsetX, PixelOffsetY, 1, 1, 0)
-            
-            
+                
+                Dim fuente As tFuente
+                fuente = FuentesJuego.FuenteBase
                 'Draw name over head
                 If LenB(.Nombre) > 0 Then
                     If Nombres And (esGM(UserCharIndex) Or Abs(MouseTileX - .Pos.X) < 2 And (Abs(MouseTileY - .Pos.Y)) < 2) Then
@@ -2224,29 +2197,36 @@ Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, B
                                 Color = RGB(ColoresPJ(48).r, ColoresPJ(48).g, ColoresPJ(48).b)
                             Else
                                 If .Criminal Then
-                                    Color = RGB(ColoresPJ(50).r, ColoresPJ(50).g, ColoresPJ(50).b)
+                                    fuente = FuentesJuego.NickCriminal
+                                    'Color = RGB(ColoresPJ(50).r, ColoresPJ(50).g, ColoresPJ(50).b)
                                 Else
-                                    Color = RGB(ColoresPJ(49).r, ColoresPJ(49).g, ColoresPJ(49).b)
+                                    fuente = FuentesJuego.NickCiudadano
+                                    'Color = RGB(ColoresPJ(49).r, ColoresPJ(49).g, ColoresPJ(49).b)
                                 End If
                             End If
                         Else
-                            Color = RGB(ColoresPJ(.priv).r, ColoresPJ(.priv).g, ColoresPJ(.priv).b)
+                        'TODO: Ver qué corno es esta fuente.
+                            fuente = GetFontByPrivs(.priv)
+                            'Color = RGB(ColoresPJ(.priv).r, ColoresPJ(.priv).g, ColoresPJ(.priv).b)
                         End If
                         
                         'Nick
+                        
                         line = Left$(.Nombre, Pos - 2)
-                        Call RenderTextCentered(PixelOffsetX + TilePixelWidth \ 2 + 5, PixelOffsetY + 30, line, Color, frmMain.font)
+                        'Call RenderTextCentered(PixelOffsetX + TilePixelWidth \ 2 + 5, PixelOffsetY + 30, line, Color, frmMain.font)
+                        Call RenderTextCenteredDDex(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 30, line, fuente.Color, fuente)
+                     
                         
                         'Clan
                         line = mid$(.Nombre, Pos)
-                        Call RenderTextCentered(PixelOffsetX + TilePixelWidth \ 2 + 5, PixelOffsetY + 45, line, Color, frmMain.font)
+                        Call RenderTextCenteredDDex(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 45, line, fuente.Color, fuente)
                     End If
                 End If
             End If
         End If
         
         'Update dialogs
-        Call Dialogos.UpdateDialogPos(PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y + OFFSET_HEAD, CharIndex) '34 son los pixeles del grh de la cabeza que quedan superpuestos al cuerpo
+        Call Dialogos.UpdateDialogPos(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + .Body.HeadOffset.Y + OFFSET_HEAD, CharIndex) '34 son los pixeles del grh de la cabeza que quedan superpuestos al cuerpo
         
         'Draw FX
         If .FxIndex <> 0 Then
@@ -2289,140 +2269,6 @@ Public Sub CleanViewPort()
     Dim r As RECT
     Call BackBufferSurface.BltColorFill(r, vbBlack)
 End Sub
-
-Public Sub GenerarMiniMapa()
-    Dim X As Integer
-    Dim Y As Integer
-    Dim Grh As Integer
-    Dim DR As RECT
-    Dim SR As RECT
-    Dim fPixelSize As Single
-    
-    fPixelSize = 32 / (16 / fMiniMapMod)
-    
-    Dim rcEmpty As RECT
-    Call SupBMiniMap.BltColorFill(rcEmpty, vbBlack)
-   
-    For Y = 1 To 100
-        For X = 1 To 100
-            Grh = MapData(X, Y).Graphic(1).GrhIndex
-            
-            If Grh > 0 Then
-                Grh = GrhData(Grh).Frames(1)
-                
-                With GrhData(Grh)
-                    SR.Left = .sX
-                    SR.Top = .sY
-                    SR.Right = SR.Left + .pixelWidth
-                    SR.Bottom = SR.Top + .pixelHeight
-                   
-                    DR.Left = (X - 1) * fPixelSize
-                    DR.Top = (Y - 1) * fPixelSize
-                    DR.Right = DR.Left + fPixelSize
-                    DR.Bottom = DR.Top + fPixelSize
-                    
-                    Call SupBMiniMap.Blt(DR, SurfaceDB.Surface(.FileNum), SR, DDBLT_DONOTWAIT)
-                End With
-            End If
-            
-            Grh = MapData(X, Y).Graphic(2).GrhIndex
-            
-            If Grh > 0 Then
-                Grh = GrhData(Grh).Frames(1)
-            
-                With GrhData(Grh)
-                    SR.Left = .sX
-                    SR.Top = .sY
-                    SR.Right = SR.Left + .pixelWidth
-                    SR.Bottom = SR.Top + .pixelHeight
-            
-                    DR.Left = (X - 1) * (2 * fMiniMapMod) - .pixelWidth / (32 / fMiniMapMod) + (1 * fMiniMapMod)
-                    DR.Top = (Y - 1) * (2 * fMiniMapMod) - .pixelHeight / (32 / fMiniMapMod) + (2 * fMiniMapMod)
-                    DR.Right = DR.Left + .pixelWidth / (16 / fMiniMapMod)
-                    DR.Bottom = DR.Top + .pixelHeight / (16 / fMiniMapMod)
-            
-                    Call SupBMiniMap.Blt(DR, SurfaceDB.Surface(.FileNum), SR, DDBLT_DONOTWAIT Or DDBLT_KEYSRC)
-                End With
-            End If
-            
-            Grh = MapData(X, Y).Graphic(3).GrhIndex
-            
-            If Grh > 0 Then
-                Grh = GrhData(Grh).Frames(1)
-            
-                With GrhData(Grh)
-                    SR.Left = .sX
-                    SR.Top = .sY
-                    SR.Right = SR.Left + .pixelWidth
-                    SR.Bottom = SR.Top + .pixelHeight
-            
-                    DR.Left = (X - 1) * (2 * fMiniMapMod) - .pixelWidth / (32 / fMiniMapMod) + (1 * fMiniMapMod)
-                    DR.Top = (Y - 1) * (2 * fMiniMapMod) - .pixelHeight / (16 / fMiniMapMod) + (2 * fMiniMapMod)
-                    DR.Right = DR.Left + .pixelWidth / (16 / fMiniMapMod)
-                    DR.Bottom = DR.Top + .pixelHeight / (16 / fMiniMapMod)
-            
-                    Call SupBMiniMap.Blt(DR, SurfaceDB.Surface(.FileNum), SR, DDBLT_DONOTWAIT Or DDBLT_KEYSRC)
-                End With
-            End If
-        Next X
-    Next Y
-End Sub
-
-Public Sub MiniMapDrawPoint(ByVal X As Byte, ByVal Y As Byte, ByVal r As Byte, ByVal g As Byte, ByVal b As Byte)
-    Dim DR As RECT
-       
-    DR.Left = X * (2 * fMiniMapMod) - (2 * fMiniMapMod)
-    DR.Top = Y * (2 * fMiniMapMod) - (2 * fMiniMapMod)
-    DR.Right = DR.Left + (2 * fMiniMapMod)
-    DR.Bottom = DR.Top + (2 * fMiniMapMod)
-
-    Call SupMiniMap.BltColorFill(DR, CLng(b) Or (CLng(g) * &HFF) Or (CLng(r) * &HFF00&))
-End Sub
-
-Public Sub MiniMapUpdateSizeModifier()
-'***************************************************
-'Author: D'Artagnan
-'Date: 17/09/2014
-'Last Modification: 17/09/2014
-'Update the minimap size modifier.
-'***************************************************
-    ' Redraw with the new size.
-    If miniMapOpened Then
-        fMiniMapMod = frmMiniMap.ScaleWidth / 200
-        
-        Call GenerarMiniMapa
-    End If
-End Sub
-
-Public Sub RenderMiniMap()
-Dim DR As RECT
-Dim SR As RECT
-
-SR.Left = 0
-SR.Top = 0
-SR.Bottom = 200 * fMiniMapMod
-SR.Right = 200 * fMiniMapMod
-
-DR.Left = 0
-DR.Top = 0
-DR.Bottom = 200 * fMiniMapMod
-DR.Right = 200 * fMiniMapMod
-
-Call SupMiniMap.BltToDC(frmMiniMap.hdc, SR, DR)
-frmMiniMap.Refresh
-End Sub
-
-Public Sub ResetMiniMap()
-Dim DR As RECT
-
-DR.Left = 0
-DR.Top = 0
-DR.Bottom = 200 * fMiniMapMod
-DR.Right = 200 * fMiniMapMod
-    
-Call SupMiniMap.BltFast(0, 0, SupBMiniMap, DR, DDBLTFAST_WAIT)
-End Sub
-
 Public Sub Draw_Account_Grh(ByVal c_Slot As Byte, ByVal X As Byte, ByVal Y As Byte, ByVal file_Index As Long, ByRef N_Rect As RECT, ByRef AUX_Rect As RECT)
  
 '
@@ -2432,9 +2278,10 @@ Public Sub Draw_Account_Grh(ByVal c_Slot As Byte, ByVal X As Byte, ByVal Y As By
 With BackBufferSurface
  
      Call .BltFast(X, Y, SurfaceDB.Surface(file_Index), N_Rect, DDBLTFAST_SRCCOLORKEY Or DDBLTFAST_WAIT)
-     Call .BltToDC(frmAccount.picPj(c_Slot - 1).hdc, AUX_Rect, AUX_Rect)
      
-     Call frmAccount.picPj(c_Slot - 1).Refresh
+     Call .BltToDC(frmAccount.picPJ(c_Slot - 1).HDC, AUX_Rect, AUX_Rect)
+     
+     Call frmAccount.picPJ(c_Slot - 1).Refresh
  
 End With
  

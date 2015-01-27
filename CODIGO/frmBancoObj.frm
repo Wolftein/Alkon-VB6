@@ -3,8 +3,8 @@ Begin VB.Form frmBancoObj
    BackColor       =   &H80000000&
    BorderStyle     =   0  'None
    ClientHeight    =   7950
-   ClientLeft      =   0
-   ClientTop       =   0
+   ClientLeft      =   120
+   ClientTop       =   465
    ClientWidth     =   6915
    ClipControls    =   0   'False
    ControlBox      =   0   'False
@@ -17,6 +17,12 @@ Begin VB.Form frmBancoObj
    ScaleWidth      =   461
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
+   Begin VB.Timer tmInv 
+      Enabled         =   0   'False
+      Interval        =   12
+      Left            =   6420
+      Top             =   7440
+   End
    Begin VB.TextBox CantidadOro 
       Alignment       =   2  'Center
       BackColor       =   &H00000000&
@@ -68,10 +74,10 @@ Begin VB.Form frmBancoObj
       Height          =   3840
       Left            =   540
       ScaleHeight     =   3810
-      ScaleWidth      =   2400
+      ScaleWidth      =   2430
       TabIndex        =   4
       Top             =   2400
-      Width           =   2430
+      Width           =   2460
    End
    Begin VB.PictureBox PicInv 
       Appearance      =   0  'Flat
@@ -81,10 +87,10 @@ Begin VB.Form frmBancoObj
       Left            =   4020
       ScaleHeight     =   16.816
       ScaleMode       =   0  'User
-      ScaleWidth      =   825.806
+      ScaleWidth      =   836.129
       TabIndex        =   3
       Top             =   2400
-      Width           =   2430
+      Width           =   2460
    End
    Begin VB.Label lblUserGld 
       AutoSize        =   -1  'True
@@ -376,7 +382,7 @@ Private Sub Form_Load()
     Me.Picture = LoadPicture(App.path & "\Graficos\Boveda.jpg")
     
     Call LoadButtons
-    
+    tmInv.Enabled = True
 End Sub
 
 Private Sub LoadButtons()
@@ -532,4 +538,9 @@ Private Sub CerrarVentana()
     
     Call WriteBankEnd
     NoPuedeMover = False
+End Sub
+
+Private Sub tmInv_Timer()
+    InvBanco(0).DrawInventory
+    InvBanco(1).DrawInventory
 End Sub

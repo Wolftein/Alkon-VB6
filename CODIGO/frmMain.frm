@@ -5,8 +5,8 @@ Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
 Begin VB.Form frmMain 
    BorderStyle     =   0  'None
    ClientHeight    =   8700
-   ClientLeft      =   360
-   ClientTop       =   300
+   ClientLeft      =   7740
+   ClientTop       =   3465
    ClientWidth     =   12000
    ControlBox      =   0   'False
    BeginProperty Font 
@@ -25,8 +25,8 @@ Begin VB.Form frmMain
    MaxButton       =   0   'False
    MinButton       =   0   'False
    PaletteMode     =   1  'UseZOrder
-   ScaleHeight     =   580
-   ScaleMode       =   3  'Pixel
+   ScaleHeight     =   600
+   ScaleMode       =   0  'User
    ScaleWidth      =   800
    StartUpPosition =   2  'CenterScreen
    Visible         =   0   'False
@@ -62,23 +62,42 @@ Begin VB.Form frmMain
       Type            =   1
       Urgent          =   0   'False
    End
+   Begin VB.Timer tmInv 
+      Enabled         =   0   'False
+      Interval        =   12
+      Left            =   8580
+      Top             =   6240
+   End
+   Begin VB.PictureBox picMain 
+      Appearance      =   0  'Flat
+      BackColor       =   &H80000005&
+      ForeColor       =   &H80000008&
+      Height          =   6255
+      Left            =   180
+      ScaleHeight     =   415
+      ScaleMode       =   3  'Pixel
+      ScaleWidth      =   543
+      TabIndex        =   42
+      Top             =   2220
+      Width           =   8175
+      Begin VB.PictureBox picMenu 
+         BackColor       =   &H00000000&
+         BorderStyle     =   0  'None
+         Height          =   1500
+         Left            =   0
+         ScaleHeight     =   100
+         ScaleMode       =   3  'Pixel
+         ScaleWidth      =   100
+         TabIndex        =   43
+         Top             =   0
+         Width           =   1500
+      End
+   End
    Begin VB.Timer tmrBlink 
       Enabled         =   0   'False
       Interval        =   300
       Left            =   7560
       Top             =   2520
-   End
-   Begin VB.PictureBox picMenu 
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      Height          =   1500
-      Left            =   6240
-      ScaleHeight     =   100
-      ScaleMode       =   3  'Pixel
-      ScaleWidth      =   100
-      TabIndex        =   34
-      Top             =   6360
-      Width           =   1500
    End
    Begin VB.PictureBox picSM 
       Appearance      =   0  'Flat
@@ -163,13 +182,13 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H80000008&
       Height          =   1920
-      Left            =   9000
+      Left            =   8940
       ScaleHeight     =   128
       ScaleMode       =   3  'Pixel
-      ScaleWidth      =   160
+      ScaleWidth      =   162
       TabIndex        =   16
       Top             =   2400
-      Width           =   2400
+      Width           =   2430
    End
    Begin MSWinsockLib.Winsock Winsock2 
       Left            =   7080
@@ -390,7 +409,7 @@ Begin VB.Form frmMain
       Caption         =   "Minimap"
       Height          =   375
       Left            =   8400
-      TabIndex        =   42
+      TabIndex        =   34
       Top             =   1200
       Width           =   735
    End
@@ -1222,6 +1241,8 @@ Public Sub Inicializar()
         Set clsFormulario = New clsFormMovementManager
         clsFormulario.Initialize Me, 120
     End If
+    
+    
 
     Me.Picture = LoadPicture(DirGraficos & "VentanaPrincipal.JPG")
     
@@ -1229,7 +1250,7 @@ Public Sub Inicializar()
     
     Call LoadButtons
     Call LoadTabs
-    
+       
     Set dragInventory = Inventario
     
     Me.Left = 0
@@ -1239,7 +1260,7 @@ Public Sub Inicializar()
     Dim cs As Integer
     
     For cs = 0 To 3
-        EnableURLDetect RecTxt(cs).hWnd, Me.hWnd, cs
+        EnableURLDetect RecTxt(cs).hwnd, Me.hwnd, cs
     Next cs
     
     ' Sets music hook
@@ -1248,6 +1269,10 @@ Public Sub Inicializar()
 #End If
 
     CtrlMaskOn = False
+    DDEXLoad picMain.hwnd
+    tmInv.Enabled = True
+    
+    Dialogos.font = FuentesJuego.FuenteBase
     
 End Sub
 
@@ -1437,7 +1462,7 @@ With GrhData(GrhIndex)
     DR.Bottom = .pixelHeight
 End With
 
-Call DrawGrhtoHdc(picSM(Index).hdc, GrhIndex, SR, DR)
+Call DrawGrhtoHdc(picSM(Index).HDC, GrhIndex, SR, DR)
 picSM(Index).Refresh
 
 Select Case Index
@@ -1570,7 +1595,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
                 Case CustomKeys.BindedKey(eKeyType.mKeyTamAnimal)
                     If UserEstado = 1 Then
                         With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                            Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                            Call ShowConsoleMsg("¡¡Estás muerto!!", .Red, .Green, .Blue, .bold, .italic)
                         End With
                     Else
                         Call WriteWork(eSkill.Domar)
@@ -1579,7 +1604,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
                 Case CustomKeys.BindedKey(eKeyType.mKeySteal)
                     If UserEstado = 1 Then
                         With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                            Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                            Call ShowConsoleMsg("¡¡Estás muerto!!", .Red, .Green, .Blue, .bold, .italic)
                         End With
                     Else
                         Call WriteWork(eSkill.Robar)
@@ -1589,7 +1614,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
                 Case CustomKeys.BindedKey(eKeyType.mKeyHide)
                     If UserEstado = 1 Then
                         With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                            Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                            Call ShowConsoleMsg("¡¡Estás muerto!!", .Red, .Green, .Blue, .bold, .italic)
                         End With
                     Else
                         Call WriteWork(eSkill.Ocultarse)
@@ -1662,7 +1687,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
             
             If UserEstado = 1 Then
                 With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                    Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                    Call ShowConsoleMsg("¡¡Estás muerto!!", .Red, .Green, .Blue, .bold, .italic)
                 End With
                 Exit Sub
             End If
@@ -1677,7 +1702,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
         Case CustomKeys.BindedKey(eKeyType.mKeyCastSpellMacro)
             If UserEstado = 1 Then
                 With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                    Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                    Call ShowConsoleMsg("¡¡Estás muerto!!", .Red, .Green, .Blue, .bold, .italic)
                 End With
                 Exit Sub
             End If
@@ -1691,7 +1716,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
         Case CustomKeys.BindedKey(eKeyType.mKeyWorkMacro)
             If UserEstado = 1 Then
                 With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                    Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                    Call ShowConsoleMsg("¡¡Estás muerto!!", .Red, .Green, .Blue, .bold, .italic)
                 End With
                 Exit Sub
             End If
@@ -1738,12 +1763,12 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
     End Select
 End Sub
 
-Private Sub Form_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picMain_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
     MouseBoton = Button
     MouseShift = Shift
 End Sub
 
-Private Sub Form_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picMain_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
     clicX = X
     clicY = Y
 End Sub
@@ -1928,7 +1953,7 @@ Select Case Index
     Case eSMType.mSpells
         If UserEstado = 1 Then
             With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                Call ShowConsoleMsg("¡¡Estás muerto!!", .Red, .Green, .Blue, .bold, .italic)
             End With
             Exit Sub
         End If
@@ -1942,7 +1967,7 @@ Select Case Index
     Case eSMType.mWork
         If UserEstado = 1 Then
             With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                Call ShowConsoleMsg("¡¡Estás muerto!!", .Red, .Green, .Blue, .bold, .italic)
             End With
             Exit Sub
         End If
@@ -2017,7 +2042,7 @@ Private Sub SendTxt_KeyDown(KeyCode As Integer, Shift As Integer)
             CustomMessages.Message(NroMsg) = SendTxt.Text
             
             With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                Call ShowConsoleMsg("¡¡""" & SendTxt.Text & """ fue guardado como mensaje personalizado " & NroMsg + 1 & "!!", .red, .green, .blue, .bold, .italic)
+                Call ShowConsoleMsg("¡¡""" & SendTxt.Text & """ fue guardado como mensaje personalizado " & NroMsg + 1 & "!!", .Red, .Green, .Blue, .bold, .italic)
             End With
             
         End If
@@ -2028,9 +2053,9 @@ Private Sub SendTxt_KeyDown(KeyCode As Integer, Shift As Integer)
     
 ErrHandler:
     'Did detected an invalid message??
-    If Err.Number = CustomMessages.InvalidMessageErrCode Then
+    If err.Number = CustomMessages.InvalidMessageErrCode Then
         With FontTypes(FontTypeNames.FONTTYPE_INFO)
-            Call ShowConsoleMsg("El Mensaje es inválido. Modifiquelo por favor.", .red, .green, .blue, .bold, .italic)
+            Call ShowConsoleMsg("El Mensaje es inválido. Modifiquelo por favor.", .Red, .Green, .Blue, .bold, .italic)
         End With
     End If
     
@@ -2084,7 +2109,7 @@ End Sub
 Private Sub TirarItem()
     If UserEstado = 1 Then
         With FontTypes(FontTypeNames.FONTTYPE_INFO)
-            Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+            Call ShowConsoleMsg("¡¡Estás muerto!!", .Red, .Green, .Blue, .bold, .italic)
         End With
     Else
         If (Inventario.SelectedItem > 0 And Inventario.SelectedItem < MAX_INVENTORY_SLOTS + 1) Or (Inventario.SelectedItem = FLAGORO) Then
@@ -2102,7 +2127,7 @@ End Sub
 Private Sub AgarrarItem()
     If UserEstado = 1 Then
         With FontTypes(FontTypeNames.FONTTYPE_INFO)
-            Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+            Call ShowConsoleMsg("¡¡Estás muerto!!", .Red, .Green, .Blue, .bold, .italic)
         End With
     Else
         Call WritePickUp
@@ -2123,7 +2148,7 @@ End Sub
 Private Sub EquiparItem()
     If UserEstado = 1 Then
         With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                Call ShowConsoleMsg("¡¡Estás muerto!!", .Red, .Green, .Blue, .bold, .italic)
         End With
     Else
         If Comerciando Then Exit Sub
@@ -2131,6 +2156,10 @@ Private Sub EquiparItem()
         If (Inventario.SelectedItem > 0) And (Inventario.SelectedItem < MAX_INVENTORY_SLOTS + 1) Then _
         Call WriteEquipItem(Inventario.SelectedItem)
     End If
+End Sub
+
+Private Sub tmInv_Timer()
+    Inventario.DrawInventory
 End Sub
 
 Private Sub tmrBlink_Timer()
@@ -2182,7 +2211,7 @@ Private Sub cmdLanzar_Click()
     If hlst.List(hlst.ListIndex) <> "(None)" And MainTimer.Check(TimersIndex.Work, False) Then
         If UserEstado = 1 Then
             With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                Call ShowConsoleMsg("¡¡Estás muerto!!", .Red, .Green, .Blue, .bold, .italic)
             End With
         Else
             Call WriteCastSpell(hlst.ListIndex + 1)
@@ -2204,7 +2233,7 @@ Private Sub cmdINFO_Click()
     End If
 End Sub
 
-Private Sub Form_Click()
+Private Sub picMain_Click()
     If Cartel Then Cartel = False
 
 #If SeguridadAlkon Then
@@ -2245,7 +2274,7 @@ Private Sub Form_Click()
                         frmMain.MousePointer = vbDefault
                         UsingSkill = 0
                         With FontTypes(FontTypeNames.FONTTYPE_TALK)
-                            Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar proyectiles tan rápido.", .red, .green, .blue, .bold, .italic, , eMessageType.combate)
+                            Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar proyectiles tan rápido.", .Red, .Green, .Blue, .bold, .italic, , eMessageType.combate)
                         End With
                         Exit Sub
                     End If
@@ -2256,7 +2285,7 @@ Private Sub Form_Click()
                             frmMain.MousePointer = vbDefault
                             UsingSkill = 0
                             With FontTypes(FontTypeNames.FONTTYPE_TALK)
-                                Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar proyectiles tan rápido.", .red, .green, .blue, .bold, .italic, , eMessageType.combate)
+                                Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar proyectiles tan rápido.", .Red, .Green, .Blue, .bold, .italic, , eMessageType.combate)
                             End With
                             Exit Sub
                         End If
@@ -2269,7 +2298,7 @@ Private Sub Form_Click()
                                 frmMain.MousePointer = vbDefault
                                 UsingSkill = 0
                                 With FontTypes(FontTypeNames.FONTTYPE_TALK)
-                                    Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar hechizos tan rápido.", .red, .green, .blue, .bold, .italic, , eMessageType.combate)
+                                    Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar hechizos tan rápido.", .Red, .Green, .Blue, .bold, .italic, , eMessageType.combate)
                                 End With
                                 Exit Sub
                             End If
@@ -2278,7 +2307,7 @@ Private Sub Form_Click()
                                 frmMain.MousePointer = vbDefault
                                 UsingSkill = 0
                                 With FontTypes(FontTypeNames.FONTTYPE_TALK)
-                                    Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar hechizos tan rapido.", .red, .green, .blue, .bold, .italic, , eMessageType.combate)
+                                    Call AddtoRichTextBox(frmMain.RecTxt(0), "No puedes lanzar hechizos tan rapido.", .Red, .Green, .Blue, .bold, .italic, , eMessageType.combate)
                                 End With
                                 Exit Sub
                             End If
@@ -2326,12 +2355,13 @@ Private Sub Form_Click()
     End If
 End Sub
 
-Private Sub Form_DblClick()
+Private Sub picMain_DblClick()
 '**************************************************************
 'Author: Unknown
 'Last Modify Date: 12/27/2007
 '12/28/2007: ByVal - Chequea que la ventana de comercio y boveda no este abierta al hacer doble clic a un comerciante, sobrecarga la lista de items.
 '**************************************************************
+    Call ConvertCPtoTP(MouseX, MouseY, tx, tY)
     If Not MirandoForo And Not Comerciando Then 'frmComerciar.Visible And Not frmBancoObj.Visible Then
         If MapData(tx, tY).ObjGrh.GrhIndex = 600 Then
             Call WriteWorkLeftClick(tx, tY, eSkill.Herreria)
@@ -2341,22 +2371,22 @@ Private Sub Form_DblClick()
     End If
 End Sub
 
-Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    MouseX = X - MainViewShp.Left
-    MouseY = Y - MainViewShp.Top
+Private Sub picMain_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    MouseX = X
+    MouseY = Y
     
     'Trim to fit screen
     If MouseX < 0 Then
         MouseX = 0
-    ElseIf MouseX > MainViewShp.Width Then
-        MouseX = MainViewShp.Width
+    ElseIf MouseX > picMain.Width Then
+        MouseX = picMain.Width
     End If
     
     'Trim to fit screen
     If MouseY < 0 Then
         MouseY = 0
-    ElseIf MouseY > MainViewShp.Height Then
-        MouseY = MainViewShp.Height
+    ElseIf MouseY > picMain.Height Then
+        MouseY = picMain.Height
     End If
     
     LastButtonPressed.ToggleToNormal
@@ -2579,7 +2609,7 @@ Private Sub Socket1_Connect()
 
     Select Case EstadoLogin
 
-#If ACCOUNT = 1 Then
+#If Account = 1 Then
         Case E_MODO.AccountCreate
         
 #If SeguridadAlkon Then
@@ -2873,8 +2903,8 @@ Private Function InGameArea() As Boolean
 'Last Modification: 04/07/08
 'Checks if last click was performed within or outside the game area.
 '***************************************************
-    If clicX < MainViewShp.Left Or clicX > MainViewShp.Left + MainViewShp.Width Then Exit Function
-    If clicY < MainViewShp.Top Or clicY > MainViewShp.Top + MainViewShp.Height Then Exit Function
+   ' If clicX < picMain.Left Or clicX > picMain.Left + picMain.Width Then Exit Function
+'    If clicY < picMain.Top Or clicY > picMain.Top + picMain.Height Then Exit Function
     
     InGameArea = True
 End Function

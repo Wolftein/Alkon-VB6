@@ -218,8 +218,8 @@ On Error Resume Next
 End Sub
 
 Sub AddtoRichTextBox(ByRef RichTextBox As RichTextBox, ByVal Text As String, _
-    Optional ByVal red As Integer = -1, Optional ByVal green As Integer, _
-    Optional ByVal blue As Integer, Optional ByVal bold As Boolean = False, _
+    Optional ByVal Red As Integer = -1, Optional ByVal Green As Integer, _
+    Optional ByVal Blue As Integer, Optional ByVal bold As Boolean = False, _
     Optional ByVal italic As Boolean = False, Optional ByVal bCrLf As Boolean = True, _
     Optional ByVal eeMessageType As eMessageType = eMessageType.None)
 '******************************************
@@ -249,7 +249,7 @@ On Error Resume Next
             .SelBold = bold
             .SelItalic = italic
                     
-            If Not red = -1 Then .SelColor = RGB(red, green, blue)
+            If Not Red = -1 Then .SelColor = RGB(Red, Green, Blue)
                     
             If bCrLf And Len(.Text) > 0 Then Text = vbCrLf & Text
             .SelText = Text
@@ -257,7 +257,7 @@ On Error Resume Next
         Else
             
             ' Always to General
-            Call AddtoConsole(frmMain.RecTxt(eConsoleType.General), Text, red, green, blue, bold, italic, bCrLf)
+            Call AddtoConsole(frmMain.RecTxt(eConsoleType.General), Text, Red, Green, Blue, bold, italic, bCrLf)
             Call frmMain.NewMessageMainTab(eConsoleType.General)
             
             ' Determine which console to write in
@@ -277,7 +277,7 @@ On Error Resume Next
                     vbConsoles(eConsoleType.Agrupaciones) = True
                     vbConsoles(eConsoleType.Custom) = (PartyMsg = 1)
                 
-                Case eMessageType.guild
+                Case eMessageType.Guild
                     vbConsoles(eConsoleType.Agrupaciones) = True
                     vbConsoles(eConsoleType.Custom) = (GuildMsg = 1)
                     
@@ -293,7 +293,7 @@ On Error Resume Next
             Dim Index As Long
             For Index = 1 To eConsoleType.Last - 1 ' Ignore general
                 If vbConsoles(Index) Then
-                    Call AddtoConsole(frmMain.RecTxt(Index), Text, red, green, blue, bold, italic, bCrLf)
+                    Call AddtoConsole(frmMain.RecTxt(Index), Text, Red, Green, Blue, bold, italic, bCrLf)
                     Call frmMain.NewMessageMainTab(Index)
                     frmMain.RecTxt(Index).Refresh
                 End If
@@ -302,7 +302,7 @@ On Error Resume Next
     End With
 End Sub
 
-Sub AddtoConsole(ByRef RichTextBox As RichTextBox, ByVal Text As String, Optional ByVal red As Integer = -1, Optional ByVal green As Integer, Optional ByVal blue As Integer, Optional ByVal bold As Boolean = False, Optional ByVal italic As Boolean = False, Optional ByVal bCrLf As Boolean = True)
+Sub AddtoConsole(ByRef RichTextBox As RichTextBox, ByVal Text As String, Optional ByVal Red As Integer = -1, Optional ByVal Green As Integer, Optional ByVal Blue As Integer, Optional ByVal bold As Boolean = False, Optional ByVal italic As Boolean = False, Optional ByVal bCrLf As Boolean = True)
 '******************************************
 'Author: D'Artagnan
 'Auxiliar sub for adding console messages
@@ -320,7 +320,7 @@ Sub AddtoConsole(ByRef RichTextBox As RichTextBox, ByVal Text As String, Optiona
         .SelBold = bold
         .SelItalic = italic
         
-        If Not red = -1 Then .SelColor = RGB(red, green, blue)
+        If Not Red = -1 Then .SelColor = RGB(Red, Green, Blue)
         
         If bCrLf And Len(.Text) > 0 Then Text = vbCrLf & Text
         .SelText = Text
@@ -965,7 +965,7 @@ Sub Main()
 #Else
     MD5HushYo = "0123456789abcdef"  'We aren't using a real MD5
 #End If
-    
+    DDEXInit
     tipf = Config_Inicio.tip
     
     'Set resolution BEFORE the loading form is displayed, therefore it will be centered.
@@ -1000,8 +1000,8 @@ Sub Main()
     InicializarAutorun
         
     'Set the dialog's font
-    Dialogos.font = frmMain.font
-    DialogosClanes.font = frmMain.font
+    'Dialogos.font = frmMain.font
+    'DialogosClanes.font = frmMain.font
     
     lFrameTimer = GetTickCount
     
@@ -1131,15 +1131,15 @@ Private Sub LoadInitialConfig()
     ' DIRECT SOUND
     Call AddtoRichTextBox(frmCargando.status, "Iniciando DirectSound... ", 255, 255, 255, True, False, True)
     'Inicializamos el sonido
-    Call Audio.Initialize(DirectX, frmMain.hWnd, App.path & "\" & Config_Inicio.DirSonidos & "\", App.path & "\" & Config_Inicio.DirMusica & "\")
+    Call Audio.Initialize(DirectX, frmMain.hwnd, App.path & "\" & Config_Inicio.DirSonidos & "\", App.path & "\" & Config_Inicio.DirMusica & "\")
     'Enable / Disable audio
     Audio.MusicActivated = Not ClientSetup.bNoMusic
     Audio.SoundActivated = Not ClientSetup.bNoSound
     Audio.SoundEffectsActivated = Not ClientSetup.bNoSoundEffects
     'Inicializamos el inventario gráfico
-    Call Inventario.Initialize(DirectDraw, frmMain.PicInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
+    Call Inventario.Initialize(ddexConfig, frmMain.picInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
     Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3")
-    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain)
+    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.picInv)
     
     ' Inicializo aca para que se asigne bien el inventario
     Call frmMain.Inicializar
@@ -1287,15 +1287,15 @@ Public Sub LeerLineaComandos()
 'Last modified: 25/11/2008 (BrianPr)
 '
 '*************************************************
-    Dim T() As String
+    Dim t() As String
     Dim i As Long
     
     Dim UpToDate As Boolean
     
     'Parseo los comandos
-    T = Split(Command, " ")
-    For i = LBound(T) To UBound(T)
-        Select Case UCase$(T(i))
+    t = Split(Command, " ")
+    For i = LBound(t) To UBound(t)
+        Select Case UCase$(t(i))
             Case "/NORES" 'no cambiar la resolucion
                 NoRes = True
             Case "/UPTODATE"
@@ -1349,11 +1349,11 @@ On Error GoTo error
 Exit Sub
 
 error:
-    If Err.Number = 75 Then 'Si el archivo AoUpdateTMP.exe está en uso, entonces esperamos 5 ms y volvemos a intentarlo hasta que nos deje.
+    If err.Number = 75 Then 'Si el archivo AoUpdateTMP.exe está en uso, entonces esperamos 5 ms y volvemos a intentarlo hasta que nos deje.
         Sleep 5
         Resume
     Else
-        MsgBox Err.Description & vbCrLf, vbInformation, "[ " & Err.Number & " ]" & " Error "
+        MsgBox err.Description & vbCrLf, vbInformation, "[ " & err.Number & " ]" & " Error "
         End
     End If
 End Sub
@@ -1615,30 +1615,30 @@ End Sub
 Public Function getStrenghtColor(ByVal iFuerza As Integer) As Long
 
     Dim M As Long
-    Dim green As Byte
-    Dim red As Byte
+    Dim Green As Byte
+    Dim Red As Byte
     
     M = 255 / MAXATRIBUTOS
     If M * iFuerza > 255 Then
-        green = 255
-        red = 255
+        Green = 255
+        Red = 255
     Else
-        green = CByte(M * iFuerza)
+        Green = CByte(M * iFuerza)
     End If
     
-    getStrenghtColor = RGB(red, green, 0)
+    getStrenghtColor = RGB(Red, Green, 0)
 
 End Function
 
 Public Function getDexterityColor(ByVal iAgilidad As Integer) As Long
     
     Dim M As Long
-    Dim green As Byte
+    Dim Green As Byte
     M = 255 / MAXATRIBUTOS
     
-    If M * iAgilidad > 255 Then green = 255 Else green = CByte(M * iAgilidad)
+    If M * iAgilidad > 255 Then Green = 255 Else Green = CByte(M * iAgilidad)
     
-    getDexterityColor = RGB(255, green, 0)
+    getDexterityColor = RGB(255, Green, 0)
     
 End Function
 
@@ -1995,4 +1995,22 @@ Public Function ValidInput(ParamArray args() As Variant) As Boolean
     Next i
     
     ValidInput = True
+End Function
+
+
+Function Color_to_RGBA(color As Long) As tDDEXRGBA
+'***************************************************
+'Author: Nightw
+'Last Modification: 25/01/2015
+'Get a RGBA representation of a long Color
+'***************************************************
+  Dim rgbaColor As tDDEXRGBA
+  With rgbaColor
+    .r = color Mod 256
+    .g = (color \ 256) Mod 256
+    .b = (color \ 256 \ 256) Mod 256
+    .a = 255
+  End With
+  
+  Color_to_RGBA = rgbaColor
 End Function
