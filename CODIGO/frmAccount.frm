@@ -8,7 +8,6 @@ Begin VB.Form frmAccount
    ClientWidth     =   12000
    ClipControls    =   0   'False
    ControlBox      =   0   'False
-   Icon            =   "frmAccount.frx":0000
    KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
@@ -308,12 +307,6 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
         frmConnect.Visible = True
         Call frmConnect.txtNombre.SetFocus
     End If
-End Sub
-
-Private Sub Form_Load()
-    'If Not Acc_Data.Acc_Char_Selected Then
-    '    cmdLog.Enabled = False
-    'End If
 End Sub
 
 Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
