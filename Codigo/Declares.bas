@@ -1679,6 +1679,7 @@ End Type
 Public Type NPCFlags
     AfectaParalisis As Byte
     Domable As Integer
+    ItemToTame As Integer
     Respawn As Byte
     NPCActive As Boolean '¿Esta vivo?
     Follow As Boolean
@@ -1975,6 +1976,7 @@ Public Parties(1 To MAX_PARTIES) As clsParty
 Public ModClase(1 To NUMCLASES) As ModClase
 Public ModRaza(1 To NUMRAZAS) As ModRaza
 Public ModVida(1 To NUMCLASES) As Double
+Public ModDoma(1 To NUMCLASES) As Double
 Public TablaExperiencia(1 To 50) As Long
 Public DistribucionEnteraVida(1 To 5) As Integer
 Public DistribucionSemienteraVida(1 To 4) As Integer

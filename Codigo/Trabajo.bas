@@ -1237,10 +1237,11 @@ End Function
 Sub DoDomar(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '***************************************************
 'Author: Nacho (Integer)
-'Last Modification: 01/05/2010
+'Last Modification: 25/05/2015
 '12/15/2008: ZaMa - Limits the number of the same type of pet to 2.
 '02/03/2009: ZaMa - Las criaturas domadas en zona segura, esperan afuera (desaparecen).
 '01/05/2010: ZaMa - Agrego bonificacion 11% para domar con flauta magica.
+'25/05/2015: Nightw - Added a new formula that uses the balance modificators
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -1259,7 +1260,12 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         If .NroMascotas < MAXMASCOTAS Then
-            
+                
+            If Npclist(NpcIndex).flags.ItemToTame <> 0 And Npclist(NpcIndex).flags.ItemToTame <> .Invent.AnilloEqpObjIndex Then
+                Call WriteConsoleMsg(UserIndex, "No posees el objeto necesario para domar esta criatura.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
+        
             If Npclist(NpcIndex).MaestroNpc > 0 Or Npclist(NpcIndex).MaestroUser > 0 Then
                 Call WriteConsoleMsg(UserIndex, "La criatura ya tiene amo.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
@@ -1269,20 +1275,21 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "No puedes domar más de dos criaturas del mismo tipo.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
-            
-            puntosDomar = CInt(.Stats.UserAtributos(eAtributos.Carisma)) * CInt(.Stats.UserSkills(eSkill.Domar))
-            
-            ' 20% de bonificacion
-            If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
-                puntosRequeridos = Npclist(NpcIndex).flags.Domable * 0.8
+                        
+            'Nueva fórmula para doma que usa un modificador de clase: [Skills en doma*Carisma*Modificador]: Puntos de doma
+            puntosDomar = CInt(.Stats.UserSkills(eSkill.Domar)) * CInt(.Stats.UserAtributos(eAtributos.Carisma)) * ModDoma(.clase)
+
+            '' 20% de bonificacion
+            'If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
+            '    puntosRequeridos = Npclist(NpcIndex).flags.Domable * 0.8
             
             ' 11% de bonificacion
-            ElseIf .Invent.AnilloEqpObjIndex = FLAUTAMAGICA Then
-                puntosRequeridos = Npclist(NpcIndex).flags.Domable * 0.89
-                
-            Else
-                puntosRequeridos = Npclist(NpcIndex).flags.Domable
-            End If
+            'ElseIf .Invent.AnilloEqpObjIndex = FLAUTAMAGICA Then
+            '    puntosRequeridos = Npclist(NpcIndex).flags.Domable * 0.89
+            'Else
+            '    puntosRequeridos = Npclist(NpcIndex).flags.Domable
+            'End If
+            puntosRequeridos = Npclist(NpcIndex).flags.Domable
             
             If puntosRequeridos <= puntosDomar And RandomNumber(1, 5) = 1 Then
                 

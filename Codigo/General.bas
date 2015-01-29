@@ -1710,7 +1710,8 @@ Public Sub CargaNpcsDat()
                 .Veneno = Val(Leer.GetValue("NPC" & NpcNumber, "Veneno"))
                 
                 .flags.Domable = Val(Leer.GetValue("NPC" & NpcNumber, "Domable"))
-                
+                .flags.ItemToTame = Val(Leer.GetValue("NPC" & NpcNumber, "ItemToTame"))
+
                 .GiveGLD = Val(Leer.GetValue("NPC" & NpcNumber, "GiveGLD"))
                 
                 ' Load quests

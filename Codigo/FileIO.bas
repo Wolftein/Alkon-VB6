@@ -760,6 +760,11 @@ Sub LoadBalance()
         DistribucionSemienteraVida(i) = Val(GetVar(DatPath & "Balance.dat", "DISTRIBUCION", "S" + CStr(i)))
     Next i
     
+     'Modificadores de Doma
+    For i = 1 To NUMCLASES
+        ModDoma(i) = Val(GetVar(DatPath & "Balance.dat", "MODDOMA", ListaClases(i)))
+    Next i
+    
     'Extra
     PorcentajeRecuperoMana = Val(GetVar(DatPath & "Balance.dat", "EXTRA", "PorcentajeRecuperoMana"))
 
@@ -1318,7 +1323,7 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
 
         
         With .OrigChar
-            .Head = CInt(UserFile.GetValue("INIT", "Head"))
+            .head = CInt(UserFile.GetValue("INIT", "Head"))
             .body = CInt(UserFile.GetValue("INIT", "Body"))
             .WeaponAnim = CInt(UserFile.GetValue("INIT", "Arma"))
             .ShieldAnim = CInt(UserFile.GetValue("INIT", "Escudo"))
@@ -1335,7 +1340,7 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
             .Char = .OrigChar
         Else
             .Char.body = iCuerpoMuerto
-            .Char.Head = iCabezaMuerto
+            .Char.head = iCabezaMuerto
             .Char.WeaponAnim = NingunArma
             .Char.ShieldAnim = NingunEscudo
             .Char.CascoAnim = NingunCasco
@@ -2091,7 +2096,7 @@ With UserList(UserIndex)
     Call Manager.ChangeValue("INIT", "Desc", .desc)
     
     Call Manager.ChangeValue("INIT", "Heading", CStr(.Char.heading))
-    Call Manager.ChangeValue("INIT", "Head", CStr(.OrigChar.Head))
+    Call Manager.ChangeValue("INIT", "Head", CStr(.OrigChar.head))
     
     If .flags.Muerto = 0 Then
         If .Char.body <> 0 Then
@@ -2252,7 +2257,7 @@ With UserList(UserIndex)
     
     'Devuelve el head de muerto
     If .flags.Muerto = 1 Then
-        .Char.Head = iCabezaMuerto
+        .Char.head = iCabezaMuerto
     End If
 End With
 
@@ -2307,7 +2312,7 @@ Sub BackUPnPc(ByVal NpcIndex As Integer, ByVal hFile As Integer)
         'General
         Print #hFile, "Name=" & .Name
         Print #hFile, "Desc=" & .desc
-        Print #hFile, "Head=" & Val(.Char.Head)
+        Print #hFile, "Head=" & Val(.Char.head)
         Print #hFile, "Body=" & Val(.Char.body)
         Print #hFile, "Heading=" & Val(.Char.heading)
         Print #hFile, "Movement=" & Val(.Movement)
@@ -2373,7 +2378,7 @@ Sub CargarNpcBackUp(ByVal NpcIndex As Integer, ByVal NpcNumber As Integer)
         .NPCtype = Val(GetVar(npcfile, "NPC" & NpcNumber, "NpcType"))
         
         .Char.body = Val(GetVar(npcfile, "NPC" & NpcNumber, "Body"))
-        .Char.Head = Val(GetVar(npcfile, "NPC" & NpcNumber, "Head"))
+        .Char.head = Val(GetVar(npcfile, "NPC" & NpcNumber, "Head"))
         .Char.heading = Val(GetVar(npcfile, "NPC" & NpcNumber, "Heading"))
         
         .Attackable = Val(GetVar(npcfile, "NPC" & NpcNumber, "Attackable"))
