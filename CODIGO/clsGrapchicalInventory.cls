@@ -35,6 +35,8 @@ Attribute VB_Exposed = False
 
 Option Explicit
 
+Private Declare Function GetDC Lib "User32" (ByVal hwnd As Long) As Long
+
 Private DDex As Cls_DDEx
 Private invFont As tFuente
 
@@ -638,7 +640,7 @@ Private Sub DrawFloatingItem(ByVal Slot As Integer, ByVal X As Integer, ByVal Y 
     Static acrPreviousColor(0 To 32, 0 To 32) As Long
     
     If hdcScreen = 0 Then
-        'hdcScreen = GetDC(0)
+        hdcScreen = GetDC(0)
         
         ' Delete data from previous dragged item.
         Erase aptPreviousPos

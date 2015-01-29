@@ -369,8 +369,8 @@ Private Declare Function QueryPerformanceCounter Lib "kernel32" (lpPerformanceCo
 'Text width computation. Needed to center text.
 Private Declare Function GetTextExtentPoint32 Lib "gdi32" Alias "GetTextExtentPoint32A" (ByVal hdc As Long, ByVal lpsz As String, ByVal cbString As Long, lpSize As size) As Long
 
-Private Declare Function SetPixel Lib "gdi32" (ByVal HDC As Long, ByVal X As Long, ByVal Y As Long, ByVal crColor As Long) As Long
-Public Declare Function GetPixel Lib "gdi32" (ByVal HDC As Long, ByVal X As Long, ByVal Y As Long) As Long
+Private Declare Function SetPixel Lib "gdi32" (ByVal hdc As Long, ByVal X As Long, ByVal Y As Long, ByVal crColor As Long) As Long
+Public Declare Function GetPixel Lib "gdi32" (ByVal hdc As Long, ByVal X As Long, ByVal Y As Long) As Long
 Private midX As Integer
 Private midY As Integer
 
@@ -993,8 +993,8 @@ On Error GoTo ErrorHandler
                     If .TileHeight <= 0 Then GoTo ErrorHandler
                 Else
                     'Read in normal GRH data
-                    Get handle, , .FileNum
-                    If .FileNum <= 0 Then GoTo ErrorHandler
+                    Get handle, , .fileNum
+                    If .fileNum <= 0 Then GoTo ErrorHandler
                     
                     Get handle, , GrhData(Grh).sX
                     If .sX < 0 Then GoTo ErrorHandler
@@ -1345,12 +1345,12 @@ On Error GoTo error
 Exit Sub
 
 error:
-    If err.Number = 9 And Grh.FrameCounter < 1 Then
+    If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
     Else
         MsgBox "Ocurrió un error inesperado, por favor comuniquelo a los administradores del juego." & vbCrLf & "Descripción del error: " & _
-        vbCrLf & err.Description, vbExclamation, "[ " & err.Number & " ] Error"
+        vbCrLf & Err.Description, vbExclamation, "[ " & Err.Number & " ] Error"
         End
     End If
 
@@ -1780,7 +1780,7 @@ On Error GoTo 0
     
     'Create Primary Clipper
     Set PrimaryClipper = DirectDraw.CreateClipper(0)
-    Call PrimaryClipper.SetHWnd(frmMain.hWnd)
+    Call PrimaryClipper.SetHWnd(frmMain.hwnd)
     Call PrimarySurface.SetClipper(PrimaryClipper)
     
     With BackBufferRect
@@ -1964,11 +1964,11 @@ Public Sub EfectoNoche(ByRef Surface As DirectDrawSurface7)
     Dim dArray() As Byte
     Dim ddsdDest As DDSURFACEDESC2
     Dim Modo As Long
-    Dim rRect As RECT
+    Dim RRect As RECT
     
     Surface.GetSurfaceDesc ddsdDest
     
-    With rRect
+    With RRect
         .Left = 0
         .Top = 0
         .Right = ddsdDest.lWidth
@@ -1988,7 +1988,7 @@ Public Sub EfectoNoche(ByRef Surface As DirectDrawSurface7)
     
     On Local Error GoTo HayErrorAlpha
     
-    Surface.Lock rRect, ddsdDest, DDLOCK_WAIT, 0
+    Surface.Lock RRect, ddsdDest, DDLOCK_WAIT, 0
     DstLock = True
     
     Surface.GetLockedArray dArray()
@@ -1998,7 +1998,7 @@ Public Sub EfectoNoche(ByRef Surface As DirectDrawSurface7)
     
 HayErrorAlpha:
     If DstLock = True Then
-        Surface.Unlock rRect
+        Surface.Unlock RRect
         DstLock = False
     End If
 End Sub
@@ -2013,7 +2013,7 @@ Public Sub RenderText(ByVal lngXPos As Integer, ByVal lngYPos As Integer, ByRef 
 End Sub
 
 Public Sub RenderTextCenteredDDex(ByVal lngXPos As Integer, ByVal lngYPos As Integer, ByRef strText As String, ByRef Color As tDDEXRGBA, ByRef ddexfont As tFuente)
-    Dim HDC As Long
+    Dim hdc As Long
     Dim ret As size
     
     If strText <> "" Then
@@ -2022,7 +2022,7 @@ Public Sub RenderTextCenteredDDex(ByVal lngXPos As Integer, ByVal lngYPos As Int
         'Get width of text once rendered
         'frmMain.PicInv.font = font
         
-        Call GetTextExtentPoint32(ddexfont.HDC, strText, Len(strText), ret)
+        Call GetTextExtentPoint32(ddexfont.hdc, strText, Len(strText), ret)
         'Call BackBufferSurface.ReleaseDC(hdc)
                 
         lngXPos = lngXPos - ret.cx \ 2
@@ -2279,9 +2279,9 @@ With BackBufferSurface
  
      Call .BltFast(X, Y, SurfaceDB.Surface(file_Index), N_Rect, DDBLTFAST_SRCCOLORKEY Or DDBLTFAST_WAIT)
      
-     Call .BltToDC(frmAccount.picPJ(c_Slot - 1).HDC, AUX_Rect, AUX_Rect)
+     Call .BltToDC(frmAccount.picPj(c_Slot - 1).hdc, AUX_Rect, AUX_Rect)
      
-     Call frmAccount.picPJ(c_Slot - 1).Refresh
+     Call frmAccount.picPj(c_Slot - 1).Refresh
  
 End With
  

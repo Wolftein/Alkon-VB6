@@ -31,7 +31,7 @@ End Type
 Public Type tFuente
     Nombre As String
     Tamanio As Long
-    HDC As Long
+    hdc As Long
     Negrita As Boolean
     Cursiva As Boolean
     Color As tDDEXRGBA
@@ -107,7 +107,7 @@ Public DDEXColors As tDDEXCONSTCOLORS
 Public Type DDEXCFG
     vsync As Byte
     api As Byte
-    MODO As Byte
+    Modo As Byte
     MODO2 As Byte
     memoria As Byte
 End Type
@@ -220,7 +220,7 @@ Public Sub DDEXInit()
     
     ddexConfig.api = API_grafica.DX9
     ddexConfig.api = MODO_MEMORIA.DX9_MEM_D
-    ddexConfig.MODO = MODO.DX9_HARD
+    ddexConfig.Modo = Modo.DX9_HARD
     ddexConfig.MODO2 = MODO2.DX9_VH
     ddexConfig.vsync = True
     Set MainDDEX = New Cls_DDEx
@@ -292,7 +292,7 @@ Public Function GetFontDescription(ByRef Nombre As String, ByVal Tamanio As Long
                                     ByVal Cursiva As Boolean, ByVal r As Byte, ByVal g As Byte, ByVal b As Byte, ByVal a As Byte) As tFuente
     Dim fnt As tFuente
 
-On Error GoTo err:
+On Error GoTo Err:
 
     With fnt
         .Nombre = Nombre
@@ -307,12 +307,12 @@ On Error GoTo err:
         .IDFuente = MainDDEX.CrearFuente(.Nombre, .Tamanio, .Negrita, .Cursiva)
         
     End With
-    fnt.HDC = MainDDEX.GetFontHDC(fnt.IDFuente)
+    fnt.hdc = MainDDEX.GetFontHDC(fnt.IDFuente)
     GetFontDescription = fnt
     
     Exit Function
-err:
-    Debug.Print err.Description
+Err:
+    Debug.Print Err.Description
     
 End Function
 
@@ -321,7 +321,7 @@ Public Function CreateFontInDDEX(ByRef ddexInstance As Cls_DDEx, ByRef Nombre As
                                     ByVal Cursiva As Boolean, ByVal r As Byte, ByVal g As Byte, ByVal b As Byte, ByVal a As Byte) As tFuente
     Dim fnt As tFuente
 
-On Error GoTo err:
+On Error GoTo Err:
 
     With fnt
         .Nombre = Nombre
@@ -336,12 +336,12 @@ On Error GoTo err:
         .IDFuente = ddexInstance.CrearFuente(.Nombre, .Tamanio, .Negrita, .Cursiva)
         
     End With
-    fnt.HDC = ddexInstance.GetFontHDC(fnt.IDFuente)
+    fnt.hdc = ddexInstance.GetFontHDC(fnt.IDFuente)
     CreateFontInDDEX = fnt
     
     Exit Function
-err:
-    Debug.Print err.Description
+Err:
+    Debug.Print Err.Description
     
 End Function
 

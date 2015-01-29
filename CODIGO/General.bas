@@ -1110,7 +1110,7 @@ Private Sub LoadInitialConfig()
     ' MOTOR GRÁFICO
     Call AddtoRichTextBox(frmCargando.status, "Iniciando motor gráfico... ", 255, 255, 255, True, False, True)
     
-    If Not InitTileEngine(frmMain.hWnd, 149, 13, 32, 32, 13, 17, 9, 8, 8, 0.018) Then
+    If Not InitTileEngine(frmMain.hwnd, 149, 13, 32, 32, 13, 17, 9, 8, 8, 0.018) Then
         Call CloseClient
     End If
     Call AddtoRichTextBox(frmCargando.status, "Hecho", 255, 0, 0, True, False, False)
@@ -1137,9 +1137,9 @@ Private Sub LoadInitialConfig()
     Audio.SoundActivated = Not ClientSetup.bNoSound
     Audio.SoundEffectsActivated = Not ClientSetup.bNoSoundEffects
     'Inicializamos el inventario gráfico
-    Call Inventario.Initialize(ddexConfig, frmMain.picInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
+    Call Inventario.Initialize(ddexConfig, frmMain.PicInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
     Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3")
-    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.picInv)
+    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.PicInv)
     
     ' Inicializo aca para que se asigne bien el inventario
     Call frmMain.Inicializar
@@ -1287,15 +1287,15 @@ Public Sub LeerLineaComandos()
 'Last modified: 25/11/2008 (BrianPr)
 '
 '*************************************************
-    Dim t() As String
+    Dim T() As String
     Dim i As Long
     
     Dim UpToDate As Boolean
     
     'Parseo los comandos
-    t = Split(Command, " ")
-    For i = LBound(t) To UBound(t)
-        Select Case UCase$(t(i))
+    T = Split(Command, " ")
+    For i = LBound(T) To UBound(T)
+        Select Case UCase$(T(i))
             Case "/NORES" 'no cambiar la resolucion
                 NoRes = True
             Case "/UPTODATE"
@@ -1349,11 +1349,11 @@ On Error GoTo error
 Exit Sub
 
 error:
-    If err.Number = 75 Then 'Si el archivo AoUpdateTMP.exe está en uso, entonces esperamos 5 ms y volvemos a intentarlo hasta que nos deje.
+    If Err.Number = 75 Then 'Si el archivo AoUpdateTMP.exe está en uso, entonces esperamos 5 ms y volvemos a intentarlo hasta que nos deje.
         Sleep 5
         Resume
     Else
-        MsgBox err.Description & vbCrLf, vbInformation, "[ " & err.Number & " ]" & " Error "
+        MsgBox Err.Description & vbCrLf, vbInformation, "[ " & Err.Number & " ]" & " Error "
         End
     End If
 End Sub
@@ -1998,7 +1998,7 @@ Public Function ValidInput(ParamArray args() As Variant) As Boolean
 End Function
 
 
-Function Color_to_RGBA(color As Long) As tDDEXRGBA
+Function Color_to_RGBA(Color As Long) As tDDEXRGBA
 '***************************************************
 'Author: Nightw
 'Last Modification: 25/01/2015
@@ -2006,9 +2006,9 @@ Function Color_to_RGBA(color As Long) As tDDEXRGBA
 '***************************************************
   Dim rgbaColor As tDDEXRGBA
   With rgbaColor
-    .r = color Mod 256
-    .g = (color \ 256) Mod 256
-    .b = (color \ 256 \ 256) Mod 256
+    .r = Color Mod 256
+    .g = (Color \ 256) Mod 256
+    .b = (Color \ 256 \ 256) Mod 256
     .a = 255
   End With
   

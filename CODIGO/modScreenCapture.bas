@@ -158,9 +158,9 @@ Private Type JPEG_CORE_PROPERTIES_VB ' Sadly, due to a limitation in VB (UDT var
 End Type
 
 '
-Private Declare Function GetDC Lib "User32" (ByVal hWnd As Long) As Long
-Private Declare Function ReleaseDC Lib "User32" (ByVal hWnd As Long, ByVal hdc As Long) As Long
-Private Declare Sub CopyMemory Lib "kernel32" Alias "RtlMoveMemory" (ByRef dest As Any, ByRef source As Any, ByVal byteCount As Long)
+Private Declare Function GetDC Lib "User32" (ByVal hwnd As Long) As Long
+Private Declare Function ReleaseDC Lib "User32" (ByVal hwnd As Long, ByVal hdc As Long) As Long
+Private Declare Sub CopyMemory Lib "kernel32" Alias "RtlMoveMemory" (ByRef dest As Any, ByRef Source As Any, ByVal byteCount As Long)
 
 '
 
@@ -519,14 +519,14 @@ On Error GoTo Err:
     
     Dim dirFile As String
     
-    hdcc = GetDC(frmMain.hWnd)
+    hdcc = GetDC(frmMain.hwnd)
     
     frmScreenshots.Picture1.AutoRedraw = True
     frmScreenshots.Picture1.Width = 12090
     frmScreenshots.Picture1.Height = 9075
 
     Call BitBlt(frmScreenshots.Picture1.hdc, 0, 0, 800, 600, hdcc, 0, 0, SRCCOPY)
-    Call ReleaseDC(frmMain.hWnd, hdcc)
+    Call ReleaseDC(frmMain.hwnd, hdcc)
     
     hdcc = INVALID_HANDLE
     
@@ -561,14 +561,14 @@ On Error GoTo Err:
     
     SaveJPG c, File
     
-    AddtoRichTextBox frmMain.RecTxt(0), "Screen Capturada!", 200, 200, 200, False, False, True, eMessageType.info
+    AddtoRichTextBox frmMain.RecTxt(0), "Screen Capturada!", 200, 200, 200, False, False, True, eMessageType.Info
 Exit Sub
 
 Err:
-    Call AddtoRichTextBox(frmMain.RecTxt(0), Err.Number & "-" & Err.Description, 200, 200, 200, False, False, True, eMessageType.info)
+    Call AddtoRichTextBox(frmMain.RecTxt(0), Err.Number & "-" & Err.Description, 200, 200, 200, False, False, True, eMessageType.Info)
     
     If hdcc <> INVALID_HANDLE Then _
-        Call ReleaseDC(frmMain.hWnd, hdcc)
+        Call ReleaseDC(frmMain.hwnd, hdcc)
 End Sub
 
 Public Function FullScreenCapture(ByVal File As String) As Boolean

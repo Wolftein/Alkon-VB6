@@ -59,7 +59,7 @@ Private Declare Function DibujarTextoSombreado Lib "DDEX.dll" (ByRef puntero As 
  ByVal Xs As Long, ByVal Ys As Long, ByRef cs As Any) As Long
 
 'Private Declare Function CargarFuenteX Lib "DDEX.dll" (ByRef puntero As Any, ByRef fuente As Any, ByVal tam As Long, ByVal Negrita As Byte, ByVal Cursiva As Byte) As Long
-Private Declare Function CargarFuenteX Lib "DDEX.dll" (ByRef puntero As Any, ByRef fuente As Any, ByVal tam As Long, ByVal Negrita As Byte, ByVal Cursiva As Byte, ByVal id As Long) As Long
+Private Declare Function CargarFuenteX Lib "DDEX.dll" (ByRef puntero As Any, ByRef fuente As Any, ByVal tam As Long, ByVal Negrita As Byte, ByVal Cursiva As Byte, ByVal ID As Long) As Long
 
 Private Declare Function LimpiarMotor Lib "DDEX.dll" (ByRef puntero As Any) As Long
 
@@ -86,7 +86,7 @@ Public Enum MODO2
     OGL_V = 2 'solo es una guia
 End Enum
 
-Public Enum MODO
+Public Enum Modo
     DX9_HARD = 0
     DX9_REF = 1
     DX9_SOF = 2
@@ -140,12 +140,12 @@ Public Sub Termina()
     TerminarMotor ByVal VB6_ArrayPointer(puntero)
 End Sub
 
-Public Function CrearFuente(Nombre As String, tam As Long, Optional Negrita As Boolean = False, Optional Cursiva As Boolean = False, Optional id As Integer = -1)
+Public Function CrearFuente(Nombre As String, tam As Long, Optional Negrita As Boolean = False, Optional Cursiva As Boolean = False, Optional ID As Integer = -1)
     Dim T As Integer
     T = 0
     If Negrita Then T = 255
     
-    CrearFuente = CargarFuenteX(ByVal VB6_ArrayPointer(puntero), ByVal StrPtr(StrConv(Nombre, vbFromUnicode)), tam, T, Cursiva, id)
+    CrearFuente = CargarFuenteX(ByVal VB6_ArrayPointer(puntero), ByVal StrPtr(StrConv(Nombre, vbFromUnicode)), tam, T, Cursiva, ID)
 End Function
 Friend Sub DBTextoSombreado(ByVal str As String, ByVal X As Integer, ByVal Y As Integer, lColor As tDDEXRGBA, fuente As Long, ByVal Xs As Integer, ByVal Ys As Integer, cs As tDDEXRGBA)
     If LenB(str) = 0 Then Exit Sub
