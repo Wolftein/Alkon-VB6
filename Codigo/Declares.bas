@@ -257,6 +257,10 @@ Public Const NingunArma As Integer = 2
 Public Const EspadaMataDragonesIndex As Integer = 402
 Public Const LAUDMAGICO As Integer = 696
 Public Const FLAUTAMAGICA As Integer = 208
+Public Const ANILLORESMAGICA As Integer = 697
+Public Const ANILLODEFMAGICA As Integer = 698
+Public Const ANILLODISMAGICA As Integer = 699
+Public Const AMULETOLIGERO As Integer = 1128
 
 Public Const LAUDELFICO As Integer = 1049
 Public Const FLAUTAELFICA As Integer = 1050

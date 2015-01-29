@@ -473,7 +473,7 @@ Dim DruidManaBonus As Single
             Exit Function
         End If
             
-        If Hechizos(HechizoIndex).NeedStaff > 0 Then
+        If Hechizos(HechizoIndex).NeedStaff > 0 And HechizoIndex <> 11 Then
             If .clase = eClass.Mage Then
                 If .Invent.WeaponEqpObjIndex > 0 Then
                     If ObjData(.Invent.WeaponEqpObjIndex).StaffPower < Hechizos(HechizoIndex).NeedStaff Then
@@ -1010,7 +1010,7 @@ End Sub
 Sub HechizoEstadoUsuario(ByVal UserIndex As Integer, ByRef HechizoCasteado As Boolean)
 '***************************************************
 'Autor: Unknown (orginal version)
-'Last Modification: 28/04/2010
+'Last Modification: 26/01/2014
 'Handles the Spells that afect the Stats of an User
 '24/01/2007 Pablo (ToxicWaste) - Invisibilidad no permitida en Mapas con InviSinEfecto
 '26/01/2007 Pablo (ToxicWaste) - Cambios que permiten mejor manejo de ataques en los rings.
@@ -1022,6 +1022,7 @@ Sub HechizoEstadoUsuario(ByVal UserIndex As Integer, ByRef HechizoCasteado As Bo
 '23/11/2009: ZaMa - Optimizacion de codigo.
 '28/04/2010: ZaMa - Agrego Restricciones para ciudas respecto al estado atacable.
 '16/09/2010: ZaMa - Solo se hace invi para los clientes si no esta navegando.
+'26/01/2014: D'Artagnan - New requirements to revive.
 '***************************************************
 
 
@@ -1308,22 +1309,42 @@ With UserList(UserIndex)
             
             'revisamos si necesita vara
             If .clase = eClass.Mage Then
-                If .Invent.WeaponEqpObjIndex > 0 Then
-                    If ObjData(.Invent.WeaponEqpObjIndex).StaffPower < Hechizos(HechizoIndex).NeedStaff Then
-                        Call WriteConsoleMsg(UserIndex, "Necesitas un báculo mejor para lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-                        HechizoCasteado = False
-                        Exit Sub
-                    End If
+                Dim bWeaponEquipped As Boolean
+                
+                bWeaponEquipped = .Invent.WeaponEqpObjIndex > 0
+                If (IIf(bWeaponEquipped, _
+                        ObjData(IIf(bWeaponEquipped, .Invent.WeaponEqpObjIndex, 1)).StaffPower < _
+                            Hechizos(HechizoIndex).NeedStaff, _
+                        True)) And _
+                   (.Invent.AnilloEqpObjIndex <> AMULETOLIGERO) Then
+                    Call WriteConsoleMsg(UserIndex, "Necesitas un báculo mejor o bien un amuleto para lanzar este hechizo.", _
+                                         FontTypeNames.FONTTYPE_INFO)
+                    HechizoCasteado = False
+                    Exit Sub
                 End If
             ElseIf .clase = eClass.Bard Then
-                If .Invent.AnilloEqpObjIndex <> LAUDELFICO And .Invent.AnilloEqpObjIndex <> LAUDMAGICO Then
-                    Call WriteConsoleMsg(UserIndex, "Necesitas un instrumento mágico para devolver la vida.", FontTypeNames.FONTTYPE_INFO)
+                If .Invent.AnilloEqpObjIndex <> LAUDELFICO And .Invent.AnilloEqpObjIndex <> LAUDMAGICO And _
+                   .Invent.AnilloEqpObjIndex <> ANILLORESMAGICA And .Invent.AnilloEqpObjIndex <> ANILLODEFMAGICA And _
+                   .Invent.AnilloEqpObjIndex <> ANILLODISMAGICA And .Invent.AnilloEqpObjIndex <> AMULETOLIGERO Then
+                    Call WriteConsoleMsg(UserIndex, "Necesitas un amuleto, anillo o instrumento mágico para devolver la vida.", _
+                                         FontTypeNames.FONTTYPE_INFO)
                     HechizoCasteado = False
                     Exit Sub
                 End If
             ElseIf .clase = eClass.Druid Then
-                If .Invent.AnilloEqpObjIndex <> FLAUTAELFICA And .Invent.AnilloEqpObjIndex <> FLAUTAMAGICA Then
-                    Call WriteConsoleMsg(UserIndex, "Necesitas un instrumento mágico para devolver la vida.", FontTypeNames.FONTTYPE_INFO)
+                If .Invent.AnilloEqpObjIndex <> FLAUTAELFICA And .Invent.AnilloEqpObjIndex <> FLAUTAMAGICA And _
+                   .Invent.AnilloEqpObjIndex <> ANILLORESMAGICA And .Invent.AnilloEqpObjIndex <> ANILLODEFMAGICA And _
+                   .Invent.AnilloEqpObjIndex <> ANILLODISMAGICA And .Invent.AnilloEqpObjIndex <> AMULETOLIGERO Then
+                    Call WriteConsoleMsg(UserIndex, "Necesitas un amuleto, anillo o instrumento mágico para devolver la vida.", _
+                                         FontTypeNames.FONTTYPE_INFO)
+                    HechizoCasteado = False
+                    Exit Sub
+                End If
+            ElseIf .clase = eClass.Cleric Then
+                If .Invent.AnilloEqpObjIndex <> ANILLORESMAGICA And .Invent.AnilloEqpObjIndex <> ANILLODEFMAGICA And _
+                   .Invent.AnilloEqpObjIndex <> ANILLODISMAGICA And .Invent.AnilloEqpObjIndex <> AMULETOLIGERO Then
+                    Call WriteConsoleMsg(UserIndex, "Necesitas un amuleto o anillo mágico para devolver la vida.", _
+                                         FontTypeNames.FONTTYPE_INFO)
                     HechizoCasteado = False
                     Exit Sub
                 End If
