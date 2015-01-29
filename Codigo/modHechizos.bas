@@ -592,10 +592,11 @@ End Sub
 Sub HechizoInvocacion(ByVal UserIndex As Integer, ByRef HechizoCasteado As Boolean)
 '***************************************************
 'Author: Uknown
-'Last modification: 18/09/2010
+'Last modification: 29/01/2015
 'Sale del sub si no hay una posición valida.
 '18/11/2009: Optimizacion de codigo.
 '18/09/2010: ZaMa - No se permite invocar en mapas con InvocarSinEfecto.
+'29/01/2015: D'Artagnan - Ring required.
 '***************************************************
 
 On Error GoTo error
@@ -607,13 +608,13 @@ With UserList(UserIndex)
     
     'No permitimos se invoquen criaturas en zonas seguras
     If MapInfo(mapa).Pk = False Or MapData(mapa, .Pos.X, .Pos.Y).Trigger = eTrigger.ZONASEGURA Then
-        Call WriteConsoleMsg(UserIndex, "No puedes invocar criaturas en zona segura.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "No puedes invocar criaturas en zona segura.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
         Exit Sub
     End If
     
     'No permitimos se invoquen criaturas en mapas donde esta prohibido hacerlo
     If MapInfo(mapa).InvocarSinEfecto = 1 Then
-        Call WriteConsoleMsg(UserIndex, "Invocar no está permitido aquí! Retirate de la Zona si deseas utilizar el Hechizo.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Invocar no está permitido aquí! Retirate de la Zona si deseas utilizar el Hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
         Exit Sub
     End If
     
@@ -648,6 +649,13 @@ With UserList(UserIndex)
     ' Invocacion normal
     Else
         If .NroMascotas >= MAXMASCOTAS Then Exit Sub
+        
+        ' Ring required.
+        If .clase <> eClass.Mage And .Invent.AnilloEqpObjIndex <> AMULETOLIGERO Then
+            Call WriteConsoleMsg(UserIndex, "Necesitas un amuleto para lanzar este hechizo.", _
+                                 FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+            Exit Sub
+        End If
         
         For NroNpcs = 1 To Hechizos(SpellIndex).cant
             
