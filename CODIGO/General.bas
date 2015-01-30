@@ -1988,7 +1988,7 @@ Public Function ValidInput(ParamArray args() As Variant) As Boolean
 '***************************************************
     Dim i As Long
     
-    For i = 0 To UBound(args) - 1
+    For i = 0 To UBound(args)
         If LenB(args(i)) = 0 Then
             Exit Function
         End If

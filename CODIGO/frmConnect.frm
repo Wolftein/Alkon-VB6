@@ -1,6 +1,6 @@
 VERSION 5.00
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
-Object = "{EAB22AC0-30C1-11CF-A7EB-0000C05BAE0B}#1.1#0"; "ieframe.dll"
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
+Object = "{EAB22AC0-30C1-11CF-A7EB-0000C05BAE0B}#1.1#0"; "shdocvw.dll"
 Begin VB.Form frmConnect 
    BackColor       =   &H00E0E0E0&
    BorderStyle     =   0  'None
@@ -544,6 +544,11 @@ Private Sub imgCodigoFuente_Click()
 End Sub
 
 Public Sub imgConectarse_Click()
+    If Not ValidInput(txtNombre.Text, txtPasswd.Text) Then
+        Call MsgBox("Ingrese los datos de autenticación de su cuenta.")
+        Exit Sub
+    End If
+
     If Not IntervalAllowConnection(Me, "imgConectarse_Click") Then Exit Sub
     
     #If Account = 1 Then
