@@ -602,7 +602,8 @@ Public Function AccountLogin_Validate(ByRef AccountID As Long, ByRef AccountName
         Banned = GetAccountBanned(AccountName)
     Else
 #End If
-        sError = "No existe una cuenta con ese nombre."
+        sError = "Los datos ingresados son incorrectos. Por favor, verifique el nombre de cuenta y " & _
+                 "su clave de acceso e intente nuevamente."
         Exit Function
     End If
     
@@ -610,7 +611,8 @@ Public Function AccountLogin_Validate(ByRef AccountID As Long, ByRef AccountName
     If bCheckPassword Then
         sPassword = Trim$(sPassword)
         If (sPassword = vbNullString) Or CurrentPassword <> sPassword Then
-            sError = "La contraseña es incorrecta."
+            sError = "Los datos ingresados son incorrectos. Por favor, verifique el nombre de cuenta y " & _
+                     "su clave de acceso e intente nuevamente."
             Exit Function
         End If
     End If
