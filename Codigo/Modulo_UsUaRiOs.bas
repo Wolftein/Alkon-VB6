@@ -1784,15 +1784,15 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
 '13/07/2010: ZaMa - Los matados en estado atacable ya no suman frag.
 '25/01/2011: ZaMa - Now frags are stored in quest stats.
 '24/02/14: Mithrandir - Agregé para contar los frags en desafio
+'31/01/15: D'Artagnan - Update database fields.
 '***************************************************
-
+    
     If EsNewbie(VictimIndex) Then Exit Sub
 
     With UserList(AttackerIndex)
         If TriggerZonaPelea(VictimIndex, AttackerIndex) = TRIGGER6_PERMITE Then Exit Sub
         
-        If .Challenge.InSand > 0 And .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map Then Call Dead_challenge(AttackerIndex, VictimIndex)
-        
+        'If .Challenge.InSand > 0 And .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map Then Call Dead_challenge(AttackerIndex, VictimIndex)
         Dim ValidDeath As Boolean
         
         If criminal(VictimIndex) Then

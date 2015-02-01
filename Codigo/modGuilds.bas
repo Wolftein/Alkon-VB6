@@ -807,7 +807,16 @@ Public Function IsFounderName(ByRef UserName As String, ByVal GuildIndex As Inte
 'Returns true if it's the guild's founder's name.
 '07/01/2015: D'Artagnan - Use users IDs instead of names.
 '***************************************************
-    IsFounderName = (GetUserID(Guilds(GuildIndex).Founder) = GetUserID(UserName))
+    Dim rsQuery As Recordset
+    
+    Set rsQuery = ExecuteSql("SELECT FOUNDER_ID FROM GUILD_INFO WHERE ID_GUILD=" & str(GuildIndex))
+    
+    If Not rsQuery.EOF Then
+        IsFounderName = (CInt(rsQuery.Fields(0)) = GetUserID(UserName))
+    Else
+        Call LogError("IsFounderName(): FOUNDER_ID not found. UserName: " & UserName & ". GuildIndex: " & _
+                      str(GuildIndex) & ".")
+    End If
 End Function
 
 Public Sub PrepareGuildList()

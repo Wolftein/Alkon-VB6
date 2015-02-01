@@ -151,7 +151,8 @@ Private Sub GoToNextWorkingChar()
                         If .NpcIndex <> 0 Then
                             'Mandamos el mensaje (el centinela habla y aparece en consola para que no haya dudas)
                             Call WriteChatOverHead(LoopC, "Saludos " & UserList(LoopC).Name & ", soy el Centinela de estas tierras. Me gustaría que escribas /CENTINELA " & .clave & " en no más de dos minutos.", CStr(Npclist(.NpcIndex).Char.CharIndex), vbGreen)
-                            Call WriteConsoleMsg(LoopC, "El centinela intenta llamar tu atención. ¡Respóndele rápido!", FontTypeNames.FONTTYPE_CENTINELA)
+                            Call WriteConsoleMsg(LoopC, "El centinela intenta llamar tu atención. ¡Respóndele rápido!", _
+                                                 FontTypeNames.FONTTYPE_CENTINELA, eMessageType.Combate)
                             Call FlushBuffer(LoopC)
                             
                             ' Guardo el indice del centinela
@@ -260,7 +261,7 @@ Error_Handler:
         End If
     End With
     
-    Call LogError("Error en el checkeo del centinela: " & Err.description)
+    Call LogError("Error en el checkeo del centinela: " & Err.Description)
 End Sub
 
 Public Sub CentinelaCheckClave(ByVal UserIndex As Integer, ByVal clave As Integer)
@@ -462,7 +463,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 ErrHandler:
-    Call LogError("Error en PasarMinutoCentinela. Error: " & Err.Number & " - " & Err.description)
+    Call LogError("Error en PasarMinutoCentinela. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Private Sub WarpCentinela(ByVal UserIndex As Integer, ByVal CentinelaIndex As Byte)
@@ -540,7 +541,7 @@ On Error GoTo ErrHandler
     nfile = FreeFile ' obtenemos un canal
     
     Open App.Path & "\logs\Centinela.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & time & " " & texto
+    Print #nfile, Date & " " & Time & " " & texto
     Close #nfile
 Exit Sub
 
