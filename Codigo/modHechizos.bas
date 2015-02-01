@@ -2090,7 +2090,7 @@ With UserList(TargetIndex)
                 'Store it!
                 Call Statistics.StoreFrag(UserIndex, TargetIndex)
                 ' TODO: NIGHTW, Fix the "Challenge mode"
-                'Call ContarMuerte(TargetIndex, UserIndex)
+                Call ContarMuerte(TargetIndex, UserIndex)
             End If
             
             .Stats.MinHp = 0
