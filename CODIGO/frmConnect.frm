@@ -1,6 +1,6 @@
 VERSION 5.00
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
-Object = "{EAB22AC0-30C1-11CF-A7EB-0000C05BAE0B}#1.1#0"; "shdocvw.dll"
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
+Object = "{EAB22AC0-30C1-11CF-A7EB-0000C05BAE0B}#1.1#0"; "ieframe.dll"
 Begin VB.Form frmConnect 
    BackColor       =   &H00E0E0E0&
    BorderStyle     =   0  'None
@@ -38,9 +38,10 @@ Begin VB.Form frmConnect
    End
    Begin SHDocVwCtl.WebBrowser webNoticias 
       Height          =   4440
-      Left            =   7755
+      Left            =   8880
       TabIndex        =   5
-      Top             =   2280
+      Top             =   1920
+      Visible         =   0   'False
       Width           =   2850
       ExtentX         =   5027
       ExtentY         =   7832
@@ -62,11 +63,12 @@ Begin VB.Form frmConnect
       Location        =   "http:///"
    End
    Begin VB.TextBox txtPasswd 
+      Alignment       =   2  'Center
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       BeginProperty Font 
          Name            =   "MS Sans Serif"
-         Size            =   8.25
+         Size            =   12
          Charset         =   0
          Weight          =   700
          Underline       =   0   'False
@@ -74,20 +76,21 @@ Begin VB.Form frmConnect
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   225
+      Height          =   345
       IMEMode         =   3  'DISABLE
-      Left            =   1965
+      Left            =   4020
       PasswordChar    =   "*"
       TabIndex        =   1
-      Top             =   5370
-      Width           =   2460
+      Top             =   4725
+      Width           =   4005
    End
    Begin VB.TextBox txtNombre 
+      Alignment       =   2  'Center
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       BeginProperty Font 
          Name            =   "MS Sans Serif"
-         Size            =   8.25
+         Size            =   12
          Charset         =   0
          Weight          =   700
          Underline       =   0   'False
@@ -95,11 +98,11 @@ Begin VB.Form frmConnect
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   225
-      Left            =   1965
+      Height          =   345
+      Left            =   4020
       TabIndex        =   0
-      Top             =   4545
-      Width           =   2460
+      Top             =   3720
+      Width           =   4005
    End
    Begin VB.TextBox PortTxt 
       Alignment       =   2  'Center
@@ -117,10 +120,10 @@ Begin VB.Form frmConnect
       EndProperty
       ForeColor       =   &H0000FF00&
       Height          =   195
-      Left            =   1260
+      Left            =   4350
       TabIndex        =   2
       Text            =   "7666"
-      Top             =   2580
+      Top             =   2700
       Width           =   900
    End
    Begin VB.TextBox IPTxt 
@@ -139,10 +142,10 @@ Begin VB.Form frmConnect
       EndProperty
       ForeColor       =   &H0000FF00&
       Height          =   195
-      Left            =   2760
+      Left            =   5550
       TabIndex        =   4
       Text            =   "localhost"
-      Top             =   2580
+      Top             =   2700
       Width           =   2445
    End
    Begin SHDocVwCtl.WebBrowser WebAuxiliar 
@@ -178,66 +181,77 @@ Begin VB.Form frmConnect
       _ExtentY        =   741
       _Version        =   393216
    End
+   Begin VB.Image Image1 
+      Height          =   735
+      Left            =   3960
+      MousePointer    =   4  'Icon
+      Top             =   8160
+      Width           =   4095
+   End
    Begin VB.Image imgTeclas 
       Height          =   375
-      Left            =   6120
-      Top             =   3960
+      Left            =   9840
+      Top             =   7080
+      Visible         =   0   'False
       Width           =   1335
    End
    Begin VB.Image imgConectarse 
-      Height          =   375
-      Left            =   4635
-      Top             =   5295
-      Width           =   405
+      Height          =   780
+      Left            =   6240
+      Top             =   5640
+      Width           =   1365
    End
    Begin VB.Image imgVerForo 
       Height          =   525
-      Left            =   6705
-      Top             =   8175
+      Left            =   360
+      Top             =   6000
+      Visible         =   0   'False
       Width           =   2070
    End
    Begin VB.Image imgSalir 
-      Height          =   255
-      Left            =   11565
-      Picture         =   "frmConnect.frx":030A
-      Top             =   300
-      Width           =   255
+      Height          =   780
+      Left            =   4440
+      Top             =   6720
+      Width           =   1365
    End
    Begin VB.Image imgBorrarPj 
       Height          =   375
-      Left            =   5280
-      Top             =   6840
+      Left            =   9840
+      Top             =   6600
       Width           =   1335
    End
    Begin VB.Image imgCodigoFuente 
       Height          =   525
-      Left            =   9240
-      Top             =   8160
+      Left            =   360
+      Top             =   6720
+      Visible         =   0   'False
       Width           =   2070
    End
    Begin VB.Image imgReglamento 
       Height          =   525
-      Left            =   3120
-      Top             =   8160
+      Left            =   480
+      Top             =   4320
+      Visible         =   0   'False
       Width           =   2070
    End
    Begin VB.Image imgManual 
       Height          =   525
-      Left            =   570
-      Top             =   8175
+      Left            =   360
+      Top             =   5280
+      Visible         =   0   'False
       Width           =   2070
    End
    Begin VB.Image imgRecuperar 
-      Height          =   495
-      Left            =   3285
-      Top             =   5850
-      Width           =   1830
+      Height          =   780
+      Left            =   6240
+      Top             =   6720
+      Width           =   1365
    End
    Begin VB.Image imgCrearPj 
-      Height          =   495
-      Left            =   1425
-      Top             =   5850
-      Width           =   1470
+      Height          =   780
+      Left            =   4440
+      Top             =   5640
+      Width           =   1365
    End
    Begin VB.Image imgServArgentina 
       Height          =   795
@@ -336,8 +350,6 @@ Public GettingPort As Boolean
 Public sPuertoActual As String
 Public LastButtonPressed As clsGraphicalButton
 
-
-
 Private Sub Form_Activate()
     'On Error Resume Next
     
@@ -382,11 +394,11 @@ Private Sub Form_Load()
     EngineRun = False
     '[END]
     
-#If Testeo = 1 Then
+'#If Testeo = 1 Then
     webNoticias.Visible = False
-#Else
-    webNoticias.Navigate ("http://www.comunidadargentum.com/noticiascliente/noticias.php")
-#End If
+'#Else
+'    webNoticias.Navigate ("http://www.comunidadargentum.com/noticiascliente/noticias.php")
+'#End If
 
     'PortTxt.Text = Config_Inicio.Puerto
  
@@ -445,46 +457,38 @@ Private Sub LoadButtons()
     
     Set LastButtonPressed = New clsGraphicalButton
 
-        
-    'Call cBotonCrearPj.Initialize(imgCrearPj, GrhPath & "BotonCrearPersonajeConectar.jpg", _
-    '                                GrhPath & "BotonCrearPersonajeRolloverConectar.jpg", _
-    '                                GrhPath & "BotonCrearPersonajeClickConectar.jpg", Me)
                                     
-    Call cBotonCrearPj.Initialize(imgCrearPj, GrhPath & "BotonCrearCuenta.gif", _
-                                    GrhPath & "BotonCrearCuentaRollover.gif", _
-                                    GrhPath & "BotonCrearCuentaClick.gif", Me)
+    Call cBotonCrearPj.Initialize(imgCrearPj, GrhPath & "BotonCrearCuenta.jpg", _
+                                    GrhPath & "BotonCrearCuentaRollover.jpg", _
+                                    GrhPath & "BotonCrearCuentaClick.jpg", Me)
                                     
-    Call cBotonRecuperarPass.Initialize(imgRecuperar, GrhPath & "BotonRecuperarCuenta.gif", _
-                                    GrhPath & "BotonRecuperarCuentaRollover.gif", _
-                                    GrhPath & "BotonRecuperarCuentaClick.gif", Me)
+    Call cBotonRecuperarPass.Initialize(imgRecuperar, GrhPath & "BotonRecuperarCuenta.jpg", _
+                                    GrhPath & "BotonRecuperarCuentaRollover.jpg", _
+                                    GrhPath & "BotonRecuperarCuentaClick.jpg", Me)
                                     
-    Call cBotonManual.Initialize(imgManual, GrhPath & "BotonManual.gif", _
+    'Call cBotonManual.Initialize(imgManual, GrhPath & "BotonManual.gif", _
                                     GrhPath & "BotonManualRollover.gif", _
                                     GrhPath & "BotonManualClick.gif", Me)
                                     
-    Call cBotonReglamento.Initialize(imgReglamento, GrhPath & "BotonReglamento.gif", _
+    'Call cBotonReglamento.Initialize(imgReglamento, GrhPath & "BotonReglamento.gif", _
                                     GrhPath & "BotonReglamentoRollover.gif", _
                                     GrhPath & "BotonReglamentoClick.gif", Me)
                                     
-    Call cBotonCodigoFuente.Initialize(imgCodigoFuente, GrhPath & "BotonCodigoFuente.gif", _
+    'Call cBotonCodigoFuente.Initialize(imgCodigoFuente, GrhPath & "BotonCodigoFuente.gif", _
                                     GrhPath & "BotonCodigoFuenteRollover.gif", _
                                     GrhPath & "BotonCodigoFuenteClick.gif", Me)
                                     
-    'Call cBotonBorrarPj.Initialize(imgBorrarPj, GrhPath & "BotonBorrarCuenta.gif", _
-                                    GrhPath & "BotonBorrarCuentaRollover.gif", _
-                                    GrhPath & "BotonBorrarCuentaClick.gif", Me)
-                                    
-    Call cBotonSalir.Initialize(imgSalir, GrhPath & "BotonSalirConnect.gif", _
-                                    GrhPath & "BotonSalirRolloverConnect.gif", _
-                                    GrhPath & "BotonSalirClickConnect.gif", Me)
+    Call cBotonSalir.Initialize(imgSalir, GrhPath & "BotonSalir.jpg", _
+                                    GrhPath & "BotonSalirRollover.jpg", _
+                                    GrhPath & "BotonSalirClick.jpg", Me)
                                      
-    Call cBotonForo.Initialize(imgVerForo, GrhPath & "BotonVerForo.gif", _
+    'Call cBotonForo.Initialize(imgVerForo, GrhPath & "BotonVerForo.gif", _
                                     GrhPath & "BotonVerForoRollover.gif", _
                                     GrhPath & "BotonVerForoClick.gif", Me)
                                     
-    Call cBotonConectarse.Initialize(imgConectarse, GrhPath & "BotonConectarse.gif", _
-                                    GrhPath & "BotonConectarseRollover.gif", _
-                                    GrhPath & "BotonConectarseClick.gif", Me)
+    Call cBotonConectarse.Initialize(imgConectarse, GrhPath & "BotonConectarse.jpg", _
+                                    GrhPath & "BotonConectarseRollover.jpg", _
+                                    GrhPath & "BotonConectarseClick.jpg", Me)
                                     
     'Call cBotonTeclas.Initialize(imgTeclas, GrhPath & "BotonTeclas.gif", _
                                     GrhPath & "BotonTeclasRollover.gif", _
@@ -515,6 +519,7 @@ Public Sub CheckServers()
     IPdelServidor = IPTxt
     PuertoDelServidor = PortTxt
 End Sub
+
 
 'Private Sub imgBorrarPj_Click()
 
