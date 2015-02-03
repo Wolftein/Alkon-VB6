@@ -121,7 +121,7 @@ Begin VB.Form frmAccount
       BorderStyle     =   0  'None
       Height          =   1095
       Index           =   3
-      Left            =   7920
+      Left            =   7800
       ScaleHeight     =   73
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   65
@@ -161,15 +161,15 @@ Begin VB.Form frmAccount
       AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
-      Height          =   1095
+      Height          =   1275
       Index           =   0
-      Left            =   2640
-      ScaleHeight     =   73
+      Left            =   2520
+      ScaleHeight     =   85
       ScaleMode       =   3  'Pixel
-      ScaleWidth      =   65
+      ScaleWidth      =   75
       TabIndex        =   0
       Top             =   2160
-      Width           =   975
+      Width           =   1125
    End
    Begin VB.Label lblInfoChar 
       BackStyle       =   0  'Transparent
@@ -340,7 +340,7 @@ Public Sub DrawPictureBorder(ByVal nIndex As Integer, ByVal bRemove As Boolean)
     crColor = IIf(bRemove, vbBlack, vbYellow)
     
     With picPj(nIndex)
-        Call pixelArray.LoadDC(.HDC, .ScaleWidth, .ScaleHeight)
+        Call pixelArray.LoadDC(.hdc, .ScaleWidth, .ScaleHeight)
         
         While i < .ScaleHeight
             ' Horizontal lines

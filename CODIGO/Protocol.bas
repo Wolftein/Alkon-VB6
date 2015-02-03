@@ -511,40 +511,40 @@ Public Sub InitFonts()
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_CENTINELA)
-        .green = 255
+        .Green = 255
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_GMMSG)
-        .red = 255
-        .green = 255
-        .blue = 255
+        .Red = 255
+        .Green = 255
+        .Blue = 255
         .italic = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_GM)
-        .red = 30
-        .green = 255
-        .blue = 30
+        .Red = 30
+        .Green = 255
+        .Blue = 30
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_CITIZEN)
-        .blue = 200
+        .Blue = 200
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_CONSE)
-        .red = 30
-        .green = 150
-        .blue = 30
+        .Red = 30
+        .Green = 150
+        .Blue = 30
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_DIOS)
-        .red = 250
-        .green = 250
-        .blue = 150
+        .Red = 250
+        .Green = 250
+        .Blue = 150
         .bold = 1
     End With
 End Sub
@@ -1268,7 +1268,7 @@ Private Sub HandleRemoveCharDialog()
 '***************************************************
     'Check if the packet is complete
     If incomingData.length < 3 Then
-        err.Raise incomingData.NotEnoughDataErrCode
+        Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -2013,25 +2013,25 @@ Private Sub HandlePosUpdate()
     Call incomingData.ReadByte
     
     'Remove char from old position
-    If MapData(UserPos.x, UserPos.y).CharIndex = UserCharIndex Then
-        MapData(UserPos.x, UserPos.y).CharIndex = 0
+    If MapData(UserPos.X, UserPos.Y).CharIndex = UserCharIndex Then
+        MapData(UserPos.X, UserPos.Y).CharIndex = 0
     End If
     
     'Set new pos
-    UserPos.x = incomingData.ReadByte()
-    UserPos.y = incomingData.ReadByte()
+    UserPos.X = incomingData.ReadByte()
+    UserPos.Y = incomingData.ReadByte()
     
     'Set char
-    MapData(UserPos.x, UserPos.y).CharIndex = UserCharIndex
+    MapData(UserPos.X, UserPos.Y).CharIndex = UserCharIndex
     charlist(UserCharIndex).Pos = UserPos
     
     'Are we under a roof?
-    bTecho = IIf(MapData(UserPos.x, UserPos.y).Trigger = 1 Or _
-            MapData(UserPos.x, UserPos.y).Trigger = 2 Or _
-            MapData(UserPos.x, UserPos.y).Trigger = 4, True, False)
+    bTecho = IIf(MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
+            MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
+            MapData(UserPos.X, UserPos.Y).Trigger = 4, True, False)
                 
     'Update pos label
-    frmMain.Coord.Caption = UserMap & " X: " & UserPos.x & " Y: " & UserPos.y
+    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
 End Sub
 
 ''
@@ -2069,8 +2069,8 @@ On Error GoTo ErrHandler
     g = Buffer.ReadByte()
     b = Buffer.ReadByte()
     
-    Dim color As tDDEXRGBA
-    With color
+    Dim Color As tDDEXRGBA
+    With Color
         .r = r
         .g = g
         .b = b
@@ -2079,7 +2079,7 @@ On Error GoTo ErrHandler
     
     'Only add the chat if the character exists (a CharacterRemove may have been sent to the PC / NPC area before the buffer was flushed)
     If charlist(CharIndex).Active Then _
-        Call Dialogos.CreateDialog(Trim$(chat), CharIndex, color)
+        Call Dialogos.CreateDialog(Trim$(chat), CharIndex, Color)
     
     'If we got here then packet is complete, copy data back to original queue
     Call incomingData.CopyBuffer(Buffer)
@@ -2205,7 +2205,7 @@ On Error GoTo ErrHandler
             Call AddtoRichTextBox(frmMain.RecTxt(0), chat, ColoresDialogos(3).r, ColoresDialogos(3).g, ColoresDialogos(3).b, False, False, , MessageType)
         Else
             With FontTypes(FontIndex)
-                Call AddtoRichTextBox(frmMain.RecTxt(0), chat, .red, .green, .blue, .bold, .italic, , MessageType)
+                Call AddtoRichTextBox(frmMain.RecTxt(0), chat, .Red, .Green, .Blue, .bold, .italic, , MessageType)
             End With
         End If
         
@@ -2288,14 +2288,14 @@ On Error GoTo ErrHandler
             If IsMOTD = True Then
                 Call AddtoRichTextBox(frmMain.RecTxt(0), Left$(chat, InStr(1, chat, "~") - 1), r, g, b, Val(ReadField(5, chat, 126)) <> 0, Val(ReadField(6, chat, 126)) <> 0, , eMessageType.m_MOTD)
             Else
-                Call AddtoRichTextBox(frmMain.RecTxt(0), Left$(chat, InStr(1, chat, "~") - 1), r, g, b, Val(ReadField(5, chat, 126)) <> 0, Val(ReadField(6, chat, 126)) <> 0, , eMessageType.guild)
+                Call AddtoRichTextBox(frmMain.RecTxt(0), Left$(chat, InStr(1, chat, "~") - 1), r, g, b, Val(ReadField(5, chat, 126)) <> 0, Val(ReadField(6, chat, 126)) <> 0, , eMessageType.Guild)
             End If
         Else
             With FontTypes(FontTypeNames.FONTTYPE_GUILDMSG)
                 If IsMOTD = True Then
                     Call AddtoRichTextBox(frmMain.RecTxt(0), chat, ColoresDialogos(2).r, ColoresDialogos(2).g, ColoresDialogos(2).b, .bold, .italic, , eMessageType.m_MOTD)
                 Else
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), chat, ColoresDialogos(2).r, ColoresDialogos(2).g, ColoresDialogos(2).b, .bold, .italic, , eMessageType.guild)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), chat, ColoresDialogos(2).r, ColoresDialogos(2).g, ColoresDialogos(2).b, .bold, .italic, , eMessageType.Guild)
                 End If
             End With
         End If
@@ -2375,7 +2375,7 @@ On Error GoTo ErrHandler
         Call AddtoRichTextBox(frmComerciarUsu.CommerceConsole, Left$(chat, InStr(1, chat, "~") - 1), r, g, b, Val(ReadField(5, chat, 126)) <> 0, Val(ReadField(6, chat, 126)) <> 0)
     Else
         With FontTypes(FontIndex)
-            Call AddtoRichTextBox(frmComerciarUsu.CommerceConsole, chat, .red, .green, .blue, .bold, .italic)
+            Call AddtoRichTextBox(frmComerciarUsu.CommerceConsole, chat, .Red, .Green, .Blue, .bold, .italic)
         End With
     End If
     
@@ -2475,11 +2475,11 @@ Private Sub HandleUserCharIndexInServer()
     UserPos = charlist(UserCharIndex).Pos
     
     'Are we under a roof?
-    bTecho = IIf(MapData(UserPos.x, UserPos.y).Trigger = 1 Or _
-            MapData(UserPos.x, UserPos.y).Trigger = 2 Or _
-            MapData(UserPos.x, UserPos.y).Trigger = 4, True, False)
+    bTecho = IIf(MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
+            MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
+            MapData(UserPos.X, UserPos.Y).Trigger = 4, True, False)
 
-    frmMain.Coord.Caption = UserMap & " X: " & UserPos.x & " Y: " & UserPos.y
+    frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
 End Sub
 
 ''
@@ -2509,8 +2509,8 @@ On Error GoTo ErrHandler
     Dim Body As Integer
     Dim Head As Integer
     Dim Heading As E_Heading
-    Dim x As Byte
-    Dim y As Byte
+    Dim X As Byte
+    Dim Y As Byte
     Dim weapon As Integer
     Dim shield As Integer
     Dim helmet As Integer
@@ -2521,8 +2521,8 @@ On Error GoTo ErrHandler
     Body = Buffer.ReadInteger()
     Head = Buffer.ReadInteger()
     Heading = Buffer.ReadByte()
-    x = Buffer.ReadByte()
-    y = Buffer.ReadByte()
+    X = Buffer.ReadByte()
+    Y = Buffer.ReadByte()
     weapon = Buffer.ReadInteger()
     shield = Buffer.ReadInteger()
     helmet = Buffer.ReadInteger()
@@ -2569,7 +2569,7 @@ On Error GoTo ErrHandler
         .bMerchant = Buffer.ReadBoolean()
     End With
     
-    Call MakeChar(CharIndex, Body, Head, Heading, x, y, weapon, shield, helmet)
+    Call MakeChar(CharIndex, Body, Head, Heading, X, Y, weapon, shield, helmet)
     
     Call RefreshAllChars
     
@@ -2650,12 +2650,12 @@ Private Sub HandleCharacterMove()
     Call incomingData.ReadByte
     
     Dim CharIndex As Integer
-    Dim x As Byte
-    Dim y As Byte
+    Dim X As Byte
+    Dim Y As Byte
     
     CharIndex = incomingData.ReadInteger()
-    x = incomingData.ReadByte()
-    y = incomingData.ReadByte()
+    X = incomingData.ReadByte()
+    Y = incomingData.ReadByte()
     
     With charlist(CharIndex)
         If .FxIndex >= 40 And .FxIndex <= 49 Then   'If it's meditating, we remove the FX
@@ -2668,7 +2668,7 @@ Private Sub HandleCharacterMove()
         End If
     End With
     
-    Call MoveCharbyPos(CharIndex, x, y)
+    Call MoveCharbyPos(CharIndex, X, Y)
     
     Call RefreshAllChars
 End Sub
@@ -2781,15 +2781,15 @@ Private Sub HandleObjectCreate()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim x As Byte
-    Dim y As Byte
+    Dim X As Byte
+    Dim Y As Byte
     
-    x = incomingData.ReadByte()
-    y = incomingData.ReadByte()
+    X = incomingData.ReadByte()
+    Y = incomingData.ReadByte()
     
-    MapData(x, y).ObjGrh.GrhIndex = incomingData.ReadInteger()
+    MapData(X, Y).ObjGrh.GrhIndex = incomingData.ReadInteger()
     
-    Call InitGrh(MapData(x, y).ObjGrh, MapData(x, y).ObjGrh.GrhIndex)
+    Call InitGrh(MapData(X, Y).ObjGrh, MapData(X, Y).ObjGrh.GrhIndex)
 End Sub
 
 ''
@@ -2809,12 +2809,12 @@ Private Sub HandleObjectDelete()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim x As Byte
-    Dim y As Byte
+    Dim X As Byte
+    Dim Y As Byte
     
-    x = incomingData.ReadByte()
-    y = incomingData.ReadByte()
-    MapData(x, y).ObjGrh.GrhIndex = 0
+    X = incomingData.ReadByte()
+    Y = incomingData.ReadByte()
+    MapData(X, Y).ObjGrh.GrhIndex = 0
 End Sub
 
 ''
@@ -2834,16 +2834,16 @@ Private Sub HandleBlockPosition()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim x As Byte
-    Dim y As Byte
+    Dim X As Byte
+    Dim Y As Byte
     
-    x = incomingData.ReadByte()
-    y = incomingData.ReadByte()
+    X = incomingData.ReadByte()
+    Y = incomingData.ReadByte()
     
     If incomingData.ReadBoolean() Then
-        MapData(x, y).Blocked = 1
+        MapData(X, Y).Blocked = 1
     Else
-        MapData(x, y).Blocked = 0
+        MapData(X, Y).Blocked = 0
     End If
 End Sub
 
@@ -2977,13 +2977,13 @@ Private Sub HandleAreaChanged()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim x As Byte
-    Dim y As Byte
+    Dim X As Byte
+    Dim Y As Byte
     
-    x = incomingData.ReadByte()
-    y = incomingData.ReadByte()
+    X = incomingData.ReadByte()
+    Y = incomingData.ReadByte()
         
-    Call CambioDeArea(x, y)
+    Call CambioDeArea(X, Y)
 End Sub
 
 ''
@@ -3013,11 +3013,11 @@ Private Sub HandleRainToggle()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    If Not InMapBounds(UserPos.x, UserPos.y) Then Exit Sub
+    If Not InMapBounds(UserPos.X, UserPos.Y) Then Exit Sub
     
-    bTecho = (MapData(UserPos.x, UserPos.y).Trigger = 1 Or _
-            MapData(UserPos.x, UserPos.y).Trigger = 2 Or _
-            MapData(UserPos.x, UserPos.y).Trigger = 4)
+    bTecho = (MapData(UserPos.X, UserPos.Y).Trigger = 1 Or _
+            MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
+            MapData(UserPos.X, UserPos.Y).Trigger = 4)
     If bRain Then
         If bLluvia(UserMap) Then
             'Stop playing the rain sound
@@ -3197,8 +3197,8 @@ End Sub
 Private Sub HandleChangeInventorySlot()
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
+'Last Modification: 03/02/2015
+'03/02/2015: D'Artagnan - Defense modifiers.
 '***************************************************
     If incomingData.length < 7 Then
         Err.Raise incomingData.NotEnoughDataErrCode
@@ -3219,6 +3219,8 @@ Private Sub HandleChangeInventorySlot()
     Dim MaxDef As Integer
     Dim MinDef As Integer
     Dim value As Single
+    Dim nPrimaryArmourMinDef As Integer
+    Dim nPrimaryArmourMaxDef As Integer
     
     Dim tempInventory As clsGraphicalInventory
     
@@ -3237,6 +3239,7 @@ Private Sub HandleChangeInventorySlot()
         UserWeaponEqpSlot = 0
         frmMain.lblArmor = "0/0"
         UserArmourEqpSlot = 0
+        UserSecArmourEqpSlot = 0
         frmMain.lblShielder = "0/0"
         UserHelmEqpSlot = 0
         frmMain.lblHelm = "0/0"
@@ -3258,16 +3261,13 @@ Private Sub HandleChangeInventorySlot()
                 MinDef = CInt(Val(.GetValue(sMain, "MinDef")))
                 value = CSng(Val(.GetValue(sMain, "Valor")) / REDUCTOR_PRECIOVENTA)
                 
-                If Equipped Then
-                    Dim Bonus As Boolean
-                    If UserArmourEqpSlot <> 0 Then
-                        Bonus = (.GetValue(sMain, "Real") = "2" Or .GetValue(sMain, "Caos") = "2")
-                    End If
+                If OBJType = eObjType.otArmadura And IsSecondaryArmour(ObjIndex) And _
+                   UserArmourEqpSlot > 0 Then
+                    Dim sKey As String
                     
-                    If Bonus Then
-                        MaxDef = MaxDef * MOD_DEF_SEG_JERARQUIA
-                        MinDef = MinDef * MOD_DEF_SEG_JERARQUIA
-                    End If
+                    sKey = "OBJ" & CStr(Inventario.ObjIndex(UserArmourEqpSlot))
+                    nPrimaryArmourMinDef = .GetValue(sKey, "MinDef")
+                    nPrimaryArmourMaxDef = .GetValue(sKey, "MaxDef")
                 End If
             End With
         End If
@@ -3278,12 +3278,24 @@ Private Sub HandleChangeInventorySlot()
                     frmMain.lblWeapon = MinHit & "/" & MaxHit
                     UserWeaponEqpSlot = Slot
                 Case eObjType.otArmadura
+                    If IsSecondaryArmour(ObjIndex) Then
+                        ' Apply defense modifier.
+                        MaxDef = nPrimaryArmourMaxDef * MOD_DEF_SEG_JERARQUIA
+                        MinDef = nPrimaryArmourMinDef * MOD_DEF_SEG_JERARQUIA
+                        
+                        UserSecArmourEqpSlot = Slot
+                    Else
+                        If UserSecArmourEqpSlot > 0 Then
+                            MaxDef = MaxDef * MOD_DEF_SEG_JERARQUIA
+                            MinDef = MinDef * MOD_DEF_SEG_JERARQUIA
+                        End If
+                        UserArmourEqpSlot = Slot
+                    End If
                     frmMain.lblArmor = MinDef & "/" & MaxDef
-                    UserArmourEqpSlot = Slot
-                Case eObjType.otescudo
+                Case eObjType.otEscudo
                     frmMain.lblShielder = MinDef & "/" & MaxDef
                     UserHelmEqpSlot = Slot
-                Case eObjType.otcasco
+                Case eObjType.otCasco
                     frmMain.lblHelm = MinDef & "/" & MaxDef
                     UserShieldEqpSlot = Slot
             End Select
@@ -3295,6 +3307,9 @@ Private Sub HandleChangeInventorySlot()
                 Case UserArmourEqpSlot
                     frmMain.lblArmor = "0/0"
                     UserArmourEqpSlot = 0
+                Case UserSecArmourEqpSlot
+                    frmMain.lblArmor = nPrimaryArmourMinDef & "/" & nPrimaryArmourMaxDef
+                    UserSecArmourEqpSlot = 0
                 Case UserHelmEqpSlot
                     frmMain.lblShielder = "0/0"
                     UserHelmEqpSlot = 0
@@ -3356,7 +3371,7 @@ Private Sub HandleStopWorking()
     Call incomingData.ReadByte
     
     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-        Call ShowConsoleMsg("¡Has terminado de trabajar!", .red, .green, .blue, .bold, .italic)
+        Call ShowConsoleMsg("¡Has terminado de trabajar!", .Red, .Green, .Blue, .bold, .italic)
     End With
     
     If frmMain.macrotrabajo.Enabled Then Call frmMain.DesactivarMacroTrabajo
@@ -5307,7 +5322,7 @@ On Error GoTo ErrHandler
     
     With FontTypes(FontTypeNames.FONTTYPE_GUILDMSG)
         For DenounceIndex = 0 To UBound(DenounceList())
-            Call AddtoRichTextBox(frmMain.RecTxt(0), DenounceList(DenounceIndex), .red, .green, .blue, .bold, .italic, True, eMessageType.Info)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), DenounceList(DenounceIndex), .Red, .Green, .Blue, .bold, .italic, True, eMessageType.Info)
         Next DenounceIndex
     End With
     
@@ -6410,7 +6425,7 @@ End Sub
 ' @param    y Tile coord in the y-axis in which the user clicked.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteLeftClick(ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteLeftClick(ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6419,8 +6434,8 @@ Public Sub WriteLeftClick(ByVal x As Byte, ByVal y As Byte)
     With outgoingData
         Call .WriteByte(ClientPacketID.LeftClick)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
 End Sub
 
@@ -6431,7 +6446,7 @@ End Sub
 ' @param    y Tile coord in the y-axis in which the user clicked.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteRightClick(ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteRightClick(ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 15/05/2011
@@ -6440,8 +6455,8 @@ Public Sub WriteRightClick(ByVal x As Byte, ByVal y As Byte)
     With outgoingData
         Call .WriteByte(ClientPacketID.RightClick)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
 End Sub
 
@@ -6452,7 +6467,7 @@ End Sub
 ' @param    y Tile coord in the y-axis in which the user clicked.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteDoubleClick(ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteDoubleClick(ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6461,8 +6476,8 @@ Public Sub WriteDoubleClick(ByVal x As Byte, ByVal y As Byte)
     With outgoingData
         Call .WriteByte(ClientPacketID.DoubleClick)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
 End Sub
 
@@ -6579,7 +6594,7 @@ End Sub
 ' @param    skill The skill which the user attempts to use.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteWorkLeftClick(ByVal x As Byte, ByVal y As Byte, ByVal Skill As eSkill)
+Public Sub WriteWorkLeftClick(ByVal X As Byte, ByVal Y As Byte, ByVal Skill As eSkill)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6588,8 +6603,8 @@ Public Sub WriteWorkLeftClick(ByVal x As Byte, ByVal y As Byte, ByVal Skill As e
     With outgoingData
         Call .WriteByte(ClientPacketID.WorkLeftClick)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
         
         Call .WriteByte(Skill)
     End With
@@ -6953,7 +6968,7 @@ End Sub
 ' @param    guild The guild whose peace offer is accepted.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteGuildAcceptPeace(ByVal guild As String)
+Public Sub WriteGuildAcceptPeace(ByVal Guild As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6962,7 +6977,7 @@ Public Sub WriteGuildAcceptPeace(ByVal guild As String)
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildAcceptPeace)
         
-        Call .WriteASCIIString(guild)
+        Call .WriteASCIIString(Guild)
     End With
 End Sub
 
@@ -6972,7 +6987,7 @@ End Sub
 ' @param    guild The guild whose aliance offer is rejected.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteGuildRejectAlliance(ByVal guild As String)
+Public Sub WriteGuildRejectAlliance(ByVal Guild As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6981,7 +6996,7 @@ Public Sub WriteGuildRejectAlliance(ByVal guild As String)
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildRejectAlliance)
         
-        Call .WriteASCIIString(guild)
+        Call .WriteASCIIString(Guild)
     End With
 End Sub
 
@@ -6991,7 +7006,7 @@ End Sub
 ' @param    guild The guild whose peace offer is rejected.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteGuildRejectPeace(ByVal guild As String)
+Public Sub WriteGuildRejectPeace(ByVal Guild As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7000,7 +7015,7 @@ Public Sub WriteGuildRejectPeace(ByVal guild As String)
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildRejectPeace)
         
-        Call .WriteASCIIString(guild)
+        Call .WriteASCIIString(Guild)
     End With
 End Sub
 
@@ -7010,7 +7025,7 @@ End Sub
 ' @param    guild The guild whose aliance offer is accepted.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteGuildAcceptAlliance(ByVal guild As String)
+Public Sub WriteGuildAcceptAlliance(ByVal Guild As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7019,7 +7034,7 @@ Public Sub WriteGuildAcceptAlliance(ByVal guild As String)
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildAcceptAlliance)
         
-        Call .WriteASCIIString(guild)
+        Call .WriteASCIIString(Guild)
     End With
 End Sub
 
@@ -7030,7 +7045,7 @@ End Sub
 ' @param    proposal The text to send with the proposal.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteGuildOfferPeace(ByVal guild As String, ByVal proposal As String)
+Public Sub WriteGuildOfferPeace(ByVal Guild As String, ByVal proposal As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7039,7 +7054,7 @@ Public Sub WriteGuildOfferPeace(ByVal guild As String, ByVal proposal As String)
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildOfferPeace)
         
-        Call .WriteASCIIString(guild)
+        Call .WriteASCIIString(Guild)
         Call .WriteASCIIString(proposal)
     End With
 End Sub
@@ -7051,7 +7066,7 @@ End Sub
 ' @param    proposal The text to send with the proposal.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteGuildOfferAlliance(ByVal guild As String, ByVal proposal As String)
+Public Sub WriteGuildOfferAlliance(ByVal Guild As String, ByVal proposal As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7060,7 +7075,7 @@ Public Sub WriteGuildOfferAlliance(ByVal guild As String, ByVal proposal As Stri
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildOfferAlliance)
         
-        Call .WriteASCIIString(guild)
+        Call .WriteASCIIString(Guild)
         Call .WriteASCIIString(proposal)
     End With
 End Sub
@@ -7071,7 +7086,7 @@ End Sub
 ' @param    guild The guild whose aliance proposal's details are requested.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteGuildAllianceDetails(ByVal guild As String)
+Public Sub WriteGuildAllianceDetails(ByVal Guild As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7080,7 +7095,7 @@ Public Sub WriteGuildAllianceDetails(ByVal guild As String)
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildAllianceDetails)
         
-        Call .WriteASCIIString(guild)
+        Call .WriteASCIIString(Guild)
     End With
 End Sub
 
@@ -7090,7 +7105,7 @@ End Sub
 ' @param    guild The guild whose peace proposal's details are requested.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteGuildPeaceDetails(ByVal guild As String)
+Public Sub WriteGuildPeaceDetails(ByVal Guild As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7099,7 +7114,7 @@ Public Sub WriteGuildPeaceDetails(ByVal guild As String)
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildPeaceDetails)
         
-        Call .WriteASCIIString(guild)
+        Call .WriteASCIIString(Guild)
     End With
 End Sub
 
@@ -7156,7 +7171,7 @@ End Sub
 ' @param    guild The guild to which to declare war.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteGuildDeclareWar(ByVal guild As String)
+Public Sub WriteGuildDeclareWar(ByVal Guild As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7165,7 +7180,7 @@ Public Sub WriteGuildDeclareWar(ByVal guild As String)
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildDeclareWar)
         
-        Call .WriteASCIIString(guild)
+        Call .WriteASCIIString(Guild)
     End With
 End Sub
 
@@ -7306,7 +7321,7 @@ End Sub
 ' @param    application The user's application sheet.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteGuildRequestMembership(ByVal guild As String, ByVal Application As String)
+Public Sub WriteGuildRequestMembership(ByVal Guild As String, ByVal Application As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7315,7 +7330,7 @@ Public Sub WriteGuildRequestMembership(ByVal guild As String, ByVal Application 
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildRequestMembership)
         
-        Call .WriteASCIIString(guild)
+        Call .WriteASCIIString(Guild)
         Call .WriteASCIIString(Application)
     End With
 End Sub
@@ -7326,7 +7341,7 @@ End Sub
 ' @param    guild The guild whose details are requested.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteGuildRequestDetails(ByVal guild As String)
+Public Sub WriteGuildRequestDetails(ByVal Guild As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -7335,7 +7350,7 @@ Public Sub WriteGuildRequestDetails(ByVal guild As String)
     With outgoingData
         Call .WriteByte(ClientPacketID.GuildRequestDetails)
         
-        Call .WriteASCIIString(guild)
+        Call .WriteASCIIString(Guild)
     End With
 End Sub
 
@@ -8163,7 +8178,7 @@ End Sub
 ' @param    guild The guild whose member list is requested.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteGuildMemberList(ByVal guild As String)
+Public Sub WriteGuildMemberList(ByVal Guild As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -8173,7 +8188,7 @@ Public Sub WriteGuildMemberList(ByVal guild As String)
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.GuildMemberList)
         
-        Call .WriteASCIIString(guild)
+        Call .WriteASCIIString(Guild)
     End With
 End Sub
 
@@ -8400,7 +8415,7 @@ End Sub
 ' @param    y The y position in the map to which to waro the character.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteWarpChar(ByVal UserName As String, ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteWarpChar(ByVal UserName As String, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -8416,8 +8431,8 @@ Public Sub WriteWarpChar(ByVal UserName As String, ByVal Map As Integer, ByVal x
         
         Call .WriteInteger(Map)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
 End Sub
 
@@ -9197,7 +9212,7 @@ End Sub
 ' @param    guild The guild whose online player list is requested.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteGuildOnlineMembers(ByVal guild As String)
+Public Sub WriteGuildOnlineMembers(ByVal Guild As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -9207,7 +9222,7 @@ Public Sub WriteGuildOnlineMembers(ByVal guild As String)
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.GuildOnlineMembers)
         
-        Call .WriteASCIIString(guild)
+        Call .WriteASCIIString(Guild)
     End With
 End Sub
 
@@ -9219,7 +9234,7 @@ End Sub
 ' @param    y The position in the y axis to which the teleport will lead.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteTeleportCreate(ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte, Optional ByVal Radio As Byte = 0)
+Public Sub WriteTeleportCreate(ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte, Optional ByVal Radio As Byte = 0)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -9231,8 +9246,8 @@ Public Sub WriteTeleportCreate(ByVal Map As Integer, ByVal x As Byte, ByVal y As
         
         Call .WriteInteger(Map)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
         
         Call .WriteByte(Radio)
     End With
@@ -9320,7 +9335,7 @@ End Sub
 ' @param    y       The position in the y axis in which to play the given wave.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteForceWAVEToMap(ByVal waveID As Byte, ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteForceWAVEToMap(ByVal waveID As Byte, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -9334,8 +9349,8 @@ Public Sub WriteForceWAVEToMap(ByVal waveID As Byte, ByVal Map As Integer, ByVal
         
         Call .WriteInteger(Map)
         
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
 End Sub
 
@@ -9665,7 +9680,7 @@ End Sub
 ' @param    guild The guild whose members will be banned.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteGuildBan(ByVal guild As String)
+Public Sub WriteGuildBan(ByVal Guild As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -9675,7 +9690,7 @@ Public Sub WriteGuildBan(ByVal guild As String)
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.GuildBan)
         
-        Call .WriteASCIIString(guild)
+        Call .WriteASCIIString(Guild)
     End With
 End Sub
 
@@ -10354,7 +10369,7 @@ End Sub
 ' @param    guild The guild to listen to.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteShowGuildMessages(ByVal guild As String)
+Public Sub WriteShowGuildMessages(ByVal Guild As String)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -10364,7 +10379,7 @@ Public Sub WriteShowGuildMessages(ByVal guild As String)
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.ShowGuildMessages)
         
-        Call .WriteASCIIString(guild)
+        Call .WriteASCIIString(Guild)
     End With
 End Sub
 
@@ -10943,7 +10958,7 @@ End Sub
 ' @param    Y           The y pos where the king is settled.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCreatePretorianClan(ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteCreatePretorianClan(ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 29/10/2010
@@ -10953,8 +10968,8 @@ Public Sub WriteCreatePretorianClan(ByVal Map As Integer, ByVal x As Byte, ByVal
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.CreatePretorianClan)
         Call .WriteInteger(Map)
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
 End Sub
 
@@ -11735,7 +11750,7 @@ Public Sub WriteTorunamentEdit_PermitedClass(ByVal NumClases As Byte, ByRef Clas
     End With
 End Sub
 
-Public Sub WriteTorunamentEdit_Map(ByVal EditOption As Byte, ByVal Map As Integer, ByVal x As Byte, ByVal y As Byte)
+Public Sub WriteTorunamentEdit_Map(ByVal EditOption As Byte, ByVal Map As Integer, ByVal X As Byte, ByVal Y As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 01/06/2012
@@ -11752,8 +11767,8 @@ Public Sub WriteTorunamentEdit_Map(ByVal EditOption As Byte, ByVal Map As Intege
         Call .WriteByte(EditOption)
         
         Call .WriteInteger(Map)
-        Call .WriteByte(x)
-        Call .WriteByte(y)
+        Call .WriteByte(X)
+        Call .WriteByte(Y)
     End With
 End Sub
 
@@ -11866,21 +11881,21 @@ Private Sub HandleTournamentConfig()
     
         ' Maps
         .WaitingMap.Map = incomingData.ReadInteger
-        .WaitingMap.x = incomingData.ReadByte
-        .WaitingMap.y = incomingData.ReadByte
+        .WaitingMap.X = incomingData.ReadByte
+        .WaitingMap.Y = incomingData.ReadByte
         
         .FinalMap.Map = incomingData.ReadInteger
-        .FinalMap.x = incomingData.ReadByte
-        .FinalMap.y = incomingData.ReadByte
+        .FinalMap.X = incomingData.ReadByte
+        .FinalMap.Y = incomingData.ReadByte
         
         For lTemp = 1 To MAX_ARENAS
             .Arenas(lTemp).Map = incomingData.ReadInteger
             
-            .Arenas(lTemp).UserPos1.x = incomingData.ReadByte
-            .Arenas(lTemp).UserPos1.x = incomingData.ReadByte
+            .Arenas(lTemp).UserPos1.X = incomingData.ReadByte
+            .Arenas(lTemp).UserPos1.X = incomingData.ReadByte
             
-            .Arenas(lTemp).UserPos2.x = incomingData.ReadByte
-            .Arenas(lTemp).UserPos2.x = incomingData.ReadByte
+            .Arenas(lTemp).UserPos2.X = incomingData.ReadByte
+            .Arenas(lTemp).UserPos2.X = incomingData.ReadByte
         Next lTemp
     End With
     

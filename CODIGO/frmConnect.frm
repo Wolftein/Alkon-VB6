@@ -217,8 +217,8 @@ Begin VB.Form frmConnect
    End
    Begin VB.Image imgReglamento 
       Height          =   525
-      Left            =   3150
-      Top             =   8175
+      Left            =   3120
+      Top             =   8160
       Width           =   2070
    End
    Begin VB.Image imgManual 

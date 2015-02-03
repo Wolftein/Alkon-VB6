@@ -2014,3 +2014,17 @@ Function Color_to_RGBA(Color As Long) As tDDEXRGBA
   
   Color_to_RGBA = rgbaColor
 End Function
+
+Public Function IsSecondaryArmour(ByVal nObjectIndex As Integer) As Boolean
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 03/02/2015
+'Return True if the specified object index belongs
+'to a secondary armour. False otherwise.
+'***************************************************
+    Dim sKey As String
+    
+    sKey = "OBJ" & CStr(nObjectIndex)
+    IsSecondaryArmour = clsObjs.GetValue(sKey, "Real") = "2" Or _
+                        clsObjs.GetValue(sKey, "Caos") = "2"
+End Function
