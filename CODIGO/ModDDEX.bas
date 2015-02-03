@@ -21,10 +21,10 @@ End Type
 Public Type tDDEXCONSTCOLORS
     White As tDDEXRGBA
     Black As tDDEXRGBA
-    Red As tDDEXRGBA
-    Blue As tDDEXRGBA
+    red As tDDEXRGBA
+    blue As tDDEXRGBA
     Yellow As tDDEXRGBA
-    Green As tDDEXRGBA
+    green As tDDEXRGBA
 End Type
 
 
@@ -141,7 +141,7 @@ Public Type CParticula
     Y As Long
     x2 As Long
     y2 As Long
-    ancho As Long
+    Ancho As Long
     alto As Long
     Vida As Long
     Color As tDDEXRGBA
@@ -176,7 +176,7 @@ Public Function IniciarParticulas()
     c.RECT.Right = 32
     c.RECT.Bottom = 32
     c.Intervalo = 2
-    c.ancho = 20
+    c.Ancho = 20
     c.alto = 200
     IniciarParticulas = CrearParticulas(c)
 End Function
@@ -199,7 +199,7 @@ Public Function IniciarParticulas2()
     c.RECT.Right = 32
     c.RECT.Bottom = 32
     c.Intervalo = 2
-    c.ancho = 20
+    c.Ancho = 20
     c.alto = 200
     IniciarParticulas2 = CrearParticulas(c)
 End Function
@@ -214,12 +214,12 @@ Public Sub DDEXInit()
     DDEXColors.White = DDEXRGBA(255, 255, 255, 255)
     DDEXColors.Black = DDEXRGBA(255, 0, 0, 0)
     DDEXColors.Yellow = DDEXRGBA(255, 255, 255, 0)
-    DDEXColors.Green = DDEXRGBA(255, 0, 255, 0)
+    DDEXColors.green = DDEXRGBA(255, 0, 255, 0)
      
     
     
     ddexConfig.api = API_grafica.DX9
-    ddexConfig.api = MODO_MEMORIA.DX9_MEM_D
+    ddexConfig.memoria = MODO_MEMORIA.DX9_MEM_D
     ddexConfig.Modo = Modo.DX9_HARD
     ddexConfig.MODO2 = MODO2.DX9_VH
     ddexConfig.vsync = True
@@ -283,6 +283,10 @@ Public Function GetFontByPrivs(ByVal privs As Integer) As tFuente
             GetFontByPrivs = FuentesJuego.NickSemidios
         Case 3
             GetFontByPrivs = FuentesJuego.NickDios
+        Case 6
+            GetFontByPrivs = FuentesJuego.NickConcilio
+        Case 7
+            GetFontByPrivs = FuentesJuego.NickConsejo
     End Select
 End Function
 
