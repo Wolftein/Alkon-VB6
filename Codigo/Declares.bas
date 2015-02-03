@@ -878,7 +878,7 @@ End Type
 'Datos de user o npc
 Public Type Char
     CharIndex As Integer
-    head As Integer
+    Head As Integer
     body As Integer
     
     WeaponAnim As Integer
@@ -1465,6 +1465,7 @@ Public Type UserFlags
     TournamentState As Byte
     bStrDextRunningOutNotified As Boolean
     nCommerceSourceUser As Integer
+    LastTamedPet As Integer
 End Type
 
 Public Type UserCounters

@@ -726,9 +726,9 @@ Sub HandleHechizoTerreno(ByVal UserIndex As Integer, ByVal SpellIndex As Integer
             
             ManaRequerida = Hechizos(SpellIndex).ManaRequerido
             
-            If Hechizos(SpellIndex).Warp = 1 Then ' Invocó una mascota
-            ' Consume toda la mana
-                ManaRequerida = .Stats.MinMAN
+            If Hechizos(SpellIndex).Warp = 1 Or (Hechizos(SpellIndex).Revivir = True And .clase = eClass.Druid) Then ' Invocó o resucitó una mascota una mascota
+                ' Consume toda la mana
+                ManaRequerida = IIf(.Stats.MinMAN > Hechizos(SpellIndex).ManaRequerido, Hechizos(SpellIndex).ManaRequerido, .Stats.MinMAN)
             Else
                 ' Bonificaciones en hechizos
                 If .clase = eClass.Druid Then
@@ -737,6 +737,8 @@ Sub HandleHechizoTerreno(ByVal UserIndex As Integer, ByVal SpellIndex As Integer
                         ' 30% menos de mana para invocaciones
                         ManaRequerida = ManaRequerida * 0.7
                     End If
+                                        
+                    
                 End If
             End If
             
@@ -2636,7 +2638,7 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
         ' Save original char
         If .flags.Navegando = 0 Then
             .OrigChar.body = .Char.body
-            .OrigChar.head = .Char.head
+            .OrigChar.Head = .Char.Head
             .OrigChar.CascoAnim = .Char.CascoAnim
             .OrigChar.ShieldAnim = .Char.ShieldAnim
             .OrigChar.WeaponAnim = .Char.WeaponAnim
@@ -2646,7 +2648,7 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
         If TargetType = eTargetType.ieUser Then
             ' Copy
             .Char.body = UserList(TargetIndex).Char.body
-            .Char.head = UserList(TargetIndex).Char.head
+            .Char.Head = UserList(TargetIndex).Char.Head
             .Char.CascoAnim = UserList(TargetIndex).Char.CascoAnim
             .Char.ShieldAnim = UserList(TargetIndex).Char.ShieldAnim
             .Char.WeaponAnim = UserList(TargetIndex).Char.WeaponAnim
@@ -2664,7 +2666,7 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
         ElseIf TargetType = eTargetType.ieNpc Then
         
             .Char.body = Npclist(TargetIndex).Char.body
-            .Char.head = Npclist(TargetIndex).Char.head
+            .Char.Head = Npclist(TargetIndex).Char.Head
             .Char.CascoAnim = Npclist(TargetIndex).Char.CascoAnim
             .Char.ShieldAnim = Npclist(TargetIndex).Char.ShieldAnim
             .Char.WeaponAnim = Npclist(TargetIndex).Char.WeaponAnim
@@ -2687,7 +2689,7 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
         ' Object
         Else
             .Char.body = Not ObjData(TargetIndex).GrhIndex
-            .Char.head = 0
+            .Char.Head = 0
             .Char.CascoAnim = NingunCasco
             .Char.ShieldAnim = NingunEscudo
             .Char.WeaponAnim = NingunArma
@@ -2695,7 +2697,7 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
             .flags.Mimetizado = 2
         End If
         
-        Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+        Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
     End With
     
     DoMimetizar = True
