@@ -695,7 +695,9 @@ On Error GoTo ErrHandler
                     
                     'Cambiamos el body si tiene una armadura faccionaria de defensa alta, sino no pasa nada
                     If .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Armada(eTipoDefArmors.ieMax) Or _
-                       .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieMax) Then
+                       .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Armada(eTipoDefArmors.ieAlta) Or _
+                       .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieMax) Or _
+                       .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieAlta) Then
                         
                         If .flags.Mimetizado Then
                             .OrigChar.body = ObjData(.Invent.ArmourEqpObjIndex).Ropaje
@@ -881,12 +883,13 @@ End Function
 Sub EquiparInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
 '*************************************************
 'Author: Unknown
-'Last modified: 21/02/2014 (D'Artagnan)
+'Last modified: 03/02/2015 (D'Artagnan)
 '01/08/2009: ZaMa - Now it's not sent any sound made by an invisible admin
 '14/01/2010: ZaMa - Agrego el motivo especifico por el que no puede equipar/usar el item.
 '26/05/2011: Amraphen - Agregadas armaduras faccionarias de segunda jerarquía.
 '10/04/2012: ZaMa - Evito actualizar el cliente si no equipo/desequipo nada.
-'21/02/2014: D'Artagnan - Bug fixes and code optimization
+'21/02/2014: D'Artagnan - Bug fixes and code optimization.
+'03/02/2015: D'Artagnan - Changes in armors behavior.
 '*************************************************
 
 On Error GoTo ErrHandler
@@ -1041,7 +1044,9 @@ On Error GoTo ErrHandler
                         
                         'Si tiene la armadura necesaria para que se vea la segunda jerarquía la mostramos, sino no hacemos nada.
                         If .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Armada(eTipoDefArmors.ieMax) Or _
-                            .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieMax) Then
+                           .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Armada(eTipoDefArmors.ieAlta) Or _
+                           .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieMax) Or _
+                           .Invent.ArmourEqpObjIndex = ArmadurasFaccion(.clase, .raza).Caos(eTipoDefArmors.ieAlta) Then
                         
                             If .flags.Mimetizado Then
                                 .OrigChar.body = Obj.Ropaje

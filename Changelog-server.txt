@@ -628,3 +628,4 @@ ARGENTUM ONLINE - CHANGELOG DEL SERVER
  * 07/08/2014: Animación al subir de nivel. (D'Artagnan)
  * 01/09/2014: Mensaje de bloqueo de personaje detallado. (D'Artagnan)
  * 27/12/2014: Seguro de status. (D'Artagnan)
+ * 03/02/2015: Nuevo sistema de armaduras de segunda jerarquía. (Amraphen, D'Artagnan)
