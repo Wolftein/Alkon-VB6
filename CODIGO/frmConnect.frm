@@ -394,11 +394,11 @@ Private Sub Form_Load()
     EngineRun = False
     '[END]
     
-#If Testeo = 1 Then
+'#If Testeo = 1 Then
     webNoticias.Visible = False
-#Else
-    webNoticias.Navigate ("http://www.comunidadargentum.com/noticiascliente/noticias.php")
-#End If
+'#Else
+'    webNoticias.Navigate ("http://www.comunidadargentum.com/noticiascliente/noticias.php")
+'#End If
 
     'PortTxt.Text = Config_Inicio.Puerto
  

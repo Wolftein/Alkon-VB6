@@ -245,12 +245,19 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
 ' @ Dibuja un personaje.
 
     Call CleanViewPort
+    Dim xoffset As Integer
+    Dim yoffset As Integer
     
+    xoffset = 10
+    yoffset = 15
+        
     With Acc_Data.Acc_Char(char_Slot)
         Dim s_Rect     As RECT
         Dim t_Grh      As Grh
         Dim t_Position As Integer
         
+        frmAccount.picPj(char_Slot - 1).Cls
+                
         'Setea el tamaño.
         With s_Rect
              .Left = 0
@@ -258,26 +265,28 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
              .Bottom = frmAccount.picPj(char_Slot - 1).ScaleHeight
              .Right = frmAccount.picPj(char_Slot - 1).ScaleWidth
         End With
-        
+                
         'Limpia el pic.
-        frmAccount.picPj(char_Slot - 1).Cls
+
         
-        frmAccount.lblInfoChar(char_Slot - 1).Caption = .Char_Name & vbNewLine & _
+        frmAccount.lblInfoChar(char_Slot - 1).Caption = .Char_Name & vbNewLine '& _
                                                         "Nivel : " & .Char_Nivel
          
+
+        
         'Char muerto?
         If (.Char_Muerto = True) Then
             t_Grh = BodyData(8).Walk(3)
           
-            DrawGrh t_Grh, 18, 22, char_Slot
+            DrawGrh t_Grh, 18 + xoffset, 22 + yoffset, char_Slot
            
             'prepara el offset de la cabeza.
-            t_Position = BodyData(8).HeadOffset.y + GrhData(t_Grh.GrhIndex).pixelWidth
+            t_Position = BodyData(8).HeadOffset.Y + GrhData(t_Grh.GrhIndex).pixelWidth + yoffset
            
             t_Grh = HeadData(CASPER_HEAD).Head(3)
            
             'Draw head.
-            DrawGrh t_Grh, 24, (t_Position - 25), char_Slot
+            DrawGrh t_Grh, 24 + xoffset, (t_Position - 25), char_Slot
            
         Else
             Dim bSailing As Boolean
@@ -289,9 +298,9 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
                 If (.Body <> 0) And (.Body <= UBound(BodyData())) Then
                     'Prepara el grh del body.
                     t_Grh = BodyData(.Body).Walk(3)
-                    t_Position = BodyData(.Body).HeadOffset.y + GrhData(t_Grh.GrhIndex).pixelWidth
+                    t_Position = BodyData(.Body).HeadOffset.Y + GrhData(t_Grh.GrhIndex).pixelWidth + yoffset
                     
-                    DrawGrh t_Grh, IIf(bSailing, 0, 19), IIf(bSailing, 0, 15), char_Slot
+                    DrawGrh t_Grh, IIf(bSailing, 0, 19 + xoffset), IIf(bSailing, 0, 15 + yoffset), char_Slot
                 End If
                  
                 ' Just body if sailing.
@@ -300,26 +309,26 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
                     If (.Head <> 0) And (.Head <= UBound(HeadData())) Then
                         'Prepara la cabeza.
                         t_Grh = HeadData(.Head).Head(3)
-                        DrawGrh t_Grh, 23, (t_Position - 15), char_Slot
+                        DrawGrh t_Grh, 23 + xoffset, (t_Position - 15), char_Slot
                     End If
                   
                     'Arma.
                     If (.Arma <> 2) Then
                         t_Grh = WeaponAnimData(.Arma).WeaponWalk(3)
-                        DrawGrh t_Grh, 19, 15, char_Slot
+                        DrawGrh t_Grh, 19 + xoffset, 15, char_Slot
                     End If
                 
                     'Casco
                     If (.Casco <> 2) Then
                         t_Grh = CascoAnimData(.Casco).Head(3)
                         
-                        DrawGrh t_Grh, 23, t_Position - 15, char_Slot
+                        DrawGrh t_Grh, 23 + xoffset, t_Position - 15, char_Slot
                     End If
                     
                     'Escudo
                     If (.Escudo <> 2) Then
                         t_Grh = ShieldAnimData(.Escudo).ShieldWalk(3)
-                        DrawGrh t_Grh, 19, 15, char_Slot
+                        DrawGrh t_Grh, 19 + xoffset, 15, char_Slot
                     End If
                 End If
             End With
@@ -328,7 +337,7 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
 End Sub
  
  
-Sub DrawGrh(Grh As Grh, ByVal x As Byte, ByVal y As Byte, ByVal char_Slot As Byte)
+Sub DrawGrh(Grh As Grh, ByVal X As Byte, ByVal Y As Byte, ByVal char_Slot As Byte)
  
 Dim N_Rect As RECT, AUX_Rect As RECT
 Dim iGrhIndex As Integer
@@ -347,11 +356,11 @@ Dim iGrhIndex As Integer
     With AUX_Rect
         .Left = 0
         .Top = 0
-        .Right = 50
-        .Bottom = 65
+        .Right = 84
+        .Bottom = 84
     End With
    
-    Call Mod_TileEngine.Draw_Account_Grh(char_Slot, x, y, GrhData(iGrhIndex).FileNum, N_Rect, AUX_Rect)
+    Call Mod_TileEngine.Draw_Account_Grh(char_Slot, X, Y, GrhData(iGrhIndex).fileNum, N_Rect, AUX_Rect)
    
 End Sub
 
