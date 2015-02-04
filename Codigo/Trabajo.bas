@@ -1974,7 +1974,7 @@ With UserList(VictimaIndex)
         Loop
     End If
     
-    If flag Then
+    If flag And Not IsSecondaryArmour(.Invent.Object(i).ObjIndex) Then
         Dim MiObj As Obj
         Dim num As Integer
         Dim ObjAmount As Integer
