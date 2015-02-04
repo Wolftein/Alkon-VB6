@@ -360,7 +360,8 @@ Public Sub CentinelaSendClave(ByVal UserIndex As Integer, ByVal CentinelaIndex A
         
             If Not UserList(UserIndex).flags.CentinelaOK Then
                 Call WriteChatOverHead(UserIndex, "¡La clave que te he dicho es /CENTINELA " & .clave & ", escríbelo rápido!", Npclist(.NpcIndex).Char.CharIndex, vbGreen)
-                Call WriteConsoleMsg(UserIndex, "El centinela intenta llamar tu atención. ¡Respondele rápido!", FontTypeNames.FONTTYPE_CENTINELA)
+                Call WriteConsoleMsg(UserIndex, "El centinela intenta llamar tu atención. ¡Respondele rápido!", _
+                                     FontTypeNames.FONTTYPE_CENTINELA, eMessageType.Combate)
             Else
                 Call WriteChatOverHead(UserIndex, "Te agradezco, pero ya me has respondido. Me retiraré pronto.", CStr(Npclist(.NpcIndex).Char.CharIndex), vbGreen)
             End If
