@@ -248,7 +248,7 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
     Dim xoffset As Integer
     Dim yoffset As Integer
     
-    xoffset = 10
+    xoffset = 12
     yoffset = 15
         
     With Acc_Data.Acc_Char(char_Slot)
@@ -265,19 +265,14 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
              .Bottom = frmAccount.picPj(char_Slot - 1).ScaleHeight
              .Right = frmAccount.picPj(char_Slot - 1).ScaleWidth
         End With
-                
-        'Limpia el pic.
-
         
-        frmAccount.lblInfoChar(char_Slot - 1).Caption = .Char_Name & vbNewLine '& _
-                                                        "Nivel : " & .Char_Nivel
-         
-
+        frmAccount.lblInfoChar(char_Slot - 1).Caption = .Char_Name & vbNewLine
         
         'Char muerto?
         If (.Char_Muerto = True) Then
             t_Grh = BodyData(8).Walk(3)
-          
+            
+            xoffset = xoffset - 2
             DrawGrh t_Grh, 18 + xoffset, 22 + yoffset, char_Slot
            
             'prepara el offset de la cabeza.
@@ -300,7 +295,7 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
                     t_Grh = BodyData(.Body).Walk(3)
                     t_Position = BodyData(.Body).HeadOffset.Y + GrhData(t_Grh.GrhIndex).pixelWidth + yoffset
                     
-                    DrawGrh t_Grh, IIf(bSailing, 0, 19 + xoffset), IIf(bSailing, 0, 15 + yoffset), char_Slot
+                    DrawGrh t_Grh, IIf(bSailing, 8, 19 + xoffset), IIf(bSailing, 0, 15 + yoffset), char_Slot
                 End If
                  
                 ' Just body if sailing.
@@ -309,26 +304,26 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
                     If (.Head <> 0) And (.Head <= UBound(HeadData())) Then
                         'Prepara la cabeza.
                         t_Grh = HeadData(.Head).Head(3)
-                        DrawGrh t_Grh, 23 + xoffset, (t_Position - 15), char_Slot
+                        DrawGrh t_Grh, 23 + xoffset, t_Position - 15, char_Slot
                     End If
                   
                     'Arma.
                     If (.Arma <> 2) Then
                         t_Grh = WeaponAnimData(.Arma).WeaponWalk(3)
-                        DrawGrh t_Grh, 19 + xoffset, 15, char_Slot
+                        DrawGrh t_Grh, 19 + xoffset, t_Position - 6, char_Slot
                     End If
                 
                     'Casco
                     If (.Casco <> 2) Then
                         t_Grh = CascoAnimData(.Casco).Head(3)
                         
-                        DrawGrh t_Grh, 23 + xoffset, t_Position - 15, char_Slot
+                        DrawGrh t_Grh, 23 + xoffset, 37 - GrhData(t_Grh.GrhIndex).pixelHeight, char_Slot
                     End If
                     
                     'Escudo
                     If (.Escudo <> 2) Then
                         t_Grh = ShieldAnimData(.Escudo).ShieldWalk(3)
-                        DrawGrh t_Grh, 19 + xoffset, 15, char_Slot
+                        DrawGrh t_Grh, 19 + xoffset, 30, char_Slot
                     End If
                 End If
             End With

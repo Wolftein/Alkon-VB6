@@ -2276,7 +2276,7 @@ Public Sub Draw_Account_Grh(ByVal c_Slot As Byte, ByVal X As Byte, ByVal Y As By
  
  
 With BackBufferSurface
- 
+    
      Call .BltFast(X, Y, SurfaceDB.Surface(file_Index), N_Rect, DDBLTFAST_SRCCOLORKEY Or DDBLTFAST_WAIT)
      
      Call .BltToDC(frmAccount.picPj(c_Slot - 1).hdc, AUX_Rect, AUX_Rect)

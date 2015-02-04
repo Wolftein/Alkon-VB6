@@ -132,7 +132,7 @@ Begin VB.Form frmAccount
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   84
       TabIndex        =   3
-      Top             =   3150
+      Top             =   3120
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
