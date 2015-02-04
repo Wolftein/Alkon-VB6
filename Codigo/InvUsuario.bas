@@ -387,8 +387,7 @@ Sub DropObj(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer
             End If
             
             ' Users can't drop non-transferible items
-             If IsSecondaryArmour(DropObj.ObjIndex) Or ObjData(DropObj.ObjIndex).Intransferible = 1 Or _
-                ObjData(DropObj.ObjIndex).NoSeTira = 1 Then
+             If ObjData(DropObj.ObjIndex).Intransferible = 1 Or ObjData(DropObj.ObjIndex).NoSeTira = 1 Then
                  If ((.flags.Privilegios And PlayerType.User) <> 0) Then
                      Call WriteConsoleMsg(UserIndex, "No puedes tirar este objeto.", FontTypeNames.FONTTYPE_FIGHT)
                      Exit Sub
