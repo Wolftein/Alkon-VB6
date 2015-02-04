@@ -1677,6 +1677,10 @@ On Error GoTo ErrorHandler
         ' DESEQUIPA TODOS LOS OBJETOS
         'desequipar armadura
         If .Invent.ArmourEqpObjIndex > 0 Then
+            If .Invent.FactionArmourEqpObjIndex > 0 Then
+                Call Desequipar(UserIndex, .Invent.FactionArmourEqpSlot, False)
+            End If
+            
             Call Desequipar(UserIndex, .Invent.ArmourEqpSlot, False)
         End If
         

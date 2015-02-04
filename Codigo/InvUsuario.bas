@@ -387,9 +387,10 @@ Sub DropObj(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer
             End If
             
             ' Users can't drop non-transferible items
-             If ObjData(DropObj.ObjIndex).Intransferible = 1 Or ObjData(DropObj.ObjIndex).NoSeTira = 1 Then
+             If IsSecondaryArmour(DropObj.ObjIndex) Or ObjData(DropObj.ObjIndex).Intransferible = 1 Or _
+                ObjData(DropObj.ObjIndex).NoSeTira = 1 Then
                  If ((.flags.Privilegios And PlayerType.User) <> 0) Then
-                     Call WriteConsoleMsg(UserIndex, "¡¡¡No puedes tirar este tipo de objeto!!!", FontTypeNames.FONTTYPE_FIGHT)
+                     Call WriteConsoleMsg(UserIndex, "No puedes tirar este objeto.", FontTypeNames.FONTTYPE_FIGHT)
                      Exit Sub
                  End If
              End If
@@ -2130,3 +2131,14 @@ Public Sub AddInventoryItem(ByVal nUserIndex As Integer, ByVal nItemID As Intege
         Call TirarItemAlPiso(UserList(nUserIndex).Pos, Item)
     End If
 End Sub
+
+Public Function IsSecondaryArmour(ByVal nObjectIndex As Integer) As Boolean
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 03/02/2015
+'Return True if the specified object index belongs
+'to a secondary armour. False otherwise.
+'***************************************************
+    IsSecondaryArmour = ObjData(nObjectIndex).Real = 2 Or _
+                        ObjData(nObjectIndex).Caos = 2
+End Function

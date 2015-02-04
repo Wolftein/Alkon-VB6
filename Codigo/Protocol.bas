@@ -4252,7 +4252,8 @@ Private Sub HandleUserCommerceOffer(ByVal UserIndex As Integer)
             
             ' Non-Transferible or commerciable?
             If ObjIndex <> 0 Then
-                If (ObjData(ObjIndex).Intransferible = 1 Or ObjData(ObjIndex).NoComerciable = 1) Then
+                If (IsSecondaryArmour(ObjIndex) Or ObjData(ObjIndex).Intransferible = 1 Or _
+                    ObjData(ObjIndex).NoComerciable = 1) Then
                     Call WriteCommerceChat(UserIndex, "No puedes comerciar este ítem.", FontTypeNames.FONTTYPE_TALK)
                     Exit Sub
                 End If
