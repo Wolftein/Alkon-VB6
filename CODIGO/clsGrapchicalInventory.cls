@@ -71,6 +71,8 @@ Private dropInventory As clsGraphicalInventory
 Private hdcScreen As Long
 Private inventoryMoveType As eMoveType
 Private pixelArray As clsPixelArray
+Private nInventoryX As Integer
+Private nInventoryY As Integer
 
 #If ConMenuesConextuales = 1 Then
     Dim ItemMenu As Menu    'Menu to be shown as pop up
@@ -554,6 +556,10 @@ Public Sub DrawInventory()
     'Call InvSurface.BltToDC(InventoryWindow.hdc, TempRect, TempRect)
     DDex.MostrarPantalla
     
+    If dragAndDropOn And Dragging Then
+        Call DrawFloatingItem(slotDragged, nInventoryX, nInventoryY)
+    End If
+    
     'Call InventoryWindow.Refresh
 End Sub
 
@@ -569,9 +575,8 @@ Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, X As 
     Dim TempItem As Integer
     
     If Button = vbRightButton Then
-        If dragAndDropOn And Dragging Then
-            Call DrawFloatingItem(slotDragged, X, Y)
-        End If
+        nInventoryX = X
+        nInventoryY = Y
     Else
         'Exit if it got outside the control's area
         If X < 0 Or Y < 0 Or X > Me.Width Or Y > Me.UsableHeight Then Exit Sub
@@ -728,7 +733,6 @@ Private Sub LoadFloatingItem(ByVal nSlot As Integer)
     ' Release resources.
     Call Surface.ReleaseDC(hdcSurface)
     Set itemPixelArray = Nothing
-    
 End Sub
 
 Private Sub DeleteFloatingItem()
