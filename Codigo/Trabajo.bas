@@ -152,10 +152,11 @@ End Sub
 Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Slot As Integer)
 '***************************************************
 'Author: Unknown
-'Last Modification: 13/01/2010 (ZaMa)
+'Last Modification: 07/02/2015 (D'Artagnan)
 '13/01/2010: ZaMa - El pirata pierde el ocultar si desequipa barca.
 '16/09/2010: ZaMa - Ahora siempre se va el invi para los clientes al equipar la barca (Evita cortes de cabeza).
 '10/12/2010: Pato - Limpio las variables del inventario que hacen referencia a la barca, sino el pirata que la última barca que equipo era el galeón no explotaba(Y capaz no la tenía equipada :P).
+'07/02/2015: D'Artagnan - Restore secondary armour.
 '***************************************************
 
     Dim ModNave As Single
@@ -243,7 +244,12 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
                 End If
                 
                 If .Invent.ArmourEqpObjIndex > 0 Then
-                    .Char.body = ObjData(.Invent.ArmourEqpObjIndex).Ropaje
+                    ' Restore secondary armour.
+                    If .Invent.FactionArmourEqpObjIndex > 0 Then
+                        .Char.body = ObjData(.Invent.FactionArmourEqpObjIndex).Ropaje
+                    Else
+                        .Char.body = ObjData(.Invent.ArmourEqpObjIndex).Ropaje
+                    End If
                 Else
                     Call DarCuerpoDesnudo(UserIndex)
                 End If
