@@ -218,8 +218,8 @@ On Error Resume Next
 End Sub
 
 Sub AddtoRichTextBox(ByRef RichTextBox As RichTextBox, ByVal Text As String, _
-    Optional ByVal Red As Integer = -1, Optional ByVal Green As Integer, _
-    Optional ByVal Blue As Integer, Optional ByVal bold As Boolean = False, _
+    Optional ByVal red As Integer = -1, Optional ByVal green As Integer, _
+    Optional ByVal blue As Integer, Optional ByVal bold As Boolean = False, _
     Optional ByVal italic As Boolean = False, Optional ByVal bCrLf As Boolean = True, _
     Optional ByVal eeMessageType As eMessageType = eMessageType.None)
 '******************************************
@@ -249,7 +249,7 @@ On Error Resume Next
             .SelBold = bold
             .SelItalic = italic
                     
-            If Not Red = -1 Then .SelColor = RGB(Red, Green, Blue)
+            If Not red = -1 Then .SelColor = RGB(red, green, blue)
                     
             If bCrLf And Len(.Text) > 0 Then Text = vbCrLf & Text
             .SelText = Text
@@ -257,7 +257,7 @@ On Error Resume Next
         Else
             
             ' Always to General
-            Call AddtoConsole(frmMain.RecTxt(eConsoleType.General), Text, Red, Green, Blue, bold, italic, bCrLf)
+            Call AddtoConsole(frmMain.RecTxt(eConsoleType.General), Text, red, green, blue, bold, italic, bCrLf)
             Call frmMain.NewMessageMainTab(eConsoleType.General)
             
             ' Determine which console to write in
@@ -293,7 +293,7 @@ On Error Resume Next
             Dim Index As Long
             For Index = 1 To eConsoleType.Last - 1 ' Ignore general
                 If vbConsoles(Index) Then
-                    Call AddtoConsole(frmMain.RecTxt(Index), Text, Red, Green, Blue, bold, italic, bCrLf)
+                    Call AddtoConsole(frmMain.RecTxt(Index), Text, red, green, blue, bold, italic, bCrLf)
                     Call frmMain.NewMessageMainTab(Index)
                     frmMain.RecTxt(Index).Refresh
                 End If
@@ -302,7 +302,7 @@ On Error Resume Next
     End With
 End Sub
 
-Sub AddtoConsole(ByRef RichTextBox As RichTextBox, ByVal Text As String, Optional ByVal Red As Integer = -1, Optional ByVal Green As Integer, Optional ByVal Blue As Integer, Optional ByVal bold As Boolean = False, Optional ByVal italic As Boolean = False, Optional ByVal bCrLf As Boolean = True)
+Sub AddtoConsole(ByRef RichTextBox As RichTextBox, ByVal Text As String, Optional ByVal red As Integer = -1, Optional ByVal green As Integer, Optional ByVal blue As Integer, Optional ByVal bold As Boolean = False, Optional ByVal italic As Boolean = False, Optional ByVal bCrLf As Boolean = True)
 '******************************************
 'Author: D'Artagnan
 'Auxiliar sub for adding console messages
@@ -320,7 +320,7 @@ Sub AddtoConsole(ByRef RichTextBox As RichTextBox, ByVal Text As String, Optiona
         .SelBold = bold
         .SelItalic = italic
         
-        If Not Red = -1 Then .SelColor = RGB(Red, Green, Blue)
+        If Not red = -1 Then .SelColor = RGB(red, green, blue)
         
         If bCrLf And Len(.Text) > 0 Then Text = vbCrLf & Text
         .SelText = Text
@@ -1615,30 +1615,30 @@ End Sub
 Public Function getStrenghtColor(ByVal iFuerza As Integer) As Long
 
     Dim M As Long
-    Dim Green As Byte
-    Dim Red As Byte
+    Dim green As Byte
+    Dim red As Byte
     
     M = 255 / MAXATRIBUTOS
     If M * iFuerza > 255 Then
-        Green = 255
-        Red = 255
+        green = 255
+        red = 255
     Else
-        Green = CByte(M * iFuerza)
+        green = CByte(M * iFuerza)
     End If
     
-    getStrenghtColor = RGB(Red, Green, 0)
+    getStrenghtColor = RGB(red, green, 0)
 
 End Function
 
 Public Function getDexterityColor(ByVal iAgilidad As Integer) As Long
     
     Dim M As Long
-    Dim Green As Byte
+    Dim green As Byte
     M = 255 / MAXATRIBUTOS
     
-    If M * iAgilidad > 255 Then Green = 255 Else Green = CByte(M * iAgilidad)
+    If M * iAgilidad > 255 Then green = 255 Else green = CByte(M * iAgilidad)
     
-    getDexterityColor = RGB(255, Green, 0)
+    getDexterityColor = RGB(255, green, 0)
     
 End Function
 

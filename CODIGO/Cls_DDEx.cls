@@ -143,7 +143,7 @@ End Sub
 Public Function CrearFuente(Nombre As String, tam As Long, Optional Negrita As Boolean = False, Optional Cursiva As Boolean = False, Optional ID As Integer = -1)
     Dim T As Integer
     T = 0
-    If Negrita Then T = 255
+    If Negrita Then T = 1
     
     CrearFuente = CargarFuenteX(ByVal VB6_ArrayPointer(puntero), ByVal StrPtr(StrConv(Nombre, vbFromUnicode)), tam, T, Cursiva, ID)
 End Function
@@ -155,21 +155,21 @@ Friend Sub DBTexto(ByVal str As String, ByVal X As Integer, ByVal Y As Integer, 
     If LenB(str) = 0 Then Exit Sub
     DibujarTexto puntero, ByVal StrPtr(StrConv(str, vbFromUnicode)), X, Y, lColor, fuente.IDFuente
 End Sub
-Friend Sub DbCaja(X As Long, Y As Long, ancho As Long, alto As Long, lColor As tDDEXRGBA, Optional angulo As Long = 0)
+Friend Sub DbCaja(X As Long, Y As Long, Ancho As Long, alto As Long, lColor As tDDEXRGBA, Optional angulo As Long = 0)
     Dim r As RECT
     r.Left = X
     r.Top = Y
     r.Bottom = Y + alto
-    r.Right = X + ancho
+    r.Right = X + Ancho
     DibujarCaja puntero, r, lColor, angulo
     'DibujarCajaEx ByVal VB6_ArrayPointer(puntero), r, lColor, angulo
 End Sub
-Friend Sub DbCajaEx(X As Long, Y As Long, ancho As Long, alto As Long, lColor As tDDEXRGBA, Optional angulo As Long = 0)
+Friend Sub DbCajaEx(X As Long, Y As Long, Ancho As Long, alto As Long, lColor As tDDEXRGBA, Optional angulo As Long = 0)
     Dim r As RECT
     r.Left = X
     r.Top = Y
     r.Bottom = Y + alto
-    r.Right = X + ancho
+    r.Right = X + Ancho
     DibujarCajaEx puntero, r, lColor, angulo
     'DibujarCajaEx ByVal VB6_ArrayPointer(puntero), r, lColor, angulo
 End Sub
