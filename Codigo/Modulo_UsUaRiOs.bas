@@ -2470,11 +2470,15 @@ Public Function BodyIsBoat(ByVal body As Integer) As Boolean
 'Checks if a given body index is a boat
 '**************************************************************
 'TODO : This should be checked somehow else. This is nasty....
-    If body = iFragataReal Or body = iFragataCaos Or body = iBarcaPk Or _
-            body = iGaleraPk Or body = iGaleonPk Or body = iBarcaCiuda Or _
-            body = iGaleraCiuda Or body = iGaleonCiuda Or body = iFragataFantasmal Then
-        BodyIsBoat = True
-    End If
+    BodyIsBoat = body = iFragataReal Or body = iFragataCaos Or body = iBarcaPk Or _
+                 body = iGaleraPk Or body = iGaleonPk Or body = iBarcaCiuda Or _
+                 body = iGaleraCiuda Or body = iGaleonCiuda Or body = iFragataFantasmal Or _
+                 body = iBarca Or body = iGalera Or body = iGaleon Or _
+                 body = iBarcaCiudaAtacable Or body = iGaleraCiudaAtacable Or _
+                 body = iGaleonCiudaAtacable Or body = iBarcaReal Or _
+                 body = iBarcaRealAtacable Or body = iGaleraReal Or _
+                 body = iGaleraReal Or body = iGaleraRealAtacable Or _
+                 body = iGaleonReal Or body = iGaleonRealAtacable
 End Function
 
 Public Sub SetInvisible(ByVal UserIndex As Integer, ByVal userCharIndex As Integer, ByVal invisible As Boolean)
