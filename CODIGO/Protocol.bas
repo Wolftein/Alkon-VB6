@@ -71,9 +71,9 @@ Public Enum eConsoleType
 End Enum
 
 Private Type tFont
-    Red As Byte
-    Green As Byte
-    Blue As Byte
+    red As Byte
+    green As Byte
+    blue As Byte
     bold As Boolean
     italic As Boolean
 End Type
@@ -424,127 +424,127 @@ Public Sub InitFonts()
 '
 '***************************************************
     With FontTypes(FontTypeNames.FONTTYPE_TALK)
-        .Red = 255
-        .Green = 255
-        .Blue = 255
+        .red = 255
+        .green = 255
+        .blue = 255
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_FIGHT)
-        .Red = 255
+        .red = 255
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_WARNING)
-        .Red = 32
-        .Green = 51
-        .Blue = 223
+        .red = 32
+        .green = 51
+        .blue = 223
         .bold = 1
         .italic = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-        .Red = 65
-        .Green = 190
-        .Blue = 156
+        .red = 65
+        .green = 190
+        .blue = 156
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_INFOBOLD)
-        .Red = 65
-        .Green = 190
-        .Blue = 156
+        .red = 65
+        .green = 190
+        .blue = 156
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_EJECUCION)
-        .Red = 130
-        .Green = 130
-        .Blue = 130
+        .red = 130
+        .green = 130
+        .blue = 130
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_PARTY)
-        .Red = 255
-        .Green = 180
-        .Blue = 250
+        .red = 255
+        .green = 180
+        .blue = 250
     End With
     
-    FontTypes(FontTypeNames.FONTTYPE_VENENO).Green = 255
+    FontTypes(FontTypeNames.FONTTYPE_VENENO).green = 255
     
     With FontTypes(FontTypeNames.FONTTYPE_GUILD)
-        .Red = 255
-        .Green = 255
-        .Blue = 255
+        .red = 255
+        .green = 255
+        .blue = 255
         .bold = 1
     End With
     
-    FontTypes(FontTypeNames.FONTTYPE_SERVER).Green = 185
+    FontTypes(FontTypeNames.FONTTYPE_SERVER).green = 185
     
     With FontTypes(FontTypeNames.FONTTYPE_GUILDMSG)
-        .Red = 228
-        .Green = 199
-        .Blue = 27
+        .red = 228
+        .green = 199
+        .blue = 27
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_CONSEJO)
-        .Red = 130
-        .Green = 130
-        .Blue = 255
+        .red = 130
+        .green = 130
+        .blue = 255
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_CONSEJOCAOS)
-        .Red = 255
-        .Green = 60
+        .red = 255
+        .green = 60
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_CONSEJOVesA)
-        .Green = 200
-        .Blue = 255
+        .green = 200
+        .blue = 255
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_CONSEJOCAOSVesA)
-        .Red = 255
-        .Green = 50
+        .red = 255
+        .green = 50
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_CENTINELA)
-        .Green = 255
+        .green = 255
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_GMMSG)
-        .Red = 255
-        .Green = 255
-        .Blue = 255
+        .red = 255
+        .green = 255
+        .blue = 255
         .italic = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_GM)
-        .Red = 30
-        .Green = 255
-        .Blue = 30
+        .red = 30
+        .green = 255
+        .blue = 30
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_CITIZEN)
-        .Blue = 200
+        .blue = 200
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_CONSE)
-        .Red = 30
-        .Green = 150
-        .Blue = 30
+        .red = 30
+        .green = 150
+        .blue = 30
         .bold = 1
     End With
     
     With FontTypes(FontTypeNames.FONTTYPE_DIOS)
-        .Red = 250
-        .Green = 250
-        .Blue = 150
+        .red = 250
+        .green = 250
+        .blue = 150
         .bold = 1
     End With
 End Sub
@@ -1431,7 +1431,7 @@ Private Sub HandleBankInit()
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.Target, InvBanco(1))
-    Call InvBanco(1).Initialize(ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For i = 1 To Inventario.MaxObjs
@@ -1926,6 +1926,11 @@ Private Sub HandleUpdateStrenght()
     UserFuerza = incomingData.ReadByte
     frmMain.lblStrg.Caption = UserFuerza
     frmMain.lblStrg.ForeColor = getStrenghtColor(UserFuerza)
+    
+    If frmMain.tmrBlink.Enabled Then
+        frmMain.lblDext.ForeColor = getDexterityColor(UserAgilidad)
+    End If
+    
     frmMain.tmrBlink.Enabled = False
 End Sub
 
@@ -1949,6 +1954,11 @@ Private Sub HandleUpdateDexterity()
     UserAgilidad = incomingData.ReadByte
     frmMain.lblDext.Caption = UserAgilidad
     frmMain.lblDext.ForeColor = getDexterityColor(UserAgilidad)
+    
+    If frmMain.tmrBlink.Enabled Then
+        frmMain.lblStrg.ForeColor = getStrenghtColor(UserFuerza)
+    End If
+    
     frmMain.tmrBlink.Enabled = False
 End Sub
 
@@ -2205,7 +2215,7 @@ On Error GoTo ErrHandler
             Call AddtoRichTextBox(frmMain.RecTxt(0), chat, ColoresDialogos(3).r, ColoresDialogos(3).g, ColoresDialogos(3).b, False, False, , MessageType)
         Else
             With FontTypes(FontIndex)
-                Call AddtoRichTextBox(frmMain.RecTxt(0), chat, .Red, .Green, .Blue, .bold, .italic, , MessageType)
+                Call AddtoRichTextBox(frmMain.RecTxt(0), chat, .red, .green, .blue, .bold, .italic, , MessageType)
             End With
         End If
         
@@ -2375,7 +2385,7 @@ On Error GoTo ErrHandler
         Call AddtoRichTextBox(frmComerciarUsu.CommerceConsole, Left$(chat, InStr(1, chat, "~") - 1), r, g, b, Val(ReadField(5, chat, 126)) <> 0, Val(ReadField(6, chat, 126)) <> 0)
     Else
         With FontTypes(FontIndex)
-            Call AddtoRichTextBox(frmComerciarUsu.CommerceConsole, chat, .Red, .Green, .Blue, .bold, .italic)
+            Call AddtoRichTextBox(frmComerciarUsu.CommerceConsole, chat, .red, .green, .blue, .bold, .italic)
         End With
     End If
     
@@ -3371,7 +3381,7 @@ Private Sub HandleStopWorking()
     Call incomingData.ReadByte
     
     With FontTypes(FontTypeNames.FONTTYPE_INFO)
-        Call ShowConsoleMsg("¡Has terminado de trabajar!", .Red, .Green, .Blue, .bold, .italic)
+        Call ShowConsoleMsg("¡Has terminado de trabajar!", .red, .green, .blue, .bold, .italic)
     End With
     
     If frmMain.macrotrabajo.Enabled Then Call frmMain.DesactivarMacroTrabajo
@@ -5322,7 +5332,7 @@ On Error GoTo ErrHandler
     
     With FontTypes(FontTypeNames.FONTTYPE_GUILDMSG)
         For DenounceIndex = 0 To UBound(DenounceList())
-            Call AddtoRichTextBox(frmMain.RecTxt(0), DenounceList(DenounceIndex), .Red, .Green, .Blue, .bold, .italic, True, eMessageType.Info)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), DenounceList(DenounceIndex), .red, .green, .blue, .bold, .italic, True, eMessageType.Info)
         Next DenounceIndex
     End With
     

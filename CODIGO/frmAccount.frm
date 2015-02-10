@@ -132,7 +132,7 @@ Begin VB.Form frmAccount
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   84
       TabIndex        =   3
-      Top             =   3120
+      Top             =   3150
       Width           =   1260
    End
    Begin VB.PictureBox picPj 
@@ -195,7 +195,7 @@ Begin VB.Form frmAccount
       Index           =   7
       Left            =   8250
       TabIndex        =   18
-      Top             =   6780
+      Top             =   6825
       Width           =   1095
    End
    Begin VB.Label lblInfoChar 
@@ -206,7 +206,7 @@ Begin VB.Form frmAccount
       Index           =   6
       Left            =   6375
       TabIndex        =   17
-      Top             =   6780
+      Top             =   6825
       Width           =   1095
    End
    Begin VB.Label lblInfoChar 
@@ -217,7 +217,7 @@ Begin VB.Form frmAccount
       Index           =   5
       Left            =   4500
       TabIndex        =   16
-      Top             =   6780
+      Top             =   6825
       Width           =   1095
    End
    Begin VB.Label lblInfoChar 
@@ -228,7 +228,7 @@ Begin VB.Form frmAccount
       Index           =   4
       Left            =   2625
       TabIndex        =   15
-      Top             =   6780
+      Top             =   6825
       Width           =   1095
    End
    Begin VB.Label lblInfoChar 
@@ -239,7 +239,7 @@ Begin VB.Form frmAccount
       Index           =   3
       Left            =   8250
       TabIndex        =   14
-      Top             =   4680
+      Top             =   4725
       Width           =   1095
    End
    Begin VB.Label lblInfoChar 
@@ -250,7 +250,7 @@ Begin VB.Form frmAccount
       Index           =   2
       Left            =   6375
       TabIndex        =   13
-      Top             =   4680
+      Top             =   4725
       Width           =   1095
    End
    Begin VB.Label lblInfoChar 
@@ -261,7 +261,7 @@ Begin VB.Form frmAccount
       Index           =   1
       Left            =   4500
       TabIndex        =   12
-      Top             =   4680
+      Top             =   4725
       Width           =   1095
    End
    Begin VB.Label lblInfoChar 
@@ -272,7 +272,7 @@ Begin VB.Form frmAccount
       Index           =   0
       Left            =   2625
       TabIndex        =   11
-      Top             =   4680
+      Top             =   4725
       Width           =   1095
    End
 End
