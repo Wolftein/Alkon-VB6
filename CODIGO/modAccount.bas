@@ -285,6 +285,8 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
            
         Else
             Dim bSailing As Boolean
+            Dim nHeadOffset As Integer
+            
             bSailing = .bSailing
             
             'Está vivo, dibuja.
@@ -294,6 +296,7 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
                     'Prepara el grh del body.
                     t_Grh = BodyData(.Body).Walk(3)
                     t_Position = BodyData(.Body).HeadOffset.Y + GrhData(t_Grh.GrhIndex).pixelWidth + yoffset
+                    nHeadOffset = BodyData(.Body).HeadOffset.Y
                     
                     DrawGrh t_Grh, IIf(bSailing, 8, 19 + xoffset), IIf(bSailing, 0, 15 + yoffset), char_Slot
                 End If
@@ -310,14 +313,15 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
                     'Arma.
                     If (.Arma <> 2) Then
                         t_Grh = WeaponAnimData(.Arma).WeaponWalk(3)
-                        DrawGrh t_Grh, 19 + xoffset, t_Position - 6, char_Slot
+                        
+                        DrawGrh t_Grh, 19 + xoffset, yoffset + 15, char_Slot
                     End If
                 
                     'Casco
                     If (.Casco <> 2) Then
                         t_Grh = CascoAnimData(.Casco).Head(3)
                         
-                        DrawGrh t_Grh, 23 + xoffset, 37 - GrhData(t_Grh.GrhIndex).pixelHeight, char_Slot
+                        DrawGrh t_Grh, 23 + xoffset, 41 - GrhData(t_Grh.GrhIndex).pixelHeight + nHeadOffset, char_Slot
                     End If
                     
                     'Escudo
