@@ -593,7 +593,7 @@ Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, X As 
         End If
     End If
 End Sub
-Private Sub InventoryWindow_DragDrop(Source As Control, X As Single, Y As Single)
+Private Sub InventoryWindow_DragDrop(source As Control, X As Single, Y As Single)
     Dim temp_x As Integer
     Dim temp_y As Integer
     Dim TempItem As Integer
@@ -606,7 +606,7 @@ Private Sub InventoryWindow_DragDrop(Source As Control, X As Single, Y As Single
             
             
             If InvSelectedItem <= MaxObjs Then
-            If Source.hwnd = InventoryWindow.hwnd Then
+            If source.hwnd = InventoryWindow.hwnd Then
             
                     If nDropSlot <> slotDragged Then
                         InvSelectedItem = nDropSlot
@@ -619,7 +619,7 @@ Private Sub InventoryWindow_DragDrop(Source As Control, X As Single, Y As Single
             End If
             If Not dropInventory Is Nothing Then
             
-            If Source.hwnd = dropInventory.InventoryWindow.hwnd Then
+            If source.hwnd = dropInventory.InventoryWindow.hwnd Then
                        Call dropInventory.RaiseDragDoneEvent(slotDragged, nDropSlot, eMoveType.InventoryToTarget)
  End If
  End If
@@ -633,7 +633,9 @@ Private Sub InventoryWindow_DragDrop(Source As Control, X As Single, Y As Single
         '    InvSelectedItem = prevSelItem
         'End If
 
-
+If Not LastDragDrop Is Nothing Then
+    LastDragDrop.DragFinish
+End If
 End Sub
 Public Sub DragFinish()
 isDraging = False
@@ -658,6 +660,8 @@ Private Sub InventoryWindow_MouseDown(Button As Integer, Shift As Integer, X As 
                 slotDragged = TempItem
                 isDraging = True
                Set utilEx = New Cls_UtilEx
+               Set LastDragDrop = Me
+               
                Call GetImageFromNum(GrhData(Inventory(slotDragged).GrhIndex).fileNum, bb)
                 Set curIcon = utilEx.ByteArrayToIcon(bb())
                  Set InventoryWindow.DragIcon = curIcon
@@ -931,6 +935,7 @@ End Sub
     
     If ImgContainer Then _
         InvSelectedItem = ClickItem(1, 1)   'If there is anything there we select the top left item
+    
     
 #If ConMenuesConextuales = 1 Then
     Set ItemMenu = PopUpMenu

@@ -38,6 +38,9 @@ Public iplst As String
 Public bFogata As Boolean
 
 Public bLluvia() As Byte ' Array para determinar si
+
+Public LastDragDrop As clsGraphicalInventory
+
 'debemos mostrar la animacion de la lluvia
 
 Private lFrameTimer As Long
