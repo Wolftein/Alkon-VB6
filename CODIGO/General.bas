@@ -1137,9 +1137,9 @@ Private Sub LoadInitialConfig()
     Audio.SoundActivated = Not ClientSetup.bNoSound
     Audio.SoundEffectsActivated = Not ClientSetup.bNoSoundEffects
     'Inicializamos el inventario gráfico
-    Call Inventario.Initialize(ddexConfig, frmMain.picInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
+    Call Inventario.Initialize(ddexConfig, frmMain.PicInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
     Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3")
-    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.picInv)
+    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.PicInv)
     
     ' Inicializo aca para que se asigne bien el inventario
     Call frmMain.Inicializar
