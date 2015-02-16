@@ -593,7 +593,7 @@ Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, X As 
         End If
     End If
 End Sub
-Private Sub InventoryWindow_DragDrop(source As Control, X As Single, Y As Single)
+Private Sub InventoryWindow_DragDrop(Source As Control, X As Single, Y As Single)
     Dim temp_x As Integer
     Dim temp_y As Integer
     Dim TempItem As Integer
@@ -606,7 +606,7 @@ Private Sub InventoryWindow_DragDrop(source As Control, X As Single, Y As Single
             
             
             If InvSelectedItem <= MaxObjs Then
-            If source.hwnd = InventoryWindow.hwnd Then
+            If Source.hwnd = InventoryWindow.hwnd Then
             
                     If nDropSlot <> slotDragged Then
                         InvSelectedItem = nDropSlot
@@ -619,7 +619,7 @@ Private Sub InventoryWindow_DragDrop(source As Control, X As Single, Y As Single
             End If
             If Not dropInventory Is Nothing Then
             
-            If source.hwnd = dropInventory.InventoryWindow.hwnd Then
+            If Source.hwnd = dropInventory.InventoryWindow.hwnd Then
                        Call dropInventory.RaiseDragDoneEvent(slotDragged, nDropSlot, eMoveType.InventoryToTarget)
  End If
  End If
@@ -647,8 +647,7 @@ Private Sub InventoryWindow_MouseDown(Button As Integer, Shift As Integer, X As 
     Dim TempItem As Integer
     Dim utilEx As Cls_UtilEx
     Dim bb() As Byte
-    If isDraging Then Exit Sub
-    
+    Me.DragFinish
         InventoryWindow_MouseUp MouseButtonConstants.vbLeftButton, 0, X, Y
         If Button = vbRightButton Then
            temp_x = X \ ownTilePixelWidth
@@ -971,7 +970,7 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
     
     prevSelItem = InvSelectedItem
     InvSelectedItem = slotDragged
-
+Me.DragFinish
     If 1 = 2 Then
         If dragAndDropOn Then
             If Dragging Then
@@ -1020,7 +1019,7 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
         End If
     Else
         ' Still dragging item.
-        If Dragging Then Exit Sub
+        If isDraging Then Exit Sub
         
         'Get the currently clickced item
         InvSelectedItem = ClickItem(CInt(X), CInt(Y))
