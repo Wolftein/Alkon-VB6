@@ -1380,6 +1380,8 @@ Private Sub HandleCommerceInit()
                               eMoveType.Inventory, InvComNpc)
     Call InvComNpc.Initialize(ddexConfig, frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS, , , , , , , , , True, _
                               eMoveType.Target, InvComUsu)
+Set InvComUsu.dropInventory = InvComNpc
+Set InvComNpc.dropInventory = InvComUsu
 
     'Fill user inventory
     For i = 1 To MAX_INVENTORY_SLOTS
@@ -1431,7 +1433,7 @@ Private Sub HandleBankInit()
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.Target, InvBanco(1))
-    Call InvBanco(1).Initialize(ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For i = 1 To Inventario.MaxObjs
@@ -1486,10 +1488,15 @@ Private Sub HandleUserCommerceInit()
     ' Initialize commerce inventories
     Call InvComUsu.Initialize(ddexConfig, frmComerciarUsu.picInvComercio, Inventario.MaxObjs)
     Call InvOfferComUsu(0).Initialize(ddexConfig, frmComerciarUsu.picInvOfertaProp, INV_OFFER_SLOTS)
+    
     Call InvOfferComUsu(1).Initialize(ddexConfig, frmComerciarUsu.picInvOfertaOtro, INV_OFFER_SLOTS)
     Call InvOroComUsu(0).Initialize(ddexConfig, frmComerciarUsu.picInvOroProp, INV_GOLD_SLOTS, , TilePixelWidth * 2, TilePixelHeight, TilePixelWidth / 2, , , , True)
     Call InvOroComUsu(1).Initialize(ddexConfig, frmComerciarUsu.picInvOroOfertaProp, INV_GOLD_SLOTS, , TilePixelWidth * 2, TilePixelHeight, TilePixelWidth / 2, , , , True)
     Call InvOroComUsu(2).Initialize(ddexConfig, frmComerciarUsu.picInvOroOfertaOtro, INV_GOLD_SLOTS, , TilePixelWidth * 2, TilePixelHeight, TilePixelWidth / 2, , , , True)
+
+ Set InvOfferComUsu(0).dropInventory = InvComUsu
+ Set InvComUsu.dropInventory = InvOfferComUsu(0)
+ 
 
     'Fill user inventory
     For i = 1 To MAX_INVENTORY_SLOTS

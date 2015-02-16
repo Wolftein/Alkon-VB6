@@ -38,8 +38,9 @@ Option Explicit
 Private Declare Function GetDC Lib "User32" (ByVal hwnd As Long) As Long
 
 Private DDex As Cls_DDEx
+Private curIcon As StdPicture
 Private invFont As tFuente
-
+Private isDraging As Boolean
 Private InventoryOffset As Long             'Number of lines we scrolled down from topmost
 Private InvSelectedItem As Long             'Currently selected item
 
@@ -59,7 +60,7 @@ Private dragAndDropOn As Boolean
 
 Private Inventory() As Inventory    'User's inventory
 
-Private WithEvents InventoryWindow As PictureBox    'Placeholder where to render the inventory
+Public WithEvents InventoryWindow As PictureBox    'Placeholder where to render the inventory
 Attribute InventoryWindow.VB_VarHelpID = -1
 
 Public Event dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
@@ -67,7 +68,7 @@ Public Event dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
 Public Event updateSlotInfo(ByVal nSlot As Integer)
 
 Private acrFloatingItem(0 To 32, 0 To 32) As Long
-Private dropInventory As clsGraphicalInventory
+Public dropInventory As clsGraphicalInventory
 Private hdcScreen As Long
 Private inventoryMoveType As eMoveType
 Private pixelArray As clsPixelArray
@@ -90,6 +91,7 @@ Private Sub Class_Initialize()
 'Last Modify Date: 27/07/04
 '
 '***************************************************
+isDraging = False
 End Sub
 
 Private Sub Class_Terminate()
@@ -556,9 +558,9 @@ Public Sub DrawInventory()
     'Call InvSurface.BltToDC(InventoryWindow.hdc, TempRect, TempRect)
     DDex.MostrarPantalla
     
-    If dragAndDropOn And Dragging Then
-        Call DrawFloatingItem(slotDragged, nInventoryX, nInventoryY)
-    End If
+    'If dragAndDropOn And Dragging Then
+    '    Call DrawFloatingItem(slotDragged, nInventoryX, nInventoryY)
+    'End If
     
     'Call InventoryWindow.Refresh
 End Sub
@@ -591,27 +593,76 @@ Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, X As 
         End If
     End If
 End Sub
+Private Sub InventoryWindow_DragDrop(Source As Control, X As Single, Y As Single)
+    Dim temp_x As Integer
+    Dim temp_y As Integer
+    Dim TempItem As Integer
+    Dim nDropSlot As Integer
+        
+    temp_x = X \ ownTilePixelWidth
+            temp_y = Y \ ownTilePixelHeight
+        
+            nDropSlot = temp_x + (temp_y + InventoryOffset) * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
+            
+            
+            If InvSelectedItem <= MaxObjs Then
+            If Source.hwnd = InventoryWindow.hwnd Then
+            
+                    If nDropSlot <> slotDragged Then
+                        InvSelectedItem = nDropSlot
+                        
+                        Call Me.RaiseDragDoneEvent(slotDragged, nDropSlot, eMoveType.Inventory)
+                        
+                    End If
+                    
+                    
+            End If
+            If Not dropInventory Is Nothing Then
+            
+            If Source.hwnd = dropInventory.InventoryWindow.hwnd Then
+                       Call dropInventory.RaiseDragDoneEvent(slotDragged, nDropSlot, eMoveType.InventoryToTarget)
+ End If
+ End If
+                    'Call dropInventory.RaiseDragDoneEvent(slotDragged, nDropSlot, moveType)
+                slotDragged = 0
+            End If
+    isDraging = False
+        InventoryWindow.DragMode = 0
+        ' Keep previous item if nothing selected.
+        'If InvSelectedItem = 0 Or InvSelectedItem > MaxObjs Then
+        '    InvSelectedItem = prevSelItem
+        'End If
 
+
+End Sub
+Public Sub DragFinish()
+isDraging = False
+        InventoryWindow.DragMode = 0
+End Sub
 Private Sub InventoryWindow_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
     Dim temp_x As Integer
     Dim temp_y As Integer
     Dim TempItem As Integer
+    Dim utilEx As Cls_UtilEx
+    Dim bb() As Byte
+    If isDraging Then Exit Sub
     
-    If dragAndDropOn Then
-        'Exit if it got outside the control's area
-        If X < 0 Or Y < 0 Or X > Me.Width Or Y > Me.UsableHeight Then Exit Sub
-        
+        InventoryWindow_MouseUp MouseButtonConstants.vbLeftButton, 0, X, Y
         If Button = vbRightButton Then
-            temp_x = X \ ownTilePixelWidth
-            temp_y = Y \ ownTilePixelHeight
+           temp_x = X \ ownTilePixelWidth
+          temp_y = Y \ ownTilePixelHeight
         
             TempItem = temp_x + (temp_y + InventoryOffset) * (Me.Width \ ownTilePixelWidth) + 1
             
             If DragAllowed(TempItem) Then
                 slotDragged = TempItem
-                Call LoadFloatingItem(slotDragged)
+                isDraging = True
+               Set utilEx = New Cls_UtilEx
+               Call GetImageFromNum(GrhData(Inventory(slotDragged).GrhIndex).fileNum, bb)
+                Set curIcon = utilEx.ByteArrayToIcon(bb())
+                 Set InventoryWindow.DragIcon = curIcon
+                 InventoryWindow.Drag
             End If
-        End If
     End If
 End Sub
 
@@ -856,6 +907,7 @@ End Sub
     
     'Set apropiate scale (pixel)
     InventoryWindow.ScaleMode = 3
+    'InventoryWindow.Tag = Me
     
     ReDim Inventory(1 To MaxObjs) As Inventory
       
@@ -914,8 +966,8 @@ Private Sub InventoryWindow_MouseUp(Button As Integer, Shift As Integer, X As Si
     
     prevSelItem = InvSelectedItem
     InvSelectedItem = slotDragged
-    
-    If Button = vbRightButton Then
+
+    If 1 = 2 Then
         If dragAndDropOn Then
             If Dragging Then
                 If temp_x > Me.Left And temp_x < Me.Left + Me.Width And _
