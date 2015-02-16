@@ -109,6 +109,7 @@ Form=CODIGO\frmAccountChangePassword.frm
 Class=Cls_DDEx; CODIGO\Cls_DDEx.cls
 Module=ModDDEX; CODIGO\ModDDEX.bas
 Module=ModMiniMap; CODIGO\ModMiniMap.bas
+Class=Cls_UtilEx; CODIGO\Cls_UtilEx.cls
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""
