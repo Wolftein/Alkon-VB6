@@ -1,6 +1,6 @@
 VERSION 5.00
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
-Object = "{EAB22AC0-30C1-11CF-A7EB-0000C05BAE0B}#1.1#0"; "shdocvw.dll"
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
+Object = "{EAB22AC0-30C1-11CF-A7EB-0000C05BAE0B}#1.1#0"; "ieframe.dll"
 Begin VB.Form frmConnect 
    BackColor       =   &H00E0E0E0&
    BorderStyle     =   0  'None
@@ -60,7 +60,7 @@ Begin VB.Form frmConnect
       NoFolders       =   0   'False
       Transparent     =   0   'False
       ViewID          =   "{0057D0E0-3573-11CF-AE69-08002B2E1262}"
-      Location        =   "http:///"
+      Location        =   ""
    End
    Begin VB.TextBox txtPasswd 
       Alignment       =   2  'Center
@@ -172,7 +172,7 @@ Begin VB.Form frmConnect
       NoFolders       =   0   'False
       Transparent     =   0   'False
       ViewID          =   "{0057D0E0-3573-11CF-AE69-08002B2E1262}"
-      Location        =   "http:///"
+      Location        =   ""
    End
    Begin MSWinsockLib.Winsock wskDownload 
       Left            =   0
@@ -410,7 +410,7 @@ Private Sub Form_Load()
        version.Caption = "v" & App.Major & "." & App.Minor & " Build: " & App.Revision
     '[END]'
     
-    Me.Picture = LoadPicture(DirInterfaces & DEFAULT_UI & "VentanaConectar.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaConectar.jpg")
     
     Call LoadButtons
 
@@ -441,7 +441,7 @@ Private Sub LoadButtons()
     
     Dim GrhPath As String
     
-    GrhPath = DirInterfaces & DEFAULT_UI
+    GrhPath = DirInterfaces & SELECTED_UI
     
     Set cBotonCrearPj = New clsGraphicalButton
     Set cBotonRecuperarPass = New clsGraphicalButton

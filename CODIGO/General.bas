@@ -1011,7 +1011,7 @@ Sub Main()
     Do While prgRun
         'Sólo dibujamos si la ventana no está minimizada
         If frmMain.WindowState <> 1 And frmMain.Visible Then
-            Call ShowNextFrame(frmMain.Top, frmMain.Left, frmMain.MouseX, frmMain.MouseY)
+            Call ShowNextFrame(0, 0, frmMain.MouseX, frmMain.MouseY)
             
             'Play ambient sounds
             Call RenderSounds
@@ -1137,9 +1137,9 @@ Private Sub LoadInitialConfig()
     Audio.SoundActivated = Not ClientSetup.bNoSound
     Audio.SoundEffectsActivated = Not ClientSetup.bNoSoundEffects
     'Inicializamos el inventario gráfico
-    Call Inventario.Initialize(ddexConfig, frmMain.PicInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
+    Call Inventario.Initialize(ddexConfig, frmMain.picInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
     Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3")
-    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.PicInv)
+    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.picInv)
     
     ' Inicializo aca para que se asigne bien el inventario
     Call frmMain.Inicializar
