@@ -190,6 +190,7 @@ Begin VB.Form frmComerciarUsu
       _ExtentY        =   2858
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -282,6 +283,68 @@ Public LastButtonPressed As clsGraphicalButton
 Private Const GOLD_OFFER_SLOT As Byte = INV_OFFER_SLOTS + 1
 
 Private sCommerceChat As String
+
+Private WithEvents dragUsrToConfirm As clsGraphicalInventory
+Attribute dragUsrToConfirm.VB_VarHelpID = -1
+Private WithEvents dragUsrGoldToConfirm As clsGraphicalInventory
+Attribute dragUsrGoldToConfirm.VB_VarHelpID = -1
+
+Private WithEvents dragConfirmToUsrUsr As clsGraphicalInventory
+Attribute dragConfirmToUsrUsr.VB_VarHelpID = -1
+Private WithEvents dragConfirmToUsrGold As clsGraphicalInventory
+Attribute dragConfirmToUsrGold.VB_VarHelpID = -1
+
+
+Private Sub CancelAllDrags()
+    InvComUsu.DragFinish
+    InvOfferComUsu(0).DragFinish
+    InvOfferComUsu(1).DragFinish
+    InvOroComUsu(0).DragFinish
+    InvOroComUsu(1).DragFinish
+    
+End Sub
+Private Sub dragUsrToConfirm_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
+                                      ByVal moveType As eMoveType)
+    CancelAllDrags
+
+    If moveType = eMoveType.InventoryToTarget Then
+    Call InvOroComUsu(0).DeselectItem
+        Call imgAgregar_Click
+    End If
+    
+End Sub
+Private Sub dragUsrGoldToConfirm_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
+                                      ByVal moveType As eMoveType)
+    CancelAllDrags
+
+    If moveType = eMoveType.InventoryToTarget Then
+    InvComUsu.SelectGold
+        Call imgAgregar_Click
+    End If
+    
+End Sub
+Private Sub dragConfirmToUsrGold_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
+                                      ByVal moveType As eMoveType)
+    CancelAllDrags
+
+    If moveType = eMoveType.InventoryToTarget Then
+        InvOfferComUsu(0).SelectGold
+        Call imgQuitar_Click
+    End If
+    
+End Sub
+
+
+Private Sub dragConfirmToUsrUsr_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
+                                      ByVal moveType As eMoveType)
+    CancelAllDrags
+
+    If moveType = eMoveType.InventoryToTarget Then
+            InvOroComUsu(1).DeselectItem
+        Call imgQuitar_Click
+    End If
+    
+End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
@@ -461,6 +524,21 @@ Private Sub Form_Load()
 
     Me.Picture = LoadPicture(DirGraficos & "VentanaComercioUsuario.jpg")
     
+    Set InvComUsu.dropInventory = InvOfferComUsu(0)
+    Set dragUsrToConfirm = InvComUsu
+    
+    Set InvOfferComUsu(0).dropInventory = InvComUsu
+    Set dragConfirmToUsrUsr = InvOfferComUsu(0)
+    
+    Set InvOroComUsu(0).dropInventory = InvOroComUsu(1)
+    Set dragUsrGoldToConfirm = InvOroComUsu(0)
+    
+    Set InvOroComUsu(1).dropInventory = InvOroComUsu(0)
+    Set dragConfirmToUsrGold = InvOroComUsu(1)
+    
+    
+
+
     LoadButtons
     
     Call PrintCommerceMsg("> Una vez termines de formar tu oferta, debes presionar en ""Confirmar"", tras lo cual ya no podrás modificarla.", FontTypeNames.FONTTYPE_GUILDMSG)
@@ -646,7 +724,7 @@ Private Function CheckAvailableSlot(ByVal InvSlot As Byte, ByVal Amount As Long)
 'Search for an available slot to put an item. If found returns the slot, else returns 0.
 '***************************************************
     Dim Slot As Long
-On Error GoTo err
+On Error GoTo Err
     ' Primero chequeo si puedo sumar esa cantidad en algun slot que ya tenga ese item
     For Slot = 1 To INV_OFFER_SLOTS
         If InvComUsu.ObjIndex(InvSlot) = InvOfferComUsu(0).ObjIndex(Slot) Then
@@ -667,7 +745,7 @@ On Error GoTo err
         End If
     Next Slot
     Exit Function
-err:
+Err:
     Debug.Print "Slot: " & Slot
 End Function
 
@@ -698,7 +776,7 @@ End Sub
 Public Sub PrintCommerceMsg(ByRef msg As String, ByVal FontIndex As Integer)
     
     With FontTypes(FontIndex)
-        Call AddtoRichTextBox(frmComerciarUsu.CommerceConsole, msg, .Red, .Green, .Blue, .bold, .italic)
+        Call AddtoRichTextBox(frmComerciarUsu.CommerceConsole, msg, .red, .green, .blue, .bold, .italic)
     End With
     
 End Sub

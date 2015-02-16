@@ -1494,9 +1494,6 @@ Private Sub HandleUserCommerceInit()
     Call InvOroComUsu(1).Initialize(ddexConfig, frmComerciarUsu.picInvOroOfertaProp, INV_GOLD_SLOTS, , TilePixelWidth * 2, TilePixelHeight, TilePixelWidth / 2, , , , True)
     Call InvOroComUsu(2).Initialize(ddexConfig, frmComerciarUsu.picInvOroOfertaOtro, INV_GOLD_SLOTS, , TilePixelWidth * 2, TilePixelHeight, TilePixelWidth / 2, , , , True)
 
- Set InvOfferComUsu(0).dropInventory = InvComUsu
- Set InvComUsu.dropInventory = InvOfferComUsu(0)
- 
 
     'Fill user inventory
     For i = 1 To MAX_INVENTORY_SLOTS
