@@ -302,11 +302,9 @@ Public NoPuedeMover As Boolean
 Private Sub dragBankInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                                        ByVal moveType As eMoveType)
     Select Case moveType
-        Case eMoveType.Target
-            Call Protocol.WriteMoveItem(originalSlot, newSlot, eMoveType.Target)
-
+        
         Case eMoveType.InventoryToTarget
-            Call Protocol.WriteBankDeposit(originalSlot, Val(cantidad.Text))
+            imgFlecha_Click (1)
     End Select
     
     Me.Refresh
@@ -320,11 +318,9 @@ End Sub
 Private Sub dragUserInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                                        ByVal moveType As eMoveType)
     Select Case moveType
-        Case eMoveType.Inventory
-            Call Protocol.WriteMoveItem(originalSlot, newSlot, eMoveType.Inventory)
         
-        Case eMoveType.TargetToInventory
-            Call Protocol.WriteBankExtractItem(originalSlot, Val(cantidad.Text))
+        Case eMoveType.InventoryToTarget
+            imgFlecha_Click (0)
     End Select
     
     Me.Refresh
@@ -375,9 +371,10 @@ Private Sub Form_Load()
     clsFormulario.Initialize Me, , False
 
     ' Inventories.
-    Set dragBankInventory = InvBanco(0)
-    Set dragUserInventory = InvBanco(1)
-    
+    Set dragBankInventory = InvBanco(1)
+    Set dragUserInventory = InvBanco(0)
+    Set dragUserInventory.dropInventory = dragBankInventory
+    Set dragBankInventory.dropInventory = dragUserInventory
     'Cargamos la interfase
     Me.Picture = LoadPicture(App.path & "\Graficos\Boveda.jpg")
     
@@ -497,7 +494,7 @@ Private Sub PicInv_Click()
                     Label1(1).Visible = True
                     Label1(2).Visible = True
                     
-                Case eObjType.otcasco, eObjType.otArmadura, eObjType.otescudo ' 3, 16, 17
+                Case eObjType.otCasco, eObjType.otArmadura, eObjType.otEscudo ' 3, 16, 17
                     Label1(1).Caption = "Máx Defensa:" & .MaxDef(InvBanco(1).SelectedItem)
                     Label1(2).Caption = "Mín Defensa:" & .MinDef(InvBanco(1).SelectedItem)
                     Label1(1).Visible = True
