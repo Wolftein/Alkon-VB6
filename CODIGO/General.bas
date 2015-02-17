@@ -298,7 +298,7 @@ On Error Resume Next
                 If vbConsoles(Index) Then
                     Call AddtoConsole(frmMain.RecTxt(Index), Text, red, green, blue, bold, italic, bCrLf)
                     Call frmMain.NewMessageMainTab(Index)
-                    frmMain.RecTxt(Index).Refresh
+             '       frmMain.RecTxt(Index).Refresh
                 End If
             Next Index
         End If
