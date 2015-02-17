@@ -1014,8 +1014,9 @@ Sub Main()
     Do While prgRun
         'Sólo dibujamos si la ventana no está minimizada
         If frmMain.WindowState <> 1 And frmMain.Visible Then
+        ResetMiniMap
             Call ShowNextFrame(0, 0, frmMain.MouseX, frmMain.MouseY)
-            
+            RenderMiniMap
             'Play ambient sounds
             Call RenderSounds
         End If
