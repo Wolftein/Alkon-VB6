@@ -2775,7 +2775,7 @@ Private Sub HandleDropXY(ByVal UserIndex As Integer)
         Amount = .incomingData.ReadInteger()
     X = .incomingData.ReadByte()
     Y = .incomingData.ReadByte()
-    If MapData(.Pos.Map, X, Y).Blocked Then Return
+    If MapData(.Pos.Map, X, Y).Blocked Then Exit Sub
 
         'low rank admins can't drop item. Neither can the dead nor those sailing.
         If .flags.Navegando = 1 Or _
