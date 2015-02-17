@@ -554,7 +554,9 @@ Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As Stri
     Dim rank As Integer
     Dim userID As Long
     Dim bUserBanned As Boolean
+    Dim puedeBanear As Boolean
     
+    puedeBanear = False
     
     If InStrB(UserName, "+") Then
         UserName = Replace(UserName, "+", " ")
@@ -584,7 +586,7 @@ Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As Stri
                     Else
                         'Call LogBan(UserName, UserList(bannerUserIndex).Name, Reason)
                         Call SendData(SendTarget.ToAdminsButCounselorsAndRms, 0, PrepareMessageConsoleMsg("Servidor> " & .Name & " ha baneado a " & UserName & ".", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
-                        
+                        puedeBanear = True
                         Call UpdateCharInfo("BANNED", UserName, "1")
 
                         If (UserPriv And rank) = (.flags.Privilegios And rank) Then
@@ -603,7 +605,7 @@ Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As Stri
             If (UserList(bannedUserIndex).flags.Privilegios And rank) > (.flags.Privilegios And rank) Then
                 Call WriteConsoleMsg(bannerUserIndex, "No puedes banear a al alguien de mayor jerarquía.", FontTypeNames.FONTTYPE_INFO)
             Else
-            
+                puedeBanear = True
                 Call LogBan(UserList(bannedUserIndex).Name, UserList(bannerUserIndex).Name, Reason)
                 Call SendData(SendTarget.ToAdminsButCounselorsAndRms, 0, PrepareMessageConsoleMsg("Servidor> " & .Name & " ha baneado a " & UserList(bannedUserIndex).Name & ".", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
 
@@ -622,15 +624,15 @@ Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As Stri
             End If
         End If
         
-        Dim punishment As tPunishmentType
-        punishment = GetPunishmentEndDate(userID, punishmentType)
-        Call AddPunishmentDB(userID, .ID, punishmentType, punishment.EndDate, Reason, AdminNotes)
-        
-        ' Set the ID of the punishment that correspond to the ban applied to the user.
-        Call UpdateCharInfo("ID_BAN_PUNISHMENT", UserName, GetLastPunishmentApplied(userID))
-        
-        
-        
+        If puedeBanear Then
+            Dim punishment As tPunishmentType
+            punishment = GetPunishmentEndDate(userID, punishmentType)
+            Call AddPunishmentDB(userID, .ID, punishmentType, punishment.EndDate, Reason, AdminNotes)
+            
+            ' Set the ID of the punishment that correspond to the ban applied to the user.
+            Call UpdateCharInfo("ID_BAN_PUNISHMENT", UserName, GetLastPunishmentApplied(userID))
+        End If
+
     End With
 End Sub
 
