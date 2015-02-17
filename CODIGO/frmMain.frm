@@ -243,7 +243,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -307,7 +306,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -336,7 +334,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -365,7 +362,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1161,7 +1157,7 @@ Attribute VB_Exposed = False
 Option Explicit
 
 Public tx As Byte
-Public ty As Byte
+Public tY As Byte
 Public MouseX As Long
 Public MouseY As Long
 Public MouseBoton As Long
@@ -1461,7 +1457,7 @@ With GrhData(GrhIndex)
     DR.Bottom = .pixelHeight
 End With
 
-Call DrawGrhtoHdc(picSM(Index).hdc, GrhIndex, SR, DR)
+Call DrawTransparentGrhtoHdc(picSM(Index).hdc, 0, 0, GrhIndex, SR, 242)
 picSM(Index).Refresh
 
 Select Case Index
@@ -1762,13 +1758,13 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
     End Select
 End Sub
 
-Private Sub picMain_DragDrop(Source As Control, X As Single, Y As Single)
+Private Sub picMain_DragDrop(source As Control, X As Single, Y As Single)
 Inventario.DragFinish
 Dim tx As Byte
-Dim ty As Byte
-    Call ConvertCPtoTP(X, Y, tx, ty)
+Dim tY As Byte
+    Call ConvertCPtoTP(X, Y, tx, tY)
     
-Protocol.WriteDropXY Inventario.SelectedItem, 1, tx, ty
+Protocol.WriteDropXY Inventario.SelectedItem, 1, tx, tY
 End Sub
 
 Private Sub picMain_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -1888,7 +1884,7 @@ Private Sub macrotrabajo_Timer()
     
     If UsingSkill = eSkill.Pesca Or UsingSkill = eSkill.Talar Or UsingSkill = eSkill.Mineria Or _
                 UsingSkill = FundirMetal Or (UsingSkill = eSkill.Herreria And Not MirandoHerreria) Then
-        Call WriteWorkLeftClick(tx, ty, UsingSkill)
+        Call WriteWorkLeftClick(tx, tY, UsingSkill)
         UsingSkill = 0
     End If
     
@@ -1930,12 +1926,12 @@ Private Sub mnuEquipar_Click()
 End Sub
 
 Private Sub mnuNPCComerciar_Click()
-    Call WriteLeftClick(tx, ty)
+    Call WriteLeftClick(tx, tY)
     Call WriteCommerceStart
 End Sub
 
 Private Sub mnuNpcDesc_Click()
-    Call WriteLeftClick(tx, ty)
+    Call WriteLeftClick(tx, tY)
 End Sub
 
 Private Sub mnuTirar_Click()
@@ -2002,8 +1998,8 @@ ElseIf (Not Comerciando) And (Not MirandoAsignarSkills) And _
     (Not frmMSG.Visible) And (Not MirandoForo) And _
     (Not MirandoEstadisticas) And (Not frmCantidad.Visible) And (Not MirandoParty) Then
              
-    If picInv.Visible Then
-        picInv.SetFocus
+    If PicInv.Visible Then
+        PicInv.SetFocus
     ElseIf hlst.Visible Then
         hlst.SetFocus
     End If
@@ -2013,8 +2009,8 @@ End If
 End Sub
 
 Private Sub RecTxt_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer)
-If picInv.Visible Then
-    picInv.SetFocus
+If PicInv.Visible Then
+    PicInv.SetFocus
 Else
     hlst.SetFocus
 End If
@@ -2079,8 +2075,8 @@ Private Sub SendTxt_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         SendTxt.Visible = False
         
-        If picInv.Visible Then
-            picInv.SetFocus
+        If PicInv.Visible Then
+            PicInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2205,13 +2201,13 @@ Private Sub TrainingMacro_Timer()
         Call WriteWork(eSkill.Magia)
     End If
     
-    Call ConvertCPtoTP(MouseX, MouseY, tx, ty)
+    Call ConvertCPtoTP(MouseX, MouseY, tx, tY)
     
     If UsingSkill = Magia And Not MainTimer.Check(TimersIndex.CastSpell) Then Exit Sub
     
     If UsingSkill = Proyectiles And Not MainTimer.Check(TimersIndex.Attack) Then Exit Sub
     
-    Call WriteWorkLeftClick(tx, ty, UsingSkill)
+    Call WriteWorkLeftClick(tx, tY, UsingSkill)
     UsingSkill = 0
 End Sub
 
@@ -2251,7 +2247,7 @@ Private Sub picMain_Click()
     If Not Comerciando Then
         If Not InGameArea() Then Exit Sub
         
-        Call ConvertCPtoTP(MouseX, MouseY, tx, ty)
+        Call ConvertCPtoTP(MouseX, MouseY, tx, tY)
         
         If MouseShift = 0 Then
             If MouseBoton <> vbRightButton Then
@@ -2268,11 +2264,11 @@ Private Sub picMain_Click()
                 If UsingSkill = 0 Then
                     If Autorun_Activado Then
                         Dim destino As eAutorun
-                        destino = ObtenerDireccion(tx, ty, UserPos.X, UserPos.Y)
+                        destino = ObtenerDireccion(tx, tY, UserPos.X, UserPos.Y)
                         SetAutorun (destino)
                     End If
                     
-                    Call WriteLeftClick(tx, ty)
+                    Call WriteLeftClick(tx, tY)
                 Else
                 
                     If TrainingMacro.Enabled Then Call DesactivarMacroHechizos
@@ -2334,7 +2330,7 @@ Private Sub picMain_Click()
                     If frmMain.MousePointer <> 2 Then Exit Sub 'Parcheo porque a veces tira el hechizo sin tener el cursor (NicoNZ)
                     
                     frmMain.MousePointer = vbDefault
-                    Call WriteWorkLeftClick(tx, ty, UsingSkill)
+                    Call WriteWorkLeftClick(tx, tY, UsingSkill)
                     UsingSkill = 0
                 End If
             Else
@@ -2349,14 +2345,14 @@ Private Sub picMain_Click()
                     LeftClicX = clicX
                     LeftClicY = clicY
                     
-                    Call WriteRightClick(tx, ty)
+                    Call WriteRightClick(tx, tY)
                 End If
                 'Call AbrirMenuViewPort
             End If
         ElseIf (MouseShift And 1) = 1 Then
             If Not CustomKeys.KeyAssigned(KeyCodeConstants.vbKeyShift) Then
                 If MouseBoton = vbLeftButton Then
-                    Call WriteWarpChar("YO", UserMap, tx, ty)
+                    Call WriteWarpChar("YO", UserMap, tx, tY)
                 End If
             End If
         End If
@@ -2369,12 +2365,12 @@ Private Sub picMain_DblClick()
 'Last Modify Date: 12/27/2007
 '12/28/2007: ByVal - Chequea que la ventana de comercio y boveda no este abierta al hacer doble clic a un comerciante, sobrecarga la lista de items.
 '**************************************************************
-    Call ConvertCPtoTP(MouseX, MouseY, tx, ty)
+    Call ConvertCPtoTP(MouseX, MouseY, tx, tY)
     If Not MirandoForo And Not Comerciando Then 'frmComerciar.Visible And Not frmBancoObj.Visible Then
-        If MapData(tx, ty).ObjGrh.GrhIndex = 600 Then
-            Call WriteWorkLeftClick(tx, ty, eSkill.Herreria)
+        If MapData(tx, tY).ObjGrh.GrhIndex = 600 Then
+            Call WriteWorkLeftClick(tx, tY, eSkill.Herreria)
         Else
-            Call WriteDoubleClick(tx, ty)
+            Call WriteDoubleClick(tx, tY)
         End If
     End If
 End Sub
@@ -2448,13 +2444,13 @@ Private Sub Label4_Click()
     InvEqu.Picture = LoadPicture(App.path & "\Graficos\Centroinventario.jpg")
 
     ' Activo controles de inventario
-    picInv.Visible = True
+    PicInv.Visible = True
     imgInvScrollUp.Visible = True
     imgInvScrollDown.Visible = True
 
     ' Desactivo controles de hechizo
     hlst.Visible = False
-    cmdInfo.Visible = False
+    cmdINFO.Visible = False
     CmdLanzar.Visible = False
     
     cmdMoverHechi(0).Visible = False
@@ -2474,14 +2470,14 @@ Private Sub Label7_Click()
     
     ' Activo controles de hechizos
     hlst.Visible = True
-    cmdInfo.Visible = True
+    cmdINFO.Visible = True
     CmdLanzar.Visible = True
     
     cmdMoverHechi(0).Visible = True
     cmdMoverHechi(1).Visible = True
     
     ' Desactivo controles de inventario
-    picInv.Visible = False
+    PicInv.Visible = False
     imgInvScrollUp.Visible = False
     imgInvScrollDown.Visible = False
 
@@ -2552,8 +2548,8 @@ Private Sub SendCMSTXT_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         Me.SendCMSTXT.Visible = False
         
-        If picInv.Visible Then
-            picInv.SetFocus
+        If PicInv.Visible Then
+            PicInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2710,10 +2706,10 @@ End Sub
 Private Sub AbrirMenuViewPort()
 #If (ConMenuseConextuales = 1) Then
 
-If tx >= MinXBorder And ty >= MinYBorder And _
-    ty <= MaxYBorder And tx <= MaxXBorder Then
-    If MapData(tx, ty).CharIndex > 0 Then
-        If charlist(MapData(tx, ty).CharIndex).invisible = False Then
+If tx >= MinXBorder And tY >= MinYBorder And _
+    tY <= MaxYBorder And tx <= MaxXBorder Then
+    If MapData(tx, tY).CharIndex > 0 Then
+        If charlist(MapData(tx, tY).CharIndex).invisible = False Then
         
             Dim M As frmMenuseFashion
             Set M = New frmMenuseFashion
@@ -2723,8 +2719,8 @@ If tx >= MinXBorder And ty >= MinYBorder And _
             M.SetMenuId 1
             M.ListaInit 2, False
             
-            If charlist(MapData(tx, ty).CharIndex).Nombre <> "" Then
-                M.ListaSetItem 0, charlist(MapData(tx, ty).CharIndex).Nombre, True
+            If charlist(MapData(tx, tY).CharIndex).Nombre <> "" Then
+                M.ListaSetItem 0, charlist(MapData(tx, tY).CharIndex).Nombre, True
             Else
                 M.ListaSetItem 0, "<NPC>", True
             End If
@@ -2760,10 +2756,10 @@ Case 0 'Inventario
 Case 1 'Menu del ViewPort del engine
     Select Case Sel
     Case 0 'Nombre
-        Call WriteLeftClick(tx, ty)
+        Call WriteLeftClick(tx, tY)
         
     Case 1 'Comerciar
-        Call WriteLeftClick(tx, ty)
+        Call WriteLeftClick(tx, tY)
         Call WriteCommerceStart
     End Select
 End Select
@@ -2885,7 +2881,7 @@ Private Sub Winsock1_DataArrival(ByVal bytesTotal As Long)
     Call HandleIncomingData
 End Sub
 
-Private Sub Winsock1_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal Source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
+Private Sub Winsock1_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
     '*********************************************
     'Handle socket errors
     '*********************************************
