@@ -1380,6 +1380,8 @@ Sub DrawGrhtoHdc(ByVal hdc As Long, ByVal GrhIndex As Integer, ByRef SourceRect 
 '*****************************************************************
 'Draws a Grh's portion to the given area of any Device Context
 '*****************************************************************
+MainDDEX.DBGrafico GrhData(GrhIndex).fileNum, destRect.Left, destRect.Top, SourceRect, False
+MainDDEX.MostrarPantallaEx destRect, destRect, hdc
 '    Call SurfaceDB.Surface(GrhData(GrhIndex).FileNum).BltToDC(hdc, SourceRect, destRect)
 End Sub
 
@@ -1396,21 +1398,21 @@ Public Sub DrawTransparentGrhtoHdc(ByVal dsthdc As Long, ByVal dstX As Long, ByV
     Dim srchdc As Long
     Dim Surface As DirectDrawSurface7
     
-  '  Set Surface = SurfaceDB.Surface(GrhData(GrhIndex).FileNum)
+    Set Surface = SurfaceDB.Surface(GrhData(GrhIndex).fileNum)
     
-  '  srchdc = Surface.GetDC
+    srchdc = Surface.GetDC
     
     For X = SourceRect.Left To SourceRect.Right - 1
         For Y = SourceRect.Top To SourceRect.Bottom - 1
             Color = GetPixel(srchdc, X, Y)
             
             If Color <> TransparentColor Then
-'                Call SetPixel(dsthdc, dstX + (X - SourceRect.Left), dstY + (Y - SourceRect.Top), color)
+                Call SetPixel(dsthdc, dstX + (X - SourceRect.Left), dstY + (Y - SourceRect.Top), Color)
             End If
         Next Y
     Next X
     
-'    Call Surface.ReleaseDC(srchdc)
+    Call Surface.ReleaseDC(srchdc)
 End Sub
 
 Public Sub DrawImageInPicture(ByRef PictureBox As PictureBox, ByRef Picture As StdPicture, ByVal X1 As Single, ByVal Y1 As Single, Optional Width1, Optional Height1, Optional x2, Optional y2, Optional Width2, Optional Height2)
