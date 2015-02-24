@@ -1912,7 +1912,8 @@ Public Function ObjEsRobable(ByVal VictimaIndex As Integer, ByVal Slot As Intege
             .OBJType <> eOBJType.otBarcos And _
             Not ItemNewbie(OI) And _
             .Intransferible = 0 And _
-            .NoRobable = 0
+            .NoRobable = 0 And _
+            Not IsSecondaryArmour(OI)
     End With
 End Function
 
@@ -1980,7 +1981,7 @@ With UserList(VictimaIndex)
         Loop
     End If
     
-    If flag And Not IsSecondaryArmour(.Invent.Object(i).ObjIndex) Then
+    If flag Then
         Dim MiObj As Obj
         Dim num As Integer
         Dim ObjAmount As Integer
