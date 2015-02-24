@@ -11,3 +11,4 @@ Screenshots/
 *.exe
 *.dll
 *.url
+!utilex.dll

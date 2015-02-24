@@ -82,12 +82,29 @@ If anti + i <= Len(s) + 1 Then
 End If
 End Function
 
+Private Function XOffSetFromTexture(ID As Integer) As Integer
+    If ID = 4987 Then
+        XOffSetFromTexture = 20
+    End If
+    If ID = 514 Then
+        XOffSetFromTexture = 30
+    End If
+End Function
+
+Private Function YOffSetFromTexture(ID As Integer) As Integer
+    If ID = 4987 Then
+        YOffSetFromTexture = 20
+    End If
+    If ID = 514 Then
+        YOffSetFromTexture = 66
+    End If
+End Function
 
 Sub DibujarCartel()
 If Not Cartel Then Exit Sub
 Dim X As Integer, Y As Integer
-X = XPosCartel + 20
-Y = YPosCartel + 20
+X = XPosCartel + XOffSetFromTexture(textura)
+Y = YPosCartel + YOffSetFromTexture(textura)
 Call DDrawTransGrhIndextoSurface(textura, XPosCartel, YPosCartel, 0)
 Dim j As Integer, desp As Integer
 

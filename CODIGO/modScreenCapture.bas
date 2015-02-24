@@ -160,7 +160,7 @@ End Type
 '
 Private Declare Function GetDC Lib "User32" (ByVal hwnd As Long) As Long
 Private Declare Function ReleaseDC Lib "User32" (ByVal hwnd As Long, ByVal hdc As Long) As Long
-Private Declare Sub CopyMemory Lib "kernel32" Alias "RtlMoveMemory" (ByRef dest As Any, ByRef Source As Any, ByVal byteCount As Long)
+Private Declare Sub CopyMemory Lib "kernel32" Alias "RtlMoveMemory" (ByRef dest As Any, ByRef source As Any, ByVal byteCount As Long)
 
 '
 
@@ -352,7 +352,7 @@ End Function
 Public Function SaveJPG( _
       ByRef cDib As cDIBSection, _
       ByVal sFile As String, _
-      Optional ByVal lQuality As Long = 90 _
+      Optional ByVal lQuality As Long = 100 _
    ) As Boolean
 Dim tJ As JPEG_CORE_PROPERTIES_VB
 Dim bFile() As Byte

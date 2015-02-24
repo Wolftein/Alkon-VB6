@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.OCX"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"
 Begin VB.Form frmOpciones 
    BackColor       =   &H8000000A&
    BorderStyle     =   0  'None
@@ -27,6 +27,22 @@ Begin VB.Form frmOpciones
    ScaleWidth      =   322
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
+   Begin VB.CommandButton Command2 
+      Caption         =   "Cons. Custom"
+      Height          =   495
+      Left            =   3840
+      TabIndex        =   5
+      Top             =   3000
+      Width           =   735
+   End
+   Begin VB.CommandButton Command1 
+      Caption         =   "Dialogos"
+      Height          =   255
+      Left            =   3840
+      TabIndex        =   4
+      Top             =   2640
+      Width           =   735
+   End
    Begin VB.TextBox txtCantMensajes 
       Alignment       =   2  'Center
       BackColor       =   &H00000000&
@@ -274,6 +290,14 @@ Private bSoundActivated As Boolean
 Private bSoundEffectsActivated As Boolean
 
 Private loading As Boolean
+
+Private Sub Command1_Click()
+    frmDialogos.Show
+End Sub
+
+Private Sub Command2_Click()
+    frmConfigMsg.Show
+End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal

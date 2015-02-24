@@ -19,45 +19,20 @@ Begin VB.Form frmAccount
    ScaleWidth      =   800
    StartUpPosition =   2  'CenterScreen
    Visible         =   0   'False
-   Begin VB.CommandButton cmdChangePwd 
-      Caption         =   "Cambiar contraseña"
-      Height          =   375
-      Left            =   240
-      TabIndex        =   20
-      Top             =   7080
-      Width           =   2055
-   End
    Begin VB.CommandButton cmdExit 
       Caption         =   "Salir"
       Height          =   375
-      Left            =   720
-      TabIndex        =   19
-      Top             =   7560
+      Left            =   10680
+      TabIndex        =   17
+      Top             =   360
       Width           =   1095
-   End
-   Begin VB.CommandButton cmdKill 
-      Caption         =   "BORRAR"
-      Height          =   375
-      Left            =   480
-      TabIndex        =   10
-      Top             =   6480
-      Width           =   975
-   End
-   Begin VB.CommandButton cmdLog 
-      Caption         =   "LOGEAR"
-      Enabled         =   0   'False
-      Height          =   375
-      Left            =   600
-      TabIndex        =   9
-      Top             =   6000
-      Width           =   975
    End
    Begin VB.CommandButton cmdCreate 
       Caption         =   "CREAR"
       Height          =   375
-      Left            =   480
+      Left            =   1200
       TabIndex        =   8
-      Top             =   5040
+      Top             =   8280
       Width           =   975
    End
    Begin VB.PictureBox picPj 
@@ -181,6 +156,18 @@ Begin VB.Form frmAccount
       Top             =   3150
       Width           =   1260
    End
+   Begin VB.Image imgBorrarPersonaje 
+      Height          =   780
+      Left            =   3120
+      Top             =   8160
+      Width           =   1365
+   End
+   Begin VB.Image imgCambiarContrasena 
+      Height          =   780
+      Left            =   8085
+      Top             =   8160
+      Width           =   2730
+   End
    Begin VB.Image imgEntrarPersonaje 
       Height          =   780
       Left            =   4920
@@ -194,7 +181,7 @@ Begin VB.Form frmAccount
       Height          =   300
       Index           =   7
       Left            =   8250
-      TabIndex        =   18
+      TabIndex        =   16
       Top             =   6825
       Width           =   1095
    End
@@ -205,7 +192,7 @@ Begin VB.Form frmAccount
       Height          =   300
       Index           =   6
       Left            =   6375
-      TabIndex        =   17
+      TabIndex        =   15
       Top             =   6825
       Width           =   1095
    End
@@ -216,7 +203,7 @@ Begin VB.Form frmAccount
       Height          =   300
       Index           =   5
       Left            =   4500
-      TabIndex        =   16
+      TabIndex        =   14
       Top             =   6825
       Width           =   1095
    End
@@ -227,7 +214,7 @@ Begin VB.Form frmAccount
       Height          =   300
       Index           =   4
       Left            =   2625
-      TabIndex        =   15
+      TabIndex        =   13
       Top             =   6825
       Width           =   1095
    End
@@ -238,7 +225,7 @@ Begin VB.Form frmAccount
       Height          =   300
       Index           =   3
       Left            =   8250
-      TabIndex        =   14
+      TabIndex        =   12
       Top             =   4725
       Width           =   1095
    End
@@ -249,7 +236,7 @@ Begin VB.Form frmAccount
       Height          =   300
       Index           =   2
       Left            =   6375
-      TabIndex        =   13
+      TabIndex        =   11
       Top             =   4725
       Width           =   1095
    End
@@ -260,7 +247,7 @@ Begin VB.Form frmAccount
       Height          =   300
       Index           =   1
       Left            =   4500
-      TabIndex        =   12
+      TabIndex        =   10
       Top             =   4725
       Width           =   1095
    End
@@ -271,7 +258,7 @@ Begin VB.Form frmAccount
       Height          =   300
       Index           =   0
       Left            =   2625
-      TabIndex        =   11
+      TabIndex        =   9
       Top             =   4725
       Width           =   1095
    End
@@ -283,35 +270,24 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 
 Private cBotonEntrarPersonaje As clsGraphicalButton
-'Private cBotonRecuperarPass As clsGraphicalButton
-'Private cBotonManual As clsGraphicalButton
-'Private cBotonReglamento As clsGraphicalButton
-'Private cBotonCodigoFuente As clsGraphicalButton
-'Private cBotonBorrarPj As clsGraphicalButton
-'Private cBotonSalir As clsGraphicalButton
-'Private cBotonLeerMas As clsGraphicalButton
-'Private cBotonForo As clsGraphicalButton
-'Private cBotonConectarse As clsGraphicalButton
-'Private cBotonTeclas As clsGraphicalButton
+Private cBotonCambiarContrasenia As clsGraphicalButton
+Private cBotonCrearPersonaje As clsGraphicalButton
+Private cBotonBorrarPersonaje As clsGraphicalButton
+Private cBotonSalir As clsGraphicalButton
 Public LastButtonPressed As clsGraphicalButton
 
 Private Sub LoadButtons()
     
     Dim GrhPath As String
     
-    GrhPath = DirInterfaces & DEFAULT_UI
+    GrhPath = DirInterfaces & SELECTED_UI
     
     Set cBotonEntrarPersonaje = New clsGraphicalButton
-    'Set cBotonRecuperarPass = New clsGraphicalButton
-    'Set cBotonManual = New clsGraphicalButton
-    'Set cBotonReglamento = New clsGraphicalButton
-    'Set cBotonCodigoFuente = New clsGraphicalButton
-    'Set cBotonBorrarPj = New clsGraphicalButton
-    'Set cBotonSalir = New clsGraphicalButton
-    'Set cBotonLeerMas = New clsGraphicalButton
-    'Set cBotonForo = New clsGraphicalButton
-    'Set cBotonConectarse = New clsGraphicalButton
-    'Set cBotonTeclas = New clsGraphicalButton
+    Set cBotonCambiarContrasenia = New clsGraphicalButton
+    Set cBotonCrearPersonaje = New clsGraphicalButton
+    Set cBotonBorrarPersonaje = New clsGraphicalButton
+    Set cBotonSalir = New clsGraphicalButton
+
     
     Set LastButtonPressed = New clsGraphicalButton
 
@@ -320,6 +296,25 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonEntrarPersonajeRollover.jpg", _
                                     GrhPath & "BotonEntrarPersonajeClick.jpg", Me)
                                     
+    Call cBotonCambiarContrasenia.Initialize(imgCambiarContrasena, GrhPath & "BotonCambiarContrasenia.jpg", _
+                                    GrhPath & "BotonCambiarContraseniaRollover.jpg", _
+                                    GrhPath & "BotonCambiarContraseniaClick.jpg", Me)
+                                    
+    'Call cBotonCrearPersonaje.Initialize(imgCrearPersonaje, GrhPath & "BotonEntrarPersonaje.jpg", _
+    '                                GrhPath & "BotonEntrarPersonajeRollover.jpg", _
+    '                                GrhPath & "BotonEntrarPersonajeClick.jpg", Me)
+    
+    Call cBotonBorrarPersonaje.Initialize(imgBorrarPersonaje, GrhPath & "BotonBorrarPersonaje.jpg", _
+                                    GrhPath & "BotonBorrarPersonajeRollover.jpg", _
+                                    GrhPath & "BotonBorrarPersonajeClick.jpg", Me)
+                                    
+
+
+                                    
+    'Call cBotonSalir.Initialize(imgEntrarPersonaje, GrhPath & "BotonEntrarPersonaje.jpg", _
+    '                                GrhPath & "BotonEntrarPersonajeRollover.jpg", _
+    '                                GrhPath & "BotonEntrarPersonajeClick.jpg", Me)
+    
                                     
 End Sub
 
@@ -327,9 +322,6 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
     LastButtonPressed.ToggleToNormal
 End Sub
 
-Private Sub cmdChangePwd_Click()
-    Call frmAccountChangePassword.Show(vbModal, Me)
-End Sub
 
 Public Sub cmdCreate_Click()
     If Not IntervalAllowConnection(Me, "cmdCreate_Click") Then Exit Sub
@@ -357,26 +349,6 @@ Private Sub cmdExit_Click()
     Call Form_KeyUp(vbKeyEscape, 0)
 End Sub
 
-Public Sub cmdKill_Click()
-    If Acc_Data.Acc_Char_Selected > 0 Then
-        If Not IntervalAllowConnection(Me, "cmdKill_Click") Then Exit Sub
-        Call modAccount.Prepare_And_Connect(E_MODO.AccountDeleteChar)
-    End If
-End Sub
-
-Public Sub cmdLog_Click()
-    If Acc_Data.Acc_Char_Selected > 0 Then
-        If Not IntervalAllowConnection(Me, "cmdLog_Click") Then Exit Sub
-        
-        ' Get user name
-        UserName = Acc_Data.Acc_Char(Acc_Data.Acc_Char_Selected).Char_Name
-        uName = complexNameToSimple(UserName, False)
-         
-        If UserName <> "" Then
-            Call modAccount.Prepare_And_Connect(E_MODO.AccountLoginChar)
-        End If
-    End If
-End Sub
 
 Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyEscape Then
@@ -388,13 +360,25 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub Form_Load()
-    Me.Picture = LoadPicture(DirInterfaces & DEFAULT_UI & "VentanaCuenta.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCuenta.jpg")
     Call LoadButtons
 End Sub
 
-Private Sub imgEntrarPersonaje_Click()
+
+Public Sub imgBorrarPersonaje_Click()
     If Acc_Data.Acc_Char_Selected > 0 Then
-        If Not IntervalAllowConnection(Me, "cmdLog_Click") Then Exit Sub
+        If Not IntervalAllowConnection(Me, "imgBorrarPersonaje_Click") Then Exit Sub
+        Call modAccount.Prepare_And_Connect(E_MODO.AccountDeleteChar)
+    End If
+End Sub
+
+Private Sub imgCambiarContrasena_Click()
+    Call frmAccountChangePassword.Show(vbModal, Me)
+End Sub
+
+Public Sub imgEntrarPersonaje_Click()
+    If Acc_Data.Acc_Char_Selected > 0 Then
+        If Not IntervalAllowConnection(Me, "imgEntrarPersonaje_Click") Then Exit Sub
         
         ' Get user name
         UserName = Acc_Data.Acc_Char(Acc_Data.Acc_Char_Selected).Char_Name
@@ -419,7 +403,7 @@ Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer,
         ' Set the new one.
         Call DrawPictureBorder(Index, False)
         
-        cmdLog.Enabled = Acc_Data.Acc_Char(Acc_Data.Acc_Char_Selected).Char_Name <> ""
+        'cmdLog.Enabled = Acc_Data.Acc_Char(Acc_Data.Acc_Char_Selected).Char_Name <> ""
     End If
 End Sub
 

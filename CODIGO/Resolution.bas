@@ -110,7 +110,7 @@ Public Sub SetResolution()
     oldResHeight = Screen.Height \ Screen.TwipsPerPixelY
     
     
-    ChangeRes = SHMessageBoxCheck(frmCargando.hWnd, "¿Desea jugar en pantalla completa (800 x 600)?", "Argentum Online", vbYesNo, 0, "AORes")
+    ChangeRes = SHMessageBoxCheck(frmCargando.hwnd, "¿Desea jugar en pantalla completa (800 x 600)?", "Argentum Online", vbYesNo, 0, "AORes")
       
     If ChangeRes = 6 Then
         ClientSetup.bNoRes = False
@@ -135,10 +135,11 @@ Public Sub SetResolution()
             .dmFields = DM_PELSWIDTH Or DM_PELSHEIGHT Or DM_BITSPERPEL
             .dmPelsWidth = 800
             .dmPelsHeight = 600
-            .dmBitsPerPel = 16
+            .dmBitsPerPel = 32
         End With
         
         lRes = ChangeDisplaySettings(MidevM, CDS_TEST)
+        Sleep 1000
     Else
         bNoResChange = True
     End If

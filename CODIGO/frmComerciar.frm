@@ -265,6 +265,9 @@ Public LastButtonPressed As clsGraphicalButton
 
 Private Sub dragNPCInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                                       ByVal moveType As eMoveType)
+    InvComUsu.DragFinish
+InvComNpc.DragFinish
+
     If moveType = eMoveType.InventoryToTarget Then
         Call imgVender_Click
     End If
@@ -274,11 +277,13 @@ End Sub
 
 Private Sub dragUserInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                                        ByVal moveType As eMoveType)
+    InvComUsu.DragFinish
+InvComNpc.DragFinish
     Select Case moveType
-        Case eMoveType.Inventory
-            Call Protocol.WriteMoveItem(originalSlot, newSlot, eMoveType.Inventory)
+      '  Case eMoveType.Inventory
+        '    Call Protocol.WriteMoveItem(originalSlot, newSlot, eMoveType.Inventory)
         
-        Case eMoveType.TargetToInventory
+        Case eMoveType.InventoryToTarget
             Call imgComprar_Click
     End Select
     
@@ -326,6 +331,9 @@ Private Sub Form_Load()
     
     Set dragUserInventory = InvComUsu
     Set dragNPCInventory = InvComNpc
+    
+    Set dragUserInventory = InvComNpc
+    Set dragNPCInventory = InvComUsu
     
     'Cargamos la interfase
     Me.Picture = LoadPicture(DirGraficos & "ventanacomercio.jpg")
@@ -384,7 +392,7 @@ Private Function CalculateSellPrice(ByRef objValue As Single, ByVal objAmount As
     
     Exit Function
 error:
-    MsgBox err.Description, vbExclamation, "Error: " & err.Number
+    MsgBox Err.Description, vbExclamation, "Error: " & Err.Number
 End Function
 ''
 ' Calculates the buying price of an item (The price that a merchant will buy you the item)
@@ -404,7 +412,7 @@ Private Function CalculateBuyPrice(ByRef objValue As Single, ByVal objAmount As 
     
     Exit Function
 error:
-    MsgBox err.Description, vbExclamation, "Error: " & err.Number
+    MsgBox Err.Description, vbExclamation, "Error: " & Err.Number
 End Function
 
 Private Sub imgComprar_Click()
@@ -474,7 +482,7 @@ Private Sub picInvNpc_Click()
                 Label1(3).Caption = "Mín Golpe:" & NPCInventory(ItemSlot).MinHit
                 Label1(2).Visible = True
                 Label1(3).Visible = True
-            Case eObjType.otArmadura, eObjType.otcasco, eObjType.otescudo
+            Case eObjType.otArmadura, eObjType.otCasco, eObjType.otEscudo
                 Label1(2).Caption = "Máx Defensa:" & NPCInventory(ItemSlot).MaxDef
                 Label1(3).Caption = "Mín Defensa:" & NPCInventory(ItemSlot).MinDef
                 Label1(2).Visible = True
@@ -493,7 +501,9 @@ Private Sub picInvNpc_MouseMove(Button As Integer, Shift As Integer, X As Single
     LastButtonPressed.ToggleToNormal
 End Sub
 
-
+Public Function getCount() As Long
+    getCount = cantidad.Text
+End Function
 Private Sub picInvUser_Click()
     If dragUserInventory.Dragging Then Exit Sub
     
@@ -517,7 +527,7 @@ Private Sub picInvUser_Click()
                 Label1(3).Caption = "Mín Golpe:" & Inventario.MinHit(ItemSlot)
                 Label1(2).Visible = True
                 Label1(3).Visible = True
-            Case eObjType.otArmadura, eObjType.otcasco, eObjType.otescudo
+            Case eObjType.otArmadura, eObjType.otCasco, eObjType.otEscudo
                 Label1(2).Caption = "Máx Defensa:" & Inventario.MaxDef(ItemSlot)
                 Label1(3).Caption = "Mín Defensa:" & Inventario.MinDef(ItemSlot)
                 Label1(2).Visible = True

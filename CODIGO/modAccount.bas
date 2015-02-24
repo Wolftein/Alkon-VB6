@@ -48,7 +48,7 @@ Private Sub AccountCleanGUISlot(ByVal nCharSlot As Byte)
 'Clean character picture and info.
 '******************************************
     With frmAccount
-        .picPj(nCharSlot - 1).Cls
+        .picPJ(nCharSlot - 1).Cls
         .lblInfoChar(nCharSlot - 1).Caption = vbNullString
     End With
 End Sub
@@ -104,7 +104,7 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
     ' Deselect current slot.
     If Acc_Data.Acc_Char_Selected = nCharSlot Then
         Acc_Data.Acc_Char_Selected = 0
-        frmAccount.cmdLog.Enabled = False
+        'frmAccount.cmdLog.Enabled = False
     End If
 End Sub
 
@@ -256,14 +256,14 @@ Private Sub Draw_Char_Slot(ByVal char_Slot As Byte)
         Dim t_Grh      As Grh
         Dim t_Position As Integer
         
-        frmAccount.picPj(char_Slot - 1).Cls
+        frmAccount.picPJ(char_Slot - 1).Cls
                 
         'Setea el tamaño.
         With s_Rect
              .Left = 0
              .Top = 0
-             .Bottom = frmAccount.picPj(char_Slot - 1).ScaleHeight
-             .Right = frmAccount.picPj(char_Slot - 1).ScaleWidth
+             .Bottom = frmAccount.picPJ(char_Slot - 1).ScaleHeight
+             .Right = frmAccount.picPJ(char_Slot - 1).ScaleWidth
         End With
         
         frmAccount.lblInfoChar(char_Slot - 1).Caption = .Char_Name & vbNewLine
