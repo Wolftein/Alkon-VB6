@@ -2,7 +2,7 @@ VERSION 5.00
 Begin VB.Form frmCantidad 
    BackColor       =   &H80000000&
    BorderStyle     =   0  'None
-   ClientHeight    =   1470
+   ClientHeight    =   1440
    ClientLeft      =   1635
    ClientTop       =   4410
    ClientWidth     =   3240
@@ -12,17 +12,18 @@ Begin VB.Form frmCantidad
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   98
+   ScaleHeight     =   96
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   216
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
    Begin VB.TextBox txtCantidad 
+      Alignment       =   2  'Center
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       BeginProperty Font 
          Name            =   "MS Sans Serif"
-         Size            =   8.25
+         Size            =   12
          Charset         =   0
          Weight          =   700
          Underline       =   0   'False
@@ -31,25 +32,25 @@ Begin VB.Form frmCantidad
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   315
-      Left            =   450
+      Left            =   525
       MaxLength       =   5
       TabIndex        =   0
       Top             =   450
-      Width           =   2250
+      Width           =   2220
    End
    Begin VB.Image imgTirarTodo 
       Height          =   375
       Left            =   1680
       Tag             =   "1"
-      Top             =   975
-      Width           =   1335
+      Top             =   915
+      Width           =   1320
    End
    Begin VB.Image imgTirar 
       Height          =   375
-      Left            =   210
+      Left            =   225
       Tag             =   "1"
-      Top             =   975
-      Width           =   1335
+      Top             =   915
+      Width           =   1320
    End
 End
 Attribute VB_Name = "frmCantidad"
@@ -102,7 +103,7 @@ Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Me.Picture = LoadPicture(App.path & "\graficos\VentanaTirarOro.jpg")
+     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCantidad.jpg")
     
     Call LoadButtons
 End Sub
@@ -111,17 +112,20 @@ Private Sub LoadButtons()
 
     Dim GrhPath As String
     
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
     
     Set cBotonTirar = New clsGraphicalButton
     Set cBotonTirarTodo = New clsGraphicalButton
     
     Set LastButtonPressed = New clsGraphicalButton
 
-    Call cBotonTirar.Initialize(imgTirar, GrhPath & "BotonTirar.jpg", GrhPath & "BotonTirarRollover.jpg", _
-                        GrhPath & "BotonTirarClick.jpg", Me)
-    Call cBotonTirarTodo.Initialize(imgTirarTodo, GrhPath & "BotonTirarTodo.jpg", GrhPath & "BotonTirarTodoRollover.jpg", _
-                        GrhPath & "BotonTirarTodoClick.jpg", Me)
+    Call cBotonTirar.Initialize(imgTirar, GrhPath & "BotonTirar.jpg", _
+                                        GrhPath & "BotonTirarRollover.jpg", _
+                                        GrhPath & "BotonTirarClick.jpg", Me)
+                                    
+    Call cBotonTirarTodo.Initialize(imgTirarTodo, GrhPath & "BotonTirarTodo.jpg", _
+                                        GrhPath & "BotonTirarTodoRollover.jpg", _
+                                        GrhPath & "BotonTirarTodoClick.jpg", Me)
 
 End Sub
 
