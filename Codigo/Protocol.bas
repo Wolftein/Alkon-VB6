@@ -221,6 +221,7 @@ Private Enum ClientPacketID
     UserCommerceOk          'COMUSUOK
     UserCommerceReject      'COMUSUNO
     Drop                    'TI
+    DropXY                    'TIXY
     CastSpell               'LH
     LeftClick               'LC
     DoubleClick             'RC
@@ -542,6 +543,9 @@ On Error Resume Next
         
         Case ClientPacketID.Drop                    'TI
             Call HandleDrop(UserIndex)
+        
+        Case ClientPacketID.DropXY                    'TIXY
+            Call HandleDropXY(UserIndex)
         
         Case ClientPacketID.CastSpell               'LH
             Call HandleCastSpell(UserIndex)
@@ -2742,6 +2746,60 @@ Private Sub HandleDrop(ByVal UserIndex As Integer)
                 End If
                 
                 Call DropObj(UserIndex, Slot, Amount, .Pos.Map, .Pos.X, .Pos.Y, True)
+            End If
+        End If
+    End With
+End Sub
+
+Private Sub HandleDropXY(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Last Modification: 07/25/09
+'07/25/09: Marco - Agregué un checkeo para patear a los usuarios que tiran items mientras comercian.
+'***************************************************
+    If UserList(UserIndex).incomingData.length < 4 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    Dim Slot As Byte
+    Dim Amount As Integer
+    Dim X As Byte
+    Dim Y As Byte
+    
+    With UserList(UserIndex)
+        'Remove packet ID
+        Call .incomingData.ReadByte
+
+        Slot = .incomingData.ReadByte()
+        Amount = .incomingData.ReadInteger()
+    X = .incomingData.ReadByte()
+    Y = .incomingData.ReadByte()
+    If MapData(.Pos.Map, X, Y).Blocked Then Exit Sub
+
+        'low rank admins can't drop item. Neither can the dead nor those sailing.
+        If .flags.Navegando = 1 Or _
+           .flags.Muerto = 1 Or _
+           ((.flags.Privilegios And PlayerType.Consejero) <> 0 And (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0) Then Exit Sub
+
+        'If the user is trading, he can't drop items => He's cheating, we kick him.
+        If isTrading(UserIndex) Then Exit Sub
+
+        'Are we dropping gold or other items??
+        If Slot = FLAGORO Then
+            If Amount > 10000 Then Exit Sub 'Don't drop too much gold
+
+            Call TirarOro(Amount, UserIndex)
+            
+            Call WriteUpdateGold(UserIndex)
+        Else
+            'Only drop valid slots
+            If Slot <= MAX_INVENTORY_SLOTS And Slot > 0 Then
+                If .Invent.Object(Slot).ObjIndex = 0 Then
+                    Exit Sub
+                End If
+                
+                Call DropObjCloseUser(UserIndex, Slot, Amount, X, Y, True)
             End If
         End If
     End With
