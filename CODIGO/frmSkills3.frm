@@ -928,7 +928,6 @@ Private Sub Form_Load()
     Alocados = SkillPoints
     puntos.Caption = SkillPoints
 
-    
     'Flags para saber que skills se modificaron
     ReDim flags(1 To NUMSKILLS)
     

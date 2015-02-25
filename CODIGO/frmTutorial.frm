@@ -236,8 +236,7 @@ Private Sub LoadButtons()
     'Else
     '    Set imgCheck.Picture = Nothing
     'End If
-    
-    lblCerrar.MouseIcon = picMouseIcon
+
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
