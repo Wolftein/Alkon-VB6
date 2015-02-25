@@ -3125,3 +3125,18 @@ Public Sub EarnNobility(ByVal nUserIndex As Integer, ByVal nPoints As Integer)
         End If
     End With
 End Sub
+
+Public Function UserPositionAllowsBoat(ByVal nUserIndex As Integer) As Boolean
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 25/02/2015
+'
+'***************************************************
+    With UserList(nUserIndex)
+        UserPositionAllowsBoat = LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, True, False) Or _
+                                 LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, True, False) Or _
+                                 LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, True, False) Or _
+                                 LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, True, False)
+    End With
+End Function
+

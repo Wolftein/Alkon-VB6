@@ -1027,8 +1027,8 @@ With UserList(UserIndex)
     
     'If in the water, and has a boat, equip it!
     If .Invent.BarcoObjIndex > 0 And _
-            (HayAgua(mapa, .Pos.X, .Pos.Y) Or BodyIsBoat(.Char.body)) Then
-    
+       (HayAgua(mapa, .Pos.X, .Pos.Y) Or UserPositionAllowsBoat(UserIndex) Or _
+        BodyIsBoat(.Char.body)) Then
         .Char.head = 0
         If .flags.Muerto = 0 Then
             Call ToggleBoatBody(UserIndex)
@@ -1227,7 +1227,7 @@ With UserList(UserIndex)
     N = FreeFile
     'Log
     Open App.Path & "\logs\Connect.log" For Append Shared As #N
-    Print #N, .Name & " ha entrado al juego. UserIndex:" & UserIndex & " " & time & " " & Date
+    Print #N, .Name & " ha entrado al juego. UserIndex:" & UserIndex & " " & Time & " " & Date
     Close #N
 #End If
     
@@ -1793,7 +1793,7 @@ With UserList(UserIndex)
 #Else
     N = FreeFile(1)
     Open App.Path & "\logs\Connect.log" For Append Shared As #N
-        Print #N, Name & " ha dejado el juego. " & "User Index:" & UserIndex & " " & time & " " & Date
+        Print #N, Name & " ha dejado el juego. " & "User Index:" & UserIndex & " " & Time & " " & Date
     Close #N
 #End If
 End With
