@@ -1556,7 +1556,15 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
                 'Char layer ************************************
                 If .CharIndex <> 0 Then
                     Call CharRender(.CharIndex, PixelOffsetXTemp, PixelOffsetYTemp)
-                End If
+                
+                    If charlist(.CharIndex).bHostile Then
+                         Call MiniMapDrawPoint(X, Y, 255, 0, 0)
+                    ElseIf charlist(.CharIndex).bMerchant Then
+                        Call MiniMapDrawPoint(X, Y, 255, 255, 0)
+                     ElseIf .CharIndex = UserCharIndex Then
+                        Call MiniMapDrawPoint(X, Y, 100, 100, 255)
+                     End If
+                 End If
                 '*************************************************
                 
                 
@@ -1566,6 +1574,8 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
                     Call DDrawTransGrhtoSurface(.Graphic(3), _
                             PixelOffsetXTemp, PixelOffsetYTemp, 1, 1)
                 End If
+                
+
                 '************************************************
             End With
             

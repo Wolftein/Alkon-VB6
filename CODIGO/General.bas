@@ -298,7 +298,7 @@ On Error Resume Next
                 If vbConsoles(Index) Then
                     Call AddtoConsole(frmMain.RecTxt(Index), Text, red, green, blue, bold, italic, bCrLf)
                     Call frmMain.NewMessageMainTab(Index)
-                    frmMain.RecTxt(Index).Refresh
+             '       frmMain.RecTxt(Index).Refresh
                 End If
             Next Index
         End If
@@ -1014,8 +1014,9 @@ Sub Main()
     Do While prgRun
         'Sólo dibujamos si la ventana no está minimizada
         If frmMain.WindowState <> 1 And frmMain.Visible Then
+        ResetMiniMap
             Call ShowNextFrame(0, 0, frmMain.MouseX, frmMain.MouseY)
-            
+            RenderMiniMap
             'Play ambient sounds
             Call RenderSounds
         End If

@@ -1,10 +1,10 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.ocx"
-Object = "{33101C00-75C3-11CF-A8A0-444553540000}#1.0#0"; "CSWSK32.ocx"
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.OCX"
+Object = "{33101C00-75C3-11CF-A8A0-444553540000}#1.0#0"; "CSWSK32.OCX"
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
 Begin VB.Form frmMain 
    BorderStyle     =   0  'None
-   ClientHeight    =   9000
+   ClientHeight    =   8700
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   12000
@@ -25,7 +25,7 @@ Begin VB.Form frmMain
    MinButton       =   0   'False
    PaletteMode     =   1  'UseZOrder
    Picture         =   "frmMain.frx":030A
-   ScaleHeight     =   600
+   ScaleHeight     =   580
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   800
    Visible         =   0   'False
@@ -70,6 +70,7 @@ Begin VB.Form frmMain
    Begin VB.PictureBox picMain 
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
+      CausesValidation=   0   'False
       ForeColor       =   &H80000008&
       Height          =   6255
       Left            =   150
@@ -241,7 +242,7 @@ Begin VB.Form frmMain
       Top             =   130
       Width           =   8205
       _ExtentX        =   14473
-      _ExtentY        =   2619
+      _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
       Enabled         =   -1  'True
@@ -284,7 +285,7 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H000000FF&
       Height          =   315
-      Left            =   135
+      Left            =   120
       MaxLength       =   160
       MultiLine       =   -1  'True
       TabIndex        =   1
@@ -312,7 +313,7 @@ Begin VB.Form frmMain
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
-      TextRTF         =   $"frmMain.frx":3B59A
+      TextRTF         =   $"frmMain.frx":3B59B
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -341,7 +342,7 @@ Begin VB.Form frmMain
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
-      TextRTF         =   $"frmMain.frx":3B617
+      TextRTF         =   $"frmMain.frx":3B619
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -370,7 +371,7 @@ Begin VB.Form frmMain
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
-      TextRTF         =   $"frmMain.frx":3B694
+      TextRTF         =   $"frmMain.frx":3B697
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -555,7 +556,7 @@ Begin VB.Form frmMain
       EndProperty
       Height          =   450
       Left            =   10320
-      MouseIcon       =   "frmMain.frx":3B711
+      MouseIcon       =   "frmMain.frx":3B715
       MousePointer    =   99  'Custom
       TabIndex        =   19
       Top             =   1920
@@ -578,7 +579,7 @@ Begin VB.Form frmMain
    Begin VB.Image cmdInfo 
       Height          =   615
       Left            =   10680
-      MouseIcon       =   "frmMain.frx":3B863
+      MouseIcon       =   "frmMain.frx":3B867
       MousePointer    =   99  'Custom
       Top             =   5400
       Visible         =   0   'False
@@ -632,6 +633,7 @@ Begin VB.Form frmMain
          Italic          =   0   'False
          Strikethrough   =   0   'False
       EndProperty
+
       ForeColor       =   &H0080C0FF&
       Height          =   195
       Left            =   8760
@@ -721,6 +723,7 @@ Begin VB.Form frmMain
    Begin VB.Image CmdLanzar 
       Height          =   615
       Left            =   8760
+
       MouseIcon       =   "frmMain.frx":3B9B5
       MousePointer    =   99  'Custom
       Top             =   5400
@@ -840,15 +843,18 @@ Begin VB.Form frmMain
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H000000FF&
+
       Height          =   240
       Left            =   7065
       TabIndex        =   6
+
       Top             =   8550
       Width           =   615
    End
    Begin VB.Label lblShielder 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
+
       Caption         =   "99/99"
       BeginProperty Font 
          Name            =   "Tahoma"
@@ -889,6 +895,7 @@ Begin VB.Form frmMain
    Begin VB.Label lblArmor 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
+
       Caption         =   "99/99"
       BeginProperty Font 
          Name            =   "Tahoma"
@@ -917,8 +924,6 @@ Begin VB.Form frmMain
    Begin VB.Image InvEqu 
       Height          =   4230
       Left            =   8715
-      Picture         =   "frmMain.frx":3BC59
-      Top             =   1920
       Width           =   2970
    End
    Begin VB.Label lblMana 
@@ -1782,12 +1787,48 @@ Dim tY As Byte
 Protocol.WriteDropXY Inventario.SelectedItem, 1, tx, tY
 End Sub
 
+Private Sub picMain_GotFocus()
+If SendCMSTXT.Visible Then
+SendCMSTXT.SetFocus
+End If
+End Sub
+
+Private Sub picMain_KeyPress(KeyAscii As Integer)
+
+If SendCMSTXT.Visible Then
+SendCMSTXT.SetFocus
+    
+    SendCMSTXT_KeyPress KeyAscii
+End If
+End Sub
+
+Private Sub picMain_KeyUp(KeyCode As Integer, Shift As Integer)
+'If SendCMSTXT.Visible Then
+'SendCMSTXT.SetFocus
+    
+ '   SendCMSTXT_KeyUp KeyCode, Shift
+'End If
+End Sub
+
 Private Sub picMain_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    MouseBoton = Button
+If SendCMSTXT.Visible Then
+SendCMSTXT.SetFocus
+End If
+If SendTxt.Visible Then
+    SendTxt.SetFocus
+End If
+
+MouseBoton = Button
     MouseShift = Shift
 End Sub
 
 Private Sub picMain_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
+If SendCMSTXT.Visible Then
+SendCMSTXT.SetFocus
+End If
+If SendTxt.Visible Then
+    SendTxt.SetFocus
+End If
     clicX = X
     clicY = Y
 End Sub
@@ -2010,8 +2051,8 @@ ElseIf (Not Comerciando) And (Not MirandoAsignarSkills) And _
     (Not frmMSG.Visible) And (Not MirandoForo) And _
     (Not MirandoEstadisticas) And (Not frmCantidad.Visible) And (Not MirandoParty) Then
              
-    If PicInv.Visible Then
-        PicInv.SetFocus
+    If picInv.Visible Then
+        picInv.SetFocus
     ElseIf hlst.Visible Then
         hlst.SetFocus
     End If
@@ -2021,8 +2062,8 @@ End If
 End Sub
 
 Private Sub RecTxt_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer)
-If PicInv.Visible Then
-    PicInv.SetFocus
+If picInv.Visible Then
+    picInv.SetFocus
 Else
     hlst.SetFocus
 End If
@@ -2087,8 +2128,8 @@ Private Sub SendTxt_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         SendTxt.Visible = False
         
-        If PicInv.Visible Then
-            PicInv.SetFocus
+        If picInv.Visible Then
+            picInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2250,6 +2291,13 @@ Private Sub cmdINFO_Click()
 End Sub
 
 Private Sub picMain_Click()
+If SendCMSTXT.Visible Then
+SendCMSTXT.SetFocus
+End If
+
+If SendTxt.Visible Then
+    SendTxt.SetFocus
+End If
     If Cartel Then Cartel = False
 
 #If SeguridadAlkon Then
@@ -2388,6 +2436,7 @@ Private Sub picMain_DblClick()
 End Sub
 
 Private Sub picMain_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+
     MouseX = X
     MouseY = Y
     
@@ -2456,13 +2505,13 @@ Private Sub Label4_Click()
     InvEqu.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "CentroInventario.jpg")
 
     ' Activo controles de inventario
-    PicInv.Visible = True
+    picInv.Visible = True
     imgInvScrollUp.Visible = True
     imgInvScrollDown.Visible = True
 
     ' Desactivo controles de hechizo
     hlst.Visible = False
-    cmdINFO.Visible = False
+    cmdInfo.Visible = False
     CmdLanzar.Visible = False
     
     imgMoveMagicUp.Visible = False
@@ -2482,14 +2531,14 @@ Private Sub Label7_Click()
     
     ' Activo controles de hechizos
     hlst.Visible = True
-    cmdINFO.Visible = True
+    cmdInfo.Visible = True
     CmdLanzar.Visible = True
     
     imgMoveMagicUp.Visible = True
     imgMoveMagicDown.Visible = True
     
     ' Desactivo controles de inventario
-    PicInv.Visible = False
+    picInv.Visible = False
     imgInvScrollUp.Visible = False
     imgInvScrollDown.Visible = False
 
@@ -2560,8 +2609,8 @@ Private Sub SendCMSTXT_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         Me.SendCMSTXT.Visible = False
         
-        If PicInv.Visible Then
-            PicInv.SetFocus
+        If picInv.Visible Then
+            picInv.SetFocus
         Else
             hlst.SetFocus
         End If
