@@ -49,7 +49,7 @@ Begin VB.Form frmOpciones
       BorderStyle     =   0  'None
       BeginProperty Font 
          Name            =   "Tahoma"
-         Size            =   8.25
+         Size            =   9.75
          Charset         =   0
          Weight          =   700
          Underline       =   0   'False
@@ -57,20 +57,21 @@ Begin VB.Form frmOpciones
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
-      Left            =   2340
+      Height          =   270
+      Left            =   2280
       MaxLength       =   1
       TabIndex        =   3
       Text            =   "5"
-      Top             =   2415
-      Width           =   255
+      Top             =   2400
+      Width           =   315
    End
    Begin VB.TextBox txtLevel 
+      Alignment       =   2  'Center
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       BeginProperty Font 
          Name            =   "Tahoma"
-         Size            =   8.25
+         Size            =   9.75
          Charset         =   0
          Weight          =   700
          Underline       =   0   'False
@@ -78,13 +79,13 @@ Begin VB.Form frmOpciones
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
-      Left            =   3480
+      Height          =   270
+      Left            =   3450
       MaxLength       =   2
       TabIndex        =   2
       Text            =   "40"
-      Top             =   4110
-      Width           =   255
+      Top             =   4095
+      Width           =   315
    End
    Begin MSComctlLib.Slider Slider1 
       Height          =   255
@@ -117,32 +118,32 @@ Begin VB.Form frmOpciones
    End
    Begin VB.Image imgChkDesactivarFragShooter 
       Height          =   225
-      Left            =   435
-      Top             =   4740
+      Left            =   450
+      Top             =   4755
       Width           =   210
    End
    Begin VB.Image imgChkAlMorir 
       Height          =   225
-      Left            =   435
-      Top             =   4425
+      Left            =   450
+      Top             =   4440
       Width           =   210
    End
    Begin VB.Image imgChkRequiredLvl 
       Height          =   225
-      Left            =   435
-      Top             =   4110
+      Left            =   450
+      Top             =   4125
       Width           =   210
    End
    Begin VB.Image imgChkNoMostrarNews 
       Height          =   225
-      Left            =   2475
-      Top             =   3315
+      Left            =   2490
+      Top             =   3330
       Width           =   210
    End
    Begin VB.Image imgChkMostrarNews 
       Height          =   225
-      Left            =   435
-      Top             =   3315
+      Left            =   450
+      Top             =   3330
       Width           =   210
    End
    Begin VB.Image imgChkPantalla 
@@ -159,75 +160,75 @@ Begin VB.Form frmOpciones
    End
    Begin VB.Image imgChkEfectosSonido 
       Height          =   225
-      Left            =   435
-      Top             =   1545
+      Left            =   450
+      Top             =   1560
       Width           =   210
    End
    Begin VB.Image imgChkSonidos 
       Height          =   225
-      Left            =   435
-      Top             =   1260
+      Left            =   450
+      Top             =   1275
       Width           =   210
    End
    Begin VB.Image imgChkMusica 
       Height          =   225
-      Left            =   435
-      Top             =   990
+      Left            =   450
+      Top             =   1005
       Width           =   210
    End
    Begin VB.Image imgTutorial 
-      Height          =   285
-      Left            =   2520
-      Top             =   6240
-      Width           =   2010
+      Height          =   375
+      Left            =   2610
+      Top             =   6465
+      Width           =   1935
    End
    Begin VB.Image imgSoporte 
-      Height          =   285
-      Left            =   360
-      Top             =   6240
-      Width           =   2010
+      Height          =   375
+      Left            =   270
+      Top             =   6465
+      Width           =   1935
    End
    Begin VB.Image imgRadio 
-      Height          =   285
-      Left            =   2520
-      Top             =   5880
-      Width           =   2010
+      Height          =   375
+      Left            =   2610
+      Top             =   6015
+      Width           =   1935
    End
    Begin VB.Image imgManual 
-      Height          =   285
-      Left            =   360
-      Top             =   5880
-      Width           =   2010
+      Height          =   375
+      Left            =   270
+      Top             =   6015
+      Width           =   1935
    End
    Begin VB.Image imgCambiarPasswd 
-      Height          =   285
-      Left            =   2520
-      Top             =   5520
-      Width           =   2010
+      Height          =   375
+      Left            =   2610
+      Top             =   5565
+      Width           =   1935
    End
    Begin VB.Image imgMapa 
-      Height          =   285
-      Left            =   360
-      Top             =   5520
-      Width           =   2010
+      Height          =   375
+      Left            =   270
+      Top             =   5565
+      Width           =   1935
    End
    Begin VB.Image imgMsgPersonalizado 
-      Height          =   285
-      Left            =   2520
-      Top             =   5160
-      Width           =   2010
+      Height          =   375
+      Left            =   2610
+      Top             =   5115
+      Width           =   1935
    End
    Begin VB.Image imgConfigTeclas 
-      Height          =   285
-      Left            =   360
-      Top             =   5160
-      Width           =   2010
+      Height          =   375
+      Left            =   270
+      Top             =   5115
+      Width           =   1935
    End
    Begin VB.Image imgSalir 
-      Height          =   285
-      Left            =   1440
-      Top             =   6600
-      Width           =   2010
+      Height          =   195
+      Left            =   4500
+      Top             =   150
+      Width           =   195
    End
 End
 Attribute VB_Name = "frmOpciones"
@@ -504,7 +505,7 @@ Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Me.Picture = LoadPicture(App.path & "\graficos\VentanaOpciones.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaOpciones.jpg")
     LoadButtons
     
     loading = True      'Prevent sounds when setting check's values
@@ -515,8 +516,8 @@ End Sub
 Private Sub LoadButtons()
     Dim GrhPath As String
     
-    GrhPath = DirGraficos
-
+    GrhPath = DirInterfaces & SELECTED_UI
+    
     Set cBotonConfigTeclas = New clsGraphicalButton
     Set cBotonMsgPersonalizado = New clsGraphicalButton
     Set cBotonMapa = New clsGraphicalButton
@@ -529,43 +530,43 @@ Private Sub LoadButtons()
     
     Set LastButtonPressed = New clsGraphicalButton
     
-    Call cBotonConfigTeclas.Initialize(imgConfigTeclas, GrhPath & "BotonConfigurarTeclas.jpg", _
-                                    GrhPath & "BotonConfigurarTeclasRollover.jpg", _
-                                    GrhPath & "BotonConfigurarTeclasClick.jpg", Me)
+    Call cBotonConfigTeclas.Initialize(imgConfigTeclas, GrhPath & "BotonOpcionesConfigurarTeclas.jpg", _
+                                    GrhPath & "BotonOpcionesConfigurarTeclasRollover.jpg", _
+                                    GrhPath & "BotonOpcionesConfigurarTeclasClick.jpg", Me)
                                     
-    Call cBotonMsgPersonalizado.Initialize(imgMsgPersonalizado, GrhPath & "BotonMsgPersonalizadoTeclas.jpg", _
-                                    GrhPath & "BotonMsgPersonalizadoRollover.jpg", _
-                                    GrhPath & "BotonMsgPersonalizadoClick.jpg", Me)
+    Call cBotonMsgPersonalizado.Initialize(imgMsgPersonalizado, GrhPath & "BotonOpcionesMensajesPersonalizados.jpg", _
+                                    GrhPath & "BotonOpcionesMensajesPersonalizadosRollover.jpg", _
+                                    GrhPath & "BotonOpcionesMensajesPersonalizadosClick.jpg", Me)
                                     
-    Call cBotonMapa.Initialize(imgMapa, GrhPath & "BotonMapaAo.jpg", _
-                                    GrhPath & "BotonMapaAoRollover.jpg", _
-                                    GrhPath & "BotonMapaAoClick.jpg", Me)
+    Call cBotonMapa.Initialize(imgMapa, GrhPath & "BotonOpcionesMapa.jpg", _
+                                    GrhPath & "BotonOpcionesMapaRollover.jpg", _
+                                    GrhPath & "BotonOpcionesMapaClick.jpg", Me)
                                     
-    Call cBotonCambiarPasswd.Initialize(imgCambiarPasswd, GrhPath & "BotonCambiarContrasenia.jpg", _
-                                    GrhPath & "BotonCambiarContraseniaRollover.jpg", _
-                                    GrhPath & "BotonCambiarContraseniaClick.jpg", Me)
+    Call cBotonCambiarPasswd.Initialize(imgCambiarPasswd, GrhPath & "BotonOpcionesCambiarContrasenia.jpg", _
+                                    GrhPath & "BotonOpcionesCambiarContraseniaRollover.jpg", _
+                                    GrhPath & "BotonOpcionesCambiarContraseniaClick.jpg", Me)
                                     
-    Call cBotonManual.Initialize(imgManual, GrhPath & "BotonManualAo.jpg", _
-                                    GrhPath & "BotonManualAoRollover.jpg", _
-                                    GrhPath & "BotonManualAoClick.jpg", Me)
+    Call cBotonManual.Initialize(imgManual, GrhPath & "BotonOpcionesManual.jpg", _
+                                    GrhPath & "BotonOpcionesManualRollover.jpg", _
+                                    GrhPath & "BotonOpcionesManualClick.jpg", Me)
                                     
-    Call cBotonRadio.Initialize(imgRadio, GrhPath & "BotonEscucharRadioAo.jpg", _
-                                    GrhPath & "BotonEscucharRadioAoRollover.jpg", _
-                                    GrhPath & "BotonEscucharRadioAoClick.jpg", Me)
+    Call cBotonRadio.Initialize(imgRadio, GrhPath & "BotonOpcionesRadio.jpg", _
+                                    GrhPath & "BotonOpcionesRadioRollover.jpg", _
+                                    GrhPath & "BotonOpcionesRadioClick.jpg", Me)
                                     
-    Call cBotonSoporte.Initialize(imgSoporte, GrhPath & "BotonSoporte.jpg", _
-                                    GrhPath & "BotonSoporteRollover.jpg", _
-                                    GrhPath & "BotonSoporteClick.jpg", Me)
+    Call cBotonSoporte.Initialize(imgSoporte, GrhPath & "BotonOpcionesSoporte.jpg", _
+                                    GrhPath & "BotonOpcionesSoporteRollover.jpg", _
+                                    GrhPath & "BotonOpcionesSoporteClick.jpg", Me)
                                     
-    Call cBotonTutorial.Initialize(imgTutorial, GrhPath & "BotonTutorial.jpg", _
-                                    GrhPath & "BotonTutorialRollover.jpg", _
-                                    GrhPath & "BotonTutorialClick.jpg", Me)
+    Call cBotonTutorial.Initialize(imgTutorial, GrhPath & "BotonOpcionesTutorial.jpg", _
+                                    GrhPath & "BotonOpcionesTutorialRollover.jpg", _
+                                    GrhPath & "BotonOpcionesTutorialClick.jpg", Me)
                                     
-    Call cBotonSalir.Initialize(imgSalir, GrhPath & "BotonSalirOpciones.jpg", _
-                                    GrhPath & "BotonSalirRolloverOpciones.jpg", _
-                                    GrhPath & "BotonSalirClickOpciones.jpg", Me)
+    Call cBotonSalir.Initialize(imgSalir, GrhPath & "BotonOpcionesSalir.jpg", _
+                                    GrhPath & "BotonOpcionesSalirRollover.jpg", _
+                                    GrhPath & "BotonOpcionesSalirClick.jpg", Me)
                                     
-    Set picCheckBox = LoadPicture(GrhPath & "CheckBoxOpciones.jpg")
+    Set picCheckBox = LoadPicture(GrhPath & "BotonOpcionesSalir.jpg")
 End Sub
 
 Private Sub LoadUserConfig()

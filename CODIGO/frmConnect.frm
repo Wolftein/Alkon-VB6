@@ -78,11 +78,11 @@ Begin VB.Form frmConnect
       ForeColor       =   &H00FFFFFF&
       Height          =   345
       IMEMode         =   3  'DISABLE
-      Left            =   4020
+      Left            =   3975
       PasswordChar    =   "*"
       TabIndex        =   1
-      Top             =   4725
-      Width           =   4005
+      Top             =   4545
+      Width           =   4050
    End
    Begin VB.TextBox txtNombre 
       Alignment       =   2  'Center
@@ -99,10 +99,10 @@ Begin VB.Form frmConnect
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   345
-      Left            =   4020
+      Left            =   3975
       TabIndex        =   0
-      Top             =   3720
-      Width           =   4005
+      Top             =   3630
+      Width           =   4050
    End
    Begin VB.TextBox PortTxt 
       Alignment       =   2  'Center

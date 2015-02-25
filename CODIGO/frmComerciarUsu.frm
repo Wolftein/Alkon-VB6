@@ -3,8 +3,8 @@ Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.OCX"
 Begin VB.Form frmComerciarUsu 
    BorderStyle     =   0  'None
    ClientHeight    =   8850
-   ClientLeft      =   8505
-   ClientTop       =   2505
+   ClientLeft      =   2400
+   ClientTop       =   2325
    ClientWidth     =   9975
    ClipControls    =   0   'False
    ControlBox      =   0   'False
@@ -15,7 +15,6 @@ Begin VB.Form frmComerciarUsu
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   665
    ShowInTaskbar   =   0   'False
-   StartUpPosition =   2  'CenterScreen
    Begin VB.Timer tmInv 
       Enabled         =   0   'False
       Interval        =   12
@@ -50,6 +49,7 @@ Begin VB.Form frmComerciarUsu
       Height          =   270
       Left            =   4500
       TabIndex        =   6
+      Text            =   "1"
       Top             =   2295
       Width           =   1035
    End
@@ -190,6 +190,7 @@ Begin VB.Form frmComerciarUsu
       _ExtentY        =   2858
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True

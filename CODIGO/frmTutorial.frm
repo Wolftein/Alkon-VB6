@@ -12,9 +12,16 @@ Begin VB.Form frmTutorial
    ScaleWidth      =   583
    ShowInTaskbar   =   0   'False
    StartUpPosition =   2  'CenterScreen
+   Begin VB.Image imgSalir 
+      Height          =   195
+      Left            =   8400
+      Top             =   150
+      Width           =   195
+   End
    Begin VB.Label lblTitulo 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
+      Caption         =   "Esto es un título de prueba"
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   13.5
@@ -24,11 +31,11 @@ Begin VB.Form frmTutorial
          Italic          =   0   'False
          Strikethrough   =   0   'False
       EndProperty
-      ForeColor       =   &H00004080&
+      ForeColor       =   &H000080FF&
       Height          =   390
       Left            =   525
-      TabIndex        =   4
-      Top             =   435
+      TabIndex        =   3
+      Top             =   645
       Width           =   7725
    End
    Begin VB.Image imgCheck 
@@ -46,19 +53,20 @@ Begin VB.Form frmTutorial
       Width           =   2535
    End
    Begin VB.Image imgSiguiente 
-      Height          =   360
-      Left            =   6840
-      Top             =   6960
-      Width           =   1455
+      Height          =   375
+      Left            =   5055
+      Top             =   6990
+      Width           =   2775
    End
    Begin VB.Image imgAnterior 
-      Height          =   360
-      Left            =   480
-      Top             =   6960
-      Width           =   1455
+      Height          =   375
+      Left            =   915
+      Top             =   6990
+      Width           =   2775
    End
    Begin VB.Label lblMensaje 
       BackStyle       =   0  'Transparent
+      Caption         =   $"frmTutorial.frx":0000
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   8.25
@@ -69,15 +77,16 @@ Begin VB.Form frmTutorial
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   5790
-      Left            =   525
-      TabIndex        =   3
-      Top             =   840
-      Width           =   7725
+      Height          =   5550
+      Left            =   585
+      TabIndex        =   2
+      Top             =   1125
+      Width           =   7590
    End
    Begin VB.Label lblPagTotal 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
+      Caption         =   "10"
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   8.25
@@ -89,14 +98,15 @@ Begin VB.Form frmTutorial
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   255
-      Left            =   7365
-      TabIndex        =   2
-      Top             =   120
+      Left            =   7980
+      TabIndex        =   1
+      Top             =   225
       Width           =   255
    End
    Begin VB.Label lblPagActual 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
+      Caption         =   "1"
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   8.25
@@ -108,18 +118,9 @@ Begin VB.Form frmTutorial
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   255
-      Left            =   6870
-      TabIndex        =   1
-      Top             =   120
-      Width           =   255
-   End
-   Begin VB.Label lblCerrar 
-      BackStyle       =   0  'Transparent
-      Height          =   255
-      Left            =   8430
-      MousePointer    =   99  'Custom
+      Left            =   7470
       TabIndex        =   0
-      Top             =   75
+      Top             =   225
       Width           =   255
    End
 End
@@ -166,6 +167,7 @@ Private clsFormulario As clsFormMovementManager
 
 Private cBotonSiguiente As clsGraphicalButton
 Private cBotonAnterior As clsGraphicalButton
+Private cBotonSalir As clsGraphicalButton
 
 Public LastButtonPressed As clsGraphicalButton
 
@@ -187,7 +189,7 @@ Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Me.Picture = LoadPicture(DirGraficos & "VentanaTutorial.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaTutorial.jpg")
     
     Call LoadButtons
     
@@ -200,41 +202,47 @@ End Sub
 Private Sub LoadButtons()
     Dim GrhPath As String
     
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
 
     Set cBotonSiguiente = New clsGraphicalButton
     Set cBotonAnterior = New clsGraphicalButton
+    Set cBotonSalir = New clsGraphicalButton
+    
     
     Set LastButtonPressed = New clsGraphicalButton
     
     
-    Call cBotonSiguiente.Initialize(imgSiguiente, GrhPath & "BotonSiguienteTutorial.jpg", _
-                                    GrhPath & "BotonSiguienteRolloverTutorial.jpg", _
-                                    GrhPath & "BotonSiguienteClickTutorial.jpg", Me, _
-                                    GrhPath & "BotonSiguienteGris.jpg")
+    Call cBotonSiguiente.Initialize(imgSiguiente, GrhPath & "BotonTutorialSiguiente.jpg", _
+                                    GrhPath & "BotonTutorialSiguienteRollover.jpg", _
+                                    GrhPath & "BotonTutorialSiguienteClick.jpg", Me, _
+                                    GrhPath & "BotonTutorialSiguienteDisabled.jpg")
 
-    Call cBotonAnterior.Initialize(imgAnterior, GrhPath & "BotonAnteriorTutorial.jpg", _
-                                    GrhPath & "BotonAnteriorRolloverTutorial.jpg", _
-                                    GrhPath & "BotonAnteriorClickTutorial.jpg", Me, _
-                                    GrhPath & "BotonAnteriorGris.jpg", True)
+    Call cBotonAnterior.Initialize(imgAnterior, GrhPath & "BotonTutorialAnterior.jpg", _
+                                    GrhPath & "BotonTutorialAnteriorRollover.jpg", _
+                                    GrhPath & "BotonTutorialAnteriorClick.jpg", Me, _
+                                    GrhPath & "BotonTutorialAnteriorDisabled.jpg", True)
                                     
-    Set picCheck = LoadPicture(GrhPath & "CheckTutorial.bmp")
-    Set picMostrar = LoadPicture(GrhPath & "NoMostrarTutorial.bmp")
+    Call cBotonSalir.Initialize(imgSalir, GrhPath & "BotonCerrarForm.jpg", _
+                                    GrhPath & "BotonCerrarFormRollover.jpg", _
+                                    GrhPath & "BotonCerrarFormClick.jpg", Me)
+                                    
+    'Set picCheck = LoadPicture(GrhPath & "CheckTutorial.jpg")
+    'Set picMostrar = LoadPicture(GrhPath & "NoMostrarTutorial.jpg")
     
-    imgMostrar.Picture = picMostrar
+    'imgMostrar.Picture = picMostrar
     
-    If Not bShowTutorial Then
-        imgCheck.Picture = picCheck
-    Else
-        Set imgCheck.Picture = Nothing
-    End If
-    
-    lblCerrar.MouseIcon = picMouseIcon
+    'If Not bShowTutorial Then
+    '    imgCheck.Picture = picCheck
+    'Else
+    '    Set imgCheck.Picture = Nothing
+    'End If
+
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
+
 
 Private Sub imgAnterior_Click()
 
@@ -260,6 +268,10 @@ Private Sub imgCheck_Click()
     End If
 End Sub
 
+Private Sub imgSalir_Click()
+    Call CerrarVentana
+End Sub
+
 Private Sub imgSiguiente_Click()
     
     If Not cBotonSiguiente.IsEnabled Then Exit Sub
@@ -275,9 +287,6 @@ Private Sub imgSiguiente_Click()
     Call SelectPage(CurrentPage)
 End Sub
 
-Private Sub lblCerrar_Click()
-    Call CerrarVentana
-End Sub
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyEscape Then CerrarVentana
@@ -329,6 +338,7 @@ Private Sub SelectPage(ByVal lPage As Long)
     lblMensaje.Caption = Tutorial(lPage).sPage
     lblPagActual.Caption = lPage
 End Sub
+
 
 Private Sub lblMensaje_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
