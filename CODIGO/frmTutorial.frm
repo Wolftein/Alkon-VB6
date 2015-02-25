@@ -34,7 +34,7 @@ Begin VB.Form frmTutorial
       ForeColor       =   &H000080FF&
       Height          =   390
       Left            =   525
-      TabIndex        =   4
+      TabIndex        =   3
       Top             =   645
       Width           =   7725
    End
@@ -79,7 +79,7 @@ Begin VB.Form frmTutorial
       ForeColor       =   &H00FFFFFF&
       Height          =   5550
       Left            =   585
-      TabIndex        =   3
+      TabIndex        =   2
       Top             =   1125
       Width           =   7590
    End
@@ -99,7 +99,7 @@ Begin VB.Form frmTutorial
       ForeColor       =   &H00FFFFFF&
       Height          =   255
       Left            =   7980
-      TabIndex        =   2
+      TabIndex        =   1
       Top             =   225
       Width           =   255
    End
@@ -119,19 +119,8 @@ Begin VB.Form frmTutorial
       ForeColor       =   &H00FFFFFF&
       Height          =   255
       Left            =   7470
-      TabIndex        =   1
-      Top             =   225
-      Width           =   255
-   End
-   Begin VB.Label lblCerrar 
-      BackStyle       =   0  'Transparent
-      Caption         =   "Cerrar"
-      ForeColor       =   &H8000000B&
-      Height          =   255
-      Left            =   5040
-      MousePointer    =   99  'Custom
       TabIndex        =   0
-      Top             =   120
+      Top             =   225
       Width           =   255
    End
 End
@@ -350,6 +339,7 @@ Private Sub SelectPage(ByVal lPage As Long)
     lblMensaje.Caption = Tutorial(lPage).sPage
     lblPagActual.Caption = lPage
 End Sub
+
 
 Private Sub lblMensaje_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
