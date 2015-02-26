@@ -1784,11 +1784,12 @@ End Sub
 Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Integer)
 '***************************************************
 'Author: Unknown
-'Last Modification: 25/01/2011
+'Last Modification: 26/02/15
 '13/07/2010: ZaMa - Los matados en estado atacable ya no suman frag.
 '25/01/2011: ZaMa - Now frags are stored in quest stats.
 '24/02/14: Mithrandir - Agregé para contar los frags en desafio
 '31/01/15: D'Artagnan - Update database fields.
+'26/02/15: D'Artagnan - Fixed runtime error 6 overflow.
 '***************************************************
     
     If EsNewbie(VictimIndex) Then Exit Sub
@@ -1862,7 +1863,8 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
             
             Dim Points As Integer
             ' 0-30 interval
-            Points = MaximoInt(MinimoInt(15 + (UserList(VictimIndex).Stats.ELV - .Stats.ELV) * 1.5, 30), 0)
+            Points = MaximoInt( _
+                MinimoInt(15 + (CInt(UserList(VictimIndex).Stats.ELV) - CInt(.Stats.ELV)) * 1.5, 30), 0)
             
             ' 0-30 interval
             Dim MinPoints As Long

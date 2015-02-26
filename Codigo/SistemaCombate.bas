@@ -1392,7 +1392,6 @@ On Error GoTo ErrHandler
             If UserList(VictimaIndex).flags.AtacablePor <> AtacanteIndex Then
                 'Store it!
                 Call Statistics.StoreFrag(AtacanteIndex, VictimaIndex)
-                
                 Call ContarMuerte(VictimaIndex, AtacanteIndex)
             End If
             
