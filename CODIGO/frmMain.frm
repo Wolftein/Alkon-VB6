@@ -244,7 +244,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -308,7 +307,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -337,7 +335,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -366,7 +363,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -932,9 +928,9 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   180
-      Left            =   8760
+      Left            =   8700
       TabIndex        =   11
-      Top             =   7140
+      Top             =   7095
       Width           =   1095
    End
    Begin VB.Label lblEnergia 
@@ -953,9 +949,9 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   180
-      Left            =   8760
+      Left            =   8700
       TabIndex        =   10
-      Top             =   6780
+      Top             =   6750
       Width           =   1095
    End
    Begin VB.Label lblVida 
@@ -974,9 +970,9 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   180
-      Left            =   8760
+      Left            =   8700
       TabIndex        =   12
-      Top             =   7455
+      Top             =   7440
       Width           =   1095
    End
    Begin VB.Label lblHambre 
@@ -995,9 +991,9 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   180
-      Left            =   8760
+      Left            =   8700
       TabIndex        =   13
-      Top             =   7800
+      Top             =   7785
       Width           =   1095
    End
    Begin VB.Label lblSed 
@@ -1016,45 +1012,45 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   180
-      Left            =   8760
+      Left            =   8700
       TabIndex        =   14
       Top             =   8130
       Width           =   1095
    End
    Begin VB.Shape shpEnergia 
       FillStyle       =   0  'Solid
-      Height          =   180
-      Left            =   8760
+      Height          =   120
+      Left            =   8580
       Top             =   6795
-      Width           =   1125
+      Width           =   1320
    End
    Begin VB.Shape shpMana 
       FillStyle       =   0  'Solid
-      Height          =   180
-      Left            =   8760
-      Top             =   7155
-      Width           =   1125
+      Height          =   120
+      Left            =   8580
+      Top             =   7140
+      Width           =   1320
    End
    Begin VB.Shape shpVida 
       FillStyle       =   0  'Solid
-      Height          =   180
-      Left            =   8760
-      Top             =   7470
-      Width           =   1125
+      Height          =   120
+      Left            =   8580
+      Top             =   7485
+      Width           =   1320
    End
    Begin VB.Shape shpHambre 
       FillStyle       =   0  'Solid
-      Height          =   180
-      Left            =   8760
-      Top             =   7815
-      Width           =   1125
+      Height          =   120
+      Left            =   8580
+      Top             =   7830
+      Width           =   1320
    End
    Begin VB.Shape shpSed 
       FillStyle       =   0  'Solid
-      Height          =   180
-      Left            =   8760
-      Top             =   8160
-      Width           =   1125
+      Height          =   120
+      Left            =   8580
+      Top             =   8175
+      Width           =   1320
    End
    Begin VB.Image imgPestania 
       Height          =   315
