@@ -24,6 +24,7 @@ Begin VB.Form frmComerciar
       Top             =   6870
    End
    Begin VB.TextBox cantidad 
+      Alignment       =   2  'Center
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       BeginProperty Font 
@@ -36,12 +37,12 @@ Begin VB.Form frmComerciar
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   285
-      Left            =   3150
+      Height          =   210
+      Left            =   3195
       TabIndex        =   6
       Text            =   "1"
-      Top             =   6570
-      Width           =   630
+      Top             =   6540
+      Width           =   570
    End
    Begin VB.PictureBox picInvUser 
       Appearance      =   0  'Flat
@@ -94,31 +95,31 @@ Begin VB.Form frmComerciar
       Width           =   2430
    End
    Begin VB.Image imgCross 
-      Height          =   450
-      Left            =   6075
+      Height          =   195
+      Left            =   6195
       MouseIcon       =   "frmComerciar.frx":0000
       MousePointer    =   99  'Custom
       Tag             =   "1"
-      Top             =   360
-      Width           =   450
+      Top             =   495
+      Width           =   195
    End
    Begin VB.Image imgVender 
-      Height          =   465
-      Left            =   3840
+      Height          =   375
+      Left            =   3855
       MouseIcon       =   "frmComerciar.frx":030A
       MousePointer    =   99  'Custom
       Tag             =   "1"
-      Top             =   6000
-      Width           =   2580
+      Top             =   6060
+      Width           =   2475
    End
    Begin VB.Image imgComprar 
-      Height          =   465
-      Left            =   510
+      Height          =   375
+      Left            =   660
       MouseIcon       =   "frmComerciar.frx":045C
       MousePointer    =   99  'Custom
       Tag             =   "1"
-      Top             =   6030
-      Width           =   2580
+      Top             =   6060
+      Width           =   2475
    End
    Begin VB.Label Label1 
       AutoSize        =   -1  'True
@@ -336,7 +337,7 @@ Private Sub Form_Load()
     Set dragNPCInventory = InvComUsu
     
     'Cargamos la interfase
-    Me.Picture = LoadPicture(DirGraficos & "ventanacomercio.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaComercio.jpg")
     
     Call LoadButtons
     tmInv.Enabled = True
@@ -345,7 +346,7 @@ End Sub
 Private Sub LoadButtons()
     Dim GrhPath As String
     
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
 
     Set cBotonVender = New clsGraphicalButton
     Set cBotonComprar = New clsGraphicalButton
@@ -354,17 +355,17 @@ Private Sub LoadButtons()
     Set LastButtonPressed = New clsGraphicalButton
     
     
-    Call cBotonVender.Initialize(imgVender, GrhPath & "BotonVender.jpg", _
-                                    GrhPath & "BotonVenderRollover.jpg", _
-                                    GrhPath & "BotonVenderClick.jpg", Me)
+    Call cBotonVender.Initialize(imgVender, GrhPath & "BotonComercioVender.jpg", _
+                                    GrhPath & "BotonComercioVenderRollover.jpg", _
+                                    GrhPath & "BotonComercioVenderClick.jpg", Me)
 
-    Call cBotonComprar.Initialize(imgComprar, GrhPath & "BotonComprar.jpg", _
-                                    GrhPath & "BotonComprarRollover.jpg", _
-                                    GrhPath & "BotonComprarClick.jpg", Me)
+    Call cBotonComprar.Initialize(imgComprar, GrhPath & "BotonComercioComprar.jpg", _
+                                    GrhPath & "BotonComercioComprarRollover.jpg", _
+                                    GrhPath & "BotonComercioComprarClick.jpg", Me)
 
-    Call cBotonCruz.Initialize(imgCross, "", _
-                                    GrhPath & "BotonCruzApretadaComercio.jpg", _
-                                    GrhPath & "BotonCruzApretadaComercio.jpg", Me)
+    Call cBotonCruz.Initialize(imgCross, GrhPath & "BotonComercioSalir.jpg", _
+                                    GrhPath & "BotonComercioSalirRollover.jpg", _
+                                    GrhPath & "BotonComercioSalirClick.jpg", Me)
 
 
 End Sub
