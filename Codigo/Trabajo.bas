@@ -1897,6 +1897,7 @@ Public Function ObjEsRobable(ByVal VictimaIndex As Integer, ByVal Slot As Intege
 ' Agregué los barcos
 ' Esta funcion determina qué objetos son robables.
 ' 22/05/2010: Los items newbies ya no son robables.
+' 28/02/2015: D'Artagnan - Factional items can be stolen.
 '***************************************************
 
     Dim OI As Integer
@@ -1907,8 +1908,6 @@ Public Function ObjEsRobable(ByVal VictimaIndex As Integer, ByVal Slot As Intege
         ObjEsRobable = _
             .OBJType <> eOBJType.otLlaves And _
             UserList(VictimaIndex).Invent.Object(Slot).Equipped = 0 And _
-            .Real = 0 And _
-            .Caos = 0 And _
             .OBJType <> eOBJType.otBarcos And _
             Not ItemNewbie(OI) And _
             .Intransferible = 0 And _

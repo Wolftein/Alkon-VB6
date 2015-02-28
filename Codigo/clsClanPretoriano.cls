@@ -295,7 +295,7 @@ Private Sub SpawnPretorian(ByRef SpawnPos As WorldPos, ByVal PretorianAI As Byte
 
     Dim FinalPos As WorldPos
     Dim NpcIndex As Integer
-    Dim Head As Integer
+    Dim head As Integer
     
     Dim PretoDatNumber As Integer
     PretoDatNumber = RandomNumber(PretorianAIOffset(PretorianAI), _
@@ -303,9 +303,9 @@ Private Sub SpawnPretorian(ByRef SpawnPos As WorldPos, ByVal PretorianAI As Byte
                             
     ' Odd numbers are tall races
     If (PretoDatNumber And 1) = 1 Then
-        Head = RandomTallHead
+        head = RandomTallHead
     Else
-        Head = RandomShortHead
+        head = RandomShortHead
     End If
                       
     ' The King has to spawn always in the given position
@@ -344,7 +344,7 @@ Private Sub SpawnPretorian(ByRef SpawnPos As WorldPos, ByVal PretorianAI As Byte
     End If
                             
     ' Create and Spawn npc
-    NpcIndex = CrearNPC(PretorianDatNumbers(PretoDatNumber), FinalPos.Map, FinalPos, Head)
+    NpcIndex = CrearNPC(PretorianDatNumbers(PretoDatNumber), FinalPos.Map, FinalPos, head)
     
     ' Store Index
     Pretorianos(PretoIndex).NpcIndex = NpcIndex
@@ -731,7 +731,7 @@ On Error GoTo ErrHandler
                 If UserIndex > 0 Then
                     If UserAtacable(UserIndex, False) Then
                         If NpcAtacaUser(NpcIndex, UserIndex) Then
-                            Call ChangeNPCChar(NpcIndex, .Char.body, .Char.Head, headingloop)
+                            Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
                         End If
                     
                         ''special speed ability for praetorian king (Ignores intervals)
@@ -1567,7 +1567,7 @@ On Error GoTo ErrHandler
             If UserIndex > 0 Then
                 If UserAtacable(UserIndex, False) Then
                     If NpcAtacaUser(NpcIndex, UserIndex) Then
-                        Call ChangeNPCChar(NpcIndex, .Char.body, .Char.Head, headingloop)
+                        Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
                         Exit For
                     End If
                 End If
