@@ -1906,7 +1906,7 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
                 "ON UPUNISH.ID_PUNISHMENT_TYPE = PTYPE.ID " & _
             "LEFT JOIN USER_INFO UPUNISHER " & _
                 "ON UPUNISH.ID_PUNISHER = UPUNISHER.ID_USER " & _
-            "WHERE UI.ID_USER = 9 "
+            "WHERE UI.ID_USER = " & userID
             
     Debug.Print (Sql)
         

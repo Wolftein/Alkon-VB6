@@ -9972,13 +9972,7 @@ On Error GoTo ErrHandler
             
             If tUser <= 0 Then
                 If UserIsAdmin Or Not OtherUserIsAdmin Then
-                    Call WriteConsoleMsg(UserIndex, "Usuario offline. Leyendo charfile... ", FontTypeNames.FONTTYPE_INFO)
-
-#If USE_DB <> 0 Then
                     Call SendUserMiniStatsDB(UserIndex, UserName)
-#Else
-                    Call SendUserMiniStatsTxtFromChar(UserIndex, UserName)
-#End If
                 Else
                     Call WriteConsoleMsg(UserIndex, "No puedes ver los stats de un dios o admin.", FontTypeNames.FONTTYPE_INFO)
                 End If
