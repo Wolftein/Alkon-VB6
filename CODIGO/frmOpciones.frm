@@ -123,10 +123,10 @@ Begin VB.Form frmOpciones
       Width           =   210
    End
    Begin VB.Image imgChkAlMorir 
-      Height          =   225
+      Height          =   195
       Left            =   450
       Top             =   4440
-      Width           =   210
+      Width           =   195
    End
    Begin VB.Image imgChkRequiredLvl 
       Height          =   225
@@ -179,49 +179,49 @@ Begin VB.Form frmOpciones
    Begin VB.Image imgTutorial 
       Height          =   375
       Left            =   2610
-      Top             =   6465
+      Top             =   6540
       Width           =   1935
    End
    Begin VB.Image imgSoporte 
       Height          =   375
       Left            =   270
-      Top             =   6465
+      Top             =   6540
       Width           =   1935
    End
    Begin VB.Image imgRadio 
       Height          =   375
       Left            =   2610
-      Top             =   6015
+      Top             =   6090
       Width           =   1935
    End
    Begin VB.Image imgManual 
       Height          =   375
       Left            =   270
-      Top             =   6015
+      Top             =   6090
       Width           =   1935
    End
    Begin VB.Image imgCambiarPasswd 
       Height          =   375
       Left            =   2610
-      Top             =   5565
+      Top             =   5640
       Width           =   1935
    End
    Begin VB.Image imgMapa 
       Height          =   375
       Left            =   270
-      Top             =   5565
+      Top             =   5640
       Width           =   1935
    End
    Begin VB.Image imgMsgPersonalizado 
       Height          =   375
       Left            =   2610
-      Top             =   5115
+      Top             =   5190
       Width           =   1935
    End
    Begin VB.Image imgConfigTeclas 
       Height          =   375
       Left            =   270
-      Top             =   5115
+      Top             =   5190
       Width           =   1935
    End
    Begin VB.Image imgSalir 

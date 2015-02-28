@@ -11,6 +11,7 @@ Begin VB.Form frmForo
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
+   Picture         =   "frmForo.frx":0000
    ScaleHeight     =   457
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   414
@@ -54,7 +55,7 @@ Begin VB.Form frmForo
       Left            =   780
       MultiLine       =   -1  'True
       TabIndex        =   1
-      Text            =   "frmForo.frx":0000
+      Text            =   "frmForo.frx":19B31
       Top             =   1935
       Visible         =   0   'False
       Width           =   4770

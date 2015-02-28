@@ -404,6 +404,12 @@ Begin VB.Form frmMain
       Visible         =   0   'False
       Width           =   8205
    End
+   Begin VB.Image imgCerrar 
+      Height          =   195
+      Left            =   11655
+      Top             =   150
+      Width           =   195
+   End
    Begin VB.Image imgMoveMagicUp 
       Height          =   225
       Left            =   11520
@@ -530,16 +536,16 @@ Begin VB.Form frmMain
       Left            =   11280
       MousePointer    =   99  'Custom
       TabIndex        =   31
-      Top             =   60
+      Top             =   240
       Width           =   255
    End
    Begin VB.Label lblCerrar 
       BackStyle       =   0  'Transparent
       Height          =   255
-      Left            =   11550
+      Left            =   11160
       MousePointer    =   99  'Custom
       TabIndex        =   30
-      Top             =   60
+      Top             =   600
       Width           =   255
    End
    Begin VB.Label Label7 
@@ -602,20 +608,6 @@ Begin VB.Form frmMain
       Top             =   8445
       Visible         =   0   'False
       Width           =   1095
-   End
-   Begin VB.Image xz 
-      Height          =   255
-      Index           =   0
-      Left            =   11400
-      Top             =   0
-      Width           =   255
-   End
-   Begin VB.Image xzz 
-      Height          =   195
-      Index           =   1
-      Left            =   11445
-      Top             =   0
-      Width           =   225
    End
    Begin VB.Label lblName 
       Alignment       =   2  'Center
@@ -932,9 +924,9 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   180
-      Left            =   8760
+      Left            =   8700
       TabIndex        =   11
-      Top             =   7140
+      Top             =   7095
       Width           =   1095
    End
    Begin VB.Label lblEnergia 
@@ -953,9 +945,9 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   180
-      Left            =   8760
+      Left            =   8700
       TabIndex        =   10
-      Top             =   6780
+      Top             =   6750
       Width           =   1095
    End
    Begin VB.Label lblVida 
@@ -974,9 +966,9 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   180
-      Left            =   8760
+      Left            =   8700
       TabIndex        =   12
-      Top             =   7455
+      Top             =   7440
       Width           =   1095
    End
    Begin VB.Label lblHambre 
@@ -995,9 +987,9 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   180
-      Left            =   8760
+      Left            =   8700
       TabIndex        =   13
-      Top             =   7800
+      Top             =   7785
       Width           =   1095
    End
    Begin VB.Label lblSed 
@@ -1016,45 +1008,45 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   180
-      Left            =   8760
+      Left            =   8700
       TabIndex        =   14
       Top             =   8130
       Width           =   1095
    End
    Begin VB.Shape shpEnergia 
       FillStyle       =   0  'Solid
-      Height          =   180
-      Left            =   8760
+      Height          =   120
+      Left            =   8580
       Top             =   6795
-      Width           =   1125
+      Width           =   1320
    End
    Begin VB.Shape shpMana 
       FillStyle       =   0  'Solid
-      Height          =   180
-      Left            =   8760
-      Top             =   7155
-      Width           =   1125
+      Height          =   120
+      Left            =   8580
+      Top             =   7140
+      Width           =   1320
    End
    Begin VB.Shape shpVida 
       FillStyle       =   0  'Solid
-      Height          =   180
-      Left            =   8760
-      Top             =   7470
-      Width           =   1125
+      Height          =   120
+      Left            =   8580
+      Top             =   7485
+      Width           =   1320
    End
    Begin VB.Shape shpHambre 
       FillStyle       =   0  'Solid
-      Height          =   180
-      Left            =   8760
-      Top             =   7815
-      Width           =   1125
+      Height          =   120
+      Left            =   8580
+      Top             =   7830
+      Width           =   1320
    End
    Begin VB.Shape shpSed 
       FillStyle       =   0  'Solid
-      Height          =   180
-      Left            =   8760
-      Top             =   8160
-      Width           =   1125
+      Height          =   120
+      Left            =   8580
+      Top             =   8175
+      Width           =   1320
    End
    Begin VB.Image imgPestania 
       Height          =   315
@@ -1179,6 +1171,7 @@ Private cBotonClanes As clsGraphicalButton
 Private cBotonAsignarSkill As clsGraphicalButton
 Private cBotonMoverHechiArriba As clsGraphicalButton
 Private cBotonMoverHechiAbajo As clsGraphicalButton
+Private cBotonCerrarJuego As clsGraphicalButton
 
 Public LastButtonPressed As clsGraphicalButton
 
@@ -1272,6 +1265,7 @@ Private Sub LoadButtons()
     Set cBotonMapa = New clsGraphicalButton
     Set cBotonMoverHechiArriba = New clsGraphicalButton
     Set cBotonMoverHechiAbajo = New clsGraphicalButton
+    Set cBotonCerrarJuego = New clsGraphicalButton
     
     Set LastButtonPressed = New clsGraphicalButton
     
@@ -1315,6 +1309,12 @@ Private Sub LoadButtons()
     Call cBotonMoverHechiAbajo.Initialize(imgMoveMagicDown, GrhPath & "BotonMoverHechiAbajo.jpg", _
                                     GrhPath & "BotonMoverHechiAbajoRollover.jpg", _
                                     GrhPath & "BotonMoverHechiAbajoClick.jpg", Me)
+                                    
+                                    
+    Call cBotonMoverHechiAbajo.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
+                                    GrhPath & "BotonCruzSalirRollover.jpg", _
+                                    GrhPath & "BotonCruzSalirClick.jpg", Me)
+                                    
                                     
 
 
@@ -1765,6 +1765,10 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
     End Select
 End Sub
 
+Private Sub imgCerrar_Click()
+    prgRun = False
+End Sub
+
 Private Sub imgMoveMagicDown_Click()
     Call MoveSpell(0)
 End Sub
@@ -1773,7 +1777,7 @@ Private Sub imgMoveMagicUp_Click()
     Call MoveSpell(1)
 End Sub
 
-Private Sub picMain_DragDrop(source As Control, X As Single, Y As Single)
+Private Sub picMain_DragDrop(Source As Control, X As Single, Y As Single)
 Inventario.DragFinish
 Dim tx As Byte
 Dim tY As Byte
@@ -1906,9 +1910,6 @@ Private Sub Label5_Click()
 
 End Sub
 
-Private Sub lblCerrar_Click()
-    prgRun = False
-End Sub
 
 Private Sub lblMinimizar_Click()
     Me.WindowState = 1
@@ -2937,7 +2938,7 @@ Private Sub Winsock1_DataArrival(ByVal bytesTotal As Long)
     Call HandleIncomingData
 End Sub
 
-Private Sub Winsock1_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
+Private Sub Winsock1_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal Source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
     '*********************************************
     'Handle socket errors
     '*********************************************

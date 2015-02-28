@@ -1942,11 +1942,11 @@ Public Sub LoadCustomConsole()
 '
 '***************************************************
     AdminMsg = 1
-    GuildMsg = Val(GetVar(App.path & CustomPath, "CONFIG", "Clan"))
-    PartyMsg = Val(GetVar(App.path & CustomPath, "CONFIG", "Party"))
-    CombateMsg = Val(GetVar(App.path & CustomPath, "CONFIG", "Combate"))
-    TrabajoMsg = Val(GetVar(App.path & CustomPath, "CONFIG", "Trabajo"))
-    InfoMsg = Val(GetVar(App.path & CustomPath, "CONFIG", "Info"))
+    GuildMsg = GetVar(App.path & CustomPath, "CONFIG", "Clan")
+    PartyMsg = GetVar(App.path & CustomPath, "CONFIG", "Party")
+    CombateMsg = GetVar(App.path & CustomPath, "CONFIG", "Combate")
+    TrabajoMsg = GetVar(App.path & CustomPath, "CONFIG", "Trabajo")
+    InfoMsg = GetVar(App.path & CustomPath, "CONFIG", "Info")
 End Sub
 
 Public Function UpdateUserClass(ByVal sClase As String) As eClass
