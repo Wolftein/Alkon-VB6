@@ -1792,7 +1792,7 @@ On Error GoTo 0
     
     'Create Primary Clipper
     Set PrimaryClipper = DirectDraw.CreateClipper(0)
-    Call PrimaryClipper.SetHWnd(frmMain.hwnd)
+    Call PrimaryClipper.SetHWnd(frmMain.hWnd)
     Call PrimarySurface.SetClipper(PrimaryClipper)
     
     With BackBufferRect

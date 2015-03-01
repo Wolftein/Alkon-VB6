@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.OCX"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "richtx32.ocx"
 Begin VB.Form frmComerciarUsu 
    BorderStyle     =   0  'None
    ClientHeight    =   8850
@@ -190,7 +190,6 @@ Begin VB.Form frmComerciarUsu
       _ExtentY        =   2858
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -369,8 +368,6 @@ Private Sub imgAgregar_Click()
     ' Numero invalido
     If Not IsNumeric(txtAgregar.Text) Then Exit Sub
     
-    HabilitarConfirmar True
-    
     Dim OfferSlot As Byte
     Dim Amount As Long
     Dim InvSlot As Byte
@@ -403,7 +400,11 @@ Private Sub imgAgregar_Click()
             
             ' Hay espacio o lugar donde sumarlo?
             If OfferSlot > 0 Then
-            
+                If IsSecondaryArmour(.ObjIndex(OfferSlot)) Then
+                    Call PrintCommerceMsg("No puedes comerciar este ítem.", FontTypeNames.FONTTYPE_TALK)
+                    Exit Sub
+                End If
+                
                 Call PrintCommerceMsg("¡Agregaste " & Val(txtAgregar.Text) & " " & .ItemName(.SelectedItem) & " a tu oferta!!", FontTypeNames.FONTTYPE_GUILD)
                 
                 ' Le aviso al otro de mi cambio de oferta
@@ -429,6 +430,8 @@ Private Sub imgAgregar_Click()
             End If
         End If
     End With
+    
+    HabilitarConfirmar True
 End Sub
 
 Private Sub imgCancelar_Click()
