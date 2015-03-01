@@ -2376,7 +2376,7 @@ Private Sub HandlePickUp(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
         
         'If user is trading items and attempts to pickup an item, he's cheating, so we kick him.
-        If isTrading(UserIndex) Then Exit Sub
+        If Not DropAllowed(UserIndex) Then Exit Sub
         
         'Lower rank administrators can't pick up items
         If .flags.Privilegios And PlayerType.Consejero Then
@@ -2728,8 +2728,8 @@ Private Sub HandleDrop(ByVal UserIndex As Integer)
            .flags.Muerto = 1 Or _
            ((.flags.Privilegios And PlayerType.Consejero) <> 0 And (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0) Then Exit Sub
 
-        'If the user is trading, he can't drop items => He's cheating, we kick him.
-        If isTrading(UserIndex) Then Exit Sub
+        'If the user is trading, he can't drop items.
+        If Not DropAllowed(UserIndex) Then Exit Sub
 
         'Are we dropping gold or other items??
         If Slot = FLAGORO Then
@@ -2783,7 +2783,7 @@ Private Sub HandleDropXY(ByVal UserIndex As Integer)
            ((.flags.Privilegios And PlayerType.Consejero) <> 0 And (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0) Then Exit Sub
 
         'If the user is trading, he can't drop items => He's cheating, we kick him.
-        If isTrading(UserIndex) Then Exit Sub
+        If Not DropAllowed(UserIndex) Then Exit Sub
 
         'Are we dropping gold or other items??
         If Slot = FLAGORO Then

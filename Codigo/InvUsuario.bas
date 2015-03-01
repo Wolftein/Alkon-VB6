@@ -2159,3 +2159,29 @@ Public Function IsSecondaryArmour(ByVal nObjectIndex As Integer) As Boolean
     IsSecondaryArmour = ObjData(nObjectIndex).Real = 2 Or _
                         ObjData(nObjectIndex).Caos = 2
 End Function
+
+Public Function DropAllowed(ByVal nUserIndex As Integer, Optional ByVal bLogCheating As Boolean = True) As Boolean
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 01/03/2015
+'Return True if the specified user can drop items.
+'If the user can drop items, bLogCheating also
+'determines if the connection will be closed.
+'***************************************************
+    DropAllowed = True
+    
+    If isTrading(nUserIndex) Then
+        If isTradingWithUser(nUserIndex) Then
+            ' Might be waiting for an answer.
+            DropAllowed = Not (UserList(getTradingUser(nUserIndex)).flags.Comerciando = Not nUserIndex)
+        Else
+            ' Trading with a NPC.
+            DropAllowed = False
+        End If
+        If Not DropAllowed And bLogCheating Then
+            ' The client has been edited.
+            Call LogCheating(UserList(nUserIndex).Name & " intentó tirar un ítem mientras comerciaba.")
+            Call CloseSocket(nUserIndex)
+        End If
+    End If
+End Function
