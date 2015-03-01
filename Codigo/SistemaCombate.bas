@@ -1103,12 +1103,12 @@ On Error GoTo ErrHandler
         End If
         
         ' Chances are rounded
-        ProbExito = MaximoInt(1, MinimoInt(90, 50 + (PoderAtaque - UserPoderEvasion) * 0.4))
+        ProbExito = MaximoInt(1, MinimoInt(100, 50 + (PoderAtaque - UserPoderEvasion) * 0.4))
         
         ' Se reduce la evasion un 25%
         If .flags.Meditando Then
             ProbEvadir = (100 - ProbExito) * 0.75
-            ProbExito = MinimoInt(90, 100 - ProbEvadir)
+            ProbExito = MinimoInt(100, 100 - ProbEvadir)
         End If
         
         UsuarioImpacto = (RandomNumber(1, 100) <= ProbExito)
