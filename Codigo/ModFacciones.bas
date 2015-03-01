@@ -224,7 +224,7 @@ With UserList(UserIndex)
         Exit Sub
     End If
     
-    If .Faccion.Reenlistadas > 4 Then
+    If .Faccion.Reenlistadas >= 3 Then
         Call WriteChatOverHead(UserIndex, "¡Has sido expulsado de las fuerzas reales demasiadas veces!", str(Npclist(.flags.TargetNPC).Char.CharIndex), vbWhite)
         Exit Sub
     End If
@@ -441,7 +441,7 @@ With UserList(UserIndex)
     
     If bRefresh Then
         With .Char
-            Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
+            Call ChangeUserChar(UserIndex, .body, .head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
         End With
         Call WriteUpdateUserStats(UserIndex)
     End If
@@ -483,7 +483,7 @@ With UserList(UserIndex)
     
     If bRefresh Then
         With .Char
-            Call ChangeUserChar(UserIndex, .body, .Head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
+            Call ChangeUserChar(UserIndex, .body, .head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
         End With
         Call WriteUpdateUserStats(UserIndex)
     End If
