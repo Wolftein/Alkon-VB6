@@ -1728,7 +1728,7 @@ On Error GoTo ErrHandler
     
     With UserList(LadrOnIndex)
     
-        If .flags.Seguro Then
+        If Not criminal(LadrOnIndex) And .flags.Seguro Then
             If Not criminal(VictimaIndex) Then
                 Call WriteConsoleMsg(LadrOnIndex, "Debes quitarte el seguro para robarle a un ciudadano.", FontTypeNames.FONTTYPE_FIGHT)
                 Exit Sub
