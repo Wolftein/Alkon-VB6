@@ -1880,6 +1880,17 @@ Private Sub HandleUpdateExp()
     UserExp = incomingData.ReadLong()
     frmMain.lblExp.Caption = "Exp: " & UserExp & "/" & UserPasarNivel
     frmMain.lblPorcLvl.Caption = "[" & Round(CDbl(UserExp) * CDbl(100) / CDbl(UserPasarNivel), 2) & "%]"
+    
+    Dim bWidth As Byte
+
+    If UserPasarNivel > 0 Then _
+        bWidth = (((UserExp / 100) / (UserPasarNivel / 100)) * 136)
+        
+    frmMain.shpExp.Width = 136 - bWidth
+    frmMain.shpExp.Left = 611 + (136 - frmMain.shpExp.Width)
+    
+    frmMain.shpExp.Visible = (bWidth <> 136)
+    
 End Sub
 
 ''
@@ -3117,12 +3128,27 @@ Private Sub HandleUpdateUserStats()
     frmMain.GldLbl.Caption = UserGLD
     frmMain.lblLvl.Caption = UserLvl
     
+    Dim bWidth As Byte
+    
+    
+    'Exp
+    
+    '***************************
+    If UserPasarNivel > 0 Then _
+        bWidth = (((UserExp / 100) / (UserPasarNivel / 100)) * 136)
+        
+    frmMain.shpExp.Width = 136 - bWidth
+    frmMain.shpExp.Left = 611 + (136 - frmMain.shpExp.Width)
+    
+    frmMain.shpExp.Visible = (bWidth <> 136)
+    
+    
     'Stats
     frmMain.lblMana = UserMinMAN & "/" & UserMaxMAN
     frmMain.lblVida = UserMinHP & "/" & UserMaxHP
     frmMain.lblEnergia = UserMinSTA & "/" & UserMaxSTA
     
-    Dim bWidth As Byte
+
     
     '***************************
     If UserMaxMAN > 0 Then _
@@ -3307,10 +3333,10 @@ Private Sub HandleChangeInventorySlot()
                         UserArmourEqpSlot = Slot
                     End If
                     frmMain.lblArmor = MinDef & "/" & MaxDef
-                Case eObjType.otescudo
+                Case eObjType.otEscudo
                     frmMain.lblShielder = MinDef & "/" & MaxDef
                     UserHelmEqpSlot = Slot
-                Case eObjType.otcasco
+                Case eObjType.otCasco
                     frmMain.lblHelm = MinDef & "/" & MaxDef
                     UserShieldEqpSlot = Slot
             End Select
