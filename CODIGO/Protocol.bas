@@ -1434,7 +1434,7 @@ Private Sub HandleBankInit()
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.Target, InvBanco(1))
-    Call InvBanco(1).Initialize(ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For i = 1 To Inventario.MaxObjs
@@ -3126,28 +3126,28 @@ Private Sub HandleUpdateUserStats()
     
     '***************************
     If UserMaxMAN > 0 Then _
-        bWidth = (((UserMinMAN / 100) / (UserMaxMAN / 100)) * 75)
+        bWidth = (((UserMinMAN / 100) / (UserMaxMAN / 100)) * 88)
         
-    frmMain.shpMana.Width = 75 - bWidth
-    frmMain.shpMana.Left = 584 + (75 - frmMain.shpMana.Width)
+    frmMain.shpMana.Width = 88 - bWidth
+    frmMain.shpMana.Left = 572 + (88 - frmMain.shpMana.Width)
     
-    frmMain.shpMana.Visible = (bWidth <> 75)
+    frmMain.shpMana.Visible = (bWidth <> 88)
     '***************************
     
-    bWidth = (((UserMinHP / 100) / (UserMaxHP / 100)) * 75)
+    bWidth = (((UserMinHP / 100) / (UserMaxHP / 100)) * 88)
     
-    frmMain.shpVida.Width = 75 - bWidth
-    frmMain.shpVida.Left = 584 + (75 - frmMain.shpVida.Width)
+    frmMain.shpVida.Width = 88 - bWidth
+    frmMain.shpVida.Left = 584 + (88 - frmMain.shpVida.Width)
     
-    frmMain.shpVida.Visible = (bWidth <> 75)
+    frmMain.shpVida.Visible = (bWidth <> 88)
     '***************************
     
-    bWidth = (((UserMinSTA / 100) / (UserMaxSTA / 100)) * 75)
+    bWidth = (((UserMinSTA / 100) / (UserMaxSTA / 100)) * 88)
     
-    frmMain.shpEnergia.Width = 75 - bWidth
-    frmMain.shpEnergia.Left = 584 + (75 - frmMain.shpEnergia.Width)
+    frmMain.shpEnergia.Width = 88 - bWidth
+    frmMain.shpEnergia.Left = 572 + (88 - frmMain.shpEnergia.Width)
     
-    frmMain.shpEnergia.Visible = (bWidth <> 75)
+    frmMain.shpEnergia.Visible = (bWidth <> 88)
     '***************************
     
     If UserMinHP = 0 Then
