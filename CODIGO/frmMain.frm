@@ -76,7 +76,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   415
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   543
-      TabIndex        =   39
+      TabIndex        =   38
       Top             =   2059
       Width           =   8175
       Begin VB.PictureBox picMenu 
@@ -87,7 +87,7 @@ Begin VB.Form frmMain
          ScaleHeight     =   100
          ScaleMode       =   3  'Pixel
          ScaleWidth      =   100
-         TabIndex        =   40
+         TabIndex        =   39
          Top             =   0
          Width           =   1500
       End
@@ -110,7 +110,7 @@ Begin VB.Form frmMain
       MousePointer    =   99  'Custom
       ScaleHeight     =   450
       ScaleWidth      =   420
-      TabIndex        =   29
+      TabIndex        =   28
       Top             =   8445
       Width           =   420
    End
@@ -126,7 +126,7 @@ Begin VB.Form frmMain
       MousePointer    =   99  'Custom
       ScaleHeight     =   450
       ScaleWidth      =   420
-      TabIndex        =   28
+      TabIndex        =   27
       Top             =   8445
       Width           =   420
    End
@@ -142,7 +142,7 @@ Begin VB.Form frmMain
       MousePointer    =   99  'Custom
       ScaleHeight     =   450
       ScaleWidth      =   420
-      TabIndex        =   27
+      TabIndex        =   26
       Top             =   8445
       Width           =   420
    End
@@ -159,7 +159,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   28
-      TabIndex        =   26
+      TabIndex        =   25
       Top             =   8445
       Width           =   420
    End
@@ -298,7 +298,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   1
       Left            =   135
-      TabIndex        =   35
+      TabIndex        =   34
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   130
@@ -327,7 +327,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   2
       Left            =   135
-      TabIndex        =   36
+      TabIndex        =   35
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   130
@@ -356,7 +356,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   3
       Left            =   135
-      TabIndex        =   37
+      TabIndex        =   36
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   130
@@ -404,6 +404,35 @@ Begin VB.Form frmMain
       Visible         =   0   'False
       Width           =   8205
    End
+   Begin VB.Label lblPorcLvl 
+      Alignment       =   2  'Center
+      AutoSize        =   -1  'True
+      BackStyle       =   0  'Transparent
+      Caption         =   "33.33%"
+      BeginProperty Font 
+         Name            =   "Arial"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFF00&
+      Height          =   225
+      Left            =   9960
+      TabIndex        =   41
+      Top             =   1440
+      Width           =   555
+   End
+   Begin VB.Shape shpExp 
+      BackColor       =   &H00000000&
+      FillStyle       =   0  'Solid
+      Height          =   195
+      Left            =   9165
+      Top             =   1455
+      Width           =   2040
+   End
    Begin VB.Image imgCerrar 
       Height          =   195
       Left            =   11655
@@ -430,16 +459,16 @@ Begin VB.Form frmMain
       ForeColor       =   &H00FFFFFF&
       Height          =   180
       Left            =   9720
-      TabIndex        =   41
+      TabIndex        =   40
       Top             =   120
       Width           =   555
    End
    Begin VB.Label Label3 
       Caption         =   "Minimap"
       Height          =   375
-      Left            =   8400
-      TabIndex        =   33
-      Top             =   1200
+      Left            =   11040
+      TabIndex        =   32
+      Top             =   720
       Width           =   735
    End
    Begin VB.Image imgPestania 
@@ -470,7 +499,7 @@ Begin VB.Form frmMain
       Caption         =   "Q"
       Height          =   495
       Left            =   8640
-      TabIndex        =   38
+      TabIndex        =   37
       Top             =   600
       Visible         =   0   'False
       Width           =   975
@@ -480,7 +509,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H000000FF&
       Height          =   255
       Left            =   9600
-      TabIndex        =   34
+      TabIndex        =   33
       Top             =   8760
       Width           =   495
    End
@@ -526,7 +555,7 @@ Begin VB.Form frmMain
       Height          =   255
       Left            =   10560
       MousePointer    =   99  'Custom
-      TabIndex        =   32
+      TabIndex        =   31
       Top             =   6240
       Width           =   255
    End
@@ -535,7 +564,7 @@ Begin VB.Form frmMain
       Height          =   255
       Left            =   11280
       MousePointer    =   99  'Custom
-      TabIndex        =   31
+      TabIndex        =   30
       Top             =   240
       Width           =   255
    End
@@ -544,7 +573,7 @@ Begin VB.Form frmMain
       Height          =   255
       Left            =   11160
       MousePointer    =   99  'Custom
-      TabIndex        =   30
+      TabIndex        =   29
       Top             =   600
       Width           =   255
    End
@@ -604,7 +633,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H0000FFFF&
       Height          =   255
       Left            =   8700
-      TabIndex        =   25
+      TabIndex        =   24
       Top             =   8445
       Visible         =   0   'False
       Width           =   1095
@@ -625,7 +654,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H0080C0FF&
       Height          =   195
       Left            =   8760
-      TabIndex        =   24
+      TabIndex        =   23
       Top             =   360
       Width           =   2625
    End
@@ -645,7 +674,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H00FFFFFF&
       Height          =   225
       Left            =   9825
-      TabIndex        =   23
+      TabIndex        =   22
       Top             =   1140
       Width           =   270
    End
@@ -664,31 +693,12 @@ Begin VB.Form frmMain
       ForeColor       =   &H00FFFFFF&
       Height          =   225
       Left            =   9225
-      TabIndex        =   22
+      TabIndex        =   21
       Top             =   1140
       Width           =   465
    End
-   Begin VB.Label lblPorcLvl 
-      AutoSize        =   -1  'True
-      BackStyle       =   0  'Transparent
-      Caption         =   "33.33%"
-      BeginProperty Font 
-         Name            =   "Arial"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFF00&
-      Height          =   225
-      Left            =   9225
-      TabIndex        =   21
-      Top             =   1320
-      Width           =   555
-   End
    Begin VB.Label lblExp 
+      Alignment       =   2  'Center
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "Exp: 999999999/99999999"
@@ -703,9 +713,9 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   225
-      Left            =   9225
+      Left            =   9180
       TabIndex        =   20
-      Top             =   1500
+      Top             =   1665
       Width           =   2010
    End
    Begin VB.Image CmdLanzar 
