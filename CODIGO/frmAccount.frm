@@ -392,7 +392,7 @@ End Sub
 Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     Dim i As Long
     
-    If Acc_Data.Acc_Char_Selected <> Index + 1 Then
+    If Acc_Data.Acc_Char_Selected <> Index + 1 And LenB(Acc_Data.Acc_Char(Index + 1).Char_Name) Then
         ' Remove previous selection, if any.
         If Acc_Data.Acc_Char_Selected > 0 Then
             Call DrawPictureBorder(Acc_Data.Acc_Char_Selected - 1, True)
