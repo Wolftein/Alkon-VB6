@@ -15040,8 +15040,8 @@ End Sub
 Public Sub HandleResetFactions(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 06/09/09
-'
+'Last Modification: 04/03/2015
+'04/03/2015: D'Artagnan - Minor changes and code optimization.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
@@ -15068,53 +15068,24 @@ On Error GoTo ErrHandler
             Call LogGM(.Name, "/RAJAR " & UserName)
             
             tUser = NameIndex(UserName)
+            Dim userID As Long
             
             If tUser > 0 Then
-                Call ResetFacciones(tUser)
-                
-#If USE_DB = 1 Then
-                Call AddPunishmentDB2(UserList(tUser).ID, .Name, "Personaje reincorporado a la facción. " & Date & " " & Time)
-#Else
-                cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
-                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
-                Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": Personaje reincorporado a la facción. " & Date & " " & Time)
-#End If
+                userID = UserList(tUser).ID
             Else
-                
-#If USE_DB = 1 Then
-                Dim userID As Long
                 userID = GetUserID(UserName)
-                If userID <> 0 Then
-                    Call AddPunishmentDB2(userID, .Name, "Personaje reincorporado a la facción. " & Date & " " & Time)
-                    Call ResetUserFactionDB(userID)
-#Else
-
-                Char = CharPath & UserName & ".chr"
-                
-                If FileExist(Char, vbNormal) Then
-                    Call WriteVar(Char, "FACCIONES", "EjercitoReal", 0)
-                    Call WriteVar(Char, "FACCIONES", "CiudMatados", 0)
-                    Call WriteVar(Char, "FACCIONES", "CrimMatados", 0)
-                    Call WriteVar(Char, "FACCIONES", "EjercitoCaos", 0)
-                    Call WriteVar(Char, "FACCIONES", "FechaIngreso", "No ingresó a ninguna Facción")
-                    Call WriteVar(Char, "FACCIONES", "rArCaos", 0)
-                    Call WriteVar(Char, "FACCIONES", "rArReal", 0)
-                    Call WriteVar(Char, "FACCIONES", "rExCaos", 0)
-                    Call WriteVar(Char, "FACCIONES", "rExReal", 0)
-                    Call WriteVar(Char, "FACCIONES", "recCaos", 0)
-                    Call WriteVar(Char, "FACCIONES", "recReal", 0)
-                    Call WriteVar(Char, "FACCIONES", "Reenlistadas", 0)
-                    Call WriteVar(Char, "FACCIONES", "NivelIngreso", 0)
-                    Call WriteVar(Char, "FACCIONES", "MatadosIngreso", 0)
-                    Call WriteVar(Char, "FACCIONES", "NextRecompensa", 0)
-                    
-                    cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
-                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
-                    Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & cantPenas + 1, LCase$(.Name) & ": Personaje reincorporado a la facción. " & Date & " " & Time)
-#End If
+            End If
+            
+            If userID <> 0 Then
+                If tUser > 0 Then
+                    Call ResetFacciones(tUser)
                 Else
-                    Call WriteConsoleMsg(UserIndex, "El personaje " & UserName & " no existe.", FontTypeNames.FONTTYPE_INFO)
+                    Call ResetUserFactionDB(userID)
                 End If
+                Call AddPunishmentDB(userID, .ID, 45, Now, "Personaje reincorporado a la facción.", "")
+                Call WriteConsoleMsg(UserIndex, "Estadísticas de facción restablecidas.", FontTypeNames.FONTTYPE_INFO)
+            Else
+                Call WriteConsoleMsg(UserIndex, "El personaje " & UserName & " no existe.", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
         
