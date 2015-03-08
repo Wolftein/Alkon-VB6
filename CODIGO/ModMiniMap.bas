@@ -117,7 +117,7 @@ Public Sub RenderMiniMap()
     DR.Bottom = 200 * fMiniMapMod
     DR.Right = 200 * fMiniMapMod
     
-    Call SupMiniMap.BltToDC(frmMiniMap.HDC, SR, DR)
+    Call SupMiniMap.BltToDC(frmMiniMap.hdc, SR, DR)
     frmMiniMap.Refresh
 End Sub
 

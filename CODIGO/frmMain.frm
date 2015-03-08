@@ -244,7 +244,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -308,7 +307,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -337,7 +335,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -366,7 +363,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1200,13 +1196,14 @@ Attribute UserMenu.VB_VarHelpID = -1
 Dim CtrlMaskOn As Boolean
 
 Private Sub Coord_DblClick()
-miniMapOpened = Not miniMapOpened
-
-If miniMapOpened Then
-    frmMiniMap.Show vbModeless, Me
-Else
-    Unload frmMiniMap
-End If
+    miniMapOpened = Not miniMapOpened
+    
+    If miniMapOpened Then
+        frmMiniMap.Show vbModeless, Me
+        Call frmMiniMap.Load
+    Else
+        Unload frmMiniMap
+    End If
 End Sub
 
 Private Sub dragInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
@@ -1915,11 +1912,6 @@ End Sub
 Private Sub Label3_Click()
     Coord_DblClick
 End Sub
-
-Private Sub Label5_Click()
-
-End Sub
-
 
 Private Sub lblMinimizar_Click()
     Me.WindowState = 1
