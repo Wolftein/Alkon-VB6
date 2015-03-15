@@ -377,12 +377,14 @@ Public Sub RefreshCharStatus(ByVal UserIndex As Integer, ByVal CheckGuildAlignme
     Dim NickColor As Byte
     
     With UserList(UserIndex)
-        If .GuildIndex > 0 Then
+        If ValidGuild(.GuildIndex) Then
             'First check if user can still remain in guild after changing its stat
             If CheckGuildAlignment Then Call CheckGuildAlignmentChange(UserIndex, True)
         
             ClanTag = GuildSpecialName(.GuildIndex)
-            ClanTag = " <" & ClanTag & ">"
+            If LenB(ClanTag) > 0 Then
+                ClanTag = " <" & ClanTag & ">"
+            End If
         End If
         
         NickColor = GetNickColor(UserIndex)
