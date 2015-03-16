@@ -3151,8 +3151,9 @@ Private Sub HandleUpdateUserStats()
 
     
     '***************************
-    If UserMaxMAN > 0 Then _
+    'If UserMaxMAN > 0 Then _
         bWidth = (((UserMinMAN / 100) / (UserMaxMAN / 100)) * 88)
+    bWidth = (((UserMinMAN / 100) / (UserMaxMAN / 100)) * 88)
         
     frmMain.shpMana.Width = 88 - bWidth
     frmMain.shpMana.Left = 572 + (88 - frmMain.shpMana.Width)
@@ -3163,7 +3164,7 @@ Private Sub HandleUpdateUserStats()
     bWidth = (((UserMinHP / 100) / (UserMaxHP / 100)) * 88)
     
     frmMain.shpVida.Width = 88 - bWidth
-    frmMain.shpVida.Left = 584 + (88 - frmMain.shpVida.Width)
+    frmMain.shpVida.Left = 572 + (88 - frmMain.shpVida.Width)
     
     frmMain.shpVida.Visible = (bWidth <> 88)
     '***************************
