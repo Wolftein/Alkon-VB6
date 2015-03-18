@@ -1002,9 +1002,9 @@ On Error GoTo ErrHandler
             Case eMessages.WorkRequestTarget
                 Call .WriteByte(Arg1) 'skill
             
-            Case eMessages.HaveKilledUser '"Has matado a " & UserList(VictimIndex).name & "!" "Has ganado " & DaExp & " puntos de experiencia."
+            Case eMessages.HaveKilledUser '"Has matado a " & UserList(VictimIndex).name & "!" "UserList(VictimIndex).name" & " era nivel " & VictimELV & "."
                 Call .WriteInteger(UserList(Arg1).Char.CharIndex) 'VictimIndex
-                Call .WriteLong(Arg2) 'Expe
+                Call .WriteLong(Arg2) 'Level
             
             Case eMessages.UserKill '"¡" & .name & " te ha matado!"
                 Call .WriteInteger(UserList(Arg1).Char.CharIndex) 'AttackerIndex

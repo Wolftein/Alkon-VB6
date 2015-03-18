@@ -878,7 +878,7 @@ End Type
 'Datos de user o npc
 Public Type Char
     CharIndex As Integer
-    Head As Integer
+    head As Integer
     body As Integer
     
     WeaponAnim As Integer
@@ -2318,6 +2318,7 @@ End Type
 ' Let's try to avoid the MySQL Timeout
 Public mysql_requery_time As Byte
 
+Public Const Assassin_NPC_Stab_Chance As Integer = 24
 
 
 

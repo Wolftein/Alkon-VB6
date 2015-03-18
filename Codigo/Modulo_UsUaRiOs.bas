@@ -42,18 +42,13 @@ Public Sub ActStats(ByVal VictimIndex As Integer, ByVal AttackerIndex As Integer
 '11/03/2010: ZaMa - Ahora no te vuelve cirminal por matar un atacable
 '***************************************************
 
-    Dim DaExp As Integer
+    Dim VictimELV As Integer
     Dim EraCriminal As Boolean
     
     With UserList(AttackerIndex)
         
-        If .Stats.ELV < 25 Then
-            DaExp = CInt(UserList(VictimIndex).Stats.ELV / 5)
-        Else
-            DaExp = CInt(UserList(VictimIndex).Stats.ELV) * 2
-        End If
+        VictimELV = CInt(UserList(VictimIndex).Stats.ELV)
         
-        .Stats.Exp = .Stats.Exp + DaExp
         Call CheckUserLevel(AttackerIndex)
         
         If TriggerZonaPelea(VictimIndex, AttackerIndex) <> TRIGGER6_PERMITE Then
@@ -86,7 +81,7 @@ Public Sub ActStats(ByVal VictimIndex As Integer, ByVal AttackerIndex As Integer
         End If
         
         'Lo mata
-        Call WriteMultiMessage(AttackerIndex, eMessages.HaveKilledUser, VictimIndex, DaExp)
+        Call WriteMultiMessage(AttackerIndex, eMessages.HaveKilledUser, VictimIndex, VictimELV)
         Call WriteMultiMessage(VictimIndex, eMessages.UserKill, AttackerIndex)
         
         Call FlushBuffer(VictimIndex)
@@ -1529,11 +1524,7 @@ Sub SubirSkill(ByVal UserIndex As Integer, ByVal Skill As Integer, ByVal Acerto 
                     
                     Dim AumentoExp As Integer
                     
-                    If .ELV < 25 Then
                         AumentoExp = 5
-                    Else
-                        AumentoExp = 50
-                    End If
                     
                     .Exp = .Exp + AumentoExp
                     Call WriteConsoleMsg(UserIndex, "¡Has ganado " & AumentoExp & " puntos de experiencia!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)

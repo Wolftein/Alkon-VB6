@@ -163,11 +163,25 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
     With UserList(UserIndex)
         ModNave = ModNavegacion(.clase, UserIndex)
         
-        If .Stats.UserSkills(eSkill.Navegacion) / ModNave < Barco.MinSkill Then
-            Call WriteConsoleMsg(UserIndex, "No tienes suficientes conocimientos para usar este barco.", FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(UserIndex, "Para usar este barco necesitas " & Barco.MinSkill * ModNave & " puntos en navegacion.", FontTypeNames.FONTTYPE_INFO)
+        If .Stats.ELV < 28 Then
+            Call WriteConsoleMsg(UserIndex, "No tienes suficiente nivel para navegar.", FontTypeNames.FONTTYPE_INFO)
+            If ModNave = 2 And Barco.MinSkill <> 35 Then
+                Call WriteConsoleMsg(UserIndex, "Tu clase no puede usar esta embarcación.", FontTypeNames.FONTTYPE_INFO)
+            End If
             Exit Sub
         End If
+        
+        If ModNave = 2 And Barco.MinSkill <> 35 Then
+            Call WriteConsoleMsg(UserIndex, "Tu clase no puede usar esta embarcación.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+            
+            
+        'If .Stats.UserSkills(eSkill.Navegacion) / ModNave < Barco.MinSkill Then
+        '    Call WriteConsoleMsg(UserIndex, "No tienes suficientes conocimientos para usar este barco.", FontTypeNames.FONTTYPE_INFO)
+        '    Call WriteConsoleMsg(UserIndex, "Para usar este barco necesitas " & Barco.MinSkill * ModNave & " puntos en navegacion.", FontTypeNames.FONTTYPE_INFO)
+        '    Exit Sub
+        'End If
         
         ' No estaba navegando
         If .flags.Navegando = 0 Then
@@ -1142,16 +1156,13 @@ Function ModNavegacion(ByVal clase As eClass, ByVal UserIndex As Integer) As Sin
 'Last Modification: 27/11/2009
 '27/11/2009: ZaMa - A worker can navigate before only if it's an expert fisher
 '12/04/2010: ZaMa - Arreglo modificador de pescador, para que navegue con 60 skills.
+'17/03/2015: Luke - Los skills ya no se checkean. Solo Worker y Pirate usan galeon/galera.
 '***************************************************
 Select Case clase
     Case eClass.Pirat
         ModNavegacion = 1
     Case eClass.Worker
-        If UserList(UserIndex).Stats.UserSkills(eSkill.Pesca) = 100 Then
-            ModNavegacion = 1.71
-        Else
-            ModNavegacion = 2
-        End If
+        ModNavegacion = 1
     Case Else
         ModNavegacion = 2
 End Select
@@ -2027,8 +2038,11 @@ Public Sub DoApuñalar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Intege
     
     Select Case UserList(UserIndex).clase
         Case eClass.Assasin
-            Suerte = Int(((0.00003 * Skill - 0.002) * Skill + 0.098) * Skill + 4.25)
-        
+            If VictimUserIndex <> 0 Then
+                Suerte = Int(((0.00003 * Skill - 0.002) * Skill + 0.098) * Skill + 4.25)
+            Else
+                Suerte = Assassin_NPC_Stab_Chance '24
+            End If
         Case eClass.Cleric, eClass.Paladin, eClass.Pirat
             Suerte = Int(((0.000003 * Skill + 0.0006) * Skill + 0.0107) * Skill + 4.93)
         
