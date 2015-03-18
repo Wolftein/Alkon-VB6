@@ -41,16 +41,15 @@ Public Sub DoPermanecerOculto(ByVal UserIndex As Integer)
 'Pablo (ToxicWaste): Cambie los ordenes de prioridades porque sino no andaba.
 '13/01/2010: ZaMa - Now hidden on boat pirats recover the proper boat body.
 '13/01/2010: ZaMa - Arreglo condicional para que el bandido camine oculto.
+'17/03/2015: Luke - Hunter no longer needs Armor to hide permanently. Only needs 100 skill points.
 '********************************************************
 On Error GoTo ErrHandler
     With UserList(UserIndex)
         .Counters.TiempoOculto = .Counters.TiempoOculto - 1
         If .Counters.TiempoOculto <= 0 Then
-            If .clase = eClass.Hunter And .Stats.UserSkills(eSkill.Ocultarse) > 90 Then
-                If .Invent.ArmourEqpObjIndex = 648 Or .Invent.ArmourEqpObjIndex = 360 Then
+            If .clase = eClass.Hunter And .Stats.UserSkills(eSkill.Ocultarse) = 100 Then
                     .Counters.TiempoOculto = IntervaloOculto
                     Exit Sub
-                End If
             End If
             .Counters.TiempoOculto = 0
             .flags.Oculto = 0
