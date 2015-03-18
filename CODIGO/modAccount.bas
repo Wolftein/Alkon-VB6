@@ -74,6 +74,7 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
 'Date: 19/07/2014
 'Remove the character at the specified slot.
 'Reorder remaining characters to fill the free slot.
+'Allways check last slot data and flush char name(Luke)
 '******************************************
     Dim i As Integer
     Dim tempCharacter As tAccChars
@@ -99,6 +100,11 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
         Acc_Data.Acc_Char(nCharSlot) = emptyCharacter
     End If
     
+    ' Cleaning last slot char data if it still has
+    If Acc_Data.Acc_Char(8).Char_Name <> vbNullString Then
+        Acc_Data.Acc_Char(8).Char_Name = vbNullString
+    End If
+    
     Acc_Data.nCharCount = Acc_Data.nCharCount - 1
     
     ' Deselect current slot.
@@ -106,6 +112,7 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
         Acc_Data.Acc_Char_Selected = 0
         'frmAccount.cmdLog.Enabled = False
     End If
+    
 End Sub
 
 Public Sub AccountReset()
