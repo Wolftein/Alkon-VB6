@@ -38,10 +38,10 @@ Public Sub CargarSpawnList()
 
     Dim N As Integer, LoopC As Integer
     N = Val(GetVar(App.Path & "\Dat\Invokar.dat", "INIT", "NumNPCs"))
-    ReDim SpawnList(N) As tCriaturasEntrenador
+    ReDim Declaraciones.SpawnList(N) As tCriaturasEntrenador
     For LoopC = 1 To N
-        SpawnList(LoopC).NpcIndex = Val(GetVar(App.Path & "\Dat\Invokar.dat", "LIST", "NI" & LoopC))
-        SpawnList(LoopC).NpcName = GetVar(App.Path & "\Dat\Invokar.dat", "LIST", "NN" & LoopC)
+        Declaraciones.SpawnList(LoopC).NpcIndex = Val(GetVar(App.Path & "\Dat\Invokar.dat", "LIST", "NI" & LoopC))
+        Declaraciones.SpawnList(LoopC).NpcName = GetVar(App.Path & "\Dat\Invokar.dat", "LIST", "NN" & LoopC)
     Next LoopC
     
 End Sub
@@ -316,7 +316,7 @@ Public Sub CargarHechizos()
 '
 '###################################################
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando Hechizos."
     
@@ -433,7 +433,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     MsgBox "Error cargando hechizos.dat " & Err.Number & ": " & Err.Description
  
 End Sub
@@ -826,7 +826,7 @@ Sub LoadOBJData()
 
 'Call LogTarea("Sub LoadOBJData")
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando base de datos de los objetos."
     
@@ -1163,7 +1163,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     MsgBox "error cargando objetos " & Err.Number & ": " & Err.Description
 
 
@@ -2000,7 +2000,7 @@ Sub SaveUser(ByVal UserIndex As Integer, ByVal UserFile As String, Optional ByVa
 '10/10/2010: Pato - Saco el WriteVar e implemento la clase clsIniManager
 '*************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
 Dim Manager As clsIniManager
 Dim Existe As Boolean
@@ -2269,7 +2269,7 @@ If Existe Then Call Kill(UserFile & ".bk")
 
 Exit Sub
 
-ErrHandler:
+Errhandler:
 Call LogError("Error en SaveUser")
 Set Manager = Nothing
 
