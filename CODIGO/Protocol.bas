@@ -1137,17 +1137,17 @@ With incomingData
 
         Case eMessages.HaveKilledUser
             Dim KilledUser As Integer
-            Dim Exp As Long
+            Dim ELV As Long
             
             KilledUser = .ReadInteger
-            Exp = .ReadLong
+            ELV = .ReadLong
             
             Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_HAS_MATADO_A & charlist(KilledUser).Nombre & MENSAJE_22, 255, 0, 0, True, False, True, eMessageType.combate)
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_HAS_GANADO_EXPE_1 & Exp & MENSAJE_HAS_GANADO_EXPE_2, 255, 0, 0, True, False, True, eMessageType.combate)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), charlist(KilledUser).Nombre & MENSAJE_ERA_NIVEL & ELV & ".", 255, 0, 0, True, False, True, eMessageType.combate)
  
             'Sacamos un screenshot si está activado el FragShooter:
             If ClientSetup.bKill And ClientSetup.bActive Then
-                If Exp \ 2 > ClientSetup.byMurderedLevel Then
+                If ELV > ClientSetup.byMurderedLevel Then
                     FragShooterNickname = charlist(KilledUser).Nombre
                     FragShooterKilledSomeone = True
                     
@@ -3151,8 +3151,9 @@ Private Sub HandleUpdateUserStats()
 
     
     '***************************
-    If UserMaxMAN > 0 Then _
+    'If UserMaxMAN > 0 Then _
         bWidth = (((UserMinMAN / 100) / (UserMaxMAN / 100)) * 88)
+    bWidth = (((UserMinMAN / 100) / (UserMaxMAN / 100)) * 88)
         
     frmMain.shpMana.Width = 88 - bWidth
     frmMain.shpMana.Left = 572 + (88 - frmMain.shpMana.Width)
@@ -3163,7 +3164,7 @@ Private Sub HandleUpdateUserStats()
     bWidth = (((UserMinHP / 100) / (UserMaxHP / 100)) * 88)
     
     frmMain.shpVida.Width = 88 - bWidth
-    frmMain.shpVida.Left = 584 + (88 - frmMain.shpVida.Width)
+    frmMain.shpVida.Left = 572 + (88 - frmMain.shpVida.Width)
     
     frmMain.shpVida.Visible = (bWidth <> 88)
     '***************************

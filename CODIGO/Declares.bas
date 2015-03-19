@@ -369,8 +369,8 @@ Public Enum eObjType
     otBebidas = 13
     otLeña = 14
     otFogata = 15
-    otescudo = 16
-    otcasco = 17
+    otEscudo = 16
+    otCasco = 17
     otAnillo = 18
     otTeleport = 19
     otYacimiento = 22
@@ -642,6 +642,7 @@ Public Const MENSAJE_HAS_MATADO_A As String = "Has matado a "
 Public Const MENSAJE_HAS_GANADO_EXPE_1 As String = "Has ganado "
 Public Const MENSAJE_HAS_GANADO_EXPE_2 As String = " puntos de experiencia."
 Public Const MENSAJE_TE_HA_MATADO As String = " te ha matado!"
+Public Const MENSAJE_ERA_NIVEL As String = " era nivel "
 
 Public Const MENSAJE_HOGAR As String = "Has llegado a tu hogar. El viaje ha finalizado."
 Public Const MENSAJE_HOGAR_CANCEL As String = "Tu viaje ha sido cancelado."
@@ -961,6 +962,9 @@ Public Declare Function ShellExecute Lib "shell32.dll" Alias "ShellExecuteA" (By
 
 'Cambio de resolución
 Public Declare Function SHMessageBoxCheck Lib "shlwapi" Alias "#185" (ByVal hwnd As Long, ByVal lpszText As String, ByVal lpszTitle As String, ByVal dwType As VbMsgBoxStyle, ByVal iDefault As Long, ByVal lpszId As String) As Long
+
+' Debug
+Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)
 
 'Lista de cabezas
 Public Type tIndiceCabeza

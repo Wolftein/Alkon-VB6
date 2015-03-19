@@ -25,6 +25,7 @@ Begin VB.Form frmAccount
       Left            =   10680
       TabIndex        =   16
       Top             =   360
+      Visible         =   0   'False
       Width           =   1095
    End
    Begin VB.PictureBox picPj 
