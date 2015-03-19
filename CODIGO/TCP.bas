@@ -64,7 +64,7 @@ Sub Login()
     If EstadoLogin = E_MODO.Normal Then
         Call WriteLoginExistingChar
         
-#If ACCOUNT <> 1 Then
+#If Account <> 1 Then
     ElseIf EstadoLogin = E_MODO.CrearNuevoPj Then
         Call WriteLoginNewChar
 #Else
@@ -86,7 +86,7 @@ Sub Login()
     Dim QuestSlot As Long
     
     For QuestSlot = 1 To MAX_USER_QUESTS
-        Call ClearQuestSlot(QuestSlot)
+        Call modQuest.ClearQuestSlot(QuestSlot)
     Next QuestSlot
     
     DoEvents

@@ -199,12 +199,14 @@ Public Sub Set_Acc_Data_To_Login()
  
 '
 ' @ Setea los datos de la cuenta para conectarse.
- 
+    
 With Acc_Data
- 
      .Acc_Name = frmConnect.txtNombre.Text
      .Acc_Password = frmConnect.txtPasswd.Text
- 
+#If SeguridadAlkon Then
+    .Acc_Password = md5.GetMD5String(.Acc_Password)
+    Call md5.MD5Reset
+#End If
 End With
  
 End Sub
