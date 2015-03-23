@@ -446,6 +446,9 @@ With UserList(UserIndex)
         Case eClass.Worker
             ' Herramienta (Newbie)
             .Invent.Object(Slot).ObjIndex = RandomNumber(561, 565)
+        Case eClass.Mage
+            'Baston de Mago (Newbie)
+            .Invent.Object(Slot).ObjIndex = 862
         Case Else
             ' Daga (Newbie)
             .Invent.Object(Slot).ObjIndex = 460
