@@ -642,6 +642,7 @@ Public Const MENSAJE_HAS_MATADO_A As String = "Has matado a "
 Public Const MENSAJE_HAS_GANADO_EXPE_1 As String = "Has ganado "
 Public Const MENSAJE_HAS_GANADO_EXPE_2 As String = " puntos de experiencia."
 Public Const MENSAJE_TE_HA_MATADO As String = " te ha matado!"
+Public Const MENSAJE_ERA_NIVEL As String = " era nivel "
 
 Public Const MENSAJE_HOGAR As String = "Has llegado a tu hogar. El viaje ha finalizado."
 Public Const MENSAJE_HOGAR_CANCEL As String = "Tu viaje ha sido cancelado."
