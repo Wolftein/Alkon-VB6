@@ -1293,19 +1293,19 @@ On Error GoTo ErrHandler
             End If
                         
             'Nueva fórmula para doma que usa un modificador de clase: [Skills en doma*Carisma*Modificador]: Puntos de doma
-            puntosDomar = CInt(.Stats.UserSkills(eSkill.Domar)) * CInt(.Stats.UserAtributos(eAtributos.Carisma)) * ModDoma(.clase)
+            puntosDomar = CInt(.Stats.UserSkills(eSkill.Domar)) * CInt(.Stats.UserAtributos(eAtributos.Carisma)) * _
+                          ModDoma(.clase)
 
-            '' 20% de bonificacion
-            'If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
-            '    puntosRequeridos = Npclist(NpcIndex).flags.Domable * 0.8
+            ' 20% de bonificacion
+            If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
+                puntosRequeridos = Npclist(NpcIndex).flags.Domable * 0.8
             
             ' 11% de bonificacion
-            'ElseIf .Invent.AnilloEqpObjIndex = FLAUTAMAGICA Then
-            '    puntosRequeridos = Npclist(NpcIndex).flags.Domable * 0.89
-            'Else
-            '    puntosRequeridos = Npclist(NpcIndex).flags.Domable
-            'End If
-            puntosRequeridos = Npclist(NpcIndex).flags.Domable
+            ElseIf .Invent.AnilloEqpObjIndex = FLAUTAMAGICA Then
+                puntosRequeridos = Npclist(NpcIndex).flags.Domable * 0.89
+            Else
+                puntosRequeridos = Npclist(NpcIndex).flags.Domable
+            End If
             
             If puntosRequeridos <= puntosDomar And RandomNumber(1, 5) = 1 Then
                 
