@@ -290,7 +290,7 @@ Public Function InVisionRangeAndMap(ByVal UserIndex As Integer, ByRef OtherUserP
         If OtherUserPos.X < .Pos.X - MinXBorder Or OtherUserPos.X > .Pos.X + MinXBorder Then Exit Function
         
         ' In y range?
-        If OtherUserPos.Y < .Pos.Y - MinYBorder And OtherUserPos.Y > .Pos.Y + MinYBorder Then Exit Function
+        If OtherUserPos.Y < .Pos.Y - MinYBorder Or OtherUserPos.Y > .Pos.Y + MinYBorder Then Exit Function
     End With
 
     InVisionRangeAndMap = True
