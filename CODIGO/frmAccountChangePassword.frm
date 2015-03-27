@@ -71,9 +71,18 @@ Public Sub cmdChangePassword_Click()
             ' Inverval per connection.
             If Not IntervalAllowConnection(Me, "cmdChangePassword_Click") Then Exit Sub
             
-            ' Prepare data.
-            Acc_Data.Acc_Password = txtPassword.Text
-            Acc_Data.Acc_New_Password = txtNewPassword(0).Text
+            With Acc_Data
+                ' Prepare data.
+                .Acc_Password = txtPassword.Text
+                .Acc_New_Password = txtNewPassword(0).Text
+#If SeguridadAlkon Then
+                .Acc_Password = md5.GetMD5String(.Acc_Password)
+                Call md5.MD5Reset
+                
+                .Acc_New_Password = md5.GetMD5String(.Acc_New_Password)
+                Call md5.MD5Reset
+#End If
+            End With
             
             ' Connect.
             Call modAccount.Prepare_And_Connect(E_MODO.AccountChangePassword)

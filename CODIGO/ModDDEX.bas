@@ -116,10 +116,8 @@ End Type
 '        Left As Long
 '        Top As Long
 '        Right As Long
-'        Bottom As Long
+'       Bottom As Long
 'End Type
-
-
 
 Dim rr As RECT
 
