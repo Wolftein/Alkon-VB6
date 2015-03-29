@@ -1318,6 +1318,12 @@ Private Sub CargarEspecialidades()
     vEspecialidades(eClass.Druid) = "Domar"
     vEspecialidades(eClass.Pirat) = "Navegar"
     vEspecialidades(eClass.Worker) = "Extracción y Construcción"
+    vEspecialidades(eClass.Bard) = "Hechicería y Evasión"
+    vEspecialidades(eClass.Cleric) = "Hechicería y Armas"
+    vEspecialidades(eClass.Mage) = "Hechicería"
+    vEspecialidades(eClass.Warrior) = "Durabilidad y Armas"
+    vEspecialidades(eClass.Paladin) = "Combate Con Armas"
+    
 End Sub
 
 Private Sub IniciarGraficos()
@@ -1843,7 +1849,7 @@ Private Sub tAnimacion_Timer()
         X = picPj.Width / 2 - .pixelWidth / 2
         Y = (picPj.Height - .pixelHeight) - 5
         
-        Call DrawTransparentGrhtoHdc(picPj.HDC, X, Y, Grh, SR, vbBlack)
+        Call DrawTransparentGrhtoHdc(picPj.hdc, X, Y, Grh, SR, vbBlack)
         Y = Y + .pixelHeight
     End With
     
@@ -1858,7 +1864,7 @@ Private Sub tAnimacion_Timer()
         X = picPj.Width / 2 - .pixelWidth / 2
         Y = Y + BodyData(UserBody).HeadOffset.Y - .pixelHeight
         
-        Call DrawTransparentGrhtoHdc(picPj.HDC, X, Y, Grh, SR, vbBlack)
+        Call DrawTransparentGrhtoHdc(picPj.hdc, X, Y, Grh, SR, vbBlack)
     End With
 End Sub
 
@@ -1882,7 +1888,7 @@ Private Sub DrawHead(ByVal Head As Integer, ByVal PicIndex As Integer)
         X = picHead(PicIndex).Width / 2 - .pixelWidth / 2
         Y = 1
         
-        Call DrawTransparentGrhtoHdc(picHead(PicIndex).HDC, X, Y, Grh, SR, vbBlack)
+        Call DrawTransparentGrhtoHdc(picHead(PicIndex).hdc, X, Y, Grh, SR, vbBlack)
     End With
     
 End Sub
