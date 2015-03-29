@@ -2129,7 +2129,7 @@ Public Sub DoGolpeCritico(ByVal UserIndex As Integer, ByVal VictimNpcIndex As In
         WeaponIndex = .Invent.WeaponEqpObjIndex
         
         ' Es una espada vikinga?
-        If WeaponIndex <> ESPADA_VIKINGA Then Exit Sub
+        If WeaponIndex <> HACHA_BARBARO Or WeaponIndex <> MAZO_JUICIO Then Exit Sub
     
         Skill = .Stats.UserSkills(eSkill.Wrestling)
     End With

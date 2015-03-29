@@ -309,6 +309,7 @@ On Error Resume Next
 #If USE_MQ = 1 Then
     ' Start listening to the MQ
     Call frmMain.ListenMQ
+    Call frmMain.ConnectToWebOutboundSocket
 #End If
 
     
@@ -1857,7 +1858,7 @@ On Error GoTo ErrHandler
                             ' Save user first to update data.
                             Call SaveUserDB(i, True, False, vbNullString)
                             ' Show the account form when logged out.
-                            Call modAccount.connect(i, .AccountName, vbNullString, vbNullString, False)
+                            Call modAccount.connect(i, .accountName, vbNullString, vbNullString, False)
                         ElseIf .bForceCloseAccount Then
                             Call WriteLoginScreenShow(i)
                         End If

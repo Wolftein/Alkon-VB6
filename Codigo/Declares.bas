@@ -2258,6 +2258,8 @@ Public Const GNOMO_M_ULTIMA_CABEZA As Integer = 484
 ' una nueva variable en el dat.
 Public Const GUANTE_HURTO As Integer = 873
 
+Public Const HACHA_BARBARO As Integer = 159
+Public Const MAZO_JUICIO As Integer = 990
 Public Const ESPADA_VIKINGA As Integer = 123
 '''''''
 '' Pretorianos
