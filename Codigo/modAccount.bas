@@ -70,6 +70,14 @@ Public Function CreateAccount(ByVal UserIndex As Integer, ByRef sName As String,
      
     ' Valid info?
     Dim sError As String
+    
+    ' Validate if the ProxySender is connected
+    If frmMain.sckProxySender.State <> sckConnected Then
+        Call Protocol.WriteErrorMsg(UserIndex, "No se puede crear una cuenta en este momento, intentelo nuevamente más tarde.", False)
+        Exit Function
+    End If
+    
+    
     If Not AccountInfo_Validate(sName, sPassword, sPregunta, sRespuesta, sEmail, sError) Then
         Call Protocol.WriteErrorMsg(UserIndex, sError, False)
         Exit Function
@@ -77,7 +85,13 @@ Public Function CreateAccount(ByVal UserIndex As Integer, ByRef sName As String,
     
     Dim AccountID As Long
 #If USE_DB = 1 Then
-    If Not SaveAccountInfoDB(AccountID, sName, sEmail, sPassword, sPregunta, sRespuesta, 0) Then
+
+
+
+    If SaveAccountInfoDB(AccountID, sName, sEmail, sPassword, sPregunta, sRespuesta, 0) Then
+    'Send the confirmation email
+        Call frmMain.sckProxySender.SendData(PrepareEmailMessageAccountCreate(sEmail, sName, "DASDASDASDA"))
+    Else
         Exit Function
     End If
 #Else

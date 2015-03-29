@@ -1,10 +1,10 @@
 VERSION 5.00
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
 Begin VB.Form frmMain 
    BackColor       =   &H00FFC0C0&
    BorderStyle     =   3  'Fixed Dialog
    Caption         =   "Argentum Online"
-   ClientHeight    =   6390
+   ClientHeight    =   7215
    ClientLeft      =   1950
    ClientTop       =   1515
    ClientWidth     =   5190
@@ -25,20 +25,88 @@ Begin VB.Form frmMain
    MaxButton       =   0   'False
    MinButton       =   0   'False
    PaletteMode     =   1  'UseZOrder
-   ScaleHeight     =   6390
+   ScaleHeight     =   7215
    ScaleWidth      =   5190
    StartUpPosition =   2  'CenterScreen
    WindowState     =   1  'Minimized
+   Begin VB.Frame Frame2 
+      BackColor       =   &H00FFC0C0&
+      Caption         =   "Estado de los sockets"
+      Height          =   735
+      Left            =   120
+      TabIndex        =   15
+      Top             =   4440
+      Width           =   4815
+      Begin VB.Label lblStatusProxy 
+         Alignment       =   2  'Center
+         AutoSize        =   -1  'True
+         BackStyle       =   0  'Transparent
+         Caption         =   "OFFLINE"
+         ForeColor       =   &H000000FF&
+         Height          =   210
+         Left            =   2760
+         TabIndex        =   19
+         Top             =   480
+         Width           =   660
+      End
+      Begin VB.Label Label3 
+         AutoSize        =   -1  'True
+         BackStyle       =   0  'Transparent
+         Caption         =   "Proxy:"
+         Height          =   210
+         Left            =   2805
+         TabIndex        =   18
+         Top             =   240
+         Width           =   510
+      End
+      Begin VB.Label lblStatusMQ 
+         Alignment       =   2  'Center
+         AutoSize        =   -1  'True
+         BackStyle       =   0  'Transparent
+         Caption         =   "OFFLINE"
+         ForeColor       =   &H0000C000&
+         Height          =   210
+         Left            =   1275
+         TabIndex        =   17
+         Top             =   480
+         Width           =   660
+      End
+      Begin VB.Label Label1 
+         AutoSize        =   -1  'True
+         BackStyle       =   0  'Transparent
+         Caption         =   "MQ:"
+         Height          =   210
+         Left            =   1440
+         TabIndex        =   16
+         Top             =   240
+         Width           =   315
+      End
+   End
+   Begin VB.CommandButton Command3 
+      Caption         =   "Command3"
+      Height          =   210
+      Left            =   4560
+      TabIndex        =   14
+      Top             =   120
+      Width           =   255
+   End
+   Begin MSWinsockLib.Winsock sckProxySender 
+      Left            =   4680
+      Top             =   360
+      _ExtentX        =   741
+      _ExtentY        =   741
+      _Version        =   393216
+   End
    Begin MSWinsockLib.Winsock sckMQReceiver 
       Index           =   0
-      Left            =   4440
+      Left            =   4200
       Top             =   360
       _ExtentX        =   741
       _ExtentY        =   741
       _Version        =   393216
    End
    Begin MSWinsockLib.Winsock sckMQListener 
-      Left            =   3840
+      Left            =   3720
       Top             =   360
       _ExtentX        =   741
       _ExtentY        =   741
@@ -50,7 +118,7 @@ Begin VB.Form frmMain
       Height          =   255
       Left            =   120
       TabIndex        =   13
-      Top             =   4440
+      Top             =   5280
       Width           =   2775
    End
    Begin VB.TextBox txtNumUsers 
@@ -71,7 +139,7 @@ Begin VB.Form frmMain
       Left            =   120
       Style           =   1  'Graphical
       TabIndex        =   10
-      Top             =   5880
+      Top             =   6720
       Width           =   1335
    End
    Begin VB.CommandButton cmdCerrarServer 
@@ -81,7 +149,7 @@ Begin VB.Form frmMain
       Left            =   1560
       Style           =   1  'Graphical
       TabIndex        =   9
-      Top             =   5880
+      Top             =   6720
       Width           =   3495
    End
    Begin VB.CommandButton cmdConfiguracion 
@@ -91,7 +159,7 @@ Begin VB.Form frmMain
       Left            =   120
       Style           =   1  'Graphical
       TabIndex        =   8
-      Top             =   5400
+      Top             =   6240
       Width           =   4935
    End
    Begin VB.Timer tPiqueteC 
@@ -113,7 +181,7 @@ Begin VB.Form frmMain
       Left            =   120
       Style           =   1  'Graphical
       TabIndex        =   7
-      Top             =   4920
+      Top             =   5760
       Width           =   4935
    End
    Begin VB.Timer FX 
@@ -181,7 +249,7 @@ Begin VB.Form frmMain
       Begin VB.Timer tMySQL 
          Interval        =   25000
          Left            =   2880
-         Top             =   1440
+         Top             =   1380
       End
       Begin VB.TextBox txtChat 
          BackColor       =   &H00C0FFFF&
@@ -427,6 +495,9 @@ On Error GoTo errhand
     
     Call PasarSegundo 'sistema de desconexion de 10 segs
     
+    
+    Call SetSocketStatusLabels   ' Show the status of the sockets in frmMain
+    
     ' Check tournaments
     If Tournament.CountdownActivated Then _
         Call TournamentCountdownCheck
@@ -632,6 +703,12 @@ Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> " & Broad
 ''''''''''''''''SOLO PARA EL TESTEO'''''''
 ''''''''''SE USA PARA COMUNICARSE CON EL SERVER'''''''''''
 txtChat.Text = txtChat.Text & vbNewLine & "Servidor> " & BroadMsg.Text
+End Sub
+
+Private Sub Command3_Click()
+    If sckProxySender.State = sckConnected Then
+        sckProxySender.SendData PrepareEmailMessageAccountCreate("ale.masolini@gmail.com", "amasolini", "1231231")
+    End If
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -1112,3 +1189,40 @@ Public Sub ListenMQ()
     Load sckMQReceiver(1)
 End Sub
 
+Public Sub ConnectToWebOutboundSocket()
+On Error GoTo Err:
+
+    sckProxySender.RemoteHost = "192.168.1.112"
+    sckProxySender.RemotePort = 45054
+    sckProxySender.Protocol = sckTCPProtocol
+    
+    sckProxySender.Close
+    
+    Call sckProxySender.connect
+    
+    Exit Sub
+    
+Err:
+    Debug.Print Err.Description
+End Sub
+
+Public Sub SetSocketStatusLabels()
+    If frmMain.sckMQListener.State = sckConnected Then
+        frmMain.lblStatusMQ.Caption = "ONLINE"
+        frmMain.lblStatusMQ.ForeColor = &HC000&
+    Else
+        frmMain.lblStatusMQ.Caption = "OFFLINE"
+        frmMain.lblStatusMQ.ForeColor = &HFF&
+    End If
+    
+    
+    If frmMain.sckProxySender.State = sckConnected Then
+        frmMain.lblStatusProxy.Caption = "ONLINE"
+        frmMain.lblStatusProxy.ForeColor = &HC000&
+    Else
+        frmMain.lblStatusProxy.Caption = "OFFLINE"
+        frmMain.lblStatusProxy.ForeColor = &HFF&
+    End If
+
+
+End Sub
