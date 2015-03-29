@@ -1192,7 +1192,7 @@ End Sub
 Public Sub ConnectToWebOutboundSocket()
 On Error GoTo Err:
 
-    sckProxySender.RemoteHost = "192.168.1.112"
+    sckProxySender.RemoteHost = "127.0.0.1"
     sckProxySender.RemotePort = 45054
     sckProxySender.Protocol = sckTCPProtocol
     
