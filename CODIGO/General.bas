@@ -264,7 +264,7 @@ On Error Resume Next
             Call frmMain.NewMessageMainTab(eConsoleType.General)
             
             ' Determine which console to write in
-            Dim vbConsoles(eConsoleType.last - 1) As Boolean
+            Dim vbConsoles(eConsoleType.Last - 1) As Boolean
                 
             Select Case eeMessageType
                 
@@ -293,14 +293,14 @@ On Error Resume Next
                     vbConsoles(eConsoleType.Custom) = (TrabajoMsg = 1)
             End Select
             
-            Dim index As Long
-            For index = 1 To eConsoleType.last - 1 ' Ignore general
-                If vbConsoles(index) Then
-                    Call AddtoConsole(frmMain.RecTxt(index), Text, red, green, blue, bold, italic, bCrLf)
-                    Call frmMain.NewMessageMainTab(index)
+            Dim Index As Long
+            For Index = 1 To eConsoleType.Last - 1 ' Ignore general
+                If vbConsoles(Index) Then
+                    Call AddtoConsole(frmMain.RecTxt(Index), Text, red, green, blue, bold, italic, bCrLf)
+                    Call frmMain.NewMessageMainTab(Index)
              '       frmMain.RecTxt(Index).Refresh
                 End If
-            Next index
+            Next Index
         End If
     End With
 End Sub
@@ -1329,7 +1329,7 @@ Private Sub AoUpdate(ByVal UpToDate As Boolean, ByVal NoRes As Boolean)
 'Last modified: 25/11/2008
 '
 '*************************************************
-On Error GoTo Error
+On Error GoTo error
     Dim extraArgs As String
     If Not UpToDate Then
         'No recibe update, ejecutar AU
@@ -1352,7 +1352,7 @@ On Error GoTo Error
     End If
 Exit Sub
 
-Error:
+error:
     If Err.Number = 75 Then 'Si el archivo AoUpdateTMP.exe está en uso, entonces esperamos 5 ms y volvemos a intentarlo hasta que nos deje.
         Sleep 5
         Resume
@@ -1438,14 +1438,14 @@ Private Sub InicializarNombres()
     ListaRazas(eRaza.Enano) = "Enano"
 
     ListaClases(eClass.Mage) = "Mago"
-    ListaClases(eClass.Cleric) = "Clérigo"
+    ListaClases(eClass.Cleric) = "Clerigo"
     ListaClases(eClass.Warrior) = "Guerrero"
     ListaClases(eClass.Assasin) = "Asesino"
-    ListaClases(eClass.Thief) = "Ladrón"
+    ListaClases(eClass.Thief) = "Ladron"
     ListaClases(eClass.Bard) = "Bardo"
     ListaClases(eClass.Druid) = "Druida"
     ListaClases(eClass.Bandit) = "Bandido"
-    ListaClases(eClass.Paladin) = "Paladín"
+    ListaClases(eClass.Paladin) = "Paladin"
     ListaClases(eClass.Hunter) = "Cazador"
     ListaClases(eClass.Worker) = "Trabajador"
     ListaClases(eClass.Pirat) = "Pirata"
@@ -1521,10 +1521,10 @@ Public Sub CleanDialogs()
 'Removes all text from the console and dialogs
 '**************************************************************
     'Clean console and dialogs
-    Dim index As Long
-    For index = 0 To eConsoleType.last - 1
-        frmMain.RecTxt(index).Text = vbNullString
-    Next index
+    Dim Index As Long
+    For Index = 0 To eConsoleType.Last - 1
+        frmMain.RecTxt(Index).Text = vbNullString
+    Next Index
     
     Call DialogosClanes.RemoveDialogs
     
