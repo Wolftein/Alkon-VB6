@@ -1828,6 +1828,9 @@ Public Sub CargaNpcsDat()
                 .Ciudad = Val(Leer.GetValue("NPC" & NpcNumber, "Ciudad"))
                 
                 .Exists = True
+                .level = Val(Leer.GetValue("NPC" & NpcNumber, "Level"))
+                .OffsetReducedExp = Val(Leer.GetValue("NPC" & NpcNumber, "OffsetReducedExp"))
+                .OffsetModificator = Val(Leer.GetValue("NPC" & NpcNumber, "OffsetModificator"))
             End With
         End If
     Next NpcNumber
@@ -1858,7 +1861,7 @@ On Error GoTo ErrHandler
                             ' Save user first to update data.
                             Call SaveUserDB(i, True, False, vbNullString)
                             ' Show the account form when logged out.
-                            Call modAccount.connect(i, .accountName, vbNullString, vbNullString, False)
+                            Call modAccount.connect(i, .AccountName, vbNullString, vbNullString, False)
                         ElseIf .bForceCloseAccount Then
                             Call WriteLoginScreenShow(i)
                         End If

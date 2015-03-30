@@ -1838,6 +1838,10 @@ Public Type npc
     ClanIndex As Integer
     
     Exists As Boolean
+    
+    level As Byte
+    OffsetReducedExp As Byte
+    OffsetModificator As Single
 End Type
 
 '**********************************************************
