@@ -359,15 +359,6 @@ Public Sub SendCharList(ByVal UserIndex As Integer, ByRef sToken As String, ByVa
     
     ' Send information of each character.
     For Slot = 1 To MAX_ACCOUNT_CHARS
-    #If USE_DB <> 1 Then
-        ' Any char in slot?
-        If (GetAccountCharName(AccountName, CByte(Slot)) <> vbNullString) Then
-            CharDetail = GetAccountCharDetail(AccountName, CByte(Slot))
-            
-            ' Send character to client.
-            Call Protocol.WriteAccountPersonaje(UserIndex, CByte(Slot), CharDetail)
-        End If
-    #Else
         ' Make sure it's not an empty item.
         If (aCharactersData(Slot).Nick_Name <> vbNullString) Then
             ' Store character in session.
@@ -376,7 +367,6 @@ Public Sub SendCharList(ByVal UserIndex As Integer, ByRef sToken As String, ByVa
             ' Send character to client.
             Call Protocol.WriteAccountPersonaje(UserIndex, CByte(Slot), aCharactersData(Slot))
         End If
-    #End If
     Next Slot
     
     ' Shows account form.
