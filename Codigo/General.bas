@@ -228,7 +228,9 @@ On Error Resume Next
     ' Updates
     frmCargando.Label1(2).Caption = "Actualizando DB..."
     CheckDbUpdates
-    Call RunStartupSQL
+    If CBool(GetVar(IniPath & "Server.ini", "DATABASE", "Updates")) Then
+        Call RunStartupSQL
+    End If
     
     DoEvents
     
