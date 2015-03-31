@@ -64,7 +64,7 @@ Begin VB.Form frmMain
          AutoSize        =   -1  'True
          BackStyle       =   0  'Transparent
          Caption         =   "OFFLINE"
-         ForeColor       =   &H0000C000&
+         ForeColor       =   &H000000FF&
          Height          =   210
          Left            =   1275
          TabIndex        =   17
@@ -605,12 +605,12 @@ Else
 End If
 
 If MinsSendMotd >= MinutosMotd Then
-    Dim i As Long
-    For i = 1 To LastUser
-        If UserList(i).flags.UserLogged Then
-            Call SendMOTD(i)
+    Dim I As Long
+    For I = 1 To LastUser
+        If UserList(I).flags.UserLogged Then
+            Call SendMOTD(I)
         End If
-    Next i
+    Next I
     MinsSendMotd = 0
 End If
 
@@ -666,12 +666,12 @@ End Sub
 Private Sub CMDDUMP_Click()
 On Error Resume Next
 
-    Dim i As Integer
-    For i = 1 To MaxUsers
-        Call LogCriticEvent(i & ") ConnID: " & UserList(i).ConnID & _
-            ". ConnidValida: " & UserList(i).ConnIDValida & " Name: " & UserList(i).Name & _
-            " UserLogged: " & UserList(i).flags.UserLogged)
-    Next i
+    Dim I As Integer
+    For I = 1 To MaxUsers
+        Call LogCriticEvent(I & ") ConnID: " & UserList(I).ConnID & _
+            ". ConnidValida: " & UserList(I).ConnIDValida & " Name: " & UserList(I).Name & _
+            " UserLogged: " & UserList(I).flags.UserLogged)
+    Next I
     
     Call LogCriticEvent("Lastuser: " & LastUser & " NextOpenUser: " & NextOpenUser)
 
@@ -705,11 +705,7 @@ Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> " & Broad
 txtChat.Text = txtChat.Text & vbNewLine & "Servidor> " & BroadMsg.Text
 End Sub
 
-Private Sub Command3_Click()
-    If sckProxySender.State = sckConnected Then
-        sckProxySender.SendData PrepareEmailMessageAccountCreate("ale.masolini@gmail.com", "amasolini", "1231231")
-    End If
-End Sub
+
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
 On Error Resume Next
@@ -736,12 +732,12 @@ Private Sub QuitarIconoSystray()
 On Error Resume Next
 
 'Borramos el icono del systray
-Dim i As Integer
+Dim I As Integer
 Dim nid As NOTIFYICONDATA
 
 nid = setNOTIFYICONDATA(frmMain.hWnd, vbNull, NIF_MESSAGE Or NIF_ICON Or NIF_TIP, vbNull, frmMain.Icon, "")
 
-i = Shell_NotifyIconA(NIM_DELETE, nid)
+I = Shell_NotifyIconA(NIM_DELETE, nid)
     
 
 End Sub
@@ -966,13 +962,13 @@ End Sub
 
 Private Sub SetSystray()
 
-    Dim i As Integer
+    Dim I As Integer
     Dim S As String
     Dim nid As NOTIFYICONDATA
     
     S = "ARGENTUM-ONLINE"
     nid = setNOTIFYICONDATA(frmMain.hWnd, vbNull, NIF_MESSAGE Or NIF_ICON Or NIF_TIP, WM_MOUSEMOVE, frmMain.Icon, S)
-    i = Shell_NotifyIconA(NIM_ADD, nid)
+    I = Shell_NotifyIconA(NIM_ADD, nid)
         
     If WindowState <> vbMinimized Then WindowState = vbMinimized
     Visible = False
@@ -1112,20 +1108,20 @@ End Sub
 
 Private Sub tPiqueteC_Timer()
    
-    Dim i As Long
+    Dim I As Long
     
 On Error GoTo ErrHandler
-    For i = 1 To LastUser
-        With UserList(i)
+    For I = 1 To LastUser
+        With UserList(I)
             If .flags.UserLogged Then
                 If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ANTIPIQUETE Then
                     If .flags.Muerto = 0 Then
                         .Counters.PiqueteC = .Counters.PiqueteC + 1
-                        Call WriteConsoleMsg(i, "¡¡¡Estás obstruyendo la vía pública, muévete o serás encarcelado!!!", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(I, "¡¡¡Estás obstruyendo la vía pública, muévete o serás encarcelado!!!", FontTypeNames.FONTTYPE_INFO)
                         
                         If .Counters.PiqueteC > 23 Then
                             .Counters.PiqueteC = 0
-                            Call Encarcelar(i, TIEMPO_CARCEL_PIQUETE)
+                            Call Encarcelar(I, TIEMPO_CARCEL_PIQUETE)
                         End If
                     Else
                         .Counters.PiqueteC = 0
@@ -1135,7 +1131,7 @@ On Error GoTo ErrHandler
                 End If
             End If
         End With
-    Next i
+    Next I
 Exit Sub
 
 ErrHandler:
@@ -1143,12 +1139,12 @@ ErrHandler:
 End Sub
 
 Private Sub sckMQListener_ConnectionRequest(ByVal requestID As Long)
-    Dim i As Integer
-    i = getFreeSocket()
+    Dim I As Integer
+    I = getFreeSocket()
         
-    If i <> -1 Then
-        Call sckMQReceiver.Item(i).accept(requestID)
-        Debug.Print "Connection accepted: " & requestID & "(" & CStr(i) & ")"
+    If I <> -1 Then
+        Call sckMQReceiver.Item(I).accept(requestID)
+        Debug.Print "Connection accepted: " & requestID & "(" & CStr(I) & ")"
     End If
 End Sub
 
@@ -1168,17 +1164,17 @@ Private Sub sckMQReceiver_Close(index As Integer)
 End Sub
 
 Private Function getFreeSocket() As Integer
-    Dim i As Integer
-    i = 0
+    Dim I As Integer
+    I = 0
     
     getFreeSocket = -1
     
-    For i = 0 To sckMQReceiver.Count - 1
-        If sckMQReceiver(i).State = sckClosed Then
-            getFreeSocket = i
+    For I = 0 To sckMQReceiver.Count - 1
+        If sckMQReceiver(I).State = sckClosed Then
+            getFreeSocket = I
             Exit For
         End If
-    Next i
+    Next I
 
 End Function
 
@@ -1206,16 +1202,32 @@ Err:
     Debug.Print Err.Description
 End Sub
 
+Private Sub Command3_Click()
+    If sckProxySender.State = sckConnected Then
+        sckProxySender.SendData PrepareEmailMessageAccountCreate("ale.masolini@gmail.com", "amasolini", "1231231")
+    End If
+End Sub
+
 Public Sub SetSocketStatusLabels()
-    If frmMain.sckMQListener.State = sckConnected Then
+    Dim I As Integer
+    Dim mqConnected As Boolean
+    mqConnected = False
+    For I = 0 To sckMQReceiver.Count - 1
+        If sckMQReceiver.Item(I).State = sckConnected Then
+            mqConnected = True
+        End If
+    Next I
+    
+
+    If mqConnected Then
         frmMain.lblStatusMQ.Caption = "ONLINE"
         frmMain.lblStatusMQ.ForeColor = &HC000&
     Else
         frmMain.lblStatusMQ.Caption = "OFFLINE"
         frmMain.lblStatusMQ.ForeColor = &HFF&
     End If
-    
-    
+
+
     If frmMain.sckProxySender.State = sckConnected Then
         frmMain.lblStatusProxy.Caption = "ONLINE"
         frmMain.lblStatusProxy.ForeColor = &HC000&
