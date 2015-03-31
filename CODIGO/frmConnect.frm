@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "mswinsck.ocx"
 Object = "{EAB22AC0-30C1-11CF-A7EB-0000C05BAE0B}#1.1#0"; "ieframe.dll"
 Begin VB.Form frmConnect 
    BackColor       =   &H00E0E0E0&
@@ -78,11 +78,11 @@ Begin VB.Form frmConnect
       ForeColor       =   &H00FFFFFF&
       Height          =   345
       IMEMode         =   3  'DISABLE
-      Left            =   4020
+      Left            =   3975
       PasswordChar    =   "*"
       TabIndex        =   1
-      Top             =   4725
-      Width           =   4005
+      Top             =   4545
+      Width           =   4050
    End
    Begin VB.TextBox txtNombre 
       Alignment       =   2  'Center
@@ -99,10 +99,10 @@ Begin VB.Form frmConnect
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   345
-      Left            =   4020
+      Left            =   3975
       TabIndex        =   0
-      Top             =   3720
-      Width           =   4005
+      Top             =   3630
+      Width           =   4050
    End
    Begin VB.TextBox PortTxt 
       Alignment       =   2  'Center
@@ -327,12 +327,6 @@ Attribute VB_Exposed = False
 'Código Postal 1405
 
 Option Explicit
-
-
-#If SeguridadAlkon Then
-Public WithEvents Download As CDownload
-Attribute Download.VB_VarHelpID = -1
-#End If
 
 Private cBotonCrearPj As clsGraphicalButton
 Private cBotonRecuperarPass As clsGraphicalButton

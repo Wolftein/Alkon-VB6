@@ -18,11 +18,11 @@ Begin VB.Form frmEstadisticas
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
    Begin VB.Image imgCerrar 
-      Height          =   360
-      Left            =   105
+      Height          =   195
+      Left            =   6630
       Tag             =   "1"
-      Top             =   6240
-      Width           =   6810
+      Top             =   150
+      Width           =   195
    End
    Begin VB.Shape shpSkillsBar 
       BorderStyle     =   0  'Transparent
@@ -30,7 +30,7 @@ Begin VB.Form frmEstadisticas
       Height          =   120
       Index           =   20
       Left            =   5415
-      Top             =   5805
+      Top             =   5895
       Width           =   1095
    End
    Begin VB.Shape shpSkillsBar 
@@ -39,7 +39,7 @@ Begin VB.Form frmEstadisticas
       Height          =   120
       Index           =   19
       Left            =   5415
-      Top             =   5535
+      Top             =   5640
       Width           =   1095
    End
    Begin VB.Shape shpSkillsBar 
@@ -48,7 +48,7 @@ Begin VB.Form frmEstadisticas
       Height          =   120
       Index           =   18
       Left            =   5415
-      Top             =   5265
+      Top             =   5400
       Width           =   1095
    End
    Begin VB.Shape shpSkillsBar 
@@ -57,7 +57,7 @@ Begin VB.Form frmEstadisticas
       Height          =   120
       Index           =   17
       Left            =   5415
-      Top             =   4995
+      Top             =   5145
       Width           =   1095
    End
    Begin VB.Shape shpSkillsBar 
@@ -66,7 +66,7 @@ Begin VB.Form frmEstadisticas
       Height          =   120
       Index           =   16
       Left            =   5415
-      Top             =   4725
+      Top             =   4890
       Width           =   1095
    End
    Begin VB.Shape shpSkillsBar 
@@ -75,7 +75,7 @@ Begin VB.Form frmEstadisticas
       Height          =   120
       Index           =   15
       Left            =   5415
-      Top             =   4470
+      Top             =   4635
       Width           =   1095
    End
    Begin VB.Shape shpSkillsBar 
@@ -84,7 +84,7 @@ Begin VB.Form frmEstadisticas
       Height          =   120
       Index           =   14
       Left            =   5415
-      Top             =   4230
+      Top             =   4380
       Width           =   1095
    End
    Begin VB.Shape shpSkillsBar 
@@ -93,7 +93,7 @@ Begin VB.Form frmEstadisticas
       Height          =   120
       Index           =   13
       Left            =   5415
-      Top             =   3975
+      Top             =   4125
       Width           =   1095
    End
    Begin VB.Shape shpSkillsBar 
@@ -102,7 +102,7 @@ Begin VB.Form frmEstadisticas
       Height          =   120
       Index           =   12
       Left            =   5415
-      Top             =   3720
+      Top             =   3870
       Width           =   1095
    End
    Begin VB.Shape shpSkillsBar 
@@ -111,7 +111,7 @@ Begin VB.Form frmEstadisticas
       Height          =   120
       Index           =   11
       Left            =   5415
-      Top             =   3450
+      Top             =   3615
       Width           =   1095
    End
    Begin VB.Shape shpSkillsBar 
@@ -120,7 +120,7 @@ Begin VB.Form frmEstadisticas
       Height          =   120
       Index           =   10
       Left            =   5415
-      Top             =   3195
+      Top             =   3360
       Width           =   1095
    End
    Begin VB.Shape shpSkillsBar 
@@ -129,7 +129,7 @@ Begin VB.Form frmEstadisticas
       Height          =   120
       Index           =   9
       Left            =   5415
-      Top             =   2940
+      Top             =   3105
       Width           =   1095
    End
    Begin VB.Shape shpSkillsBar 
@@ -138,7 +138,7 @@ Begin VB.Form frmEstadisticas
       Height          =   120
       Index           =   8
       Left            =   5415
-      Top             =   2670
+      Top             =   2850
       Width           =   1095
    End
    Begin VB.Shape shpSkillsBar 
@@ -147,7 +147,7 @@ Begin VB.Form frmEstadisticas
       Height          =   120
       Index           =   7
       Left            =   5415
-      Top             =   2400
+      Top             =   2595
       Width           =   1095
    End
    Begin VB.Shape shpSkillsBar 
@@ -156,7 +156,7 @@ Begin VB.Form frmEstadisticas
       Height          =   120
       Index           =   6
       Left            =   5415
-      Top             =   2145
+      Top             =   2340
       Width           =   1095
    End
    Begin VB.Shape shpSkillsBar 
@@ -165,7 +165,7 @@ Begin VB.Form frmEstadisticas
       Height          =   120
       Index           =   5
       Left            =   5415
-      Top             =   1890
+      Top             =   2085
       Width           =   1095
    End
    Begin VB.Shape shpSkillsBar 
@@ -174,7 +174,7 @@ Begin VB.Form frmEstadisticas
       Height          =   120
       Index           =   4
       Left            =   5415
-      Top             =   1635
+      Top             =   1830
       Width           =   1095
    End
    Begin VB.Shape shpSkillsBar 
@@ -183,7 +183,7 @@ Begin VB.Form frmEstadisticas
       Height          =   120
       Index           =   3
       Left            =   5415
-      Top             =   1380
+      Top             =   1575
       Width           =   1095
    End
    Begin VB.Shape shpSkillsBar 
@@ -192,7 +192,7 @@ Begin VB.Form frmEstadisticas
       Height          =   120
       Index           =   2
       Left            =   5415
-      Top             =   1125
+      Top             =   1320
       Width           =   1095
    End
    Begin VB.Shape shpSkillsBar 
@@ -202,7 +202,7 @@ Begin VB.Form frmEstadisticas
       Height          =   120
       Index           =   1
       Left            =   5415
-      Top             =   885
+      Top             =   1065
       Width           =   1095
    End
    Begin VB.Label Label6 
@@ -220,14 +220,15 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   5
-      Left            =   2325
+      Left            =   2130
       TabIndex        =   36
-      Top             =   5880
+      Top             =   6060
       Width           =   555
    End
    Begin VB.Label Label6 
+      Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
-      Caption         =   "000"
+      Caption         =   "Clase"
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   8.25
@@ -240,10 +241,10 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   4
-      Left            =   960
+      Left            =   1800
       TabIndex        =   35
-      Top             =   5670
-      Width           =   1785
+      Top             =   5835
+      Width           =   960
    End
    Begin VB.Label Label6 
       BackStyle       =   0  'Transparent
@@ -260,9 +261,9 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   3
-      Left            =   1920
+      Left            =   2130
       TabIndex        =   34
-      Top             =   5460
+      Top             =   5610
       Width           =   825
    End
    Begin VB.Label Label6 
@@ -280,9 +281,9 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   2
-      Left            =   1920
+      Left            =   2130
       TabIndex        =   33
-      Top             =   5220
+      Top             =   5385
       Width           =   825
    End
    Begin VB.Label Label6 
@@ -300,9 +301,9 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   1
-      Left            =   1920
+      Left            =   2130
       TabIndex        =   32
-      Top             =   4980
+      Top             =   5160
       Width           =   825
    End
    Begin VB.Label Label6 
@@ -320,12 +321,13 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   0
-      Left            =   1920
+      Left            =   2130
       TabIndex        =   31
-      Top             =   4740
+      Top             =   4935
       Width           =   825
    End
    Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "000"
@@ -341,12 +343,13 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   20
-      Left            =   4155
+      Left            =   4965
       TabIndex        =   30
-      Top             =   5760
+      Top             =   5895
       Width           =   315
    End
    Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "000"
@@ -362,12 +365,13 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   19
-      Left            =   4605
+      Left            =   4965
       TabIndex        =   29
-      Top             =   5520
+      Top             =   5640
       Width           =   315
    End
    Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "000"
@@ -383,12 +387,13 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   18
-      Left            =   4725
+      Left            =   4965
       TabIndex        =   28
-      Top             =   5235
+      Top             =   5385
       Width           =   315
    End
    Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "000"
@@ -404,12 +409,13 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   17
-      Left            =   4440
+      Left            =   4965
       TabIndex        =   27
-      Top             =   4965
+      Top             =   5130
       Width           =   315
    End
    Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "000"
@@ -425,12 +431,13 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   16
-      Left            =   3960
+      Left            =   4965
       TabIndex        =   26
-      Top             =   4680
+      Top             =   4875
       Width           =   315
    End
    Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "000"
@@ -446,12 +453,13 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   15
-      Left            =   3885
+      Left            =   4965
       TabIndex        =   25
-      Top             =   4440
+      Top             =   4620
       Width           =   315
    End
    Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "000"
@@ -467,12 +475,13 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   14
-      Left            =   4080
+      Left            =   4965
       TabIndex        =   24
-      Top             =   4200
+      Top             =   4365
       Width           =   315
    End
    Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "000"
@@ -488,12 +497,13 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   13
-      Left            =   3825
+      Left            =   4965
       TabIndex        =   23
-      Top             =   3915
+      Top             =   4110
       Width           =   315
    End
    Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "000"
@@ -509,15 +519,16 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   12
-      Left            =   3705
+      Left            =   4965
       TabIndex        =   22
-      Top             =   3660
+      Top             =   3855
       Width           =   315
    End
    Begin VB.Label Label4 
+      Alignment       =   2  'Center
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
-      Caption         =   "000"
+      Caption         =   "Ciudadano"
       BeginProperty Font 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -530,10 +541,10 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   7
-      Left            =   1065
+      Left            =   1560
       TabIndex        =   21
-      Top             =   3900
-      Width           =   315
+      Top             =   4080
+      Width           =   1245
    End
    Begin VB.Label Label4 
       AutoSize        =   -1  'True
@@ -551,9 +562,9 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   6
-      Left            =   1065
+      Left            =   1785
       TabIndex        =   20
-      Top             =   3630
+      Top             =   3840
       Width           =   315
    End
    Begin VB.Label Label4 
@@ -572,9 +583,9 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   5
-      Left            =   1065
+      Left            =   1785
       TabIndex        =   19
-      Top             =   3375
+      Top             =   3615
       Width           =   315
    End
    Begin VB.Label Label4 
@@ -593,9 +604,9 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   4
-      Left            =   1065
+      Left            =   1785
       TabIndex        =   18
-      Top             =   3120
+      Top             =   3390
       Width           =   315
    End
    Begin VB.Label Label4 
@@ -614,9 +625,9 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   2
-      Left            =   1065
+      Left            =   1785
       TabIndex        =   17
-      Top             =   2880
+      Top             =   3180
       Width           =   315
    End
    Begin VB.Label Label4 
@@ -635,12 +646,13 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   1
-      Left            =   1065
+      Left            =   1785
       TabIndex        =   16
-      Top             =   2625
+      Top             =   2970
       Width           =   315
    End
    Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "000"
@@ -656,12 +668,13 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   11
-      Left            =   4740
+      Left            =   4965
       TabIndex        =   15
-      Top             =   3420
+      Top             =   3600
       Width           =   315
    End
    Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "000"
@@ -677,12 +690,13 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   10
-      Left            =   3930
+      Left            =   4965
       TabIndex        =   14
-      Top             =   3165
+      Top             =   3345
       Width           =   315
    End
    Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "000"
@@ -698,12 +712,13 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   9
-      Left            =   3690
+      Left            =   4965
       TabIndex        =   13
-      Top             =   2910
+      Top             =   3090
       Width           =   315
    End
    Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "000"
@@ -719,12 +734,13 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   8
-      Left            =   4230
+      Left            =   4965
       TabIndex        =   12
-      Top             =   2640
+      Top             =   2835
       Width           =   315
    End
    Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "000"
@@ -740,12 +756,13 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   7
-      Left            =   3945
+      Left            =   4965
       TabIndex        =   11
-      Top             =   2370
+      Top             =   2580
       Width           =   315
    End
    Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "000"
@@ -761,12 +778,13 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   6
-      Left            =   3900
+      Left            =   4965
       TabIndex        =   10
-      Top             =   2115
+      Top             =   2325
       Width           =   315
    End
    Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "000"
@@ -782,12 +800,13 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   5
-      Left            =   3825
+      Left            =   4965
       TabIndex        =   9
-      Top             =   1875
+      Top             =   2070
       Width           =   315
    End
    Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "000"
@@ -803,12 +822,13 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   4
-      Left            =   4590
+      Left            =   4965
       TabIndex        =   8
-      Top             =   1605
+      Top             =   1815
       Width           =   315
    End
    Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "000"
@@ -824,12 +844,13 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   3
-      Left            =   4635
+      Left            =   4965
       TabIndex        =   7
-      Top             =   1350
+      Top             =   1560
       Width           =   315
    End
    Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "000"
@@ -845,12 +866,13 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   2
-      Left            =   3630
+      Left            =   4965
       TabIndex        =   6
-      Top             =   1095
+      Top             =   1305
       Width           =   315
    End
    Begin VB.Label Skills 
+      Alignment       =   1  'Right Justify
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "000"
@@ -866,9 +888,9 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   1
-      Left            =   3645
+      Left            =   4965
       TabIndex        =   5
-      Top             =   855
+      Top             =   1050
       Width           =   315
    End
    Begin VB.Label Atri 
@@ -887,9 +909,9 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   5
-      Left            =   1500
+      Left            =   1785
       TabIndex        =   4
-      Top             =   1890
+      Top             =   2040
       Width           =   210
    End
    Begin VB.Label Atri 
@@ -908,9 +930,9 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   4
-      Left            =   1500
+      Left            =   1785
       TabIndex        =   3
-      Top             =   1635
+      Top             =   1800
       Width           =   210
    End
    Begin VB.Label Atri 
@@ -929,9 +951,9 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   3
-      Left            =   1500
+      Left            =   1785
       TabIndex        =   2
-      Top             =   1380
+      Top             =   1560
       Width           =   210
    End
    Begin VB.Label Atri 
@@ -950,9 +972,9 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   2
-      Left            =   1500
+      Left            =   1785
       TabIndex        =   1
-      Top             =   1095
+      Top             =   1320
       Width           =   210
    End
    Begin VB.Label Atri 
@@ -971,9 +993,9 @@ Begin VB.Form frmEstadisticas
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Index           =   1
-      Left            =   1500
+      Left            =   1785
       TabIndex        =   0
-      Top             =   840
+      Top             =   1080
       Width           =   210
    End
 End
@@ -1077,7 +1099,7 @@ Private Sub Form_Load()
     
     Iniciar_Labels
     
-    Me.Picture = LoadPicture(App.path & "\graficos\VentanaEstadisticas.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaEstadisticas.jpg")
     
     Call LoadButtons
 End Sub
@@ -1086,14 +1108,14 @@ Private Sub LoadButtons()
     
     Dim GrhPath As String
     
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
     
     Set cBotonCerrar = New clsGraphicalButton
     Set LastButtonPressed = New clsGraphicalButton
     
-    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCerrarEstadisticas.jpg", _
-                                    GrhPath & "BotonCerrarRolloverEstadisticas.jpg", _
-                                    GrhPath & "BotonCerrarClickEstadisticas.jpg", Me)
+    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonEstadisticasSalir.jpg", _
+                                    GrhPath & "BotonEstadisticasSalirRollover.jpg", _
+                                    GrhPath & "BotonEstadisticasSalirClick.jpg", Me)
 
 End Sub
 
@@ -1107,6 +1129,10 @@ End Sub
 
 Private Sub Form_Unload(Cancel As Integer)
     MirandoEstadisticas = False
+End Sub
+
+Private Sub Image1_Click()
+
 End Sub
 
 Private Sub imgCerrar_Click()
@@ -1129,3 +1155,4 @@ Private Sub imgCerrar_MouseMove(Button As Integer, Shift As Integer, X As Single
     End If
 
 End Sub
+

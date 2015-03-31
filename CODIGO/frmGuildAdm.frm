@@ -20,12 +20,14 @@ Begin VB.Form frmGuildAdm
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
+   Picture         =   "frmGuildAdm.frx":0000
    ScaleHeight     =   369
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   271
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
    Begin VB.TextBox txtBuscar 
+      Alignment       =   2  'Center
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
@@ -39,11 +41,11 @@ Begin VB.Form frmGuildAdm
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   240
-      Left            =   495
+      Height          =   225
+      Left            =   510
       TabIndex        =   1
-      Top             =   4650
-      Width           =   3105
+      Top             =   4575
+      Width           =   3075
    End
    Begin VB.ListBox GuildsList 
       Appearance      =   0  'Flat
@@ -59,26 +61,28 @@ Begin VB.Form frmGuildAdm
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   3540
-      ItemData        =   "frmGuildAdm.frx":0000
-      Left            =   495
-      List            =   "frmGuildAdm.frx":0002
+      ItemData        =   "frmGuildAdm.frx":1382D
+      Left            =   525
+      List            =   "frmGuildAdm.frx":1382F
       TabIndex        =   0
-      Top             =   570
-      Width           =   3075
+      Top             =   615
+      Width           =   3030
    End
    Begin VB.Image imgDetalles 
-      Height          =   375
-      Left            =   2280
+      Height          =   270
+      Left            =   1275
+      Picture         =   "frmGuildAdm.frx":13831
       Tag             =   "1"
-      Top             =   5025
-      Width           =   1335
+      Top             =   5010
+      Width           =   1545
    End
    Begin VB.Image imgCerrar 
-      Height          =   375
-      Left            =   480
+      Height          =   195
+      Left            =   3735
+      Picture         =   "frmGuildAdm.frx":1A97B
       Tag             =   "1"
-      Top             =   5025
-      Width           =   855
+      Top             =   150
+      Width           =   195
    End
 End
 Attribute VB_Name = "frmGuildAdm"
@@ -132,7 +136,7 @@ Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
         
-    Me.Picture = LoadPicture(App.path & "\graficos\VentanaListaClanes.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaListaClanes.jpg")
     
     Call LoadButtons
     
@@ -141,7 +145,7 @@ End Sub
 Private Sub LoadButtons()
     Dim GrhPath As String
     
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
 
     Set cBotonCerrar = New clsGraphicalButton
     Set cBotonDetalles = New clsGraphicalButton
@@ -149,13 +153,13 @@ Private Sub LoadButtons()
     Set LastButtonPressed = New clsGraphicalButton
     
     
-    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCerrarListaClanes.jpg", _
-                                    GrhPath & "BotonCerrarRolloverListaClanes.jpg", _
-                                    GrhPath & "BotonCerrarClickListaClanes.jpg", Me)
+    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
+                                    GrhPath & "BotonCruzSalirRollover.jpg", _
+                                    GrhPath & "BotonCruzSalirClick.jpg", Me)
 
-    Call cBotonDetalles.Initialize(imgDetalles, GrhPath & "BotonDetallesListaClanes.jpg", _
-                                    GrhPath & "BotonDetallesRolloverListaClanes.jpg", _
-                                    GrhPath & "BotonDetallesClickListaClanes.jpg", Me)
+    Call cBotonDetalles.Initialize(imgDetalles, GrhPath & "BotonListaClanesDetalle.jpg", _
+                                    GrhPath & "BotonListaClanesDetalleRollover.jpg", _
+                                    GrhPath & "BotonListaClanesDetalleClick.jpg", Me)
 
 End Sub
 

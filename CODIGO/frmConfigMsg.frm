@@ -1,124 +1,61 @@
 VERSION 5.00
 Begin VB.Form frmConfigMsg 
    BackColor       =   &H00000000&
-   BorderStyle     =   3  'Fixed Dialog
-   ClientHeight    =   3465
-   ClientLeft      =   45
-   ClientTop       =   45
-   ClientWidth     =   3615
+   BorderStyle     =   0  'None
+   ClientHeight    =   3570
+   ClientLeft      =   0
+   ClientTop       =   0
+   ClientWidth     =   3720
    ControlBox      =   0   'False
    FillStyle       =   0  'Solid
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   3465
-   ScaleWidth      =   3615
+   ScaleHeight     =   3570
+   ScaleWidth      =   3720
    ShowInTaskbar   =   0   'False
    StartUpPosition =   2  'CenterScreen
-   Begin VB.CommandButton cmdSalir 
-      Caption         =   "Salir"
-      Height          =   255
-      Left            =   1800
-      TabIndex        =   3
-      Top             =   3000
-      Width           =   1695
+   Begin VB.Image imgChckInfo 
+      Height          =   195
+      Left            =   2090
+      Top             =   1710
+      Width           =   195
    End
-   Begin VB.CommandButton cmdGuardar 
-      Caption         =   "Guardar"
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      Height          =   255
-      Left            =   120
-      TabIndex        =   2
-      Top             =   3000
-      Width           =   1695
+   Begin VB.Image imgChckTrabajo 
+      Height          =   195
+      Left            =   2090
+      Top             =   1370
+      Width           =   195
    End
-   Begin VB.Frame Frame1 
-      BackColor       =   &H00000000&
-      Caption         =   "Mensajes"
-      ForeColor       =   &H00FFFFFF&
-      Height          =   1695
-      Left            =   120
-      TabIndex        =   1
-      Top             =   1080
-      Width           =   3375
-      Begin VB.CheckBox chkInfo 
-         BackColor       =   &H00000000&
-         Caption         =   "Información"
-         ForeColor       =   &H00FFFFFF&
-         Height          =   255
-         Left            =   1920
-         TabIndex        =   8
-         Top             =   840
-         Width           =   1215
-      End
-      Begin VB.CheckBox chkTrabajo 
-         BackColor       =   &H00000000&
-         Caption         =   "Trabajo"
-         ForeColor       =   &H00FFFFFF&
-         Height          =   255
-         Left            =   1920
-         TabIndex        =   7
-         Top             =   480
-         Width           =   855
-      End
-      Begin VB.CheckBox chkCombate 
-         BackColor       =   &H00000000&
-         Caption         =   "Combate"
-         ForeColor       =   &H00FFFFFF&
-         Height          =   255
-         Left            =   240
-         TabIndex        =   6
-         Top             =   1200
-         Width           =   1095
-      End
-      Begin VB.CheckBox chkParty 
-         BackColor       =   &H00000000&
-         Caption         =   "Grupo"
-         ForeColor       =   &H00FFFFFF&
-         Height          =   255
-         Left            =   240
-         TabIndex        =   5
-         Top             =   840
-         Width           =   735
-      End
-      Begin VB.CheckBox chkClan 
-         BackColor       =   &H00000000&
-         Caption         =   "Clan"
-         ForeColor       =   &H00FFFFFF&
-         Height          =   255
-         Left            =   240
-         TabIndex        =   4
-         Top             =   480
-         Width           =   735
-      End
+   Begin VB.Image imgChckCombate 
+      Height          =   195
+      Left            =   400
+      Top             =   2080
+      Width           =   195
    End
-   Begin VB.Label lblTitle 
-      Alignment       =   2  'Center
-      BackStyle       =   0  'Transparent
-      Caption         =   "Configuración de la consola personalizada"
-      BeginProperty Font 
-         Name            =   "Arial"
-         Size            =   11.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   615
-      Left            =   240
-      TabIndex        =   0
-      Top             =   240
-      Width           =   3135
+   Begin VB.Image imgChckParty 
+      Height          =   195
+      Left            =   400
+      Top             =   1710
+      Width           =   195
+   End
+   Begin VB.Image imgChckClan 
+      Height          =   195
+      Left            =   400
+      Top             =   1370
+      Width           =   195
+   End
+   Begin VB.Image imgSalir 
+      Height          =   375
+      Left            =   470
+      Top             =   2460
+      Width           =   2775
+   End
+   Begin VB.Image imgGuardar 
+      Height          =   375
+      Left            =   470
+      Top             =   2930
+      Width           =   2775
    End
 End
 Attribute VB_Name = "frmConfigMsg"
@@ -128,23 +65,25 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Option Explicit
 
-Private Sub cmdGuardar_Click()
 
-Call WriteVar(App.path & CustomPath, "CONFIG", "Clan", chkClan.value)
-Call WriteVar(App.path & CustomPath, "CONFIG", "Party", chkParty.value)
-Call WriteVar(App.path & CustomPath, "CONFIG", "Combate", chkCombate.value)
-Call WriteVar(App.path & CustomPath, "CONFIG", "Trabajo", chkTrabajo.value)
-Call WriteVar(App.path & CustomPath, "CONFIG", "Info", chkInfo.value)
+Private cBotonGuardar As clsGraphicalButton
+Private cBotonSalir As clsGraphicalButton
 
-End Sub
+Public LastButtonPressed As clsGraphicalButton
+
+Private picCheckBox As Picture
+
+Private clanEnabled As Boolean
+Private partyEnabled As Boolean
+Private combateEnabled As Boolean
+Private trabajoEnabled As Boolean
+Private infoEnabled As Boolean
+
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyEscape Then CerrarVentana
 End Sub
 
-Private Sub cmdSalir_Click()
-    Call CerrarVentana
-End Sub
 
 Private Sub CerrarVentana()
     LoadCustomConsole
@@ -152,20 +91,124 @@ Private Sub CerrarVentana()
     If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    LastButtonPressed.ToggleToNormal
+End Sub
+
 Private Sub Form_Load()
 
-If Not FileExist(App.path & CustomPath, vbArchive) Then
-    Call WriteVar(App.path & CustomPath, "CONFIG", "Clan", 0)
-    Call WriteVar(App.path & CustomPath, "CONFIG", "Party", 0)
-    Call WriteVar(App.path & CustomPath, "CONFIG", "Combate", 0)
-    Call WriteVar(App.path & CustomPath, "CONFIG", "Trabajo", 0)
-    Call WriteVar(App.path & CustomPath, "CONFIG", "Info", 0)
-End If
-
-chkClan.value = Val(GetVar(App.path & CustomPath, "CONFIG", "Clan"))
-chkParty.value = Val(GetVar(App.path & CustomPath, "CONFIG", "Party"))
-chkCombate.value = Val(GetVar(App.path & CustomPath, "CONFIG", "Combate"))
-chkTrabajo.value = Val(GetVar(App.path & CustomPath, "CONFIG", "Trabajo"))
-chkInfo.value = Val(GetVar(App.path & CustomPath, "CONFIG", "Info"))
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaConfigurarConsola.jpg")
+    Call LoadButtons
+    
+    If Not FileExist(App.path & CustomPath, vbArchive) Then
+        Call WriteVar(App.path & CustomPath, "CONFIG", "Clan", 0)
+        Call WriteVar(App.path & CustomPath, "CONFIG", "Party", 0)
+        Call WriteVar(App.path & CustomPath, "CONFIG", "Combate", 0)
+        Call WriteVar(App.path & CustomPath, "CONFIG", "Trabajo", 0)
+        Call WriteVar(App.path & CustomPath, "CONFIG", "Info", 0)
+    End If
+    
+    clanEnabled = Val(GetVar(App.path & CustomPath, "CONFIG", "Clan"))
+    partyEnabled = Val(GetVar(App.path & CustomPath, "CONFIG", "Party"))
+    combateEnabled = Val(GetVar(App.path & CustomPath, "CONFIG", "Combate"))
+    trabajoEnabled = Val(GetVar(App.path & CustomPath, "CONFIG", "Trabajo"))
+    infoEnabled = Val(GetVar(App.path & CustomPath, "CONFIG", "Info"))
+    
+    If clanEnabled Then imgChckClan.Picture = picCheckBox
+    If partyEnabled Then imgChckParty.Picture = picCheckBox
+    If combateEnabled Then imgChckCombate.Picture = picCheckBox
+    If trabajoEnabled Then imgChckTrabajo.Picture = picCheckBox
+    If infoEnabled Then imgChckInfo.Picture = picCheckBox
 
 End Sub
+
+Private Sub LoadButtons()
+
+    Dim GrhPath As String
+    GrhPath = DirInterfaces & SELECTED_UI
+    
+    Set cBotonGuardar = New clsGraphicalButton
+    Set cBotonSalir = New clsGraphicalButton
+
+    Set LastButtonPressed = New clsGraphicalButton
+    
+    Call cBotonGuardar.Initialize(imgGuardar, GrhPath & "BotonConfigurarConsolaGuardar.jpg", _
+                                    GrhPath & "BotonConfigurarConsolaGuardarRollover.jpg", _
+                                    GrhPath & "BotonConfigurarConsolaGuardarClick.jpg", Me)
+                                    
+    Call cBotonSalir.Initialize(imgSalir, GrhPath & "BotonConfigurarConsolaSalir.jpg", _
+                                    GrhPath & "BotonConfigurarConsolaSalirRollover.jpg", _
+                                    GrhPath & "BotonConfigurarConsolaSalirClick.jpg", Me)
+                                                             
+    Set picCheckBox = LoadPicture(GrhPath & "BotonCheckbox.jpg")
+    
+    
+End Sub
+
+Private Sub imgChckClan_Click()
+    clanEnabled = Not clanEnabled
+    
+    If clanEnabled Then
+        imgChckClan.Picture = picCheckBox
+    Else
+        Set imgChckClan.Picture = Nothing
+    End If
+End Sub
+
+Private Sub imgChckCombate_Click()
+    combateEnabled = Not combateEnabled
+    
+    If combateEnabled Then
+        imgChckCombate.Picture = picCheckBox
+    Else
+        Set imgChckCombate.Picture = Nothing
+    End If
+End Sub
+
+Private Sub imgChckInfo_Click()
+    infoEnabled = Not infoEnabled
+    
+    If infoEnabled Then
+        imgChckInfo.Picture = picCheckBox
+    Else
+        Set imgChckInfo.Picture = Nothing
+    End If
+End Sub
+
+Private Sub imgChckParty_Click()
+    partyEnabled = Not partyEnabled
+    
+    If partyEnabled Then
+        imgChckParty.Picture = picCheckBox
+    Else
+        Set imgChckParty.Picture = Nothing
+    End If
+End Sub
+
+Private Sub imgChckTrabajo_Click()
+    trabajoEnabled = Not trabajoEnabled
+    
+    If trabajoEnabled Then
+        imgChckTrabajo.Picture = picCheckBox
+    Else
+        Set imgChckTrabajo.Picture = Nothing
+    End If
+End Sub
+
+Private Sub imgGuardar_Click()
+        
+
+    Call WriteVar(App.path & CustomPath, "CONFIG", "Clan", CInt(clanEnabled) * -1)
+    Call WriteVar(App.path & CustomPath, "CONFIG", "Party", CInt(partyEnabled) * -1)
+    Call WriteVar(App.path & CustomPath, "CONFIG", "Combate", CInt(combateEnabled) * -1)
+    Call WriteVar(App.path & CustomPath, "CONFIG", "Trabajo", CInt(trabajoEnabled) * -1)
+    Call WriteVar(App.path & CustomPath, "CONFIG", "Info", CInt(infoEnabled) * -1)
+    
+    Call CerrarVentana
+
+End Sub
+
+Private Sub imgSalir_Click()
+    Call CerrarVentana
+End Sub
+

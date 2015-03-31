@@ -1,86 +1,57 @@
 VERSION 5.00
 Begin VB.Form frmAccountChangePassword 
-   BorderStyle     =   4  'Fixed ToolWindow
+   BorderStyle     =   1  'Fixed Single
    Caption         =   "Cambiar contraseña"
-   ClientHeight    =   3330
+   ClientHeight    =   3570
    ClientLeft      =   45
-   ClientTop       =   315
-   ClientWidth     =   3600
+   ClientTop       =   375
+   ClientWidth     =   4770
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   3330
-   ScaleWidth      =   3600
-   ShowInTaskbar   =   0   'False
+   Picture         =   "frmAccountChangePassword.frx":0000
+   ScaleHeight     =   3570
+   ScaleWidth      =   4770
    StartUpPosition =   1  'CenterOwner
    Begin VB.TextBox txtNewPassword 
+      Alignment       =   2  'Center
+      Appearance      =   0  'Flat
       Height          =   285
       IMEMode         =   3  'DISABLE
       Index           =   1
-      Left            =   1680
+      Left            =   400
       PasswordChar    =   "*"
-      TabIndex        =   5
-      Top             =   1560
-      Width           =   1695
+      TabIndex        =   2
+      Top             =   2430
+      Width           =   3950
    End
    Begin VB.TextBox txtNewPassword 
+      Alignment       =   2  'Center
+      Appearance      =   0  'Flat
       Height          =   285
       IMEMode         =   3  'DISABLE
       Index           =   0
-      Left            =   1680
+      Left            =   400
       PasswordChar    =   "*"
-      TabIndex        =   4
-      Top             =   1080
-      Width           =   1695
+      TabIndex        =   1
+      Top             =   1720
+      Width           =   3950
    End
    Begin VB.TextBox txtPassword 
+      Alignment       =   2  'Center
+      Appearance      =   0  'Flat
       Height          =   285
       IMEMode         =   3  'DISABLE
-      Left            =   1680
+      Left            =   400
       PasswordChar    =   "*"
-      TabIndex        =   3
-      Top             =   480
-      Width           =   1695
-   End
-   Begin VB.CommandButton cmdChangePassword 
-      Caption         =   "Cambiar contraseña"
-      Height          =   495
-      Left            =   960
-      TabIndex        =   1
-      Top             =   2520
-      Width           =   1575
-   End
-   Begin VB.Label lblConfirm 
-      Caption         =   "Confirme su nueva clave."
-      BeginProperty Font 
-         Name            =   "Arial"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   400
-         Underline       =   0   'False
-         Italic          =   -1  'True
-         Strikethrough   =   0   'False
-      EndProperty
-      Height          =   255
-      Left            =   1560
-      TabIndex        =   6
-      Top             =   1920
-      Width           =   1935
-   End
-   Begin VB.Label lblNewPassword 
-      Caption         =   "Nueva contraseña:"
-      Height          =   255
-      Left            =   240
-      TabIndex        =   2
-      Top             =   1080
-      Width           =   1455
-   End
-   Begin VB.Label lblPassword 
-      Caption         =   "Contraseña actual:"
-      Height          =   255
-      Left            =   240
       TabIndex        =   0
-      Top             =   480
-      Width           =   1335
+      Top             =   990
+      Width           =   3950
+   End
+   Begin VB.Image imgAceptar 
+      Height          =   375
+      Left            =   990
+      Top             =   2790
+      Width           =   2775
    End
 End
 Attribute VB_Name = "frmAccountChangePassword"
@@ -88,15 +59,30 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
+Option Explicit
+
+Private cBotonAceptar As clsGraphicalButton
+Public LastButtonPressed As clsGraphicalButton
+
+
 Public Sub cmdChangePassword_Click()
     If ValidInput(txtPassword.Text, txtNewPassword(0).Text, txtNewPassword(1).Text) Then
         If txtNewPassword(0).Text = txtNewPassword(1).Text Then
             ' Inverval per connection.
             If Not IntervalAllowConnection(Me, "cmdChangePassword_Click") Then Exit Sub
             
-            ' Prepare data.
-            Acc_Data.Acc_Password = txtPassword.Text
-            Acc_Data.Acc_New_Password = txtNewPassword(0).Text
+            With Acc_Data
+                ' Prepare data.
+                .Acc_Password = txtPassword.Text
+                .Acc_New_Password = txtNewPassword(0).Text
+#If SeguridadAlkon Then
+                .Acc_Password = md5.GetMD5String(.Acc_Password)
+                Call md5.MD5Reset
+                
+                .Acc_New_Password = md5.GetMD5String(.Acc_New_Password)
+                Call md5.MD5Reset
+#End If
+            End With
             
             ' Connect.
             Call modAccount.Prepare_And_Connect(E_MODO.AccountChangePassword)
@@ -107,3 +93,28 @@ Public Sub cmdChangePassword_Click()
         Call MsgBox("Complete todos los campos.")
     End If
 End Sub
+
+Private Sub Form_Load()
+Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCambiarContrasenia.jpg")
+    Call LoadButtons
+End Sub
+
+Private Sub LoadButtons()
+    
+    Dim GrhPath As String
+    
+    GrhPath = DirInterfaces & SELECTED_UI
+    
+    Set cBotonAceptar = New clsGraphicalButton
+    Set LastButtonPressed = New clsGraphicalButton
+                         
+    Call cBotonAceptar.Initialize(imgAceptar, GrhPath & "BotonAceptarCambioContrasenia.jpg", _
+                                    GrhPath & "BotonAceptarCambioContraseniaRollover.jpg", _
+                                    GrhPath & "BotonAceptarCambioContraseniaClick.jpg", Me)
+                          
+End Sub
+
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    LastButtonPressed.ToggleToNormal
+End Sub
+

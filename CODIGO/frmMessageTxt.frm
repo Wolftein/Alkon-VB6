@@ -9,6 +9,15 @@ Begin VB.Form frmMessageTxt
    ClientWidth     =   4680
    ClipControls    =   0   'False
    ControlBox      =   0   'False
+   BeginProperty Font 
+      Name            =   "MS Sans Serif"
+      Size            =   8.25
+      Charset         =   0
+      Weight          =   400
+      Underline       =   0   'False
+      Italic          =   0   'False
+      Strikethrough   =   0   'False
+   EndProperty
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
@@ -30,12 +39,12 @@ Begin VB.Form frmMessageTxt
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
+      Height          =   240
       Index           =   9
-      Left            =   1200
+      Left            =   1215
       TabIndex        =   9
-      Top             =   3840
-      Width           =   3330
+      Top             =   3240
+      Width           =   3270
    End
    Begin VB.TextBox messageTxt 
       BackColor       =   &H00000000&
@@ -50,12 +59,12 @@ Begin VB.Form frmMessageTxt
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
+      Height          =   240
       Index           =   8
-      Left            =   1200
+      Left            =   1215
       TabIndex        =   8
-      Top             =   3435
-      Width           =   3330
+      Top             =   2940
+      Width           =   3270
    End
    Begin VB.TextBox messageTxt 
       BackColor       =   &H00000000&
@@ -70,12 +79,12 @@ Begin VB.Form frmMessageTxt
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
+      Height          =   240
       Index           =   7
-      Left            =   1200
+      Left            =   1215
       TabIndex        =   7
-      Top             =   3030
-      Width           =   3330
+      Top             =   2640
+      Width           =   3270
    End
    Begin VB.TextBox messageTxt 
       BackColor       =   &H00000000&
@@ -90,12 +99,12 @@ Begin VB.Form frmMessageTxt
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
+      Height          =   240
       Index           =   6
-      Left            =   1200
+      Left            =   1215
       TabIndex        =   6
-      Top             =   2625
-      Width           =   3330
+      Top             =   2340
+      Width           =   3270
    End
    Begin VB.TextBox messageTxt 
       BackColor       =   &H00000000&
@@ -110,12 +119,12 @@ Begin VB.Form frmMessageTxt
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
+      Height          =   240
       Index           =   5
-      Left            =   1200
+      Left            =   1215
       TabIndex        =   5
-      Top             =   2220
-      Width           =   3330
+      Top             =   2040
+      Width           =   3270
    End
    Begin VB.TextBox messageTxt 
       BackColor       =   &H00000000&
@@ -130,12 +139,12 @@ Begin VB.Form frmMessageTxt
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
+      Height          =   240
       Index           =   4
-      Left            =   1200
+      Left            =   1215
       TabIndex        =   4
-      Top             =   1815
-      Width           =   3330
+      Top             =   1740
+      Width           =   3270
    End
    Begin VB.TextBox messageTxt 
       BackColor       =   &H00000000&
@@ -150,12 +159,12 @@ Begin VB.Form frmMessageTxt
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
+      Height          =   240
       Index           =   3
-      Left            =   1200
+      Left            =   1215
       TabIndex        =   3
-      Top             =   1410
-      Width           =   3330
+      Top             =   1440
+      Width           =   3270
    End
    Begin VB.TextBox messageTxt 
       BackColor       =   &H00000000&
@@ -170,12 +179,12 @@ Begin VB.Form frmMessageTxt
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
+      Height          =   240
       Index           =   1
-      Left            =   1200
+      Left            =   1215
       TabIndex        =   1
-      Top             =   600
-      Width           =   3330
+      Top             =   840
+      Width           =   3270
    End
    Begin VB.TextBox messageTxt 
       BackColor       =   &H00000000&
@@ -190,12 +199,13 @@ Begin VB.Form frmMessageTxt
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
+      Height          =   240
       Index           =   0
-      Left            =   1200
+      Left            =   1215
       TabIndex        =   0
-      Top             =   180
-      Width           =   3330
+      Text            =   "/invisible"
+      Top             =   540
+      Width           =   3270
    End
    Begin VB.TextBox messageTxt 
       BackColor       =   &H00000000&
@@ -210,26 +220,26 @@ Begin VB.Form frmMessageTxt
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
+      Height          =   240
       Index           =   2
-      Left            =   1200
+      Left            =   1215
       TabIndex        =   2
-      Top             =   1005
-      Width           =   3330
+      Top             =   1140
+      Width           =   3270
    End
    Begin VB.Image imgCancelar 
-      Height          =   420
-      Left            =   2640
+      Height          =   375
+      Left            =   945
       Tag             =   "1"
-      Top             =   4200
-      Width           =   1710
+      Top             =   4110
+      Width           =   2775
    End
    Begin VB.Image imgGuardar 
-      Height          =   420
-      Left            =   360
+      Height          =   375
+      Left            =   945
       Tag             =   "1"
-      Top             =   4200
-      Width           =   1710
+      Top             =   3690
+      Width           =   2775
    End
 End
 Attribute VB_Name = "frmMessageTxt"
@@ -257,7 +267,7 @@ Private Sub Form_Load()
         messageTxt(i) = CustomMessages.Message(i)
     Next i
 
-    Me.Picture = LoadPicture(App.path & "\graficos\VentanaMensajesPersonalizados.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaMensajesPersonalizados.jpg")
     
     LoadButtons
     
@@ -266,17 +276,20 @@ End Sub
 Private Sub LoadButtons()
     Dim GrhPath As String
     
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
     
     Set cBotonGuardar = New clsGraphicalButton
     Set cBotonCancelar = New clsGraphicalButton
     
     Set LastButtonPressed = New clsGraphicalButton
 
-    Call cBotonGuardar.Initialize(imgGuardar, GrhPath & "BotonGuardarCustomMsg.jpg", GrhPath & "BotonGuardarRolloverCustomMsg.jpg", _
-                                    GrhPath & "BotonGuardarClickCustomMsg.jpg", Me)
-    Call cBotonCancelar.Initialize(imgCancelar, GrhPath & "BotonCancelarCustomMsg.jpg", GrhPath & "BotonCancelarRolloverCustomMsg.jpg", _
-                                    GrhPath & "BotonCancelarClickCustomMsg.jpg", Me)
+    Call cBotonGuardar.Initialize(imgGuardar, GrhPath & "BotonMensajesGuardar.jpg", _
+                                                GrhPath & "BotonMensajesGuardarRollover.jpg", _
+                                                GrhPath & "BotonMensajesGuardarClick.jpg", Me)
+                                                
+    Call cBotonCancelar.Initialize(imgCancelar, GrhPath & "BotonMensajesSalir.jpg", _
+                                                GrhPath & "BotonMensajesSalirRollover.jpg", _
+                                                GrhPath & "BotonMensajesSalirClick.jpg", Me)
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)

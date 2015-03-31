@@ -14,7 +14,7 @@ Begin VB.Form frmMiniMap
    ScaleMode       =   0  'User
    ScaleWidth      =   200
    ShowInTaskbar   =   0   'False
-   StartUpPosition =   1  'Windows Owner
+   StartUpPosition =   1  'CenterOwner
    Begin VB.Image imgSizeDecrease 
       Height          =   300
       Left            =   120
@@ -40,20 +40,20 @@ Private Const WS_EX_LAYERED As Long = &H80000
 Private Const LWA_ALPHA As Long = &H2
 
 Private Declare Function GetWindowLong _
-    Lib "User32" Alias "GetWindowLongA" ( _
+    Lib "user32" Alias "GetWindowLongA" ( _
         ByVal hwnd As Long, _
         ByVal nCurrentSize As Long _
     ) As Long
     
 Private Declare Function SetWindowLong _
-    Lib "User32" Alias "SetWindowLongA" ( _
+    Lib "user32" Alias "SetWindowLongA" ( _
         ByVal hwnd As Long, _
         ByVal nCurrentSize As Long, _
         ByVal dwNewLong As Long _
     ) As Long
         
 Private Declare Function SetLayeredWindowAttributes _
-    Lib "User32" ( _
+    Lib "user32" ( _
         ByVal hwnd As Long, _
         ByVal crKey As Long, _
         ByVal bAlpha As Long, _
@@ -73,6 +73,7 @@ Private Sub UpdateSize()
     Me.Width = ScaleX(nAvailableSizes(nCurrentSize), vbPixels, vbTwips)
     Me.Height = ScaleY(nAvailableSizes(nCurrentSize), vbPixels, vbTwips)
     
+    Call Me.Cls
     Call MiniMapUpdateSizeModifier
 End Sub
 
@@ -104,11 +105,14 @@ Private Sub Form_Load()
     Set btnSizeIncrease = New clsGraphicalButton
     Set LastButtonPressed = New clsGraphicalButton
     
-    Call btnSizeDecrease.Initialize(imgSizeDecrease, sInterfacesDir & "MinusDisabled.bmp", _
+    'Call btnSizeDecrease.Initialize(imgSizeDecrease, sInterfacesDir & "MinusDisabled.bmp", _
                                     sInterfacesDir & "MinusEnabled.bmp", sInterfacesDir & "MinusEnabled.bmp", Me)
-    Call btnSizeIncrease.Initialize(imgSizeIncrease, sInterfacesDir & "PlusDisabled.bmp", _
+    'Call btnSizeIncrease.Initialize(imgSizeIncrease, sInterfacesDir & "PlusDisabled.bmp", _
                                     sInterfacesDir & "PlusEnabled.bmp", sInterfacesDir & "PlusEnabled.bmp", Me)
-    
+
+End Sub
+
+Public Sub Load()
     nAvailableSizes(0) = 100
     nAvailableSizes(1) = 150
     nAvailableSizes(2) = 175

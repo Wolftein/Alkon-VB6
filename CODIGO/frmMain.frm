@@ -24,7 +24,6 @@ Begin VB.Form frmMain
    MaxButton       =   0   'False
    MinButton       =   0   'False
    PaletteMode     =   1  'UseZOrder
-   Picture         =   "frmMain.frx":030A
    ScaleHeight     =   580
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   800
@@ -61,6 +60,14 @@ Begin VB.Form frmMain
       Type            =   1
       Urgent          =   0   'False
    End
+   Begin VB.CommandButton Command1 
+      Caption         =   "Command1"
+      Height          =   195
+      Left            =   11280
+      TabIndex        =   42
+      Top             =   1200
+      Width           =   375
+   End
    Begin VB.Timer tmInv 
       Enabled         =   0   'False
       Interval        =   12
@@ -77,7 +84,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   415
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   543
-      TabIndex        =   39
+      TabIndex        =   38
       Top             =   2059
       Width           =   8175
       Begin VB.PictureBox picMenu 
@@ -88,7 +95,7 @@ Begin VB.Form frmMain
          ScaleHeight     =   100
          ScaleMode       =   3  'Pixel
          ScaleWidth      =   100
-         TabIndex        =   40
+         TabIndex        =   39
          Top             =   0
          Width           =   1500
       End
@@ -111,7 +118,7 @@ Begin VB.Form frmMain
       MousePointer    =   99  'Custom
       ScaleHeight     =   450
       ScaleWidth      =   420
-      TabIndex        =   29
+      TabIndex        =   28
       Top             =   8445
       Width           =   420
    End
@@ -127,7 +134,7 @@ Begin VB.Form frmMain
       MousePointer    =   99  'Custom
       ScaleHeight     =   450
       ScaleWidth      =   420
-      TabIndex        =   28
+      TabIndex        =   27
       Top             =   8445
       Width           =   420
    End
@@ -143,7 +150,7 @@ Begin VB.Form frmMain
       MousePointer    =   99  'Custom
       ScaleHeight     =   450
       ScaleWidth      =   420
-      TabIndex        =   27
+      TabIndex        =   26
       Top             =   8445
       Width           =   420
    End
@@ -160,7 +167,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   30
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   28
-      TabIndex        =   26
+      TabIndex        =   25
       Top             =   8445
       Width           =   420
    End
@@ -181,13 +188,13 @@ Begin VB.Form frmMain
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H80000008&
-      Height          =   1920
+      Height          =   1995
       Left            =   8940
-      ScaleHeight     =   128
+      ScaleHeight     =   133
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   162
       TabIndex        =   16
-      Top             =   2494
+      Top             =   2580
       Width           =   2430
    End
    Begin MSWinsockLib.Winsock Winsock2 
@@ -250,7 +257,7 @@ Begin VB.Form frmMain
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
       AutoVerbMenu    =   -1  'True
-      TextRTF         =   $"frmMain.frx":3B51D
+      TextRTF         =   $"frmMain.frx":030A
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -268,7 +275,7 @@ Begin VB.Form frmMain
       Left            =   8880
       TabIndex        =   17
       TabStop         =   0   'False
-      Top             =   2494
+      Top             =   2535
       Visible         =   0   'False
       Width           =   2565
    End
@@ -299,6 +306,35 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   1
       Left            =   135
+      TabIndex        =   34
+      TabStop         =   0   'False
+      ToolTipText     =   "Mensajes del servidor"
+      Top             =   130
+      Visible         =   0   'False
+      Width           =   8205
+      _ExtentX        =   14473
+      _ExtentY        =   2619
+      _Version        =   393217
+      BackColor       =   0
+      Enabled         =   -1  'True
+      ReadOnly        =   -1  'True
+      ScrollBars      =   2
+      DisableNoScroll =   -1  'True
+      TextRTF         =   $"frmMain.frx":0387
+      BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
+         Name            =   "Tahoma"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+   End
+   Begin RichTextLib.RichTextBox RecTxt 
+      Height          =   1485
+      Index           =   2
+      Left            =   135
       TabIndex        =   35
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
@@ -313,7 +349,7 @@ Begin VB.Form frmMain
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
-      TextRTF         =   $"frmMain.frx":3B59B
+      TextRTF         =   $"frmMain.frx":0404
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -326,7 +362,7 @@ Begin VB.Form frmMain
    End
    Begin RichTextLib.RichTextBox RecTxt 
       Height          =   1485
-      Index           =   2
+      Index           =   3
       Left            =   135
       TabIndex        =   36
       TabStop         =   0   'False
@@ -342,36 +378,7 @@ Begin VB.Form frmMain
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
-      TextRTF         =   $"frmMain.frx":3B619
-      BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
-         Name            =   "Tahoma"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-   End
-   Begin RichTextLib.RichTextBox RecTxt 
-      Height          =   1485
-      Index           =   3
-      Left            =   135
-      TabIndex        =   37
-      TabStop         =   0   'False
-      ToolTipText     =   "Mensajes del servidor"
-      Top             =   130
-      Visible         =   0   'False
-      Width           =   8205
-      _ExtentX        =   14473
-      _ExtentY        =   2619
-      _Version        =   393217
-      BackColor       =   0
-      Enabled         =   -1  'True
-      ReadOnly        =   -1  'True
-      ScrollBars      =   2
-      DisableNoScroll =   -1  'True
-      TextRTF         =   $"frmMain.frx":3B697
+      TextRTF         =   $"frmMain.frx":0481
       BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -405,22 +412,71 @@ Begin VB.Form frmMain
       Visible         =   0   'False
       Width           =   8205
    End
+   Begin VB.Label lblPorcLvl 
+      Alignment       =   2  'Center
+      AutoSize        =   -1  'True
+      BackStyle       =   0  'Transparent
+      Caption         =   "33.33%"
+      BeginProperty Font 
+         Name            =   "Arial"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFF00&
+      Height          =   225
+      Left            =   9960
+      TabIndex        =   41
+      Top             =   1440
+      Width           =   555
+   End
+   Begin VB.Shape shpExp 
+      BackColor       =   &H00000000&
+      FillStyle       =   0  'Solid
+      Height          =   195
+      Left            =   9165
+      Top             =   1455
+      Width           =   2040
+   End
+   Begin VB.Image imgCerrar 
+      Height          =   195
+      Left            =   11655
+      Top             =   150
+      Width           =   195
+   End
+   Begin VB.Image imgMoveMagicUp 
+      Height          =   225
+      Left            =   11520
+      Top             =   3240
+      Visible         =   0   'False
+      Width           =   210
+   End
+   Begin VB.Image imgMoveMagicDown 
+      Height          =   225
+      Left            =   11520
+      Top             =   3480
+      Visible         =   0   'False
+      Width           =   210
+   End
    Begin VB.Label lblFPS 
       BackStyle       =   0  'Transparent
       Caption         =   "101"
       ForeColor       =   &H00FFFFFF&
       Height          =   180
       Left            =   9720
-      TabIndex        =   41
+      TabIndex        =   40
       Top             =   120
       Width           =   555
    End
    Begin VB.Label Label3 
       Caption         =   "Minimap"
       Height          =   375
-      Left            =   8400
-      TabIndex        =   33
-      Top             =   1200
+      Left            =   11040
+      TabIndex        =   32
+      Top             =   720
       Width           =   735
    End
    Begin VB.Image imgPestania 
@@ -451,7 +507,7 @@ Begin VB.Form frmMain
       Caption         =   "Q"
       Height          =   495
       Left            =   8640
-      TabIndex        =   38
+      TabIndex        =   37
       Top             =   600
       Visible         =   0   'False
       Width           =   975
@@ -460,40 +516,40 @@ Begin VB.Form frmMain
       Caption         =   "RUN"
       ForeColor       =   &H000000FF&
       Height          =   255
-      Left            =   9720
-      TabIndex        =   34
-      Top             =   8520
+      Left            =   10080
+      TabIndex        =   33
+      Top             =   7560
       Width           =   495
    End
    Begin VB.Image imgMapa 
-      Height          =   300
-      Left            =   10230
-      Top             =   6675
-      Width           =   1395
+      Height          =   195
+      Left            =   10575
+      Top             =   6720
+      Width           =   1035
    End
    Begin VB.Image imgClanes 
-      Height          =   390
-      Left            =   10245
-      Top             =   7980
-      Width           =   1380
+      Height          =   195
+      Left            =   10575
+      Top             =   8040
+      Width           =   1035
    End
    Begin VB.Image imgEstadisticas 
-      Height          =   360
-      Left            =   10215
-      Top             =   7605
-      Width           =   1425
+      Height          =   195
+      Left            =   10575
+      Top             =   7695
+      Width           =   1035
    End
    Begin VB.Image imgOpciones 
-      Height          =   330
-      Left            =   10215
-      Top             =   7275
-      Width           =   1425
+      Height          =   195
+      Left            =   10575
+      Top             =   7365
+      Width           =   1035
    End
    Begin VB.Image imgGrupo 
-      Height          =   315
-      Left            =   10215
-      Top             =   6990
-      Width           =   1410
+      Height          =   195
+      Left            =   10575
+      Top             =   7035
+      Width           =   1035
    End
    Begin VB.Image imgAsignarSkill 
       Height          =   450
@@ -507,7 +563,7 @@ Begin VB.Form frmMain
       Height          =   255
       Left            =   10560
       MousePointer    =   99  'Custom
-      TabIndex        =   32
+      TabIndex        =   31
       Top             =   6240
       Width           =   255
    End
@@ -516,17 +572,17 @@ Begin VB.Form frmMain
       Height          =   255
       Left            =   11280
       MousePointer    =   99  'Custom
-      TabIndex        =   31
-      Top             =   60
+      TabIndex        =   30
+      Top             =   240
       Width           =   255
    End
    Begin VB.Label lblCerrar 
       BackStyle       =   0  'Transparent
       Height          =   255
-      Left            =   11550
+      Left            =   11160
       MousePointer    =   99  'Custom
-      TabIndex        =   30
-      Top             =   60
+      TabIndex        =   29
+      Top             =   600
       Width           =   255
    End
    Begin VB.Label Label7 
@@ -542,7 +598,6 @@ Begin VB.Form frmMain
       EndProperty
       Height          =   450
       Left            =   10320
-      MouseIcon       =   "frmMain.frx":3B715
       MousePointer    =   99  'Custom
       TabIndex        =   19
       Top             =   1920
@@ -565,13 +620,13 @@ Begin VB.Form frmMain
    Begin VB.Image cmdInfo 
       Height          =   615
       Left            =   10680
-      MouseIcon       =   "frmMain.frx":3B867
       MousePointer    =   99  'Custom
       Top             =   5400
       Visible         =   0   'False
       Width           =   735
    End
    Begin VB.Label lblMapName 
+      Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
       Enabled         =   0   'False
       BeginProperty Font 
@@ -586,49 +641,15 @@ Begin VB.Form frmMain
       ForeColor       =   &H0000FFFF&
       Height          =   255
       Left            =   8700
-      TabIndex        =   25
+      TabIndex        =   24
       Top             =   8445
       Visible         =   0   'False
-      Width           =   1935
-   End
-   Begin VB.Image cmdMoverHechi 
-      Height          =   240
-      Index           =   0
-      Left            =   11430
-      MouseIcon       =   "frmMain.frx":3B9B9
-      MousePointer    =   99  'Custom
-      Picture         =   "frmMain.frx":3BB0B
-      Top             =   3480
-      Visible         =   0   'False
-      Width           =   225
-   End
-   Begin VB.Image cmdMoverHechi 
-      Height          =   240
-      Index           =   1
-      Left            =   11430
-      MouseIcon       =   "frmMain.frx":3BE4F
-      MousePointer    =   99  'Custom
-      Picture         =   "frmMain.frx":3BFA1
-      Top             =   3225
-      Visible         =   0   'False
-      Width           =   225
-   End
-   Begin VB.Image xz 
-      Height          =   255
-      Index           =   0
-      Left            =   11400
-      Top             =   0
-      Width           =   255
-   End
-   Begin VB.Image xzz 
-      Height          =   195
-      Index           =   1
-      Left            =   11445
-      Top             =   0
-      Width           =   225
+      Width           =   1095
    End
    Begin VB.Label lblName 
+      Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
+      Caption         =   "BetaTester"
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   8.25
@@ -638,10 +659,10 @@ Begin VB.Form frmMain
          Italic          =   0   'False
          Strikethrough   =   0   'False
       EndProperty
-      ForeColor       =   &H000000FF&
+      ForeColor       =   &H0080C0FF&
       Height          =   195
       Left            =   8760
-      TabIndex        =   24
+      TabIndex        =   23
       Top             =   360
       Width           =   2625
    End
@@ -661,7 +682,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H00FFFFFF&
       Height          =   225
       Left            =   9825
-      TabIndex        =   23
+      TabIndex        =   22
       Top             =   1140
       Width           =   270
    End
@@ -680,31 +701,12 @@ Begin VB.Form frmMain
       ForeColor       =   &H00FFFFFF&
       Height          =   225
       Left            =   9225
-      TabIndex        =   22
+      TabIndex        =   21
       Top             =   1140
       Width           =   465
    End
-   Begin VB.Label lblPorcLvl 
-      AutoSize        =   -1  'True
-      BackStyle       =   0  'Transparent
-      Caption         =   "33.33%"
-      BeginProperty Font 
-         Name            =   "Arial"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFF00&
-      Height          =   225
-      Left            =   9225
-      TabIndex        =   21
-      Top             =   1320
-      Width           =   555
-   End
    Begin VB.Label lblExp 
+      Alignment       =   2  'Center
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
       Caption         =   "Exp: 999999999/99999999"
@@ -719,15 +721,14 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   225
-      Left            =   9225
+      Left            =   9180
       TabIndex        =   20
-      Top             =   1500
+      Top             =   1665
       Width           =   2010
    End
    Begin VB.Image CmdLanzar 
       Height          =   615
       Left            =   8760
-      MouseIcon       =   "frmMain.frx":3C2E5
       MousePointer    =   99  'Custom
       Top             =   5400
       Visible         =   0   'False
@@ -746,7 +747,6 @@ Begin VB.Form frmMain
       EndProperty
       Height          =   435
       Left            =   8880
-      MouseIcon       =   "frmMain.frx":3C437
       MousePointer    =   99  'Custom
       TabIndex        =   18
       Top             =   1920
@@ -827,15 +827,15 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H0000FFFF&
       Height          =   255
-      Left            =   8700
+      Left            =   8595
       TabIndex        =   7
-      Top             =   8670
+      Top             =   8550
       Width           =   1335
    End
    Begin VB.Label lblWeapon 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
-      Caption         =   "000/000"
+      Caption         =   "99/99"
       BeginProperty Font 
          Name            =   "Tahoma"
          Size            =   9.75
@@ -846,16 +846,16 @@ Begin VB.Form frmMain
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H000000FF&
-      Height          =   255
-      Left            =   7050
+      Height          =   240
+      Left            =   7065
       TabIndex        =   6
-      Top             =   8555
-      Width           =   855
+      Top             =   8550
+      Width           =   615
    End
    Begin VB.Label lblShielder 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
-      Caption         =   "00/00"
+      Caption         =   "99/99"
       BeginProperty Font 
          Name            =   "Tahoma"
          Size            =   9.75
@@ -875,7 +875,7 @@ Begin VB.Form frmMain
    Begin VB.Label lblHelm 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
-      Caption         =   "00/00"
+      Caption         =   "99/99"
       BeginProperty Font 
          Name            =   "Tahoma"
          Size            =   9.75
@@ -895,7 +895,7 @@ Begin VB.Form frmMain
    Begin VB.Label lblArmor 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
-      Caption         =   "00/00"
+      Caption         =   "99/99"
       BeginProperty Font 
          Name            =   "Tahoma"
          Size            =   9.75
@@ -923,7 +923,6 @@ Begin VB.Form frmMain
    Begin VB.Image InvEqu 
       Height          =   4230
       Left            =   8715
-      Picture         =   "frmMain.frx":3C589
       Top             =   1875
       Width           =   2970
    End
@@ -943,9 +942,9 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   180
-      Left            =   8760
+      Left            =   8700
       TabIndex        =   11
-      Top             =   7140
+      Top             =   7095
       Width           =   1095
    End
    Begin VB.Label lblEnergia 
@@ -964,9 +963,9 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   180
-      Left            =   8760
+      Left            =   8700
       TabIndex        =   10
-      Top             =   6780
+      Top             =   6750
       Width           =   1095
    End
    Begin VB.Label lblVida 
@@ -985,9 +984,9 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   180
-      Left            =   8760
+      Left            =   8700
       TabIndex        =   12
-      Top             =   7455
+      Top             =   7440
       Width           =   1095
    End
    Begin VB.Label lblHambre 
@@ -1006,9 +1005,9 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   180
-      Left            =   8760
+      Left            =   8700
       TabIndex        =   13
-      Top             =   7800
+      Top             =   7785
       Width           =   1095
    End
    Begin VB.Label lblSed 
@@ -1027,45 +1026,45 @@ Begin VB.Form frmMain
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   180
-      Left            =   8760
+      Left            =   8700
       TabIndex        =   14
       Top             =   8130
       Width           =   1095
    End
    Begin VB.Shape shpEnergia 
       FillStyle       =   0  'Solid
-      Height          =   180
-      Left            =   8760
+      Height          =   120
+      Left            =   8580
       Top             =   6795
-      Width           =   1125
+      Width           =   1320
    End
    Begin VB.Shape shpMana 
       FillStyle       =   0  'Solid
-      Height          =   180
-      Left            =   8760
-      Top             =   7155
-      Width           =   1125
+      Height          =   120
+      Left            =   8580
+      Top             =   7140
+      Width           =   1320
    End
    Begin VB.Shape shpVida 
       FillStyle       =   0  'Solid
-      Height          =   180
-      Left            =   8760
-      Top             =   7470
-      Width           =   1125
+      Height          =   120
+      Left            =   8580
+      Top             =   7485
+      Width           =   1320
    End
    Begin VB.Shape shpHambre 
       FillStyle       =   0  'Solid
-      Height          =   180
-      Left            =   8760
-      Top             =   7815
-      Width           =   1125
+      Height          =   120
+      Left            =   8580
+      Top             =   7830
+      Width           =   1320
    End
    Begin VB.Shape shpSed 
       FillStyle       =   0  'Solid
-      Height          =   180
-      Left            =   8760
-      Top             =   8160
-      Width           =   1125
+      Height          =   120
+      Left            =   8580
+      Top             =   8175
+      Width           =   1320
    End
    Begin VB.Image imgPestania 
       Height          =   315
@@ -1188,6 +1187,9 @@ Private cBotonOpciones As clsGraphicalButton
 Private cBotonEstadisticas As clsGraphicalButton
 Private cBotonClanes As clsGraphicalButton
 Private cBotonAsignarSkill As clsGraphicalButton
+Private cBotonMoverHechiArriba As clsGraphicalButton
+Private cBotonMoverHechiAbajo As clsGraphicalButton
+Private cBotonCerrarJuego As clsGraphicalButton
 
 Public LastButtonPressed As clsGraphicalButton
 
@@ -1205,14 +1207,20 @@ Attribute UserMenu.VB_VarHelpID = -1
 'Usado para controlar que no se dispare el binding de la tecla CTRL cuando se usa CTRL+Tecla.
 Dim CtrlMaskOn As Boolean
 
-Private Sub Coord_DblClick()
-miniMapOpened = Not miniMapOpened
+Private Sub Command1_Click()
+    OutputDebugString shpVida.Width
+    OutputDebugString shpVida.Left
+End Sub
 
-If miniMapOpened Then
-    frmMiniMap.Show vbModeless, Me
-Else
-    Unload frmMiniMap
-End If
+Private Sub Coord_DblClick()
+    miniMapOpened = Not miniMapOpened
+    
+    If miniMapOpened Then
+        frmMiniMap.Show vbModeless, Me
+        Call frmMiniMap.Load
+    Else
+        Unload frmMiniMap
+    End If
 End Sub
 
 Private Sub dragInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
@@ -1269,7 +1277,7 @@ Private Sub LoadButtons()
     Dim GrhPath As String
     Dim i As Integer
     
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
 
     Set cBotonDiamArriba = New clsGraphicalButton
     Set cBotonDiamAbajo = New clsGraphicalButton
@@ -1279,46 +1287,74 @@ Private Sub LoadButtons()
     Set cBotonClanes = New clsGraphicalButton
     Set cBotonAsignarSkill = New clsGraphicalButton
     Set cBotonMapa = New clsGraphicalButton
+    Set cBotonMoverHechiArriba = New clsGraphicalButton
+    Set cBotonMoverHechiAbajo = New clsGraphicalButton
+    Set cBotonCerrarJuego = New clsGraphicalButton
     
     Set LastButtonPressed = New clsGraphicalButton
     
     
-    Call cBotonDiamArriba.Initialize(imgInvScrollUp, "", _
-                                    GrhPath & "BotonDiamArribaF.bmp", _
-                                    GrhPath & "BotonDiamArribaF.bmp", Me)
+    'Call cBotonDiamArriba.Initialize(imgInvScrollUp, "", _
+    '                                GrhPath & "BotonDiamArribaF.bmp", _
+    '                                GrhPath & "BotonDiamArribaF.bmp", Me)
 
-    Call cBotonDiamAbajo.Initialize(imgInvScrollDown, "", _
-                                    GrhPath & "BotonDiamAbajoF.bmp", _
-                                    GrhPath & "BotonDiamAbajoF.bmp", Me)
+    'Call cBotonDiamAbajo.Initialize(imgInvScrollDown, "", _
+    '                                GrhPath & "BotonDiamAbajoF.bmp", _
+    '                                GrhPath & "BotonDiamAbajoF.bmp", Me)
     
-    Call cBotonMapa.Initialize(imgMapa, "", _
+    Call cBotonMapa.Initialize(imgMapa, GrhPath & "BotonMapa.jpg", _
                                     GrhPath & "BotonMapaRollover.jpg", _
                                     GrhPath & "BotonMapaClick.jpg", Me)
                                     
-    Call cBotonGrupo.Initialize(imgGrupo, "", _
+    Call cBotonGrupo.Initialize(imgGrupo, GrhPath & "BotonGrupo.jpg", _
                                     GrhPath & "BotonGrupoRollover.jpg", _
                                     GrhPath & "BotonGrupoClick.jpg", Me)
 
-    Call cBotonOpciones.Initialize(imgOpciones, "", _
+    Call cBotonOpciones.Initialize(imgOpciones, GrhPath & "BotonOpciones.jpg", _
                                     GrhPath & "BotonOpcionesRollover.jpg", _
                                     GrhPath & "BotonOpcionesClick.jpg", Me)
 
-    Call cBotonEstadisticas.Initialize(imgEstadisticas, "", _
+    Call cBotonEstadisticas.Initialize(imgEstadisticas, GrhPath & "BotonEstadisticas.jpg", _
                                     GrhPath & "BotonEstadisticasRollover.jpg", _
                                     GrhPath & "BotonEstadisticasClick.jpg", Me)
 
-    Call cBotonClanes.Initialize(imgClanes, "", _
+    Call cBotonClanes.Initialize(imgClanes, GrhPath & "BotonClanes.jpg", _
                                     GrhPath & "BotonClanesRollover.jpg", _
                                     GrhPath & "BotonClanesClick.jpg", Me)
+                                    
+    Call cBotonAsignarSkill.Initialize(imgAsignarSkill, GrhPath & "BotonSkill.jpg", _
+                                    GrhPath & "BotonSkillRollover.jpg", _
+                                    GrhPath & "BotonSkillClick.jpg", Me)
+                                    
+    Call cBotonMoverHechiArriba.Initialize(imgMoveMagicUp, GrhPath & "BotonMoverHechiArriba.jpg", _
+                                    GrhPath & "BotonMoverHechiArribaRollover.jpg", _
+                                    GrhPath & "BotonMoverHechiArribaClick.jpg", Me)
 
-    Set picSkillStar = LoadPicture(GrhPath & "BotonAsignarSkills.bmp")
+    Call cBotonMoverHechiAbajo.Initialize(imgMoveMagicDown, GrhPath & "BotonMoverHechiAbajo.jpg", _
+                                    GrhPath & "BotonMoverHechiAbajoRollover.jpg", _
+                                    GrhPath & "BotonMoverHechiAbajoClick.jpg", Me)
+                                    
+                                    
+    Call cBotonMoverHechiAbajo.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
+                                    GrhPath & "BotonCruzSalirRollover.jpg", _
+                                    GrhPath & "BotonCruzSalirClick.jpg", Me)
+                                    
+                                    
 
-    If SkillPoints > 0 Then imgAsignarSkill.Picture = picSkillStar
+
+    'Set picSkillStar = LoadPicture(GrhPath & "BotonAsignarSkills.bmp")
+
+    If SkillPoints > 0 Then imgAsignarSkill.Visible = True
     
     imgAsignarSkill.MouseIcon = picMouseIcon
     lblDropGold.MouseIcon = picMouseIcon
     lblCerrar.MouseIcon = picMouseIcon
     lblMinimizar.MouseIcon = picMouseIcon
+    CmdLanzar.MouseIcon = picMouseIcon
+    cmdInfo.MouseIcon = picMouseIcon
+    Label7.MouseIcon = picMouseIcon
+    Label4.MouseIcon = picMouseIcon
+    
     
     For i = 0 To 3
         picSM(i).MouseIcon = picMouseIcon
@@ -1328,15 +1364,15 @@ End Sub
 Private Sub LoadTabs()
     
     Dim GrhPath As String
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
     
-    ReDim MainTabs(eConsoleType.Last - 1)
+    ReDim MainTabs(eConsoleType.last - 1)
     
     With MainTabs(eConsoleType.General)
-        Set .picNormal = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaGeneralApagado.jpg")
-        Set .picSelected = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaGeneralSeleccionado.jpg")
-        Set .picNewMessages = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaGeneralMensajesNuevos.jpg")
-        Set .picRollover = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaGeneralRollover.jpg")
+        Set .picNormal = LoadPicture(GrhPath & "PestaniaGeneralApagado.jpg")
+        Set .picSelected = LoadPicture(GrhPath & "PestaniaGeneralSeleccionado.jpg")
+        Set .picNewMessages = LoadPicture(GrhPath & "PestaniaGeneralMensajesNuevos.jpg")
+        Set .picRollover = LoadPicture(GrhPath & "PestaniaGeneralRollover.jpg")
         
         Set imgPestania(eConsoleType.General) = .picSelected
         imgPestania(eConsoleType.General).MouseIcon = picMouseIcon
@@ -1378,28 +1414,29 @@ Private Sub LoadTabs()
 End Sub
 
 Public Sub LightSkillStar(ByVal bTurnOn As Boolean)
-    If bTurnOn Then
-        imgAsignarSkill.Picture = picSkillStar
-    Else
-        Set imgAsignarSkill.Picture = Nothing
-    End If
+    'If bTurnOn Then
+        'imgAsignarSkill.Picture = picSkillStar
+        imgAsignarSkill.Visible = bTurnOn
+    'Else
+    '    Set imgAsignarSkill.Picture = Nothing
+    'End If
 End Sub
 
-Private Sub cmdMoverHechi_Click(Index As Integer)
+Public Sub MoveSpell(ByVal direction As Byte)
     If hlst.Visible = True Then
         If hlst.ListIndex = -1 Then Exit Sub
         Dim sTemp As String
     
-        Select Case Index
+        Select Case direction
             Case 1 'subir
                 If hlst.ListIndex = 0 Then Exit Sub
             Case 0 'bajar
                 If hlst.ListIndex = hlst.ListCount - 1 Then Exit Sub
         End Select
     
-        Call WriteMoveSpell(Index = 1, hlst.ListIndex + 1)
+        Call WriteMoveSpell(direction = 1, hlst.ListIndex + 1)
         
-        Select Case Index
+        Select Case direction
             Case 1 'subir
                 sTemp = hlst.List(hlst.ListIndex - 1)
                 hlst.List(hlst.ListIndex - 1) = hlst.List(hlst.ListIndex)
@@ -1432,12 +1469,12 @@ Public Sub DesactivarMacroHechizos()
     Call ControlSM(eSMType.mSpells, False)
 End Sub
 
-Public Sub ControlSM(ByVal Index As Byte, ByVal Mostrar As Boolean)
+Public Sub ControlSM(ByVal index As Byte, ByVal Mostrar As Boolean)
 Dim GrhIndex As Long
 Dim SR As RECT
 Dim DR As RECT
 
-GrhIndex = GRH_INI_SM + Index + SM_CANT * (CInt(Mostrar) + 1)
+GrhIndex = GRH_INI_SM + index + SM_CANT * (CInt(Mostrar) + 1)
 
 With GrhData(GrhIndex)
     SR.Left = .sX
@@ -1451,26 +1488,26 @@ With GrhData(GrhIndex)
     DR.Bottom = .pixelHeight
 End With
 
-Call DrawTransparentGrhtoHdc(picSM(Index).hdc, 0, 0, GrhIndex, SR, 242)
-picSM(Index).Refresh
+Call DrawTransparentGrhtoHdc(picSM(index).hdc, 0, 0, GrhIndex, SR, 242)
+picSM(index).Refresh
 
-Select Case Index
+Select Case index
     Case eSMType.sResucitation
         If Mostrar Then
             Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_RESU_ON, 0, 255, 0, True, False, True, eMessageType.Info)
-            picSM(Index).ToolTipText = "Seguro de resucitación activado."
+            picSM(index).ToolTipText = "Seguro de resucitación activado."
         Else
             Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_RESU_OFF, 255, 0, 0, True, False, True, eMessageType.Info)
-            picSM(Index).ToolTipText = "Seguro de resucitación desactivado."
+            picSM(index).ToolTipText = "Seguro de resucitación desactivado."
         End If
         
     Case eSMType.sSafemode
         If Mostrar Then
             Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_ACTIVADO, 0, 255, 0, True, False, True, eMessageType.Info)
-            picSM(Index).ToolTipText = "Seguro activado."
+            picSM(index).ToolTipText = "Seguro activado."
         Else
             Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_DESACTIVADO, 255, 0, 0, True, False, True, eMessageType.Info)
-            picSM(Index).ToolTipText = "Seguro desactivado."
+            picSM(index).ToolTipText = "Seguro desactivado."
             
             If charlist(UserCharIndex).Criminal = 1 Then
                 Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_ADVIERTE, _
@@ -1480,20 +1517,20 @@ Select Case Index
         
     Case eSMType.mSpells
         If Mostrar Then
-            picSM(Index).ToolTipText = "Macro de hechizos activado."
+            picSM(index).ToolTipText = "Macro de hechizos activado."
         Else
-            picSM(Index).ToolTipText = "Macro de hechizos desactivado."
+            picSM(index).ToolTipText = "Macro de hechizos desactivado."
         End If
         
     Case eSMType.mWork
         If Mostrar Then
-            picSM(Index).ToolTipText = "Macro de trabajo activado."
+            picSM(index).ToolTipText = "Macro de trabajo activado."
         Else
-            picSM(Index).ToolTipText = "Macro de trabajo desactivado."
+            picSM(index).ToolTipText = "Macro de trabajo desactivado."
         End If
 End Select
 
-SMStatus(Index) = Mostrar
+SMStatus(index) = Mostrar
 End Sub
 
 Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
@@ -1543,7 +1580,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
         'Cambio de pestañas (D'Artagnan)
         If KeyCode = vbKeyTab Then
             If GetAsyncKeyState(vbKeyControl) Then
-                If eeCurrentSelectedTab < eConsoleType.Last - 1 Then
+                If eeCurrentSelectedTab < eConsoleType.last - 1 Then
                     Call imgPestania_Click(eeCurrentSelectedTab + 1)
                 Else
                     Call imgPestania_Click(0)
@@ -1752,7 +1789,19 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
     End Select
 End Sub
 
-Private Sub picMain_DragDrop(source As Control, X As Single, Y As Single)
+Private Sub imgCerrar_Click()
+    prgRun = False
+End Sub
+
+Private Sub imgMoveMagicDown_Click()
+    Call MoveSpell(0)
+End Sub
+
+Private Sub imgMoveMagicUp_Click()
+    Call MoveSpell(1)
+End Sub
+
+Private Sub picMain_DragDrop(Source As Control, X As Single, Y As Single)
 Inventario.DragFinish
 Dim tx As Byte
 Dim tY As Byte
@@ -1881,14 +1930,6 @@ Private Sub Label3_Click()
     Coord_DblClick
 End Sub
 
-Private Sub Label5_Click()
-
-End Sub
-
-Private Sub lblCerrar_Click()
-    prgRun = False
-End Sub
-
 Private Sub lblMinimizar_Click()
     Me.WindowState = 1
 End Sub
@@ -1973,8 +2014,8 @@ Private Sub Coord_Click()
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Estas coordenadas son tu ubicación en el mapa. Utiliza la letra L para corregirla si esta no se corresponde con la del servidor por efecto del Lag.", 255, 255, 255, False, False, True, eMessageType.Info)
 End Sub
 
-Private Sub picSM_DblClick(Index As Integer)
-Select Case Index
+Private Sub picSM_DblClick(index As Integer)
+Select Case index
     Case eSMType.sResucitation
         Call WriteResuscitationToggle
         
@@ -2011,7 +2052,7 @@ Select Case Index
 End Select
 End Sub
 
-Private Sub RecTxt_Change(Index As Integer)
+Private Sub RecTxt_Change(index As Integer)
 
 On Error Resume Next  'el .SetFocus causaba errores al salir y volver a entrar
 
@@ -2043,7 +2084,7 @@ Else
 End If
 End Sub
 
-Private Sub RecTxt_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub RecTxt_MouseMove(index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     StartCheckingLinks
     RestoreTabs
 End Sub
@@ -2439,7 +2480,7 @@ End Sub
 
 Private Sub RestoreTabs()
     ' Restore Tab
-    If eeCurrentRolloverTab <> eConsoleType.Last Then
+    If eeCurrentRolloverTab <> eConsoleType.last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -2448,7 +2489,7 @@ Private Sub RestoreTabs()
             End If
         End With
         
-        eeCurrentRolloverTab = eConsoleType.Last
+        eeCurrentRolloverTab = eConsoleType.last
     End If
 End Sub
 
@@ -2488,8 +2529,8 @@ Private Sub Label4_Click()
     cmdInfo.Visible = False
     CmdLanzar.Visible = False
     
-    cmdMoverHechi(0).Visible = False
-    cmdMoverHechi(1).Visible = False
+    imgMoveMagicUp.Visible = False
+    imgMoveMagicDown.Visible = False
     
 End Sub
 
@@ -2508,8 +2549,8 @@ Private Sub Label7_Click()
     cmdInfo.Visible = True
     CmdLanzar.Visible = True
     
-    cmdMoverHechi(0).Visible = True
-    cmdMoverHechi(1).Visible = True
+    imgMoveMagicUp.Visible = True
+    imgMoveMagicDown.Visible = True
     
     ' Desactivo controles de inventario
     picInv.Visible = False
@@ -2639,10 +2680,6 @@ Private Sub Socket1_Connect()
 #End If
     
     Second.Enabled = True
-    
-#If SeguridadAlkon Then
-    Cleanup
-#End If
 
     Call SetFirstAttempt
 
@@ -2690,7 +2727,7 @@ End Sub
 
 Private Sub Socket1_Disconnect()
     ResetAllInfo
-    Socket1.Cleanup
+    Socket1.CleanUp
 End Sub
 
 Private Sub Socket1_LastError(ErrorCode As Integer, ErrorString As String, Response As Integer)
@@ -2916,7 +2953,7 @@ Private Sub Winsock1_DataArrival(ByVal bytesTotal As Long)
     Call HandleIncomingData
 End Sub
 
-Private Sub Winsock1_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
+Private Sub Winsock1_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal Source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
     '*********************************************
     'Handle socket errors
     '*********************************************
@@ -2980,9 +3017,9 @@ Public Sub NewMessageMainTab(ByVal eePestania As eConsoleType)
     MainTabs(eePestania).NewMessages = True
 End Sub
 
-Private Sub imgPestania_Click(Index As Integer)
+Private Sub imgPestania_Click(index As Integer)
     
-    If Index = eeCurrentSelectedTab Then Exit Sub
+    If index = eeCurrentSelectedTab Then Exit Sub
 
     ' Remove previous
     With MainTabs(eeCurrentSelectedTab)
@@ -2992,7 +3029,7 @@ Private Sub imgPestania_Click(Index As Integer)
     End With
     
     ' Update clicked one
-    eeCurrentSelectedTab = Index
+    eeCurrentSelectedTab = index
     With MainTabs(eeCurrentSelectedTab)
         Set imgPestania(eeCurrentSelectedTab).Picture = .picSelected
         RecTxt(eeCurrentSelectedTab).Visible = True
@@ -3003,19 +3040,19 @@ Private Sub imgPestania_Click(Index As Integer)
     
     imgPestania(eeCurrentSelectedTab).ZOrder 0
     
-    If Index = eeCurrentRolloverTab Then _
-        eeCurrentRolloverTab = eConsoleType.Last
+    If index = eeCurrentRolloverTab Then _
+        eeCurrentRolloverTab = eConsoleType.last
         
     Call Audio.PlayWave(SND_CLICK)
 End Sub
 
-Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgPestania_MouseMove(index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     
     ' No updates
-    If Index = eeCurrentRolloverTab Then Exit Sub
+    If index = eeCurrentRolloverTab Then Exit Sub
     
     ' Last=None
-    If eeCurrentRolloverTab <> eConsoleType.Last Then
+    If eeCurrentRolloverTab <> eConsoleType.last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -3027,14 +3064,14 @@ Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As 
         End With
     End If
     
-    If Index <> eeCurrentSelectedTab Then
-        eeCurrentRolloverTab = Index
-        With MainTabs(Index)
-            Set imgPestania(Index) = .picRollover
+    If index <> eeCurrentSelectedTab Then
+        eeCurrentRolloverTab = index
+        With MainTabs(index)
+            Set imgPestania(index) = .picRollover
             .Rollover = True
         End With
     Else
-        eeCurrentRolloverTab = eConsoleType.Last
+        eeCurrentRolloverTab = eConsoleType.last
     End If
 End Sub
 

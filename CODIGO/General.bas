@@ -955,7 +955,7 @@ Sub Main()
     ChDrive App.path
     ChDir App.path
 
-#If SeguridadAlkon Then
+#If SeguridadAlkon And (Testeo = 0) Then
     'Obtener el HushMD5
     Dim fMD5HushYo As String * 32
     
@@ -1438,14 +1438,14 @@ Private Sub InicializarNombres()
     ListaRazas(eRaza.Enano) = "Enano"
 
     ListaClases(eClass.Mage) = "Mago"
-    ListaClases(eClass.Cleric) = "Clérigo"
+    ListaClases(eClass.Cleric) = "Clerigo"
     ListaClases(eClass.Warrior) = "Guerrero"
     ListaClases(eClass.Assasin) = "Asesino"
-    ListaClases(eClass.Thief) = "Ladrón"
+    ListaClases(eClass.Thief) = "Ladron"
     ListaClases(eClass.Bard) = "Bardo"
     ListaClases(eClass.Druid) = "Druida"
     ListaClases(eClass.Bandit) = "Bandido"
-    ListaClases(eClass.Paladin) = "Paladín"
+    ListaClases(eClass.Paladin) = "Paladin"
     ListaClases(eClass.Hunter) = "Cazador"
     ListaClases(eClass.Worker) = "Trabajador"
     ListaClases(eClass.Pirat) = "Pirata"
@@ -1942,11 +1942,11 @@ Public Sub LoadCustomConsole()
 '
 '***************************************************
     AdminMsg = 1
-    GuildMsg = Val(GetVar(App.path & CustomPath, "CONFIG", "Clan"))
-    PartyMsg = Val(GetVar(App.path & CustomPath, "CONFIG", "Party"))
-    CombateMsg = Val(GetVar(App.path & CustomPath, "CONFIG", "Combate"))
-    TrabajoMsg = Val(GetVar(App.path & CustomPath, "CONFIG", "Trabajo"))
-    InfoMsg = Val(GetVar(App.path & CustomPath, "CONFIG", "Info"))
+    GuildMsg = GetVar(App.path & CustomPath, "CONFIG", "Clan")
+    PartyMsg = GetVar(App.path & CustomPath, "CONFIG", "Party")
+    CombateMsg = GetVar(App.path & CustomPath, "CONFIG", "Combate")
+    TrabajoMsg = GetVar(App.path & CustomPath, "CONFIG", "Trabajo")
+    InfoMsg = GetVar(App.path & CustomPath, "CONFIG", "Info")
 End Sub
 
 Public Function UpdateUserClass(ByVal sClase As String) As eClass

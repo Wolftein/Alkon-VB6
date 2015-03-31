@@ -23,17 +23,10 @@ Begin VB.Form frmAccount
       Caption         =   "Salir"
       Height          =   375
       Left            =   10680
-      TabIndex        =   17
+      TabIndex        =   16
       Top             =   360
+      Visible         =   0   'False
       Width           =   1095
-   End
-   Begin VB.CommandButton cmdCreate 
-      Caption         =   "CREAR"
-      Height          =   375
-      Left            =   1200
-      TabIndex        =   8
-      Top             =   8280
-      Width           =   975
    End
    Begin VB.PictureBox picPj 
       AutoRedraw      =   -1  'True
@@ -156,6 +149,12 @@ Begin VB.Form frmAccount
       Top             =   3150
       Width           =   1260
    End
+   Begin VB.Image imgCrearPersonaje 
+      Height          =   780
+      Left            =   1200
+      Top             =   8160
+      Width           =   1365
+   End
    Begin VB.Image imgBorrarPersonaje 
       Height          =   780
       Left            =   3120
@@ -181,7 +180,7 @@ Begin VB.Form frmAccount
       Height          =   300
       Index           =   7
       Left            =   8250
-      TabIndex        =   16
+      TabIndex        =   15
       Top             =   6825
       Width           =   1095
    End
@@ -192,7 +191,7 @@ Begin VB.Form frmAccount
       Height          =   300
       Index           =   6
       Left            =   6375
-      TabIndex        =   15
+      TabIndex        =   14
       Top             =   6825
       Width           =   1095
    End
@@ -203,7 +202,7 @@ Begin VB.Form frmAccount
       Height          =   300
       Index           =   5
       Left            =   4500
-      TabIndex        =   14
+      TabIndex        =   13
       Top             =   6825
       Width           =   1095
    End
@@ -214,7 +213,7 @@ Begin VB.Form frmAccount
       Height          =   300
       Index           =   4
       Left            =   2625
-      TabIndex        =   13
+      TabIndex        =   12
       Top             =   6825
       Width           =   1095
    End
@@ -225,7 +224,7 @@ Begin VB.Form frmAccount
       Height          =   300
       Index           =   3
       Left            =   8250
-      TabIndex        =   12
+      TabIndex        =   11
       Top             =   4725
       Width           =   1095
    End
@@ -236,7 +235,7 @@ Begin VB.Form frmAccount
       Height          =   300
       Index           =   2
       Left            =   6375
-      TabIndex        =   11
+      TabIndex        =   10
       Top             =   4725
       Width           =   1095
    End
@@ -247,7 +246,7 @@ Begin VB.Form frmAccount
       Height          =   300
       Index           =   1
       Left            =   4500
-      TabIndex        =   10
+      TabIndex        =   9
       Top             =   4725
       Width           =   1095
    End
@@ -258,7 +257,7 @@ Begin VB.Form frmAccount
       Height          =   300
       Index           =   0
       Left            =   2625
-      TabIndex        =   9
+      TabIndex        =   8
       Top             =   4725
       Width           =   1095
    End
@@ -300,9 +299,9 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonCambiarContraseniaRollover.jpg", _
                                     GrhPath & "BotonCambiarContraseniaClick.jpg", Me)
                                     
-    'Call cBotonCrearPersonaje.Initialize(imgCrearPersonaje, GrhPath & "BotonEntrarPersonaje.jpg", _
-    '                                GrhPath & "BotonEntrarPersonajeRollover.jpg", _
-    '                                GrhPath & "BotonEntrarPersonajeClick.jpg", Me)
+    Call cBotonCrearPersonaje.Initialize(imgCrearPersonaje, GrhPath & "BotonCrearPersonaje.jpg", _
+                                    GrhPath & "BotonCrearPersonajeRollover.jpg", _
+                                    GrhPath & "BotonCrearPersonajeClick.jpg", Me)
     
     Call cBotonBorrarPersonaje.Initialize(imgBorrarPersonaje, GrhPath & "BotonBorrarPersonaje.jpg", _
                                     GrhPath & "BotonBorrarPersonajeRollover.jpg", _
@@ -323,27 +322,6 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 
-Public Sub cmdCreate_Click()
-    If Not IntervalAllowConnection(Me, "cmdCreate_Click") Then Exit Sub
-    
-    Dim i As Long
-    Dim bAvailableSlot As Boolean
-    
-    ' Look for a free slot. However, this is checked by the server.
-    For i = 1 To UBound(Acc_Data.Acc_Char)
-        If LenB(Acc_Data.Acc_Char(i).Char_Name) = 0 Then
-            bAvailableSlot = True
-            Exit For
-        End If
-    Next i
-    
-    If bAvailableSlot Then
-        Call modAccount.Prepare_And_Connect(E_MODO.Dados)
-        Acc_Data.Acc_Waiting_Response = True
-    Else
-        Call MsgBox("Has alcanzado el número máximo de personajes.", vbInformation)
-    End If
-End Sub
 
 Private Sub cmdExit_Click()
     Call Form_KeyUp(vbKeyEscape, 0)
@@ -376,6 +354,28 @@ Private Sub imgCambiarContrasena_Click()
     Call frmAccountChangePassword.Show(vbModal, Me)
 End Sub
 
+Public Sub imgCrearPersonaje_Click()
+    If Not IntervalAllowConnection(Me, "imgCrearPersonaje_Click") Then Exit Sub
+    
+    Dim i As Long
+    Dim bAvailableSlot As Boolean
+    
+    ' Look for a free slot. However, this is checked by the server.
+    For i = 1 To UBound(Acc_Data.Acc_Char)
+        If LenB(Acc_Data.Acc_Char(i).Char_Name) = 0 Then
+            bAvailableSlot = True
+            Exit For
+        End If
+    Next i
+    
+    If bAvailableSlot Then
+        Call modAccount.Prepare_And_Connect(E_MODO.Dados)
+        Acc_Data.Acc_Waiting_Response = True
+    Else
+        Call MsgBox("Has alcanzado el número máximo de personajes.", vbInformation)
+    End If
+End Sub
+
 Public Sub imgEntrarPersonaje_Click()
     If Acc_Data.Acc_Char_Selected > 0 Then
         If Not IntervalAllowConnection(Me, "imgEntrarPersonaje_Click") Then Exit Sub
@@ -393,7 +393,7 @@ End Sub
 Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     Dim i As Long
     
-    If Acc_Data.Acc_Char_Selected <> Index + 1 Then
+    If Acc_Data.Acc_Char_Selected <> Index + 1 And LenB(Acc_Data.Acc_Char(Index + 1).Char_Name) Then
         ' Remove previous selection, if any.
         If Acc_Data.Acc_Char_Selected > 0 Then
             Call DrawPictureBorder(Acc_Data.Acc_Char_Selected - 1, True)

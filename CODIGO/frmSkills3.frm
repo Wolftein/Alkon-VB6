@@ -26,123 +26,123 @@ Begin VB.Form frmSkills3
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
    Begin VB.Image imgNavegacion 
-      Height          =   375
-      Left            =   4695
-      Top             =   4110
-      Width           =   1440
+      Height          =   330
+      Left            =   4950
+      Top             =   4155
+      Width           =   1470
    End
    Begin VB.Image imgCombateSinArmas 
-      Height          =   345
-      Left            =   4695
-      Top             =   3735
-      Width           =   2100
+      Height          =   330
+      Left            =   4950
+      Top             =   3780
+      Width           =   2175
    End
    Begin VB.Image imgCombateDistancia 
-      Height          =   345
-      Left            =   4695
-      Top             =   3345
-      Width           =   2280
+      Height          =   330
+      Left            =   4950
+      Top             =   3405
+      Width           =   2295
    End
    Begin VB.Image imgDomar 
-      Height          =   345
-      Left            =   4695
-      Top             =   2970
-      Width           =   1845
+      Height          =   330
+      Left            =   4950
+      Top             =   3030
+      Width           =   1875
    End
    Begin VB.Image imgLiderazgo 
       Height          =   330
-      Left            =   4695
-      Top             =   2580
-      Width           =   1215
+      Left            =   4950
+      Top             =   2655
+      Width           =   1275
    End
    Begin VB.Image imgHerreria 
-      Height          =   345
-      Left            =   4695
-      Top             =   2205
+      Height          =   330
+      Left            =   4950
+      Top             =   2280
       Width           =   1065
    End
    Begin VB.Image imgCarpinteria 
-      Height          =   360
-      Left            =   4695
-      Top             =   1830
-      Width           =   1365
+      Height          =   330
+      Left            =   4950
+      Top             =   1905
+      Width           =   1395
    End
    Begin VB.Image imgMineria 
-      Height          =   360
-      Left            =   4695
-      Top             =   1440
+      Height          =   330
+      Left            =   4950
+      Top             =   1530
       Width           =   1005
    End
    Begin VB.Image imgPesca 
       Height          =   330
-      Left            =   4695
-      Top             =   1110
+      Left            =   4950
+      Top             =   1170
       Width           =   780
    End
    Begin VB.Image imgEscudos 
-      Height          =   270
-      Left            =   4695
-      Top             =   720
-      Width           =   2340
+      Height          =   330
+      Left            =   4950
+      Top             =   810
+      Width           =   2295
    End
    Begin VB.Image imgComercio 
       Height          =   330
-      Left            =   495
-      Top             =   4125
-      Width           =   1170
+      Left            =   615
+      Top             =   4155
+      Width           =   1260
    End
    Begin VB.Image imgTalar 
-      Height          =   360
-      Left            =   495
-      Top             =   3750
-      Width           =   885
+      Height          =   330
+      Left            =   615
+      Top             =   3780
+      Width           =   780
    End
    Begin VB.Image imgSupervivencia 
       Height          =   330
-      Left            =   495
-      Top             =   3375
-      Width           =   1620
+      Left            =   615
+      Top             =   3405
+      Width           =   1740
    End
    Begin VB.Image imgOcultarse 
-      Height          =   345
-      Left            =   495
+      Height          =   330
+      Left            =   615
       Top             =   3030
-      Width           =   1230
+      Width           =   1260
    End
    Begin VB.Image imgApunialar 
-      Height          =   360
-      Left            =   495
-      Top             =   2640
-      Width           =   1170
+      Height          =   330
+      Left            =   615
+      Top             =   2655
+      Width           =   1260
    End
    Begin VB.Image imgMeditar 
-      Height          =   345
-      Left            =   495
-      Top             =   2265
+      Height          =   330
+      Left            =   615
+      Top             =   2280
       Width           =   1065
    End
    Begin VB.Image imgCombateArmas 
-      Height          =   315
-      Left            =   495
-      Top             =   1890
-      Width           =   2280
+      Height          =   330
+      Left            =   615
+      Top             =   1905
+      Width           =   2325
    End
    Begin VB.Image imgEvasion 
       Height          =   330
-      Left            =   495
-      Top             =   1515
-      Width           =   2295
+      Left            =   615
+      Top             =   1530
+      Width           =   2325
    End
    Begin VB.Image imgRobar 
-      Height          =   360
-      Left            =   495
-      Top             =   1125
-      Width           =   930
+      Height          =   330
+      Left            =   615
+      Top             =   1170
+      Width           =   900
    End
    Begin VB.Image imgMagia 
       Height          =   330
-      Left            =   495
-      Top             =   750
+      Left            =   615
+      Top             =   810
       Width           =   870
    End
    Begin VB.Label lblHelp 
@@ -157,17 +157,17 @@ Begin VB.Form frmSkills3
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   1215
-      Left            =   600
+      Height          =   1110
+      Left            =   555
       TabIndex        =   21
-      Top             =   4710
-      Width           =   7815
+      Top             =   4770
+      Width           =   7860
    End
    Begin VB.Image imgCancelar 
-      Height          =   360
-      Left            =   510
-      Top             =   6120
-      Width           =   1455
+      Height          =   195
+      Left            =   8655
+      Top             =   165
+      Width           =   195
    End
    Begin VB.Label text1 
       Alignment       =   2  'Center
@@ -536,40 +536,40 @@ Begin VB.Form frmSkills3
       Width           =   300
    End
    Begin VB.Image imgMas11 
-      Height          =   285
+      Height          =   300
       Left            =   8100
       Top             =   780
-      Width           =   345
+      Width           =   300
    End
    Begin VB.Image imgMenos11 
-      Height          =   285
+      Height          =   300
       Left            =   7260
       Top             =   780
-      Width           =   345
+      Width           =   300
    End
    Begin VB.Image imgMas12 
-      Height          =   285
+      Height          =   300
       Left            =   8100
       Top             =   1155
-      Width           =   345
+      Width           =   300
    End
    Begin VB.Image imgMenos12 
-      Height          =   285
+      Height          =   300
       Left            =   7260
       Top             =   1155
-      Width           =   345
+      Width           =   300
    End
    Begin VB.Image imgMas13 
-      Height          =   285
+      Height          =   300
       Left            =   8100
       Top             =   1515
-      Width           =   345
+      Width           =   300
    End
    Begin VB.Image imgMenos13 
-      Height          =   285
+      Height          =   300
       Left            =   7260
       Top             =   1515
-      Width           =   345
+      Width           =   300
    End
    Begin VB.Label text1 
       Alignment       =   2  'Center
@@ -593,16 +593,16 @@ Begin VB.Form frmSkills3
       Width           =   405
    End
    Begin VB.Image imgMas14 
-      Height          =   285
+      Height          =   300
       Left            =   8100
       Top             =   1890
-      Width           =   345
+      Width           =   300
    End
    Begin VB.Image imgMenos14 
-      Height          =   285
+      Height          =   300
       Left            =   7260
       Top             =   1890
-      Width           =   345
+      Width           =   300
    End
    Begin VB.Label text1 
       Alignment       =   2  'Center
@@ -626,16 +626,16 @@ Begin VB.Form frmSkills3
       Width           =   405
    End
    Begin VB.Image imgMas15 
-      Height          =   285
+      Height          =   300
       Left            =   8100
       Top             =   2265
-      Width           =   345
+      Width           =   300
    End
    Begin VB.Image imgMenos15 
-      Height          =   285
+      Height          =   300
       Left            =   7260
       Top             =   2265
-      Width           =   345
+      Width           =   300
    End
    Begin VB.Label text1 
       Alignment       =   2  'Center
@@ -659,16 +659,16 @@ Begin VB.Form frmSkills3
       Width           =   405
    End
    Begin VB.Image imgMas16 
-      Height          =   285
+      Height          =   300
       Left            =   8100
       Top             =   2640
-      Width           =   345
+      Width           =   300
    End
    Begin VB.Image imgMenos16 
-      Height          =   285
+      Height          =   300
       Left            =   7260
       Top             =   2640
-      Width           =   345
+      Width           =   300
    End
    Begin VB.Label text1 
       Alignment       =   2  'Center
@@ -692,16 +692,16 @@ Begin VB.Form frmSkills3
       Width           =   405
    End
    Begin VB.Image imgMas17 
-      Height          =   285
+      Height          =   300
       Left            =   8100
       Top             =   3015
-      Width           =   345
+      Width           =   300
    End
    Begin VB.Image imgMenos17 
-      Height          =   285
+      Height          =   300
       Left            =   7260
       Top             =   3015
-      Width           =   345
+      Width           =   300
    End
    Begin VB.Label text1 
       Alignment       =   2  'Center
@@ -725,16 +725,16 @@ Begin VB.Form frmSkills3
       Width           =   405
    End
    Begin VB.Image imgMas18 
-      Height          =   285
+      Height          =   300
       Left            =   8100
       Top             =   3390
-      Width           =   345
+      Width           =   300
    End
    Begin VB.Image imgMenos18 
-      Height          =   285
+      Height          =   300
       Left            =   7260
       Top             =   3390
-      Width           =   345
+      Width           =   300
    End
    Begin VB.Label text1 
       Alignment       =   2  'Center
@@ -785,16 +785,16 @@ Begin VB.Form frmSkills3
       Width           =   405
    End
    Begin VB.Image imgMas19 
-      Height          =   285
+      Height          =   300
       Left            =   8100
       Top             =   3765
-      Width           =   345
+      Width           =   300
    End
    Begin VB.Image imgMenos19 
-      Height          =   285
+      Height          =   300
       Left            =   7260
       Top             =   3765
-      Width           =   345
+      Width           =   300
    End
    Begin VB.Label text1 
       Alignment       =   2  'Center
@@ -818,26 +818,27 @@ Begin VB.Form frmSkills3
       Width           =   405
    End
    Begin VB.Image imgMas20 
-      Height          =   285
+      Height          =   300
       Left            =   8100
       Top             =   4140
-      Width           =   345
+      Width           =   300
    End
    Begin VB.Image imgMenos20 
-      Height          =   285
+      Height          =   300
       Left            =   7260
       Top             =   4140
-      Width           =   345
+      Width           =   300
    End
    Begin VB.Image imgAceptar 
-      Height          =   360
-      Left            =   6990
-      Top             =   6120
-      Width           =   1455
+      Height          =   375
+      Left            =   3120
+      Top             =   6105
+      Width           =   2775
    End
    Begin VB.Label puntos 
       AutoSize        =   -1  'True
       BackStyle       =   0  'Transparent
+      Caption         =   "1000"
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   12
@@ -849,10 +850,10 @@ Begin VB.Form frmSkills3
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   300
-      Left            =   4800
+      Left            =   4650
       TabIndex        =   0
-      Top             =   180
-      Width           =   90
+      Top             =   195
+      Width           =   615
    End
 End
 Attribute VB_Name = "frmSkills3"
@@ -927,13 +928,12 @@ Private Sub Form_Load()
     Alocados = SkillPoints
     puntos.Caption = SkillPoints
 
-    
     'Flags para saber que skills se modificaron
     ReDim flags(1 To NUMSKILLS)
     
     Call ValidarSkills
     
-    Me.Picture = LoadPicture(DirGraficos & "VentanaSkills.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaSkills.jpg")
     Call LoadButtons
     
     Call LoadHelp
@@ -943,8 +943,7 @@ Private Sub LoadButtons()
     Dim GrhPath As String
     Dim i As Long
     
-    GrhPath = DirGraficos
-
+    GrhPath = DirInterfaces & SELECTED_UI
 
     For i = 1 To NUMSKILLS
         Set cBotonMas(i) = New clsGraphicalButton
@@ -957,266 +956,183 @@ Private Sub LoadButtons()
     
     Set LastButtonPressed = New clsGraphicalButton
     
-    Call cBtonAceptar.Initialize(imgAceptar, GrhPath & "BotonAceptarSkills.jpg", _
-                                    GrhPath & "BotonAceptarRolloverSkills.jpg", _
-                                    GrhPath & "BotonAceptarClickSkills.jpg", Me)
+    Call cBtonAceptar.Initialize(imgAceptar, GrhPath & "BotonSkillsAceptar.jpg", _
+                                    GrhPath & "BotonSkillsAceptarRollover.jpg", _
+                                    GrhPath & "BotonSkillsAceptarClick.jpg", Me)
 
-    Call cBotonCancelar.Initialize(imgCancelar, GrhPath & "BotonCacelarSkills.jpg", _
-                                    GrhPath & "BotonCacelarRolloverSkills.jpg", _
-                                    GrhPath & "BotonCacelarClickSkills.jpg", Me)
+    Call cBotonCancelar.Initialize(imgCancelar, GrhPath & "BotonSkillsSalir.jpg", _
+                                    GrhPath & "BotonSkillsSalirRollover.jpg", _
+                                    GrhPath & "BotonSkillsSalirClick.jpg", Me)
 
-    Call cBotonMas(1).Initialize(imgMas1, GrhPath & "BotonMasSkills.jpg", _
-                                    GrhPath & "BotonMasRolloverSkills.jpg", _
-                                    GrhPath & "BotonMasClickSkills.jpg", Me, _
-                                    GrhPath & "BotonMasSkills.jpg", Not bPuedeMagia)
+    Call cBotonMas(1).Initialize(imgMas1, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me, _
+                                    GrhPath & "BotonSkillsMasDisabled.jpg", Not bPuedeMagia)
 
-    Call cBotonMas(2).Initialize(imgMas2, GrhPath & "BotonMasSkills.jpg", _
-                                    GrhPath & "BotonMasRolloverSkills.jpg", _
-                                    GrhPath & "BotonMasClickSkills.jpg", Me)
+    Call cBotonMas(2).Initialize(imgMas2, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
 
-    Call cBotonMas(3).Initialize(imgMas3, GrhPath & "BotonMasSkills.jpg", _
-                                    GrhPath & "BotonMasRolloverSkills.jpg", _
-                                    GrhPath & "BotonMasClickSkills.jpg", Me)
+    Call cBotonMas(3).Initialize(imgMas3, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
 
-    Call cBotonMas(4).Initialize(imgMas4, GrhPath & "BotonMasSkills.jpg", _
-                                    GrhPath & "BotonMasRolloverSkills.jpg", _
-                                    GrhPath & "BotonMasClickSkills.jpg", Me)
+    Call cBotonMas(4).Initialize(imgMas4, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
     
-    Call cBotonMas(5).Initialize(imgMas5, GrhPath & "BotonMasSkills.jpg", _
-                                    GrhPath & "BotonMasRolloverSkills.jpg", _
-                                    GrhPath & "BotonMasClickSkills.jpg", Me, _
-                                    GrhPath & "BotonMasSkills.jpg", Not bPuedeMeditar)
+    Call cBotonMas(5).Initialize(imgMas5, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me, _
+                                    GrhPath & "BotonSkillsMasDisabled.jpg", Not bPuedeMeditar)
 
-    Call cBotonMas(6).Initialize(imgMas6, GrhPath & "BotonMasSkills.jpg", _
-                                    GrhPath & "BotonMasRolloverSkills.jpg", _
-                                    GrhPath & "BotonMasClickSkills.jpg", Me)
+    Call cBotonMas(6).Initialize(imgMas6, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
 
-    Call cBotonMas(7).Initialize(imgMas7, GrhPath & "BotonMasSkills.jpg", _
-                                    GrhPath & "BotonMasRolloverSkills.jpg", _
-                                    GrhPath & "BotonMasClickSkills.jpg", Me)
+    Call cBotonMas(7).Initialize(imgMas7, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
 
-    Call cBotonMas(8).Initialize(imgMas8, GrhPath & "BotonMasSkills.jpg", _
-                                    GrhPath & "BotonMasRolloverSkills.jpg", _
-                                    GrhPath & "BotonMasClickSkills.jpg", Me)
+    Call cBotonMas(8).Initialize(imgMas8, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
     
-    Call cBotonMas(9).Initialize(imgMas9, GrhPath & "BotonMasSkills.jpg", _
-                                    GrhPath & "BotonMasRolloverSkills.jpg", _
-                                    GrhPath & "BotonMasClickSkills.jpg", Me)
+    Call cBotonMas(9).Initialize(imgMas9, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
 
-    Call cBotonMas(10).Initialize(imgMas10, GrhPath & "BotonMasSkills.jpg", _
-                                    GrhPath & "BotonMasRolloverSkills.jpg", _
-                                    GrhPath & "BotonMasClickSkills.jpg", Me)
+    Call cBotonMas(10).Initialize(imgMas10, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
 
-    Call cBotonMas(11).Initialize(imgMas11, GrhPath & "BotonMasSkills.jpg", _
-                                    GrhPath & "BotonMasRolloverSkills.jpg", _
-                                    GrhPath & "BotonMasClickSkills.jpg", Me, _
-                                    GrhPath & "BotonMasSkills.jpg", Not bPuedeEscudo)
+    Call cBotonMas(11).Initialize(imgMas11, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me, _
+                                    GrhPath & "BotonSkillsMasDisabled.jpg", Not bPuedeEscudo)
 
-    Call cBotonMas(12).Initialize(imgMas12, GrhPath & "BotonMasSkills.jpg", _
-                                    GrhPath & "BotonMasRolloverSkills.jpg", _
-                                    GrhPath & "BotonMasClickSkills.jpg", Me)
+    Call cBotonMas(12).Initialize(imgMas12, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
     
-    Call cBotonMas(13).Initialize(imgMas13, GrhPath & "BotonMasSkills.jpg", _
-                                    GrhPath & "BotonMasRolloverSkills.jpg", _
-                                    GrhPath & "BotonMasClickSkills.jpg", Me)
+    Call cBotonMas(13).Initialize(imgMas13, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
 
-    Call cBotonMas(14).Initialize(imgMas14, GrhPath & "BotonMasSkills.jpg", _
-                                    GrhPath & "BotonMasRolloverSkills.jpg", _
-                                    GrhPath & "BotonMasClickSkills.jpg", Me)
+    Call cBotonMas(14).Initialize(imgMas14, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
 
-    Call cBotonMas(15).Initialize(imgMas15, GrhPath & "BotonMasSkills.jpg", _
-                                    GrhPath & "BotonMasRolloverSkills.jpg", _
-                                    GrhPath & "BotonMasClickSkills.jpg", Me)
+    Call cBotonMas(15).Initialize(imgMas15, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
 
-    Call cBotonMas(16).Initialize(imgMas16, GrhPath & "BotonMasSkills.jpg", _
-                                    GrhPath & "BotonMasRolloverSkills.jpg", _
-                                    GrhPath & "BotonMasClickSkills.jpg", Me)
+    Call cBotonMas(16).Initialize(imgMas16, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
     
-    Call cBotonMas(17).Initialize(imgMas17, GrhPath & "BotonMasSkills.jpg", _
-                                    GrhPath & "BotonMasRolloverSkills.jpg", _
-                                    GrhPath & "BotonMasClickSkills.jpg", Me)
+    Call cBotonMas(17).Initialize(imgMas17, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
 
-    Call cBotonMas(18).Initialize(imgMas18, GrhPath & "BotonMasSkills.jpg", _
-                                    GrhPath & "BotonMasRolloverSkills.jpg", _
-                                    GrhPath & "BotonMasClickSkills.jpg", Me, _
-                                    GrhPath & "BotonMasSkills.jpg", Not bPuedeCombateDistancia)
+    Call cBotonMas(18).Initialize(imgMas18, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me, _
+                                    GrhPath & "BotonSkillsMasDisabled.jpg", Not bPuedeCombateDistancia)
 
-    Call cBotonMas(19).Initialize(imgMas19, GrhPath & "BotonMasSkills.jpg", _
-                                    GrhPath & "BotonMasRolloverSkills.jpg", _
-                                    GrhPath & "BotonMasClickSkills.jpg", Me)
+    Call cBotonMas(19).Initialize(imgMas19, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
 
-    Call cBotonMas(20).Initialize(imgMas20, GrhPath & "BotonMasSkills.jpg", _
-                                    GrhPath & "BotonMasRolloverSkills.jpg", _
-                                    GrhPath & "BotonMasClickSkills.jpg", Me)
+    Call cBotonMas(20).Initialize(imgMas20, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
     
     
-    Call cBotonMenos(1).Initialize(imgMenos1, GrhPath & "BotonMenosSkills.jpg", _
-                                    GrhPath & "BotonMenosRolloverSkills.jpg", _
-                                    GrhPath & "BotonMenosClickSkills.jpg", Me, _
-                                    GrhPath & "BotonMenosSkills.jpg", Not bPuedeMagia)
+    Call cBotonMenos(1).Initialize(imgMenos1, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me, _
+                                    GrhPath & "BotonSkillsMenosDisabled.jpg", Not bPuedeMagia)
 
-    Call cBotonMenos(2).Initialize(imgMenos2, GrhPath & "BotonMenosSkills.jpg", _
-                                    GrhPath & "BotonMenosRolloverSkills.jpg", _
-                                    GrhPath & "BotonMenosClickSkills.jpg", Me)
+    Call cBotonMenos(2).Initialize(imgMenos2, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
 
-    Call cBotonMenos(3).Initialize(imgMenos3, GrhPath & "BotonMenosSkills.jpg", _
-                                    GrhPath & "BotonMenosRolloverSkills.jpg", _
-                                    GrhPath & "BotonMenosClickSkills.jpg", Me)
+    Call cBotonMenos(3).Initialize(imgMenos3, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
 
-    Call cBotonMenos(4).Initialize(imgMenos4, GrhPath & "BotonMenosSkills.jpg", _
-                                    GrhPath & "BotonMenosRolloverSkills.jpg", _
-                                    GrhPath & "BotonMenosClickSkills.jpg", Me)
+    Call cBotonMenos(4).Initialize(imgMenos4, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
     
-    Call cBotonMenos(5).Initialize(imgMenos5, GrhPath & "BotonMenosSkills.jpg", _
-                                    GrhPath & "BotonMenosRolloverSkills.jpg", _
-                                    GrhPath & "BotonMenosClickSkills.jpg", Me, _
-                                    GrhPath & "BotonMenosSkills.jpg", Not bPuedeMeditar)
+    Call cBotonMenos(5).Initialize(imgMenos5, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me, _
+                                    GrhPath & "BotonSkillsMenosDisabled.jpg", Not bPuedeMeditar)
 
-    Call cBotonMenos(6).Initialize(imgMenos6, GrhPath & "BotonMenosSkills.jpg", _
-                                    GrhPath & "BotonMenosRolloverSkills.jpg", _
-                                    GrhPath & "BotonMenosClickSkills.jpg", Me)
+    Call cBotonMenos(6).Initialize(imgMenos6, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
 
-    Call cBotonMenos(7).Initialize(imgMenos7, GrhPath & "BotonMenosSkills.jpg", _
-                                    GrhPath & "BotonMenosRolloverSkills.jpg", _
-                                    GrhPath & "BotonMenosClickSkills.jpg", Me)
+    Call cBotonMenos(7).Initialize(imgMenos7, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
 
-    Call cBotonMenos(8).Initialize(imgMenos8, GrhPath & "BotonMenosSkills.jpg", _
-                                    GrhPath & "BotonMenosRolloverSkills.jpg", _
-                                    GrhPath & "BotonMenosClickSkills.jpg", Me)
+    Call cBotonMenos(8).Initialize(imgMenos8, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
     
-    Call cBotonMenos(9).Initialize(imgMenos9, GrhPath & "BotonMenosSkills.jpg", _
-                                    GrhPath & "BotonMenosRolloverSkills.jpg", _
-                                    GrhPath & "BotonMenosClickSkills.jpg", Me)
+    Call cBotonMenos(9).Initialize(imgMenos9, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
 
-    Call cBotonMenos(10).Initialize(imgMenos10, GrhPath & "BotonMenosSkills.jpg", _
-                                    GrhPath & "BotonMenosRolloverSkills.jpg", _
-                                    GrhPath & "BotonMenosClickSkills.jpg", Me)
+    Call cBotonMenos(10).Initialize(imgMenos10, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
 
-    Call cBotonMenos(11).Initialize(imgMenos11, GrhPath & "BotonMenosSkills.jpg", _
-                                    GrhPath & "BotonMenosRolloverSkills.jpg", _
-                                    GrhPath & "BotonMenosClickSkills.jpg", Me, _
-                                    GrhPath & "BotonMenosSkills.jpg", Not bPuedeEscudo)
+    Call cBotonMenos(11).Initialize(imgMenos11, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me, _
+                                    GrhPath & "BotonSkillsMenosDisabled.jpg", Not bPuedeEscudo)
 
-    Call cBotonMenos(12).Initialize(imgMenos12, GrhPath & "BotonMenosSkills.jpg", _
-                                    GrhPath & "BotonMenosRolloverSkills.jpg", _
-                                    GrhPath & "BotonMenosClickSkills.jpg", Me)
+    Call cBotonMenos(12).Initialize(imgMenos12, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
     
-    Call cBotonMenos(13).Initialize(imgMenos13, GrhPath & "BotonMenosSkills.jpg", _
-                                    GrhPath & "BotonMenosRolloverSkills.jpg", _
-                                    GrhPath & "BotonMenosClickSkills.jpg", Me)
+    Call cBotonMenos(13).Initialize(imgMenos13, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
 
-    Call cBotonMenos(14).Initialize(imgMenos14, GrhPath & "BotonMenosSkills.jpg", _
-                                    GrhPath & "BotonMenosRolloverSkills.jpg", _
-                                    GrhPath & "BotonMenosClickSkills.jpg", Me)
+    Call cBotonMenos(14).Initialize(imgMenos14, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
 
-    Call cBotonMenos(15).Initialize(imgMenos15, GrhPath & "BotonMenosSkills.jpg", _
-                                    GrhPath & "BotonMenosRolloverSkills.jpg", _
-                                    GrhPath & "BotonMenosClickSkills.jpg", Me)
+    Call cBotonMenos(15).Initialize(imgMenos15, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
 
-    Call cBotonMenos(16).Initialize(imgMenos16, GrhPath & "BotonMenosSkills.jpg", _
-                                    GrhPath & "BotonMenosRolloverSkills.jpg", _
-                                    GrhPath & "BotonMenosClickSkills.jpg", Me)
+    Call cBotonMenos(16).Initialize(imgMenos16, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
     
-    Call cBotonMenos(17).Initialize(imgMenos17, GrhPath & "BotonMenosSkills.jpg", _
-                                    GrhPath & "BotonMenosRolloverSkills.jpg", _
-                                    GrhPath & "BotonMenosClickSkills.jpg", Me)
+    Call cBotonMenos(17).Initialize(imgMenos17, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
 
-    Call cBotonMenos(18).Initialize(imgMenos18, GrhPath & "BotonMenosSkills.jpg", _
-                                    GrhPath & "BotonMenosRolloverSkills.jpg", _
-                                    GrhPath & "BotonMenosClickSkills.jpg", Me, _
-                                    GrhPath & "BotonMenosSkills.jpg", Not bPuedeCombateDistancia)
+    Call cBotonMenos(18).Initialize(imgMenos18, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me, _
+                                    GrhPath & "BotonSkillsMenosDisabled.jpg", Not bPuedeCombateDistancia)
 
-    Call cBotonMenos(19).Initialize(imgMenos19, GrhPath & "BotonMenosSkills.jpg", _
-                                    GrhPath & "BotonMenosRolloverSkills.jpg", _
-                                    GrhPath & "BotonMenosClickSkills.jpg", Me)
+    Call cBotonMenos(19).Initialize(imgMenos19, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
 
-    Call cBotonMenos(20).Initialize(imgMenos20, GrhPath & "BotonMenosSkills.jpg", _
-                                    GrhPath & "BotonMenosRolloverSkills.jpg", _
-                                    GrhPath & "BotonMenosClickSkills.jpg", Me)
+    Call cBotonMenos(20).Initialize(imgMenos20, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
 
-    Call cSkillNames(1).Initialize(imgMagia, "", _
-                                    GrhPath & "MagiaRollover.jpg", _
-                                    GrhPath & "MagiaRollover.jpg", Me, _
-                                    GrhPath & "MagiaBloqueado.jpg", Not bPuedeMagia, False, False)
-
-    Call cSkillNames(2).Initialize(imgRobar, "", _
-                                    GrhPath & "RobarRollover.jpg", _
-                                    GrhPath & "RobarRollover.jpg", Me, , , False, False)
-
-    Call cSkillNames(3).Initialize(imgEvasion, "", _
-                                    GrhPath & "EvasionRollover.jpg", _
-                                    GrhPath & "EvasionRollover.jpg", Me, , , False, False)
-                                    
-    Call cSkillNames(4).Initialize(imgCombateArmas, "", _
-                                    GrhPath & "CombateConArmasRollover.jpg", _
-                                    GrhPath & "CombateConArmasRollover.jpg", Me, , , False, False)
-    
-    Call cSkillNames(5).Initialize(imgMeditar, "", _
-                                    GrhPath & "MeditarRollover.jpg", _
-                                    GrhPath & "MeditarRollover.jpg", Me, _
-                                    GrhPath & "MeditarBloqueado.jpg", Not bPuedeMeditar, False, False)
-
-    Call cSkillNames(6).Initialize(imgApunialar, "", _
-                                    GrhPath & "ApuñalarRollover.jpg", _
-                                    GrhPath & "ApuñalarRollover.jpg", Me, , , False, False)
-
-    Call cSkillNames(7).Initialize(imgOcultarse, "", _
-                                    GrhPath & "OcultarseRollover.jpg", _
-                                    GrhPath & "OcultarseRollover.jpg", Me, , , False, False)
-
-    Call cSkillNames(8).Initialize(imgSupervivencia, "", _
-                                    GrhPath & "SupervivenciaRollover.jpg", _
-                                    GrhPath & "SupervivenciaRollover.jpg", Me, , , False, False)
-    
-    Call cSkillNames(9).Initialize(imgTalar, "", _
-                                    GrhPath & "TalarRollover.jpg", _
-                                    GrhPath & "TalarRollover.jpg", Me, , , False, False)
-
-    Call cSkillNames(10).Initialize(imgComercio, "", _
-                                    GrhPath & "ComercioRollover.jpg", _
-                                    GrhPath & "ComercioRollover.jpg", Me, , , False, False)
-
-    Call cSkillNames(11).Initialize(imgEscudos, "", _
-                                    GrhPath & "DefensaConEscudosRollover.jpg", _
-                                    GrhPath & "DefensaConEscudosRollover.jpg", Me, _
-                                    GrhPath & "DefensaEscudosBloqueado.jpg", Not bPuedeEscudo, False, False)
-
-    Call cSkillNames(12).Initialize(imgPesca, "", _
-                                    GrhPath & "PescaRollover.jpg", _
-                                    GrhPath & "PescaRollover.jpg", Me, , , False, False)
-
-    Call cSkillNames(13).Initialize(imgMineria, "", _
-                                    GrhPath & "MineriaRollover.jpg", _
-                                    GrhPath & "MineriaRollover.jpg", Me, , , False, False)
-
-    Call cSkillNames(14).Initialize(imgCarpinteria, "", _
-                                    GrhPath & "CarpinteriaRollover.jpg", _
-                                    GrhPath & "CarpinteriaRollover.jpg", Me, , , False, False)
-
-    Call cSkillNames(15).Initialize(imgHerreria, "", _
-                                    GrhPath & "HerreriaRollover.jpg", _
-                                    GrhPath & "HerreriaRollover.jpg", Me, , , False, False)
-
-    Call cSkillNames(16).Initialize(imgLiderazgo, "", _
-                                    GrhPath & "LiderazgoRollover.jpg", _
-                                    GrhPath & "LiderazgoRollover.jpg", Me, , , False, False)
-
-    Call cSkillNames(17).Initialize(imgDomar, "", _
-                                    GrhPath & "DomarAnimalesRollover.jpg", _
-                                    GrhPath & "DomarAnimalesRollover.jpg", Me, , , False, False)
-
-    Call cSkillNames(18).Initialize(imgCombateDistancia, "", _
-                                    GrhPath & "CombateADistanciaRollover.jpg", _
-                                    GrhPath & "CombateADistanciaRollover.jpg", Me, _
-                                    GrhPath & "CombateADistanciaBloqueado.jpg", Not bPuedeCombateDistancia, False, False)
-
-    Call cSkillNames(19).Initialize(imgCombateSinArmas, "", _
-                                    GrhPath & "CombateSinArmasRollover.jpg", _
-                                    GrhPath & "CombateSinArmasRollover.jpg", Me, , , False, False)
-
-    Call cSkillNames(20).Initialize(imgNavegacion, "", _
-                                    GrhPath & "NavegacionRollover.jpg", _
-                                    GrhPath & "NavegacionRollover.jpg", Me, , , False, False)
 
 
 End Sub
