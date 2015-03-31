@@ -474,14 +474,17 @@ Dim DruidManaBonus As Single
         End If
             
         If Hechizos(HechizoIndex).NeedStaff > 0 And HechizoIndex <> 11 Then
-            If .clase = eClass.Mage Then
+            If .clase = eClass.Mage And _
+               IIf(Hechizos(HechizoIndex).Invoca, .Invent.AnilloEqpObjIndex <> AMULETOLIGERO, True) Then
                 If .Invent.WeaponEqpObjIndex > 0 Then
                     If ObjData(.Invent.WeaponEqpObjIndex).StaffPower < Hechizos(HechizoIndex).NeedStaff Then
                         Call WriteConsoleMsg(UserIndex, "No posees un báculo lo suficientemente poderoso para poder lanzar el conjuro.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
                         Exit Function
                     End If
                 Else
-                    Call WriteConsoleMsg(UserIndex, "No puedes lanzar este conjuro sin la ayuda de un báculo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+                    Call WriteConsoleMsg(UserIndex, "No puedes lanzar este conjuro sin la ayuda de un báculo" & _
+                                         IIf(Hechizos(HechizoIndex).Invoca, " o amuleto", "") & ".", _
+                                         FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
                     Exit Function
                 End If
             End If
@@ -651,8 +654,9 @@ With UserList(UserIndex)
         If .NroMascotas >= MAXMASCOTAS Then Exit Sub
         
         ' Ring required.
-        If .clase <> eClass.Mage And .Invent.AnilloEqpObjIndex <> AMULETOLIGERO Then
-            Call WriteConsoleMsg(UserIndex, "Necesitas un amuleto para lanzar este hechizo.", _
+        'If .Invent.AnilloEqpObjIndex <> AMULETOLIGERO Then
+        If Not MagicObjectEquipped(UserIndex) Then
+            Call WriteConsoleMsg(UserIndex, "Necesitas un amuleto u objeto mágico para lanzar este hechizo.", _
                                  FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Sub
         End If
@@ -1332,32 +1336,11 @@ With UserList(UserIndex)
                     HechizoCasteado = False
                     Exit Sub
                 End If
-            ElseIf .clase = eClass.Bard Then
-                If .Invent.AnilloEqpObjIndex <> LAUDELFICO And .Invent.AnilloEqpObjIndex <> LAUDMAGICO And _
-                   .Invent.AnilloEqpObjIndex <> ANILLORESMAGICA And .Invent.AnilloEqpObjIndex <> ANILLODEFMAGICA And _
-                   .Invent.AnilloEqpObjIndex <> ANILLODISMAGICA And .Invent.AnilloEqpObjIndex <> AMULETOLIGERO Then
-                    Call WriteConsoleMsg(UserIndex, "Necesitas un amuleto, anillo o instrumento mágico para devolver la vida.", _
-                                         FontTypeNames.FONTTYPE_INFO)
-                    HechizoCasteado = False
-                    Exit Sub
-                End If
-            ElseIf .clase = eClass.Druid Then
-                If .Invent.AnilloEqpObjIndex <> FLAUTAELFICA And .Invent.AnilloEqpObjIndex <> FLAUTAMAGICA And _
-                   .Invent.AnilloEqpObjIndex <> ANILLORESMAGICA And .Invent.AnilloEqpObjIndex <> ANILLODEFMAGICA And _
-                   .Invent.AnilloEqpObjIndex <> ANILLODISMAGICA And .Invent.AnilloEqpObjIndex <> AMULETOLIGERO Then
-                    Call WriteConsoleMsg(UserIndex, "Necesitas un amuleto, anillo o instrumento mágico para devolver la vida.", _
-                                         FontTypeNames.FONTTYPE_INFO)
-                    HechizoCasteado = False
-                    Exit Sub
-                End If
-            ElseIf .clase = eClass.Cleric Then
-                If .Invent.AnilloEqpObjIndex <> ANILLORESMAGICA And .Invent.AnilloEqpObjIndex <> ANILLODEFMAGICA And _
-                   .Invent.AnilloEqpObjIndex <> ANILLODISMAGICA And .Invent.AnilloEqpObjIndex <> AMULETOLIGERO Then
-                    Call WriteConsoleMsg(UserIndex, "Necesitas un amuleto o anillo mágico para devolver la vida.", _
-                                         FontTypeNames.FONTTYPE_INFO)
-                    HechizoCasteado = False
-                    Exit Sub
-                End If
+            ElseIf Not MagicObjectEquipped(UserIndex) Then
+                Call WriteConsoleMsg(UserIndex, "Necesitas un amuleto u objeto mágico para devolver la vida.", _
+                                     FontTypeNames.FONTTYPE_INFO)
+                HechizoCasteado = False
+                Exit Sub
             End If
             
             ' Chequea si el status permite ayudar al otro usuario

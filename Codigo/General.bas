@@ -220,22 +220,22 @@ On Error Resume Next
     Call LoadConstants
     DoEvents
     
-#If USE_DB Then
     ' DB
     frmCargando.Label1(2).Caption = "Conectando a db..."
     If Not ConnectDB Then End
     mysql_requery_time = 20
     
     ' Updates
-    'frmCargando.Label1(2).Caption = "Aplicando actualizaciones a db..."
+    frmCargando.Label1(2).Caption = "Actualizando DB..."
     CheckDbUpdates
+    If CBool(GetVar(IniPath & "Server.ini", "DATABASE", "Updates")) Then
+        Call RunStartupSQL
+    End If
     
     DoEvents
     
     frmCargando.Label1(2).Caption = "Cargando lista de penas..."
     Call LoadPunishmentList
-    
-#End If
     
     ' Arrays
     frmCargando.Label1(2).Caption = "Iniciando Arrays..."
@@ -1830,6 +1830,9 @@ Public Sub CargaNpcsDat()
                 .Ciudad = Val(Leer.GetValue("NPC" & NpcNumber, "Ciudad"))
                 
                 .Exists = True
+                .level = Val(Leer.GetValue("NPC" & NpcNumber, "Level"))
+                .OffsetReducedExp = Val(Leer.GetValue("NPC" & NpcNumber, "OffsetReducedExp"))
+                .OffsetModificator = Val(Leer.GetValue("NPC" & NpcNumber, "OffsetModificator"))
             End With
         End If
     Next NpcNumber
@@ -1860,7 +1863,7 @@ On Error GoTo ErrHandler
                             ' Save user first to update data.
                             Call SaveUserDB(i, True, False, vbNullString)
                             ' Show the account form when logged out.
-                            Call modAccount.connect(i, .accountName, vbNullString, vbNullString, False)
+                            Call modAccount.connect(i, .AccountName, vbNullString, vbNullString, False)
                         ElseIf .bForceCloseAccount Then
                             Call WriteLoginScreenShow(i)
                         End If

@@ -2105,6 +2105,7 @@ Sub CalcularDarExp(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal 
 'Ahora, da toda la experiencia del npc mientras este vivo.
 '***************************************************
     Dim ExpaDar As Long
+    Dim nExperience As Long
     
     '[Nacho] Chekeamos que las variables sean validas para las operaciones
     If ElDaño <= 0 Then ElDaño = 0
@@ -2127,11 +2128,14 @@ Sub CalcularDarExp(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal 
     
     '[Nacho] Le damos la exp al user
     If ExpaDar > 0 Then
+        ExpaDar = ApplyExperienceModifier(UserIndex, NpcIndex, ExpaDar)
+        
         If UserList(UserIndex).PartyIndex > 0 Then
             Call mdParty.ObtenerExito(UserIndex, ExpaDar, Npclist(NpcIndex).Pos.Map, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y)
         Else
             UserList(UserIndex).Stats.Exp = UserList(UserIndex).Stats.Exp + ExpaDar
-            Call WriteConsoleMsg(UserIndex, "Has ganado " & ExpaDar & " puntos de experiencia.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "Has ganado " & ExpaDar & " puntos de experiencia.", _
+                                 FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
         End If
         
         Call CheckUserLevel(UserIndex)

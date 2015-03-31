@@ -16,8 +16,6 @@ Attribute VB_Name = "modDB"
 'for more information about ORE please visit http://www.baronsoft.com/
 Option Explicit
 
-#If USE_DB = 1 Then
-
 ' DB Connection
 Private conn As ADODB.Connection
 
@@ -71,6 +69,64 @@ Public Function ExecuteSql(ByRef Sql As String) As ADODB.Recordset
     Set ExecuteSql = conn.Execute(Sql)
 End Function
 
-
-
-#End If ' USE_DB
+Public Sub ExecuteSQLScript(ByRef sFileName As String)
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 28/03/2015
+'Run the (restricted) SQL code contained in the specified file.
+'***************************************************
+    Dim f As Integer
+    Dim i As Long
+    Dim j As Long
+    Dim sDelimiter As String
+    Dim sNewDelimiter As String
+    Dim sLine As String
+    Dim sQueries() As String
+    
+    sDelimiter = ";"  ' Default SQL delimiter.
+    sNewDelimiter = vbNullString
+    i = -1
+    f = FreeFile
+    
+    Open sFileName For Input As #f
+    Do Until EOF(f)
+        Line Input #f, sLine
+        sLine = Trim$(sLine)
+        
+        ' Avoid empty lines.
+        If LenB(sLine) > 0 Then
+            ' Ignore inline comments.
+            If Left$(sLine, 2) <> "--" Then
+                If i = -1 Then
+                    ReDim sQueries(0 To 0)
+                    sQueries(0) = sLine
+                    i = 0
+                Else
+                    ' Change delimiter if necessary.
+                    If Left$(sLine, 9) = "DELIMITER" Then
+                        sNewDelimiter = Trim$(mid$(sLine, 11))
+                    Else
+                        If Right$(sQueries(i), Len(sDelimiter)) = sDelimiter Then
+                            i = i + 1
+                            ReDim Preserve sQueries(0 To i)
+                            sQueries(i) = sLine
+                        Else
+                            ' Assign to the same query until a delimiter is found.
+                            sQueries(i) = sQueries(i) & " " & sLine
+                        End If
+                        
+                        If LenB(sNewDelimiter) > 0 Then
+                            sDelimiter = sNewDelimiter
+                            sNewDelimiter = vbNullString
+                        End If
+                    End If
+                End If
+            End If
+        End If
+    Loop
+    Close #f
+    
+    For j = 0 To i
+        Call ExecuteSql(sQueries(j))
+    Next j
+End Sub

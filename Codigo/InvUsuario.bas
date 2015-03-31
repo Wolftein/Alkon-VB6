@@ -2157,3 +2157,29 @@ Public Function DropAllowed(ByVal nUserIndex As Integer, Optional ByVal bLogChea
         End If
     End If
 End Function
+
+Public Function MagicObjectEquipped(ByVal nUserIndex As Integer) As Boolean
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 29/03/2015
+'Return True if the specified user has a magic object equipped.
+'Magic objects may vary according to the class.
+'***************************************************
+    With UserList(nUserIndex)
+        Select Case .clase
+            Case eClass.Bard
+                MagicObjectEquipped = .Invent.AnilloEqpObjIndex = LAUDELFICO Or _
+                                      .Invent.AnilloEqpObjIndex = ANILLORESMAGICA Or _
+                                      .Invent.AnilloEqpObjIndex = ANILLODEFMAGICA Or _
+                                      .Invent.AnilloEqpObjIndex = ANILLODISMAGICA Or _
+                                      .Invent.AnilloEqpObjIndex = AMULETOLIGERO
+            Case eClass.Druid
+                MagicObjectEquipped = .Invent.AnilloEqpObjIndex = FLAUTAELFICA Or _
+                                      .Invent.AnilloEqpObjIndex = AMULETOLIGERO
+            Case eClass.Cleric
+                MagicObjectEquipped = .Invent.AnilloEqpObjIndex = ANILLORESMAGICA Or _
+                                      .Invent.AnilloEqpObjIndex = ANILLODEFMAGICA Or _
+                                      .Invent.AnilloEqpObjIndex = AMULETOLIGERO
+        End Select
+    End With
+End Function

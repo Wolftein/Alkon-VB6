@@ -16,8 +16,6 @@ Attribute VB_Name = "modDB_Updates"
 'for more information about ORE please visit http://www.baronsoft.com/
 Option Explicit
 
-#If USE_DB = 1 Then
-
 Private Const TABLE_NOT_EXISTS As Long = -2147217865
 
 Public Sub CheckDbUpdates()
@@ -673,4 +671,75 @@ Private Sub CreateInitialTables()
 
 End Sub
 
-#End If ' USE_DB
+Public Sub RunStartupSQL()
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 28/03/2015
+'Execute startup SQL code located in SQL/struct/ and SQL/data/.
+'***************************************************
+    On Error GoTo ErrHandler
+    
+    Dim nLocalVersion As Integer
+    Dim nRemoteVersion As Integer  ' Database version.
+    Dim sBuffer As String
+    Dim rsQuery As Recordset
+    Dim i As Long
+    Dim sSQLPath As String
+    Dim sStructPath As String
+    Dim sDataPath As String
+    Dim sFileName As String
+    Dim bInsert As Boolean
+    
+    sSQLPath = App.Path & "\SQL\"
+    sStructPath = sSQLPath & "struct\"
+    sDataPath = sSQLPath & "data\"
+    
+    ' Read local version.
+    Open sSQLPath & "last_version.txt" For Input As #1
+    Line Input #1, sBuffer
+    Close #1
+    
+    ' Remove unnecessary spaces before converting.
+    nLocalVersion = CInt(Trim$(sBuffer))
+    
+    ' Get remote version.
+    Set rsQuery = ExecuteSql("SELECT CODE FROM CODES WHERE DESCRIP='last_version'")
+    If Not rsQuery.EOF Then
+        nRemoteVersion = CInt(rsQuery.Fields(0))
+    Else
+        nRemoteVersion = 0
+        bInsert = True
+    End If
+    Set rsQuery = Nothing
+    
+    If nLocalVersion > nRemoteVersion Then
+        For i = nRemoteVersion + 1 To nLocalVersion
+            ' Struct.
+            sFileName = sStructPath & i & ".sql"
+            If FileExist(sFileName, vbArchive) Then
+                Call ExecuteSQLScript(sFileName)
+            End If
+            
+            ' Data.
+            sFileName = sDataPath & i & ".sql"
+            If FileExist(sFileName, vbArchive) Then
+                Call ExecuteSQLScript(sFileName)
+            End If
+        Next i
+    End If
+    
+    ' Update last version to current version.
+    Call ExecuteSql( _
+        IIf( _
+            bInsert, _
+            "INSERT INTO CODES VALUES ('last_version', " & CStr(nLocalVersion) & ")", _
+            "UPDATE CODES SET CODE=" & CStr(nLocalVersion) & " WHERE DESCRIP='last_version'" _
+        ) _
+    )
+    
+    Exit Sub
+    
+ErrHandler:
+    Call MsgBox(Err.Number & ": " & Err.Description, vbCritical, _
+                "Error while running startup SQL" & IIf(LenB(sFileName) > 0, " (" & sFileName & ")", "") & ".")
+End Sub

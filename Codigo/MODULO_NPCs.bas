@@ -92,6 +92,7 @@ On Error GoTo ErrHandler
     Dim MiNPC As npc
     MiNPC = Npclist(NpcIndex)
     Dim EraCriminal As Boolean
+    Dim nExperience As Long
    
    ' Es pretoriano?
     If MiNPC.NPCtype = eNPCType.Pretoriano Then
@@ -127,8 +128,9 @@ On Error GoTo ErrHandler
                 If .PartyIndex > 0 Then
                     Call mdParty.ObtenerExito(UserIndex, MiNPC.flags.ExpCount, MiNPC.Pos.Map, MiNPC.Pos.X, MiNPC.Pos.Y)
                 Else
-                    .Stats.Exp = .Stats.Exp + MiNPC.flags.ExpCount
-                    Call WriteConsoleMsg(UserIndex, "Has ganado " & MiNPC.flags.ExpCount & " puntos de experiencia.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                    nExperience = ApplyExperienceModifier(UserIndex, NpcIndex, MiNPC.flags.ExpCount)
+                    .Stats.Exp = .Stats.Exp + nExperience
+                    Call WriteConsoleMsg(UserIndex, "Has ganado " & nExperience & " puntos de experiencia.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 End If
                 MiNPC.flags.ExpCount = 0
             End If
@@ -1142,6 +1144,9 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, By
         .TipoItems = NpcData(NpcNumber).TipoItems
         
         .Ciudad = NpcData(NpcNumber).Ciudad
+        .level = NpcData(NpcNumber).level
+        .OffsetReducedExp = NpcData(NpcNumber).OffsetReducedExp
+        .OffsetModificator = NpcData(NpcNumber).OffsetModificator
     End With
     
     'Update contadores de NPCs
@@ -1201,3 +1206,18 @@ Public Sub ValidarPermanenciaNpc(ByVal NpcIndex As Integer)
         If IntervaloPerdioNpc(.Owner) Then Call PerdioNpc(.Owner)
     End With
 End Sub
+
+Public Function ApplyExperienceModifier(ByVal nUserIndex As Integer, ByVal nNPCIndex As Integer, _
+                                        ByVal nExperience As Long) As Long
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 29/03/2015
+'
+'***************************************************
+    ApplyExperienceModifier = nExperience
+    With Npclist(nNPCIndex)
+        If .level > 0 And (CInt(UserList(nUserIndex).Stats.ELV) - CInt(.level) > .OffsetReducedExp) Then
+            ApplyExperienceModifier = ApplyExperienceModifier * .OffsetModificator
+        End If
+    End With
+End Function
