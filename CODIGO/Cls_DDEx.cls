@@ -143,7 +143,7 @@ End Sub
 Public Function CrearFuente(Nombre As String, tam As Long, Optional Negrita As Boolean = False, Optional Cursiva As Boolean = False, Optional ID As Integer = -1)
     Dim T As Integer
     T = 0
-    If Negrita Then T = 1
+    If Negrita Then T = 255
     
     CrearFuente = CargarFuenteX(ByVal VB6_ArrayPointer(puntero), ByVal StrPtr(StrConv(Nombre, vbFromUnicode)), tam, T, Cursiva, ID)
 End Function
