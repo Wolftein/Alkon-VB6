@@ -46,7 +46,7 @@ Public Function AccountUpdateFromSession(ByVal nUserIndex As Integer, ByRef sTok
             ' Update account data.
             .nSessionID = nSessionID
             .AccountName = SessionGetAccountName(nSessionID)
-            .AccountID = GetAccountID(.AccountName)
+            .accountId = GetAccountID(.AccountName)
             
             AccountUpdateFromSession = LenB(.AccountName) > 0
         End With
@@ -83,14 +83,18 @@ Public Function CreateAccount(ByVal UserIndex As Integer, ByRef sName As String,
         Exit Function
     End If
     
-    Dim AccountID As Long
+    Dim accountId As Long
 #If USE_DB = 1 Then
 
+    If SaveAccountInfoDB(accountId, sName, sEmail, sPassword, sPregunta, sRespuesta, 0) Then
 
+    #If USE_MQ Then
+        'Send the confirmation email
+        Dim randomCode As String
+        randomCode = GenerateRandomCode(32)
+        Call frmMain.sckProxySender.SendData(PrepareEmailMessageAccountCreate(sEmail, sName, randomCode, accountId))
+    #End If
 
-    If SaveAccountInfoDB(AccountID, sName, sEmail, sPassword, sPregunta, sRespuesta, 0) Then
-    'Send the confirmation email
-        Call frmMain.sckProxySender.SendData(PrepareEmailMessageAccountCreate(sEmail, sName, "DASDASDASDA"))
     Else
         Exit Function
     End If
@@ -267,10 +271,10 @@ Public Function connect(ByVal UserIndex As Integer, ByRef AccountName As String,
 '***************************************************
     Dim sError As String
     Dim sToken As String
-    Dim AccountID As Long
+    Dim accountId As Long
     
     ' valid?
-    If Not AccountLogin_Validate(AccountID, AccountName, sPassword, sError, bCheckPassword) Then
+    If Not AccountLogin_Validate(accountId, AccountName, sPassword, sError, bCheckPassword) Then
         Call Protocol.WriteErrorMsg(UserIndex, sError)
         Call Protocol.FlushBuffer(UserIndex)
         Call TCP.CloseSocket(UserIndex)
@@ -279,7 +283,7 @@ Public Function connect(ByVal UserIndex As Integer, ByRef AccountName As String,
     End If
     
     ' Create new session.
-    UserList(UserIndex).nSessionID = SessionAppend(sPreviousToken, AccountID, AccountName, sToken)
+    UserList(UserIndex).nSessionID = SessionAppend(sPreviousToken, accountId, AccountName, sToken)
      
     ' Send char List
     Call SendCharList(UserIndex, sToken, AccountName)
@@ -553,9 +557,9 @@ Public Function AccountInfo_Validate(ByRef sName As String, ByRef sPassword As S
 
     ' Already exists?
 #If USE_DB = 1 Then
-    Dim AccountID As Long
-    AccountID = GetAccountID(sName)
-    If AccountID <> 0 Then
+    Dim accountId As Long
+    accountId = GetAccountID(sName)
+    If accountId <> 0 Then
 #Else
     If FileExist(sName) Then
 #End If
@@ -567,7 +571,7 @@ Public Function AccountInfo_Validate(ByRef sName As String, ByRef sPassword As S
    
 End Function
  
-Public Function AccountLogin_Validate(ByRef AccountID As Long, ByRef AccountName As String, ByRef sPassword As String, _
+Public Function AccountLogin_Validate(ByRef accountId As Long, ByRef AccountName As String, ByRef sPassword As String, _
                                       ByRef sError As String, Optional ByVal bCheckPassword As Boolean = True) As Boolean
 '***************************************************
 'Author: ZaMa
@@ -596,13 +600,13 @@ Public Function AccountLogin_Validate(ByRef AccountID As Long, ByRef AccountName
     
 #If USE_DB = 1 Then
     Dim iStatus As Integer
-    AccountID = GetAccountID(AccountName, CurrentPassword, , , , iStatus)
-    If AccountID <> 0 Then
+    accountId = GetAccountID(AccountName, CurrentPassword, , , , iStatus)
+    If accountId <> 0 Then
         Banned = CByte(IIf(iStatus = eAccountStatus.Banned, 1, 0))
     Else
 #Else
     If FileExist(AccountName) Then
-        CurrentPassword = GetAccountPassword(AccountName, AccountID)
+        CurrentPassword = GetAccountPassword(AccountName, accountId)
         Banned = GetAccountBanned(AccountName)
     Else
 #End If
@@ -688,7 +692,7 @@ Public Function GetAccountCharDetail(ByVal AccountName As String, ByVal CharSlot
  
 End Function
 
-Public Function IsAccountLogged(ByRef AccountName As String, ByVal AccountID As Long) As Boolean
+Public Function IsAccountLogged(ByRef AccountName As String, ByVal accountId As Long) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
@@ -704,7 +708,7 @@ Public Function IsAccountLogged(ByRef AccountName As String, ByVal AccountID As 
     Dim Counter As Long
     For Counter = 1 To LastUser
 #If USE_DB = 1 Then
-        If UserList(Counter).AccountID = AccountID Then
+        If UserList(Counter).accountId = accountId Then
 #Else
         If UCase$(UserList(Counter).AccountName) = UCase$(AccountName) Then
 #End If
@@ -758,7 +762,7 @@ Private Function GetFreeSlot(ByVal UserIndex As Integer) As Byte
     
 End Function
  
-Private Function GetAccountBanned(ByVal AccountName As String, ByVal AccountID As Long) As Byte
+Private Function GetAccountBanned(ByVal AccountName As String, ByVal accountId As Long) As Byte
 '***************************************************
 'Author: Zama
 'Creation Date: 23/01/2014
@@ -767,7 +771,7 @@ Private Function GetAccountBanned(ByVal AccountName As String, ByVal AccountID A
 '***************************************************
 
 #If USE_DB = 1 Then
-    GetAccountBanned = CByte(IIf(Val(GetAccountData("STATUS", AccountID)) = eAccountStatus.Banned, 1, 0))
+    GetAccountBanned = CByte(IIf(Val(GetAccountData("STATUS", accountId)) = eAccountStatus.Banned, 1, 0))
 #Else
     GetAccountBanned = Val(GetVar(GetAccountPath & AccountName & ".cuenta", "INIT", "Ban"))
 #End If
@@ -783,7 +787,7 @@ Public Function GetAccountIDByUserID(ByVal nUserID As Long) As Long
     GetAccountIDByUserID = CLng(GetCharData("USER_INFO", "ID_ACCOUNT", nUserID))
 End Function
  
-Private Function GetAccountPassword(ByRef AccountName As String, ByVal AccountID As Long) As String
+Private Function GetAccountPassword(ByRef AccountName As String, ByVal accountId As Long) As String
 '***************************************************
 'Author: Zama
 'Creation Date: 23/01/2014
@@ -792,14 +796,14 @@ Private Function GetAccountPassword(ByRef AccountName As String, ByVal AccountID
 '***************************************************
 
 #If USE_DB = 1 Then
-    GetAccountPassword = GetAccountData("PASSWORD", AccountID)
+    GetAccountPassword = GetAccountData("PASSWORD", accountId)
 #Else
     GetAccountPassword = GetVar(GetAccountPath & AccountName & ".cuenta", "INIT", "Password")
 #End If
 
 End Function
  
-Public Function GetAccountQuestion(ByRef AccountName As String, ByVal AccountID As Long) As String
+Public Function GetAccountQuestion(ByRef AccountName As String, ByVal accountId As Long) As String
 '***************************************************
 'Author: Zama
 'Creation Date: 23/01/2014
@@ -808,14 +812,14 @@ Public Function GetAccountQuestion(ByRef AccountName As String, ByVal AccountID 
 '***************************************************
 
 #If USE_DB = 1 Then
-    GetAccountQuestion = GetAccountData("SECRET_QUESTION", AccountID)
+    GetAccountQuestion = GetAccountData("SECRET_QUESTION", accountId)
 #Else
     GetAccountQuestion = GetVar(GetAccountPath & AccountName & ".cuenta", "CONTACTO", "Pregunta")
 #End If
 
 End Function
  
-Public Function GetAccountAnswer(ByRef AccountName As String, ByVal AccountID As Long) As String
+Public Function GetAccountAnswer(ByRef AccountName As String, ByVal accountId As Long) As String
 '***************************************************
 'Author: Zama
 'Creation Date: 23/01/2014
@@ -824,7 +828,7 @@ Public Function GetAccountAnswer(ByRef AccountName As String, ByVal AccountID As
 '***************************************************
  
 #If USE_DB = 1 Then
-    GetAccountAnswer = GetAccountData("ANSWER", AccountID)
+    GetAccountAnswer = GetAccountData("ANSWER", accountId)
 #Else
     GetAccountAnswer = GetVar(GetAccountPath & AccountName & ".cuenta", "CONTACTO", "Respuesta")
 #End If
