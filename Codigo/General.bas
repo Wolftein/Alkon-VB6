@@ -2083,4 +2083,11 @@ Dim aux As String
     complexNameToSimple = str
 End Function
 
-
+Public Function GetUnixTime() As Long
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 31/03/2015
+'Time elapsed (in seconds) since 01/01/1970.
+'***************************************************
+    GetUnixTime = (Now() - #1/1/1970#) * 86400
+End Function
