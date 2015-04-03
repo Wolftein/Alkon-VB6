@@ -2091,6 +2091,7 @@ Public Function GetUnixTime() As Long
 '***************************************************
     GetUnixTime = (Now() - #1/1/1970#) * 86400
 End Function
+
 Public Function GenerateRandomCode(ByVal lenght As Byte) As String
 '******************************************
 ' Author: Nightw
