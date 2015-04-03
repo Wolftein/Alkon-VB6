@@ -144,6 +144,11 @@ Public Sub ToggleToNormal()
     OverButton = False
 End Sub
 
+Public Sub SoundEnabled(ByVal enabled As Boolean)
+    SoundClick = enabled
+End Sub
+
+
 Private Sub ButtonHolder_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
 '***************************************************
 'Author: ZaMa
@@ -172,3 +177,4 @@ End Sub
 Public Function IsEnabled() As Boolean
     IsEnabled = Not Disabled
 End Function
+
