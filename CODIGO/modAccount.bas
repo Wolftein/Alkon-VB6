@@ -159,8 +159,9 @@ With Acc_Data
 End With
  
 End Sub
- 
-Public Sub Prepare_And_Connect(ByVal state_Login As E_MODO)
+
+Public Sub Prepare_And_Connect(ByVal state_Login As E_MODO, Optional ByRef sIPAddress As String = vbNullString, _
+                               Optional ByVal nPort As Integer = 0)
  
     '
     ' @ Prepara y conecta el socket.
@@ -169,8 +170,8 @@ Public Sub Prepare_And_Connect(ByVal state_Login As E_MODO)
     
     Call frmConnect.CheckServers
     
-    frmMain.Socket1.HostName = CurServerIp
-    frmMain.Socket1.RemotePort = CurServerPort
+    frmMain.Socket1.HostName = IIf(LenB(sIPAddress) > 0, sIPAddress, CurServerIp)
+    frmMain.Socket1.RemotePort = IIf(nPort > 0, nPort, CurServerPort)
     frmMain.Socket1.Connect
 End Sub
  
