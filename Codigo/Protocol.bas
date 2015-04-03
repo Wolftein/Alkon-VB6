@@ -21301,9 +21301,12 @@ On Error GoTo ErrHandler
         
         If modAccount.CreateAccount(UserIndex, AccountName, Password, SecretQuestion, Answer, Email) Then
             ' Send data and show the account form
-            'Call modAccount.connect(UserIndex, AccountName, Password)
-            Call Protocol.WriteErrorMsg(UserIndex, "Su cuenta ha sido creada con exito y un correo electrónico fue enviado a su casilla de correo. Por favor, complete el proceso de verificación antes de ingresar al juego.", True)
-            Call WriteCloseForm(UserIndex, "frmAccountCreate")
+            #If USE_MQ Then
+                Call Protocol.WriteErrorMsg(UserIndex, "Su cuenta ha sido creada con exito y un correo electrónico fue enviado a su casilla de correo. Por favor, complete el proceso de verificación antes de ingresar al juego.", True)
+                Call WriteCloseForm(UserIndex, "frmAccountCreate")
+            #Else
+                Call modAccount.connect(UserIndex, AccountName, Password)
+            #End If
         End If
          
         Call .incomingData.CopyBuffer(buffer)
