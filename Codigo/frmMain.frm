@@ -34,7 +34,7 @@ Begin VB.Form frmMain
       Caption         =   "Estado de los sockets"
       Height          =   735
       Left            =   120
-      TabIndex        =   15
+      TabIndex        =   14
       Top             =   4440
       Width           =   4815
       Begin VB.Label lblStatusProxy 
@@ -45,7 +45,7 @@ Begin VB.Form frmMain
          ForeColor       =   &H000000FF&
          Height          =   210
          Left            =   2760
-         TabIndex        =   19
+         TabIndex        =   18
          Top             =   480
          Width           =   660
       End
@@ -55,7 +55,7 @@ Begin VB.Form frmMain
          Caption         =   "Proxy:"
          Height          =   210
          Left            =   2805
-         TabIndex        =   18
+         TabIndex        =   17
          Top             =   240
          Width           =   510
       End
@@ -67,7 +67,7 @@ Begin VB.Form frmMain
          ForeColor       =   &H000000FF&
          Height          =   210
          Left            =   1275
-         TabIndex        =   17
+         TabIndex        =   16
          Top             =   480
          Width           =   660
       End
@@ -77,18 +77,10 @@ Begin VB.Form frmMain
          Caption         =   "MQ:"
          Height          =   210
          Left            =   1440
-         TabIndex        =   16
+         TabIndex        =   15
          Top             =   240
          Width           =   315
       End
-   End
-   Begin VB.CommandButton Command3 
-      Caption         =   "Command3"
-      Height          =   210
-      Left            =   4560
-      TabIndex        =   14
-      Top             =   120
-      Width           =   255
    End
    Begin MSWinsockLib.Winsock sckProxySender 
       Left            =   4680
@@ -605,12 +597,12 @@ Else
 End If
 
 If MinsSendMotd >= MinutosMotd Then
-    Dim I As Long
-    For I = 1 To LastUser
-        If UserList(I).flags.UserLogged Then
-            Call SendMOTD(I)
+    Dim i As Long
+    For i = 1 To LastUser
+        If UserList(i).flags.UserLogged Then
+            Call SendMOTD(i)
         End If
-    Next I
+    Next i
     MinsSendMotd = 0
 End If
 
@@ -666,12 +658,12 @@ End Sub
 Private Sub CMDDUMP_Click()
 On Error Resume Next
 
-    Dim I As Integer
-    For I = 1 To MaxUsers
-        Call LogCriticEvent(I & ") ConnID: " & UserList(I).ConnID & _
-            ". ConnidValida: " & UserList(I).ConnIDValida & " Name: " & UserList(I).Name & _
-            " UserLogged: " & UserList(I).flags.UserLogged)
-    Next I
+    Dim i As Integer
+    For i = 1 To MaxUsers
+        Call LogCriticEvent(i & ") ConnID: " & UserList(i).ConnID & _
+            ". ConnidValida: " & UserList(i).ConnIDValida & " Name: " & UserList(i).Name & _
+            " UserLogged: " & UserList(i).flags.UserLogged)
+    Next i
     
     Call LogCriticEvent("Lastuser: " & LastUser & " NextOpenUser: " & NextOpenUser)
 
@@ -732,12 +724,12 @@ Private Sub QuitarIconoSystray()
 On Error Resume Next
 
 'Borramos el icono del systray
-Dim I As Integer
+Dim i As Integer
 Dim nid As NOTIFYICONDATA
 
 nid = setNOTIFYICONDATA(frmMain.hWnd, vbNull, NIF_MESSAGE Or NIF_ICON Or NIF_TIP, vbNull, frmMain.Icon, "")
 
-I = Shell_NotifyIconA(NIM_DELETE, nid)
+i = Shell_NotifyIconA(NIM_DELETE, nid)
     
 
 End Sub
@@ -962,13 +954,13 @@ End Sub
 
 Private Sub SetSystray()
 
-    Dim I As Integer
+    Dim i As Integer
     Dim S As String
     Dim nid As NOTIFYICONDATA
     
     S = "ARGENTUM-ONLINE"
     nid = setNOTIFYICONDATA(frmMain.hWnd, vbNull, NIF_MESSAGE Or NIF_ICON Or NIF_TIP, WM_MOUSEMOVE, frmMain.Icon, S)
-    I = Shell_NotifyIconA(NIM_ADD, nid)
+    i = Shell_NotifyIconA(NIM_ADD, nid)
         
     If WindowState <> vbMinimized Then WindowState = vbMinimized
     Visible = False
@@ -1108,20 +1100,20 @@ End Sub
 
 Private Sub tPiqueteC_Timer()
    
-    Dim I As Long
+    Dim i As Long
     
 On Error GoTo ErrHandler
-    For I = 1 To LastUser
-        With UserList(I)
+    For i = 1 To LastUser
+        With UserList(i)
             If .flags.UserLogged Then
                 If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ANTIPIQUETE Then
                     If .flags.Muerto = 0 Then
                         .Counters.PiqueteC = .Counters.PiqueteC + 1
-                        Call WriteConsoleMsg(I, "¡¡¡Estás obstruyendo la vía pública, muévete o serás encarcelado!!!", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(i, "¡¡¡Estás obstruyendo la vía pública, muévete o serás encarcelado!!!", FontTypeNames.FONTTYPE_INFO)
                         
                         If .Counters.PiqueteC > 23 Then
                             .Counters.PiqueteC = 0
-                            Call Encarcelar(I, TIEMPO_CARCEL_PIQUETE)
+                            Call Encarcelar(i, TIEMPO_CARCEL_PIQUETE)
                         End If
                     Else
                         .Counters.PiqueteC = 0
@@ -1131,7 +1123,7 @@ On Error GoTo ErrHandler
                 End If
             End If
         End With
-    Next I
+    Next i
 Exit Sub
 
 ErrHandler:
@@ -1139,12 +1131,12 @@ ErrHandler:
 End Sub
 
 Private Sub sckMQListener_ConnectionRequest(ByVal requestID As Long)
-    Dim I As Integer
-    I = getFreeSocket()
+    Dim i As Integer
+    i = getFreeSocket()
         
-    If I <> -1 Then
-        Call sckMQReceiver.Item(I).accept(requestID)
-        Debug.Print "Connection accepted: " & requestID & "(" & CStr(I) & ")"
+    If i <> -1 Then
+        Call sckMQReceiver.Item(i).accept(requestID)
+        Debug.Print "Connection accepted: " & requestID & "(" & CStr(i) & ")"
     End If
 End Sub
 
@@ -1164,17 +1156,17 @@ Private Sub sckMQReceiver_Close(index As Integer)
 End Sub
 
 Private Function getFreeSocket() As Integer
-    Dim I As Integer
-    I = 0
+    Dim i As Integer
+    i = 0
     
     getFreeSocket = -1
     
-    For I = 0 To sckMQReceiver.Count - 1
-        If sckMQReceiver(I).State = sckClosed Then
-            getFreeSocket = I
+    For i = 0 To sckMQReceiver.Count - 1
+        If sckMQReceiver(i).State = sckClosed Then
+            getFreeSocket = i
             Exit For
         End If
-    Next I
+    Next i
 
 End Function
 
@@ -1202,21 +1194,15 @@ Err:
     Debug.Print Err.Description
 End Sub
 
-Private Sub Command3_Click()
-    If sckProxySender.State = sckConnected Then
-        sckProxySender.SendData PrepareEmailMessageAccountCreate("ale.masolini@gmail.com", "amasolini", "1231231")
-    End If
-End Sub
-
 Public Sub SetSocketStatusLabels()
-    Dim I As Integer
+    Dim i As Integer
     Dim mqConnected As Boolean
     mqConnected = False
-    For I = 0 To sckMQReceiver.Count - 1
-        If sckMQReceiver.Item(I).State = sckConnected Then
+    For i = 0 To sckMQReceiver.Count - 1
+        If sckMQReceiver.Item(i).State = sckConnected Then
             mqConnected = True
         End If
-    Next I
+    Next i
     
 
     If mqConnected Then
