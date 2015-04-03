@@ -2091,3 +2091,22 @@ Public Function GetUnixTime() As Long
 '***************************************************
     GetUnixTime = (Now() - #1/1/1970#) * 86400
 End Function
+Public Function GenerateRandomCode(ByVal lenght As Byte) As String
+'******************************************
+' Author: Nightw
+' Date: 01/04/2015
+' Mejorar.
+'******************************************
+    Randomize
+    Dim rgch As String
+    Dim returnData As String
+    rgch = "abcdefghijklmnopqrstuvwxyz"
+    rgch = rgch & UCase(rgch) & "0123456789"
+
+    Dim i As Long
+    For i = 1 To lenght
+        returnData = returnData & mid$(rgch, Int(Rnd() * Len(rgch) + 1), 1)
+    Next
+    
+    GenerateRandomCode = returnData
+End Function

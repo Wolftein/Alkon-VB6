@@ -12,12 +12,12 @@ ElfoConstitucion=+1
 DrowFuerza=+2
 DrowAgilidad=+3
 DrowInteligencia=+2
-DrowCarisma=-3
+DrowCarisma=0
 DrowConstitucion=0
 EnanoFuerza=+3
 EnanoAgilidad=0
 EnanoInteligencia=-2
-EnanoCarisma=-2
+EnanoCarisma=0
 EnanoConstitucion=+3
 GnomoFuerza=-2
 GnomoAgilidad=+3
@@ -151,6 +151,20 @@ Mago=7.5
 Druida=8.5
 Trabajador=9.5
 
+[MODDOMA]
+Guerrero=0.5
+Cazador=0.7
+Paladin=0.5
+Bandido=0.5
+Asesino=0.5
+Pirata=0.5
+Ladron=0.5
+Clerigo=0.5
+Bardo=0.5
+Mago=0.5
+Druida=1
+Trabajador=0.5
+
 [DISTRIBUCION]
 La suma de los "E" debe ser siempre 100.
 E1=10
@@ -166,6 +180,10 @@ S4=10
 
 [EXTRA]
 PorcentajeRecuperoMana=6
+PorcentajeDesarmarLadron=40
+PorcentajeDesequiparArmaduraLadron=30
+PorcentajeDesequiparEscudoLadron=14
+
 
 [PARTY]
 ExponenteNivelParty=1.75

@@ -1,5 +1,5 @@
 [INIT]
-NumArmaduras=61
+NumArmaduras=60
 
 
 [Armadura1] ' Casco de hierro
@@ -128,59 +128,57 @@ Index=697
 [Armadura42] ' Anillo de resistencia Mágica
 Index=698
 
-[Armadura43] ' Anillo de Disolución Mágica
-Index=699
 
-[Armadura44] ' Armadura Real
+[Armadura43] ' Armadura Real
 Index=521
 
-[Armadura45] ' Armadura Real (E/G)
+[Armadura44] ' Armadura Real (E/G)
 Index=492
 
-[Armadura46] ' Armadura de Gran Sacerdote Imperial
+[Armadura45] ' Armadura de Gran Sacerdote Imperial
 Index=680
 
-[Armadura47] ' Armadura de Gran Sacerdotisa Imperial (H/E/EO-M)
+[Armadura46] ' Armadura de Gran Sacerdotisa Imperial (H/E/EO-M)
 Index=520
 
-[Armadura48] ' Armadura Nobilísima
+[Armadura47] ' Armadura Nobilísima
 Index=629
 
-[Armadura49] ' Armadura Nobilísima (E/G)
+[Armadura48] ' Armadura Nobilísima (E/G)
 Index=681
 
-[Armadura50] ' Armadura de Ilustre Caballero
+[Armadura49] ' Armadura de Ilustre Caballero
 Index=691
 
-[Armadura51] ' Armadura de Ilustre Caballero (E/G)
+[Armadura50] ' Armadura de Ilustre Caballero (E/G)
 Index=694
 
-[Armadura52] ' Armadura de las Sombras (E/G)
+[Armadura51] ' Armadura de las Sombras (E/G)
 Index=854
 
-[Armadura53] ' Armadura Magna (H/E/EO-M)
+[Armadura52] ' Armadura Magna (H/E/EO-M)
 Index=693
 
-[Armadura54] ' Armadura Legionaria
+[Armadura53] ' Armadura Legionaria
 Index=369
 
-[Armadura55] ' Armadura Legionaria (E/G)
+[Armadura54] ' Armadura Legionaria (E/G)
 Index=379
 
-[Armadura56] ' Armadura de Gran Sacerdote Demoníaco
+[Armadura55] ' Armadura de Gran Sacerdote Demoníaco
 Index=684
 
-[Armadura57] ' Armadura Lóbrega
+[Armadura56] ' Armadura Lóbrega
 Index=683
 
-[Armadura58] ' Armadura Lóbrega (H/E/EO-M)
+[Armadura57] ' Armadura Lóbrega (H/E/EO-M)
 Index=635
 
-[Armadura59] ' Armadura Lóbrega (E/G)
+[Armadura58] ' Armadura Lóbrega (E/G)
 Index=685
 
-[Armadura60] ' Armadura de Pequeño Pandemonium (E/G)
+[Armadura59] ' Armadura de Pequeño Pandemonium (E/G)
 Index=695
 
-[Armadura61] ' Armadura Infame
+[Armadura60] ' Armadura Infame
 Index=701

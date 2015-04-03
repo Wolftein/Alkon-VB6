@@ -34,7 +34,7 @@ Begin VB.Form frmMain
       Caption         =   "Estado de los sockets"
       Height          =   735
       Left            =   120
-      TabIndex        =   15
+      TabIndex        =   14
       Top             =   4440
       Width           =   4815
       Begin VB.Label lblStatusProxy 
@@ -45,7 +45,7 @@ Begin VB.Form frmMain
          ForeColor       =   &H000000FF&
          Height          =   210
          Left            =   2760
-         TabIndex        =   19
+         TabIndex        =   18
          Top             =   480
          Width           =   660
       End
@@ -55,7 +55,7 @@ Begin VB.Form frmMain
          Caption         =   "Proxy:"
          Height          =   210
          Left            =   2805
-         TabIndex        =   18
+         TabIndex        =   17
          Top             =   240
          Width           =   510
       End
@@ -64,10 +64,10 @@ Begin VB.Form frmMain
          AutoSize        =   -1  'True
          BackStyle       =   0  'Transparent
          Caption         =   "OFFLINE"
-         ForeColor       =   &H0000C000&
+         ForeColor       =   &H000000FF&
          Height          =   210
          Left            =   1275
-         TabIndex        =   17
+         TabIndex        =   16
          Top             =   480
          Width           =   660
       End
@@ -77,18 +77,10 @@ Begin VB.Form frmMain
          Caption         =   "MQ:"
          Height          =   210
          Left            =   1440
-         TabIndex        =   16
+         TabIndex        =   15
          Top             =   240
          Width           =   315
       End
-   End
-   Begin VB.CommandButton Command3 
-      Caption         =   "Command3"
-      Height          =   210
-      Left            =   4560
-      TabIndex        =   14
-      Top             =   120
-      Width           =   255
    End
    Begin MSWinsockLib.Winsock sckProxySender 
       Left            =   4680
@@ -705,11 +697,7 @@ Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> " & Broad
 txtChat.Text = txtChat.Text & vbNewLine & "Servidor> " & BroadMsg.Text
 End Sub
 
-Private Sub Command3_Click()
-    If sckProxySender.State = sckConnected Then
-        sckProxySender.SendData PrepareEmailMessageAccountCreate("ale.masolini@gmail.com", "amasolini", "1231231")
-    End If
-End Sub
+
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
 On Error Resume Next
@@ -1192,7 +1180,7 @@ End Sub
 Public Sub ConnectToWebOutboundSocket()
 On Error GoTo Err:
 
-    sckProxySender.RemoteHost = "192.168.1.112"
+    sckProxySender.RemoteHost = "127.0.0.1"
     sckProxySender.RemotePort = 45054
     sckProxySender.Protocol = sckTCPProtocol
     
@@ -1207,15 +1195,25 @@ Err:
 End Sub
 
 Public Sub SetSocketStatusLabels()
-    If frmMain.sckMQListener.State = sckConnected Then
+    Dim i As Integer
+    Dim mqConnected As Boolean
+    mqConnected = False
+    For i = 0 To sckMQReceiver.Count - 1
+        If sckMQReceiver.Item(i).State = sckConnected Then
+            mqConnected = True
+        End If
+    Next i
+    
+
+    If mqConnected Then
         frmMain.lblStatusMQ.Caption = "ONLINE"
         frmMain.lblStatusMQ.ForeColor = &HC000&
     Else
         frmMain.lblStatusMQ.Caption = "OFFLINE"
         frmMain.lblStatusMQ.ForeColor = &HFF&
     End If
-    
-    
+
+
     If frmMain.sckProxySender.State = sckConnected Then
         frmMain.lblStatusProxy.Caption = "ONLINE"
         frmMain.lblStatusProxy.ForeColor = &HC000&

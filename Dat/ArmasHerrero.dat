@@ -1,5 +1,5 @@
 [INIT]
-NumArmas=26
+NumArmas=25
 
 [Arma1] ' Daga
 Index=15
@@ -61,20 +61,17 @@ Index=403
 [Arma20] ' Hacha Larga de Guerra
 Index=126
 
-[Arma21] ' Martillo de Herrero
-Index=389
-
-[Arma22] ' Vara de Mago
+[Arma21] ' Vara de Mago
 Index=400
 
-[Arma23] ' Espada Mata Dragones
+[Arma22] ' Espada Mata Dragones
 Index=402
 
-[Arma24] ' Piquete de Minero
+[Arma23] ' Piquete de Minero
 Index=187
 
-[Arma25] ' Serrucho
+[Arma24] ' Serrucho
 Index=198
 
-[Arma26] ' Hacha de Leñador
+[Arma25] ' Hacha de Leñador
 Index=127

@@ -37,11 +37,7 @@
 ' 33: botellas vacias
 ' 34: botellas llenas
 ' 35: manchas
-' 36: arbol elfico
-' 37: mochila
-' 38: yacimiento pez
-' 39: trigger
-' 40: cajas sorpresa
+' 40: caja sorpresa
 
 
 ##############################################
@@ -73,7 +69,7 @@ usar primero los nros más bajos.
 [INIT]
 'aca va el numero de OBJ mas alto, NO la cantidad de OBJs.
 'esto sirve para que los GMS puedan ver la lista completa de items para crear en una ventanita.
-NumOBJs=1125
+NumOBJs=1128
 
 
 
@@ -4411,6 +4407,7 @@ CP4=BARDO
 CP5=PIRATA
 CP6=ASESINO
 CP7=TRABAJADOR
+CP8=CLERIGO
 LingH=505
 LingP=0
 LingO=0
@@ -4434,6 +4431,7 @@ CP4=BARDO
 CP5=PIRATA
 CP6=ASESINO
 CP7=TRABAJADOR
+CP8=CLERIGO
 LingH=680
 LingP=0
 LingO=0
@@ -4457,6 +4455,7 @@ CP4=BARDO
 CP5=PIRATA
 CP6=ASESINO
 CP7=TRABAJADOR
+CP8=CLERIGO
 LingH=505
 LingP=0
 LingO=0
@@ -4481,6 +4480,7 @@ CP4=BARDO
 CP5=PIRATA
 CP6=ASESINO
 CP7=TRABAJADOR
+CP8=CLERIGO
 LingH=680
 LingP=0
 LingO=0
@@ -4568,7 +4568,7 @@ RazaEnanaAnim=58
 MinHit=5
 MaxHit=15
 StaffPower=2
-StaffDamageBonus=38
+StaffDamageBonus=35
 Valor=85500
 Crucial=0
 CP1=PIRATA
@@ -4582,10 +4582,6 @@ CP8=GUERRERO
 CP9=BARDO
 CP10=DRUIDA
 CP11=TRABAJADOR
-LingH=50
-LingP=100
-LingO=200
-SkHerreria=90
 
 [OBJ401]
 Name=Martillo de Guerra
@@ -4618,11 +4614,6 @@ MinHit=100
 MaxHit=100
 Valor=188000
 Crucial=0
-CP1=MAGO
-CP2=DRUIDA
-CP3=LADRON
-CP4=BARDO
-CP5=TRABAJADOR
 LingH=500
 LingP=400
 LingO=300
@@ -5515,6 +5506,7 @@ CP4=BARDO
 CP5=PIRATA
 CP6=ASESINO
 CP7=TRABAJADOR
+CP8=CLERIGO
 LingH=1000
 LingP=1000
 LingO=1000
@@ -5538,6 +5530,7 @@ CP4=BARDO
 CP5=PIRATA
 CP6=ASESINO
 CP7=TRABAJADOR
+CP8=CLERIGO
 LingH=1000
 LingP=1000
 LingO=1000
@@ -5561,6 +5554,7 @@ CP4=BARDO
 CP5=PIRATA
 CP6=ASESINO
 CP7=TRABAJADOR
+CP8=CLERIGO
 LingH=1000
 LingP=1000
 LingO=1000
@@ -6475,6 +6469,17 @@ ObjType=2
 Agarrable=0
 Valor=5000
 Crucial=0
+CP1=GUERRERO
+CP2=PALADIN
+CP3=DRUIDA
+CP4=CAZADOR
+CP5=CLERIGO
+CP6=ASESINO
+CP7=PIRATA
+CP8=BANDIDO
+CP9=BARDO
+CP10=LADRON
+CP11=MAGO
 
 [OBJ544]
 Name=Pez Dorado
@@ -7876,7 +7881,7 @@ MinHit=1
 MaxHit=1
 StaffPower=1
 StaffDamageBonus=22
-Valor=800
+Valor=400
 Crucial=1
 CP1=PIRATA
 CP2=CAZADOR
@@ -7900,8 +7905,8 @@ RazaEnanaAnim=61
 MinHit=1
 MaxHit=1
 StaffPower=2
-StaffDamageBonus=30
-Valor=2500
+StaffDamageBonus=27
+Valor=2000
 Crucial=1
 CP1=PIRATA
 CP2=CAZADOR
@@ -7926,7 +7931,7 @@ RazaEnanaAnim=62
 MinHit=1
 MaxHit=1
 StaffPower=2
-StaffDamageBonus=34
+StaffDamageBonus=32
 Valor=13000
 Crucial=0
 CP1=PIRATA
@@ -7940,7 +7945,7 @@ CP8=GUERRERO
 CP9=BARDO
 CP10=DRUIDA
 CP11=TRABAJADOR
-MaderaElfica=2900
+MaderaElfica=1100
 SkCarpinteria=85
 
 [OBJ661]
@@ -8658,10 +8663,6 @@ CP6=BANDIDO
 CP7=PALADIN
 CP8=CAZADOR
 CP9=TRABAJADOR
-LingH=200
-LingP=100
-LingO=50
-SkHerreria=90
     
 [OBJ700]
 Name=Anillo de los Dioses
@@ -10598,6 +10599,7 @@ CP5=BANDIDO
 CP6=BARDO
 CP7=DRUIDA
 CP8=TRABAJADOR
+CP9=CLERIGO
 LingH=1000
 LingP=1100
 LingO=1200
@@ -14010,3 +14012,39 @@ NoSeCae=1
 NoRobable=1
 NoComerciable=1
 Log=1
+
+[OBJ1126]
+Name=Cofre
+GrhIndex=503
+ObjType=40
+Agarrable=0
+Abierta=0
+Llave=0
+CantItems=10
+NroItems=0
+
+[OBJ1127]
+Name=Cofre Pirata
+GrhIndex=503
+ObjType=40
+Agarrable=0
+Abierta=0
+Llave=0
+CantItems=10
+NroItems=0
+
+[OBJ1128]
+Name=Amuleto ligero
+GrhIndex=700
+ObjType=18
+Agarrable=0
+Valor=2000
+Crucial=1
+CP1=PIRATA
+CP2=CAZADOR
+CP3=PALADIN
+CP4=ASESINO
+CP5=LADRON
+CP6=BANDIDO
+CP7=GUERRERO
+CP8=TRABAJADOR

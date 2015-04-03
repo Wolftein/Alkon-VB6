@@ -362,6 +362,7 @@ Private Enum ClientPacketID
     
     'Punishments
     RequestPunishmentList
+    
 End Enum
 #End If
  
@@ -929,6 +930,8 @@ On Error Resume Next
         Case ClientPacketID.Enviardatos_desafio
             Call HandleDatosDesafio(UserIndex)
         'Desafio
+        Case ClientPacketID.RequestPunishmentList
+            '
         Case ClientPacketID.RequestPunishmentList
             '
             
@@ -21298,7 +21301,12 @@ On Error GoTo ErrHandler
         
         If modAccount.CreateAccount(UserIndex, AccountName, Password, SecretQuestion, Answer, Email) Then
             ' Send data and show the account form
-            Call modAccount.connect(UserIndex, AccountName, Password)
+            #If USE_MQ Then
+                Call Protocol.WriteErrorMsg(UserIndex, "Su cuenta ha sido creada con exito y un correo electrónico fue enviado a su casilla de correo. Por favor, complete el proceso de verificación antes de ingresar al juego.", True)
+                Call WriteCloseForm(UserIndex, "frmAccountCreate")
+            #Else
+                Call modAccount.connect(UserIndex, AccountName, Password)
+            #End If
         End If
          
         Call .incomingData.CopyBuffer(buffer)

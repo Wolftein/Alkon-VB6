@@ -602,7 +602,7 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     "NULL,'" & _
                     "1" & "', '" & _
                     "0" & "', '" & _
-                    CStr(.AccountID) & "' " & _
+                    CStr(.accountId) & "' " & _
                 ")"
         Else
             Sql = _
@@ -2564,7 +2564,7 @@ Public Sub GetUserPollInfo(ByVal userID As Long, ByVal PollID As Integer, _
     
 End Sub
 
-Public Function SaveAccountInfoDB(ByRef AccountID As Long, ByRef sName As String, ByRef sEmail As String, _
+Public Function SaveAccountInfoDB(ByRef accountId As Long, ByRef sName As String, ByRef sEmail As String, _
     ByRef sPassword As String, ByRef sSecretQuestion As String, ByRef sAnswer As String, _
     ByVal dActivationCode As Double) As Boolean
 '***************************************************
@@ -2600,7 +2600,7 @@ On Error GoTo ErrHandler
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
     
-    AccountID = CLng(Rs.Fields(0))
+    accountId = CLng(Rs.Fields(0))
     
     SaveAccountInfoDB = True
     
@@ -2669,7 +2669,9 @@ Public Function GetAccountID(ByRef sAccountName As String, Optional ByRef sPassw
             sPassword = CStr(.Fields("PASSWORD"))
             sSecretQuestion = CStr(.Fields("SECRET_QUESTION"))
             sAnswer = CStr(.Fields("ANSWER"))
-            dActivationCode = Val(.Fields("ACTIVATION_CODE"))
+            If Not IsNull(.Fields("ACTIVATION_CODE")) Then
+                dActivationCode = CStr(.Fields("ACTIVATION_CODE"))
+            End If
             iStatus = CInt(.Fields("STATUS"))
             sBanDetail = CStr(.Fields("BAN_DETAIL"))
             
@@ -2679,7 +2681,7 @@ Public Function GetAccountID(ByRef sAccountName As String, Optional ByRef sPassw
 End Function
 
 Public Function GetAccountData(ByRef sField As String, _
-    ByVal AccountID As Long) As String
+    ByVal accountId As Long) As String
 '***************************************************
 'Author: ZaMa
 'Creation Date: 24/01/2014
@@ -2693,7 +2695,7 @@ Public Function GetAccountData(ByRef sField As String, _
             sField & " " & _
         "FROM " & _
             "ACCOUNT_INFO " & _
-        "WHERE ID_ACCOUNT ='" & CStr(AccountID) & "' "
+        "WHERE ID_ACCOUNT ='" & CStr(accountId) & "' "
         
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
@@ -2757,7 +2759,7 @@ Public Sub UpdateCharPassword(ByRef UserName As String, ByRef sNewPassword As St
     
 End Sub
 
-Public Sub UpdateAccountPassword(ByVal AccountID As Long, ByRef sNewPassword As String)
+Public Sub UpdateAccountPassword(ByVal accountId As Long, ByRef sNewPassword As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 25/01/2014
@@ -2770,7 +2772,7 @@ Public Sub UpdateAccountPassword(ByVal AccountID As Long, ByRef sNewPassword As 
         "UPDATE " & _
             "ACCOUNT_INFO " & _
         "SET PASSWORD = '" & sNewPassword & "' " & _
-        "WHERE ID_ACCOUNT ='" & CStr(AccountID) & "' "
+        "WHERE ID_ACCOUNT ='" & CStr(accountId) & "' "
         
     Call ExecuteSql(Sql)
     
