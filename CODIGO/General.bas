@@ -954,7 +954,7 @@ Sub Main()
     
     ChDrive App.path
     ChDir App.path
-
+    
 #If SeguridadAlkon And (Testeo = 0) Then
     'Obtener el HushMD5
     Dim fMD5HushYo As String * 32
@@ -970,12 +970,19 @@ Sub Main()
 #End If
     DDEXInit
     tipf = Config_Inicio.tip
+
+    frmResolution.Show
+
+End Sub
+
+Public Sub StartGame()
+
     
-    'Set resolution BEFORE the loading form is displayed, therefore it will be centered.
-    Call Resolution.SetResolution
-    
-    ' Load constants, classes, flags, graphics..
-    LoadInitialConfig
+'Set resolution BEFORE the loading form is displayed, therefore it will be centered.
+'Call Resolution.SetResolution
+
+' Load constants, classes, flags, graphics..
+LoadInitialConfig
 
 #If Testeo <> 1 Then
     Dim PresPath As String
@@ -1081,8 +1088,7 @@ Private Sub LoadInitialConfig()
     If FileExist(DirExtras & "Hand.ico", vbArchive) Then _
         Set picMouseIcon = LoadPicture(DirExtras & "Hand.ico")
     
-    Call SetInitialConfigStatusIcon(frmCargando.imgConstantes, True, "Constantes - OK")
-    
+    Call SetInitialConfigStatusIcon(frmCargando.imgConstantes, True, "Constantes")
     '#######
     ' CLASES
     Call SetInitialConfigStatusIcon(frmCargando.imgClases, False, "Clases")
@@ -1103,13 +1109,13 @@ Private Sub LoadInitialConfig()
     Set md5 = New clsMD5
 #End If
     Set DirectX = New DirectX7
-    Call SetInitialConfigStatusIcon(frmCargando.imgClases, True, "Clases - OK")
+    Call SetInitialConfigStatusIcon(frmCargando.imgClases, True, "Clases")
     
     '#######
     ' DATS
     Call SetInitialConfigStatusIcon(frmCargando.imgDats, False, "Dats")
     Call InicializarDats
-    Call SetInitialConfigStatusIcon(frmCargando.imgDats, True, "Dats - OK")
+    Call SetInitialConfigStatusIcon(frmCargando.imgDats, True, "Dats")
     
     '##############
     ' MOTOR GRÁFICO
@@ -1118,7 +1124,7 @@ Private Sub LoadInitialConfig()
     If Not InitTileEngine(frmMain.hwnd, 149, 13, 32, 32, 13, 17, 9, 8, 8, 0.018) Then
         Call CloseClient
     End If
-    Call SetInitialConfigStatusIcon(frmCargando.imgMotorGrafico, True, "Motor Gráfico - OK")
+    Call SetInitialConfigStatusIcon(frmCargando.imgMotorGrafico, True, "Motor Gráfico")
     
     '###################
     ' ANIMACIONES EXTRAS
@@ -1130,7 +1136,7 @@ Private Sub LoadInitialConfig()
     Call CargarColores
     Call CargarDialogos
     Call LoadMenuInfo
-    Call SetInitialConfigStatusIcon(frmCargando.imgAnimaciones, True, "Animaciones - OK")
+    Call SetInitialConfigStatusIcon(frmCargando.imgAnimaciones, True, "Animaciones")
     
     '#############
     ' DIRECT SOUND
@@ -1141,15 +1147,18 @@ Private Sub LoadInitialConfig()
     Audio.MusicActivated = Not ClientSetup.bNoMusic
     Audio.SoundActivated = Not ClientSetup.bNoSound
     Audio.SoundEffectsActivated = Not ClientSetup.bNoSoundEffects
+    Call SetInitialConfigStatusIcon(frmCargando.imgSonido, True, "Sonido")
+    
+    
     'Inicializamos el inventario gráfico
+    Call SetInitialConfigStatusIcon(frmCargando.imgExtras, False, "Extras")
     Call Inventario.Initialize(ddexConfig, frmMain.PicInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
     Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3")
     Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.PicInv)
+    Call SetInitialConfigStatusIcon(frmCargando.imgExtras, True, "Extras")
     
     ' Inicializo aca para que se asigne bien el inventario
     Call frmMain.Inicializar
-    
-    Call SetInitialConfigStatusIcon(frmCargando.imgSonido, True, "Sonido - OK")
     
 #If SeguridadAlkon Then
     CualMI = 0
