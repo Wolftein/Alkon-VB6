@@ -1113,8 +1113,9 @@ Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType 
 '***************************************************
 'Author: Nightw
 'Creation Date: 10/09/2014
-'Last Modification: -
+'Last Modification: 04/04/2015
 'Get the amount of time that applies to a specific punishment
+'04/04/2015: D'Artagnan - Allow unlimited jail time.
 '***************************************************
     Dim EndDate As Date
     Dim pAmount As Integer
@@ -1170,7 +1171,8 @@ Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType 
                 Case PUNISHMENT_SUBTYPE_JAIL ' Jail
                     If Rs.Fields("PUNISHMENT_SEVERITY").value >= 999 Then
                         .EndDate = DateValue("01/01/2050")
-                    Else
+                    ' Jail might be unlimited.
+                    ElseIf Rs.Fields("PUNISHMENT_SEVERITY").value > 0 Then
                         .EndDate = DateAdd("N", Rs.Fields("PUNISHMENT_SEVERITY").value, Now)
                     End If
                 Case PUNISHMENT_SUBTYPE_BAN ' Ban

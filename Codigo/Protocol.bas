@@ -9100,7 +9100,11 @@ On Error GoTo ErrHandler
                                 Call AdjustPunishmentEndDate(banPunishmentID, newDate)
                                 
                             Else
-                                jailTime = DateDiff("n", Now, punishment.EndDate)
+                                If punishment.EndDate Then
+                                    jailTime = DateDiff("n", Now, punishment.EndDate)
+                                Else
+                                    jailTime = 0
+                                End If
                                 
                                 If tUser >= 0 Then
                                     Call Encarcelar(tUser, jailTime, .Name)
@@ -15203,7 +15207,7 @@ On Error GoTo ErrHandler
             userID = GetUserID(UserName)
             
             If userID <> 0 Then
-                mail = GetAccountData("EMAIL", .AccountID)
+                mail = GetAccountData("EMAIL", .accountId)
                 Call WriteConsoleMsg(UserIndex, "Last email de " & UserName & ": " & mail, FontTypeNames.FONTTYPE_INFO)
             End If
         End If
@@ -21387,14 +21391,14 @@ On Error GoTo ErrHandler
         
         ' Account exists?
         Dim sSecretQuestion As String
-        Dim AccountID As Long
+        Dim accountId As Long
 #If USE_DB = 1 Then
-        AccountID = GetAccountID(AccountName, , sSecretQuestion)
-        If AccountID <> 0 Then
-            UserList(UserIndex).AccountID = AccountID
+        accountId = GetAccountID(AccountName, , sSecretQuestion)
+        If accountId <> 0 Then
+            UserList(UserIndex).accountId = accountId
 #Else
         If FileExist(GetAccountPath & AccountName & ".cuenta") Then
-            sSecretQuestion = modAccount.GetAccountQuestion(AccountName, AccountID)
+            sSecretQuestion = modAccount.GetAccountQuestion(AccountName, accountId)
 #End If
             Call WriteAccountQuestion(UserIndex, sSecretQuestion)
             UserList(UserIndex).AccountName = AccountName
@@ -21413,14 +21417,14 @@ On Error GoTo ErrHandler
         UserAnswer = UCase$(buffer.ReadASCIIString())
        
         ' valid answer?
-        If UserAnswer = UCase$(modAccount.GetAccountAnswer(UserList(UserIndex).AccountName, UserList(UserIndex).AccountID)) Then
+        If UserAnswer = UCase$(modAccount.GetAccountAnswer(UserList(UserIndex).AccountName, UserList(UserIndex).accountId)) Then
            
             Dim NewPass As Integer
             NewPass = RandomNumber(1555, 6666)
             
             ' Update Password
 #If USE_DB = 1 Then
-            Call UpdateAccountPassword(UserList(UserIndex).AccountID, CStr(NewPass))
+            Call UpdateAccountPassword(UserList(UserIndex).accountId, CStr(NewPass))
 #Else
             WriteVar GetAccountPath & UserList(UserIndex).AccountName & ".cuenta", "INIT", "Password", CStr(s_Code)
 #End If
@@ -21497,7 +21501,7 @@ On Error GoTo ErrHandler
             
             ' Must match.
             If sCurrentPassword = sCurrentPasswordInput Then
-                Call UpdateAccountPassword(.AccountID, sNewPassword)
+                Call UpdateAccountPassword(.accountId, sNewPassword)
                 Call WriteErrorMsg(UserIndex, "La contraseña ha sido cambiada con éxito.")
                 Call WriteCloseForm(UserIndex, "frmAccountChangePassword")
             Else
