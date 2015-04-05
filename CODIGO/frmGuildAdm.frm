@@ -20,7 +20,6 @@ Begin VB.Form frmGuildAdm
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   Picture         =   "frmGuildAdm.frx":0000
    ScaleHeight     =   369
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   271
@@ -61,9 +60,9 @@ Begin VB.Form frmGuildAdm
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   3540
-      ItemData        =   "frmGuildAdm.frx":1382D
+      ItemData        =   "frmGuildAdm.frx":0000
       Left            =   525
-      List            =   "frmGuildAdm.frx":1382F
+      List            =   "frmGuildAdm.frx":0002
       TabIndex        =   0
       Top             =   615
       Width           =   3030
@@ -71,7 +70,6 @@ Begin VB.Form frmGuildAdm
    Begin VB.Image imgDetalles 
       Height          =   270
       Left            =   1275
-      Picture         =   "frmGuildAdm.frx":13831
       Tag             =   "1"
       Top             =   5010
       Width           =   1545
@@ -79,7 +77,6 @@ Begin VB.Form frmGuildAdm
    Begin VB.Image imgCerrar 
       Height          =   195
       Left            =   3735
-      Picture         =   "frmGuildAdm.frx":1A97B
       Tag             =   "1"
       Top             =   150
       Width           =   195

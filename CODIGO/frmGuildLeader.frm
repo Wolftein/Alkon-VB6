@@ -27,6 +27,7 @@ Begin VB.Form frmGuildLeader
    ShowInTaskbar   =   0   'False
    StartUpPosition =   2  'CenterScreen
    Begin VB.TextBox txtFiltrarMiembros 
+      Alignment       =   2  'Center
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       BeginProperty Font 
@@ -39,13 +40,14 @@ Begin VB.Form frmGuildLeader
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   225
-      Left            =   3075
+      Height          =   210
+      Left            =   3090
       TabIndex        =   6
       Top             =   2340
       Width           =   2580
    End
    Begin VB.TextBox txtFiltrarClanes 
+      Alignment       =   2  'Center
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       BeginProperty Font 
@@ -58,8 +60,8 @@ Begin VB.Form frmGuildLeader
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   240
-      Left            =   195
+      Height          =   210
+      Left            =   270
       TabIndex        =   5
       Top             =   2340
       Width           =   2580
@@ -78,7 +80,7 @@ Begin VB.Form frmGuildLeader
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   690
-      Left            =   195
+      Left            =   225
       MaxLength       =   100
       MultiLine       =   -1  'True
       TabIndex        =   4
@@ -98,13 +100,13 @@ Begin VB.Form frmGuildLeader
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   810
+      Height          =   1395
       ItemData        =   "frmGuildLeader.frx":0000
-      Left            =   195
+      Left            =   255
       List            =   "frmGuildLeader.frx":0002
       TabIndex        =   2
-      Top             =   5100
-      Width           =   2595
+      Top             =   4890
+      Width           =   2610
    End
    Begin VB.ListBox members 
       Appearance      =   0  'Flat
@@ -121,10 +123,10 @@ Begin VB.Form frmGuildLeader
       ForeColor       =   &H00FFFFFF&
       Height          =   1395
       ItemData        =   "frmGuildLeader.frx":0004
-      Left            =   3060
+      Left            =   3090
       List            =   "frmGuildLeader.frx":0006
       TabIndex        =   1
-      Top             =   540
+      Top             =   600
       Width           =   2595
    End
    Begin VB.ListBox guildslist 
@@ -142,84 +144,86 @@ Begin VB.Form frmGuildLeader
       ForeColor       =   &H00FFFFFF&
       Height          =   1395
       ItemData        =   "frmGuildLeader.frx":0008
-      Left            =   180
+      Left            =   270
       List            =   "frmGuildLeader.frx":000A
       TabIndex        =   0
-      Top             =   540
+      Top             =   600
       Width           =   2595
    End
    Begin VB.Image imgCerrar 
-      Height          =   495
-      Left            =   3000
+      Height          =   195
+      Left            =   5625
       Tag             =   "1"
-      Top             =   6705
-      Width           =   2775
+      Top             =   165
+      Width           =   195
    End
    Begin VB.Image imgPropuestasAlianzas 
-      Height          =   495
-      Left            =   3000
+      Height          =   375
+      Left            =   3030
       Tag             =   "1"
-      Top             =   6195
-      Width           =   2775
+      Top             =   6270
+      Width           =   2715
    End
    Begin VB.Image imgPropuestasPaz 
-      Height          =   495
-      Left            =   3000
+      Height          =   375
+      Left            =   3030
       Tag             =   "1"
-      Top             =   5685
-      Width           =   2775
+      Top             =   5820
+      Width           =   2715
    End
    Begin VB.Image imgEditarURL 
-      Height          =   495
-      Left            =   3000
+      Height          =   375
+      Left            =   3030
       Tag             =   "1"
-      Top             =   5175
-      Width           =   2775
+      Top             =   5370
+      Width           =   2715
    End
    Begin VB.Image imgEditarCodex 
-      Height          =   495
-      Left            =   3000
+      Height          =   375
+      Left            =   3030
       Tag             =   "1"
-      Top             =   4665
-      Width           =   2775
+      Top             =   4920
+      Width           =   2715
    End
    Begin VB.Image imgActualizar 
-      Height          =   390
-      Left            =   150
+      Height          =   375
+      Left            =   3030
       Tag             =   "1"
-      Top             =   4230
-      Width           =   5550
+      Top             =   4245
+      Width           =   2715
    End
    Begin VB.Image imgDetallesSolicitudes 
       Height          =   375
-      Left            =   120
+      Left            =   225
       Tag             =   "1"
-      Top             =   6045
-      Width           =   2655
+      Top             =   6720
+      Width           =   2715
    End
    Begin VB.Image imgDetallesMiembros 
       Height          =   375
       Left            =   3060
       Tag             =   "1"
       Top             =   2700
-      Width           =   2655
+      Width           =   2715
    End
    Begin VB.Image imgDetallesClan 
       Height          =   375
-      Left            =   165
+      Left            =   210
       Tag             =   "1"
       Top             =   2700
-      Width           =   2655
+      Width           =   2715
    End
    Begin VB.Image imgElecciones 
       Height          =   375
-      Left            =   120
+      Left            =   3030
       Tag             =   "1"
-      Top             =   6840
-      Width           =   2655
+      Top             =   6720
+      Width           =   2715
    End
    Begin VB.Label Miembros 
+      Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
+      Caption         =   "10"
       BeginProperty Font 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -231,9 +235,9 @@ Begin VB.Form frmGuildLeader
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   255
-      Left            =   1815
+      Left            =   1875
       TabIndex        =   3
-      Top             =   6510
+      Top             =   6420
       Width           =   255
    End
 End
@@ -297,7 +301,7 @@ Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Me.Picture = LoadPicture(App.path & "\graficos\VentanaAdministrarClan.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaClanAdmin.jpg")
     
     Call LoadButtons
 End Sub
@@ -305,7 +309,7 @@ End Sub
 Private Sub LoadButtons()
     Dim GrhPath As String
     
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
 
     Set cBotonElecciones = New clsGraphicalButton
     Set cBotonActualizar = New clsGraphicalButton
@@ -321,45 +325,45 @@ Private Sub LoadButtons()
     Set LastButtonPressed = New clsGraphicalButton
     
     
-    Call cBotonElecciones.Initialize(imgElecciones, GrhPath & "BotonElecciones.jpg", _
-                                    GrhPath & "BotonEleccionesRollover.jpg", _
-                                    GrhPath & "BotonEleccionesClick.jpg", Me)
+    Call cBotonElecciones.Initialize(imgElecciones, GrhPath & "BotonClanElecciones.jpg", _
+                                    GrhPath & "BotonClanEleccionesRollover.jpg", _
+                                    GrhPath & "BotonClanEleccionesClick.jpg", Me)
 
-    Call cBotonActualizar.Initialize(imgActualizar, GrhPath & "BotonActualizar.jpg", _
-                                    GrhPath & "BotonActualizarRollover.jpg", _
-                                    GrhPath & "BotonActualizarClick.jpg", Me)
+    Call cBotonActualizar.Initialize(imgActualizar, GrhPath & "BotonClanActualizar.jpg", _
+                                    GrhPath & "BotonClanActualizarRollover.jpg", _
+                                    GrhPath & "BotonClanActualizarClick.jpg", Me)
 
-    Call cBotonDetallesClan.Initialize(imgDetallesClan, GrhPath & "BotonDetallesAdministrarClan.jpg", _
-                                    GrhPath & "BotonDetallesRolloverAdministrarClan.jpg", _
-                                    GrhPath & "BotonDetallesClickAdministrarClan.jpg", Me)
+    Call cBotonDetallesClan.Initialize(imgDetallesClan, GrhPath & "BotonClanDetalles.jpg", _
+                                    GrhPath & "BotonClanDetallesRollover.jpg", _
+                                    GrhPath & "BotonClanDetallesClick.jpg", Me)
 
-    Call cBotonDetallesMiembros.Initialize(imgDetallesMiembros, GrhPath & "BotonDetallesAdministrarClan.jpg", _
-                                    GrhPath & "BotonDetallesRolloverAdministrarClan.jpg", _
-                                    GrhPath & "BotonDetallesClickAdministrarClan.jpg", Me)
+    Call cBotonDetallesMiembros.Initialize(imgDetallesMiembros, GrhPath & "BotonClanDetalles.jpg", _
+                                    GrhPath & "BotonClanDetallesRollover.jpg", _
+                                    GrhPath & "BotonClanDetallesClick.jpg", Me)
                                     
-    Call cBotonDetallesSolicitudes.Initialize(imgDetallesSolicitudes, GrhPath & "BotonDetallesAdministrarClan.jpg", _
-                                    GrhPath & "BotonDetallesRolloverAdministrarClan.jpg", _
-                                    GrhPath & "BotonDetallesClickAdministrarClan.jpg", Me)
+    Call cBotonDetallesSolicitudes.Initialize(imgDetallesSolicitudes, GrhPath & "BotonClanDetalles.jpg", _
+                                    GrhPath & "BotonClanDetallesRollover.jpg", _
+                                    GrhPath & "BotonClanDetallesClick.jpg", Me)
 
-    Call cBotonEditarCodex.Initialize(imgEditarCodex, GrhPath & "BotonEditarCodex.jpg", _
-                                    GrhPath & "BotonEditarCodexRollover.jpg", _
-                                    GrhPath & "BotonEditarCodexClick.jpg", Me)
+    Call cBotonEditarCodex.Initialize(imgEditarCodex, GrhPath & "BotonClanEditarCodex.jpg", _
+                                    GrhPath & "BotonClanEditarCodexRollover.jpg", _
+                                    GrhPath & "BotonClanEditarCodexClick.jpg", Me)
 
-    Call cBotonEditarURL.Initialize(imgEditarURL, GrhPath & "BotonEditarURL.jpg", _
-                                    GrhPath & "BotonEditarURLRollover.jpg", _
-                                    GrhPath & "BotonEditarURLClick.jpg", Me)
+    Call cBotonEditarURL.Initialize(imgEditarURL, GrhPath & "BotonClanEditarUrl.jpg", _
+                                    GrhPath & "BotonClanEditarUrlRollover.jpg", _
+                                    GrhPath & "BotonClanEditarUrlClick.jpg", Me)
 
-    Call cBotonPropuestasPaz.Initialize(imgPropuestasPaz, GrhPath & "BotonPropuestaPaz.jpg", _
-                                    GrhPath & "BotonPropuestaPazRollover.jpg", _
-                                    GrhPath & "BotonPropuestaPazClick.jpg", Me)
+    Call cBotonPropuestasPaz.Initialize(imgPropuestasPaz, GrhPath & "BotonClanPaz.jpg", _
+                                    GrhPath & "BotonClanPazRollover.jpg", _
+                                    GrhPath & "BotonClanPazClick.jpg", Me)
 
-    Call cBotonPropuestasAlianzas.Initialize(imgPropuestasAlianzas, GrhPath & "BotonPropuestasAlianzas.jpg", _
-                                    GrhPath & "BotonPropuestasAlianzasRollover.jpg", _
-                                    GrhPath & "BotonPropuestasAlianzasClick.jpg", Me)
+    Call cBotonPropuestasAlianzas.Initialize(imgPropuestasAlianzas, GrhPath & "BotonClanAlianza.jpg", _
+                                    GrhPath & "BotonClanAlianzaRollover.jpg", _
+                                    GrhPath & "BotonClanAlianzaClick.jpg", Me)
 
-    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCerrarAdministrarClan.jpg", _
-                                    GrhPath & "BotonCerrarRolloverAdministrarClan.jpg", _
-                                    GrhPath & "BotonCerrarClickAdministrarClan.jpg", Me)
+    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCerrarForm.jpg", _
+                                    GrhPath & "BotonCerrarFormRollover.jpg", _
+                                    GrhPath & "BotonCerrarForm.jpg", Me)
 
 
 End Sub
