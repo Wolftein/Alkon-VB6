@@ -26,6 +26,7 @@ Begin VB.Form frmGuildURL
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
    Begin VB.TextBox txtUrl 
+      Alignment       =   2  'Center
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       BeginProperty Font 
@@ -38,18 +39,18 @@ Begin VB.Form frmGuildURL
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   225
-      Left            =   210
+      Height          =   195
+      Left            =   240
       TabIndex        =   0
-      Top             =   600
+      Top             =   480
       Width           =   5805
    End
    Begin VB.Image imgAceptar 
-      Height          =   255
-      Left            =   165
+      Height          =   375
+      Left            =   1725
       Tag             =   "1"
-      Top             =   960
-      Width           =   5880
+      Top             =   870
+      Width           =   2775
    End
 End
 Attribute VB_Name = "frmGuildURL"
@@ -102,7 +103,7 @@ Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Me.Picture = LoadPicture(App.path & "\graficos\VentanaUrlClan.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaEditarWebsite.jpg")
     
     Call LoadButtons
 End Sub
@@ -110,16 +111,16 @@ End Sub
 Private Sub LoadButtons()
     Dim GrhPath As String
     
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
 
     Set cBotonAceptar = New clsGraphicalButton
     
     Set LastButtonPressed = New clsGraphicalButton
     
     
-    Call cBotonAceptar.Initialize(imgAceptar, GrhPath & "BotonAceptarUrl.jpg", _
-                                    GrhPath & "BotonAceptaRolloverrUrl.jpg", _
-                                    GrhPath & "BotonAceptarClickUrl.jpg", Me)
+    Call cBotonAceptar.Initialize(imgAceptar, GrhPath & "BotonClanEditarWebsiteAceptar.jpg", _
+                                    GrhPath & "BotonClanEditarWebsiteAceptarRollover.jpg", _
+                                    GrhPath & "BotonClanEditarWebsiteAceptarClick.jpg", Me)
 
 End Sub
 
