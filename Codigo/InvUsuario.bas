@@ -2167,6 +2167,8 @@ Public Function MagicObjectEquipped(ByVal nUserIndex As Integer) As Boolean
 '***************************************************
     With UserList(nUserIndex)
         Select Case .clase
+            Case eClass.Mage
+                MagicObjectEquipped = .Invent.AnilloEqpObjIndex = AMULETOLIGERO
             Case eClass.Bard
                 MagicObjectEquipped = .Invent.AnilloEqpObjIndex = LAUDELFICO Or _
                                       .Invent.AnilloEqpObjIndex = ANILLORESMAGICA Or _

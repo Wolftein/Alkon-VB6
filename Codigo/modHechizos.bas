@@ -454,11 +454,11 @@ End Sub
 Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) As Boolean
 '***************************************************
 'Author: Unknown
-'Last Modification: 12/01/2010
-'Last Modification By: ZaMa
+'Last Modification: 05/04/2015 (D'Artagnan)
 '06/11/09 - Corregida la bonificación de maná del mimetismo en el druida con flauta mágica equipada.
 '19/11/2009: ZaMa - Validacion de mana para el Invocar Mascotas
 '12/01/2010: ZaMa - Validacion de mana para hechizos lanzados por druida.
+'05/04/2015: D'Artagnan - New requirements for casting spells.
 '***************************************************
 Dim DruidManaBonus As Single
 
@@ -472,22 +472,13 @@ Dim DruidManaBonus As Single
             Call WriteConsoleMsg(UserIndex, "No puedes lanzar hechizos estando muerto.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Function
         End If
-            
-        If Hechizos(HechizoIndex).NeedStaff > 0 And HechizoIndex <> 11 Then
-            If .clase = eClass.Mage And _
-               IIf(Hechizos(HechizoIndex).Invoca, .Invent.AnilloEqpObjIndex <> AMULETOLIGERO, True) Then
-                If .Invent.WeaponEqpObjIndex > 0 Then
-                    If ObjData(.Invent.WeaponEqpObjIndex).StaffPower < Hechizos(HechizoIndex).NeedStaff Then
-                        Call WriteConsoleMsg(UserIndex, "No posees un báculo lo suficientemente poderoso para poder lanzar el conjuro.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-                        Exit Function
-                    End If
-                Else
-                    Call WriteConsoleMsg(UserIndex, "No puedes lanzar este conjuro sin la ayuda de un báculo" & _
-                                         IIf(Hechizos(HechizoIndex).Invoca, " o amuleto", "") & ".", _
-                                         FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-                    Exit Function
-                End If
-            End If
+        
+        If HechizoIndex <> 11 And Not SpellAllowedByWeaponStaff(UserIndex, HechizoIndex) And _
+           Not MagicObjectEquipped(UserIndex) Then
+            Call WriteConsoleMsg(UserIndex, _
+                "Necesitas un báculo más poderoso" & IIf(Hechizos(HechizoIndex).Invoca, " o un amuleto", "") & _
+                " para lanzar el conjuro.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+            Exit Function
         End If
             
         If .Stats.UserSkills(eSkill.Magia) < Hechizos(HechizoIndex).MinSkill Then
@@ -654,8 +645,7 @@ With UserList(UserIndex)
         If .NroMascotas >= MAXMASCOTAS Then Exit Sub
         
         ' Ring required.
-        'If .Invent.AnilloEqpObjIndex <> AMULETOLIGERO Then
-        If Not MagicObjectEquipped(UserIndex) Then
+        If Not SpellAllowedByWeaponStaff(UserIndex, SpellIndex) And Not MagicObjectEquipped(UserIndex) Then
             Call WriteConsoleMsg(UserIndex, "Necesitas un amuleto u objeto mágico para lanzar este hechizo.", _
                                  FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Sub
@@ -2681,4 +2671,18 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
     
     DoMimetizar = True
     
+End Function
+
+Private Function SpellAllowedByWeaponStaff(ByVal nUserIndex As Integer, ByVal nSpellIndex As Integer) As Boolean
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 05/04/2015
+'
+'***************************************************
+    With UserList(nUserIndex)
+        If .clase = eClass.Mage And .Invent.WeaponEqpObjIndex > 0 Then
+            SpellAllowedByWeaponStaff = ObjData(.Invent.WeaponEqpObjIndex).StaffPower >= _
+                                        Hechizos(nSpellIndex).NeedStaff
+        End If
+    End With
 End Function
