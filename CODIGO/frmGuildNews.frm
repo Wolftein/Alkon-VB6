@@ -140,7 +140,7 @@ Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Me.Picture = LoadPicture(App.path & "\graficos\VentanaGuildNews.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaNoticiasClan.jpg")
     
     LoadButtons
 End Sub
@@ -148,13 +148,14 @@ End Sub
 Private Sub LoadButtons()
     Dim GrhPath As String
     
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
 
     Set cBotonAceptar = New clsGraphicalButton
     Set LastButtonPressed = New clsGraphicalButton
     
-    Call cBotonAceptar.Initialize(imgAceptar, GrhPath & "BotonAceptarGuildNews.jpg", GrhPath & "BotonAceptarRolloverGuildNews.jpg", _
-                                    GrhPath & "BotonAceptarClickGuildNews.jpg", Me)
+    Call cBotonAceptar.Initialize(imgAceptar, GrhPath & "BotonNoticiasClanAceptar.jpg", _
+                                    GrhPath & "BotonNoticiasClanAceptarRollover.jpg", _
+                                    GrhPath & "BotonNoticiasClanAceptarClick.jpg", Me)
    
 End Sub
 
@@ -186,3 +187,6 @@ Private Sub imgAceptar_MouseMove(Button As Integer, Shift As Integer, X As Singl
     LastButtonPressed.ToggleToNormal
 End Sub
 
+Private Sub news_Change()
+
+End Sub
