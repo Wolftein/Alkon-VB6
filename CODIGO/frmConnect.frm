@@ -60,7 +60,7 @@ Begin VB.Form frmConnect
       NoFolders       =   0   'False
       Transparent     =   0   'False
       ViewID          =   "{0057D0E0-3573-11CF-AE69-08002B2E1262}"
-      Location        =   ""
+      Location        =   "http:///"
    End
    Begin VB.TextBox txtPasswd 
       Alignment       =   2  'Center
@@ -172,7 +172,7 @@ Begin VB.Form frmConnect
       NoFolders       =   0   'False
       Transparent     =   0   'False
       ViewID          =   "{0057D0E0-3573-11CF-AE69-08002B2E1262}"
-      Location        =   ""
+      Location        =   "http:///"
    End
    Begin MSWinsockLib.Winsock wskDownload 
       Left            =   0
@@ -460,33 +460,16 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonRecuperarCuentaRollover.jpg", _
                                     GrhPath & "BotonRecuperarCuentaClick.jpg", Me)
                                     
-    'Call cBotonManual.Initialize(imgManual, GrhPath & "BotonManual.gif", _
-                                    GrhPath & "BotonManualRollover.gif", _
-                                    GrhPath & "BotonManualClick.gif", Me)
-                                    
-    'Call cBotonReglamento.Initialize(imgReglamento, GrhPath & "BotonReglamento.gif", _
-                                    GrhPath & "BotonReglamentoRollover.gif", _
-                                    GrhPath & "BotonReglamentoClick.gif", Me)
-                                    
-    'Call cBotonCodigoFuente.Initialize(imgCodigoFuente, GrhPath & "BotonCodigoFuente.gif", _
-                                    GrhPath & "BotonCodigoFuenteRollover.gif", _
-                                    GrhPath & "BotonCodigoFuenteClick.gif", Me)
                                     
     Call cBotonSalir.Initialize(imgSalir, GrhPath & "BotonSalir.jpg", _
                                     GrhPath & "BotonSalirRollover.jpg", _
                                     GrhPath & "BotonSalirClick.jpg", Me)
-                                     
-    'Call cBotonForo.Initialize(imgVerForo, GrhPath & "BotonVerForo.gif", _
-                                    GrhPath & "BotonVerForoRollover.gif", _
-                                    GrhPath & "BotonVerForoClick.gif", Me)
+
                                     
     Call cBotonConectarse.Initialize(imgConectarse, GrhPath & "BotonConectarse.jpg", _
                                     GrhPath & "BotonConectarseRollover.jpg", _
                                     GrhPath & "BotonConectarseClick.jpg", Me)
-                                    
-    'Call cBotonTeclas.Initialize(imgTeclas, GrhPath & "BotonTeclas.gif", _
-                                    GrhPath & "BotonTeclasRollover.gif", _
-                                    GrhPath & "BotonTeclasClick.gif", Me)
+
 
 End Sub
 
