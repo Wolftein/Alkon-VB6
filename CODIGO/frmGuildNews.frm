@@ -187,3 +187,6 @@ Private Sub imgAceptar_MouseMove(Button As Integer, Shift As Integer, X As Singl
     LastButtonPressed.ToggleToNormal
 End Sub
 
+Private Sub news_Change()
+
+End Sub
