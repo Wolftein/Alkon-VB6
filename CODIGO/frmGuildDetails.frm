@@ -1,5 +1,6 @@
 VERSION 5.00
 Begin VB.Form frmGuildDetails 
+   BackColor       =   &H00FFFFFF&
    BorderStyle     =   0  'None
    Caption         =   "Detalles del Clan"
    ClientHeight    =   6810
@@ -38,13 +39,13 @@ Begin VB.Form frmGuildDetails
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   1500
-      Left            =   405
+      Height          =   1440
+      Left            =   420
       MaxLength       =   100
       MultiLine       =   -1  'True
       TabIndex        =   0
-      Top             =   420
-      Width           =   6015
+      Top             =   615
+      Width           =   5940
    End
    Begin VB.TextBox txtCodex1 
       BackColor       =   &H00000000&
@@ -215,18 +216,18 @@ Begin VB.Form frmGuildDetails
       Width           =   5835
    End
    Begin VB.Image imgConfirmar 
-      Height          =   360
-      Left            =   4920
+      Height          =   375
+      Left            =   2130
       Tag             =   "1"
-      Top             =   6360
-      Width           =   1455
+      Top             =   6225
+      Width           =   2775
    End
    Begin VB.Image imgSalir 
-      Height          =   360
-      Left            =   480
+      Height          =   195
+      Left            =   6510
       Tag             =   "1"
-      Top             =   6360
-      Width           =   1455
+      Top             =   150
+      Width           =   195
    End
 End
 Attribute VB_Name = "frmGuildDetails"
@@ -283,7 +284,7 @@ Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Me.Picture = LoadPicture(App.path & "\graficos\VentanaCodex.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaEditarCodex.jpg")
     
     Call LoadButtons
 End Sub
@@ -291,7 +292,7 @@ End Sub
 Private Sub LoadButtons()
     Dim GrhPath As String
     
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
 
     Set cBotonConfirmar = New clsGraphicalButton
     Set cBotonSalir = New clsGraphicalButton
@@ -299,13 +300,13 @@ Private Sub LoadButtons()
     Set LastButtonPressed = New clsGraphicalButton
     
     
-    Call cBotonConfirmar.Initialize(imgConfirmar, GrhPath & "BotonConfirmarCodex.jpg", _
-                                    GrhPath & "BotonConfirmarRolloverCodex.jpg", _
-                                    GrhPath & "BotonConfirmarClickCodex.jpg", Me)
+    Call cBotonConfirmar.Initialize(imgConfirmar, GrhPath & "BotonClanEditarCodexAceptar.jpg", _
+                                    GrhPath & "BotonClanEditarCodexAceptarRollover.jpg", _
+                                    GrhPath & "BotonClanEditarCodexAceptarClick.jpg", Me)
 
-    Call cBotonSalir.Initialize(imgSalir, GrhPath & "BotonSalirCodex.jpg", _
-                                    GrhPath & "BotonSalirRolloverCodex.jpg", _
-                                    GrhPath & "BotonSalirClickCodex.jpg", Me)
+    Call cBotonSalir.Initialize(imgSalir, GrhPath & "BotonCerrarForm.jpg", _
+                                    GrhPath & "BotonCerrarFormRollover.jpg", _
+                                    GrhPath & "BotonCerrarFormClick.jpg", Me)
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)

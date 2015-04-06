@@ -1,11 +1,12 @@
 VERSION 5.00
 Begin VB.Form frmGuildLeader 
+   BackColor       =   &H00FFFFFF&
    BorderStyle     =   0  'None
    Caption         =   "Administración del Clan"
    ClientHeight    =   7410
    ClientLeft      =   0
    ClientTop       =   -75
-   ClientWidth     =   5985
+   ClientWidth     =   5955
    ClipControls    =   0   'False
    ControlBox      =   0   'False
    BeginProperty Font 
@@ -22,8 +23,8 @@ Begin VB.Form frmGuildLeader
    MaxButton       =   0   'False
    MinButton       =   0   'False
    ScaleHeight     =   494
-   ScaleMode       =   3  'Pixel
-   ScaleWidth      =   399
+   ScaleMode       =   0  'User
+   ScaleWidth      =   313.421
    ShowInTaskbar   =   0   'False
    StartUpPosition =   2  'CenterScreen
    Begin VB.TextBox txtFiltrarMiembros 

@@ -45,10 +45,10 @@ Begin VB.Form frmUserRequest
    End
    Begin VB.Image imgCerrar 
       Height          =   375
-      Left            =   120
+      Left            =   960
       Tag             =   "1"
-      Top             =   1920
-      Width           =   4350
+      Top             =   1875
+      Width           =   2775
    End
 End
 Attribute VB_Name = "frmUserRequest"
@@ -108,7 +108,7 @@ Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Me.Picture = LoadPicture(App.path & "\graficos\VentanaPeticion.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaClanVerSolicitud.jpg")
     
     Call LoadButtons
 End Sub
@@ -116,16 +116,14 @@ End Sub
 Private Sub LoadButtons()
     Dim GrhPath As String
     
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
 
     Set cBotonCerrar = New clsGraphicalButton
-    
     Set LastButtonPressed = New clsGraphicalButton
-    
-    
-    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCerrarPeticion.jpg", _
-                                    GrhPath & "BotonCerrarRolloverPeticion.jpg", _
-                                    GrhPath & "BotonCerrarClickPeticion.jpg", Me)
+
+    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonClanVerSolicitudAceptar.jpg", _
+                                    GrhPath & "BotonClanVerSolicitudAceptarRollover.jpg", _
+                                    GrhPath & "BotonClanVerSolicitudAceptarClick.jpg", Me)
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
