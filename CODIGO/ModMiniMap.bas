@@ -84,8 +84,8 @@ Public Sub MiniMapDrawPoint(ByVal X As Byte, ByVal Y As Byte, ByVal r As Byte, B
     DR.Top = Y * (2 * fMiniMapMod) - (2 * fMiniMapMod)
     DR.Right = DR.Left + (2 * fMiniMapMod)
     DR.Bottom = DR.Top + (2 * fMiniMapMod)
-
-    Call SupMiniMap.BltColorFill(DR, CLng(b) Or (CLng(g) * &HFF) Or (CLng(r) * &HFF00&))
+    
+    Call SupMiniMap.BltColorFill(DR, RGB(b, g, r))
 End Sub
 
 Public Sub MiniMapUpdateSizeModifier()

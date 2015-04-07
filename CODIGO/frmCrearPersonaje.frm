@@ -35,74 +35,10 @@ Begin VB.Form frmCrearPersonaje
       Left            =   6120
       List            =   "frmCrearPersonaje.frx":0314
       Style           =   2  'Dropdown List
-      TabIndex        =   8
+      TabIndex        =   5
       Top             =   5040
       Visible         =   0   'False
       Width           =   2625
-   End
-   Begin VB.TextBox txtMail 
-      BackColor       =   &H80000012&
-      BorderStyle     =   0  'None
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   225
-      Left            =   3480
-      MaxLength       =   50
-      TabIndex        =   3
-      Top             =   2280
-      Width           =   5055
-   End
-   Begin VB.TextBox txtConfirmPasswd 
-      BackColor       =   &H80000012&
-      BorderStyle     =   0  'None
-      BeginProperty Font 
-         Name            =   "Courier"
-         Size            =   9.75
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   225
-      IMEMode         =   3  'DISABLE
-      Left            =   6120
-      MaxLength       =   20
-      PasswordChar    =   "*"
-      TabIndex        =   2
-      Top             =   1800
-      Width           =   2415
-   End
-   Begin VB.TextBox txtPasswd 
-      BackColor       =   &H80000012&
-      BorderStyle     =   0  'None
-      BeginProperty Font 
-         Name            =   "Courier"
-         Size            =   9.75
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   225
-      IMEMode         =   3  'DISABLE
-      Left            =   3480
-      MaxLength       =   20
-      PasswordChar    =   "*"
-      TabIndex        =   1
-      Top             =   1800
-      Width           =   2415
    End
    Begin VB.Timer tAnimacion 
       Left            =   840
@@ -125,7 +61,7 @@ Begin VB.Form frmCrearPersonaje
       Left            =   6060
       List            =   "frmCrearPersonaje.frx":0329
       Style           =   2  'Dropdown List
-      TabIndex        =   6
+      TabIndex        =   3
       Top             =   4035
       Width           =   2625
    End
@@ -146,7 +82,7 @@ Begin VB.Form frmCrearPersonaje
       Left            =   6060
       List            =   "frmCrearPersonaje.frx":0335
       Style           =   2  'Dropdown List
-      TabIndex        =   7
+      TabIndex        =   4
       Top             =   4560
       Width           =   2625
    End
@@ -167,7 +103,7 @@ Begin VB.Form frmCrearPersonaje
       Left            =   6060
       List            =   "frmCrearPersonaje.frx":034A
       Style           =   2  'Dropdown List
-      TabIndex        =   5
+      TabIndex        =   2
       Top             =   3495
       Width           =   2625
    End
@@ -188,7 +124,7 @@ Begin VB.Form frmCrearPersonaje
       Left            =   6060
       List            =   "frmCrearPersonaje.frx":034E
       Style           =   2  'Dropdown List
-      TabIndex        =   4
+      TabIndex        =   1
       Top             =   2985
       Width           =   2625
    End
@@ -223,7 +159,7 @@ Begin VB.Form frmCrearPersonaje
       ScaleHeight     =   65
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   41
-      TabIndex        =   14
+      TabIndex        =   11
       Top             =   6360
       Width           =   615
    End
@@ -239,7 +175,7 @@ Begin VB.Form frmCrearPersonaje
       ScaleHeight     =   24
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   24
-      TabIndex        =   27
+      TabIndex        =   24
       Top             =   5880
       Visible         =   0   'False
       Width           =   360
@@ -256,7 +192,7 @@ Begin VB.Form frmCrearPersonaje
       ScaleHeight     =   24
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   24
-      TabIndex        =   28
+      TabIndex        =   25
       Top             =   5880
       Visible         =   0   'False
       Width           =   360
@@ -273,7 +209,7 @@ Begin VB.Form frmCrearPersonaje
       ScaleHeight     =   24
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   24
-      TabIndex        =   29
+      TabIndex        =   26
       Top             =   5880
       Visible         =   0   'False
       Width           =   360
@@ -290,7 +226,7 @@ Begin VB.Form frmCrearPersonaje
       ScaleHeight     =   24
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   24
-      TabIndex        =   30
+      TabIndex        =   27
       Top             =   5880
       Visible         =   0   'False
       Width           =   360
@@ -307,7 +243,7 @@ Begin VB.Form frmCrearPersonaje
       ScaleHeight     =   24
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   24
-      TabIndex        =   26
+      TabIndex        =   23
       Top             =   5880
       Visible         =   0   'False
       Width           =   360
@@ -536,7 +472,7 @@ Begin VB.Form frmCrearPersonaje
       ForeColor       =   &H00FFFFFF&
       Height          =   375
       Left            =   4440
-      TabIndex        =   31
+      TabIndex        =   28
       Top             =   7395
       Width           =   1455
    End
@@ -596,7 +532,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   195
       Index           =   5
       Left            =   5445
-      TabIndex        =   25
+      TabIndex        =   22
       Top             =   4830
       Width           =   225
    End
@@ -616,7 +552,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   195
       Index           =   4
       Left            =   5445
-      TabIndex        =   24
+      TabIndex        =   21
       Top             =   4470
       Width           =   225
    End
@@ -636,7 +572,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   195
       Index           =   3
       Left            =   5445
-      TabIndex        =   23
+      TabIndex        =   20
       Top             =   4125
       Width           =   225
    End
@@ -656,7 +592,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   195
       Index           =   2
       Left            =   5445
-      TabIndex        =   22
+      TabIndex        =   19
       Top             =   3780
       Width           =   225
    End
@@ -676,7 +612,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   195
       Index           =   1
       Left            =   5445
-      TabIndex        =   21
+      TabIndex        =   18
       Top             =   3450
       Width           =   225
    End
@@ -697,7 +633,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   195
       Index           =   5
       Left            =   4950
-      TabIndex        =   20
+      TabIndex        =   17
       Top             =   4830
       Width           =   225
    End
@@ -718,7 +654,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   195
       Index           =   4
       Left            =   4950
-      TabIndex        =   19
+      TabIndex        =   16
       Top             =   4470
       Width           =   225
    End
@@ -739,7 +675,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   195
       Index           =   3
       Left            =   4950
-      TabIndex        =   18
+      TabIndex        =   15
       Top             =   4125
       Width           =   225
    End
@@ -760,7 +696,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   195
       Index           =   2
       Left            =   4950
-      TabIndex        =   17
+      TabIndex        =   14
       Top             =   3780
       Width           =   225
    End
@@ -781,7 +717,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   195
       Index           =   1
       Left            =   4950
-      TabIndex        =   16
+      TabIndex        =   13
       Top             =   3450
       Width           =   225
    End
@@ -805,7 +741,7 @@ Begin VB.Form frmCrearPersonaje
       ForeColor       =   &H00FFFFFF&
       Height          =   4935
       Left            =   9480
-      TabIndex        =   15
+      TabIndex        =   12
       Top             =   1800
       Width           =   1935
    End
@@ -942,29 +878,11 @@ Begin VB.Form frmCrearPersonaje
       Top             =   3090
       Width           =   270
    End
-   Begin VB.Image imgConfirmPasswd 
-      Height          =   255
-      Left            =   6585
-      Top             =   1545
-      Width           =   1440
-   End
-   Begin VB.Image imgPasswd 
-      Height          =   255
-      Left            =   4350
-      Top             =   1545
-      Width           =   930
-   End
    Begin VB.Image imgNombre 
       Height          =   240
       Left            =   5205
       Top             =   1065
       Width           =   1635
-   End
-   Begin VB.Image imgMail 
-      Height          =   240
-      Left            =   5310
-      Top             =   2055
-      Width           =   1395
    End
    Begin VB.Image imgTirarDados 
       Height          =   765
@@ -1049,7 +967,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   195
       Index           =   4
       Left            =   4500
-      TabIndex        =   13
+      TabIndex        =   10
       Top             =   4470
       Width           =   225
    End
@@ -1070,7 +988,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   195
       Index           =   3
       Left            =   4500
-      TabIndex        =   12
+      TabIndex        =   9
       Top             =   4125
       Width           =   225
    End
@@ -1091,7 +1009,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   195
       Index           =   5
       Left            =   4500
-      TabIndex        =   11
+      TabIndex        =   8
       Top             =   4830
       Width           =   225
    End
@@ -1112,7 +1030,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   195
       Index           =   2
       Left            =   4500
-      TabIndex        =   10
+      TabIndex        =   7
       Top             =   3780
       Width           =   225
    End
@@ -1133,7 +1051,7 @@ Begin VB.Form frmCrearPersonaje
       Height          =   195
       Index           =   1
       Left            =   4500
-      TabIndex        =   9
+      TabIndex        =   6
       Top             =   3450
       Width           =   225
    End
@@ -1361,22 +1279,12 @@ Private Sub IniciarGraficos()
     Set cBotonCrear = New clsGraphicalButton
     
     Set LastButtonPressed = New clsGraphicalButton
-    
-    
-    Call cBotonPasswd.Initialize(imgPasswd, "", GrhPath & "BotonContraseña.jpg", _
-                                    GrhPath & "BotonContraseña.jpg", Me, , , False, False)
                                     
     Call cBotonTirarDados.Initialize(imgTirarDados, "", GrhPath & "BotonTirarDados.jpg", _
                                     GrhPath & "BotonTirarDados.jpg", Me, , , False, False)
-                                    
-    Call cBotonMail.Initialize(imgMail, "", GrhPath & "BotonMailPj.jpg", _
-                                    GrhPath & "BotonMailPj.jpg", Me, , , False, False)
-                                    
+    
     Call cBotonNombre.Initialize(imgNombre, "", GrhPath & "BotonNombrePJ.jpg", _
                                     GrhPath & "BotonNombrePJ.jpg", Me, , , False, False)
-                                    
-    Call cBotonConfirmPasswd.Initialize(imgConfirmPasswd, "", GrhPath & "BotonRepetirContraseña.jpg", _
-                                    GrhPath & "BotonRepetirContraseña.jpg", Me, , , False, False)
                                     
     Call cBotonAtributos.Initialize(imgAtributos, "", GrhPath & "BotonAtributos.jpg", _
                                     GrhPath & "BotonAtributos.jpg", Me, , , False, False)
@@ -1604,23 +1512,6 @@ Private Sub imgCrear_Click()
     
     If Not CheckData Then Exit Sub
     
-#If SeguridadAlkon Then
-    UserPassword = md5.GetMD5String(txtPasswd.Text)
-    Call md5.MD5Reset
-#Else
-    UserPassword = txtPasswd.Text
-#End If
-    
-    For i = 1 To Len(UserPassword)
-        CharAscii = Asc(mid$(UserPassword, i, 1))
-        If Not LegalCharacter(CharAscii, False) Then
-            MsgBox ("Password inválido. El caractér " & Chr$(CharAscii) & " no está permitido.")
-            Exit Sub
-        End If
-    Next i
-    
-    UserEmail = txtMail.Text
-    
 #If UsarWrench = 1 Then
     frmMain.Socket1.HostName = CurServerIp
     frmMain.Socket1.RemotePort = CurServerPort
@@ -1652,14 +1543,6 @@ End Sub
 
 Private Sub imgNombre_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieNombre)
-End Sub
-
-Private Sub imgPasswd_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    lblHelp.Caption = vHelp(eHelp.iePasswd)
-End Sub
-
-Private Sub imgConfirmPasswd_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    lblHelp.Caption = vHelp(eHelp.ieConfirmPasswd)
 End Sub
 
 Private Sub imgAtributos_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -1716,10 +1599,6 @@ End Sub
 
 Private Sub imgMagia_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieMagia)
-End Sub
-
-Private Sub imgMail_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    lblHelp.Caption = vHelp(eHelp.ieMail)
 End Sub
 
 Private Sub imgVida_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -1891,14 +1770,6 @@ Private Sub DrawHead(ByVal Head As Integer, ByVal PicIndex As Integer)
         Call DrawTransparentGrhtoHdc(picHead(PicIndex).hdc, X, Y, Grh, SR, vbBlack)
     End With
     
-End Sub
-
-Private Sub txtConfirmPasswd_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    lblHelp.Caption = vHelp(eHelp.ieConfirmPasswd)
-End Sub
-
-Private Sub txtMail_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    lblHelp.Caption = vHelp(eHelp.ieMail)
 End Sub
 
 Private Sub txtNombre_Change()
@@ -2153,10 +2024,6 @@ End Sub
 
 Private Sub txtNombre_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieNombre)
-End Sub
-
-Private Sub txtPasswd_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    lblHelp.Caption = vHelp(eHelp.iePasswd)
 End Sub
 
 Public Sub UpdateStats()
