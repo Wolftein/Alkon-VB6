@@ -26,6 +26,7 @@ Begin VB.Form frmGuildSol
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
    Begin VB.TextBox Text1 
+      Alignment       =   2  'Center
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       BeginProperty Font 
@@ -38,27 +39,27 @@ Begin VB.Form frmGuildSol
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   1035
-      Left            =   300
+      Height          =   975
+      Left            =   375
       MaxLength       =   400
       MultiLine       =   -1  'True
       TabIndex        =   0
-      Top             =   1560
-      Width           =   3975
+      Top             =   1590
+      Width           =   3930
    End
    Begin VB.Image imgEnviar 
-      Height          =   525
-      Left            =   3360
+      Height          =   375
+      Left            =   3060
       Tag             =   "1"
-      Top             =   2760
-      Width           =   945
+      Top             =   2820
+      Width           =   1320
    End
    Begin VB.Image imgCerrar 
-      Height          =   525
-      Left            =   240
+      Height          =   375
+      Left            =   300
       Tag             =   "1"
-      Top             =   2760
-      Width           =   945
+      Top             =   2820
+      Width           =   1320
    End
 End
 Attribute VB_Name = "frmGuildSol"
@@ -120,7 +121,7 @@ Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Me.Picture = LoadPicture(App.path & "\graficos\VentanaIngreso.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaClanSolicitud.jpg")
     
     Call LoadButtons
 End Sub
@@ -128,7 +129,7 @@ End Sub
 Private Sub LoadButtons()
     Dim GrhPath As String
     
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
 
     Set cBotonCerrar = New clsGraphicalButton
     Set cBotonEnviar = New clsGraphicalButton
@@ -136,13 +137,13 @@ Private Sub LoadButtons()
     Set LastButtonPressed = New clsGraphicalButton
     
     
-    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCerrarIngreso.jpg", _
-                                    GrhPath & "BotonCerrarRolloverIngreso.jpg", _
-                                    GrhPath & "BotonCerrarClickIngreso.jpg", Me)
+    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonClanSolicitudCerrar.jpg", _
+                                    GrhPath & "BotonClanSolicitudCerrarRollover.jpg", _
+                                    GrhPath & "BotonClanSolicitudCerrarClick.jpg", Me)
 
-    Call cBotonEnviar.Initialize(imgEnviar, GrhPath & "BotonEnviarIngreso.jpg", _
-                                    GrhPath & "BotonEnviarRolloverIngreso.jpg", _
-                                    GrhPath & "BotonEnviarClickIngreso.jpg", Me)
+    Call cBotonEnviar.Initialize(imgEnviar, GrhPath & "BotonClanSolicitudEnviarClick.jpg", _
+                                    GrhPath & "BotonClanSolicitudEnviarClickRollover.jpg", _
+                                    GrhPath & "BotonClanSolicitudEnviarClickClick.jpg", Me)
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)

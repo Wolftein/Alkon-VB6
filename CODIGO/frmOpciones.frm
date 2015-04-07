@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "Mscomctl.ocx"
 Begin VB.Form frmOpciones 
    BackColor       =   &H8000000A&
    BorderStyle     =   0  'None
@@ -396,12 +396,12 @@ Private Sub imgChkMusica_Click()
             
     If Not bMusicActivated Then
         Audio.MusicActivated = False
-        Slider1(0).Enabled = False
+        Slider1(0).enabled = False
         Set imgChkMusica.Picture = Nothing
     Else
         If Not Audio.MusicActivated Then  'Prevent the music from reloading
             Audio.MusicActivated = True
-            Slider1(0).Enabled = True
+            Slider1(0).enabled = True
             Slider1(0).value = Audio.MusicVolume
         End If
         
@@ -436,12 +436,12 @@ Private Sub imgChkSonidos_Click()
         Audio.SoundActivated = False
         RainBufferIndex = 0
         frmMain.IsPlaying = PlayLoop.plNone
-        Slider1(1).Enabled = False
+        Slider1(1).enabled = False
         
         Set imgChkSonidos.Picture = Nothing
     Else
         Audio.SoundActivated = True
-        Slider1(1).Enabled = True
+        Slider1(1).enabled = True
         Slider1(1).value = Audio.SoundVolume
         
         imgChkSonidos.Picture = picCheckBox
@@ -457,7 +457,7 @@ End Sub
 Private Sub imgManual_Click()
     If Not loading Then _
         Call Audio.PlayWave(SND_CLICK)
-    Call ShellExecute(0, "Open", "http://argentumonline.3dgames.com.ar/manual/", "", App.path, SW_SHOWNORMAL)
+    Call ShellExecute(0, "Open", "http://www.comunidadargentum.com/manual/", "", App.path, SW_SHOWNORMAL)
 End Sub
 
 Private Sub imgMapa_Click()
@@ -552,7 +552,8 @@ Private Sub LoadButtons()
                                     
     Call cBotonRadio.Initialize(imgRadio, GrhPath & "BotonOpcionesRadio.jpg", _
                                     GrhPath & "BotonOpcionesRadioRollover.jpg", _
-                                    GrhPath & "BotonOpcionesRadioClick.jpg", Me)
+                                    GrhPath & "BotonOpcionesRadioClick.jpg", Me, _
+                                    GrhPath & "BotonOpcionesRadioDisabled")
                                     
     Call cBotonSoporte.Initialize(imgSoporte, GrhPath & "BotonOpcionesSoporte.jpg", _
                                     GrhPath & "BotonOpcionesSoporteRollover.jpg", _
@@ -566,6 +567,9 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonOpcionesSalirRollover.jpg", _
                                     GrhPath & "BotonOpcionesSalirClick.jpg", Me)
                                     
+    ' Let's disable the Radio
+    Call cBotonRadio.EnableButton(False)
+                                        
     Set picCheckBox = LoadPicture(GrhPath & "BotonOpcionesSalir.jpg")
 End Sub
 
@@ -573,7 +577,7 @@ Private Sub LoadUserConfig()
 
     ' Load music config
     bMusicActivated = Audio.MusicActivated
-    Slider1(0).Enabled = bMusicActivated
+    Slider1(0).enabled = bMusicActivated
     
     If bMusicActivated Then
         imgChkMusica.Picture = picCheckBox
@@ -584,7 +588,7 @@ Private Sub LoadUserConfig()
     
     ' Load Sound config
     bSoundActivated = Audio.SoundActivated
-    Slider1(1).Enabled = bSoundActivated
+    Slider1(1).enabled = bSoundActivated
     
     If bSoundActivated Then
         imgChkSonidos.Picture = picCheckBox

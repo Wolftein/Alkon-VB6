@@ -1,11 +1,9 @@
 VERSION 5.00
 Begin VB.Form frmResolution 
    Appearance      =   0  'Flat
-   AutoRedraw      =   -1  'True
-   BackColor       =   &H80000005&
+   BackColor       =   &H00FFFFFF&
    BorderStyle     =   0  'None
-   Caption         =   "Form1"
-   ClientHeight    =   1875
+   ClientHeight    =   1845
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   6840
@@ -14,7 +12,8 @@ Begin VB.Form frmResolution
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   1875
+   ScaleHeight     =   7688
+   ScaleMode       =   0  'User
    ScaleWidth      =   6840
    ShowInTaskbar   =   0   'False
    StartUpPosition =   2  'CenterScreen
@@ -50,6 +49,7 @@ Private cBotonCheck As clsGraphicalButton
 Public LastButtonPressed As clsGraphicalButton
 Private checked As Boolean
 Public imgTemp As Picture
+
 
 Private Sub Form_Load()
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaResolucion.jpg")
