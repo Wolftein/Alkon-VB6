@@ -611,7 +611,7 @@ Public Sub imgCrearPj_Click()
 End Sub
 
 Private Sub imgManual_Click()
-    Call ShellExecute(0, "Open", "http://comunidadargentum.com/manual/", "", App.path, SW_SHOWNORMAL)
+    Call ShellExecute(0, "Open", "http://www.comunidadargentum.com/manual/", "", App.path, SW_SHOWNORMAL)
 End Sub
 
 Private Sub imgRecuperar_Click()
@@ -626,7 +626,7 @@ errH:
 End Sub
 
 Private Sub imgReglamento_Click()
-    Call ShellExecute(0, "Open", "http://comunidadargentum.com/reglamento.html", "", App.path, SW_SHOWNORMAL)
+    Call ShellExecute(0, "Open", "http://www.comunidadargentum.com/reglamento.html", "", App.path, SW_SHOWNORMAL)
 End Sub
 
 Private Sub imgSalir_Click()
@@ -647,7 +647,7 @@ Private Sub imgTeclas_Click()
 End Sub
 
 Private Sub imgVerForo_Click()
-    Call ShellExecute(0, "Open", "http://foros.3dgames.com.ar/argentum-online-oficial.408", "", App.path, SW_SHOWNORMAL)
+    Call ShellExecute(0, "Open", "http://foro.comunidadargentum.com", "", App.path, SW_SHOWNORMAL)
 End Sub
 
 Private Sub txtPasswd_KeyDown(KeyCode As Integer, Shift As Integer)
