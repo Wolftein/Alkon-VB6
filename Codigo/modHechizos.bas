@@ -460,7 +460,9 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
 '12/01/2010: ZaMa - Validacion de mana para hechizos lanzados por druida.
 '05/04/2015: D'Artagnan - New requirements for casting spells.
 '***************************************************
-Dim DruidManaBonus As Single
+    Dim DruidManaBonus As Single
+    Dim bMage As Boolean
+    Dim sRequirements As String
 
     With UserList(UserIndex)
         If .flags.EnConsulta Then
@@ -473,11 +475,22 @@ Dim DruidManaBonus As Single
             Exit Function
         End If
         
-        If HechizoIndex <> 11 And Not SpellAllowedByWeaponStaff(UserIndex, HechizoIndex) And _
+        ' Requirements for casting the spell.
+        bMage = .clase = eClass.mage
+        
+        If HechizoIndex <> 11 And _
+           IIf(bMage, Not SpellAllowedByWeaponStaff(UserIndex, HechizoIndex), True) And _
            Not MagicObjectEquipped(UserIndex) Then
-            Call WriteConsoleMsg(UserIndex, _
-                "Necesitas un báculo más poderoso" & IIf(Hechizos(HechizoIndex).Invoca, " o un amuleto", "") & _
-                " para lanzar el conjuro.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+            If bMage Then
+                sRequirements = "báculo más poderoso"
+            End If
+            
+            If Hechizos(HechizoIndex).Invoca Then
+                sRequirements = sRequirements & IIf(LenB(sRequirements), " o un ", "") & "objeto mágico"
+            End If
+           
+            Call WriteConsoleMsg(UserIndex, "Necesitas un " & sRequirements & " para lanzar el conjuro.", _
+                                 FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Function
         End If
             
@@ -1312,7 +1325,7 @@ With UserList(UserIndex)
             End If
             
             'revisamos si necesita vara
-            If .clase = eClass.Mage Then
+            If .clase = eClass.mage Then
                 Dim bWeaponEquipped As Boolean
                 
                 bWeaponEquipped = .Invent.WeaponEqpObjIndex > 0
@@ -1321,7 +1334,7 @@ With UserList(UserIndex)
                             Hechizos(HechizoIndex).NeedStaff, _
                         True)) And _
                    (.Invent.AnilloEqpObjIndex <> AMULETOLIGERO) Then
-                    Call WriteConsoleMsg(UserIndex, "Necesitas un báculo mejor o bien un amuleto para lanzar este hechizo.", _
+                    Call WriteConsoleMsg(UserIndex, "Necesitas un báculo más poderoso o un amuleto para lanzar este hechizo.", _
                                          FontTypeNames.FONTTYPE_INFO)
                     HechizoCasteado = False
                     Exit Sub
@@ -1657,7 +1670,7 @@ With Npclist(NpcIndex)
         daño = daño + Porcentaje(daño, 3 * UserList(UserIndex).Stats.ELV)
     
         
-            If UserList(UserIndex).clase = eClass.Mage Then
+            If UserList(UserIndex).clase = eClass.mage Then
                 If UserList(UserIndex).Invent.WeaponEqpObjIndex > 0 Then
                     daño = (daño * (ObjData(UserList(UserIndex).Invent.WeaponEqpObjIndex).StaffDamageBonus + 70)) / 100
                     'Aumenta daño segun el staff-
@@ -2018,7 +2031,7 @@ With UserList(TargetIndex)
         daño = daño + Porcentaje(daño, 3 * UserList(UserIndex).Stats.ELV)
         
 
-        If UserList(UserIndex).clase = eClass.Mage Then
+        If UserList(UserIndex).clase = eClass.mage Then
             If UserList(UserIndex).Invent.WeaponEqpObjIndex > 0 Then
                 daño = (daño * (ObjData(UserList(UserIndex).Invent.WeaponEqpObjIndex).StaffDamageBonus + 70)) / 100
             Else
@@ -2677,12 +2690,18 @@ Private Function SpellAllowedByWeaponStaff(ByVal nUserIndex As Integer, ByVal nS
 '***************************************************
 'Author: D'Artagnan
 'Last Modification: 05/04/2015
-'
+'Return True if the weapon power is enough to cast the specified spell
+'or if class is not Mage. False otherwise.
 '***************************************************
     With UserList(nUserIndex)
-        If .clase = eClass.Mage And .Invent.WeaponEqpObjIndex > 0 Then
-            SpellAllowedByWeaponStaff = ObjData(.Invent.WeaponEqpObjIndex).StaffPower >= _
-                                        Hechizos(nSpellIndex).NeedStaff
+        ' Only the Mage class needs weapon power.
+        If .clase = eClass.mage And Hechizos(nSpellIndex).NeedStaff Then
+            If .Invent.WeaponEqpObjIndex > 0 Then
+                SpellAllowedByWeaponStaff = ObjData(.Invent.WeaponEqpObjIndex).StaffPower >= _
+                                            Hechizos(nSpellIndex).NeedStaff
+            End If
+        Else
+            SpellAllowedByWeaponStaff = True
         End If
     End With
 End Function
