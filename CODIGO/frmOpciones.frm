@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "Mscomctl.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"
 Begin VB.Form frmOpciones 
    BackColor       =   &H8000000A&
    BorderStyle     =   0  'None
@@ -553,7 +553,7 @@ Private Sub LoadButtons()
     Call cBotonRadio.Initialize(imgRadio, GrhPath & "BotonOpcionesRadio.jpg", _
                                     GrhPath & "BotonOpcionesRadioRollover.jpg", _
                                     GrhPath & "BotonOpcionesRadioClick.jpg", Me, _
-                                    GrhPath & "BotonOpcionesRadioDisabled")
+                                    GrhPath & "BotonOpcionesRadioDisabled.jpg")
                                     
     Call cBotonSoporte.Initialize(imgSoporte, GrhPath & "BotonOpcionesSoporte.jpg", _
                                     GrhPath & "BotonOpcionesSoporteRollover.jpg", _
