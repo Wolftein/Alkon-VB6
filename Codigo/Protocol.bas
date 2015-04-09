@@ -304,7 +304,6 @@ Private Enum ClientPacketID
     ChangeDescription       '/DESC
     GuildVote               '/VOTO
     Punishments             '/PENAS
-    ChangePassword          '/CONTRASEÑA
     Gamble                  '/APOSTAR
     InquiryVote             '/ENCUESTA ( with parameters )
     LeaveFaction            '/RETIRAR ( with no arguments )
@@ -793,9 +792,6 @@ On Error Resume Next
         
         Case ClientPacketID.Punishments             '/PENAS
             Call HandlePunishments(UserIndex)
-        
-        Case ClientPacketID.ChangePassword          '/CONTRASEÑA
-            Call HandleChangePassword(UserIndex)
         
         Case ClientPacketID.Gamble                  '/APOSTAR
             Call HandleGamble(UserIndex)
@@ -7121,90 +7117,6 @@ On Error GoTo 0
     If error <> 0 Then _
         Err.Raise error
 End Sub
-
-''
-' Handles the "ChangePassword" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandleChangePassword(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Creation Date: 10/10/07
-'Last Modified By: Rapsodius
-'***************************************************
-#If SeguridadAlkon Then
-    If UserList(UserIndex).incomingData.length < 65 Then
-        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-#Else
-    If UserList(UserIndex).incomingData.length < 5 Then
-        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-#End If
-    
-On Error GoTo ErrHandler
-    With UserList(UserIndex)
-        'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
-        
-        Dim oldPass As String
-        Dim NewPass As String
-        Dim oldPass2 As String
-        
-        'Remove packet ID
-        Call buffer.ReadByte
-        
-#If SeguridadAlkon Then
-        oldPass = UCase$(buffer.ReadASCIIStringFixed(32))
-        NewPass = UCase$(buffer.ReadASCIIStringFixed(32))
-#Else
-        oldPass = UCase$(buffer.ReadASCIIString())
-        NewPass = UCase$(buffer.ReadASCIIString())
-#End If
-        
-        If LenB(NewPass) = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Debes especificar una contraseña nueva, inténtalo de nuevo.", FontTypeNames.FONTTYPE_INFO)
-        Else
-        
-#If USE_DB = 1 Then
-            oldPass2 = GetUserPass(UserList(UserIndex).Name)
-#Else
-            oldPass2 = UCase$(GetVar(CharPath & UserList(UserIndex).Name & ".chr", "INIT", "Password"))
-#End If
-            'Hay que guardar el MD5
-            If UCase(oldPass2) <> UCase(oldPass) Then
-                Call WriteConsoleMsg(UserIndex, "La contraseña actual proporcionada no es correcta. La contraseña no ha sido cambiada, inténtalo de nuevo.", FontTypeNames.FONTTYPE_INFO)
-            Else
-            
-#If USE_DB = 1 Then
-                Call UpdateCharInfo("PASSWORD", UserList(UserIndex).Name, NewPass)
-#Else
-                Call WriteVar(CharPath & UserList(UserIndex).Name & ".chr", "INIT", "Password", NewPass)
-#End If
-                Call WriteConsoleMsg(UserIndex, "La contraseña fue cambiada con éxito.", FontTypeNames.FONTTYPE_INFO)
-            End If
-        End If
-        
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
-    End With
-    
-ErrHandler:
-    Dim error As Long
-    error = Err.Number
-On Error GoTo 0
-    
-    'Destroy auxiliar buffer
-    Set buffer = Nothing
-    
-    If error <> 0 Then _
-        Err.Raise error
-End Sub
-
 
 ''
 ' Handles the "Gamble" message.
