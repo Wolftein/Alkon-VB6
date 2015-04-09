@@ -200,12 +200,6 @@ Begin VB.Form frmOpciones
       Top             =   6090
       Width           =   1935
    End
-   Begin VB.Image imgCambiarPasswd 
-      Height          =   375
-      Left            =   2610
-      Top             =   5640
-      Width           =   1935
-   End
    Begin VB.Image imgMapa 
       Height          =   375
       Left            =   270
@@ -302,10 +296,6 @@ End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
-End Sub
-
-Private Sub imgCambiarPasswd_Click()
-    Call frmNewPassword.Show(vbModal, Me)
 End Sub
 
 Private Sub imgChkAlMorir_Click()
@@ -541,10 +531,6 @@ Private Sub LoadButtons()
     Call cBotonMapa.Initialize(imgMapa, GrhPath & "BotonOpcionesMapa.jpg", _
                                     GrhPath & "BotonOpcionesMapaRollover.jpg", _
                                     GrhPath & "BotonOpcionesMapaClick.jpg", Me)
-                                    
-    Call cBotonCambiarPasswd.Initialize(imgCambiarPasswd, GrhPath & "BotonOpcionesCambiarContrasenia.jpg", _
-                                    GrhPath & "BotonOpcionesCambiarContraseniaRollover.jpg", _
-                                    GrhPath & "BotonOpcionesCambiarContraseniaClick.jpg", Me)
                                     
     Call cBotonManual.Initialize(imgManual, GrhPath & "BotonOpcionesManual.jpg", _
                                     GrhPath & "BotonOpcionesManualRollover.jpg", _

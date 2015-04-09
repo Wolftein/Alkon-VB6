@@ -130,7 +130,7 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                     End With
                     Exit Sub
                 End If
-                If frmMain.macrotrabajo.Enabled Then Call frmMain.DesactivarMacroTrabajo
+                If frmMain.macrotrabajo.enabled Then Call frmMain.DesactivarMacroTrabajo
                 Call WriteQuit
                 
             Case "/SALIRCLAN"
@@ -399,9 +399,6 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                     'Avisar que falta el parametro
                     Call ShowConsoleMsg("Faltan parámetros. Utilice /penas NICKNAME.")
                 End If
-                
-            Case "/CONTRASEÑA"
-                Call frmNewPassword.Show(vbModal, frmMain)
             
             Case "/APOSTAR"
                 If UserEstado = 1 Then 'Muerto
@@ -1789,7 +1786,7 @@ End Sub
 Public Sub ShowConsoleMsg(ByVal Message As String, Optional ByVal red As Integer = 255, _
     Optional ByVal green As Integer = 255, Optional ByVal blue As Integer = 255, _
     Optional ByVal bold As Boolean = False, Optional ByVal italic As Boolean = False, _
-    Optional ByVal eeMessageType As eMessageType = eMessageType.info)
+    Optional ByVal eeMessageType As eMessageType = eMessageType.Info)
 '***************************************************
 'Author: Nicolas Matias Gonzalez (NIGO)
 'Last Modification: 01/03/07
