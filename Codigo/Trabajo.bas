@@ -1665,23 +1665,23 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "¡Has pescado algunos peces!", FontTypeNames.FONTTYPE_INFO)
                 
                 ' Surprise items.
-                'If .flags.Navegando = 1 Then
-                '    If RandomNumber(0, 10) > 5 Then
-                '        If .Pos.Map = 201 Or .Pos.Map = 283 Or .Pos.Map = 284 Or _
-                '           .Pos.Map = 285 Then
-                '            ' Pirate chest.
-                '            nItemID = 1127
-                '        Else
-                '            ' Common chest.
-                '            nItemID = 1126
-                '        End If
-                '
-                '        Call AddInventoryItem(nUserIndex, nItemID, 1)
-                '        Call WriteConsoleMsg(UserIndex, _
-                '            "¡Has obtenido un cofre" & IIf(MiObj.ObjIndex = 1127, " pirata", "") & "!", _
-                '            FontTypeNames.FONTTYPE_INFOBOLD)
-                '    End If
-                'End If
+                If .flags.Navegando = 1 Then
+                    If RandomNumber(0, 20000) <= 10 Then
+                        If .Pos.Map = 201 Or .Pos.Map = 283 Or .Pos.Map = 284 Or _
+                           .Pos.Map = 285 Then
+                            ' Pirate chest.
+                            nItemID = 1127
+                        Else
+                            ' Simple chest.
+                            nItemID = 1126
+                        End If
+                
+                        Call AddInventoryItem(UserIndex, nItemID, 1)
+                        Call WriteConsoleMsg(UserIndex, _
+                            "¡Has obtenido un cofre" & IIf(nItemID = 1127, " pirata", "") & "!", _
+                            FontTypeNames.FONTTYPE_INFOBOLD)
+                    End If
+                End If
                 
                 Call SubirSkill(UserIndex, eSkill.Pesca, True)
             Else
