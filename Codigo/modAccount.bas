@@ -152,11 +152,7 @@ Public Function ConnectChar(ByVal UserIndex As Integer, ByVal CharSlot As Byte) 
     Dim sUserName As String
     Dim sSpecialName As String
     
-#If USE_DB = 1 Then
     sUserName = SessionGetAccountCharName(UserList(UserIndex).nSessionID, CharSlot)
-#Else
-    sUserName = GetAccountCharName(UserList(UserIndex).AccountName, CharSlot)
-#End If
 
     If InStr(1, sUserName, vbNullChar) > 0 Then
         sSpecialName = ReadField(1, sUserName, Asc(vbNullChar))

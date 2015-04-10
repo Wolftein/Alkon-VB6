@@ -41,11 +41,12 @@ Public Const REDUCTOR_PRECIOVENTA As Byte = 3
 Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal Slot As Integer, ByVal Cantidad As Integer)
 '*************************************************
 'Author: Nacho (Integer)
-'Last modified: 07/06/2010
+'Last modified: 10/04/2015
 '27/07/08 (MarKoxX) | New changes in the way of trading (now when you buy it rounds to ceil and when you sell it rounds to floor)
 '  - 06/13/08 (NicoNZ)
 '07/06/2010: ZaMa - Los objetos se loguean si superan la cantidad de 1k (antes era solo si eran 1k).
 '10/04/2012: ZaMa - Muevo una conidición para que los sastres reales compren cualquier objeto real.
+'10/04/2015: D'Artagnan - The "commerce" skill affects no longer the item price.
 '*************************************************
     Dim Precio As Long
     Dim Objeto As Obj
@@ -74,8 +75,7 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
         
         'El precio, cuando nos venden algo, lo tenemos que redondear para arriba.
         'Es decir, 1.1 = 2, por lo cual se hace de la siguiente forma Precio = Clng(PrecioFinal + 0.5) Siempre va a darte el proximo numero. O el "Techo" (MarKoxX)
-        
-        Precio = CLng((ObjData(Npclist(NpcIndex).Invent.Object(Slot).ObjIndex).Valor / Descuento(UserIndex) * Cantidad) + 0.5)
+        Precio = CLng((ObjData(Npclist(NpcIndex).Invent.Object(Slot).ObjIndex).Valor / 2 * Cantidad) + 0.5)
 
         If UserList(UserIndex).Stats.GLD < Precio Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficiente dinero.", FontTypeNames.FONTTYPE_INFO)
@@ -191,8 +191,6 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
     
     Call WriteUpdateUserStats(UserIndex)
     'Call WriteTradeOK(UserIndex)
-        
-    Call SubirSkill(UserIndex, eSkill.Comerciar, True)
 End Sub
 
 Public Sub IniciarComercioNPC(ByVal UserIndex As Integer)
@@ -233,14 +231,6 @@ Private Function SlotEnNPCInv(ByVal NpcIndex As Integer, ByVal Objeto As Integer
     
 End Function
 
-Private Function Descuento(ByVal UserIndex As Integer) As Single
-'*************************************************
-'Author: Nacho (Integer)
-'Last modified: 2/8/06
-'*************************************************
-    Descuento = 1 + UserList(UserIndex).Stats.UserSkills(eSkill.Comerciar) / 100
-End Function
-
 ''
 ' Send the inventory of the Npc to the user
 '
@@ -250,9 +240,10 @@ End Function
 Private Sub EnviarNpcInv(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '*************************************************
 'Author: Nacho (Integer)
-'Last Modified: 03/05/2012
+'Last Modified: 10/04/2015
 'Last Modified By: ZaMa
 '03/05/2012: ZaMa - Solo envío los slots con items
+'10/04/2015: D'Artagnan - Take off removed.
 '*************************************************
 
     Dim Slot As Long
@@ -262,15 +253,12 @@ Private Sub EnviarNpcInv(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
     ' Reset
     Call WriteChangeNPCInventorySlot(UserIndex, 0, 0, 0, 0)
     
-    Dim siDescuento As Single
-    siDescuento = Descuento(UserIndex)
-    
     For Slot = 1 To MAX_NORMAL_INVENTORY_SLOTS
         
         ObjIndex = Npclist(NpcIndex).Invent.Object(Slot).ObjIndex
         
         If ObjIndex > 0 Then
-            Price = ObjData(ObjIndex).Valor / siDescuento
+            Price = ObjData(ObjIndex).Valor / 2
             
             Call WriteChangeNPCInventorySlot(UserIndex, CByte(Slot), Npclist(NpcIndex).Invent.Object(Slot).Amount, _
                 Price, ObjIndex)
@@ -282,14 +270,13 @@ End Sub
 Private Sub UpdateNpcInv(ByVal NpcIndex As Integer, ByVal NpcSlot As Byte)
 '*************************************************
 'Author: Torres Patricio (Pato)
-'Last Modified: 05/05/2012
-'
+'Last Modified: 10/04/2015
+'10/04/2015: D'Artagnan - Take off removed.
 '*************************************************
 
     Dim Price As Single
     Dim ObjIndex As Integer
     Dim i As Long
-    Dim siDescuento As Single
     Dim Map As Integer
     Dim tempIndex As Integer
     
@@ -306,8 +293,7 @@ Private Sub UpdateNpcInv(ByVal NpcIndex As Integer, ByVal NpcSlot As Byte)
             If UserList(tempIndex).ConnIDValida Then
                 
                 If ObjIndex > 0 Then
-                    siDescuento = Descuento(tempIndex)
-                    Price = ObjData(ObjIndex).Valor / siDescuento
+                    Price = ObjData(ObjIndex).Valor / 2
                 End If
                 
                 Call WriteChangeNPCInventorySlot(tempIndex, NpcSlot, Npclist(NpcIndex).Invent.Object(NpcSlot).Amount, _

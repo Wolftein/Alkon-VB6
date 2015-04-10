@@ -460,7 +460,7 @@ End Enum
 
 ''
 ' Cantidad de skills
-Public Const NUMSKILLS As Byte = 20
+Public Const NUMSKILLS As Byte = 19
 
 ''
 ' Cantidad de Atributos
@@ -543,17 +543,16 @@ Public Enum eSkill
     Ocultarse = 7
     Supervivencia = 8
     Talar = 9
-    Comerciar = 10
-    Defensa = 11
-    Pesca = 12
-    Mineria = 13
-    Carpinteria = 14
-    Herreria = 15
-    Liderazgo = 16
-    Domar = 17
-    Proyectiles = 18
-    Wrestling = 19
-    Navegacion = 20
+    Defensa = 10
+    Pesca = 11
+    Mineria = 12
+    Carpinteria = 13
+    Herreria = 14
+    Liderazgo = 15
+    Domar = 16
+    Proyectiles = 17
+    Wrestling = 18
+    Navegacion = 19
 End Enum
 
 Public Enum eMochilas
@@ -1570,7 +1569,7 @@ Public Type User
     ID As Long
     
     AccountName As String
-    AccountID As Long
+    accountId As Long
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
     nSessionID As Integer
     
