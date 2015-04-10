@@ -1121,7 +1121,7 @@ Private Sub LoadInitialConfig()
     ' MOTOR GRÁFICO
     Call SetInitialConfigStatusIcon(frmCargando.imgMotorGrafico, False, "Motor Gráfico")
     
-    If Not InitTileEngine(frmMain.hwnd, 149, 13, 32, 32, 13, 17, 9, 8, 8, 0.018) Then
+    If Not InitTileEngine(frmMain.hWnd, 149, 13, 32, 32, 13, 17, 9, 8, 8, 0.018) Then
         Call CloseClient
     End If
     Call SetInitialConfigStatusIcon(frmCargando.imgMotorGrafico, True, "Motor Gráfico")
@@ -1142,7 +1142,7 @@ Private Sub LoadInitialConfig()
     ' DIRECT SOUND
     Call SetInitialConfigStatusIcon(frmCargando.imgSonido, False, "Sonido")
     'Inicializamos el sonido
-    Call Audio.Initialize(DirectX, frmMain.hwnd, App.path & "\" & Config_Inicio.DirSonidos & "\", App.path & "\" & Config_Inicio.DirMusica & "\")
+    Call Audio.Initialize(DirectX, frmMain.hWnd, App.path & "\" & Config_Inicio.DirSonidos & "\", App.path & "\" & Config_Inicio.DirMusica & "\")
     'Enable / Disable audio
     Audio.MusicActivated = Not ClientSetup.bNoMusic
     Audio.SoundActivated = Not ClientSetup.bNoSound
@@ -1480,7 +1480,6 @@ Private Sub InicializarNombres()
     SkillsNames(eSkill.Ocultarse) = "Ocultarse"
     SkillsNames(eSkill.Supervivencia) = "Supervivencia"
     SkillsNames(eSkill.Talar) = "Talar árboles"
-    SkillsNames(eSkill.Comerciar) = "Comercio"
     SkillsNames(eSkill.Defensa) = "Defensa con escudos"
     SkillsNames(eSkill.Pesca) = "Pesca"
     SkillsNames(eSkill.Mineria) = "Minería"
