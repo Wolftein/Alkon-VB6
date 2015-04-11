@@ -659,8 +659,8 @@ Public Function CanCreateGuild(ByVal FounderIndex As Integer, ByVal alignment As
             Exit Function
         End If
         
-        If .Stats.ELV < 25 Or .Stats.UserSkills(eSkill.Liderazgo) < 90 Then
-            Call WriteConsoleMsg(FounderIndex, "Para fundar un clan debes ser nivel 25 y tener 90 skills en liderazgo.", FontTypeNames.FONTTYPE_GUILD)
+        If .Stats.ELV < 25 Then
+            Call WriteConsoleMsg(FounderIndex, "Para fundar un clan debes ser nivel 25 o mayor.", FontTypeNames.FONTTYPE_GUILD)
             Exit Function
         End If
         

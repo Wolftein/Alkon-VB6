@@ -460,7 +460,7 @@ End Enum
 
 ''
 ' Cantidad de skills
-Public Const NUMSKILLS As Byte = 19
+Public Const NUMSKILLS As Byte = 17
 
 ''
 ' Cantidad de Atributos
@@ -548,11 +548,9 @@ Public Enum eSkill
     Mineria = 12
     Carpinteria = 13
     Herreria = 14
-    Liderazgo = 15
-    Domar = 16
-    Proyectiles = 17
-    Wrestling = 18
-    Navegacion = 19
+    Domar = 15
+    Proyectiles = 16
+    Wrestling = 17
 End Enum
 
 Public Enum eMochilas

@@ -98,8 +98,9 @@ End Function
 Public Function PuedeCrearParty(ByVal UserIndex As Integer) As Boolean
 '***************************************************
 'Author: Unknown
-'Last Modification: 05/22/2010 (Marco)
+'Last Modification: 11/04/2015 (D'Artagnan)
 ' - 05/22/2010 : staff members aren't allowed to party anyone. (Marco)
+'11/04/2015: D'Artagnan - Skill points are no longer needed.
 '***************************************************
     
     PuedeCrearParty = True
@@ -108,9 +109,9 @@ Public Function PuedeCrearParty(ByVal UserIndex As Integer) As Boolean
     'staff members aren't allowed to party anyone.
         Call WriteConsoleMsg(UserIndex, "¡Los miembros del staff no pueden crear partys!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
         PuedeCrearParty = False
-    ElseIf CInt(UserList(UserIndex).Stats.UserAtributos(eAtributos.Carisma)) * UserList(UserIndex).Stats.UserSkills(eSkill.Liderazgo) < 100 Then
-        Call WriteConsoleMsg(UserIndex, "Tu carisma y liderazgo no son suficientes para liderar una party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-        PuedeCrearParty = False
+    'ElseIf CInt(UserList(UserIndex).Stats.UserAtributos(eAtributos.Carisma)) * UserList(UserIndex).Stats.UserSkills(eSkill.Liderazgo) < 100 Then
+    '    Call WriteConsoleMsg(UserIndex, "Tu carisma no es suficiente para liderar una party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+    '    PuedeCrearParty = False
     ElseIf UserList(UserIndex).flags.Muerto = 1 Then
         Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_PARTY)
         PuedeCrearParty = False
@@ -120,8 +121,8 @@ End Function
 Public Sub CrearParty(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Unknown
-'Last Modification: -
-'
+'Last Modification: 11/04/2015
+'11/04/2015: D'Artagnan - Skill points are no longer needed.
 '***************************************************
 
 Dim tInt As Integer
@@ -129,30 +130,26 @@ Dim tInt As Integer
 With UserList(UserIndex)
     If .PartyIndex = 0 Then
         If .flags.Muerto = 0 Then
-            If .Stats.UserSkills(eSkill.Liderazgo) >= 5 Then
-                tInt = mdParty.NextParty
-                If tInt = -1 Then
-                    Call WriteConsoleMsg(UserIndex, "Por el momento no se pueden crear más parties.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+            tInt = mdParty.NextParty
+            If tInt = -1 Then
+                Call WriteConsoleMsg(UserIndex, "Por el momento no se pueden crear más parties.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+                Exit Sub
+            Else
+                Set Parties(tInt) = New clsParty
+                If Not Parties(tInt).NuevoMiembro(UserIndex) Then
+                    Call WriteConsoleMsg(UserIndex, "La party está llena, no puedes entrar.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+                    Set Parties(tInt) = Nothing
                     Exit Sub
                 Else
-                    Set Parties(tInt) = New clsParty
-                    If Not Parties(tInt).NuevoMiembro(UserIndex) Then
-                        Call WriteConsoleMsg(UserIndex, "La party está llena, no puedes entrar.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-                        Set Parties(tInt) = Nothing
-                        Exit Sub
+                    Call WriteConsoleMsg(UserIndex, "¡Has formado una party!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+                    .PartyIndex = tInt
+                    .PartySolicitud = 0
+                    If Not Parties(tInt).HacerLeader(UserIndex) Then
+                        Call WriteConsoleMsg(UserIndex, "No puedes hacerte líder.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
                     Else
-                        Call WriteConsoleMsg(UserIndex, "¡Has formado una party!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-                        .PartyIndex = tInt
-                        .PartySolicitud = 0
-                        If Not Parties(tInt).HacerLeader(UserIndex) Then
-                            Call WriteConsoleMsg(UserIndex, "No puedes hacerte líder.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-                        Else
-                            Call WriteConsoleMsg(UserIndex, "¡Te has convertido en líder de la party!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
-                        End If
+                        Call WriteConsoleMsg(UserIndex, "¡Te has convertido en líder de la party!", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
                     End If
                 End If
-            Else
-                Call WriteConsoleMsg(UserIndex, "No tienes suficientes puntos de liderazgo para liderar una party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
             End If
         Else
             Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_PARTY)

@@ -437,11 +437,9 @@ On Error Resume Next
     SkillsNames(eSkill.Mineria) = "Mineria"
     SkillsNames(eSkill.Carpinteria) = "Carpinteria"
     SkillsNames(eSkill.Herreria) = "Herreria"
-    SkillsNames(eSkill.Liderazgo) = "Liderazgo"
     SkillsNames(eSkill.Domar) = "Domar animales"
     SkillsNames(eSkill.Proyectiles) = "Combate a distancia"
     SkillsNames(eSkill.Wrestling) = "Combate sin armas"
-    SkillsNames(eSkill.Navegacion) = "Navegacion"
     
     ' Attributes
     ListaAtributos(eAtributos.Fuerza) = "Fuerza"

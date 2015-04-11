@@ -175,13 +175,6 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
             Call WriteConsoleMsg(UserIndex, "Tu clase no puede usar esta embarcación.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
-            
-            
-        'If .Stats.UserSkills(eSkill.Navegacion) / ModNave < Barco.MinSkill Then
-        '    Call WriteConsoleMsg(UserIndex, "No tienes suficientes conocimientos para usar este barco.", FontTypeNames.FONTTYPE_INFO)
-        '    Call WriteConsoleMsg(UserIndex, "Para usar este barco necesitas " & Barco.MinSkill * ModNave & " puntos en navegacion.", FontTypeNames.FONTTYPE_INFO)
-        '    Exit Sub
-        'End If
         
         ' No estaba navegando
         If .flags.Navegando = 0 Then

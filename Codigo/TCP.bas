@@ -306,7 +306,7 @@ With UserList(UserIndex)
     .Genero = UserSexo
     .Email = UserEmail
     .Hogar = Hogar
-    .AccountID = nAccountID
+    .accountId = nAccountID
     
     '[Pablo (Toxic Waste) 9/01/08]
     .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + ModRaza(UserRaza).Fuerza
@@ -891,11 +891,7 @@ With UserList(UserIndex)
         End If
     End If
     
-#If USE_DB = 0 Then
-    Call LoadCharFromFile(UserIndex, Name)
-#Else
     Call LoadCharFromDB(UserIndex, Name)
-#End If
     
     If Not Validatechr(UserIndex) Then
         Call WriteErrorMsg(UserIndex, "Error en el personaje.")
