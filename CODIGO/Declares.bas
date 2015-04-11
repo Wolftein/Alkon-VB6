@@ -322,11 +322,9 @@ Public Enum eSkill
     Mineria = 12
     Carpinteria = 13
     Herreria = 14
-    Liderazgo = 15
-    Domar = 16
-    Proyectiles = 17
-    Wrestling = 18
-    Navegacion = 19
+    Domar = 15
+    Proyectiles = 16
+    Wrestling = 17
 End Enum
 
 Public Enum eAtributos
@@ -816,7 +814,7 @@ Public UserRaza As eRaza
 Public UserEmail As String
 
 Public Const NUMCIUDADES As Byte = 5
-Public Const NUMSKILLS As Byte = 19
+Public Const NUMSKILLS As Byte = 17
 Public Const NUMATRIBUTOS As Byte = 5
 Public Const NumClases As Byte = 12
 Public Const NUMRAZAS As Byte = 5

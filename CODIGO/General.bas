@@ -1485,11 +1485,9 @@ Private Sub InicializarNombres()
     SkillsNames(eSkill.Mineria) = "Minería"
     SkillsNames(eSkill.Carpinteria) = "Carpintería"
     SkillsNames(eSkill.Herreria) = "Herrería"
-    SkillsNames(eSkill.Liderazgo) = "Liderazgo"
     SkillsNames(eSkill.Domar) = "Domar animales"
     SkillsNames(eSkill.Proyectiles) = "Combate a distancia"
     SkillsNames(eSkill.Wrestling) = "Combate sin armas"
-    SkillsNames(eSkill.Navegacion) = "Navegacion"
 
     AtributosNames(eAtributos.Fuerza) = "Fuerza"
     AtributosNames(eAtributos.Agilidad) = "Agilidad"

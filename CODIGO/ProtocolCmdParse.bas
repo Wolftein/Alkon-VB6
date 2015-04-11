@@ -480,7 +480,7 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                 If UserLvl >= 25 Then
                     Call WriteGuildFundate
                 Else
-                    Call ShowConsoleMsg("Para fundar un clan tenés que ser nivel 25 y tener 90 skills en liderazgo.")
+                    Call ShowConsoleMsg("Para fundar un clan tenés que ser nivel 25 o mayor.")
                 End If
             
             Case "/FUNDARCLANGM"

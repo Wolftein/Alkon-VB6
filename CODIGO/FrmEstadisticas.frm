@@ -28,24 +28,6 @@ Begin VB.Form frmEstadisticas
       BorderStyle     =   0  'Transparent
       FillStyle       =   0  'Solid
       Height          =   120
-      Index           =   19
-      Left            =   5415
-      Top             =   5640
-      Width           =   1095
-   End
-   Begin VB.Shape shpSkillsBar 
-      BorderStyle     =   0  'Transparent
-      FillStyle       =   0  'Solid
-      Height          =   120
-      Index           =   18
-      Left            =   5415
-      Top             =   5400
-      Width           =   1095
-   End
-   Begin VB.Shape shpSkillsBar 
-      BorderStyle     =   0  'Transparent
-      FillStyle       =   0  'Solid
-      Height          =   120
       Index           =   17
       Left            =   5415
       Top             =   5145
@@ -212,7 +194,7 @@ Begin VB.Form frmEstadisticas
       Height          =   195
       Index           =   5
       Left            =   2130
-      TabIndex        =   35
+      TabIndex        =   33
       Top             =   6060
       Width           =   555
    End
@@ -233,7 +215,7 @@ Begin VB.Form frmEstadisticas
       Height          =   195
       Index           =   4
       Left            =   1800
-      TabIndex        =   34
+      TabIndex        =   32
       Top             =   5835
       Width           =   960
    End
@@ -253,7 +235,7 @@ Begin VB.Form frmEstadisticas
       Height          =   195
       Index           =   3
       Left            =   2130
-      TabIndex        =   33
+      TabIndex        =   31
       Top             =   5610
       Width           =   825
    End
@@ -273,7 +255,7 @@ Begin VB.Form frmEstadisticas
       Height          =   195
       Index           =   2
       Left            =   2130
-      TabIndex        =   32
+      TabIndex        =   30
       Top             =   5385
       Width           =   825
    End
@@ -293,7 +275,7 @@ Begin VB.Form frmEstadisticas
       Height          =   195
       Index           =   1
       Left            =   2130
-      TabIndex        =   31
+      TabIndex        =   29
       Top             =   5160
       Width           =   825
    End
@@ -313,53 +295,9 @@ Begin VB.Form frmEstadisticas
       Height          =   195
       Index           =   0
       Left            =   2130
-      TabIndex        =   30
+      TabIndex        =   28
       Top             =   4935
       Width           =   825
-   End
-   Begin VB.Label Skills 
-      Alignment       =   1  'Right Justify
-      AutoSize        =   -1  'True
-      BackStyle       =   0  'Transparent
-      Caption         =   "000"
-      BeginProperty Font 
-         Name            =   "Tahoma"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   195
-      Index           =   19
-      Left            =   4965
-      TabIndex        =   29
-      Top             =   5640
-      Width           =   315
-   End
-   Begin VB.Label Skills 
-      Alignment       =   1  'Right Justify
-      AutoSize        =   -1  'True
-      BackStyle       =   0  'Transparent
-      Caption         =   "000"
-      BeginProperty Font 
-         Name            =   "Tahoma"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   195
-      Index           =   18
-      Left            =   4965
-      TabIndex        =   28
-      Top             =   5385
-      Width           =   315
    End
    Begin VB.Label Skills 
       Alignment       =   1  'Right Justify
