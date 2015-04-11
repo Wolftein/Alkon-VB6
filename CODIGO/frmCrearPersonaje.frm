@@ -884,12 +884,6 @@ Begin VB.Form frmCrearPersonaje
       Top             =   1065
       Width           =   1635
    End
-   Begin VB.Image imgTirarDados 
-      Height          =   765
-      Left            =   1380
-      Top             =   3105
-      Width           =   1200
-   End
    Begin VB.Image DirPJ 
       Height          =   225
       Index           =   1
@@ -934,18 +928,10 @@ Begin VB.Form frmCrearPersonaje
       Visible         =   0   'False
       Width           =   2475
    End
-   Begin VB.Image imgDados 
-      Height          =   885
-      Left            =   195
-      MouseIcon       =   "frmCrearPersonaje.frx":0F98
-      MousePointer    =   99  'Custom
-      Top             =   2775
-      Width           =   900
-   End
    Begin VB.Image imgHogar 
       Height          =   2850
       Left            =   5640
-      Picture         =   "frmCrearPersonaje.frx":10EA
+      Picture         =   "frmCrearPersonaje.frx":0F98
       Top             =   9120
       Visible         =   0   'False
       Width           =   2985
@@ -1096,7 +1082,6 @@ Attribute VB_Exposed = False
 Option Explicit
 
 Private cBotonPasswd As clsGraphicalButton
-Private cBotonTirarDados As clsGraphicalButton
 Private cBotonMail As clsGraphicalButton
 Private cBotonNombre As clsGraphicalButton
 Private cBotonConfirmPasswd As clsGraphicalButton
@@ -1132,7 +1117,6 @@ Private picGlowStar As Picture
 
 Private Enum eHelp
     iePasswd
-    ieTirarDados
     ieMail
     ieNombre
     ieConfirmPasswd
@@ -1205,10 +1189,8 @@ Private Sub Form_Load()
     
     Call LoadHelp
     
-    Call DrawImageInPicture(picPj, Me.Picture, 0, 0, , , picPj.Left, picPj.Top)
+    Call DrawImageInPicture(picPJ, Me.Picture, 0, 0, , , picPJ.Left, picPJ.Top)
     Dir = SOUTH
-    
-    Call TirarDados
     
     Cargando = False
     
@@ -1250,7 +1232,6 @@ Private Sub IniciarGraficos()
     GrhPath = DirGraficos
     
     Set cBotonPasswd = New clsGraphicalButton
-    Set cBotonTirarDados = New clsGraphicalButton
     Set cBotonMail = New clsGraphicalButton
     Set cBotonNombre = New clsGraphicalButton
     Set cBotonConfirmPasswd = New clsGraphicalButton
@@ -1279,9 +1260,6 @@ Private Sub IniciarGraficos()
     Set cBotonCrear = New clsGraphicalButton
     
     Set LastButtonPressed = New clsGraphicalButton
-                                    
-    Call cBotonTirarDados.Initialize(imgTirarDados, "", GrhPath & "BotonTirarDados.jpg", _
-                                    GrhPath & "BotonTirarDados.jpg", Me, , , False, False)
     
     Call cBotonNombre.Initialize(imgNombre, "", GrhPath & "BotonNombrePJ.jpg", _
                                     GrhPath & "BotonNombrePJ.jpg", Me, , , False, False)
@@ -1435,11 +1413,6 @@ Function CheckData() As Boolean
 
 End Function
 
-Private Sub TirarDados()
-    Call WriteThrowDices
-    Call FlushBuffer
-End Sub
-
 Private Sub DirPJ_Click(Index As Integer)
     Select Case Index
         Case 0
@@ -1532,11 +1505,6 @@ Private Sub imgCrear_Click()
     End If
 End Sub
 
-Private Sub imgDados_Click()
-    Call Audio.PlayWave(SND_DICE)
-            Call TirarDados
-End Sub
-
 Private Sub imgEspecialidad_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieEspecialidad)
 End Sub
@@ -1603,10 +1571,6 @@ End Sub
 
 Private Sub imgVida_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieVida)
-End Sub
-
-Private Sub imgTirarDados_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    lblHelp.Caption = vHelp(eHelp.ieTirarDados)
 End Sub
 
 Private Sub imgPuebloOrigen_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -1715,7 +1679,7 @@ Private Sub tAnimacion_Timer()
     
     Frame = Frame + 1
     If Frame >= GrhData(currentGrh).NumFrames Then Frame = 1
-    Call DrawImageInPicture(picPj, Me.Picture, 0, 0, , , picPj.Left, picPj.Top)
+    Call DrawImageInPicture(picPJ, Me.Picture, 0, 0, , , picPJ.Left, picPJ.Top)
     
     Grh = GrhData(currentGrh).Frames(Frame)
     
@@ -1725,10 +1689,10 @@ Private Sub tAnimacion_Timer()
         SR.Right = SR.Left + .pixelWidth
         SR.Bottom = SR.Top + .pixelHeight
         
-        X = picPj.Width / 2 - .pixelWidth / 2
-        Y = (picPj.Height - .pixelHeight) - 5
+        X = picPJ.Width / 2 - .pixelWidth / 2
+        Y = (picPJ.Height - .pixelHeight) - 5
         
-        Call DrawTransparentGrhtoHdc(picPj.hdc, X, Y, Grh, SR, vbBlack)
+        Call DrawTransparentGrhtoHdc(picPJ.hdc, X, Y, Grh, SR, vbBlack)
         Y = Y + .pixelHeight
     End With
     
@@ -1740,10 +1704,10 @@ Private Sub tAnimacion_Timer()
         SR.Right = SR.Left + .pixelWidth
         SR.Bottom = SR.Top + .pixelHeight
         
-        X = picPj.Width / 2 - .pixelWidth / 2
+        X = picPJ.Width / 2 - .pixelWidth / 2
         Y = Y + BodyData(UserBody).HeadOffset.Y - .pixelHeight
         
-        Call DrawTransparentGrhtoHdc(picPj.hdc, X, Y, Grh, SR, vbBlack)
+        Call DrawTransparentGrhtoHdc(picPJ.hdc, X, Y, Grh, SR, vbBlack)
     End With
 End Sub
 
@@ -1990,11 +1954,10 @@ End Function
 
 Private Sub LoadHelp()
     vHelp(eHelp.iePasswd) = "La contraseña que utilizarás para conectar tu personaje al juego."
-    vHelp(eHelp.ieTirarDados) = "Presionando sobre la Esfera Roja, se modificarán al azar los atributos de tu personaje, de esta manera puedes elegir los que más te parezcan para definir a tu personaje."
     vHelp(eHelp.ieMail) = "Es sumamente importante que ingreses una dirección de correo electrónico válida, ya que en el caso de perder la contraseña de tu personaje, se te enviará cuando lo requieras, a esa dirección."
     vHelp(eHelp.ieNombre) = "Sé cuidadoso al seleccionar el nombre de tu personaje. Argentum es un juego de rol, un mundo mágico y fantástico, y si seleccionás un nombre obsceno o con connotación política, los administradores borrarán tu personaje y no habrá ninguna posibilidad de recuperarlo."
     vHelp(eHelp.ieConfirmPasswd) = "La contraseña que utilizarás para conectar tu personaje al juego."
-    vHelp(eHelp.ieAtributos) = "Son las cualidades que definen tu personaje. Generalmente se los llama ""Dados"". (Ver Tirar Dados)"
+    vHelp(eHelp.ieAtributos) = "Son las cualidades que definen tu personaje."
     vHelp(eHelp.ieD) = "Son los atributos que obtuviste al azar. Presioná la esfera roja para volver a tirarlos."
     vHelp(eHelp.ieM) = "Son los modificadores por raza que influyen en los atributos de tu personaje."
     vHelp(eHelp.ieF) = "Los atributos finales de tu personaje, de acuerdo a la raza que elegiste."
@@ -2011,7 +1974,7 @@ Private Sub LoadHelp()
     vHelp(eHelp.ieArcos) = "Evalúa la habilidad en el combate a distancia con arcos. "
     vHelp(eHelp.ieEspecialidad) = ""
     vHelp(eHelp.iePuebloOrigen) = "Define el hogar de tu personaje. Sin embargo, el personaje nacerá en Nemahuak, la ciudad de los novatos."
-    vHelp(eHelp.ieRaza) = "De la raza que elijas dependerá cómo se modifiquen los dados que saques. Podés cambiar de raza para poder visualizar cómo se modifican los distintos atributos."
+    vHelp(eHelp.ieRaza) = "De la raza que elijas dependerá cómo se modifiquen los atributos. Podés cambiar de raza para poder visualizar cómo se modifican los distintos atributos."
     vHelp(eHelp.ieClase) = "La clase influirá en las características principales que tenga tu personaje, asi como en las magias e items que podrá utilizar. Las estrellas que ves abajo te mostrarán en qué habilidades se destaca la misma."
     vHelp(eHelp.ieGenero) = "Indica si el personaje será masculino o femenino. Esto influye en los items que podrá equipar."
     vHelp(eHelp.ieAlineacion) = "Indica si el personaje seguirá la senda del mal o del bien. (Actualmente deshabilitado)"

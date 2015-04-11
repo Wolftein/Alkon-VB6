@@ -149,7 +149,6 @@ Private Enum ServerPacketID
     AddForumMsg             ' FMSG
     ShowForumForm           ' MFOR
     SetInvisible            ' NOVER
-    DiceRoll                ' DADOS
     MeditateToggle          ' MEDOK
     BlindNoMore             ' NSEGUE
     DumbNoMore              ' NESTUP
@@ -223,7 +222,6 @@ End Enum
 
 Private Enum ClientPacketID
     LoginExistingChar       'OLOGIN
-    ThrowDices              'TIRDAD
     LoginNewChar            'NLOGIN
     Talk                    ';
     Yell                    '-
@@ -775,9 +773,6 @@ On Error Resume Next
         
         Case ServerPacketID.SetInvisible            ' NOVER
             Call HandleSetInvisible
-        
-        Case ServerPacketID.DiceRoll                ' DADOS
-            Call HandleDiceRoll
         
         Case ServerPacketID.MeditateToggle          ' MEDOK
             Call HandleMeditateToggle
@@ -4377,41 +4372,6 @@ Private Sub HandleSetInvisible()
 End Sub
 
 ''
-' Handles the DiceRoll message.
-
-Private Sub HandleDiceRoll()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-
-    If incomingData.length < 6 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    UserAtributos(eAtributos.Fuerza) = incomingData.ReadByte()
-    UserAtributos(eAtributos.Agilidad) = incomingData.ReadByte()
-    UserAtributos(eAtributos.Inteligencia) = incomingData.ReadByte()
-    UserAtributos(eAtributos.Carisma) = incomingData.ReadByte()
-    UserAtributos(eAtributos.Constitucion) = incomingData.ReadByte()
-         
-    With frmCrearPersonaje
-        .lblAtributos(eAtributos.Fuerza) = UserAtributos(eAtributos.Fuerza)
-        .lblAtributos(eAtributos.Agilidad) = UserAtributos(eAtributos.Agilidad)
-        .lblAtributos(eAtributos.Inteligencia) = UserAtributos(eAtributos.Inteligencia)
-        .lblAtributos(eAtributos.Carisma) = UserAtributos(eAtributos.Carisma)
-        .lblAtributos(eAtributos.Constitucion) = UserAtributos(eAtributos.Constitucion)
-        
-        .UpdateStats
-    End With
-End Sub
-
-''
 ' Handles the MeditateToggle message.
 
 Private Sub HandleMeditateToggle()
@@ -4814,11 +4774,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(Buffer.ReadLong())
         
         If reputation > 0 Then
-            .status.Caption = " Ciudadano"
-            .status.ForeColor = vbBlue
+            .Status.Caption = " Ciudadano"
+            .Status.ForeColor = vbBlue
         Else
-            .status.Caption = " Criminal"
-            .status.ForeColor = vbRed
+            .Status.Caption = " Criminal"
+            .Status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -6055,20 +6015,6 @@ Public Sub WriteLoginExistingChar()
         Call .WriteASCIIString(getCode)
 #End If
     End With
-End Sub
-
-''
-' Writes the "ThrowDices" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteThrowDices()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "ThrowDices" message to the outgoing data buffer
-'***************************************************
-    Call outgoingData.WriteByte(ClientPacketID.ThrowDices)
 End Sub
 
 ''
