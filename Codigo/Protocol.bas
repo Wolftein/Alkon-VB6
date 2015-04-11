@@ -125,7 +125,6 @@ Private Enum ServerPacketID
     AddForumMsg             ' FMSG
     ShowForumForm           ' MFOR
     SetInvisible            ' NOVER
-    DiceRoll                ' DADOS
     MeditateToggle          ' MEDOK
     BlindNoMore             ' NSEGUE
     DumbNoMore              ' NESTUP
@@ -199,7 +198,6 @@ End Enum
 
 Private Enum ClientPacketID
     LoginExistingChar       'OLOGIN
-    ThrowDices              'TIRDAD
     LoginNewChar            'NLOGIN
     Talk                    ';
     Yell                    '-
@@ -441,15 +439,13 @@ On Error Resume Next
     
     'Does the packet requires a logged user??
 #If ACCOUNTS Then
-    If Not (PacketID = ClientPacketID.ThrowDices _
-        Or PacketID = ClientPacketID.LoginExistingChar _
+    If Not (PacketID = ClientPacketID.LoginExistingChar _
         Or PacketID = ClientPacketID.LoginNewChar Or PacketID = ClientPacketID.AccountCreate _
         Or PacketID = ClientPacketID.AccountLogin Or PacketID = ClientPacketID.AccountLoginChar Or _
         PacketID = ClientPacketID.AccountDeleteChar Or PacketID = ClientPacketID.AccountRecover Or _
         PacketID = ClientPacketID.AccountCreateChar Or PacketID = ClientPacketID.AccountChangePassword) Then
 #Else
-    If Not (PacketID = ClientPacketID.ThrowDices _
-      Or PacketID = ClientPacketID.LoginExistingChar _
+    If Not (PacketID = ClientPacketID.LoginExistingChar _
       Or PacketID = ClientPacketID.LoginNewChar) Then
 #End If
         'Is the user actually logged?
@@ -477,9 +473,6 @@ On Error Resume Next
     Select Case PacketID
         Case ClientPacketID.LoginExistingChar       'OLOGIN
             Call HandleLoginExistingChar(UserIndex)
-        
-        Case ClientPacketID.ThrowDices              'TIRDAD
-            Call HandleThrowDices(UserIndex)
         
         Case ClientPacketID.LoginNewChar            'NLOGIN
             Call HandleLoginNewChar(UserIndex)
@@ -1676,31 +1669,6 @@ On Error GoTo 0
             
         Err.Raise error
     End If
-End Sub
-
-''
-' Handles the "ThrowDices" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandleThrowDices(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-    'Remove packet ID
-    Call UserList(UserIndex).incomingData.ReadByte
-    
-    With UserList(UserIndex).Stats
-        .UserAtributos(eAtributos.Fuerza) = MaximoInt(15, 13 + RandomNumber(0, 3) + RandomNumber(0, 2))
-        .UserAtributos(eAtributos.Agilidad) = MaximoInt(15, 12 + RandomNumber(0, 3) + RandomNumber(0, 3))
-        .UserAtributos(eAtributos.Inteligencia) = MaximoInt(16, 13 + RandomNumber(0, 3) + RandomNumber(0, 2))
-        .UserAtributos(eAtributos.Carisma) = MaximoInt(15, 12 + RandomNumber(0, 3) + RandomNumber(0, 3))
-        .UserAtributos(eAtributos.Constitucion) = 18 ' [TEMPORAL] 16 + RandomNumber(0, 1) + RandomNumber(0, 1)
-    End With
-    
-    Call WriteDiceRoll(UserIndex)
 End Sub
 
 ''
@@ -17800,37 +17768,6 @@ Public Sub WriteSetInvisible(ByVal UserIndex As Integer, ByVal CharIndex As Inte
 '***************************************************
 On Error GoTo ErrHandler
     Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed(PrepareMessageSetInvisible(CharIndex, invisible))
-Exit Sub
-
-ErrHandler:
-    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
-        Call FlushBuffer(UserIndex)
-        Resume
-    End If
-End Sub
-
-''
-' Writes the "DiceRoll" message to the given user's outgoing data buffer.
-'
-' @param    UserIndex User to which the message is intended.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteDiceRoll(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "DiceRoll" message to the given user's outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-    With UserList(UserIndex).outgoingData
-        Call .WriteByte(ServerPacketID.DiceRoll)
-        
-        Call .WriteByte(UserList(UserIndex).Stats.UserAtributos(eAtributos.Fuerza))
-        Call .WriteByte(UserList(UserIndex).Stats.UserAtributos(eAtributos.Agilidad))
-        Call .WriteByte(UserList(UserIndex).Stats.UserAtributos(eAtributos.Inteligencia))
-        Call .WriteByte(UserList(UserIndex).Stats.UserAtributos(eAtributos.Carisma))
-        Call .WriteByte(UserList(UserIndex).Stats.UserAtributos(eAtributos.Constitucion))
-    End With
 Exit Sub
 
 ErrHandler:

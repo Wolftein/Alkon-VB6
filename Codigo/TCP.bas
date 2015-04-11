@@ -256,12 +256,6 @@ With UserList(UserIndex)
         Exit Function
     End If
     
-    'Tiró los dados antes de llegar acá??
-    If .Stats.UserAtributos(eAtributos.Fuerza) = 0 Then
-        Call WriteErrorMsg(UserIndex, "Debe tirar los dados antes de poder crear un personaje.")
-        Exit Function
-    End If
-    
     If Not ValidarCabeza(UserRaza, UserSexo, head) Then
         Call LogCheating("El usuario " & Name & " ha seleccionado la cabeza " & head & " desde la IP " & .ip)
         
@@ -309,11 +303,11 @@ With UserList(UserIndex)
     .accountId = nAccountID
     
     '[Pablo (Toxic Waste) 9/01/08]
-    .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + ModRaza(UserRaza).Fuerza
-    .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) + ModRaza(UserRaza).Agilidad
-    .Stats.UserAtributos(eAtributos.Inteligencia) = .Stats.UserAtributos(eAtributos.Inteligencia) + ModRaza(UserRaza).Inteligencia
-    .Stats.UserAtributos(eAtributos.Carisma) = .Stats.UserAtributos(eAtributos.Carisma) + ModRaza(UserRaza).Carisma
-    .Stats.UserAtributos(eAtributos.Constitucion) = .Stats.UserAtributos(eAtributos.Constitucion) + ModRaza(UserRaza).Constitucion
+    .Stats.UserAtributos(eAtributos.Fuerza) = 18 + ModRaza(UserRaza).Fuerza
+    .Stats.UserAtributos(eAtributos.Agilidad) = 18 + ModRaza(UserRaza).Agilidad
+    .Stats.UserAtributos(eAtributos.Inteligencia) = 18 + ModRaza(UserRaza).Inteligencia
+    .Stats.UserAtributos(eAtributos.Carisma) = 18 + ModRaza(UserRaza).Carisma
+    .Stats.UserAtributos(eAtributos.Constitucion) = 18 + ModRaza(UserRaza).Constitucion
     '[/Pablo (Toxic Waste)]
     
     For i = 1 To NUMSKILLS
