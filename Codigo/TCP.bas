@@ -306,7 +306,7 @@ With UserList(UserIndex)
     .Genero = UserSexo
     .Email = UserEmail
     .Hogar = Hogar
-    .AccountID = nAccountID
+    .accountId = nAccountID
     
     '[Pablo (Toxic Waste) 9/01/08]
     .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + ModRaza(UserRaza).Fuerza
@@ -382,7 +382,7 @@ With UserList(UserIndex)
     .Stats.GLD = 0
     
     .Stats.Exp = 0
-    .Stats.ELU = 30
+    .Stats.ELU = TablaExperiencia(1)
     .Stats.ELV = 1
     
     '???????????????? INVENTARIO 真真真真真真真真真真
