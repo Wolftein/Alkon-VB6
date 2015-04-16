@@ -303,8 +303,8 @@ With UserList(UserIndex)
         Call WriteConsoleMsg(UserIndex, "No puedes hacer fogatas en zona segura.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
-    
-    SkillSupervivencia = .Stats.UserSkills(eSkill.Supervivencia)
+
+    SkillSupervivencia = GetSkills(UserIndex, eSkill.Supervivencia)
     
     If SkillSupervivencia < 6 Then
         Suerte = 3

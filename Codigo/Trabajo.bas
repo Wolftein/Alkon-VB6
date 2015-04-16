@@ -47,7 +47,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         .Counters.TiempoOculto = .Counters.TiempoOculto - 1
         If .Counters.TiempoOculto <= 0 Then
-            If .clase = eClass.Hunter And .Stats.UserSkills(eSkill.Ocultarse) = 100 Then
+            If .clase = eClass.Hunter And GetSkills(UserIndex, eSkill.Ocultarse) = 100 Then
                     .Counters.TiempoOculto = IntervaloOculto
                     Exit Sub
             End If
@@ -86,21 +86,21 @@ On Error GoTo ErrHandler
 
     Dim Suerte As Double
     Dim res As Integer
-    Dim Skill As Integer
+    Dim skill As Integer
     
     With UserList(UserIndex)
-        Skill = .Stats.UserSkills(eSkill.Ocultarse)
+        skill = GetSkills(UserIndex, eSkill.Ocultarse)
         
-        Suerte = (((0.000002 * Skill - 0.0002) * Skill + 0.0064) * Skill + 0.1124) * 100
+        Suerte = (((0.000002 * skill - 0.0002) * skill + 0.0064) * skill + 0.1124) * 100
         
         res = RandomNumber(1, 100)
         
         If res <= Suerte Then
         
             .flags.Oculto = 1
-            Suerte = (-0.000001 * (100 - Skill) ^ 3)
-            Suerte = Suerte + (0.00009229 * (100 - Skill) ^ 2)
-            Suerte = Suerte + (-0.0088 * (100 - Skill))
+            Suerte = (-0.000001 * (100 - skill) ^ 3)
+            Suerte = Suerte + (0.00009229 * (100 - skill) ^ 2)
+            Suerte = Suerte + (-0.0088 * (100 - skill))
             Suerte = Suerte + (0.9571)
             Suerte = Suerte * IntervaloOculto
             
@@ -175,13 +175,6 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
             Call WriteConsoleMsg(UserIndex, "Tu clase no puede usar esta embarcación.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
-            
-            
-        'If .Stats.UserSkills(eSkill.Navegacion) / ModNave < Barco.MinSkill Then
-        '    Call WriteConsoleMsg(UserIndex, "No tienes suficientes conocimientos para usar este barco.", FontTypeNames.FONTTYPE_INFO)
-        '    Call WriteConsoleMsg(UserIndex, "Para usar este barco necesitas " & Barco.MinSkill * ModNave & " puntos en navegacion.", FontTypeNames.FONTTYPE_INFO)
-        '    Exit Sub
-        'End If
         
         ' No estaba navegando
         If .flags.Navegando = 0 Then
@@ -312,9 +305,8 @@ On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         If .flags.TargetObjInvIndex > 0 Then
-           
            If ObjData(.flags.TargetObjInvIndex).OBJType = eOBJType.otMinerales And _
-                ObjData(.flags.TargetObjInvIndex).MinSkill <= .Stats.UserSkills(eSkill.Mineria) / ModFundicion(.clase) Then
+                ObjData(.flags.TargetObjInvIndex).MinSkill <= GetSkills(UserIndex, eSkill.Mineria) / ModFundicion(.clase) Then
                 Call DoLingotes(UserIndex)
            Else
                 Call WriteConsoleMsg(UserIndex, "No tienes conocimientos de minería suficientes para trabajar este mineral.", FontTypeNames.FONTTYPE_INFO)
@@ -341,7 +333,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         If .flags.TargetObjInvIndex > 0 Then
             If ObjData(.flags.TargetObjInvIndex).OBJType = eOBJType.otWeapon Then
-                If ObjData(.flags.TargetObjInvIndex).SkHerreria <= .Stats.UserSkills(eSkill.Herreria) / ModHerreriA(.clase) Then
+                If ObjData(.flags.TargetObjInvIndex).SkHerreria <= GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(.clase) Then
                     Call DoFundir(UserIndex)
                 Else
                     Call WriteConsoleMsg(UserIndex, "No tienes los conocimientos suficientes en herrería para fundir este objeto.", FontTypeNames.FONTTYPE_INFO)
@@ -581,8 +573,9 @@ Public Function PuedeConstruir(ByVal UserIndex As Integer, ByVal ItemIndex As In
 '24/08/2008: ZaMa - Validates if the player has the required skill
 '16/11/2009: ZaMa - Validates if the player has the required amount of materials, depending on the number of items to make
 '***************************************************
-PuedeConstruir = HerreroTieneMateriales(UserIndex, ItemIndex, CantidadItems) And _
-                    Round(UserList(UserIndex).Stats.UserSkills(eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) >= ObjData(ItemIndex).SkHerreria
+    PuedeConstruir = HerreroTieneMateriales(UserIndex, ItemIndex, CantidadItems) And _
+                     Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) _
+                     >= ObjData(ItemIndex).SkHerreria
 End Function
 
 Public Function PuedeConstruirHerreria(ByVal ItemIndex As Integer) As Boolean
@@ -795,7 +788,7 @@ On Error GoTo ErrHandler
             Exit Sub
         End If
     
-        If Round(.Stats.UserSkills(eSkill.Carpinteria) \ ModCarpinteria(.clase), 0) >= _
+        If Round(GetSkills(UserIndex, eSkill.Carpinteria) \ ModCarpinteria(.clase), 0) >= _
            ObjData(ItemIndex).SkCarpinteria And _
            PuedeConstruirCarpintero(ItemIndex) Then
            
@@ -1077,7 +1070,7 @@ With UserList(UserIndex)
             Exit Sub
         End If
         
-        If Round(.Stats.UserSkills(eSkill.Herreria) / ModHerreriA(.clase), 0) < ObjData(ItemUpgrade).SkHerreria Then
+        If Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(.clase), 0) < ObjData(ItemUpgrade).SkHerreria Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficientes skills.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -1107,7 +1100,7 @@ With UserList(UserIndex)
             Exit Sub
         End If
         
-        If Round(.Stats.UserSkills(eSkill.Carpinteria) \ ModCarpinteria(.clase), 0) < ObjData(ItemUpgrade).SkCarpinteria Then
+        If Round(GetSkills(UserIndex, eSkill.Carpinteria) \ ModCarpinteria(.clase), 0) < ObjData(ItemUpgrade).SkCarpinteria Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficientes skills.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -1293,7 +1286,7 @@ On Error GoTo ErrHandler
             End If
                         
             'Nueva fórmula para doma que usa un modificador de clase: [Skills en doma*Carisma*Modificador]: Puntos de doma
-            puntosDomar = CInt(.Stats.UserSkills(eSkill.Domar)) * CInt(.Stats.UserAtributos(eAtributos.Carisma)) * _
+            puntosDomar = CInt(GetSkills(UserIndex, eSkill.Domar)) * CInt(.Stats.UserAtributos(eAtributos.Carisma)) * _
                           ModDoma(.clase)
 
             ' 20% de bonificacion
@@ -1491,7 +1484,7 @@ End If
 
 Dim SupervivenciaSkill As Byte
 
-SupervivenciaSkill = UserList(UserIndex).Stats.UserSkills(eSkill.Supervivencia)
+SupervivenciaSkill = GetSkills(UserIndex, eSkill.Supervivencia)
 
 If SupervivenciaSkill < 6 Then
     Suerte = 3
@@ -1544,7 +1537,7 @@ On Error GoTo ErrHandler
 Dim Suerte As Integer
 Dim res As Integer
 Dim CantidadItems As Integer
-Dim Skill As Integer
+Dim skill As Integer
 Dim nAmount As Integer
 
 With UserList(UserIndex)
@@ -1554,8 +1547,8 @@ With UserList(UserIndex)
         Call QuitarSta(UserIndex, EsfuerzoPescarGeneral)
     End If
     
-    Skill = .Stats.UserSkills(eSkill.Pesca)
-    Suerte = Int(-0.00125 * Skill * Skill - 0.3 * Skill + 49)
+    skill = GetSkills(UserIndex, eSkill.Pesca)
+    Suerte = Int(-0.00125 * skill * skill - 0.3 * skill + 49)
     
     res = RandomNumber(1, Suerte)
     
@@ -1631,7 +1624,7 @@ On Error GoTo ErrHandler
             EsPescador = False
         End If
         
-        iSkill = .Stats.UserSkills(eSkill.Pesca)
+        iSkill = GetSkills(UserIndex, eSkill.Pesca)
         
         ' m = (60-11)/(1-10)
         ' y = mx - m*10 + 11
@@ -1665,23 +1658,23 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "¡Has pescado algunos peces!", FontTypeNames.FONTTYPE_INFO)
                 
                 ' Surprise items.
-                'If .flags.Navegando = 1 Then
-                '    If RandomNumber(0, 10) > 5 Then
-                '        If .Pos.Map = 201 Or .Pos.Map = 283 Or .Pos.Map = 284 Or _
-                '           .Pos.Map = 285 Then
-                '            ' Pirate chest.
-                '            nItemID = 1127
-                '        Else
-                '            ' Common chest.
-                '            nItemID = 1126
-                '        End If
-                '
-                '        Call AddInventoryItem(nUserIndex, nItemID, 1)
-                '        Call WriteConsoleMsg(UserIndex, _
-                '            "¡Has obtenido un cofre" & IIf(MiObj.ObjIndex = 1127, " pirata", "") & "!", _
-                '            FontTypeNames.FONTTYPE_INFOBOLD)
-                '    End If
-                'End If
+                If .flags.Navegando = 1 Then
+                    If RandomNumber(0, 20000) <= 10 Then
+                        If .Pos.Map = 201 Or .Pos.Map = 283 Or .Pos.Map = 284 Or _
+                           .Pos.Map = 285 Then
+                            ' Pirate chest.
+                            nItemID = 1127
+                        Else
+                            ' Simple chest.
+                            nItemID = 1126
+                        End If
+                
+                        Call AddInventoryItem(UserIndex, nItemID, 1)
+                        Call WriteConsoleMsg(UserIndex, _
+                            "¡Has obtenido un cofre" & IIf(nItemID = 1127, " pirata", "") & "!", _
+                            FontTypeNames.FONTTYPE_INFOBOLD)
+                    End If
+                End If
                 
                 Call SubirSkill(UserIndex, eSkill.Pesca, True)
             Else
@@ -1785,7 +1778,7 @@ On Error GoTo ErrHandler
             Dim res As Integer
             Dim RobarSkill As Byte
             
-            RobarSkill = .Stats.UserSkills(eSkill.Robar)
+            RobarSkill = GetSkills(LadrOnIndex, eSkill.Robar)
                 
             If RobarSkill <= 10 Then
                 Suerte = 35
@@ -2032,25 +2025,25 @@ Public Sub DoApuñalar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Intege
 'y arregle la cuenta que hacia para sacar el daño
 '***************************************************
     Dim Suerte As Integer
-    Dim Skill As Integer
+    Dim skill As Integer
     
-    Skill = UserList(UserIndex).Stats.UserSkills(eSkill.Apuñalar)
+    skill = GetSkills(UserIndex, eSkill.Apuñalar)
     
     Select Case UserList(UserIndex).clase
         Case eClass.Assasin
             If VictimUserIndex <> 0 Then
-                Suerte = Int(((0.00003 * Skill - 0.002) * Skill + 0.098) * Skill + 4.25)
+                Suerte = Int(((0.00003 * skill - 0.002) * skill + 0.098) * skill + 4.25)
             Else
                 Suerte = Assassin_NPC_Stab_Chance '24
             End If
         Case eClass.Cleric, eClass.Paladin, eClass.Pirat
-            Suerte = Int(((0.000003 * Skill + 0.0006) * Skill + 0.0107) * Skill + 4.93)
+            Suerte = Int(((0.000003 * skill + 0.0006) * skill + 0.0107) * skill + 4.93)
         
         Case eClass.Bard
-            Suerte = Int(((0.000002 * Skill + 0.0002) * Skill + 0.032) * Skill + 4.81)
+            Suerte = Int(((0.000002 * skill + 0.0002) * skill + 0.032) * skill + 4.81)
         
         Case Else
-            Suerte = Int(0.0361 * Skill + 4.39)
+            Suerte = Int(0.0361 * skill + 4.39)
     End Select
     
     
@@ -2119,7 +2112,7 @@ Public Sub DoGolpeCritico(ByVal UserIndex As Integer, ByVal VictimNpcIndex As In
 '01/06/2010: ZaMa - Valido si tiene arma equipada antes de preguntar si es vikinga.
 '***************************************************
     Dim Suerte As Integer
-    Dim Skill As Integer
+    Dim skill As Integer
     Dim WeaponIndex As Integer
     
     With UserList(UserIndex)
@@ -2131,10 +2124,10 @@ Public Sub DoGolpeCritico(ByVal UserIndex As Integer, ByVal VictimNpcIndex As In
         ' Es una espada vikinga?
         If WeaponIndex <> HACHA_BARBARO Or WeaponIndex <> MAZO_JUICIO Then Exit Sub
     
-        Skill = .Stats.UserSkills(eSkill.Wrestling)
+        skill = GetSkills(UserIndex, eSkill.Wrestling)
     End With
     
-    Suerte = Int((((0.00000003 * Skill + 0.000006) * Skill + 0.000107) * Skill + 0.0893) * 100)
+    Suerte = Int((((0.00000003 * skill + 0.000006) * skill + 0.000107) * skill + 0.0893) * 100)
     
     If RandomNumber(1, 100) <= Suerte Then
     
@@ -2196,7 +2189,7 @@ On Error GoTo ErrHandler
 Dim Suerte As Integer
 Dim res As Integer
 Dim CantidadItems As Integer
-Dim Skill As Integer
+Dim skill As Integer
 
 With UserList(UserIndex)
     If .clase = eClass.Worker Then
@@ -2205,8 +2198,8 @@ With UserList(UserIndex)
         Call QuitarSta(UserIndex, EsfuerzoTalarGeneral)
     End If
     
-    Skill = .Stats.UserSkills(eSkill.Talar)
-    Suerte = Int(-0.00125 * Skill * Skill - 0.3 * Skill + 49)
+    skill = GetSkills(UserIndex, eSkill.Talar)
+    Suerte = Int(-0.00125 * skill * skill - 0.3 * skill + 49)
     
     res = RandomNumber(1, Suerte)
     
@@ -2279,9 +2272,9 @@ With UserList(UserIndex)
         Call QuitarSta(UserIndex, EsfuerzoExcavarGeneral)
     End If
     
-    Dim Skill As Integer
-    Skill = .Stats.UserSkills(eSkill.Mineria)
-    Suerte = Int(-0.00125 * Skill * Skill - 0.3 * Skill + 49)
+    Dim skill As Integer
+    skill = GetSkills(UserIndex, eSkill.Mineria)
+    Suerte = Int(-0.00125 * skill * skill - 0.3 * skill + 49)
     
     res = RandomNumber(1, Suerte)
     
@@ -2373,7 +2366,7 @@ Public Sub DoMeditar(ByVal UserIndex As Integer)
             Exit Sub
         End If
         
-        MeditarSkill = .Stats.UserSkills(eSkill.Meditar)
+        MeditarSkill = GetSkills(UserIndex, eSkill.Meditar)
         
         If MeditarSkill <= 10 Then
             Suerte = 35
@@ -2440,7 +2433,7 @@ Public Sub DoDesequipar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer
         ' Si no esta solo con manos, no desequipa tampoco.
         If .Invent.WeaponEqpObjIndex > 0 Then Exit Sub
         
-        WrestlingSkill = .Stats.UserSkills(eSkill.Wrestling)
+        WrestlingSkill = GetSkills(UserIndex, eSkill.Wrestling)
         
         Probabilidad = WrestlingSkill * 0.2 + .Stats.ELV * 0.66
    End With
@@ -2544,7 +2537,7 @@ Public Sub DoDesequiparLadron(ByVal UserIndex As Integer, ByVal VictimIndex As I
         ' Si no esta solo con manos, no desequipa tampoco.
         If .Invent.WeaponEqpObjIndex > 0 Then Exit Sub
         
-        WrestlingSkill = .Stats.UserSkills(eSkill.Wrestling)
+        WrestlingSkill = GetSkills(UserIndex, eSkill.Wrestling)
         
         Probabilidad = WrestlingSkill * 0.2 + .Stats.ELV * 0.66
    End With
@@ -2649,7 +2642,7 @@ Public Sub DoHandInmo(ByVal UserIndex As Integer, ByVal VictimaIndex As Integer)
         
     Dim res As Integer
     res = RandomNumber(0, 100)
-    If res < (UserList(UserIndex).Stats.UserSkills(eSkill.Wrestling) / 4) Then
+    If res < (GetSkills(UserIndex, eSkill.Wrestling) / 4) Then
         UserList(VictimaIndex).flags.Paralizado = 1
         UserList(VictimaIndex).Counters.Paralisis = IntervaloParalizado / 2
         
@@ -2678,7 +2671,7 @@ Public Sub DoHandInmoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
             
         Dim res As Integer
         res = RandomNumber(0, 100)
-        If res < (UserList(UserIndex).Stats.UserSkills(eSkill.Wrestling) / 4) Then
+        If res < (GetSkills(UserIndex, eSkill.Wrestling) / 4) Then
         
             .flags.Inmovilizado = 1
             .flags.Paralizado = 0
@@ -2701,7 +2694,7 @@ Public Sub Desarmar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer)
     Dim WrestlingSkill As Byte
     
     With UserList(UserIndex)
-        WrestlingSkill = .Stats.UserSkills(eSkill.Wrestling)
+        WrestlingSkill = GetSkills(UserIndex, eSkill.Wrestling)
         
         Probabilidad = WrestlingSkill * 0.2 + .Stats.ELV * 0.66
         

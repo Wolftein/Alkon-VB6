@@ -432,17 +432,14 @@ On Error Resume Next
     SkillsNames(eSkill.Ocultarse) = "Ocultarse"
     SkillsNames(eSkill.Supervivencia) = "Supervivencia"
     SkillsNames(eSkill.Talar) = "Talar"
-    SkillsNames(eSkill.Comerciar) = "Comercio"
     SkillsNames(eSkill.Defensa) = "Defensa con escudos"
     SkillsNames(eSkill.Pesca) = "Pesca"
     SkillsNames(eSkill.Mineria) = "Mineria"
     SkillsNames(eSkill.Carpinteria) = "Carpinteria"
     SkillsNames(eSkill.Herreria) = "Herreria"
-    SkillsNames(eSkill.Liderazgo) = "Liderazgo"
     SkillsNames(eSkill.Domar) = "Domar animales"
     SkillsNames(eSkill.Proyectiles) = "Combate a distancia"
     SkillsNames(eSkill.Wrestling) = "Combate sin armas"
-    SkillsNames(eSkill.Navegacion) = "Navegacion"
     
     ' Attributes
     ListaAtributos(eAtributos.Fuerza) = "Fuerza"

@@ -460,7 +460,9 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
 '12/01/2010: ZaMa - Validacion de mana para hechizos lanzados por druida.
 '05/04/2015: D'Artagnan - New requirements for casting spells.
 '***************************************************
-Dim DruidManaBonus As Single
+    Dim DruidManaBonus As Single
+    Dim bMage As Boolean
+    Dim sRequirements As String
 
     With UserList(UserIndex)
         If .flags.EnConsulta Then
@@ -473,15 +475,25 @@ Dim DruidManaBonus As Single
             Exit Function
         End If
         
+        ' Requirements for casting the spell.
+        bMage = .clase = eClass.Mage
+        
         If HechizoIndex <> 11 And Not SpellAllowedByWeaponStaff(UserIndex, HechizoIndex) And _
            Not MagicObjectEquipped(UserIndex) Then
-            Call WriteConsoleMsg(UserIndex, _
-                "Necesitas un báculo más poderoso" & IIf(Hechizos(HechizoIndex).Invoca, " o un amuleto", "") & _
-                " para lanzar el conjuro.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+            If bMage Then
+                sRequirements = "báculo más poderoso"
+            End If
+            
+            If Hechizos(HechizoIndex).Invoca Then
+                sRequirements = sRequirements & IIf(LenB(sRequirements), " o un ", "") & "objeto mágico"
+            End If
+           
+            Call WriteConsoleMsg(UserIndex, "Necesitas un " & sRequirements & " para lanzar el conjuro.", _
+                                 FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Function
         End If
-            
-        If .Stats.UserSkills(eSkill.Magia) < Hechizos(HechizoIndex).MinSkill Then
+        
+        If GetSkills(UserIndex, eSkill.Magia) < Hechizos(HechizoIndex).MinSkill Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficientes puntos de magia para lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Function
         End If
@@ -1321,7 +1333,7 @@ With UserList(UserIndex)
                             Hechizos(HechizoIndex).NeedStaff, _
                         True)) And _
                    (.Invent.AnilloEqpObjIndex <> AMULETOLIGERO) Then
-                    Call WriteConsoleMsg(UserIndex, "Necesitas un báculo mejor o bien un amuleto para lanzar este hechizo.", _
+                    Call WriteConsoleMsg(UserIndex, "Necesitas un báculo más poderoso o un amuleto para lanzar este hechizo.", _
                                          FontTypeNames.FONTTYPE_INFO)
                     HechizoCasteado = False
                     Exit Sub
@@ -2677,12 +2689,18 @@ Private Function SpellAllowedByWeaponStaff(ByVal nUserIndex As Integer, ByVal nS
 '***************************************************
 'Author: D'Artagnan
 'Last Modification: 05/04/2015
-'
+'Return True if the weapon power is enough to cast the specified spell
+'or if class is not Mage. False otherwise.
 '***************************************************
     With UserList(nUserIndex)
-        If .clase = eClass.Mage And .Invent.WeaponEqpObjIndex > 0 Then
-            SpellAllowedByWeaponStaff = ObjData(.Invent.WeaponEqpObjIndex).StaffPower >= _
-                                        Hechizos(nSpellIndex).NeedStaff
+        ' Only the Mage class needs weapon power.
+        If .clase = eClass.Mage And Hechizos(nSpellIndex).NeedStaff Then
+            If .Invent.WeaponEqpObjIndex > 0 Then
+                SpellAllowedByWeaponStaff = ObjData(.Invent.WeaponEqpObjIndex).StaffPower >= _
+                                            Hechizos(nSpellIndex).NeedStaff
+            End If
+        Else
+            SpellAllowedByWeaponStaff = True
         End If
     End With
 End Function

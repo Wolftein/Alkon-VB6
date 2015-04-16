@@ -531,7 +531,7 @@ End Function
 Public Sub CheckUserLevel(ByVal UserIndex As Integer)
 '*************************************************
 'Author: Unknown
-'Last modified: 08/04/2011
+'Last modified: 14/04/2015
 'Chequea que el usuario no halla alcanzado el siguiente nivel,
 'de lo contrario le da la vida, mana, etc, correspodiente.
 '07/08/2006 Integer - Modificacion de los valores
@@ -546,6 +546,7 @@ Public Sub CheckUserLevel(ByVal UserIndex As Integer)
 '02/04/2010: ZaMa - Modifico la ganancia de hit por nivel del ladron.
 '08/04/2011: Amraphen - Arreglada la distribución de probabilidades para la vida en el caso de promedio entero.
 '07/08/2014: D'Artagnan - Level up animation.
+'14/04/2015: D'Artagnan - Free skills for each class.
 '*************************************************
     Dim Pts As Integer
     Dim AumentoHIT As Integer
@@ -590,12 +591,14 @@ On Error GoTo ErrHandler
                               PrepareMessageCreateFX(.Char.CharIndex, 43, 0))
             End If
             
-            If .Stats.ELV = 1 Then
-                Pts = 10
-            Else
-                'For multiple levels being rised at once
-                Pts = Pts + 5
-            End If
+            'If .Stats.ELV = 1 Then
+            '    Pts = 10
+            'Else
+            '    'For multiple levels being rised at once
+            '    Pts = Pts + 5
+            'End If
+            
+            Pts = Pts + FreeSkillsByClass(.clase)
             
             .Stats.ELV = .Stats.ELV + 1
             
@@ -1315,7 +1318,8 @@ On Error Resume Next
     Call WriteConsoleMsg(sendIndex, UserList(UserIndex).Name, FontTypeNames.FONTTYPE_INFO)
     
     For j = 1 To NUMSKILLS
-        Call WriteConsoleMsg(sendIndex, SkillsNames(j) & " = " & UserList(UserIndex).Stats.UserSkills(j), FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, SkillsNames(j) & " = " & GetSkills(UserIndex, j), _
+                             FontTypeNames.FONTTYPE_INFO)
     Next j
     
     Call WriteConsoleMsg(sendIndex, "SkillLibres:" & UserList(UserIndex).Stats.SkillPts, FontTypeNames.FONTTYPE_INFO)
@@ -1485,7 +1489,7 @@ Public Function PuedeAcuchillar(ByVal UserIndex As Integer) As Boolean
     
 End Function
 
-Sub SubirSkill(ByVal UserIndex As Integer, ByVal Skill As Integer, ByVal Acerto As Boolean)
+Sub SubirSkill(ByVal UserIndex As Integer, ByVal skill As Integer, ByVal Acerto As Boolean)
 '*************************************************
 'Author: Unknown
 'Last modified: 11/19/2009
@@ -1503,24 +1507,27 @@ Sub SubirSkill(ByVal UserIndex As Integer, ByVal Skill As Integer, ByVal Acerto 
             End If
                 
             With .Stats
-                If .UserSkills(Skill) = MAXSKILLPOINTS Then Exit Sub
+                If GetSkills(UserIndex, skill) = MAXSKILLPOINTS Then Exit Sub
                 
                 Dim Lvl As Integer
                 Lvl = .ELV
                 
                 If Lvl > UBound(LevelSkill) Then Lvl = UBound(LevelSkill)
                 
-                If .UserSkills(Skill) >= LevelSkill(Lvl).LevelValue Then Exit Sub
+                If Not NaturalSkillsAvailable(UserIndex, skill) Then Exit Sub
                 
                 If Acerto Then
-                    .ExpSkills(Skill) = .ExpSkills(Skill) + EXP_ACIERTO_SKILL
+                    .ExpSkills(skill) = .ExpSkills(skill) + EXP_ACIERTO_SKILL
                 Else
-                    .ExpSkills(Skill) = .ExpSkills(Skill) + EXP_FALLO_SKILL
+                    .ExpSkills(skill) = .ExpSkills(skill) + EXP_FALLO_SKILL
                 End If
                 
-                If .ExpSkills(Skill) >= .EluSkills(Skill) Then
-                    .UserSkills(Skill) = .UserSkills(Skill) + 1
-                    Call WriteConsoleMsg(UserIndex, "¡Has mejorado tu skill " & SkillsNames(Skill) & " en un punto! Ahora tienes " & .UserSkills(Skill) & " pts.", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
+                If .ExpSkills(skill) >= .EluSkills(skill) Then
+                    Call AddNaturalSkills(UserIndex, skill, 1)
+                    
+                    Call WriteConsoleMsg(UserIndex, "¡Has mejorado tu skill " & SkillsNames(skill) & _
+                                         " en un punto! Ahora tienes " & GetSkills(UserIndex, skill) & " pts.", _
+                                         FontTypeNames.FONTTYPE_INFO, eMessageType.info)
                     
                     Dim AumentoExp As Integer
                     
@@ -1530,7 +1537,7 @@ Sub SubirSkill(ByVal UserIndex As Integer, ByVal Skill As Integer, ByVal Acerto 
                     Call WriteConsoleMsg(UserIndex, "¡Has ganado " & AumentoExp & " puntos de experiencia!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                     
                     Call CheckUserLevel(UserIndex)
-                    Call CheckEluSkill(UserIndex, Skill, False)
+                    Call CheckEluSkill(UserIndex, skill, False)
                 End If
             End With
         End If
@@ -2713,7 +2720,7 @@ End Function
 ' @param Skill      Number of the skill to check
 ' @param Allocation True If the motive of the modification is the allocation, False if the skill increase by training
 
-Public Sub CheckEluSkill(ByVal UserIndex As Integer, ByVal Skill As Byte, ByVal Allocation As Boolean)
+Public Sub CheckEluSkill(ByVal UserIndex As Integer, ByVal skill As Byte, ByVal Allocation As Boolean)
 '*************************************************
 'Author: Torres Patricio (Pato)
 'Last modified: 11/20/2009
@@ -2721,17 +2728,17 @@ Public Sub CheckEluSkill(ByVal UserIndex As Integer, ByVal Skill As Byte, ByVal 
 '*************************************************
 
 With UserList(UserIndex).Stats
-    If .UserSkills(Skill) < MAXSKILLPOINTS Then
+    If GetSkills(UserIndex, skill) < MAXSKILLPOINTS Then
         If Allocation Then
-            .ExpSkills(Skill) = 0
+            .ExpSkills(skill) = 0
         Else
-            .ExpSkills(Skill) = .ExpSkills(Skill) - .EluSkills(Skill)
+            .ExpSkills(skill) = .ExpSkills(skill) - .EluSkills(skill)
         End If
         
-        .EluSkills(Skill) = ELU_SKILL_INICIAL * 1.05 ^ .UserSkills(Skill)
+        .EluSkills(skill) = ELU_SKILL_INICIAL * 1.05 ^ GetSkills(UserIndex, skill)
     Else
-        .ExpSkills(Skill) = 0
-        .EluSkills(Skill) = 0
+        .ExpSkills(skill) = 0
+        .EluSkills(skill) = 0
     End If
 End With
 
@@ -3134,4 +3141,3 @@ Public Function UserPositionAllowsBoat(ByVal nUserIndex As Integer) As Boolean
                                  LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, True, False)
     End With
 End Function
-

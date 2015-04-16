@@ -460,7 +460,7 @@ End Enum
 
 ''
 ' Cantidad de skills
-Public Const NUMSKILLS As Byte = 20
+Public Const NUMSKILLS As Byte = 17
 
 ''
 ' Cantidad de Atributos
@@ -543,17 +543,14 @@ Public Enum eSkill
     Ocultarse = 7
     Supervivencia = 8
     Talar = 9
-    Comerciar = 10
-    Defensa = 11
-    Pesca = 12
-    Mineria = 13
-    Carpinteria = 14
-    Herreria = 15
-    Liderazgo = 16
-    Domar = 17
-    Proyectiles = 18
-    Wrestling = 19
-    Navegacion = 20
+    Defensa = 10
+    Pesca = 11
+    Mineria = 12
+    Carpinteria = 13
+    Herreria = 14
+    Domar = 15
+    Proyectiles = 16
+    Wrestling = 17
 End Enum
 
 Public Enum eMochilas
@@ -1125,7 +1122,7 @@ Public Type tQuestStats
 End Type
 
 Public Type tQuestSkills
-    Skill As Byte
+    skill As Byte
     Amount As Byte
 End Type
 
@@ -1331,7 +1328,6 @@ Public Type UserStats
     Exp As Double
     ELV As Byte
     ELU As Long
-    UserSkills(1 To NUMSKILLS) As Byte
     UserAtributos(1 To NUMATRIBUTOS) As Byte
     UserAtributosBackUP(1 To NUMATRIBUTOS) As Byte
     UserHechizos(1 To MAXUSERHECHIZOS) As Integer
@@ -1343,6 +1339,11 @@ Public Type UserStats
     
     ExpSkills(1 To NUMSKILLS) As Long
     EluSkills(1 To NUMSKILLS) As Long
+    
+    ' Don't use these attributes directly.
+    ' Use the modSkills' functions.
+    AssignedSkills(1 To NUMSKILLS) As Byte
+    NaturalSkills(1 To NUMSKILLS) As Byte
     
     PlayerPoints As Long
 End Type
@@ -1570,7 +1571,7 @@ Public Type User
     ID As Long
     
     AccountName As String
-    AccountID As Long
+    accountId As Long
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
     nSessionID As Integer
     

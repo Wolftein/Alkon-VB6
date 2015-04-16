@@ -125,7 +125,6 @@ Private Enum ServerPacketID
     AddForumMsg             ' FMSG
     ShowForumForm           ' MFOR
     SetInvisible            ' NOVER
-    DiceRoll                ' DADOS
     MeditateToggle          ' MEDOK
     BlindNoMore             ' NSEGUE
     DumbNoMore              ' NESTUP
@@ -199,7 +198,6 @@ End Enum
 
 Private Enum ClientPacketID
     LoginExistingChar       'OLOGIN
-    ThrowDices              'TIRDAD
     LoginNewChar            'NLOGIN
     Talk                    ';
     Yell                    '-
@@ -304,7 +302,6 @@ Private Enum ClientPacketID
     ChangeDescription       '/DESC
     GuildVote               '/VOTO
     Punishments             '/PENAS
-    ChangePassword          '/CONTRASEÑA
     Gamble                  '/APOSTAR
     InquiryVote             '/ENCUESTA ( with parameters )
     LeaveFaction            '/RETIRAR ( with no arguments )
@@ -442,15 +439,13 @@ On Error Resume Next
     
     'Does the packet requires a logged user??
 #If ACCOUNTS Then
-    If Not (PacketID = ClientPacketID.ThrowDices _
-        Or PacketID = ClientPacketID.LoginExistingChar _
+    If Not (PacketID = ClientPacketID.LoginExistingChar _
         Or PacketID = ClientPacketID.LoginNewChar Or PacketID = ClientPacketID.AccountCreate _
         Or PacketID = ClientPacketID.AccountLogin Or PacketID = ClientPacketID.AccountLoginChar Or _
         PacketID = ClientPacketID.AccountDeleteChar Or PacketID = ClientPacketID.AccountRecover Or _
         PacketID = ClientPacketID.AccountCreateChar Or PacketID = ClientPacketID.AccountChangePassword) Then
 #Else
-    If Not (PacketID = ClientPacketID.ThrowDices _
-      Or PacketID = ClientPacketID.LoginExistingChar _
+    If Not (PacketID = ClientPacketID.LoginExistingChar _
       Or PacketID = ClientPacketID.LoginNewChar) Then
 #End If
         'Is the user actually logged?
@@ -478,9 +473,6 @@ On Error Resume Next
     Select Case PacketID
         Case ClientPacketID.LoginExistingChar       'OLOGIN
             Call HandleLoginExistingChar(UserIndex)
-        
-        Case ClientPacketID.ThrowDices              'TIRDAD
-            Call HandleThrowDices(UserIndex)
         
         Case ClientPacketID.LoginNewChar            'NLOGIN
             Call HandleLoginNewChar(UserIndex)
@@ -793,9 +785,6 @@ On Error Resume Next
         
         Case ClientPacketID.Punishments             '/PENAS
             Call HandlePunishments(UserIndex)
-        
-        Case ClientPacketID.ChangePassword          '/CONTRASEÑA
-            Call HandleChangePassword(UserIndex)
         
         Case ClientPacketID.Gamble                  '/APOSTAR
             Call HandleGamble(UserIndex)
@@ -1680,31 +1669,6 @@ On Error GoTo 0
             
         Err.Raise error
     End If
-End Sub
-
-''
-' Handles the "ThrowDices" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandleThrowDices(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-    'Remove packet ID
-    Call UserList(UserIndex).incomingData.ReadByte
-    
-    With UserList(UserIndex).Stats
-        .UserAtributos(eAtributos.Fuerza) = MaximoInt(15, 13 + RandomNumber(0, 3) + RandomNumber(0, 2))
-        .UserAtributos(eAtributos.Agilidad) = MaximoInt(15, 12 + RandomNumber(0, 3) + RandomNumber(0, 3))
-        .UserAtributos(eAtributos.Inteligencia) = MaximoInt(16, 13 + RandomNumber(0, 3) + RandomNumber(0, 2))
-        .UserAtributos(eAtributos.Carisma) = MaximoInt(15, 12 + RandomNumber(0, 3) + RandomNumber(0, 3))
-        .UserAtributos(eAtributos.Constitucion) = 18 ' [TEMPORAL] 16 + RandomNumber(0, 1) + RandomNumber(0, 1)
-    End With
-    
-    Call WriteDiceRoll(UserIndex)
 End Sub
 
 ''
@@ -2963,20 +2927,20 @@ Private Sub HandleWork(ByVal UserIndex As Integer)
         'Remove packet ID
         Call .incomingData.ReadByte
         
-        Dim Skill As eSkill
+        Dim skill As eSkill
         Dim dwCurrentTicks As Long
         
-        Skill = .incomingData.ReadByte()
+        skill = .incomingData.ReadByte()
         
         If UserList(UserIndex).flags.Muerto = 1 Then Exit Sub
         
         'If exiting, cancel
         Call CancelExit(UserIndex)
         
-        Select Case Skill
+        Select Case skill
         
             Case Robar, Magia, Domar
-                Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, Skill)
+                Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, skill)
                 
             Case Ocultarse
                 
@@ -3213,7 +3177,7 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
         
         Dim X As Byte
         Dim Y As Byte
-        Dim Skill As eSkill
+        Dim skill As eSkill
         Dim DummyInt As Integer
         Dim tU As Integer   'Target user
         Dim tN As Integer   'Target NPC
@@ -3223,7 +3187,7 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
         X = .incomingData.ReadByte()
         Y = .incomingData.ReadByte()
         
-        Skill = .incomingData.ReadByte()
+        skill = .incomingData.ReadByte()
         
         
         If .flags.Muerto = 1 Or .flags.Descansar Or .flags.Meditando _
@@ -3237,7 +3201,7 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
         'If exiting, cancel
         Call CancelExit(UserIndex)
         
-        Select Case Skill
+        Select Case skill
             Case eSkill.Proyectiles
                 
                 'Check attack interval
@@ -3779,12 +3743,13 @@ Private Sub HandleModifySkills(ByVal UserIndex As Integer)
             For i = 1 To NUMSKILLS
                 If Points(i) > 0 Then
                     .SkillPts = .SkillPts - Points(i)
-                    .UserSkills(i) = .UserSkills(i) + Points(i)
+                    Call AddAssignedSkills(UserIndex, i, Points(i))
                     
                     'Client should prevent this, but just in case...
-                    If .UserSkills(i) > 100 Then
-                        .SkillPts = .SkillPts + .UserSkills(i) - 100
-                        .UserSkills(i) = 100
+                    If GetSkills(UserIndex, i) > 100 Then
+                        .SkillPts = .SkillPts + GetSkills(UserIndex, i) - 100
+                        Call ZeroSkills(UserIndex, i)
+                        Call AddNaturalSkills(UserIndex, i, 100)
                     End If
                     
                     Call CheckEluSkill(UserIndex, i, True)
@@ -7123,90 +7088,6 @@ On Error GoTo 0
 End Sub
 
 ''
-' Handles the "ChangePassword" message.
-'
-' @param    userIndex The index of the user sending the message.
-
-Private Sub HandleChangePassword(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Creation Date: 10/10/07
-'Last Modified By: Rapsodius
-'***************************************************
-#If SeguridadAlkon Then
-    If UserList(UserIndex).incomingData.length < 65 Then
-        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-#Else
-    If UserList(UserIndex).incomingData.length < 5 Then
-        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-#End If
-    
-On Error GoTo ErrHandler
-    With UserList(UserIndex)
-        'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
-        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
-        Call buffer.CopyBuffer(.incomingData)
-        
-        Dim oldPass As String
-        Dim NewPass As String
-        Dim oldPass2 As String
-        
-        'Remove packet ID
-        Call buffer.ReadByte
-        
-#If SeguridadAlkon Then
-        oldPass = UCase$(buffer.ReadASCIIStringFixed(32))
-        NewPass = UCase$(buffer.ReadASCIIStringFixed(32))
-#Else
-        oldPass = UCase$(buffer.ReadASCIIString())
-        NewPass = UCase$(buffer.ReadASCIIString())
-#End If
-        
-        If LenB(NewPass) = 0 Then
-            Call WriteConsoleMsg(UserIndex, "Debes especificar una contraseña nueva, inténtalo de nuevo.", FontTypeNames.FONTTYPE_INFO)
-        Else
-        
-#If USE_DB = 1 Then
-            oldPass2 = GetUserPass(UserList(UserIndex).Name)
-#Else
-            oldPass2 = UCase$(GetVar(CharPath & UserList(UserIndex).Name & ".chr", "INIT", "Password"))
-#End If
-            'Hay que guardar el MD5
-            If UCase(oldPass2) <> UCase(oldPass) Then
-                Call WriteConsoleMsg(UserIndex, "La contraseña actual proporcionada no es correcta. La contraseña no ha sido cambiada, inténtalo de nuevo.", FontTypeNames.FONTTYPE_INFO)
-            Else
-            
-#If USE_DB = 1 Then
-                Call UpdateCharInfo("PASSWORD", UserList(UserIndex).Name, NewPass)
-#Else
-                Call WriteVar(CharPath & UserList(UserIndex).Name & ".chr", "INIT", "Password", NewPass)
-#End If
-                Call WriteConsoleMsg(UserIndex, "La contraseña fue cambiada con éxito.", FontTypeNames.FONTTYPE_INFO)
-            End If
-        End If
-        
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
-    End With
-    
-ErrHandler:
-    Dim error As Long
-    error = Err.Number
-On Error GoTo 0
-    
-    'Destroy auxiliar buffer
-    Set buffer = Nothing
-    
-    If error <> 0 Then _
-        Err.Raise error
-End Sub
-
-
-''
 ' Handles the "Gamble" message.
 '
 ' @param    userIndex The index of the user sending the message.
@@ -9612,7 +9493,8 @@ On Error GoTo ErrHandler
     
                                 Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                             Else ' Online
-                                UserList(tUser).Stats.UserSkills(LoopC) = Val(Arg2)
+                                Call ZeroSkills(tUser, LoopC, False)
+                                Call AddAssignedSkills(tUser, LoopC, Val(Arg2))
                                 Call CheckEluSkill(tUser, LoopC, True)
                                 Call WriteConsoleMsg(UserIndex, "Skill " & SkillsNames(LoopC) & " editado a " & Arg2 & "!", FontTypeNames.FONTTYPE_INFO)
                             End If
@@ -17137,7 +17019,7 @@ End Sub
 ' @param    Skill The skill for which we request a target.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteWorkRequestTarget(ByVal UserIndex As Integer, ByVal Skill As eSkill)
+Public Sub WriteWorkRequestTarget(ByVal UserIndex As Integer, ByVal skill As eSkill)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -17146,7 +17028,7 @@ Public Sub WriteWorkRequestTarget(ByVal UserIndex As Integer, ByVal Skill As eSk
 On Error GoTo ErrHandler
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.WorkRequestTarget)
-        Call .WriteByte(Skill)
+        Call .WriteByte(skill)
     End With
 Exit Sub
 
@@ -17362,7 +17244,8 @@ On Error GoTo ErrHandler
         
         For i = 1 To UBound(ArmasHerrero())
             ' Can the user create this object? If so add it to the list....
-            If ObjData(ArmasHerrero(i)).SkHerreria <= Round(UserList(UserIndex).Stats.UserSkills(eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
+            If ObjData(ArmasHerrero(i)).SkHerreria <= _
+               Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
                 Count = Count + 1
                 validIndexes(Count) = i
             End If
@@ -17417,7 +17300,8 @@ On Error GoTo ErrHandler
         
         For i = 1 To UBound(ArmadurasHerrero())
             ' Can the user create this object? If so add it to the list....
-            If ObjData(ArmadurasHerrero(i)).SkHerreria <= Round(UserList(UserIndex).Stats.UserSkills(eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
+            If ObjData(ArmadurasHerrero(i)).SkHerreria <= _
+               Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
                 Count = Count + 1
                 validIndexes(Count) = i
             End If
@@ -17472,7 +17356,8 @@ On Error GoTo ErrHandler
         
         For i = 1 To UBound(ObjCarpintero())
             ' Can the user create this object? If so add it to the list....
-            If ObjData(ObjCarpintero(i)).SkCarpinteria <= UserList(UserIndex).Stats.UserSkills(eSkill.Carpinteria) \ ModCarpinteria(UserList(UserIndex).clase) Then
+            If ObjData(ObjCarpintero(i)).SkCarpinteria <= _
+               GetSkills(UserIndex, eSkill.Carpinteria) \ ModCarpinteria(UserList(UserIndex).clase) Then
                 Count = Count + 1
                 validIndexes(Count) = i
             End If
@@ -17898,37 +17783,6 @@ ErrHandler:
 End Sub
 
 ''
-' Writes the "DiceRoll" message to the given user's outgoing data buffer.
-'
-' @param    UserIndex User to which the message is intended.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteDiceRoll(ByVal UserIndex As Integer)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "DiceRoll" message to the given user's outgoing data buffer
-'***************************************************
-On Error GoTo ErrHandler
-    With UserList(UserIndex).outgoingData
-        Call .WriteByte(ServerPacketID.DiceRoll)
-        
-        Call .WriteByte(UserList(UserIndex).Stats.UserAtributos(eAtributos.Fuerza))
-        Call .WriteByte(UserList(UserIndex).Stats.UserAtributos(eAtributos.Agilidad))
-        Call .WriteByte(UserList(UserIndex).Stats.UserAtributos(eAtributos.Inteligencia))
-        Call .WriteByte(UserList(UserIndex).Stats.UserAtributos(eAtributos.Carisma))
-        Call .WriteByte(UserList(UserIndex).Stats.UserAtributos(eAtributos.Constitucion))
-    End With
-Exit Sub
-
-ErrHandler:
-    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
-        Call FlushBuffer(UserIndex)
-        Resume
-    End If
-End Sub
-
-''
 ' Writes the "MeditateToggle" message to the given user's outgoing data buffer.
 '
 ' @param    UserIndex User to which the message is intended.
@@ -18018,8 +17872,8 @@ On Error GoTo ErrHandler
         Call .outgoingData.WriteByte(ServerPacketID.SendSkills)
         
         For lSkill = 1 To NUMSKILLS
-            Call .outgoingData.WriteByte(.Stats.UserSkills(lSkill))
-            If .Stats.UserSkills(lSkill) < MAXSKILLPOINTS Then
+            Call .outgoingData.WriteByte(GetSkills(UserIndex, lSkill))
+            If GetSkills(UserIndex, lSkill) < MAXSKILLPOINTS Then
                 Call .outgoingData.WriteByte(Int(.Stats.ExpSkills(lSkill) * 100 / .Stats.EluSkills(lSkill)))
             Else
                 Call .outgoingData.WriteByte(0)

@@ -1185,7 +1185,6 @@ With UserList(UserIndex)
         Next LoopC
         
         For LoopC = 1 To NUMSKILLS
-            .UserSkills(LoopC) = Val(UserFile.GetValue("SKILLS", "SK" & LoopC))
             .EluSkills(LoopC) = Val(UserFile.GetValue("SKILLS", "ELUSK" & LoopC))
             .ExpSkills(LoopC) = Val(UserFile.GetValue("SKILLS", "EXPSK" & LoopC))
         Next LoopC
@@ -1307,7 +1306,6 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
         
         
         .Counters.Pena = CLng(UserFile.GetValue("COUNTERS", "Pena"))
-        .Counters.AsignedSkills = CByte(Val(UserFile.GetValue("COUNTERS", "SkillsAsignados")))
         
         .Email = UserFile.GetValue("CONTACTO", "Email")
         
@@ -2049,7 +2047,6 @@ With UserList(UserIndex)
     
     
     Call Manager.ChangeValue("COUNTERS", "Pena", CStr(.Counters.Pena))
-    Call Manager.ChangeValue("COUNTERS", "SkillsAsignados", CStr(.Counters.AsignedSkills))
     
     Call Manager.ChangeValue("FACCIONES", "EjercitoReal", CStr(.Faccion.ArmadaReal))
     Call Manager.ChangeValue("FACCIONES", "EjercitoCaos", CStr(.Faccion.FuerzasCaos))
@@ -2080,8 +2077,7 @@ With UserList(UserIndex)
         Next LoopC
     End If
     
-    For LoopC = 1 To UBound(.Stats.UserSkills)
-        Call Manager.ChangeValue("SKILLS", "SK" & LoopC, CStr(.Stats.UserSkills(LoopC)))
+    For LoopC = 1 To NUMSKILLS
         Call Manager.ChangeValue("SKILLS", "ELUSK" & LoopC, CStr(.Stats.EluSkills(LoopC)))
         Call Manager.ChangeValue("SKILLS", "EXPSK" & LoopC, CStr(.Stats.ExpSkills(LoopC)))
     Next LoopC

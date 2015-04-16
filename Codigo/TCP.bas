@@ -208,9 +208,12 @@ Function ValidateSkills(ByVal UserIndex As Integer) As Boolean
 Dim LoopC As Integer
 
 For LoopC = 1 To NUMSKILLS
-    If UserList(UserIndex).Stats.UserSkills(LoopC) < 0 Then
+    If GetSkills(UserIndex, LoopC) < 0 Then
         Exit Function
-        If UserList(UserIndex).Stats.UserSkills(LoopC) > 100 Then UserList(UserIndex).Stats.UserSkills(LoopC) = 100
+        If GetSkills(UserIndex, LoopC) > 100 Then
+            Call ZeroSkills(UserIndex, LoopC)
+            Call AddNaturalSkills(UserIndex, LoopC, 100)
+        End If
     End If
 Next LoopC
 
@@ -256,12 +259,6 @@ With UserList(UserIndex)
         Exit Function
     End If
     
-    'Tiró los dados antes de llegar acá??
-    If .Stats.UserAtributos(eAtributos.Fuerza) = 0 Then
-        Call WriteErrorMsg(UserIndex, "Debe tirar los dados antes de poder crear un personaje.")
-        Exit Function
-    End If
-    
     If Not ValidarCabeza(UserRaza, UserSexo, head) Then
         Call LogCheating("El usuario " & Name & " ha seleccionado la cabeza " & head & " desde la IP " & .ip)
         
@@ -280,9 +277,11 @@ Public Sub CreateCharacter(ByVal UserIndex As Integer, ByRef Name As String, ByR
 '*************************************************
 'Author: D'Artagnan (Taken from ConnecNewUser)
 'Date: 02/06/2014
+'Last modification: 14/04/2015
 'Set initial values and store them in the database.
 'The account ID is optional, since the accounts system
 'may be disabled.
+'14/04/2015: D'Artagnan - Free skills for each class.
 '*************************************************
 
 Dim i As Long
@@ -309,19 +308,20 @@ With UserList(UserIndex)
     .accountId = nAccountID
     
     '[Pablo (Toxic Waste) 9/01/08]
-    .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + ModRaza(UserRaza).Fuerza
-    .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) + ModRaza(UserRaza).Agilidad
-    .Stats.UserAtributos(eAtributos.Inteligencia) = .Stats.UserAtributos(eAtributos.Inteligencia) + ModRaza(UserRaza).Inteligencia
-    .Stats.UserAtributos(eAtributos.Carisma) = .Stats.UserAtributos(eAtributos.Carisma) + ModRaza(UserRaza).Carisma
-    .Stats.UserAtributos(eAtributos.Constitucion) = .Stats.UserAtributos(eAtributos.Constitucion) + ModRaza(UserRaza).Constitucion
+    .Stats.UserAtributos(eAtributos.Fuerza) = 18 + ModRaza(UserRaza).Fuerza
+    .Stats.UserAtributos(eAtributos.Agilidad) = 18 + ModRaza(UserRaza).Agilidad
+    .Stats.UserAtributos(eAtributos.Inteligencia) = 18 + ModRaza(UserRaza).Inteligencia
+    .Stats.UserAtributos(eAtributos.Carisma) = 18 + ModRaza(UserRaza).Carisma
+    .Stats.UserAtributos(eAtributos.Constitucion) = 18 + ModRaza(UserRaza).Constitucion
     '[/Pablo (Toxic Waste)]
     
     For i = 1 To NUMSKILLS
-        .Stats.UserSkills(i) = 0
+        Call ZeroSkills(UserIndex, i)
         Call CheckEluSkill(UserIndex, i, True)
     Next i
     
-    .Stats.SkillPts = 10
+    ' Free skills for each class.
+    .Stats.SkillPts = FreeSkillsByClass(.clase)
     
     .Char.heading = eHeading.SOUTH
     
@@ -891,11 +891,7 @@ With UserList(UserIndex)
         End If
     End If
     
-#If USE_DB = 0 Then
-    Call LoadCharFromFile(UserIndex, Name)
-#Else
     Call LoadCharFromDB(UserIndex, Name)
-#End If
     
     If Not Validatechr(UserIndex) Then
         Call WriteErrorMsg(UserIndex, "Error en el personaje.")

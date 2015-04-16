@@ -483,7 +483,8 @@ Public Sub LoadUserSkillsDB(ByVal UserIndex As Integer, ByVal userID As Long)
     Sql = _
         "SELECT " & _
             "SKILL, " & _
-            "AMOUNT, " & _
+            "NATURAL_AMOUNT, " & _
+            "ASSIGNED_AMOUNT, " & _
             "SKILL_EXP_NEXT_LEVEL, " & _
             "SKILL_EXP " & _
         "FROM " & _
@@ -493,16 +494,19 @@ Public Sub LoadUserSkillsDB(ByVal UserIndex As Integer, ByVal userID As Long)
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
     
-    Dim Skill As Byte
+    Dim skill As Byte
     
     With UserList(UserIndex).Stats
         While Not Rs.EOF
             
-            Skill = CByte(Rs.Fields("SKILL"))
+            skill = CByte(Rs.Fields("SKILL"))
             
-            .UserSkills(Skill) = CByte(Rs.Fields("AMOUNT"))
-            .EluSkills(Skill) = CLng(Rs.Fields("SKILL_EXP_NEXT_LEVEL"))
-            .ExpSkills(Skill) = CLng(Rs.Fields("SKILL_EXP"))
+            Call ZeroSkills(UserIndex, skill)
+            Call AddNaturalSkills(UserIndex, skill, CByte(Rs.Fields("NATURAL_AMOUNT")))
+            Call AddAssignedSkills(UserIndex, skill, CByte(Rs.Fields("ASSIGNED_AMOUNT")))
+            
+            .EluSkills(skill) = CLng(Rs.Fields("SKILL_EXP_NEXT_LEVEL"))
+            .ExpSkills(skill) = CLng(Rs.Fields("SKILL_EXP"))
             
             Rs.MoveNext
         Wend
