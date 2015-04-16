@@ -725,17 +725,19 @@ Public Sub RunStartupSQL()
             If FileExist(sFileName, vbArchive) Then
                 Call ExecuteSQLScript(sFileName)
             End If
+            
+            ' Update last version to current version.
+            Call ExecuteSql( _
+                IIf( _
+                    bInsert, _
+                    "INSERT INTO CODES VALUES ('last_version', " & CStr(nLocalVersion) & ")", _
+                    "UPDATE CODES SET CODE=" & CStr(nLocalVersion) & " WHERE DESCRIP='last_version'" _
+                ) _
+            )
         Next i
     End If
     
-    ' Update last version to current version.
-    Call ExecuteSql( _
-        IIf( _
-            bInsert, _
-            "INSERT INTO CODES VALUES ('last_version', " & CStr(nLocalVersion) & ")", _
-            "UPDATE CODES SET CODE=" & CStr(nLocalVersion) & " WHERE DESCRIP='last_version'" _
-        ) _
-    )
+    
     
     Exit Sub
     
