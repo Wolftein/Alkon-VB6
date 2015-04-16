@@ -328,7 +328,7 @@ Attribute VB_Exposed = False
 
 Option Explicit
 
-Private cBotonCrearPj As clsGraphicalButton
+Private cBotonCrearCuenta As clsGraphicalButton
 Private cBotonRecuperarPass As clsGraphicalButton
 Private cBotonManual As clsGraphicalButton
 Private cBotonReglamento As clsGraphicalButton
@@ -437,7 +437,7 @@ Private Sub LoadButtons()
     
     GrhPath = DirInterfaces & SELECTED_UI
     
-    Set cBotonCrearPj = New clsGraphicalButton
+    Set cBotonCrearCuenta = New clsGraphicalButton
     Set cBotonRecuperarPass = New clsGraphicalButton
     Set cBotonManual = New clsGraphicalButton
     Set cBotonReglamento = New clsGraphicalButton
@@ -452,7 +452,7 @@ Private Sub LoadButtons()
     Set LastButtonPressed = New clsGraphicalButton
 
                                     
-    Call cBotonCrearPj.Initialize(imgCrearPj, GrhPath & "BotonCrearCuenta.jpg", _
+    Call cBotonCrearCuenta.Initialize(imgCrearCuenta, GrhPath & "BotonCrearCuenta.jpg", _
                                     GrhPath & "BotonCrearCuentaRollover.jpg", _
                                     GrhPath & "BotonCrearCuentaClick.jpg", Me)
                                     
@@ -580,8 +580,8 @@ Public Sub imgConectarse_Click()
     #End If ' ACCOUNT
 End Sub
 
-Public Sub imgCrearPj_Click()
-    If Not IntervalAllowConnection(Me, "imgCrearPj_Click") Then Exit Sub
+Public Sub imgCrearCuenta_Click()
+    If Not IntervalAllowConnection(Me, "imgCrearCuenta_Click") Then Exit Sub
     
     Call CheckServers
     
