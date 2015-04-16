@@ -1126,7 +1126,7 @@ With UserList(UserIndex)
                 
                 MinHp = Npclist(TempCharIndex).Stats.MinHp
                 MaxHp = Npclist(TempCharIndex).Stats.MaxHp
-                SupervivenciaSkill = UserList(UserIndex).Stats.UserSkills(eSkill.Supervivencia)
+                SupervivenciaSkill = GetSkills(UserIndex, eSkill.Supervivencia)
                 
                 If .Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin) Then
                     estatus = "(" & MinHp & "/" & MaxHp & ") "

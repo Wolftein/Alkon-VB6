@@ -208,9 +208,12 @@ Function ValidateSkills(ByVal UserIndex As Integer) As Boolean
 Dim LoopC As Integer
 
 For LoopC = 1 To NUMSKILLS
-    If UserList(UserIndex).Stats.UserSkills(LoopC) < 0 Then
+    If GetSkills(UserIndex, LoopC) < 0 Then
         Exit Function
-        If UserList(UserIndex).Stats.UserSkills(LoopC) > 100 Then UserList(UserIndex).Stats.UserSkills(LoopC) = 100
+        If GetSkills(UserIndex, LoopC) > 100 Then
+            Call ZeroSkills(UserIndex, LoopC)
+            Call AddNaturalSkills(UserIndex, LoopC, 100)
+        End If
     End If
 Next LoopC
 
@@ -274,9 +277,11 @@ Public Sub CreateCharacter(ByVal UserIndex As Integer, ByRef Name As String, ByR
 '*************************************************
 'Author: D'Artagnan (Taken from ConnecNewUser)
 'Date: 02/06/2014
+'Last modification: 14/04/2015
 'Set initial values and store them in the database.
 'The account ID is optional, since the accounts system
 'may be disabled.
+'14/04/2015: D'Artagnan - Free skills for each class.
 '*************************************************
 
 Dim i As Long
@@ -311,11 +316,12 @@ With UserList(UserIndex)
     '[/Pablo (Toxic Waste)]
     
     For i = 1 To NUMSKILLS
-        .Stats.UserSkills(i) = 0
+        Call ZeroSkills(UserIndex, i)
         Call CheckEluSkill(UserIndex, i, True)
     Next i
     
-    .Stats.SkillPts = 10
+    ' Free skills for each class.
+    .Stats.SkillPts = FreeSkillsByClass(.clase)
     
     .Char.heading = eHeading.SOUTH
     

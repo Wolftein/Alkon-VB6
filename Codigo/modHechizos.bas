@@ -476,10 +476,9 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
         End If
         
         ' Requirements for casting the spell.
-        bMage = .clase = eClass.mage
+        bMage = .clase = eClass.Mage
         
-        If HechizoIndex <> 11 And _
-           IIf(bMage, Not SpellAllowedByWeaponStaff(UserIndex, HechizoIndex), True) And _
+        If HechizoIndex <> 11 And Not SpellAllowedByWeaponStaff(UserIndex, HechizoIndex) And _
            Not MagicObjectEquipped(UserIndex) Then
             If bMage Then
                 sRequirements = "báculo más poderoso"
@@ -493,8 +492,8 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
                                  FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Function
         End If
-            
-        If .Stats.UserSkills(eSkill.Magia) < Hechizos(HechizoIndex).MinSkill Then
+        
+        If GetSkills(UserIndex, eSkill.Magia) < Hechizos(HechizoIndex).MinSkill Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficientes puntos de magia para lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Function
         End If
@@ -1325,7 +1324,7 @@ With UserList(UserIndex)
             End If
             
             'revisamos si necesita vara
-            If .clase = eClass.mage Then
+            If .clase = eClass.Mage Then
                 Dim bWeaponEquipped As Boolean
                 
                 bWeaponEquipped = .Invent.WeaponEqpObjIndex > 0
@@ -1670,7 +1669,7 @@ With Npclist(NpcIndex)
         daño = daño + Porcentaje(daño, 3 * UserList(UserIndex).Stats.ELV)
     
         
-            If UserList(UserIndex).clase = eClass.mage Then
+            If UserList(UserIndex).clase = eClass.Mage Then
                 If UserList(UserIndex).Invent.WeaponEqpObjIndex > 0 Then
                     daño = (daño * (ObjData(UserList(UserIndex).Invent.WeaponEqpObjIndex).StaffDamageBonus + 70)) / 100
                     'Aumenta daño segun el staff-
@@ -2031,7 +2030,7 @@ With UserList(TargetIndex)
         daño = daño + Porcentaje(daño, 3 * UserList(UserIndex).Stats.ELV)
         
 
-        If UserList(UserIndex).clase = eClass.mage Then
+        If UserList(UserIndex).clase = eClass.Mage Then
             If UserList(UserIndex).Invent.WeaponEqpObjIndex > 0 Then
                 daño = (daño * (ObjData(UserList(UserIndex).Invent.WeaponEqpObjIndex).StaffDamageBonus + 70)) / 100
             Else
@@ -2695,7 +2694,7 @@ Private Function SpellAllowedByWeaponStaff(ByVal nUserIndex As Integer, ByVal nS
 '***************************************************
     With UserList(nUserIndex)
         ' Only the Mage class needs weapon power.
-        If .clase = eClass.mage And Hechizos(nSpellIndex).NeedStaff Then
+        If .clase = eClass.Mage And Hechizos(nSpellIndex).NeedStaff Then
             If .Invent.WeaponEqpObjIndex > 0 Then
                 SpellAllowedByWeaponStaff = ObjData(.Invent.WeaponEqpObjIndex).StaffPower >= _
                                             Hechizos(nSpellIndex).NeedStaff

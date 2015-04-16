@@ -197,24 +197,21 @@ Public Function FinishStage(ByVal UserIndex As Integer, ByVal StageIndex As Inte
             
             'Se asignan los skills
             If .RewardSkills <> 0 Then
-                Dim Skill As Byte
+                Dim skill As Byte
                 Dim Points As Integer
                 For Counter = 1 To .RewardSkills
                 
-                    Skill = .RewardSkill(Counter).Skill
+                    skill = .RewardSkill(Counter).skill
                     Points = .RewardSkill(Counter).Amount
                     
-                    If Skill <> 0 Then
+                    If skill <> 0 Then
                         With UserList(UserIndex).Stats
-                            .UserSkills(Skill) = .UserSkills(Skill) + Points
-                             
-                            If .UserSkills(Skill) > 100 Then .UserSkills(Skill) = 100
-                            
-                            Call CheckEluSkill(UserIndex, Skill, True)
+                            Call AddNaturalSkills(UserIndex, skill, Points)
+                            Call CheckEluSkill(UserIndex, skill, True)
                         End With
                         
                         Call WriteConsoleMsg(UserIndex, "Has adquirido " & Points & " puntos en el skill " & _
-                            SkillsNames(Skill) & ".", FontTypeNames.FONTTYPE_INFO)
+                            SkillsNames(skill) & ".", FontTypeNames.FONTTYPE_INFO)
                         
                     End If
                 Next Counter
@@ -331,24 +328,22 @@ Public Sub FinishQuest(ByVal UserIndex As Integer, ByVal QuestSlot As Byte)
         
         'Se asignan los skills
         If .RewardSkills <> 0 Then
-            Dim Skill As Byte
+            Dim skill As Byte
             Dim Points As Integer
             For Counter = 1 To .RewardSkills
             
-                Skill = .RewardSkill(Counter).Skill
+                skill = .RewardSkill(Counter).skill
                 Points = .RewardSkill(Counter).Amount
                 
-                If Skill <> 0 Then
+                If skill <> 0 Then
                     With UserList(UserIndex).Stats
-                        .UserSkills(Skill) = .UserSkills(Skill) + Points
-                         
-                        If .UserSkills(Skill) > 100 Then .UserSkills(Skill) = 100
+                        Call AddNaturalSkills(UserIndex, skill, Points)
                         
-                        Call CheckEluSkill(UserIndex, Skill, True)
+                        Call CheckEluSkill(UserIndex, skill, True)
                     End With
                     
                     Call WriteConsoleMsg(UserIndex, "Has adquirido " & Points & " puntos en el skill " & _
-                        SkillsNames(Skill) & ".", FontTypeNames.FONTTYPE_INFO)
+                        SkillsNames(skill) & ".", FontTypeNames.FONTTYPE_INFO)
                     
                 End If
             Next Counter
@@ -574,7 +569,7 @@ On Error GoTo ErrorHandler
                     For Counter = 1 To .RewardSkills
                         tmpStr = Reader.GetValue("QUEST" & QuestCounter, "RewardSkill" & Counter)
                         
-                        .RewardSkill(Counter).Skill = Val(ReadField(1, tmpStr, 45))
+                        .RewardSkill(Counter).skill = Val(ReadField(1, tmpStr, 45))
                         .RewardSkill(Counter).Amount = Val(ReadField(2, tmpStr, 45))
                     Next Counter
                 End If
@@ -661,7 +656,7 @@ On Error GoTo ErrorHandler
                     For Counter = 1 To .RewardSkills
                         tmpStr = Reader.GetValue("STAGE" & StageCounter, "RewardSkill" & Counter)
                         
-                        .RewardSkill(Counter).Skill = Val(ReadField(1, tmpStr, 45))
+                        .RewardSkill(Counter).skill = Val(ReadField(1, tmpStr, 45))
                         .RewardSkill(Counter).Amount = Val(ReadField(2, tmpStr, 45))
                     Next Counter
                 End If

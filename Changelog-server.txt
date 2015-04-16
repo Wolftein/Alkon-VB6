@@ -629,3 +629,5 @@ ARGENTUM ONLINE - CHANGELOG DEL SERVER
  * 27/12/2014: Seguro de status. (D'Artagnan)
  * 03/02/2015: Sistema de armaduras de segunda jerarquía. (Amraphen, D'Artagnan)
  * 11/04/2015: Se eliminó el sistema de dados. (D'Artagnan)
+ * 11/04/2015: Removidos los skills navegación, liderazgo y comercio. (D'Artagnan)
+ * 14/04/2015: Nuevo sistema de skills. (D'Artagnan)

@@ -1122,7 +1122,7 @@ Public Type tQuestStats
 End Type
 
 Public Type tQuestSkills
-    Skill As Byte
+    skill As Byte
     Amount As Byte
 End Type
 
@@ -1328,7 +1328,6 @@ Public Type UserStats
     Exp As Double
     ELV As Byte
     ELU As Long
-    UserSkills(1 To NUMSKILLS) As Byte
     UserAtributos(1 To NUMATRIBUTOS) As Byte
     UserAtributosBackUP(1 To NUMATRIBUTOS) As Byte
     UserHechizos(1 To MAXUSERHECHIZOS) As Integer
@@ -1340,6 +1339,11 @@ Public Type UserStats
     
     ExpSkills(1 To NUMSKILLS) As Long
     EluSkills(1 To NUMSKILLS) As Long
+    
+    ' Don't use these attributes directly.
+    ' Use the modSkills' functions.
+    AssignedSkills(1 To NUMSKILLS) As Byte
+    NaturalSkills(1 To NUMSKILLS) As Byte
     
     PlayerPoints As Long
 End Type

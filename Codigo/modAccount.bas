@@ -321,15 +321,10 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName A
         Exit Function
     End If
 
-#If USE_DB = 1 Then
     ' Append user info into the database.
     Call CreateCharacter(UserIndex, sName, "", nRace, nGender, nClass, "", nHome, nHead, GetAccountID(sAccountName))
     
     UserList(UserIndex).AccountCharNames(CharSlot) = sName
-#Else
-    'Agrega.
-    WriteVar GetAccountPath & sAccountName & ".cuenta", "PERSONAJES", "PERSONAJE" & CByte(CharSlot), sName
-#End If
     
     Account_AddChar = True
     Exit Function

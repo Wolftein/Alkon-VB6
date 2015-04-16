@@ -78,8 +78,7 @@ Private Function PoderEvasionEscudo(ByVal UserIndex As Integer) As Long
 'Last Modification: -
 '
 '***************************************************
-
-    PoderEvasionEscudo = (UserList(UserIndex).Stats.UserSkills(eSkill.Defensa) * ModClase(UserList(UserIndex).clase).Escudo) / 2
+    PoderEvasionEscudo = (GetSkills(UserIndex, eSkill.Defensa) * ModClase(UserList(UserIndex).clase).Escudo) / 2
 End Function
 
 Private Function PoderEvasion(ByVal UserIndex As Integer) As Long
@@ -90,8 +89,8 @@ Private Function PoderEvasion(ByVal UserIndex As Integer) As Long
 '***************************************************
     Dim lTemp As Long
     With UserList(UserIndex)
-        lTemp = (.Stats.UserSkills(eSkill.Tacticas) + _
-          .Stats.UserSkills(eSkill.Tacticas) / 33 * .Stats.UserAtributos(eAtributos.Agilidad)) * ModClase(.clase).Evasion
+        lTemp = (GetSkills(UserIndex, eSkill.Tacticas) + _
+          GetSkills(UserIndex, eSkill.Tacticas) / 33 * .Stats.UserAtributos(eAtributos.Agilidad)) * ModClase(.clase).Evasion
        
         PoderEvasion = (lTemp + (2.5 * MaximoInt(.Stats.ELV - 12, 0)))
     End With
@@ -107,14 +106,14 @@ Private Function PoderAtaqueArma(ByVal UserIndex As Integer) As Long
     Dim PoderAtaqueTemp As Long
     
     With UserList(UserIndex)
-        If .Stats.UserSkills(eSkill.Armas) < 31 Then
-            PoderAtaqueTemp = .Stats.UserSkills(eSkill.Armas) * ModClase(.clase).AtaqueArmas
-        ElseIf .Stats.UserSkills(eSkill.Armas) < 61 Then
-            PoderAtaqueTemp = (.Stats.UserSkills(eSkill.Armas) + .Stats.UserAtributos(eAtributos.Agilidad)) * ModClase(.clase).AtaqueArmas
-        ElseIf .Stats.UserSkills(eSkill.Armas) < 91 Then
-            PoderAtaqueTemp = (.Stats.UserSkills(eSkill.Armas) + 2 * .Stats.UserAtributos(eAtributos.Agilidad)) * ModClase(.clase).AtaqueArmas
+        If GetSkills(UserIndex, eSkill.Armas) < 31 Then
+            PoderAtaqueTemp = GetSkills(UserIndex, eSkill.Armas) * ModClase(.clase).AtaqueArmas
+        ElseIf GetSkills(UserIndex, eSkill.Armas) < 61 Then
+            PoderAtaqueTemp = (GetSkills(UserIndex, eSkill.Armas) + .Stats.UserAtributos(eAtributos.Agilidad)) * ModClase(.clase).AtaqueArmas
+        ElseIf GetSkills(UserIndex, eSkill.Armas) < 91 Then
+            PoderAtaqueTemp = (GetSkills(UserIndex, eSkill.Armas) + 2 * .Stats.UserAtributos(eAtributos.Agilidad)) * ModClase(.clase).AtaqueArmas
         Else
-           PoderAtaqueTemp = (.Stats.UserSkills(eSkill.Armas) + 3 * .Stats.UserAtributos(eAtributos.Agilidad)) * ModClase(.clase).AtaqueArmas
+           PoderAtaqueTemp = (GetSkills(UserIndex, eSkill.Armas) + 3 * .Stats.UserAtributos(eAtributos.Agilidad)) * ModClase(.clase).AtaqueArmas
         End If
         
         PoderAtaqueArma = (PoderAtaqueTemp + (2.5 * MaximoInt(.Stats.ELV - 12, 0)))
@@ -132,8 +131,7 @@ Private Function PoderAtaqueProyectil(ByVal UserIndex As Integer) As Long
     Dim SkillProyectiles As Integer
     
     With UserList(UserIndex)
-     
-        SkillProyectiles = .Stats.UserSkills(eSkill.Proyectiles)
+        SkillProyectiles = GetSkills(UserIndex, eSkill.Proyectiles)
     
         If SkillProyectiles < 31 Then
             PoderAtaqueTemp = SkillProyectiles * ModClase(.clase).AtaqueProyectiles
@@ -160,8 +158,7 @@ Private Function PoderAtaqueWrestling(ByVal UserIndex As Integer) As Long
     Dim WrestlingSkill As Integer
     
     With UserList(UserIndex)
-    
-        WrestlingSkill = .Stats.UserSkills(eSkill.Wrestling)
+        WrestlingSkill = GetSkills(UserIndex, eSkill.Wrestling)
     
         If WrestlingSkill < 31 Then
             PoderAtaqueTemp = WrestlingSkill * ModClase(.clase).AtaqueWrestling
@@ -186,7 +183,7 @@ Public Function UserImpactoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Int
 
     Dim PoderAtaque As Long
     Dim Arma As Integer
-    Dim Skill As eSkill
+    Dim skill As eSkill
     Dim ProbExito As Long
     
     Arma = UserList(UserIndex).Invent.WeaponEqpObjIndex
@@ -194,14 +191,14 @@ Public Function UserImpactoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Int
     If Arma > 0 Then 'Usando un arma
         If ObjData(Arma).proyectil = 1 Then
             PoderAtaque = PoderAtaqueProyectil(UserIndex)
-            Skill = eSkill.Proyectiles
+            skill = eSkill.Proyectiles
         Else
             PoderAtaque = PoderAtaqueArma(UserIndex)
-            Skill = eSkill.Armas
+            skill = eSkill.Armas
         End If
     Else 'Peleando con puños
         PoderAtaque = PoderAtaqueWrestling(UserIndex)
-        Skill = eSkill.Wrestling
+        skill = eSkill.Wrestling
     End If
     
     ' Chances are rounded
@@ -210,9 +207,9 @@ Public Function UserImpactoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Int
     UserImpactoNpc = (RandomNumber(1, 100) <= ProbExito)
     
     If UserImpactoNpc Then
-        Call SubirSkill(UserIndex, Skill, True)
+        Call SubirSkill(UserIndex, skill, True)
     Else
-        Call SubirSkill(UserIndex, Skill, False)
+        Call SubirSkill(UserIndex, skill, False)
     End If
 End Function
 
@@ -236,8 +233,8 @@ Public Function NpcImpacto(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
     NpcPoderAtaque = Npclist(NpcIndex).PoderAtaque
     PoderEvasioEscudo = PoderEvasionEscudo(UserIndex)
     
-    SkillTacticas = UserList(UserIndex).Stats.UserSkills(eSkill.Tacticas)
-    SkillDefensa = UserList(UserIndex).Stats.UserSkills(eSkill.Defensa)
+    SkillTacticas = GetSkills(UserIndex, eSkill.Tacticas)
+    SkillDefensa = GetSkills(UserIndex, eSkill.Defensa)
     
     'Esta usando un escudo ???
     If UserList(UserIndex).Invent.EscudoEqpObjIndex > 0 Then UserEvasion = UserEvasion + PoderEvasioEscudo
@@ -589,7 +586,8 @@ Public Sub NpcDaño(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
         If .flags.Privilegios And PlayerType.User Then .Stats.MinHp = .Stats.MinHp - daño
         
         If .flags.Meditando Then
-            If daño > Fix(.Stats.MinHp / 100 * .Stats.UserAtributos(eAtributos.Inteligencia) * .Stats.UserSkills(eSkill.Meditar) / 100 * 12 / (RandomNumber(0, 5) + 7)) Then
+            If daño > Fix(.Stats.MinHp / 100 * .Stats.UserAtributos(eAtributos.Inteligencia) * _
+               GetSkills(UserIndex, eSkill.Meditar) / 100 * 12 / (RandomNumber(0, 5) + 7)) Then
                 .flags.Meditando = False
                 Call WriteMeditateToggle(UserIndex)
                 Call WriteConsoleMsg(UserIndex, "Dejas de meditar.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
@@ -1069,12 +1067,11 @@ On Error GoTo ErrHandler
     Dim SkillTacticas As Long
     Dim SkillDefensa As Long
     Dim ProbEvadir As Long
-    Dim Skill As eSkill
+    Dim skill As eSkill
     
     With UserList(VictimaIndex)
-    
-        SkillTacticas = .Stats.UserSkills(eSkill.Tacticas)
-        SkillDefensa = .Stats.UserSkills(eSkill.Defensa)
+        SkillTacticas = GetSkills(VictimaIndex, eSkill.Tacticas)
+        SkillDefensa = GetSkills(VictimaIndex, eSkill.Defensa)
         
         Arma = UserList(AtacanteIndex).Invent.WeaponEqpObjIndex
         
@@ -1092,14 +1089,14 @@ On Error GoTo ErrHandler
         If UserList(AtacanteIndex).Invent.WeaponEqpObjIndex > 0 Then
             If ObjData(Arma).proyectil = 1 Then
                 PoderAtaque = PoderAtaqueProyectil(AtacanteIndex)
-                Skill = eSkill.Proyectiles
+                skill = eSkill.Proyectiles
             Else
                 PoderAtaque = PoderAtaqueArma(AtacanteIndex)
-                Skill = eSkill.Armas
+                skill = eSkill.Armas
             End If
         Else
             PoderAtaque = PoderAtaqueWrestling(AtacanteIndex)
-            Skill = eSkill.Wrestling
+            skill = eSkill.Wrestling
         End If
         
         ' Chances are rounded
@@ -1141,7 +1138,7 @@ On Error GoTo ErrHandler
         End If
         
         If Not UsuarioImpacto Then
-            Call SubirSkill(AtacanteIndex, Skill, False)
+            Call SubirSkill(AtacanteIndex, skill, False)
         End If
         
         Call FlushBuffer(VictimaIndex)

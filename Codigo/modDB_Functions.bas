@@ -433,21 +433,23 @@ Private Sub SaveUserSkillsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal
         End If
         
         ' Store actual
-        Dim Skill As Long
-        For Skill = 1 To NUMSKILLS
-            If (.UserSkills(Skill) <> 0) Or (.ExpSkills(Skill) <> 0) Or (.EluSkills(Skill) <> 0) Then
+        Dim skill As Long
+        For skill = 1 To NUMSKILLS
+            If (GetSkills(UserIndex, skill) <> 0) Or (.ExpSkills(skill) <> 0) Or (.EluSkills(skill) <> 0) Then
+
                 Sql = _
                     "INSERT INTO USER_SKILLS VALUES ('" & _
                         CStr(ID) & "','" & _
-                        CStr(Skill) & "','" & _
-                        CStr(.UserSkills(Skill)) & "','" & _
-                        CStr(.EluSkills(Skill)) & "','" & _
-                        CStr(.ExpSkills(Skill)) & "' " & _
+                        CStr(skill) & "','" & _
+                        CStr(GetNaturalSkills(UserIndex, skill)) & "','" & _
+                        CStr(GetAssignedSkills(UserIndex, skill)) & "','" & _
+                        CStr(.EluSkills(skill)) & "','" & _
+                        CStr(.ExpSkills(skill)) & "' " & _
                     ")"
                 
                 Call ExecuteSql(Sql)
             End If
-        Next Skill
+        Next skill
     End With
 End Sub
 
@@ -1087,7 +1089,7 @@ Public Sub UpdateCharInfo(ByRef sField As String, _
     Call ExecuteSql(Sql)
 End Sub
 
-Public Sub UpdateCharSkills(ByVal userID As Long, ByVal Skill As Byte, _
+Public Sub UpdateCharSkills(ByVal userID As Long, ByVal skill As Byte, _
     ByVal SkillAmount As Byte, ByVal EluSkills As Long, ByVal ExpSkills As Long)
 '***************************************************
 'Author: ZaMa
@@ -1103,7 +1105,7 @@ Public Sub UpdateCharSkills(ByVal userID As Long, ByVal Skill As Byte, _
             "SKILL_EXP_NEXT_LEVEL = '" & CStr(EluSkills) & "', " & _
             "SKILL_EXP = '" & CStr(ExpSkills) & "' " & _
         "WHERE ID_USER ='" & CStr(userID) & "' " & _
-            "AND SKILL ='" & CStr(Skill) & "' "
+            "AND SKILL ='" & CStr(skill) & "' "
         
     Call ExecuteSql(Sql)
     

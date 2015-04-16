@@ -2927,20 +2927,20 @@ Private Sub HandleWork(ByVal UserIndex As Integer)
         'Remove packet ID
         Call .incomingData.ReadByte
         
-        Dim Skill As eSkill
+        Dim skill As eSkill
         Dim dwCurrentTicks As Long
         
-        Skill = .incomingData.ReadByte()
+        skill = .incomingData.ReadByte()
         
         If UserList(UserIndex).flags.Muerto = 1 Then Exit Sub
         
         'If exiting, cancel
         Call CancelExit(UserIndex)
         
-        Select Case Skill
+        Select Case skill
         
             Case Robar, Magia, Domar
-                Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, Skill)
+                Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, skill)
                 
             Case Ocultarse
                 
@@ -3177,7 +3177,7 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
         
         Dim X As Byte
         Dim Y As Byte
-        Dim Skill As eSkill
+        Dim skill As eSkill
         Dim DummyInt As Integer
         Dim tU As Integer   'Target user
         Dim tN As Integer   'Target NPC
@@ -3187,7 +3187,7 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
         X = .incomingData.ReadByte()
         Y = .incomingData.ReadByte()
         
-        Skill = .incomingData.ReadByte()
+        skill = .incomingData.ReadByte()
         
         
         If .flags.Muerto = 1 Or .flags.Descansar Or .flags.Meditando _
@@ -3201,7 +3201,7 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
         'If exiting, cancel
         Call CancelExit(UserIndex)
         
-        Select Case Skill
+        Select Case skill
             Case eSkill.Proyectiles
                 
                 'Check attack interval
@@ -3743,12 +3743,13 @@ Private Sub HandleModifySkills(ByVal UserIndex As Integer)
             For i = 1 To NUMSKILLS
                 If Points(i) > 0 Then
                     .SkillPts = .SkillPts - Points(i)
-                    .UserSkills(i) = .UserSkills(i) + Points(i)
+                    Call AddAssignedSkills(UserIndex, i, Points(i))
                     
                     'Client should prevent this, but just in case...
-                    If .UserSkills(i) > 100 Then
-                        .SkillPts = .SkillPts + .UserSkills(i) - 100
-                        .UserSkills(i) = 100
+                    If GetSkills(UserIndex, i) > 100 Then
+                        .SkillPts = .SkillPts + GetSkills(UserIndex, i) - 100
+                        Call ZeroSkills(UserIndex, i)
+                        Call AddNaturalSkills(UserIndex, i, 100)
                     End If
                     
                     Call CheckEluSkill(UserIndex, i, True)
@@ -9492,7 +9493,8 @@ On Error GoTo ErrHandler
     
                                 Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                             Else ' Online
-                                UserList(tUser).Stats.UserSkills(LoopC) = Val(Arg2)
+                                Call ZeroSkills(tUser, LoopC, False)
+                                Call AddAssignedSkills(tUser, LoopC, Val(Arg2))
                                 Call CheckEluSkill(tUser, LoopC, True)
                                 Call WriteConsoleMsg(UserIndex, "Skill " & SkillsNames(LoopC) & " editado a " & Arg2 & "!", FontTypeNames.FONTTYPE_INFO)
                             End If
@@ -17017,7 +17019,7 @@ End Sub
 ' @param    Skill The skill for which we request a target.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteWorkRequestTarget(ByVal UserIndex As Integer, ByVal Skill As eSkill)
+Public Sub WriteWorkRequestTarget(ByVal UserIndex As Integer, ByVal skill As eSkill)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -17026,7 +17028,7 @@ Public Sub WriteWorkRequestTarget(ByVal UserIndex As Integer, ByVal Skill As eSk
 On Error GoTo ErrHandler
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.WorkRequestTarget)
-        Call .WriteByte(Skill)
+        Call .WriteByte(skill)
     End With
 Exit Sub
 
@@ -17242,7 +17244,8 @@ On Error GoTo ErrHandler
         
         For i = 1 To UBound(ArmasHerrero())
             ' Can the user create this object? If so add it to the list....
-            If ObjData(ArmasHerrero(i)).SkHerreria <= Round(UserList(UserIndex).Stats.UserSkills(eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
+            If ObjData(ArmasHerrero(i)).SkHerreria <= _
+               Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
                 Count = Count + 1
                 validIndexes(Count) = i
             End If
@@ -17297,7 +17300,8 @@ On Error GoTo ErrHandler
         
         For i = 1 To UBound(ArmadurasHerrero())
             ' Can the user create this object? If so add it to the list....
-            If ObjData(ArmadurasHerrero(i)).SkHerreria <= Round(UserList(UserIndex).Stats.UserSkills(eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
+            If ObjData(ArmadurasHerrero(i)).SkHerreria <= _
+               Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
                 Count = Count + 1
                 validIndexes(Count) = i
             End If
@@ -17352,7 +17356,8 @@ On Error GoTo ErrHandler
         
         For i = 1 To UBound(ObjCarpintero())
             ' Can the user create this object? If so add it to the list....
-            If ObjData(ObjCarpintero(i)).SkCarpinteria <= UserList(UserIndex).Stats.UserSkills(eSkill.Carpinteria) \ ModCarpinteria(UserList(UserIndex).clase) Then
+            If ObjData(ObjCarpintero(i)).SkCarpinteria <= _
+               GetSkills(UserIndex, eSkill.Carpinteria) \ ModCarpinteria(UserList(UserIndex).clase) Then
                 Count = Count + 1
                 validIndexes(Count) = i
             End If
@@ -17867,8 +17872,8 @@ On Error GoTo ErrHandler
         Call .outgoingData.WriteByte(ServerPacketID.SendSkills)
         
         For lSkill = 1 To NUMSKILLS
-            Call .outgoingData.WriteByte(.Stats.UserSkills(lSkill))
-            If .Stats.UserSkills(lSkill) < MAXSKILLPOINTS Then
+            Call .outgoingData.WriteByte(GetSkills(UserIndex, lSkill))
+            If GetSkills(UserIndex, lSkill) < MAXSKILLPOINTS Then
                 Call .outgoingData.WriteByte(Int(.Stats.ExpSkills(lSkill) * 100 / .Stats.EluSkills(lSkill)))
             Else
                 Call .outgoingData.WriteByte(0)
