@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "Mscomctl.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"
 Begin VB.Form frmOpciones 
    BackColor       =   &H8000000A&
    BorderStyle     =   0  'None
@@ -200,12 +200,6 @@ Begin VB.Form frmOpciones
       Top             =   6090
       Width           =   1935
    End
-   Begin VB.Image imgCambiarPasswd 
-      Height          =   375
-      Left            =   2610
-      Top             =   5640
-      Width           =   1935
-   End
    Begin VB.Image imgMapa 
       Height          =   375
       Left            =   270
@@ -302,10 +296,6 @@ End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
-End Sub
-
-Private Sub imgCambiarPasswd_Click()
-    Call frmNewPassword.Show(vbModal, Me)
 End Sub
 
 Private Sub imgChkAlMorir_Click()
@@ -542,10 +532,6 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonOpcionesMapaRollover.jpg", _
                                     GrhPath & "BotonOpcionesMapaClick.jpg", Me)
                                     
-    Call cBotonCambiarPasswd.Initialize(imgCambiarPasswd, GrhPath & "BotonOpcionesCambiarContrasenia.jpg", _
-                                    GrhPath & "BotonOpcionesCambiarContraseniaRollover.jpg", _
-                                    GrhPath & "BotonOpcionesCambiarContraseniaClick.jpg", Me)
-                                    
     Call cBotonManual.Initialize(imgManual, GrhPath & "BotonOpcionesManual.jpg", _
                                     GrhPath & "BotonOpcionesManualRollover.jpg", _
                                     GrhPath & "BotonOpcionesManualClick.jpg", Me)
@@ -553,7 +539,7 @@ Private Sub LoadButtons()
     Call cBotonRadio.Initialize(imgRadio, GrhPath & "BotonOpcionesRadio.jpg", _
                                     GrhPath & "BotonOpcionesRadioRollover.jpg", _
                                     GrhPath & "BotonOpcionesRadioClick.jpg", Me, _
-                                    GrhPath & "BotonOpcionesRadioDisabled")
+                                    GrhPath & "BotonOpcionesRadioDisabled.jpg")
                                     
     Call cBotonSoporte.Initialize(imgSoporte, GrhPath & "BotonOpcionesSoporte.jpg", _
                                     GrhPath & "BotonOpcionesSoporteRollover.jpg", _

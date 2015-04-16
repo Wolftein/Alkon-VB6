@@ -317,17 +317,14 @@ Public Enum eSkill
     Ocultarse = 7
     Supervivencia = 8
     Talar = 9
-    Comerciar = 10
-    Defensa = 11
-    Pesca = 12
-    Mineria = 13
-    Carpinteria = 14
-    Herreria = 15
-    Liderazgo = 16
-    Domar = 17
-    Proyectiles = 18
-    Wrestling = 19
-    Navegacion = 20
+    Defensa = 10
+    Pesca = 11
+    Mineria = 12
+    Carpinteria = 13
+    Herreria = 14
+    Domar = 15
+    Proyectiles = 16
+    Wrestling = 17
 End Enum
 
 Public Enum eAtributos
@@ -817,7 +814,7 @@ Public UserRaza As eRaza
 Public UserEmail As String
 
 Public Const NUMCIUDADES As Byte = 5
-Public Const NUMSKILLS As Byte = 20
+Public Const NUMSKILLS As Byte = 17
 Public Const NUMATRIBUTOS As Byte = 5
 Public Const NumClases As Byte = 12
 Public Const NUMRAZAS As Byte = 5
@@ -958,10 +955,10 @@ Public Declare Sub Sleep Lib "kernel32" (ByVal dwMilliseconds As Long)
 
 'Para ejecutar el browser y programas externos
 Public Const SW_SHOWNORMAL As Long = 1
-Public Declare Function ShellExecute Lib "shell32.dll" Alias "ShellExecuteA" (ByVal hwnd As Long, ByVal lpOperation As String, ByVal lpFile As String, ByVal lpParameters As String, ByVal lpDirectory As String, ByVal nShowCmd As Long) As Long
+Public Declare Function ShellExecute Lib "shell32.dll" Alias "ShellExecuteA" (ByVal hWnd As Long, ByVal lpOperation As String, ByVal lpFile As String, ByVal lpParameters As String, ByVal lpDirectory As String, ByVal nShowCmd As Long) As Long
 
 'Cambio de resolución
-Public Declare Function SHMessageBoxCheck Lib "shlwapi" Alias "#185" (ByVal hwnd As Long, ByVal lpszText As String, ByVal lpszTitle As String, ByVal dwType As VbMsgBoxStyle, ByVal iDefault As Long, ByVal lpszId As String) As Long
+Public Declare Function SHMessageBoxCheck Lib "shlwapi" Alias "#185" (ByVal hWnd As Long, ByVal lpszText As String, ByVal lpszTitle As String, ByVal dwType As VbMsgBoxStyle, ByVal iDefault As Long, ByVal lpszId As String) As Long
 
 ' Debug
 Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)

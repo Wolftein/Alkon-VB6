@@ -154,6 +154,11 @@ Public punishmentType As Byte
 Private Sub btnAccept_Click()
     Call Audio.PlayWave("click.wav")
     
+    If cboPunishmentList.ListIndex = -1 Then
+        Call MsgBox("Seleccione una pena.")
+        Exit Sub
+    End If
+    
     Select Case punishmentType
         Case PUNISHMENT_SUBTYPE_BAN
             Call WriteBanChar(userToPunish, txtReason.Text, txtNotes.Text, punishmentList(cboPunishmentList.ListIndex).ID)

@@ -97,7 +97,7 @@ Public Sub SetResolution(ByVal changeResolution As Boolean)
 'Changes the display resolution if needed.
 'Last Modified By: Juan Martín Sotuyo Dodero (Maraxus)
 ' 03/29/2008: Maraxus - Retrieves current settings storing display depth and frequency for proper restoration.
-' 03/29/2012: D'Artagnan - New messagebox for change or not resolution
+' 03/29/2012: D'Artagnan - New messagebox for changing the resolution.
 '***************************************************
     Dim lRes As Long
     Dim MidevM As typDevMODE

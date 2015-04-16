@@ -25,12 +25,6 @@ Begin VB.Form frmSkills3
    ScaleWidth      =   600
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
-   Begin VB.Image imgNavegacion 
-      Height          =   330
-      Left            =   4950
-      Top             =   4155
-      Width           =   1470
-   End
    Begin VB.Image imgCombateSinArmas 
       Height          =   330
       Left            =   4950
@@ -48,12 +42,6 @@ Begin VB.Form frmSkills3
       Left            =   4950
       Top             =   3030
       Width           =   1875
-   End
-   Begin VB.Image imgLiderazgo 
-      Height          =   330
-      Left            =   4950
-      Top             =   2655
-      Width           =   1275
    End
    Begin VB.Image imgHerreria 
       Height          =   330
@@ -84,12 +72,6 @@ Begin VB.Form frmSkills3
       Left            =   4950
       Top             =   810
       Width           =   2295
-   End
-   Begin VB.Image imgComercio 
-      Height          =   330
-      Left            =   615
-      Top             =   4155
-      Width           =   1260
    End
    Begin VB.Image imgTalar 
       Height          =   330
@@ -159,7 +141,7 @@ Begin VB.Form frmSkills3
       ForeColor       =   &H00FFFFFF&
       Height          =   1110
       Left            =   555
-      TabIndex        =   21
+      TabIndex        =   18
       Top             =   4770
       Width           =   7860
    End
@@ -186,7 +168,7 @@ Begin VB.Form frmSkills3
       Height          =   255
       Index           =   1
       Left            =   3495
-      TabIndex        =   20
+      TabIndex        =   17
       Top             =   840
       Width           =   405
    End
@@ -207,7 +189,7 @@ Begin VB.Form frmSkills3
       Height          =   255
       Index           =   2
       Left            =   3495
-      TabIndex        =   19
+      TabIndex        =   16
       Top             =   1215
       Width           =   405
    End
@@ -228,7 +210,7 @@ Begin VB.Form frmSkills3
       Height          =   255
       Index           =   3
       Left            =   3495
-      TabIndex        =   18
+      TabIndex        =   15
       Top             =   1575
       Width           =   405
    End
@@ -249,7 +231,7 @@ Begin VB.Form frmSkills3
       Height          =   255
       Index           =   4
       Left            =   3495
-      TabIndex        =   17
+      TabIndex        =   14
       Top             =   1950
       Width           =   405
    End
@@ -270,7 +252,7 @@ Begin VB.Form frmSkills3
       Height          =   255
       Index           =   5
       Left            =   3495
-      TabIndex        =   16
+      TabIndex        =   13
       Top             =   2325
       Width           =   405
    End
@@ -291,7 +273,7 @@ Begin VB.Form frmSkills3
       Height          =   255
       Index           =   6
       Left            =   3495
-      TabIndex        =   15
+      TabIndex        =   12
       Top             =   2700
       Width           =   405
    End
@@ -312,7 +294,7 @@ Begin VB.Form frmSkills3
       Height          =   255
       Index           =   7
       Left            =   3495
-      TabIndex        =   14
+      TabIndex        =   11
       Top             =   3075
       Width           =   405
    End
@@ -333,7 +315,7 @@ Begin VB.Form frmSkills3
       Height          =   255
       Index           =   8
       Left            =   3495
-      TabIndex        =   13
+      TabIndex        =   10
       Top             =   3450
       Width           =   405
    End
@@ -354,7 +336,7 @@ Begin VB.Form frmSkills3
       Height          =   255
       Index           =   9
       Left            =   3495
-      TabIndex        =   12
+      TabIndex        =   9
       Top             =   3825
       Width           =   405
    End
@@ -374,9 +356,9 @@ Begin VB.Form frmSkills3
       ForeColor       =   &H00FFFFFF&
       Height          =   255
       Index           =   10
-      Left            =   3495
-      TabIndex        =   11
-      Top             =   4200
+      Left            =   7635
+      TabIndex        =   8
+      Top             =   840
       Width           =   405
    End
    Begin VB.Label text1 
@@ -396,28 +378,7 @@ Begin VB.Form frmSkills3
       Height          =   255
       Index           =   11
       Left            =   7635
-      TabIndex        =   10
-      Top             =   840
-      Width           =   405
-   End
-   Begin VB.Label text1 
-      Alignment       =   2  'Center
-      BackStyle       =   0  'Transparent
-      Caption         =   "0"
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   255
-      Index           =   12
-      Left            =   7635
-      TabIndex        =   9
+      TabIndex        =   7
       Top             =   1215
       Width           =   405
    End
@@ -525,50 +486,71 @@ Begin VB.Form frmSkills3
    End
    Begin VB.Image imgMas10 
       Height          =   300
-      Left            =   3960
-      Top             =   4140
+      Left            =   8100
+      Top             =   780
       Width           =   300
    End
    Begin VB.Image imgMenos10 
       Height          =   300
-      Left            =   3120
-      Top             =   4140
+      Left            =   7260
+      Top             =   780
       Width           =   300
    End
    Begin VB.Image imgMas11 
       Height          =   300
       Left            =   8100
-      Top             =   780
+      Top             =   1155
       Width           =   300
    End
    Begin VB.Image imgMenos11 
       Height          =   300
       Left            =   7260
-      Top             =   780
+      Top             =   1155
       Width           =   300
    End
    Begin VB.Image imgMas12 
       Height          =   300
       Left            =   8100
-      Top             =   1155
+      Top             =   1515
       Width           =   300
    End
    Begin VB.Image imgMenos12 
       Height          =   300
       Left            =   7260
-      Top             =   1155
+      Top             =   1515
       Width           =   300
+   End
+   Begin VB.Label text1 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      Caption         =   "0"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
+      Height          =   255
+      Index           =   12
+      Left            =   7635
+      TabIndex        =   6
+      Top             =   1575
+      Width           =   405
    End
    Begin VB.Image imgMas13 
       Height          =   300
       Left            =   8100
-      Top             =   1515
+      Top             =   1890
       Width           =   300
    End
    Begin VB.Image imgMenos13 
       Height          =   300
       Left            =   7260
-      Top             =   1515
+      Top             =   1890
       Width           =   300
    End
    Begin VB.Label text1 
@@ -588,20 +570,20 @@ Begin VB.Form frmSkills3
       Height          =   255
       Index           =   13
       Left            =   7635
-      TabIndex        =   8
-      Top             =   1575
+      TabIndex        =   5
+      Top             =   1950
       Width           =   405
    End
    Begin VB.Image imgMas14 
       Height          =   300
       Left            =   8100
-      Top             =   1890
+      Top             =   2265
       Width           =   300
    End
    Begin VB.Image imgMenos14 
       Height          =   300
       Left            =   7260
-      Top             =   1890
+      Top             =   2265
       Width           =   300
    End
    Begin VB.Label text1 
@@ -621,20 +603,20 @@ Begin VB.Form frmSkills3
       Height          =   255
       Index           =   14
       Left            =   7635
-      TabIndex        =   7
-      Top             =   1950
+      TabIndex        =   4
+      Top             =   2325
       Width           =   405
    End
    Begin VB.Image imgMas15 
       Height          =   300
       Left            =   8100
-      Top             =   2265
+      Top             =   3015
       Width           =   300
    End
    Begin VB.Image imgMenos15 
       Height          =   300
       Left            =   7260
-      Top             =   2265
+      Top             =   3015
       Width           =   300
    End
    Begin VB.Label text1 
@@ -654,20 +636,20 @@ Begin VB.Form frmSkills3
       Height          =   255
       Index           =   15
       Left            =   7635
-      TabIndex        =   6
-      Top             =   2325
+      TabIndex        =   3
+      Top             =   3075
       Width           =   405
    End
    Begin VB.Image imgMas16 
       Height          =   300
       Left            =   8100
-      Top             =   2640
+      Top             =   3360
       Width           =   300
    End
    Begin VB.Image imgMenos16 
       Height          =   300
       Left            =   7260
-      Top             =   2640
+      Top             =   3390
       Width           =   300
    End
    Begin VB.Label text1 
@@ -687,73 +669,7 @@ Begin VB.Form frmSkills3
       Height          =   255
       Index           =   16
       Left            =   7635
-      TabIndex        =   5
-      Top             =   2700
-      Width           =   405
-   End
-   Begin VB.Image imgMas17 
-      Height          =   300
-      Left            =   8100
-      Top             =   3015
-      Width           =   300
-   End
-   Begin VB.Image imgMenos17 
-      Height          =   300
-      Left            =   7260
-      Top             =   3015
-      Width           =   300
-   End
-   Begin VB.Label text1 
-      Alignment       =   2  'Center
-      BackStyle       =   0  'Transparent
-      Caption         =   "0"
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   255
-      Index           =   17
-      Left            =   7635
-      TabIndex        =   4
-      Top             =   3075
-      Width           =   405
-   End
-   Begin VB.Image imgMas18 
-      Height          =   300
-      Left            =   8100
-      Top             =   3390
-      Width           =   300
-   End
-   Begin VB.Image imgMenos18 
-      Height          =   300
-      Left            =   7260
-      Top             =   3390
-      Width           =   300
-   End
-   Begin VB.Label text1 
-      Alignment       =   2  'Center
-      BackStyle       =   0  'Transparent
-      Caption         =   "0"
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   255
-      Index           =   18
-      Left            =   7635
-      TabIndex        =   3
+      TabIndex        =   2
       Top             =   3450
       Width           =   405
    End
@@ -778,55 +694,22 @@ Begin VB.Form frmSkills3
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   255
-      Index           =   19
+      Index           =   17
       Left            =   7635
-      TabIndex        =   2
+      TabIndex        =   1
       Top             =   3825
       Width           =   405
    End
-   Begin VB.Image imgMas19 
+   Begin VB.Image imgMas17 
       Height          =   300
       Left            =   8100
       Top             =   3765
       Width           =   300
    End
-   Begin VB.Image imgMenos19 
+   Begin VB.Image imgMenos17 
       Height          =   300
       Left            =   7260
       Top             =   3765
-      Width           =   300
-   End
-   Begin VB.Label text1 
-      Alignment       =   2  'Center
-      BackStyle       =   0  'Transparent
-      Caption         =   "0"
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   255
-      Index           =   20
-      Left            =   7635
-      TabIndex        =   1
-      Top             =   4200
-      Width           =   405
-   End
-   Begin VB.Image imgMas20 
-      Height          =   300
-      Left            =   8100
-      Top             =   4140
-      Width           =   300
-   End
-   Begin VB.Image imgMenos20 
-      Height          =   300
-      Left            =   7260
-      Top             =   4140
       Width           =   300
    End
    Begin VB.Image imgAceptar 
@@ -1002,19 +885,19 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonSkillsMasRollover.jpg", _
                                     GrhPath & "BotonSkillsMasClick.jpg", Me)
 
-    Call cBotonMas(10).Initialize(imgMas10, GrhPath & "BotonSkillsMas.jpg", _
-                                    GrhPath & "BotonSkillsMasRollover.jpg", _
-                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
-
-    Call cBotonMas(11).Initialize(imgMas11, GrhPath & "BotonSkillsMas.jpg", _
+    Call cBotonMas(11).Initialize(imgMas10, GrhPath & "BotonSkillsMas.jpg", _
                                     GrhPath & "BotonSkillsMasRollover.jpg", _
                                     GrhPath & "BotonSkillsMasClick.jpg", Me, _
                                     GrhPath & "BotonSkillsMasDisabled.jpg", Not bPuedeEscudo)
 
-    Call cBotonMas(12).Initialize(imgMas12, GrhPath & "BotonSkillsMas.jpg", _
+    Call cBotonMas(11).Initialize(imgMas11, GrhPath & "BotonSkillsMas.jpg", _
                                     GrhPath & "BotonSkillsMasRollover.jpg", _
                                     GrhPath & "BotonSkillsMasClick.jpg", Me)
     
+    Call cBotonMas(12).Initialize(imgMas12, GrhPath & "BotonSkillsMas.jpg", _
+                                    GrhPath & "BotonSkillsMasRollover.jpg", _
+                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
+
     Call cBotonMas(13).Initialize(imgMas13, GrhPath & "BotonSkillsMas.jpg", _
                                     GrhPath & "BotonSkillsMasRollover.jpg", _
                                     GrhPath & "BotonSkillsMasClick.jpg", Me)
@@ -1026,28 +909,15 @@ Private Sub LoadButtons()
     Call cBotonMas(15).Initialize(imgMas15, GrhPath & "BotonSkillsMas.jpg", _
                                     GrhPath & "BotonSkillsMasRollover.jpg", _
                                     GrhPath & "BotonSkillsMasClick.jpg", Me)
-
-    Call cBotonMas(16).Initialize(imgMas16, GrhPath & "BotonSkillsMas.jpg", _
-                                    GrhPath & "BotonSkillsMasRollover.jpg", _
-                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
     
-    Call cBotonMas(17).Initialize(imgMas17, GrhPath & "BotonSkillsMas.jpg", _
-                                    GrhPath & "BotonSkillsMasRollover.jpg", _
-                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
-
-    Call cBotonMas(18).Initialize(imgMas18, GrhPath & "BotonSkillsMas.jpg", _
+    Call cBotonMas(16).Initialize(imgMas16, GrhPath & "BotonSkillsMas.jpg", _
                                     GrhPath & "BotonSkillsMasRollover.jpg", _
                                     GrhPath & "BotonSkillsMasClick.jpg", Me, _
                                     GrhPath & "BotonSkillsMasDisabled.jpg", Not bPuedeCombateDistancia)
-
-    Call cBotonMas(19).Initialize(imgMas19, GrhPath & "BotonSkillsMas.jpg", _
-                                    GrhPath & "BotonSkillsMasRollover.jpg", _
-                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
-
-    Call cBotonMas(20).Initialize(imgMas20, GrhPath & "BotonSkillsMas.jpg", _
-                                    GrhPath & "BotonSkillsMasRollover.jpg", _
-                                    GrhPath & "BotonSkillsMasClick.jpg", Me)
     
+    Call cBotonMas(17).Initialize(imgMas17, GrhPath & "BotonSkillsMas.jpg", _
+                                  GrhPath & "BotonSkillsMasRollover.jpg", _
+                                  GrhPath & "BotonSkillsMasClick.jpg", Me)
     
     Call cBotonMenos(1).Initialize(imgMenos1, GrhPath & "BotonSkillsMenos.jpg", _
                                     GrhPath & "BotonSkillsMenosRollover.jpg", _
@@ -1089,17 +959,17 @@ Private Sub LoadButtons()
 
     Call cBotonMenos(10).Initialize(imgMenos10, GrhPath & "BotonSkillsMenos.jpg", _
                                     GrhPath & "BotonSkillsMenosRollover.jpg", _
-                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
-
-    Call cBotonMenos(11).Initialize(imgMenos11, GrhPath & "BotonSkillsMenos.jpg", _
-                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
                                     GrhPath & "BotonSkillsMenosClick.jpg", Me, _
                                     GrhPath & "BotonSkillsMenosDisabled.jpg", Not bPuedeEscudo)
 
-    Call cBotonMenos(12).Initialize(imgMenos12, GrhPath & "BotonSkillsMenos.jpg", _
+    Call cBotonMenos(11).Initialize(imgMenos11, GrhPath & "BotonSkillsMenos.jpg", _
                                     GrhPath & "BotonSkillsMenosRollover.jpg", _
                                     GrhPath & "BotonSkillsMenosClick.jpg", Me)
     
+    Call cBotonMenos(12).Initialize(imgMenos12, GrhPath & "BotonSkillsMenos.jpg", _
+                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
+                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
+
     Call cBotonMenos(13).Initialize(imgMenos13, GrhPath & "BotonSkillsMenos.jpg", _
                                     GrhPath & "BotonSkillsMenosRollover.jpg", _
                                     GrhPath & "BotonSkillsMenosClick.jpg", Me)
@@ -1111,30 +981,15 @@ Private Sub LoadButtons()
     Call cBotonMenos(15).Initialize(imgMenos15, GrhPath & "BotonSkillsMenos.jpg", _
                                     GrhPath & "BotonSkillsMenosRollover.jpg", _
                                     GrhPath & "BotonSkillsMenosClick.jpg", Me)
-
-    Call cBotonMenos(16).Initialize(imgMenos16, GrhPath & "BotonSkillsMenos.jpg", _
-                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
-                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
     
-    Call cBotonMenos(17).Initialize(imgMenos17, GrhPath & "BotonSkillsMenos.jpg", _
-                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
-                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
-
-    Call cBotonMenos(18).Initialize(imgMenos18, GrhPath & "BotonSkillsMenos.jpg", _
+    Call cBotonMenos(16).Initialize(imgMenos16, GrhPath & "BotonSkillsMenos.jpg", _
                                     GrhPath & "BotonSkillsMenosRollover.jpg", _
                                     GrhPath & "BotonSkillsMenosClick.jpg", Me, _
                                     GrhPath & "BotonSkillsMenosDisabled.jpg", Not bPuedeCombateDistancia)
 
-    Call cBotonMenos(19).Initialize(imgMenos19, GrhPath & "BotonSkillsMenos.jpg", _
+    Call cBotonMenos(17).Initialize(imgMenos17, GrhPath & "BotonSkillsMenos.jpg", _
                                     GrhPath & "BotonSkillsMenosRollover.jpg", _
                                     GrhPath & "BotonSkillsMenosClick.jpg", Me)
-
-    Call cBotonMenos(20).Initialize(imgMenos20, GrhPath & "BotonSkillsMenos.jpg", _
-                                    GrhPath & "BotonSkillsMenosRollover.jpg", _
-                                    GrhPath & "BotonSkillsMenosClick.jpg", Me)
-
-
-
 End Sub
 
 Private Sub SumarSkillPoint(ByVal SkillIndex As Integer)
@@ -1225,10 +1080,6 @@ Private Sub imgCombateSinArmas_MouseMove(Button As Integer, Shift As Integer, X 
     Call ShowHelp(eSkill.Wrestling)
 End Sub
 
-Private Sub imgComercio_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    Call ShowHelp(eSkill.Comerciar)
-End Sub
-
 Private Sub imgDomar_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     Call ShowHelp(eSkill.Domar)
 End Sub
@@ -1243,10 +1094,6 @@ End Sub
 
 Private Sub imgHerreria_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     Call ShowHelp(eSkill.Herreria)
-End Sub
-
-Private Sub imgLiderazgo_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    Call ShowHelp(eSkill.Liderazgo)
 End Sub
 
 Private Sub imgMagia_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -1289,20 +1136,8 @@ Private Sub imgMas17_Click()
     Call SumarSkillPoint(17)
 End Sub
 
-Private Sub imgMas18_Click()
-    Call SumarSkillPoint(18)
-End Sub
-
-Private Sub imgMas19_Click()
-    Call SumarSkillPoint(19)
-End Sub
-
 Private Sub imgMas2_Click()
     Call SumarSkillPoint(2)
-End Sub
-
-Private Sub imgMas20_Click()
-    Call SumarSkillPoint(20)
 End Sub
 
 Private Sub imgMas3_Click()
@@ -1373,20 +1208,8 @@ Private Sub imgMenos17_Click()
     Call RestarSkillPoint(17)
 End Sub
 
-Private Sub imgMenos18_Click()
-    Call RestarSkillPoint(18)
-End Sub
-
-Private Sub imgMenos19_Click()
-    Call RestarSkillPoint(19)
-End Sub
-
 Private Sub imgMenos2_Click()
     Call RestarSkillPoint(2)
-End Sub
-
-Private Sub imgMenos20_Click()
-    Call RestarSkillPoint(20)
 End Sub
 
 Private Sub imgMenos3_Click()
@@ -1464,10 +1287,6 @@ Private Sub LoadHelp()
                             "- Es la habilidad en el uso del hacha para evitar desperdiciar leña y maximizar la efectividad de cada golpe dado." & vbCrLf & _
                             "- Indica la probabilidad de obtener leña por golpe."
     
-    vsHelp(eSkill.Comerciar) = "Comercio:" & vbCrLf & _
-                                "- Es la habilidad para regatear los precios exigidos en la compra y evitar ser regateado al vender." & vbCrLf & _
-                                "- Indica que tan caro se compra en el comercio con NPCs."
-    
     vsHelp(eSkill.Defensa) = "Defensa con Escudos:" & vbCrLf & _
                                 "- Es la habilidad de interponer correctamente el escudo ante cada embate enemigo para evitar ser impactado sin perder el equilibrio y poder responder rápidamente con la otra mano." & vbCrLf & _
                                 "- Indica las probabilidades de bloquear un impacto con el escudo."
@@ -1494,10 +1313,6 @@ Private Sub LoadHelp()
                                 "- Es el conjunto de conocimientos para saber procesar cada tipo de mineral para fundirlo, forjarlo y crear aleaciones." & vbCrLf & _
                                 "- Indica la habilidad en el manejo de estas técnicas, el que tan bueno se es en el oficio de herrero."
     
-    vsHelp(eSkill.Liderazgo) = "Liderazgo:" & vbCrLf & _
-                                "- Es la habilidad propia del personaje para convencer a otros a seguirlo en batalla." & vbCrLf & _
-                                "- Permite crear clanes y partys"
-    
     vsHelp(eSkill.Domar) = "Domar Animales:" & vbCrLf & _
                                 "- Es la habilidad en el trato con animales para que estos te sigan y ayuden en combate." & vbCrLf & _
                                 "- Indica la posibilidad de lograr domar a una criatura y qué clases de criaturas se puede domar."
@@ -1515,18 +1330,10 @@ Private Sub LoadHelp()
                                 "- Es la habilidad del personaje para entrar en combate sin arma alguna salvo sus propios brazos." & vbCrLf & _
                                 "- Indica la probabilidad de éxito para impactar a un enemigo estando desarmado. El Bandido y Ladrón tienen habilidades extras asociadas a esta habilidad."
     
-    vsHelp(eSkill.Navegacion) = "Navegación:" & vbCrLf & _
-                                "- Es la habilidad para controlar barcos en el mar sin naufragar." & vbCrLf & _
-                                "- Indica que clase de barcos se pueden utilizar."
-    
 End Sub
 
 Private Sub imgMineria_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     Call ShowHelp(eSkill.Mineria)
-End Sub
-
-Private Sub imgNavegacion_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    Call ShowHelp(eSkill.Navegacion)
 End Sub
 
 Private Sub imgOcultarse_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -1581,18 +1388,18 @@ Private Sub ValidarSkills()
     End Select
     
     ' Magia
-    imgMas1.Enabled = bPuedeMagia
-    imgMenos1.Enabled = bPuedeMagia
+    imgMas1.enabled = bPuedeMagia
+    imgMenos1.enabled = bPuedeMagia
 
     ' Meditar
-    imgMas5.Enabled = bPuedeMeditar
-    imgMenos5.Enabled = bPuedeMeditar
+    imgMas5.enabled = bPuedeMeditar
+    imgMenos5.enabled = bPuedeMeditar
 
     ' Escudos
-    imgMas11.Enabled = bPuedeEscudo
-    imgMenos11.Enabled = bPuedeEscudo
+    imgMas10.enabled = bPuedeEscudo
+    imgMenos10.enabled = bPuedeEscudo
 
     ' Proyectiles
-    imgMas18.Enabled = bPuedeCombateDistancia
-    imgMenos18.Enabled = bPuedeCombateDistancia
+    imgMas17.enabled = bPuedeCombateDistancia
+    imgMenos17.enabled = bPuedeCombateDistancia
 End Sub

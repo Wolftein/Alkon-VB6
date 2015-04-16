@@ -149,7 +149,6 @@ Private Enum ServerPacketID
     AddForumMsg             ' FMSG
     ShowForumForm           ' MFOR
     SetInvisible            ' NOVER
-    DiceRoll                ' DADOS
     MeditateToggle          ' MEDOK
     BlindNoMore             ' NSEGUE
     DumbNoMore              ' NESTUP
@@ -223,7 +222,6 @@ End Enum
 
 Private Enum ClientPacketID
     LoginExistingChar       'OLOGIN
-    ThrowDices              'TIRDAD
     LoginNewChar            'NLOGIN
     Talk                    ';
     Yell                    '-
@@ -328,7 +326,6 @@ Private Enum ClientPacketID
     ChangeDescription       '/DESC
     GuildVote               '/VOTO
     Punishments             '/PENAS
-    ChangePassword          '/CONTRASEÑA
     Gamble                  '/APOSTAR
     InquiryVote             '/ENCUESTA ( with parameters )
     LeaveFaction            '/RETIRAR ( with no arguments )
@@ -776,9 +773,6 @@ On Error Resume Next
         
         Case ServerPacketID.SetInvisible            ' NOVER
             Call HandleSetInvisible
-        
-        Case ServerPacketID.DiceRoll                ' DADOS
-            Call HandleDiceRoll
         
         Case ServerPacketID.MeditateToggle          ' MEDOK
             Call HandleMeditateToggle
@@ -1575,7 +1569,7 @@ Private Sub HandleShowBlacksmithForm()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    If frmMain.macrotrabajo.Enabled And (MacroBltIndex > 0) Then
+    If frmMain.macrotrabajo.enabled And (MacroBltIndex > 0) Then
         Call WriteCraftBlacksmith(MacroBltIndex)
     Else
         frmHerrero.Show , frmMain
@@ -1595,7 +1589,7 @@ Private Sub HandleShowCarpenterForm()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    If frmMain.macrotrabajo.Enabled And (MacroBltIndex > 0) Then
+    If frmMain.macrotrabajo.enabled And (MacroBltIndex > 0) Then
         Call WriteCraftCarpenter(MacroBltIndex)
     Else
         frmCarp.Show , frmMain
@@ -1916,7 +1910,7 @@ Private Sub HandleUpdateStrenghtAndDexterity()
     frmMain.lblStrg.Caption = UserFuerza
     frmMain.lblDext.Caption = UserAgilidad
     
-    frmMain.tmrBlink.Enabled = False
+    frmMain.tmrBlink.enabled = False
     
     frmMain.lblStrg.ForeColor = getStrenghtColor(UserFuerza)
     frmMain.lblDext.ForeColor = getDexterityColor(UserAgilidad)
@@ -1943,11 +1937,11 @@ Private Sub HandleUpdateStrenght()
     frmMain.lblStrg.Caption = UserFuerza
     frmMain.lblStrg.ForeColor = getStrenghtColor(UserFuerza)
     
-    If frmMain.tmrBlink.Enabled Then
+    If frmMain.tmrBlink.enabled Then
         frmMain.lblDext.ForeColor = getDexterityColor(UserAgilidad)
     End If
     
-    frmMain.tmrBlink.Enabled = False
+    frmMain.tmrBlink.enabled = False
 End Sub
 
 ' Handles the UpdateStrenghtAndDexterity message.
@@ -1971,11 +1965,11 @@ Private Sub HandleUpdateDexterity()
     frmMain.lblDext.Caption = UserAgilidad
     frmMain.lblDext.ForeColor = getDexterityColor(UserAgilidad)
     
-    If frmMain.tmrBlink.Enabled Then
+    If frmMain.tmrBlink.enabled Then
         frmMain.lblStrg.ForeColor = getStrenghtColor(UserFuerza)
     End If
     
-    frmMain.tmrBlink.Enabled = False
+    frmMain.tmrBlink.enabled = False
 End Sub
 
 ''
@@ -3416,7 +3410,7 @@ Private Sub HandleStopWorking()
         Call ShowConsoleMsg("¡Has terminado de trabajar!", .red, .green, .blue, .bold, .italic)
     End With
     
-    If frmMain.macrotrabajo.Enabled Then Call frmMain.DesactivarMacroTrabajo
+    If frmMain.macrotrabajo.enabled Then Call frmMain.DesactivarMacroTrabajo
 End Sub
 
 ' Handles the CancelOfferItem message.
@@ -4378,41 +4372,6 @@ Private Sub HandleSetInvisible()
 End Sub
 
 ''
-' Handles the DiceRoll message.
-
-Private Sub HandleDiceRoll()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
-'***************************************************
-
-    If incomingData.length < 6 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Remove packet ID
-    Call incomingData.ReadByte
-    
-    UserAtributos(eAtributos.Fuerza) = incomingData.ReadByte()
-    UserAtributos(eAtributos.Agilidad) = incomingData.ReadByte()
-    UserAtributos(eAtributos.Inteligencia) = incomingData.ReadByte()
-    UserAtributos(eAtributos.Carisma) = incomingData.ReadByte()
-    UserAtributos(eAtributos.Constitucion) = incomingData.ReadByte()
-         
-    With frmCrearPersonaje
-        .lblAtributos(eAtributos.Fuerza) = UserAtributos(eAtributos.Fuerza)
-        .lblAtributos(eAtributos.Agilidad) = UserAtributos(eAtributos.Agilidad)
-        .lblAtributos(eAtributos.Inteligencia) = UserAtributos(eAtributos.Inteligencia)
-        .lblAtributos(eAtributos.Carisma) = UserAtributos(eAtributos.Carisma)
-        .lblAtributos(eAtributos.Constitucion) = UserAtributos(eAtributos.Constitucion)
-        
-        .UpdateStats
-    End With
-End Sub
-
-''
 ' Handles the MeditateToggle message.
 
 Private Sub HandleMeditateToggle()
@@ -4815,11 +4774,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(Buffer.ReadLong())
         
         If reputation > 0 Then
-            .status.Caption = " Ciudadano"
-            .status.ForeColor = vbBlue
+            .Status.Caption = " Ciudadano"
+            .Status.ForeColor = vbBlue
         Else
-            .status.Caption = " Criminal"
-            .status.ForeColor = vbRed
+            .Status.Caption = " Criminal"
+            .Status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -6056,20 +6015,6 @@ Public Sub WriteLoginExistingChar()
         Call .WriteASCIIString(getCode)
 #End If
     End With
-End Sub
-
-''
-' Writes the "ThrowDices" message to the outgoing data buffer.
-'
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteThrowDices()
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'Writes the "ThrowDices" message to the outgoing data buffer
-'***************************************************
-    Call outgoingData.WriteByte(ClientPacketID.ThrowDices)
 End Sub
 
 ''
@@ -7991,35 +7936,6 @@ Public Sub WritePunishments(ByVal UserName As String)
         Call .WriteByte(ClientPacketID.Punishments)
         
         Call .WriteASCIIString(UserName)
-    End With
-End Sub
-
-''
-' Writes the "ChangePassword" message to the outgoing data buffer.
-'
-' @param    oldPass Previous password.
-' @param    newPass New password.
-' @remarks  The data is not actually sent until the buffer is properly flushed.
-
-Public Sub WriteChangePassword(ByRef oldPass As String, ByRef newPass As String)
-'***************************************************
-'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 10/10/07
-'Last Modified By: Rapsodius
-'Writes the "ChangePassword" message to the outgoing data buffer
-'***************************************************
-    With outgoingData
-        Call .WriteByte(ClientPacketID.ChangePassword)
-        
-#If SeguridadAlkon Then
-        Call .WriteASCIIStringFixed(md5.GetMD5String(oldPass))
-        Call md5.MD5Reset
-        Call .WriteASCIIStringFixed(md5.GetMD5String(newPass))
-        Call md5.MD5Reset
-#Else
-        Call .WriteASCIIString(oldPass)
-        Call .WriteASCIIString(newPass)
-#End If
     End With
 End Sub
 
@@ -11481,7 +11397,7 @@ Private Sub HandleStrDextRunningOut()
     'Remove packet ID
     Call incomingData.ReadByte
     Call ShowConsoleMsg("¡Tus atributos están próximos a regresar a su estado original!", 255, 130, 170, True)
-    frmMain.tmrBlink.Enabled = True
+    frmMain.tmrBlink.enabled = True
 End Sub
 
 ''
@@ -12237,7 +12153,7 @@ Acc_Data.Acc_Pregunta = Buffer.ReadASCIIString()
  
 'Llena el label.
 frmAccountRecover.lblPregunta.Caption = Acc_Data.Acc_Pregunta
-frmAccountRecover.f_Recover.Enabled = False
+frmAccountRecover.f_Recover.enabled = False
 frmAccountRecover.f_Response.Visible = True
  
 'Muestra el frm
