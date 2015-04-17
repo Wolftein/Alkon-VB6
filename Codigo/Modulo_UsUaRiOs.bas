@@ -1497,9 +1497,11 @@ Sub SubirSkill(ByVal UserIndex As Integer, ByVal skill As Integer, ByVal Acerto 
 '*************************************************
     With UserList(UserIndex)
         If .flags.Hambre = 0 And .flags.Sed = 0 Then
-            If .Counters.AsignedSkills < 10 Then
+            If .Counters.AsignedSkills < FreeSkillsByClass(.clase) Then
                 If Not .flags.UltimoMensaje = 7 Then
-                    Call WriteConsoleMsg(UserIndex, "Para poder entrenar un skill debes asignar los 10 skills iniciales.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Para poder entrenar un skill debes asignar los " & _
+                                         CStr(FreeSkillsByClass(.clase)) & " skills iniciales.", _
+                                         FontTypeNames.FONTTYPE_INFO)
                     .flags.UltimoMensaje = 7
                 End If
                 

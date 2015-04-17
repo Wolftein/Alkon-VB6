@@ -737,8 +737,6 @@ Public Sub RunStartupSQL()
         Next i
     End If
     
-    
-    
     Exit Sub
     
 ErrHandler:
