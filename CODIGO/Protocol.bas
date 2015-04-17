@@ -1625,7 +1625,7 @@ Private Sub HandleUpdateSta()
     bWidth = (((UserMinSTA / 100) / (UserMaxSTA / 100)) * 88)
     
     frmMain.shpEnergia.Width = 88 - bWidth
-    frmMain.shpEnergia.Left = 572 + (88 - frmMain.shpEnergia.Width)
+    frmMain.shpEnergia.Left = 573 + (88 - frmMain.shpEnergia.Width)
     
     frmMain.shpEnergia.Visible = (bWidth <> 88)
     
@@ -1660,7 +1660,7 @@ Private Sub HandleUpdateMana()
         bWidth = (((UserMinMAN / 100) / (UserMaxMAN / 100)) * 88)
         
     frmMain.shpMana.Width = 88 - bWidth
-    frmMain.shpMana.Left = 572 + (88 - frmMain.shpMana.Width)
+    frmMain.shpMana.Left = 573 + (88 - frmMain.shpMana.Width)
     
     frmMain.shpMana.Visible = (bWidth <> 88)
 End Sub
@@ -1693,7 +1693,7 @@ Private Sub HandleUpdateHP()
     bWidth = (((UserMinHP / 100) / (UserMaxHP / 100)) * 88)
     
     frmMain.shpVida.Width = 88 - bWidth
-    frmMain.shpVida.Left = 572 + (88 - frmMain.shpVida.Width)
+    frmMain.shpVida.Left = 573 + (88 - frmMain.shpVida.Width)
     
     frmMain.shpVida.Visible = (bWidth <> 88)
     
@@ -1878,12 +1878,12 @@ Private Sub HandleUpdateExp()
     Dim bWidth As Byte
 
     If UserPasarNivel > 0 Then _
-        bWidth = (((UserExp / 100) / (UserPasarNivel / 100)) * 136)
+        bWidth = (((UserExp / 100) / (UserPasarNivel / 100)) * 138)
         
-    frmMain.shpExp.Width = 136 - bWidth
-    frmMain.shpExp.Left = 611 + (136 - frmMain.shpExp.Width)
+    frmMain.shpExp.Width = 138 - bWidth
+    frmMain.shpExp.Left = 611 + (138 - frmMain.shpExp.Width)
     
-    frmMain.shpExp.Visible = (bWidth <> 136)
+    frmMain.shpExp.Visible = (bWidth <> 138)
     
 End Sub
 
@@ -3129,12 +3129,12 @@ Private Sub HandleUpdateUserStats()
     
     '***************************
     If UserPasarNivel > 0 Then _
-        bWidth = (((UserExp / 100) / (UserPasarNivel / 100)) * 136)
+        bWidth = (((UserExp / 100) / (UserPasarNivel / 100)) * 138)
         
-    frmMain.shpExp.Width = 136 - bWidth
-    frmMain.shpExp.Left = 611 + (136 - frmMain.shpExp.Width)
+    frmMain.shpExp.Width = 138 - bWidth
+    frmMain.shpExp.Left = 611 + (138 - frmMain.shpExp.Width)
     
-    frmMain.shpExp.Visible = (bWidth <> 136)
+    frmMain.shpExp.Visible = (bWidth <> 138)
     
     
     'Stats
@@ -3150,7 +3150,7 @@ Private Sub HandleUpdateUserStats()
     bWidth = (((UserMinMAN / 100) / (UserMaxMAN / 100)) * 88)
         
     frmMain.shpMana.Width = 88 - bWidth
-    frmMain.shpMana.Left = 572 + (88 - frmMain.shpMana.Width)
+    frmMain.shpMana.Left = 573 + (88 - frmMain.shpMana.Width)
     
     frmMain.shpMana.Visible = (bWidth <> 88)
     '***************************
@@ -3158,7 +3158,7 @@ Private Sub HandleUpdateUserStats()
     bWidth = (((UserMinHP / 100) / (UserMaxHP / 100)) * 88)
     
     frmMain.shpVida.Width = 88 - bWidth
-    frmMain.shpVida.Left = 572 + (88 - frmMain.shpVida.Width)
+    frmMain.shpVida.Left = 573 + (88 - frmMain.shpVida.Width)
     
     frmMain.shpVida.Visible = (bWidth <> 88)
     '***************************
@@ -3166,7 +3166,7 @@ Private Sub HandleUpdateUserStats()
     bWidth = (((UserMinSTA / 100) / (UserMaxSTA / 100)) * 88)
     
     frmMain.shpEnergia.Width = 88 - bWidth
-    frmMain.shpEnergia.Left = 572 + (88 - frmMain.shpEnergia.Width)
+    frmMain.shpEnergia.Left = 573 + (88 - frmMain.shpEnergia.Width)
     
     frmMain.shpEnergia.Visible = (bWidth <> 88)
     '***************************
@@ -4172,7 +4172,7 @@ Private Sub HandleUpdateHungerAndThirst()
     bWidth = (((UserMinHAM / 100) / (UserMaxHAM / 100)) * 88)
     
     frmMain.shpHambre.Width = 88 - bWidth
-    frmMain.shpHambre.Left = 572 + (88 - frmMain.shpHambre.Width)
+    frmMain.shpHambre.Left = 573 + (88 - frmMain.shpHambre.Width)
     
     frmMain.shpHambre.Visible = (bWidth <> 88)
     '*********************************
@@ -4180,7 +4180,7 @@ Private Sub HandleUpdateHungerAndThirst()
     bWidth = (((UserMinAGU / 100) / (UserMaxAGU / 100)) * 88)
     
     frmMain.shpSed.Width = 88 - bWidth
-    frmMain.shpSed.Left = 572 + (88 - frmMain.shpSed.Width)
+    frmMain.shpSed.Left = 573 + (88 - frmMain.shpSed.Width)
     
     frmMain.shpSed.Visible = (bWidth <> 88)
     
@@ -4774,11 +4774,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(Buffer.ReadLong())
         
         If reputation > 0 Then
-            .Status.Caption = " Ciudadano"
-            .Status.ForeColor = vbBlue
+            .status.Caption = " Ciudadano"
+            .status.ForeColor = vbBlue
         Else
-            .Status.Caption = " Criminal"
-            .Status.ForeColor = vbRed
+            .status.Caption = " Criminal"
+            .status.ForeColor = vbRed
         End If
         
         ' Player Points
