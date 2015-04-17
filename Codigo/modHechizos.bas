@@ -478,7 +478,7 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
         ' Requirements for casting the spell.
         bMage = .clase = eClass.Mage
         
-        If HechizoIndex <> 11 And Not SpellAllowedByWeaponStaff(UserIndex, HechizoIndex) And _
+        If HechizoIndex <> 11 And IIf(bMage, Not SpellAllowedByWeaponStaff(UserIndex, HechizoIndex), True) And _
            Not MagicObjectEquipped(UserIndex) Then
             If bMage Then
                 sRequirements = "báculo más poderoso"
