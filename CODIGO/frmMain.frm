@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "richtx32.ocx"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.OCX"
 Object = "{33101C00-75C3-11CF-A8A0-444553540000}#1.0#0"; "CSWSK32.OCX"
 Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
 Begin VB.Form frmMain 
@@ -60,6 +60,14 @@ Begin VB.Form frmMain
       Timeout         =   10000
       Type            =   1
       Urgent          =   0   'False
+   End
+   Begin VB.CommandButton Command1 
+      Caption         =   "Command1"
+      Height          =   255
+      Left            =   11160
+      TabIndex        =   42
+      Top             =   6480
+      Width           =   495
    End
    Begin VB.Timer tmInv 
       Enabled         =   0   'False
@@ -1196,6 +1204,12 @@ Attribute UserMenu.VB_VarHelpID = -1
 'Usado para controlar que no se dispare el binding de la tecla CTRL cuando se usa CTRL+Tecla.
 Dim CtrlMaskOn As Boolean
 
+Private Sub Command1_Click()
+    Debug.Print "Left:" & shpVida.Left
+    Debug.Print "Top:" & shpVida.Top
+    Debug.Print "Width: " & shpVida.Width
+End Sub
+
 Private Sub Coord_DblClick()
     miniMapOpened = Not miniMapOpened
     
@@ -1238,7 +1252,7 @@ Public Sub Inicializar()
     Dim cs As Integer
     
     For cs = 0 To 3
-        EnableURLDetect RecTxt(cs).hWnd, Me.hWnd, cs
+        EnableURLDetect RecTxt(cs).hwnd, Me.hwnd, cs
     Next cs
     
     ' Sets music hook
@@ -1247,7 +1261,7 @@ Public Sub Inicializar()
 #End If
 
     CtrlMaskOn = False
-    DDEXLoad picMain.hWnd
+    DDEXLoad picMain.hwnd
     tmInv.enabled = True
     
     Dialogos.font = FuentesJuego.FuenteBase
