@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.OCX"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "richtx32.ocx"
 Object = "{33101C00-75C3-11CF-A8A0-444553540000}#1.0#0"; "CSWSK32.OCX"
 Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
 Begin VB.Form frmMain 
@@ -253,6 +253,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -316,6 +317,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -344,6 +346,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -372,6 +375,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1252,7 +1256,7 @@ Public Sub Inicializar()
     Dim cs As Integer
     
     For cs = 0 To 3
-        EnableURLDetect RecTxt(cs).hwnd, Me.hwnd, cs
+        EnableURLDetect RecTxt(cs).hWnd, Me.hWnd, cs
     Next cs
     
     ' Sets music hook
@@ -1261,7 +1265,7 @@ Public Sub Inicializar()
 #End If
 
     CtrlMaskOn = False
-    DDEXLoad picMain.hwnd
+    DDEXLoad picMain.hWnd
     tmInv.enabled = True
     
     Dialogos.font = FuentesJuego.FuenteBase
@@ -1349,7 +1353,7 @@ Private Sub LoadButtons()
     lblCerrar.MouseIcon = picMouseIcon
     lblMinimizar.MouseIcon = picMouseIcon
     CmdLanzar.MouseIcon = picMouseIcon
-    cmdINFO.MouseIcon = picMouseIcon
+    cmdInfo.MouseIcon = picMouseIcon
     Label7.MouseIcon = picMouseIcon
     Label4.MouseIcon = picMouseIcon
     
@@ -2070,8 +2074,8 @@ ElseIf (Not Comerciando) And (Not MirandoAsignarSkills) And _
     (Not frmMSG.Visible) And (Not MirandoForo) And _
     (Not MirandoEstadisticas) And (Not frmCantidad.Visible) And (Not MirandoParty) Then
              
-    If PicInv.Visible Then
-        PicInv.SetFocus
+    If picInv.Visible Then
+        picInv.SetFocus
     ElseIf hlst.Visible Then
         hlst.SetFocus
     End If
@@ -2081,8 +2085,8 @@ End If
 End Sub
 
 Private Sub RecTxt_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer)
-If PicInv.Visible Then
-    PicInv.SetFocus
+If picInv.Visible Then
+    picInv.SetFocus
 Else
     hlst.SetFocus
 End If
@@ -2147,8 +2151,8 @@ Private Sub SendTxt_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         SendTxt.Visible = False
         
-        If PicInv.Visible Then
-            PicInv.SetFocus
+        If picInv.Visible Then
+            picInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2524,13 +2528,13 @@ Private Sub Label4_Click()
     InvEqu.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "CentroInventario.jpg")
 
     ' Activo controles de inventario
-    PicInv.Visible = True
+    picInv.Visible = True
     imgInvScrollUp.Visible = True
     imgInvScrollDown.Visible = True
 
     ' Desactivo controles de hechizo
     hlst.Visible = False
-    cmdINFO.Visible = False
+    cmdInfo.Visible = False
     CmdLanzar.Visible = False
     
     imgMoveMagicUp.Visible = False
@@ -2550,14 +2554,14 @@ Private Sub Label7_Click()
     
     ' Activo controles de hechizos
     hlst.Visible = True
-    cmdINFO.Visible = True
+    cmdInfo.Visible = True
     CmdLanzar.Visible = True
     
     imgMoveMagicUp.Visible = True
     imgMoveMagicDown.Visible = True
     
     ' Desactivo controles de inventario
-    PicInv.Visible = False
+    picInv.Visible = False
     imgInvScrollUp.Visible = False
     imgInvScrollDown.Visible = False
 
@@ -2628,8 +2632,8 @@ Private Sub SendCMSTXT_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         Me.SendCMSTXT.Visible = False
         
-        If PicInv.Visible Then
-            PicInv.SetFocus
+        If picInv.Visible Then
+            picInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -3084,4 +3088,37 @@ Public Sub Disconnect()
         frmMain.Socket1.Disconnect
         Call Socket1_Disconnect
     End If
+End Sub
+
+Public Sub UpdateStaBar()
+    Dim bWidth As Byte
+    
+    If UserMaxSTA > 0 Then
+        bWidth = (((UserMinSTA / 100) / (UserMaxSTA / 100)) * 88)
+    End If
+    
+    shpEnergia.Width = 88 - bWidth
+    shpEnergia.Left = 573 + (88 - shpEnergia.Width)
+End Sub
+
+Public Sub UpdateManBar()
+    Dim bWidth As Byte
+    
+    If UserMaxMAN > 0 Then
+        bWidth = (((UserMinMAN / 100) / (UserMaxMAN / 100)) * 88)
+    End If
+        
+    shpMana.Width = 88 - bWidth
+    shpMana.Left = 573 + (88 - shpMana.Width)
+End Sub
+
+Public Sub UpdateHPBar()
+    Dim bWidth As Byte
+    
+    If UserMaxHP > 0 Then
+        bWidth = (((UserMinHP / 100) / (UserMaxHP / 100)) * 88)
+    End If
+    
+    shpVida.Width = 88 - bWidth
+    shpVida.Left = 573 + (88 - shpVida.Width)
 End Sub

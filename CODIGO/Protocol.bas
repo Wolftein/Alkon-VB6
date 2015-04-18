@@ -1619,16 +1619,7 @@ Private Sub HandleUpdateSta()
     UserMinSTA = incomingData.ReadInteger()
     
     frmMain.lblEnergia = UserMinSTA & "/" & UserMaxSTA
-    
-    Dim bWidth As Byte
-    
-    bWidth = (((UserMinSTA / 100) / (UserMaxSTA / 100)) * 88)
-    
-    frmMain.shpEnergia.Width = 88 - bWidth
-    frmMain.shpEnergia.Left = 573 + (88 - frmMain.shpEnergia.Width)
-    
-    frmMain.shpEnergia.Visible = (bWidth <> 88)
-    
+    Call frmMain.UpdateStaBar
 End Sub
 
 ''
@@ -1653,16 +1644,7 @@ Private Sub HandleUpdateMana()
     UserMinMAN = incomingData.ReadInteger()
     
     frmMain.lblMana = UserMinMAN & "/" & UserMaxMAN
-    
-    Dim bWidth As Byte
-    
-    If UserMaxMAN > 0 Then _
-        bWidth = (((UserMinMAN / 100) / (UserMaxMAN / 100)) * 88)
-        
-    frmMain.shpMana.Width = 88 - bWidth
-    frmMain.shpMana.Left = 573 + (88 - frmMain.shpMana.Width)
-    
-    frmMain.shpMana.Visible = (bWidth <> 88)
+    Call frmMain.UpdateManBar
 End Sub
 
 ''
@@ -1687,15 +1669,7 @@ Private Sub HandleUpdateHP()
     UserMinHP = incomingData.ReadInteger()
     
     frmMain.lblVida = UserMinHP & "/" & UserMaxHP
-    
-    Dim bWidth As Byte
-    
-    bWidth = (((UserMinHP / 100) / (UserMaxHP / 100)) * 88)
-    
-    frmMain.shpVida.Width = 88 - bWidth
-    frmMain.shpVida.Left = 573 + (88 - frmMain.shpVida.Width)
-    
-    frmMain.shpVida.Visible = (bWidth <> 88)
+    Call frmMain.UpdateHPBar
     
     'Is the user alive??
     If UserMinHP = 0 Then
@@ -3142,34 +3116,9 @@ Private Sub HandleUpdateUserStats()
     frmMain.lblVida = UserMinHP & "/" & UserMaxHP
     frmMain.lblEnergia = UserMinSTA & "/" & UserMaxSTA
     
-
-    
-    '***************************
-    'If UserMaxMAN > 0 Then _
-        bWidth = (((UserMinMAN / 100) / (UserMaxMAN / 100)) * 88)
-    bWidth = (((UserMinMAN / 100) / (UserMaxMAN / 100)) * 88)
-        
-    frmMain.shpMana.Width = 88 - bWidth
-    frmMain.shpMana.Left = 573 + (88 - frmMain.shpMana.Width)
-    
-    frmMain.shpMana.Visible = (bWidth <> 88)
-    '***************************
-    
-    bWidth = (((UserMinHP / 100) / (UserMaxHP / 100)) * 88)
-    
-    frmMain.shpVida.Width = 88 - bWidth
-    frmMain.shpVida.Left = 573 + (88 - frmMain.shpVida.Width)
-    
-    frmMain.shpVida.Visible = (bWidth <> 88)
-    '***************************
-    
-    bWidth = (((UserMinSTA / 100) / (UserMaxSTA / 100)) * 88)
-    
-    frmMain.shpEnergia.Width = 88 - bWidth
-    frmMain.shpEnergia.Left = 573 + (88 - frmMain.shpEnergia.Width)
-    
-    frmMain.shpEnergia.Visible = (bWidth <> 88)
-    '***************************
+    Call frmMain.UpdateManBar
+    Call frmMain.UpdateHPBar
+    Call frmMain.UpdateStaBar
     
     If UserMinHP = 0 Then
         UserEstado = 1
