@@ -39,48 +39,48 @@ Begin VB.Form frmGuildBrief
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   915
-      Left            =   315
+      Height          =   870
+      Left            =   330
       Locked          =   -1  'True
       MultiLine       =   -1  'True
       TabIndex        =   19
-      Top             =   6090
-      Width           =   6930
-   End
-   Begin VB.Image imgSolicitarIngreso 
-      Height          =   375
-      Left            =   6000
-      Tag             =   "1"
-      Top             =   7170
-      Width           =   1335
-   End
-   Begin VB.Image imgDeclararGuerra 
-      Height          =   375
-      Left            =   4560
-      Tag             =   "1"
-      Top             =   7170
-      Width           =   1335
-   End
-   Begin VB.Image imgOfrecerAlianza 
-      Height          =   375
-      Left            =   3120
-      Tag             =   "1"
-      Top             =   7170
-      Width           =   1335
-   End
-   Begin VB.Image imgOfrecerPaz 
-      Height          =   375
-      Left            =   1680
-      Tag             =   "1"
-      Top             =   7170
-      Width           =   1335
+      Top             =   6120
+      Width           =   6900
    End
    Begin VB.Image imgCerrar 
-      Height          =   360
-      Left            =   120
+      Height          =   195
+      Left            =   7290
       Tag             =   "1"
-      Top             =   7170
-      Width           =   1455
+      Top             =   150
+      Width           =   195
+   End
+   Begin VB.Image imgSolicitarIngreso 
+      Height          =   270
+      Left            =   5460
+      Tag             =   "1"
+      Top             =   7155
+      Width           =   1470
+   End
+   Begin VB.Image imgDeclararGuerra 
+      Height          =   270
+      Left            =   3870
+      Tag             =   "1"
+      Top             =   7155
+      Width           =   1470
+   End
+   Begin VB.Image imgOfrecerAlianza 
+      Height          =   270
+      Left            =   2280
+      Tag             =   "1"
+      Top             =   7155
+      Width           =   1470
+   End
+   Begin VB.Image imgOfrecerPaz 
+      Height          =   270
+      Left            =   690
+      Tag             =   "1"
+      Top             =   7155
+      Width           =   1470
    End
    Begin VB.Label Codex 
       BackStyle       =   0  'Transparent
@@ -96,7 +96,7 @@ Begin VB.Form frmGuildBrief
       ForeColor       =   &H00FFFFFF&
       Height          =   255
       Index           =   0
-      Left            =   360
+      Left            =   420
       TabIndex        =   18
       Top             =   3600
       Width           =   6735
@@ -115,9 +115,9 @@ Begin VB.Form frmGuildBrief
       ForeColor       =   &H00FFFFFF&
       Height          =   255
       Index           =   1
-      Left            =   360
+      Left            =   420
       TabIndex        =   17
-      Top             =   3840
+      Top             =   3600
       Width           =   6735
    End
    Begin VB.Label Codex 
@@ -134,9 +134,9 @@ Begin VB.Form frmGuildBrief
       ForeColor       =   &H00FFFFFF&
       Height          =   255
       Index           =   2
-      Left            =   360
+      Left            =   420
       TabIndex        =   16
-      Top             =   4080
+      Top             =   3900
       Width           =   6735
    End
    Begin VB.Label Codex 
@@ -153,9 +153,9 @@ Begin VB.Form frmGuildBrief
       ForeColor       =   &H00FFFFFF&
       Height          =   255
       Index           =   3
-      Left            =   360
+      Left            =   420
       TabIndex        =   15
-      Top             =   4320
+      Top             =   4200
       Width           =   6735
    End
    Begin VB.Label Codex 
@@ -172,9 +172,9 @@ Begin VB.Form frmGuildBrief
       ForeColor       =   &H00FFFFFF&
       Height          =   255
       Index           =   4
-      Left            =   360
+      Left            =   420
       TabIndex        =   14
-      Top             =   4560
+      Top             =   4500
       Width           =   6735
    End
    Begin VB.Label Codex 
@@ -191,7 +191,7 @@ Begin VB.Form frmGuildBrief
       ForeColor       =   &H00FFFFFF&
       Height          =   255
       Index           =   5
-      Left            =   360
+      Left            =   420
       TabIndex        =   13
       Top             =   4800
       Width           =   6735
@@ -210,9 +210,9 @@ Begin VB.Form frmGuildBrief
       ForeColor       =   &H00FFFFFF&
       Height          =   255
       Index           =   6
-      Left            =   360
+      Left            =   420
       TabIndex        =   12
-      Top             =   5040
+      Top             =   5100
       Width           =   6735
    End
    Begin VB.Label Codex 
@@ -229,9 +229,9 @@ Begin VB.Form frmGuildBrief
       ForeColor       =   &H00FFFFFF&
       Height          =   255
       Index           =   7
-      Left            =   360
+      Left            =   420
       TabIndex        =   11
-      Top             =   5280
+      Top             =   5400
       Width           =   6735
    End
    Begin VB.Label nombre 
@@ -265,9 +265,9 @@ Begin VB.Form frmGuildBrief
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   255
-      Left            =   1440
+      Left            =   1455
       TabIndex        =   9
-      Top             =   870
+      Top             =   885
       Width           =   2775
    End
    Begin VB.Label creacion 
@@ -285,7 +285,7 @@ Begin VB.Form frmGuildBrief
       Height          =   255
       Left            =   5760
       TabIndex        =   8
-      Top             =   840
+      Top             =   855
       Width           =   1455
    End
    Begin VB.Label lider 
@@ -301,9 +301,9 @@ Begin VB.Form frmGuildBrief
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   255
-      Left            =   1080
+      Left            =   1140
       TabIndex        =   7
-      Top             =   1200
+      Top             =   1215
       Width           =   3135
    End
    Begin VB.Label web 
@@ -339,7 +339,7 @@ Begin VB.Form frmGuildBrief
       Height          =   255
       Left            =   5160
       TabIndex        =   5
-      Top             =   1560
+      Top             =   1545
       Width           =   1935
    End
    Begin VB.Label eleccion 
@@ -375,7 +375,7 @@ Begin VB.Form frmGuildBrief
       Height          =   255
       Left            =   5280
       TabIndex        =   3
-      Top             =   1920
+      Top             =   1905
       Width           =   1815
    End
    Begin VB.Label Enemigos 
@@ -391,10 +391,10 @@ Begin VB.Form frmGuildBrief
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   255
-      Left            =   1920
+      Left            =   2070
       TabIndex        =   2
       Top             =   1905
-      Width           =   2175
+      Width           =   2055
    End
    Begin VB.Label Aliados 
       BackStyle       =   0  'Transparent
@@ -409,7 +409,7 @@ Begin VB.Form frmGuildBrief
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   255
-      Left            =   1800
+      Left            =   1950
       TabIndex        =   1
       Top             =   2235
       Width           =   1575
@@ -427,9 +427,9 @@ Begin VB.Form frmGuildBrief
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   255
-      Left            =   2280
+      Left            =   2490
       TabIndex        =   0
-      Top             =   2565
+      Top             =   2580
       Width           =   2415
    End
 End
@@ -493,7 +493,7 @@ Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Me.Picture = LoadPicture(App.path & "\graficos\VentanaDetallesClan.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaClanInfo.jpg")
     
     Call LoadButtons
     
@@ -502,7 +502,7 @@ End Sub
 Private Sub LoadButtons()
     Dim GrhPath As String
     
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
 
     Set cBotonGuerra = New clsGraphicalButton
     Set cBotonAlianza = New clsGraphicalButton
@@ -513,25 +513,25 @@ Private Sub LoadButtons()
     Set LastButtonPressed = New clsGraphicalButton
     
     
-    Call cBotonGuerra.Initialize(imgDeclararGuerra, GrhPath & "BotonDeclararGuerra.jpg", _
-                                    GrhPath & "BotonDeclararGuerraRollover.jpg", _
-                                    GrhPath & "BotonDeclararGuerraClick.jpg", Me)
+    Call cBotonGuerra.Initialize(imgDeclararGuerra, GrhPath & "BotonClanInfoGuerra.jpg", _
+                                    GrhPath & "BotonClanInfoGuerraRollover.jpg", _
+                                    GrhPath & "BotonClanInfoGuerraClick.jpg", Me)
 
-    Call cBotonAlianza.Initialize(imgOfrecerAlianza, GrhPath & "BotonOfrecerAlianza.jpg", _
-                                    GrhPath & "BotonOfrecerAlianzaRollover.jpg", _
-                                    GrhPath & "BotonOfrecerAlianzaClick.jpg", Me)
+    Call cBotonAlianza.Initialize(imgOfrecerAlianza, GrhPath & "BotonClanInfoAlianza.jpg", _
+                                    GrhPath & "BotonClanInfoAlianzaRollover.jpg", _
+                                    GrhPath & "BotonClanInfoAlianzaClick.jpg", Me)
 
-    Call cBotonPaz.Initialize(imgOfrecerPaz, GrhPath & "BotonOfrecerPaz.jpg", _
-                                    GrhPath & "BotonOfrecerPazRollover.jpg", _
-                                    GrhPath & "BotonOfrecerPazClick.jpg", Me)
+    Call cBotonPaz.Initialize(imgOfrecerPaz, GrhPath & "BotonClanInfoPaz.jpg", _
+                                    GrhPath & "BotonClanInfoPazRollover.jpg", _
+                                    GrhPath & "BotonClanInfoPazClick.jpg", Me)
 
-    Call cBotonSolicitarIngreso.Initialize(imgSolicitarIngreso, GrhPath & "BotonSolicitarIngreso.jpg", _
-                                    GrhPath & "BotonSolicitarIngresoRollover.jpg", _
-                                    GrhPath & "BotonSolicitarIngresoClick.jpg", Me)
+    Call cBotonSolicitarIngreso.Initialize(imgSolicitarIngreso, GrhPath & "BotonClanInfoSolicitarIngreso.jpg", _
+                                    GrhPath & "BotonClanInfoSolicitarIngresoRollover.jpg", _
+                                    GrhPath & "BotonClanInfoSolicitarIngresoClick.jpg", Me)
 
-    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCerrarDetallesClan.jpg", _
-                                    GrhPath & "BotonCerrarRolloverDetallesClan.jpg", _
-                                    GrhPath & "BotonCerrarClickDetallesClan.jpg", Me)
+    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCerrarForm.jpg", _
+                                    GrhPath & "BotonCerrarFormRollover.jpg", _
+                                    GrhPath & "BotonCerrarFormClick.jpg", Me)
 
 
     If Not EsLeader Then

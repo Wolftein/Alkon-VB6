@@ -556,7 +556,7 @@ Sub MoveTo(ByVal Direccion As E_Heading)
         End If
     End If
     
-    If frmMain.macrotrabajo.Enabled Then Call frmMain.DesactivarMacroTrabajo
+    If frmMain.macrotrabajo.enabled Then Call frmMain.DesactivarMacroTrabajo
     
     ' Update 3D sounds!
     Call Audio.MoveListener(UserPos.X, UserPos.Y)
@@ -616,7 +616,7 @@ Private Sub CheckKeys()
         If Not UserEstupido Then
             'Move Up
             If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or IsAutorun(eAutorun.arNorte) Then
-                If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
+                If frmMain.TrainingMacro.enabled Then frmMain.DesactivarMacroHechizos
                 Call MoveTo(NORTH)
                 frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
                 Exit Sub
@@ -624,7 +624,7 @@ Private Sub CheckKeys()
             
             'Move Right
             If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0) Or IsAutorun(eAutorun.arEste) Then
-                If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
+                If frmMain.TrainingMacro.enabled Then frmMain.DesactivarMacroHechizos
                 Call MoveTo(EAST)
                 frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
                 Exit Sub
@@ -632,7 +632,7 @@ Private Sub CheckKeys()
         
             'Move down
             If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0) Or IsAutorun(eAutorun.arSur) Then
-                If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
+                If frmMain.TrainingMacro.enabled Then frmMain.DesactivarMacroHechizos
                 Call MoveTo(SOUTH)
                 frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
                 Exit Sub
@@ -640,7 +640,7 @@ Private Sub CheckKeys()
         
             'Move left
             If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0) Or IsAutorun(eAutorun.arOeste) Then
-                If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
+                If frmMain.TrainingMacro.enabled Then frmMain.DesactivarMacroHechizos
                 Call MoveTo(WEST)
                 frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
                 Exit Sub
@@ -662,7 +662,7 @@ Private Sub CheckKeys()
                 Call Audio.MoveListener(UserPos.X, UserPos.Y)
             End If
             
-            If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
+            If frmMain.TrainingMacro.enabled Then frmMain.DesactivarMacroHechizos
             'frmMain.Coord.Caption = "(" & UserPos.x & "," & UserPos.y & ")"
             frmMain.Coord.Caption = "X: " & UserPos.X & " Y: " & UserPos.Y
         End If
@@ -954,7 +954,7 @@ Sub Main()
     
     ChDrive App.path
     ChDir App.path
-
+    
 #If SeguridadAlkon And (Testeo = 0) Then
     'Obtener el HushMD5
     Dim fMD5HushYo As String * 32
@@ -970,12 +970,19 @@ Sub Main()
 #End If
     DDEXInit
     tipf = Config_Inicio.tip
+
+    frmResolution.Show
+
+End Sub
+
+Public Sub StartGame()
+
     
-    'Set resolution BEFORE the loading form is displayed, therefore it will be centered.
-    Call Resolution.SetResolution
-    
-    ' Load constants, classes, flags, graphics..
-    LoadInitialConfig
+'Set resolution BEFORE the loading form is displayed, therefore it will be centered.
+'Call Resolution.SetResolution
+
+' Load constants, classes, flags, graphics..
+LoadInitialConfig
 
 #If Testeo <> 1 Then
     Dim PresPath As String
@@ -1058,14 +1065,13 @@ Private Sub LoadInitialConfig()
     '###########
     ' SERVIDORES
     'TODO : esto de ServerRecibidos no se podría sacar???
-    Call AddtoRichTextBox(frmCargando.status, "Buscando servidores... ", 255, 255, 255, True, False, True)
     Call CargarServidores
     ServersRecibidos = True
-    Call AddtoRichTextBox(frmCargando.status, "Hecho", 255, 0, 0, True, False, False)
-    
+
     '###########
     ' CONSTANTES
-    Call AddtoRichTextBox(frmCargando.status, "Iniciando constantes... ", 255, 255, 255, True, False, True)
+    Call SetInitialConfigStatusIcon(frmCargando.imgConstantes, False, "Constantes")
+    
     Call InicializarNombres
     ' Initialize FONTTYPES
     Call Protocol.InitFonts
@@ -1081,11 +1087,12 @@ Private Sub LoadInitialConfig()
     ' Mouse Pointer (Loaded before opening any form with buttons in it)
     If FileExist(DirExtras & "Hand.ico", vbArchive) Then _
         Set picMouseIcon = LoadPicture(DirExtras & "Hand.ico")
-    Call AddtoRichTextBox(frmCargando.status, "Hecho", 255, 0, 0, True, False, False)
     
+    Call SetInitialConfigStatusIcon(frmCargando.imgConstantes, True, "Constantes")
     '#######
     ' CLASES
-    Call AddtoRichTextBox(frmCargando.status, "Instanciando clases... ", 255, 255, 255, True, False, True)
+    Call SetInitialConfigStatusIcon(frmCargando.imgClases, False, "Clases")
+    
     Set Dialogos = New clsDialogs
     Set Audio = New clsAudio
     Set Inventario = New clsGraphicalInventory
@@ -1102,26 +1109,26 @@ Private Sub LoadInitialConfig()
     Set md5 = New clsMD5
 #End If
     Set DirectX = New DirectX7
-    Call AddtoRichTextBox(frmCargando.status, "Hecho", 255, 0, 0, True, False, False)
+    Call SetInitialConfigStatusIcon(frmCargando.imgClases, True, "Clases")
     
     '#######
     ' DATS
-    Call AddtoRichTextBox(frmCargando.status, "Cargando dats... ", 255, 255, 255, True, False, True)
+    Call SetInitialConfigStatusIcon(frmCargando.imgDats, False, "Dats")
     Call InicializarDats
-    Call AddtoRichTextBox(frmCargando.status, "Hecho", 255, 0, 0, True, False, False)
+    Call SetInitialConfigStatusIcon(frmCargando.imgDats, True, "Dats")
     
     '##############
     ' MOTOR GRÁFICO
-    Call AddtoRichTextBox(frmCargando.status, "Iniciando motor gráfico... ", 255, 255, 255, True, False, True)
+    Call SetInitialConfigStatusIcon(frmCargando.imgMotorGrafico, False, "Motor Gráfico")
     
-    If Not InitTileEngine(frmMain.hwnd, 149, 13, 32, 32, 13, 17, 9, 8, 8, 0.018) Then
+    If Not InitTileEngine(frmMain.hWnd, 149, 13, 32, 32, 13, 17, 9, 8, 8, 0.018) Then
         Call CloseClient
     End If
-    Call AddtoRichTextBox(frmCargando.status, "Hecho", 255, 0, 0, True, False, False)
+    Call SetInitialConfigStatusIcon(frmCargando.imgMotorGrafico, True, "Motor Gráfico")
     
     '###################
     ' ANIMACIONES EXTRAS
-    Call AddtoRichTextBox(frmCargando.status, "Creando animaciones extra... ", 255, 255, 255, True, False, True)
+    Call SetInitialConfigStatusIcon(frmCargando.imgAnimaciones, False, "Animaciones")
     Call CargarTips
     Call CargarArrayLluvia
     Call CargarAnimArmas
@@ -1129,39 +1136,53 @@ Private Sub LoadInitialConfig()
     Call CargarColores
     Call CargarDialogos
     Call LoadMenuInfo
-    Call AddtoRichTextBox(frmCargando.status, "Hecho", 255, 0, 0, True, False, False)
+    Call SetInitialConfigStatusIcon(frmCargando.imgAnimaciones, True, "Animaciones")
     
     '#############
     ' DIRECT SOUND
-    Call AddtoRichTextBox(frmCargando.status, "Iniciando DirectSound... ", 255, 255, 255, True, False, True)
+    Call SetInitialConfigStatusIcon(frmCargando.imgSonido, False, "Sonido")
     'Inicializamos el sonido
-    Call Audio.Initialize(DirectX, frmMain.hwnd, App.path & "\" & Config_Inicio.DirSonidos & "\", App.path & "\" & Config_Inicio.DirMusica & "\")
+    Call Audio.Initialize(DirectX, frmMain.hWnd, App.path & "\" & Config_Inicio.DirSonidos & "\", App.path & "\" & Config_Inicio.DirMusica & "\")
     'Enable / Disable audio
     Audio.MusicActivated = Not ClientSetup.bNoMusic
     Audio.SoundActivated = Not ClientSetup.bNoSound
     Audio.SoundEffectsActivated = Not ClientSetup.bNoSoundEffects
+    Call SetInitialConfigStatusIcon(frmCargando.imgSonido, True, "Sonido")
+    
+    
     'Inicializamos el inventario gráfico
+    Call SetInitialConfigStatusIcon(frmCargando.imgExtras, False, "Extras")
     Call Inventario.Initialize(ddexConfig, frmMain.PicInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
     Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3")
     Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.PicInv)
+    Call SetInitialConfigStatusIcon(frmCargando.imgExtras, True, "Extras")
     
     ' Inicializo aca para que se asigne bien el inventario
     Call frmMain.Inicializar
-    
-    Call AddtoRichTextBox(frmCargando.status, "Hecho", 255, 0, 0, True, False, False)
     
 #If SeguridadAlkon Then
     CualMI = 0
     Call InitMI
 #End If
     
-    Call AddtoRichTextBox(frmCargando.status, "                    ¡Bienvenido a Argentum Online!", 255, 255, 255, True, False, True)
+    'Call AddtoRichTextBox(frmCargando.Status, "                    ¡Bienvenido a Argentum Online!", 255, 255, 255, True, False, True)
 
     'Give the user enough time to read the welcome text
     Call Sleep(500)
     
     Unload frmCargando
     
+End Sub
+
+Private Sub SetInitialConfigStatusIcon(ByRef Container As Image, ByVal enabled As Boolean, ByRef loadingText As String)
+    If enabled Then
+        Container.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "IconConfigEnabled.gif")
+    Else
+        Container.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "IconConfigDisabled.gif")
+    End If
+    
+    frmCargando.lblStatus = loadingText
+    DoEvents
 End Sub
 
 Private Sub LoadTimerIntervals()
@@ -1181,7 +1202,7 @@ Private Sub LoadTimerIntervals()
     Call MainTimer.SetInterval(TimersIndex.CastAttack, INT_CAST_ATTACK)
     
     frmMain.macrotrabajo.Interval = INT_MACRO_TRABAJO
-    frmMain.macrotrabajo.Enabled = False
+    frmMain.macrotrabajo.enabled = False
     
    'Init timers
     Call MainTimer.Start(TimersIndex.Attack)
@@ -1459,17 +1480,14 @@ Private Sub InicializarNombres()
     SkillsNames(eSkill.Ocultarse) = "Ocultarse"
     SkillsNames(eSkill.Supervivencia) = "Supervivencia"
     SkillsNames(eSkill.Talar) = "Talar árboles"
-    SkillsNames(eSkill.Comerciar) = "Comercio"
     SkillsNames(eSkill.Defensa) = "Defensa con escudos"
     SkillsNames(eSkill.Pesca) = "Pesca"
     SkillsNames(eSkill.Mineria) = "Minería"
     SkillsNames(eSkill.Carpinteria) = "Carpintería"
     SkillsNames(eSkill.Herreria) = "Herrería"
-    SkillsNames(eSkill.Liderazgo) = "Liderazgo"
     SkillsNames(eSkill.Domar) = "Domar animales"
     SkillsNames(eSkill.Proyectiles) = "Combate a distancia"
     SkillsNames(eSkill.Wrestling) = "Combate sin armas"
-    SkillsNames(eSkill.Navegacion) = "Navegacion"
 
     AtributosNames(eAtributos.Fuerza) = "Fuerza"
     AtributosNames(eAtributos.Agilidad) = "Agilidad"
@@ -1542,7 +1560,7 @@ Public Sub CloseClient()
     
     EngineRun = False
     frmCargando.Show
-    Call AddtoRichTextBox(frmCargando.status, "Liberando recursos...", 0, 0, 0, 0, 0, 0)
+    'Call AddtoRichTextBox(frmCargando.status, "Liberando recursos...", 0, 0, 0, 0, 0, 0)
     
     Call Resolution.ResetResolution
     
@@ -1707,9 +1725,9 @@ Public Sub ResetAllInfo()
     SaveGameini
     
     ' Disable timers
-    frmMain.Second.Enabled = False
-    frmMain.macrotrabajo.Enabled = False
-    frmMain.tmrBlink.Enabled = False
+    frmMain.Second.enabled = False
+    frmMain.macrotrabajo.enabled = False
+    frmMain.tmrBlink.enabled = False
     If DisplayingMenu <> 0 Then frmMain.HideMenu
     
     Connected = False

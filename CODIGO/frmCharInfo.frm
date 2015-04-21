@@ -1,8 +1,9 @@
 VERSION 5.00
 Begin VB.Form frmCharInfo 
+   BackColor       =   &H00FFFFFF&
    BorderStyle     =   0  'None
    Caption         =   "Información del personaje"
-   ClientHeight    =   6585
+   ClientHeight    =   6570
    ClientLeft      =   0
    ClientTop       =   -75
    ClientWidth     =   6390
@@ -21,7 +22,7 @@ Begin VB.Form frmCharInfo
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   439
+   ScaleHeight     =   438
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   426
    ShowInTaskbar   =   0   'False
@@ -39,14 +40,14 @@ Begin VB.Form frmCharInfo
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   1080
-      Left            =   360
+      Height          =   1005
+      Left            =   375
       Locked          =   -1  'True
       MultiLine       =   -1  'True
       ScrollBars      =   2  'Vertical
       TabIndex        =   1
-      Top             =   3210
-      Width           =   5730
+      Top             =   3240
+      Width           =   5700
    End
    Begin VB.TextBox txtMiembro 
       BackColor       =   &H00000000&
@@ -61,18 +62,17 @@ Begin VB.Form frmCharInfo
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   1080
-      Left            =   360
+      Height          =   1005
+      Left            =   375
       Locked          =   -1  'True
       MultiLine       =   -1  'True
       ScrollBars      =   2  'Vertical
       TabIndex        =   0
-      Top             =   4695
-      Width           =   5730
+      Top             =   4740
+      Width           =   5700
    End
    Begin VB.Label lblPuntosJugador 
       BackStyle       =   0  'Transparent
-      Caption         =   "1234"
       BeginProperty Font 
          Name            =   "Tahoma"
          Size            =   8.25
@@ -85,64 +85,44 @@ Begin VB.Form frmCharInfo
       ForeColor       =   &H00FFFFFF&
       Height          =   195
       Left            =   3960
-      TabIndex        =   16
-      Top             =   720
+      TabIndex        =   15
+      Top             =   645
       Width           =   2175
    End
-   Begin VB.Label Label 
-      AutoSize        =   -1  'True
-      BackStyle       =   0  'Transparent
-      Caption         =   "Puntos:"
-      BeginProperty Font 
-         Name            =   "Tahoma"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   700
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H00FFFFFF&
-      Height          =   195
-      Left            =   3120
-      TabIndex        =   15
-      Top             =   720
-      Width           =   630
-   End
    Begin VB.Image imgAceptar 
-      Height          =   510
-      Left            =   5160
+      Height          =   375
+      Left            =   4395
       Tag             =   "1"
-      Top             =   5955
-      Width           =   1020
+      Top             =   5940
+      Width           =   1470
    End
    Begin VB.Image imgRechazar 
-      Height          =   510
-      Left            =   3840
+      Height          =   375
+      Left            =   2460
       Tag             =   "1"
-      Top             =   5955
-      Width           =   1020
+      Top             =   5940
+      Width           =   1470
    End
    Begin VB.Image imgPeticion 
-      Height          =   510
-      Left            =   2640
+      Height          =   375
+      Left            =   525
       Tag             =   "1"
-      Top             =   5955
-      Width           =   1020
+      Top             =   5940
+      Width           =   1470
    End
    Begin VB.Image imgEchar 
-      Height          =   510
-      Left            =   1440
+      Height          =   375
+      Left            =   2460
       Tag             =   "1"
-      Top             =   5955
-      Width           =   1020
+      Top             =   5940
+      Width           =   1470
    End
    Begin VB.Image imgCerrar 
-      Height          =   510
-      Left            =   120
+      Height          =   195
+      Left            =   6060
       Tag             =   "1"
-      Top             =   5955
-      Width           =   1020
+      Top             =   165
+      Width           =   195
    End
    Begin VB.Label status 
       BackStyle       =   0  'Transparent
@@ -177,7 +157,7 @@ Begin VB.Form frmCharInfo
       Height          =   255
       Left            =   1320
       TabIndex        =   13
-      Top             =   700
+      Top             =   645
       Width           =   1440
    End
    Begin VB.Label Nivel 
@@ -195,7 +175,7 @@ Begin VB.Form frmCharInfo
       Height          =   255
       Left            =   1320
       TabIndex        =   12
-      Top             =   1750
+      Top             =   1710
       Width           =   1185
    End
    Begin VB.Label Clase 
@@ -213,7 +193,7 @@ Begin VB.Form frmCharInfo
       Height          =   255
       Left            =   1320
       TabIndex        =   11
-      Top             =   1225
+      Top             =   1170
       Width           =   1575
    End
    Begin VB.Label Raza 
@@ -231,7 +211,7 @@ Begin VB.Form frmCharInfo
       Height          =   255
       Left            =   1320
       TabIndex        =   10
-      Top             =   960
+      Top             =   930
       Width           =   1560
    End
    Begin VB.Label Genero 
@@ -249,7 +229,7 @@ Begin VB.Form frmCharInfo
       Height          =   255
       Left            =   1320
       TabIndex        =   9
-      Top             =   1500
+      Top             =   1440
       Width           =   1335
    End
    Begin VB.Label Oro 
@@ -267,7 +247,7 @@ Begin VB.Form frmCharInfo
       Height          =   255
       Left            =   1320
       TabIndex        =   8
-      Top             =   2010
+      Top             =   1995
       Width           =   1365
    End
    Begin VB.Label Banco 
@@ -303,7 +283,7 @@ Begin VB.Form frmCharInfo
       Height          =   255
       Left            =   3960
       TabIndex        =   6
-      Top             =   960
+      Top             =   930
       Width           =   2265
    End
    Begin VB.Label ejercito 
@@ -321,7 +301,7 @@ Begin VB.Form frmCharInfo
       Height          =   255
       Left            =   3960
       TabIndex        =   5
-      Top             =   1230
+      Top             =   1170
       Width           =   1785
    End
    Begin VB.Label Ciudadanos 
@@ -337,9 +317,9 @@ Begin VB.Form frmCharInfo
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   255
-      Left            =   4905
+      Left            =   4350
       TabIndex        =   4
-      Top             =   1500
+      Top             =   1440
       Width           =   1185
    End
    Begin VB.Label criminales 
@@ -355,9 +335,9 @@ Begin VB.Form frmCharInfo
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   255
-      Left            =   4920
+      Left            =   4350
       TabIndex        =   3
-      Top             =   1770
+      Top             =   1710
       Width           =   1185
    End
    Begin VB.Label reputacion 
@@ -373,9 +353,9 @@ Begin VB.Form frmCharInfo
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   255
-      Left            =   4905
+      Left            =   4350
       TabIndex        =   2
-      Top             =   2040
+      Top             =   1995
       Width           =   1185
    End
 End
@@ -440,7 +420,7 @@ Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Me.Picture = LoadPicture(App.path & "\Graficos\VentanaInfoPj.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaClanMemberInfo.jpg")
     
     Call LoadButtons
     
@@ -449,7 +429,7 @@ End Sub
 Private Sub LoadButtons()
     Dim GrhPath As String
     
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
 
     Set cBotonCerrar = New clsGraphicalButton
     Set cBotonPeticion = New clsGraphicalButton
@@ -460,25 +440,25 @@ Private Sub LoadButtons()
     Set LastButtonPressed = New clsGraphicalButton
     
     
-    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCerrarInfoChar.jpg", _
-                                    GrhPath & "BotonCerrarRolloverInfoChar.jpg", _
-                                    GrhPath & "BotonCerrarClickInfoChar.jpg", Me)
+    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCerrarForm.jpg", _
+                                    GrhPath & "BotonCerrarFormRollover.jpg", _
+                                    GrhPath & "BotonCerrarFormClick.jpg", Me)
 
-    Call cBotonPeticion.Initialize(imgPeticion, GrhPath & "BotonPeticion.jpg", _
-                                    GrhPath & "BotonPeticionRollover.jpg", _
-                                    GrhPath & "BotonPeticionClick.jpg", Me)
+    Call cBotonPeticion.Initialize(imgPeticion, GrhPath & "BotonClanMemberInfoPeticion.jpg", _
+                                    GrhPath & "BotonClanMemberInfoPeticionRollover.jpg", _
+                                    GrhPath & "BotonClanMemberInfoPeticionClick.jpg", Me)
 
-    Call cBotonRechazar.Initialize(imgRechazar, GrhPath & "BotonRechazar.jpg", _
-                                    GrhPath & "BotonRechazarRollover.jpg", _
-                                    GrhPath & "BotonRechazarClick.jpg", Me)
+    Call cBotonRechazar.Initialize(imgRechazar, GrhPath & "BotonClanMemberInfoRechazar.jpg", _
+                                    GrhPath & "BotonClanMemberInfoRechazarRollover.jpg", _
+                                    GrhPath & "BotonClanMemberInfoRechazarClick.jpg", Me)
 
-    Call cBotonEchar.Initialize(imgEchar, GrhPath & "BotonEchar.jpg", _
-                                    GrhPath & "BotonEcharRollover.jpg", _
-                                    GrhPath & "BotonEcharClick.jpg", Me)
+    Call cBotonEchar.Initialize(imgEchar, GrhPath & "BotonClanMemberInfoEchar.jpg", _
+                                    GrhPath & "BotonClanMemberInfoEcharRollover.jpg", _
+                                    GrhPath & "BotonClanMemberInfoEcharClick.jpg", Me)
                                     
-    Call cBotonAceptar.Initialize(imgAceptar, GrhPath & "BotonAceptarInfoChar.jpg", _
-                                    GrhPath & "BotonAceptarRolloverInfoChar.jpg", _
-                                    GrhPath & "BotonAceptarClickInfoChar.jpg", Me)
+    Call cBotonAceptar.Initialize(imgAceptar, GrhPath & "BotonClanMemberInfoAceptar.jpg", _
+                                    GrhPath & "BotonClanMemberInfoAceptarRollover.jpg", _
+                                    GrhPath & "BotonClanMemberInfoAceptarClick.jpg", Me)
 
 End Sub
 

@@ -47,28 +47,28 @@ Begin VB.Form frmPeaceProp
       Width           =   4620
    End
    Begin VB.Image imgRechazar 
-      Height          =   480
-      Left            =   3840
-      Top             =   2520
-      Width           =   960
+      Height          =   375
+      Left            =   3345
+      Top             =   2610
+      Width           =   1470
    End
    Begin VB.Image imgAceptar 
-      Height          =   480
-      Left            =   2640
-      Top             =   2520
-      Width           =   960
+      Height          =   375
+      Left            =   1800
+      Top             =   2610
+      Width           =   1470
    End
    Begin VB.Image imgDetalle 
-      Height          =   480
-      Left            =   1440
-      Top             =   2520
-      Width           =   960
+      Height          =   375
+      Left            =   285
+      Top             =   2610
+      Width           =   1470
    End
    Begin VB.Image imgCerrar 
-      Height          =   480
-      Left            =   240
-      Top             =   2520
-      Width           =   960
+      Height          =   195
+      Left            =   4755
+      Top             =   165
+      Width           =   195
    End
 End
 Attribute VB_Name = "frmPeaceProp"
@@ -140,7 +140,7 @@ End Sub
 Private Sub LoadButtons()
     Dim GrhPath As String
     
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
 
     Set cBotonAceptar = New clsGraphicalButton
     Set cBotonCerrar = New clsGraphicalButton
@@ -150,30 +150,30 @@ Private Sub LoadButtons()
     Set LastButtonPressed = New clsGraphicalButton
     
     
-    Call cBotonAceptar.Initialize(imgAceptar, GrhPath & "BotonAceptarOferta.jpg", _
-                                    GrhPath & "BotonAceptarRolloverOferta.jpg", _
-                                    GrhPath & "BotonAceptarClickOferta.jpg", Me)
+    Call cBotonAceptar.Initialize(imgAceptar, GrhPath & "BotonClanOfertaAceptar.jpg", _
+                                    GrhPath & "BotonClanOfertaAceptarRollover.jpg", _
+                                    GrhPath & "BotonClanOfertaAceptarClick.jpg", Me)
 
-    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCerrarOferta.jpg", _
-                                    GrhPath & "BotonCerrarRolloverOferta.jpg", _
-                                    GrhPath & "BotonCerrarClickOferta.jpg", Me)
+    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCerrarForm.jpg", _
+                                    GrhPath & "BotonCerrarFormRollover.jpg", _
+                                    GrhPath & "BotonCerrarFormClick.jpg", Me)
 
-    Call cBotonDetalles.Initialize(imgDetalle, GrhPath & "BotonDetallesOferta.jpg", _
-                                    GrhPath & "BotonDetallesRolloverOferta.jpg", _
-                                    GrhPath & "BotonDetallesClickOferta.jpg", Me)
+    Call cBotonDetalles.Initialize(imgDetalle, GrhPath & "BotonClanOfertaDetalles.jpg", _
+                                    GrhPath & "BotonClanOfertaDetallesRollover.jpg", _
+                                    GrhPath & "BotonClanOfertaDetallesClick.jpg", Me)
 
-    Call cBotonRechazar.Initialize(imgRechazar, GrhPath & "BotonRechazarOferta.jpg", _
-                                    GrhPath & "BotonRechazarRolloverOferta.jpg", _
-                                    GrhPath & "BotonRechazarClickOferta.jpg", Me)
+    Call cBotonRechazar.Initialize(imgRechazar, GrhPath & "BotonClanOfertaRechazar.jpg", _
+                                    GrhPath & "BotonClanOfertaRechazarRollover.jpg", _
+                                    GrhPath & "BotonClanOfertaRechazarClick.jpg", Me)
 
 
 End Sub
 
 Private Sub LoadBackGround()
     If TipoProp = TIPO_PROPUESTA.ALIANZA Then
-        Me.Picture = LoadPicture(DirGraficos & "VentanaOfertaAlianza.jpg")
+        Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaClanOfertaAlianza.jpg")
     Else
-        Me.Picture = LoadPicture(DirGraficos & "VentanaOfertaPaz.jpg")
+        Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaClanOfertaPaz.jpg")
     End If
 End Sub
 

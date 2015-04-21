@@ -30,14 +30,14 @@ Begin VB.Form frmGuildNews
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   1020
-      Left            =   315
+      Height          =   1035
+      Left            =   330
       Locked          =   -1  'True
       MultiLine       =   -1  'True
       ScrollBars      =   2  'Vertical
       TabIndex        =   2
-      Top             =   5040
-      Width           =   4275
+      Top             =   4890
+      Width           =   4215
    End
    Begin VB.TextBox txtClanesGuerra 
       BackColor       =   &H00000000&
@@ -52,14 +52,14 @@ Begin VB.Form frmGuildNews
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   1020
-      Left            =   315
+      Height          =   1035
+      Left            =   330
       Locked          =   -1  'True
       MultiLine       =   -1  'True
       ScrollBars      =   2  'Vertical
       TabIndex        =   1
-      Top             =   3480
-      Width           =   4275
+      Top             =   3330
+      Width           =   4215
    End
    Begin VB.TextBox news 
       BackColor       =   &H00000000&
@@ -74,20 +74,20 @@ Begin VB.Form frmGuildNews
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   2100
-      Left            =   315
+      Height          =   2085
+      Left            =   330
       Locked          =   -1  'True
       MultiLine       =   -1  'True
       TabIndex        =   0
-      Top             =   825
-      Width           =   4275
+      Top             =   660
+      Width           =   4215
    End
    Begin VB.Image imgAceptar 
       Height          =   375
-      Left            =   315
+      Left            =   1110
       Tag             =   "1"
-      Top             =   6240
-      Width           =   4350
+      Top             =   6135
+      Width           =   2775
    End
 End
 Attribute VB_Name = "frmGuildNews"
@@ -140,7 +140,7 @@ Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Me.Picture = LoadPicture(App.path & "\graficos\VentanaGuildNews.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaNoticiasClan.jpg")
     
     LoadButtons
 End Sub
@@ -148,13 +148,14 @@ End Sub
 Private Sub LoadButtons()
     Dim GrhPath As String
     
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
 
     Set cBotonAceptar = New clsGraphicalButton
     Set LastButtonPressed = New clsGraphicalButton
     
-    Call cBotonAceptar.Initialize(imgAceptar, GrhPath & "BotonAceptarGuildNews.jpg", GrhPath & "BotonAceptarRolloverGuildNews.jpg", _
-                                    GrhPath & "BotonAceptarClickGuildNews.jpg", Me)
+    Call cBotonAceptar.Initialize(imgAceptar, GrhPath & "BotonNoticiasClanAceptar.jpg", _
+                                    GrhPath & "BotonNoticiasClanAceptarRollover.jpg", _
+                                    GrhPath & "BotonNoticiasClanAceptarClick.jpg", Me)
    
 End Sub
 

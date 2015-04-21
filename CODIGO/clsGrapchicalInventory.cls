@@ -593,7 +593,7 @@ Private Sub InventoryWindow_MouseMove(Button As Integer, Shift As Integer, X As 
         End If
     End If
 End Sub
-Private Sub InventoryWindow_DragDrop(Source As Control, X As Single, Y As Single)
+Private Sub InventoryWindow_DragDrop(source As Control, X As Single, Y As Single)
     Dim temp_x As Integer
     Dim temp_y As Integer
     Dim TempItem As Integer
@@ -606,7 +606,7 @@ Private Sub InventoryWindow_DragDrop(Source As Control, X As Single, Y As Single
             
             
             If InvSelectedItem <= MaxObjs Then
-            If Source.hwnd = InventoryWindow.hwnd Then
+            If source.hwnd = InventoryWindow.hwnd Then
             
                     If nDropSlot <> slotDragged Then
                         InvSelectedItem = nDropSlot
@@ -619,7 +619,7 @@ Private Sub InventoryWindow_DragDrop(Source As Control, X As Single, Y As Single
             End If
             If Not dropInventory Is Nothing Then
             
-            If Source.hwnd = dropInventory.InventoryWindow.hwnd Then
+            If source.hwnd = dropInventory.InventoryWindow.hwnd Then
                        Call dropInventory.RaiseDragDoneEvent(slotDragged, nDropSlot, eMoveType.InventoryToTarget)
  End If
  End If
@@ -679,7 +679,12 @@ Private Function DragAllowed(ByVal nSlot As Integer) As Boolean
     
     upperLeftSlot = InventoryOffset * (InventoryWindow.ScaleWidth \ ownTilePixelWidth) + 1
     
-    DragAllowed = IIf(nSlot >= upperLeftSlot And nSlot <= MaxObjs, Inventory(nSlot).GrhIndex, False)
+    If nSlot > (UBound(Inventory) - 1) Then
+        DragAllowed = False
+    Else
+        DragAllowed = IIf(nSlot >= upperLeftSlot And nSlot <= MaxObjs, Inventory(nSlot).GrhIndex, False)
+    End If
+    
 End Function
 
 Private Sub DrawFloatingItem(ByVal Slot As Integer, ByVal X As Integer, ByVal Y As Integer)

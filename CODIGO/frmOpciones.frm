@@ -200,12 +200,6 @@ Begin VB.Form frmOpciones
       Top             =   6090
       Width           =   1935
    End
-   Begin VB.Image imgCambiarPasswd 
-      Height          =   375
-      Left            =   2610
-      Top             =   5640
-      Width           =   1935
-   End
    Begin VB.Image imgMapa 
       Height          =   375
       Left            =   270
@@ -304,10 +298,6 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
     LastButtonPressed.ToggleToNormal
 End Sub
 
-Private Sub imgCambiarPasswd_Click()
-    Call frmNewPassword.Show(vbModal, Me)
-End Sub
-
 Private Sub imgChkAlMorir_Click()
     ClientSetup.bDie = Not ClientSetup.bDie
     
@@ -396,12 +386,12 @@ Private Sub imgChkMusica_Click()
             
     If Not bMusicActivated Then
         Audio.MusicActivated = False
-        Slider1(0).Enabled = False
+        Slider1(0).enabled = False
         Set imgChkMusica.Picture = Nothing
     Else
         If Not Audio.MusicActivated Then  'Prevent the music from reloading
             Audio.MusicActivated = True
-            Slider1(0).Enabled = True
+            Slider1(0).enabled = True
             Slider1(0).value = Audio.MusicVolume
         End If
         
@@ -436,12 +426,12 @@ Private Sub imgChkSonidos_Click()
         Audio.SoundActivated = False
         RainBufferIndex = 0
         frmMain.IsPlaying = PlayLoop.plNone
-        Slider1(1).Enabled = False
+        Slider1(1).enabled = False
         
         Set imgChkSonidos.Picture = Nothing
     Else
         Audio.SoundActivated = True
-        Slider1(1).Enabled = True
+        Slider1(1).enabled = True
         Slider1(1).value = Audio.SoundVolume
         
         imgChkSonidos.Picture = picCheckBox
@@ -457,7 +447,7 @@ End Sub
 Private Sub imgManual_Click()
     If Not loading Then _
         Call Audio.PlayWave(SND_CLICK)
-    Call ShellExecute(0, "Open", "http://argentumonline.3dgames.com.ar/manual/", "", App.path, SW_SHOWNORMAL)
+    Call ShellExecute(0, "Open", "http://www.comunidadargentum.com/manual/", "", App.path, SW_SHOWNORMAL)
 End Sub
 
 Private Sub imgMapa_Click()
@@ -542,17 +532,14 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonOpcionesMapaRollover.jpg", _
                                     GrhPath & "BotonOpcionesMapaClick.jpg", Me)
                                     
-    Call cBotonCambiarPasswd.Initialize(imgCambiarPasswd, GrhPath & "BotonOpcionesCambiarContrasenia.jpg", _
-                                    GrhPath & "BotonOpcionesCambiarContraseniaRollover.jpg", _
-                                    GrhPath & "BotonOpcionesCambiarContraseniaClick.jpg", Me)
-                                    
     Call cBotonManual.Initialize(imgManual, GrhPath & "BotonOpcionesManual.jpg", _
                                     GrhPath & "BotonOpcionesManualRollover.jpg", _
                                     GrhPath & "BotonOpcionesManualClick.jpg", Me)
                                     
     Call cBotonRadio.Initialize(imgRadio, GrhPath & "BotonOpcionesRadio.jpg", _
                                     GrhPath & "BotonOpcionesRadioRollover.jpg", _
-                                    GrhPath & "BotonOpcionesRadioClick.jpg", Me)
+                                    GrhPath & "BotonOpcionesRadioClick.jpg", Me, _
+                                    GrhPath & "BotonOpcionesRadioDisabled.jpg")
                                     
     Call cBotonSoporte.Initialize(imgSoporte, GrhPath & "BotonOpcionesSoporte.jpg", _
                                     GrhPath & "BotonOpcionesSoporteRollover.jpg", _
@@ -566,6 +553,9 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonOpcionesSalirRollover.jpg", _
                                     GrhPath & "BotonOpcionesSalirClick.jpg", Me)
                                     
+    ' Let's disable the Radio
+    Call cBotonRadio.EnableButton(False)
+                                        
     Set picCheckBox = LoadPicture(GrhPath & "BotonOpcionesSalir.jpg")
 End Sub
 
@@ -573,7 +563,7 @@ Private Sub LoadUserConfig()
 
     ' Load music config
     bMusicActivated = Audio.MusicActivated
-    Slider1(0).Enabled = bMusicActivated
+    Slider1(0).enabled = bMusicActivated
     
     If bMusicActivated Then
         imgChkMusica.Picture = picCheckBox
@@ -584,7 +574,7 @@ Private Sub LoadUserConfig()
     
     ' Load Sound config
     bSoundActivated = Audio.SoundActivated
-    Slider1(1).Enabled = bSoundActivated
+    Slider1(1).enabled = bSoundActivated
     
     If bSoundActivated Then
         imgChkSonidos.Picture = picCheckBox

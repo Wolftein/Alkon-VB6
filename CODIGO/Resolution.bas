@@ -90,19 +90,19 @@ Private Declare Function ChangeDisplaySettings Lib "User32" Alias "ChangeDisplay
 
 'TODO : Change this to not depend on any external public variable using args instead!
 
-Public Sub SetResolution()
+Public Sub SetResolution(ByVal changeResolution As Boolean)
 '***************************************************
 'Autor: Unknown
 'Last Modification: 03/29/12
 'Changes the display resolution if needed.
 'Last Modified By: Juan Martín Sotuyo Dodero (Maraxus)
 ' 03/29/2008: Maraxus - Retrieves current settings storing display depth and frequency for proper restoration.
-' 03/29/2012: D'Artagnan - New messagebox for change or not resolution
+' 03/29/2012: D'Artagnan - New messagebox for changing the resolution.
 '***************************************************
     Dim lRes As Long
     Dim MidevM As typDevMODE
     Dim CambiarResolucion As Boolean
-    Dim ChangeRes As Long
+    Dim changeRes As Long
     
     lRes = EnumDisplaySettings(0, ENUM_CURRENT_SETTINGS, MidevM)
     
@@ -110,12 +110,15 @@ Public Sub SetResolution()
     oldResHeight = Screen.Height \ Screen.TwipsPerPixelY
     
     
-    ChangeRes = SHMessageBoxCheck(frmCargando.hwnd, "¿Desea jugar en pantalla completa (800 x 600)?", "Argentum Online", vbYesNo, 0, "AORes")
-      
-    If ChangeRes = 6 Then
+    'changeRes = SHMessageBoxCheck(frmCargando.hwnd, "¿Desea jugar en pantalla completa (800 x 600)?", "Argentum Online", vbYesNo, 0, "AORes")
+    
+    
+    'If changeRes = 6 Then
+    If changeResolution Then
         ClientSetup.bNoRes = False
         NoRes = False
-    ElseIf ChangeRes = 7 Then
+    'ElseIf changeRes = 7 Then
+    Else
         ClientSetup.bNoRes = True
         NoRes = True
     End If

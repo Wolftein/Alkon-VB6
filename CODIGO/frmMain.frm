@@ -1,13 +1,13 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.OCX"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "richtx32.ocx"
 Object = "{33101C00-75C3-11CF-A8A0-444553540000}#1.0#0"; "CSWSK32.OCX"
 Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
 Begin VB.Form frmMain 
    BorderStyle     =   0  'None
-   ClientHeight    =   8700
+   ClientHeight    =   9000
    ClientLeft      =   0
    ClientTop       =   0
-   ClientWidth     =   12000
+   ClientWidth     =   11970
    ControlBox      =   0   'False
    BeginProperty Font 
       Name            =   "Tahoma"
@@ -24,9 +24,10 @@ Begin VB.Form frmMain
    MaxButton       =   0   'False
    MinButton       =   0   'False
    PaletteMode     =   1  'UseZOrder
-   ScaleHeight     =   580
+   ScaleHeight     =   600
    ScaleMode       =   3  'Pixel
-   ScaleWidth      =   800
+   ScaleWidth      =   798
+   StartUpPosition =   1  'CenterOwner
    Visible         =   0   'False
    Begin SocketWrenchCtrl.Socket Socket1 
       Left            =   8070
@@ -62,11 +63,11 @@ Begin VB.Form frmMain
    End
    Begin VB.CommandButton Command1 
       Caption         =   "Command1"
-      Height          =   195
-      Left            =   11280
+      Height          =   255
+      Left            =   11160
       TabIndex        =   42
-      Top             =   1200
-      Width           =   375
+      Top             =   6480
+      Width           =   495
    End
    Begin VB.Timer tmInv 
       Enabled         =   0   'False
@@ -1077,8 +1078,8 @@ Begin VB.Form frmMain
    Begin VB.Shape MainViewShp 
       BorderColor     =   &H00000000&
       Height          =   6240
-      Left            =   180
-      Top             =   2235
+      Left            =   150
+      Top             =   2070
       Visible         =   0   'False
       Width           =   8160
    End
@@ -1208,8 +1209,9 @@ Attribute UserMenu.VB_VarHelpID = -1
 Dim CtrlMaskOn As Boolean
 
 Private Sub Command1_Click()
-    OutputDebugString shpVida.Width
-    OutputDebugString shpVida.Left
+    Debug.Print "Left:" & shpVida.Left
+    Debug.Print "Top:" & shpVida.Top
+    Debug.Print "Width: " & shpVida.Width
 End Sub
 
 Private Sub Coord_DblClick()
@@ -1254,7 +1256,7 @@ Public Sub Inicializar()
     Dim cs As Integer
     
     For cs = 0 To 3
-        EnableURLDetect RecTxt(cs).hwnd, Me.hwnd, cs
+        EnableURLDetect RecTxt(cs).hWnd, Me.hWnd, cs
     Next cs
     
     ' Sets music hook
@@ -1263,8 +1265,8 @@ Public Sub Inicializar()
 #End If
 
     CtrlMaskOn = False
-    DDEXLoad picMain.hwnd
-    tmInv.Enabled = True
+    DDEXLoad picMain.hWnd
+    tmInv.enabled = True
     
     Dialogos.font = FuentesJuego.FuenteBase
     
@@ -1366,7 +1368,7 @@ Private Sub LoadTabs()
     Dim GrhPath As String
     GrhPath = DirInterfaces & SELECTED_UI
     
-    ReDim MainTabs(eConsoleType.last - 1)
+    ReDim MainTabs(eConsoleType.Last - 1)
     
     With MainTabs(eConsoleType.General)
         Set .picNormal = LoadPicture(GrhPath & "PestaniaGeneralApagado.jpg")
@@ -1458,23 +1460,23 @@ Public Sub ActivarMacroHechizos()
     End If
     
     TrainingMacro.Interval = INT_MACRO_HECHIS
-    TrainingMacro.Enabled = True
+    TrainingMacro.enabled = True
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Auto lanzar hechizos activado", 0, 200, 200, False, True, True, eMessageType.combate)
     Call ControlSM(eSMType.mSpells, True)
 End Sub
 
 Public Sub DesactivarMacroHechizos()
-    TrainingMacro.Enabled = False
+    TrainingMacro.enabled = False
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Auto lanzar hechizos desactivado", 0, 150, 150, False, True, True, eMessageType.combate)
     Call ControlSM(eSMType.mSpells, False)
 End Sub
 
-Public Sub ControlSM(ByVal index As Byte, ByVal Mostrar As Boolean)
+Public Sub ControlSM(ByVal Index As Byte, ByVal Mostrar As Boolean)
 Dim GrhIndex As Long
 Dim SR As RECT
 Dim DR As RECT
 
-GrhIndex = GRH_INI_SM + index + SM_CANT * (CInt(Mostrar) + 1)
+GrhIndex = GRH_INI_SM + Index + SM_CANT * (CInt(Mostrar) + 1)
 
 With GrhData(GrhIndex)
     SR.Left = .sX
@@ -1488,26 +1490,26 @@ With GrhData(GrhIndex)
     DR.Bottom = .pixelHeight
 End With
 
-Call DrawTransparentGrhtoHdc(picSM(index).hdc, 0, 0, GrhIndex, SR, 242)
-picSM(index).Refresh
+Call DrawTransparentGrhtoHdc(picSM(Index).hdc, 0, 0, GrhIndex, SR, 242)
+picSM(Index).Refresh
 
-Select Case index
+Select Case Index
     Case eSMType.sResucitation
         If Mostrar Then
             Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_RESU_ON, 0, 255, 0, True, False, True, eMessageType.Info)
-            picSM(index).ToolTipText = "Seguro de resucitación activado."
+            picSM(Index).ToolTipText = "Seguro de resucitación activado."
         Else
             Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_RESU_OFF, 255, 0, 0, True, False, True, eMessageType.Info)
-            picSM(index).ToolTipText = "Seguro de resucitación desactivado."
+            picSM(Index).ToolTipText = "Seguro de resucitación desactivado."
         End If
         
     Case eSMType.sSafemode
         If Mostrar Then
             Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_ACTIVADO, 0, 255, 0, True, False, True, eMessageType.Info)
-            picSM(index).ToolTipText = "Seguro activado."
+            picSM(Index).ToolTipText = "Seguro activado."
         Else
             Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_DESACTIVADO, 255, 0, 0, True, False, True, eMessageType.Info)
-            picSM(index).ToolTipText = "Seguro desactivado."
+            picSM(Index).ToolTipText = "Seguro desactivado."
             
             If charlist(UserCharIndex).Criminal = 1 Then
                 Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_SEGURO_ADVIERTE, _
@@ -1517,23 +1519,24 @@ Select Case index
         
     Case eSMType.mSpells
         If Mostrar Then
-            picSM(index).ToolTipText = "Macro de hechizos activado."
+            picSM(Index).ToolTipText = "Macro de hechizos activado."
         Else
-            picSM(index).ToolTipText = "Macro de hechizos desactivado."
+            picSM(Index).ToolTipText = "Macro de hechizos desactivado."
         End If
         
     Case eSMType.mWork
         If Mostrar Then
-            picSM(index).ToolTipText = "Macro de trabajo activado."
+            picSM(Index).ToolTipText = "Macro de trabajo activado."
         Else
-            picSM(index).ToolTipText = "Macro de trabajo desactivado."
+            picSM(Index).ToolTipText = "Macro de trabajo desactivado."
         End If
 End Select
 
-SMStatus(index) = Mostrar
+SMStatus(Index) = Mostrar
 End Sub
 
 Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
+    
 '***************************************************
 'Autor: Unknown
 'Last Modification: 18/11/2010
@@ -1580,7 +1583,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
         'Cambio de pestañas (D'Artagnan)
         If KeyCode = vbKeyTab Then
             If GetAsyncKeyState(vbKeyControl) Then
-                If eeCurrentSelectedTab < eConsoleType.last - 1 Then
+                If eeCurrentSelectedTab < eConsoleType.Last - 1 Then
                     Call imgPestania_Click(eeCurrentSelectedTab + 1)
                 Else
                     Call imgPestania_Click(0)
@@ -1651,7 +1654,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
                     Call TirarItem
                 
                 Case CustomKeys.BindedKey(eKeyType.mKeyUseObject)
-                    If macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
+                    If macrotrabajo.enabled Then Call DesactivarMacroTrabajo
                         
                     If MainTimer.Check(TimersIndex.UseItemWithU) Then
                         Call UsarItem
@@ -1733,7 +1736,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
                 Exit Sub
             End If
             
-            If TrainingMacro.Enabled Then
+            If TrainingMacro.enabled Then
                 DesactivarMacroHechizos
             Else
                 ActivarMacroHechizos
@@ -1747,14 +1750,14 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
                 Exit Sub
             End If
             
-            If macrotrabajo.Enabled Then
+            If macrotrabajo.enabled Then
                 Call DesactivarMacroTrabajo
             Else
                 Call ActivarMacroTrabajo
             End If
         
         Case CustomKeys.BindedKey(eKeyType.mKeyExitGame)
-            If frmMain.macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
+            If frmMain.macrotrabajo.enabled Then Call DesactivarMacroTrabajo
             Call WriteQuit
             
         Case CustomKeys.BindedKey(eKeyType.mKeyAttack)
@@ -1767,8 +1770,8 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
                 If Not MainTimer.Check(TimersIndex.Attack) Or UserDescansar Or UserMeditar Then Exit Sub
             End If
             
-            If TrainingMacro.Enabled Then Call DesactivarMacroHechizos
-            If macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
+            If TrainingMacro.enabled Then Call DesactivarMacroHechizos
+            If macrotrabajo.enabled Then Call DesactivarMacroTrabajo
 
             CancelAutorun
             
@@ -1789,6 +1792,11 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
     End Select
 End Sub
 
+Private Sub Form_Load()
+    Me.Width = 800 * Screen.TwipsPerPixelX
+    Me.Height = 602 * Screen.TwipsPerPixelY
+End Sub
+
 Private Sub imgCerrar_Click()
     prgRun = False
 End Sub
@@ -1801,7 +1809,7 @@ Private Sub imgMoveMagicUp_Click()
     Call MoveSpell(1)
 End Sub
 
-Private Sub picMain_DragDrop(Source As Control, X As Single, Y As Single)
+Private Sub picMain_DragDrop(source As Control, X As Single, Y As Single)
 Inventario.DragFinish
 Dim tx As Byte
 Dim tY As Byte
@@ -1962,13 +1970,13 @@ End Sub
 
 Public Sub ActivarMacroTrabajo()
     macrotrabajo.Interval = INT_MACRO_TRABAJO
-    macrotrabajo.Enabled = True
+    macrotrabajo.enabled = True
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Macro Trabajo ACTIVADO", 0, 200, 200, False, True, True, eMessageType.Trabajo)
     Call ControlSM(eSMType.mWork, True)
 End Sub
 
 Public Sub DesactivarMacroTrabajo()
-    macrotrabajo.Enabled = False
+    macrotrabajo.enabled = False
     MacroBltIndex = 0
     UsingSkill = 0
     MousePointer = vbDefault
@@ -2014,8 +2022,8 @@ Private Sub Coord_Click()
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Estas coordenadas son tu ubicación en el mapa. Utiliza la letra L para corregirla si esta no se corresponde con la del servidor por efecto del Lag.", 255, 255, 255, False, False, True, eMessageType.Info)
 End Sub
 
-Private Sub picSM_DblClick(index As Integer)
-Select Case index
+Private Sub picSM_DblClick(Index As Integer)
+Select Case Index
     Case eSMType.sResucitation
         Call WriteResuscitationToggle
         
@@ -2030,7 +2038,7 @@ Select Case index
             Exit Sub
         End If
         
-        If TrainingMacro.Enabled Then
+        If TrainingMacro.enabled Then
             Call DesactivarMacroHechizos
         Else
             Call ActivarMacroHechizos
@@ -2044,7 +2052,7 @@ Select Case index
             Exit Sub
         End If
         
-        If macrotrabajo.Enabled Then
+        If macrotrabajo.enabled Then
             Call DesactivarMacroTrabajo
         Else
             Call ActivarMacroTrabajo
@@ -2052,7 +2060,7 @@ Select Case index
 End Select
 End Sub
 
-Private Sub RecTxt_Change(index As Integer)
+Private Sub RecTxt_Change(Index As Integer)
 
 On Error Resume Next  'el .SetFocus causaba errores al salir y volver a entrar
 
@@ -2084,7 +2092,7 @@ Else
 End If
 End Sub
 
-Private Sub RecTxt_MouseMove(index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub RecTxt_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     StartCheckingLinks
     RestoreTabs
 End Sub
@@ -2211,7 +2219,7 @@ Private Sub UsarItem()
     
     If Comerciando Then Exit Sub
     
-    If TrainingMacro.Enabled Then DesactivarMacroHechizos
+    If TrainingMacro.enabled Then DesactivarMacroHechizos
     
     If (Inventario.SelectedItem > 0) And (Inventario.SelectedItem < MAX_INVENTORY_SLOTS + 1) Then _
         Call WriteUseItem(Inventario.SelectedItem)
@@ -2346,8 +2354,8 @@ End If
                     Call WriteLeftClick(tx, tY)
                 Else
                 
-                    If TrainingMacro.Enabled Then Call DesactivarMacroHechizos
-                    If macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
+                    If TrainingMacro.enabled Then Call DesactivarMacroHechizos
+                    If macrotrabajo.enabled Then Call DesactivarMacroTrabajo
                     
                     If Not MainTimer.Check(TimersIndex.Arrows, False) Then 'Check if arrows interval has finished.
                         frmMain.MousePointer = vbDefault
@@ -2480,7 +2488,7 @@ End Sub
 
 Private Sub RestoreTabs()
     ' Restore Tab
-    If eeCurrentRolloverTab <> eConsoleType.last Then
+    If eeCurrentRolloverTab <> eConsoleType.Last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -2489,7 +2497,7 @@ Private Sub RestoreTabs()
             End If
         End With
         
-        eeCurrentRolloverTab = eConsoleType.last
+        eeCurrentRolloverTab = eConsoleType.Last
     End If
 End Sub
 
@@ -2565,7 +2573,7 @@ Private Sub picInv_DblClick()
     
     If Not MainTimer.Check(TimersIndex.UseItemWithDblClick) Then Exit Sub
     
-    If macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
+    If macrotrabajo.enabled Then Call DesactivarMacroTrabajo
     
     Call UsarItem
 End Sub
@@ -2679,7 +2687,7 @@ Private Sub Socket1_Connect()
     Call ConnectionStablished(Socket1.PeerAddress)
 #End If
     
-    Second.Enabled = True
+    Second.enabled = True
 
     Call SetFirstAttempt
 
@@ -2727,7 +2735,7 @@ End Sub
 
 Private Sub Socket1_Disconnect()
     ResetAllInfo
-    Socket1.CleanUp
+    Socket1.Cleanup
 End Sub
 
 Private Sub Socket1_LastError(ErrorCode As Integer, ErrorString As String, Response As Integer)
@@ -2848,7 +2856,7 @@ End Sub
 Private Sub Winsock1_Close()
     Dim i As Long
     
-    Second.Enabled = False
+    Second.enabled = False
     Connected = False
     
     If Winsock1.State <> sckClosed Then _
@@ -2904,7 +2912,7 @@ Private Sub Winsock1_Connect()
     Call ConnectionStablished(Winsock1.RemoteHostIP)
 #End If
     
-    Second.Enabled = True
+    Second.enabled = True
     
     Select Case EstadoLogin
         Case E_MODO.CrearNuevoPj
@@ -2953,14 +2961,14 @@ Private Sub Winsock1_DataArrival(ByVal bytesTotal As Long)
     Call HandleIncomingData
 End Sub
 
-Private Sub Winsock1_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal Source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
+Private Sub Winsock1_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
     '*********************************************
     'Handle socket errors
     '*********************************************
     
     Call MsgBox(Description, vbApplicationModal + vbInformation + vbOKOnly + vbDefaultButton1, "Error")
     frmConnect.MousePointer = 1
-    Second.Enabled = False
+    Second.enabled = False
 
     If Winsock1.State <> sckClosed Then _
         Winsock1.Close
@@ -3017,9 +3025,9 @@ Public Sub NewMessageMainTab(ByVal eePestania As eConsoleType)
     MainTabs(eePestania).NewMessages = True
 End Sub
 
-Private Sub imgPestania_Click(index As Integer)
+Private Sub imgPestania_Click(Index As Integer)
     
-    If index = eeCurrentSelectedTab Then Exit Sub
+    If Index = eeCurrentSelectedTab Then Exit Sub
 
     ' Remove previous
     With MainTabs(eeCurrentSelectedTab)
@@ -3029,7 +3037,7 @@ Private Sub imgPestania_Click(index As Integer)
     End With
     
     ' Update clicked one
-    eeCurrentSelectedTab = index
+    eeCurrentSelectedTab = Index
     With MainTabs(eeCurrentSelectedTab)
         Set imgPestania(eeCurrentSelectedTab).Picture = .picSelected
         RecTxt(eeCurrentSelectedTab).Visible = True
@@ -3040,19 +3048,19 @@ Private Sub imgPestania_Click(index As Integer)
     
     imgPestania(eeCurrentSelectedTab).ZOrder 0
     
-    If index = eeCurrentRolloverTab Then _
-        eeCurrentRolloverTab = eConsoleType.last
+    If Index = eeCurrentRolloverTab Then _
+        eeCurrentRolloverTab = eConsoleType.Last
         
     Call Audio.PlayWave(SND_CLICK)
 End Sub
 
-Private Sub imgPestania_MouseMove(index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     
     ' No updates
-    If index = eeCurrentRolloverTab Then Exit Sub
+    If Index = eeCurrentRolloverTab Then Exit Sub
     
     ' Last=None
-    If eeCurrentRolloverTab <> eConsoleType.last Then
+    If eeCurrentRolloverTab <> eConsoleType.Last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -3064,14 +3072,14 @@ Private Sub imgPestania_MouseMove(index As Integer, Button As Integer, Shift As 
         End With
     End If
     
-    If index <> eeCurrentSelectedTab Then
-        eeCurrentRolloverTab = index
-        With MainTabs(index)
-            Set imgPestania(index) = .picRollover
+    If Index <> eeCurrentSelectedTab Then
+        eeCurrentRolloverTab = Index
+        With MainTabs(Index)
+            Set imgPestania(Index) = .picRollover
             .Rollover = True
         End With
     Else
-        eeCurrentRolloverTab = eConsoleType.last
+        eeCurrentRolloverTab = eConsoleType.Last
     End If
 End Sub
 
@@ -3080,4 +3088,37 @@ Public Sub Disconnect()
         frmMain.Socket1.Disconnect
         Call Socket1_Disconnect
     End If
+End Sub
+
+Public Sub UpdateStaBar()
+    Dim bWidth As Byte
+    
+    If UserMaxSTA > 0 Then
+        bWidth = (((UserMinSTA / 100) / (UserMaxSTA / 100)) * 88)
+    End If
+    
+    shpEnergia.Width = 88 - bWidth
+    shpEnergia.Left = 573 + (88 - shpEnergia.Width)
+End Sub
+
+Public Sub UpdateManBar()
+    Dim bWidth As Byte
+    
+    If UserMaxMAN > 0 Then
+        bWidth = (((UserMinMAN / 100) / (UserMaxMAN / 100)) * 88)
+    End If
+        
+    shpMana.Width = 88 - bWidth
+    shpMana.Left = 573 + (88 - shpMana.Width)
+End Sub
+
+Public Sub UpdateHPBar()
+    Dim bWidth As Byte
+    
+    If UserMaxHP > 0 Then
+        bWidth = (((UserMinHP / 100) / (UserMaxHP / 100)) * 88)
+    End If
+    
+    shpVida.Width = 88 - bWidth
+    shpVida.Left = 573 + (88 - shpVida.Width)
 End Sub
