@@ -12,3 +12,8 @@ Screenshots/
 *.dll
 *.url
 !utilex.dll
+!freetype6.dll
+!ijl11.dll
+!vbabdx.dll
+!zlib.dll
+!zlib1.dll
