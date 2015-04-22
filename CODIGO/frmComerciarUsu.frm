@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "richtx32.ocx"
+Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.OCX"
 Begin VB.Form frmComerciarUsu 
    BorderStyle     =   0  'None
    ClientHeight    =   8850
@@ -190,6 +190,7 @@ Begin VB.Form frmComerciarUsu
       _ExtentY        =   2858
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -307,7 +308,7 @@ Private Sub dragUsrToConfirm_dragDone(ByVal originalSlot As Integer, ByVal newSl
     CancelAllDrags
 
     If moveType = eMoveType.InventoryToTarget Then
-    Call InvOroComUsu(0).DeselectItem
+    Call InvOfferComUsu(0).DeselectItem
         Call imgAgregar_Click
     End If
     
@@ -339,7 +340,7 @@ Private Sub dragConfirmToUsrUsr_dragDone(ByVal originalSlot As Integer, ByVal ne
     CancelAllDrags
 
     If moveType = eMoveType.InventoryToTarget Then
-            InvOroComUsu(1).DeselectItem
+            InvOfferComUsu(1).DeselectItem
         Call imgQuitar_Click
     End If
     
@@ -444,7 +445,7 @@ Private Sub imgConfirmar_Click()
     HabilitarConfirmar False
     imgAgregar.Visible = False
     imgQuitar.Visible = False
-    txtAgregar.Enabled = False
+    txtAgregar.enabled = False
     
     Call PrintCommerceMsg("¡Has confirmado tu oferta! Ya no puedes cambiarla.", FontTypeNames.FONTTYPE_CONSE)
     Call WriteUserCommerceConfirm
@@ -548,7 +549,7 @@ Private Sub Form_Load()
     Call PrintCommerceMsg("> Luego que el otro usuario confirme su oferta, podrás aceptarla o rechazarla. Si la rechazas, se terminará el comercio.", FontTypeNames.FONTTYPE_GUILDMSG)
     Call PrintCommerceMsg("> Cuando ambos acepten la oferta del otro, se realizará el intercambio.", FontTypeNames.FONTTYPE_GUILDMSG)
     Call PrintCommerceMsg("> Si se intercambian más ítems de los que pueden entrar en tu inventario, es probable que caigan al suelo, así que presta mucha atención a esto.", FontTypeNames.FONTTYPE_GUILDMSG)
-    tmInv.Enabled = True
+    tmInv.enabled = True
 End Sub
 
 Private Sub LoadButtons()
