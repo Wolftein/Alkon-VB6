@@ -1279,6 +1279,7 @@ Private Sub LoadCharFromDB(ByVal UserIndex As Integer, ByRef Name As String)
     Call LoadUserSkillsDB(UserIndex, userID)
     Call LoadUserPetsDB(UserIndex, userID)
     Call LoadUserMessagesDB(UserIndex, userID)
+    Call LoadUserPassivesDB(UserIndex, userID)
     
     ' Quests
     Call LoadUserQuestInfoDB(UserIndex, userID)

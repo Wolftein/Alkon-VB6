@@ -799,4 +799,36 @@ Public Sub LoadUserQuestRecordDB(ByVal UserIndex As Integer, ByVal userID As Lon
     
 End Sub
 
+Public Sub LoadUserPassivesDB(ByVal UserIndex As Integer, ByVal userID As Long)
+'***************************************************
+'Author: Lucas Figelj(Luke)
+'Last Modification: 21/04/2015
+'Loads user passive skills info from DB
+'***************************************************
+    
+    Dim Sql As String
+    Sql = _
+        "SELECT " & _
+            "ID_PASSIVE " & _
+            ",SLOT " & _
+        "FROM " & _
+            "USER_PASSIVE_SPELLS " & _
+        "WHERE ID_USER = '" & CStr(userID) & "' "
+    
+    Dim Rs As Recordset
+    Set Rs = ExecuteSql(Sql)
+    
+    Dim Slot As Byte
+    
+    With UserList(UserIndex).Stats
+        While Not Rs.EOF
+            
+            Slot = CByte(Rs.Fields("SLOT"))
+            .UserPassives(Slot) = CInt(Rs.Fields("ID_PASSIVE"))
+            
+            Rs.MoveNext
+        Wend
+    End With
+End Sub
+
 #End If ' USE_DB

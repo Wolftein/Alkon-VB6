@@ -358,7 +358,7 @@ Public Enum TipoHechizo
 End Enum
 
 Public Const MAXUSERHECHIZOS As Byte = 35
-
+Public Const MAXUSERPASSIVES As Byte = 6
 
 ' TODO: Y ESTO ? LO CONOCE GD ?
 Public Const EsfuerzoTalarGeneral As Byte = 4
@@ -1346,6 +1346,9 @@ Public Type UserStats
     NaturalSkills(1 To NUMSKILLS) As Byte
     
     PlayerPoints As Long
+    
+    UserPassives(1 To MAXUSERPASSIVES) As Integer
+    
 End Type
 
 'Flags
