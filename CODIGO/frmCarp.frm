@@ -17,6 +17,12 @@ Begin VB.Form frmCarp
    ScaleWidth      =   447
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
+   Begin VB.Timer tmInv 
+      Enabled         =   0   'False
+      Interval        =   12
+      Left            =   5670
+      Top             =   4860
+   End
    Begin VB.PictureBox picUpgrade 
       AutoRedraw      =   -1  'True
       BackColor       =   &H00000000&
@@ -516,6 +522,7 @@ Private Sub Form_Load()
     
     Me.Picture = LoadPicture(App.path & "\graficos\VentanaCarpinteriaItems.jpg")
     LoadButtons
+     tmInv.enabled = True
 End Sub
 
 Private Sub LoadButtons()
@@ -714,8 +721,13 @@ Private Sub RenderItem(ByRef Pic As PictureBox, ByVal GrhIndex As Long)
     DR.Right = 32
     DR.Bottom = 32
     
-    Call DrawGrhtoHdc(Pic.hdc, GrhIndex, SR, DR)
-    Pic.Refresh
+    Dim utilEx As Cls_UtilEx
+    Dim bb() As Byte
+    
+    Set utilEx = New Cls_UtilEx
+               
+    Call GetImageFromNum(GrhData(GrhIndex).fileNum, bb)
+    Set Pic.Picture = utilEx.ByteArrayToIcon(bb())
 End Sub
 
 Public Sub RenderList(ByVal Inicio As Integer)
@@ -882,7 +894,12 @@ Private Sub Scroll_Change()
             Call RenderUpgradeList(i + 1)
     End Select
 End Sub
-
+Private Sub tmInv_Timer()
+    Dim i As Integer
+    For i = 1 To MAX_LIST_ITEMS
+          Call InvMaderasCarpinteria(i).DrawInventory
+    Next i
+End Sub
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyEscape Then CerrarVentana
 End Sub

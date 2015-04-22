@@ -17,6 +17,12 @@ Begin VB.Form frmHerrero
    ScaleWidth      =   445
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
+   Begin VB.Timer tmInv 
+      Enabled         =   0   'False
+      Interval        =   12
+      Left            =   6120
+      Top             =   4920
+   End
    Begin VB.TextBox txtCantItems 
       Alignment       =   2  'Center
       BackColor       =   &H00000000&
@@ -495,7 +501,6 @@ Private Cargando As Boolean
 
 Private UsarMacro As Boolean
 Private Armas As Boolean
-
 Private clsFormulario As clsFormMovementManager
 
 Private Sub CargarImagenes()
@@ -625,6 +630,9 @@ Private Sub Form_Load()
     UsarMacro = True
     Armas = True
     UltimaPestania = 0
+
+    tmInv.enabled = True
+    
 End Sub
 
 Public Sub HideExtraControls(ByVal NumItems As Integer, Optional ByVal Upgrading As Boolean = False)
@@ -669,10 +677,12 @@ Public Sub HideExtraControls(ByVal NumItems As Integer, Optional ByVal Upgrading
     End If
 End Sub
 
+
 Private Sub RenderItem(ByRef Pic As PictureBox, ByVal GrhIndex As Long)
+    
     Dim SR As RECT
     Dim DR As RECT
-    
+
     With GrhData(GrhIndex)
         SR.Left = .sX
         SR.Top = .sY
@@ -685,8 +695,15 @@ Private Sub RenderItem(ByRef Pic As PictureBox, ByVal GrhIndex As Long)
     DR.Right = 32
     DR.Bottom = 32
     
-    Call DrawGrhtoHdc(Pic.hdc, GrhIndex, SR, DR)
-    Pic.Refresh
+    Dim utilEx As Cls_UtilEx
+    Dim bb() As Byte
+    
+    Set utilEx = New Cls_UtilEx
+               
+    Call GetImageFromNum(GrhData(GrhIndex).fileNum, bb)
+    Set Pic.Picture = utilEx.ByteArrayToIcon(bb())
+                 
+
 End Sub
 
 Public Sub RenderList(ByVal Inicio As Integer, ByVal Armas As Boolean)
@@ -899,6 +916,13 @@ Private Sub Scroll_Change()
         Case ePestania.ieMejorar
             Call RenderUpgradeList(i + 1)
     End Select
+End Sub
+
+Private Sub tmInv_Timer()
+    Dim i As Integer
+    For i = 1 To MAX_LIST_ITEMS
+          Call InvLingosHerreria(i).DrawInventory
+    Next i
 End Sub
 
 Private Sub txtCantItems_Change()

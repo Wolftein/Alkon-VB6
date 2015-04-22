@@ -238,6 +238,13 @@ Public Sub DDEXLoad(hwnd As Long)
     
 End Sub
 
+Public Function MakeDefaultDDEx(hwnd As Long) As Cls_DDEx
+   Dim ddex_ As Cls_DDEx
+   
+   Set ddex_ = New Cls_DDEx
+   Call ddex_.Iniciar(hwnd, "Graficos", ddexConfig)
+   Set MakeDefaultDDEx = ddex_
+End Function
 Public Sub LoadFontDescription()
     FuentesJuego.FuenteBase = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 255, 255, 255, 255)
     FuentesJuego.NickCriminal = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 255, 0, 0, 255)

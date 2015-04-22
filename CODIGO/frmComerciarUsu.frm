@@ -3,8 +3,8 @@ Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.OCX"
 Begin VB.Form frmComerciarUsu 
    BorderStyle     =   0  'None
    ClientHeight    =   8850
-   ClientLeft      =   2400
-   ClientTop       =   2325
+   ClientLeft      =   17190
+   ClientTop       =   4590
    ClientWidth     =   9975
    ClipControls    =   0   'False
    ControlBox      =   0   'False
