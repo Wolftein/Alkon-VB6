@@ -320,8 +320,8 @@ With UserList(UserIndex)
         Call CheckEluSkill(UserIndex, i, True)
     Next i
     
-    ' Free skills for each class.
-    .Stats.SkillPts = FreeSkillsByClass(.clase)
+    ' Initial skills for each class.
+    .Stats.SkillPts = InitialSkillsByClass(.clase)
     
     .Char.heading = eHeading.SOUTH
     
@@ -1342,7 +1342,6 @@ Sub ResetContadores(ByVal UserIndex As Integer)
 '*************************************************
     With UserList(UserIndex).Counters
         .AGUACounter = 0
-        .AsignedSkills = 0
         .AttackCounter = 0
         .bPuedeMeditar = True
         .Ceguera = 0

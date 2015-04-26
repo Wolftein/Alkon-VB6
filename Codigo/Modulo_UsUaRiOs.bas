@@ -1492,22 +1492,12 @@ End Function
 Sub SubirSkill(ByVal UserIndex As Integer, ByVal skill As Integer, ByVal Acerto As Boolean)
 '*************************************************
 'Author: Unknown
-'Last modified: 11/19/2009
-'11/19/2009 Pato - Implement the new system to train the skills.
+'Last modified: 26/04/2015
+'11/19/2009: Pato - Implement the new system to train the skills.
+'26/04/2015: D'Artagnan - Experience bonus removed.
 '*************************************************
     With UserList(UserIndex)
         If .flags.Hambre = 0 And .flags.Sed = 0 Then
-            If .Counters.AsignedSkills < FreeSkillsByClass(.clase) Then
-                If Not .flags.UltimoMensaje = 7 Then
-                    Call WriteConsoleMsg(UserIndex, "Para poder entrenar un skill debes asignar los " & _
-                                         CStr(FreeSkillsByClass(.clase)) & " skills iniciales.", _
-                                         FontTypeNames.FONTTYPE_INFO)
-                    .flags.UltimoMensaje = 7
-                End If
-                
-                Exit Sub
-            End If
-                
             With .Stats
                 If GetSkills(UserIndex, skill) = MAXSKILLPOINTS Then Exit Sub
                 
@@ -1530,15 +1520,6 @@ Sub SubirSkill(ByVal UserIndex As Integer, ByVal skill As Integer, ByVal Acerto 
                     Call WriteConsoleMsg(UserIndex, "¡Has mejorado tu skill " & SkillsNames(skill) & _
                                          " en un punto! Ahora tienes " & GetSkills(UserIndex, skill) & " pts.", _
                                          FontTypeNames.FONTTYPE_INFO, eMessageType.info)
-                    
-                    Dim AumentoExp As Integer
-                    
-                        AumentoExp = 5
-                    
-                    .Exp = .Exp + AumentoExp
-                    Call WriteConsoleMsg(UserIndex, "¡Has ganado " & AumentoExp & " puntos de experiencia!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    
-                    Call CheckUserLevel(UserIndex)
                     Call CheckEluSkill(UserIndex, skill, False)
                 End If
             End With

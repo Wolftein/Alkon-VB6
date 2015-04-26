@@ -578,7 +578,6 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     CStr(.Hogar) & "','" & _
                     .desc & "','" & _
                     CStr(.Counters.Pena) & "','" & _
-                    CStr(.Counters.AsignedSkills) & "','" & _
                     CStr(.Char.heading) & "','" & _
                     CStr(.OrigChar.head) & "','" & _
                     CStr(.Char.body) & "','" & _
@@ -617,7 +616,6 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     "HOME ='" & CStr(.Hogar) & "', " & _
                     "DESCRIP ='" & .desc & "', " & _
                     "PUNISHMENT ='" & CStr(.Counters.Pena) & "', " & _
-                    "SKILLS_ASSIGNED ='" & CStr(.Counters.AsignedSkills) & "', " & _
                     "HEADING ='" & CStr(.Char.heading) & "', " & _
                     "HEAD ='" & CStr(.OrigChar.head) & "', "
                     

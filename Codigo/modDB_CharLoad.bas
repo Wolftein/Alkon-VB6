@@ -37,7 +37,6 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             "USER_INFO.HOME, " & _
             "USER_INFO.DESCRIP, " & _
             "USER_INFO.PUNISHMENT, " & _
-            "USER_INFO.SKILLS_ASSIGNED, " & _
             "USER_INFO.HEADING, " & _
             "USER_INFO.HEAD, " & _
             "USER_INFO.BODY, " & _
@@ -190,7 +189,6 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             End If
             
             .Counters.Pena = CLng(Rs.Fields("PUNISHMENT"))
-            .Counters.AsignedSkills = CByte(Rs.Fields("SKILLS_ASSIGNED"))
             
             .Email = CStr(Rs.Fields("EMAIL"))
             

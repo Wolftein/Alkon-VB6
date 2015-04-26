@@ -265,7 +265,6 @@ Private Sub CreateInitialTables()
             "HOME TINYINT, " & _
             "DESCRIP VARCHAR(50), " & _
             "PUNISHMENT TINYINT, " & _
-            "SKILLS_ASSIGNED TINYINT, " & _
             "HEADING TINYINT, " & _
             "HEAD MEDIUMINT, " & _
             "BODY MEDIUMINT, " & _
@@ -414,7 +413,8 @@ Private Sub CreateInitialTables()
         "CREATE TABLE USER_SKILLS (" & _
             "ID_USER INT(10), " & _
             "SKILL TINYINT, " & _
-            "AMOUNT TINYINT, " & _
+            "NATURAL_AMOUNT TINYINT, " & _
+            "ASSIGNED_AMOUNT TINYINT, " & _
             "SKILL_EXP_NEXT_LEVEL MEDIUMINT, " & _
             "SKILL_EXP MEDIUMINT " & _
         ")" & _

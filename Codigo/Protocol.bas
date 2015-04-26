@@ -3737,8 +3737,6 @@ Private Sub HandleModifySkills(ByVal UserIndex As Integer)
         End If
         '<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
         
-        .Counters.AsignedSkills = MinimoInt(10, .Counters.AsignedSkills + Count)
-        
         With .Stats
             For i = 1 To NUMSKILLS
                 If Points(i) > 0 Then

@@ -54,17 +54,53 @@ Public Function FreeSkillsByClass(ByVal Class As eClass)
 'Return the free skills earned per level for the specifiec class.
 '***************************************************
     Select Case Class
-        Case eClass.Mage
+        Case eClass.Mage, eClass.Bard, eClass.Cleric, eClass.Druid
             FreeSkillsByClass = 2
+        
+        Case eClass.Paladin, eClass.Assasin, eClass.Bandit
+            FreeSkillsByClass = 3
+        
+        Case eClass.Warrior, eClass.Thief
+            FreeSkillsByClass = 4
         
         Case eClass.Worker
             FreeSkillsByClass = 5
         
-        Case eClass.Bandit, eClass.Pirat, eClass.Thief
-            FreeSkillsByClass = 4
-        
         Case Else
             FreeSkillsByClass = 3
+    End Select
+End Function
+
+Public Function InitialSkillsByClass(ByVal Class As eClass)
+'***************************************************
+'Author: D'Artagnan
+'Date: 14/04/2015
+'Return the initial skills earned for the specifiec class.
+'***************************************************
+    Select Case Class
+        Case eClass.Mage
+            InitialSkillsByClass = 2
+        
+        Case eClass.Druid, eClass.Assasin
+            InitialSkillsByClass = 7
+        
+        Case eClass.Cleric
+            InitialSkillsByClass = 15
+        
+        Case eClass.Paladin
+            InitialSkillsByClass = 3
+        
+        Case eClass.Bandit
+            InitialSkillsByClass = 10
+        
+        Case eClass.Warrior, eClass.Thief
+            InitialSkillsByClass = 4
+        
+        Case eClass.Worker
+            InitialSkillsByClass = 5
+        
+        Case Else
+            InitialSkillsByClass = 3
     End Select
 End Function
 
@@ -103,7 +139,7 @@ Public Function NaturalSkillsAvailable(ByVal nUserIndex As Integer, ByVal skill 
 'False otherwise.
 '******************************************
     With UserList(nUserIndex)
-        NaturalSkillsAvailable = GetNaturalSkills(nUserIndex, skill) < .Stats.ELV * FreeSkillsByClass(.clase)
+        NaturalSkillsAvailable = GetNaturalSkills(nUserIndex, skill) < LevelSkill(.Stats.ELV).LevelValue
     End With
 End Function
 
