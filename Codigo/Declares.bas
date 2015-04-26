@@ -1526,7 +1526,6 @@ Public Type UserCounters
     failedUsageAttempts As Long
     
     goHome As Long
-    AsignedSkills As Byte
     
 #If SeguridadAlkon Then
     SecurityCounters As tSecurityCounters
