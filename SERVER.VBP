@@ -85,6 +85,7 @@ Module=modPunishment; Codigo\modPunishment.bas
 Module=modBlacklist; Codigo\modBlacklist.bas
 Module=modProxySender; Codigo\modProxySender.bas
 Module=modSkills; Codigo\modSkills.bas
+Module=modPassiveSkills; Codigo\modPassiveSkills.bas
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""
