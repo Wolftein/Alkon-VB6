@@ -1428,7 +1428,7 @@ Private Sub HandleBankInit()
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.Target, InvBanco(1))
-    Call InvBanco(1).Initialize(ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For i = 1 To Inventario.MaxObjs
@@ -3592,19 +3592,6 @@ Private Sub HandleAtributes()
     For i = 1 To NUMATRIBUTES
         UserAtributos(i) = incomingData.ReadByte()
     Next i
-    
-    'Show them in character creation
-    If EstadoLogin = E_MODO.Dados Then
-        With frmCrearPersonaje
-            If .Visible Then
-                For i = 1 To NUMATRIBUTES
-                    .lblAtributos(i).Caption = UserAtributos(i)
-                Next i
-                
-                .UpdateStats
-            End If
-        End With
-    End If
 End Sub
 
 ''
