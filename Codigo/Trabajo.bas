@@ -2328,8 +2328,8 @@ End Sub
 Public Sub DoMeditar(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Unknown
-'Last Modification: -
-'
+'Last Modification: 26/04/2015
+'26/04/2015: D'Artagnan - Interval changed.
 '***************************************************
 
     With UserList(UserIndex)
@@ -2347,7 +2347,15 @@ Public Sub DoMeditar(ByVal UserIndex As Integer)
         TActual = GetTickCount() And &H7FFFFFFF
         
         Dim iInterval As Integer
-        iInterval = Int(.Stats.ELV / 17) * 1000
+        
+        If .Stats.ELV <= 18 Then
+            iInterval = 0
+        ElseIf .Stats.ELV <= 27 Then
+            iInterval = 500
+        Else
+            iInterval = 1000
+        End If
+        
         If getInterval(TActual, .Counters.tInicioMeditar) < iInterval Then  ' [TEMPORAL] TIEMPO_INICIOMEDITAR Then
             Exit Sub
         End If

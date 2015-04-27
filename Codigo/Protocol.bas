@@ -5763,8 +5763,7 @@ Private Sub HandleMeditate(ByVal UserIndex As Integer)
         If .flags.Meditando Then
             .Counters.tInicioMeditar = GetTickCount() And &H7FFFFFFF
             
-            ' [TEMPORAL] Call WriteConsoleMsg(UserIndex, "Te estás concentrando. En " & Fix(TIEMPO_INICIOMEDITAR / 1000) & " segundos comenzarás a meditar.", FontTypeNames.FONTTYPE_INFO, eMessageType.info)
-            Call WriteConsoleMsg(UserIndex, "Te estás concentrando. En " & Int(.Stats.ELV / 17) & " segundos comenzarás a meditar.", FontTypeNames.FONTTYPE_INFO) ' [TEMPORAL]
+            Call WriteConsoleMsg(UserIndex, "Te estás concentrando. En breve comenzarás a meditar.", FontTypeNames.FONTTYPE_INFO)
             .Char.Loops = INFINITE_LOOPS
             
             'Show proper FX according to level if not dark zone
