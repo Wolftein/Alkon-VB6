@@ -1814,7 +1814,8 @@ Public Sub ResetAllInfo()
     
     ' Reset skills
     For i = 1 To NUMSKILLS
-        UserSkills(i) = 0
+        Set UserSkills(i) = New clsSkill
+        Call UserSkills(i).Initialize
     Next i
 
     ' Reset attributes

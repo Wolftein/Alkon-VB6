@@ -819,7 +819,7 @@ Public Const NUMATRIBUTOS As Byte = 5
 Public Const NumClases As Byte = 12
 Public Const NUMRAZAS As Byte = 5
 
-Public UserSkills(1 To NUMSKILLS) As Byte
+Public UserSkills(1 To NUMSKILLS) As clsSkill
 Public PorcentajeSkills(1 To NUMSKILLS) As Byte
 Public SkillsNames(1 To NUMSKILLS) As String
 
