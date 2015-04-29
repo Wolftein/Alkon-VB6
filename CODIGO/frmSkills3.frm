@@ -1031,9 +1031,20 @@ End Sub
 Private Sub imgAceptar_Click()
     Dim skillChanges(NUMSKILLS) As Byte
     Dim i As Long
+    
+    For i = 1 To NUMSKILLS
+        If CByte(Text1(i).Caption) > UserSkills(i).Both Then
+            If MsgBox("La asignación de puntos es irreversible, ¿desea continuar?", vbYesNo) = vbYes Then
+                Exit For
+            Else
+                Exit Sub
+            End If
+        End If
+    Next i
 
     For i = 1 To NUMSKILLS
         skillChanges(i) = CByte(Text1(i).Caption) - UserSkills(i).Both
+        
         'Actualizamos nuestros datos locales
         UserSkills(i).Assigned = UserSkills(i).Assigned + skillChanges(i)
     Next i
