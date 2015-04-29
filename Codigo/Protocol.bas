@@ -17857,9 +17857,10 @@ End Sub
 Public Sub WriteSendSkills(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 11/19/09
+'Last Modification: 28/04/2015
 'Writes the "SendSkills" message to the given user's outgoing data buffer
 '11/19/09: Pato - Now send the percentage of progress of the skills.
+'28/04/2015: D'Artagnan - Send both natural and assigned skills.
 '***************************************************
 On Error GoTo ErrHandler
 
@@ -17869,7 +17870,10 @@ On Error GoTo ErrHandler
         Call .outgoingData.WriteByte(ServerPacketID.SendSkills)
         
         For lSkill = 1 To NUMSKILLS
-            Call .outgoingData.WriteByte(GetSkills(UserIndex, lSkill))
+            'Call .outgoingData.WriteByte(GetSkills(UserIndex, lSkill))
+            Call .outgoingData.WriteByte(GetNaturalSkills(UserIndex, lSkill))
+            Call .outgoingData.WriteByte(GetAssignedSkills(UserIndex, lSkill))
+            
             If GetSkills(UserIndex, lSkill) < MAXSKILLPOINTS Then
                 Call .outgoingData.WriteByte(Int(.Stats.ExpSkills(lSkill) * 100 / .Stats.EluSkills(lSkill)))
             Else
