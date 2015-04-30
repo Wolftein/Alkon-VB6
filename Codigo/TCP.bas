@@ -1209,6 +1209,8 @@ With UserList(UserIndex)
     End If
 #End If
     
+    .bIsPremium = AccountIsPremium(.accountId)
+    
     Call MostrarNumUsers
     
     #If SeguridadAlkon Then

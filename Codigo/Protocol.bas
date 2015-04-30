@@ -3712,7 +3712,7 @@ Private Sub HandleModifySkills(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
         
         Dim i As Long
-        Dim Count As Integer
+        Dim count As Integer
         Dim Points(1 To NUMSKILLS) As Byte
         
         'Codigo para prevenir el hackeo de los skills
@@ -3727,10 +3727,10 @@ Private Sub HandleModifySkills(ByVal UserIndex As Integer)
                 Exit Sub
             End If
             
-            Count = Count + Points(i)
+            count = count + Points(i)
         Next i
         
-        If Count > .Stats.SkillPts Then
+        If count > .Stats.SkillPts Then
             Call LogHackAttemp(.Name & " IP:" & .ip & " trató de hackear los skills.")
             Call CloseSocket(UserIndex)
             Exit Sub
@@ -5363,21 +5363,15 @@ Private Sub HandleOnline(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
-    Dim i As Long
-    Dim Count As Long
+    Dim count As Long
     
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
         
-        For i = 1 To LastUser
-            If LenB(UserList(i).Name) <> 0 Then
-                If UserList(i).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero) Then _
-                    Count = Count + 1
-            End If
-        Next i
+        count = GetUsersCount()
         
-        Call WriteConsoleMsg(UserIndex, "Número de usuarios: " & CStr(Count), FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Número de usuarios: " & CStr(count), FontTypeNames.FONTTYPE_INFO)
     End With
 End Sub
 
@@ -7023,7 +7017,7 @@ On Error GoTo ErrHandler
         Call buffer.ReadByte
         
         Dim Name As String
-        Dim Count As Integer
+        Dim count As Integer
         
         Name = buffer.ReadASCIIString()
         
@@ -7052,13 +7046,13 @@ On Error GoTo ErrHandler
                     Call SendUserPunishments(UserIndex, userID)
 #Else
                 If FileExist(CharPath & Name & ".chr", vbNormal) Then
-                    Count = Val(GetVar(CharPath & Name & ".chr", "PENAS", "Cant"))
-                    If Count = 0 Then
+                    count = Val(GetVar(CharPath & Name & ".chr", "PENAS", "Cant"))
+                    If count = 0 Then
                         Call WriteConsoleMsg(UserIndex, "Sin prontuario..", FontTypeNames.FONTTYPE_INFO)
                     Else
-                        While Count > 0
-                            Call WriteConsoleMsg(UserIndex, Count & " - " & GetVar(CharPath & Name & ".chr", "PENAS", "P" & Count), FontTypeNames.FONTTYPE_INFO)
-                            Count = Count - 1
+                        While count > 0
+                            Call WriteConsoleMsg(UserIndex, count & " - " & GetVar(CharPath & Name & ".chr", "PENAS", "P" & count), FontTypeNames.FONTTYPE_INFO)
+                            count = count - 1
                         Wend
                     End If
 #End If
@@ -8783,7 +8777,7 @@ Private Sub HandleRequestUserList(ByVal UserIndex As Integer)
 '***************************************************
     Dim i As Long
     Dim names() As String
-    Dim Count As Long
+    Dim count As Long
     
     With UserList(UserIndex)
         'Remove packet ID
@@ -8792,18 +8786,18 @@ Private Sub HandleRequestUserList(ByVal UserIndex As Integer)
         If .flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster) Then Exit Sub
         
         ReDim names(1 To LastUser) As String
-        Count = 1
+        count = 1
         
         For i = 1 To LastUser
             If (LenB(UserList(i).Name) <> 0) Then
                 If UserList(i).flags.Privilegios And PlayerType.User Then
-                    names(Count) = UserList(i).Name
-                    Count = Count + 1
+                    names(count) = UserList(i).Name
+                    count = count + 1
                 End If
             End If
         Next i
         
-        If Count > 1 Then Call WriteUserNameList(UserIndex, names(), Count - 1)
+        If count > 1 Then Call WriteUserNameList(UserIndex, names(), count - 1)
     End With
 End Sub
 
@@ -8910,7 +8904,7 @@ On Error GoTo ErrHandler
         Dim Reason As String
         Dim AdminNotes As String
         Dim jailTime As Byte
-        Dim Count As Byte
+        Dim count As Byte
         Dim tUser As Integer
         Dim PunishmentTypeId As Integer
         
@@ -9102,7 +9096,7 @@ On Error GoTo ErrHandler
         Dim UserName As String
         Dim Reason As String
         Dim Privs As PlayerType
-        Dim Count As Byte
+        Dim count As Byte
         
         UserName = buffer.ReadASCIIString()
         Reason = buffer.ReadASCIIString()
@@ -9132,10 +9126,10 @@ On Error GoTo ErrHandler
 #Else
 
                     If FileExist(CharPath & UserName & ".chr", vbNormal) Then
-                        Count = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
+                        count = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
 
-                        Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", Count + 1)
-                        Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": ADVERTENCIA por: " & LCase$(Reason) & " " & Date & " " & Time)
+                        Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", count + 1)
+                        Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & count + 1, LCase$(.Name) & ": ADVERTENCIA por: " & LCase$(Reason) & " " & Date & " " & Time)
 #End If
                         Call WriteConsoleMsg(UserIndex, "Has advertido a " & UCase$(UserName) & ".", FontTypeNames.FONTTYPE_INFO)
                         Call LogGM(.Name, " advirtio a " & UserName)
@@ -12352,7 +12346,7 @@ Private Sub HandleBannedIPList(ByVal UserIndex As Integer)
         
         Call LogGM(.Name, "/BANIPLIST")
         
-        For LoopC = 1 To BanIps.Count
+        For LoopC = 1 To BanIps.count
             Lista = Lista & BanIps.Item(LoopC) & ", "
         Next LoopC
         
@@ -12413,7 +12407,7 @@ On Error GoTo ErrHandler
         Dim cantMembers As Integer
         Dim LoopC As Long
         Dim member As String
-        Dim Count As Byte
+        Dim count As Byte
         Dim GuildIndex As Integer
         Dim tFile As String
         
@@ -17232,7 +17226,7 @@ On Error GoTo ErrHandler
     Dim i As Long
     Dim Obj As ObjData
     Dim validIndexes() As Integer
-    Dim Count As Integer
+    Dim count As Integer
     
     ReDim validIndexes(1 To UBound(ArmasHerrero()))
     
@@ -17243,16 +17237,16 @@ On Error GoTo ErrHandler
             ' Can the user create this object? If so add it to the list....
             If ObjData(ArmasHerrero(i)).SkHerreria <= _
                Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
-                Count = Count + 1
-                validIndexes(Count) = i
+                count = count + 1
+                validIndexes(count) = i
             End If
         Next i
         
         ' Write the number of objects in the list
-        Call .WriteInteger(Count)
+        Call .WriteInteger(count)
         
         ' Write the needed data of each object
-        For i = 1 To Count
+        For i = 1 To count
             Obj = ObjData(ArmasHerrero(validIndexes(i)))
             Call .WriteASCIIString(Obj.Name)
             Call .WriteInteger(Obj.GrhIndex)
@@ -17288,7 +17282,7 @@ On Error GoTo ErrHandler
     Dim i As Long
     Dim Obj As ObjData
     Dim validIndexes() As Integer
-    Dim Count As Integer
+    Dim count As Integer
     
     ReDim validIndexes(1 To UBound(ArmadurasHerrero()))
     
@@ -17299,16 +17293,16 @@ On Error GoTo ErrHandler
             ' Can the user create this object? If so add it to the list....
             If ObjData(ArmadurasHerrero(i)).SkHerreria <= _
                Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) Then
-                Count = Count + 1
-                validIndexes(Count) = i
+                count = count + 1
+                validIndexes(count) = i
             End If
         Next i
         
         ' Write the number of objects in the list
-        Call .WriteInteger(Count)
+        Call .WriteInteger(count)
         
         ' Write the needed data of each object
-        For i = 1 To Count
+        For i = 1 To count
             Obj = ObjData(ArmadurasHerrero(validIndexes(i)))
             Call .WriteASCIIString(Obj.Name)
             Call .WriteInteger(Obj.GrhIndex)
@@ -17344,7 +17338,7 @@ On Error GoTo ErrHandler
     Dim i As Long
     Dim Obj As ObjData
     Dim validIndexes() As Integer
-    Dim Count As Integer
+    Dim count As Integer
     
     ReDim validIndexes(1 To UBound(ObjCarpintero()))
     
@@ -17355,16 +17349,16 @@ On Error GoTo ErrHandler
             ' Can the user create this object? If so add it to the list....
             If ObjData(ObjCarpintero(i)).SkCarpinteria <= _
                GetSkills(UserIndex, eSkill.Carpinteria) \ ModCarpinteria(UserList(UserIndex).clase) Then
-                Count = Count + 1
-                validIndexes(Count) = i
+                count = count + 1
+                validIndexes(count) = i
             End If
         Next i
         
         ' Write the number of objects in the list
-        Call .WriteInteger(Count)
+        Call .WriteInteger(count)
         
         ' Write the needed data of each object
-        For i = 1 To Count
+        For i = 1 To count
             Obj = ObjData(ObjCarpintero(validIndexes(i)))
             Call .WriteASCIIString(Obj.Name)
             Call .WriteInteger(Obj.GrhIndex)

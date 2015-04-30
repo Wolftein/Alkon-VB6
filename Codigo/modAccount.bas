@@ -16,8 +16,6 @@ Option Explicit
 
 ' Creado por Zama (Basado en código de maTih.-)
 
-#If ACCOUNTS = 1 Then
-
 Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)
 
 Public Enum eAccountStatus
@@ -56,6 +54,21 @@ Public Function AccountUpdateFromSession(ByVal nUserIndex As Integer, ByRef sTok
         Call FlushBuffer(nUserIndex)
         Call TCP.CloseSocket(nUserIndex)
     End If
+End Function
+
+Public Function AccountIsPremium(ByVal nAccountID As Integer) As Boolean
+'******************************************
+'Author: D'Artagnan
+'Date: 29/04/2015
+'
+'******************************************
+    Dim rsQuery As ADODB.Recordset
+    
+    Set rsQuery = ExecuteSql("SELECT COUNT(1) FROM PREMIUM_EMAILS AS PE " & _
+                             "INNER JOIN ACCOUNT_INFO AS AI ON AI.ID_ACCOUNT=" & CStr(nAccountID) & _
+                             " WHERE PE.EMAIL=AI.EMAIL")
+    
+    AccountIsPremium = CInt(rsQuery.Fields(0)) > 0
 End Function
  
 Public Function CreateAccount(ByVal UserIndex As Integer, ByRef sName As String, _
@@ -624,6 +637,13 @@ Public Function AccountLogin_Validate(ByRef accountId As Long, ByRef AccountName
         Exit Function
     End If
     
+    If bCheckPassword And Not AccountIsPremium(accountId) Then
+        If GetUsersCount(False) >= 30 Then
+            sError = "El servidor ha alcanzado el límite de jugadores. Por favor intente más tarde."
+            Exit Function
+        End If
+    End If
+    
     AccountLogin_Validate = True
                
 End Function
@@ -919,5 +939,3 @@ Private Function GetAccountCharName(ByRef AccountName As String, ByVal CharSlot 
     GetAccountCharName = sName
     
 End Function
-
-#End If ' ACCOUNTS

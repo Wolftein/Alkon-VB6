@@ -3124,3 +3124,22 @@ Public Function UserPositionAllowsBoat(ByVal nUserIndex As Integer) As Boolean
                                  LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, True, False)
     End With
 End Function
+
+Public Function GetUsersCount(Optional ByVal bIncludePremium As Boolean = True) As Long
+'***************************************************
+'Author: D'Artagnan (taken from HandleOnline)
+'Last Modification: 29/04/2015
+'Included bIncludePremium parameter.
+'***************************************************
+    Dim i As Long
+    
+    GetUsersCount = 0
+    
+    For i = 1 To LastUser
+        If LenB(UserList(i).Name) <> 0 Then
+            If IIf(bIncludePremium, True, Not UserList(i).bIsPremium) And UserList(i).flags.Privilegios And _
+                (PlayerType.User Or PlayerType.Consejero) Then _
+                GetUsersCount = GetUsersCount + 1
+        End If
+    Next i
+End Function
