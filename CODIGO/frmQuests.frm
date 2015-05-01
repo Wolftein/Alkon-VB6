@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.OCX"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "Mscomctl.ocx"
 Begin VB.Form frmQuests 
    BorderStyle     =   3  'Fixed Dialog
    Caption         =   "Misiones"
@@ -205,7 +205,7 @@ Option Explicit
 
  'Api SendMessage
 Private Declare Function SendMessage Lib "User32" Alias "SendMessageA" _
-                        (ByVal hWnd As Long, ByVal wMsg As Long, _
+                        (ByVal hwnd As Long, ByVal wMsg As Long, _
                         ByVal wParam As Long, lParam As Long) As Long
 
 'Mensajes para SendMessage
@@ -325,9 +325,9 @@ Private Sub trvMisiones_NodeClick(ByVal Node As MSComctlLib.Node)
     
     ' Can claim reward if there's no dest npc
     If StageSlot <> 0 Then
-        cmdRecompensa.Enabled = (LenB(QuestList(QuestSlot).Stages(StageSlot).NpcDest) = 0)
+        cmdRecompensa.enabled = (LenB(QuestList(QuestSlot).Stages(StageSlot).NpcDest) = 0)
     Else
-        cmdRecompensa.Enabled = False
+        cmdRecompensa.enabled = False
     End If
     
     With trvMisiones
@@ -564,6 +564,6 @@ Private Sub CerrarVentana()
     If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
-Function Color_TreeView(TreeView As TreeView, Color As Long) As Boolean
-    Color_TreeView = SendMessage(TreeView.hWnd, TVM_SETBKCOLOR, 0, ByVal Color)
+Function Color_TreeView(TreeView As TreeView, color As Long) As Boolean
+    Color_TreeView = SendMessage(TreeView.hwnd, TVM_SETBKCOLOR, 0, ByVal color)
 End Function

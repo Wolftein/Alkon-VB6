@@ -106,7 +106,7 @@ End Function
 ' @param    first The first index in the list.
 ' @param    last The last index in the list.
 
-Private Sub Sort_Info_Headers(ByRef InfoHead() As INFOHEADER, ByVal First As Long, ByVal Last As Long)
+Private Sub Sort_Info_Headers(ByRef InfoHead() As INFOHEADER, ByVal first As Long, ByVal last As Long)
 '*****************************************************************
 'Author: Nicolas Matias Gonzalez (NIGO)
 'Last Modify Date: 08/20/2007
@@ -117,16 +117,16 @@ Private Sub Sort_Info_Headers(ByRef InfoHead() As INFOHEADER, ByVal First As Lon
     Dim max As Long
     Dim comp As String
     
-    min = First
-    max = Last
+    min = first
+    max = last
     
     comp = InfoHead((min + max) \ 2).strFileName
     
     Do While min <= max
-        Do While InfoHead(min).strFileName < comp And min < Last
+        Do While InfoHead(min).strFileName < comp And min < last
             min = min + 1
         Loop
-        Do While InfoHead(max).strFileName > comp And max > First
+        Do While InfoHead(max).strFileName > comp And max > first
             max = max - 1
         Loop
         If min <= max Then
@@ -138,8 +138,8 @@ Private Sub Sort_Info_Headers(ByRef InfoHead() As INFOHEADER, ByVal First As Lon
         End If
     Loop
     
-    If First < max Then Call Sort_Info_Headers(InfoHead, First, max)
-    If min < Last Then Call Sort_Info_Headers(InfoHead, min, Last)
+    If first < max Then Call Sort_Info_Headers(InfoHead, first, max)
+    If min < last Then Call Sort_Info_Headers(InfoHead, min, last)
 End Sub
 
 ''

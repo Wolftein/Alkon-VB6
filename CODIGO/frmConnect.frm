@@ -1,6 +1,5 @@
 VERSION 5.00
 Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
-Object = "{EAB22AC0-30C1-11CF-A7EB-0000C05BAE0B}#1.1#0"; "ieframe.dll"
 Begin VB.Form frmConnect 
    BackColor       =   &H00E0E0E0&
    BorderStyle     =   0  'None
@@ -35,32 +34,6 @@ Begin VB.Form frmConnect
       Interval        =   1000
       Left            =   600
       Top             =   480
-   End
-   Begin SHDocVwCtl.WebBrowser webNoticias 
-      Height          =   4440
-      Left            =   8880
-      TabIndex        =   5
-      Top             =   1920
-      Visible         =   0   'False
-      Width           =   2850
-      ExtentX         =   5027
-      ExtentY         =   7832
-      ViewMode        =   0
-      Offline         =   0
-      Silent          =   0
-      RegisterAsBrowser=   0
-      RegisterAsDropTarget=   1
-      AutoArrange     =   0   'False
-      NoClientEdge    =   0   'False
-      AlignLeft       =   0   'False
-      NoWebView       =   0   'False
-      HideFileNames   =   0   'False
-      SingleClick     =   0   'False
-      SingleSelection =   0   'False
-      NoFolders       =   0   'False
-      Transparent     =   0   'False
-      ViewID          =   "{0057D0E0-3573-11CF-AE69-08002B2E1262}"
-      Location        =   "http:///"
    End
    Begin VB.TextBox txtPasswd 
       Alignment       =   2  'Center
@@ -148,31 +121,15 @@ Begin VB.Form frmConnect
       Top             =   2700
       Width           =   2445
    End
-   Begin SHDocVwCtl.WebBrowser WebAuxiliar 
+   Begin VB.PictureBox WebAuxiliar 
       Height          =   360
       Left            =   960
-      TabIndex        =   6
+      ScaleHeight     =   300
+      ScaleWidth      =   270
+      TabIndex        =   5
       Top             =   0
       Visible         =   0   'False
       Width           =   330
-      ExtentX         =   582
-      ExtentY         =   635
-      ViewMode        =   0
-      Offline         =   0
-      Silent          =   0
-      RegisterAsBrowser=   0
-      RegisterAsDropTarget=   1
-      AutoArrange     =   0   'False
-      NoClientEdge    =   0   'False
-      AlignLeft       =   0   'False
-      NoWebView       =   0   'False
-      HideFileNames   =   0   'False
-      SingleClick     =   0   'False
-      SingleSelection =   0   'False
-      NoFolders       =   0   'False
-      Transparent     =   0   'False
-      ViewID          =   "{0057D0E0-3573-11CF-AE69-08002B2E1262}"
-      Location        =   "http:///"
    End
    Begin MSWinsockLib.Winsock wskDownload 
       Left            =   0
@@ -389,7 +346,7 @@ Private Sub Form_Load()
     '[END]
     
 '#If Testeo = 1 Then
-    webNoticias.Visible = False
+    'webNoticias.Visible = False
 '#Else
 '    webNoticias.Navigate ("http://www.comunidadargentum.com/noticiascliente/noticias.php")
 '#End If
@@ -666,13 +623,13 @@ Private Sub WebAuxiliar_BeforeNavigate2(ByVal pDisp As Object, URL As Variant, f
     
 End Sub
 
-Private Sub webNoticias_NavigateError(ByVal pDisp As Object, URL As Variant, Frame As Variant, StatusCode As Variant, Cancel As Boolean)
-    If StatusCode = 500 Then webNoticias.Visible = False
-End Sub
+'Private Sub webNoticias_NavigateError(ByVal pDisp As Object, URL As Variant, Frame As Variant, StatusCode As Variant, Cancel As Boolean)
+'    If StatusCode = 500 Then webNoticias.Visible = False
+'End Sub
 
-Private Sub webNoticias_NewWindow2(ppDisp As Object, Cancel As Boolean)
-    
-    WebAuxiliar.RegisterAsBrowser = True
-    Set ppDisp = WebAuxiliar.Object
-    
-End Sub
+'Private Sub webNoticias_NewWindow2(ppDisp As Object, Cancel As Boolean)
+'
+'    WebAuxiliar.RegisterAsBrowser = True
+'    Set ppDisp = WebAuxiliar.Object
+'
+'End Sub
