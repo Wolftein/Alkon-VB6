@@ -194,9 +194,7 @@ Public Enum eClass
     Druid       'Druida
     Bandit      'Bandido
     Paladin     'Paladín
-    Hunter      'Cazador
     Worker      'Trabajador
-    Pirat       'Pirata
 End Enum
 
 Public Enum eCiudad
@@ -468,7 +466,7 @@ Public Const NUMATRIBUTOS As Byte = 5
 
 ''
 ' Cantidad de Clases
-Public Const NUMCLASES As Byte = 12
+Public Const NUMCLASES As Byte = 10
 
 ''
 ' Cantidad de Razas
@@ -1576,6 +1574,7 @@ Public Type User
     accountId As Long
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
     nSessionID As Integer
+    bIsPremium As Boolean
     
     showName As Boolean 'Permite que los GMs oculten su nick con el comando /SHOWNAME
     
@@ -2316,7 +2315,7 @@ Public Const PUNISHMENT_SUBTYPE_JAIL As Byte = 1
 Public Const PUNISHMENT_SUBTYPE_BAN As Byte = 2
 
 Public Type tPunishmentRule
-    Count As Integer
+    count As Integer
     severity As Integer
 End Type
 

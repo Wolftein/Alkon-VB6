@@ -454,7 +454,6 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
             End If
         End If
         
-        
         If .Stats.MinHp <= 0 Then
             ' Si era un Dragon perdemos la espada mataDragones
             If .NPCtype = DRAGON Then
@@ -759,11 +758,11 @@ Public Function NpcAtacaUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integ
         End With
         
         Call SubirSkill(UserIndex, eSkill.Tacticas, False)
-        If MasterIndex > 0 Then Call SubirSkill(MasterIndex, eSkill.Domar, True)
+        
     Else
         Call WriteMultiMessage(UserIndex, eMessages.NPCSwing)
         Call SubirSkill(UserIndex, eSkill.Tacticas, True)
-        If MasterIndex > 0 Then Call SubirSkill(MasterIndex, eSkill.Domar, False)
+        
     End If
     
 End Function
@@ -874,7 +873,7 @@ Public Sub NpcAtacaNpc(ByVal Atacante As Integer, ByVal Victima As Integer, Opti
             End If
         
             If MasterIndex > 0 Then
-                Call SubirSkill(MasterIndex, eSkill.Domar, True)
+                
                 Call SendData(SendTarget.ToNPCArea, Atacante, PrepareMessagePlayWave(SND_IMPACTO, .Pos.X, .Pos.Y))
             Else
                 Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(SND_IMPACTO, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y))
@@ -883,7 +882,7 @@ Public Sub NpcAtacaNpc(ByVal Atacante As Integer, ByVal Victima As Integer, Opti
             Call NpcDañoNpc(Atacante, Victima)
         Else
             If MasterIndex > 0 Then
-                Call SubirSkill(MasterIndex, eSkill.Domar, False)
+                
                 Call SendData(SendTarget.ToNPCArea, Atacante, PrepareMessagePlayWave(SND_SWING, .Pos.X, .Pos.Y))
             Else
                 Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(SND_SWING, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y))
@@ -2299,8 +2298,8 @@ On Error GoTo ErrHandler
         If .flags.Navegando = 1 Then
             'Hidden?
             If .flags.Oculto > 0 And .flags.AdminInvisible = 0 Then
-                ' Pirate?
-                If .clase = eClass.Pirat Then
+                ' Thief/Pirate?
+                If .clase = eClass.Thief Then
                     ' Pierde la apariencia de fragata fantasmal
                     .flags.Oculto = 0
                     .Counters.TiempoOculto = 0

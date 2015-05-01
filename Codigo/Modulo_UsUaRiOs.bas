@@ -658,21 +658,13 @@ On Error GoTo ErrHandler
                     AumentoHIT = IIf(.Stats.ELV > 35, 2, 3)
                     AumentoSTA = AumentoSTDef
                 
-                Case eClass.Hunter
-                    AumentoHIT = IIf(.Stats.ELV > 35, 2, 3)
-                    AumentoSTA = AumentoSTDef
-                
-                Case eClass.Pirat
-                    AumentoHIT = 3
-                    AumentoSTA = AumentoSTDef
-                
                 Case eClass.Paladin
                     AumentoHIT = IIf(.Stats.ELV > 35, 1, 3)
                     AumentoMANA = .Stats.UserAtributos(eAtributos.Inteligencia)
                     AumentoSTA = AumentoSTDef
                 
                 Case eClass.Thief
-                    AumentoHIT = 2
+                    AumentoHIT = 3
                     AumentoSTA = AumentoSTLadron
                 
                 Case eClass.Mage
@@ -1478,7 +1470,7 @@ Public Function PuedeAcuchillar(ByVal UserIndex As Integer) As Boolean
     Dim WeaponIndex As Integer
     
     With UserList(UserIndex)
-        If .clase = eClass.Pirat Then
+        If .clase = eClass.Thief Then
         
             WeaponIndex = .Invent.WeaponEqpObjIndex
             If WeaponIndex > 0 Then
@@ -2273,7 +2265,7 @@ Sub Cerrar_Usuario(ByVal UserIndex As Integer, Optional ByVal bShowAccountForm A
                 
                 If .flags.Oculto Then
                     If .flags.Navegando = 1 Then
-                        If .clase = eClass.Pirat Then
+                        If .clase = eClass.Thief Then
                             ' Pierde la apariencia de fragata fantasmal
                             Call ToggleBoatBody(UserIndex)
                             Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
@@ -3123,4 +3115,23 @@ Public Function UserPositionAllowsBoat(ByVal nUserIndex As Integer) As Boolean
                                  LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, True, False) Or _
                                  LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, True, False)
     End With
+End Function
+
+Public Function GetUsersCount(Optional ByVal bIncludePremium As Boolean = True) As Long
+'***************************************************
+'Author: D'Artagnan (taken from HandleOnline)
+'Last Modification: 29/04/2015
+'Included bIncludePremium parameter.
+'***************************************************
+    Dim i As Long
+    
+    GetUsersCount = 0
+    
+    For i = 1 To LastUser
+        If LenB(UserList(i).Name) <> 0 Then
+            If IIf(bIncludePremium, True, Not UserList(i).bIsPremium) And UserList(i).flags.Privilegios And _
+                (PlayerType.User Or PlayerType.Consejero) Then _
+                GetUsersCount = GetUsersCount + 1
+        End If
+    Next i
 End Function

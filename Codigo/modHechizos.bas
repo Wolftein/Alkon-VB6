@@ -491,10 +491,12 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
             If Hechizos(HechizoIndex).Invoca Then
                 sRequirements = sRequirements & IIf(LenB(sRequirements), " o un ", "") & "objeto mágico"
             End If
-           
-            Call WriteConsoleMsg(UserIndex, "Necesitas un " & sRequirements & " para lanzar el conjuro.", _
-                                 FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
-            Exit Function
+            
+            If LenB(sRequirements) > 0 Then
+                Call WriteConsoleMsg(UserIndex, "Necesitas un " & sRequirements & " para lanzar el conjuro.", _
+                                     FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+                Exit Function
+            End If
         End If
         
         If GetSkills(UserIndex, eSkill.Magia) < Hechizos(HechizoIndex).MinSkill Then

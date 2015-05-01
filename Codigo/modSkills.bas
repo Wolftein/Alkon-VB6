@@ -65,9 +65,6 @@ Public Function FreeSkillsByClass(ByVal Class As eClass)
         
         Case eClass.Worker
             FreeSkillsByClass = 5
-        
-        Case Else
-            FreeSkillsByClass = 3
     End Select
 End Function
 
@@ -81,7 +78,7 @@ Public Function InitialSkillsByClass(ByVal Class As eClass)
         Case eClass.Mage
             InitialSkillsByClass = 2
         
-        Case eClass.Druid, eClass.Assasin
+        Case eClass.Druid, eClass.Assasin, eClass.Bard
             InitialSkillsByClass = 7
         
         Case eClass.Cleric
@@ -98,9 +95,6 @@ Public Function InitialSkillsByClass(ByVal Class As eClass)
         
         Case eClass.Worker
             InitialSkillsByClass = 5
-        
-        Case Else
-            InitialSkillsByClass = 3
     End Select
 End Function
 

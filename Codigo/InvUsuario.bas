@@ -241,7 +241,7 @@ With UserList(UserIndex)
                 If EsGm(UserIndex) Then Call LogGM(.Name, "Tiró cantidad:" & MiObj.Amount & " Objeto:" & ObjData(MiObj.ObjIndex).Name)
                 Dim AuxPos As WorldPos
                 
-                If .clase = eClass.Pirat And .Invent.BarcoObjIndex = 476 Then
+                If .clase = eClass.Thief And .Invent.BarcoObjIndex = 476 Then
                     AuxPos = TirarItemAlPiso(.Pos, MiObj, False)
                     If AuxPos.X <> 0 And AuxPos.Y <> 0 Then
                         .Stats.GLD = .Stats.GLD - MiObj.Amount
@@ -1905,8 +1905,8 @@ On Error GoTo ErrHandler
                     MiObj.ObjIndex = ItemIndex
 
                     DropAgua = True
-                    ' Es pirata?
-                    If .clase = eClass.Pirat Then
+                    
+                    If .clase = eClass.Thief Then
                         ' Si tiene galeon equipado
                         If .Invent.BarcoObjIndex = 476 Then
                             ' Limitación por nivel, después dropea normalmente

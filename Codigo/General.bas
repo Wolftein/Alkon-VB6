@@ -156,7 +156,7 @@ On Error GoTo ErrHandler
     Dim d As cGarbage
     Set d = New cGarbage
     
-    For i = TrashCollector.Count To 1 Step -1
+    For i = TrashCollector.count To 1 Step -1
         Set d = TrashCollector(i)
         Call EraseObj(1, d.Map, d.X, d.Y)
         Call TrashCollector.Remove(i)
@@ -418,9 +418,7 @@ On Error Resume Next
     ListaClases(eClass.Druid) = "Druida"
     ListaClases(eClass.Bandit) = "Bandido"
     ListaClases(eClass.Paladin) = "Paladin"
-    ListaClases(eClass.Hunter) = "Cazador"
     ListaClases(eClass.Worker) = "Trabajador"
-    ListaClases(eClass.Pirat) = "Pirata"
     
     ' Skills
     SkillsNames(eSkill.Magia) = "Magia"
@@ -1337,7 +1335,7 @@ Public Sub EfectoInvisibilidad(ByVal UserIndex As Integer)
                 Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
                 
                 ' Si navega ya esta visible..
-                If Not PirateRestoreBoatAppearance(UserIndex) Then
+                If Not ThiefRestoreBoatAppearance(UserIndex) Then
                     'Si está en un oscuro no lo hacemos visible
                     If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger <> eTrigger.zonaOscura Then
                         Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)

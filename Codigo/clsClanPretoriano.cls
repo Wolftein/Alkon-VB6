@@ -1847,7 +1847,7 @@ On Error GoTo ErrHandler
                 If UserReachable(NpcIndex, UserIndex) Then
                 
                     ' Is it a hunter? => Has priority
-                    If UserList(UserIndex).clase = eClass.Hunter Then
+                    If UserList(UserIndex).clase = eClass.Warrior Then
                         BestTarget = UserIndex
                         BestTargetDistance = UserDistance(UserIndex, NpcX, NpcY)
                         Exit For
