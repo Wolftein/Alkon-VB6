@@ -40,20 +40,20 @@ Private Const WS_EX_LAYERED As Long = &H80000
 Private Const LWA_ALPHA As Long = &H2
 
 Private Declare Function GetWindowLong _
-    Lib "user32" Alias "GetWindowLongA" ( _
+    Lib "User32" Alias "GetWindowLongA" ( _
         ByVal hwnd As Long, _
         ByVal nCurrentSize As Long _
     ) As Long
     
 Private Declare Function SetWindowLong _
-    Lib "user32" Alias "SetWindowLongA" ( _
+    Lib "User32" Alias "SetWindowLongA" ( _
         ByVal hwnd As Long, _
         ByVal nCurrentSize As Long, _
         ByVal dwNewLong As Long _
     ) As Long
         
 Private Declare Function SetLayeredWindowAttributes _
-    Lib "user32" ( _
+    Lib "User32" ( _
         ByVal hwnd As Long, _
         ByVal crKey As Long, _
         ByVal bAlpha As Long, _
@@ -99,15 +99,15 @@ Private Sub Form_Load()
     
     Call FormMove.Initialize(Me)
     
-    sInterfacesDir = DirGraficos & "Interfaces\"
+    sInterfacesDir = DirGraficos & "Interfaces\Default\"
     
     Set btnSizeDecrease = New clsGraphicalButton
     Set btnSizeIncrease = New clsGraphicalButton
     Set LastButtonPressed = New clsGraphicalButton
     
-    'Call btnSizeDecrease.Initialize(imgSizeDecrease, sInterfacesDir & "MinusDisabled.bmp", _
+    Call btnSizeDecrease.Initialize(imgSizeDecrease, sInterfacesDir & "MinusDisabled.bmp", _
                                     sInterfacesDir & "MinusEnabled.bmp", sInterfacesDir & "MinusEnabled.bmp", Me)
-    'Call btnSizeIncrease.Initialize(imgSizeIncrease, sInterfacesDir & "PlusDisabled.bmp", _
+    Call btnSizeIncrease.Initialize(imgSizeIncrease, sInterfacesDir & "PlusDisabled.bmp", _
                                     sInterfacesDir & "PlusEnabled.bmp", sInterfacesDir & "PlusEnabled.bmp", Me)
 
 End Sub
