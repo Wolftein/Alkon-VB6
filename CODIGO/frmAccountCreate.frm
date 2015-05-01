@@ -16,6 +16,7 @@ Begin VB.Form frmAccountCreate
    Begin VB.TextBox txtSecurityCode 
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
+      BorderStyle     =   0  'None
       ForeColor       =   &H00FFFFFF&
       Height          =   285
       IMEMode         =   3  'DISABLE
@@ -28,6 +29,7 @@ Begin VB.Form frmAccountCreate
    Begin VB.TextBox txtEmail 
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
+      BorderStyle     =   0  'None
       ForeColor       =   &H00FFFFFF&
       Height          =   285
       IMEMode         =   3  'DISABLE
@@ -39,6 +41,7 @@ Begin VB.Form frmAccountCreate
    Begin VB.TextBox txtRePassword 
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
+      BorderStyle     =   0  'None
       ForeColor       =   &H00FFFFFF&
       Height          =   285
       IMEMode         =   3  'DISABLE
@@ -51,6 +54,7 @@ Begin VB.Form frmAccountCreate
    Begin VB.TextBox txtPassword 
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
+      BorderStyle     =   0  'None
       ForeColor       =   &H00FFFFFF&
       Height          =   285
       IMEMode         =   3  'DISABLE
@@ -63,6 +67,7 @@ Begin VB.Form frmAccountCreate
    Begin VB.TextBox txtName 
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
+      BorderStyle     =   0  'None
       BeginProperty Font 
          Name            =   "MS Sans Serif"
          Size            =   8.25
