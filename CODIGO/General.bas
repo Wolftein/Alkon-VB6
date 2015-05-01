@@ -1467,9 +1467,7 @@ Private Sub InicializarNombres()
     ListaClases(eClass.Druid) = "Druida"
     ListaClases(eClass.Bandit) = "Bandido"
     ListaClases(eClass.Paladin) = "Paladin"
-    ListaClases(eClass.Hunter) = "Cazador"
     ListaClases(eClass.Worker) = "Trabajador"
-    ListaClases(eClass.Pirat) = "Pirata"
     
     SkillsNames(eSkill.Magia) = "Magia"
     SkillsNames(eSkill.Robar) = "Robar"
@@ -1991,12 +1989,8 @@ ElseIf UCase$(sClase) = "BANDIDO" Then
     UpdateUserClass = eClass.Bandit
 ElseIf UCase$(sClase) = "PALADIN" Then
     UpdateUserClass = eClass.Paladin
-ElseIf UCase$(sClase) = "CAZADOR" Then
-    UpdateUserClass = eClass.Hunter
 ElseIf UCase$(sClase) = "TRABAJADOR" Then
     UpdateUserClass = eClass.Worker
-ElseIf UCase$(sClase) = "PIRATA" Then
-    UpdateUserClass = eClass.Pirat
 End If
 
 End Function

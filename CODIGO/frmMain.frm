@@ -2545,8 +2545,7 @@ End Sub
 Private Sub Label7_Click()
     
     ' D'Artagnan: Only magic classes can open spells panel
-    If UserClase = eClass.Hunter Or UserClase = eClass.Pirat Or UserClase = eClass.Warrior Or _
-        UserClase = eClass.Thief Or UserClase = eClass.Worker Then Exit Sub
+    If UserClase = eClass.Warrior Or UserClase = eClass.Thief Or UserClase = eClass.Worker Then Exit Sub
     
     Call Audio.PlayWave(SND_CLICK)
 

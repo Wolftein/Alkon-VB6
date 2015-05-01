@@ -28,19 +28,19 @@ Begin VB.Form frmSkills3
    Begin VB.Image imgCombateSinArmas 
       Height          =   330
       Left            =   4950
-      Top             =   3780
+      Top             =   3405
       Width           =   2175
    End
    Begin VB.Image imgCombateDistancia 
       Height          =   330
       Left            =   4950
-      Top             =   3405
+      Top             =   3030
       Width           =   2295
    End
    Begin VB.Image imgDomar 
       Height          =   330
       Left            =   4950
-      Top             =   3030
+      Top             =   2655
       Width           =   1875
    End
    Begin VB.Image imgHerreria 
@@ -610,13 +610,13 @@ Begin VB.Form frmSkills3
    Begin VB.Image imgMas15 
       Height          =   300
       Left            =   8100
-      Top             =   3015
+      Top             =   2640
       Width           =   300
    End
    Begin VB.Image imgMenos15 
       Height          =   300
       Left            =   7260
-      Top             =   3015
+      Top             =   2640
       Width           =   300
    End
    Begin VB.Label text1 
@@ -637,19 +637,19 @@ Begin VB.Form frmSkills3
       Index           =   15
       Left            =   7635
       TabIndex        =   3
-      Top             =   3075
+      Top             =   2700
       Width           =   405
    End
    Begin VB.Image imgMas16 
       Height          =   300
       Left            =   8100
-      Top             =   3360
+      Top             =   3015
       Width           =   300
    End
    Begin VB.Image imgMenos16 
       Height          =   300
       Left            =   7260
-      Top             =   3390
+      Top             =   3015
       Width           =   300
    End
    Begin VB.Label text1 
@@ -670,7 +670,7 @@ Begin VB.Form frmSkills3
       Index           =   16
       Left            =   7635
       TabIndex        =   2
-      Top             =   3450
+      Top             =   3075
       Width           =   405
    End
    Begin VB.Image imgMenos1 
@@ -697,19 +697,19 @@ Begin VB.Form frmSkills3
       Index           =   17
       Left            =   7635
       TabIndex        =   1
-      Top             =   3825
+      Top             =   3450
       Width           =   405
    End
    Begin VB.Image imgMas17 
       Height          =   300
       Left            =   8100
-      Top             =   3765
+      Top             =   3390
       Width           =   300
    End
    Begin VB.Image imgMenos17 
       Height          =   300
       Left            =   7260
-      Top             =   3765
+      Top             =   3390
       Width           =   300
    End
    Begin VB.Image imgAceptar 
@@ -1383,14 +1383,9 @@ Private Sub ValidarSkills()
     bPuedeCombateDistancia = True
 
     Select Case UserClase
-        Case eClass.Warrior, eClass.Hunter, eClass.Worker, eClass.Thief
+        Case eClass.Warrior, eClass.Worker, eClass.Thief
             bPuedeMagia = False
             bPuedeMeditar = False
-        
-        Case eClass.Pirat
-            bPuedeMagia = False
-            bPuedeMeditar = False
-            bPuedeEscudo = False
         
         Case eClass.Mage, eClass.Druid
             bPuedeEscudo = False
@@ -1414,3 +1409,4 @@ Private Sub ValidarSkills()
     imgMas17.enabled = bPuedeCombateDistancia
     imgMenos17.enabled = bPuedeCombateDistancia
 End Sub
+

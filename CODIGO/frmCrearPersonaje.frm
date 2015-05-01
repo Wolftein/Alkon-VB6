@@ -958,12 +958,10 @@ Private Sub CargarEspecialidades()
 
     ReDim vEspecialidades(1 To NroClases)
     
-    vEspecialidades(eClass.Hunter) = "Ocultarse"
     vEspecialidades(eClass.Thief) = "Robar y Ocultarse"
     vEspecialidades(eClass.Assasin) = "Apuñalar"
     vEspecialidades(eClass.Bandit) = "Combate Sin Armas"
     vEspecialidades(eClass.Druid) = "Domar"
-    vEspecialidades(eClass.Pirat) = "Navegar"
     vEspecialidades(eClass.Worker) = "Extracción y Construcción"
     vEspecialidades(eClass.Bard) = "Hechicería y Evasión"
     vEspecialidades(eClass.Cleric) = "Hechicería y Armas"
