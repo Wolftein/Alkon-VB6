@@ -346,7 +346,9 @@ End Sub
 Public Sub imgBorrarPersonaje_Click()
     If Acc_Data.Acc_Char_Selected > 0 Then
         If Not IntervalAllowConnection(Me, "imgBorrarPersonaje_Click") Then Exit Sub
-        Call modAccount.Prepare_And_Connect(E_MODO.AccountDeleteChar)
+        If MsgBox("¿Eliminar el personaje seleccionado?", vbYesNo) = vbYes Then
+            Call modAccount.Prepare_And_Connect(E_MODO.AccountDeleteChar)
+        End If
     End If
 End Sub
 

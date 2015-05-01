@@ -373,13 +373,15 @@ Private Sub Form_Load()
     ' Inventories.
     Set dragBankInventory = InvBanco(1)
     Set dragUserInventory = InvBanco(0)
-    Set dragUserInventory.dropInventory = dragBankInventory
-    Set dragBankInventory.dropInventory = dragUserInventory
+    
+    If Not dragBankInventory Is Nothing Then Set dragUserInventory.dropInventory = dragBankInventory
+    If Not dragUserInventory Is Nothing Then Set dragBankInventory.dropInventory = dragUserInventory
+    
     'Cargamos la interfase
     Me.Picture = LoadPicture(App.path & "\Graficos\Boveda.jpg")
     
     Call LoadButtons
-    tmInv.Enabled = True
+    tmInv.enabled = True
 End Sub
 
 Private Sub LoadButtons()
@@ -538,6 +540,6 @@ Private Sub CerrarVentana()
 End Sub
 
 Private Sub tmInv_Timer()
-    InvBanco(0).DrawInventory
-    InvBanco(1).DrawInventory
+    If Not InvBanco(0) Is Nothing Then InvBanco(0).DrawInventory
+    If Not InvBanco(1) Is Nothing Then InvBanco(1).DrawInventory
 End Sub

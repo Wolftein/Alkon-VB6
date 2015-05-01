@@ -4358,8 +4358,9 @@ End Sub
 Private Sub HandleSendSkills()
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 11/19/09
+'Last Modification: 28/04/2015
 '11/19/09: Pato - Now the server send the percentage of progress of the skills.
+'28/04/2015: D'Artagnan - Read both natural and assigned skills.
 '***************************************************
     If incomingData.length < 1 + NUMSKILLS * 2 Then
         Err.Raise incomingData.NotEnoughDataErrCode
@@ -4372,7 +4373,8 @@ Private Sub HandleSendSkills()
     Dim i As Long
 
     For i = 1 To NUMSKILLS
-        UserSkills(i) = incomingData.ReadByte()
+        UserSkills(i).Natural = incomingData.ReadByte()
+        UserSkills(i).Assigned = incomingData.ReadByte()
         PorcentajeSkills(i) = incomingData.ReadByte()
     Next i
     

@@ -28,19 +28,19 @@ Begin VB.Form frmSkills3
    Begin VB.Image imgCombateSinArmas 
       Height          =   330
       Left            =   4950
-      Top             =   3780
+      Top             =   3405
       Width           =   2175
    End
    Begin VB.Image imgCombateDistancia 
       Height          =   330
       Left            =   4950
-      Top             =   3405
+      Top             =   3030
       Width           =   2295
    End
    Begin VB.Image imgDomar 
       Height          =   330
       Left            =   4950
-      Top             =   3030
+      Top             =   2655
       Width           =   1875
    End
    Begin VB.Image imgHerreria 
@@ -610,13 +610,13 @@ Begin VB.Form frmSkills3
    Begin VB.Image imgMas15 
       Height          =   300
       Left            =   8100
-      Top             =   3015
+      Top             =   2640
       Width           =   300
    End
    Begin VB.Image imgMenos15 
       Height          =   300
       Left            =   7260
-      Top             =   3015
+      Top             =   2640
       Width           =   300
    End
    Begin VB.Label text1 
@@ -637,19 +637,19 @@ Begin VB.Form frmSkills3
       Index           =   15
       Left            =   7635
       TabIndex        =   3
-      Top             =   3075
+      Top             =   2700
       Width           =   405
    End
    Begin VB.Image imgMas16 
       Height          =   300
       Left            =   8100
-      Top             =   3360
+      Top             =   3015
       Width           =   300
    End
    Begin VB.Image imgMenos16 
       Height          =   300
       Left            =   7260
-      Top             =   3390
+      Top             =   3015
       Width           =   300
    End
    Begin VB.Label text1 
@@ -670,7 +670,7 @@ Begin VB.Form frmSkills3
       Index           =   16
       Left            =   7635
       TabIndex        =   2
-      Top             =   3450
+      Top             =   3075
       Width           =   405
    End
    Begin VB.Image imgMenos1 
@@ -697,19 +697,19 @@ Begin VB.Form frmSkills3
       Index           =   17
       Left            =   7635
       TabIndex        =   1
-      Top             =   3825
+      Top             =   3450
       Width           =   405
    End
    Begin VB.Image imgMas17 
       Height          =   300
       Left            =   8100
-      Top             =   3765
+      Top             =   3390
       Width           =   300
    End
    Begin VB.Image imgMenos17 
       Height          =   300
       Left            =   7260
-      Top             =   3765
+      Top             =   3390
       Width           =   300
    End
    Begin VB.Image imgAceptar 
@@ -805,7 +805,7 @@ Private Sub Form_Load()
     
     Dim lSkill As Long
     For lSkill = 1 To NUMSKILLS
-        text1(lSkill).Caption = UserSkills(lSkill)
+        Text1(lSkill).Caption = UserSkills(lSkill).Both
     Next lSkill
     
     Alocados = SkillPoints
@@ -995,8 +995,8 @@ End Sub
 Private Sub SumarSkillPoint(ByVal SkillIndex As Integer)
     If Alocados > 0 Then
 
-        If Val(text1(SkillIndex).Caption) < MAXSKILLPOINTS Then
-            text1(SkillIndex).Caption = Val(text1(SkillIndex).Caption) + 1
+        If Val(Text1(SkillIndex).Caption) < MAXSKILLPOINTS Then
+            Text1(SkillIndex).Caption = Val(Text1(SkillIndex).Caption) + 1
             flags(SkillIndex) = flags(SkillIndex) + 1
             Alocados = Alocados - 1
         End If
@@ -1009,8 +1009,8 @@ End Sub
 Private Sub RestarSkillPoint(ByVal SkillIndex As Integer)
     If Alocados < SkillPoints Then
         
-        If Val(text1(SkillIndex).Caption) > 0 And flags(SkillIndex) > 0 Then
-            text1(SkillIndex).Caption = Val(text1(SkillIndex).Caption) - 1
+        If Val(Text1(SkillIndex).Caption) > 0 And flags(SkillIndex) > 0 Then
+            Text1(SkillIndex).Caption = Val(Text1(SkillIndex).Caption) - 1
             flags(SkillIndex) = flags(SkillIndex) - 1
             Alocados = Alocados + 1
         End If
@@ -1031,11 +1031,22 @@ End Sub
 Private Sub imgAceptar_Click()
     Dim skillChanges(NUMSKILLS) As Byte
     Dim i As Long
+    
+    For i = 1 To NUMSKILLS
+        If CByte(Text1(i).Caption) > UserSkills(i).Both Then
+            If MsgBox("La asignación de puntos es irreversible, ¿desea continuar?", vbYesNo) = vbYes Then
+                Exit For
+            Else
+                Exit Sub
+            End If
+        End If
+    Next i
 
     For i = 1 To NUMSKILLS
-        skillChanges(i) = CByte(text1(i).Caption) - UserSkills(i)
+        skillChanges(i) = CByte(Text1(i).Caption) - UserSkills(i).Both
+        
         'Actualizamos nuestros datos locales
-        UserSkills(i) = Val(text1(i).Caption)
+        UserSkills(i).Assigned = UserSkills(i).Assigned + skillChanges(i)
     Next i
     
     Call WriteModifySkills(skillChanges())
@@ -1372,14 +1383,9 @@ Private Sub ValidarSkills()
     bPuedeCombateDistancia = True
 
     Select Case UserClase
-        Case eClass.Warrior, eClass.Hunter, eClass.Worker, eClass.Thief
+        Case eClass.Warrior, eClass.Worker, eClass.Thief
             bPuedeMagia = False
             bPuedeMeditar = False
-        
-        Case eClass.Pirat
-            bPuedeMagia = False
-            bPuedeMeditar = False
-            bPuedeEscudo = False
         
         Case eClass.Mage, eClass.Druid
             bPuedeEscudo = False
@@ -1403,3 +1409,4 @@ Private Sub ValidarSkills()
     imgMas17.enabled = bPuedeCombateDistancia
     imgMenos17.enabled = bPuedeCombateDistancia
 End Sub
+
