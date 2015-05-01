@@ -2657,7 +2657,7 @@ Public Sub DoHandInmoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
         If .flags.Paralizado = 1 Then Exit Sub
         If .flags.Inmovilizado = 1 Then Exit Sub
         
-        If UserList(UserIndex).Invent.AnilloEqpObjIndex <> GUANTE_HURTO Then Exit Sub
+        If Not PuedeAcuchillar(UserIndex) Then Exit Sub
             
         Dim res As Integer
         res = RandomNumber(0, 100)
