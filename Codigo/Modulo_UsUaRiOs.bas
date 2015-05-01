@@ -669,7 +669,7 @@ On Error GoTo ErrHandler
                 
                 Case eClass.Mage
                     AumentoHIT = 1
-                    AumentoMANA = 2.8 * .Stats.UserAtributos(eAtributos.Inteligencia)
+                    AumentoMANA = (3.74 * .Stats.UserAtributos(eAtributos.Inteligencia)) - 20
                     AumentoSTA = AumentoSTMago
                 
                 Case eClass.Worker
