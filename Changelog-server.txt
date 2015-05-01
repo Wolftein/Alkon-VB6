@@ -631,3 +631,4 @@ ARGENTUM ONLINE - CHANGELOG DEL SERVER
  * 11/04/2015: Se eliminó el sistema de dados. (D'Artagnan)
  * 11/04/2015: Removidos los skills navegación, liderazgo y comercio. (D'Artagnan)
  * 14/04/2015: Nuevo sistema de skills. (D'Artagnan)
+ * 30/04/2015: Unificación de clases: Guerrero/Cazador - Ladrón/Pirata. (D'Artagnan)

@@ -194,9 +194,7 @@ Public Enum eClass
     Druid       'Druida
     Bandit      'Bandido
     Paladin     'Paladín
-    Hunter      'Cazador
     Worker      'Trabajador
-    Pirat       'Pirata
 End Enum
 
 Public Enum eCiudad
@@ -468,7 +466,7 @@ Public Const NUMATRIBUTOS As Byte = 5
 
 ''
 ' Cantidad de Clases
-Public Const NUMCLASES As Byte = 12
+Public Const NUMCLASES As Byte = 10
 
 ''
 ' Cantidad de Razas

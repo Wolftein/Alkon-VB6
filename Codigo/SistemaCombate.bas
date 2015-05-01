@@ -454,7 +454,6 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
             End If
         End If
         
-        
         If .Stats.MinHp <= 0 Then
             ' Si era un Dragon perdemos la espada mataDragones
             If .NPCtype = DRAGON Then
@@ -2299,8 +2298,8 @@ On Error GoTo ErrHandler
         If .flags.Navegando = 1 Then
             'Hidden?
             If .flags.Oculto > 0 And .flags.AdminInvisible = 0 Then
-                ' Pirate?
-                If .clase = eClass.Pirat Then
+                ' Thief/Pirate?
+                If .clase = eClass.Thief Then
                     ' Pierde la apariencia de fragata fantasmal
                     .flags.Oculto = 0
                     .Counters.TiempoOculto = 0

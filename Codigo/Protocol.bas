@@ -1838,7 +1838,7 @@ On Error GoTo ErrHandler
             .flags.Oculto = 0
             .Counters.TiempoOculto = 0
             
-            If Not PirateRestoreBoatAppearance(UserIndex) And .flags.invisible = 0 Then
+            If Not ThiefRestoreBoatAppearance(UserIndex) And .flags.invisible = 0 Then
                 Call UsUaRiOs.SetInvisible(UserIndex, UserList(UserIndex).Char.CharIndex, False)
                 Call WriteConsoleMsg(UserIndex, "¡Has vuelto a ser visible!", FontTypeNames.FONTTYPE_INFO)
             End If
@@ -1920,7 +1920,7 @@ On Error GoTo ErrHandler
             .Counters.TiempoOculto = 0
             
             If .flags.Navegando = 1 Then
-                If .clase = eClass.Pirat Then
+                If .clase = eClass.Thief Then
                     ' Pierde la apariencia de fragata fantasmal
                     Call ToggleBoatBody(UserIndex)
                     Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
@@ -2217,7 +2217,7 @@ On Error GoTo ErrHandler
                             .flags.Oculto = 0
                             .Counters.TiempoOculto = 0
                             
-                            If Not PirateRestoreBoatAppearance(UserIndex) And .flags.invisible = 0 Then
+                            If Not ThiefRestoreBoatAppearance(UserIndex) And .flags.invisible = 0 Then
                                 Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
                                 Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
                             End If
@@ -2319,7 +2319,7 @@ Private Sub HandleAttack(ByVal UserIndex As Integer)
             .flags.Oculto = 0
             .Counters.TiempoOculto = 0
             
-            If Not PirateRestoreBoatAppearance(UserIndex) And .flags.invisible = 0 Then
+            If Not ThiefRestoreBoatAppearance(UserIndex) And .flags.invisible = 0 Then
                 Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, False)
                 Call WriteConsoleMsg(UserIndex, "¡Has vuelto a ser visible!", FontTypeNames.FONTTYPE_INFO)
             End If
@@ -2956,7 +2956,7 @@ Private Sub HandleWork(ByVal UserIndex As Integer)
                 End If
             
                 If .flags.Navegando = 1 Then
-                    If .clase <> eClass.Pirat Then
+                    If .clase <> eClass.Thief Then
                         '[CDT 17-02-2004]
                         If Not .flags.UltimoMensaje = 3 Then
                             Call WriteConsoleMsg(UserIndex, "No puedes ocultarte si estás navegando.", FontTypeNames.FONTTYPE_INFO)

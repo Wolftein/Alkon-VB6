@@ -47,14 +47,14 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         .Counters.TiempoOculto = .Counters.TiempoOculto - 1
         If .Counters.TiempoOculto <= 0 Then
-            If .clase = eClass.Hunter And GetSkills(UserIndex, eSkill.Ocultarse) = 100 Then
-                    .Counters.TiempoOculto = IntervaloOculto
-                    Exit Sub
+            If .clase = eClass.Warrior And GetSkills(UserIndex, eSkill.Ocultarse) = 100 Then
+                .Counters.TiempoOculto = IntervaloOculto
+                Exit Sub
             End If
             .Counters.TiempoOculto = 0
             .flags.Oculto = 0
             
-            If Not PirateRestoreBoatAppearance(UserIndex) And .flags.invisible = 0 Then
+            If Not ThiefRestoreBoatAppearance(UserIndex) And .flags.invisible = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Has vuelto a ser visible.", FontTypeNames.FONTTYPE_INFO)
                 
                 'Si está en el oscuro no lo hacemos visible
@@ -240,7 +240,7 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
                     End If
                 End If
                 
-                If .clase = eClass.Pirat Then
+                If .clase = eClass.Thief Then
                     If .flags.Oculto = 1 Then
                         ' Al desequipar barca, perdió el ocultar
                         .flags.Oculto = 0
@@ -1149,10 +1149,10 @@ Function ModNavegacion(ByVal clase As eClass, ByVal UserIndex As Integer) As Sin
 'Last Modification: 27/11/2009
 '27/11/2009: ZaMa - A worker can navigate before only if it's an expert fisher
 '12/04/2010: ZaMa - Arreglo modificador de pescador, para que navegue con 60 skills.
-'17/03/2015: Luke - Los skills ya no se checkean. Solo Worker y Pirate usan galeon/galera.
+'17/03/2015: Luke - Los skills ya no se checkean. Solo Worker y Thief/Pirate usan galeon/galera.
 '***************************************************
 Select Case clase
-    Case eClass.Pirat
+    Case eClass.Thief
         ModNavegacion = 1
     Case eClass.Worker
         ModNavegacion = 1
@@ -1208,24 +1208,6 @@ Select Case clase
         ModHerreriA = 4
 End Select
 
-End Function
-
-Function ModDomar(ByVal clase As eClass) As Integer
-'***************************************************
-'Author: Unknown
-'Last Modification: -
-'
-'***************************************************
-    Select Case clase
-        Case eClass.Druid
-            ModDomar = 6
-        Case eClass.Hunter
-            ModDomar = 6
-        Case eClass.Cleric
-            ModDomar = 7
-        Case Else
-            ModDomar = 10
-    End Select
 End Function
 
 Function FreeMascotaIndex(ByVal UserIndex As Integer) As Integer
@@ -1919,7 +1901,7 @@ Public Function ObjEsRobable(ByVal VictimaIndex As Integer, ByVal Slot As Intege
     End With
 End Function
 
-Public Function PirateRestoreBoatAppearance(ByVal UserIndex As Integer) As Boolean
+Public Function ThiefRestoreBoatAppearance(ByVal UserIndex As Integer) As Boolean
 '***************************************************
 'Author: D'Artagnan
 'Last Modification: 13/01/2010
@@ -1927,8 +1909,8 @@ Public Function PirateRestoreBoatAppearance(ByVal UserIndex As Integer) As Boole
 'Retrun True if succeed, False otherwise.
 '***************************************************
     With UserList(UserIndex)
-        ' Must be Pirate and sailing.
-        If .flags.Navegando = 1 And .clase = eClass.Pirat Then
+        ' Must be Thief and sailing.
+        If .flags.Navegando = 1 And .clase = eClass.Thief Then
             ' Switch to normal boat body.
             Call ToggleBoatBody(UserIndex)
             ' Update client.
@@ -1936,7 +1918,7 @@ Public Function PirateRestoreBoatAppearance(ByVal UserIndex As Integer) As Boole
                                 NingunEscudo, NingunCasco)
             Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", _
                                  FontTypeNames.FONTTYPE_INFO)
-            PirateRestoreBoatAppearance = True
+            ThiefRestoreBoatAppearance = True
         End If
     End With
 End Function
@@ -2036,7 +2018,7 @@ Public Sub DoApuñalar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Intege
             Else
                 Suerte = Assassin_NPC_Stab_Chance '24
             End If
-        Case eClass.Cleric, eClass.Paladin, eClass.Pirat
+        Case eClass.Cleric, eClass.Paladin, eClass.Thief
             Suerte = Int(((0.000003 * skill + 0.0006) * skill + 0.0107) * skill + 4.93)
         
         Case eClass.Bard
@@ -2646,7 +2628,7 @@ Public Sub DoHandInmo(ByVal UserIndex As Integer, ByVal VictimaIndex As Integer)
 '***************************************************
     If UserList(VictimaIndex).flags.Paralizado = 1 Then Exit Sub
     
-    If UserList(UserIndex).Invent.AnilloEqpObjIndex <> GUANTE_HURTO Then Exit Sub
+    If Not PuedeAcuchillar(UserIndex) Then Exit Sub
         
     Dim res As Integer
     res = RandomNumber(0, 100)
@@ -2700,6 +2682,8 @@ Public Sub Desarmar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer)
     Dim Probabilidad As Integer
     Dim Resultado As Integer
     Dim WrestlingSkill As Byte
+    
+    If Not PuedeAcuchillar(UserIndex) Then Exit Sub
     
     With UserList(UserIndex)
         WrestlingSkill = GetSkills(UserIndex, eSkill.Wrestling)

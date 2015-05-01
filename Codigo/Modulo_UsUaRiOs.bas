@@ -658,21 +658,13 @@ On Error GoTo ErrHandler
                     AumentoHIT = IIf(.Stats.ELV > 35, 2, 3)
                     AumentoSTA = AumentoSTDef
                 
-                Case eClass.Hunter
-                    AumentoHIT = IIf(.Stats.ELV > 35, 2, 3)
-                    AumentoSTA = AumentoSTDef
-                
-                Case eClass.Pirat
-                    AumentoHIT = 3
-                    AumentoSTA = AumentoSTDef
-                
                 Case eClass.Paladin
                     AumentoHIT = IIf(.Stats.ELV > 35, 1, 3)
                     AumentoMANA = .Stats.UserAtributos(eAtributos.Inteligencia)
                     AumentoSTA = AumentoSTDef
                 
                 Case eClass.Thief
-                    AumentoHIT = 2
+                    AumentoHIT = 3
                     AumentoSTA = AumentoSTLadron
                 
                 Case eClass.Mage
@@ -1478,7 +1470,7 @@ Public Function PuedeAcuchillar(ByVal UserIndex As Integer) As Boolean
     Dim WeaponIndex As Integer
     
     With UserList(UserIndex)
-        If .clase = eClass.Pirat Then
+        If .clase = eClass.Thief Then
         
             WeaponIndex = .Invent.WeaponEqpObjIndex
             If WeaponIndex > 0 Then
@@ -2273,7 +2265,7 @@ Sub Cerrar_Usuario(ByVal UserIndex As Integer, Optional ByVal bShowAccountForm A
                 
                 If .flags.Oculto Then
                     If .flags.Navegando = 1 Then
-                        If .clase = eClass.Pirat Then
+                        If .clase = eClass.Thief Then
                             ' Pierde la apariencia de fragata fantasmal
                             Call ToggleBoatBody(UserIndex)
                             Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)

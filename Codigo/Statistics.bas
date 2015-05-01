@@ -130,9 +130,6 @@ Public Sub StoreFrag(ByVal killer As Integer, ByVal victim As Integer)
         Case eClass.Cleric
             clase = 6
         
-        Case eClass.Hunter
-            clase = 7
-        
         Case Else
             Exit Sub
     End Select

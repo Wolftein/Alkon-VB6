@@ -440,9 +440,6 @@ With UserList(UserIndex)
     'Arma (Newbie)
     Slot = Slot + 1
     Select Case UserClase
-        Case eClass.Hunter
-            ' Arco (Newbie)
-            .Invent.Object(Slot).ObjIndex = 859
         Case eClass.Worker
             ' Herramienta (Newbie)
             .Invent.Object(Slot).ObjIndex = RandomNumber(561, 565)
@@ -462,18 +459,6 @@ With UserList(UserIndex)
     .Invent.WeaponEqpSlot = Slot
     
     .Char.WeaponAnim = GetWeaponAnim(UserIndex, .Invent.WeaponEqpObjIndex)
-
-    ' Municiones (Newbie)
-    If UserClase = eClass.Hunter Then
-        Slot = Slot + 1
-        .Invent.Object(Slot).ObjIndex = 860
-        .Invent.Object(Slot).Amount = 150
-        
-        ' Equipo flechas
-        .Invent.Object(Slot).Equipped = 1
-        .Invent.MunicionEqpSlot = Slot
-        .Invent.MunicionEqpObjIndex = 860
-    End If
 
     ' Manzanas (Newbie)
     Slot = Slot + 1
