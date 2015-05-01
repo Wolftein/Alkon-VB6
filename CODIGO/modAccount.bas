@@ -189,9 +189,8 @@ With Acc_Data
     Call MD5.MD5Reset
 #End If
     .Acc_Email = frmAccountCreate.txtEmail.Text
-    .Acc_Pregunta = frmAccountCreate.txtPregunta.Text
-    .Acc_Respuesta = frmAccountCreate.txtRespuesta.Text
- 
+    .Acc_Pregunta = "0000000000"
+    .Acc_Respuesta = frmAccountCreate.txtSecurityCode.Text
 End With
  
 End Sub

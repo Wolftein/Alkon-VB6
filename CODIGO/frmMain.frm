@@ -61,14 +61,6 @@ Begin VB.Form frmMain
       Type            =   1
       Urgent          =   0   'False
    End
-   Begin VB.CommandButton Command1 
-      Caption         =   "Command1"
-      Height          =   255
-      Left            =   11160
-      TabIndex        =   42
-      Top             =   6480
-      Width           =   495
-   End
    Begin VB.Timer tmInv 
       Enabled         =   0   'False
       Interval        =   12
@@ -85,7 +77,7 @@ Begin VB.Form frmMain
       ScaleHeight     =   415
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   543
-      TabIndex        =   38
+      TabIndex        =   36
       Top             =   2059
       Width           =   8175
       Begin VB.PictureBox picMenu 
@@ -96,7 +88,7 @@ Begin VB.Form frmMain
          ScaleHeight     =   100
          ScaleMode       =   3  'Pixel
          ScaleWidth      =   100
-         TabIndex        =   39
+         TabIndex        =   37
          Top             =   0
          Width           =   1500
       End
@@ -307,7 +299,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   1
       Left            =   135
-      TabIndex        =   34
+      TabIndex        =   33
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   130
@@ -336,7 +328,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   2
       Left            =   135
-      TabIndex        =   35
+      TabIndex        =   34
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   130
@@ -365,7 +357,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   3
       Left            =   135
-      TabIndex        =   36
+      TabIndex        =   35
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   130
@@ -430,7 +422,7 @@ Begin VB.Form frmMain
       ForeColor       =   &H00FFFF00&
       Height          =   225
       Left            =   9960
-      TabIndex        =   41
+      TabIndex        =   39
       Top             =   1440
       Width           =   555
    End
@@ -468,17 +460,9 @@ Begin VB.Form frmMain
       ForeColor       =   &H00FFFFFF&
       Height          =   180
       Left            =   9720
-      TabIndex        =   40
+      TabIndex        =   38
       Top             =   120
       Width           =   555
-   End
-   Begin VB.Label Label3 
-      Caption         =   "Minimap"
-      Height          =   375
-      Left            =   11040
-      TabIndex        =   32
-      Top             =   720
-      Width           =   735
    End
    Begin VB.Image imgPestania 
       Height          =   315
@@ -504,22 +488,14 @@ Begin VB.Form frmMain
       Top             =   1638
       Width           =   1245
    End
-   Begin VB.Label Label 
-      Caption         =   "Q"
-      Height          =   495
-      Left            =   8640
-      TabIndex        =   37
-      Top             =   600
-      Visible         =   0   'False
-      Width           =   975
-   End
    Begin VB.Label Label1 
       Caption         =   "RUN"
       ForeColor       =   &H000000FF&
       Height          =   255
       Left            =   10080
-      TabIndex        =   33
+      TabIndex        =   32
       Top             =   7560
+      Visible         =   0   'False
       Width           =   495
    End
    Begin VB.Image imgMapa 
@@ -1208,12 +1184,6 @@ Attribute UserMenu.VB_VarHelpID = -1
 'Usado para controlar que no se dispare el binding de la tecla CTRL cuando se usa CTRL+Tecla.
 Dim CtrlMaskOn As Boolean
 
-Private Sub Command1_Click()
-    Debug.Print "Left:" & shpVida.Left
-    Debug.Print "Top:" & shpVida.Top
-    Debug.Print "Width: " & shpVida.Width
-End Sub
-
 Private Sub Coord_DblClick()
     miniMapOpened = Not miniMapOpened
     
@@ -1256,7 +1226,7 @@ Public Sub Inicializar()
     Dim cs As Integer
     
     For cs = 0 To 3
-        EnableURLDetect RecTxt(cs).hWnd, Me.hWnd, cs
+        EnableURLDetect RecTxt(cs).hwnd, Me.hwnd, cs
     Next cs
     
     ' Sets music hook
@@ -1265,7 +1235,7 @@ Public Sub Inicializar()
 #End If
 
     CtrlMaskOn = False
-    DDEXLoad picMain.hWnd
+    DDEXLoad picMain.hwnd
     tmInv.enabled = True
     
     Dialogos.font = FuentesJuego.FuenteBase
@@ -1353,7 +1323,7 @@ Private Sub LoadButtons()
     lblCerrar.MouseIcon = picMouseIcon
     lblMinimizar.MouseIcon = picMouseIcon
     CmdLanzar.MouseIcon = picMouseIcon
-    cmdINFO.MouseIcon = picMouseIcon
+    cmdInfo.MouseIcon = picMouseIcon
     Label7.MouseIcon = picMouseIcon
     Label4.MouseIcon = picMouseIcon
     
@@ -1919,10 +1889,6 @@ Private Sub InvEqu_MouseMove(Button As Integer, Shift As Integer, X As Single, Y
     LastButtonPressed.ToggleToNormal
 End Sub
 
-Private Sub Label_Click()
-    WriteOpenQuestPanel
-End Sub
-
 Private Sub Label1_Click()
     If Autorun_Activado Then
         CancelAutorun
@@ -1931,11 +1897,6 @@ Private Sub Label1_Click()
         ActivateAutorun
         Label1.ForeColor = vbGreen
     End If
-End Sub
-
-
-Private Sub Label3_Click()
-    Coord_DblClick
 End Sub
 
 Private Sub lblMinimizar_Click()
@@ -2074,8 +2035,8 @@ ElseIf (Not Comerciando) And (Not MirandoAsignarSkills) And _
     (Not frmMSG.Visible) And (Not MirandoForo) And _
     (Not MirandoEstadisticas) And (Not frmCantidad.Visible) And (Not MirandoParty) Then
              
-    If PicInv.Visible Then
-        PicInv.SetFocus
+    If picInv.Visible Then
+        picInv.SetFocus
     ElseIf hlst.Visible Then
         hlst.SetFocus
     End If
@@ -2085,8 +2046,8 @@ End If
 End Sub
 
 Private Sub RecTxt_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer)
-If PicInv.Visible Then
-    PicInv.SetFocus
+If picInv.Visible Then
+    picInv.SetFocus
 Else
     hlst.SetFocus
 End If
@@ -2151,8 +2112,8 @@ Private Sub SendTxt_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         SendTxt.Visible = False
         
-        If PicInv.Visible Then
-            PicInv.SetFocus
+        If picInv.Visible Then
+            picInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2528,13 +2489,13 @@ Private Sub Label4_Click()
     InvEqu.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "CentroInventario.jpg")
 
     ' Activo controles de inventario
-    PicInv.Visible = True
+    picInv.Visible = True
     imgInvScrollUp.Visible = True
     imgInvScrollDown.Visible = True
 
     ' Desactivo controles de hechizo
     hlst.Visible = False
-    cmdINFO.Visible = False
+    cmdInfo.Visible = False
     CmdLanzar.Visible = False
     
     imgMoveMagicUp.Visible = False
@@ -2553,14 +2514,14 @@ Private Sub Label7_Click()
     
     ' Activo controles de hechizos
     hlst.Visible = True
-    cmdINFO.Visible = True
+    cmdInfo.Visible = True
     CmdLanzar.Visible = True
     
     imgMoveMagicUp.Visible = True
     imgMoveMagicDown.Visible = True
     
     ' Desactivo controles de inventario
-    PicInv.Visible = False
+    picInv.Visible = False
     imgInvScrollUp.Visible = False
     imgInvScrollDown.Visible = False
 
@@ -2631,8 +2592,8 @@ Private Sub SendCMSTXT_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         Me.SendCMSTXT.Visible = False
         
-        If PicInv.Visible Then
-            PicInv.SetFocus
+        If picInv.Visible Then
+            picInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2699,7 +2660,7 @@ Private Sub Socket1_Connect()
             Call MI(CualMI).Inicializar(RandomNumber(1, 1000), 10000)
 #End If
             Call Audio.PlayMIDI("7.mid")
-            frmAccountCreate.Show vbModal
+            Call frmAccountCreate.Show(vbModal, frmConnect)
             
         Case E_MODO.AccountLogin, E_MODO.AccountLoginChar, E_MODO.AccountDeleteChar
             Call Login
