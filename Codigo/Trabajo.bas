@@ -2104,7 +2104,7 @@ Public Sub DoGolpeCritico(ByVal UserIndex As Integer, ByVal VictimNpcIndex As In
         WeaponIndex = .Invent.WeaponEqpObjIndex
         
         ' Si no es bárbaro o mazo de juicio no hay critico
-        If WeaponIndex = HACHA_BARBARO Or WeaponIndex = MAZO_JUICIO Then Exit Sub
+        If WeaponIndex <> HACHA_BARBARO Or WeaponIndex <> MAZO_JUICIO Then Exit Sub
     
         skill = GetSkills(UserIndex, eSkill.Wrestling)
     End With
