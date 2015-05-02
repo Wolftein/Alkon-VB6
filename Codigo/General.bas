@@ -1697,7 +1697,7 @@ Public Sub CargaNpcsDat()
                 .Comercia = Val(Leer.GetValue("NPC" & NpcNumber, "Comercia"))
                 .Hostile = Val(Leer.GetValue("NPC" & NpcNumber, "Hostile"))
                 
-                .GiveEXP = Val(Leer.GetValue("NPC" & NpcNumber, "GiveEXP"))
+                .GiveEXP = Val(Leer.GetValue("NPC" & NpcNumber, "GiveEXP")) * 10
                 .GiveEXPTierra = Val(Leer.GetValue("NPC" & NpcNumber, "GiveEXPTierra"))
                 
                 If .GiveEXPTierra = 0 Then .GiveEXPTierra = .GiveEXP / 10

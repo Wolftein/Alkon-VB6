@@ -21335,7 +21335,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
 #If SeguridadAlkon Then
         sCurrentPasswordInput = buffer.ReadASCIIStringFixed(32)
-        sNewPassword = buffer.ReadASCIIStringdixed(32)
+        sNewPassword = buffer.ReadASCIIStringFixed(32)
 #Else
         sCurrentPasswordInput = buffer.ReadASCIIString()
         sNewPassword = buffer.ReadASCIIString()

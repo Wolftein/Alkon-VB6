@@ -758,11 +758,11 @@ Public Function NpcAtacaUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integ
         End With
         
         Call SubirSkill(UserIndex, eSkill.Tacticas, False)
-        If MasterIndex > 0 Then Call SubirSkill(MasterIndex, eSkill.Domar, True)
+        
     Else
         Call WriteMultiMessage(UserIndex, eMessages.NPCSwing)
         Call SubirSkill(UserIndex, eSkill.Tacticas, True)
-        If MasterIndex > 0 Then Call SubirSkill(MasterIndex, eSkill.Domar, False)
+        
     End If
     
 End Function
@@ -873,7 +873,7 @@ Public Sub NpcAtacaNpc(ByVal Atacante As Integer, ByVal Victima As Integer, Opti
             End If
         
             If MasterIndex > 0 Then
-                Call SubirSkill(MasterIndex, eSkill.Domar, True)
+                
                 Call SendData(SendTarget.ToNPCArea, Atacante, PrepareMessagePlayWave(SND_IMPACTO, .Pos.X, .Pos.Y))
             Else
                 Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(SND_IMPACTO, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y))
@@ -882,7 +882,7 @@ Public Sub NpcAtacaNpc(ByVal Atacante As Integer, ByVal Victima As Integer, Opti
             Call NpcDañoNpc(Atacante, Victima)
         Else
             If MasterIndex > 0 Then
-                Call SubirSkill(MasterIndex, eSkill.Domar, False)
+                
                 Call SendData(SendTarget.ToNPCArea, Atacante, PrepareMessagePlayWave(SND_SWING, .Pos.X, .Pos.Y))
             Else
                 Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(SND_SWING, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y))
