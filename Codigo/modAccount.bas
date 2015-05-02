@@ -314,7 +314,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName A
 '02/06/2014: D'Artagnan - Error handling and set user info into the db.
 '***************************************************
  
- On Error GoTo ErrHandler
+ On Error GoTo Errhandler
  
     ' Next free slot
     Dim CharSlot  As Byte
@@ -342,7 +342,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName A
     Account_AddChar = True
     Exit Function
 
-ErrHandler:
+Errhandler:
     Call LogError("Account_AddChar failed. Error " & Err.Number & ": " & Err.Description & ".")
     Account_AddChar = False
     
@@ -515,14 +515,7 @@ Public Function AccountInfo_Validate(ByRef sName As String, ByRef sPassword As S
         sError = "La pregunta es demasiado extensa."
         Exit Function
     End If
-    
-    ' Valid Answer?
-    sRespuesta = Trim$(sRespuesta)
-    If (sRespuesta = vbNullString) Then
-        sError = "Falta ingresar la respuesta."
-        Exit Function
-    End If
-    
+
     ' Maximum answer length.
     If Len(sEmail) > 50 Then
         sError = "La respuesta es demasiado extensa."
@@ -555,11 +548,6 @@ Public Function AccountInfo_Validate(ByRef sName As String, ByRef sPassword As S
         Exit Function
     End If
     
-    ' Valid Question/Answer chars?
-    If Not AsciiValidos(sPregunta, False) Or Not AsciiValidos(sRespuesta, False) Then
-        sError = "La pregunta secreta o la respuesta poseen carácteres inválidos."
-        Exit Function
-    End If
 
     ' Already exists?
 #If USE_DB = 1 Then
@@ -857,7 +845,7 @@ Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal sAccountName
 'Fill the buffer with the user(s) info stored in the specified account.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim nSlot As Integer
     Dim nAccountID As Long
@@ -918,7 +906,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error " & Err.Number & " in GetAccountCharacters(). " & Err.Description)
     
 End Sub

@@ -518,7 +518,7 @@ End Sub
 
 Private Sub AutoSave_Timer()
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 'fired every minute
 Static Minutos As Long
 Static MinutosLatsClean As Long
@@ -620,7 +620,7 @@ Close #N
 '<<<<<-------- Log the number of users online ------>>>
 
 Exit Sub
-ErrHandler:
+Errhandler:
     Call LogError("Error en TimerAutoSave " & Err.Number & ": " & Err.Description)
     Resume Next
 End Sub
@@ -1040,7 +1040,7 @@ ErrorHandler:
 End Sub
 
 Private Sub tLluvia_Timer()
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
 Dim iCount As Long
 If Lloviendo Then
@@ -1050,7 +1050,7 @@ If Lloviendo Then
 End If
 
 Exit Sub
-ErrHandler:
+Errhandler:
 Call LogError("tLluvia " & Err.Number & ": " & Err.Description)
 End Sub
 
@@ -1102,7 +1102,7 @@ Private Sub tPiqueteC_Timer()
    
     Dim i As Long
     
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     For i = 1 To LastUser
         With UserList(i)
             If .flags.UserLogged Then
@@ -1126,7 +1126,7 @@ On Error GoTo ErrHandler
     Next i
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en tPiqueteC_Timer " & Err.Number & ": " & Err.Description)
 End Sub
 
@@ -1161,7 +1161,7 @@ Private Function getFreeSocket() As Integer
     
     getFreeSocket = -1
     
-    For i = 0 To sckMQReceiver.Count - 1
+    For i = 0 To sckMQReceiver.count - 1
         If sckMQReceiver(i).State = sckClosed Then
             getFreeSocket = i
             Exit For
@@ -1198,7 +1198,7 @@ Public Sub SetSocketStatusLabels()
     Dim i As Integer
     Dim mqConnected As Boolean
     mqConnected = False
-    For i = 0 To sckMQReceiver.Count - 1
+    For i = 0 To sckMQReceiver.count - 1
         If sckMQReceiver.Item(i).State = sckConnected Then
             mqConnected = True
         End If
