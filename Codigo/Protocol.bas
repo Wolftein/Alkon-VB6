@@ -14319,7 +14319,7 @@ On Error GoTo 0
 End Sub
 
 ''
-' Handle the "AlterName" message
+' Handle the "AlterMail" message
 '
 ' @param userIndex The index of the user sending the message
 
@@ -14363,9 +14363,7 @@ On Error GoTo ErrHandler
                 Else
                     nAccountID = GetAccountIDByUserID(userID)
                     If Not AccountEmailExists(newMail) Then
-                        'Call UpdateCharData("USER_INFO", "EMAIL", userID, newMail)
                         Call UpdateAccountMail(nAccountID, newMail)
-                        'Call WriteConsoleMsg(UserIndex, "Email de " & UserName & " cambiado a: " & newMail, FontTypeNames.FONTTYPE_INFO)
                         Call WriteConsoleMsg(UserIndex, "Email de la cuenta perteneciente a " & _
                                              UserName & " cambiado a: " & newMail & ".", _
                                              FontTypeNames.FONTTYPE_INFO)
