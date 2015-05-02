@@ -6797,9 +6797,7 @@ Private Sub HandleGMRequest(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "El mensaje ha sido entregado, ahora sólo debes esperar que se desocupe algún GM.", FontTypeNames.FONTTYPE_INFO)
             Call SendData(SendTarget.ToAdminsButRMs, 0, PrepareMessageConsoleMsg("Servidor> " & .Name & " ha solicitado consulta.", FontTypeNames.FONTTYPE_SERVER))
             Call Ayuda.Push(.Name)
-            
         Else
-            Call SendData(SendTarget.ToAdminsButRMs, 0, PrepareMessageConsoleMsg("Servidor> " & .Name & " volvió a solicitar consulta, y se movió al final de la cola.", FontTypeNames.FONTTYPE_SERVER))
             Call Ayuda.Quitar(.Name)
             Call Ayuda.Push(.Name)
             Call WriteConsoleMsg(UserIndex, "Ya habías mandado un mensaje, tu mensaje ha sido movido al final de la cola de mensajes.", FontTypeNames.FONTTYPE_INFO)
