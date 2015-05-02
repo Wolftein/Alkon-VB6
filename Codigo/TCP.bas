@@ -331,7 +331,7 @@ With UserList(UserIndex)
     .OrigChar = .Char
     
     Dim MiInt As Long
-    MiInt = RandomNumber(1, .Stats.UserAtributos(eAtributos.Constitucion) \ 3)
+    MiInt = (.Stats.UserAtributos(eAtributos.Constitucion) \ 3)
     
     .Stats.MaxHp = 15 + MiInt
     .Stats.MinHp = 15 + MiInt
@@ -352,9 +352,8 @@ With UserList(UserIndex)
     
     '<-----------------MANA----------------------->
     If UserClase = eClass.Mage Then 'Cambio en mana inicial (ToxicWaste)
-        MiInt = .Stats.UserAtributos(eAtributos.Inteligencia) * 3
-        .Stats.MaxMAN = MiInt
-        .Stats.MinMAN = MiInt
+        .Stats.MaxMAN = 70
+        .Stats.MinMAN = 70
     ElseIf UserClase = eClass.Cleric Or UserClase = eClass.Druid _
         Or UserClase = eClass.Bard Or UserClase = eClass.Assasin Then
             .Stats.MaxMAN = 50
