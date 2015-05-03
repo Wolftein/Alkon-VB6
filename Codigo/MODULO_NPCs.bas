@@ -87,7 +87,7 @@ Public Sub MuereNpc(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
 '13/07/2010: ZaMa - Optimizaciones de logica en la seleccion de pretoriano, y el posible cambio de alencion del usuario.
 '27/12/2014: D'Artagnan - Criminal users don't earn nobility if the safe mode is enabled.
 '********************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim MiNPC As npc
     MiNPC = Npclist(NpcIndex)
@@ -272,7 +272,7 @@ On Error GoTo ErrHandler
     
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en MuereNpc - Error: " & Err.Number & " - Desc: " & Err.Description)
 End Sub
 
@@ -457,7 +457,7 @@ Public Sub QuitarNPC(ByVal NpcIndex As Integer)
 'Last Modification: 16/11/2009
 '16/11/2009: ZaMa - Now npcs lose their owner
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With Npclist(NpcIndex)
         .flags.NPCActive = False
@@ -488,7 +488,7 @@ On Error GoTo ErrHandler
     End If
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en QuitarNPC")
 End Sub
 
@@ -498,7 +498,7 @@ Public Sub QuitarPet(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 'Last Modification: 18/11/2009
 'Kills a pet
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim i As Integer
     Dim PetIndex As Integer
@@ -525,7 +525,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en QuitarPet. Error: " & Err.Number & " Desc: " & Err.Description & " NpcIndex: " & NpcIndex & " UserIndex: " & UserIndex & " PetIndex: " & PetIndex)
 End Sub
 
@@ -869,7 +869,7 @@ Function NextOpenNPC() As Integer
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     Dim LoopC As Long
       
     For LoopC = 1 To MAXNPCS + 1
@@ -880,7 +880,7 @@ On Error GoTo ErrHandler
     NextOpenNPC = LoopC
 Exit Function
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en NextOpenNPC")
 End Function
 

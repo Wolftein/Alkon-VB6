@@ -238,7 +238,7 @@ End Function
 
 Public Sub LogApiSock(ByVal str As String)
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
 Dim nfile As Integer
 nfile = FreeFile ' obtenemos un canal
@@ -248,7 +248,7 @@ Close #nfile
 
 Exit Sub
 
-ErrHandler:
+Errhandler:
 End Sub
 
 Public Sub EventoSockAccept(ByVal SockID As Long)
@@ -390,20 +390,26 @@ Public Sub EventoSockAccept(ByVal SockID As Long)
 End Sub
 
 Public Sub EventoSockRead(ByVal Slot As Integer, ByRef Datos() As Byte)
-With UserList(Slot)
-    
-#If SeguridadAlkon Then
-    Call Security.DataReceived(Slot, Datos)
-#End If
-    
-    Call .incomingData.WriteBlock(Datos)
-    
-    If .ConnID <> -1 Then
-        Call HandleIncomingData(Slot)
-    Else
-        Exit Sub
-    End If
-End With
+    With UserList(Slot)
+        
+    #If SeguridadAlkon Then
+        Call Security.DataReceived(Slot, Datos)
+    #End If
+        
+        Call .incomingData.WriteBlock(Datos)
+        
+        If .ConnID <> -1 Then
+        
+            Dim errorHandled As Integer
+            errorHandled = 0
+        
+            While UserList(Slot).incomingData.length > 0 And errorHandled = 0
+                errorHandled = HandleIncomingData(Slot)
+            Wend
+        Else
+            Exit Sub
+        End If
+    End With
 End Sub
 
 Public Sub EventoSockClose(ByVal Slot As Integer)
