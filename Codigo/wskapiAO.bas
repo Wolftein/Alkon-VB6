@@ -238,7 +238,7 @@ End Function
 
 Public Sub LogApiSock(ByVal str As String)
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
 Dim nfile As Integer
 nfile = FreeFile ' obtenemos un canal
@@ -248,7 +248,7 @@ Close #nfile
 
 Exit Sub
 
-Errhandler:
+ErrHandler:
 End Sub
 
 Public Sub EventoSockAccept(ByVal SockID As Long)

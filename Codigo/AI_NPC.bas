@@ -96,26 +96,26 @@ Private Sub GuardiasAI(ByVal NpcIndex As Integer, ByVal DelCaos As Boolean)
                             If Not DelCaos Then
                                 If criminal(UI) Then
                                     If NpcAtacaUser(NpcIndex, UI) Then
-                                        Call ChangeNPCChar(NpcIndex, .Char.body, .Char.Head, headingloop)
+                                        Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
                                     End If
                                     Exit Sub
                                 ElseIf .flags.AttackedBy = UserList(UI).Name And Not .flags.Follow Then
                                     
                                     If NpcAtacaUser(NpcIndex, UI) Then
-                                        Call ChangeNPCChar(NpcIndex, .Char.body, .Char.Head, headingloop)
+                                        Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
                                     End If
                                     Exit Sub
                                 End If
                             Else
                                 If Not criminal(UI) Then
                                     If NpcAtacaUser(NpcIndex, UI) Then
-                                        Call ChangeNPCChar(NpcIndex, .Char.body, .Char.Head, headingloop)
+                                        Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
                                     End If
                                     Exit Sub
                                 ElseIf .flags.AttackedBy = UserList(UI).Name And Not .flags.Follow Then
                                       
                                     If NpcAtacaUser(NpcIndex, UI) Then
-                                        Call ChangeNPCChar(NpcIndex, .Char.body, .Char.Head, headingloop)
+                                        Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
                                     End If
                                     Exit Sub
                                 End If
@@ -176,25 +176,25 @@ Private Sub HostilMalvadoAI(ByVal NpcIndex As Integer)
                                     If .flags.AtacaDoble Then
                                         If (RandomNumber(0, 1)) Then
                                             If NpcAtacaUser(NpcIndex, UI) Then
-                                                Call ChangeNPCChar(NpcIndex, .Char.body, .Char.Head, headingloop)
+                                                Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
                                             End If
                                             Exit Sub
                                         End If
                                     End If
                                     
-                                    Call ChangeNPCChar(NpcIndex, .Char.body, .Char.Head, headingloop)
+                                    Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
                                     Call NpcLanzaUnSpell(NpcIndex, UI)
                                 End If
                             End If
                             If NpcAtacaUser(NpcIndex, UI) Then
-                                Call ChangeNPCChar(NpcIndex, .Char.body, .Char.Head, headingloop)
+                                Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
                             End If
                             Exit Sub
 
                         End If
                     ElseIf NPCI > 0 Then
                         If Npclist(NPCI).MaestroUser > 0 And Npclist(NPCI).flags.Paralizado = 0 Then
-                            Call ChangeNPCChar(NpcIndex, .Char.body, .Char.Head, headingloop)
+                            Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
                             Call SistemaCombate.NpcAtacaNpc(NpcIndex, NPCI, False)
                             Exit Sub
                         End If
@@ -238,7 +238,7 @@ Private Sub HostilBuenoAI(ByVal NpcIndex As Integer)
                                 End If
                                 
                                 If NpcAtacaUser(NpcIndex, UI) Then
-                                    Call ChangeNPCChar(NpcIndex, .Char.body, .Char.Head, headingloop)
+                                    Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
                                 End If
                                 Exit Sub
                             End If
