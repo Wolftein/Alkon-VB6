@@ -156,7 +156,7 @@ On Error GoTo ErrHandler
     Dim d As cGarbage
     Set d = New cGarbage
     
-    For i = TrashCollector.count To 1 Step -1
+    For i = TrashCollector.Count To 1 Step -1
         Set d = TrashCollector(i)
         Call EraseObj(1, d.Map, d.X, d.Y)
         Call TrashCollector.Remove(i)

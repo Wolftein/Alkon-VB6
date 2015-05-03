@@ -20974,13 +20974,15 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
         
         Dim CharSlot As Byte
+        Dim sToken As String
         
         CharSlot = .incomingData.ReadByte()
+        sToken = .incomingData.ReadASCIIString()
         
         ' Valid slot?
         If CharSlot > MAX_ACCOUNT_CHARS Then Exit Sub
         
-        If AccountUpdateFromSession(UserIndex, .incomingData.ReadASCIIString()) Then
+        If AccountUpdateFromSession(UserIndex, sToken) Then
             ' Connect user.
             If modAccount.ConnectChar(UserIndex, CharSlot) Then
                 ' Remove token once used.
