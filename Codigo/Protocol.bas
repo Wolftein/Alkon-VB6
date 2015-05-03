@@ -21028,7 +21028,7 @@ Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
     Dim s_Home      As Byte
     
     Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
-    'FALTA_DB: no es necesario otro paquete
+
     'Remove packetID.
     Call buffer.ReadByte
     
@@ -21119,7 +21119,7 @@ On Error GoTo ErrHandler
         End If
         
         Call FlushBuffer(UserIndex)
-        'Call .incomingData.CopyBuffer(buffer)
+        Call .incomingData.CopyBuffer(buffer)
         
     End With
     

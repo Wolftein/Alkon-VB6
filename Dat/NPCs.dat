@@ -72,7 +72,7 @@ Actual Npc con Nro más alto: 616
 [INIT]
 'aca va el número de NPC más alto, NO la cantidad de NPCs.
 'esto sirve para que los GMS puedan ver la lista completa de npcs a invocar en una ventanita.
-NumNPCs=923
+NumNPCs=928
 
 
 
@@ -1080,7 +1080,8 @@ BackUp=0
 [NPC13] 'npc gobernador de ulla
 Name=Gobernador
 NpcType=11
-Desc=Hola, soy el gobernador de Ullathorpe ¡Bienvenido a nuestra pequeña aldea! Escribe /Hogar para obtener la ciudadanía.
+Desc=Hola, soy el gobernador de 
+ ¡Bienvenido a nuestra pequeña aldea! Escribe /Hogar para obtener la ciudadanía.
 Head=0
 Ciudad=1
 Heading=3
@@ -1539,16 +1540,20 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=24
-NROITEMS=9
-Obj1=363-1000 'Ataque de Hambre
-Obj2=199-1000 'Dardo Mágico
-Obj3=200-1000 'Antídoto Mágico
-Obj4=197-1000 'Flecha Mágica
-Obj5=658-1000 'Vara de Fresno
-Obj6=659-1000 'Bastón nudoso
-Obj7=696-1000 'Laúd Mágico
-Obj8=208-1000 'Flauta Mágica
-Obj9=1128-1000 'Amuleto ligero
+NROITEMS=13
+Obj1=396-1000 'Celeridad
+Obj2=470-1000 'Fuerza
+Obj3=364-1000 'Terrible Hambre de Igor
+Obj4=203-1000 'Curar heridas Graves
+Obj5=205-1000 'Proyectil Mágico
+Obj6=394-1000 'Llamado a la Naturaleza
+Obj7=207-1000 'Devolver Movilidad
+Obj8=673-1000 'Mimetismo
+Obj9=658-1000 'Vara de Fresno
+Obj10=659-1000 'Bastón nudoso
+Obj11=696-1000 'Laúd Mágico
+Obj12=208-1000 'Flauta Mágica
+Obj13=1128-1000 'Amuleto ligero
 BackUp=1
 
 #############################################
@@ -1730,19 +1735,20 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=24
-NROITEMS=12
-Obj1=201-1000 'Aura Sanadora
+NROITEMS=13
+Obj1=199-1000 'Dardo Mágico
 Obj2=204-1000 'Flecha Eléctrica
-Obj3=364-1000 'Terrible Hambre de Igôr
-Obj4=205-1000 'Proyectil Etéreo
-Obj5=380-1000 'Invocación de Ultratumba
-Obj6=661-1000 'Sombrero de Aprendiz
-Obj7=383-1000 'Sombrero de Aprendiz Avanzado
-Obj8=658-1000 'Vara de Fresno
-Obj9=659-1000 'Bastón nudoso
-Obj10=696-1000 'Laúd Mágico
-Obj11=208-1000 'Flauta Mágica
-Obj12=1128-1000 'Amuleto ligero
+Obj3=363-1000 'Ataque de Hambre
+Obj4=200-1000 'Antítodo Mágico
+Obj5=197-1000 'Flecha Mágica
+Obj6=201-1000 'Curar heridas leves
+Obj7=661-1000 'Sombrero de Aprendiz
+Obj8=383-1000 'Sombrero de Aprendiz Avanzado
+Obj9=658-1000 'Vara de Fresno
+Obj10=659-1000 'Bastón nudoso
+Obj11=696-1000 'Laúd Mágico
+Obj12=208-1000 'Flauta Mágica
+Obj13=1128-1000 'Amuleto ligero
 BackUp=1
 
 #############################################
@@ -1934,23 +1940,22 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=24
-NROITEMS=16
-Obj1=394-1000 'Llamado a la Naturaleza
-Obj2=203-1000 'Aura Sanadora Avanzada
-Obj3=207-1000 'Devolver Movilidad
-Obj4=657-1000 'Quitar la turbación
+NROITEMS=15
+Obj1=395-1000 'Llamado al Nigromante
+Obj2=530-1000 'Inmovilizar
+Obj3=380-1000 'Invocación Ultratumba
+Obj4=319-1000 'Resucitar
 Obj5=206-1000 'Paralizar
 Obj6=361-1000 'Tormenta de Fuego
-Obj7=319-1000 'Resucitar
-Obj8=531-1000 'Descarga Eléctrica
-Obj9=318-1000 'Invisibilidad
-Obj10=537-1000 'Invocar Elemental de Agua
-Obj11=662-1000 'Sombrero de Mago
-Obj12=658-1000 'Vara de Fresno
-Obj13=659-1000 'Bastón nudoso
-Obj14=696-1000 'Laúd Mágico
-Obj15=208-1000 'Flauta Mágica
-Obj16=1128-1000 'Amuleto ligero
+Obj7=531-1000 'Descarga Eléctrica
+Obj8=318-1000 'Invisibilidad
+Obj9=537-1000 'Invocar Elemental de Agua
+Obj10=662-1000 'Sombrero de Mago
+Obj11=658-1000 'Vara de Fresno
+Obj12=659-1000 'Bastón nudoso
+Obj13=696-1000 'Laúd Mágico
+Obj14=208-1000 'Flauta Mágica
+Obj15=1128-1000 'Amuleto ligero
 BackUp=1
 
 #############################################
@@ -2134,25 +2139,21 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=24
-NROITEMS=18
-Obj1=530-1000 'Inmovilizar
-Obj2=396-1000 'Celeridad
+NROITEMS=14
+Obj1=202-1000 'Toxina
+Obj2=542-1000 'Aturdir
 Obj3=397-1000 'Torpeza
-Obj4=470-1000 'Fuerza
+Obj4=657-1000 'Desaturdir
 Obj5=471-1000 'Debilidad
-Obj6=319-1000 'Resucitar	
-Obj7=673-1000 'Mimetismo
-Obj8=394-1000 'LLamado a la Naturaleza
-Obj9=395-1000 'Llamado Nigromante
-Obj10=538-1000 'Invocar Elemental de Tierra
-Obj11=536-1000 'Invocar Elemental de Fuego
-Obj12=532-1000 'Apocalipsis
-Obj13=542-1000 'Turbación
-Obj14=658-1000 'Vara de Fresno
-Obj15=659-1000 'Bastón nudoso
-Obj16=696-1000 'Laúd Mágico
-Obj17=208-1000 'Flauta Mágica
-Obj18=1128-1000 'Amuleto ligero
+Obj6=537-1000 'Invocar Elemental de Agua
+Obj7=538-1000 'Invocar Elemental de Tierra
+Obj8=536-1000 'Invocar Elemental de Fuego
+Obj9=532-1000 'Apocalipsis
+Obj10=658-1000 'Vara de Fresno
+Obj11=659-1000 'Bastón nudoso
+Obj12=696-1000 'Laúd Mágico
+Obj13=208-1000 'Flauta Mágica
+Obj14=1128-1000 'Amuleto ligero
 BackUp=1
 
 #############################################
@@ -2559,24 +2560,22 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=24
-NROITEMS=17
-Obj1=395-1000 'Llamado Nigromante
-Obj2=203-1000 'Aura Sanadora Avanzada
-obj3=207-1000 'Devolver Movilidad
-obj4=657-1000 'Quitar la turbación
-obj5=206-1000 'Paralizar
-obj6=361-1000 'Tormenta de Fuego
-obj7=673-1000 'Mimetismo
-obj8=202-1000 'Toxina
-Obj9=531-1000 'Descarga Eléctrica
-Obj10=318-1000 'Invisibilidad
-Obj11=537-1000 'Invocar Elemental de Agua
-Obj12=662-1000 'Sombrero de Mago
-Obj13=658-1000 'Vara de Fresno
-Obj14=659-1000 'Bastón nudoso
-Obj15=696-1000 'Laúd Mágico
-Obj16=208-1000 'Flauta Mágica
-Obj17=1128-1000 'Amuleto ligero
+NROITEMS=15
+Obj1=395-1000 'Llamado al Nigromante
+Obj2=530-1000 'Inmovilizar
+Obj3=380-1000 'Invocación Ultratumba
+Obj4=319-1000 'Resucitar
+Obj5=206-1000 'Paralizar
+Obj6=361-1000 'Tormenta de Fuego
+Obj7=531-1000 'Descarga Eléctrica
+Obj8=318-1000 'Invisibilidad
+Obj9=537-1000 'Invocar Elemental de Agua
+Obj10=662-1000 'Sombrero de Mago
+Obj11=658-1000 'Vara de Fresno
+Obj12=659-1000 'Bastón nudoso
+Obj13=696-1000 'Laúd Mágico
+Obj14=208-1000 'Flauta Mágica
+Obj15=1128-1000 'Amuleto ligero
 BackUp=1
 
 #############################################
@@ -3646,6 +3645,9 @@ DEF=0
 PoderAtaque=5
 PoderEvasion=5
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 #############################################
 
@@ -3674,6 +3676,9 @@ PoderAtaque=10
 PoderEvasion=15
 Snd2=4
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 #############################################
 
@@ -3702,6 +3707,9 @@ PoderAtaque=25
 PoderEvasion=15
 Snd2=8
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 #############################################
 
@@ -3729,6 +3737,9 @@ DEF=0
 PoderAtaque=5
 PoderEvasion=5
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 #############################################
 
@@ -3756,6 +3767,9 @@ DEF=0
 PoderAtaque=5
 PoderEvasion=5
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 #############################################
 
@@ -3803,6 +3817,9 @@ DEF=0
 PoderAtaque=5
 PoderEvasion=5
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 #############################################
 
@@ -3830,6 +3847,9 @@ DEF=0
 PoderAtaque=5
 PoderEvasion=5
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 #############################################
 
@@ -3857,6 +3877,9 @@ DEF=2
 PoderAtaque=5
 PoderEvasion=5
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 #############################################
 
@@ -3884,6 +3907,9 @@ DEF=0
 PoderAtaque=25
 PoderEvasion=50
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 #############################################
 
@@ -3898,7 +3924,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=0
-Domable=90
+Domable=1080
 Alineacion=0
 Comercia=0
 GiveEXP=5
@@ -3911,6 +3937,9 @@ DEF=0
 PoderAtaque=5
 PoderEvasion=3
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 #############################################
 
@@ -3940,6 +3969,9 @@ PoderEvasion=20
 Snd1=47
 Snd2=47
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 #############################################
 
@@ -3968,6 +4000,9 @@ DEF=0
 PoderAtaque=250
 PoderEvasion=65
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 #############################################
 
@@ -3995,6 +4030,9 @@ DEF=0
 PoderAtaque=100
 PoderEvasion=45
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 #############################################
 
@@ -4038,22 +4076,25 @@ AguaValida=1
 Attackable=1
 ReSpawn=0
 Hostile=0
-Domable=0
-Alineacion=0
+Domable=1800
+ItemToTame=1050 'Flauta élfica requerida para domar
+Alineacion=2
 Comercia=0
 GiveEXP=6000
 GiveGLD=1000
-MinHP=15000
-MaxHP=15000
-MaxHIT=100
-MinHIT=100
-DEF=0
-PoderAtaque=1000
-PoderEvasion=500
-LanzaSpells=2
-Sp1=24
-Sp2=23
+MinHP=1900
+MaxHP=1900
+MaxHIT=120
+MinHIT=75
+DEF=30
+PoderAtaque=150
+PoderEvasion=180
+LanzaSpells=1
+Sp1=8
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 #############################################
 
@@ -4084,6 +4125,9 @@ LanzaSpells=2
 Sp1=24
 Sp2=23
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 #############################################
 
@@ -4111,6 +4155,9 @@ DEF=0
 PoderAtaque=25
 PoderEvasion=160
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 #############################################
 
@@ -4138,6 +4185,9 @@ DEF=0
 PoderAtaque=150
 PoderEvasion=200
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 #############################################
 
@@ -4167,6 +4217,9 @@ PoderEvasion=100
 LanzaSpells=1
 Sp1=15
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 #############################################
 
@@ -4196,6 +4249,9 @@ PoderEvasion=100
 LanzaSpells=1
 Sp1=9
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 #############################################
 
@@ -4210,7 +4266,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=0
-Domable=1260
+Domable=1080
 Alineacion=0
 Comercia=0
 GiveEXP=550
@@ -4223,6 +4279,9 @@ DEF=0
 PoderAtaque=130
 PoderEvasion=70
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 #############################################
 
@@ -4250,6 +4309,9 @@ DEF=0
 PoderAtaque=700
 PoderEvasion=45
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 #############################################
 
@@ -4278,7 +4340,9 @@ PoderAtaque=10
 PoderEvasion=10
 Snd3=96
 BackUp=0
-
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 
 
@@ -4311,6 +4375,9 @@ DefM=3
 PoderAtaque=30
 PoderEvasion=10
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-1  ' Oro
 Drop2=12-2  ' Oro
@@ -4344,14 +4411,14 @@ PoderEvasion=25
 Snd1=35
 Snd2=9
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=414-1 'Piel de Lobo
-Drop2=27-3 'Chuleta
-Drop3=1002-1 'Casco de Lobo
-Drop4=394-1 'Llamado a la Naturaleza.
-Level=10
-OffsetReducedExp=10
-OffsetModificator=0.5
+Drop2=38-5 'Pocion Roja
+Drop4=1002-1 'Casco de Lobo
+Drop5=394-1 'Llamado a la Naturaleza.
 
 ############################################
 
@@ -4380,14 +4447,14 @@ PoderEvasion=20
 Snd2=33
 Snd3=164
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-21 'Oro
-Drop2=45-1 'Ropa de Clan
-Drop3=12-50 'Oro
+Drop2=38-5 'POcion Roja
+Drop3=36-5 'Pocion amarilla
 Drop4=38-30 'Pociones Rojas
-Level=20
-OffsetReducedExp=10
-OffsetModificator=0.5
 
 ############################################
 
@@ -4414,12 +4481,14 @@ DEF=10
 PoderAtaque=30
 PoderEvasion=30
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-8 'Oro
-Drop2=12-8 'Oro
-Drop3=363-1 'Ataque de Hambre
-Drop4=2-2 ' Espada larga
-Drop5=197-1 'Flecha magica
+Drop2=12-15 'Oro
+Drop3=38-20 'POcion Roja
+Drop5=132-2 'Casco de Hierro
 
 ############################################
 
@@ -4447,6 +4516,9 @@ PoderAtaque=10
 PoderEvasion=0
 SND2=103
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop3=38-10 'Pociones Rojas
 Drop4=200-1 'Antídoto Mágico
@@ -4478,10 +4550,13 @@ PoderAtaque=60
 PoderEvasion=40
 Snd3=142
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-15 'Oro
-Drop2=12-22 'Oro
-Drop3=15-1 'Daga
+Drop2=38-6 'Pocion Roja
+Drop3=36-6 'Pocion Amarilla
 Drop4=132-1 'Casco de Hierro
 Drop5=39-10 'Pociones Verdes
 
@@ -4511,6 +4586,9 @@ PoderAtaque=5
 PoderEvasion=5
 SND3=67
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=26-1 'Pollo
 Drop2=12-5 'Oro
@@ -4543,10 +4621,13 @@ PoderEvasion=35
 SND2=33
 Snd3=164
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-50 'Oro
-Drop2=38-7 'Pociones Rojas
-Drop3=37-5 'Pociones Azules
+Drop2=38-10 'Pociones Rojas
+Drop3=38-40 'Pociones Rojas
 Drop5=395-1 'Llamado Nigromante
 
 ############################################
@@ -4574,9 +4655,13 @@ DEF=19
 PoderAtaque=60
 PoderEvasion=50
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
-Drop1=12-25 'Oro
-Drop3=132-1 'Casco de Hierro
+Drop1=12-35 'Oro
+Drop2=38-7 'Pocion Roja
+Drop3=36-10 'Pocion Amarilla
 Drop4=126-1 'Hacha Larga de Guerra
 Drop5=380-1 'Invocación de Ultratumba
 
@@ -4599,14 +4684,18 @@ Comercia=0
 GiveEXP=8500
 MinHP=5000
 MaxHP=5000
-MaxHIT=300
-MinHIT=250
+MaxHIT=129
+MinHIT=110
 GolpeExacto=1
-DEF=50
-PoderAtaque=380
-PoderEvasion=250
+DEF=22
+DEFm=8
+PoderAtaque=170
+PoderEvasion=140
 Snd3=160
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-1000 'Oro
 Drop2=239-1 'Túnica Roja
@@ -4640,11 +4729,14 @@ PoderAtaque=150
 PoderEvasion=70
 Veneno=1
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
-Drop1=12-175 'Oro
-Drop2=38-30 ' Pociones Rojas
-Drop3=164-1 'Espada Corta
-Drop4=480-110 'Flechas
+Drop1=12-260 'Oro
+Drop2=38-50 ' Pociones Rojas
+Drop3=36-20 'Pociones Amarillas
+Drop4=480-300 'Flechas
 Drop5=206-1 'Paralizar
 
 ############################################
@@ -4666,19 +4758,22 @@ Comercia=0
 GiveEXP=4110
 MinHP=2750
 MaxHP=2750
-MaxHIT=190
-MinHIT=70
-DEF=10
-DEFm=15
-PoderAtaque=200
-PoderEvasion=210
+MaxHIT=117
+MinHIT=91
+DEF=18
+DEFm=10
+PoderAtaque=160
+PoderEvasion=125
 snd2=78
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-350 'Oro
 Drop2=37-55 'Pociones Azul
 Drop3=401-1 'Martillo de Guerra
-Drop5=697-1 'Anillo Mágico
+Drop5=697-2 'Anillo Mágico
 
 ############################################
 
@@ -4708,6 +4803,9 @@ PoderEvasion=25
 Snd1=35
 Snd2=9
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 ############################################
 
@@ -4728,7 +4826,7 @@ Comercia=0
 GiveEXP=7288
 MinHP=4500
 MaxHP=4500
-MaxHIT=250
+MaxHIT=203
 MinHIT=100
 DEF=30
 DEFm=10
@@ -4736,6 +4834,9 @@ PoderAtaque=260
 PoderEvasion=245
 snd2=78
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-900 'Oro
 Drop2=37-145 'Poción Azul
@@ -4770,11 +4871,15 @@ PoderAtaque=300
 PoderEvasion=150
 SND2=103
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=4
 Drop1=12-3000 'Oro
 Drop2=697-3 'Anillo Mágico
 Drop3=698-2 'Anillo de Resistencia Mágica
-Drop4=503-2 'Trampa Visual
+Drop4=537-1 'Invocar Elemental de Agua
+Drop5=503-2 'Trampa Visual
 
 ############################################
 
@@ -4795,19 +4900,22 @@ Comercia=0
 GiveEXP=1380
 MinHP=1300
 MaxHP=1300
-MaxHIT=130
-MinHIT=90
+MaxHIT=110
+MinHIT=85
 DEF=10
 DEFm=10
 PoderAtaque=160
 PoderEvasion=70
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-400 'Oro
-Drop2=38-30 'Poción Roja
-Drop3=37-50 'Poción Azul
-Drop4=480-310 'Flechas
-Drop5=697-2 'Anillo Mágico
+Drop2=38-60 'Poción Roja
+Drop3=37-100 'Poción Azul
+Drop4=480-500 'Flechas
+Drop5=698-1 'Anillo de Resistencia Mágica
 
 ############################################
 
@@ -4835,6 +4943,9 @@ DEF=15
 PoderAtaque=50
 PoderEvasion=40
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 ############################################
 
@@ -4854,18 +4965,22 @@ Comercia=0
 GiveEXP=7000
 MinHP=4200
 MaxHP=4200
-MaxHIT=140
-MinHIT=75
-DEF=45
-PoderAtaque=200
-PoderEvasion=250
+MaxHIT=125
+MinHIT=87
+DEF=25
+DEFm=5
+PoderAtaque=172
+PoderEvasion=140
 LanzaSpells=2
 Sp1=9
 Sp2=23
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-1200 'Oro
-Drop2=12-1550 'Oro
+Drop2=36-25 'Pociones Amarillas
 Drop3=37-175 'Pociones Azules
 Drop4=206-1 'Paralizar
 Drop5=531-1 'Descarga Eléctrica
@@ -4899,9 +5014,13 @@ Sp1=9
 Sp2=15
 Snd3=89
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
-Drop1=12-150 'Oro
-Drop3=37-120 'Pociones Azules
+Drop1=38-100 'Pocion Roja
+Drop2=37-100 'Pocion Azul
+Drop3=39-100 'Pociones Verde
 Drop4=361-1 'Tormenta de Fuego
 Drop5=206-1 'Paralizar
 
@@ -4931,10 +5050,13 @@ PoderAtaque=150
 PoderEvasion=70
 Veneno=1
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
-Drop1=12-175 'Oro
-Drop2=38-30 'Poción Roja
-Drop3=36-10 'Poción Amarilla
+Drop1=12-260 'Oro
+Drop2=38-50 'Poción Roja
+Drop3=36-20 'Poción Amarilla
 Drop4=480-365 'Flechas
 
 ############################################
@@ -4958,11 +5080,14 @@ GiveGLD=0
 MinHP=320
 MaxHP=320
 MaxHIT=94
-MinHIT=55
+MinHIT=75
 DEF=25
 PoderAtaque=130
 PoderEvasion=100
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 ############################################
 
@@ -4989,6 +5114,9 @@ DEF=0
 PoderAtaque=700
 PoderEvasion=45
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=414-20 'Piel de Tigre (le pongo de lobo mientras, cambiar!!)
 Drop3=27-23 'Chuleta
@@ -5020,6 +5148,9 @@ DEF=30
 PoderAtaque=100
 PoderEvasion=75
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-114 'Oro
 Drop2=3-1 'Hacha
@@ -5059,6 +5190,9 @@ Drop3=39-10 'Poción Verde
 Drop4=990-2 'Mazos de Juicio
 Drop5=359-2 'Cotas de Malla
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 ############################################
 
@@ -5086,6 +5220,9 @@ PoderAtaque=250
 PoderEvasion=200
 Nroitems=1
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=183-1 'Llave Fuerte
 Drop2=183-1 'Llave Fuerte
@@ -5119,6 +5256,9 @@ PoderAtaque=25
 PoderEvasion=160
 SND3=62
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop2=139-1 'Pescado
 Drop3=544-5 'Pez Dorado
@@ -5150,6 +5290,9 @@ PoderEvasion=150
 Nroitems=1
 Veneno=1
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=174-1 'Llave Catacumbas de Ulla
 Drop2=174-1 'Llave Catacumbas de Ulla
@@ -5183,6 +5326,9 @@ PoderAtaque=300
 PoderEvasion=250
 Nroitems=1
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=178-1 'Llave Dungeon Malaheing
 Drop2=178-1 'Llave Dungeon Malaheing
@@ -5216,6 +5362,9 @@ PoderAtaque=30
 PoderEvasion=0
 SND2=103
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-5 'Oro
 Drop2=12-10 'Oro
@@ -5248,6 +5397,9 @@ PoderAtaque=30
 PoderEvasion=10
 Veneno=1
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-2   ' Oro
 Drop3=12-30  ' Oro
@@ -5280,6 +5432,9 @@ PoderAtaque=70
 PoderEvasion=50
 Snd3=157
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-50 'Oro
 Drop2=641-1 'Ropa Pordiosero
@@ -5305,16 +5460,19 @@ Comercia=0
 GiveEXP=1500
 MinHP=850
 MaxHP=850
-MaxHIT=139
+MaxHIT=100
 MinHIT=15
 DEF=0
 PoderAtaque=200
 PoderEvasion=200
 Snd3=155
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-200 'Oro
-Drop2=38-10 'Pociones Rojas
+Drop2=37-35 'Pociones Azul
 Drop3=366-1 'Daga +3
 Drop4=367-1 'Daga +4
 Drop5=356-1 'Armadura de las Sombras
@@ -5344,6 +5502,9 @@ DEF=0
 PoderAtaque=230
 PoderEvasion=60
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=415-1 'Piel de Oso Pardo
 Drop3=38-10 'Pociones Rojas
@@ -5377,6 +5538,9 @@ PoderAtaque=20
 PoderEvasion=25
 SND3=63
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-4    ' Oro
 Drop3=12-53   ' Oro
@@ -5408,6 +5572,9 @@ DEF=5
 PoderAtaque=150
 PoderEvasion=100
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-100 'Oro
 Drop2=478-1 'Arco Simple
@@ -5440,6 +5607,9 @@ DEF=0
 PoderAtaque=5
 PoderEvasion=3
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-1 'Oro
 Drop3=12-10 'Oro
@@ -5473,6 +5643,9 @@ NROEXP=2
 EXP1=Crick Crick
 EXP2=Clir chuik
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-2 'Oro
 Drop3=28-10 'Queso de Cabra
@@ -5498,15 +5671,19 @@ Comercia=0
 GiveEXP=2500
 MinHP=1400
 MaxHP=1400
-MaxHIT=300
-MinHIT=45
-DEF=0
-PoderAtaque=350
-PoderEvasion=200
+MaxHIT=118
+MinHIT=88
+DEF=15
+DEFm=2
+PoderAtaque=200
+PoderEvasion=125
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-360 'Oro
-Drop2=12-500 'Oro
+Drop2=37-55 'Pociones Azules
 Drop3=37-100 'Pociones Azules
 Drop4=205-1 'Proyectil Etereo
 Drop5=12-10000 'Oro
@@ -5537,12 +5714,15 @@ DEF=0
 PoderAtaque=250
 PoderEvasion=65
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=415-1 'Piel Oso Pardo
-Drop2=12-26 'Oro
-Drop3=480-50 'Flechas
-Drop4=479-1 'Arco Compuesto
-Drop5=38-100 'Pociones Rojas
+Drop2=480-50 'Flechas
+Drop3=480-100 'Flechas
+Drop4=479-2 'Arco Compuesto
+Drop5=665-1 'Arco de Cazador
 
 ############################################
 
@@ -5569,10 +5749,13 @@ DEF=0
 PoderAtaque=100
 PoderEvasion=45
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=404-1 'Escudo de Tortuga
-Drop2=12-175 'Oro
-Drop3=38-20 'Pociones Rojas
+Drop2=38-25 'Pocion Rojas
+Drop3=38-50 'Pociones Rojas
 Drop4=203-1 'Aura Sanadora Avanzada
 
 ############################################
@@ -5601,6 +5784,9 @@ PoderAtaque=80
 PoderEvasion=60
 Snd3=161
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-23 'Oro
 Drop3=12-150 'Oro
@@ -5626,19 +5812,22 @@ Comercia=0
 GiveEXP=3500
 MinHP=2250
 MaxHP=2250
-MaxHIT=232
-MinHIT=88
-DEF=10
-PoderAtaque=260
-PoderEvasion=230
+MaxHIT=122
+MinHIT=99
+DEF=23
+PoderAtaque=185
+PoderEvasion=130
 snd2=78
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-512 'Oro
 Drop2=398-20 'Garrote
 Drop3=38-120 'Pociones Rojas
 Drop4=37-150 'Pociones Azules
-Drop5=698-1
+Drop5=698-1 'Anillo de Resistencia Mágica
 
 ############################################
 
@@ -5672,6 +5861,9 @@ SND2=31
 SND3=32
 AfectaParalisis=1
 BackUp=0
+Level=28
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-65000 'Oro
 Drop2= 194-5000 'Minerales de Oro
@@ -5700,11 +5892,14 @@ MinHP=15000
 MaxHP=15000
 MaxHIT=350
 MinHIT=75
-DEF=0
+DEF=26
 PoderAtaque=230
-PoderEvasion=220
+PoderEvasion=145
 Snd3=159
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-6000 'Oro
 Drop2=12-10000 'Oro
@@ -5737,6 +5932,9 @@ DEF=0
 PoderAtaque=10
 PoderEvasion=10
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-50 'Oro
 Drop2=12-80 'Oro
@@ -5761,20 +5959,23 @@ Domable=0
 Alineacion=2
 Comercia=0
 GiveEXP=850
-MinHP=600
-MaxHP=600
-MaxHIT=100
-MinHIT=65
-DEF=0
-PoderAtaque=250
-PoderEvasion=65
-BackUp=0 
+MinHP=1750
+MaxHP=1750
+MaxHIT=109
+MinHIT=101
+DEF=25
+PoderAtaque=170
+PoderEvasion=100
+BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
-Drop1=12-100 'Oro
-Drop2=38-10 'Poción Roja
-Drop3=414-30 'Piel de Lobo
-Drop4=1002-1 'Casco de Lobo
-Drop5=394-1 'Llamado a la Naturaleza.
+Drop1=12-800 'Oro
+Drop2=38-100 'Poción Roja
+Drop3=1002-5 'Casco de Lobo
+Drop4=129-3 'Hacha dos filos
+Drop5=130-3 'Escudo de Plata
 
 ############################################
 
@@ -5798,11 +5999,14 @@ MinHP=250
 MaxHP=250
 MaxHIT=50
 MinHIT=23
-DEF=20
-PoderAtaque=100
-PoderEvasion=20
+DEF=0
+PoderAtaque=115
+PoderEvasion=50
 SND2=33
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 ############################################
 
@@ -5857,15 +6061,18 @@ Comercia=0
 GiveEXP=8500
 MinHP=6000
 MaxHP=6000
-MaxHIT=250
+MaxHIT=181
 MinHIT=60
 DEF=0
 PoderAtaque=220
 PoderEvasion=180
 Snd2=59
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
-Drop1=12-2100 'Oro
+Drop1=12-1000 'Oro
 Drop2=36-30 'Poción Amarilla
 Drop3=39-30 'Poción Verde
 Drop4=537-1 'Invocar Elemental de Agua
@@ -5884,7 +6091,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=2250
+Domable=0
 Alineacion=2
 Comercia=0
 GiveEXP=2810
@@ -5899,6 +6106,9 @@ LanzaSpells=1
 Sp1=8
 Snd3=171
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-500 'Oro
 Drop2=12-650 'Oro
@@ -5937,11 +6147,14 @@ Sp1=8
 Sp2=9
 Sp3=15
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
-Drop1=12-1000 Òro
-Drop2=659-1 'Baston Nudoso
-Drop3=514-1 'Vestido de Bruja Especial
-Drop4=12-5000 'Oro
+Drop1=37-100 'Pocion Azul
+Drop2=697-2 'Anillo Magico
+Drop3=36-200 'Pocion Amarilla
+Drop4=12-10000 'Oro
 Drop5=12-15000 'Oro
 
 ############################################
@@ -5973,9 +6186,12 @@ Sp1=8
 Sp2=9
 Sp3=15
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
-Drop1=12-1500 'Oro
-Drop2=12-2000 'Oro
+Drop1=12-1000 'Oro
+Drop2=37-150 'Pocion Azul
 Drop3=524-2 'Túnica Roja Especial (E/G)
 Drop4=206-1 'Paralizar
 Drop5=660-5 'Báculos Engarzados
@@ -6007,6 +6223,9 @@ PoderEvasion=50
 Snd2=79
 Snd3=89
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-2000 'Oro
 Drop2=12-2750 'Oro
@@ -6033,7 +6252,7 @@ Comercia=0
 GiveEXP=12250
 MinHP=6500
 MaxHP=6500
-MaxHIT=185
+MaxHIT=170
 MinHIT=125
 DEF=20
 PoderAtaque=220
@@ -6044,10 +6263,13 @@ Sp1=15
 Sp2=23
 Sp3=9
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-1200 'Oro
-Drop2=38-100 'Pociones Rojas
-Drop3=12-7500 'Oro
+Drop2=38-200 'Pociones Rojas
+Drop3=37-800 'Pocion Azul
 Drop4=206-1 'Paralizar
 Drop5=531-1 'Descarga Eléctrica
 
@@ -6070,16 +6292,19 @@ Comercia=0
 GiveEXP=3000
 MinHP=2000
 MaxHP=2000
-MaxHIT=250
-MinHIT=120
-DEF=30
-PoderAtaque=220
-PoderEvasion=190
+MaxHIT=121
+MinHIT=99
+DEF=29
+PoderAtaque=190
+PoderEvasion=135
 Snd3=168
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-1000 'Oro
-Drop2=12-2000 'Oro
+Drop2=37-150 'Pocion Azul
 Drop3=196-5 'Túnica de Mago
 Drop4=380-1 'Invocación de Ultratumba
 Drop5=660-5 'Báculos Engarzados
@@ -6103,17 +6328,20 @@ Comercia=0
 GiveEXP=2500
 MinHP=1750
 MaxHP=1750
-MaxHIT=200
-MinHIT=200
+MaxHIT=165
+MinHIT=150
 DEF=30
 PoderAtaque=170
 PoderEvasion=100
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-800 'Oro
 Drop2=38-100 'Pociones Rojas
-Drop3=132-2 'Casco de Hierro
-Drop4=126-5 'Hacha Larga de Guerra
+Drop3=126-1 'Hacha Larga de Guerra
+Drop4=129-2 'Hacha dos Filos
 Drop5=130-3 'Escudo de Plata
 
 ############################################
@@ -6141,6 +6369,9 @@ DEF=5
 PoderAtaque=45
 PoderEvasion=50
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-15  'Oro
 Drop2=12-20  'Oro
@@ -6174,6 +6405,9 @@ PoderAtaque=130
 PoderEvasion=70
 Snd2=98
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=27-10 'Chuleta
 Drop2=12-50 'Oro
@@ -6341,6 +6575,9 @@ PoderAtaque=30
 PoderEvasion=10
 Veneno=1
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 ############################################
 
@@ -6369,6 +6606,9 @@ PoderAtaque=10
 PoderEvasion=0
 SND2=103
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 
 ############################################
@@ -6397,6 +6637,9 @@ DEF=0
 PoderAtaque=15
 PoderEvasion=10
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 
 #############################################
 
@@ -6425,6 +6668,9 @@ PoderEvasion=60
 LanzaSpells=1
 Sp1=2
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-50 'Oro
 Drop2=12-75 'Oro
@@ -6451,14 +6697,18 @@ Comercia=0
 GiveEXP=6000
 MinHP=4000
 MaxHP=4000
-MaxHIT=250
-MinHIT=200
+MaxHIT=180
+MinHIT=150
 DEF=0
 PoderAtaque=200
 PoderEvasion=150
 Snd3=172
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
+Drop1=37-50 'Pocion Azul
 Drop2=12-5000 'Oro (Poner alforja despues)
 Drop3=474-1 'Barca
 Drop4=475-1 'Galera
@@ -6492,6 +6742,9 @@ PoderEvasion=450
 LanzaSpells=1
 Sp1=15
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
 Drop2=12-3500 'Oro (Poner Mochila de Viajero despues)
 Drop3=474-1 'Barca
@@ -6524,6 +6777,9 @@ PoderAtaque=500
 PoderEvasion=10
 Veneno=1
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop2=58-15 'Leña
 
@@ -6555,6 +6811,9 @@ Snd1=13
 Snd2=13
 Veneno=1
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=58-50 'Leña
 Drop2=58-100 'Leña
@@ -6590,6 +6849,9 @@ Snd1=13
 Snd2=13
 Veneno=1
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=58-10 'Leña
 Drop2=208-1 'Flauta Mágica
@@ -6621,8 +6883,13 @@ PoderAtaque=500
 PoderEvasion=10
 Veneno=1
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
-Drop2=58-15 'Leña
+Drop1=58-10 'Leña
+Drop2=1128-1 'Amuleto
+Drop3=1128-5 'Amuleto
 
 ############################################
 
@@ -6653,6 +6920,9 @@ SND1=30
 SND2=31
 SND3=32
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-50 'Oro
 Drop2=12-100 'Oro
@@ -6684,6 +6954,9 @@ DEF=0
 PoderAtaque=10
 PoderEvasion=15
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=27-1 'Chuleta
 Drop2=12-10 'Oro
@@ -6715,6 +6988,9 @@ PoderAtaque=25
 PoderEvasion=15
 Snd2=8
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=27-5 'Chuleta
 Drop2=12-50 'Oro
@@ -6745,6 +7021,9 @@ PoderAtaque=200
 PoderEvasion=140
 AfectaParalisis=1
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-500 'Oro
 Drop2=38-50 'Pociones Rojas
@@ -6782,12 +7061,14 @@ Sp2=23
 Sp3=15
 AfectaParalisis=1
 BackUp=0
-NROITEMS=5
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
+NROITEMS=4
 Drop1=12-10000 'Oro
 Drop2=12-15000 'Oro
 Drop3=361-2 'Tormentas de Fuego
 Drop4=206-3 'Paralizar
-Drop5=400-3 'Varas de Mago
 
 ############################################
 
@@ -6815,10 +7096,13 @@ PoderAtaque=230
 PoderEvasion=220
 Snd3=100
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-8000 'Oro
 Drop2=12-16000 'Oro
-Drop3=126-3 'Hacha Larga de Guerra
+Drop3=36-250 'Pocion Amarilla
 Drop4=129-5 'Hachas Doble Filo
 Drop5=495-2 'Armaduras Escarlata
 
@@ -6841,19 +7125,23 @@ Comercia=0
 GiveEXP=2500
 MinHP=5000
 MaxHP=5000
-MaxHIT=300
-MinHIT=250
+MaxHIT=200
+MinHIT=180
 GolpeExacto=1
-DEF=50
-PoderAtaque=380
-PoderEvasion=250
+DEF=15
+DEFm=8
+PoderAtaque=170
+PoderEvasion=170
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
-Drop1=12-4000 'Oro
-Drop2=12-6000 'Oro
-Drop3=12-10000 'Oro
-Drop4=12-50000 'Oro
-Drop5=402-1 'Espada Mata Dragones
+Drop1=12-2500 'Oro
+Drop2=38-700 'Pocion Roja
+Drop3=361-1 'Tormenta de fuego
+Drop4=530-2 'Inmovilizar
+Drop5=699-3 'Anillo de Disolucion Magica
 
 ############################################
 
@@ -6882,6 +7170,9 @@ PoderEvasion=50
 Snd2=79
 Snd3=89
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-15000 'Oro
 Drop2=38-1000 'Pociones Rojas
@@ -6919,11 +7210,15 @@ Sp2=9
 Sp3=15
 Snd3=156
 BackUp=0
-NROITEMS=4
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
+NROITEMS=5
 Drop1=12-2500 'Oro
 Drop2=37-200 'Pociones Azules
 Drop3=361-1 'Tormentas de Fuego
 Drop4=530-2 'Inmovilizar
+Drop5=402-1 'Espada Mata Dragones
 
 ############################################
 
@@ -6938,8 +7233,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=1800
-ItemToTame=1050 'Flauta élfica requerida para domar
+Domable=0
 Alineacion=2
 Comercia=0
 GiveEXP=100
@@ -6953,6 +7247,9 @@ PoderEvasion=70
 LanzaSpells=1
 Sp1=8
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-500 'Oro
 Drop2=38-100 'Pociones Rojas
@@ -6990,10 +7287,13 @@ LanzaSpells=2
 Sp1=15
 Sp2=25
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-10000 'Oro
 Drop2=12-15000 'Oro
-Drop3=361-2 'Tormentas de Fuego
+Drop3=39-250 'Pocion Verde
 Drop4=536-1 'Invocar Elemental de Fuego
 Drop5=532-1 'Apocalipsis
 
@@ -7022,6 +7322,9 @@ DEF=10
 PoderAtaque=150
 PoderEvasion=50
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-100 'Oro
 Drop2=12-150 'Oro
@@ -7054,6 +7357,9 @@ DEF=10
 PoderAtaque=200
 PoderEvasion=80
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-125 'Oro
 Drop2=12-200 'Oro
@@ -7086,6 +7392,9 @@ DEF=0
 PoderAtaque=110
 PoderEvasion=70
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-75 'Oro
 Drop2=619-1 'Daga Envenenada
@@ -7116,6 +7425,9 @@ DEF=0
 PoderAtaque=250
 PoderEvasion=85
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-50 'Oro
 Drop3=19-1 'Espada Dos manos
@@ -7147,6 +7459,9 @@ DEF=0
 PoderAtaque=100
 PoderEvasion=45
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-150 'Oro
 Drop2=12-200 'Oro
@@ -7177,6 +7492,9 @@ DEF=0
 PoderAtaque=80
 PoderEvasion=100
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-70 'Oro
 Drop2=12-140 'Oro
@@ -7209,6 +7527,9 @@ PoderAtaque=105
 PoderEvasion=50
 Snd3=163
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-125 'Oro
 Drop2=38-20 'Pociones Rojas
@@ -7240,6 +7561,9 @@ DEF=3
 PoderAtaque=90
 PoderEvasion=40
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-120 'Oro
 Drop2=37-20 'Pocion Azul
@@ -7263,21 +7587,29 @@ Hostile=1
 Domable=0
 Alineacion=2
 Comercia=0
-GiveEXP=700
-MinHP=650
-MaxHP=650
-MaxHIT=75
-MinHIT=35
-DEF=0
-PoderAtaque=110
-PoderEvasion=70
+GiveEXP=5300
+MinHP=3000
+MaxHP=3000
+MaxHIT=126
+MinHIT=75
+DEF=21
+PoderAtaque=150
+PoderEvasion=140
+LanzaSpells=3
+Sp1=8
+Sp2=9
+Sp3=15
 Snd3=166
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
-Drop1=12-75 'Oro
-Drop2=978-2 'Harapos de la Cueva
-Drop4=697-2 'Anillos Mágicos
-Drop5=513-1 'Vestido de Bruja
+Drop1=12-1500 'Oro
+Drop2=37-150 'Pocion Azul
+Drop3=38-500 'Pocion Rojas
+Drop4=361-1 'Tormenta de Fuego
+Drop5=513-5 'Vestido de Bruja
 
 ############################################
 
@@ -7306,6 +7638,9 @@ PoderAtaque=100
 PoderEvasion=45
 Snd3=162
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-175 'Oro
 Drop2=38-25 'Pociones Rojas
@@ -7337,6 +7672,9 @@ DEF=2
 PoderAtaque=110
 PoderEvasion=55
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-250 'Oro
 Drop2=12-400 'Oro
@@ -7370,6 +7708,9 @@ PoderAtaque=250
 PoderEvasion=65
 Snd3=167
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-100 'Oro
 Drop2=414-20 'Pieles de Lobo
@@ -7402,6 +7743,9 @@ DEF=15
 PoderAtaque=200
 PoderEvasion=70
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-150 'Oro
 Drop2=12-275 'Oro
@@ -7437,8 +7781,12 @@ AtacaDoble=1
 LanzaSpells=1
 Sp1=9
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
-Drop1=12-230 'Oro
+Drop1=37-50 'Pocion Azul
+Drop2=12-800 'Oro
 Drop3=208-2 'Flauta Mágica
 Drop5=542-1 'Turbación
 
@@ -7468,6 +7816,9 @@ DEF=15
 PoderAtaque=120
 PoderEvasion=45
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-100 'Oro
 Drop2=38-20 'Pociones Rojas
@@ -7500,6 +7851,9 @@ DEFm=10
 PoderAtaque=150
 PoderEvasion=150
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-550 'Oro
 Drop2=36-15 'Pociones Amarillas
@@ -7526,13 +7880,16 @@ Comercia=0
 GiveEXP=3500
 MinHP=2500
 MaxHP=2500
-MaxHIT=175
+MaxHIT=140
 MinHIT=100
 DEF=15
 DEFm=5
 PoderAtaque=220
 PoderEvasion=180
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-150 'Oro
 Drop2=38-25 'Pociones Rojas
@@ -7565,9 +7922,12 @@ DEFm=10
 PoderAtaque=220
 PoderEvasion=190
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
-Drop1=12-1000 'Oro
-Drop2=12-1640 'Oro
+Drop1=12-700 'Oro
+Drop2=12-1101 'Oro
 Drop3=125-2 'Sables
 Drop4=474-1 'Barca
 
@@ -7597,11 +7957,14 @@ DEF=15
 PoderAtaque=350
 PoderEvasion=210
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 snd3=210
 NROITEMS=5
-Drop1=12-400 'Oro
-Drop2=37-50 'Pociones Azules
-Drop3=38-130 'Pociones Rojas
+Drop1=38-200 'Pocion Roja
+Drop2=37-200 'Pociones Azules
+Drop3=36-200 'Pociones Amarillas
 Drop4=361-1 'Tormenta de Fuego
 
 ############################################
@@ -7635,12 +7998,15 @@ Sp1=31
 AtacaDoble=1
 AfectaParalisis=1
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-10000 'Oro
 Drop2=12-19050 'Oro
-Drop3=657-1 'Quitar la Turbación
-Drop4=542-1 'Turbación
-Drop5=537-1 'Invocar Elemental de Agua
+Drop3=542-1 'Aturdir
+Drop4=537-1 'Invocar Elemental de Agua
+Drop5=12-1840000 'Oro
 
 ############################################
 
@@ -7662,7 +8028,7 @@ Comercia=0
 GiveEXP=10500
 MinHP=6250
 MaxHP=6250
-MaxHIT=220
+MaxHIT=170
 MinHIT=95
 DEF=15
 PoderAtaque=220
@@ -7673,8 +8039,11 @@ LanzaSpells=1
 Sp1=9
 AtacaDoble=1
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 NROITEMS=5
-Drop1=12-1200 'Oro
+Drop1=12-800 'Oro
 Drop2=38-110 'Pociones Rojas
 Drop3=405-1 'Casco de Plata
 Drop4=206-1 'Paralizar
@@ -7700,18 +8069,21 @@ Comercia=0
 GiveEXP=800
 MinHP=750
 MaxHP=750
-MaxHIT=110
+MaxHIT=85
 MinHIT=50
 DEF=0
 PoderAtaque=200
 PoderEvasion=70
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
-Drop1=12-100 'Oro
-Drop2=38-18 'Pociones Rojas
-Drop3=37-30 'Pociones Azules
-Drop4=36-10 'Pociones Amarillas
-Drop5=39-10 'Pociones Verdes
+Drop1=12-290 'Oro
+Drop2=38-50 'Pociones Rojas
+Drop3=37-100 'Pociones Azules
+Drop4=36-100 'Pociones Amarillas
+Drop5=39-200 'Pociones Verdes
 
 ############################################
 
@@ -7740,9 +8112,13 @@ DEFm=5
 PoderAtaque=220
 PoderEvasion=60
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
-Drop4=619-1 'Daga Envenenada
-Drop5=365-1 'Daga +2
+Drop1=12-150 'Monedas de Oro
+Drop2=36-10 'Poción Amarilla
+Drop3=12-500 'Monedas de Oro
 
 
 ############################################
@@ -7768,16 +8144,19 @@ MaxHP=1350
 MaxHIT=115
 MinHIT=60
 DEF=5
-DEFm=10
+DEFm=5
 PoderAtaque=150
 PoderEvasion=70
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
-Drop1=12-150 'Oro
-Drop2=37-23 'Pociones Azules
-Drop3=658-1 'Vara de Frezno
-Drop4=697-1 'Anillo Mágico
-Drop5=698-1 'Anillo de Resistencia Mágica
+Drop1=12-400 'Oro
+Drop2=37-60 'Pociones Azules
+Drop3=659-1 'Baston Nudoso
+Drop4=698-1 'Anillo de Resistencia Mágica
+Drop5=660-3 'Báculos Engarzados
 
 
 ############################################
@@ -7800,20 +8179,23 @@ Comercia=0
 GiveEXP=2300
 MinHP=1500
 MaxHP=1500
-MaxHIT=115
-MinHIT=60
+MaxHIT=101
+MinHIT=64
 DEF=15
 DEFm=0
 PoderAtaque=135
-PoderEvasion=150
+PoderEvasion=100
 LanzaSpells=1
 Sp1=44
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
-Drop1=12-500 'Oro
-Drop2=480-115 'Flechas
+Drop1=12-700 'Oro
+Drop2=38-100 'Poción Roja
 Drop3=479-3 'Arcos Compuestos
-Drop4=551-200 'Flechas +1
+Drop4=551-350 'Flechas +1
 Drop5=665-6 'Arcos de Cazador
 
 ############################################
@@ -7836,8 +8218,8 @@ Comercia=0
 GiveEXP=3100
 MinHP=2500
 MaxHP=2500
-MaxHIT=150
-MinHIT=100
+MaxHIT=105
+MinHIT=95
 DEF=15
 DEFm=0
 PoderAtaque=150
@@ -7846,11 +8228,14 @@ LanzaSpells=2
 Sp1=24
 Sp2=45
 Snd3=173
-AfectaParalisis=1
+AfectaParalisis=0
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
-Drop1=12-1000 'Oro
-Drop2=1005-2 'Hachas de Madera Élfia
+Drop1=12-1300 'Oro
+Drop2=37-150 'Poción Azules
 Drop3=38-300 'Pociones Rojas
 Drop4=203-1 'Aura Sanadora Avanzada
 
@@ -7881,6 +8266,9 @@ DEFm=0
 PoderAtaque=40
 PoderEvasion=35
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop3=12-50 'Oro
 Drop4=12-500 'Oro
@@ -7912,6 +8300,9 @@ DefM=5
 PoderAtaque=75
 PoderEvasion=25
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-10  ' Oro
 Drop2=855-10 ' Poción amarilla (newbie)
@@ -7943,11 +8334,14 @@ DEF=8
 PoderAtaque=90
 PoderEvasion=100
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-65  ' Oro
 Drop2=856-24 ' Poción Azul (newbie)
-Drop4=208-1  ' Flauta Magica
-Drop5=696-1  ' Laud Magico
+Drop4=1128-1  'Amuleto
+Drop5=1128-2  'Amuleto
 
 ############################################
 
@@ -7975,6 +8369,9 @@ PoderAtaque=150
 PoderEvasion=150
 Snd3=166
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5 
 Drop1=12-40  ' Oro
 Drop2=12-85  ' Oro
@@ -8008,6 +8405,9 @@ DefM=5
 PoderAtaque=50
 PoderEvasion=20
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-12  ' Oro
 Drop3=12-110 ' Oro
@@ -8041,6 +8441,9 @@ DefM=5
 PoderAtaque=75
 PoderEvasion=25
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-20   ' Oro
 Drop2=480-15  ' Flechas 
@@ -8075,6 +8478,9 @@ PoderAtaque=84
 PoderEvasion=27
 Snd3=89
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-40   ' Oro 
 Drop2=480-25  ' Flechas
@@ -8095,7 +8501,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=0
+Domable=1080
 Alineacion=2
 Comercia=0
 GiveEXP=120
@@ -8108,6 +8514,9 @@ DefM=2
 PoderAtaque=45
 PoderEvasion=30
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-50 ' Oro 
 Drop2=12-75 ' Oro 
@@ -8140,6 +8549,9 @@ PoderAtaque=40
 PoderEvasion=50
 Snd3=160
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-25 ' Oro
 Drop2=12-25 ' Oro
@@ -8171,6 +8583,9 @@ PoderAtaque=35
 PoderEvasion=20
 SND2=103
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop3=38-10 ' Pocion roja
 Drop4=200-1 ' Antidoto magico
@@ -8202,6 +8617,9 @@ PoderAtaque=58
 PoderEvasion=15
 Snd3=142
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-6   ' Oro
 Drop3=480-10 ' Flechas
@@ -8233,6 +8651,9 @@ Defm=5
 PoderAtaque=69
 PoderEvasion=55
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-41 ' Oro
 Drop2=12-41 ' Oro
@@ -8266,6 +8687,9 @@ PoderAtaque=63
 PoderEvasion=32
 Veneno=1
 BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
 NROITEMS=5
 Drop1=166-5 ' Pocion violeta
 Drop3=201-1 ' Curar heridas leves
@@ -8865,6 +9289,9 @@ Obj1=646-1
 Obj2=403-1
 AfectaParalisis=1
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -8902,6 +9329,9 @@ Obj1=907-1
 Obj2=403-1
 AfectaParalisis=1
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -8941,6 +9371,9 @@ Obj4=38-300  ' Pocion Roja
 Obj5=361-1   ' Tormenta de Fuego
 Obj6=697-1   ' Anillo Magico
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -8980,6 +9413,9 @@ Obj4=38-300  ' Pocion Roja
 Obj5=361-1   ' Tormenta de Fuego
 Obj6=697-1   ' Anillo Magico
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -9019,6 +9455,9 @@ Obj4=38-300  ' Pocion Roja
 Obj5=132-1   ' Casco de Hierro
 Obj6=1049-1  ' Laud Élfico
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -9058,6 +9497,9 @@ Obj4=38-300  ' Pocion Roja
 Obj5=132-1   ' Casco de Hierro
 Obj6=1049-1  ' Laud Élfico
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -9093,6 +9535,9 @@ Obj3=37-400   ' Pocion Azul
 Obj4=660-1    ' Baculo Engarzado
 Obj5=662-1    ' Sombrero de Mago
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -9128,6 +9573,9 @@ Obj3=37-400   ' Pocion Azul
 Obj4=660-1    ' Baculo Engarzado
 Obj5=662-1    ' Sombrero de Mago
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -9163,6 +9611,9 @@ Obj3=37-400   ' Pocion Azul
 Obj4=1050-1   ' Flauta Élfica
 Obj5=1004-1   ' Casco de Tigre
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -9198,6 +9649,9 @@ Obj3=37-400   ' Pocion Azul
 Obj4=1050-1   ' Flauta Élfica
 Obj5=1004-1   ' Casco de Tigre
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -9235,6 +9689,9 @@ Obj6=128-1    ' Escudo de Hierro
 Obj7=36-20    ' Poción Amarilla
 Obj8=39-20    ' Poción Verde
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
  
@@ -9272,6 +9729,9 @@ Obj6=128-1    ' Escudo de Hierro
 Obj7=36-20    ' Poción Amarilla
 Obj8=39-20    ' Poción Verde
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -9307,6 +9767,9 @@ Obj4=1010-1   ' Sombrero Pirata
 Obj5=36-20    ' Poción Amarilla
 Obj6=39-20    ' Poción Verde
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -9342,6 +9805,9 @@ Obj4=1010-1   ' Sombrero Pirata
 Obj5=36-20    ' Poción Amarilla
 Obj6=39-20    ' Poción Verde
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -9378,6 +9844,9 @@ Obj6=36-30   ' Poción Amarilla
 Obj7=39-30   ' Poción Verde
 Obj8=38-300  ' Poción Roja
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -9414,6 +9883,9 @@ Obj6=36-30   ' Poción Amarilla
 Obj7=39-30   ' Poción Verde
 Obj8=38-300  ' Poción Roja
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -9449,6 +9921,9 @@ Obj5=128-1   ' Escudo de Hierro
 Obj6=37-450  ' Poción Azul
 Obj7=38-300  ' Poción Roja
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -9484,6 +9959,9 @@ Obj5=128-1   ' Escudo de Hierro
 Obj6=37-450  ' Poción Azul
 Obj7=38-300  ' Poción Roja
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -9520,6 +9998,9 @@ Obj6=697-1   ' Anillo mágico
 Obj7=37-450  ' Poción Azul
 Obj8=38-300  ' Poción Roja
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -9556,6 +10037,9 @@ Obj6=697-1   ' Anillo mágico
 Obj7=37-450  ' Poción Azul
 Obj8=38-300  ' Poción Roja
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -9584,7 +10068,7 @@ PoderEvasion=250
 LanzaSpells=0
 NROITEMS=8
 Obj1=12-5000 ' Oro
-Obj2=123-2   ' Espada Vikinga
+Obj2=159-2   ' Hacha de Bárbaro
 Obj3=195-1   ' Armadura de Placas Completa
 Obj4=131-1   ' Casco de Hierro Completo
 Obj5=128-1   ' Escudo de Hierro
@@ -9592,6 +10076,9 @@ Obj6=873-1   ' Guantes de hurto
 Obj7=37-450  ' Poción Azul
 Obj8=38-300  ' Poción Roja
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -9628,6 +10115,9 @@ Obj6=873-1   ' Guantes de hurto
 Obj7=37-450  ' Poción Azul
 Obj8=38-300  ' Poción Roja
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -9662,6 +10152,9 @@ Obj1=12-10000 ' Oro
 Obj2=873-1    ' Guantes de hurto
 Obj3=132-1    ' Casco de Hierro
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
 
 ############################################
 
@@ -9696,3 +10189,190 @@ Obj1=12-10000 ' Oro
 Obj2=873-1    ' Guantes de hurto
 Obj3=132-1    ' Casco de Hierro
 BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
+
+############################################
+
+[NPC924]
+Name=Ogro Esclavo Acuático
+NpcType=0
+Head=0
+Heading=3
+Body=205
+Movement=3
+AguaValida=0
+Attackable=1
+ReSpawn=0
+Hostile=1
+Domable=0
+Alineacion=2
+Comercia=0
+GiveEXP=4110
+MinHP=2750
+MaxHP=2750
+MaxHIT=117
+MinHIT=91
+DEF=18
+DEFm=10
+PoderAtaque=160
+PoderEvasion=125
+snd2=78
+BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
+NROITEMS=5
+Drop1=12-350 'Oro
+Drop2=37-55 'Pociones Azul
+Drop3=401-1 'Martillo de Guerra
+Drop5=697-2 'Anillo Mágico
+
+############################################
+
+[NPC925]
+Name=Ogro Acuático
+NpcType=0
+Head=0
+Heading=3
+Body=76
+Movement=3
+AguaValida=0
+Attackable=1
+ReSpawn=0
+Hostile=1
+Domable=0
+Alineacion=2
+Comercia=0
+GiveEXP=3500
+MinHP=2250
+MaxHP=2250
+MaxHIT=191
+MinHIT=80
+DEF=23
+PoderAtaque=185
+PoderEvasion=130
+snd2=78
+BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
+NROITEMS=5
+Drop1=12-512 'Oro
+Drop2=398-20 'Garrote
+Drop3=38-120 'Pociones Rojas
+Drop4=37-150 'Pociones Azules
+Drop5=698-1 'Anillo de Resistencia Mágica
+
+############################################
+
+[NPC926]
+Name=Liche Acuático
+NpcType=0
+Head=0
+Heading=3
+Body=149
+Movement=3
+AguaValida=0
+Attackable=1
+ReSpawn=0
+Hostile=1
+Domable=0
+Alineacion=2
+Comercia=0
+GiveEXP=3000
+MinHP=2000
+MaxHP=2000
+MaxHIT=193
+MinHIT=124
+DEF=29
+PoderAtaque=190
+PoderEvasion=135
+Snd3=168
+BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
+NROITEMS=5
+Drop1=12-750 'Oro
+Drop2=37-122 'Pocion Azul
+Drop3=196-5 'Túnica de Mago
+Drop4=380-1 'Invocación de Ultratumba
+Drop5=660-5 'Báculos Engarzados
+
+############################################
+
+[NPC927]
+Name=Beholder Acuático
+NpcType=0
+Head=0
+Heading=3
+Body=72
+Movement=3
+AguaValida=0
+Attackable=1
+ReSpawn=0
+Hostile=1
+Domable=0
+Alineacion=2
+Comercia=0
+GiveEXP=2500
+MinHP=1400
+MaxHP=1400
+MaxHIT=118
+MinHIT=88
+DEF=15
+DEFm=2
+PoderAtaque=200
+PoderEvasion=125
+BackUp=0
+Level=1
+OffsetReducedExp=27
+OffsetModificator=0.1
+NROITEMS=5
+Drop1=12-360 'Oro
+Drop2=37-55 'Pociones Azules
+Drop3=37-100 'Pociones Azules
+Drop4=205-1 'Proyectil Etereo
+Drop5=12-10000 'Oro
+
+############################################
+
+[NPC928]
+Name=Djinn de Viento Acuático
+NpcType=0
+Heading=3
+Body=215
+Movement=3
+AguaValida=1
+Attackable=1
+ReSpawn=0
+Hostile=1
+Domable=0
+Alineacion=2
+Comercia=0
+GiveEXP=7000
+MinHP=4200
+MaxHP=4200
+MaxHIT=125
+MinHIT=87
+DEF=25
+DEFm=5
+PoderAtaque=172
+PoderEvasion=140
+LanzaSpells=2
+Sp1=9
+Sp2=23
+BackUp=0
+Level=28
+OffsetReducedExp=15
+OffsetModificator=0.1
+NROITEMS=5
+Drop1=12-800 'Oro
+Drop2=12-1000 'Oro
+Drop3=37-175 'Pociones Azules
+Drop4=206-1 'Paralizar
+Drop5=531-1 'Descarga Eléctrica
+
+############################################
