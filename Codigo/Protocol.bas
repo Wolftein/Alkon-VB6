@@ -15658,6 +15658,10 @@ Public Sub HandleRequestQuestReward(ByVal UserIndex As Integer)
 'Last modified: 29/01/2011
 'Maneja el paquete RequestQuestReward.
 '***************************************************
+    If UserList(UserIndex).incomingData.length < 2 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
 
     With UserList(UserIndex)
         ' Leemos el paquete.
@@ -20941,7 +20945,7 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
 '20/06/2014: D'Artagnan - Read account session token.
 '***************************************************
     
-    If UserList(UserIndex).incomingData.length < 2 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -20988,6 +20992,11 @@ Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
 'Crea y conecta un personaje de la cuenta.
 '***************************************************
  
+    If UserList(UserIndex).incomingData.length < 11 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+
 '
 ' @ Crea un personaje.
  
@@ -21028,12 +21037,12 @@ Private Sub HandleAccountLogin(ByVal UserIndex As Integer)
 Dim isValidData As Boolean
 isValidData = True
 #If SeguridadAlkon Then
-    If UserList(UserIndex).incomingData.length < 9 Then
+    If UserList(UserIndex).incomingData.length < 10 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 #Else
-    If UserList(UserIndex).incomingData.length < 8 Then
+    If UserList(UserIndex).incomingData.length < 57 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -21181,7 +21190,7 @@ Private Sub HandleAccountDeleteChar(ByVal UserIndex As Integer)
 'Deletes char slot.
 '***************************************************
      
-    If UserList(UserIndex).incomingData.length < 2 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -21311,7 +21320,7 @@ Private Sub HandleAccountChangePassword(ByVal UserIndex As Integer)
 'Last Modification: 07/11/2014
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 4 Then
+    If UserList(UserIndex).incomingData.length < 7 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -21622,6 +21631,11 @@ Private Sub HandleCancelDesafio(ByVal UserIndex As Integer)
 End Sub
 
 Private Sub HandleDatosDesafio(ByVal UserIndex As Integer)
+    If UserList(UserIndex).incomingData.length < 12 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+
     With UserList(UserIndex)
         Dim Amount_gold As Long
         Dim Maxim_dead As Byte

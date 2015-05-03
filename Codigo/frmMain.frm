@@ -1161,7 +1161,7 @@ Private Function getFreeSocket() As Integer
     
     getFreeSocket = -1
     
-    For i = 0 To sckMQReceiver.Count - 1
+    For i = 0 To sckMQReceiver.count - 1
         If sckMQReceiver(i).State = sckClosed Then
             getFreeSocket = i
             Exit For
@@ -1198,7 +1198,7 @@ Public Sub SetSocketStatusLabels()
     Dim i As Integer
     Dim mqConnected As Boolean
     mqConnected = False
-    For i = 0 To sckMQReceiver.Count - 1
+    For i = 0 To sckMQReceiver.count - 1
         If sckMQReceiver.Item(i).State = sckConnected Then
             mqConnected = True
         End If

@@ -22,7 +22,7 @@ Attribute VB_Name = "modSession"
 Option Explicit
 
 Private Const SESSION_LIFE_TIME As Long = 300000  ' 5 minutes
-Private Const ACTIVE_SESSIONS_LIMIT As Integer = 1000 ' 200
+Private Const ACTIVE_SESSIONS_LIMIT As Integer = 1000
 Private Const TOKEN_CODE_SIZE As Byte = 6
 
 Private Type Session
