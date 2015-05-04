@@ -2063,8 +2063,8 @@ On Error GoTo ErrHandler
     g = Buffer.ReadByte()
     b = Buffer.ReadByte()
     
-    Dim Color As tDDEXRGBA
-    With Color
+    Dim color As tDDEXRGBA
+    With color
         .r = r
         .g = g
         .b = b
@@ -2073,7 +2073,7 @@ On Error GoTo ErrHandler
     
     'Only add the chat if the character exists (a CharacterRemove may have been sent to the PC / NPC area before the buffer was flushed)
     If charlist(CharIndex).Active Then _
-        Call Dialogos.CreateDialog(Trim$(chat), CharIndex, Color)
+        Call Dialogos.CreateDialog(Trim$(chat), CharIndex, color)
     
     'If we got here then packet is complete, copy data back to original queue
     Call incomingData.CopyBuffer(Buffer)
@@ -11969,8 +11969,13 @@ End Sub
 Public Sub WriteAccountChangePassword()
     With outgoingData
         Call .WriteByte(ClientPacketID.AccountChangePassword)
+    #If SeguridadAlkon Then
+        Call .WriteASCIIStringFixed(Acc_Data.Acc_Password)
+        Call .WriteASCIIStringFixed(Acc_Data.Acc_New_Password)
+    #Else
         Call .WriteASCIIString(Acc_Data.Acc_Password)
         Call .WriteASCIIString(Acc_Data.Acc_New_Password)
+    #End If
         Call .WriteASCIIString(AccountGetToken())
     End With
 End Sub
