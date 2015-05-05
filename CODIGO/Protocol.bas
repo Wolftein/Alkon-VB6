@@ -11971,6 +11971,7 @@ End Sub
 Public Sub WriteAccountChangePassword()
     With outgoingData
         Call .WriteByte(ClientPacketID.AccountChangePassword)
+
         #If SeguridadAlkon Then
             Call .WriteASCIIStringFixed(Acc_Data.Acc_Password)
             Call .WriteASCIIStringFixed(Acc_Data.Acc_New_Password)

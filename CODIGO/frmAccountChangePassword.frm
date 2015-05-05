@@ -64,36 +64,6 @@ Option Explicit
 Private cBotonAceptar As clsGraphicalButton
 Public LastButtonPressed As clsGraphicalButton
 
-
-Public Sub cmdChangePassword_Click()
-    If ValidInput(txtPassword.Text, txtNewPassword(0).Text, txtNewPassword(1).Text) Then
-        If txtNewPassword(0).Text = txtNewPassword(1).Text Then
-            ' Inverval per connection.
-            If Not IntervalAllowConnection(Me, "cmdChangePassword_Click") Then Exit Sub
-            
-            With Acc_Data
-                ' Prepare data.
-                .Acc_Password = txtPassword.Text
-                .Acc_New_Password = txtNewPassword(0).Text
-#If SeguridadAlkon Then
-                .Acc_Password = md5.GetMD5String(.Acc_Password)
-                Call md5.MD5Reset
-                
-                .Acc_New_Password = md5.GetMD5String(.Acc_New_Password)
-                Call md5.MD5Reset
-#End If
-            End With
-            
-            ' Connect.
-            Call modAccount.Prepare_And_Connect(E_MODO.AccountChangePassword)
-        Else
-            Call MsgBox("Las contraseñas no coinciden.")
-        End If
-    Else
-        Call MsgBox("Complete todos los campos.")
-    End If
-End Sub
-
 Private Sub Form_Load()
 Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCambiarContrasenia.jpg")
     Call LoadButtons
@@ -118,3 +88,31 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
     LastButtonPressed.ToggleToNormal
 End Sub
 
+Public Sub imgAceptar_Click()
+    If ValidInput(txtPassword.Text, txtNewPassword(0).Text, txtNewPassword(1).Text) Then
+        If txtNewPassword(0).Text = txtNewPassword(1).Text Then
+            ' Inverval per connection.
+            If Not IntervalAllowConnection(Me, "imgAceptar_Click") Then Exit Sub
+            
+            With Acc_Data
+                ' Prepare data.
+                .Acc_Password = txtPassword.Text
+                .Acc_New_Password = txtNewPassword(0).Text
+#If SeguridadAlkon Then
+                .Acc_Password = md5.GetMD5String(.Acc_Password)
+                Call md5.MD5Reset
+                
+                .Acc_New_Password = md5.GetMD5String(.Acc_New_Password)
+                Call md5.MD5Reset
+#End If
+            End With
+            
+            ' Connect.
+            Call modAccount.Prepare_And_Connect(E_MODO.AccountChangePassword)
+        Else
+            Call MsgBox("Las contraseñas no coinciden.")
+        End If
+    Else
+        Call MsgBox("Complete todos los campos.")
+    End If
+End Sub
