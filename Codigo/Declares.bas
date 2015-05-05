@@ -32,6 +32,11 @@ Option Explicit
 ''
 ' Modulo de declaraciones. Aca hay de todo.
 '
+
+' Debug
+Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)
+Public StopPrinting As Boolean
+
 #If SeguridadAlkon Then
 Public aDos As clsAntiDoS
 #End If
@@ -2315,7 +2320,7 @@ Public Const PUNISHMENT_SUBTYPE_JAIL As Byte = 1
 Public Const PUNISHMENT_SUBTYPE_BAN As Byte = 2
 
 Public Type tPunishmentRule
-    count As Integer
+    Count As Integer
     severity As Integer
 End Type
 

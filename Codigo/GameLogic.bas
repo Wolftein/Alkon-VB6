@@ -82,7 +82,7 @@ Public Sub DoTileEvents(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal 
     Dim TelepRadio As Integer
     Dim DestPos As WorldPos
     
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     'Controla las salidas
     If InMapBounds(Map, X, Y) Then
         With MapData(Map, X, Y)
@@ -253,7 +253,7 @@ On Error GoTo ErrHandler
     End If
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en DotileEvents. Error: " & Err.Number & " - Desc: " & Err.Description)
 End Sub
 
@@ -405,7 +405,7 @@ Public Function RhombLegalTilePos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef
 ' which starts at Pos.x - Distance and Pos.y
 ' and searchs for a valid position to drop items
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim i As Long
     
@@ -500,7 +500,7 @@ On Error GoTo ErrHandler
     
     Exit Function
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en RhombLegalTilePos. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
@@ -943,7 +943,7 @@ Sub LookatTile(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Inte
 '16/09/2014: D'Artagnan - Citizen or criminal tags unvisible if enlisted.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
 'Responde al click del usuario sobre el mapa
 Dim FoundChar As Byte
@@ -1296,7 +1296,7 @@ End With
 
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en LookAtTile. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
@@ -1310,21 +1310,17 @@ Public Sub ShowMenu(ByVal UserIndex As Integer, ByVal Map As Integer, _
 '27/11/2014: D'Artagnan - Bug fixes.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
-        
+
         ' In Vision Range
         If (Abs(.Pos.Y - Y) > RANGO_VISION_Y) Or (Abs(.Pos.X - X) > RANGO_VISION_X) Then Exit Sub
-        
         ' Valid position?
         If Not InMapBounds(Map, X, Y) Then Exit Sub
-        
         With .flags
-
             ' Trading?
             If .Comerciando Then Exit Sub
-            
             ' Reset flags
             .TargetNPC = 0
             .TargetNpcTipo = eNPCType.Comun
@@ -1344,9 +1340,9 @@ On Error GoTo ErrHandler
             
             ' Npc or user? (lower position)
             If Y + 1 <= YMaxMapSize Then
-                
                 ' User?
                 tmpIndex = MapData(Map, X, Y + 1).UserIndex
+               
                 If tmpIndex > 0 Then
                     ' Invalid: Admin invisible, user invisible or hidden (if not is userindex)
                     If (UserList(tmpIndex).flags.AdminInvisible Or _
@@ -1363,25 +1359,27 @@ On Error GoTo ErrHandler
                     FoundChar = 2
                 End If
             End If
-             
             ' Npc or user? (upper position)
             If FoundChar = 0 Then
                 
                 ' User?
                 tmpIndex = MapData(Map, X, Y).UserIndex
+
                 If tmpIndex > 0 Then
                     ' Invalid: Admin invisible, user invisible or hidden (if not is userindex)
                     If (UserList(tmpIndex).flags.AdminInvisible Or _
                         UserList(tmpIndex).flags.invisible Or _
                         UserList(tmpIndex).flags.Oculto) = 0 Or tmpIndex = UserIndex Then
-                        
+
                         FoundChar = 1
                     End If
                 End If
-                
+        
                 ' Npc?
                 If MapData(Map, X, Y).NpcIndex > 0 Then
+
                     tmpIndex = MapData(Map, X, Y).NpcIndex
+
                     FoundChar = 2
                 End If
             End If
@@ -1396,6 +1394,7 @@ On Error GoTo ErrHandler
                     End If
                     ' Pick item
                     Call GetObj(UserIndex)
+
                 Else
                     ' Sharing npc?
                     If .ShareNpcWith = tmpIndex Then
@@ -1406,37 +1405,46 @@ On Error GoTo ErrHandler
                     
                     .TargetUser = tmpIndex
                 End If
-                
+
             ' Npc
             ElseIf FoundChar = 2 Then
                 ' Has menu attached?
+
                 If Npclist(tmpIndex).MenuIndex <> 0 Then
+
                     MenuIndex = Npclist(tmpIndex).MenuIndex
-                    
-                ' Alive or priest target?
-                If .Muerto = 1 And Npclist(MapData(Map, X, Y).NpcIndex).NPCtype <> 1 Then Exit Sub
-                     
-                ElseIf Npclist(tmpIndex).flags.Domable <> 0 Then
-                    MenuIndex = eMenues.ieNpcDomable
                 End If
                 
-                .TargetNpcTipo = Npclist(tmpIndex).NPCtype
-                .TargetNPC = tmpIndex
+                If Npclist(tmpIndex).flags.Domable <> 0 Then
+
+                    MenuIndex = eMenues.ieNpcDomable
+                    
+                    .TargetNpcTipo = Npclist(tmpIndex).NPCtype
+                    .TargetNPC = tmpIndex
+                End If
+
+                ' Alive or priest target?
+                If MapData(Map, X, Y).NpcIndex > 0 Then
+                    If .Muerto = 1 And Npclist(MapData(Map, X, Y).NpcIndex).NPCtype <> 1 Then Exit Sub
+                End If
+
             End If
-            
+
             ' No user or npc found
             If FoundChar = 0 Then
                 
                 ' Is there any object?
                 tmpIndex = MapData(Map, X, Y).ObjInfo.ObjIndex
+
                 If tmpIndex > 0 Then
                     ' Has menu attached?
+
                     MenuIndex = ObjData(tmpIndex).MenuIndex
-                    
+
                     If MenuIndex = eMenues.ieFogata Then
                         If .Descansar = 1 Then MenuIndex = eMenues.ieFogataDescansando
                     End If
-                    
+    
                     .TargetObj = tmpIndex
                     .TargetObjMap = Map
                     .TargetObjX = X
@@ -1445,14 +1453,14 @@ On Error GoTo ErrHandler
             End If
         End With
     End With
-    
+
     ' Show it
     If MenuIndex <> 0 Then _
         Call WriteShowMenu(UserIndex, MenuIndex)
-    
+
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en ShowMenu. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
