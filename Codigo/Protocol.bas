@@ -2731,7 +2731,7 @@ Private Sub HandleDropXY(ByVal UserIndex As Integer)
 'Last Modification: 07/25/09
 '07/25/09: Marco - Agregué un checkeo para patear a los usuarios que tiran items mientras comercian.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 4 Then
+    If UserList(UserIndex).incomingData.length < 6 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3014,6 +3014,12 @@ Private Sub HandleInitCrafting(ByVal UserIndex As Integer)
 'Last Modification: 29/01/2010
 '
 '***************************************************
+
+    If UserList(UserIndex).incomingData.length < 7 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+
     Dim TotalItems As Long
     Dim ItemsPorCiclo As Integer
     
@@ -8904,7 +8910,7 @@ Private Sub HandleJail(ByVal UserIndex As Integer)
 'Last Modification: 07/06/2010
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 6 Then
+    If UserList(UserIndex).incomingData.length < 10 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -10312,6 +10318,12 @@ Private Sub HandleOnlineGM(ByVal UserIndex As Integer)
 'Last Modification: 12/28/06
 '
 '***************************************************
+
+    If UserList(UserIndex).incomingData.length < 2 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+
     Dim i As Long
     Dim list As String
     Dim priv As PlayerType
@@ -10597,7 +10609,7 @@ Private Sub HandleBanChar(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 5 Then
+    If UserList(UserIndex).incomingData.length < 10 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -12813,7 +12825,7 @@ Private Sub HandleRoyalArmyKick(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 6 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15305,7 +15317,7 @@ Public Sub HandleSetIniVar(ByVal UserIndex As Integer)
 'Last Modification: 01/23/10 (Marco)
 'Modify server.ini
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 6 Then
+    If UserList(UserIndex).incomingData.length < 8 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15379,6 +15391,11 @@ Public Sub HandleCreatePretorianClan(ByVal UserIndex As Integer)
 'Last Modification: 29/10/2010
 '***************************************************
 
+    If UserList(UserIndex).incomingData.length < 6 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+
 On Error GoTo Errhandler
 
     Dim Map As Integer
@@ -15443,7 +15460,11 @@ Public Sub HandleDeletePretorianClan(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Modification: 29/10/2010
 '***************************************************
-
+    If UserList(UserIndex).incomingData.length < 4 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
 On Error GoTo Errhandler
     
     Dim Map As Integer
@@ -19570,7 +19591,7 @@ Public Sub HandleSetDialog(ByVal UserIndex As Integer)
 'Last Modification: 18/11/2010
 '20/11/2010: ZaMa - Arreglo privilegios.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 2 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -19699,7 +19720,7 @@ Public Sub HandleRecordAdd(ByVal UserIndex As Integer)
 'Last Modify Date: 29/11/2010
 '
 '**************************************************************
-    If UserList(UserIndex).incomingData.length < 2 Then
+    If UserList(UserIndex).incomingData.length < 6 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -19768,7 +19789,7 @@ Public Sub HandleRecordAddObs(ByVal UserIndex As Integer)
 'Last Modify Date: 29/11/2010
 '
 '**************************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -19823,7 +19844,12 @@ Public Sub HandleRecordRemove(ByVal UserIndex As Integer)
 'Last Modification: 29/11/2010
 '
 '***************************************************
-Dim RecordIndex As Integer
+    If UserList(UserIndex).incomingData.length < 3 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    Dim RecordIndex As Integer
 
     With UserList(UserIndex)
         'Remove packet ID
@@ -20009,6 +20035,12 @@ Public Sub HandleRecordDetailsRequest(ByVal UserIndex As Integer)
 'Last Modification: 07/04/2011
 'Handles the "RecordListRequest" message
 '***************************************************
+
+    If UserList(UserIndex).incomingData.length < 3 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+
 Dim RecordIndex As Byte
 
     With UserList(UserIndex)
@@ -20100,7 +20132,7 @@ Private Sub HandlePMSend(ByVal UserIndex As Integer)
 'Last Modification: 04/08/2011
 'Handles the "PMSend" message.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 6 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -20227,7 +20259,7 @@ Public Sub HandlePMDeleteUser(ByVal UserIndex As Integer)
 'Last Modification: 04/08/2011
 'Handles the "PMDeleteUser" message.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -20310,7 +20342,7 @@ Public Sub HandlePMListUser(ByVal UserIndex As Integer)
 'Last Modification: 04/08/2011
 'Handles the "PMListUser" message.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
