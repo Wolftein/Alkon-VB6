@@ -21204,6 +21204,13 @@ On Error GoTo 0
     
     If error <> 0 Then _
         Err.Raise error
+        
+        
+        '  Dim AccountName As String
+        'Dim Password As String
+        'Dim sPreviousToken As String
+        'dim clientMD5 As String
+        'Dim version As String
 End Sub
 
 Private Sub HandleAccountCreate(ByVal UserIndex As Integer)
