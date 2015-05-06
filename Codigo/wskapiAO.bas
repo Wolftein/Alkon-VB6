@@ -238,7 +238,7 @@ End Function
 
 Public Sub LogApiSock(ByVal str As String)
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
 Dim nfile As Integer
 nfile = FreeFile ' obtenemos un canal
@@ -248,7 +248,7 @@ Close #nfile
 
 Exit Sub
 
-ErrHandler:
+Errhandler:
 End Sub
 
 Public Sub EventoSockAccept(ByVal SockID As Long)
@@ -401,10 +401,20 @@ Public Sub EventoSockRead(ByVal Slot As Integer, ByRef Datos() As Byte)
         If .ConnID <> -1 Then
         
             Dim errorHandled As Integer
+            Dim amount As Long
+            amount = 0
             errorHandled = 0
         
             While UserList(Slot).incomingData.length > 0 And errorHandled = 0
+                
                 errorHandled = HandleIncomingData(Slot)
+                amount = amount + 1
+                'If amount > 1 Then Call OutputDebugString(.Name & " - Reprocess " & CStr(amount) & " - LastPacket: " & .LastCompletedPacket)
+                
+                If amount >= 100 Then
+                    OutputDebugString (.Name & " - Reprocess " & CStr(amount) & " - LastPacket: " & .LastCompletedPacket)
+                    Call CloseSocket(Slot)
+                End If
             Wend
         Else
             Exit Sub

@@ -735,7 +735,7 @@ On Error GoTo Errhandler
 
 #If USE_DB = 1 Then
     Call OutputDebugString(desc)
-    Call SaveErrorDB(desc)
+    'Call SaveErrorDB(desc)
 #Else
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -1743,13 +1743,13 @@ Public Sub CargaNpcsDat()
                 For LoopC = 1 To .Invent.NroItems
                     ln = Leer.GetValue("NPC" & NpcNumber, "Obj" & LoopC)
                     .Invent.Object(LoopC).ObjIndex = Val(ReadField(1, ln, 45))
-                    .Invent.Object(LoopC).Amount = Val(ReadField(2, ln, 45))
+                    .Invent.Object(LoopC).amount = Val(ReadField(2, ln, 45))
                 Next LoopC
                 
                 For LoopC = 1 To MAX_NPC_DROPS
                     ln = Leer.GetValue("NPC" & NpcNumber, "Drop" & LoopC)
                     .Drop(LoopC).ObjIndex = Val(ReadField(1, ln, 45))
-                    .Drop(LoopC).Amount = Val(ReadField(2, ln, 45))
+                    .Drop(LoopC).amount = Val(ReadField(2, ln, 45))
                 Next LoopC
         
                 

@@ -35,7 +35,6 @@ Option Explicit
 
 ' Debug
 Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)
-Public StopPrinting As Boolean
 
 #If SeguridadAlkon Then
 Public aDos As clsAntiDoS
@@ -825,7 +824,7 @@ End Type
 
 Public Type UserOBJ
     ObjIndex As Integer
-    Amount As Integer
+    amount As Integer
     Equipped As Byte
 End Type
 
@@ -927,7 +926,7 @@ Public Const MAX_DIGIT_SB_RND As Long = 100 * PROB_MULTIPLIER
 
 Public Type tSurpriseObj 'No uso el del drop complejo de npc porque aca tmb llevan probabilidad
     ObjIndex As Integer
-    Amount As Long
+    amount As Long
     prob As Long
 End Type
     
@@ -1080,7 +1079,7 @@ End Type
 
 Public Type Obj
     ObjIndex As Integer
-    Amount As Integer
+    amount As Integer
 End Type
 
 '''''''
@@ -1088,7 +1087,7 @@ End Type
 '''''''
 Public Type tQuestNpc
     NpcIndex As Integer
-    Amount As Integer
+    amount As Integer
     DropQuestObjIndex As Integer
     DropProbability As Byte
 End Type
@@ -1126,7 +1125,7 @@ End Type
 
 Public Type tQuestSkills
     skill As Byte
-    Amount As Byte
+    amount As Byte
 End Type
 
 Public Enum eQuestUpdateInfo
@@ -1575,6 +1574,9 @@ Public Type User
     secName As String
     ID As Long
     
+    LastCompletedPacket As Integer
+    StringPacketBuffer As String
+    
     AccountName As String
     accountId As Long
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
@@ -1755,7 +1757,7 @@ End Type
 
 Public Type tDrops
     ObjIndex As Integer
-    Amount As Long
+    amount As Long
 End Type
 
 
