@@ -349,7 +349,7 @@ On Error GoTo ErrHandler
         Dim MiObj As Obj
         Dim RemainingGold As Long
         
-        RemainingGold = Cantidad
+        RemainingGold = Cantidad * 5
         
         While (RemainingGold > 0)
             
