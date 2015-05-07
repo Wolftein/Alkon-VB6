@@ -1671,7 +1671,7 @@ On Error GoTo ErrHandler
         
         .Reputacion.PlebeRep = .Reputacion.PlebeRep + vlProleta
         If .Reputacion.PlebeRep > MAXREP Then .Reputacion.PlebeRep = MAXREP
-    
+     .Counters.Trabajando = .Counters.Trabajando + 1
     End With
     
     Exit Sub
