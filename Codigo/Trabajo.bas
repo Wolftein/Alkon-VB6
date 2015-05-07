@@ -2102,35 +2102,36 @@ Public Sub DoGolpeCritico(ByVal UserIndex As Integer, ByVal VictimNpcIndex As In
         If .clase <> eClass.Bandit Then Exit Sub
         
         WeaponIndex = .Invent.WeaponEqpObjIndex
-        
-        ' Si no es bárbaro o mazo de juicio no hay critico
-        If WeaponIndex <> HACHA_BARBARO Or WeaponIndex <> MAZO_JUICIO Then Exit Sub
-    
-        skill = GetSkills(UserIndex, eSkill.Wrestling)
     End With
+        ' Si no es bárbaro o mazo de juicio no hay critico
+    If WeaponIndex = HACHA_BARBARO Or WeaponIndex = MAZO_JUICIO Then
     
-    Suerte = Int((((0.00000003 * skill + 0.000006) * skill + 0.000107) * skill + 0.0893) * 100)
+            skill = GetSkills(UserIndex, eSkill.Wrestling)
     
-    If RandomNumber(1, 100) <= Suerte Then
     
-        daño = Int(daño * 0.75)
+        Suerte = Int((((0.00000003 * skill + 0.000006) * skill + 0.000107) * skill + 0.0893) * 100)
+    
+        If RandomNumber(1, 100) <= Suerte Then
+    
+            daño = Int(daño * 0.75)
         
-        If VictimUserIndex <> 0 Then
+            If VictimUserIndex <> 0 Then
             
-            With UserList(VictimUserIndex)
-                .Stats.MinHp = .Stats.MinHp - daño
-                Call WriteConsoleMsg(UserIndex, "Has golpeado críticamente a " & .Name & " por " & daño & ".", FontTypeNames.FONTTYPE_FIGHT)
-                Call WriteConsoleMsg(VictimUserIndex, UserList(UserIndex).Name & " te ha golpeado críticamente por " & daño & ".", FontTypeNames.FONTTYPE_FIGHT)
-            End With
+                With UserList(VictimUserIndex)
+                    .Stats.MinHp = .Stats.MinHp - daño
+                    Call WriteConsoleMsg(UserIndex, "Has golpeado críticamente a " & .Name & " por " & daño & ".", FontTypeNames.FONTTYPE_FIGHT)
+                    Call WriteConsoleMsg(VictimUserIndex, UserList(UserIndex).Name & " te ha golpeado críticamente por " & daño & ".", FontTypeNames.FONTTYPE_FIGHT)
+                End With
             
-        Else
+            Else
         
-            Npclist(VictimNpcIndex).Stats.MinHp = Npclist(VictimNpcIndex).Stats.MinHp - daño
-            Call WriteConsoleMsg(UserIndex, "Has golpeado críticamente a la criatura por " & daño & ".", FontTypeNames.FONTTYPE_FIGHT)
-            Call CalcularDarExp(UserIndex, VictimNpcIndex, daño)
+                Npclist(VictimNpcIndex).Stats.MinHp = Npclist(VictimNpcIndex).Stats.MinHp - daño
+                Call WriteConsoleMsg(UserIndex, "Has golpeado críticamente a la criatura por " & daño & ".", FontTypeNames.FONTTYPE_FIGHT)
+                Call CalcularDarExp(UserIndex, VictimNpcIndex, daño)
             
+            End If
+        
         End If
-        
     End If
 
 End Sub
