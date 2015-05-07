@@ -314,7 +314,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName A
 '02/06/2014: D'Artagnan - Error handling and set user info into the db.
 '***************************************************
  
- On Error GoTo Errhandler
+ On Error GoTo ErrHandler
  
     ' Next free slot
     Dim CharSlot  As Byte
@@ -342,7 +342,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName A
     Account_AddChar = True
     Exit Function
 
-Errhandler:
+ErrHandler:
     Call LogError("Account_AddChar failed. Error " & Err.Number & ": " & Err.Description & ".")
     Account_AddChar = False
     
@@ -625,10 +625,12 @@ Public Function AccountLogin_Validate(ByRef accountId As Long, ByRef AccountName
         Exit Function
     End If
     
-    If bCheckPassword And Not AccountIsPremium(accountId) Then
-        If GetUsersCount(False) >= 100 Then
-            sError = "El servidor ha alcanzado el límite de jugadores. Por favor intente más tarde."
-            Exit Function
+    If bCheckPassword Then
+        If Not AccountIsPremium(accountId) Then
+            If GetUsersCount(False) >= 100 Then
+                sError = "El servidor ha alcanzado el límite de jugadores. Por favor intente más tarde."
+                Exit Function
+            End If
         End If
     End If
     
@@ -845,7 +847,7 @@ Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal sAccountName
 'Fill the buffer with the user(s) info stored in the specified account.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim nSlot As Integer
     Dim nAccountID As Long
@@ -906,7 +908,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error " & Err.Number & " in GetAccountCharacters(). " & Err.Description)
     
 End Sub
