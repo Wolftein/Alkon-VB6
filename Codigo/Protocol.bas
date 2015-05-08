@@ -2700,14 +2700,14 @@ Private Sub HandleDrop(ByVal UserIndex As Integer)
     End If
     
     Dim Slot As Byte
-    Dim amount As Integer
+    Dim Amount As Integer
     
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
 
         Slot = .incomingData.ReadByte()
-        amount = .incomingData.ReadInteger()
+        Amount = .incomingData.ReadInteger()
         
 
         'low rank admins can't drop item. Neither can the dead nor those sailing.
@@ -2720,9 +2720,9 @@ Private Sub HandleDrop(ByVal UserIndex As Integer)
 
         'Are we dropping gold or other items??
         If Slot = FLAGORO Then
-            If amount > 10000 Then Exit Sub 'Don't drop too much gold
+            If Amount > 10000 Then Exit Sub 'Don't drop too much gold
 
-            Call TirarOro(amount, UserIndex)
+            Call TirarOro(Amount, UserIndex)
             
             Call WriteUpdateGold(UserIndex)
         Else
@@ -2732,7 +2732,7 @@ Private Sub HandleDrop(ByVal UserIndex As Integer)
                     Exit Sub
                 End If
                 
-                Call DropObj(UserIndex, Slot, amount, .Pos.Map, .Pos.X, .Pos.Y, True)
+                Call DropObj(UserIndex, Slot, Amount, .Pos.Map, .Pos.X, .Pos.Y, True)
             End If
         End If
     End With
@@ -2750,7 +2750,7 @@ Private Sub HandleDropXY(ByVal UserIndex As Integer)
     End If
     
     Dim Slot As Byte
-    Dim amount As Integer
+    Dim Amount As Integer
     Dim X As Byte
     Dim Y As Byte
     
@@ -2759,7 +2759,7 @@ Private Sub HandleDropXY(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
 
         Slot = .incomingData.ReadByte()
-        amount = .incomingData.ReadInteger()
+        Amount = .incomingData.ReadInteger()
     X = .incomingData.ReadByte()
     Y = .incomingData.ReadByte()
     If MapData(.Pos.Map, X, Y).Blocked Then Exit Sub
@@ -2774,9 +2774,9 @@ Private Sub HandleDropXY(ByVal UserIndex As Integer)
 
         'Are we dropping gold or other items??
         If Slot = FLAGORO Then
-            If amount > 10000 Then Exit Sub 'Don't drop too much gold
+            If Amount > 10000 Then Exit Sub 'Don't drop too much gold
 
-            Call TirarOro(amount, UserIndex)
+            Call TirarOro(Amount, UserIndex)
             
             Call WriteUpdateGold(UserIndex)
         Else
@@ -2786,7 +2786,7 @@ Private Sub HandleDropXY(ByVal UserIndex As Integer)
                     Exit Sub
                 End If
                 
-                Call DropObjCloseUser(UserIndex, Slot, amount, X, Y, True)
+                Call DropObjCloseUser(UserIndex, Slot, Amount, X, Y, True)
             End If
         End If
     End With
@@ -3851,10 +3851,10 @@ Private Sub HandleCommerceBuy(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
         
         Dim Slot As Byte
-        Dim amount As Integer
+        Dim Amount As Integer
         
         Slot = .incomingData.ReadByte()
-        amount = .incomingData.ReadInteger()
+        Amount = .incomingData.ReadInteger()
         
         'Dead people can't commerce...
         If .flags.Muerto = 1 Then
@@ -3878,7 +3878,7 @@ Private Sub HandleCommerceBuy(ByVal UserIndex As Integer)
         End If
         
         'User compra el item
-        Call Comercio(eModoComercio.Compra, UserIndex, .flags.TargetNPC, Slot, amount)
+        Call Comercio(eModoComercio.Compra, UserIndex, .flags.TargetNPC, Slot, Amount)
     End With
 End Sub
 
@@ -3903,10 +3903,10 @@ Private Sub HandleBankExtractItem(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
         
         Dim Slot As Byte
-        Dim amount As Integer
+        Dim Amount As Integer
         
         Slot = .incomingData.ReadByte()
-        amount = .incomingData.ReadInteger()
+        Amount = .incomingData.ReadInteger()
         
         'Dead people can't commerce
         If .flags.Muerto = 1 Then
@@ -3923,7 +3923,7 @@ Private Sub HandleBankExtractItem(ByVal UserIndex As Integer)
         End If
         
         'User retira el item del slot
-        Call UserRetiraItem(UserIndex, Slot, amount)
+        Call UserRetiraItem(UserIndex, Slot, Amount)
     End With
 End Sub
 
@@ -3948,10 +3948,10 @@ Private Sub HandleCommerceSell(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
         
         Dim Slot As Byte
-        Dim amount As Integer
+        Dim Amount As Integer
         
         Slot = .incomingData.ReadByte()
-        amount = .incomingData.ReadInteger()
+        Amount = .incomingData.ReadInteger()
         
         'Dead people can't commerce...
         If .flags.Muerto = 1 Then
@@ -3969,7 +3969,7 @@ Private Sub HandleCommerceSell(ByVal UserIndex As Integer)
         End If
         
         'User compra el item del slot
-        Call Comercio(eModoComercio.Venta, UserIndex, .flags.TargetNPC, Slot, amount)
+        Call Comercio(eModoComercio.Venta, UserIndex, .flags.TargetNPC, Slot, Amount)
     End With
 End Sub
 
@@ -3994,10 +3994,10 @@ Private Sub HandleBankDeposit(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
         
         Dim Slot As Byte
-        Dim amount As Integer
+        Dim Amount As Integer
         
         Slot = .incomingData.ReadByte()
-        amount = .incomingData.ReadInteger()
+        Amount = .incomingData.ReadInteger()
         
         'Dead people can't commerce...
         If .flags.Muerto = 1 Then
@@ -4014,7 +4014,7 @@ Private Sub HandleBankDeposit(ByVal UserIndex As Integer)
         End If
         
         'User deposita el item del slot rdata
-        Call UserDepositaItem(UserIndex, Slot, amount)
+        Call UserDepositaItem(UserIndex, Slot, Amount)
     End With
 End Sub
 
@@ -4157,16 +4157,16 @@ Private Sub HandleMoveBank(ByVal UserIndex As Integer)
         
     With UserList(UserIndex)
         TempItem.ObjIndex = .BancoInvent.Object(Slot).ObjIndex
-        TempItem.amount = .BancoInvent.Object(Slot).amount
+        TempItem.Amount = .BancoInvent.Object(Slot).Amount
         
         If dir = 1 Then 'Mover arriba
             .BancoInvent.Object(Slot) = .BancoInvent.Object(Slot - 1)
             .BancoInvent.Object(Slot - 1).ObjIndex = TempItem.ObjIndex
-            .BancoInvent.Object(Slot - 1).amount = TempItem.amount
+            .BancoInvent.Object(Slot - 1).Amount = TempItem.Amount
         Else 'mover abajo
             .BancoInvent.Object(Slot) = .BancoInvent.Object(Slot + 1)
             .BancoInvent.Object(Slot + 1).ObjIndex = TempItem.ObjIndex
-            .BancoInvent.Object(Slot + 1).amount = TempItem.amount
+            .BancoInvent.Object(Slot + 1).Amount = TempItem.Amount
         End If
     End With
     
@@ -4250,14 +4250,14 @@ Private Sub HandleUserCommerceOffer(ByVal UserIndex As Integer)
         'Remove packet ID
         Call .incomingData.ReadByte
 
-        Dim amount As Long
+        Dim Amount As Long
         Dim Slot As Byte
         Dim tUser As Integer
         Dim OfferSlot As Byte
         Dim ObjIndex As Integer
         
         Slot = .incomingData.ReadByte()
-        amount = .incomingData.ReadLong()
+        Amount = .incomingData.ReadLong()
         OfferSlot = .incomingData.ReadByte()
 
         If Not PuedeSeguirComerciando(UserIndex) Then Exit Sub
@@ -4283,23 +4283,23 @@ Private Sub HandleUserCommerceOffer(ByVal UserIndex As Integer)
         If OfferSlot < 1 Or OfferSlot > MAX_OFFER_SLOTS + 1 Then Exit Sub
 
         ' Can be negative if substracted from the offer, but never 0.
-        If amount = 0 Then Exit Sub
+        If Amount = 0 Then Exit Sub
 
         'Has he got enough??
         If Slot = FLAGORO Then
 
             ' Can't offer more than he has
-            If amount > .Stats.GLD - .ComUsu.GoldAmount Then
+            If Amount > .Stats.GLD - .ComUsu.GoldAmount Then
 
                 Call WriteCommerceChat(UserIndex, "No tienes esa cantidad de oro para agregar a la oferta.", FontTypeNames.FONTTYPE_TALK)
 
                 Exit Sub
             End If
 
-            If amount < 0 Then
-                If Abs(amount) > .ComUsu.GoldAmount Then
+            If Amount < 0 Then
+                If Abs(Amount) > .ComUsu.GoldAmount Then
 
-                    amount = .ComUsu.GoldAmount * (-1)
+                    Amount = .ComUsu.GoldAmount * (-1)
 
                 End If
             End If
@@ -4320,16 +4320,16 @@ Private Sub HandleUserCommerceOffer(ByVal UserIndex As Integer)
 
             ' Can't offer more than he has
             If Not HasEnoughItems(UserIndex, ObjIndex, _
-                TotalOfferItems(ObjIndex, UserIndex) + amount) Then
+                TotalOfferItems(ObjIndex, UserIndex) + Amount) Then
 
                 Call WriteCommerceChat(UserIndex, "No tienes esa cantidad.", FontTypeNames.FONTTYPE_TALK)
 
                 Exit Sub
             End If
 
-            If amount < 0 Then
-                If Abs(amount) > .ComUsu.cant(OfferSlot) Then
-                    amount = .ComUsu.cant(OfferSlot) * (-1)
+            If Amount < 0 Then
+                If Abs(Amount) > .ComUsu.cant(OfferSlot) Then
+                    Amount = .ComUsu.cant(OfferSlot) * (-1)
                 End If
             End If
 
@@ -4355,7 +4355,7 @@ Private Sub HandleUserCommerceOffer(ByVal UserIndex As Integer)
 
         End If
 
-        Call AgregarOferta(UserIndex, OfferSlot, ObjIndex, amount, Slot = FLAGORO)
+        Call AgregarOferta(UserIndex, OfferSlot, ObjIndex, Amount, Slot = FLAGORO)
 
         Call EnviarOferta(tUser, OfferSlot)
 
@@ -4365,7 +4365,7 @@ Private Sub HandleUserCommerceOffer(ByVal UserIndex As Integer)
 
 Errhandler:
     Call LogError("Error en HandleUserCommerceOffer. Error: " & Err.Description & ". User: " & UserList(UserIndex).Name & "(" & UserIndex & ")" & _
-        ". tUser: " & tUser & ". Slot: " & Slot & ". Amount: " & amount & ". OfferSlot: " & OfferSlot)
+        ". tUser: " & tUser & ". Slot: " & Slot & ". Amount: " & Amount & ". OfferSlot: " & OfferSlot)
 End Sub
 
 ''
@@ -7135,9 +7135,9 @@ Private Sub HandleGamble(ByVal UserIndex As Integer)
         'Remove packet ID
         Call .incomingData.ReadByte
         
-        Dim amount As Integer
+        Dim Amount As Integer
         
-        amount = .incomingData.ReadInteger()
+        Amount = .incomingData.ReadInteger()
         
         ' Dead?
         If .flags.Muerto = 1 Then
@@ -7164,29 +7164,29 @@ Private Sub HandleGamble(ByVal UserIndex As Integer)
             End If
             
         ' Validate amount
-        ElseIf amount < 1 Then
+        ElseIf Amount < 1 Then
             Call WriteChatOverHead(UserIndex, "El mínimo de apuesta es 1 moneda.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
         
         ' Validate amount
-        ElseIf amount > 5000 Then
+        ElseIf Amount > 5000 Then
             Call WriteChatOverHead(UserIndex, "El máximo de apuesta es 5000 monedas.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
         
         ' Validate user gold
-        ElseIf .Stats.GLD < amount Then
+        ElseIf .Stats.GLD < Amount Then
             Call WriteChatOverHead(UserIndex, "No tienes esa cantidad.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
         
         Else
             If RandomNumber(1, 100) <= 47 Then
-                .Stats.GLD = .Stats.GLD + amount
-                Call WriteChatOverHead(UserIndex, "¡Felicidades! Has ganado " & CStr(amount) & " monedas de oro.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                .Stats.GLD = .Stats.GLD + Amount
+                Call WriteChatOverHead(UserIndex, "¡Felicidades! Has ganado " & CStr(Amount) & " monedas de oro.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
                 
-                Apuestas.Perdidas = Apuestas.Perdidas + amount
+                Apuestas.Perdidas = Apuestas.Perdidas + Amount
                 Call WriteVar(DatPath & "apuestas.dat", "Main", "Perdidas", CStr(Apuestas.Perdidas))
             Else
-                .Stats.GLD = .Stats.GLD - amount
-                Call WriteChatOverHead(UserIndex, "Lo siento, has perdido " & CStr(amount) & " monedas de oro.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+                .Stats.GLD = .Stats.GLD - Amount
+                Call WriteChatOverHead(UserIndex, "Lo siento, has perdido " & CStr(Amount) & " monedas de oro.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
                 
-                Apuestas.Ganancias = Apuestas.Ganancias + amount
+                Apuestas.Ganancias = Apuestas.Ganancias + Amount
                 Call WriteVar(DatPath & "apuestas.dat", "Main", "Ganancias", CStr(Apuestas.Ganancias))
             End If
             
@@ -7247,9 +7247,9 @@ Private Sub HandleBankExtractGold(ByVal UserIndex As Integer)
         'Remove packet ID
         Call .incomingData.ReadByte
         
-        Dim amount As Long
+        Dim Amount As Long
         
-        amount = .incomingData.ReadLong()
+        Amount = .incomingData.ReadLong()
         
         'Dead people can't leave a faction.. they can't talk...
         If .flags.Muerto = 1 Then
@@ -7270,9 +7270,9 @@ Private Sub HandleBankExtractGold(ByVal UserIndex As Integer)
             Exit Sub
         End If
         
-        If amount > 0 And amount <= .Stats.Banco Then
-             .Stats.Banco = .Stats.Banco - amount
-             .Stats.GLD = .Stats.GLD + amount
+        If Amount > 0 And Amount <= .Stats.Banco Then
+             .Stats.Banco = .Stats.Banco - Amount
+             .Stats.GLD = .Stats.GLD + Amount
              Call WriteChatOverHead(UserIndex, "Tenés " & .Stats.Banco & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
         Else
             Call WriteChatOverHead(UserIndex, "No tienes esa cantidad.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
@@ -7401,9 +7401,9 @@ Private Sub HandleBankDepositGold(ByVal UserIndex As Integer)
         'Remove packet ID
         Call .incomingData.ReadByte
         
-        Dim amount As Long
+        Dim Amount As Long
         
-        amount = .incomingData.ReadLong()
+        Amount = .incomingData.ReadLong()
         
         'Dead people can't leave a faction.. they can't talk...
         If .flags.Muerto = 1 Then
@@ -7424,9 +7424,9 @@ Private Sub HandleBankDepositGold(ByVal UserIndex As Integer)
         
         If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Banquero Then Exit Sub
         
-        If amount > 0 And amount <= .Stats.GLD Then
-            .Stats.Banco = .Stats.Banco + amount
-            .Stats.GLD = .Stats.GLD - amount
+        If Amount > 0 And Amount <= .Stats.GLD Then
+            .Stats.Banco = .Stats.Banco + Amount
+            .Stats.GLD = .Stats.GLD - Amount
             Call WriteChatOverHead(UserIndex, "Tenés " & .Stats.Banco & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
             
             Call WriteUpdateGold(UserIndex)
@@ -11326,7 +11326,7 @@ Private Sub HandleTeleportCreate(ByVal UserIndex As Integer)
         End If
         
         Dim ET As Obj
-        ET.amount = 1
+        ET.Amount = 1
         ' Es el numero en el dat. El indice es el comienzo + el radio, todo harcodeado :(.
         ET.ObjIndex = TELEP_OBJ_INDEX + Radio
         
@@ -11374,7 +11374,7 @@ Private Sub HandleTeleportDestroy(ByVal UserIndex As Integer)
             If ObjData(.ObjInfo.ObjIndex).OBJType = eOBJType.otTeleport And .TileExit.Map > 0 Then
                 Call LogGM(UserList(UserIndex).Name, "/DT: " & mapa & "," & X & "," & Y)
                 
-                Call EraseObj(.ObjInfo.amount, mapa, X, Y)
+                Call EraseObj(.ObjInfo.Amount, mapa, X, Y)
                 
                 If MapData(.TileExit.Map, .TileExit.X, .TileExit.Y).ObjInfo.ObjIndex = 651 Then
                     Call EraseObj(1, .TileExit.Map, .TileExit.X, .TileExit.Y)
@@ -12672,7 +12672,7 @@ Private Sub HandleCreateItem(ByVal UserIndex As Integer)
         Dim Objeto As Obj
         Call WriteConsoleMsg(UserIndex, "¡¡ATENCIÓN: FUERON CREADOS ***100*** ÍTEMS, TIRE Y /DEST LOS QUE NO NECESITE!!", FontTypeNames.FONTTYPE_GUILD)
         
-        Objeto.amount = 100
+        Objeto.Amount = 100
         Objeto.ObjIndex = tObj
         Call MakeObj(Objeto, mapa, X, Y - 1)
         
@@ -12715,7 +12715,7 @@ Private Sub HandleDestroyItems(ByVal UserIndex As Integer)
         If ObjIndex = 0 Then Exit Sub
         
         Call LogGM(.Name, "/DEST " & ObjIndex & " en mapa " & _
-            mapa & " (" & X & "," & Y & "). Cantidad: " & MapData(mapa, X, Y).ObjInfo.amount)
+            mapa & " (" & X & "," & Y & "). Cantidad: " & MapData(mapa, X, Y).ObjInfo.Amount)
         
         If ObjData(ObjIndex).OBJType = eOBJType.otTeleport And _
             MapData(mapa, X, Y).TileExit.Map > 0 Then
@@ -13373,7 +13373,7 @@ On Error GoTo Errhandler
                 If UserIsAdmin Or Not OtherUserIsAdmin Then
                     If Slot > 0 And Slot <= UserList(tIndex).CurrentInventorySlots Then
                         If UserList(tIndex).Invent.Object(Slot).ObjIndex > 0 Then
-                            Call WriteConsoleMsg(UserIndex, " Objeto " & Slot & ") " & ObjData(UserList(tIndex).Invent.Object(Slot).ObjIndex).Name & " Cantidad:" & UserList(tIndex).Invent.Object(Slot).amount, FontTypeNames.FONTTYPE_INFO)
+                            Call WriteConsoleMsg(UserIndex, " Objeto " & Slot & ") " & ObjData(UserList(tIndex).Invent.Object(Slot).ObjIndex).Name & " Cantidad:" & UserList(tIndex).Invent.Object(Slot).Amount, FontTypeNames.FONTTYPE_INFO)
                         Else
                             Call WriteConsoleMsg(UserIndex, "No hay ningún objeto en slot seleccionado.", FontTypeNames.FONTTYPE_INFO)
                         End If
@@ -17107,7 +17107,7 @@ End Sub
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteChangeInventorySlot(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal ObjIndex As Integer, _
-    ByVal amount As Integer, ByVal Equipped As Byte)
+    ByVal Amount As Integer, ByVal Equipped As Byte)
     
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
@@ -17121,7 +17121,7 @@ Public Sub WriteChangeInventorySlot(ByVal UserIndex As Integer, ByVal Slot As By
         Call .WriteByte(ServerPacketID.ChangeInventorySlot)
         Call .WriteByte(Slot)
         Call .WriteInteger(ObjIndex)
-        Call .WriteInteger(amount)
+        Call .WriteInteger(Amount)
         Call .WriteBoolean(Equipped)
     End With
 End Sub
@@ -17147,7 +17147,7 @@ End Sub
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteChangeBankSlot(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal ObjIndex As Integer, _
-    ByVal amount As Integer)
+    ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 12/03/09
@@ -17161,7 +17161,7 @@ On Error GoTo Errhandler
         Call .WriteByte(ServerPacketID.ChangeBankSlot)
         Call .WriteByte(Slot)
         Call .WriteInteger(ObjIndex)
-        Call .WriteInteger(amount)
+        Call .WriteInteger(Amount)
     End With
 Exit Sub
 
@@ -17202,7 +17202,7 @@ On Error GoTo Errhandler
         End If
         
         Call .WriteASCIIString(obData.Name)
-        Call .WriteInteger(UserList(UserIndex).QuestStats.QuestInvent(Slot).amount)
+        Call .WriteInteger(UserList(UserIndex).QuestStats.QuestInvent(Slot).Amount)
         Call .WriteInteger(obData.GrhIndex)
         Call .WriteByte(obData.OBJType)
     End With
@@ -17582,7 +17582,7 @@ End Sub
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteChangeNPCInventorySlot(ByVal UserIndex As Integer, ByVal Slot As Byte, _
-    ByVal amount As Integer, ByVal Price As Single, ByVal ObjIndex As Integer)
+    ByVal Amount As Integer, ByVal Price As Single, ByVal ObjIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 03/05/2012
@@ -17596,7 +17596,7 @@ On Error GoTo Errhandler
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.ChangeNPCInventorySlot)
         Call .WriteByte(Slot)
-        Call .WriteInteger(amount)
+        Call .WriteInteger(Amount)
         Call .WriteSingle(Price)
         Call .WriteInteger(ObjIndex)
     End With
@@ -18480,7 +18480,7 @@ End Sub
 ' @param    amount The number of objects offered.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteChangeUserTradeSlot(ByVal UserIndex As Integer, ByVal OfferSlot As Byte, ByVal ObjIndex As Integer, ByVal amount As Long)
+Public Sub WriteChangeUserTradeSlot(ByVal UserIndex As Integer, ByVal OfferSlot As Byte, ByVal ObjIndex As Integer, ByVal Amount As Long)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 12/03/09
@@ -18494,7 +18494,7 @@ Public Sub WriteChangeUserTradeSlot(ByVal UserIndex As Integer, ByVal OfferSlot 
         
         Call .WriteByte(OfferSlot)
         Call .WriteInteger(ObjIndex)
-        Call .WriteLong(amount)
+        Call .WriteLong(Amount)
     End With
 End Sub
 
@@ -21037,6 +21037,11 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
     End If
     
     With UserList(UserIndex)
+    
+        'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
+        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
+        Call buffer.CopyBuffer(.incomingData)
+    
         'Remove packet ID
         Call .incomingData.ReadByte
         
@@ -21062,6 +21067,8 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
             Call WriteErrorMsg(UserIndex, "Su sesión ha expirado. Por favor vuelva a ingresar.")
             GoTo Disconnect
         End If
+        
+        Call .incomingData.CopyBuffer(buffer)
     End With
     
     Exit Sub
