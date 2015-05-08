@@ -1344,13 +1344,17 @@ With UserList(UserIndex)
                     HechizoCasteado = False
                     Exit Sub
                 End If
-            ElseIf Not MagicObjectEquipped(UserIndex) Then
-                Call WriteConsoleMsg(UserIndex, "Necesitas un amuleto u objeto mágico para devolver la vida.", _
-                                     FontTypeNames.FONTTYPE_INFO)
-                HechizoCasteado = False
-                Exit Sub
-            End If
+            Else
             
+                If .clase = eClass.Bard Or .clase = eClass.Cleric Or .clase = eClass.Druid Then
+                    If Not MagicObjectEquipped(UserIndex) Then
+                        Call WriteConsoleMsg(UserIndex, "Necesitas un amuleto u objeto mágico para devolver la vida.", _
+                                            FontTypeNames.FONTTYPE_INFO)
+                        HechizoCasteado = False
+                    Exit Sub
+                    End If
+                End If
+            End If
             ' Chequea si el status permite ayudar al otro usuario
             HechizoCasteado = CanSupportUser(UserIndex, TargetIndex, True)
             If Not HechizoCasteado Then Exit Sub
