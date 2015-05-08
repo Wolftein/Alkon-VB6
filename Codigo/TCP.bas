@@ -1627,6 +1627,7 @@ Dim i As Long
 
 UserList(UserIndex).ConnIDValida = False
 UserList(UserIndex).ConnID = -1
+UserList(UserIndex).StringPacketBuffer = vbNullString
 
 Call LimpiarComercioSeguro(UserIndex)
 Call ResetFacciones(UserIndex)
@@ -1680,6 +1681,9 @@ Dim aN As Integer
 If NumUsers > 0 Then NumUsers = NumUsers - 1
 
 With UserList(UserIndex)
+
+    .StringPacketBuffer = vbNullString
+    
     aN = .flags.AtacadoPorNpc
     If aN > 0 Then
           Npclist(aN).Movement = Npclist(aN).flags.OldMovement
