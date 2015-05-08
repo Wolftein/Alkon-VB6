@@ -104,7 +104,8 @@ Private Function SessionGenerateRandomCode() As String
     Dim i As Integer
     
     For i = 0 To TOKEN_CODE_SIZE - 1
-        SessionGenerateRandomCode = SessionGenerateRandomCode + Chr(RandomNumber(0, 255))
+
+        SessionGenerateRandomCode = SessionGenerateRandomCode & Chr(RandomNumber(0, 255))
     Next i
 End Function
 
