@@ -56,22 +56,16 @@ End Function
 Public Function closeDB() As Boolean
 On Error GoTo Errhandler
     
-    conn.Close()
+    Call conn.Close
     
-    set conn = nothing
+    Set conn = Nothing
 
-    ConnectDB = False
+    closeDB = False
     
 
     Exit Function
 Errhandler:
 
-End Function
-
-Public Function EscapeString(ByRef parameter As String)
-    Dim ret As String
-
-    EscapeString = Replace$(parameter, "'", "''")
 End Function
 
 

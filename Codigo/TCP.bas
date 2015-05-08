@@ -532,7 +532,7 @@ Sub CloseSocket(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean 
 '28/07/2014: D'Artagnan - Closing an user is now optional.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     With UserList(UserIndex)
         Call SecurityIp.IpRestarConexion(GetLongIp(.ip))
         
@@ -583,7 +583,7 @@ On Error GoTo Errhandler
     End With
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call ResetUserSlot(UserIndex)
         
     Call FreeSlot(UserIndex)
@@ -1644,6 +1644,8 @@ Call ResetUserBanco(UserIndex)
 Call ResetQuestStats(UserIndex)
 Call LimpiarMensajes(UserIndex)
 
+Call UserList(UserIndex).incomingData.ReadASCIIStringFixed(UserList(UserIndex).incomingData.length)
+
 With UserList(UserIndex).ComUsu
     .Acepto = False
     
@@ -1669,7 +1671,7 @@ Sub CloseUser(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean = 
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
 Dim N As Integer
 Dim Map As Integer
@@ -1789,7 +1791,7 @@ End With
 
 Exit Sub
 
-Errhandler:
+ErrHandler:
 
     Dim UserName As String
     If UserIndex > 0 Then UserName = UserList(UserIndex).Name
@@ -1805,7 +1807,7 @@ Sub ReloadSokcet()
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     Call LogApiSock("ReloadSokcet() " & NumUsers & " " & LastUser & " " & MaxUsers)
     
     If NumUsers <= 0 Then
@@ -1816,7 +1818,7 @@ On Error GoTo Errhandler
     End If
 
 Exit Sub
-Errhandler:
+ErrHandler:
     Call LogError("Error en CheckSocketState " & Err.Number & ": " & Err.Description)
 
 End Sub
