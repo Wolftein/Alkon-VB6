@@ -69,8 +69,8 @@ Public Function SessionAppend(ByRef sPreviousToken As String, ByVal nAccountID A
     End If
     
     ' Create random string.
-    sToken = Chr(nSlot) & SessionGenerateRandomCode
-    
+    sToken = Chr(nSlot / &H100) & Chr(nSlot Mod &H100) & SessionGenerateRandomCode
+
     ' Append it.
     aActiveSessions(nSlot) = emptySession
     With aActiveSessions(nSlot)

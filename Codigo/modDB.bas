@@ -53,6 +53,28 @@ Public Function EscapeString(ByRef parameter As String)
     EscapeString = Replace$(parameter, "'", "''")
 End Function
 
+Public Function closeDB() As Boolean
+On Error GoTo Errhandler
+    
+    conn.Close()
+    
+    set conn = nothing
+
+    ConnectDB = False
+    
+
+    Exit Function
+Errhandler:
+
+End Function
+
+Public Function EscapeString(ByRef parameter As String)
+    Dim ret As String
+
+    EscapeString = Replace$(parameter, "'", "''")
+End Function
+
+
 Public Function ExecuteSql(ByRef Sql As String) As ADODB.Recordset
 '***************************************************
 'Author: ZaMa
