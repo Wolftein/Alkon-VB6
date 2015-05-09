@@ -1245,7 +1245,7 @@ Sub SendUserInvTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
         For j = 1 To .CurrentInventorySlots
             If .Invent.Object(j).ObjIndex > 0 Then
                 
-                sMensaje = "Objeto " & j & " " & ObjData(.Invent.Object(j).ObjIndex).Name & " Cantidad:" & .Invent.Object(j).Amount
+                sMensaje = "Objeto " & j & " " & ObjData(.Invent.Object(j).ObjIndex).Name & " Cantidad:" & .Invent.Object(j).amount
                 If .Invent.Object(j).Equipped = 1 Then
                     sMensaje = sMensaje & " (E)"
                 End If
@@ -1884,7 +1884,7 @@ On Error GoTo ErrHandler
     ' La primera posicion es valida?
     If LegalPos(Pos.Map, nPos.X, nPos.Y, PuedeAgua, PuedeTierra, True) Then
         
-        If Not HayObjeto(Pos.Map, nPos.X, nPos.Y, Obj.ObjIndex, Obj.Amount) Then
+        If Not HayObjeto(Pos.Map, nPos.X, nPos.Y, Obj.ObjIndex, Obj.amount) Then
             Found = True
         End If
         
@@ -1893,7 +1893,7 @@ On Error GoTo ErrHandler
     ' Busca en las demas posiciones, en forma de "rombo"
     If Not Found Then
         While (Not Found) And LoopC <= 16
-            If RhombLegalTilePos(Pos, tX, tY, LoopC, Obj.ObjIndex, Obj.Amount, PuedeAgua, PuedeTierra) Then
+            If RhombLegalTilePos(Pos, tX, tY, LoopC, Obj.ObjIndex, Obj.amount, PuedeAgua, PuedeTierra) Then
                 nPos.X = tX
                 nPos.Y = tY
                 Found = True
@@ -2710,7 +2710,7 @@ With UserList(UserIndex).Stats
             .ExpSkills(skill) = .ExpSkills(skill) - .EluSkills(skill)
         End If
         
-        .EluSkills(skill) = ELU_SKILL_INICIAL * 1.05 ^ GetSkills(UserIndex, skill)
+        .EluSkills(skill) = ELU_SKILL_INICIAL * 1.05 ^ GetNaturalSkills(UserIndex, skill)
     Else
         .ExpSkills(skill) = 0
         .EluSkills(skill) = 0
@@ -2719,7 +2719,7 @@ End With
 
 End Sub
 
-Public Function HasEnoughItems(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, ByVal Amount As Long) As Boolean
+Public Function HasEnoughItems(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, ByVal amount As Long) As Boolean
 '**************************************************************
 'Author: ZaMa
 'Last Modify Date: 25/11/2009
@@ -2734,12 +2734,12 @@ Public Function HasEnoughItems(ByVal UserIndex As Integer, ByVal ObjIndex As Int
             ' Si es el item que busco
             If .Invent.Object(Slot).ObjIndex = ObjIndex Then
                 ' Lo sumo a la cantidad total
-                ItemInvAmount = ItemInvAmount + .Invent.Object(Slot).Amount
+                ItemInvAmount = ItemInvAmount + .Invent.Object(Slot).amount
             End If
         Next Slot
     End With
     
-    HasEnoughItems = Amount <= ItemInvAmount
+    HasEnoughItems = amount <= ItemInvAmount
 End Function
 
 Public Function TotalOfferItems(ByVal ObjIndex As Integer, ByVal UserIndex As Integer) As Long
