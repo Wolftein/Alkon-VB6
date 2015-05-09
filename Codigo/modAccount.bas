@@ -38,7 +38,7 @@ Public Function AccountUpdateFromSession(ByVal nUserIndex As Integer, ByRef sTok
     
     ' Validate token.
     AccountUpdateFromSession = SessionIsValidToken(sToken, nSessionID)
-    
+
     If AccountUpdateFromSession Then
         With UserList(nUserIndex)
             ' Update account data.
@@ -314,7 +314,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName A
 '02/06/2014: D'Artagnan - Error handling and set user info into the db.
 '***************************************************
  
- On Error GoTo ErrHandler
+ On Error GoTo Errhandler
  
     ' Next free slot
     Dim CharSlot  As Byte
@@ -342,7 +342,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName A
     Account_AddChar = True
     Exit Function
 
-ErrHandler:
+Errhandler:
     Call LogError("Account_AddChar failed. Error " & Err.Number & ": " & Err.Description & ".")
     Account_AddChar = False
     
@@ -374,6 +374,7 @@ Public Sub SendCharList(ByVal UserIndex As Integer, ByRef sToken As String, ByVa
             ' Store character in session.
             Call SessionSetAccountCharName(UserList(UserIndex).nSessionID, Slot, _
                                            aCharactersData(Slot).Nick_Name)
+                                           
             ' Send character to client.
             Call Protocol.WriteAccountPersonaje(UserIndex, CByte(Slot), aCharactersData(Slot))
         End If
@@ -578,7 +579,7 @@ Public Function AccountLogin_Validate(ByRef accountId As Long, ByRef AccountName
     ' Valid name?
     AccountName = Trim$(AccountName)
     If (AccountName = vbNullString) Then
-        sError = "El nombre de la es cuenta inválido."
+        sError = "El nombre de la cuenta es inválido."
         Exit Function
     End If
     
@@ -847,7 +848,7 @@ Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal sAccountName
 'Fill the buffer with the user(s) info stored in the specified account.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim nSlot As Integer
     Dim nAccountID As Long
@@ -908,7 +909,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error " & Err.Number & " in GetAccountCharacters(). " & Err.Description)
     
 End Sub

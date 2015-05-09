@@ -532,7 +532,7 @@ Sub CloseSocket(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean 
 '28/07/2014: D'Artagnan - Closing an user is now optional.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     With UserList(UserIndex)
         Call SecurityIp.IpRestarConexion(GetLongIp(.ip))
         
@@ -583,7 +583,7 @@ On Error GoTo Errhandler
     End With
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call ResetUserSlot(UserIndex)
         
     Call FreeSlot(UserIndex)
@@ -1627,6 +1627,7 @@ Dim i As Long
 
 UserList(UserIndex).ConnIDValida = False
 UserList(UserIndex).ConnID = -1
+UserList(UserIndex).StringPacketBuffer = vbNullString
 
 Call LimpiarComercioSeguro(UserIndex)
 Call ResetFacciones(UserIndex)
@@ -1642,6 +1643,8 @@ Call ResetUserPets(UserIndex)
 Call ResetUserBanco(UserIndex)
 Call ResetQuestStats(UserIndex)
 Call LimpiarMensajes(UserIndex)
+
+Call UserList(UserIndex).incomingData.ReadASCIIStringFixed(UserList(UserIndex).incomingData.length)
 
 With UserList(UserIndex).ComUsu
     .Acepto = False
@@ -1668,7 +1671,7 @@ Sub CloseUser(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean = 
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
 Dim N As Integer
 Dim Map As Integer
@@ -1680,6 +1683,9 @@ Dim aN As Integer
 If NumUsers > 0 Then NumUsers = NumUsers - 1
 
 With UserList(UserIndex)
+
+    .StringPacketBuffer = vbNullString
+    
     aN = .flags.AtacadoPorNpc
     If aN > 0 Then
           Npclist(aN).Movement = Npclist(aN).flags.OldMovement
@@ -1785,7 +1791,7 @@ End With
 
 Exit Sub
 
-Errhandler:
+ErrHandler:
 
     Dim UserName As String
     If UserIndex > 0 Then UserName = UserList(UserIndex).Name
@@ -1801,7 +1807,7 @@ Sub ReloadSokcet()
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     Call LogApiSock("ReloadSokcet() " & NumUsers & " " & LastUser & " " & MaxUsers)
     
     If NumUsers <= 0 Then
@@ -1812,7 +1818,7 @@ On Error GoTo Errhandler
     End If
 
 Exit Sub
-Errhandler:
+ErrHandler:
     Call LogError("Error en CheckSocketState " & Err.Number & ": " & Err.Description)
 
 End Sub
