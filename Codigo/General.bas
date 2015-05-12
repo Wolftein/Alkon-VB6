@@ -227,7 +227,6 @@ On Error Resume Next
     
     ' Updates
     frmCargando.Label1(2).Caption = "Actualizando DB..."
-    CheckDbUpdates
     If CBool(GetVar(IniPath & "Server.ini", "DATABASE", "Updates")) Then
         Call RunStartupSQL
     End If
@@ -1743,13 +1742,13 @@ Public Sub CargaNpcsDat()
                 For LoopC = 1 To .Invent.NroItems
                     ln = Leer.GetValue("NPC" & NpcNumber, "Obj" & LoopC)
                     .Invent.Object(LoopC).ObjIndex = Val(ReadField(1, ln, 45))
-                    .Invent.Object(LoopC).amount = Val(ReadField(2, ln, 45))
+                    .Invent.Object(LoopC).Amount = Val(ReadField(2, ln, 45))
                 Next LoopC
                 
                 For LoopC = 1 To MAX_NPC_DROPS
                     ln = Leer.GetValue("NPC" & NpcNumber, "Drop" & LoopC)
                     .Drop(LoopC).ObjIndex = Val(ReadField(1, ln, 45))
-                    .Drop(LoopC).amount = Val(ReadField(2, ln, 45))
+                    .Drop(LoopC).Amount = Val(ReadField(2, ln, 45))
                 Next LoopC
         
                 
