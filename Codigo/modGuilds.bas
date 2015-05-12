@@ -2145,7 +2145,7 @@ Public Sub DisconnectGuildMember(ByVal UserIndex As Integer, ByVal GuildIndex As
 End Sub
 
 Public Function CheckMemberStat(ByVal UserIndex As Integer, ByVal AddAntifaction As Boolean, _
-    ByRef ChangeAlignment As Boolean, Optional ByVal CheckCanStay As Boolean = False) As Boolean
+    ByRef ChangeAlignment As Boolean, Optional ByVal CheckCanStay As Boolean = True) As Boolean
 '***************************************************
 'Autor: Unknown (orginal version) & ZaMa
 'Last Modification: 14/03/2011
