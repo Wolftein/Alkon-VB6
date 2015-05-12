@@ -9512,18 +9512,11 @@ On Error GoTo ErrHandler
                             If tUser <= 0 Then ' Offline
                                 
                                 Dim EluSkill As Long
-                                If Arg2 < MAXSKILLPOINTS Then
+                                If CByte(Arg2) < MAXSKILLPOINTS Then
                                     EluSkill = ELU_SKILL_INICIAL * 1.05 ^ Val(Arg2)
                                 End If
                                 
-#If USE_DB = 1 Then
-                                Call UpdateCharSkills(userID, CByte(LoopC), CByte(Arg2), EluSkill, 0)
-#Else
-                                Call WriteVar(UserCharPath, "Skills", "SK" & LoopC, Arg2)
-                                Call WriteVar(UserCharPath, "Skills", "EXPSK" & LoopC, 0)
-                                Call WriteVar(UserCharPath, "Skills", "ELUSK" & LoopC, CStr(EluSkill))
-#End If
-    
+                                Call UpdateCharSkills(userID, CByte(LoopC), 0, CByte(Arg2), EluSkill, 0)
                                 Call WriteConsoleMsg(UserIndex, "Charfile Alterado: " & UserName, FontTypeNames.FONTTYPE_INFO)
                             Else ' Online
                                 Call ZeroSkills(tUser, LoopC)

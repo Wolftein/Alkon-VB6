@@ -1088,7 +1088,7 @@ Public Sub UpdateCharInfo(ByRef sField As String, _
 End Sub
 
 Public Sub UpdateCharSkills(ByVal userID As Long, ByVal skill As Byte, _
-    ByVal SkillAmount As Byte, ByVal EluSkills As Long, ByVal ExpSkills As Long)
+    ByVal NaturalAmount As Byte, ByVal AssignedAmount As Byte, ByVal EluSkills As Long, ByVal ExpSkills As Long)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 08/09/2012
@@ -1099,7 +1099,8 @@ Public Sub UpdateCharSkills(ByVal userID As Long, ByVal skill As Byte, _
     Dim Sql As String
     Sql = _
         "UPDATE USER_SKILLS SET " & _
-            "AMOUNT = '" & CStr(SkillAmount) & "', " & _
+            "NATURAL_AMOUNT = '" & CStr(NaturalAmount) & "', " & _
+            "ASSIGNED_AMOUNT = '" & CStr(AssignedAmount) & "', " & _
             "SKILL_EXP_NEXT_LEVEL = '" & CStr(EluSkills) & "', " & _
             "SKILL_EXP = '" & CStr(ExpSkills) & "' " & _
         "WHERE ID_USER ='" & CStr(userID) & "' " & _
