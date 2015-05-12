@@ -401,18 +401,43 @@ Public Sub EventoSockRead(ByVal Slot As Integer, ByRef Datos() As Byte)
         If .ConnID <> -1 Then
         
             Dim errorHandled As Integer
-            Dim amount As Long
-            amount = 0
+            Dim Amount As Long
+            Amount = 0
             errorHandled = 0
         
             While UserList(Slot).incomingData.length > 0 And errorHandled = 0
                 
                 errorHandled = HandleIncomingData(Slot)
-                amount = amount + 1
+                Amount = Amount + 1
                 'If amount > 1 Then Call OutputDebugString(.Name & " - Reprocess " & CStr(amount) & " - LastPacket: " & .LastCompletedPacket)
                 
-                If amount >= 100 Then
-                    OutputDebugString (.Name & " - Reprocess " & CStr(amount) & " - LastPacket: " & .LastCompletedPacket)
+                If Amount >= 100 Then
+                    OutputDebugString (.Name & "(" & .ip & ") - Reprocess " & CStr(Amount) & " - LastPacket: " & .LastCompletedPacket)
+                    
+                    If (.LastCompletedPacket = 137 Or .LastCompletedPacket = 138) And Amount >= 100 Then
+                        Dim m As Integer
+                        Dim i As Integer
+               
+                        Dim str As String
+                        If UserList(Slot).incomingData.length >= 60 Then
+                            m = 60
+                        Else
+                            m = UserList(Slot).incomingData.length
+                        End If
+                        
+                        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
+                        Call buffer.CopyBuffer(UserList(Slot).incomingData)
+                        
+                        str = ""
+                        For i = 0 To m
+                            str = str & CStr(buffer.ReadByte()) & " "
+                        Next i
+                        Call OutputDebugString(str)
+                        
+                        Set buffer = Nothing
+                    End If
+                    
+                    
                     Call CloseSocket(Slot)
                 End If
             Wend

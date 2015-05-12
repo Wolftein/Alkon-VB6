@@ -12,6 +12,24 @@ Begin VB.Form frmUserList
    ScaleHeight     =   4665
    ScaleWidth      =   5520
    StartUpPosition =   2  'CenterScreen
+   Begin VB.CommandButton cmdSendCRCCheck 
+      BackColor       =   &H00FFC0C0&
+      Caption         =   "&C"
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      Height          =   375
+      Left            =   1920
+      TabIndex        =   5
+      Top             =   4200
+      Width           =   375
+   End
    Begin VB.CommandButton Command2 
       BackColor       =   &H00FFC0C0&
       Caption         =   "Echar todos los no Logged"
@@ -88,7 +106,7 @@ Begin VB.Form frmUserList
       Style           =   1  'Graphical
       TabIndex        =   1
       Top             =   4200
-      Width           =   2175
+      Width           =   1695
    End
    Begin VB.ListBox List1 
       BackColor       =   &H00C0FFFF&
@@ -134,6 +152,16 @@ Attribute VB_Exposed = False
 
 Option Explicit
 
+Private Sub cmdSendCRCCheck_Click()
+#If SeguridadAlkon Then
+    If List1.ListIndex <> -1 Then
+        Dim UserIndex As Integer
+        UserIndex = List1.ItemData(List1.ListIndex)
+        Call SecurityCheckToUser(UserIndex)
+    End If
+#End If
+End Sub
+
 Private Sub Command1_Click()
 Dim LoopC As Integer
 
@@ -162,6 +190,7 @@ For LoopC = 1 To MaxUsers
 Next LoopC
 
 End Sub
+
 
 Private Sub List1_Click()
 Dim UserIndex As Integer
