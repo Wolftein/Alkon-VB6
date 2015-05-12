@@ -21310,14 +21310,14 @@ Private Sub HandleAccountDeleteChar(ByVal UserIndex As Integer)
     With UserList(UserIndex)
         'Remove packetID.
         Call .incomingData.ReadByte
-        
+        Dim auxToken As String
         Dim CharSlot As Byte
         CharSlot = .incomingData.ReadByte()
-        
+        auxToken = .incomingData.ReadASCIIString()
         ' Valid slot?
         If CharSlot > MAX_ACCOUNT_CHARS Then Exit Sub
         
-        If AccountUpdateFromSession(UserIndex, .incomingData.ReadASCIIString()) Then
+        If AccountUpdateFromSession(UserIndex, auxToken) Then
             Call modAccount.AccountChar_Delete(UserIndex, .AccountName, CharSlot)
         End If
     End With
@@ -21332,7 +21332,7 @@ Private Sub HandleAccountRecover(ByVal UserIndex As Integer)
 'Recovers account.
 '***************************************************
     
-    If UserList(UserIndex).incomingData.length < 2 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -21432,10 +21432,17 @@ Private Sub HandleAccountChangePassword(ByVal UserIndex As Integer)
 'Last Modification: 07/11/2014
 '
 '***************************************************
+#If SeguridadAlkon Then
+    If UserList(UserIndex).incomingData.length < 56 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+#Else
     If UserList(UserIndex).incomingData.length < 7 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
+#End If
 
 On Error GoTo Errhandler
 
@@ -21480,7 +21487,6 @@ On Error GoTo Errhandler
         Call CloseSocket(UserIndex)
         Exit Sub
         
-        Call .incomingData.CopyBuffer(buffer)
     End With
      
 Errhandler:
