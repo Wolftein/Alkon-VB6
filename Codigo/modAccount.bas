@@ -628,7 +628,7 @@ Public Function AccountLogin_Validate(ByRef accountId As Long, ByRef AccountName
     
     If bCheckPassword Then
         If Not AccountIsPremium(accountId) Then
-            If GetUsersCount(False) >= 100 Then
+            If GetUsersCount(False) >= 200 Then
                 sError = "El servidor ha alcanzado el límite de jugadores. Por favor intente más tarde."
                 Exit Function
             End If
