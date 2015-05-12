@@ -9820,11 +9820,7 @@ On Error GoTo ErrHandler
                 If Not (EsDios(TargetName) Or EsAdmin(TargetName)) Then
                     Call WriteConsoleMsg(UserIndex, "Usuario offline, buscando en charfile.", FontTypeNames.FONTTYPE_INFO)
                     
-#If USE_DB <> 0 Then
                     Call SendUserStatsDB(UserIndex, TargetName)
-#Else
-                    Call SendUserStatsTxtOFF(UserIndex, TargetName)
-#End If
                 End If
             Else
                 'don't allow to retrieve administrator's info
@@ -10200,15 +10196,7 @@ On Error GoTo ErrHandler
                         UserName = Replace(UserName, "/", "")
                 End If
 
-#If USE_DB <> 0 Then
                 Call SendUserSkillsDB(UserIndex, UserName)
-#Else
-                For LoopC = 1 To NUMSKILLS
-                    message = message & "CHAR>" & SkillsNames(LoopC) & " = " & GetVar(CharPath & UserName & ".chr", "SKILLS", "SK" & LoopC) & vbCrLf
-                Next LoopC
-                
-                Call WriteConsoleMsg(UserIndex, message & "CHAR> Libres:" & GetVar(CharPath & UserName & ".chr", "STATS", "SKILLPTSLIBRES"), FontTypeNames.FONTTYPE_INFO)
-#End If
             Else
                 Call SendUserSkillsTxt(UserIndex, tUser)
             End If
