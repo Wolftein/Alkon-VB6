@@ -21237,10 +21237,17 @@ Private Sub HandleAccountCreate(ByVal UserIndex As Integer)
 '17/06/2014: D'Artagnan - Show the account form if succeed.
 '***************************************************
 
+#If SeguridadAlkon Then
+    If UserList(UserIndex).incomingData.length < 41 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+#Else
     If UserList(UserIndex).incomingData.length < 11 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
+#End If
 
 On Error GoTo Errhandler
     
