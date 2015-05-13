@@ -141,9 +141,9 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonClanSolicitudCerrarRollover.jpg", _
                                     GrhPath & "BotonClanSolicitudCerrarClick.jpg", Me)
 
-    Call cBotonEnviar.Initialize(imgEnviar, GrhPath & "BotonClanSolicitudEnviarClick.jpg", _
-                                    GrhPath & "BotonClanSolicitudEnviarClickRollover.jpg", _
-                                    GrhPath & "BotonClanSolicitudEnviarClickClick.jpg", Me)
+    Call cBotonEnviar.Initialize(imgEnviar, GrhPath & "BotonClanSolicitudEnviar.jpg", _
+                                    GrhPath & "BotonClanSolicitudEnviarRollover.jpg", _
+                                    GrhPath & "BotonClanSolicitudEnviarClick.jpg", Me)
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
