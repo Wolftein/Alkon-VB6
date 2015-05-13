@@ -15107,8 +15107,10 @@ On Error GoTo ErrHandler
             userID = GetUserID(UserName)
             
             If userID <> 0 Then
-                mail = GetAccountData("EMAIL", .accountId)
+                mail = GetAccountData("EMAIL", GetAccountIDByUserID(userID))
                 Call WriteConsoleMsg(UserIndex, "Last email de " & UserName & ": " & mail, FontTypeNames.FONTTYPE_INFO)
+            Else
+                Call WriteConsoleMsg(UserIndex, "El usuario no existe.", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
         
