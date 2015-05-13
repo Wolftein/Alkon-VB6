@@ -21203,6 +21203,9 @@ On Error GoTo Errhandler
                 ' Copy the buffer back to the original user
                 Call .incomingData.CopyBuffer(buffer)
             End If
+        Else
+            Call Protocol.FlushBuffer(UserIndex)
+            Call TCP.CloseSocket(UserIndex)
         End If
         
         Call FlushBuffer(UserIndex)
