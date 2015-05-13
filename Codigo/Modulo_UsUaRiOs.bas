@@ -1491,7 +1491,7 @@ Sub SubirSkill(ByVal UserIndex As Integer, ByVal skill As Integer, ByVal Acerto 
     With UserList(UserIndex)
         If .flags.Hambre = 0 And .flags.Sed = 0 Then
             With .Stats
-                If GetSkills(UserIndex, skill) = MAXSKILLPOINTS Then Exit Sub
+                If GetSkills(UserIndex, skill) >= MAXSKILLPOINTS Then Exit Sub
                 
                 Dim Lvl As Integer
                 Lvl = .ELV

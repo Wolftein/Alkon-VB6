@@ -55,7 +55,7 @@ Public Sub SaveUserDB(ByVal UserIndex As Integer, ByVal SaveTimeOnline As Boolea
 'Saves user to DB
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         'ESTO TIENE QUE EVITAR ESE BUGAZO QUE NO SE POR QUE GRABA USUARIOS NULOS
@@ -106,7 +106,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en SaveUserDB. Error" & Err.Description)
 End Sub
 
@@ -794,7 +794,7 @@ Public Sub SaveCriticEventDB(ByRef sEvent As String)
 'Last Modification: -
 'Saves critic event in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
@@ -809,7 +809,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -821,7 +821,7 @@ Public Sub SaveUserConnectEventDB(ByRef UserName As String, ByVal UserIndex As I
 'Last Modification: -
 'Saves user connection/disconnection event in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
@@ -839,7 +839,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -1088,7 +1088,7 @@ Public Sub UpdateCharInfo(ByRef sField As String, _
 End Sub
 
 Public Sub UpdateCharSkills(ByVal userID As Long, ByVal skill As Byte, _
-    ByVal SkillAmount As Byte, ByVal EluSkills As Long, ByVal ExpSkills As Long)
+    ByVal NaturalAmount As Byte, ByVal AssignedAmount As Byte, ByVal EluSkills As Long, ByVal ExpSkills As Long)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 08/09/2012
@@ -1099,7 +1099,8 @@ Public Sub UpdateCharSkills(ByVal userID As Long, ByVal skill As Byte, _
     Dim Sql As String
     Sql = _
         "UPDATE USER_SKILLS SET " & _
-            "AMOUNT = '" & CStr(SkillAmount) & "', " & _
+            "NATURAL_AMOUNT = '" & CStr(NaturalAmount) & "', " & _
+            "ASSIGNED_AMOUNT = '" & CStr(AssignedAmount) & "', " & _
             "SKILL_EXP_NEXT_LEVEL = '" & CStr(EluSkills) & "', " & _
             "SKILL_EXP = '" & CStr(ExpSkills) & "' " & _
         "WHERE ID_USER ='" & CStr(userID) & "' " & _
@@ -1561,7 +1562,7 @@ Public Sub SaveErrorDB(ByRef sError As String)
 'Last Modification: -
 'Saves error in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
@@ -1576,7 +1577,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -1587,7 +1588,7 @@ Public Sub SaveStatictisDB(ByVal userID As Long, ByRef sDescrip As String)
 'Last Modification: -
 'Saves statictics in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
@@ -1603,7 +1604,7 @@ On Error GoTo Errhandler
 
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -1632,7 +1633,7 @@ Public Sub SaveUserBanDetailDB(ByVal userID As Long, ByRef sBanedBy As String, B
 'Last Modification: -
 'Saves user ban detail in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
@@ -1649,7 +1650,7 @@ On Error GoTo Errhandler
 
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -1811,7 +1812,8 @@ Public Sub SendUserSkillsDB(ByVal UserIndex As Integer, ByRef UserName As String
     Sql = _
         "SELECT " & _
             "SKILL, " & _
-            "AMOUNT " & _
+            "NATURAL_AMOUNT, " & _
+            "ASSIGNED_AMOUNT " & _
         "FROM " & _
             "USER_SKILLS " & _
         "WHERE " & _
@@ -1827,7 +1829,7 @@ Public Sub SendUserSkillsDB(ByVal UserIndex As Integer, ByRef UserName As String
         
         sMensaje = sMensaje & _
             "CHAR>" & SkillsNames(CInt(Rs.Fields("SKILL"))) & " = " & _
-                CStr(Rs.Fields("AMOUNT")) & vbCrLf
+                CStr(CByte(Rs.Fields("NATURAL_AMOUNT")) + CByte(Rs.Fields("ASSIGNED_AMOUNT"))) & vbCrLf
         Rs.MoveNext
     Wend
     
@@ -2575,7 +2577,7 @@ Public Function SaveAccountInfoDB(ByRef accountId As Long, ByRef sName As String
 'Last Modification: -
 'Saves account info in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     
     Dim Sql As String
     Sql = _
@@ -2608,7 +2610,7 @@ On Error GoTo Errhandler
     
     Exit Function
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Function
 
@@ -2619,7 +2621,7 @@ Public Sub SaveAccountCharShareDB(ByVal OwnerAccountID As Long, ByVal SharedAcco
 'Last Modification: -
 'Saves account char sharing info in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
@@ -2635,7 +2637,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
