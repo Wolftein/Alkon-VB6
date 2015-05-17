@@ -156,7 +156,7 @@ Public Sub LoadGuildsDB()
 'Loads guilds info from DB
 '***************************************************
     
-    On Error GoTo ErrHandler
+    On Error GoTo Errhandler
     
     NroClanes = GetMaxGuilID()
     If NroClanes = 0 Then Exit Sub
@@ -393,7 +393,7 @@ Public Sub LoadGuildsDB()
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Call MsgBox("Error number " & Err.Number & ". " & Err.Description)
 
 End Sub
@@ -800,6 +800,20 @@ Public Function IsLeaderName(ByRef UserName As String, ByVal GuildIndex As Integ
     IsLeaderName = (UCase$(Guilds(GuildIndex).leader) = UCase$(UserName))
 End Function
 
+Public Function UserHasFoundedAlready(ByVal UserIndex As Integer) As Boolean
+'***************************************************
+'Author: Nightw
+'Last Modification: 16/05/2015
+'Returns true if the user has been a founder already
+'***************************************************
+     Dim rsQuery As Recordset
+    
+    Set rsQuery = ExecuteSql("SELECT 1 FROM GUILD_INFO  WHERE FOUNDER_ID = " & str(UserIndex))
+    
+    UserHasFoundedAlready = Not rsQuery.EOF
+
+End Function
+
 Public Function IsFounderName(ByRef UserName As String, ByVal GuildIndex As Integer) As Boolean
 '***************************************************
 'Author: ZaMa
@@ -1045,7 +1059,7 @@ Public Sub CheckGuildsElections()
 'Last Modification: 12/03/2011
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim GuildIndex As Long
 
@@ -1076,7 +1090,7 @@ NextGuild:
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("CheckGuildsElections: " & Err.Number & " - " & Err.Description)
     Resume NextGuild
 End Sub
@@ -1155,7 +1169,7 @@ Public Sub SendToGuildMembers(ByVal GuildIndex As Integer, ByRef sndData As Stri
 'Last Modification: 12/03/2011
 'Sends given data to all online members of the given guild.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim OnlineMembers() As Integer
     Dim NumOnlineMembers As Integer
@@ -1175,7 +1189,7 @@ On Error GoTo ErrHandler
         
     Exit Sub
     
-ErrHandler:
+Errhandler:
 End Sub
 
 Private Sub SendToOnlineAdmins(ByVal GuildIndex As Integer, ByRef sndData As String)
@@ -1184,7 +1198,7 @@ Private Sub SendToOnlineAdmins(ByVal GuildIndex As Integer, ByRef sndData As Str
 'Last Modification: 12/03/2011
 'Sends given data to all online members of the given guild.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim OnlineAdmins() As Integer
     Dim NumOnlineAdmins As Integer
@@ -1204,7 +1218,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
 End Sub
 
 Public Function GetGuildIndex(ByRef GuildName As String) As Integer
@@ -2435,7 +2449,7 @@ Public Sub SendCharsDetails(ByVal UserIndex As Integer, ByRef charName As String
 'Last Modification: 14/03/2011
 'Sends char details.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim GuildIndex As Integer
     Dim NumApplicant As Integer
@@ -2482,7 +2496,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     If userID = 0 Then
         Call LogError("El usuario " & UserList(UserIndex).Name & " (" & UserIndex & _
@@ -2665,23 +2679,6 @@ Public Function AddUserVote(ByVal UserIndex As Integer, _
         Call .AddVote(UserList(UserIndex).Name, VotedName, UserList(UserIndex).ID, VoterID)
         AddUserVote = True
     End With
-
-End Function
-
-Public Function HasFound(ByRef UserName As String) As Boolean
-'***************************************************
-'Autor: ZaMa
-'Last Modification: 27/11/2009
-'Returns true if it's already the founder of other guild.
-'***************************************************
-    Dim GuildIndex As Long
-    
-    For GuildIndex = 1 To NroClanes
-        If IsFounderName(UserName, GuildIndex) Then
-            HasFound = True
-            Exit Function
-        End If
-    Next GuildIndex
 
 End Function
 
