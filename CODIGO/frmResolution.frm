@@ -47,7 +47,7 @@ Private cBotonSi As clsGraphicalButton
 Private cBotonNo As clsGraphicalButton
 Private cBotonCheck As clsGraphicalButton
 Public LastButtonPressed As clsGraphicalButton
-Private checked As Boolean
+Public checked As Boolean
 Public imgTemp As Picture
 
 
@@ -97,6 +97,11 @@ End Sub
 
 Private Sub imgNo_Click()
     'Set resolution BEFORE the loading form is displayed, therefore it will be centered.
+    If checked Then
+        Config_Inicio.CheckedResolution = True 'True. Next time client will not check resolution
+        Config_Inicio.SavedResolution = False 'False. We go on normal window
+    End If
+    
     Call Resolution.SetResolution(False)
     Call StartGame
     Unload Me
@@ -104,6 +109,11 @@ End Sub
 
 Private Sub imgYes_Click()
     'Set resolution BEFORE the loading form is displayed, therefore it will be centered.
+    If checked Then
+        Config_Inicio.CheckedResolution = True 'True. Next time client will not check resolution
+        Config_Inicio.SavedResolution = True 'True. We go fullscreen
+    End If
+    
     Call Resolution.SetResolution(True)
     Call StartGame
     Unload Me

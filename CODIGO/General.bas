@@ -264,7 +264,7 @@ On Error Resume Next
             Call frmMain.NewMessageMainTab(eConsoleType.General)
             
             ' Determine which console to write in
-            Dim vbConsoles(eConsoleType.last - 1) As Boolean
+            Dim vbConsoles(eConsoleType.Last - 1) As Boolean
                 
             Select Case eeMessageType
                 
@@ -294,7 +294,7 @@ On Error Resume Next
             End Select
             
             Dim Index As Long
-            For Index = 1 To eConsoleType.last - 1 ' Ignore general
+            For Index = 1 To eConsoleType.Last - 1 ' Ignore general
                 If vbConsoles(Index) Then
                     Call AddtoConsole(frmMain.RecTxt(Index), Text, red, green, blue, bold, italic, bCrLf)
                     Call frmMain.NewMessageMainTab(Index)
@@ -959,9 +959,9 @@ Sub Main()
     'Obtener el HushMD5
     Dim fMD5HushYo As String * 32
     
-    Set MD5 = New clsMD5
-    fMD5HushYo = MD5.GetMD5File(App.path & "\Argentum.exe")
-    Call MD5.MD5Reset
+    Set md5 = New clsMD5
+    fMD5HushYo = md5.GetMD5File(App.path & "\Argentum.exe")
+    Call md5.MD5Reset
     MD5HushYo = txtOffset(hexMd52Asc(fMD5HushYo), 55)
     
     Debug.Print fMD5HushYo
@@ -969,9 +969,16 @@ Sub Main()
     MD5HushYo = "0123456789abcdef"  'We aren't using a real MD5
 #End If
     DDEXInit
+    
+    frmResolution.checked = Config_Inicio.CheckedResolution
     tipf = Config_Inicio.tip
-
-    frmResolution.Show
+    
+    If Not frmResolution.checked Then
+        frmResolution.Show
+    Else
+        Call Resolution.SetResolution(Config_Inicio.SavedResolution)
+        Call StartGame
+    End If
 
 End Sub
 
@@ -1106,7 +1113,7 @@ Private Sub LoadInitialConfig()
     
     
 #If SeguridadAlkon Then
-    Set MD5 = New clsMD5
+    Set md5 = New clsMD5
 #End If
     Set DirectX = New DirectX7
     Call SetInitialConfigStatusIcon(frmCargando.imgClases, True, "Clases")
@@ -1538,7 +1545,7 @@ Public Sub CleanDialogs()
 '**************************************************************
     'Clean console and dialogs
     Dim Index As Long
-    For Index = 0 To eConsoleType.last - 1
+    For Index = 0 To eConsoleType.Last - 1
         frmMain.RecTxt(Index).Text = vbNullString
     Next Index
     
@@ -1580,7 +1587,7 @@ Public Sub CloseClient()
     Set outgoingData = Nothing
     
 #If SeguridadAlkon Then
-    Set MD5 = Nothing
+    Set md5 = Nothing
 #End If
     
     Call UnloadAllForms
@@ -2015,7 +2022,7 @@ Public Function ValidInput(ParamArray args() As Variant) As Boolean
 End Function
 
 
-Function Color_to_RGBA(color As Long) As tDDEXRGBA
+Function Color_to_RGBA(Color As Long) As tDDEXRGBA
 '***************************************************
 'Author: Nightw
 'Last Modification: 25/01/2015
@@ -2023,9 +2030,9 @@ Function Color_to_RGBA(color As Long) As tDDEXRGBA
 '***************************************************
   Dim rgbaColor As tDDEXRGBA
   With rgbaColor
-    .r = color Mod 256
-    .g = (color \ 256) Mod 256
-    .b = (color \ 256 \ 256) Mod 256
+    .r = Color Mod 256
+    .g = (Color \ 256) Mod 256
+    .b = (Color \ 256 \ 256) Mod 256
     .a = 255
   End With
   

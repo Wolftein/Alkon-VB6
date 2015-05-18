@@ -54,6 +54,8 @@ Public Type tGameIni
     DirMapas As String
     NumeroDeBMPs As Long
     NumeroMapas As Integer
+    CheckedResolution As Boolean
+    SavedResolution As Boolean
 End Type
 
 Public Type tSetupMods
