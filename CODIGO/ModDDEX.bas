@@ -34,7 +34,7 @@ Public Type tFuente
     hdc As Long
     Negrita As Boolean
     Cursiva As Boolean
-    Color As tDDEXRGBA
+    color As tDDEXRGBA
     IDFuente As Long
 End Type
 
@@ -142,7 +142,7 @@ Public Type CParticula
     Ancho As Long
     alto As Long
     Vida As Long
-    Color As tDDEXRGBA
+    color As tDDEXRGBA
     RECT As RECT
     archivo As Long
     Intervalo As Long
@@ -157,11 +157,11 @@ Public Declare Function CrearParticulas Lib "DDEX.dll" (ByRef c As Any) As Long
 Public Declare Function DibujarParticulas Lib "DDEX.dll" (ByVal p As Long, ByVal X As Long, ByVal Y As Long) As Long
 Public Function IniciarParticulas()
     Dim c As CParticula
-    c.Color.a = 180
+    c.color.a = 180
     
-    c.Color.r = 255
-    c.Color.g = 255
-    c.Color.b = 128
+    c.color.r = 255
+    c.color.g = 255
+    c.color.b = 128
         
     c.diametro = 100
     c.efecto = DDEXEFECTOS.CIRCULAR_1
@@ -180,11 +180,11 @@ Public Function IniciarParticulas()
 End Function
 Public Function IniciarParticulas2()
     Dim c As CParticula
-    c.Color.a = 180
+    c.color.a = 180
     
-    c.Color.r = 255
-    c.Color.g = 255
-    c.Color.b = 128
+    c.color.r = 255
+    c.color.g = 255
+    c.color.b = 128
         
     c.diametro = 100
     c.efecto = DDEXEFECTOS.CIRCULAR_1
@@ -308,10 +308,10 @@ On Error GoTo Err:
         .Tamanio = Tamanio
         .Negrita = Negrita
         .Cursiva = Cursiva
-        .Color.r = r
-        .Color.g = g
-        .Color.b = b
-        .Color.a = a
+        .color.r = r
+        .color.g = g
+        .color.b = b
+        .color.a = a
         
         .IDFuente = MainDDEX.CrearFuente(.Nombre, .Tamanio, .Negrita, .Cursiva)
         
@@ -337,10 +337,10 @@ On Error GoTo Err:
         .Tamanio = Tamanio
         .Negrita = Negrita
         .Cursiva = Cursiva
-        .Color.r = r
-        .Color.g = g
-        .Color.b = b
-        .Color.a = a
+        .color.r = r
+        .color.g = g
+        .color.b = b
+        .color.a = a
         
         .IDFuente = ddexInstance.CrearFuente(.Nombre, .Tamanio, .Negrita, .Cursiva)
         
