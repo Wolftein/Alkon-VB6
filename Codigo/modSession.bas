@@ -68,6 +68,13 @@ Public Function SessionAppend(ByRef sPreviousToken As String, ByVal nAccountID A
         nSlot = nPreviousID
     End If
     
+    ' No more space.
+    If nSlot = -1 Then
+        Call LogError("Sessions limit has been reached.")
+        SessionAppend = -1
+        Exit Function
+    End If
+    
     ' Create random string.
     sToken = Chr(nSlot) & SessionGenerateRandomCode
 

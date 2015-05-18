@@ -283,6 +283,7 @@ Public Function connect(ByVal UserIndex As Integer, ByRef AccountName As String,
     Dim sError As String
     Dim sToken As String
     Dim accountId As Long
+    Dim nSessionID As Integer
     
     ' valid?
     If Not AccountLogin_Validate(accountId, AccountName, sPassword, sError, bCheckPassword) Then
@@ -294,7 +295,9 @@ Public Function connect(ByVal UserIndex As Integer, ByRef AccountName As String,
     End If
     
     ' Create new session.
-    UserList(UserIndex).nSessionID = SessionAppend(sPreviousToken, accountId, AccountName, sToken)
+    nSessionID = SessionAppend(sPreviousToken, accountId, AccountName, sToken)
+    If nSessionID = -1 Then Exit Function
+    UserList(UserIndex).nSessionID = nSessionID
      
     ' Send char List
     Call SendCharList(UserIndex, sToken, AccountName)
@@ -314,7 +317,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName A
 '02/06/2014: D'Artagnan - Error handling and set user info into the db.
 '***************************************************
  
- On Error GoTo Errhandler
+ On Error GoTo ErrHandler
  
     ' Next free slot
     Dim CharSlot  As Byte
@@ -342,7 +345,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName A
     Account_AddChar = True
     Exit Function
 
-Errhandler:
+ErrHandler:
     Call LogError("Account_AddChar failed. Error " & Err.Number & ": " & Err.Description & ".")
     Account_AddChar = False
     
@@ -848,7 +851,7 @@ Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal sAccountName
 'Fill the buffer with the user(s) info stored in the specified account.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim nSlot As Integer
     Dim nAccountID As Long
@@ -909,7 +912,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error " & Err.Number & " in GetAccountCharacters(). " & Err.Description)
     
 End Sub
