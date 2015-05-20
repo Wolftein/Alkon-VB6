@@ -19,7 +19,7 @@ Begin VB.Form frmComerciar
    StartUpPosition =   1  'CenterOwner
    Begin VB.Timer tmInv 
       Enabled         =   0   'False
-      Interval        =   12
+      Interval        =   120
       Left            =   6480
       Top             =   6870
    End
@@ -340,7 +340,7 @@ Private Sub Form_Load()
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaComercio.jpg")
     
     Call LoadButtons
-    tmInv.Enabled = True
+    tmInv.enabled = True
 End Sub
 
 Private Sub LoadButtons()
