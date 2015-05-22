@@ -202,14 +202,14 @@ With UserList(UserIndex)
             If Cantidad >= MIN_GOLD_AMOUNT_LOG Then
                 Dim j As Integer
                 Dim k As Integer
-                Dim M As Integer
+                Dim m As Integer
                 Dim Cercanos As String
-                M = .Pos.Map
+                m = .Pos.Map
                 For j = .Pos.X - 10 To .Pos.X + 10
                     For k = .Pos.Y - 10 To .Pos.Y + 10
-                        If InMapBounds(M, j, k) Then
-                            If MapData(M, j, k).UserIndex > 0 Then
-                                Cercanos = Cercanos & UserList(MapData(M, j, k).UserIndex).Name & ","
+                        If InMapBounds(m, j, k) Then
+                            If MapData(m, j, k).UserIndex > 0 Then
+                                Cercanos = Cercanos & UserList(MapData(m, j, k).UserIndex).Name & ","
                             End If
                         End If
                     Next k
@@ -2182,6 +2182,8 @@ Public Function MagicObjectEquipped(ByVal nUserIndex As Integer) As Boolean
                 MagicObjectEquipped = .Invent.AnilloEqpObjIndex = ANILLORESMAGICA Or _
                                       .Invent.AnilloEqpObjIndex = ANILLODEFMAGICA Or _
                                       .Invent.AnilloEqpObjIndex = AMULETOLIGERO
+            Case Else
+                MagicObjectEquipped = True
         End Select
     End With
 End Function
