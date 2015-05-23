@@ -426,6 +426,8 @@ On Error GoTo ErrHandler
             
             .NeedStaff = Val(Leer.GetValue("Hechizo" & Hechizo, "NeedStaff"))
             .StaffAffected = CBool(Val(Leer.GetValue("Hechizo" & Hechizo, "StaffAffected")))
+            
+            .MinLevel = CByte(Val(Leer.GetValue("Hechizo" & Hechizo, "MinLevel")))
         End With
     Next Hechizo
     

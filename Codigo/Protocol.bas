@@ -3620,6 +3620,7 @@ Private Sub HandleSpellInfo(ByVal UserIndex As Integer)
                                                & "Nombre:" & .Nombre & vbCrLf _
                                                & "Descripción:" & .desc & vbCrLf _
                                                & "Skill requerido: " & .MinSkill & " de magia." & vbCrLf _
+                                               & "Nivel mínimo: " & .MinLevel & "." & vbCrLf _
                                                & "Maná necesario: " & .ManaRequerido & vbCrLf _
                                                & "Energía necesaria: " & .StaRequerido & vbCrLf _
                                                & "%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%", FontTypeNames.FONTTYPE_INFO)
