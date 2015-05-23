@@ -63,7 +63,7 @@ Begin VB.Form frmMain
    End
    Begin VB.Timer tmInv 
       Enabled         =   0   'False
-      Interval        =   12
+      Interval        =   120
       Left            =   8580
       Top             =   6240
    End
@@ -245,6 +245,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -308,6 +309,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -336,6 +338,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -364,6 +367,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1334,7 +1338,7 @@ Private Sub LoadTabs()
     Dim GrhPath As String
     GrhPath = DirInterfaces & SELECTED_UI
     
-    ReDim MainTabs(eConsoleType.Last - 1)
+    ReDim MainTabs(eConsoleType.last - 1)
     
     With MainTabs(eConsoleType.General)
         Set .picNormal = LoadPicture(GrhPath & "PestaniaGeneralApagado.jpg")
@@ -1549,7 +1553,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
         'Cambio de pestañas (D'Artagnan)
         If KeyCode = vbKeyTab Then
             If GetAsyncKeyState(vbKeyControl) Then
-                If eeCurrentSelectedTab < eConsoleType.Last - 1 Then
+                If eeCurrentSelectedTab < eConsoleType.last - 1 Then
                     Call imgPestania_Click(eeCurrentSelectedTab + 1)
                 Else
                     Call imgPestania_Click(0)
@@ -2450,7 +2454,7 @@ End Sub
 
 Private Sub RestoreTabs()
     ' Restore Tab
-    If eeCurrentRolloverTab <> eConsoleType.Last Then
+    If eeCurrentRolloverTab <> eConsoleType.last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -2459,7 +2463,7 @@ Private Sub RestoreTabs()
             End If
         End With
         
-        eeCurrentRolloverTab = eConsoleType.Last
+        eeCurrentRolloverTab = eConsoleType.last
     End If
 End Sub
 
@@ -3010,7 +3014,7 @@ Private Sub imgPestania_Click(Index As Integer)
     imgPestania(eeCurrentSelectedTab).ZOrder 0
     
     If Index = eeCurrentRolloverTab Then _
-        eeCurrentRolloverTab = eConsoleType.Last
+        eeCurrentRolloverTab = eConsoleType.last
         
     Call Audio.PlayWave(SND_CLICK)
 End Sub
@@ -3021,7 +3025,7 @@ Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As 
     If Index = eeCurrentRolloverTab Then Exit Sub
     
     ' Last=None
-    If eeCurrentRolloverTab <> eConsoleType.Last Then
+    If eeCurrentRolloverTab <> eConsoleType.last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -3040,7 +3044,7 @@ Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As 
             .Rollover = True
         End With
     Else
-        eeCurrentRolloverTab = eConsoleType.Last
+        eeCurrentRolloverTab = eConsoleType.last
     End If
 End Sub
 

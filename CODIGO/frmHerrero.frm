@@ -19,7 +19,7 @@ Begin VB.Form frmHerrero
    StartUpPosition =   1  'CenterOwner
    Begin VB.Timer tmInv 
       Enabled         =   0   'False
-      Interval        =   12
+      Interval        =   120
       Left            =   6120
       Top             =   4920
    End

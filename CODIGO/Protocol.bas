@@ -67,7 +67,7 @@ Public Enum eConsoleType
     Acciones
     Agrupaciones
     Custom
-    Last '4 (Used for redim)
+    last '4 (Used for redim)
 End Enum
 
 Private Type tFont
@@ -1374,7 +1374,7 @@ Private Sub HandleCommerceInit()
     Call InvComUsu.Initialize(ddexConfig, frmComerciar.picInvUser, Inventario.MaxObjs, , , , , , , , , True, _
                               eMoveType.Inventory, InvComNpc)
     Call InvComNpc.Initialize(ddexConfig, frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS, , , , , , , , , True, _
-                              eMoveType.Target, InvComUsu)
+                              eMoveType.target, InvComUsu)
 Set InvComUsu.dropInventory = InvComNpc
 Set InvComNpc.dropInventory = InvComUsu
 
@@ -1427,7 +1427,7 @@ Private Sub HandleBankInit()
     
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.Target, InvBanco(1))
+                                eMoveType.target, InvBanco(1))
     Call InvBanco(1).Initialize(ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
@@ -2557,7 +2557,7 @@ On Error GoTo ErrHandler
             End If
             
             'Log2 of the bit flags sent by the server gives our numbers ^^
-            .priv = Log(privs) / Log(2)
+            .priv = log(privs) / log(2)
         Else
             .priv = 0
         End If
@@ -3615,6 +3615,7 @@ On Error GoTo ErrHandler
     'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
     Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
     Call buffer.CopyBuffer(incomingData)
+    Dim isInitialized As Boolean
     
     'Remove packet ID
     Call buffer.ReadByte
@@ -3641,17 +3642,23 @@ On Error GoTo ErrHandler
         End With
     Next i
     
+    isInitialized = InvLingosHerreria(1) Is Nothing
+    
     For i = 1 To MAX_LIST_ITEMS
-        Set InvLingosHerreria(i) = New clsGraphicalInventory
+        If isInitialized Then
+            Set InvLingosHerreria(i) = New clsGraphicalInventory
+        End If
+        
     Next i
     
     With frmHerrero
+        If isInitialized Then
+            Call InvLingosHerreria(1).Initialize(ddexConfig, .picLingotes0, 3, , , , , , False)
+            Call InvLingosHerreria(2).Initialize(ddexConfig, .picLingotes1, 3, , , , , , False)
+            Call InvLingosHerreria(3).Initialize(ddexConfig, .picLingotes2, 3, , , , , , False)
+            Call InvLingosHerreria(4).Initialize(ddexConfig, .picLingotes3, 3, , , , , , False)
+        End If
         ' Inicializo los inventarios
-        Call InvLingosHerreria(1).Initialize(ddexConfig, .picLingotes0, 3, , , , , , False)
-        Call InvLingosHerreria(2).Initialize(ddexConfig, .picLingotes1, 3, , , , , , False)
-        Call InvLingosHerreria(3).Initialize(ddexConfig, .picLingotes2, 3, , , , , , False)
-        Call InvLingosHerreria(4).Initialize(ddexConfig, .picLingotes3, 3, , , , , , False)
-        
         Call .HideExtraControls(Count)
         Call .RenderList(1, True)
     End With
@@ -3714,6 +3721,7 @@ On Error GoTo ErrHandler
     'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
     Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
     Call buffer.CopyBuffer(incomingData)
+
     
     'Remove packet ID
     Call buffer.ReadByte
@@ -3790,6 +3798,8 @@ Private Sub HandleCarpenterObjects()
 'Last Modification: 05/17/06
 '
 '***************************************************
+Dim isInitialized As Boolean
+
     If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3824,17 +3834,25 @@ On Error GoTo ErrHandler
         End With
     Next i
     
+    
+    isInitialized = InvMaderasCarpinteria(1) Is Nothing
+    
     For i = 1 To MAX_LIST_ITEMS
-        Set InvMaderasCarpinteria(i) = New clsGraphicalInventory
+        If isInitialized Then
+            Set InvMaderasCarpinteria(i) = New clsGraphicalInventory
+        End If
     Next i
+
     
     With frmCarp
         ' Inicializo los inventarios
-        Call InvMaderasCarpinteria(1).Initialize(ddexConfig, .picMaderas0, 2, , , , , , False)
-        Call InvMaderasCarpinteria(2).Initialize(ddexConfig, .picMaderas1, 2, , , , , , False)
-        Call InvMaderasCarpinteria(3).Initialize(ddexConfig, .picMaderas2, 2, , , , , , False)
-        Call InvMaderasCarpinteria(4).Initialize(ddexConfig, .picMaderas3, 2, , , , , , False)
-        
+        If isInitialized Then
+            Call InvMaderasCarpinteria(1).Initialize(ddexConfig, .picMaderas0, 2, , , , , , False)
+            Call InvMaderasCarpinteria(2).Initialize(ddexConfig, .picMaderas1, 2, , , , , , False)
+            Call InvMaderasCarpinteria(3).Initialize(ddexConfig, .picMaderas2, 2, , , , , , False)
+            Call InvMaderasCarpinteria(4).Initialize(ddexConfig, .picMaderas3, 2, , , , , , False)
+        End If
+
         Call .HideExtraControls(Count)
         Call .RenderList(1)
     End With

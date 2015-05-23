@@ -31,11 +31,11 @@ Private Declare Function DGetHDCFont Lib "DDEX.dll" (ByRef puntero As Any, ByVal
 
 Private Declare Function DibujarVertices Lib "DDEX.dll" (ByRef puntero As Any, ByRef v As Any, ByVal cantidad As Long, ByVal alphaf As Long) As Long
 
-Private Declare Function DibujarCajaEx Lib "DDEX.dll" (ByRef puntero As Any, ByRef r As Any, ByRef Color As Any, ByVal angulo As Long) As Long
+Private Declare Function DibujarCajaEx Lib "DDEX.dll" (ByRef puntero As Any, ByRef r As Any, ByRef color As Any, ByVal angulo As Long) As Long
 
-Private Declare Function DibujarCaja Lib "DDEX.dll" (ByRef puntero As Any, ByRef r As Any, ByRef Color As Any, ByVal angulo As Long) As Long
+Private Declare Function DibujarCaja Lib "DDEX.dll" (ByRef puntero As Any, ByRef r As Any, ByRef color As Any, ByVal angulo As Long) As Long
 
-Private Declare Function DibujarLineaEx Lib "DDEX.dll" (ByRef puntero As Any, ByRef r As Any, ByRef Color As Any) As Long
+Private Declare Function DibujarLineaEx Lib "DDEX.dll" (ByRef puntero As Any, ByRef r As Any, ByRef color As Any) As Long
 
 Private Declare Function PreCargarGrafico Lib "DDEX.dll" (ByRef puntero As Any, ByVal archivo As Long) As Long
 
@@ -49,13 +49,13 @@ Private Declare Function TerminarMotor Lib "DDEX.dll" (ByRef puntero As Any) As 
 
 Private Declare Function DibujarRGrafico Lib "DDEX.dll" (ByRef puntero As Any, ByVal archivo As Long, ByRef r As Any, ByVal X As Long, ByVal Y As Long) As Long
 
-Private Declare Function DibujarRGraficoAlpha Lib "DDEX.dll" (ByRef puntero As Any, ByVal archivo As Long, ByRef r As Any, ByVal X As Long, ByVal Y As Long, ByRef Color As Any) As Long
+Private Declare Function DibujarRGraficoAlpha Lib "DDEX.dll" (ByRef puntero As Any, ByVal archivo As Long, ByRef r As Any, ByVal X As Long, ByVal Y As Long, ByRef color As Any) As Long
 
-Private Declare Function DibujarRGraficoEx Lib "DDEX.dll" (ByRef puntero As Any, ByVal archivo As Long, ByRef r As Any, ByVal X As Long, ByVal Y As Long, ByRef Color As Any, ByVal angulo As Long) As Long
+Private Declare Function DibujarRGraficoEx Lib "DDEX.dll" (ByRef puntero As Any, ByVal archivo As Long, ByRef r As Any, ByVal X As Long, ByVal Y As Long, ByRef color As Any, ByVal angulo As Long) As Long
 
-Private Declare Function DibujarTexto Lib "DDEX.dll" (ByRef puntero As Any, ByRef Texto As Any, ByVal X As Long, ByVal Y As Long, ByRef Color As Any, ByVal fuente As Long) As Long
+Private Declare Function DibujarTexto Lib "DDEX.dll" (ByRef puntero As Any, ByRef Texto As Any, ByVal X As Long, ByVal Y As Long, ByRef color As Any, ByVal fuente As Long) As Long
 
-Private Declare Function DibujarTextoSombreado Lib "DDEX.dll" (ByRef puntero As Any, ByRef Texto As Any, ByVal X As Long, ByVal Y As Long, ByRef Color As Any, ByVal fuente As Long, _
+Private Declare Function DibujarTextoSombreado Lib "DDEX.dll" (ByRef puntero As Any, ByRef Texto As Any, ByVal X As Long, ByVal Y As Long, ByRef color As Any, ByVal fuente As Long, _
  ByVal Xs As Long, ByVal Ys As Long, ByRef cs As Any) As Long
 
 'Private Declare Function CargarFuenteX Lib "DDEX.dll" (ByRef puntero As Any, ByRef fuente As Any, ByVal tam As Long, ByVal Negrita As Byte, ByVal Cursiva As Byte) As Long
@@ -143,6 +143,7 @@ End Sub
 Public Function CrearFuente(Nombre As String, tam As Long, Optional Negrita As Boolean = False, Optional Cursiva As Boolean = False, Optional ID As Long = -1)
     Dim negritaL As Long
     Dim cursivaL As Long
+
     negritaL = 0
     cursivaL = 0
     
@@ -155,6 +156,7 @@ Public Function CrearFuente(Nombre As String, tam As Long, Optional Negrita As B
     End If
     
     CrearFuente = CargarFuenteX(ByVal VB6_ArrayPointer(puntero), ByVal StrPtr(StrConv(Nombre, vbFromUnicode)), tam, negritaL, cursivaL, ID)
+
 End Function
 Friend Sub DBTextoSombreado(ByVal str As String, ByVal X As Integer, ByVal Y As Integer, lColor As tDDEXRGBA, fuente As Long, ByVal Xs As Integer, ByVal Ys As Integer, cs As tDDEXRGBA)
     If LenB(str) = 0 Then Exit Sub
