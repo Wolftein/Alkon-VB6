@@ -2657,6 +2657,7 @@ Public Sub DoHandInmoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
     With Npclist(NpcIndex)
         If .flags.Paralizado = 1 Then Exit Sub
         If .flags.Inmovilizado = 1 Then Exit Sub
+        If .flags.AfectaParalisis = 1 Then Exit Sub
         
         If Not PuedeAcuchillar(UserIndex) Then Exit Sub
             
