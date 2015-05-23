@@ -2066,8 +2066,8 @@ On Error GoTo ErrHandler
     g = buffer.ReadByte()
     b = buffer.ReadByte()
     
-    Dim Color As tDDEXRGBA
-    With Color
+    Dim color As tDDEXRGBA
+    With color
         .r = r
         .g = g
         .b = b
@@ -2076,7 +2076,7 @@ On Error GoTo ErrHandler
     
     'Only add the chat if the character exists (a CharacterRemove may have been sent to the PC / NPC area before the buffer was flushed)
     If charlist(CharIndex).Active Then _
-        Call Dialogos.CreateDialog(Trim$(chat), CharIndex, Color)
+        Call Dialogos.CreateDialog(Trim$(chat), CharIndex, color)
     
     'If we got here then packet is complete, copy data back to original queue
     Call incomingData.CopyBuffer(buffer)
@@ -4715,11 +4715,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(buffer.ReadLong())
         
         If reputation > 0 Then
-            .Status.Caption = " Ciudadano"
-            .Status.ForeColor = vbBlue
+            .status.Caption = " Ciudadano"
+            .status.ForeColor = vbBlue
         Else
-            .Status.Caption = " Criminal"
-            .Status.ForeColor = vbRed
+            .status.Caption = " Criminal"
+            .status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -12064,7 +12064,7 @@ Private Sub HandleAccountShow()
         Call .ReadByte
         Acc_Data.Acc_Token = .ReadASCIIString()
     End With
-        
+    
     ' Logging in account.
     If frmAccountCreate.Visible Then
         Unload frmAccountCreate
