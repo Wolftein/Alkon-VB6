@@ -1467,7 +1467,7 @@ With UserList(UserIndex)
         Call InfoHechizo(UserIndex)
         HechizoCasteado = True
         
-        If HasTurbationImmunity(TargetIndex) Then
+        If HasIndomitableWill(TargetIndex) Then
                 Call WriteConsoleMsg(UserIndex, "El objetivo es inmune al hechizo!", FontTypeNames.FONTTYPE_FIGHT)
                 Call FlushBuffer(TargetIndex)
                 Exit Sub
