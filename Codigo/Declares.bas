@@ -816,6 +816,8 @@ Public Type tHechizo
     
     NeedStaff As Integer
     StaffAffected As Boolean
+    
+    MinLevel As Byte
 End Type
 
 Public Type LevelSkill
@@ -824,7 +826,7 @@ End Type
 
 Public Type UserOBJ
     ObjIndex As Integer
-    amount As Integer
+    Amount As Integer
     Equipped As Byte
 End Type
 
@@ -926,7 +928,7 @@ Public Const MAX_DIGIT_SB_RND As Long = 100 * PROB_MULTIPLIER
 
 Public Type tSurpriseObj 'No uso el del drop complejo de npc porque aca tmb llevan probabilidad
     ObjIndex As Integer
-    amount As Long
+    Amount As Long
     prob As Long
 End Type
     
@@ -1079,7 +1081,7 @@ End Type
 
 Public Type Obj
     ObjIndex As Integer
-    amount As Integer
+    Amount As Integer
 End Type
 
 '''''''
@@ -1087,7 +1089,7 @@ End Type
 '''''''
 Public Type tQuestNpc
     NpcIndex As Integer
-    amount As Integer
+    Amount As Integer
     DropQuestObjIndex As Integer
     DropProbability As Byte
 End Type
@@ -1125,7 +1127,7 @@ End Type
 
 Public Type tQuestSkills
     skill As Byte
-    amount As Byte
+    Amount As Byte
 End Type
 
 Public Enum eQuestUpdateInfo
@@ -1757,7 +1759,7 @@ End Type
 
 Public Type tDrops
     ObjIndex As Integer
-    amount As Long
+    Amount As Long
 End Type
 
 

@@ -463,6 +463,7 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
 '19/11/2009: ZaMa - Validacion de mana para el Invocar Mascotas
 '12/01/2010: ZaMa - Validacion de mana para hechizos lanzados por druida.
 '05/04/2015: D'Artagnan - New requirements for casting spells.
+'23/05/2015: D'Artagnan - Minimum level.
 '***************************************************
     Dim DruidManaBonus As Single
     Dim bMage As Boolean
@@ -498,7 +499,13 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
                 Exit Function
             End If
         End If
-        
+                
+        If .Stats.ELV < Hechizos(HechizoIndex).MinLevel Then
+            Call WriteConsoleMsg(UserIndex, "Debes ser nivel " & Hechizos(HechizoIndex).MinLevel & _
+                                 " o mayor para lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+                
         If GetSkills(UserIndex, eSkill.Magia) < Hechizos(HechizoIndex).MinSkill Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficientes puntos de magia para lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             Exit Function
