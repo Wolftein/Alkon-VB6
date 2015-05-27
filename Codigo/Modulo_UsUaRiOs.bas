@@ -1854,6 +1854,11 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
             .Stats.PlayerPoints = AttackerPoints + Points
             UserList(VictimIndex).Stats.PlayerPoints = VictimPoints - Points
             
+            Call WriteConsoleMsg(AttackerIndex, "¡Has ganado " & Points & " puntos de jugador!", _
+                                 FontTypeNames.FONTTYPE_FIGHT)
+            Call WriteConsoleMsg(VictimIndex, "Has perdido " & Points & " puntos de jugador.", _
+                                 FontTypeNames.FONTTYPE_FIGHT)
+            
             'GuildPoints
             Call AddGuildPointsDeath(AttackerIndex, VictimIndex)
         End If
