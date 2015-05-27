@@ -19,22 +19,37 @@ Public Function HasImmobilizationImmunity(ByVal UserIndex As Integer) As Boolean
     End With
 End Function
 
-Public Function HasTurbationImmunity(ByVal TargetIndex As Integer) As Boolean
+Public Function HasIndomitableWill(ByVal TargetIndex As Integer) As Boolean
 '************************************************************************
 'Author: Lucas Figelj(Luke)
 'Last Modification: 22/04/2015
 'Checks if the user has turbation immunity.
 '************************************************************************
 
+Dim HasPassive As Boolean
+
     With UserList(TargetIndex).Stats
   
         For Each Item In .UserPassives
             
             If Item = 1 Then
-                HasTurbationImmunity = True
+                HasPassive = True
             End If
             
         Next
+    
+        If HasPassive = False Then
+            HasIndomitableWill = False
+        End If
+            'End Function
         
+        If .UserAtributos(eAtributos.Agilidad) = MinimoInt(MAXATRIBUTOS, .UserAtributosBackUP(Agilidad) * 2) And .UserAtributos(eAtributos.Fuerza) = MinimoInt(MAXATRIBUTOS, .UserAtributosBackUP(Fuerza) * 2) Then
+            If HasPassive = True Then
+                HasIndomitableWill = True
+            End If
+        Else
+            HasIndomitableWill = False
+        End If
+
     End With
 End Function
