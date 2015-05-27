@@ -14436,7 +14436,11 @@ Public Sub HandleAlterPassword(ByVal UserIndex As Integer)
 'Last Modification: 12/26/06
 'Change user password
 '***************************************************
+#If SeguridadAlkon Then
+    If UserList(UserIndex).incomingData.length < 35 Then
+#Else
     If UserList(UserIndex).incomingData.length < 5 Then
+#End If
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14451,7 +14455,6 @@ On Error GoTo ErrHandler
         Call buffer.ReadByte
         
         Dim UserName As String
-        Dim copyFrom As String
         Dim newPassword As String
         Dim Password As String
         
@@ -14466,13 +14469,10 @@ On Error GoTo ErrHandler
                 If LenB(newPassword) = 0 Then
                     Call WriteConsoleMsg(UserIndex, "No se puede utilizar una contraseña vacía. Por favor, asegúrese de utilizar el comando /APASS <user>@<nuevaPass>", FontTypeNames.FONTTYPE_INFO)
                 Else
-                    
-                    'Call UpdateCharInfo("PASSWORD", UserName, newPassword)
                     Call UpdateCharPassword(UserName, newPassword)
                 
-                    Call WriteConsoleMsg(UserIndex, .Name & " ha cambiado la password de " & UserName & "." & copyFrom, FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, .Name & " ha cambiado la password de " & UserName & ".", FontTypeNames.FONTTYPE_INFO)
                     Call LogGM(.Name, "Ha alterado la contraseña de " & UserName)
-                
                 End If
             End If
         End If

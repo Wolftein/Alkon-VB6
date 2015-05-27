@@ -499,7 +499,7 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
                 Exit Function
             End If
         End If
-                
+        
         If .Stats.ELV < Hechizos(HechizoIndex).MinLevel Then
             Call WriteConsoleMsg(UserIndex, "Debes ser nivel " & Hechizos(HechizoIndex).MinLevel & _
                                  " o mayor para lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO)
@@ -550,7 +550,8 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
             End If
         End If
         
-        If .Stats.MinMAN < Hechizos(HechizoIndex).ManaRequerido * DruidManaBonus Then
+        If Hechizos(HechizoIndex).Warp = 0 And _
+           .Stats.MinMAN < Hechizos(HechizoIndex).ManaRequerido * DruidManaBonus Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficiente maná.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
@@ -756,8 +757,6 @@ Sub HandleHechizoTerreno(ByVal UserIndex As Integer, ByVal SpellIndex As Integer
                         ' 30% menos de mana para invocaciones
                         ManaRequerida = ManaRequerida * 0.7
                     End If
-                                        
-                    
                 End If
             End If
             
