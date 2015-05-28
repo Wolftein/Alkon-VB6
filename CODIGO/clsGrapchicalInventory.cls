@@ -475,7 +475,11 @@ Public Sub DrawInventory()
     Dim TempRect As RECT
     Dim destRect As RECT
     Dim boxRect As RECT
-      
+    
+    If InventoryWindow Is Nothing Then
+        Exit Sub
+    End If
+
     With TempRect
         .Bottom = InventoryWindow.Height
         .Right = InventoryWindow.Width

@@ -19,7 +19,7 @@ Begin VB.Form frmCarp
    StartUpPosition =   1  'CenterOwner
    Begin VB.Timer tmInv 
       Enabled         =   0   'False
-      Interval        =   12
+      Interval        =   120
       Left            =   5670
       Top             =   4860
    End
@@ -895,10 +895,17 @@ Private Sub Scroll_Change()
     End Select
 End Sub
 Private Sub tmInv_Timer()
+On Error GoTo Err:
+
     Dim i As Integer
     For i = 1 To MAX_LIST_ITEMS
           Call InvMaderasCarpinteria(i).DrawInventory
     Next i
+    
+    Exit Sub
+    
+Err:
+    Debug.Print Err.Description
 End Sub
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyEscape Then CerrarVentana

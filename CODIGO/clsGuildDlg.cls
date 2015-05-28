@@ -97,6 +97,7 @@ Friend Sub Draw(ByRef usedFont As tFuente)
             End If
         End If
     Next i
+
 End Sub
 
 Public Sub PassTimer()
