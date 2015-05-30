@@ -185,8 +185,8 @@ With Acc_Data
     .Acc_Name = frmAccountCreate.txtName.Text
     .Acc_Password = frmAccountCreate.txtPassword.Text
 #If SeguridadAlkon Then
-    .Acc_Password = MD5.GetMD5String(.Acc_Password)
-    Call MD5.MD5Reset
+    .Acc_Password = md5.GetMD5String(.Acc_Password)
+    Call md5.MD5Reset
 #End If
     .Acc_Email = frmAccountCreate.txtEmail.Text
     .Acc_Pregunta = "0000000000"
@@ -204,8 +204,8 @@ With Acc_Data
      .Acc_Name = frmConnect.txtNombre.Text
      .Acc_Password = frmConnect.txtPasswd.Text
 #If SeguridadAlkon Then
-    .Acc_Password = MD5.GetMD5String(.Acc_Password)
-    Call MD5.MD5Reset
+    .Acc_Password = md5.GetMD5String(.Acc_Password)
+    Call md5.MD5Reset
 #End If
 End With
  
