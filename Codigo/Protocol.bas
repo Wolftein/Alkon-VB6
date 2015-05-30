@@ -7798,8 +7798,8 @@ End Sub
 Private Sub HandleGuildMemberList(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
+'Last Modification: 30/05/2015
+'30/05/2015: D'Artagnan - Compatibility with database.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
@@ -7819,6 +7819,7 @@ On Error GoTo ErrHandler
         Dim memberCount As Integer
         Dim i As Long
         Dim UserName As String
+        Dim nGuildIndex As Integer
         
         guild = buffer.ReadASCIIString()
         
@@ -7830,16 +7831,13 @@ On Error GoTo ErrHandler
                 guild = Replace(guild, "/", "")
             End If
             
-            If Not FileExist(App.Path & "\guilds\" & guild & "-members.mem") Then
-                Call WriteConsoleMsg(UserIndex, "No existe el clan: " & guild, FontTypeNames.FONTTYPE_INFO)
+            nGuildIndex = GetGuildIndex(guild)
+            
+            If nGuildIndex > 0 Then
+                Call WriteConsoleMsg(UserIndex, "Miembros del clan " & guild & ": " & _
+                                     GetGuildMembersNames(nGuildIndex) & ".", FontTypeNames.FONTTYPE_INFO)
             Else
-                memberCount = Val(GetVar(App.Path & "\Guilds\" & guild & "-Members" & ".mem", "INIT", "NroMembers"))
-                
-                For i = 1 To memberCount
-                    UserName = GetVar(App.Path & "\Guilds\" & guild & "-Members" & ".mem", "Members", "Member" & i)
-                    
-                    Call WriteConsoleMsg(UserIndex, UserName & "<" & guild & ">", FontTypeNames.FONTTYPE_INFO)
-                Next i
+                Call WriteConsoleMsg(UserIndex, "No existe el clan: " & guild & ".", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
         

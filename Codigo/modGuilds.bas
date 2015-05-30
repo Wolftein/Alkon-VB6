@@ -156,7 +156,7 @@ Public Sub LoadGuildsDB()
 'Loads guilds info from DB
 '***************************************************
     
-    On Error GoTo Errhandler
+    On Error GoTo ErrHandler
     
     NroClanes = GetMaxGuilID()
     If NroClanes = 0 Then Exit Sub
@@ -393,7 +393,7 @@ Public Sub LoadGuildsDB()
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call MsgBox("Error number " & Err.Number & ". " & Err.Description)
 
 End Sub
@@ -1059,7 +1059,7 @@ Public Sub CheckGuildsElections()
 'Last Modification: 12/03/2011
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim GuildIndex As Long
 
@@ -1090,7 +1090,7 @@ NextGuild:
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("CheckGuildsElections: " & Err.Number & " - " & Err.Description)
     Resume NextGuild
 End Sub
@@ -1169,7 +1169,7 @@ Public Sub SendToGuildMembers(ByVal GuildIndex As Integer, ByRef sndData As Stri
 'Last Modification: 12/03/2011
 'Sends given data to all online members of the given guild.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim OnlineMembers() As Integer
     Dim NumOnlineMembers As Integer
@@ -1189,7 +1189,7 @@ On Error GoTo Errhandler
         
     Exit Sub
     
-Errhandler:
+ErrHandler:
 End Sub
 
 Private Sub SendToOnlineAdmins(ByVal GuildIndex As Integer, ByRef sndData As String)
@@ -1198,7 +1198,7 @@ Private Sub SendToOnlineAdmins(ByVal GuildIndex As Integer, ByRef sndData As Str
 'Last Modification: 12/03/2011
 'Sends given data to all online members of the given guild.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim OnlineAdmins() As Integer
     Dim NumOnlineAdmins As Integer
@@ -1218,7 +1218,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
 End Sub
 
 Public Function GetGuildIndex(ByRef GuildName As String) As Integer
@@ -2020,6 +2020,15 @@ Public Function GetGuildMembers(ByVal nGuildIndex As Integer) As Integer
     GetGuildMembers = CInt(rsQuery.Fields(0))
 End Function
 
+Public Function GetGuildMembersNames(ByVal nGuildIndex As Integer) As String
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 30/05/2015
+'Return the names of guild members.
+'***************************************************
+    GetGuildMembersNames = Guilds(nGuildIndex).GetMemberListString()
+End Function
+
 Public Function ExpellGuildMember(ByVal Expulsador As Integer, ByVal ExpelldUser As String) As Integer
 '***************************************************
 'Author: ZaMa
@@ -2449,7 +2458,7 @@ Public Sub SendCharsDetails(ByVal UserIndex As Integer, ByRef charName As String
 'Last Modification: 14/03/2011
 'Sends char details.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim GuildIndex As Integer
     Dim NumApplicant As Integer
@@ -2496,7 +2505,7 @@ On Error GoTo Errhandler
 
     Exit Sub
     
-Errhandler:
+ErrHandler:
 
     If userID = 0 Then
         Call LogError("El usuario " & UserList(UserIndex).Name & " (" & UserIndex & _
