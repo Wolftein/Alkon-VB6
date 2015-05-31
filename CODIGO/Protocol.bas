@@ -3920,7 +3920,7 @@ Private Sub HandleErrorMessage()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4733,11 +4733,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(buffer.ReadLong())
         
         If reputation > 0 Then
-            .Status.Caption = " Ciudadano"
-            .Status.ForeColor = vbBlue
+            .status.Caption = " Ciudadano"
+            .status.ForeColor = vbBlue
         Else
-            .Status.Caption = " Criminal"
-            .Status.ForeColor = vbRed
+            .status.Caption = " Criminal"
+            .status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -11909,6 +11909,9 @@ Public Sub WriteAccountLoginChar()
          
          Call .WriteByte(ClientPacketID.AccountLoginChar)
          Call .WriteByte(Acc_Data.Acc_Char_Selected)
+         Call .WriteByte(App.Major)
+         Call .WriteByte(App.Minor)
+         Call .WriteByte(App.Revision)
          Call .WriteASCIIString(AccountGetToken())
  
     End With
@@ -11930,6 +11933,9 @@ Public Sub WriteAccountCreateChar()
         Call .WriteByte(UserClase)
         Call .WriteInteger(UserHead)
         Call .WriteByte(UserHogar)
+        Call .WriteByte(App.Major)
+        Call .WriteByte(App.Minor)
+        Call .WriteByte(App.Revision)
         Call .WriteASCIIString(AccountGetToken())
         
         Acc_Data.Acc_Waiting_CharName = UserName
@@ -11955,6 +11961,9 @@ Public Sub WriteAccountCreate()
         Call .WriteASCIIString(Acc_Data.Acc_Email)
         Call .WriteASCIIString(Acc_Data.Acc_Pregunta)
         Call .WriteASCIIString(Acc_Data.Acc_Respuesta)
+        Call .WriteByte(App.Major)
+        Call .WriteByte(App.Minor)
+        Call .WriteByte(App.Revision)
     End With
  
 End Sub
@@ -11968,6 +11977,9 @@ Public Sub WriteAccountDeleteChar()
          
          Call .WriteByte(ClientPacketID.AccountDeleteChar)
          Call .WriteByte(Acc_Data.Acc_Char_Selected)
+         Call .WriteByte(App.Major)
+         Call .WriteByte(App.Minor)
+         Call .WriteByte(App.Revision)
          Call .WriteASCIIString(AccountGetToken())
  
     End With
@@ -11989,7 +12001,10 @@ Public Sub WriteAccountRecover()
         Else
             Call .WriteASCIIString(Acc_Data.Acc_Respuesta)
         End If
-       
+         
+        Call .WriteByte(App.Major)
+        Call .WriteByte(App.Minor)
+        Call .WriteByte(App.Revision)
     End With
  
 End Sub
@@ -12005,7 +12020,7 @@ Public Sub WriteAccountChangePassword()
             Call .WriteASCIIString(Acc_Data.Acc_Password)
             Call .WriteASCIIString(Acc_Data.Acc_New_Password)
         #End If
-
+        
         Call .WriteASCIIString(AccountGetToken())
     End With
 End Sub
