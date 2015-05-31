@@ -99,7 +99,6 @@ Function VersionOK(ByVal Ver As String) As Boolean
 'Last Modification: -
 '
 '***************************************************
-
     VersionOK = (Ver = ULTIMAVERSION)
 End Function
 

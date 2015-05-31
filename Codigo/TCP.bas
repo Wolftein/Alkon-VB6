@@ -525,6 +525,17 @@ Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Passw
   
 End Sub
 
+Public Sub DisconnectWithMessage(ByVal nUserIndex As Integer, ByRef sMessage As String)
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 31/05/2015
+'
+'***************************************************
+    Call WriteErrorMsg(nUserIndex, sMessage)
+    Call FlushBuffer(nUserIndex)
+    Call CloseSocket(nUserIndex)
+End Sub
+
 Sub CloseSocket(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean = True)
 '***************************************************
 'Author: Unknown
