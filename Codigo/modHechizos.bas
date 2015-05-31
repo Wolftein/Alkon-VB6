@@ -390,31 +390,63 @@ Sub AgregarHechizo(ByVal UserIndex As Integer, ByVal Slot As Integer)
 '***************************************************
 
 Dim hIndex As Integer
-Dim j As Integer
 
 With UserList(UserIndex)
     hIndex = ObjData(.Invent.Object(Slot).ObjIndex).HechizoIndex
     
-    If Not TieneHechizo(hIndex, UserIndex) Then
-        'Buscamos un slot vacio
-        For j = 1 To MAXUSERHECHIZOS
-            If .Stats.UserHechizos(j) = 0 Then Exit For
-        Next j
-            
-        If .Stats.UserHechizos(j) <> 0 Then
-            Call WriteConsoleMsg(UserIndex, "No tienes espacio para más hechizos.", FontTypeNames.FONTTYPE_INFO)
-        Else
-            .Stats.UserHechizos(j) = hIndex
-            Call UpdateUserHechizos(False, UserIndex, CByte(j))
-            'Quitamos del inv el item
-            Call QuitarUserInvItem(UserIndex, CByte(Slot), 1)
-        End If
-    Else
-        Call WriteConsoleMsg(UserIndex, "Ya tienes ese hechizo.", FontTypeNames.FONTTYPE_INFO)
+    If AddSpellByIndex(UserIndex, hIndex) Then
+        'Quitamos del inv el item
+        Call QuitarUserInvItem(UserIndex, CByte(Slot), 1)
     End If
+    
+    'If Not TieneHechizo(hIndex, UserIndex) Then
+    '    'Buscamos un slot vacio
+    '    For j = 1 To MAXUSERHECHIZOS
+    '        If .Stats.UserHechizos(j) = 0 Then Exit For
+    '    Next j
+    '
+    '    If .Stats.UserHechizos(j) <> 0 Then
+    '        Call WriteConsoleMsg(UserIndex, "No tienes espacio para más hechizos.", FontTypeNames.FONTTYPE_INFO)
+    '    Else
+    '        .Stats.UserHechizos(j) = hIndex
+    '        Call UpdateUserHechizos(False, UserIndex, CByte(j))
+    '        'Quitamos del inv el item
+    '        Call QuitarUserInvItem(UserIndex, CByte(Slot), 1)
+    '    End If
+    'Else
+    '    Call WriteConsoleMsg(UserIndex, "Ya tienes ese hechizo.", FontTypeNames.FONTTYPE_INFO)
+    'End If
 End With
 
 End Sub
+
+Public Function AddSpellByIndex(ByVal nUserIndex As Integer, ByVal nSpellIndex As Integer) As Boolean
+'***************************************************
+'Author: D'Artagnan (Taken from AgregarHechizo)
+'Last Modification: 31/05/2015
+'
+'***************************************************
+    Dim j As Integer
+    
+    With UserList(nUserIndex)
+        If Not TieneHechizo(nSpellIndex, nUserIndex) Then
+            'Buscamos un slot vacio
+            For j = 1 To MAXUSERHECHIZOS
+                If .Stats.UserHechizos(j) = 0 Then Exit For
+            Next j
+                
+            If .Stats.UserHechizos(j) <> 0 Then
+                Call WriteConsoleMsg(nUserIndex, "No tienes espacio para más hechizos.", FontTypeNames.FONTTYPE_INFO)
+            Else
+                .Stats.UserHechizos(j) = nSpellIndex
+                Call UpdateUserHechizos(False, nUserIndex, CByte(j))
+                AddSpellByIndex = True
+            End If
+        Else
+            Call WriteConsoleMsg(nUserIndex, "Ya tienes ese hechizo.", FontTypeNames.FONTTYPE_INFO)
+        End If
+    End With
+End Function
             
 Sub DecirPalabrasMagicas(ByVal SpellWords As String, ByVal UserIndex As Integer)
 '***************************************************

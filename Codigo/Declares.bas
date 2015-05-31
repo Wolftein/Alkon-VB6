@@ -1240,6 +1240,9 @@ Public Type tQuestRewards
     
     RewardOBJs As Byte
     RewardOBJ() As Obj
+    
+    RewardSpells As Byte
+    RewardSpell() As Byte
 End Type
 
 Public Type tQuest
