@@ -156,7 +156,7 @@ Public Sub LoadGuildsDB()
 'Loads guilds info from DB
 '***************************************************
     
-    On Error GoTo Errhandler
+    On Error GoTo ErrHandler
     
     NroClanes = GetMaxGuilID()
     If NroClanes = 0 Then Exit Sub
@@ -393,8 +393,8 @@ Public Sub LoadGuildsDB()
     
     Exit Sub
     
-Errhandler:
-    Call MsgBox("Error number " & Err.Number & ". " & Err.Description)
+ErrHandler:
+    Call LogError("Error number " & Err.Number & ". " & Err.Description)
 
 End Sub
 #End If ' USE_DB
@@ -577,7 +577,7 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
             .News = "Clan creado con alineación: " & Alineacion2String(alignment)
             
             'delete user guild requests
-            RemoveApplicantFromEverywhere (FounderName)
+            Call RemoveApplicantFromEverywhere(FounderName)
             
             Call .SetLeader(FounderName, UserList(FounderIndex).ID)
             
@@ -587,8 +587,9 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
             .level = 1
             .AprovalPoints = DEFAULT_APROVAL_POINTS
             
+            ' TODO: Nightw - SRSLY? ARE WE GOING TO ISNERT GUILD+1 ROWS INTO THE DB???? NO WAY!
             ' Set initial Relations
-            Call SetInitialRelations(GuildIndex)
+            'Call SetInitialRelations(GuildIndex)
             
             UserList(FounderIndex).GuildIndex = NroClanes
             
@@ -638,7 +639,7 @@ Private Sub SetInitialRelations(ByVal GuildIndex As Integer)
             
             Call .SetRelacion(index, Relation, Guilds(index).Name, True)
             
-            Call Guilds(index).AddNewGuildRelation
+            'Call Guilds(index).AddNewGuildRelation
             Call Guilds(index).SetRelacion(GuildIndex, Relation, Guilds(GuildIndex).Name, True)
         Next index
     End With
@@ -1059,7 +1060,7 @@ Public Sub CheckGuildsElections()
 'Last Modification: 12/03/2011
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim GuildIndex As Long
 
@@ -1090,7 +1091,7 @@ NextGuild:
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("CheckGuildsElections: " & Err.Number & " - " & Err.Description)
     Resume NextGuild
 End Sub
@@ -1169,7 +1170,7 @@ Public Sub SendToGuildMembers(ByVal GuildIndex As Integer, ByRef sndData As Stri
 'Last Modification: 12/03/2011
 'Sends given data to all online members of the given guild.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim OnlineMembers() As Integer
     Dim NumOnlineMembers As Integer
@@ -1189,7 +1190,7 @@ On Error GoTo Errhandler
         
     Exit Sub
     
-Errhandler:
+ErrHandler:
 End Sub
 
 Private Sub SendToOnlineAdmins(ByVal GuildIndex As Integer, ByRef sndData As String)
@@ -1198,7 +1199,7 @@ Private Sub SendToOnlineAdmins(ByVal GuildIndex As Integer, ByRef sndData As Str
 'Last Modification: 12/03/2011
 'Sends given data to all online members of the given guild.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim OnlineAdmins() As Integer
     Dim NumOnlineAdmins As Integer
@@ -1218,7 +1219,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
 End Sub
 
 Public Function GetGuildIndex(ByRef GuildName As String) As Integer
@@ -1847,7 +1848,7 @@ Public Function AcceptApplicant(ByVal UserIndex As Integer, ByRef ApplicantName 
     End If
     
     
-    RemoveApplicantFromEverywhere (ApplicantName)
+    Call RemoveApplicantFromEverywhere(ApplicantName)
     
     Call Guilds(GuildIndex).AddNewMember(ApplicantName)
     
@@ -2449,7 +2450,7 @@ Public Sub SendCharsDetails(ByVal UserIndex As Integer, ByRef charName As String
 'Last Modification: 14/03/2011
 'Sends char details.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim GuildIndex As Integer
     Dim NumApplicant As Integer
@@ -2496,7 +2497,7 @@ On Error GoTo Errhandler
 
     Exit Sub
     
-Errhandler:
+ErrHandler:
 
     If userID = 0 Then
         Call LogError("El usuario " & UserList(UserIndex).Name & " (" & UserIndex & _
@@ -2739,12 +2740,28 @@ Public Sub RemoveApplicantFromEverywhere(ByRef ApplicantName As String)
 '***************************************************
 Dim NumApplicant As Integer
 Dim i As Integer
-For i = 1 To NroClanes
-    NumApplicant = Guilds(i).GetApplicantIndex(ApplicantName)
-    If NumApplicant <> 0 Then
-        Call Guilds(i).RemoveApplicant(ApplicantName, NumApplicant)
-    End If
-Next
+
+ ' Is applicant?
+    Dim userID As Long
+    userID = GetUserID(ApplicantName)
+    'If IsGuildApplicantDB(Name, GuildIndex, UserID) Then
+        ' Remove request
+    Call RemoveGuildRequestDB(0, userID, True)
+        ' Remove class info
+        'Call RemoveApplicantData(UserID)
+        ' Save story
+        'Call SaveUserGuildPetitionRecordDB(UserID, GuildIndex)
+        ' Remove an application
+        'Me.Applications = Me.Applications - 1
+    'End If
+
+    For i = 1 To NroClanes
+        NumApplicant = Guilds(i).GetApplicantIndex(ApplicantName)
+        If NumApplicant <> 0 Then
+            Call Guilds(i).RemoveApplicantData(userID)
+            'Call Guilds(i).RemoveApplicant(ApplicantName, NumApplicant)
+        End If
+    Next
 End Sub
 
 Private Function CanDeclareWar(ByVal GuildIndex As Integer, ByVal OtherGuildIndex As Integer) As Boolean

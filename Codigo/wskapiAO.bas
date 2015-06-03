@@ -342,12 +342,12 @@ Public Sub EventoSockAccept(ByVal SockID As Long)
     'Mariano: Baje la busqueda de slot abajo de CondicionSocket y limite x ip
     NewIndex = NextOpenUser ' Nuevo indice
     
+    'Make sure both outgoing and incoming data buffers are clean
+    Call UserList(NewIndex).incomingData.ReadASCIIStringFixed(UserList(NewIndex).incomingData.length)
+    Call UserList(NewIndex).outgoingData.ReadASCIIStringFixed(UserList(NewIndex).outgoingData.length)
+    
     If NewIndex <= MaxUsers Then
         
-        'Make sure both outgoing and incoming data buffers are clean
-        Call UserList(NewIndex).incomingData.ReadASCIIStringFixed(UserList(NewIndex).incomingData.length)
-        Call UserList(NewIndex).outgoingData.ReadASCIIStringFixed(UserList(NewIndex).outgoingData.length)
-
 #If SeguridadAlkon Then
         Call Security.NewConnection(NewIndex)
 #End If

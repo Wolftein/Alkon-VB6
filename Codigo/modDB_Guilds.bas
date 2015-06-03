@@ -300,16 +300,24 @@ Public Function IsGuildApplicantDB(ByRef Name As String, ByVal GuildIndex As Int
 '***************************************************
 
     Dim Sql As String
-    Sql = _
-        "SELECT " & _
-            "USER_INFO.ID_USER " & _
-        "FROM " & _
-            "USER_INFO, " & _
-            "GUILD_REQUEST " & _
-        "WHERE UPPER(USER_INFO.NAME) ='" & Name & "' " & _
-            "AND USER_INFO.ID_USER = GUILD_REQUEST.ID_USER " & _
-            "AND GUILD_REQUEST.ID_GUILD ='" & CStr(GuildIndex) & "' "
-    
+    'Sql = _
+    '    "SELECT " & _
+    '        "USER_INFO.ID_USER " & _
+    '    "FROM " & _
+    '        "USER_INFO, " & _
+    '        "GUILD_REQUEST " & _
+    '    "WHERE UPPER(USER_INFO.NAME) ='" & Name & "' " & _
+    '        "AND USER_INFO.ID_USER = GUILD_REQUEST.ID_USER " & _
+    '        "AND GUILD_REQUEST.ID_GUILD ='" & CStr(GuildIndex) & "' "
+            
+            
+    Sql = "SELECT * " & _
+            "FROM USER_INFO UI " & _
+            "INNER JOIN GUILD_REQUEST GR " & _
+                "ON UI.ID_USER = GR.ID_USER " & _
+            "WHERE UI.NAME = '" & Name & "' " & _
+                "AND GR.ID_GUILD = " & CStr(GuildIndex)
+
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
     
@@ -320,7 +328,7 @@ Public Function IsGuildApplicantDB(ByRef Name As String, ByVal GuildIndex As Int
     
 End Function
 
-Public Sub RemoveGuildRequestDB(ByVal GuildIndex As Integer, ByVal userID As Long)
+Public Sub RemoveGuildRequestDB(ByVal GuildIndex As Integer, ByVal userID As Long, Optional ByVal fromAllGuilds As Boolean = False)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 09/10/2012
@@ -332,9 +340,12 @@ Public Sub RemoveGuildRequestDB(ByVal GuildIndex As Integer, ByVal userID As Lon
     Sql = _
         "DELETE FROM " & _
             "GUILD_REQUEST " & _
-        "WHERE ID_USER ='" & CStr(userID) & "' " & _
-            "AND ID_GUILD ='" & CStr(GuildIndex) & "' "
-    
+        "WHERE ID_USER ='" & CStr(userID) & "' "
+        
+        If Not fromAllGuilds Then
+            Sql = Sql & "AND ID_GUILD ='" & CStr(GuildIndex) & "' "
+        End If
+
     Call ExecuteSql(Sql)
 
 End Sub
@@ -456,7 +467,7 @@ Public Sub SaveUserGuildRecordDB(ByVal ID As Long, ByVal GuildID As Long)
 'Last Modification: -
 'Saves user guild history into DB
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
@@ -465,7 +476,7 @@ On Error GoTo Errhandler
             CStr(GuildID) & "','" & _
             CStr(CStr(Date) & " " & Time$) & "' " & _
         ")"
-Errhandler:
+ErrHandler:
 ' Por si ya había estado en el clan (?)
 End Sub
 
@@ -475,8 +486,9 @@ Public Sub SaveUserGuildPetitionRecordDB(ByVal ID As Long, ByVal GuildID As Long
 'Creation Date: 18/01/2014
 'Last Modification: -
 'Saves user guild petitions history into DB
+' TODO: Fix this, that is not calling anything
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
@@ -485,7 +497,7 @@ On Error GoTo Errhandler
             CStr(GuildID) & "','" & _
             CStr(CStr(Date) & " " & Time$) & "' " & _
         ")"
-Errhandler:
+ErrHandler:
 ' Por si ya había estado en el clan (?)
 End Sub
 
