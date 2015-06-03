@@ -368,7 +368,7 @@ With UserList(UserIndex)
     
     If UserClase = eClass.Mage Or UserClase = eClass.Cleric Or _
        UserClase = eClass.Druid Or UserClase = eClass.Bard Or _
-       UserClase = eClass.Assasin Then
+       UserClase = eClass.Assasin Or UserClase = eClass.Paladin Then
         
         .Stats.UserHechizos(1) = 2
     
@@ -523,6 +523,17 @@ Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Passw
     'Open User
     Call ConnectUser(UserIndex, Name, Password, Name, True)
   
+End Sub
+
+Public Sub DisconnectWithMessage(ByVal nUserIndex As Integer, ByRef sMessage As String)
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 31/05/2015
+'
+'***************************************************
+    Call WriteErrorMsg(nUserIndex, sMessage)
+    Call FlushBuffer(nUserIndex)
+    Call CloseSocket(nUserIndex)
 End Sub
 
 Sub CloseSocket(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean = True)

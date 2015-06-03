@@ -7798,8 +7798,8 @@ End Sub
 Private Sub HandleGuildMemberList(ByVal UserIndex As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
-'Last Modification: 05/17/06
-'
+'Last Modification: 30/05/2015
+'30/05/2015: D'Artagnan - Compatibility with database.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
@@ -7819,6 +7819,7 @@ On Error GoTo Errhandler
         Dim memberCount As Integer
         Dim i As Long
         Dim UserName As String
+        Dim nGuildIndex As Integer
         
         guild = buffer.ReadASCIIString()
         
@@ -7830,16 +7831,13 @@ On Error GoTo Errhandler
                 guild = Replace(guild, "/", "")
             End If
             
-            If Not FileExist(App.Path & "\guilds\" & guild & "-members.mem") Then
-                Call WriteConsoleMsg(UserIndex, "No existe el clan: " & guild, FontTypeNames.FONTTYPE_INFO)
+            nGuildIndex = GetGuildIndex(guild)
+            
+            If nGuildIndex > 0 Then
+                Call WriteConsoleMsg(UserIndex, "Miembros del clan " & guild & ": " & _
+                                     GetGuildMembersNames(nGuildIndex) & ".", FontTypeNames.FONTTYPE_INFO)
             Else
-                memberCount = Val(GetVar(App.Path & "\Guilds\" & guild & "-Members" & ".mem", "INIT", "NroMembers"))
-                
-                For i = 1 To memberCount
-                    UserName = GetVar(App.Path & "\Guilds\" & guild & "-Members" & ".mem", "Members", "Member" & i)
-                    
-                    Call WriteConsoleMsg(UserIndex, UserName & "<" & guild & ">", FontTypeNames.FONTTYPE_INFO)
-                Next i
+                Call WriteConsoleMsg(UserIndex, "No existe el clan: " & guild & ".", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
         
@@ -14436,7 +14434,11 @@ Public Sub HandleAlterPassword(ByVal UserIndex As Integer)
 'Last Modification: 12/26/06
 'Change user password
 '***************************************************
+#If SeguridadAlkon Then
+    If UserList(UserIndex).incomingData.length < 35 Then
+#Else
     If UserList(UserIndex).incomingData.length < 5 Then
+#End If
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14451,7 +14453,6 @@ On Error GoTo Errhandler
         Call buffer.ReadByte
         
         Dim UserName As String
-        Dim copyFrom As String
         Dim newPassword As String
         Dim Password As String
         
@@ -14466,13 +14467,10 @@ On Error GoTo Errhandler
                 If LenB(newPassword) = 0 Then
                     Call WriteConsoleMsg(UserIndex, "No se puede utilizar una contraseña vacía. Por favor, asegúrese de utilizar el comando /APASS <user>@<nuevaPass>", FontTypeNames.FONTTYPE_INFO)
                 Else
-                    
-                    'Call UpdateCharInfo("PASSWORD", UserName, newPassword)
                     Call UpdateCharPassword(UserName, newPassword)
                 
-                    Call WriteConsoleMsg(UserIndex, .Name & " ha cambiado la password de " & UserName & "." & copyFrom, FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, .Name & " ha cambiado la password de " & UserName & ".", FontTypeNames.FONTTYPE_INFO)
                     Call LogGM(.Name, "Ha alterado la contraseña de " & UserName)
-                
                 End If
             End If
         End If
@@ -21023,7 +21021,7 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
 '20/06/2014: D'Artagnan - Read account session token.
 '***************************************************
     
-    If UserList(UserIndex).incomingData.length < 4 Then
+    If UserList(UserIndex).incomingData.length < 7 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -21038,15 +21036,20 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
         Call buffer.ReadByte
         
         Dim CharSlot As Byte
+        Dim sVersion As String
         Dim sToken As String
         
         CharSlot = buffer.ReadByte()
+        sVersion = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
         sToken = buffer.ReadASCIIString()
+        
+        If Not VersionOK(sVersion) Then
+            Call WriteErrorMsg(UserIndex, OUTDATED_VERSION)
+            GoTo Disconnect
+        End If
         
         ' Valid slot?
         If CharSlot > MAX_ACCOUNT_CHARS Then Exit Sub
-        
-        'Call OutputDebugString(CStr(AscW(mid(sToken, 1, 2))))
         
         If AccountUpdateFromSession(UserIndex, sToken) Then
             ' Connect user.
@@ -21081,7 +21084,7 @@ Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
 'Crea y conecta un personaje de la cuenta.
 '***************************************************
  
-    If UserList(UserIndex).incomingData.length < 11 Then
+    If UserList(UserIndex).incomingData.length < 14 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -21096,9 +21099,9 @@ Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
     Dim s_Clase     As eClass
     Dim s_Head      As Integer
     Dim s_Home      As Byte
+    Dim sVersion    As String
     
     Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
-    'FALTA_DB: no es necesario otro paquete
     'Remove packetID.
     Call buffer.ReadByte
     
@@ -21108,6 +21111,12 @@ Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
     s_Clase = buffer.ReadByte()
     s_Head = buffer.ReadInteger()
     s_Home = buffer.ReadByte()
+    sVersion = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
+    
+    If Not VersionOK(sVersion) Then
+        Call DisconnectWithMessage(UserIndex, OUTDATED_VERSION)
+        Exit Sub
+    End If
     
     If AccountUpdateFromSession(UserIndex, buffer.ReadASCIIString()) Then
         Call modAccount.ConectarNuevoPersonaje(UserIndex, s_name, s_Genero, s_Raza, s_Clase, s_Head, s_Home)
@@ -21161,7 +21170,6 @@ On Error GoTo Errhandler
         Password = buffer.ReadASCIIString()
     #End If
         sPreviousToken = buffer.ReadASCIIString()
-            
 
         version = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
 
@@ -21176,10 +21184,9 @@ On Error GoTo Errhandler
         End If
     #End If
         If Not VersionOK(version) Then
-            Call WriteErrorMsg(UserIndex, "Esta versión del juego es obsoleta, la versión correcta es la " & ULTIMAVERSION & ". La misma se encuentra disponible en www.argentumonline.com.ar")
+            Call WriteErrorMsg(UserIndex, OUTDATED_VERSION)
             isValidData = False
         End If
-        
         
         ' No previous token?
         If Len(sPreviousToken) = 1 Then sPreviousToken = vbNullString
@@ -21227,12 +21234,12 @@ Private Sub HandleAccountCreate(ByVal UserIndex As Integer)
 '***************************************************
 
 #If SeguridadAlkon Then
-    If UserList(UserIndex).incomingData.length < 41 Then
+    If UserList(UserIndex).incomingData.length < 44 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 #Else
-    If UserList(UserIndex).incomingData.length < 11 Then
+    If UserList(UserIndex).incomingData.length < 14 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -21251,6 +21258,7 @@ On Error GoTo Errhandler
         Dim Email As String
         Dim SecretQuestion As String
         Dim Answer As String
+        Dim sVersion As String
     
         'Remove packetID.
         Call buffer.ReadByte
@@ -21264,6 +21272,13 @@ On Error GoTo Errhandler
         Email = buffer.ReadASCIIString()
         SecretQuestion = buffer.ReadASCIIString()
         Answer = buffer.ReadASCIIString()
+        sVersion = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
+        
+        If Not VersionOK(sVersion) Then
+            Call WriteCloseForm(UserIndex, "frmAccountCreate")
+            Call DisconnectWithMessage(UserIndex, OUTDATED_VERSION)
+            Exit Sub
+        End If
         
         If modAccount.CreateAccount(UserIndex, AccountName, Password, SecretQuestion, Answer, Email) Then
             ' Send data and show the account form
@@ -21298,7 +21313,7 @@ Private Sub HandleAccountDeleteChar(ByVal UserIndex As Integer)
 'Deletes char slot.
 '***************************************************
      
-    If UserList(UserIndex).incomingData.length < 4 Then
+    If UserList(UserIndex).incomingData.length < 7 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -21306,10 +21321,21 @@ Private Sub HandleAccountDeleteChar(ByVal UserIndex As Integer)
     With UserList(UserIndex)
         'Remove packetID.
         Call .incomingData.ReadByte
+        
         Dim auxToken As String
         Dim CharSlot As Byte
+        Dim sVersion As String
+        
         CharSlot = .incomingData.ReadByte()
+        sVersion = CStr(.incomingData.ReadByte()) & "." & CStr(.incomingData.ReadByte()) & "." & _
+                   CStr(.incomingData.ReadByte())
         auxToken = .incomingData.ReadASCIIString()
+        
+        If Not VersionOK(sVersion) Then
+            Call DisconnectWithMessage(UserIndex, OUTDATED_VERSION)
+            Exit Sub
+        End If
+        
         ' Valid slot?
         If CharSlot > MAX_ACCOUNT_CHARS Then Exit Sub
         
@@ -21328,7 +21354,7 @@ Private Sub HandleAccountRecover(ByVal UserIndex As Integer)
 'Recovers account.
 '***************************************************
     
-    If UserList(UserIndex).incomingData.length < 4 Then
+    If UserList(UserIndex).incomingData.length < 7 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -21377,6 +21403,14 @@ On Error GoTo Errhandler
     Else
         Dim UserAnswer As String
         UserAnswer = UCase$(buffer.ReadASCIIString())
+        
+        Dim sVersion As String
+        sVersion = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
+        
+        If Not VersionOK(sVersion) Then
+            Call DisconnectWithMessage(UserIndex, OUTDATED_VERSION)
+            Exit Sub
+        End If
        
         ' valid answer?
         If UserAnswer = UCase$(modAccount.GetAccountAnswer(UserList(UserIndex).AccountName, UserList(UserIndex).accountId)) Then

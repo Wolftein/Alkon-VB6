@@ -61,12 +61,13 @@ Public Function FinishStage(ByVal UserIndex As Integer, ByVal StageIndex As Inte
     ByVal QuestSlot As Byte, ByRef sMotive As String) As Boolean
 '***************************************************
 'Autor: Amraphen
-'Last modified: 25/01/2011 by ZaMa
+'Last modified: 31/05/2015 by D'Artagnan
 'Maneja el evento de terminar una etapa.
 '20/01/2011: ZaMa - Now quest items are taken and put into quest invent, and normal ones into user inv.
 '20/01/2011: ZaMa - Now checks available space in both inventories.
 '25/01/2011: ZaMa - Added frags validations.
 '26/04/2012: Lex - Si está muerto no puede finalizar el stage.
+'31/05/2015: D'Artagnan - Added the spell reward type.
 '***************************************************
 
     Dim Counter As Long
@@ -164,7 +165,15 @@ Public Function FinishStage(ByVal UserIndex As Integer, ByVal StageIndex As Inte
                 End If
             End If
         End If
-
+        
+        If .Rewards.RewardSpells > 0 Then
+            For Counter = 1 To .Rewards.RewardSpells
+                If AddSpellByIndex(UserIndex, .Rewards.RewardSpell(Counter)) Then
+                    Call WriteConsoleMsg(UserIndex, "¡Has obtenido un hechizo como recompensa!", _
+                                         FontTypeNames.FONTTYPE_INFO)
+                End If
+            Next Counter
+        End If
     
         'Si la etapa pedía objetos, se los saca al personaje.
         If RequiredOBJs <> 0 Then
@@ -496,9 +505,10 @@ End Sub
 Public Sub LoadQuests()
 '***************************************************
 'Autor: Amraphen
-'Last modified: 27/01/2010 by Amraphen
+'Last modified: 31/05/2015 by D'Artagnan
 'Carga el archivo QUESTS.DAT en el array QuestList.
 '06/01/2011: ZaMa - Added several Properties.
+'31/05/2015: D'Artagnan - Added the spell reward type.
 '***************************************************
 On Error GoTo ErrorHandler
 
@@ -583,6 +593,15 @@ On Error GoTo ErrorHandler
                         
                         .RewardOBJ(Counter).ObjIndex = Val(ReadField(1, tmpStr, 45))
                         .RewardOBJ(Counter).Amount = Val(ReadField(2, tmpStr, 45))
+                    Next Counter
+                End If
+                
+                ' Spells
+                .RewardSpells = Val(Reader.GetValue("QUEST" & QuestCounter, "RewardSpells"))
+                If .RewardSpells > 0 Then
+                    ReDim .RewardSpell(1 To .RewardSpells)
+                    For Counter = 1 To .RewardSpells
+                        .RewardSpell(Counter) = Val(Reader.GetValue("QUEST" & QuestCounter, "RewardSpell" & Counter))
                     Next Counter
                 End If
             End With

@@ -763,23 +763,7 @@ Public Function GetMemberListString() As String
 'Last Modification: 12/03/2011
 'Returns the member list.
 '***************************************************
-    
-#If USE_DB = 1 Then
     GetMemberListString = sMemberList
-#Else
-    Dim index As Long
-    Dim MemberList As String
-    
-    For index = 1 To GuildMembers
-        MemberList = MemberList & UCase$(GetVar(MembersFile, "Members", "Member" & index)) & SEPARATOR
-    Next index
-    
-    If Len(MemberList) Then _
-        MemberList = Left$(MemberList, Len(MemberList) - 1)
-    
-    GetMemberListString = MemberList
-#End If
-
 End Function
 
 Public Function GetOnlineMemberListString(ByVal IgnoreUserIndex As Integer, _

@@ -1240,6 +1240,9 @@ Public Type tQuestRewards
     
     RewardOBJs As Byte
     RewardOBJ() As Obj
+    
+    RewardSpells As Byte
+    RewardSpell() As Byte
 End Type
 
 Public Type tQuest
@@ -1904,6 +1907,7 @@ End Type
 
 Public SERVERONLINE As Boolean
 Public ULTIMAVERSION As String
+Public OUTDATED_VERSION As String
 Public BackUp As Boolean ' TODO: Se usa esta variable ?
 
 Public ListaRazas(1 To NUMRAZAS) As String

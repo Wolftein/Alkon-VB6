@@ -2757,7 +2757,7 @@ Public Sub UpdateCharPassword(ByRef UserName As String, ByRef sNewPassword As St
         "UPDATE " & _
     "ACCOUNT_INFO " & _
     "SET PASSWORD = '" & sNewPassword & "' " & _
-    "WHERE ID_ACCOUNT = (SELECT ID_ACCOUNT FROM USER_INFO WHERE Name = '" & UserName & "')"
+    "WHERE ID_ACCOUNT = " & GetAccountIDByUserID(GetUserID(UserName))
 
     Call ExecuteSql(Sql)
     

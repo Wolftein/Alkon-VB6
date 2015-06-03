@@ -2021,6 +2021,15 @@ Public Function GetGuildMembers(ByVal nGuildIndex As Integer) As Integer
     GetGuildMembers = CInt(rsQuery.Fields(0))
 End Function
 
+Public Function GetGuildMembersNames(ByVal nGuildIndex As Integer) As String
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 30/05/2015
+'Return the names of guild members.
+'***************************************************
+    GetGuildMembersNames = Guilds(nGuildIndex).GetMemberListString()
+End Function
+
 Public Function ExpellGuildMember(ByVal Expulsador As Integer, ByVal ExpelldUser As String) As Integer
 '***************************************************
 'Author: ZaMa
