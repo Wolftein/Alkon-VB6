@@ -213,14 +213,7 @@ Public Sub DDEXInit()
     DDEXColors.Black = DDEXRGBA(255, 0, 0, 0)
     DDEXColors.Yellow = DDEXRGBA(255, 255, 255, 0)
     DDEXColors.green = DDEXRGBA(255, 0, 255, 0)
-     
     
-    
-    ddexConfig.api = API_grafica.DX9
-    ddexConfig.memoria = MODO_MEMORIA.DX9_MEM_D
-    ddexConfig.Modo = Modo.DX9_HARD
-    ddexConfig.MODO2 = MODO2.DX9_VH
-    ddexConfig.vsync = True
     Set MainDDEX = New Cls_DDEx
     DDEXBlack = DDEXRGBA(255, 255, 255, 255)
     
