@@ -209,7 +209,7 @@ On Error GoTo ErrHandler
         End With
     End If ' Userindex > 0
    
-    If MiNPC.MaestroUser = 0 Then
+    If MiNPC.MaestroUser = 0 And Not ShouldApplyExpMod(UserIndex, NpcIndex) Then
         'Tiramos el inventario
         Call NPC_TIRAR_ITEMS(MiNPC, MiNPC.NPCtype = eNPCType.Pretoriano)
         'ReSpawn o no
@@ -1207,6 +1207,17 @@ Public Sub ValidarPermanenciaNpc(ByVal NpcIndex As Integer)
     End With
 End Sub
 
+Public Function ShouldApplyExpMod(ByVal nUserIndex As Integer, ByVal nNPCIndex As Integer) As Boolean
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 29/03/2015
+'
+'***************************************************
+    With Npclist(nNPCIndex)
+        ShouldApplyExpMod = .level > 0 And (CInt(UserList(nUserIndex).Stats.ELV) - CInt(.level) >= .OffsetReducedExp)
+    End With
+End Function
+
 Public Function ApplyExperienceModifier(ByVal nUserIndex As Integer, ByVal nNPCIndex As Integer, _
                                         ByVal nExperience As Long) As Long
 '***************************************************
@@ -1216,7 +1227,7 @@ Public Function ApplyExperienceModifier(ByVal nUserIndex As Integer, ByVal nNPCI
 '***************************************************
     ApplyExperienceModifier = nExperience
     With Npclist(nNPCIndex)
-        If .level > 0 And (CInt(UserList(nUserIndex).Stats.ELV) - CInt(.level) >= .OffsetReducedExp) Then
+        If ShouldApplyExpMod(nUserIndex, nNPCIndex) Then
             ApplyExperienceModifier = ApplyExperienceModifier * .OffsetModificator
         End If
     End With
