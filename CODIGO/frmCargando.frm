@@ -16,7 +16,6 @@ Begin VB.Form frmCargando
    ScaleHeight     =   510
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   668
-   ShowInTaskbar   =   0   'False
    StartUpPosition =   2  'CenterScreen
    Begin VB.Image imgExtras 
       Appearance      =   0  'Flat

@@ -15,7 +15,6 @@ Begin VB.Form frmResolution
    ScaleHeight     =   7688
    ScaleMode       =   0  'User
    ScaleWidth      =   6840
-   ShowInTaskbar   =   0   'False
    StartUpPosition =   2  'CenterScreen
    Begin VB.Image imgCheck 
       Height          =   195
