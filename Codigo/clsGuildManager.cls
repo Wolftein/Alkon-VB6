@@ -38,7 +38,7 @@ Private Const SEPARATOR As String * 1 = vbNullChar
 ' Members info
 Private Type tMember
     MemberID As Long
-    UserID As Long
+    userID As Long
     UserName As String
     
     HasVoted As Boolean
@@ -51,7 +51,7 @@ Private sMemberList As String
 
 ' Applicants info
 Private Type tApplicant
-    UserID As Long
+    userID As Long
     UserName As String
     RequestDetail As String
 End Type
@@ -955,7 +955,7 @@ Public Sub RemoveOnlineMember(ByVal UserIndex As Integer)
 
 End Sub
 
-Public Sub AddMember(ByVal MemberID As Long, ByVal UserID As Long, ByRef UserName As String)
+Public Sub AddMember(ByVal MemberID As Long, ByVal userID As Long, ByRef UserName As String)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 10/10/2012
@@ -967,7 +967,7 @@ Public Sub AddMember(ByVal MemberID As Long, ByVal UserID As Long, ByRef UserNam
     
     With Members(TotalMembers)
         .MemberID = MemberID
-        .UserID = UserID
+        .userID = userID
         .UserName = UserName
         
         ' Update list
@@ -986,21 +986,21 @@ Public Sub AddNewMember(ByRef Name As String)
     Dim Path As String
     
 #If USE_DB = 1 Then
-    Dim UserID As Long
-    UserID = GetUserID(Name)
+    Dim userID As Long
+    userID = GetUserID(Name)
     
-    If UserID <> 0 Then
+    If userID <> 0 Then
         
         ' Update char Guild Index
-        Call UpdateCharData("USER_INFO", "GUILD_INDEX", UserID, CStr(GuildIndex))
+        Call UpdateCharData("USER_INFO", "GUILD_INDEX", userID, CStr(GuildIndex))
         Dim MemberID As Long
-        Call SaveGuildMemberDB(MemberID, GuildIndex, UserID)
+        Call SaveGuildMemberDB(MemberID, GuildIndex, userID)
         
         ' Increment number of guild members
         GuildMembers = GuildMembers + 1
         
         ' Store info
-        Call AddMember(MemberID, UserID, Name)
+        Call AddMember(MemberID, userID, Name)
     End If
 #Else
     
@@ -1031,18 +1031,18 @@ Public Sub ExpelMember(ByRef Name As String)
 
 #If USE_DB = 1 Then
     ' Is guild member and exists?
-    Dim UserID As Long
-    If IsGuildMemberDB(Name, GuildIndex, UserID) Then
+    Dim userID As Long
+    If IsGuildMemberDB(Name, GuildIndex, userID) Then
         ' Remove user guildIndex
         Call UpdateCharInfo("GUILD_INDEX", Name, "0")
         ' Remove from guild
-        Call ExpellGuildMemberDB(GuildIndex, UserID)
+        Call ExpellGuildMemberDB(GuildIndex, userID)
         ' Update member count
         GuildMembers = GuildMembers - 1
         ' Remove it
-        Call RemoveMember(UserID)
+        Call RemoveMember(userID)
         ' Save history
-        Call SaveUserGuildRecordDB(UserID, GuildIndex)
+        Call SaveUserGuildRecordDB(userID, GuildIndex)
     End If
 #Else
     Dim Path As String
@@ -1105,7 +1105,7 @@ Public Sub ExpelMember(ByRef Name As String)
 
 End Sub
 
-Private Sub RemoveMember(ByVal UserID As Long)
+Private Sub RemoveMember(ByVal userID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 10/10/2012
@@ -1117,13 +1117,13 @@ Private Sub RemoveMember(ByVal UserID As Long)
     ' Search for expelled member UserID, and reorder the member list
     For index = 1 To TotalMembers
     
-        If Members(index).UserID = UserID Then
+        If Members(index).userID = userID Then
             Reorder = True
             
         ElseIf Reorder Then
         
             ' Switch place to previous slot
-            Members(index - 1).UserID = Members(index).UserID
+            Members(index - 1).userID = Members(index).userID
             Members(index - 1).MemberID = Members(index).MemberID
             Members(index - 1).UserName = Members(index).UserName
         End If
@@ -1234,7 +1234,7 @@ Public Function GetApplicantIndex(ByRef Name As String) As Integer
     
 End Function
 
-Public Sub AddApplicant(ByVal UserID As Long, ByRef Name As String, ByRef Petition As String)
+Public Sub AddApplicant(ByVal userID As Long, ByRef Name As String, ByRef Petition As String)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 13/11/2010
@@ -1249,9 +1249,9 @@ Public Sub AddApplicant(ByVal UserID As Long, ByRef Name As String, ByRef Petiti
     If Me.Applications <= MAXASPIRANTES Then
     
 #If USE_DB = 1 Then
-        Call SaveGuildRequestDB(GuildIndex, UserID, Petition)
+        Call SaveGuildRequestDB(GuildIndex, userID, Petition)
         ' Update class data
-        Call AddApplicantData(UserID, Name, Petition)
+        Call AddApplicantData(userID, Name, Petition)
 #Else
         ' Add it to the char and guild info
         For ApplicantIndex = 1 To MAXASPIRANTES
@@ -1269,7 +1269,7 @@ Public Sub AddApplicant(ByVal UserID As Long, ByRef Name As String, ByRef Petiti
     
 End Sub
 
-Public Sub AddApplicantData(ByVal UserID As Long, ByRef UserName As String, ByRef RequestDetail As String)
+Public Sub AddApplicantData(ByVal userID As Long, ByRef UserName As String, ByRef RequestDetail As String)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 10/10/2012
@@ -1280,7 +1280,7 @@ Public Sub AddApplicantData(ByVal UserID As Long, ByRef UserName As String, ByRe
     ReDim Preserve Applicants(1 To TotalApplicants)
     
     With Applicants(TotalApplicants)
-        .UserID = UserID
+        .userID = userID
         .UserName = UserName
         .RequestDetail = RequestDetail
         
@@ -1304,14 +1304,14 @@ Public Sub RemoveApplicant(ByRef Name As String, ByVal ApplicantIndex As Integer
 #If USE_DB = 1 Then
     
     ' Is applicant?
-    Dim UserID As Long
-    If IsGuildApplicantDB(Name, GuildIndex, UserID) Then
+    Dim userID As Long
+    If IsGuildApplicantDB(Name, GuildIndex, userID) Then
         ' Remove request
-        Call RemoveGuildRequestDB(GuildIndex, UserID)
+        Call RemoveGuildRequestDB(GuildIndex, userID)
         ' Remove class info
-        Call RemoveApplicantData(UserID)
+        Call RemoveApplicantData(userID)
         ' Save story
-        Call SaveUserGuildPetitionRecordDB(UserID, GuildIndex)
+        Call SaveUserGuildPetitionRecordDB(userID, GuildIndex)
         ' Remove an application
         Me.Applications = Me.Applications - 1
     End If
@@ -1343,7 +1343,7 @@ Public Sub RemoveApplicant(ByRef Name As String, ByVal ApplicantIndex As Integer
 
 End Sub
 
-Public Sub RemoveApplicantData(ByVal UserID As Long)
+Public Sub RemoveApplicantData(ByVal userID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 10/10/2012
@@ -1356,13 +1356,13 @@ Public Sub RemoveApplicantData(ByVal UserID As Long)
     ' Search for expelled Applicant UserID, and reorder the member list
     For index = 1 To TotalApplicants
     
-        If Applicants(index).UserID = UserID Then
+        If Applicants(index).userID = userID Then
             Reorder = True
             
         ElseIf Reorder Then
         
             ' Switch place to previous slot
-            Applicants(index - 1).UserID = Applicants(index).UserID
+            Applicants(index - 1).userID = Applicants(index).userID
             Applicants(index - 1).RequestDetail = Applicants(index).RequestDetail
             Applicants(index - 1).UserName = Applicants(index).UserName
         End If
@@ -1476,7 +1476,7 @@ Public Sub OpenElections()
 
 End Sub
 
-Public Sub AddVote(ByRef VoterName As String, ByRef VotedName As String, ByVal UserID As Long, _
+Public Sub AddVote(ByRef VoterName As String, ByRef VotedName As String, ByVal userID As Long, _
     ByVal VotedID As Long)
 '***************************************************
 'Author: ZaMa
@@ -1491,7 +1491,7 @@ Public Sub AddVote(ByRef VoterName As String, ByRef VotedName As String, ByVal U
     
     ' Search for index
     For MemberIndex = 1 To TotalMembers
-        If Members(MemberIndex).UserID = UserID Then Exit For
+        If Members(MemberIndex).userID = userID Then Exit For
     Next MemberIndex
     
     If MemberIndex <= TotalMembers Then
@@ -1502,7 +1502,7 @@ Public Sub AddVote(ByRef VoterName As String, ByRef VotedName As String, ByVal U
             .VotedID = VotedID
             
             If Not Loading Then _
-                Call SaveMemberVotationDB(GuildIndex, .UserID, VotedID)
+                Call SaveMemberVotationDB(GuildIndex, .userID, VotedID)
         End With
     End If
 #Else
@@ -1523,7 +1523,7 @@ Public Function HasVoted(ByRef Voter As String, ByVal VoterID As Long) As Boolea
     
     Dim index As Long
     For index = 1 To TotalMembers
-        If Members(index).UserID = VoterID Then
+        If Members(index).userID = VoterID Then
             HasVoted = Members(index).HasVoted
             Exit Function
         End If
@@ -1562,14 +1562,14 @@ Public Function CheckElections() As Boolean
         ElseIf NumWinners = 1 Then
         
             ' If it's member then wins elections, else nobody does
-            Dim UserID As Long
+            Dim userID As Long
 #If USE_DB = 1 Then
-            If IsGuildMemberDB(WinnerName, GuildIndex, UserID) Then
+            If IsGuildMemberDB(WinnerName, GuildIndex, userID) Then
 #Else
             If IsMember(WinnerName) Then
 #End If
                 Me.News = "*" & WinnerName & " ganó la elección del clan*"
-                Call Me.SetLeader(WinnerName, UserID)
+                Call Me.SetLeader(WinnerName, userID)
                 CheckElections = True
             Else
                 Me.News = "*" & WinnerName & " ganó la elección del clan pero abandonó las filas por lo que la votación queda desierta*"
@@ -1590,7 +1590,7 @@ Private Function CountVotes(ByRef NumWinners As Integer) As String
 'Last Modification: 14/11/2010
 'Counts members votes.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     
     Dim VotedName As String
     Dim MemberName As String
@@ -1627,7 +1627,7 @@ On Error GoTo Errhandler
     
     Exit Function
 
-Errhandler:
+ErrHandler:
     LogError ("Error en CountVotes. Error: " & Err.Number & " - " & Err.Description)
     If Not Dictionary Is Nothing Then Set Dictionary = Nothing
 End Function
@@ -1899,6 +1899,7 @@ Private Sub UpdateProposalListString()
             End If
         End If
     Next index
+
 End Sub
 
 Public Function GetProposal(ByVal OtherGuildIndex As Integer, ByRef Relation As RELACIONES_GUILD) As String

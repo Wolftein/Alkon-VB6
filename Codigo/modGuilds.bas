@@ -1382,7 +1382,10 @@ Public Function DeclareWar(ByVal UserIndex As Integer, _
 'Last Modification: 12/03/2011
 'User's guild accept a peace proposal from an enemy guild.
 '***************************************************
+On Error GoTo Err:
 
+    ' TODO: Nightw - FIX GUILD RELATIONS
+    Exit Function
     Dim GuildIndex As Integer
     Dim OtherGuildIndex As Integer
 
@@ -1440,6 +1443,10 @@ Public Function DeclareWar(ByVal UserIndex As Integer, _
     
     DeclareWar = OtherGuildIndex
     
+    Exit Function
+    
+Err:
+    Call LogError(Err.Description)
 End Function
 
 Public Function RejectAllianceProposal(ByVal UserIndex As Integer, _
@@ -1559,6 +1566,9 @@ Public Function MakeGuildProposal(ByVal UserIndex As Integer, ByRef OtherGuildNa
 'Last Modification: 12/03/2011
 'Makes a proposal to other guild.
 '***************************************************
+    
+    Exit Function
+    'TODO: Nightw - FIX RELATIONS
     
     Dim OtherGuildIndex As Integer
     Dim GuildIndex As Integer
