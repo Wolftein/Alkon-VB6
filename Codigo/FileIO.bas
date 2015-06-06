@@ -2704,13 +2704,13 @@ Public Sub LoadAnimations()
 'Last Modification: 11/06/2011
 '
 '***************************************************
-    AnimHogar(eHeading.NORTH) = 40
-    AnimHogar(eHeading.EAST) = 42
-    AnimHogar(eHeading.SOUTH) = 39
-    AnimHogar(eHeading.WEST) = 41
+    AnimHogar(eHeading.NORTH) = 44
+    AnimHogar(eHeading.EAST) = 45
+    AnimHogar(eHeading.SOUTH) = 46
+    AnimHogar(eHeading.WEST) = 47
     
-    AnimHogarNavegando(eHeading.NORTH) = 44
-    AnimHogarNavegando(eHeading.EAST) = 46
-    AnimHogarNavegando(eHeading.SOUTH) = 43
-    AnimHogarNavegando(eHeading.WEST) = 45
+    AnimHogarNavegando(eHeading.NORTH) = 48
+    AnimHogarNavegando(eHeading.EAST) = 49
+    AnimHogarNavegando(eHeading.SOUTH) = 50
+    AnimHogarNavegando(eHeading.WEST) = 51
 End Sub

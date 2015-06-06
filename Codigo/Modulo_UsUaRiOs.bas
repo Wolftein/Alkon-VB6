@@ -2800,7 +2800,6 @@ Public Sub goHome(ByVal UserIndex As Integer)
             Tiempo = (Distance + 1) * MaximoInt((.Stats.ELV - 25), 0) * 1.5 ' [TEMPORAL]  30 'seg
             
             Call IntervaloGoHome(UserIndex, Tiempo * 1000, True)
-                
             If .flags.Navegando = 1 Then
                 .Char.FX = AnimHogarNavegando(.Char.heading)
             Else
