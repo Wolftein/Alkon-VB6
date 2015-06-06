@@ -9,6 +9,7 @@ Begin VB.Form frmResolution
    ClientWidth     =   6840
    ClipControls    =   0   'False
    ControlBox      =   0   'False
+   Icon            =   "frmResolution.frx":0000
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
@@ -101,18 +102,21 @@ Private Sub imgNo_Click()
         Config_Inicio.SavedResolution = False 'False. We go on normal window
     End If
     
+    Me.Visible = False
     Call Resolution.SetResolution(False)
     Call StartGame
     Unload Me
 End Sub
 
 Private Sub imgYes_Click()
+
     'Set resolution BEFORE the loading form is displayed, therefore it will be centered.
     If checked Then
         Config_Inicio.CheckedResolution = True 'True. Next time client will not check resolution
         Config_Inicio.SavedResolution = True 'True. We go fullscreen
     End If
     
+    Me.Visible = False
     Call Resolution.SetResolution(True)
     Call StartGame
     Unload Me

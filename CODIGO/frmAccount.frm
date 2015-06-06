@@ -9,6 +9,7 @@ Begin VB.Form frmAccount
    ClientWidth     =   12000
    ClipControls    =   0   'False
    ControlBox      =   0   'False
+   Icon            =   "frmAccount.frx":0000
    KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False

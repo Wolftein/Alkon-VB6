@@ -9,6 +9,7 @@ Begin VB.Form frmCargando
    ClientWidth     =   10020
    ClipControls    =   0   'False
    ControlBox      =   0   'False
+   Icon            =   "frmCargando.frx":0000
    KeyPreview      =   -1  'True
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
@@ -21,7 +22,7 @@ Begin VB.Form frmCargando
       Appearance      =   0  'Flat
       Height          =   900
       Left            =   8160
-      Picture         =   "frmCargando.frx":0000
+      Picture         =   "frmCargando.frx":030A
       Stretch         =   -1  'True
       Top             =   3360
       Width           =   900
@@ -30,7 +31,7 @@ Begin VB.Form frmCargando
       Appearance      =   0  'Flat
       Height          =   900
       Left            =   6960
-      Picture         =   "frmCargando.frx":06F5
+      Picture         =   "frmCargando.frx":09FF
       Stretch         =   -1  'True
       Top             =   3360
       Width           =   900
@@ -39,7 +40,7 @@ Begin VB.Form frmCargando
       Appearance      =   0  'Flat
       Height          =   900
       Left            =   2160
-      Picture         =   "frmCargando.frx":0DEA
+      Picture         =   "frmCargando.frx":10F4
       Stretch         =   -1  'True
       Top             =   3360
       Width           =   900
@@ -48,7 +49,7 @@ Begin VB.Form frmCargando
       Appearance      =   0  'Flat
       Height          =   900
       Left            =   3360
-      Picture         =   "frmCargando.frx":14DF
+      Picture         =   "frmCargando.frx":17E9
       Stretch         =   -1  'True
       Top             =   3360
       Width           =   900
@@ -57,7 +58,7 @@ Begin VB.Form frmCargando
       Appearance      =   0  'Flat
       Height          =   900
       Left            =   4560
-      Picture         =   "frmCargando.frx":1BD4
+      Picture         =   "frmCargando.frx":1EDE
       Stretch         =   -1  'True
       Top             =   3360
       Width           =   900
@@ -66,7 +67,7 @@ Begin VB.Form frmCargando
       Appearance      =   0  'Flat
       Height          =   900
       Left            =   5760
-      Picture         =   "frmCargando.frx":22C9
+      Picture         =   "frmCargando.frx":25D3
       Stretch         =   -1  'True
       Top             =   3360
       Width           =   900
@@ -75,7 +76,7 @@ Begin VB.Form frmCargando
       Appearance      =   0  'Flat
       Height          =   900
       Left            =   960
-      Picture         =   "frmCargando.frx":29BE
+      Picture         =   "frmCargando.frx":2CC8
       Stretch         =   -1  'True
       Top             =   3360
       Width           =   900

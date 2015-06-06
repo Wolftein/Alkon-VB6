@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
 Begin VB.Form frmConnect 
    BackColor       =   &H00E0E0E0&
    BorderStyle     =   0  'None
@@ -517,8 +517,8 @@ Public Sub imgConectarse_Click()
         aux = txtPasswd.Text
         
     #If SeguridadAlkon Then
-        UserPassword = md5.GetMD5String(aux)
-        Call md5.MD5Reset
+        UserPassword = MD5.GetMD5String(aux)
+        Call MD5.MD5Reset
     #Else
         UserPassword = aux
     #End If

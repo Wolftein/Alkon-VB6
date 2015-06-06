@@ -8,13 +8,13 @@ Begin VB.Form frmPres
    ClientTop       =   0
    ClientWidth     =   4680
    ControlBox      =   0   'False
+   Icon            =   "frmPres.frx":0000
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
    NegotiateMenus  =   0   'False
    ScaleHeight     =   3195
    ScaleWidth      =   4680
-   ShowInTaskbar   =   0   'False
    StartUpPosition =   2  'CenterScreen
    Begin VB.Timer Timer1 
       Interval        =   3400
