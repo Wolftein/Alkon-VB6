@@ -75,6 +75,8 @@ Public Type tSetupMods
     bGldMsgConsole As Boolean
     bCantMsgs   As Byte
     bRightClick As Boolean
+    ddexConfig As DDEXCFG
+    ddexConfigured As Boolean
 End Type
 
 Public ClientSetup As tSetupMods

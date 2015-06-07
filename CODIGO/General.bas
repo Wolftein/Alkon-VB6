@@ -264,7 +264,7 @@ On Error Resume Next
             Call frmMain.NewMessageMainTab(eConsoleType.General)
             
             ' Determine which console to write in
-            Dim vbConsoles(eConsoleType.Last - 1) As Boolean
+            Dim vbConsoles(eConsoleType.last - 1) As Boolean
                 
             Select Case eeMessageType
                 
@@ -294,7 +294,7 @@ On Error Resume Next
             End Select
             
             Dim Index As Long
-            For Index = 1 To eConsoleType.Last - 1 ' Ignore general
+            For Index = 1 To eConsoleType.last - 1 ' Ignore general
                 If vbConsoles(Index) Then
                     Call AddtoConsole(frmMain.RecTxt(Index), Text, red, green, blue, bold, italic, bCrLf)
                     Call frmMain.NewMessageMainTab(Index)
@@ -959,9 +959,9 @@ Sub Main()
     'Obtener el HushMD5
     Dim fMD5HushYo As String * 32
     
-    Set md5 = New clsMD5
-    fMD5HushYo = md5.GetMD5File(App.path & "\Argentum.exe")
-    Call md5.MD5Reset
+    Set MD5 = New clsMD5
+    fMD5HushYo = MD5.GetMD5File(App.path & "\Argentum.exe")
+    Call MD5.MD5Reset
     MD5HushYo = txtOffset(hexMd52Asc(fMD5HushYo), 55)
     
     Debug.Print fMD5HushYo
@@ -1113,7 +1113,7 @@ Private Sub LoadInitialConfig()
     
     
 #If SeguridadAlkon Then
-    Set md5 = New clsMD5
+    Set MD5 = New clsMD5
 #End If
     Set DirectX = New DirectX7
     Call SetInitialConfigStatusIcon(frmCargando.imgClases, True, "Clases")
@@ -1159,7 +1159,7 @@ Private Sub LoadInitialConfig()
     
     'Inicializamos el inventario gráfico
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, False, "Extras")
-    Call Inventario.Initialize(ddexConfig, frmMain.PicInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
+    Call Inventario.Initialize(ClientSetup.ddexConfig, frmMain.PicInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
     Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3")
     Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.PicInv)
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, True, "Extras")
@@ -1404,10 +1404,27 @@ Private Sub LoadClientSetup()
         Open App.path & "\init\ao.dat" For Binary Access Read Lock Write As fHandle
             Get fHandle, , ClientSetup
         Close fHandle
+                
     Else
         'Use dynamic by default
         ClientSetup.bDinamic = True
+
     End If
+    
+    If ClientSetup.ddexConfigured = False Then
+        'ddexConfig.api = API_grafica.DX9
+        'ddexConfig.memoria = MODO_MEMORIA.DX9_MEM_D
+        'ddexConfig.Modo = Modo.DX9_SOF
+        'ddexConfig.MODO2 = MODO2.DX9_VS
+        
+        ClientSetup.ddexConfig.api = API_grafica.DX9
+        ClientSetup.ddexConfig.memoria = MODO_MEMORIA.DX9_MEM_A
+        ClientSetup.ddexConfig.Modo = Modo.DX9_HARD
+        ClientSetup.ddexConfig.MODO2 = MODO2.DX9_VH
+        ClientSetup.ddexConfig.vsync = True
+        ClientSetup.ddexConfigured = True
+    End If
+
     
     NoRes = ClientSetup.bNoRes
     
@@ -1545,7 +1562,7 @@ Public Sub CleanDialogs()
 '**************************************************************
     'Clean console and dialogs
     Dim Index As Long
-    For Index = 0 To eConsoleType.Last - 1
+    For Index = 0 To eConsoleType.last - 1
         frmMain.RecTxt(Index).Text = vbNullString
     Next Index
     
@@ -1587,7 +1604,7 @@ Public Sub CloseClient()
     Set outgoingData = Nothing
     
 #If SeguridadAlkon Then
-    Set md5 = Nothing
+    Set MD5 = Nothing
 #End If
     
     Call UnloadAllForms
@@ -2022,7 +2039,7 @@ Public Function ValidInput(ParamArray args() As Variant) As Boolean
 End Function
 
 
-Function Color_to_RGBA(Color As Long) As tDDEXRGBA
+Function Color_to_RGBA(color As Long) As tDDEXRGBA
 '***************************************************
 'Author: Nightw
 'Last Modification: 25/01/2015
@@ -2030,9 +2047,9 @@ Function Color_to_RGBA(Color As Long) As tDDEXRGBA
 '***************************************************
   Dim rgbaColor As tDDEXRGBA
   With rgbaColor
-    .r = Color Mod 256
-    .g = (Color \ 256) Mod 256
-    .b = (Color \ 256 \ 256) Mod 256
+    .r = color Mod 256
+    .g = (color \ 256) Mod 256
+    .b = (color \ 256 \ 256) Mod 256
     .a = 255
   End With
   

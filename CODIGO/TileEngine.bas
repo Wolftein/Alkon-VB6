@@ -1931,6 +1931,7 @@ Sub ShowNextFrame(ByVal DisplayFormTop As Integer, ByVal DisplayFormLeft As Inte
             Call CleanViewPort
         Else
             Call RenderScreen(UserPos.X - AddtoUserPos.X, UserPos.Y - AddtoUserPos.Y, OffsetCounterX, OffsetCounterY)
+           
             #If minimapa = 1 Then
             If miniMapOpened Then
                 RenderMiniMap

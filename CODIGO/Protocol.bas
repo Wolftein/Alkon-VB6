@@ -67,7 +67,7 @@ Public Enum eConsoleType
     Acciones
     Agrupaciones
     Custom
-    Last '4 (Used for redim)
+    last '4 (Used for redim)
 End Enum
 
 Private Type tFont
@@ -1371,10 +1371,10 @@ Private Sub HandleCommerceInit()
     Set InvComNpc = New clsGraphicalInventory
     
     ' Initialize commerce inventories
-    Call InvComUsu.Initialize(ddexConfig, frmComerciar.picInvUser, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvComUsu.Initialize(ClientSetup.ddexConfig, frmComerciar.picInvUser, Inventario.MaxObjs, , , , , , , , , True, _
                               eMoveType.Inventory, InvComNpc)
-    Call InvComNpc.Initialize(ddexConfig, frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS, , , , , , , , , True, _
-                              eMoveType.Target, InvComUsu)
+    Call InvComNpc.Initialize(ClientSetup.ddexConfig, frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS, , , , , , , , , True, _
+                              eMoveType.target, InvComUsu)
 Set InvComUsu.dropInventory = InvComNpc
 Set InvComNpc.dropInventory = InvComUsu
 
@@ -1426,9 +1426,9 @@ Private Sub HandleBankInit()
     Set InvBanco(1) = New clsGraphicalInventory
     
     BankGold = incomingData.ReadLong
-    Call InvBanco(0).Initialize(ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.Target, InvBanco(1))
-    Call InvBanco(1).Initialize(ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(0).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
+                                eMoveType.target, InvBanco(1))
+    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For i = 1 To Inventario.MaxObjs
@@ -1481,13 +1481,13 @@ Private Sub HandleUserCommerceInit()
     Set InvOroComUsu(2) = New clsGraphicalInventory
     
     ' Initialize commerce inventories
-    Call InvComUsu.Initialize(ddexConfig, frmComerciarUsu.picInvComercio, Inventario.MaxObjs)
-    Call InvOfferComUsu(0).Initialize(ddexConfig, frmComerciarUsu.picInvOfertaProp, INV_OFFER_SLOTS)
+    Call InvComUsu.Initialize(ClientSetup.ddexConfig, frmComerciarUsu.picInvComercio, Inventario.MaxObjs)
+    Call InvOfferComUsu(0).Initialize(ClientSetup.ddexConfig, frmComerciarUsu.picInvOfertaProp, INV_OFFER_SLOTS)
     
-    Call InvOfferComUsu(1).Initialize(ddexConfig, frmComerciarUsu.picInvOfertaOtro, INV_OFFER_SLOTS)
-    Call InvOroComUsu(0).Initialize(ddexConfig, frmComerciarUsu.picInvOroProp, INV_GOLD_SLOTS, , TilePixelWidth * 2, TilePixelHeight, TilePixelWidth / 2, , , , True)
-    Call InvOroComUsu(1).Initialize(ddexConfig, frmComerciarUsu.picInvOroOfertaProp, INV_GOLD_SLOTS, , TilePixelWidth * 2, TilePixelHeight, TilePixelWidth / 2, , , , True)
-    Call InvOroComUsu(2).Initialize(ddexConfig, frmComerciarUsu.picInvOroOfertaOtro, INV_GOLD_SLOTS, , TilePixelWidth * 2, TilePixelHeight, TilePixelWidth / 2, , , , True)
+    Call InvOfferComUsu(1).Initialize(ClientSetup.ddexConfig, frmComerciarUsu.picInvOfertaOtro, INV_OFFER_SLOTS)
+    Call InvOroComUsu(0).Initialize(ClientSetup.ddexConfig, frmComerciarUsu.picInvOroProp, INV_GOLD_SLOTS, , TilePixelWidth * 2, TilePixelHeight, TilePixelWidth / 2, , , , True)
+    Call InvOroComUsu(1).Initialize(ClientSetup.ddexConfig, frmComerciarUsu.picInvOroOfertaProp, INV_GOLD_SLOTS, , TilePixelWidth * 2, TilePixelHeight, TilePixelWidth / 2, , , , True)
+    Call InvOroComUsu(2).Initialize(ClientSetup.ddexConfig, frmComerciarUsu.picInvOroOfertaOtro, INV_GOLD_SLOTS, , TilePixelWidth * 2, TilePixelHeight, TilePixelWidth / 2, , , , True)
 
 
     'Fill user inventory
@@ -2557,7 +2557,7 @@ On Error GoTo ErrHandler
             End If
             
             'Log2 of the bit flags sent by the server gives our numbers ^^
-            .priv = Log(privs) / Log(2)
+            .priv = log(privs) / log(2)
         Else
             .priv = 0
         End If
@@ -3653,10 +3653,10 @@ On Error GoTo ErrHandler
     
     With frmHerrero
         If isInitialized Then
-            Call InvLingosHerreria(1).Initialize(ddexConfig, .picLingotes0, 3, , , , , , False)
-            Call InvLingosHerreria(2).Initialize(ddexConfig, .picLingotes1, 3, , , , , , False)
-            Call InvLingosHerreria(3).Initialize(ddexConfig, .picLingotes2, 3, , , , , , False)
-            Call InvLingosHerreria(4).Initialize(ddexConfig, .picLingotes3, 3, , , , , , False)
+            Call InvLingosHerreria(1).Initialize(ClientSetup.ddexConfig, .picLingotes0, 3, , , , , , False)
+            Call InvLingosHerreria(2).Initialize(ClientSetup.ddexConfig, .picLingotes1, 3, , , , , , False)
+            Call InvLingosHerreria(3).Initialize(ClientSetup.ddexConfig, .picLingotes2, 3, , , , , , False)
+            Call InvLingosHerreria(4).Initialize(ClientSetup.ddexConfig, .picLingotes3, 3, , , , , , False)
         End If
         ' Inicializo los inventarios
         Call .HideExtraControls(Count)
@@ -3847,10 +3847,10 @@ On Error GoTo ErrHandler
     With frmCarp
         ' Inicializo los inventarios
         If isInitialized Then
-            Call InvMaderasCarpinteria(1).Initialize(ddexConfig, .picMaderas0, 2, , , , , , False)
-            Call InvMaderasCarpinteria(2).Initialize(ddexConfig, .picMaderas1, 2, , , , , , False)
-            Call InvMaderasCarpinteria(3).Initialize(ddexConfig, .picMaderas2, 2, , , , , , False)
-            Call InvMaderasCarpinteria(4).Initialize(ddexConfig, .picMaderas3, 2, , , , , , False)
+            Call InvMaderasCarpinteria(1).Initialize(ClientSetup.ddexConfig, .picMaderas0, 2, , , , , , False)
+            Call InvMaderasCarpinteria(2).Initialize(ClientSetup.ddexConfig, .picMaderas1, 2, , , , , , False)
+            Call InvMaderasCarpinteria(3).Initialize(ClientSetup.ddexConfig, .picMaderas2, 2, , , , , , False)
+            Call InvMaderasCarpinteria(4).Initialize(ClientSetup.ddexConfig, .picMaderas3, 2, , , , , , False)
         End If
 
         Call .HideExtraControls(Count)
@@ -5918,10 +5918,10 @@ Public Sub HandleOpenQuestPanel()
     End With
    
     Set InvQuest = New clsGraphicalInventory
-    Call InvQuest.Initialize(ddexConfig, frmQuests.picInvQuest, MAX_QUESTINVENTORY_SLOTS)
+    Call InvQuest.Initialize(ClientSetup.ddexConfig, frmQuests.picInvQuest, MAX_QUESTINVENTORY_SLOTS)
     
     Set invRequisitos = New clsGraphicalInventory
-    Call invRequisitos.Initialize(ddexConfig, frmQuests.picRequisitos, 8)
+    Call invRequisitos.Initialize(ClientSetup.ddexConfig, frmQuests.picRequisitos, 8)
     
     'Fill quest inventory
     Dim Slot As Long
@@ -10200,8 +10200,8 @@ Public Sub WriteAlterPassword(ByVal UserName As String, ByVal sNewPassword As St
         
         Call .WriteASCIIString(UserName)
     #If SeguridadAlkon Then
-        Call .WriteASCIIStringFixed(md5.GetMD5String(sNewPassword))
-        Call md5.MD5Reset
+        Call .WriteASCIIStringFixed(MD5.GetMD5String(sNewPassword))
+        Call MD5.MD5Reset
     #Else
         Call .WriteASCIIString(sNewPassword)
     #End If
