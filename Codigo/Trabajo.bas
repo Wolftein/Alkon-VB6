@@ -1641,7 +1641,7 @@ On Error GoTo ErrHandler
                 
                 ' Surprise items.
                 If .flags.Navegando = 1 Then
-                    If RandomNumber(0, 20000) <= 10 Then
+                    If RandomNumber(0, 20000) < 5 Then
                         If .Pos.Map = 201 Or .Pos.Map = 283 Or .Pos.Map = 284 Or _
                            .Pos.Map = 285 Then
                             ' Pirate chest.

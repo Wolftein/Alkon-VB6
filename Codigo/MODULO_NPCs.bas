@@ -209,9 +209,12 @@ On Error GoTo ErrHandler
         End With
     End If ' Userindex > 0
    
-    If MiNPC.MaestroUser = 0 And Not ShouldApplyExpMod(UserIndex, NpcIndex) Then
-        'Tiramos el inventario
-        Call NPC_TIRAR_ITEMS(MiNPC, MiNPC.NPCtype = eNPCType.Pretoriano)
+    If MiNPC.MaestroUser = 0 Then
+        If Not ShouldApplyExpMod(UserIndex, NpcIndex) Then
+            'Tiramos el inventario
+            Call NPC_TIRAR_ITEMS(MiNPC, MiNPC.NPCtype = eNPCType.Pretoriano)
+        End If
+        
         'ReSpawn o no
         Call ReSpawnNpc(MiNPC)
         
