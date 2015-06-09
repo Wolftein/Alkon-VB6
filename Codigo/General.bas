@@ -1859,6 +1859,7 @@ On Error GoTo ErrHandler
                     #If ACCOUNTS = 1 Then
                         If .bShowAccountForm Then
                             ' Save user first to update data.
+                            If .PartyIndex > 0 Then Call mdParty.SalirDeParty(i)
                             Call SaveUserDB(i, True, False, vbNullString)
                             ' Show the account form when logged out.
                             Call modAccount.connect(i, .AccountName, vbNullString, vbNullString, False)

@@ -1730,25 +1730,16 @@ With UserList(UserIndex)
         .flags.AdminInvisible = 0
     End If
     
-    'si esta en party le devolvemos la experiencia
-    If .PartyIndex > 0 Then Call mdParty.SalirDeParty(UserIndex)
-    
     'Save statistics
     Call Statistics.UserDisconnected(UserIndex)
     
     ' Grabamos el personaje del usuario
-#If USE_DB = 1 Then
     If bSaveUser Then
+        'si esta en party le devolvemos la experiencia
+        If .PartyIndex > 0 Then Call mdParty.SalirDeParty(UserIndex)
         Call SaveUserDB(UserIndex, True, False, "")
     End If
     Call SetUserLoggedStateDB(.ID, 0)
-#Else
-    Call SaveUser(UserIndex, CharPath & Name & ".chr")
-    
-    'usado para borrar Pjs
-    Call WriteVar(CharPath & .Name & ".chr", "INIT", "Logged", "0")
-#End If
-    
     
     'Quitar el dialogo
     'If MapInfo(Map).NumUsers > 0 Then
