@@ -142,8 +142,10 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
         ' Paralisis/Inmobilize
         If Hechizos(Spell).Paraliza = 1 Or Hechizos(Spell).Inmoviliza = 1 Then
             
-            If HasImmobilizationImmunity(UserIndex) = True Then
-                Exit Sub
+            If Hechizos(Spell).Paraliza = 1 Then
+                If HasParalysisImmunity(UserIndex) = True Then
+                    Exit Sub
+                End If
             End If
             
             If .flags.Paralizado = 0 Then
@@ -183,6 +185,10 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
             If .flags.Estupidez = 0 Then
             
                 Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
+            
+                If HasIndomitableWill(UserIndex) Then
+                    Exit Sub
+                End If
             
                 If AnilloObjIndex > 0 Then
                     If ObjData(AnilloObjIndex).ImpideAturdir <> 0 Then
@@ -1249,6 +1255,14 @@ With UserList(UserIndex)
         If UserIndex = TargetIndex Then
             Call WriteConsoleMsg(UserIndex, "No puedes atacarte a vos mismo.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Exit Sub
+        End If
+        
+        If Hechizos(Spell).Paraliza = 1 Then
+                If HasParalysisImmunity(TargetIndex) = True Then
+                Call WriteConsoleMsg(UserIndex, "El usuario es inmune a tu hechizo.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call FlushBuffer(TargetIndex)
+                    Exit Sub
+                End If
         End If
         
          If UserList(TargetIndex).flags.Paralizado = 0 Then
