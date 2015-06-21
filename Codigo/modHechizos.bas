@@ -588,8 +588,9 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
             End If
         End If
         
-        If Hechizos(HechizoIndex).Warp = 0 And _
-           .Stats.MinMAN < Hechizos(HechizoIndex).ManaRequerido * DruidManaBonus Then
+        If (Hechizos(HechizoIndex).Warp = 0 And _
+            .Stats.MinMAN < Hechizos(HechizoIndex).ManaRequerido * DruidManaBonus) Or _
+           (HechizoIndex = 53 And .Stats.MinMAN < FullAttributesRequiredManna(UserIndex)) Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficiente maná.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
@@ -816,9 +817,10 @@ End Sub
 Sub HandleHechizoUsuario(ByVal UserIndex As Integer, ByVal SpellIndex As Integer)
 '***************************************************
 'Author: Unknown
-'Last Modification: 12/01/2010
+'Last Modification: 21/06/2015
 '18/11/2009: ZaMa - Optimizacion de codigo.
 '12/01/2010: ZaMa - Optimizacion y agrego bonificaciones al druida.
+'21/06/2015: D'Artagnan - Full attributes requires 50% of the maximum manna.
 '***************************************************
     
     Dim HechizoCasteado As Boolean
@@ -838,21 +840,27 @@ Sub HandleHechizoUsuario(ByVal UserIndex As Integer, ByVal SpellIndex As Integer
         With UserList(UserIndex)
             Call SubirSkill(UserIndex, eSkill.Magia, True)
             
-            ManaRequerida = Hechizos(SpellIndex).ManaRequerido
-            
-            ' Bonificaciones para druida
-            If .clase = eClass.Druid Then
-                ' Solo con flauta magica
-                If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
-                    If Hechizos(SpellIndex).Mimetiza = 1 Then
-                        ' 50% menos de mana para mimetismo
-                        ManaRequerida = ManaRequerida * 0.5
-                        
-                    ElseIf SpellIndex <> APOCALIPSIS_SPELL_INDEX Then
-                        ' 10% menos de mana para todo menos apoca y descarga
-                        ManaRequerida = ManaRequerida * 0.9
+            ' 53 = Full attributes
+            If SpellIndex <> 53 Then
+                ManaRequerida = Hechizos(SpellIndex).ManaRequerido
+                
+                ' Bonificaciones para druida
+                If .clase = eClass.Druid Then
+                    ' Solo con flauta magica
+                    If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
+                        If Hechizos(SpellIndex).Mimetiza = 1 Then
+                            ' 50% menos de mana para mimetismo
+                            ManaRequerida = ManaRequerida * 0.5
+                            
+                        ElseIf SpellIndex <> APOCALIPSIS_SPELL_INDEX Then
+                            ' 10% menos de mana para todo menos apoca y descarga
+                            ManaRequerida = ManaRequerida * 0.9
+                        End If
                     End If
                 End If
+            Else
+                ' Requires 50% of the maximum manna.
+                ManaRequerida = FullAttributesRequiredManna(UserIndex)
             End If
             
             ' Quito la mana requerida
@@ -2771,4 +2779,14 @@ Private Function SpellAllowedByWeaponStaff(ByVal nUserIndex As Integer, ByVal nS
             SpellAllowedByWeaponStaff = True
         End If
     End With
+End Function
+
+Private Function FullAttributesRequiredManna(ByVal nUserIndex As Integer) As Integer
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 21/06/2015
+'
+'***************************************************
+    FullAttributesRequiredManna = UserList(nUserIndex).Stats.MaxMAN * 0.5
+    If FullAttributesRequiredManna > 1000 Then FullAttributesRequiredManna = 1000
 End Function
