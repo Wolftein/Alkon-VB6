@@ -787,14 +787,14 @@ Sub HandleHechizoTerreno(ByVal UserIndex As Integer, ByVal SpellIndex As Integer
             If Hechizos(SpellIndex).Warp = 1 Or (Hechizos(SpellIndex).Revivir = True And .clase = eClass.Druid) Then ' Invocó o resucitó una mascota una mascota
                 ' Consume toda la mana
                 ManaRequerida = IIf(.Stats.MinMAN > Hechizos(SpellIndex).ManaRequerido, Hechizos(SpellIndex).ManaRequerido, .Stats.MinMAN)
-            Else
-                ' Bonificaciones en hechizos
-                If .clase = eClass.Druid Then
-                    ' Solo con flauta equipada
-                    If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
-                        ' 30% menos de mana para invocaciones
-                        ManaRequerida = ManaRequerida * 0.7
-                    End If
+            End If
+            
+            ' Bonificaciones en hechizos
+            If .clase = eClass.Druid Then
+                ' Solo con flauta equipada
+                If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
+                    ' 30% menos de mana para invocaciones
+                    ManaRequerida = ManaRequerida * 0.7
                 End If
             End If
             
@@ -1257,12 +1257,12 @@ With UserList(UserIndex)
             Exit Sub
         End If
         
-        If Hechizos(Spell).Paraliza = 1 Then
-                If HasParalysisImmunity(TargetIndex) = True Then
+        If Hechizos(HechizoIndex).Paraliza = 1 Then
+            If HasParalysisImmunity(TargetIndex) = True Then
                 Call WriteConsoleMsg(UserIndex, "El usuario es inmune a tu hechizo.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 Call FlushBuffer(TargetIndex)
                     Exit Sub
-                End If
+            End If
         End If
         
          If UserList(TargetIndex).flags.Paralizado = 0 Then

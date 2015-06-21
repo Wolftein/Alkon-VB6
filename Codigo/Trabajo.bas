@@ -1502,7 +1502,7 @@ Else
     
     Dim PassiveCheck As Integer
     
-    PasiveCheck = GetSkills(UserIndex, eSkill.Supervivencia)
+    PassiveCheck = GetSkills(UserIndex, eSkill.Supervivencia)
     
     Select Case PassiveCheck
             Case PassiveCheck = 20
