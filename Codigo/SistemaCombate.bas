@@ -1197,7 +1197,6 @@ On Error GoTo ErrHandler
                 
             'y ahora, el ladrón puede llegar a paralizar con el golpe.
             ElseIf .clase = eClass.Thief Then
-                Call DoDesequiparLadron(AtacanteIndex, VictimaIndex)
                 Call DoHandInmo(AtacanteIndex, VictimaIndex)
             End If
             
@@ -1228,6 +1227,9 @@ On Error GoTo ErrHandler
                 Call Desarmar(AtacanteIndex, VictimaIndex)
         End If
         
+        If .clase = eClass.Thief Then
+            Call DoDesequiparLadron(AtacanteIndex, VictimaIndex)
+        End If
         
     End With
     
