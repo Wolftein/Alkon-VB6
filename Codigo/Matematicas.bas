@@ -71,3 +71,15 @@ Public Function RandomNumber(ByVal LowerBound As Long, ByVal UpperBound As Long)
 '**************************************************************
     RandomNumber = Fix(Rnd * (UpperBound - LowerBound + 1)) + LowerBound
 End Function
+
+Function RandomDecimalNumber(ByVal LowerBound As Long, ByVal UpperBound As Variant) As Double
+'**************************************************************
+'Author: Nightw
+'Last Modify Date: 23/06/2015
+'Generates a random decimal number in the range given
+'**************************************************************
+
+    RandomDecimalNumber = Rnd * (UpperBound - LowerBound + 1) + LowerBound
+
+End Function
+
