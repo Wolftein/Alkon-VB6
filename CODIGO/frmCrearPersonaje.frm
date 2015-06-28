@@ -215,6 +215,13 @@ Begin VB.Form frmCrearPersonaje
       Visible         =   0   'False
       Width           =   360
    End
+   Begin VB.Image imgOrigin 
+      Appearance      =   0  'Flat
+      Height          =   1440
+      Left            =   990
+      Top             =   3090
+      Width           =   1515
+   End
    Begin VB.Image imgArcoStar 
       Height          =   195
       Index           =   5
@@ -1287,6 +1294,10 @@ End Sub
 Private Sub lstGenero_Click()
     UserSexo = lstGenero.ListIndex + 1
     Call DarCuerpoYCabeza
+End Sub
+
+Private Sub lstHogar_Click()
+    imgOrigin.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "Origin" & lstHogar.Text & ".bmp")
 End Sub
 
 Private Sub lstProfesion_Click()

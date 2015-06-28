@@ -11,7 +11,6 @@ Begin VB.Form frmAccount
    ControlBox      =   0   'False
    Icon            =   "frmAccount.frx":0000
    KeyPreview      =   -1  'True
-   LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
    PaletteMode     =   1  'UseZOrder
