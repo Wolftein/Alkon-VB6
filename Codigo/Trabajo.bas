@@ -1499,6 +1499,24 @@ Else
     '[/CDT]
     
     Call SubirSkill(UserIndex, eSkill.Supervivencia, False)
+    
+    Dim PassiveCheck As Integer
+    
+    PassiveCheck = GetSkills(UserIndex, eSkill.Supervivencia)
+    
+    Select Case PassiveCheck
+            Case PassiveCheck = 20
+                'to do: LearnPassive(UserIndex, ePassiveSpells.Regeneration)
+            Case PassiveCheck = 40
+                'to do: LearnPassive(UserIndex, ePassiveSpells.ParalysisImmunity)
+            Case PassiveCheck = 60
+                'to do: LearnPassive(UserIndex, ePassiveSpells.IndomitableWill)
+            Case PassiveCheck = 80
+                'to do: LearnPassive(UserIndex, ePassiveSpells.VitalRestoration)
+            Case PassiveCheck = 100
+                'to do: LearnPassive(UserIndex, ePassiveSpells.Berserk)
+    End Select
+    
 End If
 
 End Sub
@@ -2462,7 +2480,7 @@ Public Sub DoDesequipar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer
                 ' Se lo desequipo
                 Call Desequipar(VictimIndex, .Invent.WeaponEqpSlot, True)
                 
-                Call WriteConsoleMsg(UserIndex, "Has logrado desarmar a tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
+                Call WriteConsoleMsg(UserIndex, "¡Has logrado desarmar a tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
                 
                 If .Stats.ELV < 20 Then
                     Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desarmado!", FontTypeNames.FONTTYPE_FIGHT)
@@ -2513,8 +2531,9 @@ End Sub
 Public Sub DoDesequiparLadron(ByVal UserIndex As Integer, ByVal VictimIndex As Integer)
 '***************************************************
 'Author: ZaMa
-'Last Modif: 05/09/2012
+'Last Modif: 23/06/2015
 'Unequips either armour or shield from target user.
+'23/06/2015: D'Artagnan - Unequip feature only available when using blades.
 '***************************************************
 
     Dim Probabilidad As Integer
@@ -2522,24 +2541,18 @@ Public Sub DoDesequiparLadron(ByVal UserIndex As Integer, ByVal VictimIndex As I
     Dim WrestlingSkill As Byte
     
     With UserList(UserIndex)
-        ' Si no tiene guantes de hurto no desequipa.
-        If .Invent.AnilloEqpObjIndex <> GUANTE_HURTO Then Exit Sub
-        
-        ' Si no esta solo con manos, no desequipa tampoco.
-        If .Invent.WeaponEqpObjIndex > 0 Then Exit Sub
+        ' Blades are necessary.
+        If ObjData(.Invent.WeaponEqpObjIndex).Acuchilla = 0 Then Exit Sub
         
         WrestlingSkill = GetSkills(UserIndex, eSkill.Wrestling)
-        
         Probabilidad = WrestlingSkill * 0.2 + .Stats.ELV * 0.66
    End With
    
    With UserList(VictimIndex)
    
         Resultado = RandomNumber(1, 100)
-            
-        ' Desequica armadura?
+        
         If Resultado <= Probabilidad Then
-            
             If .Invent.ArmourEqpObjIndex > 0 Then
                 ' Se lo desequipo
                 Call Desequipar(VictimIndex, .Invent.ArmourEqpSlot, True)
@@ -2551,26 +2564,6 @@ Public Sub DoDesequiparLadron(ByVal UserIndex As Integer, ByVal VictimIndex As I
                 End If
                 
                 Call FlushBuffer(VictimIndex)
-            End If
-        Else
-            ' Desequipa escudo?
-            Probabilidad = Int(Probabilidad * 0.3)
-            Resultado = RandomNumber(1, 100)
-            
-            If Resultado <= Probabilidad Then
-            
-                If .Invent.EscudoEqpObjIndex > 0 Then
-                    ' Se lo desequipo
-                    Call Desequipar(VictimIndex, .Invent.EscudoEqpSlot, True)
-                    
-                    Call WriteConsoleMsg(UserIndex, "¡Has logrado desequipar el escudo de tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
-                    
-                    If .Stats.ELV < 20 Then
-                        Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desequipado el escudo!", FontTypeNames.FONTTYPE_FIGHT)
-                    End If
-                    
-                    Call FlushBuffer(VictimIndex)
-                End If
             End If
         End If
     End With

@@ -2349,6 +2349,15 @@ Public mysql_requery_time As Byte
 
 Public Const Assassin_NPC_Stab_Chance As Integer = 24
 
+'Passive skills Enum
+
+Public Enum ePassiveSpells
+    ParalysisImmunity = 1
+    IndomitableWill
+    Regeneration
+    VitalRestoration
+    Berserk
+End Enum
 
 
 
