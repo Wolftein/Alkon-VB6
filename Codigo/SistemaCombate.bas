@@ -1222,13 +1222,10 @@ On Error GoTo ErrHandler
             Call WriteMultiMessage(AtacanteIndex, eMessages.UserSwing)
             Call WriteMultiMessage(VictimaIndex, eMessages.UserAttackedSwing, AtacanteIndex)
             Call SubirSkill(VictimaIndex, eSkill.Tacticas, True)
-            
-            If .clase = eClass.Thief Then _
-                Call Desarmar(AtacanteIndex, VictimaIndex)
         End If
         
         If .clase = eClass.Thief Then
-            Call DoDesequiparLadron(AtacanteIndex, VictimaIndex)
+            Call Desarmar(AtacanteIndex, VictimaIndex)
         End If
         
     End With

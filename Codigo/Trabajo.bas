@@ -2528,49 +2528,6 @@ Public Sub DoDesequipar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer
 
 End Sub
 
-Public Sub DoDesequiparLadron(ByVal UserIndex As Integer, ByVal VictimIndex As Integer)
-'***************************************************
-'Author: ZaMa
-'Last Modif: 23/06/2015
-'Unequips either armour or shield from target user.
-'23/06/2015: D'Artagnan - Unequip feature only available when using blades.
-'***************************************************
-
-    Dim Probabilidad As Integer
-    Dim Resultado As Integer
-    Dim WrestlingSkill As Byte
-    
-    With UserList(UserIndex)
-        ' Blades are necessary.
-        If ObjData(.Invent.WeaponEqpObjIndex).Acuchilla = 0 Then Exit Sub
-        
-        WrestlingSkill = GetSkills(UserIndex, eSkill.Wrestling)
-        Probabilidad = WrestlingSkill * 0.2 + .Stats.ELV * 0.66
-   End With
-   
-   With UserList(VictimIndex)
-   
-        Resultado = RandomNumber(1, 100)
-        
-        If Resultado <= Probabilidad Then
-            If .Invent.ArmourEqpObjIndex > 0 Then
-                ' Se lo desequipo
-                Call Desequipar(VictimIndex, .Invent.ArmourEqpSlot, True)
-                
-                Call WriteConsoleMsg(UserIndex, "¡Has logrado desequipar la armadura de tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
-                
-                If .Stats.ELV < 20 Then
-                    Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desequipado la armadura!", FontTypeNames.FONTTYPE_FIGHT)
-                End If
-                
-                Call FlushBuffer(VictimIndex)
-            End If
-        End If
-    End With
-
-
-End Sub
-
 Public Sub DoHurtar(ByVal UserIndex As Integer, ByVal VictimaIndex As Integer)
 '***************************************************
 'Author: Pablo (ToxicWaste)
@@ -2670,15 +2627,17 @@ End Sub
 Public Sub Desarmar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer)
 '***************************************************
 'Author: Unknown
-'Last Modification: 02/04/2010 (ZaMa)
+'Last Modification: 29/09/2015
 '02/04/2010: ZaMa - Nueva formula para desarmar.
+'29/09/2015: D'Artagnan - Abort if victim has no weapon.
 '***************************************************
 
     Dim Probabilidad As Integer
     Dim Resultado As Integer
     Dim WrestlingSkill As Byte
     
-    If Not PuedeAcuchillar(UserIndex) Then Exit Sub
+    If Not PuedeAcuchillar(UserIndex) Or _
+       UserList(VictimIndex).Invent.WeaponEqpObjIndex = 0 Then Exit Sub
     
     With UserList(UserIndex)
         WrestlingSkill = GetSkills(UserIndex, eSkill.Wrestling)
@@ -2689,7 +2648,7 @@ Public Sub Desarmar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer)
         
         If Resultado <= Probabilidad Then
             Call Desequipar(VictimIndex, UserList(VictimIndex).Invent.WeaponEqpSlot, True)
-            Call WriteConsoleMsg(UserIndex, "Has logrado desarmar a tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
+            Call WriteConsoleMsg(UserIndex, "¡Has logrado desarmar a tu oponente!", FontTypeNames.FONTTYPE_FIGHT)
             If UserList(VictimIndex).Stats.ELV < 20 Then
                 Call WriteConsoleMsg(VictimIndex, "¡Tu oponente te ha desarmado!", FontTypeNames.FONTTYPE_FIGHT)
             End If
