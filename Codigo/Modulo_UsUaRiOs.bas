@@ -432,7 +432,7 @@ Public Function MakeUserChar(ByVal toMap As Boolean, ByVal sndIndex As Integer, 
 '15/01/2010: ZaMa - Ahora se envia el color del nick.
 '*************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim CharIndex As Integer
     Dim ClanTag As String
@@ -499,7 +499,7 @@ On Error GoTo ErrHandler
     
     Exit Function
 
-ErrHandler:
+Errhandler:
     Dim UserErrName As String
     Dim UserMap As Integer
     If UserIndex > 0 Then
@@ -560,7 +560,7 @@ Public Sub CheckUserLevel(ByVal UserIndex As Integer)
     Dim GI As Integer 'Guild Index
     Dim SubioNivel As Boolean
     
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     WasNewbie = EsNewbie(UserIndex)
     
@@ -806,7 +806,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Dim UserName As String
     Dim UserMap As Integer
 
@@ -1766,28 +1766,35 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
 '31/01/15: D'Artagnan - Update database fields.
 '26/02/15: D'Artagnan - Fixed runtime error 6 overflow.
 '***************************************************
-    
-    If EsNewbie(VictimIndex) Then Exit Sub
 
+On Error GoTo Errhandler:
+    Dim cntrl As Byte
+    cntrl = 0
+    If EsNewbie(VictimIndex) Then Exit Sub
+    cntrl = 1
+    
     With UserList(AttackerIndex)
         If TriggerZonaPelea(VictimIndex, AttackerIndex) = TRIGGER6_PERMITE Then Exit Sub
+        cntrl = 101
         
         'If .Challenge.InSand > 0 And .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map Then Call Dead_challenge(AttackerIndex, VictimIndex)
         Dim ValidDeath As Boolean
         
         If criminal(VictimIndex) Then
+            cntrl = 1011
             If .flags.LastCrimMatado <> UserList(VictimIndex).Name Then
-                
+                cntrl = 10111
                 ValidDeath = True
-                
+                cntrl = 10112
                 .flags.LastCrimMatado = UserList(VictimIndex).Name
                 If .Faccion.CriminalesMatados < MAXUSERMATADOS Then
                     .Faccion.CriminalesMatados = .Faccion.CriminalesMatados + 1
                     Call UpdateCharData("USER_FACTION", "CRI_KILLED", GetUserID(.Name), _
                                         CStr(.Faccion.CriminalesMatados), False)
                 End If
+                cntrl = 10113
             End If
-            
+            cntrl = 1012
             ' Caos
             If UserList(VictimIndex).Faccion.FuerzasCaos = 1 Then
                 If .Faccion.RecibioExpInicialCaos = 1 Then
@@ -1859,10 +1866,16 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
             Call WriteConsoleMsg(VictimIndex, "Has perdido " & Points & " puntos de jugador.", _
                                  FontTypeNames.FONTTYPE_FIGHT)
             
+            cntrl = 333
             'GuildPoints
             Call AddGuildPointsDeath(AttackerIndex, VictimIndex)
+            cntrl = 334
         End If
     End With
+    Exit Sub
+    
+Errhandler:
+    Call LogError("Error en ContarMuerte. Error: " & Err.Number & " - " & Err.Description & " - Atacante: " & UserList(AttackerIndex).Name & " - Victima: " & UserList(VictimIndex).Name & " - Line: " & cntrl)
 End Sub
 
 Sub Tilelibre(ByRef Pos As WorldPos, ByRef nPos As WorldPos, ByRef Obj As Obj, _
@@ -1873,7 +1886,7 @@ Sub Tilelibre(ByRef Pos As WorldPos, ByRef nPos As WorldPos, ByRef Obj As Obj, _
 '23/01/2007 -> Pablo (ToxicWaste): El agua es ahora un TileLibre agregando las condiciones necesarias.
 '18/09/2010: ZaMa - Aplico optimizacion de busqueda de tile libre en forma de rombo.
 '**************************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim Found As Boolean
     Dim LoopC As Integer
@@ -1916,7 +1929,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en Tilelibre. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -2653,7 +2666,7 @@ Public Function FarthestPet(ByVal UserIndex As Integer) As Integer
 'Last Modify Date: 18/11/2009
 'Devuelve el indice de la mascota mas lejana.
 '**************************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     Dim PetIndex As Integer
     Dim Distancia As Integer
@@ -2689,7 +2702,7 @@ On Error GoTo ErrHandler
 
     Exit Function
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en FarthestPet")
 End Function
 
