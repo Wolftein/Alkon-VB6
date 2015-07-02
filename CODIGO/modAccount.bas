@@ -185,8 +185,8 @@ With Acc_Data
     .Acc_Name = frmAccountCreate.txtName.Text
     .Acc_Password = frmAccountCreate.txtPassword.Text
 #If SeguridadAlkon Then
-    .Acc_Password = md5.GetMD5String(.Acc_Password)
-    Call md5.MD5Reset
+    .Acc_Password = MD5.GetMD5String(.Acc_Password)
+    Call MD5.MD5Reset
 #End If
     .Acc_Email = frmAccountCreate.txtEmail.Text
     .Acc_Pregunta = "0000000000"
@@ -204,28 +204,19 @@ With Acc_Data
      .Acc_Name = frmConnect.txtNombre.Text
      .Acc_Password = frmConnect.txtPasswd.Text
 #If SeguridadAlkon Then
-    .Acc_Password = md5.GetMD5String(.Acc_Password)
-    Call md5.MD5Reset
+    .Acc_Password = MD5.GetMD5String(.Acc_Password)
+    Call MD5.MD5Reset
 #End If
 End With
  
 End Sub
  
-Public Sub Set_Acc_Data_To_Recover(ByVal e_State As Boolean)
- 
+Public Sub Set_Acc_Data_To_Recover()
 '
 ' @ Setea los datos de la cuenta para recuperar.
- 
 With Acc_Data
- 
-     .Acc_Recovering = e_State
-     
-     If (e_State = True) Then
-        .Acc_Name = frmAccountRecover.txtName.Text
-     Else
-        .Acc_Respuesta = frmAccountRecover.txtResponse.Text
-     End If
- 
+    .Acc_Name = frmAccountRecover.txtName.Text
+    .Acc_Token = frmAccountRecover.txtToken.Text
 End With
  
 End Sub
@@ -368,7 +359,7 @@ Dim iGrhIndex As Integer
         .Bottom = 84
     End With
    
-    Call Mod_TileEngine.Draw_Account_Grh(char_Slot, X, Y, GrhData(iGrhIndex).fileNum, N_Rect, AUX_Rect)
+    Call Mod_TileEngine.Draw_Account_Grh(char_Slot, X, Y, GrhData(iGrhIndex).FileNum, N_Rect, AUX_Rect)
    
 End Sub
 

@@ -67,7 +67,7 @@ Public Enum eConsoleType
     Acciones
     Agrupaciones
     Custom
-    last '4 (Used for redim)
+    Last '4 (Used for redim)
 End Enum
 
 Private Type tFont
@@ -1428,7 +1428,7 @@ Private Sub HandleBankInit()
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.target, InvBanco(1))
-    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For i = 1 To Inventario.MaxObjs
@@ -11993,14 +11993,9 @@ Public Sub WriteAccountRecover()
  
     With outgoingData
    
-         Call .WriteByte(ClientPacketID.AccountRecover)
-         Call .WriteBoolean(Acc_Data.Acc_Recovering)
-       
-         If Acc_Data.Acc_Recovering Then
-            Call .WriteASCIIString(Acc_Data.Acc_Name)
-        Else
-            Call .WriteASCIIString(Acc_Data.Acc_Respuesta)
-        End If
+        Call .WriteByte(ClientPacketID.AccountRecover)
+        Call .WriteASCIIString(Acc_Data.Acc_Name)
+        Call .WriteASCIIString(Acc_Data.Acc_Token)
          
         Call .WriteByte(App.Major)
         Call .WriteByte(App.Minor)
@@ -12137,15 +12132,15 @@ Call buffer.CopyBuffer(incomingData)
 buffer.ReadByte
  
 'Guarda la pregunta.
-Acc_Data.Acc_Pregunta = buffer.ReadASCIIString()
+'Acc_Data.Acc_Pregunta = buffer.ReadASCIIString()
  
 'Llena el label.
-frmAccountRecover.lblPregunta.Caption = Acc_Data.Acc_Pregunta
-frmAccountRecover.f_Recover.enabled = False
-frmAccountRecover.f_Response.Visible = True
+'frmAccountRecover.lblPregunta.Caption = Acc_Data.Acc_Pregunta
+'frmAccountRecover.f_Recover.enabled = False
+'frmAccountRecover.f_Response.Visible = True
  
 'Muestra el frm
-frmAccountRecover.Show , frmConnect
+'frmAccountRecover.Show , frmConnect
  
 'Las cosas donde van. (?)
 Call incomingData.CopyBuffer(buffer)
