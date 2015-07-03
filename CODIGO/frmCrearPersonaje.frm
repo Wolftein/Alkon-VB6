@@ -15,7 +15,6 @@ Begin VB.Form frmCrearPersonaje
    ScaleHeight     =   600
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   799
-   ShowInTaskbar   =   0   'False
    StartUpPosition =   2  'CenterScreen
    Begin VB.ComboBox lstAlienacion 
       BackColor       =   &H00000000&
@@ -435,7 +434,6 @@ Begin VB.Form frmCrearPersonaje
    Begin VB.Label lblEspecialidad 
       Alignment       =   2  'Center
       BackStyle       =   0  'Transparent
-      Caption         =   "Extracción y Construcción"
       BeginProperty Font 
          Name            =   "MS Serif"
          Size            =   8.25
@@ -943,7 +941,7 @@ Private Sub Form_Load()
     
     Call LoadHelp
     
-    Call DrawImageInPicture(picPJ, Me.Picture, 0, 0, , , picPJ.Left, picPJ.Top)
+    Call DrawImageInPicture(picPj, Me.Picture, 0, 0, , , picPj.Left, picPj.Top)
     Dir = SOUTH
     
     Cargando = False
@@ -1297,7 +1295,12 @@ Private Sub lstGenero_Click()
 End Sub
 
 Private Sub lstHogar_Click()
-    imgOrigin.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "Origin" & lstHogar.Text & ".bmp")
+    Dim strText As String
+    strText = lstHogar.Text
+    If strText = "Arghâl" Then
+        strText = "Arghal"
+    End If
+    imgOrigin.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "Origin" & strText & ".bmp")
 End Sub
 
 Private Sub lstProfesion_Click()
@@ -1358,7 +1361,7 @@ Private Sub tAnimacion_Timer()
     
     Frame = Frame + 1
     If Frame >= GrhData(currentGrh).NumFrames Then Frame = 1
-    Call DrawImageInPicture(picPJ, Me.Picture, 0, 0, , , picPJ.Left, picPJ.Top)
+    Call DrawImageInPicture(picPj, Me.Picture, 0, 0, , , picPj.Left, picPj.Top)
     
     Grh = GrhData(currentGrh).Frames(Frame)
     
@@ -1368,10 +1371,10 @@ Private Sub tAnimacion_Timer()
         SR.Right = SR.Left + .pixelWidth
         SR.Bottom = SR.Top + .pixelHeight
         
-        X = picPJ.Width / 2 - .pixelWidth / 2
-        Y = (picPJ.Height - .pixelHeight) - 5
+        X = picPj.Width / 2 - .pixelWidth / 2
+        Y = (picPj.Height - .pixelHeight) - 5
         
-        Call DrawTransparentGrhtoHdc(picPJ.hdc, X, Y, Grh, SR, vbBlack)
+        Call DrawTransparentGrhtoHdc(picPj.hdc, X, Y, Grh, SR, vbBlack)
         Y = Y + .pixelHeight
     End With
     
@@ -1383,10 +1386,10 @@ Private Sub tAnimacion_Timer()
         SR.Right = SR.Left + .pixelWidth
         SR.Bottom = SR.Top + .pixelHeight
         
-        X = picPJ.Width / 2 - .pixelWidth / 2
+        X = picPj.Width / 2 - .pixelWidth / 2
         Y = Y + BodyData(UserBody).HeadOffset.Y - .pixelHeight
         
-        Call DrawTransparentGrhtoHdc(picPJ.hdc, X, Y, Grh, SR, vbBlack)
+        Call DrawTransparentGrhtoHdc(picPj.hdc, X, Y, Grh, SR, vbBlack)
     End With
 End Sub
 
