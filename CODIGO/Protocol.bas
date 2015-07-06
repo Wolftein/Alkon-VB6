@@ -1823,7 +1823,9 @@ Private Sub HandleUpdateBankGold()
     Call incomingData.ReadByte
     
     frmBancoObj.lblUserGld.Caption = incomingData.ReadLong
-    
+    If frmBancoObj.Visible = False Then
+        Unload frmBancoObj
+    End If
 End Sub
 
 ''
