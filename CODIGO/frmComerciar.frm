@@ -326,6 +326,7 @@ Private Sub cantidad_KeyPress(KeyAscii As Integer)
 End Sub
 
 Private Sub Form_Load()
+
     ' Handles Form movement (drag and drop).
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me, , False
@@ -341,6 +342,7 @@ Private Sub Form_Load()
     
     Call LoadButtons
     tmInv.enabled = True
+
 End Sub
 
 Private Sub LoadButtons()
