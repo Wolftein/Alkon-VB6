@@ -83,6 +83,7 @@ Begin VB.Form frmGuildBrief
       Width           =   1470
    End
    Begin VB.Label Codex 
+      BackColor       =   &H00000000&
       BackStyle       =   0  'Transparent
       BeginProperty Font 
          Name            =   "Tahoma"
@@ -94,7 +95,7 @@ Begin VB.Form frmGuildBrief
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
+      Height          =   195
       Index           =   0
       Left            =   420
       TabIndex        =   18
@@ -113,11 +114,11 @@ Begin VB.Form frmGuildBrief
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
+      Height          =   225
       Index           =   1
       Left            =   420
       TabIndex        =   17
-      Top             =   3600
+      Top             =   3870
       Width           =   6735
    End
    Begin VB.Label Codex 
@@ -132,11 +133,11 @@ Begin VB.Form frmGuildBrief
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
+      Height          =   225
       Index           =   2
       Left            =   420
       TabIndex        =   16
-      Top             =   3900
+      Top             =   4140
       Width           =   6735
    End
    Begin VB.Label Codex 
@@ -151,11 +152,11 @@ Begin VB.Form frmGuildBrief
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
+      Height          =   225
       Index           =   3
       Left            =   420
       TabIndex        =   15
-      Top             =   4200
+      Top             =   4410
       Width           =   6735
    End
    Begin VB.Label Codex 
@@ -170,11 +171,11 @@ Begin VB.Form frmGuildBrief
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
+      Height          =   225
       Index           =   4
       Left            =   420
       TabIndex        =   14
-      Top             =   4500
+      Top             =   4680
       Width           =   6735
    End
    Begin VB.Label Codex 
@@ -189,11 +190,11 @@ Begin VB.Form frmGuildBrief
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
+      Height          =   225
       Index           =   5
       Left            =   420
       TabIndex        =   13
-      Top             =   4800
+      Top             =   4950
       Width           =   6735
    End
    Begin VB.Label Codex 
@@ -208,11 +209,11 @@ Begin VB.Form frmGuildBrief
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
+      Height          =   225
       Index           =   6
       Left            =   420
       TabIndex        =   12
-      Top             =   5100
+      Top             =   5220
       Width           =   6735
    End
    Begin VB.Label Codex 
@@ -227,11 +228,11 @@ Begin VB.Form frmGuildBrief
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   255
+      Height          =   225
       Index           =   7
       Left            =   420
       TabIndex        =   11
-      Top             =   5400
+      Top             =   5490
       Width           =   6735
    End
    Begin VB.Label nombre 
