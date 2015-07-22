@@ -12,7 +12,7 @@
 '4.....Terreno.
 
 [INIT]
-NumeroHechizos=50
+NumeroHechizos=53
 
 
 [HECHIZO1]
@@ -26,7 +26,7 @@ Tipo=2
 WAV=16
 FXgrh=2
 Loops=2
-MinSkill=10
+MinSkill=7
 ManaRequerido=12
 StaRequerido=1
 Target=1
@@ -88,7 +88,7 @@ Tipo=1
 WAV=114
 FXgrh=15
 Loops=2
-MinSkill=6
+MinSkill=0
 ManaRequerido=10
 StaRequerido=1
 Target=3
@@ -151,13 +151,13 @@ Tipo=1
 WAV=17
 FXgrh=0
 Loops=0
-MinSkill=15
+MinSkill=13
 ManaRequerido=10
 StaRequerido=1
 Target=3
 SubeHP=1
-MinHP=1
-MaxHP=5
+MinHP=6
+MaxHP=12
 SubeMana=0
 MinMana=0
 MaxMana=0
@@ -214,7 +214,7 @@ Tipo=2
 WAV=16
 FXgrh=3
 Loops=2
-MinSkill=20
+MinSkill=27
 ManaRequerido=24
 StaRequerido=3
 Target=3
@@ -277,12 +277,12 @@ Tipo=1
 WAV=18
 FXgrh=9
 Loops=0
-MinSkill=38
-ManaRequerido=40
+MinSkill=63
+ManaRequerido=25
 StaRequerido=5
 Target=3
 SubeHP=1
-MinHP=12
+MinHP=30
 MaxHP=35
 SubeMana=0
 MinMana=0
@@ -325,6 +325,7 @@ itemindex=0
 StaffAffected=0
 NeedStaff=0
 Resis=0
+MinLevel=14
 
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
@@ -339,7 +340,7 @@ Tipo=1
 WAV=19
 FXgrh=33
 Loops=0
-MinSkill=12
+MinSkill=23
 ManaRequerido=20
 StaRequerido=2
 Target=3
@@ -387,6 +388,7 @@ itemindex=0
 StaffAffected=0
 NeedStaff=0
 Resis=1
+MinLevel=5
 
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
@@ -401,7 +403,7 @@ Tipo=1
 WAV=19
 FXgrh=32
 Loops=0
-MinSkill=22
+MinSkill=41
 ManaRequerido=40
 StaRequerido=5
 Target=3
@@ -449,6 +451,7 @@ itemindex=0
 StaffAffected=0
 NeedStaff=0
 Resis=1
+MinLevel=9
 
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
@@ -463,7 +466,7 @@ Tipo=1
 WAV=111
 FXgrh=10
 Loops=0
-MinSkill=38
+MinSkill=63
 ManaRequerido=45
 StaRequerido=6
 Target=3
@@ -511,6 +514,7 @@ itemindex=0
 StaffAffected=0
 NeedStaff=0
 Resis=1
+MinLevel=14
 
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
@@ -526,7 +530,7 @@ Tipo=2
 WAV=16
 FXgrh=8
 loops=0
-MinSkill=60
+MinSkill=70
 ManaRequerido=450
 StaRequerido=65
 Target=3
@@ -574,6 +578,7 @@ itemindex=0
 StaffAffected=0
 NeedStaff=0
 Resis=0
+MinLevel=18
 
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
@@ -589,8 +594,8 @@ Tipo=2
 WAV=110
 FXgrh=0
 Loops=0
-MinSkill=45
-ManaRequerido=300
+MinSkill=60
+ManaRequerido=200
 StaRequerido=44
 Target=3
 SubeHP=0
@@ -637,6 +642,7 @@ itemindex=0
 StaffAffected=0
 NeedStaff=0
 Resis=0
+MinLevel=14
 
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
@@ -651,8 +657,8 @@ Tipo=2
 WAV=20
 FXgrh=0
 Loops=0
-MinSkill=75
-ManaRequerido=400
+MinSkill=81
+ManaRequerido=220
 StaRequerido=400
 Target=1
 SubeHP=0
@@ -699,6 +705,7 @@ itemindex=0
 StaffAffected=0
 NeedStaff=2
 Resis=1
+MinLevel=18
 
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
@@ -714,7 +721,7 @@ Tipo=1
 WAV=16
 FXgrh=0
 Loops=0
-MinSkill=5
+MinSkill=18
 ManaRequerido=20
 StaRequerido=2
 Target=1
@@ -777,7 +784,7 @@ Tipo=1
 WAV=16
 FXgrh=0
 Loops=0
-MinSkill=35
+MinSkill=52
 ManaRequerido=55
 StaRequerido=7
 Target=1
@@ -839,8 +846,8 @@ Tipo=2
 WAV=16
 FXgrh=0
 Loops=0
-MinSkill=87
-ManaRequerido=400
+MinSkill=81
+ManaRequerido=250
 StaRequerido=72
 Target=1
 SubeHP=0
@@ -887,6 +894,7 @@ itemindex=0
 StaffAffected=0
 NeedStaff=0
 Resis=0
+MinLevel=18
 
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
@@ -901,7 +909,7 @@ Tipo=1
 WAV=27
 FXgrh=7
 Loops=0
-MinSkill=60
+MinSkill=70
 ManaRequerido=250
 StaRequerido=29
 Target=3
@@ -949,6 +957,7 @@ itemindex=0
 StaffAffected=1
 NeedStaff=0
 Resis=1
+MinLevel=18
 
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
@@ -963,7 +972,7 @@ Tipo=4
 WAV=17
 FXgrh=0
 Loops=0
-MinSkill=40
+MinSkill=60
 ManaRequerido=120
 StaRequerido=16
 Target=4
@@ -1025,7 +1034,7 @@ Tipo=4
 WAV=17
 FXgrh=0
 Loops=0
-MinSkill=51
+MinSkill=70
 ManaRequerido=400
 StaRequerido=31
 Target=4
@@ -1073,6 +1082,7 @@ itemindex=0
 StaffAffected=0
 NeedStaff=1
 Resis=0
+MinLevel=18
 
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
@@ -1088,8 +1098,8 @@ Tipo=1
 WAV=17
 FXgrh=20
 Loops=0
-MinSkill=20
-ManaRequerido=40
+MinSkill=33
+ManaRequerido=20
 StaRequerido=5
 Target=1
 SubeHP=0
@@ -1151,7 +1161,7 @@ Tipo=1
 WAV=17
 FXgrh=0
 Loops=0
-MinSkill=20
+MinSkill=31
 ManaRequerido=20
 StaRequerido=2
 Target=1
@@ -1214,8 +1224,8 @@ Tipo=1
 WAV=112
 FXgrh=17
 Loops=0
-MinSkill=35
-ManaRequerido=50
+MinSkill=37
+ManaRequerido=30
 StaRequerido=6
 Target=1
 SubeHP=0
@@ -1277,8 +1287,8 @@ Tipo=1
 WAV=17
 FXgrh=0
 Loops=0
-MinSkill=35
-ManaRequerido=45
+MinSkill=47
+ManaRequerido=30
 StaRequerido=6
 Target=1
 SubeHP=0
@@ -1448,6 +1458,7 @@ itemindex=0
 StaffAffected=1
 NeedStaff=0
 Resis=1
+MinLevel=19
 
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
@@ -1463,7 +1474,7 @@ Tipo=2
 WAV=16
 FXgrh=12
 Loops=0
-MinSkill=60
+MinSkill=70
 ManaRequerido=300
 StaRequerido=44
 Target=3
@@ -1511,6 +1522,7 @@ itemindex=0
 StaffAffected=0
 NeedStaff=0
 Resis=0
+MinLevel=18
 
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
@@ -1573,6 +1585,7 @@ itemindex=0
 StaffAffected=1
 NeedStaff=0
 Resis=1
+MinLevel=24
 
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
@@ -1649,7 +1662,7 @@ Tipo=4
 WAV=17
 FXgrh=7
 Loops=0
-MinSkill=100
+MinSkill=95
 ManaRequerido=980
 StaRequerido=131
 Target=4
@@ -1697,6 +1710,7 @@ itemindex=0
 StaffAffected=0
 NeedStaff=1
 Resis=0
+MinLevel=22
 
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
@@ -1711,7 +1725,7 @@ Tipo=4
 WAV=17
 FXgrh=7
 Loops=0
-MinSkill=90
+MinSkill=100
 ManaRequerido=980
 StaRequerido=131
 Target=4
@@ -1898,7 +1912,7 @@ Tipo=2
 WAV=17
 FXgrh=0
 Loops=0
-MinSkill=30
+MinSkill=95
 ManaRequerido=800
 StaRequerido=76
 Target=1
@@ -2022,8 +2036,8 @@ Tipo=4
 WAV=17
 FXgrh=0
 Loops=0
-MinSkill=62
-ManaRequerido=650
+MinSkill=74
+ManaRequerido=600
 StaRequerido=60
 Target=4
 SubeHP=0
@@ -2070,6 +2084,7 @@ itemindex=0
 StaffAffected=0
 NeedStaff=1
 Resis=0
+MinLevel=20
 
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
 '&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
@@ -2214,7 +2229,7 @@ Tipo=1
 WAV=27
 FXgrh=7
 Loops=0
-MinSkill=80
+MinSkill=75
 ManaRequerido=520
 StaRequerido=0
 Target=3
@@ -2433,7 +2448,7 @@ Tipo=2
 WAV=16
 FXgrh=0
 Loops=0
-MinSkill=45
+MinSkill=93
 ManaRequerido=350
 StaRequerido=44
 Target=1
@@ -2496,7 +2511,7 @@ Tipo=2
 WAV=16
 FXgrh=0
 Loops=0
-MinSkill=75
+MinSkill=73
 ManaRequerido=800
 StaRequerido=44
 Target=3
@@ -2870,7 +2885,7 @@ WAV=17
 FXgrh=7
 Loops=0
 MinSkill=0
-ManaRequerido=0
+ManaRequerido=980
 StaRequerido=131
 Target=4
 SubeHP=0
@@ -3008,3 +3023,109 @@ MinSkill=101
 ManaRequerido=0
 StaRequerido=5
 Target=3
+
+'&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+'&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+
+[HECHIZO51]
+Nombre=Resucitar mascota
+Desc=Resucitar mascota.
+PalabrasMagicas=Druxn âr Lärh
+HechizeroMsg=Has resucitado a tu mascota.
+TargetMsg=
+PropioMsg=Has resucitado a tu mascota.
+Tipo=3
+WAV=20
+FXgrh=7
+Loops=0
+MinSkill=72
+ManaRequerido=0
+StaRequerido=130
+Target=4
+Revivir=1
+
+'&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+'&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+
+[HECHIZO52]	'Flecha para Torres
+Nombre=Flecha Torre
+Desc=Flecha Torre
+PalabrasMagicas=
+HechizeroMsg=
+TargetMsg=te ha disparado con una flecha.
+Tipo=1
+WAV=10
+Fxgrh=14
+Loops=0
+MinSkill=101
+ManaRequerido=3000
+StaRequerido=0
+Target=1
+SubeHP=2
+MinHP=80
+MaxHP=120
+
+
+'&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+'&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+
+[HECHIZO53]
+Nombre=Éxtasis
+Desc=Los atributos fuerza y agilidad de quien reciba los beneficios de este hechizo se verán maximizados de forma instantánea, convirtiéndolo así en una herramienta indispensable en situaciones críticas. Sin embargo debe considerarse que emplear un hechizo de semejante poder implica un desgaste espiritual notorio.
+PalabrasMagicas=Yup akron Ar' ainc
+HechizeroMsg=(ROL)
+TargetMsg=ha maximizado tus atributos 
+PropioMsg=Has maximizado tus atributos.
+Tipo=1
+WAV=17
+FXgrh=20
+Loops=0
+MinSkill=85
+ManaRequerido=30000
+StaRequerido=40
+Target=1
+SubeHP=0
+MinHP=0
+MaxHP=0
+SubeMana=0
+MinMana=0
+MaxMana=0
+SubeSta=0
+MinSta=0
+MaxSta=0
+SubeHam=0
+MinHam=0
+MaxHam=0
+SubeSed=0
+MinSed=0
+MaxSed=0
+SubeAG=1
+MinAG=30
+MaxAG=30
+SubeFU=1
+MinFU=30
+MaxFU=30
+SubeCA=0
+MinCA=0
+MaxCA=0
+Invisibilidad=0
+Paraliza=0
+Inmoviliza=0
+RemoverParalisis=0
+RemoverEstupidez=0
+RemueveInvisibilidadParcial=0
+CuraVeneno=0
+Envenena=0
+Revivir=0
+Ceguera=0
+Estupidez=0
+Invoca=0
+NumNpc=0
+Cant=0
+Mimetiza=0
+Materializa=0
+itemindex=0
+StaffAffected=0
+NeedStaff=0
+Resis=0
+MinLevel=24
