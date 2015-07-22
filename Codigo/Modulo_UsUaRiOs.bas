@@ -1768,7 +1768,7 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
 '***************************************************
 
 On Error GoTo Errhandler:
-    Dim cntrl As Byte
+    Dim cntrl As Integer
     cntrl = 0
     If EsNewbie(VictimIndex) Then Exit Sub
     cntrl = 1
@@ -1811,56 +1811,67 @@ On Error GoTo Errhandler:
                 Call AddQuestPkFrag(AttackerIndex)
             End If
         Else
+            cntrl = 201
             If .flags.LastCiudMatado <> UserList(VictimIndex).Name Then
-                
+                cntrl = 202
                 ValidDeath = True
                 
                 .flags.LastCiudMatado = UserList(VictimIndex).Name
+                
+                cntrl = 203
                 If .Faccion.CiudadanosMatados < MAXUSERMATADOS Then
                     .Faccion.CiudadanosMatados = .Faccion.CiudadanosMatados + 1
                     Call UpdateCharData("USER_FACTION", "CITY_KILLED", GetUserID(.Name), _
                                         CStr(.Faccion.CiudadanosMatados), False)
+                    cntrl = 204
                 End If
-                    
+                cntrl = 205
                 If esArmada(VictimIndex) Then
+                    cntrl = 206
                     ' Save quest frag
                     Call AddQuestArmyFrag(AttackerIndex)
+                    cntrl = 207
                 Else
                     ' Save quest frag
+                    cntrl = 208
                     Call AddQuestCitizenFrag(AttackerIndex)
+                    cntrl = 209
                 End If
             End If
         End If
-        
+        cntrl = 210
         If .Stats.UsuariosMatados < MAXUSERMATADOS Then _
             .Stats.UsuariosMatados = .Stats.UsuariosMatados + 1
-        
+            cntrl = 211
         ' Valid death => Calculate UserPoints + GuildPoints
         If ValidDeath Then
-            
+            cntrl = 212
             Dim VictimPoints As Long
             VictimPoints = UserList(VictimIndex).Stats.PlayerPoints
+            cntrl = 213
             Dim AttackerPoints As Long
             AttackerPoints = .Stats.PlayerPoints
-            
+            cntrl = 214
             Dim Points As Integer
             ' 0-30 interval
             Points = MaximoInt( _
                 MinimoInt(15 + (CInt(UserList(VictimIndex).Stats.ELV) - CInt(.Stats.ELV)) * 1.5, 30), 0)
-            
+            cntrl = 215
             ' 0-30 interval
             Dim MinPoints As Long
             MinPoints = MinimoInt(Abs(VictimPoints), Abs(AttackerPoints))
+            cntrl = 216
             If MinPoints = 0 Then MinPoints = 1
             Points = Points + _
                 MaximoInt(MinimoInt(15 + 15 * (VictimPoints - AttackerPoints) / MinPoints, 30), 0)
+            cntrl = 217
             ' Final interval: 1-60
             If Points = 0 Then Points = 1
             
             ' Add/Substract Points
             .Stats.PlayerPoints = AttackerPoints + Points
             UserList(VictimIndex).Stats.PlayerPoints = VictimPoints - Points
-            
+            cntrl = 218
             Call WriteConsoleMsg(AttackerIndex, "¡Has ganado " & Points & " puntos de jugador!", _
                                  FontTypeNames.FONTTYPE_FIGHT)
             Call WriteConsoleMsg(VictimIndex, "Has perdido " & Points & " puntos de jugador.", _
