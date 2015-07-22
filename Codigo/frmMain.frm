@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
 Begin VB.Form frmMain 
    BackColor       =   &H00FFC0C0&
    BorderStyle     =   3  'Fixed Dialog
@@ -29,6 +29,14 @@ Begin VB.Form frmMain
    ScaleWidth      =   5190
    StartUpPosition =   2  'CenterScreen
    WindowState     =   1  'Minimized
+   Begin VB.CommandButton Command3 
+      Caption         =   "Command3"
+      Height          =   255
+      Left            =   4560
+      TabIndex        =   19
+      Top             =   5280
+      Width           =   375
+   End
    Begin VB.Frame Frame2 
       BackColor       =   &H00FFC0C0&
       Caption         =   "Estado de los sockets"
@@ -500,7 +508,7 @@ On Error GoTo errhand
 
 errhand:
 
-    Call LogError("Error en Timer Auditoria. Err: " & Err.Description & " - " & Err.Number)
+    Call LogError("Error en Timer Auditoria. Err: " & err.Description & " - " & err.Number)
     Resume Next
 
 End Sub
@@ -518,7 +526,7 @@ End Sub
 
 Private Sub AutoSave_Timer()
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 'fired every minute
 Static Minutos As Long
 Static MinutosLatsClean As Long
@@ -620,8 +628,8 @@ Close #N
 '<<<<<-------- Log the number of users online ------>>>
 
 Exit Sub
-ErrHandler:
-    Call LogError("Error en TimerAutoSave " & Err.Number & ": " & Err.Description)
+Errhandler:
+    Call LogError("Error en TimerAutoSave " & err.Number & ": " & err.Description)
     Resume Next
 End Sub
 
@@ -698,6 +706,17 @@ txtChat.Text = txtChat.Text & vbNewLine & "Servidor> " & BroadMsg.Text
 End Sub
 
 
+
+Private Sub Command3_Click()
+On Error GoTo err:
+
+    Call frmMain.sckProxySender.SendData("fogata|1|50|50<EOF>")
+    
+    Exit Sub
+    
+err:
+    Debug.Print ""
+End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
 On Error Resume Next
@@ -922,7 +941,7 @@ On Error GoTo hayerror
 Exit Sub
 
 hayerror:
-    LogError ("Error en GameTimer: " & Err.Description & " UserIndex = " & iUserIndex)
+    LogError ("Error en GameTimer: " & err.Description & " UserIndex = " & iUserIndex)
 End Sub
 
 Private Sub mnusalir_Click()
@@ -1040,7 +1059,7 @@ ErrorHandler:
 End Sub
 
 Private Sub tLluvia_Timer()
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
 Dim iCount As Long
 If Lloviendo Then
@@ -1050,8 +1069,8 @@ If Lloviendo Then
 End If
 
 Exit Sub
-ErrHandler:
-Call LogError("tLluvia " & Err.Number & ": " & Err.Description)
+Errhandler:
+Call LogError("tLluvia " & err.Number & ": " & err.Description)
 End Sub
 
 Private Sub tLluviaEvent_Timer()
@@ -1102,7 +1121,7 @@ Private Sub tPiqueteC_Timer()
    
     Dim i As Long
     
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     For i = 1 To LastUser
         With UserList(i)
             If .flags.UserLogged And Not EsGm(i) Then
@@ -1126,8 +1145,8 @@ On Error GoTo ErrHandler
     Next i
 Exit Sub
 
-ErrHandler:
-    Call LogError("Error en tPiqueteC_Timer " & Err.Number & ": " & Err.Description)
+Errhandler:
+    Call LogError("Error en tPiqueteC_Timer " & err.Number & ": " & err.Description)
 End Sub
 
 Private Sub sckMQListener_ConnectionRequest(ByVal requestID As Long)
@@ -1178,7 +1197,7 @@ Public Sub ListenMQ()
 End Sub
 
 Public Sub ConnectToWebOutboundSocket()
-On Error GoTo Err:
+On Error GoTo err:
 
     sckProxySender.RemoteHost = "127.0.0.1"
     sckProxySender.RemotePort = 45054
@@ -1190,8 +1209,8 @@ On Error GoTo Err:
     
     Exit Sub
     
-Err:
-    Debug.Print Err.Description
+err:
+    Debug.Print err.Description
 End Sub
 
 Public Sub SetSocketStatusLabels()
