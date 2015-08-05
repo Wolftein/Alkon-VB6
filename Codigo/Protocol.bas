@@ -947,15 +947,15 @@ On Error Resume Next
     End Select
     
     'Done with this packet, move on to next one or send everything if no more packets found
-    If UserList(UserIndex).incomingData.length > 0 And err.Number = 0 Then
+    If UserList(UserIndex).incomingData.length > 0 And Err.Number = 0 Then
         'Err.Clear
         'Call HandleIncomingData(UserIndex)
     
-    ElseIf err.Number <> 0 And Not err.Number = UserList(UserIndex).incomingData.NotEnoughDataErrCode Then
+    ElseIf Err.Number <> 0 And Not Err.Number = UserList(UserIndex).incomingData.NotEnoughDataErrCode Then
         'An error ocurred, log it and kick player.
-        Call LogError("Error: " & err.Number & " [" & err.Description & "] " & " Source: " & err.source & _
-                        vbTab & " HelpFile: " & err.HelpFile & vbTab & " HelpContext: " & err.HelpContext & _
-                        vbTab & " LastDllError: " & err.LastDllError & vbTab & _
+        Call LogError("Error: " & Err.Number & " [" & Err.Description & "] " & " Source: " & Err.source & _
+                        vbTab & " HelpFile: " & Err.HelpFile & vbTab & " HelpContext: " & Err.HelpContext & _
+                        vbTab & " LastDllError: " & Err.LastDllError & vbTab & _
                         " - UserIndex: " & UserIndex & "(" & UserList(UserIndex).Name & ") (LastPacket: " & UserList(UserIndex).LastCompletedPacket & ") - producido al manejar el paquete: " & CStr(PacketID))
         Call CloseSocket(UserIndex)
     Else
@@ -963,8 +963,8 @@ On Error Resume Next
         Call FlushBuffer(UserIndex)
     End If
     
-    If err.Number <> 0 Then
-        err.Clear
+    If Err.Number <> 0 Then
+        Err.Clear
         HandleIncomingData = 100
     End If
     
@@ -1034,7 +1034,7 @@ On Error GoTo Errhandler
 Exit Sub ''
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -1536,7 +1536,7 @@ End With
 Exit Sub
 
 Errhandler:
-    Call LogError("Error en GmCommands. Error: " & err.Number & " - " & err.Description & _
+    Call LogError("Error en GmCommands. Error: " & Err.Number & " - " & Err.Description & _
                   ". Paquete: " & Command)
 
 End Sub
@@ -1592,12 +1592,12 @@ Private Sub HandleLoginExistingChar(ByVal UserIndex As Integer)
 '***************************************************
 #If SeguridadAlkon Then
     If UserList(UserIndex).incomingData.length < 53 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 #Else
     If UserList(UserIndex).incomingData.length < 6 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 #End If
@@ -1676,17 +1676,17 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then
-        LogError "Error en HandleLoginExistingChar: " & err.Description & "(" & error & "). UserName:" & UserName & _
+        LogError "Error en HandleLoginExistingChar: " & Err.Description & "(" & error & "). UserName:" & UserName & _
             ". UserIndex: " & UserIndex
             
-        err.Raise error
+        Err.Raise error
     End If
 End Sub
 
@@ -1703,12 +1703,12 @@ Private Sub HandleLoginNewChar(ByVal UserIndex As Integer)
 '***************************************************
 #If SeguridadAlkon Then
     If UserList(UserIndex).incomingData.length < 62 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 #Else
     If UserList(UserIndex).incomingData.length < 15 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 #End If
@@ -1805,14 +1805,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -1829,7 +1829,7 @@ Private Sub HandleTalk(ByVal UserIndex As Integer)
 '13/01/2010: ZaMa - Now hidden on boat pirats recover the proper boat body.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -1886,14 +1886,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -1909,7 +1909,7 @@ Private Sub HandleYell(ByVal UserIndex As Integer)
 '13/01/2010: ZaMa - Now hidden on boat pirats recover the proper boat body.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -1980,14 +1980,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -2004,7 +2004,7 @@ Private Sub HandleWhisper(ByVal UserIndex As Integer)
 '03/12/2010: Enanoh - Agregué susurro a Admins en modo consulta y Los Dioses pueden susurrar en ciertos casos.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 5 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -2125,14 +2125,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -2149,7 +2149,7 @@ Private Sub HandleWalk(ByVal UserIndex As Integer)
 '***************************************************
 
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -2265,7 +2265,7 @@ Errhandler:
     Dim UserName As String
     If UserIndex > 0 Then UserName = UserList(UserIndex).Name
     
-    LogError "Error en HandleWalk. Error: " & err.Description & ". User: " & UserName & "(" & UserIndex & ")"
+    LogError "Error en HandleWalk. Error: " & Err.Description & ". User: " & UserName & "(" & UserIndex & ")"
 End Sub
 
 ''
@@ -2563,7 +2563,7 @@ Private Sub HandleCommerceChat(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -2598,14 +2598,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 
@@ -2695,7 +2695,7 @@ Private Sub HandleDrop(ByVal UserIndex As Integer)
 '07/25/09: Marco - Agregué un checkeo para patear a los usuarios que tiran items mientras comercian.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 4 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -2745,7 +2745,7 @@ Private Sub HandleDropXY(ByVal UserIndex As Integer)
 '07/25/09: Marco - Agregué un checkeo para patear a los usuarios que tiran items mientras comercian.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 6 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -2804,7 +2804,7 @@ Private Sub HandleCastSpell(ByVal UserIndex As Integer)
 '13/11/2009: ZaMa - Ahora los npcs pueden atacar al usuario si quizo castear un hechizo
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -2848,7 +2848,7 @@ Private Sub HandleLeftClick(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -2878,7 +2878,7 @@ Private Sub HandleDoubleClick(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -2908,7 +2908,7 @@ Private Sub HandleRightClick(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -2939,7 +2939,7 @@ Private Sub HandleWork(ByVal UserIndex As Integer)
 '13/04/2014: D'Artagnan - Interval checking
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -3029,7 +3029,7 @@ Private Sub HandleInitCrafting(ByVal UserIndex As Integer)
 '***************************************************
 
     If UserList(UserIndex).incomingData.length < 7 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 
@@ -3085,7 +3085,7 @@ Private Sub HandleUseItem(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -3125,7 +3125,7 @@ Private Sub HandleCraftBlacksmith(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -3158,7 +3158,7 @@ Private Sub HandleCraftCarpenter(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -3193,7 +3193,7 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
 '14/01/2010: ZaMa - Ya no se pierden municiones al atacar npcs con dueño.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 4 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -3517,7 +3517,7 @@ Private Sub HandleCreateNewGuild(ByVal UserIndex As Integer)
 '05/11/09: Pato - Ahora se quitan los espacios del principio y del fin del nombre del clan
 '***************************************************
     If UserList(UserIndex).incomingData.length < 9 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -3570,14 +3570,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -3592,7 +3592,7 @@ Private Sub HandleSpellInfo(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -3641,7 +3641,7 @@ Private Sub HandleEquipItem(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -3679,7 +3679,7 @@ Private Sub HandleChangeHeading(ByVal UserIndex As Integer)
 ' 06/28/2008: NicoNZ - Sólo se puede cambiar si está inmovilizado.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -3730,7 +3730,7 @@ Private Sub HandleModifySkills(ByVal UserIndex As Integer)
 '11/19/09: Pato - Adapting to new skills system.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 1 + NUMSKILLS Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -3796,7 +3796,7 @@ Private Sub HandleTrain(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -3843,7 +3843,7 @@ Private Sub HandleCommerceBuy(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 4 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -3895,7 +3895,7 @@ Private Sub HandleBankExtractItem(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 4 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -3940,7 +3940,7 @@ Private Sub HandleCommerceSell(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 4 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -3986,7 +3986,7 @@ Private Sub HandleBankDeposit(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 4 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -4031,7 +4031,7 @@ Private Sub HandleForumPost(ByVal UserIndex As Integer)
 '02/01/2010: ZaMa - Implemento nuevo sistema de foros
 '***************************************************
     If UserList(UserIndex).incomingData.length < 6 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -4081,14 +4081,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -4103,7 +4103,7 @@ Private Sub HandleMoveSpell(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -4135,7 +4135,7 @@ Private Sub HandleMoveBank(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -4190,7 +4190,7 @@ Private Sub HandleClanCodexUpdate(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 5 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -4217,14 +4217,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -4240,7 +4240,7 @@ Private Sub HandleUserCommerceOffer(ByVal UserIndex As Integer)
 '***************************************************
 
     If UserList(UserIndex).incomingData.length < 7 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 
@@ -4365,7 +4365,7 @@ Private Sub HandleUserCommerceOffer(ByVal UserIndex As Integer)
     Exit Sub
 
 Errhandler:
-    Call LogError("Error en HandleUserCommerceOffer. Error: " & err.Description & ". User: " & UserList(UserIndex).Name & "(" & UserIndex & ")" & _
+    Call LogError("Error en HandleUserCommerceOffer. Error: " & Err.Description & ". User: " & UserList(UserIndex).Name & "(" & UserIndex & ")" & _
         ". tUser: " & tUser & ". Slot: " & Slot & ". Amount: " & Amount & ". OfferSlot: " & OfferSlot)
 End Sub
 
@@ -4381,7 +4381,7 @@ Private Sub HandleGuildAcceptPeace(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -4415,14 +4415,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -4437,7 +4437,7 @@ Private Sub HandleGuildRejectAlliance(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -4471,14 +4471,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -4493,7 +4493,7 @@ Private Sub HandleGuildRejectPeace(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -4527,14 +4527,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -4549,7 +4549,7 @@ Private Sub HandleGuildAcceptAlliance(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -4583,14 +4583,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -4605,7 +4605,7 @@ Private Sub HandleGuildOfferPeace(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 5 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -4637,14 +4637,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -4659,7 +4659,7 @@ Private Sub HandleGuildOfferAlliance(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 5 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -4691,14 +4691,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -4713,7 +4713,7 @@ Private Sub HandleGuildAllianceDetails(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -4746,14 +4746,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -4768,7 +4768,7 @@ Private Sub HandleGuildPeaceDetails(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -4801,14 +4801,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -4823,7 +4823,7 @@ Private Sub HandleGuildRequestJoinerInfo(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -4855,14 +4855,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -4911,7 +4911,7 @@ Private Sub HandleGuildDeclareWar(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -4948,14 +4948,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -4970,7 +4970,7 @@ Private Sub HandleGuildNewWebsite(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -4991,14 +4991,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -5013,7 +5013,7 @@ Private Sub HandleGuildAcceptNewMember(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -5051,14 +5051,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -5074,7 +5074,7 @@ Private Sub HandleGuildRejectNewMember(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 5 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -5115,14 +5115,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -5137,7 +5137,7 @@ Private Sub HandleGuildKickMember(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -5170,14 +5170,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -5192,7 +5192,7 @@ Private Sub HandleGuildUpdateNews(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -5213,14 +5213,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -5235,7 +5235,7 @@ Private Sub HandleGuildMemberInfo(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -5259,14 +5259,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -5307,7 +5307,7 @@ Private Sub HandleGuildRequestMembership(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 5 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -5339,14 +5339,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -5361,7 +5361,7 @@ Private Sub HandleGuildRequestDetails(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -5382,14 +5382,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -5873,8 +5873,8 @@ On Error GoTo Errhandler
 
 Errhandler:
 
-    Call LogError("Error en HandleResucitate. Error: " & err.Number & " - " & _
-        err.Description & ". Usuario: " & UserList(UserIndex).Name & "(" & UserIndex & ")")
+    Call LogError("Error en HandleResucitate. Error: " & Err.Number & " - " & _
+        Err.Description & ". Usuario: " & UserList(UserIndex).Name & "(" & UserIndex & ")")
 End Sub
 
 ''
@@ -6545,7 +6545,7 @@ Private Sub HandleGuildMessage(ByVal UserIndex As Integer)
 '15/07/2009: ZaMa - Now invisible admins only speak by console
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -6580,14 +6580,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -6602,7 +6602,7 @@ Private Sub HandlePartyMessage(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -6634,14 +6634,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -6656,7 +6656,7 @@ Private Sub HandleCentinelReport(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -6724,7 +6724,7 @@ Private Sub HandleCouncilMessage(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -6758,14 +6758,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -6780,7 +6780,7 @@ Private Sub HandleRoleMasterRequest(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -6808,14 +6808,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -6857,7 +6857,7 @@ Private Sub HandleBugReport(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -6890,14 +6890,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -6912,7 +6912,7 @@ Private Sub HandleChangeDescription(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -6946,14 +6946,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -6968,7 +6968,7 @@ Private Sub HandleGuildVote(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -6998,14 +6998,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -7041,7 +7041,7 @@ Private Sub HandlePunishments(ByVal UserIndex As Integer)
 '25/08/2009: ZaMa - Now only admins can see other admins' punishment list
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -7106,14 +7106,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -7128,7 +7128,7 @@ Private Sub HandleGamble(ByVal UserIndex As Integer)
 '10/07/2010: ZaMa - Now normal npcs don't answer if asked to gamble.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -7212,7 +7212,7 @@ Private Sub HandleInquiryVote(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -7240,7 +7240,7 @@ Private Sub HandleBankExtractGold(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 5 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -7394,7 +7394,7 @@ Private Sub HandleBankDepositGold(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 5 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -7450,7 +7450,7 @@ Private Sub HandleDenounce(ByVal UserIndex As Integer)
 '14/11/2010: ZaMa - Now denounces can be desactivated.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -7488,14 +7488,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -7510,7 +7510,7 @@ Private Sub HandleGuildFundate(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 1 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -7538,7 +7538,7 @@ Private Sub HandleGuildFundation(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -7597,7 +7597,7 @@ Private Sub HandlePartyKick(ByVal UserIndex As Integer)
 '- 05/05/09: Now it uses "UserPuedeEjecutarComandos" to check if the user can use party commands
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -7635,14 +7635,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -7658,7 +7658,7 @@ Private Sub HandlePartySetLeader(ByVal UserIndex As Integer)
 '- 05/05/09: Now it uses "UserPuedeEjecutarComandos" to check if the user can use party commands
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -7701,14 +7701,14 @@ Private Sub HandlePartySetLeader(ByVal UserIndex As Integer)
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -7724,7 +7724,7 @@ Private Sub HandlePartyAcceptMember(ByVal UserIndex As Integer)
 '- 05/05/09: Now it uses "UserPuedeEjecutarComandos" to check if the user can use party commands
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -7780,14 +7780,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -7802,7 +7802,7 @@ Private Sub HandleGuildMemberList(ByVal UserIndex As Integer)
 '30/05/2015: D'Artagnan - Compatibility with database.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -7847,14 +7847,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -7869,7 +7869,7 @@ Private Sub HandleGMMessage(ByVal UserIndex As Integer)
 'Last Modification by: (liquid)
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -7902,14 +7902,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -8039,7 +8039,7 @@ Private Sub HandleGoNearby(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -8104,14 +8104,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -8126,7 +8126,7 @@ Private Sub HandleComment(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -8153,14 +8153,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -8199,7 +8199,7 @@ Private Sub HandleWhere(ByVal UserIndex As Integer)
 '18/11/2010: ZaMa - Obtengo los privs del charfile antes de mostrar la posicion de un usuario offline.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -8268,14 +8268,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -8290,7 +8290,7 @@ Private Sub HandleCreaturesInMap(ByVal UserIndex As Integer)
 'Pablo (ToxicWaste): modificaciones generales para simplificar la visualización.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -8427,7 +8427,7 @@ Private Sub HandleWarpChar(ByVal UserIndex As Integer)
 '26/03/2009: ZaMa -  Chequeo que no se teletransporte a un tile donde haya un char o npc.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 7 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -8490,14 +8490,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -8512,7 +8512,7 @@ Private Sub HandleSilence(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -8558,14 +8558,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -8623,7 +8623,7 @@ Private Sub HandleItemUpgrade(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 
@@ -8655,7 +8655,7 @@ Private Sub HandleSOSRemove(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -8680,14 +8680,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -8702,7 +8702,7 @@ Private Sub HandleGoToChar(ByVal UserIndex As Integer)
 '26/03/2009: ZaMa -  Chequeo que no se teletransporte a un tile donde haya un char o npc.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -8751,14 +8751,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -8928,7 +8928,7 @@ Private Sub HandleJail(ByVal UserIndex As Integer)
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 9 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -9054,7 +9054,7 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 
 On Error GoTo 0
     
@@ -9062,7 +9062,7 @@ On Error GoTo 0
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -9121,7 +9121,7 @@ Private Sub HandleWarnUser(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 5 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -9185,14 +9185,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -9209,7 +9209,7 @@ Private Sub HandleEditChar(ByVal UserIndex As Integer)
 '18/09/2010: ZaMa - Ahora se puede editar la vida del propio pj (cualquier rm o dios).
 '***************************************************
     If UserList(UserIndex).incomingData.length < 8 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -9762,14 +9762,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 
@@ -9785,7 +9785,7 @@ Private Sub HandleRequestCharInfo(ByVal UserIndex As Integer)
 'Last Modification by: (liquid).. alto bug zapallo..
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -9828,14 +9828,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -9850,7 +9850,7 @@ Private Sub HandleRequestCharStats(ByVal UserIndex As Integer)
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -9901,14 +9901,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -9923,7 +9923,7 @@ Private Sub HandleRequestCharGold(ByVal UserIndex As Integer)
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -9979,14 +9979,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -10001,7 +10001,7 @@ Private Sub HandleRequestCharInventory(ByVal UserIndex As Integer)
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -10056,14 +10056,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -10078,7 +10078,7 @@ Private Sub HandleRequestCharBank(ByVal UserIndex As Integer)
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -10133,14 +10133,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -10155,7 +10155,7 @@ Private Sub HandleRequestCharSkills(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -10200,14 +10200,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -10222,7 +10222,7 @@ Private Sub HandleReviveChar(ByVal UserIndex As Integer)
 '11/03/2010: ZaMa - Al revivir con el comando, si esta navegando le da cuerpo e barca.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -10295,14 +10295,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -10318,7 +10318,7 @@ Private Sub HandleOnlineGM(ByVal UserIndex As Integer)
 '***************************************************
 
     If UserList(UserIndex).incomingData.length < 1 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 
@@ -10410,7 +10410,7 @@ Private Sub HandleForgive(ByVal UserIndex As Integer)
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -10450,14 +10450,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -10472,7 +10472,7 @@ Private Sub HandleKick(ByVal UserIndex As Integer)
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -10520,14 +10520,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -10542,7 +10542,7 @@ Private Sub HandleExecute(ByVal UserIndex As Integer)
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -10586,14 +10586,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -10608,7 +10608,7 @@ Private Sub HandleBanChar(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 9 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -10641,14 +10641,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -10663,7 +10663,7 @@ Private Sub HandleUnbanChar(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -10734,14 +10734,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -10782,7 +10782,7 @@ Private Sub HandleSummonChar(ByVal UserIndex As Integer)
 '26/03/2009: ZaMa - Chequeo que no se teletransporte donde haya un char o npc
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -10837,14 +10837,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -10880,7 +10880,7 @@ Private Sub HandleSpawnCreature(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -10956,7 +10956,7 @@ Private Sub HandleServerMessage(ByVal UserIndex As Integer)
 '28/05/2010: ZaMa - Ahora no dice el nombre del gm que lo dice.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -10985,14 +10985,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -11006,7 +11006,7 @@ Private Sub HandleMapMessage(ByVal UserIndex As Integer)
 'Last Modification: 14/11/2010
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -11039,14 +11039,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -11062,7 +11062,7 @@ Private Sub HandleNickToIP(ByVal UserIndex As Integer)
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -11125,14 +11125,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -11147,7 +11147,7 @@ Private Sub HandleIPToNick(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 5 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -11202,7 +11202,7 @@ Private Sub HandleGuildOnlineMembers(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -11239,14 +11239,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -11262,7 +11262,7 @@ Private Sub HandleTeleportCreate(ByVal UserIndex As Integer)
 '22/03/2010: ZaMa - Harcodeo los teleps y radios en el dat, para evitar mapas bugueados.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 6 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -11461,7 +11461,7 @@ Private Sub HandleSetCharDescription(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -11494,14 +11494,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -11516,7 +11516,7 @@ Private Sub HanldeForceMIDIToMap(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 4 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -11560,7 +11560,7 @@ Private Sub HandleForceWAVEToMap(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 6 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -11605,7 +11605,7 @@ Private Sub HandleRoyalArmyMessage(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -11632,14 +11632,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -11654,7 +11654,7 @@ Private Sub HandleChaosLegionMessage(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -11681,14 +11681,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -11703,7 +11703,7 @@ Private Sub HandleCitizenMessage(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -11730,14 +11730,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -11752,7 +11752,7 @@ Private Sub HandleCriminalMessage(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -11779,14 +11779,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -11801,7 +11801,7 @@ Private Sub HandleTalkAsNPC(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -11833,14 +11833,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -11893,7 +11893,7 @@ Private Sub HandleAcceptRoyalCouncilMember(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -11932,14 +11932,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -11954,7 +11954,7 @@ Private Sub HandleAcceptChaosCouncilMember(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -11994,14 +11994,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -12050,7 +12050,7 @@ Private Sub HandleMakeDumb(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -12084,14 +12084,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -12106,7 +12106,7 @@ Private Sub HandleMakeDumbNoMore(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -12141,14 +12141,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -12184,7 +12184,7 @@ Private Sub HandleCouncilKick(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -12251,14 +12251,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -12273,7 +12273,7 @@ Private Sub HandleSetTrigger(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -12418,7 +12418,7 @@ Private Sub HandleGuildBan(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -12466,14 +12466,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -12490,7 +12490,7 @@ Private Sub HandleBanIP(ByVal UserIndex As Integer)
 '07/02/09 Pato - Ahora no es posible saber si un gm está o no online.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 6 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -12554,14 +12554,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -12576,7 +12576,7 @@ Private Sub HandleUnbanIP(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 5 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -12613,7 +12613,7 @@ Private Sub HandleCreateItem(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -12720,7 +12720,7 @@ Private Sub HandleChaosLegionKick(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -12802,14 +12802,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -12824,7 +12824,7 @@ Private Sub HandleRoyalArmyKick(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 5 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -12907,14 +12907,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -12929,7 +12929,7 @@ Private Sub HandleForceMIDIAll(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -12960,7 +12960,7 @@ Private Sub HandleForceWAVEAll(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -12989,7 +12989,7 @@ Private Sub HandleRemovePunishment(ByVal UserIndex As Integer)
 'Pablo (ToxicWaste): 1/05/07, You can now edit the punishment.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 6 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -13060,14 +13060,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -13166,7 +13166,7 @@ Private Sub HandleLastIP(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -13241,14 +13241,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -13264,7 +13264,7 @@ Public Sub HandleChatColor(ByVal UserIndex As Integer)
 'Change the user`s chat color
 '***************************************************
     If UserList(UserIndex).incomingData.length < 4 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -13316,7 +13316,7 @@ Public Sub HandleCheckSlot(ByVal UserIndex As Integer)
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 4 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 
@@ -13378,14 +13378,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -13667,7 +13667,7 @@ Public Sub HandleChangeMapInfoBackup(ByVal UserIndex As Integer)
 'Change the backup`s info of the map
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -13710,7 +13710,7 @@ Public Sub HandleChangeMapInfoPK(ByVal UserIndex As Integer)
 'Change the pk`s info of the  map
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -13747,7 +13747,7 @@ Public Sub HandleChangeMapInfoRestricted(ByVal UserIndex As Integer)
 'Restringido -> Options: "NEWBIE", "NO", "ARMADA", "CAOS", "FACCION".
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -13783,14 +13783,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -13805,7 +13805,7 @@ Public Sub HandleChangeMapInfoNoMagic(ByVal UserIndex As Integer)
 'MagiaSinEfecto -> Options: "1" , "0".
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -13838,7 +13838,7 @@ Public Sub HandleChangeMapInfoNoInvi(ByVal UserIndex As Integer)
 'InviSinEfecto -> Options: "1", "0"
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -13871,7 +13871,7 @@ Public Sub HandleChangeMapInfoNoResu(ByVal UserIndex As Integer)
 'ResuSinEfecto -> Options: "1", "0"
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -13904,7 +13904,7 @@ Public Sub HandleChangeMapInfoLand(ByVal UserIndex As Integer)
 'Terreno -> Opciones: "BOSQUE", "NIEVE", "DESIERTO", "CIUDAD", "CAMPO", "DUNGEON".
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -13941,14 +13941,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -13963,7 +13963,7 @@ Public Sub HandleChangeMapInfoZone(ByVal UserIndex As Integer)
 'Zona -> Opciones: "BOSQUE", "NIEVE", "DESIERTO", "CIUDAD", "CAMPO", "DUNGEON".
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -13998,14 +13998,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
             
 ''
@@ -14020,7 +14020,7 @@ Public Sub HandleChangeMapInfoStealNpc(ByVal UserIndex As Integer)
 'RoboNpcsPermitido -> Options: "1", "0"
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -14055,7 +14055,7 @@ Public Sub HandleChangeMapInfoNoOcultar(ByVal UserIndex As Integer)
 'OcultarSinEfecto -> Options: "1", "0"
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -14097,7 +14097,7 @@ Public Sub HandleChangeMapInfoNoInvocar(ByVal UserIndex As Integer)
 'InvocarSinEfecto -> Options: "1", "0"
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -14165,7 +14165,7 @@ Public Sub HandleShowGuildMessages(ByVal UserIndex As Integer)
 'Allows admins to read guild messages
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -14192,14 +14192,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -14267,7 +14267,7 @@ Public Sub HandleAlterName(ByVal UserIndex As Integer)
 'Change user name
 '***************************************************
     If UserList(UserIndex).incomingData.length < 5 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -14338,14 +14338,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -14361,7 +14361,7 @@ Public Sub HandleAlterMail(ByVal UserIndex As Integer)
 '05/01/2015: D'Artagnan - Migrated to accounts.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 5 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -14413,14 +14413,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -14439,7 +14439,7 @@ Public Sub HandleAlterPassword(ByVal UserIndex As Integer)
 #Else
     If UserList(UserIndex).incomingData.length < 5 Then
 #End If
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -14481,14 +14481,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -14503,7 +14503,7 @@ Public Sub HandleAlterGuildName(ByVal UserIndex As Integer)
 'Change guild name
 '***************************************************
     If UserList(UserIndex).incomingData.length < 5 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -14616,14 +14616,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -14638,7 +14638,7 @@ Public Sub HandleCreateNPC(ByVal UserIndex As Integer)
 '26/09/2010: ZaMa - Ya no se pueden crear npcs pretorianos.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -14678,7 +14678,7 @@ Public Sub HandleCreateNPCWithRespawn(ByVal UserIndex As Integer)
 '26/09/2010: ZaMa - Ya no se pueden crear npcs pretorianos.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -14717,7 +14717,7 @@ Public Sub HandleImperialArmour(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 4 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -14761,7 +14761,7 @@ Public Sub HandleChaosArmour(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 4 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -14896,7 +14896,7 @@ Public Sub HandleTurnCriminal(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -14928,14 +14928,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -14950,7 +14950,7 @@ Public Sub HandleResetFactions(ByVal UserIndex As Integer)
 '04/03/2015: D'Artagnan - Minor changes and code optimization.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -15001,14 +15001,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -15023,7 +15023,7 @@ Public Sub HandleRemoveCharFromGuild(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -15060,14 +15060,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -15083,7 +15083,7 @@ Public Sub HandleRequestCharMail(ByVal UserIndex As Integer)
 '01/01/2015: D'Artagnan - Retrieve email from the accounts table.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -15119,14 +15119,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -15141,7 +15141,7 @@ Public Sub HandleSystemMessage(ByVal UserIndex As Integer)
 'Send a message to all the users
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -15169,14 +15169,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -15194,7 +15194,7 @@ Public Sub HandleSetMOTD(ByVal UserIndex As Integer)
 '   - Fixed a bug that caused the player to be kicked.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -15241,14 +15241,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -15318,7 +15318,7 @@ Public Sub HandleSetIniVar(ByVal UserIndex As Integer)
 'Modify server.ini
 '***************************************************
     If UserList(UserIndex).incomingData.length < 7 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 
@@ -15370,14 +15370,14 @@ On Error GoTo Errhandler
 Errhandler:
     Dim error As Long
 
-    error = err.Number
+    error = Err.Number
 
 On Error GoTo 0
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -15392,7 +15392,7 @@ Public Sub HandleCreatePretorianClan(ByVal UserIndex As Integer)
 '***************************************************
 
     If UserList(UserIndex).incomingData.length < 5 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 
@@ -15447,7 +15447,7 @@ On Error GoTo Errhandler
     Exit Sub
 
 Errhandler:
-    Call LogError("Error en HandleCreatePretorianClan. Error: " & err.Number & " - " & err.Description)
+    Call LogError("Error en HandleCreatePretorianClan. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 ''
@@ -15461,7 +15461,7 @@ Public Sub HandleDeletePretorianClan(ByVal UserIndex As Integer)
 'Last Modification: 29/10/2010
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -15503,7 +15503,7 @@ On Error GoTo Errhandler
     Exit Sub
 
 Errhandler:
-    Call LogError("Error en HandleDeletePretorianClan. Error: " & err.Number & " - " & err.Description)
+    Call LogError("Error en HandleDeletePretorianClan. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Public Sub HandleQuestAccept(ByVal UserIndex As Integer)
@@ -15520,7 +15520,7 @@ Public Sub HandleQuestAccept(ByVal UserIndex As Integer)
     Dim SelectedQuest As Byte
     
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -15662,7 +15662,7 @@ Public Sub HandleQuestAbandon(ByVal UserIndex As Integer)
     Dim CheckTimedQuest As Boolean
     
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -15710,7 +15710,7 @@ Public Sub HandleRequestQuestReward(ByVal UserIndex As Integer)
 'Maneja el paquete RequestQuestReward.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 
@@ -15749,7 +15749,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -15772,7 +15772,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -15796,7 +15796,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -15819,7 +15819,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -15842,7 +15842,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -15865,7 +15865,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -15889,7 +15889,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -15912,7 +15912,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -15935,7 +15935,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -15959,7 +15959,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -15983,7 +15983,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16006,7 +16006,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16029,7 +16029,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16052,7 +16052,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16078,7 +16078,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16104,7 +16104,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16130,7 +16130,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16160,7 +16160,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16193,7 +16193,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16219,7 +16219,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16245,7 +16245,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16272,7 +16272,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16302,7 +16302,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16330,7 +16330,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16358,7 +16358,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16387,7 +16387,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16414,7 +16414,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16440,7 +16440,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16456,7 +16456,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16481,7 +16481,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16498,7 +16498,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16523,7 +16523,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16550,7 +16550,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16576,7 +16576,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16602,7 +16602,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16650,7 +16650,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16674,7 +16674,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16700,7 +16700,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16717,7 +16717,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16751,7 +16751,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16777,7 +16777,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16802,7 +16802,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16833,7 +16833,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16858,7 +16858,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16885,7 +16885,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16914,7 +16914,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16941,7 +16941,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16964,7 +16964,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -16987,7 +16987,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17013,7 +17013,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17048,7 +17048,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17075,7 +17075,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17148,7 +17148,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17191,7 +17191,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17225,7 +17225,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17255,7 +17255,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17311,7 +17311,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17367,7 +17367,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17422,7 +17422,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17445,7 +17445,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17474,7 +17474,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17497,7 +17497,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17520,7 +17520,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17548,7 +17548,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17585,7 +17585,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17614,7 +17614,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17647,7 +17647,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17683,7 +17683,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17709,7 +17709,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17741,7 +17741,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17793,7 +17793,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17818,7 +17818,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17841,7 +17841,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17864,7 +17864,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17887,7 +17887,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17931,7 +17931,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -17969,7 +17969,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18007,7 +18007,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18036,7 +18036,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18066,7 +18066,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18096,7 +18096,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18164,7 +18164,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18207,7 +18207,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18240,7 +18240,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18301,7 +18301,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18325,7 +18325,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18348,7 +18348,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18374,7 +18374,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18402,7 +18402,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18425,7 +18425,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18448,7 +18448,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18500,7 +18500,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18538,7 +18538,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18575,7 +18575,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18613,7 +18613,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18661,7 +18661,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18689,7 +18689,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18712,7 +18712,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18752,7 +18752,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18775,7 +18775,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18799,7 +18799,7 @@ Public Sub WriteShowNpcQuestList(ByVal UserIndex As Integer, ByVal NpcNumber As 
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18823,7 +18823,7 @@ On Error GoTo Errhandler
     End With
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18847,7 +18847,7 @@ On Error GoTo Errhandler
     End With
     
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18867,7 +18867,7 @@ On Error GoTo Errhandler
     End With
     
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -18910,7 +18910,7 @@ On Error GoTo Errhandler
     End With
     
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -19547,7 +19547,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -19574,7 +19574,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -19592,7 +19592,7 @@ Public Sub HandleSetDialog(ByVal UserIndex As Integer)
 '20/11/2010: ZaMa - Arreglo privilegios.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -19622,14 +19622,14 @@ On Error GoTo Errhandler
 
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -19721,7 +19721,7 @@ Public Sub HandleRecordAdd(ByVal UserIndex As Integer)
 '
 '**************************************************************
     If UserList(UserIndex).incomingData.length < 5 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -19768,14 +19768,14 @@ On Error GoTo Errhandler
         
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -19790,7 +19790,7 @@ Public Sub HandleRecordAddObs(ByVal UserIndex As Integer)
 '
 '**************************************************************
     If UserList(UserIndex).incomingData.length < 4 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -19823,14 +19823,14 @@ On Error GoTo Errhandler
         
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -19845,7 +19845,7 @@ Public Sub HandleRecordRemove(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -19955,7 +19955,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -19988,7 +19988,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -20018,7 +20018,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -20037,7 +20037,7 @@ Public Sub HandleRecordDetailsRequest(ByVal UserIndex As Integer)
 '***************************************************
 
     If UserList(UserIndex).incomingData.length < 2 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 
@@ -20068,7 +20068,7 @@ With UserList(UserIndex)
     Dim moveType As eMoveType
     
     If UserList(UserIndex).incomingData.length < 4 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -20133,7 +20133,7 @@ Private Sub HandlePMSend(ByVal UserIndex As Integer)
 'Handles the "PMSend" message.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 5 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -20186,14 +20186,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -20260,7 +20260,7 @@ Public Sub HandlePMDeleteUser(ByVal UserIndex As Integer)
 'Handles the "PMDeleteUser" message.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 4 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 
@@ -20326,14 +20326,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 Public Sub HandlePMListUser(ByVal UserIndex As Integer)
@@ -20343,7 +20343,7 @@ Public Sub HandlePMListUser(ByVal UserIndex As Integer)
 'Handles the "PMListUser" message.
 '***************************************************
     If UserList(UserIndex).incomingData.length < 4 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 
@@ -20431,14 +20431,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 ''
@@ -20453,7 +20453,7 @@ Private Sub HandleHigherAdminsMessage(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -20487,14 +20487,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 Public Sub HandleMenuAction(ByVal UserIndex As Integer)
@@ -20506,7 +20506,7 @@ Public Sub HandleMenuAction(ByVal UserIndex As Integer)
 
     With UserList(UserIndex)
         If .incomingData.length < 4 Then
-            err.Raise .incomingData.NotEnoughDataErrCode
+            Err.Raise .incomingData.NotEnoughDataErrCode
             Exit Sub
         End If
     
@@ -20565,7 +20565,7 @@ Public Sub HandleTournamentDisqualify(ByVal UserIndex As Integer)
 'Last Modification: 31/05/2012
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -20617,7 +20617,7 @@ Public Sub HandleTournamentFight(ByVal UserIndex As Integer)
 'Last Modification: 31/05/2012
 '**************************************************
     If UserList(UserIndex).incomingData.length < 7 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
    
@@ -20933,7 +20933,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    If err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
     End If
@@ -21022,7 +21022,7 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
 '***************************************************
     
     If UserList(UserIndex).incomingData.length < 7 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -21085,7 +21085,7 @@ Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
 '***************************************************
  
     If UserList(UserIndex).incomingData.length < 14 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 
@@ -21136,12 +21136,12 @@ Dim isValidData As Boolean
 isValidData = True
 #If SeguridadAlkon Then
     If UserList(UserIndex).incomingData.length < 56 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 #Else
     If UserList(UserIndex).incomingData.length < 10 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 #End If
@@ -21207,14 +21207,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
         
         
         '  Dim AccountName As String
@@ -21235,12 +21235,12 @@ Private Sub HandleAccountCreate(ByVal UserIndex As Integer)
 
 #If SeguridadAlkon Then
     If UserList(UserIndex).incomingData.length < 44 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 #Else
     If UserList(UserIndex).incomingData.length < 14 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 #End If
@@ -21295,14 +21295,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
  
 Private Sub HandleAccountDeleteChar(ByVal UserIndex As Integer)
@@ -21314,7 +21314,7 @@ Private Sub HandleAccountDeleteChar(ByVal UserIndex As Integer)
 '***************************************************
      
     If UserList(UserIndex).incomingData.length < 7 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -21355,7 +21355,7 @@ Private Sub HandleAccountRecover(ByVal UserIndex As Integer)
 '***************************************************
     
     If UserList(UserIndex).incomingData.length < 12 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 
@@ -21442,14 +21442,14 @@ On Error GoTo Errhandler
      
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 Private Sub HandleAccountChangePassword(ByVal UserIndex As Integer)
@@ -21461,12 +21461,12 @@ Private Sub HandleAccountChangePassword(ByVal UserIndex As Integer)
 '***************************************************
 #If SeguridadAlkon Then
     If UserList(UserIndex).incomingData.length < 56 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 #Else
     If UserList(UserIndex).incomingData.length < 7 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 #End If
@@ -21518,14 +21518,14 @@ On Error GoTo Errhandler
      
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
  
 Public Sub WriteAccountPersonaje(ByVal UserIndex As Integer, ByVal CharSlot As Byte, _
@@ -21630,7 +21630,7 @@ End Sub
 
 Private Sub HandleGuildDesafio(ByVal UserIndex As Integer)
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -21674,14 +21674,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 Private Sub HandleChatDesafio(ByVal UserIndex As Integer)
@@ -21691,7 +21691,7 @@ Private Sub HandleChatDesafio(ByVal UserIndex As Integer)
 '
 '***************************************************
     If UserList(UserIndex).incomingData.length < 3 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
@@ -21727,14 +21727,14 @@ On Error GoTo Errhandler
     
 Errhandler:
     Dim error As Long
-    error = err.Number
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
     If error <> 0 Then _
-        err.Raise error
+        Err.Raise error
 End Sub
 
 Private Sub HandleAceptDesafio(ByVal UserIndex As Integer)
@@ -21777,7 +21777,7 @@ End Sub
 
 Private Sub HandleDatosDesafio(ByVal UserIndex As Integer)
     If UserList(UserIndex).incomingData.length < 12 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 
@@ -21851,7 +21851,7 @@ Public Sub WriteGetPunishmentTypeList(ByVal UserIndex As Integer)
 'Write the list of punishment types
 '***************************************************
     If UserList(UserIndex).incomingData.length < 4 Then
-        err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 
@@ -21905,7 +21905,7 @@ Public Sub WriteGetPunishmentTypeList(ByVal UserIndex As Integer)
     Exit Sub
     
 Errhandler:
-    Debug.Print err.Description
+    Debug.Print Err.Description
 End Sub
 
 

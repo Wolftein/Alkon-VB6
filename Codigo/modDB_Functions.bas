@@ -1124,7 +1124,7 @@ Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType 
     Dim Rs As Recordset
     
     ' Get the amount of punishment of the same previously applied to the user
-    Sql = "SELECT COUNT(1) as COUNT FROM USER_PUNISHMENT WHERE ID_PUNISHMENT_TYPE = " & CStr(punishmentType)
+    Sql = "SELECT COUNT(1) as COUNT FROM USER_PUNISHMENT WHERE ID_PUNISHMENT_TYPE = " & CStr(punishmentType) & " AND ID_USER = " & CStr(userID)
     
     Set Rs = ExecuteSql(Sql)
     If Not Rs.EOF Then
