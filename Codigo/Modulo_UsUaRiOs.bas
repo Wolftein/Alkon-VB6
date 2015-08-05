@@ -432,7 +432,7 @@ Public Function MakeUserChar(ByVal toMap As Boolean, ByVal sndIndex As Integer, 
 '15/01/2010: ZaMa - Ahora se envia el color del nick.
 '*************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim CharIndex As Integer
     Dim ClanTag As String
@@ -499,7 +499,7 @@ On Error GoTo ErrHandler
     
     Exit Function
 
-ErrHandler:
+Errhandler:
     Dim UserErrName As String
     Dim UserMap As Integer
     If UserIndex > 0 Then
@@ -560,7 +560,7 @@ Public Sub CheckUserLevel(ByVal UserIndex As Integer)
     Dim GI As Integer 'Guild Index
     Dim SubioNivel As Boolean
     
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     WasNewbie = EsNewbie(UserIndex)
     
@@ -797,7 +797,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Dim UserName As String
     Dim UserMap As Integer
 
@@ -1759,34 +1759,25 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
 '***************************************************
 
 
-On Error GoTo ErrHandler:
-    Dim cntrl As Long
-    cntrl = 0
+On Error GoTo Errhandler:
     If EsNewbie(VictimIndex) Then Exit Sub
-    cntrl = 1
     
     With UserList(AttackerIndex)
         If TriggerZonaPelea(VictimIndex, AttackerIndex) = TRIGGER6_PERMITE Then Exit Sub
-        cntrl = 101
         
         'If .Challenge.InSand > 0 And .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map Then Call Dead_challenge(AttackerIndex, VictimIndex)
         Dim ValidDeath As Boolean
         
         If criminal(VictimIndex) Then
-            cntrl = 1011
             If .flags.LastCrimMatado <> UserList(VictimIndex).Name Then
-                cntrl = 10111
                 ValidDeath = True
-                cntrl = 10112
                 .flags.LastCrimMatado = UserList(VictimIndex).Name
                 If .Faccion.CriminalesMatados < MAXUSERMATADOS Then
                     .Faccion.CriminalesMatados = .Faccion.CriminalesMatados + 1
                     Call UpdateCharData("USER_FACTION", "CRI_KILLED", GetUserID(.Name), _
                                         CStr(.Faccion.CriminalesMatados), False)
                 End If
-                cntrl = 10113
             End If
-            cntrl = 1012
             ' Caos
             If UserList(VictimIndex).Faccion.FuerzasCaos = 1 Then
                 If .Faccion.RecibioExpInicialCaos = 1 Then
@@ -1803,82 +1794,76 @@ On Error GoTo ErrHandler:
                 Call AddQuestPkFrag(AttackerIndex)
             End If
         Else
-            cntrl = 201
             If .flags.LastCiudMatado <> UserList(VictimIndex).Name Then
-                cntrl = 202
                 ValidDeath = True
                 
                 .flags.LastCiudMatado = UserList(VictimIndex).Name
                 
-                cntrl = 203
                 If .Faccion.CiudadanosMatados < MAXUSERMATADOS Then
                     .Faccion.CiudadanosMatados = .Faccion.CiudadanosMatados + 1
                     Call UpdateCharData("USER_FACTION", "CITY_KILLED", GetUserID(.Name), _
                                         CStr(.Faccion.CiudadanosMatados), False)
-                    cntrl = 204
+                                        
                 End If
-                cntrl = 205
+
                 If esArmada(VictimIndex) Then
-                    cntrl = 206
                     ' Save quest frag
                     Call AddQuestArmyFrag(AttackerIndex)
-                    cntrl = 207
+
                 Else
                     ' Save quest frag
-                    cntrl = 208
                     Call AddQuestCitizenFrag(AttackerIndex)
-                    cntrl = 209
                 End If
             End If
         End If
-        cntrl = 210
+
         If .Stats.UsuariosMatados < MAXUSERMATADOS Then _
             .Stats.UsuariosMatados = .Stats.UsuariosMatados + 1
-            cntrl = 211
+
         ' Valid death => Calculate UserPoints + GuildPoints
         If ValidDeath Then
-            cntrl = 212
+
             Dim VictimPoints As Long
             VictimPoints = UserList(VictimIndex).Stats.PlayerPoints
-            cntrl = 213
+
             Dim AttackerPoints As Long
             AttackerPoints = .Stats.PlayerPoints
-            cntrl = 214
+
             Dim Points As Integer
             ' 0-30 interval
             Points = MaximoInt( _
                 MinimoInt(15 + (CInt(UserList(VictimIndex).Stats.ELV) - CInt(.Stats.ELV)) * 1.5, 30), 0)
-            cntrl = 215
+
             ' 0-30 interval
             Dim MinPoints As Long
             MinPoints = MinimoInt(Abs(VictimPoints), Abs(AttackerPoints))
-            cntrl = 216
+
             If MinPoints = 0 Then MinPoints = 1
             Points = Points + _
                 MaximoInt(MinimoInt(15 + 15 * (VictimPoints - AttackerPoints) / MinPoints, 30), 0)
-            cntrl = 217
+
             ' Final interval: 1-60
             If Points = 0 Then Points = 1
             
             ' Add/Substract Points
             .Stats.PlayerPoints = AttackerPoints + Points
             UserList(VictimIndex).Stats.PlayerPoints = VictimPoints - Points
-            cntrl = 218
+            
             Call WriteConsoleMsg(AttackerIndex, "¡Has ganado " & Points & " puntos de jugador!", _
                                  FontTypeNames.FONTTYPE_FIGHT)
             Call WriteConsoleMsg(VictimIndex, "Has perdido " & Points & " puntos de jugador.", _
                                  FontTypeNames.FONTTYPE_FIGHT)
             
-            cntrl = 333
+            
             'GuildPoints
             Call AddGuildPointsDeath(AttackerIndex, VictimIndex)
-            cntrl = 334
+        
         End If
     End With
     Exit Sub
     
-ErrHandler:
-    Call LogError("Error en ContarMuerte. Error: " & Err.Number & " - " & Err.Description & " - Atacante: " & UserList(AttackerIndex).Name & " - Victima: " & UserList(VictimIndex).Name & " - Line: " & cntrl)
+Errhandler:
+    Call LogError("Error en ContarMuerte. Error: " & Err.Number & " - " & Err.Description & " - Atacante: " & UserList(AttackerIndex).Name & " - Victima: " & UserList(VictimIndex).Name)
 End Sub
 
 Sub Tilelibre(ByRef Pos As WorldPos, ByRef nPos As WorldPos, ByRef Obj As Obj, _
@@ -1889,7 +1874,7 @@ Sub Tilelibre(ByRef Pos As WorldPos, ByRef nPos As WorldPos, ByRef Obj As Obj, _
 '23/01/2007 -> Pablo (ToxicWaste): El agua es ahora un TileLibre agregando las condiciones necesarias.
 '18/09/2010: ZaMa - Aplico optimizacion de busqueda de tile libre en forma de rombo.
 '**************************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim Found As Boolean
     Dim LoopC As Integer
@@ -1932,7 +1917,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en Tilelibre. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -2669,7 +2654,7 @@ Public Function FarthestPet(ByVal UserIndex As Integer) As Integer
 'Last Modify Date: 18/11/2009
 'Devuelve el indice de la mascota mas lejana.
 '**************************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     Dim PetIndex As Integer
     Dim Distancia As Integer
@@ -2705,7 +2690,7 @@ On Error GoTo ErrHandler
 
     Exit Function
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en FarthestPet")
 End Function
 
