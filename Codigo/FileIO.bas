@@ -1053,7 +1053,7 @@ On Error GoTo Errhandler
                                 'prob = PROB_MULTIPLIER
                                 'prob = prob + Val(ReadField(3, Leer.GetValue("OBJ" & Object, "Item" & i), Asc("-"))) * PROB_MULTIPLIER
                                 
-                                .Drop(i).prob = Val(ReadField(3, Leer.GetValue("OBJ" & Object, "Item" & i), Asc("-"))) * PROB_MULTIPLIER
+                                '.Drop(i).prob = Val(ReadField(3, Leer.GetValue("OBJ" & Object, "Item" & i), Asc("-"))) * PROB_MULTIPLIER
                             Next i
                         End If
                     End With

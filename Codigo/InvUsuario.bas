@@ -1786,7 +1786,7 @@ Dim Obj As Obj
 Dim num As Long
 Dim i As Long
 
-num = RandomNumber(1, MAX_DIGIT_SB_RND)
+'num = RandomNumber(1, MAX_DIGIT_SB_RND)
 
 
 With ObjData(ObjIndex).SurpriseDrops
