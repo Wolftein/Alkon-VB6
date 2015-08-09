@@ -8981,8 +8981,6 @@ On Error GoTo Errhandler
 
                     If Not UserList(tUser).flags.Privilegios And PlayerType.User Then
                         Call WriteConsoleMsg(UserIndex, "No puedes encarcelar a administradores.", FontTypeNames.FONTTYPE_INFO)
-                    'ElseIf jailTime > 60 Then
-                    '    Call WriteConsoleMsg(UserIndex, "No puedés encarcelar por más de 60 minutos.", FontTypeNames.FONTTYPE_INFO)
                     Else
                         If (InStrB(UserName, "\") <> 0) Then
                             UserName = Replace(UserName, "\", "")
@@ -8990,9 +8988,8 @@ On Error GoTo Errhandler
                         If (InStrB(UserName, "/") <> 0) Then
                             UserName = Replace(UserName, "/", "")
                         End If
-'#If USE_DB = 1 Then
-                       
-                        ' The user exists online
+       
+                        ' The user exists
                         If userID <> 0 Then
                             'Call AddPunishmentDB2(userID, LCase$(.Name), "CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason))
                             Call AddPunishmentDB(userID, .ID, PunishmentTypeId, punishment.EndDate, Reason, AdminNotes)
@@ -9032,17 +9029,7 @@ On Error GoTo Errhandler
                             Call LogGM(.Name, " encarceló a " & UserName)
                             
                         End If
-'#Else
-'                        If FileExist(CharPath & UserName & ".chr", vbNormal) Then
-'                            Count = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
-
-'                            Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", Count + 1)
-'                            Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason) & " " & Date & " " & Time)
-'                        End If
-'#End If
-
-                                          
-                        
+     
                     End If
                 End If
             End If
