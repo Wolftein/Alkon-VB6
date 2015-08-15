@@ -1148,16 +1148,23 @@ On Error GoTo Errhandler
                  If ClasePuedeUsarItem(UserIndex, ObjIndex, sMotivo) And _
                      FaccionPuedeUsarItem(UserIndex, ObjIndex, sMotivo) Then
         
-                     'Si esta equipado lo quita
-                     If .Invent.Object(Slot).Equipped Then
-                         Call Desequipar(UserIndex, Slot, False)
-                         If .flags.Mimetizado Then
-                             .OrigChar.ShieldAnim = NingunEscudo
-                         ElseIf .flags.Navegando = 0 Then
-                             .Char.ShieldAnim = NingunEscudo
-                             Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
-                         End If
-                         Exit Sub
+                    'Si esta equipado lo quita
+                    If .Invent.Object(Slot).Equipped Then
+                        Call Desequipar(UserIndex, Slot, False)
+                        If .flags.Mimetizado Then
+                            .OrigChar.ShieldAnim = NingunEscudo
+                        ElseIf .flags.Navegando = 0 Then
+                            .Char.ShieldAnim = NingunEscudo
+                            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                        End If
+                         ' Enable the berserk if it mets the requirements.
+                        If HasPassiveAssigned(UserIndex, Berserk) And Not HasPassiveEnabled(UserIndex, Berserk) Then
+                            If BerzerkConditionMet(UserIndex) Then
+                                Call EnablePassive(UserIndex, Berserk, True)
+                                Call SendBerserkEffect(UserIndex, Berserk, True)
+                            End If
+                        End If
+                        Exit Sub
                      End If
              
                      'Quita el anterior
@@ -1169,6 +1176,13 @@ On Error GoTo Errhandler
                     .Invent.Object(Slot).Equipped = 1
                     .Invent.EscudoEqpObjIndex = ObjIndex
                     .Invent.EscudoEqpSlot = Slot
+                     
+                     If HasPassiveAssigned(UserIndex, Berserk) Then
+                        If HasPassiveEnabled(UserIndex, Berserk) Then
+                            Call EnablePassive(UserIndex, Berserk, False)
+                            Call SendBerserkEffect(UserIndex, Berserk, False)
+                        End If
+                     End If
                      
                      If .flags.Mimetizado Then
                          .OrigChar.ShieldAnim = Obj.ShieldAnim

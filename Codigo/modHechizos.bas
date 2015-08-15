@@ -142,12 +142,6 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
         ' Paralisis/Inmobilize
         If Hechizos(Spell).Paraliza = 1 Or Hechizos(Spell).Inmoviliza = 1 Then
             
-            If Hechizos(Spell).Paraliza = 1 Then
-                If HasParalysisImmunity(UserIndex) = True Then
-                    Exit Sub
-                End If
-            End If
-            
             If .flags.Paralizado = 0 Then
                 
                 Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
@@ -373,7 +367,7 @@ Function TieneHechizo(ByVal i As Integer, ByVal UserIndex As Integer) As Boolean
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     Dim j As Integer
     For j = 1 To MAXUSERHECHIZOS
@@ -384,7 +378,7 @@ On Error GoTo ErrHandler
     Next
 
 Exit Function
-ErrHandler:
+Errhandler:
 
 End Function
 
@@ -462,7 +456,7 @@ Sub DecirPalabrasMagicas(ByVal SpellWords As String, ByVal UserIndex As Integer)
 '17/11/2009: ZaMa - Now the user become visible when casting a spell, if it is hidden
 '11/06/2011: CHOTS - Color de dialogos customizables
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
         If .flags.AdminInvisible <> 1 Then
@@ -483,7 +477,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en DecirPalabrasMagicas. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -1001,7 +995,7 @@ Sub LanzarHechizo(ByVal SpellIndex As Integer, ByVal UserIndex As Integer, ByVal
 '24/01/2007 ZaMa - Optimizacion de codigo.
 '02/16/2010: Marco - Now .flags.hechizo makes reference to global spell index instead of user's spell index
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
 With UserList(UserIndex)
     
@@ -1070,7 +1064,7 @@ End With
 
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en LanzarHechizo. Error " & Err.Number & " : " & Err.Description & _
         " Hechizo: " & Hechizos(SpellIndex).Nombre & "(" & SpellIndex & _
         "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & ").")
@@ -1256,17 +1250,10 @@ With UserList(UserIndex)
     
     ' <-------- Agrega Paralisis/Inmobilidad ---------->
     If Hechizos(HechizoIndex).Paraliza = 1 Or Hechizos(HechizoIndex).Inmoviliza = 1 Then
+
         If UserIndex = TargetIndex Then
             Call WriteConsoleMsg(UserIndex, "No puedes atacarte a vos mismo.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Exit Sub
-        End If
-        
-        If Hechizos(HechizoIndex).Paraliza = 1 Then
-            If HasParalysisImmunity(TargetIndex) = True Then
-                Call WriteConsoleMsg(UserIndex, "El usuario es inmune a tu hechizo.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                Call FlushBuffer(TargetIndex)
-                    Exit Sub
-            End If
         End If
         
          If UserList(TargetIndex).flags.Paralizado = 0 Then
@@ -1274,6 +1261,15 @@ With UserList(UserIndex)
             
             If UserIndex <> TargetIndex Then
                 Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
+            End If
+            
+            If Hechizos(HechizoIndex).Inmoviliza = 1 Then
+                If HasPassiveEnabled(TargetIndex, Berserk) Then
+                    Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo inmovilizante de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                    Call WriteConsoleMsg(UserIndex, " ¡El usuario es inmune a tu hechizo!", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                    Call FlushBuffer(TargetIndex)
+                    Exit Sub
+                End If
             End If
             
             Call InfoHechizo(UserIndex)
@@ -1288,6 +1284,7 @@ With UserList(UserIndex)
             End If
             
             If Hechizos(HechizoIndex).Inmoviliza = 1 Then
+            
                 UserList(TargetIndex).flags.Inmovilizado = 1
 
                 If AnilloObjIndex > 0 Then
@@ -1991,6 +1988,12 @@ With UserList(TargetIndex)
         .flags.TomoPocion = True
         Call WriteUpdateDexterity(TargetIndex)
         
+        If HasPassiveAssigned(TargetIndex, Berserk) Then
+            If BerzerkConditionMet(TargetIndex) Then
+                Call EnablePassive(TargetIndex, Berserk)
+            End If
+        End If
+        
         ' Substracts points if helped a member of a guild in war
         Call AddGuildPointsHelp(UserIndex, TargetIndex, True)
         
@@ -2031,6 +2034,12 @@ With UserList(TargetIndex)
         
         .flags.TomoPocion = True
         Call WriteUpdateStrenght(TargetIndex)
+        
+        If HasPassiveAssigned(TargetIndex, Berserk) And HasPassiveEnabled(TargetIndex, Berserk) = False Then
+            If BerzerkConditionMet(TargetIndex) Then
+                Call EnablePassive(TargetIndex, Berserk)
+            End If
+        End If
         
         ' Substracts points if helped a member of a guild in war
         Call AddGuildPointsHelp(UserIndex, TargetIndex, True)
@@ -2262,7 +2271,7 @@ Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex A
 'Checks if caster can cast support magic on target user.
 '***************************************************
      
- On Error GoTo ErrHandler
+ On Error GoTo Errhandler
  
     With UserList(CasterIndex)
         
@@ -2350,7 +2359,7 @@ Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex A
 
     Exit Function
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en CanSupportUser, Error: " & Err.Number & " - " & Err.Description & _
                   " CasterIndex: " & CasterIndex & ", TargetIndex: " & TargetIndex)
 
@@ -2396,7 +2405,7 @@ Public Function CanSupportNpc(ByVal CasterIndex As Integer, ByVal TargetIndex As
 'Checks if caster can cast support magic on target Npc.
 '***************************************************
      
- On Error GoTo ErrHandler
+ On Error GoTo Errhandler
  
     Dim OwnerIndex As Integer
  
@@ -2484,7 +2493,7 @@ Public Function CanSupportNpc(ByVal CasterIndex As Integer, ByVal TargetIndex As
 
     Exit Function
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en CanSupportNpc, Error: " & Err.Number & " - " & Err.Description & _
                   " CasterIndex: " & CasterIndex & ", OwnerIndex: " & OwnerIndex)
 

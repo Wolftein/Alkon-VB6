@@ -338,9 +338,7 @@ On Error Resume Next
     
     'Spawn default pretorian clan
     If Not ClanPretoriano(1).Active Then
-        If Not ClanPretoriano(1).SpawnClan(163, 35, 25, 1) Then
-            Call WriteConsoleMsg(UserIndex, "La posición no es apropiada para crear el clan", FontTypeNames.FONTTYPE_INFO)
-        End If
+        Call ClanPretoriano(1).SpawnClan(163, 35, 25, 1)
     End If
 
 End Sub
@@ -1583,6 +1581,15 @@ Const SEGUNDOS_AVISO As Byte = 5
                 
                 Call WriteUpdateStrenghtAndDexterity(UserIndex)
                 .flags.bStrDextRunningOutNotified = False
+                
+                ' Disable the Berzerk
+                If HasPassiveAssigned(UserIndex, Berserk) Then
+                    If HasPassiveEnabled(UserIndex, Berserk) Then
+                        Call EnablePassive(UserIndex, Berserk, False)
+                        Call SendBerserkEffect(UserIndex, Berserk, False)
+                    End If
+                End If
+                
            End If
         End If
     End With

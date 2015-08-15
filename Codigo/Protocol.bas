@@ -21895,5 +21895,25 @@ Errhandler:
     Debug.Print Err.Description
 End Sub
 
+Public Sub WriteBerserkerEnabled(ByVal UserIndex As Integer, ByVal Enabled As Boolean)
+'***************************************************
+'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Last Modification: 05/17/06
+'Writes the "ConsoleMsg" message to the given user's outgoing data buffer
+'***************************************************
+On Error GoTo Errhandler
+    With UserList(UserIndex).outgoingData
+        Call .WriteByte(ServerPacketID.EnableBerserker)
+        Call .WriteBoolean(Enabled)
+    End With
+    
+Exit Sub
+
+Errhandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+End Sub
 
 

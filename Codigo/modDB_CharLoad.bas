@@ -822,7 +822,7 @@ Public Sub LoadUserPassivesDB(ByVal UserIndex As Integer, ByVal userID As Long)
         While Not Rs.EOF
             
             Slot = CByte(Rs.Fields("SLOT"))
-            .UserPassives(Slot) = CInt(Rs.Fields("ID_PASSIVE"))
+            .UserPassives(Slot).ID = CInt(Rs.Fields("ID_PASSIVE"))
             
             Rs.MoveNext
         Wend

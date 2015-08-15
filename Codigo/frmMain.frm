@@ -52,7 +52,7 @@ Begin VB.Form frmMain
          Caption         =   "OFFLINE"
          ForeColor       =   &H000000FF&
          Height          =   210
-         Left            =   2760
+         Left            =   3360
          TabIndex        =   18
          Top             =   480
          Width           =   660
@@ -62,7 +62,7 @@ Begin VB.Form frmMain
          BackStyle       =   0  'Transparent
          Caption         =   "Proxy:"
          Height          =   210
-         Left            =   2805
+         Left            =   3405
          TabIndex        =   17
          Top             =   240
          Width           =   510
@@ -74,7 +74,7 @@ Begin VB.Form frmMain
          Caption         =   "OFFLINE"
          ForeColor       =   &H000000FF&
          Height          =   210
-         Left            =   1275
+         Left            =   795
          TabIndex        =   16
          Top             =   480
          Width           =   660
@@ -82,12 +82,12 @@ Begin VB.Form frmMain
       Begin VB.Label Label1 
          AutoSize        =   -1  'True
          BackStyle       =   0  'Transparent
-         Caption         =   "MQ:"
+         Caption         =   "Message Queue"
          Height          =   210
-         Left            =   1440
+         Left            =   480
          TabIndex        =   15
          Top             =   240
-         Width           =   315
+         Width           =   1350
       End
    End
    Begin MSWinsockLib.Winsock sckProxySender 
@@ -508,7 +508,7 @@ On Error GoTo errhand
 
 errhand:
 
-    Call LogError("Error en Timer Auditoria. Err: " & err.Description & " - " & err.Number)
+    Call LogError("Error en Timer Auditoria. Err: " & Err.Description & " - " & Err.Number)
     Resume Next
 
 End Sub
@@ -629,7 +629,7 @@ Close #N
 
 Exit Sub
 Errhandler:
-    Call LogError("Error en TimerAutoSave " & err.Number & ": " & err.Description)
+    Call LogError("Error en TimerAutoSave " & Err.Number & ": " & Err.Description)
     Resume Next
 End Sub
 
@@ -708,13 +708,14 @@ End Sub
 
 
 Private Sub Command3_Click()
-On Error GoTo err:
+On Error GoTo Err:
 
-    Call frmMain.sckProxySender.SendData("fogata|1|50|50<EOF>")
+    Call frmMain.ListenProxySender
+    'Call frmMain.sckProxySender.SendData("fogata|1|50|50<EOF>")
     
     Exit Sub
     
-err:
+Err:
     Debug.Print ""
 End Sub
 
@@ -941,7 +942,7 @@ On Error GoTo hayerror
 Exit Sub
 
 hayerror:
-    LogError ("Error en GameTimer: " & err.Description & " UserIndex = " & iUserIndex)
+    LogError ("Error en GameTimer: " & Err.Description & " UserIndex = " & iUserIndex)
 End Sub
 
 Private Sub mnusalir_Click()
@@ -996,6 +997,7 @@ On Error Resume Next
     Next npc
 
 End Sub
+
 
 Private Sub securityTimer_Timer()
 
@@ -1070,7 +1072,7 @@ End If
 
 Exit Sub
 Errhandler:
-Call LogError("tLluvia " & err.Number & ": " & err.Description)
+Call LogError("tLluvia " & Err.Number & ": " & Err.Description)
 End Sub
 
 Private Sub tLluviaEvent_Timer()
@@ -1146,7 +1148,7 @@ On Error GoTo Errhandler
 Exit Sub
 
 Errhandler:
-    Call LogError("Error en tPiqueteC_Timer " & err.Number & ": " & err.Description)
+    Call LogError("Error en tPiqueteC_Timer " & Err.Number & ": " & Err.Description)
 End Sub
 
 Private Sub sckMQListener_ConnectionRequest(ByVal requestID As Long)
@@ -1196,21 +1198,22 @@ Public Sub ListenMQ()
     Load sckMQReceiver(1)
 End Sub
 
-Public Sub ConnectToWebOutboundSocket()
-On Error GoTo err:
+Public Sub ListenProxySender()
+On Error GoTo Err:
 
-    sckProxySender.RemoteHost = "127.0.0.1"
-    sckProxySender.RemotePort = 45054
+    'sckProxySender.RemoteHost = "127.0.0.1"
+    'sckProxySender.RemotePort = 45054
+    sckProxySender.LocalPort = 45054
     sckProxySender.Protocol = sckTCPProtocol
     
     sckProxySender.Close
     
-    Call sckProxySender.connect
+    Call sckProxySender.listen
     
     Exit Sub
     
-err:
-    Debug.Print err.Description
+Err:
+    Debug.Print Err.Description
 End Sub
 
 Public Sub SetSocketStatusLabels()
