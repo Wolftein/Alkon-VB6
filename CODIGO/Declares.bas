@@ -783,6 +783,7 @@ Public bShowTutorial As Boolean
 Public FPSFLAG As Boolean
 Public pausa As Boolean
 Public UserParalizado As Boolean
+Public UserBersekerEnabled As Boolean
 Public UserNavegando As Boolean
 Public UserHogar As eCiudad
 

@@ -1130,7 +1130,7 @@ End Function
 Private Sub DDrawGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByVal Center As Byte, ByVal Animate As Byte)
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
-On Error GoTo error
+On Error GoTo Error
         
     If Animate Then
         If Grh.Started = 1 Then
@@ -1176,7 +1176,7 @@ On Error GoTo error
     End With
 Exit Sub
 
-error:
+Error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1219,7 +1219,7 @@ Sub DDrawTransGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Inte
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
     
-On Error GoTo error
+On Error GoTo Error
     
     If Animate Then
         If Grh.Started = 1 Then
@@ -1275,7 +1275,7 @@ On Error GoTo error
     End With
 Exit Sub
 
-error:
+Error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1295,7 +1295,7 @@ Sub DDrawTransGrhtoSurfaceAlpha(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
     
-On Error GoTo error
+On Error GoTo Error
     
     If Animate Then
         If Grh.Started = 1 Then
@@ -1350,7 +1350,7 @@ On Error GoTo error
     End With
 Exit Sub
 
-error:
+Error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1592,7 +1592,10 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
         ScreenX = startX
         ScreenY = ScreenY + 1
     Next Y
-     
+    
+    ' Draw screen icons that represents the different habilities loaded
+    Call DrawScreenIcons
+
    
     If Not bTecho Then
     ScreenX = startX
@@ -2307,4 +2310,12 @@ With BackBufferSurface
  
 End With
  
+End Sub
+
+Public Sub DrawScreenIcons()
+    If UserBersekerEnabled Then
+        Dim a As Grh
+        a.GrhIndex = GrhFogata
+        Call DDrawTransGrhtoSurface(a, 505, 375, 1, 1)
+    End If
 End Sub
