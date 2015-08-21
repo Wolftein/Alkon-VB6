@@ -1,76 +1,26 @@
 VERSION 5.00
 Begin VB.Form frmAccountCreate 
    BorderStyle     =   0  'None
-   Caption         =   "Crear cuenta"
-   ClientHeight    =   5925
+   ClientHeight    =   9000
    ClientLeft      =   0
-   ClientTop       =   45
-   ClientWidth     =   2670
-   ControlBox      =   0   'False
+   ClientTop       =   0
+   ClientWidth     =   12000
+   ClipControls    =   0   'False
+   KeyPreview      =   -1  'True
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   5925
-   ScaleWidth      =   2670
-   ShowInTaskbar   =   0   'False
-   StartUpPosition =   1  'CenterOwner
+   ScaleHeight     =   600
+   ScaleMode       =   3  'Pixel
+   ScaleWidth      =   800
+   StartUpPosition =   2  'CenterScreen
    Begin VB.TextBox txtSecurityCode 
-      Appearance      =   0  'Flat
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      ForeColor       =   &H00FFFFFF&
-      Height          =   285
-      IMEMode         =   3  'DISABLE
-      Left            =   525
-      TabIndex        =   4
-      ToolTipText     =   "Código de seguridad en caso de olvidar su contraseña."
-      Top             =   4740
-      Width           =   1640
-   End
-   Begin VB.TextBox txtEmail 
-      Appearance      =   0  'Flat
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      ForeColor       =   &H00FFFFFF&
-      Height          =   285
-      IMEMode         =   3  'DISABLE
-      Left            =   525
-      TabIndex        =   3
-      Top             =   3900
-      Width           =   1640
-   End
-   Begin VB.TextBox txtRePassword 
-      Appearance      =   0  'Flat
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      ForeColor       =   &H00FFFFFF&
-      Height          =   285
-      IMEMode         =   3  'DISABLE
-      Left            =   525
-      PasswordChar    =   "*"
-      TabIndex        =   2
-      Top             =   3060
-      Width           =   1640
-   End
-   Begin VB.TextBox txtPassword 
-      Appearance      =   0  'Flat
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      ForeColor       =   &H00FFFFFF&
-      Height          =   285
-      IMEMode         =   3  'DISABLE
-      Left            =   525
-      PasswordChar    =   "*"
-      TabIndex        =   1
-      Top             =   2225
-      Width           =   1640
-   End
-   Begin VB.TextBox txtName 
+      Alignment       =   2  'Center
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       BeginProperty Font 
          Name            =   "MS Sans Serif"
-         Size            =   8.25
+         Size            =   12
          Charset         =   0
          Weight          =   700
          Underline       =   0   'False
@@ -79,23 +29,114 @@ Begin VB.Form frmAccountCreate
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   285
-      Left            =   525
+      IMEMode         =   3  'DISABLE
+      Left            =   4125
+      TabIndex        =   4
+      ToolTipText     =   "Código de seguridad en caso de olvidar su contraseña."
+      Top             =   6690
+      Width           =   3795
+   End
+   Begin VB.TextBox txtEmail 
+      Alignment       =   2  'Center
+      Appearance      =   0  'Flat
+      BackColor       =   &H00000000&
+      BorderStyle     =   0  'None
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   12
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
+      Height          =   285
+      IMEMode         =   3  'DISABLE
+      Left            =   4125
+      TabIndex        =   3
+      Top             =   5850
+      Width           =   3795
+   End
+   Begin VB.TextBox txtRePassword 
+      Alignment       =   2  'Center
+      Appearance      =   0  'Flat
+      BackColor       =   &H00000000&
+      BorderStyle     =   0  'None
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   12
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
+      Height          =   285
+      IMEMode         =   3  'DISABLE
+      Left            =   4125
+      PasswordChar    =   "*"
+      TabIndex        =   2
+      Top             =   5010
+      Width           =   3795
+   End
+   Begin VB.TextBox txtPassword 
+      Alignment       =   2  'Center
+      Appearance      =   0  'Flat
+      BackColor       =   &H00000000&
+      BorderStyle     =   0  'None
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   12
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
+      Height          =   345
+      IMEMode         =   3  'DISABLE
+      Left            =   4125
+      PasswordChar    =   "*"
+      TabIndex        =   1
+      Top             =   4170
+      Width           =   3795
+   End
+   Begin VB.TextBox txtName 
+      Alignment       =   2  'Center
+      Appearance      =   0  'Flat
+      BackColor       =   &H00000000&
+      BorderStyle     =   0  'None
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   12
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H00FFFFFF&
+      Height          =   345
+      Left            =   4125
       TabIndex        =   0
-      Top             =   1395
-      Width           =   1640
+      Top             =   3330
+      Width           =   3795
    End
    Begin VB.Image imgCreateAccount 
-      Height          =   780
-      Left            =   705
-      Top             =   5040
-      Width           =   1365
+      Height          =   1560
+      Left            =   9210
+      Top             =   6435
+      Width           =   2250
    End
    Begin VB.Image imgClose 
-      Height          =   195
-      Left            =   2400
+      Height          =   420
+      Left            =   4995
       Tag             =   "1"
-      Top             =   120
-      Width           =   195
+      Top             =   8250
+      Width           =   1650
    End
 End
 Attribute VB_Name = "frmAccountCreate"
@@ -129,12 +170,12 @@ Private Sub LoadButtons()
     Set cCloseButton = New clsGraphicalButton
     Set LastButtonPressed = New clsGraphicalButton
     
-    Call cCreateAccountButton.Initialize(Me.imgCreateAccount, GrhPath & "BotonCrearCuenta.jpg", _
-                                         GrhPath & "BotonCrearCuentaRollover.jpg", _
-                                         GrhPath & "BotonCrearCuentaClick.jpg", Me)
-    Call cCloseButton.Initialize(Me.imgClose, GrhPath & "BotonEstadisticasSalir.jpg", _
-                                 GrhPath & "BotonEstadisticasSalirRollover.jpg", _
-                                 GrhPath & "BotonEstadisticasSalirClick.jpg", Me)
+    Call cCreateAccountButton.Initialize(Me.imgCreateAccount, GrhPath & "BotonCrearCuenta.gif", _
+                                         GrhPath & "BotonCrearCuentaRollover.gif", _
+                                         GrhPath & "BotonCrearCuentaClick.gif", Me)
+    Call cCloseButton.Initialize(Me.imgClose, GrhPath & "RegresarRollover.gif", _
+                                 GrhPath & "RegresarRollover.gif", _
+                                 GrhPath & "RegresarRollover.gif", Me)
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
