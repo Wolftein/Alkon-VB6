@@ -3048,7 +3048,7 @@ Private Sub HandleCreateFX()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 7 Then
+    If incomingData.length < 8 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3064,7 +3064,13 @@ Private Sub HandleCreateFX()
     fX = incomingData.ReadInteger()
     Loops = incomingData.ReadInteger()
     
-    Call SetCharacterFx(CharIndex, fX, Loops)
+    ' Reads if the effect received is a glow effect or not
+    If incomingData.ReadBoolean Then
+        Call SetCharacterGlowFx(CharIndex, fX, Loops)
+    Else
+        Call SetCharacterFx(CharIndex, fX, Loops)
+    End If
+    
 End Sub
 
 ''

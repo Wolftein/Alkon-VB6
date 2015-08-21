@@ -160,6 +160,10 @@ Public Type Char
     fX As Grh
     FxIndex As Integer
     
+    glowfX As Grh
+    glowFxIndex As Integer
+    glowEnabled As Boolean
+    
     Criminal As Byte
     Atacable As Boolean
     
@@ -618,6 +622,7 @@ Sub ResetCharInfo(ByVal CharIndex As Integer)
         .Criminal = 0
         .Atacable = False
         .FxIndex = 0
+        .glowFxIndex = 0
         .invisible = False
         
 #If SeguridadAlkon Then
@@ -2248,8 +2253,15 @@ Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, B
                     End If
                 End If
             End If
+        Else
+            'Draw berzerker glow
+            'Dim fuente As tFuente
+
+
         End If
         
+        
+                
         'Update dialogs
         Call Dialogos.UpdateDialogPos(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + .Body.HeadOffset.Y + OFFSET_HEAD, CharIndex) '34 son los pixeles del grh de la cabeza que quedan superpuestos al cuerpo
         
@@ -2265,6 +2277,20 @@ Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, B
             If .fX.Started = 0 Then _
                 .FxIndex = 0
         End If
+        
+                'Draw FX
+        If .glowFxIndex <> 0 Then
+#If (ConAlfaB = 1) Then
+            Call DDrawTransGrhtoSurfaceAlpha(.glowfX, PixelOffsetX + FxData(.glowFxIndex).OffsetX, PixelOffsetY + FxData(.glowFxIndex).OffsetY, 1, 1)
+#Else
+            Call DDrawTransGrhtoSurface(.glowfX, PixelOffsetX + FxData(.glowFxIndex).OffsetX, PixelOffsetY + FxData(.glowFxIndex).OffsetY, 1, 1)
+#End If
+            
+            'Check if animation is over
+            If .glowfX.Started = 0 Then _
+                .glowFxIndex = 0
+        End If
+        
     End With
 End Sub
 
@@ -2281,6 +2307,23 @@ Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal
             Call InitGrh(.fX, FxData(fX).Animacion)
         
             .fX.Loops = Loops
+        End If
+    End With
+End Sub
+
+Public Sub SetCharacterGlowFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal Loops As Integer)
+'***************************************************
+'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Last Modify Date: 12/03/04
+'Sets an FX to the character.
+'***************************************************
+    With charlist(CharIndex)
+        .glowFxIndex = fX
+        
+        If .glowFxIndex > 0 Then
+            Call InitGrh(.glowfX, FxData(fX).Animacion)
+        
+            .glowfX.Loops = Loops
         End If
     End With
 End Sub
