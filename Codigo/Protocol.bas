@@ -19066,10 +19066,12 @@ End Function
 ' @param    CharIndex Character upon which the FX will be created.
 ' @param    FX FX index to be displayed over the new character.
 ' @param    FXLoops Number of times the FX should be rendered.
+' @param    IsGlow Determines if the FX sent is a glow effect or a normal one.
+'           Glow effects are drawed in a different layer
 ' @return   The formated message ready to be writen as is on outgoing buffers.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Function PrepareMessageCreateFX(ByVal CharIndex As Integer, ByVal FX As Integer, ByVal FXLoops As Integer) As String
+Public Function PrepareMessageCreateFX(ByVal CharIndex As Integer, ByVal FX As Integer, ByVal FXLoops As Integer, Optional ByVal IsGlowEffect As Boolean = False) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -19080,6 +19082,7 @@ Public Function PrepareMessageCreateFX(ByVal CharIndex As Integer, ByVal FX As I
         Call .WriteInteger(CharIndex)
         Call .WriteInteger(FX)
         Call .WriteInteger(FXLoops)
+        Call .WriteBoolean(IsGlowEffect)
         
         PrepareMessageCreateFX = .ReadASCIIStringFixed(.length)
     End With
@@ -21899,14 +21902,14 @@ Public Sub WriteBerserkerEnabled(ByVal UserIndex As Integer, ByVal Enabled As Bo
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
-'Writes the "ConsoleMsg" message to the given user's outgoing data buffer
+'Writes the "BerserkerEnabled" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo Errhandler
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.EnableBerserker)
         Call .WriteBoolean(Enabled)
     End With
-    
+
 Exit Sub
 
 Errhandler:

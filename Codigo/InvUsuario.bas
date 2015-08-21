@@ -1468,8 +1468,16 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         Else
                             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         End If
-                        
+
                         Call WriteUpdateDexterity(UserIndex)
+                        
+                        ' Enable the berserk if it mets the requirements.
+                        If HasPassiveAssigned(UserIndex, Berserk) And Not HasPassiveEnabled(UserIndex, Berserk) Then
+                            If BerzerkConditionMet(UserIndex) Then
+                                Call EnablePassive(UserIndex, Berserk, True)
+                                Call SendBerserkEffect(UserIndex, Berserk, True)
+                            End If
+                        End If
                         
                     Case 2 'Modif la fuerza
                         .flags.DuracionEfecto = Obj.DuracionEfecto
@@ -1492,6 +1500,14 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         End If
                         
                         Call WriteUpdateStrenght(UserIndex)
+                        
+                        ' Enable the berserk if it mets the requirements.
+                        If HasPassiveAssigned(UserIndex, Berserk) And Not HasPassiveEnabled(UserIndex, Berserk) Then
+                            If BerzerkConditionMet(UserIndex) Then
+                                Call EnablePassive(UserIndex, Berserk, True)
+                                Call SendBerserkEffect(UserIndex, Berserk, True)
+                            End If
+                        End If
                         
                     Case 3 'Pocion roja, restaura HP
                         'Usa el item

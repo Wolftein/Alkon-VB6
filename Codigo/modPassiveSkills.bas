@@ -192,9 +192,14 @@ End Sub
 Public Sub SendBerserkEffect(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells, ByVal Enabled As Boolean)
     If Enabled Then
         Call WriteConsoleMsg(UserIndex, "Tu habilidad pasiva se activó automáticamente.", FontTypeNames.FONTTYPE_INFO)
-        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(UserList(UserIndex).Char.CharIndex, FXSANGRE, 500))
-        Call WriteBerserkerEnabled(UserIndex, Enabled)
+        'TODO: Nightw - Change the FX to the corresponding glow effect.
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(UserList(UserIndex).Char.CharIndex, FXIDs.FXMEDITARCHICO, INFINITE_LOOPS, True))
     Else
         Call WriteConsoleMsg(UserIndex, "Tu habilidad pasiva se desactivó.", FontTypeNames.FONTTYPE_INFO)
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(UserList(UserIndex).Char.CharIndex, 0, INFINITE_LOOPS, True))
     End If
+    
+    Call WriteBerserkerEnabled(UserIndex, Enabled)
+        
+        
 End Sub
