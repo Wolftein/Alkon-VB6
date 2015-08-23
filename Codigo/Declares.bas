@@ -263,6 +263,7 @@ Public Const ANILLORESMAGICA As Integer = 697
 Public Const ANILLODEFMAGICA As Integer = 698
 Public Const ANILLODISMAGICA As Integer = 699
 Public Const AMULETOLIGERO As Integer = 1128
+Public Const FISHINGNET As Integer = 543
 
 Public Const LAUDELFICO As Integer = 1049
 Public Const FLAUTAELFICA As Integer = 1050

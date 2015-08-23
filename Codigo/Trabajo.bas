@@ -1565,7 +1565,7 @@ With UserList(UserIndex)
         
         ' Fishing rod.
         If RandomNumber(1, 10000) = 5000 Then
-            Call AddInventoryItem(UserIndex, 543, 1)
+            Call AddInventoryItem(UserIndex, FISHINGNET, 1)
             Call WriteConsoleMsg(UserIndex, "¡Has obtenido una red de pesca!", FontTypeNames.FONTTYPE_INFO, _
                                  eMessageType.Trabajo)
         End If

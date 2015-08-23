@@ -1921,6 +1921,7 @@ Sub TirarTodosLosItems(ByVal UserIndex As Integer)
 'Author: Unknown
 'Last Modification: 12/01/2010 (ZaMa)
 '12/01/2010: ZaMa - Ahora los piratas no explotan items solo si estan entre 20 y 25
+'22b/08/2015: Nightw - Workers don't drop an equiped fishing net if they are navigating
 '***************************************************
 On Error GoTo Errhandler
 
@@ -1929,9 +1930,11 @@ On Error GoTo Errhandler
     Dim MiObj As Obj
     Dim ItemIndex As Integer
     Dim DropAgua As Boolean
-    
+    Dim canDrop As Boolean
+    canDrop = True
     With UserList(UserIndex)
         For i = 1 To .CurrentInventorySlots
+            canDrop = True
             ItemIndex = .Invent.Object(i).ObjIndex
             If ItemIndex > 0 Then
                  If ItemSeCae(ItemIndex) Then
@@ -1944,20 +1947,27 @@ On Error GoTo Errhandler
 
                     DropAgua = True
                     
-                    If .clase = eClass.Thief Then
-                        ' Si tiene galeon equipado
-                        If .Invent.BarcoObjIndex = 476 Then
-                            ' Limitación por nivel, después dropea normalmente
-                            If .Stats.ELV = 28 Then
-                                ' No dropea en agua
-                                DropAgua = False
+                    Select Case .clase
+                        Case eClass.Thief
+                            ' Si tiene galeon equipado
+                            If .Invent.BarcoObjIndex = 476 Then
+                                ' Limitación por nivel, después dropea normalmente
+                                If .Stats.ELV = 28 Then
+                                    ' No dropea en agua
+                                    DropAgua = False
+                                End If
                             End If
-                        End If
-                    End If
+                        
+                        Case eClass.Worker
+                            If .flags.Navegando And .Invent.Object(i).Equipped And ItemIndex = FISHINGNET Then
+                                canDrop = False
+                            End If
+                    End Select
+                   
                     
                     Call Tilelibre(.Pos, NuevaPos, MiObj, DropAgua, True)
                     
-                    If NuevaPos.X <> 0 And NuevaPos.Y <> 0 Then
+                    If canDrop And NuevaPos.X <> 0 And NuevaPos.Y <> 0 Then
                         Call DropObj(UserIndex, i, MAX_INVENTORY_OBJS, NuevaPos.Map, NuevaPos.X, NuevaPos.Y)
                     End If
                  End If
