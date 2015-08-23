@@ -163,7 +163,7 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
     With UserList(UserIndex)
         ModNave = ModNavegacion(.clase, UserIndex)
         
-        If .Stats.ELV < 28 Then
+        If (.clase = eClass.Worker And .Stats.ELV < 25) Or (.clase <> eClass.Worker And .Stats.ELV < 28) Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficiente nivel para navegar.", FontTypeNames.FONTTYPE_INFO)
             If ModNave = 2 And Barco.MinSkill <> 35 Then
                 Call WriteConsoleMsg(UserIndex, "Tu clase no puede usar esta embarcación.", FontTypeNames.FONTTYPE_INFO)
