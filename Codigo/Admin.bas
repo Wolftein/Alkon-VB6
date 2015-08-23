@@ -602,7 +602,7 @@ Public Sub BanCharacter(ByVal bannerUserIndex As Integer, ByVal UserName As Stri
             End If
         Else
             If (UserList(bannedUserIndex).flags.Privilegios And rank) > (.flags.Privilegios And rank) Then
-                Call WriteConsoleMsg(bannerUserIndex, "No puedes banear a al alguien de mayor jerarquía.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(bannerUserIndex, "No puedes banear a alguien de mayor jerarquía.", FontTypeNames.FONTTYPE_INFO)
             Else
                 puedeBanear = True
                 Call LogBan(UserList(bannedUserIndex).Name, UserList(bannerUserIndex).Name, Reason)

@@ -1310,6 +1310,14 @@ Public Type tReputacion 'Fama del usuario
     Promedio As Long
 End Type
 
+' Passive skill type
+Public Type PassiveSkill
+    ID As Integer
+    Name As String
+    Enabled As Boolean
+End Type
+
+
 'Estadisticas de los usuarios
 Public Type UserStats
     GLD As Long 'Dinero
@@ -1354,7 +1362,7 @@ Public Type UserStats
     
     PlayerPoints As Long
     
-    UserPassives(1 To MAXUSERPASSIVES) As Integer
+    UserPassives(1 To MAXUSERPASSIVES) As PassiveSkill
     
 End Type
 

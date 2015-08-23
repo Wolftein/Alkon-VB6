@@ -316,7 +316,7 @@ Public Sub CargarHechizos()
 '
 '###################################################
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando Hechizos."
     
@@ -435,7 +435,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     MsgBox "Error cargando hechizos.dat " & Err.Number & ": " & Err.Description
  
 End Sub
@@ -828,7 +828,7 @@ Sub LoadOBJData()
 
 'Call LogTarea("Sub LoadOBJData")
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando base de datos de los objetos."
     
@@ -1046,12 +1046,14 @@ On Error GoTo ErrHandler
                             prob = 0
                             
                             For i = 1 To .NroItems
+                                Dim str As String
                                 .Drop(i).ObjIndex = CInt(Val(ReadField(1, Leer.GetValue("OBJ" & Object, "Item" & i), Asc("-"))))
                                 .Drop(i).Amount = CLng(Val(ReadField(2, Leer.GetValue("OBJ" & Object, "Item" & i), Asc("-"))))
                                 
-                                prob = prob + Val(ReadField(3, Leer.GetValue("OBJ" & Object, "Item" & i), Asc("-"))) * PROB_MULTIPLIER
+                                'prob = PROB_MULTIPLIER
+                                'prob = prob + Val(ReadField(3, Leer.GetValue("OBJ" & Object, "Item" & i), Asc("-"))) * PROB_MULTIPLIER
                                 
-                                .Drop(i).prob = prob
+                                '.Drop(i).prob = Val(ReadField(3, Leer.GetValue("OBJ" & Object, "Item" & i), Asc("-"))) * PROB_MULTIPLIER
                             Next i
                         End If
                     End With
@@ -1165,7 +1167,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     MsgBox "error cargando objetos " & Err.Number & ": " & Err.Description
 
 
@@ -2000,7 +2002,7 @@ Sub SaveUser(ByVal UserIndex As Integer, ByVal UserFile As String, Optional ByVa
 '10/10/2010: Pato - Saco el WriteVar e implemento la clase clsIniManager
 '*************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
 Dim Manager As clsIniManager
 Dim Existe As Boolean
@@ -2267,7 +2269,7 @@ If Existe Then Call Kill(UserFile & ".bk")
 
 Exit Sub
 
-ErrHandler:
+Errhandler:
 Call LogError("Error en SaveUser")
 Set Manager = Nothing
 

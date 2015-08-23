@@ -2770,7 +2770,7 @@ Private Sub HandleDropXY(ByVal UserIndex As Integer)
            ((.flags.Privilegios And PlayerType.Consejero) <> 0 And (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0) Then Exit Sub
 
         'If the user is trading, he can't drop items => He's cheating, we kick him.
-        If Not DropAllowed(UserIndex) Then Exit Sub
+        If Not DropAllowed(UserIndex, False) Then Exit Sub
 
         'Are we dropping gold or other items??
         If Slot = FLAGORO Then
@@ -8981,8 +8981,6 @@ On Error GoTo Errhandler
 
                     If Not UserList(tUser).flags.Privilegios And PlayerType.User Then
                         Call WriteConsoleMsg(UserIndex, "No puedes encarcelar a administradores.", FontTypeNames.FONTTYPE_INFO)
-                    'ElseIf jailTime > 60 Then
-                    '    Call WriteConsoleMsg(UserIndex, "No puedés encarcelar por más de 60 minutos.", FontTypeNames.FONTTYPE_INFO)
                     Else
                         If (InStrB(UserName, "\") <> 0) Then
                             UserName = Replace(UserName, "\", "")
@@ -8990,9 +8988,8 @@ On Error GoTo Errhandler
                         If (InStrB(UserName, "/") <> 0) Then
                             UserName = Replace(UserName, "/", "")
                         End If
-'#If USE_DB = 1 Then
-                       
-                        ' The user exists online
+       
+                        ' The user exists
                         If userID <> 0 Then
                             'Call AddPunishmentDB2(userID, LCase$(.Name), "CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason))
                             Call AddPunishmentDB(userID, .ID, PunishmentTypeId, punishment.EndDate, Reason, AdminNotes)
@@ -9032,17 +9029,7 @@ On Error GoTo Errhandler
                             Call LogGM(.Name, " encarceló a " & UserName)
                             
                         End If
-'#Else
-'                        If FileExist(CharPath & UserName & ".chr", vbNormal) Then
-'                            Count = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
-
-'                            Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", Count + 1)
-'                            Call WriteVar(CharPath & UserName & ".chr", "PENAS", "P" & Count + 1, LCase$(.Name) & ": CARCEL " & jailTime & "m, MOTIVO: " & LCase$(Reason) & " " & Date & " " & Time)
-'                        End If
-'#End If
-
-                                          
-                        
+     
                     End If
                 End If
             End If
@@ -19079,10 +19066,12 @@ End Function
 ' @param    CharIndex Character upon which the FX will be created.
 ' @param    FX FX index to be displayed over the new character.
 ' @param    FXLoops Number of times the FX should be rendered.
+' @param    IsGlow Determines if the FX sent is a glow effect or a normal one.
+'           Glow effects are drawed in a different layer
 ' @return   The formated message ready to be writen as is on outgoing buffers.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Function PrepareMessageCreateFX(ByVal CharIndex As Integer, ByVal FX As Integer, ByVal FXLoops As Integer) As String
+Public Function PrepareMessageCreateFX(ByVal CharIndex As Integer, ByVal FX As Integer, ByVal FXLoops As Integer, Optional ByVal IsGlowEffect As Boolean = False) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -19093,6 +19082,7 @@ Public Function PrepareMessageCreateFX(ByVal CharIndex As Integer, ByVal FX As I
         Call .WriteInteger(CharIndex)
         Call .WriteInteger(FX)
         Call .WriteInteger(FXLoops)
+        Call .WriteBoolean(IsGlowEffect)
         
         PrepareMessageCreateFX = .ReadASCIIStringFixed(.length)
     End With
@@ -21908,5 +21898,25 @@ Errhandler:
     Debug.Print Err.Description
 End Sub
 
+Public Sub WriteBerserkerEnabled(ByVal UserIndex As Integer, ByVal Enabled As Boolean)
+'***************************************************
+'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Last Modification: 05/17/06
+'Writes the "BerserkerEnabled" message to the given user's outgoing data buffer
+'***************************************************
+On Error GoTo Errhandler
+    With UserList(UserIndex).outgoingData
+        Call .WriteByte(ServerPacketID.EnableBerserker)
+        Call .WriteBoolean(Enabled)
+    End With
+
+Exit Sub
+
+Errhandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+End Sub
 
 

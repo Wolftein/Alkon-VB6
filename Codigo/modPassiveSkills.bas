@@ -7,14 +7,20 @@ Public Function HasParalysisImmunity(ByVal UserIndex As Integer) As Boolean
 '************************************************************************
 
     With UserList(UserIndex).Stats
-  
-        For Each Item In .UserPassives
-            
-            If Item = ePassiveSpells.ParalysisImmunity Then
-                HasParalysisImmunity = True
+        Dim i As Integer
+         For i = 1 To MAXUSERPASSIVES
+            If .UserPassives(i).ID = ePassiveSpells.ParalysisImmunity Then
+                HasPassive = True
             End If
-            
-        Next
+         Next i
+         
+        'For Each Item In .UserPassives
+        '
+        '    If Item = ePassiveSpells.ParalysisImmunity Then
+        '        HasParalysisImmunity = True
+        '    End If
+        '
+        'Next
         
         If HasPassive = False Then
             HasParalysisImmunity = False
@@ -32,6 +38,58 @@ Public Function HasParalysisImmunity(ByVal UserIndex As Integer) As Boolean
     End With
 End Function
 
+Public Function HasPassiveAssigned(ByVal TargetIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
+    HasPassiveAssigned = CheckPassiveAssigned(TargetIndex, Passive)
+End Function
+
+Public Function BerzerkConditionMet(ByVal TargetIndex As Integer) As Boolean
+    Dim conditionMet As Boolean
+    BerzerkConditionMet = False
+    With UserList(TargetIndex)
+    
+        If .clase <> Warrior And .clase <> Worker Then
+            Exit Function
+        End If
+        
+        If .Invent.EscudoEqpSlot = 0 And .flags.Navegando = False And HasMaxAttributes(TargetIndex) = True Then
+            If .Invent.WeaponEqpSlot = 0 Then
+                BerzerkConditionMet = True
+            Else
+                BerzerkConditionMet = ObjData(.Invent.WeaponEqpObjIndex).proyectil = 0
+            End If
+        End If
+        ' Last validation. Check for maxed str and agi
+        'If BerzerkConditionMet Then
+        '    BerzerkConditionMet = .Stats.UserAtributos(eAtributos.Agilidad) = MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2) And .Stats.UserAtributos(eAtributos.Fuerza) = MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2)
+        'End If
+    
+    End With
+    
+End Function
+
+Public Function ImmunityConditionMet(ByVal TargetIndex As Integer) As Boolean
+    Dim conditionMet As Boolean
+    
+    With UserList(TargetIndex)
+        
+        If .Invent.EscudoEqpSlot <> 0 And .flags.Navegando = False And HasMaxAttributes(TargetIndex) = True Then
+            If .Invent.WeaponEqpSlot = 0 Then
+                conditionMet = True
+            Else
+                conditionMet = ObjData(.Invent.WeaponEqpObjIndex).proyectil = 0
+            End If
+        End If
+    
+    End With
+
+End Function
+
+Function HasMaxAttributes(ByVal TargetIndex As Integer) As Boolean
+
+    HasMaxAttributes = UserList(TargetIndex).Stats.UserAtributos(eAtributos.Agilidad) = MinimoInt(MAXATRIBUTOS, UserList(TargetIndex).Stats.UserAtributosBackUP(Agilidad) * 2) And UserList(TargetIndex).Stats.UserAtributos(eAtributos.Fuerza) = MinimoInt(MAXATRIBUTOS, UserList(TargetIndex).Stats.UserAtributosBackUP(Fuerza) * 2)
+    
+End Function
+
 Public Function HasIndomitableWill(ByVal TargetIndex As Integer) As Boolean
 '************************************************************************
 'Author: Lucas Figelj(Luke)
@@ -43,13 +101,13 @@ Dim HasPassive As Boolean
 
     With UserList(TargetIndex).Stats
   
-        For Each Item In .UserPassives
-            
-            If Item = ePassiveSpells.IndomitableWill Then
-                HasPassive = True
-            End If
-            
-        Next
+        'For Each Item In .UserPassives
+        '
+        '    If Item = ePassiveSpells.IndomitableWill Then
+        '        HasPassive = True
+        '    End If
+        '
+        'Next
     
         If HasPassive = False Then
             HasIndomitableWill = False
@@ -76,13 +134,13 @@ Public Function HasRegeneration(ByVal UserIndex As Integer) As Boolean
     
     With UserList(UserIndex).Stats
   
-        For Each Item In .UserPassives
-            
-            If Item = ePassiveSpells.Regeneration Then
-                HasRegeneration = True
-            End If
-            
-        Next
+        'For Each Item In .UserPassives
+        '
+        '    If Item = ePassiveSpells.Regeneration Then
+        '        HasRegeneration = True
+        '    End If
+        '
+        'Next
 
     End With
     
@@ -96,16 +154,52 @@ Public Function HasVitalRestoration(ByVal UserIndex As Integer) As Boolean
 '************************************************************************
     With UserList(UserIndex).Stats
   
-        For Each Item In .UserPassives
-            
-            If Item = ePassiveSpells.VitalRestoration Then
-                HasVitalRestoration = True
-            End If
-            
-        Next
+        'For Each Item In .UserPassives
+        '
+        '    If Item = ePassiveSpells.VitalRestoration Then
+        '        HasVitalRestoration = True
+        '    End If
+        '
+        'Next
 
     End With
 
-
-
 End Function
+
+Private Function CheckPassiveAssigned(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
+
+    CheckPassiveAssigned = False
+    With UserList(UserIndex).Stats
+        Dim i As Integer
+         For i = 1 To MAXUSERPASSIVES
+            If .UserPassives(i).ID = Passive Then
+                CheckPassiveAssigned = True
+            End If
+         Next i
+    End With
+    
+End Function
+
+Public Function HasPassiveEnabled(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
+    HasPassiveEnabled = UserList(UserIndex).Stats.UserPassives(Passive).Enabled
+End Function
+
+Public Sub EnablePassive(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells, Optional ByVal Enabled As Boolean = True)
+    UserList(UserIndex).Stats.UserPassives(Passive).Enabled = Enabled
+     
+End Sub
+
+Public Sub SendBerserkEffect(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells, ByVal Enabled As Boolean)
+    If Enabled Then
+        Call WriteConsoleMsg(UserIndex, "Tu habilidad pasiva se activó automáticamente.", FontTypeNames.FONTTYPE_INFO)
+        'TODO: Nightw - Change the FX to the corresponding glow effect.
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(UserList(UserIndex).Char.CharIndex, FXIDs.FXMEDITARCHICO, INFINITE_LOOPS, True))
+    Else
+        Call WriteConsoleMsg(UserIndex, "Tu habilidad pasiva se desactivó.", FontTypeNames.FONTTYPE_INFO)
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(UserList(UserIndex).Char.CharIndex, 0, INFINITE_LOOPS, True))
+    End If
+    
+    Call WriteBerserkerEnabled(UserIndex, Enabled)
+        
+        
+End Sub

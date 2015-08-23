@@ -150,7 +150,7 @@ Sub LimpiarMundo()
 '01/14/2008: Marcos Martinez (ByVal) - La funcion FOR estaba mal. En ves de i habia un 1.
 '04/15/2008: (NicoNZ) - La funcion FOR estaba mal, de la forma que se hacia tiraba error.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim i As Integer
     Dim d As cGarbage
@@ -167,7 +167,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error producido en el sub LimpiarMundo: " & Err.Description)
 End Sub
 
@@ -332,6 +332,14 @@ On Error Resume Next
     
     tInicioServer = GetTickCount() And &H7FFFFFFF
     Call InicializaEstadisticas
+    
+    ' Habilitamos el centinela por defecto
+    centinelaActivado = True
+    
+    'Spawn default pretorian clan
+    If Not ClanPretoriano(1).Active Then
+        Call ClanPretoriano(1).SpawnClan(163, 35, 25, 1)
+    End If
 
 End Sub
 
@@ -645,7 +653,7 @@ Public Sub LogCriticEvent(desc As String)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
 #If USE_DB = 1 Then
     Call SaveCriticEventDB(desc)
@@ -659,7 +667,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
 End Sub
 
@@ -670,7 +678,7 @@ Public Sub LogEjercitoReal(desc As String)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -680,7 +688,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
 End Sub
 
@@ -691,7 +699,7 @@ Public Sub LogEjercitoCaos(desc As String)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -701,7 +709,7 @@ On Error GoTo ErrHandler
 
 Exit Sub
 
-ErrHandler:
+Errhandler:
 
 End Sub
 
@@ -712,7 +720,7 @@ Public Sub LogIndex(ByVal index As Integer, ByVal desc As String)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -722,7 +730,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
 End Sub
 
@@ -733,7 +741,7 @@ Public Sub LogError(desc As String)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
 #If USE_DB = 1 Then
     Call OutputDebugString(desc)
@@ -748,7 +756,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
 End Sub
 
@@ -759,7 +767,7 @@ Public Sub LogStatic(desc As String)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -769,7 +777,7 @@ On Error GoTo ErrHandler
 
 Exit Sub
 
-ErrHandler:
+Errhandler:
 
 End Sub
 
@@ -780,7 +788,7 @@ Public Sub LogErrorDB(desc As String, Sql As String)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -790,7 +798,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
 End Sub
 
@@ -801,7 +809,7 @@ Public Sub LogTarea(desc As String)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim nfile As Integer
     nfile = FreeFile(1) ' obtenemos un canal
@@ -811,7 +819,7 @@ On Error GoTo ErrHandler
 
 Exit Sub
 
-ErrHandler:
+Errhandler:
 
 
 End Sub
@@ -868,7 +876,7 @@ Public Sub LogGM(Nombre As String, texto As String)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -879,7 +887,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
 End Sub
 
@@ -890,7 +898,7 @@ Public Sub LogAsesinato(texto As String)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     Dim nfile As Integer
     
     nfile = FreeFile ' obtenemos un canal
@@ -901,7 +909,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
 End Sub
 
@@ -912,7 +920,7 @@ Public Sub logVentaCasa(ByVal texto As String)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -925,7 +933,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
 End Sub
 Public Sub LogHackAttemp(texto As String)
@@ -935,7 +943,7 @@ Public Sub LogHackAttemp(texto As String)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -947,7 +955,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
 End Sub
 
@@ -958,7 +966,7 @@ Public Sub LogCheating(texto As String)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -968,7 +976,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
 End Sub
 
@@ -980,7 +988,7 @@ Public Sub LogCriticalHackAttemp(texto As String)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -992,7 +1000,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
 End Sub
 
@@ -1003,7 +1011,7 @@ Public Sub LogAntiCheat(texto As String)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -1014,7 +1022,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
 End Sub
 
@@ -1143,7 +1151,7 @@ Public Sub EfectoLluvia(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     If UserList(UserIndex).flags.UserLogged Then
         If Intemperie(UserIndex) Then
@@ -1155,7 +1163,7 @@ On Error GoTo ErrHandler
     End If
     
     Exit Sub
-ErrHandler:
+Errhandler:
     LogError ("Error en EfectoLluvia")
 End Sub
 
@@ -1573,6 +1581,15 @@ Const SEGUNDOS_AVISO As Byte = 5
                 
                 Call WriteUpdateStrenghtAndDexterity(UserIndex)
                 .flags.bStrDextRunningOutNotified = False
+                
+                ' Disable the Berzerk
+                If HasPassiveAssigned(UserIndex, Berserk) Then
+                    If HasPassiveEnabled(UserIndex, Berserk) Then
+                        Call EnablePassive(UserIndex, Berserk, False)
+                        Call SendBerserkEffect(UserIndex, Berserk, False)
+                    End If
+                End If
+                
            End If
         End If
     End With
@@ -1843,7 +1860,7 @@ Sub PasarSegundo()
 '18/06/2014: D'Artagnan - Show the account form when logged out.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     Dim i As Long
     
     For i = 1 To LastUser
@@ -1878,7 +1895,7 @@ On Error GoTo ErrHandler
     
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en PasarSegundo. Err: " & Err.Description & " - " & Err.Number & " - UserIndex: " & i)
     Resume Next
 End Sub

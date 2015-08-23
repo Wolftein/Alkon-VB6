@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.OCX"
+Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
 Begin VB.Form frmMain 
    BackColor       =   &H00FFC0C0&
    BorderStyle     =   3  'Fixed Dialog
@@ -29,6 +29,14 @@ Begin VB.Form frmMain
    ScaleWidth      =   5190
    StartUpPosition =   2  'CenterScreen
    WindowState     =   1  'Minimized
+   Begin VB.CommandButton Command3 
+      Caption         =   "Command3"
+      Height          =   255
+      Left            =   4560
+      TabIndex        =   19
+      Top             =   5280
+      Width           =   375
+   End
    Begin VB.Frame Frame2 
       BackColor       =   &H00FFC0C0&
       Caption         =   "Estado de los sockets"
@@ -44,7 +52,7 @@ Begin VB.Form frmMain
          Caption         =   "OFFLINE"
          ForeColor       =   &H000000FF&
          Height          =   210
-         Left            =   2760
+         Left            =   3360
          TabIndex        =   18
          Top             =   480
          Width           =   660
@@ -54,7 +62,7 @@ Begin VB.Form frmMain
          BackStyle       =   0  'Transparent
          Caption         =   "Proxy:"
          Height          =   210
-         Left            =   2805
+         Left            =   3405
          TabIndex        =   17
          Top             =   240
          Width           =   510
@@ -66,7 +74,7 @@ Begin VB.Form frmMain
          Caption         =   "OFFLINE"
          ForeColor       =   &H000000FF&
          Height          =   210
-         Left            =   1275
+         Left            =   795
          TabIndex        =   16
          Top             =   480
          Width           =   660
@@ -74,12 +82,12 @@ Begin VB.Form frmMain
       Begin VB.Label Label1 
          AutoSize        =   -1  'True
          BackStyle       =   0  'Transparent
-         Caption         =   "MQ:"
+         Caption         =   "Message Queue"
          Height          =   210
-         Left            =   1440
+         Left            =   480
          TabIndex        =   15
          Top             =   240
-         Width           =   315
+         Width           =   1350
       End
    End
    Begin MSWinsockLib.Winsock sckProxySender 
@@ -518,7 +526,7 @@ End Sub
 
 Private Sub AutoSave_Timer()
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 'fired every minute
 Static Minutos As Long
 Static MinutosLatsClean As Long
@@ -620,7 +628,7 @@ Close #N
 '<<<<<-------- Log the number of users online ------>>>
 
 Exit Sub
-ErrHandler:
+Errhandler:
     Call LogError("Error en TimerAutoSave " & Err.Number & ": " & Err.Description)
     Resume Next
 End Sub
@@ -698,6 +706,18 @@ txtChat.Text = txtChat.Text & vbNewLine & "Servidor> " & BroadMsg.Text
 End Sub
 
 
+
+Private Sub Command3_Click()
+On Error GoTo Err:
+
+    Call frmMain.ListenProxySender
+    'Call frmMain.sckProxySender.SendData("fogata|1|50|50<EOF>")
+    
+    Exit Sub
+    
+Err:
+    Debug.Print ""
+End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
 On Error Resume Next
@@ -978,6 +998,7 @@ On Error Resume Next
 
 End Sub
 
+
 Private Sub securityTimer_Timer()
 
 #If SeguridadAlkon Then
@@ -1040,7 +1061,7 @@ ErrorHandler:
 End Sub
 
 Private Sub tLluvia_Timer()
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
 Dim iCount As Long
 If Lloviendo Then
@@ -1050,7 +1071,7 @@ If Lloviendo Then
 End If
 
 Exit Sub
-ErrHandler:
+Errhandler:
 Call LogError("tLluvia " & Err.Number & ": " & Err.Description)
 End Sub
 
@@ -1102,7 +1123,7 @@ Private Sub tPiqueteC_Timer()
    
     Dim i As Long
     
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     For i = 1 To LastUser
         With UserList(i)
             If .flags.UserLogged And Not EsGm(i) Then
@@ -1126,7 +1147,7 @@ On Error GoTo ErrHandler
     Next i
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en tPiqueteC_Timer " & Err.Number & ": " & Err.Description)
 End Sub
 
@@ -1177,16 +1198,17 @@ Public Sub ListenMQ()
     Load sckMQReceiver(1)
 End Sub
 
-Public Sub ConnectToWebOutboundSocket()
+Public Sub ListenProxySender()
 On Error GoTo Err:
 
-    sckProxySender.RemoteHost = "127.0.0.1"
-    sckProxySender.RemotePort = 45054
+    'sckProxySender.RemoteHost = "127.0.0.1"
+    'sckProxySender.RemotePort = 45054
+    sckProxySender.LocalPort = 45054
     sckProxySender.Protocol = sckTCPProtocol
     
     sckProxySender.Close
     
-    Call sckProxySender.connect
+    Call sckProxySender.listen
     
     Exit Sub
     

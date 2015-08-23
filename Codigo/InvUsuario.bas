@@ -39,7 +39,7 @@ Public Function TieneObjetosRobables(ByVal UserIndex As Integer) As Boolean
 '17/09/02
 'Agregue que la función se asegure que el objeto no es un barco
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim i As Integer
     Dim ObjIndex As Integer
@@ -58,7 +58,7 @@ On Error GoTo ErrHandler
     
     Exit Function
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en TieneObjetosRobables. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
@@ -187,7 +187,7 @@ Sub TirarOro(ByVal Cantidad As Long, ByVal UserIndex As Integer)
 'Last Modification: 23/01/2007
 '23/01/2007 -> Pablo (ToxicWaste): Billetera invertida y explotar oro en el agua.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
 'If Cantidad > 100000 Then Exit Sub
 
@@ -271,7 +271,7 @@ End With
 
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en TirarOro. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
@@ -282,7 +282,7 @@ Sub QuitarUserInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal Cant
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     If Slot < 1 Or Slot > UserList(UserIndex).CurrentInventorySlots Then Exit Sub
     
@@ -305,7 +305,7 @@ On Error GoTo ErrHandler
 
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en QuitarUserInvItem. Error " & Err.Number & " : " & Err.Description)
     
 End Sub
@@ -317,7 +317,7 @@ Sub UpdateUserInv(ByVal UpdateAll As Boolean, ByVal UserIndex As Integer, ByVal 
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim ObjIndex As Integer
     Dim Amount As Integer
@@ -360,7 +360,7 @@ On Error GoTo ErrHandler
         Exit Sub
     End With
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en UpdateUserInv. Error " & Err.Number & " : " & Err.Description)
 End Sub
 Sub DropObjCloseUser(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer, _
@@ -518,7 +518,7 @@ Function MeterItemEnInventario(ByVal UserIndex As Integer, ByRef MiObj As Obj) A
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     Dim Slot As Byte
     
     With UserList(UserIndex)
@@ -569,7 +569,7 @@ On Error GoTo ErrHandler
     MeterItemEnInventario = True
            
     Exit Function
-ErrHandler:
+Errhandler:
     Call LogError("Error en MeterItemEnInventario. Error " & Err.Number & " : " & Err.Description)
 End Function
 
@@ -657,7 +657,7 @@ Public Sub Desequipar(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal Refr
 '21/02/2014: D'Artagnan - Bug fixes and code optimization.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     'Desequipa el item slot del inventario
     Dim Obj As ObjData
@@ -815,7 +815,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en Desquipar. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
@@ -827,7 +827,7 @@ Function SexoPuedeUsarItem(ByVal UserIndex As Integer, ByVal ObjIndex As Integer
 '14/01/2010: ZaMa - Agrego el motivo por el que no puede equipar/usar el item.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     If ObjData(ObjIndex).Mujer = 1 Then
         SexoPuedeUsarItem = UserList(UserIndex).Genero <> eGenero.Hombre
@@ -840,7 +840,7 @@ On Error GoTo ErrHandler
     If Not SexoPuedeUsarItem Then sMotivo = "Tu género no puede usar este objeto."
     
     Exit Function
-ErrHandler:
+Errhandler:
     Call LogError("SexoPuedeUsarItem")
 End Function
 
@@ -914,7 +914,7 @@ Sub EquiparInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
 '03/02/2015: D'Artagnan - Changes in armors behavior.
 '*************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     'Equipa un item del inventario
     Dim Obj As ObjData
@@ -1148,16 +1148,23 @@ On Error GoTo ErrHandler
                  If ClasePuedeUsarItem(UserIndex, ObjIndex, sMotivo) And _
                      FaccionPuedeUsarItem(UserIndex, ObjIndex, sMotivo) Then
         
-                     'Si esta equipado lo quita
-                     If .Invent.Object(Slot).Equipped Then
-                         Call Desequipar(UserIndex, Slot, False)
-                         If .flags.Mimetizado Then
-                             .OrigChar.ShieldAnim = NingunEscudo
-                         ElseIf .flags.Navegando = 0 Then
-                             .Char.ShieldAnim = NingunEscudo
-                             Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
-                         End If
-                         Exit Sub
+                    'Si esta equipado lo quita
+                    If .Invent.Object(Slot).Equipped Then
+                        Call Desequipar(UserIndex, Slot, False)
+                        If .flags.Mimetizado Then
+                            .OrigChar.ShieldAnim = NingunEscudo
+                        ElseIf .flags.Navegando = 0 Then
+                            .Char.ShieldAnim = NingunEscudo
+                            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+                        End If
+                         ' Enable the berserk if it mets the requirements.
+                        If HasPassiveAssigned(UserIndex, Berserk) And Not HasPassiveEnabled(UserIndex, Berserk) Then
+                            If BerzerkConditionMet(UserIndex) Then
+                                Call EnablePassive(UserIndex, Berserk, True)
+                                Call SendBerserkEffect(UserIndex, Berserk, True)
+                            End If
+                        End If
+                        Exit Sub
                      End If
              
                      'Quita el anterior
@@ -1169,6 +1176,13 @@ On Error GoTo ErrHandler
                     .Invent.Object(Slot).Equipped = 1
                     .Invent.EscudoEqpObjIndex = ObjIndex
                     .Invent.EscudoEqpSlot = Slot
+                     
+                     If HasPassiveAssigned(UserIndex, Berserk) Then
+                        If HasPassiveEnabled(UserIndex, Berserk) Then
+                            Call EnablePassive(UserIndex, Berserk, False)
+                            Call SendBerserkEffect(UserIndex, Berserk, False)
+                        End If
+                     End If
                      
                      If .flags.Mimetizado Then
                          .OrigChar.ShieldAnim = Obj.ShieldAnim
@@ -1209,7 +1223,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Call LogError("EquiparInvItem Slot:" & Slot & " - Error: " & Err.Number & " - Error Description : " & Err.Description)
 End Sub
 
@@ -1220,7 +1234,7 @@ Private Function CheckRazaUsaRopa(ByVal UserIndex As Integer, ItemIndex As Integ
 '14/01/2010: ZaMa - Agrego el motivo por el que no puede equipar/usar el item.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
         'Verifica si la raza puede usar la ropa
@@ -1242,7 +1256,7 @@ On Error GoTo ErrHandler
     
     Exit Function
     
-ErrHandler:
+Errhandler:
     Call LogError("Error CheckRazaUsaRopa ItemIndex:" & ItemIndex)
 
 End Function
@@ -1454,8 +1468,16 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         Else
                             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         End If
-                        
+
                         Call WriteUpdateDexterity(UserIndex)
+                        
+                        ' Enable the berserk if it mets the requirements.
+                        If HasPassiveAssigned(UserIndex, Berserk) And Not HasPassiveEnabled(UserIndex, Berserk) Then
+                            If BerzerkConditionMet(UserIndex) Then
+                                Call EnablePassive(UserIndex, Berserk, True)
+                                Call SendBerserkEffect(UserIndex, Berserk, True)
+                            End If
+                        End If
                         
                     Case 2 'Modif la fuerza
                         .flags.DuracionEfecto = Obj.DuracionEfecto
@@ -1478,6 +1500,14 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         End If
                         
                         Call WriteUpdateStrenght(UserIndex)
+                        
+                        ' Enable the berserk if it mets the requirements.
+                        If HasPassiveAssigned(UserIndex, Berserk) And Not HasPassiveEnabled(UserIndex, Berserk) Then
+                            If BerzerkConditionMet(UserIndex) Then
+                                Call EnablePassive(UserIndex, Berserk, True)
+                                Call SendBerserkEffect(UserIndex, Berserk, True)
+                            End If
+                        End If
                         
                     Case 3 'Pocion roja, restaura HP
                         'Usa el item
@@ -1786,18 +1816,26 @@ Dim Obj As Obj
 Dim num As Long
 Dim i As Long
 
-num = RandomNumber(1, MAX_DIGIT_SB_RND)
+'num = RandomNumber(1, MAX_DIGIT_SB_RND)
+
 
 With ObjData(ObjIndex).SurpriseDrops
-    Do While (i < .NroItems)
-        i = i + 1
-                
-        If num <= .Drop(i).prob Then
-            Obj.ObjIndex = .Drop(i).ObjIndex
-            Obj.Amount = .Drop(i).Amount
-            Exit Do
-        End If
-    Loop
+    num = RandomNumber(1, .NroItems)
+    
+    If .Drop(num).ObjIndex <> 0 Then
+        Obj.ObjIndex = .Drop(num).ObjIndex
+        Obj.Amount = .Drop(num).Amount
+    End If
+    
+    'Do While (i < .NroItems)
+    '    i = i + 1
+    '
+    '    If num <= .Drop(i).prob Then
+    '        Obj.ObjIndex = .Drop(i).ObjIndex
+    '        Obj.Amount = .Drop(i).Amount
+    '        Exit Do
+    '    End If
+    'Loop
 End With
 
 SurpriseObj = Obj
@@ -1840,7 +1878,7 @@ Sub TirarTodo(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
         If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
@@ -1856,7 +1894,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en TirarTodo. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -1884,7 +1922,7 @@ Sub TirarTodosLosItems(ByVal UserIndex As Integer)
 'Last Modification: 12/01/2010 (ZaMa)
 '12/01/2010: ZaMa - Ahora los piratas no explotan items solo si estan entre 20 y 25
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim i As Byte
     Dim NuevaPos As WorldPos
@@ -1929,7 +1967,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en TirarTodosLosItems. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 

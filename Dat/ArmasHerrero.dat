@@ -1,5 +1,5 @@
 [INIT]
-NumArmas=25
+NumArmas=23
 
 [Arma1] ' Daga
 Index=15
@@ -34,44 +34,38 @@ Index=9
 [Arma11] ' Hacha
 Index=3
 
-[Arma12] ' Sable
-Index=125
-
-[Arma13] ' Martillo de Guerra
+[Arma12] ' Martillo de Guerra
 Index=401
 
-[Arma14] ' Cimitarra
+[Arma13] ' Cimitarra
 Index=399
 
-[Arma15] ' Espada Vikinga
+[Arma14] ' Espada Vikinga
 Index=123
 
-[Arma16] ' Hacha de Bárbaro
+[Arma15] ' Hacha de Bárbaro
 Index=159
 
-[Arma17] ' Katana
+[Arma16] ' Katana
 Index=124
 
-[Arma18] ' Hacha de Guerra Dos Filos
+[Arma17] ' Hacha de Guerra Dos Filos
 Index=129
 
-[Arma19] ' Espada de Plata
+[Arma18] ' Espada de Plata
 Index=403
 
-[Arma20] ' Hacha Larga de Guerra
+[Arma19] ' Hacha Larga de Guerra
 Index=126
 
-[Arma21] ' Vara de Mago
-Index=400
-
-[Arma22] ' Espada Mata Dragones
+[Arma20] ' Espada Mata Dragones
 Index=402
 
-[Arma23] ' Piquete de Minero
+[Arma21] ' Piquete de Minero
 Index=187
 
-[Arma24] ' Serrucho
+[Arma22] ' Serrucho
 Index=198
 
-[Arma25] ' Hacha de Leñador
+[Arma23] ' Hacha de Leñador
 Index=127

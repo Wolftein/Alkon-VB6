@@ -43,7 +43,7 @@ Public Sub DoPermanecerOculto(ByVal UserIndex As Integer)
 '13/01/2010: ZaMa - Arreglo condicional para que el bandido camine oculto.
 '17/03/2015: Luke - Hunter no longer needs Armor to hide permanently. Only needs 100 skill points.
 '********************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
         .Counters.TiempoOculto = .Counters.TiempoOculto - 1
         If .Counters.TiempoOculto <= 0 Then
@@ -67,7 +67,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en Sub DoPermanecerOculto")
 
 
@@ -82,7 +82,7 @@ Public Sub DoOcultarse(ByVal UserIndex As Integer)
 '13/01/2010: ZaMa - El pirata se transforma en galeon fantasmal cuando se oculta en agua.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim Suerte As Double
     Dim res As Integer
@@ -143,7 +143,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en Sub DoOcultarse")
 
 End Sub
@@ -301,7 +301,7 @@ Public Sub FundirMineral(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
         If .flags.TargetObjInvIndex > 0 Then
@@ -317,7 +317,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en FundirMineral. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
@@ -329,7 +329,7 @@ Public Sub FundirArmas(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
         If .flags.TargetObjInvIndex > 0 Then
             If ObjData(.flags.TargetObjInvIndex).OBJType = eOBJType.otWeapon Then
@@ -345,7 +345,7 @@ On Error GoTo ErrHandler
     End With
     
     Exit Sub
-ErrHandler:
+Errhandler:
     Call LogError("Error en FundirArmas. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
@@ -747,7 +747,7 @@ Public Sub CarpinteroConstruirItem(ByVal UserIndex As Integer, ByVal ItemIndex A
 '22/05/2010: ZaMa - Los caos ya no suben plebe al trabajar.
 '28/05/2010: ZaMa - Los pks no suben plebe al trabajar.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim CantidadItems As Long
     Dim TieneMateriales As Boolean
@@ -860,7 +860,7 @@ On Error GoTo ErrHandler
     End With
     
     Exit Sub
-ErrHandler:
+Errhandler:
     Call LogError("Error en CarpinteroConstruirItem. Error " & Err.Number & " : " & Err.Description & ". UserIndex:" & UserIndex & ". ItemIndex:" & ItemIndex)
 End Sub
 
@@ -1235,7 +1235,7 @@ Sub DoDomar(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '25/05/2015: Nightw - Added a new formula that uses the balance modificators
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim puntosDomar As Integer
     Dim puntosRequeridos As Integer
@@ -1345,7 +1345,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en DoDomar. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
@@ -1532,7 +1532,7 @@ Public Sub DoPescar(ByVal UserIndex As Integer)
 '28/05/2010: ZaMa - Los pks no suben plebe al trabajar.
 '24/01/2015: D'Artagnan - Fishing rod and code optimization.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
 Dim Suerte As Integer
 Dim res As Integer
@@ -1593,7 +1593,7 @@ End With
 
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en DoPescar. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
@@ -1604,7 +1604,7 @@ Public Sub DoPescarRed(ByVal UserIndex As Integer)
 '12/10/2014: D'Artagnan - Surprise items.
 '24/01/2015: D'Artagnan - New logic and code optimization.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim iSkill As Integer
     Dim Suerte As Integer
@@ -1694,7 +1694,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en DoPescarRed")
 End Sub
 
@@ -1718,7 +1718,7 @@ Public Sub DoRobar(ByVal LadrOnIndex As Integer, ByVal VictimaIndex As Integer)
 '23/04/2010: ZaMa - El alcance de robo pasa a ser de 1 tile.
 '*************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim OtroUserIndex As Integer
 
@@ -1882,7 +1882,7 @@ On Error GoTo ErrHandler
 
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en DoRobar. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
@@ -2161,7 +2161,7 @@ Public Sub QuitarSta(ByVal UserIndex As Integer, ByVal Cantidad As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     UserList(UserIndex).Stats.MinSta = UserList(UserIndex).Stats.MinSta - Cantidad
     If UserList(UserIndex).Stats.MinSta < 0 Then UserList(UserIndex).Stats.MinSta = 0
@@ -2169,7 +2169,7 @@ On Error GoTo ErrHandler
     
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en QuitarSta. Error " & Err.Number & " : " & Err.Description)
     
 End Sub
@@ -2185,7 +2185,7 @@ Public Sub DoTalar(ByVal UserIndex As Integer, Optional ByVal DarMaderaElfica As
 '22/05/2010: ZaMa - Los caos ya no suben plebe al trabajar.
 '28/05/2010: ZaMa - Los pks no suben plebe al trabajar.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
 Dim Suerte As Integer
 Dim res As Integer
@@ -2245,7 +2245,7 @@ End With
 
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en DoTalar")
 
 End Sub
@@ -2260,7 +2260,7 @@ Public Sub DoMineria(ByVal UserIndex As Integer)
 '22/05/2010: ZaMa - Los caos ya no suben plebe al trabajar.
 '28/05/2010: ZaMa - Los pks no suben plebe al trabajar.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
 Dim Suerte As Integer
 Dim res As Integer
@@ -2321,7 +2321,7 @@ End With
 
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en Sub DoMineria")
 
 End Sub
@@ -2722,7 +2722,7 @@ Public Sub PerformMenuAction(ByVal UserIndex As Integer, ByVal iAction As Intege
 'Last Modification: 23/03/2012
 'Performs menu action.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
         
@@ -2781,7 +2781,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en PerformMenuAction. Userindex: " & UserIndex & " Action: " & iAction & " Slot: " & Slot)
 End Sub
 
