@@ -1565,7 +1565,7 @@ With UserList(UserIndex)
         
         ' Fishing rod.
         If RandomNumber(1, 10000) = 5000 Then
-            Call AddInventoryItem(UserIndex, FISHINGNET, 1)
+            Call AddInventoryItem(UserIndex, RED_PESCA, 1)
             Call WriteConsoleMsg(UserIndex, "¡Has obtenido una red de pesca!", FontTypeNames.FONTTYPE_INFO, _
                                  eMessageType.Trabajo)
         End If
@@ -1661,7 +1661,7 @@ On Error GoTo Errhandler
                 If .flags.Navegando = 1 Then
                     If RandomNumber(0, 20000) < 5 Then
                         If .Pos.Map = 201 Or .Pos.Map = 283 Or .Pos.Map = 284 Or _
-                           .Pos.Map = 285 Then
+                           .Pos.Map = 285 Or .Pos.Map = 132 Then
                             ' Pirate chest.
                             nItemID = 1127
                         Else

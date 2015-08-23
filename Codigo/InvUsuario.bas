@@ -1959,7 +1959,7 @@ On Error GoTo Errhandler
                             End If
                         
                         Case eClass.Worker
-                            If .flags.Navegando And .Invent.Object(i).Equipped And ItemIndex = FISHINGNET Then
+                            If .flags.Navegando And .Invent.Object(i).Equipped And ItemIndex = RED_PESCA Then
                                 canDrop = False
                             End If
                     End Select
