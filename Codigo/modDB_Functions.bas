@@ -2923,4 +2923,16 @@ Public Function FormatDateDB(ByVal value As Date) As String
     FormatDateDB = Format(value, "yyyy-mm-dd ttttt")
 End Function
 
+Public Sub SaveUserPassiveDB(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells)
+    Dim strQuery As String
+    Dim rsQuery As Recordset
+    strQuery = "INSERT INTO USER_PASSIVE_SPELLS (ID_USER, ID_PASSIVE, SLOT) VALUES (" & UserList(UserIndex).ID & _
+                "," & Passive & "," & Passive & ")"
+    
+    Set rsQuery = ExecuteSql(strQuery)
+
+End Sub
+
 #End If ' USE_DB
+
+

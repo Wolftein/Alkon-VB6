@@ -1500,22 +1500,6 @@ Else
     
     Call SubirSkill(UserIndex, eSkill.Supervivencia, False)
     
-    Dim PassiveCheck As Integer
-    
-    PassiveCheck = GetSkills(UserIndex, eSkill.Supervivencia)
-    
-    Select Case PassiveCheck
-            Case PassiveCheck = 20
-                'to do: LearnPassive(UserIndex, ePassiveSpells.Regeneration)
-            Case PassiveCheck = 40
-                'to do: LearnPassive(UserIndex, ePassiveSpells.ParalysisImmunity)
-            Case PassiveCheck = 60
-                'to do: LearnPassive(UserIndex, ePassiveSpells.IndomitableWill)
-            Case PassiveCheck = 80
-                'to do: LearnPassive(UserIndex, ePassiveSpells.VitalRestoration)
-            Case PassiveCheck = 100
-                'to do: LearnPassive(UserIndex, ePassiveSpells.Berserk)
-    End Select
     
 End If
 
