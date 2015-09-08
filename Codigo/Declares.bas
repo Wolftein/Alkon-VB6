@@ -1495,6 +1495,7 @@ Public Type UserCounters
     IdleCount As Long
     AttackCounter As Integer
     HPCounter As Integer
+    RegenerationCounter As Integer
     STACounter As Integer
     Frio As Integer
     Lava As Integer
