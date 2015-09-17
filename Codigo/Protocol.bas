@@ -3770,6 +3770,11 @@ Private Sub HandleModifySkills(ByVal UserIndex As Integer)
                     .SkillPts = .SkillPts - Points(i)
                     Call AddAssignedSkills(UserIndex, i, Points(i))
                     
+                    ' If we raised the survival skill level, then check for the Passive skills
+                    If UserList(UserIndex).clase = Warrior And i = eSkill.Supervivencia Then
+                        Call CheckPassivesEligibility(UserIndex, i)
+                    End If
+                    
                     'Client should prevent this, but just in case...
                     If GetSkills(UserIndex, i) > 100 Then
                         .SkillPts = .SkillPts + GetSkills(UserIndex, i) - 100

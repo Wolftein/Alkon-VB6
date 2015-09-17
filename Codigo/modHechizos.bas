@@ -2015,6 +2015,14 @@ With UserList(TargetIndex)
         If .Stats.UserAtributos(eAtributos.Agilidad) < MINATRIBUTOS Then .Stats.UserAtributos(eAtributos.Agilidad) = MINATRIBUTOS
         
         Call WriteUpdateDexterity(TargetIndex)
+        
+        If HasPassiveAssigned(TargetIndex, Berserk) Then
+            If HasPassiveEnabled(TargetIndex, Berserk) Then
+                Call EnablePassive(TargetIndex, Berserk, False)
+                Call SendBerserkEffect(TargetIndex, Berserk, False)
+            End If
+        End If
+        
     End If
     
     ' <-------- Aumenta Fuerza ---------->
@@ -2063,6 +2071,14 @@ With UserList(TargetIndex)
         If .Stats.UserAtributos(eAtributos.Fuerza) < MINATRIBUTOS Then .Stats.UserAtributos(eAtributos.Fuerza) = MINATRIBUTOS
         
         Call WriteUpdateStrenght(TargetIndex)
+        
+        If HasPassiveAssigned(TargetIndex, Berserk) Then
+            If HasPassiveEnabled(TargetIndex, Berserk) Then
+                Call EnablePassive(TargetIndex, Berserk, False)
+                Call SendBerserkEffect(TargetIndex, Berserk, False)
+            End If
+        End If
+        
     End If
     
     ' <-------- Cura salud ---------->

@@ -1653,21 +1653,79 @@ Public Sub Sanar(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, ByVal
            MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 2 And _
            MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 4 Then Exit Sub
         
-        Dim mashit As Integer
+        If Not .flags.Privilegios And PlayerType.User Then Exit Sub
+        
+        
+        Dim rnd As Integer
         'con el paso del tiempo va sanando....pero muy lentamente ;-)
         If .Stats.MinHp < .Stats.MaxHp Then
             If .Counters.HPCounter < Intervalo Then
                 .Counters.HPCounter = .Counters.HPCounter + 1
             Else
-                mashit = RandomNumber(2, Porcentaje(.Stats.MaxSta, 5))
+                rnd = RandomNumber(2, Porcentaje(.Stats.MaxSta, 5))
                 
                 .Counters.HPCounter = 0
-                .Stats.MinHp = .Stats.MinHp + mashit
+                .Stats.MinHp = .Stats.MinHp + rnd
                 If .Stats.MinHp > .Stats.MaxHp Then .Stats.MinHp = .Stats.MaxHp
                 Call WriteConsoleMsg(UserIndex, "Has sanado.", FontTypeNames.FONTTYPE_INFO)
                 EnviarStats = True
             End If
         End If
+    End With
+
+End Sub
+
+Public Sub DoRegeneration(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, ByVal Intervalo As Integer)
+'***************************************************
+'Author: Nightw
+'Last Modification: -
+'
+'***************************************************
+
+    With UserList(UserIndex)
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 1 And _
+           MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 2 And _
+           MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 4 Then Exit Sub
+        
+        Dim rnd As Integer
+        
+        If (.Stats.MinHp < .Stats.MaxHp) Or (.Stats.UserAtributos(eAtributos.Agilidad) <= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2) And .Stats.UserAtributos(eAtributos.Fuerza) <= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2)) Then
+            If .Counters.RegenerationCounter < Intervalo Then
+                .Counters.RegenerationCounter = .Counters.RegenerationCounter + 1
+            Else
+                .Counters.RegenerationCounter = 0
+                If .Stats.MinHp < .Stats.MaxHp Then
+                    rnd = RandomNumber(1, Porcentaje(.Stats.MaxSta, 5))
+                    .Stats.MinHp = .Stats.MinHp + rnd
+                    
+                    If .Stats.MinHp > .Stats.MaxHp Then .Stats.MinHp = .Stats.MaxHp
+                End If
+
+                If .Stats.UserAtributos(eAtributos.Agilidad) <= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2) And .Stats.UserAtributos(eAtributos.Fuerza) <= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2) Then
+                    rnd = RandomNumber(2, 4)
+                    
+                    .flags.TomoPocion = True
+                    .flags.DuracionEfecto = 1200
+                
+                    .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) + rnd
+                    If .Stats.UserAtributos(eAtributos.Agilidad) > MAXATRIBUTOS Then _
+                        .Stats.UserAtributos(eAtributos.Agilidad) = MAXATRIBUTOS
+                    If .Stats.UserAtributos(eAtributos.Agilidad) > 2 * .Stats.UserAtributosBackUP(Agilidad) Then .Stats.UserAtributos(eAtributos.Agilidad) = 2 * .Stats.UserAtributosBackUP(Agilidad)
+                    
+                    .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + rnd
+                    If .Stats.UserAtributos(eAtributos.Fuerza) > MAXATRIBUTOS Then _
+                        .Stats.UserAtributos(eAtributos.Fuerza) = MAXATRIBUTOS
+                    If .Stats.UserAtributos(eAtributos.Fuerza) > 2 * .Stats.UserAtributosBackUP(Fuerza) Then .Stats.UserAtributos(eAtributos.Fuerza) = 2 * .Stats.UserAtributosBackUP(Fuerza)
+                    
+                    Call WriteUpdateStrenghtAndDexterity(UserIndex)
+                    
+                End If
+                
+                Call WriteConsoleMsg(UserIndex, "Te has regenerado.", FontTypeNames.FONTTYPE_INFO)
+                EnviarStats = True
+            End If
+        End If
+
     End With
 
 End Sub
@@ -2122,7 +2180,7 @@ Public Function GenerateRandomCode(ByVal lenght As Byte) As String
 
     Dim i As Long
     For i = 1 To lenght
-        returnData = returnData & mid$(rgch, Int(Rnd() * Len(rgch) + 1), 1)
+        returnData = returnData & mid$(rgch, Int(rnd() * Len(rgch) + 1), 1)
     Next
     
     GenerateRandomCode = returnData

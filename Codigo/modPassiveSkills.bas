@@ -193,13 +193,49 @@ Public Sub SendBerserkEffect(ByVal UserIndex As Integer, ByVal Passive As ePassi
     If Enabled Then
         Call WriteConsoleMsg(UserIndex, "Tu habilidad pasiva se activó automáticamente.", FontTypeNames.FONTTYPE_INFO)
         'TODO: Nightw - Change the FX to the corresponding glow effect.
-        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(UserList(UserIndex).Char.CharIndex, FXIDs.FXMEDITARCHICO, INFINITE_LOOPS, True))
+        'Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(UserList(UserIndex).Char.CharIndex, FXIDs.FXMEDITARCHICO, INFINITE_LOOPS, True))
     Else
         Call WriteConsoleMsg(UserIndex, "Tu habilidad pasiva se desactivó.", FontTypeNames.FONTTYPE_INFO)
-        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(UserList(UserIndex).Char.CharIndex, 0, INFINITE_LOOPS, True))
+        'Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(UserList(UserIndex).Char.CharIndex, 0, INFINITE_LOOPS, True))
     End If
     
     Call WriteBerserkerEnabled(UserIndex, Enabled)
-        
-        
 End Sub
+
+Public Sub CheckPassivesEligibility(ByVal UserIndex As Integer, ByVal skill As Integer)
+    ' If we raised the skill level, then check for the Passive skills
+
+    Dim skillAmount As Integer
+    skillAmount = GetSkills(UserIndex, skill)
+
+
+        
+    If skillAmount >= 100 Then
+        Call LearnPassive(UserIndex, ePassiveSpells.Berserk)
+    End If
+    If skillAmount >= 80 Then
+        'Call LearnPassive(UserIndex, ePassiveSpells.VitalRestoration)
+    End If
+    If skillAmount >= 60 Then
+        'Call LearnPassive(UserIndex, ePassiveSpells.IndomitableWill)
+    End If
+    If skillAmount >= 40 Then
+        'Call LearnPassive(UserIndex, ePassiveSpells.ParalysisImmunity)
+    End If
+    If skillAmount >= 20 Then
+        Call LearnPassive(UserIndex, ePassiveSpells.Regeneration)
+    End If
+
+End Sub
+
+Private Sub LearnPassive(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells)
+    If Not HasPassiveAssigned(UserIndex, Passive) Then
+        Call SaveUserPassiveDB(UserIndex, Passive)
+        UserList(UserIndex).Stats.UserPassives(Passive).ID = Passive
+        UserList(UserIndex).Stats.UserPassives(Passive).Enabled = False
+        
+        Call WriteConsoleMsg(UserIndex, "¡Ahora tienes una nueva habilidad pasiva!", FontTypeNames.FONTTYPE_INFO)
+        
+    End If
+End Sub
+

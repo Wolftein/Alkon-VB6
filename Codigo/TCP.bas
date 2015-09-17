@@ -543,7 +543,7 @@ Sub CloseSocket(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean 
 '28/07/2014: D'Artagnan - Closing an user is now optional.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     With UserList(UserIndex)
         Call SecurityIp.IpRestarConexion(GetLongIp(.ip))
         
@@ -594,7 +594,7 @@ On Error GoTo ErrHandler
     End With
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call ResetUserSlot(UserIndex)
         
     Call FreeSlot(UserIndex)
@@ -1405,6 +1405,8 @@ Sub ResetBasicUserInfo(ByVal UserIndex As Integer)
 'Resetea todos los valores generales y las stats
 '03/15/2006 Maraxus - Uso de With para mayor performance y claridad.
 '*************************************************
+    Dim LoopC As Byte
+
     With UserList(UserIndex)
         .Name = vbNullString
         .secName = vbNullString
@@ -1422,6 +1424,7 @@ Sub ResetBasicUserInfo(ByVal UserIndex As Integer)
         
         .PartyIndex = 0
         .PartySolicitud = 0
+        
         
         With .Stats
             .Banco = 0
@@ -1444,6 +1447,14 @@ Sub ResetBasicUserInfo(ByVal UserIndex As Integer)
             .UserAtributosBackUP(3) = 0
             .UserAtributosBackUP(4) = 0
             .UserAtributosBackUP(5) = 0
+            
+            For LoopC = 1 To MAXUSERPASSIVES
+                .UserPassives(LoopC).ID = 0
+                .UserPassives(LoopC).Enabled = False
+                .UserPassives(LoopC).Name = ""
+            Next LoopC
+            
+            
         End With
         
     End With
@@ -1682,7 +1693,7 @@ Sub CloseUser(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean = 
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
 Dim N As Integer
 Dim Map As Integer
@@ -1793,7 +1804,7 @@ End With
 
 Exit Sub
 
-ErrHandler:
+Errhandler:
 
     Dim UserName As String
     If UserIndex > 0 Then UserName = UserList(UserIndex).Name
@@ -1809,7 +1820,7 @@ Sub ReloadSokcet()
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     Call LogApiSock("ReloadSokcet() " & NumUsers & " " & LastUser & " " & MaxUsers)
     
     If NumUsers <= 0 Then
@@ -1820,7 +1831,7 @@ On Error GoTo ErrHandler
     End If
 
 Exit Sub
-ErrHandler:
+Errhandler:
     Call LogError("Error en CheckSocketState " & Err.Number & ": " & Err.Description)
 
 End Sub

@@ -163,7 +163,7 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
     With UserList(UserIndex)
         ModNave = ModNavegacion(.clase, UserIndex)
         
-        If .Stats.ELV < 28 Then
+        If (.clase = eClass.Worker And .Stats.ELV < 25) Or (.clase <> eClass.Worker And .Stats.ELV < 28) Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficiente nivel para navegar.", FontTypeNames.FONTTYPE_INFO)
             If ModNave = 2 And Barco.MinSkill <> 35 Then
                 Call WriteConsoleMsg(UserIndex, "Tu clase no puede usar esta embarcación.", FontTypeNames.FONTTYPE_INFO)
@@ -1500,22 +1500,6 @@ Else
     
     Call SubirSkill(UserIndex, eSkill.Supervivencia, False)
     
-    Dim PassiveCheck As Integer
-    
-    PassiveCheck = GetSkills(UserIndex, eSkill.Supervivencia)
-    
-    Select Case PassiveCheck
-            Case PassiveCheck = 20
-                'to do: LearnPassive(UserIndex, ePassiveSpells.Regeneration)
-            Case PassiveCheck = 40
-                'to do: LearnPassive(UserIndex, ePassiveSpells.ParalysisImmunity)
-            Case PassiveCheck = 60
-                'to do: LearnPassive(UserIndex, ePassiveSpells.IndomitableWill)
-            Case PassiveCheck = 80
-                'to do: LearnPassive(UserIndex, ePassiveSpells.VitalRestoration)
-            Case PassiveCheck = 100
-                'to do: LearnPassive(UserIndex, ePassiveSpells.Berserk)
-    End Select
     
 End If
 
@@ -1565,7 +1549,7 @@ With UserList(UserIndex)
         
         ' Fishing rod.
         If RandomNumber(1, 10000) = 5000 Then
-            Call AddInventoryItem(UserIndex, 543, 1)
+            Call AddInventoryItem(UserIndex, RED_PESCA, 1)
             Call WriteConsoleMsg(UserIndex, "¡Has obtenido una red de pesca!", FontTypeNames.FONTTYPE_INFO, _
                                  eMessageType.Trabajo)
         End If
@@ -1661,7 +1645,7 @@ On Error GoTo Errhandler
                 If .flags.Navegando = 1 Then
                     If RandomNumber(0, 20000) < 5 Then
                         If .Pos.Map = 201 Or .Pos.Map = 283 Or .Pos.Map = 284 Or _
-                           .Pos.Map = 285 Then
+                           .Pos.Map = 285 Or .Pos.Map = 132 Then
                             ' Pirate chest.
                             nItemID = 1127
                         Else

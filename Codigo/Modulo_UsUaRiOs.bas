@@ -1501,8 +1501,15 @@ Sub SubirSkill(ByVal UserIndex As Integer, ByVal skill As Integer, ByVal Acerto 
                     Call AddNaturalSkills(UserIndex, skill, 1)
                     
                     Call WriteConsoleMsg(UserIndex, "¡Has mejorado tu skill " & SkillsNames(skill) & _
-                                         " en un punto! Ahora tienes " & GetSkills(UserIndex, skill) & " pts.", _
-                                         FontTypeNames.FONTTYPE_INFO, eMessageType.info)
+                                       " en un punto! Ahora tienes " & GetSkills(UserIndex, skill) & " pts.", _
+                                       FontTypeNames.FONTTYPE_INFO, eMessageType.info)
+                    
+                    
+                    ' If we raised the skill level, then check for the Passive skills
+                    If UserList(UserIndex).clase = Warrior And skill = eSkill.Supervivencia Then
+                        Call CheckPassivesEligibility(UserIndex, skill)
+                    End If
+                    
                     Call CheckEluSkill(UserIndex, skill, False)
                 End If
             End With
