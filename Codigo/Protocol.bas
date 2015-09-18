@@ -194,6 +194,7 @@ Private Enum ServerPacketID
     
     LoginScreenShow
     CloseForm
+    EnableBerserker
 End Enum
 
 Private Enum ClientPacketID
