@@ -194,6 +194,7 @@ Private Enum ServerPacketID
     
     LoginScreenShow
     CloseForm
+    EnableBerserker
 End Enum
 
 Private Enum ClientPacketID
@@ -14644,7 +14645,7 @@ Public Sub HandleCreateNPC(ByVal UserIndex As Integer)
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
         
-        If NpcIndex >= 900 Then
+        If NpcIndex >= 900 And NpcIndex <= 923 Then
             Call WriteConsoleMsg(UserIndex, "No puedes sumonear miembros del clan pretoriano de esta forma, utiliza /CrearClanPretoriano.", FontTypeNames.FONTTYPE_WARNING)
             Exit Sub
         End If
