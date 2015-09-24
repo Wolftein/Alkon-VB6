@@ -941,6 +941,15 @@ On Error GoTo Errhandler
                     If .Invent.Object(Slot).Equipped Then
                         'Quitamos del inv el item
                         Call Desequipar(UserIndex, Slot, False)
+                        
+                        ' Enable the berserk if it mets the requirements.
+                        If HasPassiveAssigned(UserIndex, Berserk) And Not HasPassiveEnabled(UserIndex, Berserk) And Obj.OBJType = otWeapon And Obj.proyectil Then
+                            If BerzerkConditionMet(UserIndex) Then
+                                Call EnablePassive(UserIndex, Berserk, True)
+                                Call SendBerserkEffect(UserIndex, Berserk, True)
+                            End If
+                        End If
+                        
                         'Animacion por defecto
                         If .flags.Mimetizado Then
                             .OrigChar.WeaponAnim = NingunArma
@@ -948,12 +957,19 @@ On Error GoTo Errhandler
                             .Char.WeaponAnim = NingunArma
                             Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                         End If
+                        
                         Exit Sub
                     End If
                     
                     'Quitamos el elemento anterior
                     If .Invent.WeaponEqpObjIndex > 0 Then
                         Call Desequipar(UserIndex, .Invent.WeaponEqpSlot, False)
+                    Else
+                          ' Disable the berserk
+                        If HasPassiveEnabled(UserIndex, Berserk) And Obj.OBJType = otWeapon And Obj.proyectil Then
+                                Call EnablePassive(UserIndex, Berserk, False)
+                                Call SendBerserkEffect(UserIndex, Berserk, False)
+                        End If
                     End If
                     
                     .Invent.Object(Slot).Equipped = 1
