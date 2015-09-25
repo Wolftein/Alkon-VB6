@@ -2287,8 +2287,10 @@ Public Const GNOMO_M_ULTIMA_CABEZA As Integer = 484
 Public Const GUANTE_HURTO As Integer = 873
 
 Public Const HACHA_BARBARO As Integer = 159
+Public Const HACHA_2FILOS As Integer = 129
 Public Const MAZO_JUICIO As Integer = 990
 Public Const ESPADA_VIKINGA As Integer = 123
+Public Const ESPADA_PLATA As Integer = 403
 '''''''
 '' Pretorianos
 '''''''
