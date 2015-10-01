@@ -5646,11 +5646,11 @@ Private Sub HandleShowNpcQuestList()
         
         With NpcQuestList(NumQuest)
             .Number = QuestIndex
-            .Nombre = clsQuests.GetValue(sMainQuest, "Nombre")
+            .Nombre = clsQuests.GetValue(sMainQuest, "Name")
             .Desc = clsQuests.GetValue(sMainQuest, "Desc")
             
             .RequiredLevelMin = CByte(Val(clsQuests.GetValue(sMainQuest, "RequiredLevelMin")))
-            .RequiredLevelMax = CByte(Val(clsQuests.GetValue(sMainQuest, "RequiredLevelMin")))
+            .RequiredLevelMax = CByte(Val(clsQuests.GetValue(sMainQuest, "RequiredLevelMax")))
             
             .RequiredStatus = CByte(Val(clsQuests.GetValue(sMainQuest, "RequiredStatus")))
             .RequiredRace = CByte(Val(clsQuests.GetValue(sMainQuest, "RequiredRace")))
@@ -5674,7 +5674,7 @@ Private Sub HandleShowNpcQuestList()
             .Repeatable = CByte(Val(clsQuests.GetValue(sMainQuest, "Repeatable")))
             
             .Time = CLng(Val(clsQuests.GetValue(sMainQuest, "Time")))
-            
+                        
             With .Rewards
                 .RewardEXP = CLng(Val(clsQuests.GetValue(sMainQuest, "RewardEXP")))
                 .RewardGLD = CLng(Val(clsQuests.GetValue(sMainQuest, "RewardGLD")))
@@ -5737,7 +5737,7 @@ Public Sub HandleChangeQuestSlotInfo()
     
     With QuestList(QuestSlot)
         .Index = QuestIndex
-        .Name = clsQuests.GetValue(sMain, "Nombre")
+        .Name = clsQuests.GetValue(sMain, "Name")
         .Desc = clsQuests.GetValue(sMain, "Desc")
         .Time.Amount = CLng(Val(clsQuests.GetValue(sMain, "Time")))
         
