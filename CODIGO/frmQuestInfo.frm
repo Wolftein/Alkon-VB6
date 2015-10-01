@@ -1,12 +1,12 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.ocx"
 Begin VB.Form frmQuestInfo 
    BorderStyle     =   3  'Fixed Dialog
    Caption         =   "Información de la misión"
-   ClientHeight    =   6930
+   ClientHeight    =   7830
    ClientLeft      =   45
    ClientTop       =   330
-   ClientWidth     =   6480
+   ClientWidth     =   9135
    BeginProperty Font 
       Name            =   "MS Sans Serif"
       Size            =   8.25
@@ -19,11 +19,23 @@ Begin VB.Form frmQuestInfo
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   462
+   ScaleHeight     =   522
    ScaleMode       =   3  'Pixel
-   ScaleWidth      =   432
+   ScaleWidth      =   609
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
+   Begin VB.TextBox txtObjetivos 
+      BackColor       =   &H00000000&
+      ForeColor       =   &H00FFFFFF&
+      Height          =   2175
+      Left            =   4800
+      Locked          =   -1  'True
+      MultiLine       =   -1  'True
+      ScrollBars      =   2  'Vertical
+      TabIndex        =   10
+      Top             =   4440
+      Width           =   4215
+   End
    Begin VB.PictureBox picInvRewards 
       Appearance      =   0  'Flat
       AutoRedraw      =   -1  'True
@@ -38,48 +50,48 @@ Begin VB.Form frmQuestInfo
       ScaleMode       =   3  'Pixel
       ScaleWidth      =   320
       TabIndex        =   9
-      Top             =   5520
+      Top             =   7200
       Width           =   4800
    End
    Begin VB.TextBox txtRequisitos 
       BackColor       =   &H00000000&
       ForeColor       =   &H00FFFFFF&
-      Height          =   1575
+      Height          =   2175
       Left            =   120
       Locked          =   -1  'True
       MultiLine       =   -1  'True
       ScrollBars      =   2  'Vertical
       TabIndex        =   5
-      Top             =   3600
-      Width           =   6255
+      Top             =   4440
+      Width           =   4215
    End
    Begin VB.TextBox txtDescripcion 
       BackColor       =   &H00000000&
       ForeColor       =   &H00FFFFFF&
-      Height          =   975
+      Height          =   1695
       Left            =   120
       Locked          =   -1  'True
       MultiLine       =   -1  'True
       ScrollBars      =   2  'Vertical
       TabIndex        =   2
       Top             =   2280
-      Width           =   6255
+      Width           =   8895
    End
    Begin VB.CommandButton cmdCerrar 
       Cancel          =   -1  'True
       Caption         =   "&Cerrar"
       Height          =   375
-      Left            =   120
+      Left            =   5520
       TabIndex        =   1
-      Top             =   6240
+      Top             =   7200
       Width           =   1455
    End
    Begin VB.CommandButton cmdAceptar 
       Caption         =   "&Aceptar"
       Height          =   375
-      Left            =   4920
+      Left            =   7440
       TabIndex        =   0
-      Top             =   6240
+      Top             =   7200
       Width           =   1455
    End
    Begin MSComctlLib.TreeView trvMisiones 
@@ -87,8 +99,8 @@ Begin VB.Form frmQuestInfo
       Left            =   120
       TabIndex        =   8
       Top             =   360
-      Width           =   6225
-      _ExtentX        =   10980
+      Width           =   8865
+      _ExtentX        =   15637
       _ExtentY        =   2778
       _Version        =   393217
       LabelEdit       =   1
@@ -105,40 +117,49 @@ Begin VB.Form frmQuestInfo
       EndProperty
    End
    Begin VB.Label Label1 
+      Caption         =   "Objetivos"
+      Height          =   195
+      Index           =   4
+      Left            =   4920
+      TabIndex        =   11
+      Top             =   4200
+      Width           =   810
+   End
+   Begin VB.Label Label1 
       Caption         =   "Recompensas"
-      Height          =   255
+      Height          =   195
       Index           =   3
       Left            =   120
       TabIndex        =   7
-      Top             =   5280
-      Width           =   1335
+      Top             =   6960
+      Width           =   1200
    End
    Begin VB.Label Label1 
       Caption         =   "Requisitos"
-      Height          =   255
+      Height          =   195
       Index           =   2
       Left            =   120
       TabIndex        =   6
-      Top             =   3360
-      Width           =   2175
+      Top             =   4200
+      Width           =   900
    End
    Begin VB.Label Label1 
       Caption         =   "Misiones"
-      Height          =   255
+      Height          =   195
       Index           =   1
       Left            =   120
       TabIndex        =   4
       Top             =   120
-      Width           =   2175
+      Width           =   750
    End
    Begin VB.Label Label1 
       Caption         =   "Descripción"
-      Height          =   255
+      Height          =   195
       Index           =   0
       Left            =   120
       TabIndex        =   3
       Top             =   2040
-      Width           =   2175
+      Width           =   1005
    End
 End
 Attribute VB_Name = "frmQuestInfo"
@@ -164,7 +185,7 @@ Private Sub cmdAceptar_Click()
 '***************************************************
     
     If trvMisiones.SelectedItem Is Nothing Then Exit Sub
-    Call WriteQuestAccept(CInt(mid$(trvMisiones.SelectedItem.key, 2)))
+    Call WriteQuestAccept(CInt(mid$(trvMisiones.SelectedItem.Key, 2)))
     
     CerrarVentana
 End Sub
@@ -329,7 +350,8 @@ End Function
 
 Private Sub trvMisiones_Click()
     If trvMisiones.SelectedItem Is Nothing Then Exit Sub
-    LoadQuestInfo CInt(mid$(trvMisiones.SelectedItem.key, 2))
+    'LoadQuestInfo CInt(mid$(CStr(trvMisiones.SelectedItem.Key), 2)) '
+    Call LoadQuestInfo(trvMisiones.SelectedItem.Index)
 End Sub
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
@@ -340,3 +362,4 @@ Private Sub CerrarVentana()
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
 End Sub
+

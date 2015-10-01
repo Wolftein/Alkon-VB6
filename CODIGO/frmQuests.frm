@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "Mscomctl.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.ocx"
 Begin VB.Form frmQuests 
    BorderStyle     =   3  'Fixed Dialog
    Caption         =   "Misiones"
@@ -281,10 +281,10 @@ Private Function SelectedQuestSlot() As Byte
     With trvMisiones
         If .SelectedItem Is Nothing Then Exit Function
         
-        If Left$(.SelectedItem.key, 1) = "Q" Then
-            Slot = CByte(mid$(.SelectedItem.key, 2))
-        ElseIf Left$(.SelectedItem.key, 1) = "S" Then
-            Slot = CByte(ReadField(1, mid$(.SelectedItem.key, 2), Asc("-")))
+        If Left$(.SelectedItem.Key, 1) = "Q" Then
+            Slot = CByte(mid$(.SelectedItem.Key, 2))
+        ElseIf Left$(.SelectedItem.Key, 1) = "S" Then
+            Slot = CByte(ReadField(1, mid$(.SelectedItem.Key, 2), Asc("-")))
         End If
     End With
     
@@ -301,8 +301,8 @@ Private Function SelectedStageSlot() As Byte
     With trvMisiones
         If .SelectedItem Is Nothing Then Exit Function
         
-        If Left$(.SelectedItem.key, 1) = "S" Then
-            Slot = CByte(ReadField(2, mid$(.SelectedItem.key, 2), Asc("-")))
+        If Left$(.SelectedItem.Key, 1) = "S" Then
+            Slot = CByte(ReadField(2, mid$(.SelectedItem.Key, 2), Asc("-")))
         End If
     End With
     
@@ -331,7 +331,7 @@ Private Sub trvMisiones_NodeClick(ByVal Node As MSComctlLib.Node)
     End If
     
     With trvMisiones
-        If Left$(.SelectedItem.key, 1) = "Q" Then
+        If Left$(.SelectedItem.Key, 1) = "Q" Then
             Dim Counter As Integer
             Dim NodChildren As Integer
             Dim Nod As Node
