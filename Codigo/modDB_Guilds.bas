@@ -158,7 +158,7 @@ Public Sub SaveGuildRequestDB(ByVal GuildID As Long, ByVal userID As Long, ByRef
             "0','" & _
             CStr(GuildID) & "','" & _
             CStr(userID) & "','" & _
-            Left$(RequestDetail, 100) & "' " & _
+            Left$(EscapeString(RequestDetail), 100) & "' " & _
         ")"
     
     Call ExecuteSql(Sql)
