@@ -1060,11 +1060,11 @@ On Error GoTo Errhandler
             End Select
             
             ' Menues desplegables p/objeto
-            If Object = Leña Then
+            If Object = Leña Or Object = LeñaElfica Then
                 .MenuIndex = eMenues.ieLenia
             ElseIf Object = FOGATA Then
                 .MenuIndex = eMenues.ieFogata
-            ElseIf Object = FOGATA_APAG Then
+            ElseIf (Object = FOGATA_APAG Or Object = RAMITA_ELFICA) Then
                 .MenuIndex = eMenues.ieRamas
             End If
             

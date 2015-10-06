@@ -128,7 +128,7 @@ On Error Resume Next
                     Case eOBJType.otForos 'Foro
                         Call AccionParaForo(Map, X, Y, UserIndex)
                     Case eOBJType.otLeña    'Leña
-                        If tempIndex = FOGATA_APAG And .flags.Muerto = 0 Then
+                        If (tempIndex = FOGATA_APAG Or tempIndex = RAMITA_ELFICA) And .flags.Muerto = 0 Then
                             Call AccionParaRamita(Map, X, Y, UserIndex)
                         End If
                     Case eOBJType.otFogata
@@ -320,21 +320,36 @@ With UserList(UserIndex)
     
     If exito = 1 Then
         If MapInfo(.Pos.Map).Zona <> eTerrainZone.zone_ciudad Then
-            Obj.ObjIndex = FOGATA
+        
+            If MapData(Map, X, Y).ObjInfo.ObjIndex = RAMITA_ELFICA Then
+                ' Set an elfic campfire as the spawn object
+                Obj.ObjIndex = FOGATA_ELFICA
+                
+                ' TODO: Nightw - Make this campfire to dissapear after X minutes from creation depending on the survival skills of the user.
+                ' Control this in a separate process to prevent
+                
+                Call WriteConsoleMsg(UserIndex, "Has encendido la fogata élfica. Sus propiedades divinas ayudarán otros usuarios", FontTypeNames.FONTTYPE_INFO)
+            Else
+                ' Set an normal campfire as the spawn object
+                Obj.ObjIndex = FOGATA
+                
+                ' Normal campfires should dissapear
+                Dim Fogatita As cGarbage
+                Set Fogatita = New cGarbage
+                Fogatita.Map = Map
+                Fogatita.X = X
+                Fogatita.Y = Y
+                Call TrashCollector.Add(Fogatita)
+                
+                Call WriteConsoleMsg(UserIndex, "Has encendido la fogata.", FontTypeNames.FONTTYPE_INFO)
+            End If
+            
             Obj.Amount = 1
             
-            Call WriteConsoleMsg(UserIndex, "Has prendido la fogata.", FontTypeNames.FONTTYPE_INFO)
-            
+            ' Spawn object
             Call MakeObj(Obj, Map, X, Y)
-            
-            'Las fogatas prendidas se deben eliminar
-            Dim Fogatita As cGarbage
-            Set Fogatita = New cGarbage
-            Fogatita.Map = Map
-            Fogatita.X = X
-            Fogatita.Y = Y
-            Call TrashCollector.Add(Fogatita)
-            
+                
+            ' Raise survival skill
             Call SubirSkill(UserIndex, eSkill.Supervivencia, True)
         Else
             Call WriteConsoleMsg(UserIndex, "La ley impide realizar fogatas en las ciudades.", FontTypeNames.FONTTYPE_INFO)

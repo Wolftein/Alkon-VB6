@@ -2105,8 +2105,8 @@ Public Sub DoGolpeCritico(ByVal UserIndex As Integer, ByVal VictimNpcIndex As In
         
         WeaponIndex = .Invent.WeaponEqpObjIndex
     End With
-        ' Si no es bárbaro o mazo de juicio no hay critico
-    If WeaponIndex = HACHA_BARBARO Or WeaponIndex = MAZO_JUICIO Then
+        ' Si no es 2 filos, mazo de juicio o espada de plata no hay critico
+    If WeaponIndex = HACHA_2FILOS Or WeaponIndex = MAZO_JUICIO Or WeaponIndex = ESPADA_PLATA Then
     
             skill = GetSkills(UserIndex, eSkill.Wrestling)
     
@@ -2757,7 +2757,7 @@ On Error GoTo Errhandler
                 End If
                 
             Case eMenuAction.ieLightFire
-                If .flags.TargetObj = FOGATA_APAG Then
+                If .flags.TargetObj = FOGATA_APAG Or .flags.TargetObj = RAMITA_ELFICA Then
                     Call AccionParaRamita(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY, UserIndex)
                 End If
         End Select

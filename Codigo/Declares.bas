@@ -429,6 +429,8 @@ Public Const MARTILLO_HERRERO_NEWBIE As Integer = 565
 Public Const DAGA As Integer = 15
 Public Const FOGATA_APAG As Integer = 136
 Public Const FOGATA As Integer = 63
+Public Const FOGATA_ELFICA As Integer = 1144
+Public Const RAMITA_ELFICA As Integer = 1147
 Public Const ORO_MINA As Integer = 194
 Public Const PLATA_MINA As Integer = 193
 Public Const HIERRO_MINA As Integer = 192
@@ -2287,8 +2289,10 @@ Public Const GNOMO_M_ULTIMA_CABEZA As Integer = 484
 Public Const GUANTE_HURTO As Integer = 873
 
 Public Const HACHA_BARBARO As Integer = 159
+Public Const HACHA_2FILOS As Integer = 129
 Public Const MAZO_JUICIO As Integer = 990
 Public Const ESPADA_VIKINGA As Integer = 123
+Public Const ESPADA_PLATA As Integer = 403
 '''''''
 '' Pretorianos
 '''''''
