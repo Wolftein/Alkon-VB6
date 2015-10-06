@@ -82,7 +82,7 @@ Public Sub DoTileEvents(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal 
     Dim TelepRadio As Integer
     Dim DestPos As WorldPos
     
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     'Controla las salidas
     If InMapBounds(Map, X, Y) Then
         With MapData(Map, X, Y)
@@ -253,7 +253,7 @@ On Error GoTo ErrHandler
     End If
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en DotileEvents. Error: " & Err.Number & " - Desc: " & Err.Description)
 End Sub
 
@@ -405,7 +405,7 @@ Public Function RhombLegalTilePos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef
 ' which starts at Pos.x - Distance and Pos.y
 ' and searchs for a valid position to drop items
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim i As Long
     
@@ -500,7 +500,7 @@ On Error GoTo ErrHandler
     
     Exit Function
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en RhombLegalTilePos. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
@@ -943,7 +943,7 @@ Sub LookatTile(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Inte
 '16/09/2014: D'Artagnan - Citizen or criminal tags unvisible if enlisted.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
 'Responde al click del usuario sobre el mapa
 Dim FoundChar As Byte
@@ -1296,7 +1296,7 @@ End With
 
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en LookAtTile. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
@@ -1310,7 +1310,7 @@ Public Sub ShowMenu(ByVal UserIndex As Integer, ByVal Map As Integer, _
 '27/11/2014: D'Artagnan - Bug fixes.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
 
@@ -1411,7 +1411,6 @@ On Error GoTo ErrHandler
                 ' Has menu attached?
 
                 If Npclist(tmpIndex).MenuIndex <> 0 Then
-
                     MenuIndex = Npclist(tmpIndex).MenuIndex
                 End If
                 
@@ -1444,6 +1443,10 @@ On Error GoTo ErrHandler
                     If MenuIndex = eMenues.ieFogata Then
                         If .Descansar = 1 Then MenuIndex = eMenues.ieFogataDescansando
                     End If
+                    If tmpIndex = LeñaElfica And MenuIndex = eMenues.ieLenia Then
+                        ' Only users with Regeneration passive skill should be able to create campfires
+                        If Not HasPassiveEnabled(UserIndex, Regeneration) Then Exit Sub
+                    End If
     
                     .TargetObj = tmpIndex
                     .TargetObjMap = Map
@@ -1460,7 +1463,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en ShowMenu. Error " & Err.Number & " : " & Err.Description)
 End Sub
 

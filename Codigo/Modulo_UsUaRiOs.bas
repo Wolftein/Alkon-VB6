@@ -932,9 +932,27 @@ Function MoveUserChar(ByVal UserIndex As Integer, ByVal nHeading As eHeading) As
                         End If
                     End If
                 End If
+                Dim intObj As Integer
+                intObj = MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex
+                
+                
+                If intObj = FOGATA_ELFICA Then
+                    ' If the user is dead, revive him!
+                    If .flags.Muerto Then
+                        Call RevivirUsuario(UserIndex)
+                        
+                        ' Send a message to him
+                        Call WriteConsoleMsg(UserIndex, "Los poderes curativos de la fogata élfica te han devuelto a la vida.", FontTypeNames.FONTTYPE_INFOBOLD)
+                    End If
+                    
+                    ' We should remove the campfire after the user steps on it.
+                    Call EraseObj(intObj, .Pos.Map, .Pos.X, .Pos.Y)
+                End If
                 
                 Call DoTileEvents(UserIndex, .Pos.Map, .Pos.X, .Pos.Y)
             End With
+            
+            
             
             'Actualizamos las áreas de ser necesario
             Call ModAreas.CheckUpdateNeededUser(UserIndex, nHeading)

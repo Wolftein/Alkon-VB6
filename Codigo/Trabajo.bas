@@ -2757,7 +2757,7 @@ On Error GoTo Errhandler
                 End If
                 
             Case eMenuAction.ieLightFire
-                If .flags.TargetObj = FOGATA_APAG Then
+                If .flags.TargetObj = FOGATA_APAG Or .flags.TargetObj = RAMITA_ELFICA Then
                     Call AccionParaRamita(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY, UserIndex)
                 End If
         End Select
