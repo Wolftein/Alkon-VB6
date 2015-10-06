@@ -21120,7 +21120,6 @@ Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
         Call modAccount.ConectarNuevoPersonaje(UserIndex, s_name, s_Genero, s_Raza, s_Clase, s_Head, s_Home)
         Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
     End If
- 
 End Sub
  
 Private Sub HandleAccountLogin(ByVal UserIndex As Integer)

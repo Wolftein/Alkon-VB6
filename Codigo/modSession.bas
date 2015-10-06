@@ -76,7 +76,8 @@ Public Function SessionAppend(ByRef sPreviousToken As String, ByVal nAccountID A
     End If
     
     ' Create random string.
-    sToken = Chr(nSlot) & SessionGenerateRandomCode
+    'sToken = Chr(nSlot) & SessionGenerateRandomCode
+    sToken = ChrW(nSlot) & SessionGenerateRandomCode
 
     ' Append it.
     aActiveSessions(nSlot) = emptySession
@@ -158,7 +159,8 @@ Private Function SessionGetIDByToken(ByRef sToken As String) As Integer
 'Date: 18/06/2014
 'Given a token, return the associated session ID.
 '******************************************
-    SessionGetIDByToken = Asc(mid(sToken, 1, 2))
+    'SessionGetIDByToken = Asc(mid(sToken, 1, 2))
+    SessionGetIDByToken = AscW(mid(sToken, 1, 2))
 End Function
 
 Public Function SessionGetToken(ByVal nSessionID As Integer) As String
