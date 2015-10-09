@@ -47,7 +47,7 @@ Public Function TirarItemAlPiso(Pos As WorldPos, Obj As Obj, Optional NotPirata 
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim NuevaPos As WorldPos
     NuevaPos.X = 0
@@ -60,7 +60,7 @@ On Error GoTo ErrHandler
     TirarItemAlPiso = NuevaPos
 
     Exit Function
-ErrHandler:
+Errhandler:
 
 End Function
 
@@ -343,13 +343,13 @@ Public Sub TirarOroNpc(ByVal Cantidad As Long, ByRef Pos As WorldPos)
 'Autor: ZaMa
 'Last Modification: 13/02/2010
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     If Cantidad > 0 Then
         Dim MiObj As Obj
         Dim RemainingGold As Long
         
-        RemainingGold = Cantidad * 5
+        RemainingGold = Cantidad * 10
         
         While (RemainingGold > 0)
             
@@ -372,7 +372,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en TirarOro. Error " & Err.Number & " : " & Err.Description)
 End Sub
 

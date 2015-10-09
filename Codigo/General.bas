@@ -744,6 +744,7 @@ Public Sub LogError(desc As String)
 On Error GoTo Errhandler
 
 #If USE_DB = 1 Then
+    Debug.Print desc
     Call OutputDebugString(desc)
     'Call SaveErrorDB(desc)
 #Else
@@ -1775,10 +1776,10 @@ Public Sub CargaNpcsDat()
                 .Comercia = Val(Leer.GetValue("NPC" & NpcNumber, "Comercia"))
                 .Hostile = Val(Leer.GetValue("NPC" & NpcNumber, "Hostile"))
                 
-                .GiveEXP = Val(Leer.GetValue("NPC" & NpcNumber, "GiveEXP")) * 10
+                .GiveEXP = Val(Leer.GetValue("NPC" & NpcNumber, "GiveEXP")) * 20
                 .GiveEXPTierra = Val(Leer.GetValue("NPC" & NpcNumber, "GiveEXPTierra"))
                 
-                If .GiveEXPTierra = 0 Then .GiveEXPTierra = .GiveEXP / 10
+                If .GiveEXPTierra = 0 Then .GiveEXPTierra = .GiveEXP / 20
                 
                 .Veneno = Val(Leer.GetValue("NPC" & NpcNumber, "Veneno"))
                 
