@@ -1382,11 +1382,15 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         Exit Sub
                     End If
                     Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, eSkill.Proyectiles)  'Call WriteWorkRequestTarget(UserIndex, Proyectiles)
-                ElseIf .flags.TargetObj = Leña Then
+                ElseIf .flags.TargetObj = Leña Or .flags.TargetObj = LeñaElfica Then
                     If .Invent.Object(Slot).ObjIndex = DAGA Then
                         If .Invent.Object(Slot).Equipped = 0 Then
                             Call WriteConsoleMsg(UserIndex, "Antes de usar la herramienta deberías equipartela.", FontTypeNames.FONTTYPE_INFO)
                             Exit Sub
+                        End If
+                        
+                        If .flags.TargetObj = LeñaElfica And Not HasPassiveAssigned(UserIndex, ePassiveSpells.VitalRestoration) Then
+                            'Exit Sub
                         End If
                             
                         Call TratarDeHacerFogata(.flags.TargetObjMap, _

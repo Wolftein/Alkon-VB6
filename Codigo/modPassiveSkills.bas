@@ -214,7 +214,7 @@ Public Sub CheckPassivesEligibility(ByVal UserIndex As Integer, ByVal skill As I
         Call LearnPassive(UserIndex, ePassiveSpells.Berserk)
     End If
     If skillAmount >= 80 Then
-        'Call LearnPassive(UserIndex, ePassiveSpells.VitalRestoration)
+        Call LearnPassive(UserIndex, ePassiveSpells.VitalRestoration)
     End If
     If skillAmount >= 60 Then
         'Call LearnPassive(UserIndex, ePassiveSpells.IndomitableWill)

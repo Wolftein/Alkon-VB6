@@ -1444,7 +1444,7 @@ With posMadera
     .Y = Y
 End With
 
-If MapData(Map, X, Y).ObjInfo.ObjIndex <> 58 Then
+If MapData(Map, X, Y).ObjInfo.ObjIndex <> Leña And MapData(Map, X, Y).ObjInfo.ObjIndex <> LeñaElfica Then
     Call WriteConsoleMsg(UserIndex, "Necesitas clickear sobre leña para hacer ramitas.", FontTypeNames.FONTTYPE_INFO)
     Exit Sub
 End If
@@ -1479,7 +1479,12 @@ End If
 exito = RandomNumber(1, Suerte)
 
 If exito = 1 Then
-    Obj.ObjIndex = FOGATA_APAG
+    If MapData(Map, X, Y).ObjInfo.ObjIndex = Leña Then
+        Obj.ObjIndex = FOGATA_APAG
+    Else
+        Obj.ObjIndex = RAMITA_ELFICA
+    End If
+    
     Obj.Amount = MapData(Map, X, Y).ObjInfo.Amount \ 3
     
     Call WriteConsoleMsg(UserIndex, "Has hecho " & Obj.Amount & " fogatas.", FontTypeNames.FONTTYPE_INFO)
@@ -2758,6 +2763,11 @@ On Error GoTo Errhandler
                 
             Case eMenuAction.ieLightFire
                 If .flags.TargetObj = FOGATA_APAG Or .flags.TargetObj = RAMITA_ELFICA Then
+                    'If the passiveskill is not assigned, do nothing
+                    If .flags.TargetObj = RAMITA_ELFICA And Not HasPassiveAssigned(UserIndex, VitalRestoration) Then
+                        Exit Sub
+                    End If
+                
                     Call AccionParaRamita(.flags.TargetObjMap, .flags.TargetObjX, .flags.TargetObjY, UserIndex)
                 End If
         End Select
