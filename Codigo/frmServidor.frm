@@ -21,6 +21,16 @@ Begin VB.Form frmServidor
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   440
    StartUpPosition =   2  'CenterScreen
+   Begin VB.CommandButton cmdSocketStatus 
+      BackColor       =   &H00FFC0C0&
+      Caption         =   "Stat de Sockets"
+      Height          =   375
+      Left            =   4440
+      Style           =   1  'Graphical
+      TabIndex        =   30
+      Top             =   2880
+      Width           =   1935
+   End
    Begin VB.CommandButton cmdReiniciar 
       BackColor       =   &H00FFC0C0&
       Caption         =   "Reiniciar"
@@ -63,11 +73,11 @@ Begin VB.Form frmServidor
       Begin VB.CommandButton cmdDebugUserlist 
          BackColor       =   &H00FFC0C0&
          Caption         =   "Debug UserList"
-         Height          =   495
+         Height          =   375
          Left            =   4320
          Style           =   1  'Graphical
          TabIndex        =   26
-         Top             =   1320
+         Top             =   1920
          Width           =   1935
       End
       Begin VB.CommandButton cmdUnbanAllIps 
@@ -93,11 +103,11 @@ Begin VB.Form frmServidor
       Begin VB.CommandButton cmdDebugNpcs 
          BackColor       =   &H00FFC0C0&
          Caption         =   "Debug Npcs"
-         Height          =   375
+         Height          =   495
          Left            =   4320
          Style           =   1  'Graphical
          TabIndex        =   23
-         Top             =   840
+         Top             =   1320
          Width           =   1935
       End
       Begin VB.CommandButton frmAdministracion 
@@ -356,6 +366,10 @@ Attribute VB_Exposed = False
 
 Option Explicit
 
+Private Sub cmdSocketStatus_Click()
+    frmSocketStatus.Show
+End Sub
+
 Private Sub Form_Load()
     cmdResetSockets.Visible = True
     cmdResetListen.Visible = True
@@ -579,7 +593,7 @@ Private Sub cmdVerTrafico_Click()
 End Sub
 
 Private Sub cmdWorldBackup_Click()
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Me.MousePointer = 11
     FrmStat.Show
@@ -589,7 +603,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en WORLDSAVE")
 End Sub
 

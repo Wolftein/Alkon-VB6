@@ -34,6 +34,8 @@ Public Sub HandleMQMessage(ByRef message As String, ByVal socketIndex As Integer
             Call HandleChangeGender(msgSpltd(1), msgSpltd(2))
         Case "CS" ' Closes the socket connection by request
             Call CloseConnection(socketIndex)
+        Case "RC" ' Remove Campfire
+            Call RemoveCampfire(CInt(msgSpltd(1)), CInt(msgSpltd(2)), CInt(msgSpltd(3)))
     End Select
 End Sub
 

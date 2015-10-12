@@ -2186,3 +2186,8 @@ Public Function GenerateRandomCode(ByVal lenght As Byte) As String
     
     GenerateRandomCode = returnData
 End Function
+
+Public Sub ReconnectStateServer()
+    Call frmMain.sckStateServer.Close
+    Call frmMain.sckStateServer.connect
+End Sub

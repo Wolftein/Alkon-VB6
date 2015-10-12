@@ -91,23 +91,23 @@ Begin VB.Form frmMain
       End
    End
    Begin MSWinsockLib.Winsock sckProxySender 
-      Left            =   4680
-      Top             =   360
+      Left            =   1320
+      Top             =   2160
       _ExtentX        =   741
       _ExtentY        =   741
       _Version        =   393216
    End
    Begin MSWinsockLib.Winsock sckMQReceiver 
       Index           =   0
-      Left            =   4200
-      Top             =   360
+      Left            =   840
+      Top             =   2160
       _ExtentX        =   741
       _ExtentY        =   741
       _Version        =   393216
    End
    Begin MSWinsockLib.Winsock sckMQListener 
-      Left            =   3720
-      Top             =   360
+      Left            =   360
+      Top             =   2160
       _ExtentX        =   741
       _ExtentY        =   741
       _Version        =   393216
@@ -246,6 +246,13 @@ Begin VB.Form frmMain
       TabIndex        =   2
       Top             =   720
       Width           =   4935
+      Begin MSWinsockLib.Winsock sckStateServer 
+         Left            =   240
+         Top             =   1920
+         _ExtentX        =   741
+         _ExtentY        =   741
+         _Version        =   393216
+      End
       Begin VB.Timer tMySQL 
          Interval        =   25000
          Left            =   2880
@@ -1024,7 +1031,6 @@ On Error Resume Next
 
 End Sub
 
-
 Private Sub securityTimer_Timer()
 
 #If SeguridadAlkon Then
@@ -1195,6 +1201,14 @@ Private Sub sckMQReceiver_DataArrival(index As Integer, ByVal bytesTotal As Long
     Call modMQ.HandleMQMessage(strData, index)
     
     Debug.Print "Received data:" & strData
+End Sub
+
+Private Sub sckStateServer_DataArrival(ByVal bytesTotal As Long)
+    Dim strData As String
+    
+    sckStateServer.GetData strData
+    
+    Call modMQ.HandleMQMessage(strData, 0)
 End Sub
 
 Private Sub sckMQReceiver_Close(index As Integer)

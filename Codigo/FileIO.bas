@@ -507,7 +507,7 @@ Public Sub DoBackUp()
     Close #nfile
 End Sub
 
-Public Sub GrabarMapa(ByVal Map As Long, ByRef MAPFILE As String)
+Public Sub GrabarMapa(ByVal MAP As Long, ByRef MAPFILE As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: 12/01/2011
@@ -553,7 +553,7 @@ On Error Resume Next
     Call InfWriter.initializeWriter(FreeFileInf)
     
     'map Header
-    Call MapWriter.putInteger(MapInfo(Map).MapVersion)
+    Call MapWriter.putInteger(MapInfo(MAP).MapVersion)
         
     Call MapWriter.putString(MiCabecera.desc, False)
     Call MapWriter.putLong(MiCabecera.crc)
@@ -568,7 +568,7 @@ On Error Resume Next
     'Write .map file
     For Y = YMinMapSize To YMaxMapSize
         For X = XMinMapSize To XMaxMapSize
-            With MapData(Map, X, Y)
+            With MapData(MAP, X, Y)
                 ByFlags = 0
                 
                 If .Blocked Then ByFlags = ByFlags Or 1
@@ -599,7 +599,7 @@ On Error Resume Next
                     End If
                 End If
     
-                If .TileExit.Map Then ByFlags = ByFlags Or 1
+                If .TileExit.MAP Then ByFlags = ByFlags Or 1
                 
                 ' No hacer backup de los NPCs inválidos (Pretorianos, Mascotas, Invocados y Centinela)
                 If .NpcIndex Then
@@ -612,8 +612,8 @@ On Error Resume Next
                 
                 Call InfWriter.putByte(ByFlags)
                 
-                If .TileExit.Map Then
-                    Call InfWriter.putInteger(.TileExit.Map)
+                If .TileExit.MAP Then
+                    Call InfWriter.putInteger(.TileExit.MAP)
                     Call InfWriter.putInteger(.TileExit.X)
                     Call InfWriter.putInteger(.TileExit.Y)
                 End If
@@ -643,33 +643,33 @@ On Error Resume Next
     Set MapWriter = Nothing
     Set InfWriter = Nothing
 
-    With MapInfo(Map)
+    With MapInfo(MAP)
         'write .dat file
-        Call IniManager.ChangeValue("Mapa" & Map, "Name", .Name)
-        Call IniManager.ChangeValue("Mapa" & Map, "MusicNum", .Music)
-        Call IniManager.ChangeValue("Mapa" & Map, "MagiaSinefecto", .MagiaSinEfecto)
-        Call IniManager.ChangeValue("Mapa" & Map, "InviSinEfecto", .InviSinEfecto)
-        Call IniManager.ChangeValue("Mapa" & Map, "ResuSinEfecto", .ResuSinEfecto)
-        Call IniManager.ChangeValue("Mapa" & Map, "StartPos", .StartPos.Map & "-" & .StartPos.X & "-" & .StartPos.Y)
-        Call IniManager.ChangeValue("Mapa" & Map, "OnDeathGoTo", .OnDeathGoTo.Map & "-" & .OnDeathGoTo.X & "-" & .OnDeathGoTo.Y)
+        Call IniManager.ChangeValue("Mapa" & MAP, "Name", .Name)
+        Call IniManager.ChangeValue("Mapa" & MAP, "MusicNum", .Music)
+        Call IniManager.ChangeValue("Mapa" & MAP, "MagiaSinefecto", .MagiaSinEfecto)
+        Call IniManager.ChangeValue("Mapa" & MAP, "InviSinEfecto", .InviSinEfecto)
+        Call IniManager.ChangeValue("Mapa" & MAP, "ResuSinEfecto", .ResuSinEfecto)
+        Call IniManager.ChangeValue("Mapa" & MAP, "StartPos", .StartPos.MAP & "-" & .StartPos.X & "-" & .StartPos.Y)
+        Call IniManager.ChangeValue("Mapa" & MAP, "OnDeathGoTo", .OnDeathGoTo.MAP & "-" & .OnDeathGoTo.X & "-" & .OnDeathGoTo.Y)
 
     
-        Call IniManager.ChangeValue("Mapa" & Map, "Terreno", TerrainZoneByteToString(.Terreno))
-        Call IniManager.ChangeValue("Mapa" & Map, "Zona", TerrainZoneByteToString(.Zona))
-        Call IniManager.ChangeValue("Mapa" & Map, "Restringir", RestrictByteToString(.Restringir))
-        Call IniManager.ChangeValue("Mapa" & Map, "BackUp", str(.BackUp))
+        Call IniManager.ChangeValue("Mapa" & MAP, "Terreno", TerrainZoneByteToString(.Terreno))
+        Call IniManager.ChangeValue("Mapa" & MAP, "Zona", TerrainZoneByteToString(.Zona))
+        Call IniManager.ChangeValue("Mapa" & MAP, "Restringir", RestrictByteToString(.Restringir))
+        Call IniManager.ChangeValue("Mapa" & MAP, "BackUp", str(.BackUp))
     
         If .Pk Then
-            Call IniManager.ChangeValue("Mapa" & Map, "Pk", "0")
+            Call IniManager.ChangeValue("Mapa" & MAP, "Pk", "0")
         Else
-            Call IniManager.ChangeValue("Mapa" & Map, "Pk", "1")
+            Call IniManager.ChangeValue("Mapa" & MAP, "Pk", "1")
         End If
         
-        Call IniManager.ChangeValue("Mapa" & Map, "OcultarSinEfecto", .OcultarSinEfecto)
-        Call IniManager.ChangeValue("Mapa" & Map, "InvocarSinEfecto", .InvocarSinEfecto)
-        Call IniManager.ChangeValue("Mapa" & Map, "NoEncriptarMP", .NoEncriptarMP)
-        Call IniManager.ChangeValue("Mapa" & Map, "RoboNpcsPermitido", .RoboNpcsPermitido)
-        Call IniManager.ChangeValue("Mapa" & Map, "MapaTierra", .MapaTierra)
+        Call IniManager.ChangeValue("Mapa" & MAP, "OcultarSinEfecto", .OcultarSinEfecto)
+        Call IniManager.ChangeValue("Mapa" & MAP, "InvocarSinEfecto", .InvocarSinEfecto)
+        Call IniManager.ChangeValue("Mapa" & MAP, "NoEncriptarMP", .NoEncriptarMP)
+        Call IniManager.ChangeValue("Mapa" & MAP, "RoboNpcsPermitido", .RoboNpcsPermitido)
+        Call IniManager.ChangeValue("Mapa" & MAP, "MapaTierra", .MapaTierra)
         
         Call IniManager.DumpFile(MAPFILE & ".dat")
     End With
@@ -1351,7 +1351,7 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
         
         .desc = UserFile.GetValue("INIT", "Desc")
         
-        .Pos.Map = CInt(ReadField(1, UserFile.GetValue("INIT", "Position"), 45))
+        .Pos.MAP = CInt(ReadField(1, UserFile.GetValue("INIT", "Position"), 45))
         .Pos.X = CInt(ReadField(2, UserFile.GetValue("INIT", "Position"), 45))
         .Pos.Y = CInt(ReadField(3, UserFile.GetValue("INIT", "Position"), 45))
         
@@ -1484,7 +1484,7 @@ Sub CargarBackUp()
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando backup."
     
-    Dim Map As Integer
+    Dim MAP As Integer
     Dim tFileName As String
     
     On Error GoTo man
@@ -1502,28 +1502,28 @@ Sub CargarBackUp()
         ReDim MapData(1 To NumMaps, XMinMapSize To XMaxMapSize, YMinMapSize To YMaxMapSize) As MapBlock
         ReDim MapInfo(1 To NumMaps) As MapInfo
         
-        For Map = 1 To NumMaps
-            If Val(GetVar(App.Path & MapPath & "Mapa" & Map & ".Dat", "Mapa" & Map, "BackUp")) <> 0 Then
-                tFileName = App.Path & "\WorldBackUp\Mapa" & Map
+        For MAP = 1 To NumMaps
+            If Val(GetVar(App.Path & MapPath & "Mapa" & MAP & ".Dat", "Mapa" & MAP, "BackUp")) <> 0 Then
+                tFileName = App.Path & "\WorldBackUp\Mapa" & MAP
                 
                 If Not FileExist(tFileName & ".*") Then 'Miramos que exista al menos uno de los 3 archivos, sino lo cargamos de la carpeta de los mapas
-                    tFileName = App.Path & MapPath & "Mapa" & Map
+                    tFileName = App.Path & MapPath & "Mapa" & MAP
                 End If
             Else
-                tFileName = App.Path & MapPath & "Mapa" & Map
+                tFileName = App.Path & MapPath & "Mapa" & MAP
             End If
             
-            Call CargarMapa(Map, tFileName)
+            Call CargarMapa(MAP, tFileName)
             
             frmCargando.cargar.value = frmCargando.cargar.value + 1
             DoEvents
-        Next Map
+        Next MAP
     
     Exit Sub
 
 man:
-    MsgBox ("Error durante la carga de mapas, el mapa " & Map & " contiene errores")
-    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
+    MsgBox ("Error durante la carga de mapas, el mapa " & MAP & " contiene errores")
+    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.Source)
  
 End Sub
 
@@ -1536,7 +1536,7 @@ Sub LoadMapData()
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando mapas..."
     
-    Dim Map As Integer
+    Dim MAP As Integer
     Dim tFileName As String
     
     On Error GoTo man
@@ -1554,24 +1554,24 @@ Sub LoadMapData()
         ReDim MapData(1 To NumMaps, XMinMapSize To XMaxMapSize, YMinMapSize To YMaxMapSize) As MapBlock
         ReDim MapInfo(1 To NumMaps) As MapInfo
           
-        For Map = 1 To NumMaps
+        For MAP = 1 To NumMaps
             
-            tFileName = App.Path & MapPath & "Mapa" & Map
-            Call CargarMapa(Map, tFileName)
+            tFileName = App.Path & MapPath & "Mapa" & MAP
+            Call CargarMapa(MAP, tFileName)
             
             frmCargando.cargar.value = frmCargando.cargar.value + 1
             DoEvents
-        Next Map
+        Next MAP
     
     Exit Sub
 
 man:
-    MsgBox ("Error durante la carga de mapas, el mapa " & Map & " contiene errores")
-    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
+    MsgBox ("Error durante la carga de mapas, el mapa " & MAP & " contiene errores")
+    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.Source)
 
 End Sub
 
-Public Sub CargarMapa(ByVal Map As Long, ByRef MAPFl As String)
+Public Sub CargarMapa(ByVal MAP As Long, ByRef MAPFl As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: 10/08/2010
@@ -1619,7 +1619,7 @@ On Error GoTo errh
     Call InfReader.initializeReader(Buff)
     
     'map Header
-    MapInfo(Map).MapVersion = MapReader.getInteger
+    MapInfo(MAP).MapVersion = MapReader.getInteger
     
     MiCabecera.desc = MapReader.getString(Len(MiCabecera.desc))
     MiCabecera.crc = MapReader.getLong
@@ -1633,7 +1633,7 @@ On Error GoTo errh
 
     For Y = YMinMapSize To YMaxMapSize
         For X = XMinMapSize To XMaxMapSize
-            With MapData(Map, X, Y)
+            With MapData(MAP, X, Y)
                 '.map file
                 ByFlags = MapReader.getByte
 
@@ -1657,7 +1657,7 @@ On Error GoTo errh
                 ByFlags = InfReader.getByte
 
                 If ByFlags And 1 Then
-                    .TileExit.Map = InfReader.getInteger
+                    .TileExit.MAP = InfReader.getInteger
                     .TileExit.X = InfReader.getInteger
                     .TileExit.Y = InfReader.getInteger
                 End If
@@ -1670,19 +1670,19 @@ On Error GoTo errh
                         'Si el npc debe hacer respawn en la pos
                         'original la guardamos
                         If Val(GetVar(npcfile, "NPC" & .NpcIndex, "PosOrig")) = 1 Then
-                            .NpcIndex = OpenNPC(.NpcIndex, True, Map)
-                            Npclist(.NpcIndex).Orig.Map = Map
+                            .NpcIndex = OpenNPC(.NpcIndex, True, MAP)
+                            Npclist(.NpcIndex).Orig.MAP = MAP
                             Npclist(.NpcIndex).Orig.X = X
                             Npclist(.NpcIndex).Orig.Y = Y
                         Else
-                            .NpcIndex = OpenNPC(.NpcIndex, True, Map)
+                            .NpcIndex = OpenNPC(.NpcIndex, True, MAP)
                         End If
 
-                        Npclist(.NpcIndex).Pos.Map = Map
+                        Npclist(.NpcIndex).Pos.MAP = MAP
                         Npclist(.NpcIndex).Pos.X = X
                         Npclist(.NpcIndex).Pos.Y = Y
 
-                        Call MakeNPCChar(True, 0, .NpcIndex, Map, X, Y)
+                        Call MakeNPCChar(True, 0, .NpcIndex, MAP, X, Y)
                     End If
                 End If
 
@@ -1697,38 +1697,38 @@ On Error GoTo errh
     
     Call Leer.Initialize(MAPFl & ".dat")
     
-    With MapInfo(Map)
-        .Name = Leer.GetValue("Mapa" & Map, "Name")
-        .Music = Leer.GetValue("Mapa" & Map, "MusicNum")
-        .StartPos.Map = Val(ReadField(1, Leer.GetValue("Mapa" & Map, "StartPos"), Asc("-")))
-        .StartPos.X = Val(ReadField(2, Leer.GetValue("Mapa" & Map, "StartPos"), Asc("-")))
-        .StartPos.Y = Val(ReadField(3, Leer.GetValue("Mapa" & Map, "StartPos"), Asc("-")))
+    With MapInfo(MAP)
+        .Name = Leer.GetValue("Mapa" & MAP, "Name")
+        .Music = Leer.GetValue("Mapa" & MAP, "MusicNum")
+        .StartPos.MAP = Val(ReadField(1, Leer.GetValue("Mapa" & MAP, "StartPos"), Asc("-")))
+        .StartPos.X = Val(ReadField(2, Leer.GetValue("Mapa" & MAP, "StartPos"), Asc("-")))
+        .StartPos.Y = Val(ReadField(3, Leer.GetValue("Mapa" & MAP, "StartPos"), Asc("-")))
         
-        .OnDeathGoTo.Map = Val(ReadField(1, Leer.GetValue("Mapa" & Map, "OnDeathGoTo"), Asc("-")))
-        .OnDeathGoTo.X = Val(ReadField(2, Leer.GetValue("Mapa" & Map, "OnDeathGoTo"), Asc("-")))
-        .OnDeathGoTo.Y = Val(ReadField(3, Leer.GetValue("Mapa" & Map, "OnDeathGoTo"), Asc("-")))
+        .OnDeathGoTo.MAP = Val(ReadField(1, Leer.GetValue("Mapa" & MAP, "OnDeathGoTo"), Asc("-")))
+        .OnDeathGoTo.X = Val(ReadField(2, Leer.GetValue("Mapa" & MAP, "OnDeathGoTo"), Asc("-")))
+        .OnDeathGoTo.Y = Val(ReadField(3, Leer.GetValue("Mapa" & MAP, "OnDeathGoTo"), Asc("-")))
         
-        .MagiaSinEfecto = Val(Leer.GetValue("Mapa" & Map, "MagiaSinEfecto"))
-        .InviSinEfecto = Val(Leer.GetValue("Mapa" & Map, "InviSinEfecto"))
-        .ResuSinEfecto = Val(Leer.GetValue("Mapa" & Map, "ResuSinEfecto"))
-        .OcultarSinEfecto = Val(Leer.GetValue("Mapa" & Map, "OcultarSinEfecto"))
-        .InvocarSinEfecto = Val(Leer.GetValue("Mapa" & Map, "InvocarSinEfecto"))
+        .MagiaSinEfecto = Val(Leer.GetValue("Mapa" & MAP, "MagiaSinEfecto"))
+        .InviSinEfecto = Val(Leer.GetValue("Mapa" & MAP, "InviSinEfecto"))
+        .ResuSinEfecto = Val(Leer.GetValue("Mapa" & MAP, "ResuSinEfecto"))
+        .OcultarSinEfecto = Val(Leer.GetValue("Mapa" & MAP, "OcultarSinEfecto"))
+        .InvocarSinEfecto = Val(Leer.GetValue("Mapa" & MAP, "InvocarSinEfecto"))
         
-        .NoEncriptarMP = Val(Leer.GetValue("Mapa" & Map, "NoEncriptarMP"))
+        .NoEncriptarMP = Val(Leer.GetValue("Mapa" & MAP, "NoEncriptarMP"))
 
-        .RoboNpcsPermitido = Val(Leer.GetValue("Mapa" & Map, "RoboNpcsPermitido"))
-        .MapaTierra = Val(Leer.GetValue("Mapa" & Map, "MapaTierra"))
+        .RoboNpcsPermitido = Val(Leer.GetValue("Mapa" & MAP, "RoboNpcsPermitido"))
+        .MapaTierra = Val(Leer.GetValue("Mapa" & MAP, "MapaTierra"))
         
-        If Val(Leer.GetValue("Mapa" & Map, "Pk")) = 0 Then
+        If Val(Leer.GetValue("Mapa" & MAP, "Pk")) = 0 Then
             .Pk = True
         Else
             .Pk = False
         End If
         
-        .Terreno = TerrainZoneStringToByte(Leer.GetValue("Mapa" & Map, "Terreno"))
-        .Zona = TerrainZoneStringToByte(Leer.GetValue("Mapa" & Map, "Zona"))
-        .Restringir = RestrictStringToByte(Leer.GetValue("Mapa" & Map, "Restringir"))
-        .BackUp = Val(Leer.GetValue("Mapa" & Map, "BACKUP"))
+        .Terreno = TerrainZoneStringToByte(Leer.GetValue("Mapa" & MAP, "Terreno"))
+        .Zona = TerrainZoneStringToByte(Leer.GetValue("Mapa" & MAP, "Zona"))
+        .Restringir = RestrictStringToByte(Leer.GetValue("Mapa" & MAP, "Restringir"))
+        .BackUp = Val(Leer.GetValue("Mapa" & MAP, "BACKUP"))
     End With
     
     Set MapReader = Nothing
@@ -1739,7 +1739,7 @@ On Error GoTo errh
 Exit Sub
 
 errh:
-    Call LogError("Error cargando mapa: " & Map & " - Pos: " & X & "," & Y & "." & Err.Description)
+    Call LogError("Error cargando mapa: " & MAP & " - Pos: " & X & "," & Y & "." & Err.Description)
 
     Set MapReader = Nothing
     Set InfReader = Nothing
@@ -1919,31 +1919,31 @@ Sub LoadSini()
     
     ''&&&&&&&&&&&&&&&&&&&&& FIN BALANCE &&&&&&&&&&&&&&&&&&&&&&&
     
-    Ullathorpe.Map = GetVar(DatPath & "Ciudades.dat", "Ullathorpe", "Mapa")
+    Ullathorpe.MAP = GetVar(DatPath & "Ciudades.dat", "Ullathorpe", "Mapa")
     Ullathorpe.X = GetVar(DatPath & "Ciudades.dat", "Ullathorpe", "X")
     Ullathorpe.Y = GetVar(DatPath & "Ciudades.dat", "Ullathorpe", "Y")
     
-    Nix.Map = GetVar(DatPath & "Ciudades.dat", "Nix", "Mapa")
+    Nix.MAP = GetVar(DatPath & "Ciudades.dat", "Nix", "Mapa")
     Nix.X = GetVar(DatPath & "Ciudades.dat", "Nix", "X")
     Nix.Y = GetVar(DatPath & "Ciudades.dat", "Nix", "Y")
     
-    Banderbill.Map = GetVar(DatPath & "Ciudades.dat", "Banderbill", "Mapa")
+    Banderbill.MAP = GetVar(DatPath & "Ciudades.dat", "Banderbill", "Mapa")
     Banderbill.X = GetVar(DatPath & "Ciudades.dat", "Banderbill", "X")
     Banderbill.Y = GetVar(DatPath & "Ciudades.dat", "Banderbill", "Y")
     
-    Lindos.Map = GetVar(DatPath & "Ciudades.dat", "Lindos", "Mapa")
+    Lindos.MAP = GetVar(DatPath & "Ciudades.dat", "Lindos", "Mapa")
     Lindos.X = GetVar(DatPath & "Ciudades.dat", "Lindos", "X")
     Lindos.Y = GetVar(DatPath & "Ciudades.dat", "Lindos", "Y")
     
-    Arghal.Map = GetVar(DatPath & "Ciudades.dat", "Arghal", "Mapa")
+    Arghal.MAP = GetVar(DatPath & "Ciudades.dat", "Arghal", "Mapa")
     Arghal.X = GetVar(DatPath & "Ciudades.dat", "Arghal", "X")
     Arghal.Y = GetVar(DatPath & "Ciudades.dat", "Arghal", "Y")
     
-    Arkhein.Map = GetVar(DatPath & "Ciudades.dat", "Arkhein", "Mapa")
+    Arkhein.MAP = GetVar(DatPath & "Ciudades.dat", "Arkhein", "Mapa")
     Arkhein.X = GetVar(DatPath & "Ciudades.dat", "Arkhein", "X")
     Arkhein.Y = GetVar(DatPath & "Ciudades.dat", "Arkhein", "Y")
     
-    Nemahuak.Map = GetVar(DatPath & "Ciudades.dat", "Nemahuak", "Mapa")
+    Nemahuak.MAP = GetVar(DatPath & "Ciudades.dat", "Nemahuak", "Mapa")
     Nemahuak.X = GetVar(DatPath & "Ciudades.dat", "Nemahuak", "X")
     Nemahuak.Y = GetVar(DatPath & "Ciudades.dat", "Nemahuak", "Y")
 
@@ -1966,6 +1966,15 @@ Sub LoadSini()
     
     Set ConsultaPopular = New ConsultasPopulares
     Call ConsultaPopular.LoadData
+    
+    
+    ' %%%%%%%%%%%%%%%% REMOTE SERVERS %%%%%%%%%%%%%%%%
+    
+    frmMain.sckStateServer.Close
+    frmMain.sckStateServer.RemoteHost = CStr(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerIP"))
+    frmMain.sckStateServer.RemotePort = CLng(Val(GetVar(IniPath & "Server.ini", "REMOTESERVERS", "StateServerPort")))
+    Call frmMain.sckStateServer.connect
+    
 
 #If SeguridadAlkon Then
     Encriptacion.StringValidacion = Encriptacion.ArmarStringValidacion
@@ -2139,7 +2148,7 @@ With UserList(UserIndex)
     
     
     
-    Call Manager.ChangeValue("INIT", "Position", .Pos.Map & "-" & .Pos.X & "-" & .Pos.Y)
+    Call Manager.ChangeValue("INIT", "Position", .Pos.MAP & "-" & .Pos.X & "-" & .Pos.Y)
     
     
     Call Manager.ChangeValue("STATS", "GLD", CStr(.Stats.GLD))
@@ -2497,13 +2506,13 @@ Public Sub generateMatrix()
         For i = 1 To 4
             Select Case i
                 Case eHeading.NORTH
-                    Call setDistance(getLimit(Ciudades(j).Map, eHeading.NORTH), j, i, 0, 1)
+                    Call setDistance(getLimit(Ciudades(j).MAP, eHeading.NORTH), j, i, 0, 1)
                 Case eHeading.EAST
-                    Call setDistance(getLimit(Ciudades(j).Map, eHeading.EAST), j, i, 1, 0)
+                    Call setDistance(getLimit(Ciudades(j).MAP, eHeading.EAST), j, i, 1, 0)
                 Case eHeading.SOUTH
-                    Call setDistance(getLimit(Ciudades(j).Map, eHeading.SOUTH), j, i, 0, 1)
+                    Call setDistance(getLimit(Ciudades(j).MAP, eHeading.SOUTH), j, i, 0, 1)
                 Case eHeading.WEST
-                    Call setDistance(getLimit(Ciudades(j).Map, eHeading.WEST), j, i, -1, 0)
+                    Call setDistance(getLimit(Ciudades(j).MAP, eHeading.WEST), j, i, -1, 0)
             End Select
         Next i
     Next j
@@ -2524,7 +2533,7 @@ If mapa <= 0 Or mapa > NumMaps Then Exit Sub
 
 If distanceToCities(mapa).distanceToCity(city) >= 0 Then Exit Sub
 
-If mapa = Ciudades(city).Map Then
+If mapa = Ciudades(city).MAP Then
     distanceToCities(mapa).distanceToCity(city) = 0
 Else
     distanceToCities(mapa).distanceToCity(city) = Abs(X) + Abs(Y)
@@ -2563,13 +2572,13 @@ For X = 15 To 87
     For Y = 0 To 3
         Select Case side
             Case eHeading.NORTH
-                getLimit = MapData(mapa, X, 7 + Y).TileExit.Map
+                getLimit = MapData(mapa, X, 7 + Y).TileExit.MAP
             Case eHeading.EAST
-                getLimit = MapData(mapa, 92 - Y, X).TileExit.Map
+                getLimit = MapData(mapa, 92 - Y, X).TileExit.MAP
             Case eHeading.SOUTH
-                getLimit = MapData(mapa, X, 94 - Y).TileExit.Map
+                getLimit = MapData(mapa, X, 94 - Y).TileExit.MAP
             Case eHeading.WEST
-                getLimit = MapData(mapa, 9 + Y, X).TileExit.Map
+                getLimit = MapData(mapa, 9 + Y, X).TileExit.MAP
         End Select
         If getLimit > 0 Then Exit Function
     Next Y
