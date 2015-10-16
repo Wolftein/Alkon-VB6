@@ -1390,7 +1390,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         End If
                         
                         If .flags.TargetObj = LeñaElfica And Not HasPassiveAssigned(UserIndex, ePassiveSpells.VitalRestoration) Then
-                            'Exit Sub
+                            Exit Sub
                         End If
                             
                         Call TratarDeHacerFogata(.flags.TargetObjMap, _

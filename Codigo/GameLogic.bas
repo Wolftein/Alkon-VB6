@@ -1445,7 +1445,7 @@ On Error GoTo Errhandler
                     End If
                     If tmpIndex = LeñaElfica And MenuIndex = eMenues.ieLenia Then
                         ' Only users with Regeneration passive skill should be able to create campfires
-                        If Not HasPassiveEnabled(UserIndex, Regeneration) Then Exit Sub
+                        If Not HasPassiveAssigned(UserIndex, VitalRestoration) Then Exit Sub
                     End If
     
                     .TargetObj = tmpIndex

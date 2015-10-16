@@ -41,7 +41,7 @@ Option Explicit
 ' @param X X
 ' @param Y Y
 
-Sub Accion(ByVal UserIndex As Integer, ByVal MAP As Integer, ByVal X As Integer, ByVal Y As Integer)
+Sub Accion(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -57,10 +57,10 @@ On Error Resume Next
     End If
     
     '¿Posicion valida?
-    If InMapBounds(MAP, X, Y) Then
+    If InMapBounds(Map, X, Y) Then
         With UserList(UserIndex)
-            If MapData(MAP, X, Y).NpcIndex > 0 Then     'Acciones NPCs
-                tempIndex = MapData(MAP, X, Y).NpcIndex
+            If MapData(Map, X, Y).NpcIndex > 0 Then     'Acciones NPCs
+                tempIndex = MapData(Map, X, Y).NpcIndex
                 
                 'Set the target NPC
                 .flags.TargetNPC = tempIndex
@@ -115,60 +115,63 @@ On Error Resume Next
                 End If
                 
             '¿Es un obj?
-            ElseIf MapData(MAP, X, Y).ObjInfo.ObjIndex > 0 Then
-                tempIndex = MapData(MAP, X, Y).ObjInfo.ObjIndex
+            ElseIf MapData(Map, X, Y).ObjInfo.ObjIndex > 0 Then
+                tempIndex = MapData(Map, X, Y).ObjInfo.ObjIndex
                 
                 .flags.TargetObj = tempIndex
                 
                 Select Case ObjData(tempIndex).OBJType
                     Case eOBJType.otPuertas 'Es una puerta
-                        Call AccionParaPuerta(MAP, X, Y, UserIndex)
+                        Call AccionParaPuerta(Map, X, Y, UserIndex)
                     Case eOBJType.otCarteles 'Es un cartel
-                        Call AccionParaCartel(MAP, X, Y, UserIndex)
+                        Call AccionParaCartel(Map, X, Y, UserIndex)
                     Case eOBJType.otForos 'Foro
-                        Call AccionParaForo(MAP, X, Y, UserIndex)
+                        Call AccionParaForo(Map, X, Y, UserIndex)
                     Case eOBJType.otLeña    'Leña
                         If (tempIndex = FOGATA_APAG Or tempIndex = RAMITA_ELFICA) And .flags.Muerto = 0 Then
-                            Call AccionParaRamita(MAP, X, Y, UserIndex)
+                            If tempIndex = RAMITA_ELFICA And Not HasPassiveAssigned(UserIndex, VitalRestoration) Then
+                                Exit Sub
+                            End If
+                            Call AccionParaRamita(Map, X, Y, UserIndex)
                         End If
                     Case eOBJType.otFogata
                         Call AccionParaFogata(UserIndex)
                 End Select
             '>>>>>>>>>>>OBJETOS QUE OCUPAM MAS DE UN TILE<<<<<<<<<<<<<
-            ElseIf MapData(MAP, X + 1, Y).ObjInfo.ObjIndex > 0 Then
-                tempIndex = MapData(MAP, X + 1, Y).ObjInfo.ObjIndex
+            ElseIf MapData(Map, X + 1, Y).ObjInfo.ObjIndex > 0 Then
+                tempIndex = MapData(Map, X + 1, Y).ObjInfo.ObjIndex
                 .flags.TargetObj = tempIndex
                 
                 Select Case ObjData(tempIndex).OBJType
                     
                     Case eOBJType.otPuertas 'Es una puerta
-                        Call AccionParaPuerta(MAP, X + 1, Y, UserIndex)
+                        Call AccionParaPuerta(Map, X + 1, Y, UserIndex)
                     
                 End Select
             
-            ElseIf MapData(MAP, X + 1, Y + 1).ObjInfo.ObjIndex > 0 Then
-                tempIndex = MapData(MAP, X + 1, Y + 1).ObjInfo.ObjIndex
+            ElseIf MapData(Map, X + 1, Y + 1).ObjInfo.ObjIndex > 0 Then
+                tempIndex = MapData(Map, X + 1, Y + 1).ObjInfo.ObjIndex
                 .flags.TargetObj = tempIndex
         
                 Select Case ObjData(tempIndex).OBJType
                     Case eOBJType.otPuertas 'Es una puerta
-                        Call AccionParaPuerta(MAP, X + 1, Y + 1, UserIndex)
+                        Call AccionParaPuerta(Map, X + 1, Y + 1, UserIndex)
                 End Select
             
-            ElseIf MapData(MAP, X, Y + 1).ObjInfo.ObjIndex > 0 Then
-                tempIndex = MapData(MAP, X, Y + 1).ObjInfo.ObjIndex
+            ElseIf MapData(Map, X, Y + 1).ObjInfo.ObjIndex > 0 Then
+                tempIndex = MapData(Map, X, Y + 1).ObjInfo.ObjIndex
                 .flags.TargetObj = tempIndex
                 
                 Select Case ObjData(tempIndex).OBJType
                     Case eOBJType.otPuertas 'Es una puerta
-                        Call AccionParaPuerta(MAP, X, Y + 1, UserIndex)
+                        Call AccionParaPuerta(Map, X, Y + 1, UserIndex)
                 End Select
             End If
         End With
     End If
 End Sub
 
-Public Sub AccionParaForo(ByVal MAP As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
+Public Sub AccionParaForo(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: 02/01/2010
@@ -179,7 +182,7 @@ On Error Resume Next
 
     Dim Pos As WorldPos
     
-    Pos.MAP = MAP
+    Pos.Map = Map
     Pos.X = X
     Pos.Y = Y
     
@@ -188,13 +191,13 @@ On Error Resume Next
         Exit Sub
     End If
     
-    If SendPosts(UserIndex, ObjData(MapData(MAP, X, Y).ObjInfo.ObjIndex).ForoID) Then
+    If SendPosts(UserIndex, ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).ForoID) Then
         Call WriteShowForumForm(UserIndex)
     End If
     
 End Sub
 
-Sub AccionParaPuerta(ByVal MAP As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
+Sub AccionParaPuerta(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -204,22 +207,22 @@ Sub AccionParaPuerta(ByVal MAP As Integer, ByVal X As Integer, ByVal Y As Intege
 On Error Resume Next
 
 If Not (Distance(UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, X, Y) > 2) Then
-    If ObjData(MapData(MAP, X, Y).ObjInfo.ObjIndex).Llave = 0 Then
-        If ObjData(MapData(MAP, X, Y).ObjInfo.ObjIndex).Cerrada = 1 Then
+    If ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).Llave = 0 Then
+        If ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).Cerrada = 1 Then
                 'Abre la puerta
-                If ObjData(MapData(MAP, X, Y).ObjInfo.ObjIndex).Llave = 0 Then
+                If ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).Llave = 0 Then
                     
-                    MapData(MAP, X, Y).ObjInfo.ObjIndex = ObjData(MapData(MAP, X, Y).ObjInfo.ObjIndex).IndexAbierta
+                    MapData(Map, X, Y).ObjInfo.ObjIndex = ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).IndexAbierta
                     
-                    Call modSendData.SendToAreaByPos(MAP, X, Y, PrepareMessageObjectCreate(ObjData(MapData(MAP, X, Y).ObjInfo.ObjIndex).GrhIndex, X, Y))
+                    Call modSendData.SendToAreaByPos(Map, X, Y, PrepareMessageObjectCreate(ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).GrhIndex, X, Y))
                     
                     'Desbloquea
-                    MapData(MAP, X, Y).Blocked = 0
-                    MapData(MAP, X - 1, Y).Blocked = 0
+                    MapData(Map, X, Y).Blocked = 0
+                    MapData(Map, X - 1, Y).Blocked = 0
                     
                     'Bloquea todos los mapas
-                    Call Bloquear(True, MAP, X, Y, 0)
-                    Call Bloquear(True, MAP, X - 1, Y, 0)
+                    Call Bloquear(True, Map, X, Y, 0)
+                    Call Bloquear(True, Map, X - 1, Y, 0)
                     
                       
                     'Sonido
@@ -230,21 +233,21 @@ If Not (Distance(UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, X, Y) > 2
                 End If
         Else
                 'Cierra puerta
-                MapData(MAP, X, Y).ObjInfo.ObjIndex = ObjData(MapData(MAP, X, Y).ObjInfo.ObjIndex).IndexCerrada
+                MapData(Map, X, Y).ObjInfo.ObjIndex = ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).IndexCerrada
                 
-                Call modSendData.SendToAreaByPos(MAP, X, Y, PrepareMessageObjectCreate(ObjData(MapData(MAP, X, Y).ObjInfo.ObjIndex).GrhIndex, X, Y))
+                Call modSendData.SendToAreaByPos(Map, X, Y, PrepareMessageObjectCreate(ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).GrhIndex, X, Y))
                                 
-                MapData(MAP, X, Y).Blocked = 1
-                MapData(MAP, X - 1, Y).Blocked = 1
+                MapData(Map, X, Y).Blocked = 1
+                MapData(Map, X - 1, Y).Blocked = 1
                 
                 
-                Call Bloquear(True, MAP, X - 1, Y, 1)
-                Call Bloquear(True, MAP, X, Y, 1)
+                Call Bloquear(True, Map, X - 1, Y, 1)
+                Call Bloquear(True, Map, X, Y, 1)
                 
                 Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_PUERTA, X, Y))
         End If
         
-        UserList(UserIndex).flags.TargetObj = MapData(MAP, X, Y).ObjInfo.ObjIndex
+        UserList(UserIndex).flags.TargetObj = MapData(Map, X, Y).ObjInfo.ObjIndex
     Else
         Call WriteConsoleMsg(UserIndex, "La puerta está cerrada con llave.", FontTypeNames.FONTTYPE_INFO)
     End If
@@ -254,7 +257,7 @@ End If
 
 End Sub
 
-Sub AccionParaCartel(ByVal MAP As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
+Sub AccionParaCartel(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -263,17 +266,17 @@ Sub AccionParaCartel(ByVal MAP As Integer, ByVal X As Integer, ByVal Y As Intege
 
 On Error Resume Next
 
-If ObjData(MapData(MAP, X, Y).ObjInfo.ObjIndex).OBJType = 8 Then
+If ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).OBJType = 8 Then
   
-  If Len(ObjData(MapData(MAP, X, Y).ObjInfo.ObjIndex).texto) > 0 Then
-    Call WriteShowSignal(UserIndex, MapData(MAP, X, Y).ObjInfo.ObjIndex)
+  If Len(ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).texto) > 0 Then
+    Call WriteShowSignal(UserIndex, MapData(Map, X, Y).ObjInfo.ObjIndex)
   End If
   
 End If
 
 End Sub
 
-Sub AccionParaRamita(ByVal MAP As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
+Sub AccionParaRamita(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -289,7 +292,7 @@ Dim Obj As Obj
 Dim SkillSupervivencia As Byte
 
 Dim Pos As WorldPos
-Pos.MAP = MAP
+Pos.Map = Map
 Pos.X = X
 Pos.Y = Y
 
@@ -299,7 +302,7 @@ With UserList(UserIndex)
         Exit Sub
     End If
     
-    If MapData(MAP, X, Y).Trigger = eTrigger.ZONASEGURA Or MapInfo(MAP).Pk = False Then
+    If MapData(Map, X, Y).Trigger = eTrigger.ZONASEGURA Or MapInfo(Map).Pk = False Then
         Call WriteConsoleMsg(UserIndex, "No puedes hacer fogatas en zona segura.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
@@ -319,16 +322,16 @@ With UserList(UserIndex)
     exito = RandomNumber(1, Suerte)
     
     If exito = 1 Then
-        If MapInfo(.Pos.MAP).Zona <> eTerrainZone.zone_ciudad Then
+        If MapInfo(.Pos.Map).Zona <> eTerrainZone.zone_ciudad Then
         
-            If MapData(MAP, X, Y).ObjInfo.ObjIndex = RAMITA_ELFICA Then
+            If MapData(Map, X, Y).ObjInfo.ObjIndex = RAMITA_ELFICA Then
                 ' Set an elfic campfire as the spawn object
                 Obj.ObjIndex = FOGATA_ELFICA
                 
                 ' TODO: Nightw - Make this campfire to dissapear after X minutes from creation depending on the survival skills of the user.
                 ' Control this in a separate process to prevent
                 If IsStateServerOnline Then
-                    Call SendCampfireState(MAP, X, Y, 15)
+                    Call SendCampfireState(Map, X, Y, 15)
                 End If
                 
                 Call WriteConsoleMsg(UserIndex, "Has encendido la fogata élfica. Sus propiedades divinas ayudarán otros usuarios", FontTypeNames.FONTTYPE_INFO)
@@ -339,7 +342,7 @@ With UserList(UserIndex)
                 ' Normal campfires should dissapear
                 Dim Fogatita As cGarbage
                 Set Fogatita = New cGarbage
-                Fogatita.MAP = MAP
+                Fogatita.Map = Map
                 Fogatita.X = X
                 Fogatita.Y = Y
                 Call TrashCollector.Add(Fogatita)
@@ -350,7 +353,7 @@ With UserList(UserIndex)
             Obj.Amount = 1
             
             ' Spawn object
-            Call MakeObj(Obj, MAP, X, Y)
+            Call MakeObj(Obj, Map, X, Y)
                 
             ' Raise survival skill
             Call SubirSkill(UserIndex, eSkill.Supervivencia, True)
