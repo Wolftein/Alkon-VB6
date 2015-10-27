@@ -262,7 +262,7 @@ Private Sub LearnPassive(ByVal UserIndex As Integer, ByVal Passive As ePassiveSp
     If Not HasPassiveAssigned(UserIndex, Passive) Then
         Call SaveUserPassiveDB(UserIndex, Passive)
         UserList(UserIndex).Stats.UserPassives(Passive).ID = Passive
-        UserList(UserIndex).Stats.UserPassives(Passive).Enabled = False
+        UserList(UserIndex).Stats.UserPassives(Passive).Enabled = PassiveConditionMet(UserIndex, Passive)
         
         Call WriteConsoleMsg(UserIndex, "¡Ahora tienes una nueva habilidad pasiva!", FontTypeNames.FONTTYPE_INFO)
         
