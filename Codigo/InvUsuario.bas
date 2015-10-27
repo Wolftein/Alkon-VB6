@@ -941,9 +941,10 @@ On Error GoTo Errhandler
                     If .Invent.Object(Slot).Equipped Then
                         'Quitamos del inv el item
                         Call Desequipar(UserIndex, Slot, False)
+                        Debug.Print ("Desequipo 1")
                         
                         ' Enable the berserk if it mets the requirements.
-                        If HasPassiveAssigned(UserIndex, Berserk) And Not HasPassiveEnabled(UserIndex, Berserk) And Obj.OBJType = otWeapon And Obj.proyectil Then
+                        If HasPassiveAssigned(UserIndex, Berserk) And Not HasPassiveEnabled(UserIndex, Berserk) Then
                             If BerzerkConditionMet(UserIndex) Then
                                 Call EnablePassive(UserIndex, Berserk, True)
                                 Call SendBerserkEffect(UserIndex, Berserk, True)
@@ -964,17 +965,24 @@ On Error GoTo Errhandler
                     'Quitamos el elemento anterior
                     If .Invent.WeaponEqpObjIndex > 0 Then
                         Call Desequipar(UserIndex, .Invent.WeaponEqpSlot, False)
+                        Debug.Print ("Desequipo 2")
                     Else
-                          ' Disable the berserk
-                        If HasPassiveEnabled(UserIndex, Berserk) And Obj.OBJType = otWeapon And Obj.proyectil Then
-                                Call EnablePassive(UserIndex, Berserk, False)
-                                Call SendBerserkEffect(UserIndex, Berserk, False)
-                        End If
+                        
                     End If
                     
                     .Invent.Object(Slot).Equipped = 1
                     .Invent.WeaponEqpObjIndex = ObjIndex
                     .Invent.WeaponEqpSlot = Slot
+                    
+                    ' Berserk
+                    If HasPassiveAssigned(UserIndex, Berserk) Then
+                        Dim berserkEnabled As Boolean
+                        berserkEnabled = BerzerkConditionMet(UserIndex)
+                        If HasPassiveEnabled(UserIndex, Berserk) <> berserkEnabled Then
+                            Call EnablePassive(UserIndex, Berserk, berserkEnabled)
+                            Call SendBerserkEffect(UserIndex, Berserk, berserkEnabled)
+                        End If
+                    End If
                     
                     'El sonido solo se envia si no lo produce un admin invisible
                     If Not (.flags.AdminInvisible = 1) Then _
@@ -1499,6 +1507,13 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                             End If
                         End If
                         
+                        ' Enable the Indomitable Will if it mets the requirements.
+                        If HasPassiveAssigned(UserIndex, IndomitableWill) And Not HasPassiveEnabled(UserIndex, IndomitableWill) Then
+                            If PassiveConditionMet(UserIndex, IndomitableWill) Then
+                                Call EnablePassive(UserIndex, IndomitableWill, True)
+                            End If
+                        End If
+                        
                     Case 2 'Modif la fuerza
                         .flags.DuracionEfecto = Obj.DuracionEfecto
                 
@@ -1526,6 +1541,13 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                             If BerzerkConditionMet(UserIndex) Then
                                 Call EnablePassive(UserIndex, Berserk, True)
                                 Call SendBerserkEffect(UserIndex, Berserk, True)
+                            End If
+                        End If
+                        
+                        ' Enable the Indomitable Will if it mets the requirements.
+                        If HasPassiveAssigned(UserIndex, IndomitableWill) And Not HasPassiveEnabled(UserIndex, IndomitableWill) Then
+                            If PassiveConditionMet(UserIndex, IndomitableWill) Then
+                                Call EnablePassive(UserIndex, IndomitableWill, True)
                             End If
                         End If
                         
