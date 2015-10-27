@@ -1,12 +1,12 @@
 Attribute VB_Name = "modPassiveSkills"
-Public Function HasParalysisImmunity(ByVal UserIndex As Integer) As Boolean
+Public Function HasParalysisImmunity(ByVal USerIndex As Integer) As Boolean
 '************************************************************************
 'Author: Lucas Figelj(Luke)
 'Last Modification: 16/04/2015
 'Checks if the user has immobilization immunity when the caster is an NPC
 '************************************************************************
 
-    With UserList(UserIndex).Stats
+    With UserList(USerIndex).Stats
         Dim i As Integer
          For i = 1 To MAXUSERPASSIVES
             If .UserPassives(i).ID = ePassiveSpells.ParalysisImmunity Then
@@ -155,14 +155,14 @@ Dim HasPassive As Boolean
     End With
 End Function
 
-Public Function HasRegeneration(ByVal UserIndex As Integer) As Boolean
+Public Function HasRegeneration(ByVal USerIndex As Integer) As Boolean
 '************************************************************************
 'Author: Lucas Figelj(Luke)
 'Last Modification: 10/06/2015
 'Checks if the user has Regeneration passive skill
 '************************************************************************
     
-    With UserList(UserIndex).Stats
+    With UserList(USerIndex).Stats
   
         'For Each Item In .UserPassives
         '
@@ -176,13 +176,13 @@ Public Function HasRegeneration(ByVal UserIndex As Integer) As Boolean
     
 End Function
 
-Public Function HasVitalRestoration(ByVal UserIndex As Integer) As Boolean
+Public Function HasVitalRestoration(ByVal USerIndex As Integer) As Boolean
 '************************************************************************
 'Author: Lucas Figelj(Luke)
 'Last Modification: 10/06/2015
 'Checks if the user has Vital Restoration passive skill
 '************************************************************************
-    With UserList(UserIndex).Stats
+    With UserList(USerIndex).Stats
   
         'For Each Item In .UserPassives
         '
@@ -196,10 +196,10 @@ Public Function HasVitalRestoration(ByVal UserIndex As Integer) As Boolean
 
 End Function
 
-Private Function CheckPassiveAssigned(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
+Private Function CheckPassiveAssigned(ByVal USerIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
 
     CheckPassiveAssigned = False
-    With UserList(UserIndex).Stats
+    With UserList(USerIndex).Stats
         Dim i As Integer
          For i = 1 To MAXUSERPASSIVES
             If .UserPassives(i).ID = Passive Then
@@ -210,62 +210,73 @@ Private Function CheckPassiveAssigned(ByVal UserIndex As Integer, ByVal Passive 
     
 End Function
 
-Public Function HasPassiveEnabled(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
-    HasPassiveEnabled = UserList(UserIndex).Stats.UserPassives(Passive).Enabled
+Public Function HasPassiveEnabled(ByVal USerIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
+    HasPassiveEnabled = UserList(USerIndex).Stats.UserPassives(Passive).Enabled
 End Function
 
-Public Sub EnablePassive(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells, Optional ByVal Enabled As Boolean = True)
-    UserList(UserIndex).Stats.UserPassives(Passive).Enabled = Enabled
+Public Sub EnablePassive(ByVal USerIndex As Integer, ByVal Passive As ePassiveSpells, Optional ByVal Enabled As Boolean = True)
+    UserList(USerIndex).Stats.UserPassives(Passive).Enabled = Enabled
      
 End Sub
 
-Public Sub SendBerserkEffect(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells, ByVal Enabled As Boolean)
+Public Sub SendBerserkEffect(ByVal USerIndex As Integer, ByVal Passive As ePassiveSpells, ByVal Enabled As Boolean)
     If Enabled Then
-        Call WriteConsoleMsg(UserIndex, "Tu habilidad pasiva se activó automáticamente.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(USerIndex, "Tu habilidad pasiva se activó automáticamente.", FontTypeNames.FONTTYPE_INFO)
         'TODO: Nightw - Change the FX to the corresponding glow effect.
         'Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(UserList(UserIndex).Char.CharIndex, FXIDs.FXMEDITARCHICO, INFINITE_LOOPS, True))
     Else
-        Call WriteConsoleMsg(UserIndex, "Tu habilidad pasiva se desactivó.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(USerIndex, "Tu habilidad pasiva se desactivó.", FontTypeNames.FONTTYPE_INFO)
         'Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(UserList(UserIndex).Char.CharIndex, 0, INFINITE_LOOPS, True))
     End If
     
-    Call WriteBerserkerEnabled(UserIndex, Enabled)
+    Call WriteBerserkerEnabled(USerIndex, Enabled)
 End Sub
 
-Public Sub CheckPassivesEligibility(ByVal UserIndex As Integer, ByVal skill As Integer)
+Public Sub CheckPassivesEligibility(ByVal USerIndex As Integer, ByVal skill As Integer)
     ' If we raised the skill level, then check for the Passive skills
 
     Dim skillAmount As Integer
-    skillAmount = GetSkills(UserIndex, skill)
-
-
-        
+    skillAmount = GetSkills(USerIndex, skill)
+ 
     If skillAmount >= 100 Then
-        Call LearnPassive(UserIndex, ePassiveSpells.Berserk)
+        Call LearnPassive(USerIndex, ePassiveSpells.Berserk)
     End If
     If skillAmount >= 80 Then
-        Call LearnPassive(UserIndex, ePassiveSpells.VitalRestoration)
+        Call LearnPassive(USerIndex, ePassiveSpells.VitalRestoration)
     End If
     If skillAmount >= 60 Then
-        Call LearnPassive(UserIndex, ePassiveSpells.IndomitableWill)
+        Call LearnPassive(USerIndex, ePassiveSpells.IndomitableWill)
     End If
     If skillAmount >= 40 Then
-        'Call LearnPassive(UserIndex, ePassiveSpells.ParalysisImmunity)
+        Call LearnPassive(USerIndex, ePassiveSpells.ParalysisImmunity)
     End If
     If skillAmount >= 20 Then
-        Call LearnPassive(UserIndex, ePassiveSpells.Regeneration)
+        Call LearnPassive(USerIndex, ePassiveSpells.Regeneration)
     End If
 
 End Sub
 
-Private Sub LearnPassive(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells)
-    If Not HasPassiveAssigned(UserIndex, Passive) Then
-        Call SaveUserPassiveDB(UserIndex, Passive)
-        UserList(UserIndex).Stats.UserPassives(Passive).ID = Passive
-        UserList(UserIndex).Stats.UserPassives(Passive).Enabled = PassiveConditionMet(UserIndex, Passive)
+Private Sub LearnPassive(ByVal USerIndex As Integer, ByVal Passive As ePassiveSpells)
+    If Not HasPassiveAssigned(USerIndex, Passive) Then
+        Call SaveUserPassiveDB(USerIndex, Passive)
+        UserList(USerIndex).Stats.UserPassives(Passive).ID = Passive
+        UserList(USerIndex).Stats.UserPassives(Passive).Enabled = PassiveConditionMet(USerIndex, Passive)
         
-        Call WriteConsoleMsg(UserIndex, "¡Ahora tienes una nueva habilidad pasiva!", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(USerIndex, "¡Ahora tienes una nueva habilidad pasiva!", FontTypeNames.FONTTYPE_INFO)
         
     End If
 End Sub
+
+Private Function CanLearnPassive(ByVal USerIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
+    CanLearnPassive = False
+    
+    With UserList(USerIndex)
+        Select Case Passive
+            Case ePassiveSpells.Berserk
+                CanLearnPassive = .clase = Warrior
+            Case Else
+                CanLearnPassive = .clase = Warrior Or .clase = Thief Or .clase = Worker
+        End Select
+    End With
+End Function
 
