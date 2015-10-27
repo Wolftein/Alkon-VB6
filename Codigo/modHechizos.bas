@@ -180,7 +180,7 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
             
                 Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
             
-                If HasIndomitableWill(UserIndex) Then
+                If HasPassiveAssigned(UserIndex, IndomitableWill) Then
                     Exit Sub
                 End If
             
@@ -812,62 +812,84 @@ Sub HandleHechizoUsuario(ByVal UserIndex As Integer, ByVal SpellIndex As Integer
 '12/01/2010: ZaMa - Optimizacion y agrego bonificaciones al druida.
 '21/06/2015: D'Artagnan - Full attributes requires 50% of the maximum manna.
 '***************************************************
-    
+On Error GoTo Err:
     Dim HechizoCasteado As Boolean
     Dim ManaRequerida As Integer
+    
+    Dim line As Integer
+    line = 0
     
     Select Case Hechizos(SpellIndex).Tipo
         Case TipoHechizo.uEstado
             ' Afectan estados (por ejem : Envenenamiento)
+            line = 1
             Call HechizoEstadoUsuario(UserIndex, HechizoCasteado)
+            line = 2
         
         Case TipoHechizo.uPropiedades
             ' Afectan HP,MANA,STAMINA,ETC
+            line = 3
             HechizoCasteado = HechizoPropUsuario(UserIndex)
+            line = 4
     End Select
-
+    line = 5
     If HechizoCasteado Then
         With UserList(UserIndex)
+            line = 10
             Call SubirSkill(UserIndex, eSkill.Magia, True)
-            
+            line = 11
             ' 53 = Full attributes
             If SpellIndex <> 53 Then
                 ManaRequerida = Hechizos(SpellIndex).ManaRequerido
-                
+                line = 20
                 ' Bonificaciones para druida
                 If .clase = eClass.Druid Then
                     ' Solo con flauta magica
+                    line = 30
                     If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
                         If Hechizos(SpellIndex).Mimetiza = 1 Then
+                            line = 40
                             ' 50% menos de mana para mimetismo
                             ManaRequerida = ManaRequerida * 0.5
-                            
+                            line = 42
                         ElseIf SpellIndex <> APOCALIPSIS_SPELL_INDEX Then
                             ' 10% menos de mana para todo menos apoca y descarga
+                            line = 43
                             ManaRequerida = ManaRequerida * 0.9
+                            line = 44
                         End If
                     End If
+                    line = 31
                 End If
+                line = 21
             Else
                 ' Requires 50% of the maximum manna.
                 ManaRequerida = FullAttributesRequiredManna(UserIndex)
             End If
-            
+            line = 12
             ' Quito la mana requerida
             .Stats.MinMAN = .Stats.MinMAN - ManaRequerida
             If .Stats.MinMAN < 0 Then .Stats.MinMAN = 0
             
+            line = 13
             ' Quito la estamina requerida
             .Stats.MinSta = .Stats.MinSta - Hechizos(SpellIndex).StaRequerido
             If .Stats.MinSta < 0 Then .Stats.MinSta = 0
-            
+            line = 14
             ' Update user stats
             Call WriteUpdateUserStats(UserIndex)
+            line = 15
             Call WriteUpdateUserStats(.flags.TargetUser)
+            line = 16
             .flags.TargetUser = 0
         End With
     End If
 
+    Exit Sub
+Err:
+    Call LogError("Error en HandleHechizoUsuario. Error " & Err.Number & " : " & Err.Description & _
+        " Hechizo: " & Hechizos(SpellIndex).Nombre & "(" & SpellIndex & _
+        "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & "). TargetUser: " & UserList(UserList(UserIndex).flags.TargetUser).Name & "(" & UserList(UserIndex).flags.TargetUser & ") Line: " & line & ".")
 End Sub
 
 Sub HandleHechizoNPC(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer)
@@ -998,24 +1020,34 @@ Sub LanzarHechizo(ByVal SpellIndex As Integer, ByVal UserIndex As Integer, ByVal
 On Error GoTo Errhandler
 
 With UserList(UserIndex)
+    Dim i As Integer
     
+    i = 0
     If PuedeLanzar(UserIndex, SpellIndex) Then
+        i = 1
         Select Case Hechizos(SpellIndex).Target
             Case TargetType.uUsuarios
                 If .flags.TargetUser > 0 Then
+                    i = 2
                     If Abs(UserList(.flags.TargetUser).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
                         Call HandleHechizoUsuario(UserIndex, SpellIndex)
+                        i = 3
                     Else
                         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
+                        i = 5
                     End If
+                    i = 4
                 Else
                     Call WriteConsoleMsg(UserIndex, "Este hechizo actúa sólo sobre usuarios.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
                 End If
             
             Case TargetType.uNPC
+                i = 10
                 If .flags.TargetNPC > 0 Then
                     If Abs(Npclist(.flags.TargetNPC).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
+                        i = 11
                         Call HandleHechizoNPC(UserIndex, SpellIndex)
+                        i = 12
                     Else
                         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
                     End If
@@ -1024,22 +1056,33 @@ With UserList(UserIndex)
                 End If
             
             Case TargetType.uUsuariosYnpc
+                i = 20
                 If .flags.TargetUser > 0 Then
+                    i = 21
                     If Abs(UserList(.flags.TargetUser).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
+                        i = 22
                         Call HandleHechizoUsuario(UserIndex, SpellIndex)
+                        i = 23
                     Else
                         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
                     End If
                 ElseIf .flags.TargetNPC > 0 Then
+                    i = 30
                     If Abs(Npclist(.flags.TargetNPC).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
+                        i = 31
                         Call HandleHechizoNPC(UserIndex, SpellIndex)
+                        i = 32
                     Else
                         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
                     End If
                 ElseIf .flags.TargetObj > 0 Then
+                    i = 40
                     If (ObjData(.flags.TargetObj).OBJType = otArboles) Or (ObjData(.flags.TargetObj).OBJType = otArbolElfico) Then
+                        i = 41
                         If Abs(Y - .Pos.Y) <= RANGO_VISION_Y Then
+                            i = 42
                             Call HandleHechizoObj(UserIndex, SpellIndex)
+                            i = 43
                         Else
                             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
                         End If
@@ -1049,7 +1092,9 @@ With UserList(UserIndex)
                 End If
             
             Case TargetType.uTerreno
+                i = 50
                 Call HandleHechizoTerreno(UserIndex, SpellIndex)
+                i = 51
         End Select
         
     End If
@@ -1067,7 +1112,7 @@ Exit Sub
 Errhandler:
     Call LogError("Error en LanzarHechizo. Error " & Err.Number & " : " & Err.Description & _
         " Hechizo: " & Hechizos(SpellIndex).Nombre & "(" & SpellIndex & _
-        "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & ").")
+        "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & "). TargetType: " & Hechizos(SpellIndex).Target & ". Line: " & i & ".")
     
 End Sub
 
@@ -1517,15 +1562,8 @@ With UserList(UserIndex)
             Call UsuarioAtacadoPorUsuario(UserIndex, TargetIndex)
         End If
         
-        Call InfoHechizo(UserIndex)
-        HechizoCasteado = True
         
-        If HasIndomitableWill(TargetIndex) Then
-                Call WriteConsoleMsg(UserIndex, "El objetivo es inmune al hechizo!", FontTypeNames.FONTTYPE_FIGHT)
-                Call FlushBuffer(TargetIndex)
-                Exit Sub
-            End If
-        
+
         If AnilloObjIndex > 0 Then
             If ObjData(AnilloObjIndex).ImpideAturdir <> 0 Then
                 Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos de la turbación.", FontTypeNames.FONTTYPE_FIGHT)
@@ -1534,6 +1572,17 @@ With UserList(UserIndex)
                 Exit Sub
             End If
         End If
+        
+        If HasPassiveAssigned(TargetIndex, IndomitableWill) Then
+            HechizoCasteado = False
+            Call WriteConsoleMsg(TargetIndex, "Tus habilidades rechazan los efectos de la turbación.", FontTypeNames.FONTTYPE_FIGHT)
+            Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
+            Call FlushBuffer(TargetIndex)
+            Exit Sub
+        End If
+        
+        Call InfoHechizo(UserIndex)
+        HechizoCasteado = True
         
         If UserList(TargetIndex).flags.Estupidez = 0 Then
             UserList(TargetIndex).flags.Estupidez = 1
@@ -1988,8 +2037,16 @@ With UserList(TargetIndex)
         .flags.TomoPocion = True
         Call WriteUpdateDexterity(TargetIndex)
         
+        ' Enable Berserk
         If HasPassiveAssigned(TargetIndex, Berserk) Then
             If BerzerkConditionMet(TargetIndex) Then
+                Call EnablePassive(TargetIndex, Berserk)
+            End If
+        End If
+        
+        ' Enable Indomitable Will
+        If HasPassiveAssigned(TargetIndex, IndomitableWill) Then
+            If PassiveConditionMet(TargetIndex, IndomitableWill) Then
                 Call EnablePassive(TargetIndex, Berserk)
             End If
         End If
@@ -2016,11 +2073,17 @@ With UserList(TargetIndex)
         
         Call WriteUpdateDexterity(TargetIndex)
         
+        ' Disable Berserk
         If HasPassiveAssigned(TargetIndex, Berserk) Then
             If HasPassiveEnabled(TargetIndex, Berserk) Then
                 Call EnablePassive(TargetIndex, Berserk, False)
                 Call SendBerserkEffect(TargetIndex, Berserk, False)
             End If
+        End If
+        
+        ' Disable the Indomitable Will
+        If HasPassiveEnabled(TargetIndex, IndomitableWill) Then
+            Call EnablePassive(TargetIndex, Berserk, False)
         End If
         
     End If
@@ -2049,6 +2112,13 @@ With UserList(TargetIndex)
             End If
         End If
         
+        ' Enable Indomitable Will
+        If HasPassiveAssigned(TargetIndex, IndomitableWill) Then
+            If PassiveConditionMet(TargetIndex, IndomitableWill) Then
+                Call EnablePassive(TargetIndex, Berserk)
+            End If
+        End If
+        
         ' Substracts points if helped a member of a guild in war
         Call AddGuildPointsHelp(UserIndex, TargetIndex, True)
         
@@ -2072,11 +2142,17 @@ With UserList(TargetIndex)
         
         Call WriteUpdateStrenght(TargetIndex)
         
+        ' Disable the Berserk
         If HasPassiveAssigned(TargetIndex, Berserk) Then
             If HasPassiveEnabled(TargetIndex, Berserk) Then
                 Call EnablePassive(TargetIndex, Berserk, False)
                 Call SendBerserkEffect(TargetIndex, Berserk, False)
             End If
+        End If
+        
+        ' Disable the Indomitable Will
+        If HasPassiveEnabled(TargetIndex, IndomitableWill) Then
+            Call EnablePassive(TargetIndex, Berserk, False)
         End If
         
     End If

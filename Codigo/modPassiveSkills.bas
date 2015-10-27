@@ -67,6 +67,36 @@ Public Function BerzerkConditionMet(ByVal TargetIndex As Integer) As Boolean
     
 End Function
 
+Public Function PassiveConditionMet(ByVal TargetIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
+    PassiveConditionMet = True
+    
+    With UserList(TargetIndex)
+        If .clase <> Warrior And .clase <> Worker Then
+            PassiveConditionMet = False
+            Exit Function
+        End If
+        
+        Select Case Passive
+            ' Berserker Conditions
+            Case ePassiveSpells.Berserk
+                If .Invent.EscudoEqpSlot = 0 And .flags.Navegando = False And HasMaxAttributes(TargetIndex) = True Then
+                    If .Invent.WeaponEqpSlot = 0 Then
+                        PassiveConditionMet = True
+                    Else
+                        PassiveConditionMet = ObjData(.Invent.WeaponEqpObjIndex).proyectil = 0
+                    End If
+                End If
+                
+            ' IndomitableWill Conditions
+            Case ePassiveSpells.IndomitableWill
+                PassiveConditionMet = HasMaxAttributes(TargetIndex)
+        
+        End Select
+    
+    End With
+    
+End Function
+
 Public Function ImmunityConditionMet(ByVal TargetIndex As Integer) As Boolean
     Dim conditionMet As Boolean
     
@@ -217,7 +247,7 @@ Public Sub CheckPassivesEligibility(ByVal UserIndex As Integer, ByVal skill As I
         Call LearnPassive(UserIndex, ePassiveSpells.VitalRestoration)
     End If
     If skillAmount >= 60 Then
-        'Call LearnPassive(UserIndex, ePassiveSpells.IndomitableWill)
+        Call LearnPassive(UserIndex, ePassiveSpells.IndomitableWill)
     End If
     If skillAmount >= 40 Then
         'Call LearnPassive(UserIndex, ePassiveSpells.ParalysisImmunity)
