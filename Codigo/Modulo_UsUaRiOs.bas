@@ -137,8 +137,9 @@ Public Sub ToggleBoatBody(ByVal UserIndex As Integer)
     
     With UserList(UserIndex)
  
-        .Char.head = 0
+        
         If .Invent.BarcoObjIndex = 0 Then Exit Sub
+        .Char.head = 0
         
         Ropaje = ObjData(.Invent.BarcoObjIndex).Ropaje
         
@@ -1524,7 +1525,7 @@ Sub SubirSkill(ByVal UserIndex As Integer, ByVal skill As Integer, ByVal Acerto 
                     
                     
                     ' If we raised the skill level, then check for the Passive skills
-                    If UserList(UserIndex).clase = Warrior And skill = eSkill.Supervivencia Then
+                    If skill = eSkill.Supervivencia Then
                         Call CheckPassivesEligibility(UserIndex, skill)
                     End If
                     
