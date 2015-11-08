@@ -1700,6 +1700,7 @@ Public Sub DoRobar(ByVal LadrOnIndex As Integer, ByVal VictimaIndex As Integer)
 '05/04/2010: ZaMa - Los armadas no pueden robarle a ciudadanos jamas.
 '23/04/2010: ZaMa - No se puede robar mas sin energia.
 '23/04/2010: ZaMa - El alcance de robo pasa a ser de 1 tile.
+'08/11/2015: D'Artagnan - On failure, earn skill experience as it would on success.
 '*************************************************
 
 On Error GoTo ErrHandler
@@ -1839,15 +1840,13 @@ On Error GoTo ErrHandler
                         Call WriteConsoleMsg(LadrOnIndex, UserList(VictimaIndex).Name & " no tiene oro.", FontTypeNames.FONTTYPE_INFO)
                     End If
                 End If
-                
-                Call SubirSkill(LadrOnIndex, eSkill.Robar, True)
             Else
                 Call WriteConsoleMsg(LadrOnIndex, "¡No has logrado robar nada!", FontTypeNames.FONTTYPE_INFO)
                 Call WriteConsoleMsg(VictimaIndex, "¡" & .Name & " ha intentado robarte!", FontTypeNames.FONTTYPE_INFO)
                 Call FlushBuffer(VictimaIndex)
-                
-                Call SubirSkill(LadrOnIndex, eSkill.Robar, False)
             End If
+            
+            Call SubirSkill(LadrOnIndex, eSkill.Robar, True)
         
             If Not criminal(LadrOnIndex) Then
                 If Not criminal(VictimaIndex) Then
