@@ -926,13 +926,16 @@ Sub HandleHechizoNPC(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer)
                 ' Se mostró como usuario, puede ser atacado por npcs
                 .flags.Ignorado = False
                 
+                If Hechizos(HechizoIndex).Mimetiza = 1 Then
+                    ' Será ignorado hasta que pierda el efecto del mimetismo o ataque un npc
+                    .flags.Ignorado = True
+                End If
+                
                 ' Solo con flauta equipada
                 If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
                     If Hechizos(HechizoIndex).Mimetiza = 1 Then
                         ' 50% menos de mana para mimetismo
                         ManaRequerida = ManaRequerida * 0.5
-                        ' Será ignorado hasta que pierda el efecto del mimetismo o ataque un npc
-                        .flags.Ignorado = True
                     Else
                         ' 10% menos de mana para hechizos
                         If HechizoIndex <> APOCALIPSIS_SPELL_INDEX Then
