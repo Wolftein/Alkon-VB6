@@ -580,7 +580,9 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
         
         If (Hechizos(HechizoIndex).Warp = 0 And _
             .Stats.MinMAN < Hechizos(HechizoIndex).ManaRequerido * DruidManaBonus) Or _
-           (HechizoIndex = 53 And .Stats.MinMAN < FullAttributesRequiredManna(UserIndex)) Then
+           (HechizoIndex = 53 And .Stats.MinMAN < FullAttributesRequiredManna(UserIndex)) Or _
+           (Hechizos(HechizoIndex).Warp = 1 And _
+            .Stats.MinMAN < PetInvocationRequiredManna(UserIndex, HechizoIndex) * DruidManaBonus) Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficiente maná.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
@@ -777,9 +779,15 @@ Sub HandleHechizoTerreno(ByVal UserIndex As Integer, ByVal SpellIndex As Integer
             
             ManaRequerida = Hechizos(SpellIndex).ManaRequerido
             
-            If Hechizos(SpellIndex).Warp = 1 Or (Hechizos(SpellIndex).Revivir = True And .clase = eClass.Druid) Then ' Invocó o resucitó una mascota una mascota
-                ' Consume toda la mana
-                ManaRequerida = IIf(.Stats.MinMAN > Hechizos(SpellIndex).ManaRequerido, Hechizos(SpellIndex).ManaRequerido, .Stats.MinMAN)
+            'If Hechizos(SpellIndex).Warp = 1 Or (Hechizos(SpellIndex).Revivir = eReviveTarget.Pet And _
+            '    .clase = eClass.Druid) Then ' Invocó o resucitó una mascota una mascota
+            '    ' Consume toda la mana
+            '    ManaRequerida = IIf(.Stats.MinMAN > Hechizos(SpellIndex).ManaRequerido, _
+            '                        Hechizos(SpellIndex).ManaRequerido, .Stats.MinMAN)
+            'End If
+            
+            If Hechizos(SpellIndex).Warp = 1 Then
+                ManaRequerida = PetInvocationRequiredManna(UserIndex, SpellIndex)
             End If
             
             ' Bonificaciones en hechizos
@@ -1021,6 +1029,7 @@ Sub LanzarHechizo(ByVal SpellIndex As Integer, ByVal UserIndex As Integer, ByVal
 'Last Modification: 02/16/2010
 '24/01/2007 ZaMa - Optimizacion de codigo.
 '02/16/2010: Marco - Now .flags.hechizo makes reference to global spell index instead of user's spell index
+'14/11/2015: D'Artagnan - Pet-revival spell only applicable to myself.
 '***************************************************
 On Error GoTo ErrHandler
 
@@ -1034,7 +1043,12 @@ With UserList(UserIndex)
             Case TargetType.uUsuarios
                 If .flags.TargetUser > 0 Then
                     i = 2
-                    If Abs(UserList(.flags.TargetUser).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
+                    ' Pet-revival spell only applicable to myself.
+                    If Hechizos(SpellIndex).Revivir = eReviveTarget.Pet And _
+                       .flags.TargetUser <> UserIndex Then
+                        Call WriteConsoleMsg(UserIndex, "No puedes revivir las mascotas de otros usuarios.", _
+                                             FontTypeNames.FONTTYPE_INFO)
+                    ElseIf Abs(UserList(.flags.TargetUser).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
                         Call HandleHechizoUsuario(UserIndex, SpellIndex)
                         i = 3
                     Else
@@ -1399,7 +1413,7 @@ With UserList(UserIndex)
     End If
     
     ' <-------- Revive ---------->
-    If Hechizos(HechizoIndex).Revivir = 1 Then
+    If Hechizos(HechizoIndex).Revivir = eReviveTarget.User Then
         If UserList(TargetIndex).flags.Muerto = 1 Then
             
             'Seguro de resurreccion (solo afecta a los hechizos, no al sacerdote ni al comando de GM)
@@ -2891,4 +2905,21 @@ Private Function FullAttributesRequiredManna(ByVal nUserIndex As Integer) As Int
 '***************************************************
     FullAttributesRequiredManna = UserList(nUserIndex).Stats.MaxMAN * 0.5
     If FullAttributesRequiredManna > 1000 Then FullAttributesRequiredManna = 1000
+End Function
+
+Private Function PetInvocationRequiredManna(ByVal nUserIndex As Integer, ByVal nSpellIndex As Integer) As Integer
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 14/11/2015
+'If the user's maximum manna is lower than the required by the spell,
+'then it will take the whole available amount.
+'***************************************************
+    PetInvocationRequiredManna = Hechizos(nSpellIndex).ManaRequerido
+    
+    With UserList(nUserIndex)
+        If .Stats.MaxMAN < PetInvocationRequiredManna And _
+           .Stats.MinMAN = .Stats.MaxMAN Then
+            PetInvocationRequiredManna = .Stats.MaxMAN
+        End If
+    End With
 End Function

@@ -542,7 +542,7 @@ Public Sub CastSpellUser(ByVal UserIndex As Integer, _
             End If
             
             ' Revive
-            If Hechizos(SpellIndex).Revivir = 1 Then
+            If Hechizos(SpellIndex).Revivir = eReviveTarget.User Then
                 If UserList(UserIndex).flags.Muerto = 1 Then
                     Call RevivirUsuario(UserIndex)
                 End If
