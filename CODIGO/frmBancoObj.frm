@@ -412,6 +412,11 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
     Call LastButtonPressed.ToggleToNormal
 End Sub
 
+Private Sub Form_Unload(Cancel As Integer)
+    Set dragBankInventory = Nothing
+    Set dragUserInventory = Nothing
+End Sub
+
 Private Sub imgFlecha_Click(Index As Integer)
     
     Call Audio.PlayWave(SND_CLICK)
