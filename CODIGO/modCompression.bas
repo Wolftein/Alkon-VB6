@@ -211,6 +211,8 @@ On Local Error GoTo ErrHandler
     'Set InfoHeader we are looking for
     InfoHead.strFileName = UCase$(FileName)
     
+    'InfoHead.strFileNameExt = Split(InfoHead.strFileName, ".")(1)
+    
 #If SeguridadAlkon Then
     Call Secure_Info_Header(InfoHead)
 #End If
@@ -731,6 +733,10 @@ Public Function Get_Bitmap(ByRef ResourcePath As String, ByRef FileName As Strin
     Dim bitmapSize As Long
     Dim colorCount As Long
     
+    If Trim(FileName) = "9026.BMP" Then
+        Debug.Print ""
+    End If
+    
     If Get_InfoHeader(ResourcePath, FileName, InfoHead) Then
         'Extract the file and create the bitmap data from it.
         If Extract_File(ResourcePath, InfoHead, rawData) Then
@@ -772,7 +778,7 @@ End Function
 '
 ' @return   True if are equals.
 
-Private Function Compare_Datas(ByRef data1() As Byte, ByRef data2() As Byte) As Boolean
+Private Function Compare_Datas(ByRef Data1() As Byte, ByRef Data2() As Byte) As Boolean
 '*****************************************************************
 'Author: Nicolas Matias Gonzalez (NIGO)
 'Last Modify Date: 02/11/2007
@@ -781,11 +787,11 @@ Private Function Compare_Datas(ByRef data1() As Byte, ByRef data2() As Byte) As 
     Dim length As Long
     Dim act As Long
     
-    length = UBound(data1) + 1
+    length = UBound(Data1) + 1
     
-    If (UBound(data2) + 1) = length Then
+    If (UBound(Data2) + 1) = length Then
         While act < length
-            If data1(act) Xor data2(act) Then Exit Function
+            If Data1(act) Xor Data2(act) Then Exit Function
             
             act = act + 1
         Wend
@@ -1386,12 +1392,12 @@ On Local Error GoTo ErrHandler
     'Check integrity
     If (PatchFileHead.lngNumFiles = WrittenFiles) Then
 #If SeguridadAlkon Then
-        Dim md5 As clsMD5
-        Set md5 = New clsMD5
-        md5.MD5Reset
-        Debug.Print md5.GetMD5File(OutputFilePath)
-        md5.MD5Reset
-        If md5.GetMD5File(OutputFilePath) = CheckSum Then
+        Dim MD5 As clsMD5
+        Set MD5 = New clsMD5
+        MD5.MD5Reset
+        Debug.Print MD5.GetMD5File(OutputFilePath)
+        MD5.MD5Reset
+        If MD5.GetMD5File(OutputFilePath) = CheckSum Then
 #End If
             'Replace File
             Call Kill(ResourceFilePath)

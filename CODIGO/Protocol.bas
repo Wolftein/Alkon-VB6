@@ -844,20 +844,20 @@ On Error Resume Next
         Case ServerPacketID.ShowNpcQuestList
             Call HandleShowNpcQuestList
         
-        Case ServerPacketID.ChangeQuestInventorySlot
-            Call HandleChangeQuestInventorySlot
+        'Case ServerPacketID.ChangeQuestInventorySlot
+            'Call HandleChangeQuestInventorySlot
             
-        Case ServerPacketID.ChangeQuestSlotInfo
-            Call HandleChangeQuestSlotInfo
+        'Case ServerPacketID.ChangeQuestSlotInfo
+            'Call HandleChangeQuestSlotInfo
         
-        Case ServerPacketID.UpdateStageSlotProgress
-            Call HandleUpdateStageSlotProgress
+        'Case ServerPacketID.UpdateStageSlotProgress
+            'Call HandleUpdateStageSlotProgress
             
-        Case ServerPacketID.ClearQuestSlot
-            Call HandleClearQuestSlot
+        'Case ServerPacketID.ClearQuestSlot
+            'Call HandleClearQuestSlot
         
-        Case ServerPacketID.OpenQuestPanel
-            Call HandleOpenQuestPanel
+        'Case ServerPacketID.OpenQuestPanel
+            'Call HandleOpenQuestPanel
         
         '*******************
         'GM messages
@@ -1433,7 +1433,7 @@ Private Sub HandleBankInit()
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.target, InvBanco(1))
-    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For i = 1 To Inventario.MaxObjs
@@ -2792,6 +2792,7 @@ Private Sub HandleObjectCreate()
     Y = incomingData.ReadByte()
     
     MapData(X, Y).ObjGrh.GrhIndex = incomingData.ReadInteger()
+
     
     Call InitGrh(MapData(X, Y).ObjGrh, MapData(X, Y).ObjGrh.GrhIndex)
 End Sub
@@ -2877,7 +2878,7 @@ Private Sub HandlePlayMIDI()
     If currentMidi Then
         'If currentMidi > MP3_INITIAL_INDEX Then
         
-        If FileExist(pp.path & "\MP3\" & currentMidi & ".mp3", vbNormal) Then
+        If FileExist(App.path & "\MP3\" & currentMidi & ".mp3", vbNormal) Then
             Call Audio.MusicMP3Play(App.path & "\MP3\" & currentMidi & ".mp3")
         Else
             Call Audio.PlayMIDI(CStr(currentMidi) & ".mid", Loops)
@@ -3210,7 +3211,7 @@ Private Sub HandleChangeInventorySlot()
         Exit Sub
     End If
     
-    Dim slot As Byte
+    Dim Slot As Byte
     Dim ObjIndex As Integer
     Dim oldObjIndex As Integer
     Dim Name As String
@@ -3232,13 +3233,13 @@ Private Sub HandleChangeInventorySlot()
     ' Remove packet
     incomingData.ReadByte
     
-    slot = incomingData.ReadByte()
+    Slot = incomingData.ReadByte()
     ObjIndex = incomingData.ReadInteger()
     Amount = incomingData.ReadInteger()
     Equipped = incomingData.ReadBoolean()
     
     ' Limpio todo
-    If slot = 0 Then
+    If Slot = 0 Then
         Inventario.ClearAllSlots
         frmMain.lblWeapon = "0/0"
         UserWeaponEqpSlot = 0
@@ -3281,31 +3282,31 @@ Private Sub HandleChangeInventorySlot()
             Select Case OBJType
                 Case eObjType.otWeapon
                     frmMain.lblWeapon = MinHit & "/" & MaxHit
-                    UserWeaponEqpSlot = slot
+                    UserWeaponEqpSlot = Slot
                 Case eObjType.otArmadura
                     If IsSecondaryArmour(ObjIndex) Then
                         ' Apply defense modifier.
                         MaxDef = nPrimaryArmourMaxDef * MOD_DEF_SEG_JERARQUIA
                         MinDef = nPrimaryArmourMinDef * MOD_DEF_SEG_JERARQUIA
                         
-                        UserSecArmourEqpSlot = slot
+                        UserSecArmourEqpSlot = Slot
                     Else
                         If UserSecArmourEqpSlot > 0 Then
                             MaxDef = MaxDef * MOD_DEF_SEG_JERARQUIA
                             MinDef = MinDef * MOD_DEF_SEG_JERARQUIA
                         End If
-                        UserArmourEqpSlot = slot
+                        UserArmourEqpSlot = Slot
                     End If
                     frmMain.lblArmor = MinDef & "/" & MaxDef
                 Case eObjType.otEscudo
                     frmMain.lblShielder = MinDef & "/" & MaxDef
-                    UserHelmEqpSlot = slot
+                    UserHelmEqpSlot = Slot
                 Case eObjType.otCasco
                     frmMain.lblHelm = MinDef & "/" & MaxDef
-                    UserShieldEqpSlot = slot
+                    UserShieldEqpSlot = Slot
             End Select
         Else
-            Select Case slot
+            Select Case Slot
                 Case UserWeaponEqpSlot
                     frmMain.lblWeapon = "0/0"
                     UserWeaponEqpSlot = 0
@@ -3324,10 +3325,10 @@ Private Sub HandleChangeInventorySlot()
             End Select
         End If
         
-        OldName = Inventario.ItemName(slot)
-        oldObjIndex = Inventario.ObjIndex(slot)
+        OldName = Inventario.ItemName(Slot)
+        oldObjIndex = Inventario.ObjIndex(Slot)
         
-        Call Inventario.SetItem(slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
+        Call Inventario.SetItem(Slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
             MaxHit, MinHit, MaxDef, MinDef, value, Name, 0)
     
         If Not (InvBanco(1) Is Nothing) Then
@@ -3337,18 +3338,18 @@ Private Sub HandleChangeInventorySlot()
         End If
         
         If Not (tempInventory Is Nothing) Then
-            Call tempInventory.SetItem(slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
+            Call tempInventory.SetItem(Slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
                 MaxHit, MinHit, MaxDef, MinDef, value, Name, 0)
             Call tempInventory.RaiseUpdateSlotInfoEvent(0)
         End If
         
         ' Update old obj
-        Call UpdateStagesObjProgress(oldObjIndex, OldName, True)
+        'Call UpdateStagesObjProgress(oldObjIndex, OldName, True)
         
-        If ObjIndex <> oldObjIndex Then
-            ' Update new object
-            If ObjIndex <> 0 Then Call UpdateStagesObjProgress(ObjIndex, Name, True)
-        End If
+        'If ObjIndex <> oldObjIndex Then
+        '    ' Update new object
+        '    If ObjIndex <> 0 Then Call UpdateStagesObjProgress(ObjIndex, Name, True)
+        'End If
     End If
 End Sub
 
@@ -3390,23 +3391,23 @@ Private Sub HandleCancelOfferItem()
 'Last Modification: 05/03/10
 '
 '***************************************************
-    Dim slot As Byte
+    Dim Slot As Byte
     Dim Amount As Long
     
     Call incomingData.ReadByte
     
-    slot = incomingData.ReadByte
+    Slot = incomingData.ReadByte
     
     With InvOfferComUsu(0)
-        Amount = .Amount(slot)
+        Amount = .Amount(Slot)
         
         ' No tiene sentido que se quiten 0 unidades
         If Amount <> 0 Then
             ' Actualizo el inventario general
-            Call frmComerciarUsu.UpdateInvCom(.ObjIndex(slot), Amount)
+            Call frmComerciarUsu.UpdateInvCom(.ObjIndex(Slot), Amount)
             
             ' Borro el item
-            Call .SetItem(slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0)
+            Call .SetItem(Slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0)
         End If
     End With
     
@@ -3436,8 +3437,8 @@ Private Sub HandleChangeBankSlot()
     ' Remove packet
     Call incomingData.ReadByte
     
-    Dim slot As Byte
-    slot = incomingData.ReadByte()
+    Dim Slot As Byte
+    Slot = incomingData.ReadByte()
     
     Dim ObjIndex As Integer
     ObjIndex = incomingData.ReadInteger()
@@ -3445,13 +3446,13 @@ Private Sub HandleChangeBankSlot()
     Dim Amount As Integer
     Amount = incomingData.ReadInteger()
     
-    If slot = 0 Then
+    If Slot = 0 Then
         ReDim UserBancoInventory(1 To MAX_BANCOINVENTORY_SLOTS) As Inventory
     Else
         Dim sMain As String
         sMain = "OBJ" & CStr(ObjIndex)
         
-        With UserBancoInventory(slot)
+        With UserBancoInventory(Slot)
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
@@ -3464,7 +3465,7 @@ Private Sub HandleChangeBankSlot()
             .Valor = CSng(Val(clsObjs.GetValue(sMain, "Valor")))
             
             If Comerciando Then
-                Call InvBanco(0).SetItem(slot, .ObjIndex, .Amount, _
+                Call InvBanco(0).SetItem(Slot, .ObjIndex, .Amount, _
                     .Equipped, .GrhIndex, .OBJType, .MaxHit, _
                     .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0)
                 Call InvBanco(0).RaiseUpdateSlotInfoEvent(0)
@@ -3498,10 +3499,10 @@ On Error GoTo ErrHandler
     Dim OldName As String
     Dim oldObjIndex As Integer
     
-    Dim slot As Byte
-    slot = buffer.ReadByte()
+    Dim Slot As Byte
+    Slot = buffer.ReadByte()
     
-    With UserQuestInventory(slot)
+    With UserQuestInventory(Slot)
         
         OldName = .Name
         oldObjIndex = .ObjIndex
@@ -3513,17 +3514,17 @@ On Error GoTo ErrHandler
         .OBJType = buffer.ReadByte()
     
         ' Update old obj
-        Call UpdateStagesObjProgress(oldObjIndex, OldName, False)
+        'Call UpdateStagesObjProgress(oldObjIndex, OldName, False)
         
-        If .ObjIndex <> oldObjIndex Then
-            ' Update new object
-            If .ObjIndex <> 0 Then Call UpdateStagesObjProgress(.ObjIndex, .Name, False)
-        End If
+        'If .ObjIndex <> oldObjIndex Then
+        '    ' Update new object
+        '    If .ObjIndex <> 0 Then Call UpdateStagesObjProgress(.ObjIndex, .Name, False)
+        'End If
     
-        ' Update inventory
-        If MirandoPanelQuest Then
-            Call InvQuest.SetItem(slot, .ObjIndex, .Amount, 0, .GrhIndex, .OBJType, 0, 0, 0, 0, 0, .Name, 0)
-        End If
+        '' Update inventory
+        'If MirandoPanelQuest Then
+        '    Call InvQuest.SetItem(slot, .ObjIndex, .Amount, 0, .GrhIndex, .OBJType, 0, 0, 0, 0, 0, .Name, 0)
+        'End If
     
     End With
     
@@ -3564,13 +3565,13 @@ On Error GoTo ErrHandler
     'Remove packet ID
     Call buffer.ReadByte
     
-    Dim slot As Byte
-    slot = buffer.ReadByte()
+    Dim Slot As Byte
+    Slot = buffer.ReadByte()
     
-    UserHechizos(slot) = buffer.ReadInteger()
+    UserHechizos(Slot) = buffer.ReadInteger()
     
-    If slot <= frmMain.hlst.ListCount Then
-        frmMain.hlst.List(slot - 1) = buffer.ReadASCIIString()
+    If Slot <= frmMain.hlst.ListCount Then
+        frmMain.hlst.List(Slot - 1) = buffer.ReadASCIIString()
     Else
         Call frmMain.hlst.AddItem(buffer.ReadASCIIString())
     End If
@@ -4070,8 +4071,8 @@ Private Sub HandleChangeNPCInventorySlot()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim slot As Byte
-    slot = incomingData.ReadByte()
+    Dim Slot As Byte
+    Slot = incomingData.ReadByte()
     
     Dim Amount As Integer
     Amount = incomingData.ReadInteger()
@@ -4083,13 +4084,13 @@ Private Sub HandleChangeNPCInventorySlot()
     ObjIndex = incomingData.ReadInteger()
     
     ' Clear
-    If slot = 0 Then
+    If Slot = 0 Then
         ReDim NPCInventory(1 To MAX_NPC_INVENTORY_SLOTS) As NpCinV
     Else
         Dim sMain As String
         sMain = "OBJ" & CStr(ObjIndex)
         
-        With NPCInventory(slot)
+        With NPCInventory(Slot)
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
@@ -4103,14 +4104,14 @@ Private Sub HandleChangeNPCInventorySlot()
             
             If Comerciando Then
                 ' Compraron la totalidad de un item, o vendieron un item que el npc no tenia
-                If .ObjIndex <> InvComNpc.ObjIndex(slot) Then
-                    Call InvComNpc.SetItem(slot, .ObjIndex, _
+                If .ObjIndex <> InvComNpc.ObjIndex(Slot) Then
+                    Call InvComNpc.SetItem(Slot, .ObjIndex, _
                         .Amount, 0, .GrhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                         .Valor, .Name, 0)
                 ' Compraron o vendieron cierta cantidad (no su totalidad)
-                ElseIf .Amount <> InvComNpc.Amount(slot) Then
-                    Call InvComNpc.ChangeSlotItemAmount(slot, .Amount)
+                ElseIf .Amount <> InvComNpc.Amount(Slot) Then
+                    Call InvComNpc.ChangeSlotItemAmount(Slot, .Amount)
                 End If
             End If
         End With
@@ -5639,6 +5640,7 @@ Private Sub HandleShowNpcQuestList()
     Dim iTemp As Integer
     Dim sTemp As String
     Dim lCounter As Long
+    Dim NumNpcQuests As Long
     
     NumNpcQuests = CLng(Val(clsNpcs.GetValue(sMain, "NumQuests")))
     If NumNpcQuests <> 0 Then ReDim NpcQuestList(1 To NumNpcQuests)
@@ -5716,7 +5718,7 @@ Private Sub HandleShowNpcQuestList()
     
 End Sub
 
-Public Sub HandleChangeQuestSlotInfo()
+'Public Sub HandleChangeQuestSlotInfo()
 '***************************************************
 'Autor: ZaMa
 'Last modified: 26/01/2011 by ZaMa
@@ -5725,235 +5727,237 @@ Public Sub HandleChangeQuestSlotInfo()
 '***************************************************
     
     'Leemos el id del paquete
-    Call incomingData.ReadByte
-     
-    Dim QuestSlot As Byte
-    QuestSlot = incomingData.ReadByte
-    
-    Dim QuestIndex As Integer
-    QuestIndex = incomingData.ReadInteger
-    
-    Dim StageSlot As Integer
-    StageSlot = incomingData.ReadByte
-    
-    Dim sMain As String
-    sMain = "QUEST" & QuestIndex
-    
-    With QuestList(QuestSlot)
-        .Index = QuestIndex
-        .Name = clsQuests.GetValue(sMain, "Name")
-        .Desc = clsQuests.GetValue(sMain, "Desc")
-        .Time.Amount = CLng(Val(clsQuests.GetValue(sMain, "Time")))
-        
-        .NumStages = StageSlot ' Up to last available
-        Erase .Stages
-        
-        If StageSlot > 0 Then
-            ReDim .Stages(1 To StageSlot)
+'    Call incomingData.ReadByte
+'
+'    Dim QuestSlot As Byte
+'    QuestSlot = incomingData.ReadByte
+'
+'    Dim QuestIndex As Integer
+'    QuestIndex = incomingData.ReadInteger
+'
+'    Dim StageSlot As Integer
+'    StageSlot = incomingData.ReadByte
+'
+'    Dim sMain As String
+'    sMain = "QUEST" & QuestIndex
+'
+    'With QuestList(QuestSlot)
+    '    '.Index = QuestIndex
+    '    .Name = clsQuests.GetValue(sMain, "Name")
+    '    .Desc = clsQuests.GetValue(sMain, "Desc")
+    '    .Time.Amount = CLng(Val(clsQuests.GetValue(sMain, "Time")))
+    '
+    '    .NumStages = StageSlot ' Up to last available
+    '    Erase .Stages
+    '
+    '    If StageSlot > 0 Then
+    '        ReDim .Stages(1 To StageSlot)
             
-            Dim lCounter As Long
-            Dim StageIndex As Integer
-            Dim sStageMain As String
-            Dim lTemp As Long
-            Dim sTemp As String
-            
-            For lCounter = 1 To StageSlot
-                StageIndex = CInt(Val(clsQuests.GetValue(sMain, "Stage" & lCounter)))
-                sStageMain = "STAGE" & StageIndex
-                
-                With .Stages(lCounter)
-                    
-                    .Desc = clsQuests.GetValue(sStageMain, "Desc")
-                    .Name = clsQuests.GetValue(sStageMain, "Name")
-                    
-                    ' Npcs
-                    .RequiredNpcs = CByte(Val(clsQuests.GetValue(sStageMain, "RequiredNpcs")))
-                    If .RequiredNpcs <> 0 Then
-                        ReDim .RequiredNpc(1 To .RequiredNpcs)
-                        For lTemp = 1 To .RequiredNpcs
-                            With .RequiredNpc(lTemp)
-                                sTemp = clsQuests.GetValue(sStageMain, "RequiredNPC" & lTemp)
-                                
-                                .Index = CInt(Val(ReadField(1, sTemp, 45)))
-                                .Name = clsNpcs.GetValue("NPC" & .Index, "Name")
-                                .Stat.Amount = CInt(Val(ReadField(2, sTemp, 45)))
-                            End With
-                        Next lTemp
-                    End If
-                    
-                    ' Objs
-                    .RequiredObjs = CByte(Val(clsQuests.GetValue(sStageMain, "RequiredObjs")))
-                    If .RequiredObjs <> 0 Then
-                        ReDim .RequiredObj(1 To .RequiredObjs)
-                        For lTemp = 1 To .RequiredObjs
-                            With .RequiredObj(lTemp)
-                                sTemp = clsQuests.GetValue(sStageMain, "RequiredObj" & lTemp)
-                                
-                                .Index = CInt(Val(ReadField(1, sTemp, 45)))
-                                .Name = clsObjs.GetValue("OBJ" & .Index, "Name")
-                                .Stat.Amount = CInt(Val(ReadField(2, sTemp, 45)))
-                            End With
-                        Next lTemp
-                    End If
-                    
-                    ' Frags
-                    .RequiredCitizens.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredCitizens")))
-                    .RequiredPk.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredPk")))
-                    .RequiredArmys.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredArmys")))
-                    .RequiredChaos.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredChaos")))
-                    
-                    ' Time
-                    .Time.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "Time")))
-                    
-                    ' Reward Npc
-                    .NpcDestIndex = CInt(Val(clsQuests.GetValue(sStageMain, "NpcDest")))
-                    If .NpcDestIndex <> 0 Then
-                        .NpcDest = clsNpcs.GetValue("NPC" & .NpcDestIndex, "Name")
-                    End If
-                End With
-            Next lCounter
-        End If
-    End With
+    '        Dim lCounter As Long
+    ''        Dim StageIndex As Integer
+    '        Dim sStageMain As String
+    '        Dim lTemp As Long
+    '        Dim sTemp As String
+    '
+    '        For lCounter = 1 To StageSlot
+    '            StageIndex = CInt(Val(clsQuests.GetValue(sMain, "Stage" & lCounter)))
+    '            sStageMain = "STAGE" & StageIndex
+    '
+    '            With .Stages(lCounter)
+    '
+    '                .Desc = clsQuests.GetValue(sStageMain, "Desc")
+   '                 .Name = clsQuests.GetValue(sStageMain, "Name")
+   '
+   '                 ' Npcs
+    '                .RequiredNpcs = CByte(Val(clsQuests.GetValue(sStageMain, "RequiredNpcs")))
+    '                If .RequiredNpcs <> 0 Then
+    ''                    ReDim .RequiredNpc(1 To .RequiredNpcs)
+    '                    For lTemp = 1 To .RequiredNpcs
+    '                        With .RequiredNpc(lTemp)
+    '                            sTemp = clsQuests.GetValue(sStageMain, "RequiredNPC" & lTemp)
+    '
+    '                            .Index = CInt(Val(ReadField(1, sTemp, 45)))
+    '                            .Name = clsNpcs.GetValue("NPC" & .Index, "Name")
+    '                            .Stat.Amount = CInt(Val(ReadField(2, sTemp, 45)))
+    '                        End With
+    '                    Next lTemp
+    '                End If
+     '
+    '                ' Objs
+     '               .RequiredObjs = CByte(Val(clsQuests.GetValue(sStageMain, "RequiredObjs")))
+'                    If .RequiredObjs <> 0 Then
+'                        ReDim .RequiredObj(1 To .RequiredObjs)
+'                        For lTemp = 1 To .RequiredObjs
+'                            With .RequiredObj(lTemp)
+ '                               sTemp = clsQuests.GetValue(sStageMain, "RequiredObj" & lTemp)
+''
+'                                .Index = CInt(Val(ReadField(1, sTemp, 45)))
+'                                .Name = clsObjs.GetValue("OBJ" & .Index, "Name")
+'                                .Stat.Amount = CInt(Val(ReadField(2, sTemp, 45)))
+'                            End With
+'                        Next lTemp
+'                    End If
+'
+'                    ' Frags
+'                    .RequiredCitizens.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredCitizens")))
+'                    .RequiredPk.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredPk")))
+'                    .RequiredArmys.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredArmys")))
+'                    .RequiredChaos.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "RequiredChaos")))
+'
+'                    ' Time
+'                    .Time.Amount = CLng(Val(clsQuests.GetValue(sStageMain, "Time")))
+'
+'                    ' Reward Npc
+'                    .NpcDestIndex = CInt(Val(clsQuests.GetValue(sStageMain, "NpcDest")))
+'                    If .NpcDestIndex <> 0 Then
+'                        .NpcDest = clsNpcs.GetValue("NPC" & .NpcDestIndex, "Name")
+'                    End If
+'                End With
+'            Next lCounter
+'        End If
+'    End With
     
     'if watching the same slot, update it
-    If MirandoPanelQuest Then
-        Call frmQuests.CheckUpdateNeeded(QuestSlot)
-    End If
-End Sub
+'    If MirandoPanelQuest Then
+'        Call frmQuests.CheckUpdateNeeded(QuestSlot)
+'    End If
+'End Sub
 
-Public Sub HandleUpdateStageSlotProgress()
-'***************************************************
-'Autor: ZaMa
-'Last modified: 26/01/2011 by ZaMa
-'Recibe y maneja el paquete UpdateStageSlotProgress del servidor.
-'***************************************************
-    If incomingData.length < 5 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    Dim ParamType As Byte
-    Dim Param As Long
-    Dim Index As Byte
-    
-    'Leemos el id del paquete
-    Call incomingData.ReadByte
-     
-    Dim QuestSlot As Byte
-    QuestSlot = incomingData.ReadByte
-    
-    With QuestList(QuestSlot).Stages(QuestList(QuestSlot).NumStages)
-    
-        ParamType = incomingData.ReadByte
-        Param = incomingData.ReadLong
-        
-        Select Case ParamType
-            
-            Case eQuestUpdateInfo.ieNpCs
-                Index = incomingData.ReadByte
-                .RequiredNpc(Index).Stat.Obtained = Param
-            
-            Case eQuestUpdateInfo.ieCitizens
-                .RequiredCitizens.Obtained = Param
-                
-            Case eQuestUpdateInfo.iePks
-                .RequiredPk.Obtained = Param
-                
-            Case eQuestUpdateInfo.ieArmies
-                .RequiredArmys.Obtained = Param
-                
-            Case eQuestUpdateInfo.ieChaos
-                .RequiredChaos.Obtained = Param
-                
-            Case eQuestUpdateInfo.ieQuestTime
-                QuestList(QuestSlot).Time.Obtained = Param
-                
-            Case eQuestUpdateInfo.ieStageTime
-                .Time.Obtained = Param
-        End Select
-    End With
-    
-    'if watching the same slot, update it
-    If MirandoPanelQuest Then
-        Call frmQuests.CheckUpdateNeeded(QuestSlot)
-    End If
+'Public Sub HandleUpdateStageSlotProgress()
+''***************************************************
+''Autor: ZaMa
+''Last modified: 26/01/2011 by ZaMa
+''Recibe y maneja el paquete UpdateStageSlotProgress del servidor.
+''***************************************************
+'    If incomingData.length < 5 Then
+'        Err.Raise incomingData.NotEnoughDataErrCode
+'        Exit Sub
+'    End If
+'
+'    Dim ParamType As Byte
+'    Dim Param As Long
+'    Dim Index As Byte
+'    Dim NumStages As Integer
+'
+'    'Leemos el id del paquete
+'    Call incomingData.ReadByte
+'
+'    Dim QuestSlot As Byte
+'    QuestSlot = incomingData.ReadByte
+'    NumStages = UBound(QuestList(QuestSlot).NumStages)
+'
+'    With QuestList(QuestSlot).Stages(NumStages)
+'
+'        ParamType = incomingData.ReadByte
+'        Param = incomingData.ReadLong
+'
+'        Select Case ParamType
+'
+'            Case eQuestUpdateInfo.ieNpCs
+'                Index = incomingData.ReadByte
+'                .RequiredNpc(Index).Stat.Obtained = Param
+'
+'            Case eQuestUpdateInfo.ieCitizens
+'                .RequiredCitizens.Obtained = Param
+'
+'            Case eQuestUpdateInfo.iePks
+'                .RequiredPk.Obtained = Param
+'
+'            Case eQuestUpdateInfo.ieArmies
+'                .RequiredArmys.Obtained = Param
+'
+'            Case eQuestUpdateInfo.ieChaos
+'                .RequiredChaos.Obtained = Param
+'
+'            Case eQuestUpdateInfo.ieQuestTime
+'                QuestList(QuestSlot).Time.Obtained = Param
+'
+'            Case eQuestUpdateInfo.ieStageTime
+'                .Time.Obtained = Param
+'        End Select
+'    End With
+'
+'    'if watching the same slot, update it
+'    If MirandoPanelQuest Then
+'        Call frmQuests.CheckUpdateNeeded(QuestSlot)
+'    End If
+'
+'End Sub
 
-End Sub
+'Public Sub HandleClearQuestSlot()
+''***************************************************
+''Autor: ZaMa
+''Last modified: 26/01/2011 by ZaMa
+''Recibe y maneja el paquete ClearQuestSlot del servidor.
+''***************************************************
+'    If incomingData.length < 2 Then
+'        Err.Raise incomingData.NotEnoughDataErrCode
+'        Exit Sub
+'    End If
+'
+'    'Leemos el id del paquete
+'    Call incomingData.ReadByte
+'
+'    Dim QuestSlot As Byte
+'    QuestSlot = incomingData.ReadByte
+'
+'    Call modQuest.ClearQuestSlot(QuestSlot)
+'
+'    ' Si esta en el panel, lo actualizo
+'    If MirandoPanelQuest Then
+'        ' Reload quest list
+'        Call frmQuests.Load_trvMisiones
+'    End If
+'
+'End Sub
 
-Public Sub HandleClearQuestSlot()
-'***************************************************
-'Autor: ZaMa
-'Last modified: 26/01/2011 by ZaMa
-'Recibe y maneja el paquete ClearQuestSlot del servidor.
-'***************************************************
-    If incomingData.length < 2 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Leemos el id del paquete
-    Call incomingData.ReadByte
-     
-    Dim QuestSlot As Byte
-    QuestSlot = incomingData.ReadByte
-    
-    Call modQuest.ClearQuestSlot(QuestSlot)
-    
-    ' Si esta en el panel, lo actualizo
-    If MirandoPanelQuest Then
-        ' Reload quest list
-        Call frmQuests.Load_trvMisiones
-    End If
-    
-End Sub
-
-Public Sub HandleOpenQuestPanel()
-'***************************************************
-'Autor: ZaMa
-'Last modified: 29/01/2011 by ZaMa
-'Recibe y maneja el paquete OpenQuestPanel del servidor.
-'***************************************************
-    If incomingData.length < 2 Then
-        Err.Raise incomingData.NotEnoughDataErrCode
-        Exit Sub
-    End If
-    
-    'Leemos el id del paquete
-    With incomingData
-        Call incomingData.ReadByte
-         
-        Dim QuestSlot As Byte
-        QuestSlot = incomingData.ReadByte
-        
-        While QuestSlot <> MAX_USER_QUESTS + 1
-            QuestList(QuestSlot).Time.Obtained = incomingData.ReadLong
-            QuestList(QuestSlot).Stages(QuestList(QuestSlot).NumStages).Time.Obtained = incomingData.ReadLong
-            
-            QuestSlot = incomingData.ReadByte
-        Wend
-        
-    End With
-   
-    Set InvQuest = New clsGraphicalInventory
-    Call InvQuest.Initialize(ClientSetup.ddexConfig, frmQuests.picInvQuest, MAX_QUESTINVENTORY_SLOTS)
-    
-    Set invRequisitos = New clsGraphicalInventory
-    Call invRequisitos.Initialize(ClientSetup.ddexConfig, frmQuests.picRequisitos, 8)
-    
-    'Fill quest inventory
-    Dim slot As Long
-    For slot = 1 To MAX_QUESTINVENTORY_SLOTS
-        With UserQuestInventory(slot)
-            If .ObjIndex <> 0 Then
-                Call InvQuest.SetItem(slot, .ObjIndex, .Amount, 0, .GrhIndex, .OBJType, 0, 0, 0, 0, 0, .Name, 0)
-            End If
-        End With
-    Next slot
-    
-    MirandoPanelQuest = True
-    frmQuests.Show , frmMain
-    
-End Sub
+'Public Sub HandleOpenQuestPanel()
+''***************************************************
+''Autor: ZaMa
+''Last modified: 29/01/2011 by ZaMa
+''Recibe y maneja el paquete OpenQuestPanel del servidor.
+''***************************************************
+'    If incomingData.length < 2 Then
+'        Err.Raise incomingData.NotEnoughDataErrCode
+'        Exit Sub
+'    End If
+'
+'    'Leemos el id del paquete
+'    With incomingData
+'        Call incomingData.ReadByte
+'
+'        Dim QuestSlot As Byte
+'        QuestSlot = incomingData.ReadByte
+'
+'        While QuestSlot <> MAX_USER_QUESTS + 1
+'            QuestList(QuestSlot).Time.Obtained = incomingData.ReadLong
+'            QuestList(QuestSlot).Stages(QuestList(QuestSlot).NumStages).Time.Obtained = incomingData.ReadLong
+'
+'            QuestSlot = incomingData.ReadByte
+'        Wend
+'
+'    End With
+'
+'    Set InvQuest = New clsGraphicalInventory
+'    Call InvQuest.Initialize(ClientSetup.ddexConfig, frmQuests.picInvQuest, MAX_QUESTINVENTORY_SLOTS)
+'
+'    Set invRequisitos = New clsGraphicalInventory
+'    Call invRequisitos.Initialize(ClientSetup.ddexConfig, frmQuests.picRequisitos, 8)
+'
+'    'Fill quest inventory
+'    Dim Slot As Long
+'    For Slot = 1 To MAX_QUESTINVENTORY_SLOTS
+'        With UserQuestInventory(Slot)
+'            If .ObjIndex <> 0 Then
+'                Call InvQuest.SetItem(Slot, .ObjIndex, .Amount, 0, .GrhIndex, .OBJType, 0, 0, 0, 0, 0, .Name, 0)
+'            End If
+'        End With
+'    Next Slot
+'
+'    MirandoPanelQuest = True
+'    frmQuests.Show , frmMain
+'
+'End Sub
 
 ''
 ' Writes the "LoginExistingChar" message to the outgoing data buffer.
@@ -6348,7 +6352,7 @@ End Sub
 ' @param    amount Number of items to drop.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteDropXY(ByVal slot As Byte, ByVal Amount As Integer, X As Byte, Y As Byte)
+Public Sub WriteDropXY(ByVal Slot As Byte, ByVal Amount As Integer, X As Byte, Y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6357,14 +6361,14 @@ Public Sub WriteDropXY(ByVal slot As Byte, ByVal Amount As Integer, X As Byte, Y
     With outgoingData
         Call .WriteByte(ClientPacketID.DropXY)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
         Call .WriteInteger(Amount)
         Call .WriteByte(X)
         Call .WriteByte(Y)
     End With
 End Sub
 
-Public Sub WriteDrop(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteDrop(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6373,7 +6377,7 @@ Public Sub WriteDrop(ByVal slot As Byte, ByVal Amount As Integer)
     With outgoingData
         Call .WriteByte(ClientPacketID.Drop)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
         Call .WriteInteger(Amount)
     End With
 End Sub
@@ -6384,7 +6388,7 @@ End Sub
 ' @param    slot Spell List slot where the spell to cast is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCastSpell(ByVal slot As Byte)
+Public Sub WriteCastSpell(ByVal Slot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6393,7 +6397,7 @@ Public Sub WriteCastSpell(ByVal slot As Byte)
     With outgoingData
         Call .WriteByte(ClientPacketID.CastSpell)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -6499,7 +6503,7 @@ End Sub
 ' @param    slot Invetory slot where the item to use is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteUseItem(ByVal slot As Byte)
+Public Sub WriteUseItem(ByVal Slot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6508,7 +6512,7 @@ Public Sub WriteUseItem(ByVal slot As Byte)
     With outgoingData
         Call .WriteByte(ClientPacketID.UseItem)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -6632,7 +6636,7 @@ End Sub
 ' @param    slot Spell List slot where the spell which's info is requested is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteSpellInfo(ByVal slot As Byte)
+Public Sub WriteSpellInfo(ByVal Slot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6641,7 +6645,7 @@ Public Sub WriteSpellInfo(ByVal slot As Byte)
     With outgoingData
         Call .WriteByte(ClientPacketID.SpellInfo)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -6651,7 +6655,7 @@ End Sub
 ' @param    slot Invetory slot where the item to equip is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteEquipItem(ByVal slot As Byte)
+Public Sub WriteEquipItem(ByVal Slot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6660,7 +6664,7 @@ Public Sub WriteEquipItem(ByVal slot As Byte)
     With outgoingData
         Call .WriteByte(ClientPacketID.EquipItem)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -6732,7 +6736,7 @@ End Sub
 ' @param    amount Number of items to buy.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCommerceBuy(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteCommerceBuy(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6741,7 +6745,7 @@ Public Sub WriteCommerceBuy(ByVal slot As Byte, ByVal Amount As Integer)
     With outgoingData
         Call .WriteByte(ClientPacketID.CommerceBuy)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
         Call .WriteInteger(Amount)
     End With
 End Sub
@@ -6753,7 +6757,7 @@ End Sub
 ' @param    amount Number of items to extract.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteBankExtractItem(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteBankExtractItem(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6762,7 +6766,7 @@ Public Sub WriteBankExtractItem(ByVal slot As Byte, ByVal Amount As Integer)
     With outgoingData
         Call .WriteByte(ClientPacketID.BankExtractItem)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
         Call .WriteInteger(Amount)
     End With
 End Sub
@@ -6774,7 +6778,7 @@ End Sub
 ' @param    amount Number of items to sell.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCommerceSell(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteCommerceSell(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6783,7 +6787,7 @@ Public Sub WriteCommerceSell(ByVal slot As Byte, ByVal Amount As Integer)
     With outgoingData
         Call .WriteByte(ClientPacketID.CommerceSell)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
         Call .WriteInteger(Amount)
     End With
 End Sub
@@ -6795,7 +6799,7 @@ End Sub
 ' @param    amount Number of items to deposit.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteBankDeposit(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteBankDeposit(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6804,7 +6808,7 @@ Public Sub WriteBankDeposit(ByVal slot As Byte, ByVal Amount As Integer)
     With outgoingData
         Call .WriteByte(ClientPacketID.BankDeposit)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
         Call .WriteInteger(Amount)
     End With
 End Sub
@@ -6838,7 +6842,7 @@ End Sub
 ' @param    slot Spell List slot where the spell which's info is requested is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteMoveSpell(ByVal upwards As Boolean, ByVal slot As Byte)
+Public Sub WriteMoveSpell(ByVal upwards As Boolean, ByVal Slot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6848,7 +6852,7 @@ Public Sub WriteMoveSpell(ByVal upwards As Boolean, ByVal slot As Byte)
         Call .WriteByte(ClientPacketID.MoveSpell)
         
         Call .WriteBoolean(upwards)
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -6859,7 +6863,7 @@ End Sub
 ' @param    slot Bank List slot where the item which's info is requested is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteMoveBank(ByVal upwards As Boolean, ByVal slot As Byte)
+Public Sub WriteMoveBank(ByVal upwards As Boolean, ByVal Slot As Byte)
 '***************************************************
 'Author: Torres Patricio (Pato)
 'Last Modification: 06/14/09
@@ -6869,7 +6873,7 @@ Public Sub WriteMoveBank(ByVal upwards As Boolean, ByVal slot As Byte)
         Call .WriteByte(ClientPacketID.MoveBank)
         
         Call .WriteBoolean(upwards)
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -6912,7 +6916,7 @@ End Sub
 ' @param    amount Number of items to offer.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteUserCommerceOffer(ByVal slot As Byte, ByVal Amount As Long, ByVal OfferSlot As Byte)
+Public Sub WriteUserCommerceOffer(ByVal Slot As Byte, ByVal Amount As Long, ByVal OfferSlot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6921,7 +6925,7 @@ Public Sub WriteUserCommerceOffer(ByVal slot As Byte, ByVal Amount As Long, ByVa
     With outgoingData
         Call .WriteByte(ClientPacketID.UserCommerceOffer)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
         Call .WriteLong(Amount)
         Call .WriteByte(OfferSlot)
     End With
@@ -10814,7 +10818,7 @@ End Sub
 ' @param    slot        The slot to be checked.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCheckSlot(ByVal UserName As String, ByVal slot As Byte)
+Public Sub WriteCheckSlot(ByVal UserName As String, ByVal Slot As Byte)
 '***************************************************
 'Author: Pablo (ToxicWaste)
 'Last Modification: 26/01/2007
@@ -10826,7 +10830,7 @@ Public Sub WriteCheckSlot(ByVal UserName As String, ByVal slot As Byte)
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.CheckSlot)
         Call .WriteASCIIString(UserName)
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -11520,7 +11524,7 @@ End Sub
 ''
 ' Writes the "MenuAction" message to the outgoing data buffer.
 '
-Public Sub WriteMenuAction(ByVal iAction As Integer, ByVal slot As Byte)
+Public Sub WriteMenuAction(ByVal iAction As Integer, ByVal Slot As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 22/03/2012
@@ -11529,7 +11533,7 @@ Public Sub WriteMenuAction(ByVal iAction As Integer, ByVal slot As Byte)
     With outgoingData
         Call .WriteByte(ClientPacketID.MenuAction)
         Call .WriteInteger(iAction)
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 

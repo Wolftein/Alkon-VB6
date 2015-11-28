@@ -28,12 +28,12 @@ Begin VB.Form frmAccountCreate
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   285
+      Height          =   300
       IMEMode         =   3  'DISABLE
       Left            =   4125
       TabIndex        =   4
       ToolTipText     =   "Código de seguridad en caso de olvidar su contraseña."
-      Top             =   6690
+      Top             =   6270
       Width           =   3795
    End
    Begin VB.TextBox txtEmail 
@@ -51,11 +51,11 @@ Begin VB.Form frmAccountCreate
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   285
+      Height          =   300
       IMEMode         =   3  'DISABLE
       Left            =   4125
       TabIndex        =   3
-      Top             =   5850
+      Top             =   5430
       Width           =   3795
    End
    Begin VB.TextBox txtRePassword 
@@ -73,12 +73,12 @@ Begin VB.Form frmAccountCreate
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   285
+      Height          =   300
       IMEMode         =   3  'DISABLE
       Left            =   4125
       PasswordChar    =   "*"
       TabIndex        =   2
-      Top             =   5010
+      Top             =   4590
       Width           =   3795
    End
    Begin VB.TextBox txtPassword 
@@ -96,12 +96,12 @@ Begin VB.Form frmAccountCreate
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   345
+      Height          =   300
       IMEMode         =   3  'DISABLE
       Left            =   4125
       PasswordChar    =   "*"
       TabIndex        =   1
-      Top             =   4170
+      Top             =   3750
       Width           =   3795
    End
    Begin VB.TextBox txtName 
@@ -119,10 +119,10 @@ Begin VB.Form frmAccountCreate
          Strikethrough   =   0   'False
       EndProperty
       ForeColor       =   &H00FFFFFF&
-      Height          =   345
+      Height          =   300
       Left            =   4125
       TabIndex        =   0
-      Top             =   3330
+      Top             =   2910
       Width           =   3795
    End
    Begin VB.Image imgCreateAccount 

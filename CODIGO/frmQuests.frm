@@ -232,20 +232,20 @@ Public Sub Load_trvMisiones()
         .Nodes.Clear
         
         Dim QuestSlot As Long
-        For QuestSlot = 1 To MAX_USER_QUESTS
-            If QuestList(QuestSlot).Index <> 0 Then
-                .Nodes.Add , , "Q" & QuestSlot, QuestList(QuestSlot).Name
-                .Nodes.Item(.Nodes.Count).ForeColor = vbWhite
-                .Nodes.Item(.Nodes.Count).BackColor = vbBlack
-                
-                For StageSlot = 1 To QuestList(QuestSlot).NumStages
-                    .Nodes.Add "Q" & QuestSlot, tvwChild, "S" & QuestSlot & "-" & StageSlot, StageSlot & " - " & _
-                        QuestList(QuestSlot).Stages(StageSlot).Name
-                    .Nodes.Item(.Nodes.Count).ForeColor = vbWhite
-                    .Nodes.Item(.Nodes.Count).BackColor = vbBlack
-                Next StageSlot
-            End If
-        Next QuestSlot
+        'For QuestSlot = 1 To MAX_USER_QUESTS
+        '    If QuestList(QuestSlot).Index <> 0 Then
+        '        .Nodes.Add , , "Q" & QuestSlot, QuestList(QuestSlot).Name
+        '        .Nodes.Item(.Nodes.Count).ForeColor = vbWhite
+        '        .Nodes.Item(.Nodes.Count).BackColor = vbBlack
+        '
+        '        For StageSlot = 1 To QuestList(QuestSlot).NumStages
+        '            .Nodes.Add "Q" & QuestSlot, tvwChild, "S" & QuestSlot & "-" & StageSlot, StageSlot & " - " & _
+        '                QuestList(QuestSlot).Stages(StageSlot).Name
+        '            .Nodes.Item(.Nodes.Count).ForeColor = vbWhite
+        '            .Nodes.Item(.Nodes.Count).BackColor = vbBlack
+        '        Next StageSlot
+        '    End If
+        'Next QuestSlot
     End With
 
     Color_TreeView trvMisiones, vbBlack
@@ -369,113 +369,114 @@ Private Sub LoadQuestInfo(ByVal QuestSlot As Byte, ByVal StageSlot As Byte)
 'Loads quests details
 '***************************************************
     
-    Dim sInfo As String
-    Dim Counter As Long
-    Dim TempSecs As Long
-    Dim tempstr As String
-    Dim RequireSlot As Byte
-    
-    ' Limpio inventarios
-    invRequisitos.ClearAllSlots
-    
-    With QuestList(QuestSlot)
-        
-        ' Quest desc.
-        sInfo = "Misión: " & .Desc
-        
-        ' Quest time
-        With .Time
-            If .Amount <> 0 Then
-                TempSecs = .Obtained
-                If TempSecs >= 86400 Then
-                    tempstr = TempSecs \ 86400 & IIf(TempSecs < 172800, " Día, ", " Días, ")
-                    TempSecs = TempSecs Mod 86400
-                End If
-                '((TempSecs Mod 86400) \ 3600) & " Horas, " & _
-               ' ((TempSecs Mod 86400) Mod 3600) \ 60 & " Minutos, " & _
-              '  (((TempSecs Mod 86400) Mod 3600) Mod 60) & " Segundos."
-                sInfo = sInfo & vbCrLf & vbCrLf & "Tiempo transcurrido para la misión: " & tempstr & " de " & .Amount
-            End If
-        End With
-        
-        If StageSlot <> 0 Then
-            
-            With .Stages(StageSlot)
-                ' Stage desc.
-                sInfo = sInfo & vbCrLf & vbCrLf & "Objetivo actual: " & .Desc
-                
-                ' Required npcs
-                If .RequiredNpcs <> 0 Then
-                    
-                    sInfo = sInfo & vbCrLf & vbCrLf & "Npcs eliminados" & vbCrLf
-                
-                    For Counter = 1 To .RequiredNpcs
-                        With .RequiredNpc(Counter)
-                            sInfo = sInfo & .Name & ": " & .Stat.Obtained & "/" & .Stat.Amount & vbCrLf
-                        End With
-                    Next Counter
-                End If
-                
-                ' Required Objs
-                If .RequiredObjs <> 0 Then
-                    
-                    sInfo = sInfo & vbCrLf & vbCrLf & "Objetos conseguidos" & vbCrLf
-                
-                    For Counter = 1 To .RequiredObjs
-                        With .RequiredObj(Counter)
-                            sInfo = sInfo & .Name & ": " & .Stat.Obtained & "/" & .Stat.Amount & vbCrLf
-                            RequireSlot = RequireSlot + 1
-                            Call invRequisitos.SetItem(RequireSlot, .Index, .Stat.Obtained, 0, _
-                                CInt(Val(clsObjs.GetValue("OBJ" & .Index, "GrhIndex"))), 0, 0, 0, 0, 0, 0, .Name, .Stat.Amount)
-                        End With
-                    Next Counter
-                End If
-                
-                ' Required citizens
-                With .RequiredCitizens
-                    If .Amount <> 0 Then
-                        sInfo = sInfo & vbCrLf & "Ciudadanos eliminados: " & .Obtained & "/" & .Amount
-                    End If
-                End With
-                
-                ' Required pks
-                With .RequiredPk
-                    If .Amount <> 0 Then
-                        sInfo = sInfo & vbCrLf & "Criminales eliminados: " & .Obtained & "/" & .Amount
-                    End If
-                End With
-                
-                ' Required armies
-                With .RequiredArmys
-                    If .Amount <> 0 Then
-                        sInfo = sInfo & vbCrLf & "Armadas eliminados: " & .Obtained & "/" & .Amount
-                    End If
-                End With
-                
-                ' Required citizens
-                With .RequiredChaos
-                    If .Amount <> 0 Then
-                        sInfo = sInfo & vbCrLf & "Caos eliminados: " & .Obtained & "/" & .Amount
-                    End If
-                End With
-            
-            
-                ' Stage time
-                With .Time
-                    If .Amount <> 0 Then
-                        sInfo = sInfo & vbCrLf & "Tiempo transcurrido para el objetivo: " & .Obtained & " de " & .Amount
-                    End If
-                End With
-                
-                ' Npc dest
-                If .NpcDest <> "" Then
-                    sInfo = sInfo & vbCrLf & "Retirar recompensa con el npc " & .NpcDest
-                End If
-            End With
-        End If
-    End With
-    
-    txtInfo.Text = sInfo
+    'Dim sInfo As String
+'    Dim Counter As Long
+'    Dim TempSecs As Long
+'    Dim tempstr As String
+'    Dim RequireSlot As Byte
+'
+'    ' Limpio inventarios
+'    invRequisitos.ClearAllSlots
+'
+'    With QuestList(QuestSlot)
+'
+'        ' Quest desc.
+'        sInfo = "Misión: " & .Desc
+'
+'         Quest Time
+'        With .Time
+'            If .Amount <> 0 Then
+'                TempSecs = .Obtained
+'                If TempSecs >= 86400 Then
+'                    tempstr = TempSecs \ 86400 & IIf(TempSecs < 172800, " Día, ", " Días, ")
+'                    TempSecs = TempSecs Mod 86400
+'                End If
+'                '((TempSecs Mod 86400) \ 3600) & " Horas, " & _
+'               ' ((TempSecs Mod 86400) Mod 3600) \ 60 & " Minutos, " & _
+'              '  (((TempSecs Mod 86400) Mod 3600) Mod 60) & " Segundos."
+'                sInfo = sInfo & vbCrLf & vbCrLf & "Tiempo transcurrido para la misión: " & tempstr & " de " & .Amount
+'            End If
+'        End With
+'
+'        If StageSlot <> 0 Then
+'
+'            With .Stages(StageSlot)
+'                ' Stage desc.
+'                sInfo = sInfo & vbCrLf & vbCrLf & "Objetivo actual: " & .Desc
+'
+'                ' Required npcs
+'                If .RequiredNpcs <> 0 Then
+'
+'                    sInfo = sInfo & vbCrLf & vbCrLf & "Npcs eliminados" & vbCrLf
+'
+'                    For Counter = 1 To .RequiredNpcs
+'                        With .RequiredNpc(Counter)
+'                            sInfo = sInfo & .Name & ": " & .Stat.Obtained & "/" & .Stat.Amount & vbCrLf
+'                        End With
+'                    Next Counter
+'                End If
+'
+'                ' Required Objs
+'                If .RequiredObjs <> 0 Then
+'
+'                    sInfo = sInfo & vbCrLf & vbCrLf & "Objetos conseguidos" & vbCrLf
+'
+'                    For Counter = 1 To .RequiredObjs
+'                        With .RequiredObj(Counter)
+'                            sInfo = sInfo & .Name & ": " & .Stat.Obtained & "/" & .Stat.Amount & vbCrLf
+'                            RequireSlot = RequireSlot + 1
+'                            Call invRequisitos.SetItem(RequireSlot, .Index, .Stat.Obtained, 0, _
+'                                CInt(Val(clsObjs.GetValue("OBJ" & .Index, "GrhIndex"))), 0, 0, 0, 0, 0, 0, .Name, .Stat.Amount)
+'                        End With
+'                    Next Counter
+'                End If
+'
+'                ' Required citizens
+'                With .RequiredCitizens
+'                    If .Amount <> 0 Then
+'                        sInfo = sInfo & vbCrLf & "Ciudadanos eliminados: " & .Obtained & "/" & .Amount
+'                    End If
+'                End With
+'
+'                ' Required pks
+'                With .RequiredPk
+'                    If .Amount <> 0 Then
+'                        sInfo = sInfo & vbCrLf & "Criminales eliminados: " & .Obtained & "/" & .Amount
+'                    End If
+'                End With
+'
+'                ' Required armies
+'                With .RequiredArmys
+'                    If .Amount <> 0 Then
+'                        sInfo = sInfo & vbCrLf & "Armadas eliminados: " & .Obtained & "/" & .Amount
+'                    End If
+'                End With
+'
+'                ' Required citizens
+'                With .RequiredChaos
+'                    If .Amount <> 0 Then
+'                        sInfo = sInfo & vbCrLf & "Caos eliminados: " & .Obtained & "/" & .Amount
+'                    End If
+'                End With
+'
+'
+'                ' Stage time
+'                With .Time
+'                    If .Amount <> 0 Then
+'                        sInfo = sInfo & vbCrLf & "Tiempo transcurrido para el objetivo: " & .Obtained & " de " & .Amount
+'                    End If
+'                End With
+'
+'                ' Npc dest
+'                If .NpcDest <> "" Then
+'                    sInfo = sInfo & vbCrLf & "Retirar recompensa con el npc " & .NpcDest
+'                End If
+'            End With
+'        End If
+'    End With
+'
+'    txtInfo.Text = sInfo
+
     
 End Sub
 
@@ -486,46 +487,47 @@ Private Sub tmrMinutos_Timer()
 'Adds a minute to all timed quests, in order to keep it updated
 '***************************************************
     
-    Dim QuestSlot As Long
-    Dim Update As Boolean
-    Dim StageSlot As Byte
-    
-    Dim CurrQuestSlot As Byte
-    CurrQuestSlot = SelectedQuestSlot
-    
-    For QuestSlot = 1 To MAX_USER_QUESTS
-        
-        With QuestList(QuestSlot)
-            
-            With .Time
-                If .Amount <> 0 Then
-                    .Obtained = .Obtained + 1
-                    Update = True
-                End If
-            End With
-            
-            If .NumStages <> 0 Then
-                With .Stages(.NumStages).Time
-                    If .Amount <> 0 Then
-                        .Obtained = .Obtained + 1
-                        Update = True
-                    End If
-                End With
-            End If
-        End With
-        
-        ' If current quest time is updated, do  it in form too.
-        If QuestSlot = CurrQuestSlot And Update Then
-            StageSlot = SelectedStageSlot
-            
-            If StageSlot <> 0 Then
-                Call LoadQuestInfo(QuestSlot, StageSlot)
-            End If
-        End If
-        
-        Update = False
-        
-    Next QuestSlot
+   ' Dim QuestSlot As Long
+'    Dim Update As Boolean
+'    Dim StageSlot As Byte
+'
+'    Dim CurrQuestSlot As Byte
+'    CurrQuestSlot = SelectedQuestSlot
+'
+'    For QuestSlot = 1 To MAX_USER_QUESTS
+'
+'        With QuestList(QuestSlot)
+'
+'            With .Time
+'                If .Amount <> 0 Then
+'                    .Obtained = .Obtained + 1
+'                    Update = True
+'                End If
+'            End With
+'
+'            If .NumStages <> 0 Then
+'                With .Stages(.NumStages).Time
+'                    If .Amount <> 0 Then
+'                        .Obtained = .Obtained + 1
+'                        Update = True
+'                    End If
+'                End With
+'            End If
+'        End With
+'
+'        ' If current quest time is updated, do  it in form too.
+'        If QuestSlot = CurrQuestSlot And Update Then
+'            StageSlot = SelectedStageSlot
+'
+'            If StageSlot <> 0 Then
+'                Call LoadQuestInfo(QuestSlot, StageSlot)
+'            End If
+'        End If
+'
+'        Update = False
+'
+'    Next QuestSlot
+
 End Sub
 
 Private Sub cmdRecompensa_Click()

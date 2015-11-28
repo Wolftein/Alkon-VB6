@@ -35,15 +35,15 @@ Attribute VB_Name = "modMusicHook"
 
 Option Explicit
 
-Private Declare Function CallWindowProc Lib "User32" Alias "CallWindowProcA" ( _
+Private Declare Function CallWindowProc Lib "user32" Alias "CallWindowProcA" ( _
     ByVal lpPrevWndFunc As Long, _
-    ByVal hWnd As Long, _
+    ByVal hwnd As Long, _
     ByVal msg As Long, _
     ByVal wParam As Long, _
     ByVal lParam As Long) As Long
 
-Private Declare Function SetWindowLong Lib "User32" Alias "SetWindowLongA" ( _
-    ByVal hWnd As Long, _
+Private Declare Function SetWindowLong Lib "user32" Alias "SetWindowLongA" ( _
+    ByVal hwnd As Long, _
     ByVal nIndex As Long, _
     ByVal dwNewLong As Long) As Long
 
@@ -59,7 +59,7 @@ Public Sub SetMusicHook()
 'Last Modification: 31/03/2012
 'Set music hook
 '***************************************************
-    lpPrevWndProc = SetWindowLong(frmMain.hWnd, GWL_WNDPROC, AddressOf WindowProc)
+    'lpPrevWndProc = SetWindowLong(frmMain.hwnd, GWL_WNDPROC, AddressOf WindowProc)
 End Sub
 
 Public Sub DelMusicHook()
@@ -68,10 +68,10 @@ Public Sub DelMusicHook()
 'Last Modification: 31/03/2012
 'Remove music hook
 '***************************************************
-    Call SetWindowLong(frmMain.hWnd, GWL_WNDPROC, lpPrevWndProc)
+    Call SetWindowLong(frmMain.hwnd, GWL_WNDPROC, lpPrevWndProc)
 End Sub
 
-Private Function WindowProc(ByVal hWnd As Long, ByVal uMsg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long
+Private Function WindowProc(ByVal hwnd As Long, ByVal uMsg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long
 '***************************************************
 'Author: D'Artagnan
 'Last Modification: 31/03/2012
@@ -87,5 +87,5 @@ Private Function WindowProc(ByVal hWnd As Long, ByVal uMsg As Long, ByVal wParam
         End If
     End If
 
-    WindowProc = CallWindowProc(lpPrevWndProc, hWnd, uMsg, wParam, lParam)
+    WindowProc = CallWindowProc(lpPrevWndProc, hwnd, uMsg, wParam, lParam)
 End Function

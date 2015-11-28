@@ -85,9 +85,9 @@ Sub Login()
     
     Dim QuestSlot As Long
     
-    For QuestSlot = 1 To MAX_USER_QUESTS
-        Call modQuest.ClearQuestSlot(QuestSlot)
-    Next QuestSlot
+    'For QuestSlot = 1 To MAX_USER_QUESTS
+    '    Call modQuest.ClearQuestSlot(QuestSlot)
+    'Next QuestSlot
     
     DoEvents
     

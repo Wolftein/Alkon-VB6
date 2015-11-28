@@ -213,26 +213,27 @@ Private Sub Load_trvMisiones()
 'Loads quests treeview
 '***************************************************
 
-    ' Load quests into treeView
-    With trvMisiones
-        .Nodes.Clear
-        
-        Dim QuestSlot As Long
-        For QuestSlot = 1 To NumNpcQuests
-            .Nodes.Add , , "K" & NpcQuestList(QuestSlot).Number, NpcQuestList(QuestSlot).Nombre
-            .Nodes.Item(QuestSlot).ForeColor = vbWhite
-            .Nodes.Item(QuestSlot).BackColor = vbBlack
-        Next QuestSlot
-    End With
+   ' ' Load quests into treeView
+'    With trvMisiones
+'        .Nodes.Clear
+'
+'        Dim QuestSlot As Long
+'        For QuestSlot = 1 To NumNpcQuests
+'            .Nodes.Add , , "K" & NpcQuestList(QuestSlot).Number, NpcQuestList(QuestSlot).Nombre
+'            .Nodes.Item(QuestSlot).ForeColor = vbWhite
+'            .Nodes.Item(QuestSlot).BackColor = vbBlack
+'        Next QuestSlot
+'    End With
+'
+'    Color_TreeView trvMisiones, vbBlack
 
-    Color_TreeView trvMisiones, vbBlack
 
 End Sub
 
 Private Sub Form_Unload(Cancel As Integer)
     ' Elimino todo para evitar conflictos
-    NumNpcQuests = 0
-    Erase NpcQuestList
+    'NumNpcQuests = 0
+    'Erase NpcQuestList
 End Sub
 
 Private Sub LoadQuestInfo(ByVal QuestIndex As Integer)
@@ -241,106 +242,107 @@ Private Sub LoadQuestInfo(ByVal QuestIndex As Integer)
 'Last modified: 25/01/2011
 'Fills form with quest info.
 '***************************************************
-    With NpcQuestList(QuestIndex)
-        
-        txtDescripcion.Text = .Desc
-        
-        Dim sRequisitos As String
-        
-        If .RequiredLevelMin <> 0 Then
-            sRequisitos = sRequisitos & "Nivel Mínimo: " & .RequiredLevelMin & "." & vbCrLf
-        End If
-        
-        If .RequiredLevelMax <> 0 Then
-            sRequisitos = sRequisitos & "Nivel Máximo: " & .RequiredLevelMax & "." & vbCrLf
-        End If
-        
-        If .RequiredClass <> 0 Then
-            sRequisitos = sRequisitos & "Clase permitida: " & ListaClases(.RequiredClass) & "." & vbCrLf
-        End If
-        
-        If .ForbiddenClass <> 0 Then
-            sRequisitos = sRequisitos & "Clase prohibida: " & ListaClases(.ForbiddenClass) & "." & vbCrLf
-        End If
-        
-        If .RequiredRace <> 0 Then
-            sRequisitos = sRequisitos & "Raza permitida: " & ListaRazas(.RequiredRace) & "." & vbCrLf
-        End If
-        
-        If .ForbiddenRace <> 0 Then
-            sRequisitos = sRequisitos & "Raza prohibida: " & ListaRazas(.ForbiddenRace) & "." & vbCrLf
-        End If
-        
-        If .RequiredGender <> 0 Then
-            If .RequiredGender = 1 Then
-                sRequisitos = sRequisitos & "Género: Hombre." & vbCrLf
-            Else
-                sRequisitos = sRequisitos & "Género: Mujer." & vbCrLf
-            End If
-        End If
-        
-        If .RequiredStatus <> 0 Then
-            If .RequiredStatus = 1 Then
-                sRequisitos = sRequisitos & "Status: Ciudadano." & vbCrLf
-            Else
-                sRequisitos = sRequisitos & "Status: Criminal." & vbCrLf
-            End If
-        End If
-        
-        If .RequiredFaction <> 0 Then
-            If .RequiredFaction = 1 Then
-                sRequisitos = sRequisitos & "Facción: Armada." & vbCrLf
-            Else
-                sRequisitos = sRequisitos & "Facción: Caos." & vbCrLf
-            End If
-        End If
-        
-        If .Time <> 0 Then
-            sRequisitos = sRequisitos & "Tiempo límite: " & .Time & " minutos." & vbCrLf
-        End If
-        
-        If .RequiredQuest <> "" Then
-            sRequisitos = sRequisitos & "Haber realizado la quest " & .RequiredQuest & "." & vbCrLf
-        End If
-        
-        If .ForbiddenQuest <> "" Then
-            sRequisitos = sRequisitos & "No haber realizado la quest " & .RequiredQuest & "." & vbCrLf
-        End If
-        
-        If .Repeatable = 0 Then
-            sRequisitos = sRequisitos & "Repetible: No."
-        Else
-            sRequisitos = sRequisitos & "Repetible: Sí."
-        End If
-        
-        txtRequisitos.Text = sRequisitos
-        
-        Dim Slot As Byte
-        Dim lCounter As Long
-        Dim ObjIndex As Integer
-        
-        'FALTA: Reemplazar los index de oro por el de exp y skills
-        With .Rewards
-            Call InvReward.ClearAllSlots
-            Call InvReward.SetItem(1, ORO_INDEX, .RewardEXP, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Experiencia", 0)
-            Call InvReward.SetItem(2, ORO_INDEX, .RewardGLD, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Oro", 0)
-            
-            Slot = 2
-            For lCounter = 1 To .RewardSkills
-                Slot = Slot + 1
-                Call InvReward.SetItem(Slot, ORO_INDEX, .RewardSkill(lCounter).Amount, 0, ORO_GRH, _
-                    0, 0, 0, 0, 0, 0, SkillsNames(.RewardSkill(lCounter).Skill), 0)
-            Next lCounter
-            
-            For lCounter = 1 To .RewardOBJs
-                Slot = Slot + 1
-                ObjIndex = .RewardOBJ(lCounter).ObjIndex
-                Call InvReward.SetItem(Slot, ObjIndex, .RewardOBJ(lCounter).Amount, 0, _
-                    CInt(Val(clsObjs.GetValue("OBJ" & ObjIndex, "GrhIndex"))), 0, 0, 0, 0, 0, 0, _
-                    clsObjs.GetValue("OBJ" & ObjIndex, "Name"), 0)
-            Next lCounter
-        End With
-    End With
+    'With NpcQuestList(QuestIndex)
+'
+'        txtDescripcion.Text = .Desc
+'
+'        Dim sRequisitos As String
+'
+'        If .RequiredLevelMin <> 0 Then
+'            sRequisitos = sRequisitos & "Nivel Mínimo: " & .RequiredLevelMin & "." & vbCrLf
+'        End If
+'
+'        If .RequiredLevelMax <> 0 Then
+'            sRequisitos = sRequisitos & "Nivel Máximo: " & .RequiredLevelMax & "." & vbCrLf
+'        End If
+'
+'        If .RequiredClass <> 0 Then
+'            sRequisitos = sRequisitos & "Clase permitida: " & ListaClases(.RequiredClass) & "." & vbCrLf
+'        End If
+'
+'        If .ForbiddenClass <> 0 Then
+'            sRequisitos = sRequisitos & "Clase prohibida: " & ListaClases(.ForbiddenClass) & "." & vbCrLf
+'        End If
+'
+'        If .RequiredRace <> 0 Then
+'            sRequisitos = sRequisitos & "Raza permitida: " & ListaRazas(.RequiredRace) & "." & vbCrLf
+'        End If
+'
+'        If .ForbiddenRace <> 0 Then
+'            sRequisitos = sRequisitos & "Raza prohibida: " & ListaRazas(.ForbiddenRace) & "." & vbCrLf
+'        End If
+'
+'        If .RequiredGender <> 0 Then
+'            If .RequiredGender = 1 Then
+'                sRequisitos = sRequisitos & "Género: Hombre." & vbCrLf
+'            Else
+'                sRequisitos = sRequisitos & "Género: Mujer." & vbCrLf
+'            End If
+'        End If
+'
+'        If .RequiredStatus <> 0 Then
+'            If .RequiredStatus = 1 Then
+'                sRequisitos = sRequisitos & "Status: Ciudadano." & vbCrLf
+'            Else
+'                sRequisitos = sRequisitos & "Status: Criminal." & vbCrLf
+'            End If
+'        End If
+'
+'        If .RequiredFaction <> 0 Then
+'            If .RequiredFaction = 1 Then
+'                sRequisitos = sRequisitos & "Facción: Armada." & vbCrLf
+'            Else
+'                sRequisitos = sRequisitos & "Facción: Caos." & vbCrLf
+'            End If
+'        End If
+'
+'        If .Time <> 0 Then
+'            sRequisitos = sRequisitos & "Tiempo límite: " & .Time & " minutos." & vbCrLf
+'        End If
+'
+'        If .RequiredQuest <> "" Then
+'            sRequisitos = sRequisitos & "Haber realizado la quest " & .RequiredQuest & "." & vbCrLf
+'        End If
+'
+'        If .ForbiddenQuest <> "" Then
+'            sRequisitos = sRequisitos & "No haber realizado la quest " & .RequiredQuest & "." & vbCrLf
+'        End If
+'
+'        If .Repeatable = 0 Then
+'            sRequisitos = sRequisitos & "Repetible: No."
+'        Else
+'            sRequisitos = sRequisitos & "Repetible: Sí."
+'        End If
+'
+'        txtRequisitos.Text = sRequisitos
+'
+'        Dim Slot As Byte
+'        Dim lCounter As Long
+'        Dim ObjIndex As Integer
+'
+'        'FALTA: Reemplazar los index de oro por el de exp y skills
+'        With .Rewards
+'            Call InvReward.ClearAllSlots
+'            Call InvReward.SetItem(1, ORO_INDEX, .RewardEXP, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Experiencia", 0)
+'            Call InvReward.SetItem(2, ORO_INDEX, .RewardGLD, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Oro", 0)
+'
+'            Slot = 2
+'            For lCounter = 1 To .RewardSkills
+'                Slot = Slot + 1
+'                Call InvReward.SetItem(Slot, ORO_INDEX, .RewardSkill(lCounter).Amount, 0, ORO_GRH, _
+'                    0, 0, 0, 0, 0, 0, SkillsNames(.RewardSkill(lCounter).Skill), 0)
+'            Next lCounter
+'
+'            For lCounter = 1 To .RewardOBJs
+'                Slot = Slot + 1
+'                ObjIndex = .RewardOBJ(lCounter).ObjIndex
+'                Call InvReward.SetItem(Slot, ObjIndex, .RewardOBJ(lCounter).Amount, 0, _
+'                    CInt(Val(clsObjs.GetValue("OBJ" & ObjIndex, "GrhIndex"))), 0, 0, 0, 0, 0, 0, _
+'                    clsObjs.GetValue("OBJ" & ObjIndex, "Name"), 0)
+'            Next lCounter
+'        End With
+'    End With
+
     
 End Sub
 

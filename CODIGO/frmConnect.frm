@@ -266,7 +266,7 @@ Attribute VB_Exposed = False
 'Argentum Online is based on Baronsoft's VB6 Online RPG
 'You can contact the original creator of ORE at aaron@baronsoft.com
 'for more information about ORE please visit http://www.baronsoft.com/
-'
+
 '
 'You can contact me at:
 'morgolock@speedy.com.ar

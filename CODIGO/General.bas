@@ -264,7 +264,7 @@ On Error Resume Next
             Call frmMain.NewMessageMainTab(eConsoleType.General)
             
             ' Determine which console to write in
-            Dim vbConsoles(eConsoleType.last - 1) As Boolean
+            Dim vbConsoles(eConsoleType.Last - 1) As Boolean
                 
             Select Case eeMessageType
                 
@@ -294,7 +294,7 @@ On Error Resume Next
             End Select
             
             Dim Index As Long
-            For Index = 1 To eConsoleType.last - 1 ' Ignore general
+            For Index = 1 To eConsoleType.Last - 1 ' Ignore general
                 If vbConsoles(Index) Then
                     Call AddtoConsole(frmMain.RecTxt(Index), Text, red, green, blue, bold, italic, bCrLf)
                     Call frmMain.NewMessageMainTab(Index)
@@ -1101,15 +1101,25 @@ Private Sub LoadInitialConfig()
     Call SetInitialConfigStatusIcon(frmCargando.imgClases, False, "Clases")
     
     Set Dialogos = New clsDialogs
+    Call MsgBox("Terminó clsDialogs")
     Set Audio = New clsAudio
+    Call MsgBox("Terminó clsAudio")
     Set Inventario = New clsGraphicalInventory
+    Call MsgBox("Terminó clsGraphicalInventory")
     Set frmMain.UserMenu = New clsMenuManager
+    Call MsgBox("Terminó clsMenuManager")
     Set CustomKeys = New clsCustomKeys
+    Call MsgBox("Terminó clsCustomKeys")
     Set CustomMessages = New clsCustomMessages
+    Call MsgBox("Terminó clsCustomMessages")
     Set incomingData = New clsByteQueue
+    Call MsgBox("Terminó clsByteQueue")
     Set outgoingData = New clsByteQueue
+    Call MsgBox("Terminó clsByteQueue")
     Set MainTimer = New clsTimer
+    Call MsgBox("Terminó clsTimer")
     Set clsForos = New clsForum
+    Call MsgBox("Terminó clsForum")
     
     
 #If SeguridadAlkon Then
@@ -1357,7 +1367,7 @@ Private Sub AoUpdate(ByVal UpToDate As Boolean, ByVal NoRes As Boolean)
 'Last modified: 25/11/2008
 '
 '*************************************************
-On Error GoTo Error
+On Error GoTo error
     Dim extraArgs As String
     If Not UpToDate Then
         'No recibe update, ejecutar AU
@@ -1380,7 +1390,7 @@ On Error GoTo Error
     End If
 Exit Sub
 
-Error:
+error:
     If Err.Number = 75 Then 'Si el archivo AoUpdateTMP.exe está en uso, entonces esperamos 5 ms y volvemos a intentarlo hasta que nos deje.
         Sleep 5
         Resume
@@ -1549,7 +1559,11 @@ Private Sub InicializarDats()
     If FileExist(sPath, vbArchive) Then
         clsQuests.Initialize sPath
     End If
+    
+    ' Quest System
+    Call modQuests.LoadQuestNPCData
 End Sub
+
 
 ''
 ' Removes all text from the console and dialogs
@@ -1562,7 +1576,7 @@ Public Sub CleanDialogs()
 '**************************************************************
     'Clean console and dialogs
     Dim Index As Long
-    For Index = 0 To eConsoleType.last - 1
+    For Index = 0 To eConsoleType.Last - 1
         frmMain.RecTxt(Index).Text = vbNullString
     Next Index
     
