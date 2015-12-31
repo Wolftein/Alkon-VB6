@@ -316,7 +316,7 @@ Public Sub CargarHechizos()
 '
 '###################################################
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando Hechizos."
     
@@ -435,7 +435,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     MsgBox "Error cargando hechizos.dat " & Err.Number & ": " & Err.Description
  
 End Sub
@@ -507,7 +507,7 @@ Public Sub DoBackUp()
     Close #nfile
 End Sub
 
-Public Sub GrabarMapa(ByVal MAP As Long, ByRef MAPFILE As String)
+Public Sub GrabarMapa(ByVal Map As Long, ByRef MAPFILE As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: 12/01/2011
@@ -553,7 +553,7 @@ On Error Resume Next
     Call InfWriter.initializeWriter(FreeFileInf)
     
     'map Header
-    Call MapWriter.putInteger(MapInfo(MAP).MapVersion)
+    Call MapWriter.putInteger(MapInfo(Map).MapVersion)
         
     Call MapWriter.putString(MiCabecera.desc, False)
     Call MapWriter.putLong(MiCabecera.crc)
@@ -568,7 +568,7 @@ On Error Resume Next
     'Write .map file
     For Y = YMinMapSize To YMaxMapSize
         For X = XMinMapSize To XMaxMapSize
-            With MapData(MAP, X, Y)
+            With MapData(Map, X, Y)
                 ByFlags = 0
                 
                 If .Blocked Then ByFlags = ByFlags Or 1
@@ -599,7 +599,7 @@ On Error Resume Next
                     End If
                 End If
     
-                If .TileExit.MAP Then ByFlags = ByFlags Or 1
+                If .TileExit.Map Then ByFlags = ByFlags Or 1
                 
                 ' No hacer backup de los NPCs inválidos (Pretorianos, Mascotas, Invocados y Centinela)
                 If .NpcIndex Then
@@ -612,8 +612,8 @@ On Error Resume Next
                 
                 Call InfWriter.putByte(ByFlags)
                 
-                If .TileExit.MAP Then
-                    Call InfWriter.putInteger(.TileExit.MAP)
+                If .TileExit.Map Then
+                    Call InfWriter.putInteger(.TileExit.Map)
                     Call InfWriter.putInteger(.TileExit.X)
                     Call InfWriter.putInteger(.TileExit.Y)
                 End If
@@ -643,33 +643,33 @@ On Error Resume Next
     Set MapWriter = Nothing
     Set InfWriter = Nothing
 
-    With MapInfo(MAP)
+    With MapInfo(Map)
         'write .dat file
-        Call IniManager.ChangeValue("Mapa" & MAP, "Name", .Name)
-        Call IniManager.ChangeValue("Mapa" & MAP, "MusicNum", .Music)
-        Call IniManager.ChangeValue("Mapa" & MAP, "MagiaSinefecto", .MagiaSinEfecto)
-        Call IniManager.ChangeValue("Mapa" & MAP, "InviSinEfecto", .InviSinEfecto)
-        Call IniManager.ChangeValue("Mapa" & MAP, "ResuSinEfecto", .ResuSinEfecto)
-        Call IniManager.ChangeValue("Mapa" & MAP, "StartPos", .StartPos.MAP & "-" & .StartPos.X & "-" & .StartPos.Y)
-        Call IniManager.ChangeValue("Mapa" & MAP, "OnDeathGoTo", .OnDeathGoTo.MAP & "-" & .OnDeathGoTo.X & "-" & .OnDeathGoTo.Y)
+        Call IniManager.ChangeValue("Mapa" & Map, "Name", .Name)
+        Call IniManager.ChangeValue("Mapa" & Map, "MusicNum", .Music)
+        Call IniManager.ChangeValue("Mapa" & Map, "MagiaSinefecto", .MagiaSinEfecto)
+        Call IniManager.ChangeValue("Mapa" & Map, "InviSinEfecto", .InviSinEfecto)
+        Call IniManager.ChangeValue("Mapa" & Map, "ResuSinEfecto", .ResuSinEfecto)
+        Call IniManager.ChangeValue("Mapa" & Map, "StartPos", .StartPos.Map & "-" & .StartPos.X & "-" & .StartPos.Y)
+        Call IniManager.ChangeValue("Mapa" & Map, "OnDeathGoTo", .OnDeathGoTo.Map & "-" & .OnDeathGoTo.X & "-" & .OnDeathGoTo.Y)
 
     
-        Call IniManager.ChangeValue("Mapa" & MAP, "Terreno", TerrainZoneByteToString(.Terreno))
-        Call IniManager.ChangeValue("Mapa" & MAP, "Zona", TerrainZoneByteToString(.Zona))
-        Call IniManager.ChangeValue("Mapa" & MAP, "Restringir", RestrictByteToString(.Restringir))
-        Call IniManager.ChangeValue("Mapa" & MAP, "BackUp", str(.BackUp))
+        Call IniManager.ChangeValue("Mapa" & Map, "Terreno", TerrainZoneByteToString(.Terreno))
+        Call IniManager.ChangeValue("Mapa" & Map, "Zona", TerrainZoneByteToString(.Zona))
+        Call IniManager.ChangeValue("Mapa" & Map, "Restringir", RestrictByteToString(.Restringir))
+        Call IniManager.ChangeValue("Mapa" & Map, "BackUp", str(.BackUp))
     
         If .Pk Then
-            Call IniManager.ChangeValue("Mapa" & MAP, "Pk", "0")
+            Call IniManager.ChangeValue("Mapa" & Map, "Pk", "0")
         Else
-            Call IniManager.ChangeValue("Mapa" & MAP, "Pk", "1")
+            Call IniManager.ChangeValue("Mapa" & Map, "Pk", "1")
         End If
         
-        Call IniManager.ChangeValue("Mapa" & MAP, "OcultarSinEfecto", .OcultarSinEfecto)
-        Call IniManager.ChangeValue("Mapa" & MAP, "InvocarSinEfecto", .InvocarSinEfecto)
-        Call IniManager.ChangeValue("Mapa" & MAP, "NoEncriptarMP", .NoEncriptarMP)
-        Call IniManager.ChangeValue("Mapa" & MAP, "RoboNpcsPermitido", .RoboNpcsPermitido)
-        Call IniManager.ChangeValue("Mapa" & MAP, "MapaTierra", .MapaTierra)
+        Call IniManager.ChangeValue("Mapa" & Map, "OcultarSinEfecto", .OcultarSinEfecto)
+        Call IniManager.ChangeValue("Mapa" & Map, "InvocarSinEfecto", .InvocarSinEfecto)
+        Call IniManager.ChangeValue("Mapa" & Map, "NoEncriptarMP", .NoEncriptarMP)
+        Call IniManager.ChangeValue("Mapa" & Map, "RoboNpcsPermitido", .RoboNpcsPermitido)
+        Call IniManager.ChangeValue("Mapa" & Map, "MapaTierra", .MapaTierra)
         
         Call IniManager.DumpFile(MAPFILE & ".dat")
     End With
@@ -828,7 +828,7 @@ Sub LoadOBJData()
 
 'Call LogTarea("Sub LoadOBJData")
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando base de datos de los objetos."
     
@@ -1167,7 +1167,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     MsgBox "error cargando objetos " & Err.Number & ": " & Err.Description
 
 
@@ -1351,7 +1351,7 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
         
         .desc = UserFile.GetValue("INIT", "Desc")
         
-        .Pos.MAP = CInt(ReadField(1, UserFile.GetValue("INIT", "Position"), 45))
+        .Pos.Map = CInt(ReadField(1, UserFile.GetValue("INIT", "Position"), 45))
         .Pos.X = CInt(ReadField(2, UserFile.GetValue("INIT", "Position"), 45))
         .Pos.Y = CInt(ReadField(3, UserFile.GetValue("INIT", "Position"), 45))
         
@@ -1484,7 +1484,7 @@ Sub CargarBackUp()
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando backup."
     
-    Dim MAP As Integer
+    Dim Map As Integer
     Dim tFileName As String
     
     On Error GoTo man
@@ -1502,28 +1502,28 @@ Sub CargarBackUp()
         ReDim MapData(1 To NumMaps, XMinMapSize To XMaxMapSize, YMinMapSize To YMaxMapSize) As MapBlock
         ReDim MapInfo(1 To NumMaps) As MapInfo
         
-        For MAP = 1 To NumMaps
-            If Val(GetVar(App.Path & MapPath & "Mapa" & MAP & ".Dat", "Mapa" & MAP, "BackUp")) <> 0 Then
-                tFileName = App.Path & "\WorldBackUp\Mapa" & MAP
+        For Map = 1 To NumMaps
+            If Val(GetVar(App.Path & MapPath & "Mapa" & Map & ".Dat", "Mapa" & Map, "BackUp")) <> 0 Then
+                tFileName = App.Path & "\WorldBackUp\Mapa" & Map
                 
                 If Not FileExist(tFileName & ".*") Then 'Miramos que exista al menos uno de los 3 archivos, sino lo cargamos de la carpeta de los mapas
-                    tFileName = App.Path & MapPath & "Mapa" & MAP
+                    tFileName = App.Path & MapPath & "Mapa" & Map
                 End If
             Else
-                tFileName = App.Path & MapPath & "Mapa" & MAP
+                tFileName = App.Path & MapPath & "Mapa" & Map
             End If
             
-            Call CargarMapa(MAP, tFileName)
+            Call CargarMapa(Map, tFileName)
             
             frmCargando.cargar.value = frmCargando.cargar.value + 1
             DoEvents
-        Next MAP
+        Next Map
     
     Exit Sub
 
 man:
-    MsgBox ("Error durante la carga de mapas, el mapa " & MAP & " contiene errores")
-    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.Source)
+    MsgBox ("Error durante la carga de mapas, el mapa " & Map & " contiene errores")
+    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
  
 End Sub
 
@@ -1536,7 +1536,7 @@ Sub LoadMapData()
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando mapas..."
     
-    Dim MAP As Integer
+    Dim Map As Integer
     Dim tFileName As String
     
     On Error GoTo man
@@ -1554,24 +1554,24 @@ Sub LoadMapData()
         ReDim MapData(1 To NumMaps, XMinMapSize To XMaxMapSize, YMinMapSize To YMaxMapSize) As MapBlock
         ReDim MapInfo(1 To NumMaps) As MapInfo
           
-        For MAP = 1 To NumMaps
+        For Map = 1 To NumMaps
             
-            tFileName = App.Path & MapPath & "Mapa" & MAP
-            Call CargarMapa(MAP, tFileName)
+            tFileName = App.Path & MapPath & "Mapa" & Map
+            Call CargarMapa(Map, tFileName)
             
             frmCargando.cargar.value = frmCargando.cargar.value + 1
             DoEvents
-        Next MAP
+        Next Map
     
     Exit Sub
 
 man:
-    MsgBox ("Error durante la carga de mapas, el mapa " & MAP & " contiene errores")
-    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.Source)
+    MsgBox ("Error durante la carga de mapas, el mapa " & Map & " contiene errores")
+    Call LogError(Date & " " & Err.Description & " " & Err.HelpContext & " " & Err.HelpFile & " " & Err.source)
 
 End Sub
 
-Public Sub CargarMapa(ByVal MAP As Long, ByRef MAPFl As String)
+Public Sub CargarMapa(ByVal Map As Long, ByRef MAPFl As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: 10/08/2010
@@ -1619,7 +1619,7 @@ On Error GoTo errh
     Call InfReader.initializeReader(Buff)
     
     'map Header
-    MapInfo(MAP).MapVersion = MapReader.getInteger
+    MapInfo(Map).MapVersion = MapReader.getInteger
     
     MiCabecera.desc = MapReader.getString(Len(MiCabecera.desc))
     MiCabecera.crc = MapReader.getLong
@@ -1633,7 +1633,7 @@ On Error GoTo errh
 
     For Y = YMinMapSize To YMaxMapSize
         For X = XMinMapSize To XMaxMapSize
-            With MapData(MAP, X, Y)
+            With MapData(Map, X, Y)
                 '.map file
                 ByFlags = MapReader.getByte
 
@@ -1657,7 +1657,7 @@ On Error GoTo errh
                 ByFlags = InfReader.getByte
 
                 If ByFlags And 1 Then
-                    .TileExit.MAP = InfReader.getInteger
+                    .TileExit.Map = InfReader.getInteger
                     .TileExit.X = InfReader.getInteger
                     .TileExit.Y = InfReader.getInteger
                 End If
@@ -1670,19 +1670,19 @@ On Error GoTo errh
                         'Si el npc debe hacer respawn en la pos
                         'original la guardamos
                         If Val(GetVar(npcfile, "NPC" & .NpcIndex, "PosOrig")) = 1 Then
-                            .NpcIndex = OpenNPC(.NpcIndex, True, MAP)
-                            Npclist(.NpcIndex).Orig.MAP = MAP
+                            .NpcIndex = OpenNPC(.NpcIndex, True, Map)
+                            Npclist(.NpcIndex).Orig.Map = Map
                             Npclist(.NpcIndex).Orig.X = X
                             Npclist(.NpcIndex).Orig.Y = Y
                         Else
-                            .NpcIndex = OpenNPC(.NpcIndex, True, MAP)
+                            .NpcIndex = OpenNPC(.NpcIndex, True, Map)
                         End If
 
-                        Npclist(.NpcIndex).Pos.MAP = MAP
+                        Npclist(.NpcIndex).Pos.Map = Map
                         Npclist(.NpcIndex).Pos.X = X
                         Npclist(.NpcIndex).Pos.Y = Y
 
-                        Call MakeNPCChar(True, 0, .NpcIndex, MAP, X, Y)
+                        Call MakeNPCChar(True, 0, .NpcIndex, Map, X, Y)
                     End If
                 End If
 
@@ -1697,38 +1697,38 @@ On Error GoTo errh
     
     Call Leer.Initialize(MAPFl & ".dat")
     
-    With MapInfo(MAP)
-        .Name = Leer.GetValue("Mapa" & MAP, "Name")
-        .Music = Leer.GetValue("Mapa" & MAP, "MusicNum")
-        .StartPos.MAP = Val(ReadField(1, Leer.GetValue("Mapa" & MAP, "StartPos"), Asc("-")))
-        .StartPos.X = Val(ReadField(2, Leer.GetValue("Mapa" & MAP, "StartPos"), Asc("-")))
-        .StartPos.Y = Val(ReadField(3, Leer.GetValue("Mapa" & MAP, "StartPos"), Asc("-")))
+    With MapInfo(Map)
+        .Name = Leer.GetValue("Mapa" & Map, "Name")
+        .Music = Leer.GetValue("Mapa" & Map, "MusicNum")
+        .StartPos.Map = Val(ReadField(1, Leer.GetValue("Mapa" & Map, "StartPos"), Asc("-")))
+        .StartPos.X = Val(ReadField(2, Leer.GetValue("Mapa" & Map, "StartPos"), Asc("-")))
+        .StartPos.Y = Val(ReadField(3, Leer.GetValue("Mapa" & Map, "StartPos"), Asc("-")))
         
-        .OnDeathGoTo.MAP = Val(ReadField(1, Leer.GetValue("Mapa" & MAP, "OnDeathGoTo"), Asc("-")))
-        .OnDeathGoTo.X = Val(ReadField(2, Leer.GetValue("Mapa" & MAP, "OnDeathGoTo"), Asc("-")))
-        .OnDeathGoTo.Y = Val(ReadField(3, Leer.GetValue("Mapa" & MAP, "OnDeathGoTo"), Asc("-")))
+        .OnDeathGoTo.Map = Val(ReadField(1, Leer.GetValue("Mapa" & Map, "OnDeathGoTo"), Asc("-")))
+        .OnDeathGoTo.X = Val(ReadField(2, Leer.GetValue("Mapa" & Map, "OnDeathGoTo"), Asc("-")))
+        .OnDeathGoTo.Y = Val(ReadField(3, Leer.GetValue("Mapa" & Map, "OnDeathGoTo"), Asc("-")))
         
-        .MagiaSinEfecto = Val(Leer.GetValue("Mapa" & MAP, "MagiaSinEfecto"))
-        .InviSinEfecto = Val(Leer.GetValue("Mapa" & MAP, "InviSinEfecto"))
-        .ResuSinEfecto = Val(Leer.GetValue("Mapa" & MAP, "ResuSinEfecto"))
-        .OcultarSinEfecto = Val(Leer.GetValue("Mapa" & MAP, "OcultarSinEfecto"))
-        .InvocarSinEfecto = Val(Leer.GetValue("Mapa" & MAP, "InvocarSinEfecto"))
+        .MagiaSinEfecto = Val(Leer.GetValue("Mapa" & Map, "MagiaSinEfecto"))
+        .InviSinEfecto = Val(Leer.GetValue("Mapa" & Map, "InviSinEfecto"))
+        .ResuSinEfecto = Val(Leer.GetValue("Mapa" & Map, "ResuSinEfecto"))
+        .OcultarSinEfecto = Val(Leer.GetValue("Mapa" & Map, "OcultarSinEfecto"))
+        .InvocarSinEfecto = Val(Leer.GetValue("Mapa" & Map, "InvocarSinEfecto"))
         
-        .NoEncriptarMP = Val(Leer.GetValue("Mapa" & MAP, "NoEncriptarMP"))
+        .NoEncriptarMP = Val(Leer.GetValue("Mapa" & Map, "NoEncriptarMP"))
 
-        .RoboNpcsPermitido = Val(Leer.GetValue("Mapa" & MAP, "RoboNpcsPermitido"))
-        .MapaTierra = Val(Leer.GetValue("Mapa" & MAP, "MapaTierra"))
+        .RoboNpcsPermitido = Val(Leer.GetValue("Mapa" & Map, "RoboNpcsPermitido"))
+        .MapaTierra = Val(Leer.GetValue("Mapa" & Map, "MapaTierra"))
         
-        If Val(Leer.GetValue("Mapa" & MAP, "Pk")) = 0 Then
+        If Val(Leer.GetValue("Mapa" & Map, "Pk")) = 0 Then
             .Pk = True
         Else
             .Pk = False
         End If
         
-        .Terreno = TerrainZoneStringToByte(Leer.GetValue("Mapa" & MAP, "Terreno"))
-        .Zona = TerrainZoneStringToByte(Leer.GetValue("Mapa" & MAP, "Zona"))
-        .Restringir = RestrictStringToByte(Leer.GetValue("Mapa" & MAP, "Restringir"))
-        .BackUp = Val(Leer.GetValue("Mapa" & MAP, "BACKUP"))
+        .Terreno = TerrainZoneStringToByte(Leer.GetValue("Mapa" & Map, "Terreno"))
+        .Zona = TerrainZoneStringToByte(Leer.GetValue("Mapa" & Map, "Zona"))
+        .Restringir = RestrictStringToByte(Leer.GetValue("Mapa" & Map, "Restringir"))
+        .BackUp = Val(Leer.GetValue("Mapa" & Map, "BACKUP"))
     End With
     
     Set MapReader = Nothing
@@ -1739,7 +1739,7 @@ On Error GoTo errh
 Exit Sub
 
 errh:
-    Call LogError("Error cargando mapa: " & MAP & " - Pos: " & X & "," & Y & "." & Err.Description)
+    Call LogError("Error cargando mapa: " & Map & " - Pos: " & X & "," & Y & "." & Err.Description)
 
     Set MapReader = Nothing
     Set InfReader = Nothing
@@ -1919,31 +1919,31 @@ Sub LoadSini()
     
     ''&&&&&&&&&&&&&&&&&&&&& FIN BALANCE &&&&&&&&&&&&&&&&&&&&&&&
     
-    Ullathorpe.MAP = GetVar(DatPath & "Ciudades.dat", "Ullathorpe", "Mapa")
+    Ullathorpe.Map = GetVar(DatPath & "Ciudades.dat", "Ullathorpe", "Mapa")
     Ullathorpe.X = GetVar(DatPath & "Ciudades.dat", "Ullathorpe", "X")
     Ullathorpe.Y = GetVar(DatPath & "Ciudades.dat", "Ullathorpe", "Y")
     
-    Nix.MAP = GetVar(DatPath & "Ciudades.dat", "Nix", "Mapa")
+    Nix.Map = GetVar(DatPath & "Ciudades.dat", "Nix", "Mapa")
     Nix.X = GetVar(DatPath & "Ciudades.dat", "Nix", "X")
     Nix.Y = GetVar(DatPath & "Ciudades.dat", "Nix", "Y")
     
-    Banderbill.MAP = GetVar(DatPath & "Ciudades.dat", "Banderbill", "Mapa")
+    Banderbill.Map = GetVar(DatPath & "Ciudades.dat", "Banderbill", "Mapa")
     Banderbill.X = GetVar(DatPath & "Ciudades.dat", "Banderbill", "X")
     Banderbill.Y = GetVar(DatPath & "Ciudades.dat", "Banderbill", "Y")
     
-    Lindos.MAP = GetVar(DatPath & "Ciudades.dat", "Lindos", "Mapa")
+    Lindos.Map = GetVar(DatPath & "Ciudades.dat", "Lindos", "Mapa")
     Lindos.X = GetVar(DatPath & "Ciudades.dat", "Lindos", "X")
     Lindos.Y = GetVar(DatPath & "Ciudades.dat", "Lindos", "Y")
     
-    Arghal.MAP = GetVar(DatPath & "Ciudades.dat", "Arghal", "Mapa")
+    Arghal.Map = GetVar(DatPath & "Ciudades.dat", "Arghal", "Mapa")
     Arghal.X = GetVar(DatPath & "Ciudades.dat", "Arghal", "X")
     Arghal.Y = GetVar(DatPath & "Ciudades.dat", "Arghal", "Y")
     
-    Arkhein.MAP = GetVar(DatPath & "Ciudades.dat", "Arkhein", "Mapa")
+    Arkhein.Map = GetVar(DatPath & "Ciudades.dat", "Arkhein", "Mapa")
     Arkhein.X = GetVar(DatPath & "Ciudades.dat", "Arkhein", "X")
     Arkhein.Y = GetVar(DatPath & "Ciudades.dat", "Arkhein", "Y")
     
-    Nemahuak.MAP = GetVar(DatPath & "Ciudades.dat", "Nemahuak", "Mapa")
+    Nemahuak.Map = GetVar(DatPath & "Ciudades.dat", "Nemahuak", "Mapa")
     Nemahuak.X = GetVar(DatPath & "Ciudades.dat", "Nemahuak", "X")
     Nemahuak.Y = GetVar(DatPath & "Ciudades.dat", "Nemahuak", "Y")
 
@@ -2011,276 +2011,277 @@ Sub SaveUser(ByVal UserIndex As Integer, ByVal UserFile As String, Optional ByVa
 '10/10/2010: Pato - Saco el WriteVar e implemento la clase clsIniManager
 '*************************************************
 
-On Error GoTo Errhandler
+'On Error GoTo ErrHandler
+'
+'Dim Manager As clsIniManager
+'Dim Existe As Boolean
+'
+'With UserList(UserIndex)
+'
+'    'ESTO TIENE QUE EVITAR ESE BUGAZO QUE NO SE POR QUE GRABA USUARIOS NULOS
+'    'clase=0 es el error, porq el enum empieza de 1!!
+'    If .clase = 0 Or .Stats.ELV = 0 Then
+'        Call LogCriticEvent("Estoy intentando guardar un usuario nulo de nombre: " & .Name)
+'        Exit Sub
+'    End If
+'
+'    Set Manager = New clsIniManager
+'
+'    If FileExist(UserFile) Then
+'        Call Manager.Initialize(UserFile)
+'
+'        If FileExist(UserFile & ".bk") Then Call Kill(UserFile & ".bk")
+'        Name UserFile As UserFile & ".bk"
+'
+'        Existe = True
+'    End If
+'
+'    If .flags.Mimetizado <> 0 Then
+'        Call EndMimic(UserIndex, False, False)
+'    End If
+'
+'    Dim LoopC As Integer
+'
+'
+'    Call Manager.ChangeValue("FLAGS", "Muerto", CStr(.flags.Muerto))
+'    Call Manager.ChangeValue("FLAGS", "Escondido", CStr(.flags.Escondido))
+'    Call Manager.ChangeValue("FLAGS", "Hambre", CStr(.flags.Hambre))
+'    Call Manager.ChangeValue("FLAGS", "Sed", CStr(.flags.Sed))
+'    Call Manager.ChangeValue("FLAGS", "Desnudo", CStr(.flags.Desnudo))
+'    Call Manager.ChangeValue("FLAGS", "Ban", CStr(.flags.Ban))
+'    Call Manager.ChangeValue("FLAGS", "Navegando", CStr(.flags.Navegando))
+'    Call Manager.ChangeValue("FLAGS", "Envenenado", CStr(.flags.Envenenado))
+'    Call Manager.ChangeValue("FLAGS", "Paralizado", CStr(.flags.Paralizado))
+'    'Matrix
+'    Call Manager.ChangeValue("FLAGS", "LastMap", CStr(.flags.lastMap))
+'
+'    Call Manager.ChangeValue("CONSEJO", "PERTENECE", IIf(.flags.Privilegios And PlayerType.RoyalCouncil, "1", "0"))
+'    Call Manager.ChangeValue("CONSEJO", "PERTENECECAOS", IIf(.flags.Privilegios And PlayerType.ChaosCouncil, "1", "0"))
+'
+'
+'    Call Manager.ChangeValue("COUNTERS", "Pena", CStr(.Counters.Pena))
+'
+'    Call Manager.ChangeValue("FACCIONES", "EjercitoReal", CStr(.Faccion.ArmadaReal))
+'    Call Manager.ChangeValue("FACCIONES", "EjercitoCaos", CStr(.Faccion.FuerzasCaos))
+'    Call Manager.ChangeValue("FACCIONES", "CiudMatados", CStr(.Faccion.CiudadanosMatados))
+'    Call Manager.ChangeValue("FACCIONES", "CrimMatados", CStr(.Faccion.CriminalesMatados))
+'    Call Manager.ChangeValue("FACCIONES", "rArCaos", CStr(.Faccion.RecibioArmaduraCaos))
+'    Call Manager.ChangeValue("FACCIONES", "rArReal", CStr(.Faccion.RecibioArmaduraReal))
+'    Call Manager.ChangeValue("FACCIONES", "rExCaos", CStr(.Faccion.RecibioExpInicialCaos))
+'    Call Manager.ChangeValue("FACCIONES", "rExReal", CStr(.Faccion.RecibioExpInicialReal))
+'    Call Manager.ChangeValue("FACCIONES", "recCaos", CStr(.Faccion.RecompensasCaos))
+'    Call Manager.ChangeValue("FACCIONES", "recReal", CStr(.Faccion.RecompensasReal))
+'    Call Manager.ChangeValue("FACCIONES", "Reenlistadas", CStr(.Faccion.Reenlistadas))
+'    Call Manager.ChangeValue("FACCIONES", "NivelIngreso", CStr(.Faccion.NivelIngreso))
+'    Call Manager.ChangeValue("FACCIONES", "FechaIngreso", .Faccion.FechaIngreso)
+'    Call Manager.ChangeValue("FACCIONES", "MatadosIngreso", CStr(.Faccion.MatadosIngreso))
+'    Call Manager.ChangeValue("FACCIONES", "NextRecompensa", CStr(.Faccion.NextRecompensa))
+'
+'
+'    '¿Fueron modificados los atributos del usuario?
+'    If Not .flags.TomoPocion Then
+'        For LoopC = 1 To UBound(.Stats.UserAtributos)
+'            Call Manager.ChangeValue("ATRIBUTOS", "AT" & LoopC, CStr(.Stats.UserAtributos(LoopC)))
+'        Next LoopC
+'    Else
+'        For LoopC = 1 To UBound(.Stats.UserAtributos)
+'            '.Stats.UserAtributos(LoopC) = .Stats.UserAtributosBackUP(LoopC)
+'            Call Manager.ChangeValue("ATRIBUTOS", "AT" & LoopC, CStr(.Stats.UserAtributosBackUP(LoopC)))
+'        Next LoopC
+'    End If
+'
+'    For LoopC = 1 To NUMSKILLS
+'        Call Manager.ChangeValue("SKILLS", "ELUSK" & LoopC, CStr(.Stats.EluSkills(LoopC)))
+'        Call Manager.ChangeValue("SKILLS", "EXPSK" & LoopC, CStr(.Stats.ExpSkills(LoopC)))
+'    Next LoopC
+'
+'
+'    Call Manager.ChangeValue("CONTACTO", "Email", .Email)
+'
+'    Call Manager.ChangeValue("INIT", "Genero", .Genero)
+'    Call Manager.ChangeValue("INIT", "Raza", .raza)
+'    Call Manager.ChangeValue("INIT", "Hogar", .Hogar)
+'    Call Manager.ChangeValue("INIT", "Clase", .clase)
+'    Call Manager.ChangeValue("INIT", "Desc", .desc)
+'
+'    Call Manager.ChangeValue("INIT", "Heading", CStr(.Char.heading))
+'    Call Manager.ChangeValue("INIT", "Head", CStr(.OrigChar.head))
+'
+'    If .flags.Muerto = 0 Then
+'        If .Char.body <> 0 Then
+'            Call Manager.ChangeValue("INIT", "Body", CStr(.Char.body))
+'        End If
+'    End If
+'
+'    Call Manager.ChangeValue("INIT", "Arma", CStr(.Char.WeaponAnim))
+'    Call Manager.ChangeValue("INIT", "Escudo", CStr(.Char.ShieldAnim))
+'    Call Manager.ChangeValue("INIT", "Casco", CStr(.Char.CascoAnim))
+'
+'    Call SaveQuestStats(UserIndex, Manager)
+'
+'#If ConUpTime Then
+'
+'    If SaveTimeOnline Then
+'        Dim TempDate As Date
+'        TempDate = Now - .LogOnTime
+'        .LogOnTime = Now
+'        .UpTime = .UpTime + (Abs(Day(TempDate) - 30) * 24 * 3600) + Hour(TempDate) * 3600 + Minute(TempDate) * 60 + Second(TempDate)
+'        .UpTime = .UpTime
+'        Call Manager.ChangeValue("INIT", "UpTime", .UpTime)
+'    End If
+'#End If
+'
+'    'First time around?
+'    If Manager.GetValue("INIT", "LastIP1") = vbNullString Then
+'        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & Time)
+'    'Is it a different ip from last time?
+'    ElseIf .ip <> Left$(Manager.GetValue("INIT", "LastIP1"), InStr(1, Manager.GetValue("INIT", "LastIP1"), " ") - 1) Then
+'        Dim i As Integer
+'        For i = 5 To 2 Step -1
+'            Call Manager.ChangeValue("INIT", "LastIP" & i, Manager.GetValue("INIT", "LastIP" & CStr(i - 1)))
+'        Next i
+'        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & Time)
+'    'Same ip, just update the date
+'    Else
+'        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & Time)
+'    End If
+'
+'
+'
+'    Call Manager.ChangeValue("INIT", "Position", .Pos.Map & "-" & .Pos.X & "-" & .Pos.Y)
+'
+'
+'    Call Manager.ChangeValue("STATS", "GLD", CStr(.Stats.GLD))
+'    Call Manager.ChangeValue("STATS", "BANCO", CStr(.Stats.Banco))
+'
+'    Call Manager.ChangeValue("STATS", "MaxHP", CStr(.Stats.MaxHp))
+'    Call Manager.ChangeValue("STATS", "MinHP", CStr(.Stats.MinHp))
+'
+'    Call Manager.ChangeValue("STATS", "MaxSTA", CStr(.Stats.MaxSta))
+'    Call Manager.ChangeValue("STATS", "MinSTA", CStr(.Stats.MinSta))
+'
+'    Call Manager.ChangeValue("STATS", "MaxMAN", CStr(.Stats.MaxMAN))
+'    Call Manager.ChangeValue("STATS", "MinMAN", CStr(.Stats.MinMAN))
+'
+'    Call Manager.ChangeValue("STATS", "MaxHIT", CStr(.Stats.MaxHit))
+'    Call Manager.ChangeValue("STATS", "MinHIT", CStr(.Stats.MinHit))
+'
+'    Call Manager.ChangeValue("STATS", "MaxAGU", CStr(.Stats.MaxAGU))
+'    Call Manager.ChangeValue("STATS", "MinAGU", CStr(.Stats.MinAGU))
+'
+'    Call Manager.ChangeValue("STATS", "MaxHAM", CStr(.Stats.MaxHam))
+'    Call Manager.ChangeValue("STATS", "MinHAM", CStr(.Stats.MinHam))
+'
+'    Call Manager.ChangeValue("STATS", "SkillPtsLibres", CStr(.Stats.SkillPts))
+'
+'    Call Manager.ChangeValue("STATS", "EXP", CStr(.Stats.Exp))
+'    Call Manager.ChangeValue("STATS", "ELV", CStr(.Stats.ELV))
+'
+'
+'    Call Manager.ChangeValue("STATS", "ELU", CStr(.Stats.ELU))
+'    Call Manager.ChangeValue("MUERTES", "UserMuertes", CStr(.Stats.UsuariosMatados))
+'    'Call Manager.ChangeValue( "MUERTES", "CrimMuertes", CStr(.Stats.CriminalesMatados))
+'    Call Manager.ChangeValue("MUERTES", "NpcsMuertes", CStr(.Stats.NPCsMuertos))
+'    Call Manager.ChangeValue("STATS", "PlayerPoints", CStr(.Stats.PlayerPoints))
+'
+'    '[KEVIN]----------------------------------------------------------------------------
+'    '*******************************************************************************************
+'    Call Manager.ChangeValue("BancoInventory", "CantidadItems", Val(.BancoInvent.NroItems))
+'    Dim loopd As Integer
+'    For loopd = 1 To MAX_BANCOINVENTORY_SLOTS
+'        Call Manager.ChangeValue("BancoInventory", "Obj" & loopd, .BancoInvent.Object(loopd).ObjIndex & "-" & .BancoInvent.Object(loopd).Amount)
+'    Next loopd
+'    '*******************************************************************************************
+'    '[/KEVIN]-----------
+'
+'    'Save Inv
+'    Call Manager.ChangeValue("Inventory", "CantidadItems", Val(.Invent.NroItems))
+'
+'    For LoopC = 1 To MAX_INVENTORY_SLOTS
+'        Call Manager.ChangeValue("Inventory", "Obj" & LoopC, .Invent.Object(LoopC).ObjIndex & "-" & .Invent.Object(LoopC).Amount & "-" & .Invent.Object(LoopC).Equipped)
+'    Next LoopC
+'
+'    Call Manager.ChangeValue("Inventory", "WeaponEqpSlot", CStr(.Invent.WeaponEqpSlot))
+'    Call Manager.ChangeValue("Inventory", "ArmourEqpSlot", CStr(.Invent.ArmourEqpSlot))
+'    Call Manager.ChangeValue("Inventory", "CascoEqpSlot", CStr(.Invent.CascoEqpSlot))
+'    Call Manager.ChangeValue("Inventory", "EscudoEqpSlot", CStr(.Invent.EscudoEqpSlot))
+'    Call Manager.ChangeValue("Inventory", "BarcoSlot", CStr(.Invent.BarcoSlot))
+'    Call Manager.ChangeValue("Inventory", "MunicionSlot", CStr(.Invent.MunicionEqpSlot))
+'    Call Manager.ChangeValue("Inventory", "MochilaSlot", CStr(.Invent.MochilaEqpSlot))
+'    '/Nacho
+'
+'    Call Manager.ChangeValue("Inventory", "AnilloSlot", CStr(.Invent.AnilloEqpSlot))
+'
+'
+'    'Reputacion
+'    Call Manager.ChangeValue("REP", "Asesino", CStr(.Reputacion.AsesinoRep))
+'    Call Manager.ChangeValue("REP", "Bandido", CStr(.Reputacion.BandidoRep))
+'    Call Manager.ChangeValue("REP", "Burguesia", CStr(.Reputacion.BurguesRep))
+'    Call Manager.ChangeValue("REP", "Ladrones", CStr(.Reputacion.LadronesRep))
+'    Call Manager.ChangeValue("REP", "Nobles", CStr(.Reputacion.NobleRep))
+'    Call Manager.ChangeValue("REP", "Plebe", CStr(.Reputacion.PlebeRep))
+'
+'    Dim L As Long
+'    L = (-.Reputacion.AsesinoRep) + _
+'        (-.Reputacion.BandidoRep) + _
+'        .Reputacion.BurguesRep + _
+'        (-.Reputacion.LadronesRep) + _
+'        .Reputacion.NobleRep + _
+'        .Reputacion.PlebeRep
+'    L = L / 6
+'    Call Manager.ChangeValue("REP", "Promedio", CStr(L))
+'
+'    Dim cad As String
+'
+'    For LoopC = 1 To MAXUSERHECHIZOS
+'        cad = .Stats.UserHechizos(LoopC)
+'        Call Manager.ChangeValue("HECHIZOS", "H" & LoopC, cad)
+'    Next
+'
+'    Dim NroMascotas As Long
+'    NroMascotas = .NroMascotas
+'
+'    For LoopC = 1 To MAXMASCOTAS
+'        ' Mascota valida?
+'        If .MascotasIndex(LoopC) > 0 Then
+'            ' Nos aseguramos que la criatura no fue invocada
+'            If Npclist(.MascotasIndex(LoopC)).Contadores.TiempoExistencia = 0 Then
+'                cad = .MascotasType(LoopC)
+'            Else 'Si fue invocada no la guardamos
+'                cad = "0"
+'                NroMascotas = NroMascotas - 1
+'            End If
+'            Call Manager.ChangeValue("MASCOTAS", "MAS" & LoopC, cad)
+'        Else
+'            cad = .MascotasType(LoopC)
+'            Call Manager.ChangeValue("MASCOTAS", "MAS" & LoopC, cad)
+'        End If
+'
+'    Next
+'
+'    Call Manager.ChangeValue("MASCOTAS", "NroMascotas", CStr(NroMascotas))
+'
+'    'Guarda los mensajes privados del usuario.
+'    Call GuardarMensajes(UserIndex, Manager)
+'
+'    'Devuelve el head de muerto
+'    If .flags.Muerto = 1 Then
+'        .Char.head = iCabezaMuerto
+'    End If
+'End With
+'
+'Call Manager.DumpFile(UserFile)
+'
+'Set Manager = Nothing
+'
+'If Existe Then Call Kill(UserFile & ".bk")
+'
+'Exit Sub
+'
+'ErrHandler:
+'Call LogError("Error en SaveUser")
+'Set Manager = Nothing
 
-Dim Manager As clsIniManager
-Dim Existe As Boolean
-
-With UserList(UserIndex)
-
-    'ESTO TIENE QUE EVITAR ESE BUGAZO QUE NO SE POR QUE GRABA USUARIOS NULOS
-    'clase=0 es el error, porq el enum empieza de 1!!
-    If .clase = 0 Or .Stats.ELV = 0 Then
-        Call LogCriticEvent("Estoy intentando guardar un usuario nulo de nombre: " & .Name)
-        Exit Sub
-    End If
-    
-    Set Manager = New clsIniManager
-    
-    If FileExist(UserFile) Then
-        Call Manager.Initialize(UserFile)
-        
-        If FileExist(UserFile & ".bk") Then Call Kill(UserFile & ".bk")
-        Name UserFile As UserFile & ".bk"
-        
-        Existe = True
-    End If
-    
-    If .flags.Mimetizado <> 0 Then
-        Call EndMimic(UserIndex, False, False)
-    End If
-    
-    Dim LoopC As Integer
-    
-    
-    Call Manager.ChangeValue("FLAGS", "Muerto", CStr(.flags.Muerto))
-    Call Manager.ChangeValue("FLAGS", "Escondido", CStr(.flags.Escondido))
-    Call Manager.ChangeValue("FLAGS", "Hambre", CStr(.flags.Hambre))
-    Call Manager.ChangeValue("FLAGS", "Sed", CStr(.flags.Sed))
-    Call Manager.ChangeValue("FLAGS", "Desnudo", CStr(.flags.Desnudo))
-    Call Manager.ChangeValue("FLAGS", "Ban", CStr(.flags.Ban))
-    Call Manager.ChangeValue("FLAGS", "Navegando", CStr(.flags.Navegando))
-    Call Manager.ChangeValue("FLAGS", "Envenenado", CStr(.flags.Envenenado))
-    Call Manager.ChangeValue("FLAGS", "Paralizado", CStr(.flags.Paralizado))
-    'Matrix
-    Call Manager.ChangeValue("FLAGS", "LastMap", CStr(.flags.lastMap))
-    
-    Call Manager.ChangeValue("CONSEJO", "PERTENECE", IIf(.flags.Privilegios And PlayerType.RoyalCouncil, "1", "0"))
-    Call Manager.ChangeValue("CONSEJO", "PERTENECECAOS", IIf(.flags.Privilegios And PlayerType.ChaosCouncil, "1", "0"))
-    
-    
-    Call Manager.ChangeValue("COUNTERS", "Pena", CStr(.Counters.Pena))
-    
-    Call Manager.ChangeValue("FACCIONES", "EjercitoReal", CStr(.Faccion.ArmadaReal))
-    Call Manager.ChangeValue("FACCIONES", "EjercitoCaos", CStr(.Faccion.FuerzasCaos))
-    Call Manager.ChangeValue("FACCIONES", "CiudMatados", CStr(.Faccion.CiudadanosMatados))
-    Call Manager.ChangeValue("FACCIONES", "CrimMatados", CStr(.Faccion.CriminalesMatados))
-    Call Manager.ChangeValue("FACCIONES", "rArCaos", CStr(.Faccion.RecibioArmaduraCaos))
-    Call Manager.ChangeValue("FACCIONES", "rArReal", CStr(.Faccion.RecibioArmaduraReal))
-    Call Manager.ChangeValue("FACCIONES", "rExCaos", CStr(.Faccion.RecibioExpInicialCaos))
-    Call Manager.ChangeValue("FACCIONES", "rExReal", CStr(.Faccion.RecibioExpInicialReal))
-    Call Manager.ChangeValue("FACCIONES", "recCaos", CStr(.Faccion.RecompensasCaos))
-    Call Manager.ChangeValue("FACCIONES", "recReal", CStr(.Faccion.RecompensasReal))
-    Call Manager.ChangeValue("FACCIONES", "Reenlistadas", CStr(.Faccion.Reenlistadas))
-    Call Manager.ChangeValue("FACCIONES", "NivelIngreso", CStr(.Faccion.NivelIngreso))
-    Call Manager.ChangeValue("FACCIONES", "FechaIngreso", .Faccion.FechaIngreso)
-    Call Manager.ChangeValue("FACCIONES", "MatadosIngreso", CStr(.Faccion.MatadosIngreso))
-    Call Manager.ChangeValue("FACCIONES", "NextRecompensa", CStr(.Faccion.NextRecompensa))
-    
-    
-    '¿Fueron modificados los atributos del usuario?
-    If Not .flags.TomoPocion Then
-        For LoopC = 1 To UBound(.Stats.UserAtributos)
-            Call Manager.ChangeValue("ATRIBUTOS", "AT" & LoopC, CStr(.Stats.UserAtributos(LoopC)))
-        Next LoopC
-    Else
-        For LoopC = 1 To UBound(.Stats.UserAtributos)
-            '.Stats.UserAtributos(LoopC) = .Stats.UserAtributosBackUP(LoopC)
-            Call Manager.ChangeValue("ATRIBUTOS", "AT" & LoopC, CStr(.Stats.UserAtributosBackUP(LoopC)))
-        Next LoopC
-    End If
-    
-    For LoopC = 1 To NUMSKILLS
-        Call Manager.ChangeValue("SKILLS", "ELUSK" & LoopC, CStr(.Stats.EluSkills(LoopC)))
-        Call Manager.ChangeValue("SKILLS", "EXPSK" & LoopC, CStr(.Stats.ExpSkills(LoopC)))
-    Next LoopC
-    
-    
-    Call Manager.ChangeValue("CONTACTO", "Email", .Email)
-    
-    Call Manager.ChangeValue("INIT", "Genero", .Genero)
-    Call Manager.ChangeValue("INIT", "Raza", .raza)
-    Call Manager.ChangeValue("INIT", "Hogar", .Hogar)
-    Call Manager.ChangeValue("INIT", "Clase", .clase)
-    Call Manager.ChangeValue("INIT", "Desc", .desc)
-    
-    Call Manager.ChangeValue("INIT", "Heading", CStr(.Char.heading))
-    Call Manager.ChangeValue("INIT", "Head", CStr(.OrigChar.head))
-    
-    If .flags.Muerto = 0 Then
-        If .Char.body <> 0 Then
-            Call Manager.ChangeValue("INIT", "Body", CStr(.Char.body))
-        End If
-    End If
-    
-    Call Manager.ChangeValue("INIT", "Arma", CStr(.Char.WeaponAnim))
-    Call Manager.ChangeValue("INIT", "Escudo", CStr(.Char.ShieldAnim))
-    Call Manager.ChangeValue("INIT", "Casco", CStr(.Char.CascoAnim))
-    
-    Call SaveQuestStats(UserIndex, Manager)
-    
-#If ConUpTime Then
-    
-    If SaveTimeOnline Then
-        Dim TempDate As Date
-        TempDate = Now - .LogOnTime
-        .LogOnTime = Now
-        .UpTime = .UpTime + (Abs(Day(TempDate) - 30) * 24 * 3600) + Hour(TempDate) * 3600 + Minute(TempDate) * 60 + Second(TempDate)
-        .UpTime = .UpTime
-        Call Manager.ChangeValue("INIT", "UpTime", .UpTime)
-    End If
-#End If
-    
-    'First time around?
-    If Manager.GetValue("INIT", "LastIP1") = vbNullString Then
-        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & Time)
-    'Is it a different ip from last time?
-    ElseIf .ip <> Left$(Manager.GetValue("INIT", "LastIP1"), InStr(1, Manager.GetValue("INIT", "LastIP1"), " ") - 1) Then
-        Dim i As Integer
-        For i = 5 To 2 Step -1
-            Call Manager.ChangeValue("INIT", "LastIP" & i, Manager.GetValue("INIT", "LastIP" & CStr(i - 1)))
-        Next i
-        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & Time)
-    'Same ip, just update the date
-    Else
-        Call Manager.ChangeValue("INIT", "LastIP1", .ip & " - " & Date & ":" & Time)
-    End If
-    
-    
-    
-    Call Manager.ChangeValue("INIT", "Position", .Pos.MAP & "-" & .Pos.X & "-" & .Pos.Y)
-    
-    
-    Call Manager.ChangeValue("STATS", "GLD", CStr(.Stats.GLD))
-    Call Manager.ChangeValue("STATS", "BANCO", CStr(.Stats.Banco))
-    
-    Call Manager.ChangeValue("STATS", "MaxHP", CStr(.Stats.MaxHp))
-    Call Manager.ChangeValue("STATS", "MinHP", CStr(.Stats.MinHp))
-    
-    Call Manager.ChangeValue("STATS", "MaxSTA", CStr(.Stats.MaxSta))
-    Call Manager.ChangeValue("STATS", "MinSTA", CStr(.Stats.MinSta))
-    
-    Call Manager.ChangeValue("STATS", "MaxMAN", CStr(.Stats.MaxMAN))
-    Call Manager.ChangeValue("STATS", "MinMAN", CStr(.Stats.MinMAN))
-    
-    Call Manager.ChangeValue("STATS", "MaxHIT", CStr(.Stats.MaxHit))
-    Call Manager.ChangeValue("STATS", "MinHIT", CStr(.Stats.MinHit))
-    
-    Call Manager.ChangeValue("STATS", "MaxAGU", CStr(.Stats.MaxAGU))
-    Call Manager.ChangeValue("STATS", "MinAGU", CStr(.Stats.MinAGU))
-    
-    Call Manager.ChangeValue("STATS", "MaxHAM", CStr(.Stats.MaxHam))
-    Call Manager.ChangeValue("STATS", "MinHAM", CStr(.Stats.MinHam))
-    
-    Call Manager.ChangeValue("STATS", "SkillPtsLibres", CStr(.Stats.SkillPts))
-      
-    Call Manager.ChangeValue("STATS", "EXP", CStr(.Stats.Exp))
-    Call Manager.ChangeValue("STATS", "ELV", CStr(.Stats.ELV))
-    
-    
-    Call Manager.ChangeValue("STATS", "ELU", CStr(.Stats.ELU))
-    Call Manager.ChangeValue("MUERTES", "UserMuertes", CStr(.Stats.UsuariosMatados))
-    'Call Manager.ChangeValue( "MUERTES", "CrimMuertes", CStr(.Stats.CriminalesMatados))
-    Call Manager.ChangeValue("MUERTES", "NpcsMuertes", CStr(.Stats.NPCsMuertos))
-    Call Manager.ChangeValue("STATS", "PlayerPoints", CStr(.Stats.PlayerPoints))
-    
-    '[KEVIN]----------------------------------------------------------------------------
-    '*******************************************************************************************
-    Call Manager.ChangeValue("BancoInventory", "CantidadItems", Val(.BancoInvent.NroItems))
-    Dim loopd As Integer
-    For loopd = 1 To MAX_BANCOINVENTORY_SLOTS
-        Call Manager.ChangeValue("BancoInventory", "Obj" & loopd, .BancoInvent.Object(loopd).ObjIndex & "-" & .BancoInvent.Object(loopd).Amount)
-    Next loopd
-    '*******************************************************************************************
-    '[/KEVIN]-----------
-      
-    'Save Inv
-    Call Manager.ChangeValue("Inventory", "CantidadItems", Val(.Invent.NroItems))
-    
-    For LoopC = 1 To MAX_INVENTORY_SLOTS
-        Call Manager.ChangeValue("Inventory", "Obj" & LoopC, .Invent.Object(LoopC).ObjIndex & "-" & .Invent.Object(LoopC).Amount & "-" & .Invent.Object(LoopC).Equipped)
-    Next LoopC
-    
-    Call Manager.ChangeValue("Inventory", "WeaponEqpSlot", CStr(.Invent.WeaponEqpSlot))
-    Call Manager.ChangeValue("Inventory", "ArmourEqpSlot", CStr(.Invent.ArmourEqpSlot))
-    Call Manager.ChangeValue("Inventory", "CascoEqpSlot", CStr(.Invent.CascoEqpSlot))
-    Call Manager.ChangeValue("Inventory", "EscudoEqpSlot", CStr(.Invent.EscudoEqpSlot))
-    Call Manager.ChangeValue("Inventory", "BarcoSlot", CStr(.Invent.BarcoSlot))
-    Call Manager.ChangeValue("Inventory", "MunicionSlot", CStr(.Invent.MunicionEqpSlot))
-    Call Manager.ChangeValue("Inventory", "MochilaSlot", CStr(.Invent.MochilaEqpSlot))
-    '/Nacho
-    
-    Call Manager.ChangeValue("Inventory", "AnilloSlot", CStr(.Invent.AnilloEqpSlot))
-    
-    
-    'Reputacion
-    Call Manager.ChangeValue("REP", "Asesino", CStr(.Reputacion.AsesinoRep))
-    Call Manager.ChangeValue("REP", "Bandido", CStr(.Reputacion.BandidoRep))
-    Call Manager.ChangeValue("REP", "Burguesia", CStr(.Reputacion.BurguesRep))
-    Call Manager.ChangeValue("REP", "Ladrones", CStr(.Reputacion.LadronesRep))
-    Call Manager.ChangeValue("REP", "Nobles", CStr(.Reputacion.NobleRep))
-    Call Manager.ChangeValue("REP", "Plebe", CStr(.Reputacion.PlebeRep))
-    
-    Dim L As Long
-    L = (-.Reputacion.AsesinoRep) + _
-        (-.Reputacion.BandidoRep) + _
-        .Reputacion.BurguesRep + _
-        (-.Reputacion.LadronesRep) + _
-        .Reputacion.NobleRep + _
-        .Reputacion.PlebeRep
-    L = L / 6
-    Call Manager.ChangeValue("REP", "Promedio", CStr(L))
-    
-    Dim cad As String
-    
-    For LoopC = 1 To MAXUSERHECHIZOS
-        cad = .Stats.UserHechizos(LoopC)
-        Call Manager.ChangeValue("HECHIZOS", "H" & LoopC, cad)
-    Next
-    
-    Dim NroMascotas As Long
-    NroMascotas = .NroMascotas
-    
-    For LoopC = 1 To MAXMASCOTAS
-        ' Mascota valida?
-        If .MascotasIndex(LoopC) > 0 Then
-            ' Nos aseguramos que la criatura no fue invocada
-            If Npclist(.MascotasIndex(LoopC)).Contadores.TiempoExistencia = 0 Then
-                cad = .MascotasType(LoopC)
-            Else 'Si fue invocada no la guardamos
-                cad = "0"
-                NroMascotas = NroMascotas - 1
-            End If
-            Call Manager.ChangeValue("MASCOTAS", "MAS" & LoopC, cad)
-        Else
-            cad = .MascotasType(LoopC)
-            Call Manager.ChangeValue("MASCOTAS", "MAS" & LoopC, cad)
-        End If
-    
-    Next
-    
-    Call Manager.ChangeValue("MASCOTAS", "NroMascotas", CStr(NroMascotas))
-    
-    'Guarda los mensajes privados del usuario.
-    Call GuardarMensajes(UserIndex, Manager)
-    
-    'Devuelve el head de muerto
-    If .flags.Muerto = 1 Then
-        .Char.head = iCabezaMuerto
-    End If
-End With
-
-Call Manager.DumpFile(UserFile)
-
-Set Manager = Nothing
-
-If Existe Then Call Kill(UserFile & ".bk")
-
-Exit Sub
-
-Errhandler:
-Call LogError("Error en SaveUser")
-Set Manager = Nothing
 
 End Sub
 
@@ -2506,13 +2507,13 @@ Public Sub generateMatrix()
         For i = 1 To 4
             Select Case i
                 Case eHeading.NORTH
-                    Call setDistance(getLimit(Ciudades(j).MAP, eHeading.NORTH), j, i, 0, 1)
+                    Call setDistance(getLimit(Ciudades(j).Map, eHeading.NORTH), j, i, 0, 1)
                 Case eHeading.EAST
-                    Call setDistance(getLimit(Ciudades(j).MAP, eHeading.EAST), j, i, 1, 0)
+                    Call setDistance(getLimit(Ciudades(j).Map, eHeading.EAST), j, i, 1, 0)
                 Case eHeading.SOUTH
-                    Call setDistance(getLimit(Ciudades(j).MAP, eHeading.SOUTH), j, i, 0, 1)
+                    Call setDistance(getLimit(Ciudades(j).Map, eHeading.SOUTH), j, i, 0, 1)
                 Case eHeading.WEST
-                    Call setDistance(getLimit(Ciudades(j).MAP, eHeading.WEST), j, i, -1, 0)
+                    Call setDistance(getLimit(Ciudades(j).Map, eHeading.WEST), j, i, -1, 0)
             End Select
         Next i
     Next j
@@ -2533,7 +2534,7 @@ If mapa <= 0 Or mapa > NumMaps Then Exit Sub
 
 If distanceToCities(mapa).distanceToCity(city) >= 0 Then Exit Sub
 
-If mapa = Ciudades(city).MAP Then
+If mapa = Ciudades(city).Map Then
     distanceToCities(mapa).distanceToCity(city) = 0
 Else
     distanceToCities(mapa).distanceToCity(city) = Abs(X) + Abs(Y)
@@ -2572,13 +2573,13 @@ For X = 15 To 87
     For Y = 0 To 3
         Select Case side
             Case eHeading.NORTH
-                getLimit = MapData(mapa, X, 7 + Y).TileExit.MAP
+                getLimit = MapData(mapa, X, 7 + Y).TileExit.Map
             Case eHeading.EAST
-                getLimit = MapData(mapa, 92 - Y, X).TileExit.MAP
+                getLimit = MapData(mapa, 92 - Y, X).TileExit.Map
             Case eHeading.SOUTH
-                getLimit = MapData(mapa, X, 94 - Y).TileExit.MAP
+                getLimit = MapData(mapa, X, 94 - Y).TileExit.Map
             Case eHeading.WEST
-                getLimit = MapData(mapa, 9 + Y, X).TileExit.MAP
+                getLimit = MapData(mapa, 9 + Y, X).TileExit.Map
         End Select
         If getLimit > 0 Then Exit Function
     Next Y

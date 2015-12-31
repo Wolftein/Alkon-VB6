@@ -668,7 +668,7 @@ Public Sub LoadQuestStats(ByVal UserIndex As Integer, ByRef UserFile As clsIniMa
                         If tmpInt <> 0 Then
                             .NPCsKilled(Counter) = tmpInt
                             ' Send data to client
-                            Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieNpCs, tmpInt, CByte(Counter))
+                            'Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieNpCs, tmpInt, CByte(Counter))
                         End If
                     Next Counter
                 End If
@@ -678,28 +678,28 @@ Public Sub LoadQuestStats(ByVal UserIndex As Integer, ByRef UserFile As clsIniMa
                     If tmpInt <> 0 Then
                         .NumCitizens = tmpInt
                         ' Send data to client
-                        Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieCitizens, tmpInt)
+                        'Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieCitizens, tmpInt)
                     End If
                     
                     tmpInt = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "PK"))
                     If tmpInt <> 0 Then
                         .NumPks = tmpInt
                         ' Send data to client
-                        Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, iePks, tmpInt)
+                        'Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, iePks, tmpInt)
                     End If
                         
                     tmpInt = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "ARMY"))
                     If tmpInt <> 0 Then
                         .NumArmies = tmpInt
                         ' Send data to client
-                        Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieArmies, tmpInt)
+                        'Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieArmies, tmpInt)
                     End If
                         
                     tmpInt = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "CAOS"))
                     If tmpInt <> 0 Then
                         .NumChaos = tmpInt
                         ' Send data to client
-                        Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieChaos, tmpInt)
+                        'Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieChaos, tmpInt)
                     End If
                 End With
                 
@@ -708,14 +708,14 @@ Public Sub LoadQuestStats(ByVal UserIndex As Integer, ByRef UserFile As clsIniMa
                 If tmpLng <> 0 Then
                     .StageTime = tmpLng
                     ' Send data to client
-                    Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieStageTime, tmpLng)
+                    'Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieStageTime, tmpLng)
                 End If
                 
                 tmpLng = Val(UserFile.GetValue("QUESTS", "Q" & QuestCounter & "QTIME"))
                 If tmpLng <> 0 Then
                     .QuestTime = tmpLng
                     ' Send data to client
-                    Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieQuestTime, tmpLng)
+                    'Call WriteUpdateStageSlotProgress(UserIndex, QuestCounter, ieQuestTime, tmpLng)
                 End If
 
                 ' Load Time Limit
@@ -780,7 +780,7 @@ Public Sub SaveQuestStats(ByVal UserIndex As Integer, ByRef Manager As clsIniMan
     
     'Se escriben las quests con el formato: "<QuestIndex>-<CurrentStage>-<NPCsKilled>"
     For QuestCounter = 1 To MAX_USER_QUESTS
-        With UserList(UserIndex).QuestStats.Quests(QuestCounter)
+        With UserList(UserIndex).QuestStats.Quest
             
             tmpStr = CStr(.QuestIndex)
             
@@ -791,7 +791,7 @@ Public Sub SaveQuestStats(ByVal UserIndex As Integer, ByRef Manager As clsIniMan
                 Call Manager.ChangeValue("QUESTS", "Q" & QuestCounter, tmpStr)
                 
                 Dim RequiredNpcs As Byte
-                RequiredNpcs = StagesList(.CurrentStage).RequiredNpcs
+                RequiredNpcs = QuestList(.QuestIndex).Stages(.CurrentStage).RequiredNpcs
                 
                 ' Save killed npcs
                 If RequiredNpcs <> 0 Then
@@ -1125,7 +1125,7 @@ Public Sub UpdateUserQuestInv(ByVal UpdateAll As Boolean, ByVal UserIndex As Int
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Counter As Long
     
@@ -1145,7 +1145,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en UpdateUserQuestInv. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
@@ -1157,7 +1157,7 @@ Public Function PutIntoQuestInv(ByVal UserIndex As Integer, ByVal ObjIndex As In
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Counter As Long
     
@@ -1203,7 +1203,7 @@ On Error GoTo Errhandler
     
     Exit Function
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en PutIntoQuestInv. Error " & Err.Number & " : " & Err.Description)
 End Function
 
@@ -1273,21 +1273,13 @@ Public Sub AddQuestCitizenFrag(ByVal UserIndex As Integer)
     Dim QuestSlot As Long
     Dim StageIndex As Integer
     
-    With UserList(UserIndex).QuestStats
-    
-        For QuestSlot = 1 To MAX_USER_QUESTS
-            With .Quests(QuestSlot)
-                StageIndex = .CurrentStage
-                
-                If StageIndex <> 0 Then
-                    If StagesList(StageIndex).RequiredCitizens > 0 Then
-                        .Frags.NumCitizens = .Frags.NumCitizens + 1
-                        Call WriteUpdateStageSlotProgress(UserIndex, QuestSlot, ieCitizens, .Frags.NumCitizens)
-                    End If
-                End If
-            End With
-        Next QuestSlot
-        
+    With UserList(UserIndex).QuestStats.Quest
+        If .CurrentStage <> 0 Then
+            If QuestList(.QuestIndex).Stages(.CurrentStage).RequiredCitizens.Amount > 0 Then
+                .Frags.NumCitizens = .Frags.NumCitizens + 1
+                'Call WriteUpdateStageSlotProgress(UserIndex, QuestSlot, ieCitizens, .Frags.NumCitizens)
+            End If
+        End If
     End With
 End Sub
 
@@ -1301,21 +1293,13 @@ Public Sub AddQuestPkFrag(ByVal UserIndex As Integer)
     Dim QuestSlot As Long
     Dim StageIndex As Integer
     
-    With UserList(UserIndex).QuestStats
-    
-        For QuestSlot = 1 To MAX_USER_QUESTS
-            With .Quests(QuestSlot)
-                StageIndex = .CurrentStage
-                
-                If StageIndex <> 0 Then
-                    If StagesList(StageIndex).RequiredPk > 0 Then
-                        .Frags.NumPks = .Frags.NumPks + 1
-                        Call WriteUpdateStageSlotProgress(UserIndex, QuestSlot, iePks, .Frags.NumPks)
-                    End If
-                End If
-            End With
-        Next QuestSlot
-        
+    With UserList(UserIndex).QuestStats.Quest
+        If .CurrentStage <> 0 Then
+            If QuestList(.QuestIndex).Stages(.CurrentStage).RequiredPk.Amount > 0 Then
+                .Frags.NumPks = .Frags.NumPks + 1
+                'Call WriteUpdateStageSlotProgress(UserIndex, QuestSlot, iePks, .Frags.NumPks)
+            End If
+        End If
     End With
 End Sub
 
@@ -1329,21 +1313,13 @@ Public Sub AddQuestArmyFrag(ByVal UserIndex As Integer)
     Dim QuestSlot As Long
     Dim StageIndex As Integer
     
-    With UserList(UserIndex).QuestStats
-    
-        For QuestSlot = 1 To MAX_USER_QUESTS
-            With .Quests(QuestSlot)
-                StageIndex = .CurrentStage
-                
-                If StageIndex <> 0 Then
-                    If StagesList(StageIndex).RequiredArmys > 0 Then
-                        .Frags.NumArmies = .Frags.NumArmies + 1
-                        Call WriteUpdateStageSlotProgress(UserIndex, QuestSlot, ieArmies, .Frags.NumArmies)
-                    End If
-                End If
-            End With
-        Next QuestSlot
-        
+    With UserList(UserIndex).QuestStats.Quest
+        If .CurrentStage <> 0 Then
+            If QuestList(.QuestIndex).Stages(.CurrentStage).RequiredArmys.Amount > 0 Then
+                .Frags.NumArmies = .Frags.NumArmies + 1
+                'Call WriteUpdateStageSlotProgress(UserIndex, QuestSlot, ieArmies, .Frags.NumArmies)
+            End If
+        End If
     End With
 End Sub
 
@@ -1357,21 +1333,13 @@ Public Sub AddQuestChaosFrag(ByVal UserIndex As Integer)
     Dim QuestSlot As Long
     Dim StageIndex As Integer
     
-    With UserList(UserIndex).QuestStats
-    
-        For QuestSlot = 1 To MAX_USER_QUESTS
-            With .Quests(QuestSlot)
-                StageIndex = .CurrentStage
-                
-                If StageIndex <> 0 Then
-                    If StagesList(StageIndex).RequiredChaos > 0 Then
-                        .Frags.NumChaos = .Frags.NumChaos + 1
-                        Call WriteUpdateStageSlotProgress(UserIndex, QuestSlot, ieChaos, .Frags.NumChaos)
-                    End If
-                End If
-            End With
-        Next QuestSlot
-        
+    With UserList(UserIndex).QuestStats.Quest
+        If .CurrentStage <> 0 Then
+            If QuestList(.QuestIndex).Stages(.CurrentStage).RequiredChaos.Amount > 0 Then
+                .Frags.NumChaos = .Frags.NumChaos + 1
+                'Call WriteUpdateStageSlotProgress(UserIndex, QuestSlot, ieChaos, .Frags.NumChaos)
+            End If
+        End If
     End With
 End Sub
 
@@ -1520,7 +1488,7 @@ Public Sub LoadStage(ByVal QuestNumber As Integer, ByVal StageNumber As Integer)
         .NpcDest = Val(Reader.GetValue(stageTitle, "NPCDest"))
         
         ' if 0 => No time needed
-        .TimeLimit = Val(Reader.GetValue(stageTitle, "TimeLimit"))
+        .Time.Amount = Val(Reader.GetValue(stageTitle, "TimeLimit"))
         
         ' REQUERIMIENTOS / OBJETIVOS
         ' Objetos
@@ -1542,21 +1510,21 @@ Public Sub LoadStage(ByVal QuestNumber As Integer, ByVal StageNumber As Integer)
             For Counter = 1 To .RequiredNpcs
                 tmpStr = Reader.GetValue(stageTitle, "RequiredNPC" & Counter)
                 
-                .RequiredNpc(Counter).NpcIndex = Val(ReadField(1, tmpStr, 45))
-                .RequiredNpc(Counter).Amount = Val(ReadField(2, tmpStr, 45))
-                .RequiredNpc(Counter).DropQuestObjIndex = Val(ReadField(3, tmpStr, 45))
-                .RequiredNpc(Counter).DropProbability = Val(ReadField(4, tmpStr, 45))
+                .RequiredNpc(Counter).index = Val(ReadField(1, tmpStr, 45))
+                .RequiredNpc(Counter).cant = Val(ReadField(2, tmpStr, 45))
+                '.RequiredNpc(Counter).DropQuestObjIndex = Val(ReadField(3, tmpStr, 45))
+                '.RequiredNpc(Counter).DropProbability = Val(ReadField(4, tmpStr, 45))
             Next Counter
         End If
         
         ' Frags
-        .RequiredPk = Val(Reader.GetValue(stageTitle, "RequiredPk"))
-        .RequiredCitizens = Val(Reader.GetValue(stageTitle, "RequiredCitizens"))
-        .RequiredArmys = Val(Reader.GetValue(stageTitle, "RequiredArmys"))
-        .RequiredChaos = Val(Reader.GetValue(stageTitle, "RequiredChaos"))
+        .RequiredPk.Amount = Val(Reader.GetValue(stageTitle, "RequiredPk"))
+        .RequiredCitizens.Amount = Val(Reader.GetValue(stageTitle, "RequiredCitizens"))
+        .RequiredArmys.Amount = Val(Reader.GetValue(stageTitle, "RequiredArmys"))
+        .RequiredChaos.Amount = Val(Reader.GetValue(stageTitle, "RequiredChaos"))
 
         ' if 0 => No time needed
-        .TimeLimit = Val(Reader.GetValue(stageTitle, "Time"))
+        .Time.Amount = Val(Reader.GetValue(stageTitle, "Time"))
         
         ' RECOMPENSAS
         With .Rewards

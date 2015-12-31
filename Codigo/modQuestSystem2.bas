@@ -1,30 +1,18 @@
 Attribute VB_Name = "modQuestSystem2"
 #If NewQuest = 1 Then
 
+Public Enum eQuestUpdateInfo
+    ieNpCs
+    ieCitizens
+    iePks
+    ieArmies
+    ieChaos
+    ieQuestTime
+    ieStageTime
+End Enum
+
 Option Explicit
 
-Public Sub loadQuestNPCData2()
-    Dim i As Integer
-    Dim CantNPC As Integer
-    Dim sMain As String
-    Dim sPath As String
-
-    ' Npcs.dat
-    Dim clsQuestNPC As clsIniManager
-    Set clsQuestNPC = New clsIniManager
-    
-    sPath = App.Path & DAT_PATH & "NPCS.DAT"
-    
-    CantNPC = CLng(Val(clsQuestNPC.GetValue("INIT", "NumNPCs")))
-    ReDim Npclist(1 To CantNPC)
-    For i = 1 To CantNPC
-        sMain = "NPC" & i
-        Npclist(i).NpcNumber = i
-        Npclist(i).Name = clsQuestNPC.GetValue("INIT", "NumNPCs")
-        Npclist(i).IsQuestNPC = False
-    Next i
-    
-End Sub
 
 Public Sub LoadQuestData()
     Dim i As Integer
@@ -179,28 +167,6 @@ Public Sub LoadQuestData()
 
     Next i
     
-End Sub
-
-
-Public Sub loadQuestNPCData()
-    Dim sPath As String
-    Dim iCantNpcs As Long
-    Dim i As Long
-    
-    sPath = App.Path & DAT_PATH & "NPCs.DAT"
-    Call clsNpcs.Initialize(sPath)
-    iCantNpcs = CLng(Val(clsQuests.GetValue("INIT", "NumQuests")))
-        
-    ' Load NPCs
-    If iCantNpcs > 0 Then
-        ReDim QuestNPCList(1 To iCantNpcs)
-    End If
-    
-    ' Fill the NPCs with quests
-    For i = 1 To UBound(QuestList)
-        'if (QuestList(I).NpcOrig
-    Next i
-        
 End Sub
 
 Public Function IsQuestNpcDestination(ByVal UserIndex As Integer, ByVal NpcIndex As Integer) As Boolean

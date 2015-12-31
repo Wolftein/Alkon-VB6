@@ -55,7 +55,7 @@ Public Sub SaveUserDB(ByVal UserIndex As Integer, ByVal SaveTimeOnline As Boolea
 'Saves user to DB
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         'ESTO TIENE QUE EVITAR ESE BUGAZO QUE NO SE POR QUE GRABA USUARIOS NULOS
@@ -106,7 +106,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en SaveUserDB. Error" & Err.Description)
 End Sub
 
@@ -794,7 +794,7 @@ Public Sub SaveCriticEventDB(ByRef sEvent As String)
 'Last Modification: -
 'Saves critic event in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
@@ -809,7 +809,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -821,7 +821,7 @@ Public Sub SaveUserConnectEventDB(ByRef UserName As String, ByVal UserIndex As I
 'Last Modification: -
 'Saves user connection/disconnection event in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
@@ -839,7 +839,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -1562,7 +1562,7 @@ Public Sub SaveErrorDB(ByRef sError As String)
 'Last Modification: -
 'Saves error in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
@@ -1577,7 +1577,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -1588,7 +1588,7 @@ Public Sub SaveStatictisDB(ByVal userID As Long, ByRef sDescrip As String)
 'Last Modification: -
 'Saves statictics in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
@@ -1604,7 +1604,7 @@ On Error GoTo Errhandler
 
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -1633,7 +1633,7 @@ Public Sub SaveUserBanDetailDB(ByVal userID As Long, ByRef sBanedBy As String, B
 'Last Modification: -
 'Saves user ban detail in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
@@ -1650,7 +1650,7 @@ On Error GoTo Errhandler
 
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -2341,45 +2341,43 @@ Private Sub SaveUserQuestInfoDB(ByVal UserIndex As Integer, ByVal ID As Long, By
     
     Dim QuestCounter As Long
     Dim QuestEnd As Boolean
-    
-    For QuestCounter = 1 To MAX_USER_QUESTS
-        With UserList(UserIndex).QuestStats.Quests(QuestCounter)
-            
-            If .QuestIndex <> 0 Then
-   
-                ' Save Time if has quest or stage time limit
-                If .QuestTimeLimit <> 0 Or .StageTimeLimit <> 0 Then
-                    'Se actualiza el tiempo transcurrido en las quests con tiempo límite
-                    Call AddQuestTime(UserIndex, QuestCounter)
-                End If
-                
-                Sql = _
-                    "INSERT INTO USER_QUEST_INFO VALUES ('" & _
-                        CStr(ID) & "','" & _
-                        CStr(QuestCounter) & "','" & _
-                        CStr(.QuestIndex) & "','" & _
-                        CStr(.CurrentStage) & "','" & _
-                        CStr(.QuestTime) & "','" & _
-                        CStr(.StageTime) & "','" & _
-                        CStr(.QuestTimeLimit) & "','" & _
-                        CStr(.StageTimeLimit) & "','" & _
-                        CStr(.Frags.NumCitizens) & "','" & _
-                        CStr(.Frags.NumPks) & "','" & _
-                        CStr(.Frags.NumArmies) & "','" & _
-                        CStr(.Frags.NumChaos) & "','" & _
-                        CStr(.NPCsKilled(1)) & "','" & _
-                        CStr(.NPCsKilled(2)) & "','" & _
-                        CStr(.NPCsKilled(3)) & "','" & _
-                        CStr(.NPCsKilled(4)) & "','" & _
-                        CStr(.NPCsKilled(5)) & "','" & _
-                        CStr(.AceptedQuestTime) & "' " & _
-                    ")"
-                    
-                Call ExecuteSql(Sql)
-            End If
-            
-        End With
-    Next QuestCounter
+
+     With UserList(UserIndex).QuestStats.Quest
+         
+         If .QuestIndex <> 0 Then
+
+             ' Save Time if has quest or stage time limit
+             If .QuestTimeLimit <> 0 Or .StageTimeLimit <> 0 Then
+                 'Se actualiza el tiempo transcurrido en las quests con tiempo límite
+                 Call AddQuestTime(UserIndex, QuestCounter)
+             End If
+             
+             Sql = _
+                 "INSERT INTO USER_QUEST_INFO VALUES ('" & _
+                     CStr(ID) & "','" & _
+                     CStr(QuestCounter) & "','" & _
+                     CStr(.QuestIndex) & "','" & _
+                     CStr(.CurrentStage) & "','" & _
+                     CStr(.QuestTime) & "','" & _
+                     CStr(.StageTime) & "','" & _
+                     CStr(.QuestTimeLimit) & "','" & _
+                     CStr(.StageTimeLimit) & "','" & _
+                     CStr(.Frags.NumCitizens) & "','" & _
+                     CStr(.Frags.NumPks) & "','" & _
+                     CStr(.Frags.NumArmies) & "','" & _
+                     CStr(.Frags.NumChaos) & "','" & _
+                     CStr(.NPCsKilled(1)) & "','" & _
+                     CStr(.NPCsKilled(2)) & "','" & _
+                     CStr(.NPCsKilled(3)) & "','" & _
+                     CStr(.NPCsKilled(4)) & "','" & _
+                     CStr(.NPCsKilled(5)) & "','" & _
+                     CStr(.AceptedQuestTime) & "' " & _
+                 ")"
+                 
+             Call ExecuteSql(Sql)
+         End If
+         
+     End With
     
 End Sub
 
@@ -2577,7 +2575,7 @@ Public Function SaveAccountInfoDB(ByRef accountId As Long, ByRef sName As String
 'Last Modification: -
 'Saves account info in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     
     Dim Sql As String
     Sql = _
@@ -2610,7 +2608,7 @@ On Error GoTo Errhandler
     
     Exit Function
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Function
 
@@ -2621,7 +2619,7 @@ Public Sub SaveAccountCharShareDB(ByVal OwnerAccountID As Long, ByVal SharedAcco
 'Last Modification: -
 'Saves account char sharing info in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
@@ -2637,7 +2635,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
