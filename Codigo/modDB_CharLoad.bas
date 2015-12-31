@@ -624,7 +624,7 @@ Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal userID As Long)
     
     Dim QuestIndex As Integer
     Dim StageIndex As Integer
-    Dim StageSlot As Byte
+    Dim StageSlot As Integer
     Dim Counter As Long
     Dim tmpStr As String
     Dim tmpInt As Integer
@@ -632,8 +632,8 @@ Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal userID As Long)
     
     While Not Rs.EOF
         
-        Slot = CByte(Rs.Fields("SLOT"))
-        With UserList(UserIndex).QuestStats.Quests(Slot)
+        'Slot = CByte(Rs.Fields("SLOT"))
+        With UserList(UserIndex).QuestStats.Quest 'For now, leave this as the only stage as we will be handling only 1 quest at the same time
             
             QuestIndex = CInt(Rs.Fields("QUEST_ID"))
             .QuestIndex = QuestIndex
@@ -648,12 +648,12 @@ Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal userID As Long)
                 End If
                 
                 ' Send client quest data
-                Call WriteChangeQuestSlotInfo(UserIndex, Slot, QuestIndex, StageSlot)
+                'Call WriteChangeQuestSlotInfo(UserIndex, Slot, QuestIndex, StageSlot)
                 
-                StageIndex = QuestList(QuestIndex).Stages(StageSlot)
+                StageIndex = QuestList(QuestIndex).Stages(StageSlot).index
                 
                 Dim RequiredNpcs As Byte
-                RequiredNpcs = StagesList(StageIndex).RequiredNpcs
+                RequiredNpcs = QuestList(QuestIndex).Stages(StageSlot).RequiredNpcs
                 
                 If RequiredNpcs <> 0 Then
                     For Counter = 1 To MAX_QUEST_NPC_KILLS
@@ -662,7 +662,7 @@ Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal userID As Long)
                         If tmpInt <> 0 Then
                             .NPCsKilled(Counter) = tmpInt
                             ' Send data to client
-                            Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieNpCs, tmpInt, CByte(Counter))
+                            'Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieNpCs, tmpInt, CByte(Counter))
                         End If
                     Next Counter
                 End If
@@ -672,44 +672,44 @@ Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal userID As Long)
                     If tmpInt <> 0 Then
                         .NumCitizens = tmpInt
                         ' Send data to client
-                        Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieCitizens, tmpInt)
+                        'Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieCitizens, tmpInt)
                     End If
                     
                     tmpInt = CInt(Rs.Fields("PKS_KILLED"))
                     If tmpInt <> 0 Then
                         .NumPks = tmpInt
                         ' Send data to client
-                        Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.iePks, tmpInt)
+                        'Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.iePks, tmpInt)
                     End If
                         
                     tmpInt = CInt(Rs.Fields("ARMIES_KILLED"))
                     If tmpInt <> 0 Then
                         .NumArmies = tmpInt
                         ' Send data to client
-                        Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieArmies, tmpInt)
+                        'Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieArmies, tmpInt)
                     End If
                         
                     tmpInt = CInt(Rs.Fields("CHAOS_KILLED"))
                     If tmpInt <> 0 Then
                         .NumChaos = tmpInt
                         ' Send data to client
-                        Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieChaos, tmpInt)
+                        'Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieChaos, tmpInt)
                     End If
                 End With
                 
                 ' Load Time
-                tmpLng = CLng(Rs.Fields("STAGE_TIME"))
+                tmpLng = CLng(Rs.Fields("QUEST_TIME"))
                 If tmpLng <> 0 Then
-                    .StageTime = tmpLng
+                    .QuestTime = tmpLng
                     ' Send data to client
-                    Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieStageTime, tmpLng)
+                    'Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieStageTime, tmpLng)
                 End If
                 
                 tmpLng = CLng(Rs.Fields("STAGE_TIME"))
                 If tmpLng <> 0 Then
                     .QuestTime = tmpLng
                     ' Send data to client
-                    Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieQuestTime, tmpLng)
+                    'Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieQuestTime, tmpLng)
                 End If
 
                 ' Load Time Limit
@@ -727,7 +727,6 @@ Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal userID As Long)
     Wend
     
 End Sub
-
 Public Sub LoadUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal userID As Long)
 '***************************************************
 'Author: ZaMa

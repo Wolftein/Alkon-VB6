@@ -79,8 +79,8 @@ hWndMsg = hwndParent
 OldWProc = SetWindowLong(hWndMsg, GWL_WNDPROC, AddressOf WndProc)
 ActualWProc = GetWindowLong(hWndMsg, GWL_WNDPROC)
 
-Dim desc As String
-Call StartWinsock(desc)
+Dim Desc As String
+Call StartWinsock(Desc)
 End Sub
 
 Public Sub LimpiaWsApi()

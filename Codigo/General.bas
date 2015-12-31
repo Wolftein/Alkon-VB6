@@ -509,7 +509,8 @@ On Error Resume Next
     ' Load guilds info
     Call LoadGuilds
     ' Quests
-    Call LoadQuests
+    Call modQuestSystem2.LoadQuestData
+    'Call LoadQuests
     ' Load spawn list
     Call CargarSpawnList
     ' Load forbidden words
@@ -646,7 +647,7 @@ Sub MostrarNumUsers()
 
 End Sub
 
-Public Sub LogCriticEvent(desc As String)
+Public Sub LogCriticEvent(Desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -656,12 +657,12 @@ Public Sub LogCriticEvent(desc As String)
 On Error GoTo Errhandler
 
 #If USE_DB = 1 Then
-    Call SaveCriticEventDB(desc)
+    Call SaveCriticEventDB(Desc)
 #Else
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\Eventos.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & Time & " " & desc
+    Print #nfile, Date & " " & Time & " " & Desc
     Close #nfile
 #End If
 
@@ -671,7 +672,7 @@ Errhandler:
 
 End Sub
 
-Public Sub LogEjercitoReal(desc As String)
+Public Sub LogEjercitoReal(Desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -683,7 +684,7 @@ On Error GoTo Errhandler
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\EjercitoReal.log" For Append Shared As #nfile
-    Print #nfile, desc
+    Print #nfile, Desc
     Close #nfile
     
     Exit Sub
@@ -692,7 +693,7 @@ Errhandler:
 
 End Sub
 
-Public Sub LogEjercitoCaos(desc As String)
+Public Sub LogEjercitoCaos(Desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -704,7 +705,7 @@ On Error GoTo Errhandler
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\EjercitoCaos.log" For Append Shared As #nfile
-    Print #nfile, desc
+    Print #nfile, Desc
     Close #nfile
 
 Exit Sub
@@ -713,7 +714,7 @@ Errhandler:
 
 End Sub
 
-Public Sub LogIndex(ByVal index As Integer, ByVal desc As String)
+Public Sub LogIndex(ByVal Index As Integer, ByVal Desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -724,8 +725,8 @@ On Error GoTo Errhandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\" & index & ".log" For Append Shared As #nfile
-    Print #nfile, Date & " " & Time & " " & desc
+    Open App.Path & "\logs\" & Index & ".log" For Append Shared As #nfile
+    Print #nfile, Date & " " & Time & " " & Desc
     Close #nfile
     
     Exit Sub
@@ -734,7 +735,7 @@ Errhandler:
 
 End Sub
 
-Public Sub LogError(desc As String)
+Public Sub LogError(Desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -744,14 +745,14 @@ Public Sub LogError(desc As String)
 On Error GoTo Errhandler
 
 #If USE_DB = 1 Then
-    Debug.Print desc
-    Call OutputDebugString(desc)
+    Desc = "Argentum Online: " + Desc
+    Call OutputDebugString(Desc)
     'Call SaveErrorDB(desc)
 #Else
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\errores.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & Time & " " & desc
+    Print #nfile, Date & " " & Time & " " & Desc
     Close #nfile
 #End If
 
@@ -761,7 +762,7 @@ Errhandler:
 
 End Sub
 
-Public Sub LogStatic(desc As String)
+Public Sub LogStatic(Desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -773,7 +774,7 @@ On Error GoTo Errhandler
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\Stats.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & Time & " " & desc
+    Print #nfile, Date & " " & Time & " " & Desc
     Close #nfile
 
 Exit Sub
@@ -782,7 +783,7 @@ Errhandler:
 
 End Sub
 
-Public Sub LogErrorDB(desc As String, Sql As String)
+Public Sub LogErrorDB(Desc As String, Sql As String)
 '***************************************************
 'Author: ZaMa
 'Last Modification: -
@@ -794,7 +795,7 @@ On Error GoTo Errhandler
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\erroresDB.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & Time & " " & desc & "; Sql: " & Sql
+    Print #nfile, Date & " " & Time & " " & Desc & "; Sql: " & Sql
     Close #nfile
 
     Exit Sub
@@ -803,7 +804,7 @@ Errhandler:
 
 End Sub
 
-Public Sub LogTarea(desc As String)
+Public Sub LogTarea(Desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -815,7 +816,7 @@ On Error GoTo Errhandler
     Dim nfile As Integer
     nfile = FreeFile(1) ' obtenemos un canal
     Open App.Path & "\logs\haciendo.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & Time & " " & desc
+    Print #nfile, Date & " " & Time & " " & Desc
     Close #nfile
 
 Exit Sub
@@ -1757,7 +1758,7 @@ Public Sub CargaNpcsDat()
         If Leer.KeyExists("NPC" & NpcNumber) Then
             With NpcData(NpcNumber)
                 .Name = Leer.GetValue("NPC" & NpcNumber, "Name")
-                .desc = Leer.GetValue("NPC" & NpcNumber, "Desc")
+                .Desc = Leer.GetValue("NPC" & NpcNumber, "Desc")
                 
                 .Movement = Val(Leer.GetValue("NPC" & NpcNumber, "Movement"))
                 

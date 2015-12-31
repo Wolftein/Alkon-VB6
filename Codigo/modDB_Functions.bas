@@ -79,7 +79,7 @@ On Error GoTo Errhandler
         ' Skills
         Call SaveUserSkillsDB(UserIndex, .ID, NewChar)
         ' Quest info
-        Call SaveUserQuestInfoDB(UserIndex, .ID, NewChar)
+        'Call SaveUserQuestInfoDB(UserIndex, .ID, NewChar)
         ' Bank
         Call SaveUserBankDB(UserIndex, .ID, NewChar)
         ' Inventory

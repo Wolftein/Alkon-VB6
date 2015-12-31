@@ -215,62 +215,11 @@ On Error GoTo Errhandler
             Call NPC_TIRAR_ITEMS(MiNPC, MiNPC.NPCtype = eNPCType.Pretoriano)
         End If
         
-        'ReSpawn o no
+        'ReSpawn or not
         Call ReSpawnNpc(MiNPC)
-        
-        Dim QuestCounter As Long
-        Dim Counter As Long
-        Dim QuestIndex As Integer
-        Dim StageIndex As Integer
-        Dim RequiredNpcs As Integer
-        
-        For QuestCounter = 1 To MAX_USER_QUESTS
-            With UserList(UserIndex).QuestStats.Quests(QuestCounter)
-                
-                QuestIndex = .QuestIndex
-                If QuestIndex <> 0 Then
-                    
-                    StageIndex = QuestList(QuestIndex).Stages(.CurrentStage)
-                    RequiredNpcs = StagesList(StageIndex).RequiredNpcs
-                    
-                    If RequiredNpcs <> 0 Then
-                        For Counter = 1 To RequiredNpcs
-                            ' Same npc?
-                            If StagesList(StageIndex).RequiredNPC(Counter).NpcIndex = MiNPC.Numero Then
-                                ' Need to kill?
-                                If StagesList(StageIndex).RequiredNPC(Counter).Amount <> 0 Then
-                                    ' Any remaining?
-                                    If StagesList(StageIndex).RequiredNPC(Counter).Amount > .NPCsKilled(Counter) Then
-                                        ' Increment
-                                        .NPCsKilled(Counter) = .NPCsKilled(Counter) + 1
-                                        
-                                        ' Update client
-                                        Call WriteUpdateStageSlotProgress(UserIndex, CByte(QuestCounter), _
-                                            ieNpCs, .NPCsKilled(Counter), CByte(Counter))
-                                    End If
-                                    
-                                ' Need to loot
-                                Else
-                                    Dim QuestObjIndex As Integer
-                                    QuestObjIndex = StagesList(StageIndex).RequiredNPC(Counter).DropQuestObjIndex
-                                    ' Drops something?
-                                    If QuestObjIndex <> 0 Then
-                                        
-                                        Dim iProb As Integer
-                                        iProb = RandomNumber(1, 100)
-                                        
-                                        If iProb <= StagesList(StageIndex).RequiredNPC(Counter).DropProbability Then
-                                            Call PutIntoQuestInv(UserIndex, QuestObjIndex, 1)
-                                            Call WriteConsoleMsg(UserIndex, "Has obtenido 1 " & ObjData(QuestObjIndex).Name & ".", FontTypeNames.FONTTYPE_INFO)
-                                        End If
-                                    End If
-                                End If
-                            End If
-                        Next Counter
-                    End If
-                End If
-            End With
-        Next QuestCounter
+
+        'Check if the NPC counts for the user's quest.
+        Call CheckQuestNPCKill(UserIndex, NpcIndex)
     End If
     
 Exit Sub
@@ -692,7 +641,7 @@ Public Sub MakeNPCChar(ByVal toMap As Boolean, sndIndex As Integer, NpcIndex As 
     If Not toMap Then
         With Npclist(NpcIndex)
             Call WriteCharacterCreate(sndIndex, .Char.body, .Char.head, .Char.heading, .Char.CharIndex, X, Y, _
-                                      0, 0, 0, 0, 0, vbNullString, 0, 0, CBool(.Hostile), CBool(.Comercia))
+                                      0, 0, 0, 0, 0, vbNullString, 0, 0, CBool(.Hostile), CBool(.Comercia), Npclist(NpcIndex).Numero)
         End With
         Call FlushBuffer(sndIndex)
     Else
@@ -1060,9 +1009,9 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, By
         If NumQuests <> 0 Then
             ReDim .Quest(1 To NumQuests) As Integer
             
-            For LoopC = 1 To NumQuests
-                .Quest(LoopC) = NpcData(NpcNumber).Quest(LoopC)
-            Next LoopC
+            'For LoopC = 1 To NumQuests
+            '    .Quest(LoopC) = NpcData(NpcNumber).Quest(LoopC)
+            'Next LoopC
         End If
 
         
