@@ -1,12 +1,12 @@
 VERSION 5.00
 Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.ocx"
-Begin VB.Form frmQuests 
+Begin VB.Form frmQuestActive 
    BorderStyle     =   3  'Fixed Dialog
-   Caption         =   "Misiones"
-   ClientHeight    =   6930
+   Caption         =   "Msión activa"
+   ClientHeight    =   6675
    ClientLeft      =   45
    ClientTop       =   375
-   ClientWidth     =   7815
+   ClientWidth     =   12615
    BeginProperty Font 
       Name            =   "MS Sans Serif"
       Size            =   8.25
@@ -19,168 +19,141 @@ Begin VB.Form frmQuests
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   462
+   ScaleHeight     =   445
    ScaleMode       =   3  'Pixel
-   ScaleWidth      =   521
+   ScaleWidth      =   841
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
-   Begin VB.PictureBox picRequisitos 
-      Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
+   Begin VB.TextBox txtRecompensas 
       BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      CausesValidation=   0   'False
-      ClipControls    =   0   'False
-      ForeColor       =   &H80000008&
-      Height          =   960
-      Left            =   5400
-      ScaleHeight     =   64
-      ScaleMode       =   3  'Pixel
-      ScaleWidth      =   128
-      TabIndex        =   11
-      Top             =   3360
-      Width           =   1920
+      ForeColor       =   &H00FFFFFF&
+      Height          =   1455
+      Left            =   8640
+      Locked          =   -1  'True
+      MultiLine       =   -1  'True
+      TabIndex        =   9
+      Top             =   3960
+      Width           =   3735
+   End
+   Begin MSComctlLib.TreeView trvMisiones 
+      Height          =   5655
+      Left            =   240
+      TabIndex        =   7
+      Top             =   720
+      Width           =   4215
+      _ExtentX        =   7435
+      _ExtentY        =   9975
+      _Version        =   393217
+      HideSelection   =   0   'False
+      LabelEdit       =   1
+      Style           =   7
+      Appearance      =   1
    End
    Begin VB.TextBox txtRequisitos 
       BackColor       =   &H00000000&
       ForeColor       =   &H00FFFFFF&
       Height          =   1455
-      Left            =   120
+      Left            =   4800
       Locked          =   -1  'True
       MultiLine       =   -1  'True
-      ScrollBars      =   2  'Vertical
-      TabIndex        =   8
-      Top             =   4800
-      Width           =   5055
+      TabIndex        =   5
+      Top             =   3960
+      Width           =   3735
    End
    Begin VB.Timer tmrMinutos 
+      Enabled         =   0   'False
       Interval        =   60000
-      Left            =   7440
-      Top             =   0
+      Left            =   11160
+      Top             =   360
    End
    Begin VB.CommandButton cmdRecompensa 
       Caption         =   "&Recompensa"
       Enabled         =   0   'False
-      Height          =   375
-      Left            =   3720
-      TabIndex        =   6
-      Top             =   6360
-      Width           =   1455
-   End
-   Begin VB.PictureBox picInvQuest 
-      Appearance      =   0  'Flat
-      AutoRedraw      =   -1  'True
-      BackColor       =   &H00000000&
-      BorderStyle     =   0  'None
-      CausesValidation=   0   'False
-      ClipControls    =   0   'False
-      ForeColor       =   &H80000008&
-      Height          =   960
-      Left            =   120
-      ScaleHeight     =   64
-      ScaleMode       =   3  'Pixel
-      ScaleWidth      =   480
+      Height          =   315
+      Left            =   5880
       TabIndex        =   3
-      Top             =   360
-      Width           =   7200
+      Top             =   6000
+      Width           =   1455
    End
    Begin VB.TextBox txtInfo 
       BackColor       =   &H00000000&
       ForeColor       =   &H00FFFFFF&
-      Height          =   1095
-      Left            =   120
+      Height          =   1815
+      Left            =   4800
       Locked          =   -1  'True
       MultiLine       =   -1  'True
       ScrollBars      =   2  'Vertical
       TabIndex        =   2
-      Top             =   3360
-      Width           =   4995
+      Top             =   1200
+      Width           =   7635
    End
    Begin VB.CommandButton cmdCerrar 
       Cancel          =   -1  'True
       Caption         =   "&Cerrar"
-      Height          =   375
-      Left            =   120
+      Height          =   315
+      Left            =   9360
       TabIndex        =   1
-      Top             =   6360
+      Top             =   6000
       Width           =   1515
    End
    Begin VB.CommandButton cmdAbandonar 
       Caption         =   "&Abandonar"
-      Height          =   375
-      Left            =   2160
+      Height          =   315
+      Left            =   7560
       TabIndex        =   0
-      Top             =   6360
+      Top             =   6000
       Width           =   1455
    End
-   Begin MSComctlLib.TreeView trvMisiones 
-      Height          =   1215
-      Left            =   120
+   Begin VB.Label Label1 
+      AutoSize        =   -1  'True
+      Caption         =   "Recompensas"
+      Height          =   195
+      Index           =   1
+      Left            =   9960
       TabIndex        =   10
-      Top             =   1800
-      Width           =   7185
-      _ExtentX        =   12674
-      _ExtentY        =   2143
-      _Version        =   393217
-      LabelEdit       =   1
-      Style           =   6
-      Appearance      =   1
-      BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
+      Top             =   3600
+      Width           =   1200
+   End
+   Begin VB.Label Label2 
+      AutoSize        =   -1  'True
+      Caption         =   "Progreso de la misión"
+      BeginProperty Font 
          Name            =   "MS Sans Serif"
-         Size            =   8.25
+         Size            =   12
          Charset         =   0
          Weight          =   700
          Underline       =   0   'False
          Italic          =   0   'False
          Strikethrough   =   0   'False
       EndProperty
-   End
-   Begin VB.Label Label1 
-      Caption         =   "Requiere"
-      Height          =   255
-      Index           =   3
+      Height          =   300
       Left            =   5400
-      TabIndex        =   12
-      Top             =   3120
-      Width           =   1935
+      TabIndex        =   8
+      Top             =   240
+      Width           =   2580
    End
    Begin VB.Label Label1 
+      AutoSize        =   -1  'True
       Caption         =   "Requisitos"
-      Height          =   255
+      Height          =   195
       Index           =   2
-      Left            =   120
-      TabIndex        =   9
-      Top             =   4560
-      Width           =   2175
+      Left            =   6120
+      TabIndex        =   6
+      Top             =   3600
+      Width           =   900
    End
    Begin VB.Label Label1 
+      AutoSize        =   -1  'True
       Caption         =   "Descripción"
-      Height          =   255
+      Height          =   195
       Index           =   0
-      Left            =   120
-      TabIndex        =   7
-      Top             =   3120
-      Width           =   2175
-   End
-   Begin VB.Label Label2 
-      Caption         =   "Misiones"
-      Height          =   255
-      Left            =   120
-      TabIndex        =   5
-      Top             =   1560
-      Width           =   2175
-   End
-   Begin VB.Label Label1 
-      Caption         =   "Inventario"
-      Height          =   255
-      Index           =   1
-      Left            =   120
+      Left            =   7920
       TabIndex        =   4
-      Top             =   120
-      Width           =   2175
+      Top             =   840
+      Width           =   1005
    End
 End
-Attribute VB_Name = "frmQuests"
+Attribute VB_Name = "frmQuestActive"
 Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
@@ -204,14 +177,28 @@ Attribute VB_Exposed = False
 Option Explicit
 
  'Api SendMessage
-Private Declare Function SendMessage Lib "User32" Alias "SendMessageA" _
+Private Declare Function SendMessage Lib "user32" Alias "SendMessageA" _
                         (ByVal hwnd As Long, ByVal wMsg As Long, _
                         ByVal wParam As Long, lParam As Long) As Long
+                        
+                        
+Private Declare Function SetWindowLong Lib "user32" Alias "SetWindowLongA" _
+    (ByVal hwnd As Long, ByVal nIndex As Long, ByVal dwNewLong As Long) As Long
+    
+Private Declare Function GetWindowLong Lib "user32" Alias "GetWindowLongA" _
+    (ByVal hwnd As Long, ByVal nIndex As Long) As Long
 
 'Mensajes para SendMessage
 Private Const TVM_SETBKCOLOR = 4381& 'Establece el BackGround
 
+Private Const TVS_NOTOOLTIPS = &H80
+Private Const GWL_STYLE = (-16)
+
 Private Sub Form_Load()
+
+    'Disable TreeView tooltips
+    SetWindowLong trvMisiones.hwnd, GWL_STYLE, GetWindowLong(trvMisiones.hwnd, GWL_STYLE) Or TVS_NOTOOLTIPS
+    
     Call Load_trvMisiones
 End Sub
 
@@ -219,53 +206,20 @@ Private Sub cmdCerrar_Click()
     CerrarVentana
 End Sub
 
-Public Sub Load_trvMisiones()
-'***************************************************
-'Autor: ZaMa
-'Last modified: 24/05/20112 by ZaMa
-'Loads quests treeview
-'***************************************************
-    Dim StageSlot As Long
-    
-    ' Load quests into treeView
-    With trvMisiones
-        .Nodes.Clear
-        
-        Dim QuestSlot As Long
-        'For QuestSlot = 1 To MAX_USER_QUESTS
-        '    If QuestList(QuestSlot).Index <> 0 Then
-        '        .Nodes.Add , , "Q" & QuestSlot, QuestList(QuestSlot).Name
-        '        .Nodes.Item(.Nodes.Count).ForeColor = vbWhite
-        '        .Nodes.Item(.Nodes.Count).BackColor = vbBlack
-        '
-        '        For StageSlot = 1 To QuestList(QuestSlot).NumStages
-        '            .Nodes.Add "Q" & QuestSlot, tvwChild, "S" & QuestSlot & "-" & StageSlot, StageSlot & " - " & _
-        '                QuestList(QuestSlot).Stages(StageSlot).Name
-        '            .Nodes.Item(.Nodes.Count).ForeColor = vbWhite
-        '            .Nodes.Item(.Nodes.Count).BackColor = vbBlack
-        '        Next StageSlot
-        '    End If
-        'Next QuestSlot
-    End With
-
-    Color_TreeView trvMisiones, vbBlack
-
-End Sub
-
 Private Sub cmdAbandonar_Click()
     
-    Dim Slot As Byte
-    Slot = SelectedQuestSlot
+    Dim slot As Byte
+    slot = SelectedQuestSlot
     
     'Chequeamos si tiene algun item seleccionado.
-    If Slot = 0 Then
+    If slot = 0 Then
         MsgBox "¡Primero debes seleccionar una misión!", vbOKOnly + vbExclamation
         Exit Sub
     End If
     
     If MsgBox("¿Estás seguro que deseas abandonar la misión?", vbYesNo + vbExclamation) = vbYes Then
         'Enviamos el paquete para abandonar la quest
-        Call WriteQuestAbandon(Slot)
+        Call WriteQuestAbandon(slot)
         txtInfo.Text = ""
     End If
     
@@ -277,18 +231,18 @@ Private Function SelectedQuestSlot() As Byte
 'Last modified: 27/05/20112 by ZaMa
 'Returns selected quest slot
 '***************************************************
-    Dim Slot As Byte
-    With trvMisiones
-        If .SelectedItem Is Nothing Then Exit Function
-        
-        If Left$(.SelectedItem.Key, 1) = "Q" Then
-            Slot = CByte(mid$(.SelectedItem.Key, 2))
-        ElseIf Left$(.SelectedItem.Key, 1) = "S" Then
-            Slot = CByte(ReadField(1, mid$(.SelectedItem.Key, 2), Asc("-")))
-        End If
-    End With
+    Dim slot As Byte
+    'With trvMisiones
+    '    If .SelectedItem Is Nothing Then Exit Function
+    '
+    '    If Left$(.SelectedItem.Key, 1) = "Q" Then
+    '        slot = CByte(mid$(.SelectedItem.Key, 2))
+    '    ElseIf Left$(.SelectedItem.Key, 1) = "S" Then
+    '        slot = CByte(ReadField(1, mid$(.SelectedItem.Key, 2), Asc("-")))
+    '    End If
+    'End With
     
-    SelectedQuestSlot = Slot
+    SelectedQuestSlot = slot
 End Function
 
 Private Function SelectedStageSlot() As Byte
@@ -297,77 +251,169 @@ Private Function SelectedStageSlot() As Byte
 'Last modified: 27/05/20112 by ZaMa
 'Returns selected stage slot
 '***************************************************
-    Dim Slot As Byte
-    With trvMisiones
-        If .SelectedItem Is Nothing Then Exit Function
-        
-        If Left$(.SelectedItem.Key, 1) = "S" Then
-            Slot = CByte(ReadField(2, mid$(.SelectedItem.Key, 2), Asc("-")))
-        End If
-    End With
+    Dim slot As Byte
+    'With trvMisiones
+    '    If .SelectedItem Is Nothing Then Exit Function
+    '
+    '    If Left$(.SelectedItem.Key, 1) = "S" Then
+    '        slot = CByte(ReadField(2, mid$(.SelectedItem.Key, 2), Asc("-")))
+    '    End If
+    'End With
     
-    SelectedStageSlot = Slot
+    SelectedStageSlot = slot
 
 End Function
 
-Private Sub trvMisiones_NodeClick(ByVal Node As MSComctlLib.Node)
-'***************************************************
-'Maneja el click del TreeView trvMisiones.
-'Last modified: 31/01/2010 by Amraphen
-'***************************************************
-    Dim QuestSlot As Byte
-    QuestSlot = SelectedQuestSlot
-
-    If QuestSlot = 0 Then Exit Sub
-
-    Dim StageSlot As Byte
-    StageSlot = SelectedStageSlot
-    
-    ' Can claim reward if there's no dest npc
-    If StageSlot <> 0 Then
-        cmdRecompensa.enabled = (LenB(QuestList(QuestSlot).Stages(StageSlot).NpcDest) = 0)
-    Else
-        cmdRecompensa.enabled = False
-    End If
-    
-    With trvMisiones
-        If Left$(.SelectedItem.Key, 1) = "Q" Then
-            Dim Counter As Integer
-            Dim NodChildren As Integer
-            Dim Nod As Node
-            
-            On Error Resume Next
-            .Nodes(1).Expanded = False
-            .Nodes(2).Expanded = False
-            .Nodes(3).Expanded = False
-            .Nodes(4).Expanded = False
-            
-            .SelectedItem.Expanded = True
-        
-            Set Nod = .Nodes(.SelectedItem.Index).Child
-            
-            NodChildren = .Nodes(.SelectedItem.Index).Children - 1
-            
-            For Counter = 1 To NodChildren
-                Set Nod = Nod.Next
-            Next Counter
-            
-            Nod.Selected = True
-        End If
-        
-        StageSlot = SelectedStageSlot
-        
-        Call LoadQuestInfo(QuestSlot, StageSlot)
-    End With
-
-End Sub
-
-Private Sub LoadQuestInfo(ByVal QuestSlot As Byte, ByVal StageSlot As Byte)
+Private Sub Load_trvMisiones()
 '***************************************************
 'Autor: ZaMa
-'Last modified: 29/01/2011 by ZaMa
+'Last modified: 24/05/20112 by ZaMa
+'Loads quests treeview
+'***************************************************
+On Error GoTo Err:
+    Color_TreeView trvMisiones, vbBlack
+        
+    Dim rootNode As Node
+    Dim childNode As Node
+    Dim I As Integer
+    
+    ' Close if the quest is not a valid one.
+    If UserActiveQuest <= 0 Then Exit Sub
+    
+    With trvMisiones
+        .Nodes.Clear
+        Dim J As Integer
+        J = 1
+        
+        Set rootNode = .Nodes.Add(, , "K" & modQuests.QuestList(UserActiveQuest).Number, modQuests.QuestList(UserActiveQuest).Nombre)
+        
+        rootNode.ForeColor = vbWhite
+        rootNode.BackColor = vbBlack
+        
+    
+        For I = 1 To UBound(modQuests.QuestList(UserActiveQuest).Stages)
+            'If Not modQuests.IsQuestDone(modQuests.QuestList(I).Number) And CanTakeQuest(modQuests.QuestList(I).Number) Then
+                Set childNode = .Nodes.Add("K" & modQuests.QuestList(UserActiveQuest).Number, tvwChild, "C" & I, modQuests.QuestList(UserActiveQuest).Stages(I).Name)
+                
+                childNode.BackColor = vbBlack
+
+                Call childNode.EnsureVisible
+                
+                If UserActiveStage = I Then
+                    childNode.Selected = True
+                    childNode.ForeColor = vbGreen
+                ElseIf UserActiveStage < I Then
+                    childNode.ForeColor = vbWhite
+                ElseIf UserActiveStage > I Then
+                    childNode.ForeColor = vbGrayText
+                End If
+                
+                J = J + 1
+            'End If
+        Next I
+    
+    End With
+    
+    Exit Sub
+    
+Err:
+    Debug.Print Err.Description
+End Sub
+
+Private Sub LoadQuestInfo(ByVal StageSlot As Integer)
+'***************************************************
+'Autor: ZaMa
+'Last modified: 29/01/2011 by Nightw
 'Loads quests details
 '***************************************************
+    
+    ' Exit if the questnumber doesn't exist
+    'If UBound(QuestList) > QuestNumber Then Exit Sub
+    
+    Dim I As Integer
+    
+    
+    With QuestList(UserActiveQuest).Stages(StageSlot)
+        txtInfo.Text = .Desc
+        
+        ' Requisitos
+        Dim sRequisitos As String
+
+        If .RequiredArmys.Amount <> 0 Then
+            sRequisitos = sRequisitos & "Matar Armadas: " & .RequiredArmys.Amount & "." & vbCrLf
+        End If
+
+        If .RequiredChaos.Amount <> 0 Then
+            sRequisitos = sRequisitos & "Matar Caos: " & .RequiredChaos.Amount & "." & vbCrLf
+        End If
+
+        If .RequiredCitizens.Amount <> 0 Then
+            sRequisitos = sRequisitos & "Matar Ciudadanos: " & .RequiredCitizens.Amount & "." & vbCrLf
+        End If
+        
+        If .RequiredPk.Amount <> 0 Then
+            sRequisitos = sRequisitos & "Matar Criminales: " & .RequiredPk.Amount & "." & vbCrLf
+        End If
+
+
+        If .RequiredNpcs <> 0 Then
+            sRequisitos = sRequisitos & "Matar NPCs: " & vbCrLf
+
+            For I = 1 To .RequiredNpcs
+                sRequisitos = sRequisitos & "- NPCName(" & .RequiredNpc(I).Index & "): " & .RequiredNpc(I).Cant & vbCrLf
+            Next I
+        End If
+
+        If .RequiredObjs <> 0 Then
+            sRequisitos = sRequisitos & "Obtener Objetos: " & vbCrLf
+            For I = 1 To .RequiredObjs
+                sRequisitos = sRequisitos & "- OBJame(" & .RequiredObj(I).Index & "): " & .RequiredObj(I).Cant & vbCrLf
+            Next I
+        End If
+        
+        If .Time.Amount <> 0 Then
+            sRequisitos = sRequisitos & "Tiempo límite: " & .Time.Amount & " minutos." & vbCrLf
+        End If
+        
+        If .NpcDest <> 0 Then
+            sRequisitos = sRequisitos & "Hablar con NPCName( " & .NpcDest & ")." & vbCrLf
+        End If
+        
+        txtRequisitos.Text = sRequisitos
+        
+        ' Rewards
+        sRequisitos = ""
+        
+        If .Rewards.RewardEXP <> 0 Then
+            sRequisitos = sRequisitos & "Experiencia: " & .Rewards.RewardEXP & vbCrLf
+        End If
+        
+        If .Rewards.RewardGLD <> 0 Then
+            sRequisitos = sRequisitos & "Oro: " & .Rewards.RewardGLD & vbCrLf
+        End If
+        
+        If .Rewards.RewardOBJs <> 0 Then
+            sRequisitos = sRequisitos & "Objetos: " & vbCrLf
+            
+            For I = 1 To .Rewards.RewardOBJs
+                sRequisitos = sRequisitos & "- OBJame(" & .Rewards.RewardOBJ(I).ObjIndex & "): " & .Rewards.RewardOBJ(I).Amount & vbCrLf
+            Next I
+        End If
+        
+        If .Rewards.RewardSkills <> 0 Then
+            sRequisitos = sRequisitos & "Skills: " & vbCrLf
+            
+            For I = 1 To .Rewards.RewardOBJs
+                sRequisitos = sRequisitos & "- SkillName(" & .Rewards.RewardSkill(I).Skill & "): " & .Rewards.RewardSkill(I).Amount & vbCrLf
+            Next I
+        End If
+        
+        txtRecompensas.Text = sRequisitos
+
+    End With
+    
+    
+    
     
     'Dim sInfo As String
 '    Dim Counter As Long
@@ -532,11 +578,11 @@ End Sub
 
 Private Sub cmdRecompensa_Click()
     
-    Dim Slot As Byte
-    Slot = SelectedQuestSlot
-    If Slot = 0 Then Exit Sub
+    Dim slot As Byte
+    slot = SelectedQuestSlot
+    If slot = 0 Then Exit Sub
 
-    Call WriteRequestQuestReward(Slot)
+    Call WriteRequestQuestReward(slot)
 End Sub
 
 Private Sub Form_Unload(Cancel As Integer)
@@ -545,15 +591,15 @@ End Sub
 
 Public Sub CheckUpdateNeeded(ByVal QuestSlot As Byte)
 
-    Dim Slot As Byte
-    Slot = SelectedQuestSlot
-    If Slot <> QuestSlot Then Exit Sub
+    Dim slot As Byte
+    slot = SelectedQuestSlot
+    If slot <> QuestSlot Then Exit Sub
 
     Dim StageSlot As Byte
     StageSlot = SelectedStageSlot
     
     If StageSlot <> 0 Then
-        Call LoadQuestInfo(QuestSlot, StageSlot)
+        Call LoadQuestInfo(StageSlot)
     End If
 End Sub
 
@@ -569,3 +615,20 @@ End Sub
 Function Color_TreeView(TreeView As TreeView, color As Long) As Boolean
     Color_TreeView = SendMessage(TreeView.hwnd, TVM_SETBKCOLOR, 0, ByVal color)
 End Function
+
+Private Sub trvMisiones_Click()
+    If trvMisiones.SelectedItem Is Nothing Then
+        'cmdAceptar.enabled = False
+        Exit Sub
+    End If
+    
+    If Left(trvMisiones.SelectedItem.Key, 1) = "C" Then
+        'cmdAceptar.enabled = True
+        Call LoadQuestInfo(mid$(CStr(trvMisiones.SelectedItem.Key), 2))
+    Else
+        'cmdAceptar.enabled = False
+        Exit Sub
+    End If
+
+End Sub
+

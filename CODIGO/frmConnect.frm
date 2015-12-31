@@ -22,6 +22,14 @@ Begin VB.Form frmConnect
    ScaleWidth      =   800
    StartUpPosition =   2  'CenterScreen
    Visible         =   0   'False
+   Begin VB.CommandButton Command1 
+      Caption         =   "Command1"
+      Height          =   315
+      Left            =   9600
+      TabIndex        =   6
+      Top             =   960
+      Width           =   735
+   End
    Begin MSWinsockLib.Winsock wskPortDownloader 
       Left            =   1200
       Top             =   480
@@ -301,6 +309,10 @@ Public GettingPort As Boolean
 Public sPuertoActual As String
 Public LastButtonPressed As clsGraphicalButton
 
+Private Sub Command1_Click()
+    frmQuestActive.Show
+End Sub
+
 Private Sub Form_Activate()
     'On Error Resume Next
     
@@ -373,15 +385,15 @@ End Sub
 
 Private Sub CheckLicenseAgreement()
     'Recordatorio para cumplir la licencia, por si borrás el Boton sin leer el code...
-    Dim i As Long
+    Dim I As Long
     
-    For i = 0 To Me.Controls.Count - 1
-        If Me.Controls(i).Name = "imgCodigoFuente" Then
+    For I = 0 To Me.Controls.Count - 1
+        If Me.Controls(I).Name = "imgCodigoFuente" Then
             Exit For
         End If
-    Next i
+    Next I
     
-    If i = Me.Controls.Count Then
+    If I = Me.Controls.Count Then
         MsgBox "No debe eliminarse la posibilidad de bajar el código de su servidor. Caso contrario estarían violando la licencia Affero GPL y con ella derechos de autor, incurriendo de esta forma en un delito punible por ley." & vbCrLf & vbCrLf & vbCrLf & _
                 "Argentum Online es libre, es de todos. Mantengamoslo así. Si tanto te gusta el juego y querés los cambios que hacemos nosotros, compartí los tuyos. Es un cambio justo. Si no estás de acuerdo, no uses nuestro código, pues nadie te obliga o bien utiliza una versión anterior a la 0.12.0.", vbCritical Or vbApplicationModal
     End If

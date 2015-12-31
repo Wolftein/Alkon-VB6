@@ -201,6 +201,7 @@ Public Site As String
 
 Public UserCiego As Boolean
 Public UserEstupido As Boolean
+Public UserCompletedQuests() As Integer
 
 Public NoRes As Boolean 'no cambiar la resolucion
 Public GraphicsFile As String 'Que graficos.ind usamos
