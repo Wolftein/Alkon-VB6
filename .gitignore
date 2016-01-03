@@ -30,3 +30,5 @@ LOGS/
 /Dat/obj.dat
 Server.ini
 /Server.ini
+/*.vbw
+/SERVER.vbw
