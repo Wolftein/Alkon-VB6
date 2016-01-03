@@ -150,7 +150,7 @@ Sub LimpiarMundo()
 '01/14/2008: Marcos Martinez (ByVal) - La funcion FOR estaba mal. En ves de i habia un 1.
 '04/15/2008: (NicoNZ) - La funcion FOR estaba mal, de la forma que se hacia tiraba error.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim i As Integer
     Dim d As cGarbage
@@ -167,7 +167,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error producido en el sub LimpiarMundo: " & Err.Description)
 End Sub
 
@@ -248,6 +248,10 @@ On Error Resume Next
     ' Npcs.dat
     frmCargando.Label1(2).Caption = "Cargando NPCs.Dat"
     Call CargaNpcsDat
+    
+    ' Quests
+    frmCargando.Label1(2).Caption = "Iniciando lista de quests..."
+    Call modQuestSystem2.LoadQuestData
     
     ' Hechizos.dat
     frmCargando.Label1(2).Caption = "Cargando Hechizos.Dat"
@@ -508,9 +512,6 @@ On Error Resume Next
     Call LoadRecords
     ' Load guilds info
     Call LoadGuilds
-    ' Quests
-    Call modQuestSystem2.LoadQuestData
-    'Call LoadQuests
     ' Load spawn list
     Call CargarSpawnList
     ' Load forbidden words
@@ -647,181 +648,181 @@ Sub MostrarNumUsers()
 
 End Sub
 
-Public Sub LogCriticEvent(Desc As String)
+Public Sub LogCriticEvent(desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
 #If USE_DB = 1 Then
-    Call SaveCriticEventDB(Desc)
+    Call SaveCriticEventDB(desc)
 #Else
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\Eventos.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & Time & " " & Desc
+    Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
 #End If
 
     Exit Sub
 
-Errhandler:
+ErrHandler:
 
 End Sub
 
-Public Sub LogEjercitoReal(Desc As String)
+Public Sub LogEjercitoReal(desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\EjercitoReal.log" For Append Shared As #nfile
-    Print #nfile, Desc
+    Print #nfile, desc
     Close #nfile
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
 
 End Sub
 
-Public Sub LogEjercitoCaos(Desc As String)
+Public Sub LogEjercitoCaos(desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\EjercitoCaos.log" For Append Shared As #nfile
-    Print #nfile, Desc
+    Print #nfile, desc
     Close #nfile
 
 Exit Sub
 
-Errhandler:
+ErrHandler:
 
 End Sub
 
-Public Sub LogIndex(ByVal Index As Integer, ByVal Desc As String)
+Public Sub LogIndex(ByVal index As Integer, ByVal desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
-    Open App.Path & "\logs\" & Index & ".log" For Append Shared As #nfile
-    Print #nfile, Date & " " & Time & " " & Desc
+    Open App.Path & "\logs\" & index & ".log" For Append Shared As #nfile
+    Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
 
 End Sub
 
-Public Sub LogError(Desc As String)
+Public Sub LogError(desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
 #If USE_DB = 1 Then
-    Desc = "Argentum Online: " + Desc
-    Call OutputDebugString(Desc)
+    desc = "Argentum Online: " + desc
+    Call OutputDebugString(desc)
     'Call SaveErrorDB(desc)
 #Else
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\errores.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & Time & " " & Desc
+    Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
 #End If
 
     Exit Sub
 
-Errhandler:
+ErrHandler:
 
 End Sub
 
-Public Sub LogStatic(Desc As String)
+Public Sub LogStatic(desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\Stats.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & Time & " " & Desc
+    Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
 
 Exit Sub
 
-Errhandler:
+ErrHandler:
 
 End Sub
 
-Public Sub LogErrorDB(Desc As String, Sql As String)
+Public Sub LogErrorDB(desc As String, Sql As String)
 '***************************************************
 'Author: ZaMa
 'Last Modification: -
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
     Open App.Path & "\logs\erroresDB.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & Time & " " & Desc & "; Sql: " & Sql
+    Print #nfile, Date & " " & Time & " " & desc & "; Sql: " & Sql
     Close #nfile
 
     Exit Sub
 
-Errhandler:
+ErrHandler:
 
 End Sub
 
-Public Sub LogTarea(Desc As String)
+Public Sub LogTarea(desc As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile(1) ' obtenemos un canal
     Open App.Path & "\logs\haciendo.log" For Append Shared As #nfile
-    Print #nfile, Date & " " & Time & " " & Desc
+    Print #nfile, Date & " " & Time & " " & desc
     Close #nfile
 
 Exit Sub
 
-Errhandler:
+ErrHandler:
 
 
 End Sub
@@ -878,7 +879,7 @@ Public Sub LogGM(Nombre As String, texto As String)
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -889,7 +890,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
 
 End Sub
 
@@ -900,7 +901,7 @@ Public Sub LogAsesinato(texto As String)
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     Dim nfile As Integer
     
     nfile = FreeFile ' obtenemos un canal
@@ -911,7 +912,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
 
 End Sub
 
@@ -922,7 +923,7 @@ Public Sub logVentaCasa(ByVal texto As String)
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -935,7 +936,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
 
 End Sub
 Public Sub LogHackAttemp(texto As String)
@@ -945,7 +946,7 @@ Public Sub LogHackAttemp(texto As String)
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -957,7 +958,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
 
 End Sub
 
@@ -968,7 +969,7 @@ Public Sub LogCheating(texto As String)
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -978,7 +979,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
 
 End Sub
 
@@ -990,7 +991,7 @@ Public Sub LogCriticalHackAttemp(texto As String)
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -1002,7 +1003,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
 
 End Sub
 
@@ -1013,7 +1014,7 @@ Public Sub LogAntiCheat(texto As String)
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -1024,7 +1025,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
 
 End Sub
 
@@ -1153,7 +1154,7 @@ Public Sub EfectoLluvia(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     If UserList(UserIndex).flags.UserLogged Then
         If Intemperie(UserIndex) Then
@@ -1165,7 +1166,7 @@ On Error GoTo Errhandler
     End If
     
     Exit Sub
-Errhandler:
+ErrHandler:
     LogError ("Error en EfectoLluvia")
 End Sub
 
@@ -1758,7 +1759,7 @@ Public Sub CargaNpcsDat()
         If Leer.KeyExists("NPC" & NpcNumber) Then
             With NpcData(NpcNumber)
                 .Name = Leer.GetValue("NPC" & NpcNumber, "Name")
-                .Desc = Leer.GetValue("NPC" & NpcNumber, "Desc")
+                .desc = Leer.GetValue("NPC" & NpcNumber, "Desc")
                 
                 .Movement = Val(Leer.GetValue("NPC" & NpcNumber, "Movement"))
                 
@@ -1920,7 +1921,7 @@ Sub PasarSegundo()
 '18/06/2014: D'Artagnan - Show the account form when logged out.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     Dim i As Long
     
     For i = 1 To LastUser
@@ -1955,7 +1956,7 @@ On Error GoTo Errhandler
     
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en PasarSegundo. Err: " & Err.Description & " - " & Err.Number & " - UserIndex: " & i)
     Resume Next
 End Sub
