@@ -39,7 +39,7 @@ Public Function TieneObjetosRobables(ByVal UserIndex As Integer) As Boolean
 '17/09/02
 'Agregue que la función se asegure que el objeto no es un barco
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim i As Integer
     Dim ObjIndex As Integer
@@ -58,7 +58,7 @@ On Error GoTo Errhandler
     
     Exit Function
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en TieneObjetosRobables. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
@@ -187,7 +187,7 @@ Sub TirarOro(ByVal Cantidad As Long, ByVal UserIndex As Integer)
 'Last Modification: 23/01/2007
 '23/01/2007 -> Pablo (ToxicWaste): Billetera invertida y explotar oro en el agua.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
 'If Cantidad > 100000 Then Exit Sub
 
@@ -271,7 +271,7 @@ End With
 
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en TirarOro. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
@@ -282,7 +282,7 @@ Sub QuitarUserInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal Cant
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     If Slot < 1 Or Slot > UserList(UserIndex).CurrentInventorySlots Then Exit Sub
     
@@ -305,7 +305,7 @@ On Error GoTo Errhandler
 
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en QuitarUserInvItem. Error " & Err.Number & " : " & Err.Description)
     
 End Sub
@@ -317,7 +317,7 @@ Sub UpdateUserInv(ByVal UpdateAll As Boolean, ByVal UserIndex As Integer, ByVal 
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim ObjIndex As Integer
     Dim Amount As Integer
@@ -360,7 +360,7 @@ On Error GoTo Errhandler
         Exit Sub
     End With
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en UpdateUserInv. Error " & Err.Number & " : " & Err.Description)
 End Sub
 Sub DropObjCloseUser(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer, _
@@ -518,7 +518,7 @@ Function MeterItemEnInventario(ByVal UserIndex As Integer, ByRef MiObj As Obj) A
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     Dim Slot As Byte
     
     With UserList(UserIndex)
@@ -569,7 +569,7 @@ On Error GoTo Errhandler
     MeterItemEnInventario = True
            
     Exit Function
-Errhandler:
+ErrHandler:
     Call LogError("Error en MeterItemEnInventario. Error " & Err.Number & " : " & Err.Description)
 End Function
 
@@ -657,7 +657,7 @@ Public Sub Desequipar(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal Refr
 '21/02/2014: D'Artagnan - Bug fixes and code optimization.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     'Desequipa el item slot del inventario
     Dim Obj As ObjData
@@ -815,7 +815,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en Desquipar. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
@@ -827,7 +827,7 @@ Function SexoPuedeUsarItem(ByVal UserIndex As Integer, ByVal ObjIndex As Integer
 '14/01/2010: ZaMa - Agrego el motivo por el que no puede equipar/usar el item.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     
     If ObjData(ObjIndex).Mujer = 1 Then
         SexoPuedeUsarItem = UserList(UserIndex).Genero <> eGenero.Hombre
@@ -840,7 +840,7 @@ On Error GoTo Errhandler
     If Not SexoPuedeUsarItem Then sMotivo = "Tu género no puede usar este objeto."
     
     Exit Function
-Errhandler:
+ErrHandler:
     Call LogError("SexoPuedeUsarItem")
 End Function
 
@@ -914,7 +914,7 @@ Sub EquiparInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
 '03/02/2015: D'Artagnan - Changes in armors behavior.
 '*************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     'Equipa un item del inventario
     Dim Obj As ObjData
@@ -1247,7 +1247,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogError("EquiparInvItem Slot:" & Slot & " - Error: " & Err.Number & " - Error Description : " & Err.Description)
 End Sub
 
@@ -1258,7 +1258,7 @@ Private Function CheckRazaUsaRopa(ByVal UserIndex As Integer, ItemIndex As Integ
 '14/01/2010: ZaMa - Agrego el motivo por el que no puede equipar/usar el item.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         'Verifica si la raza puede usar la ropa
@@ -1280,7 +1280,7 @@ On Error GoTo Errhandler
     
     Exit Function
     
-Errhandler:
+ErrHandler:
     Call LogError("Error CheckRazaUsaRopa ItemIndex:" & ItemIndex)
 
 End Function
@@ -1288,7 +1288,7 @@ End Function
 Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
 '*************************************************
 'Author: Unknown
-'Last modified: 10/12/2009
+'Last modified: 08/11/2015
 'Handels the usage of items from inventory box.
 '24/01/2007 Pablo (ToxicWaste) - Agrego el Cuerno de la Armada y la Legión.
 '24/01/2007 Pablo (ToxicWaste) - Utilización nueva de Barco en lvl 20 por clase Pirata y Pescador.
@@ -1297,6 +1297,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
 '27/11/2009: Budi - Se envia indivualmente cuando se modifica a la Agilidad o la Fuerza del personaje.
 '08/12/2009: ZaMa - Agrego el uso de hacha de madera elfica.
 '10/12/2009: ZaMa - Arreglos y validaciones en todos las herramientas de trabajo.
+'08/11/2015: D'Artagnan - Boat usage: added class restrictions.
 '*************************************************
 
     Dim Obj As ObjData
@@ -1797,12 +1798,17 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                
             Case eOBJType.otBarcos
                 'Verifica si esta aproximado al agua antes de permitirle navegar
+                Dim sMessage As String
                 
-                If (UserPositionAllowsBoat(UserIndex) And .flags.Navegando = 0) Or _
-                   .flags.Navegando = 1 Then
-                    Call DoNavega(UserIndex, Obj, Slot)
+                If ClasePuedeUsarItem(UserIndex, ObjIndex, sMessage) Then
+                    If (UserPositionAllowsBoat(UserIndex) And .flags.Navegando = 0) Or _
+                       .flags.Navegando = 1 Then
+                        Call DoNavega(UserIndex, Obj, Slot)
+                    Else
+                        Call WriteConsoleMsg(UserIndex, "¡Debes aproximarte al agua para usar el barco!", FontTypeNames.FONTTYPE_INFO)
+                    End If
                 Else
-                    Call WriteConsoleMsg(UserIndex, "¡Debes aproximarte al agua para usar el barco!", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, sMessage, FontTypeNames.FONTTYPE_INFO)
                 End If
     
             Case eOBJType.otTrigger
@@ -1920,7 +1926,7 @@ Sub TirarTodo(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
@@ -1936,7 +1942,7 @@ On Error GoTo Errhandler
 
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en TirarTodo. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -1965,7 +1971,7 @@ Sub TirarTodosLosItems(ByVal UserIndex As Integer)
 '12/01/2010: ZaMa - Ahora los piratas no explotan items solo si estan entre 20 y 25
 '22b/08/2015: Nightw - Workers don't drop an equiped fishing net if they are navigating
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim i As Byte
     Dim NuevaPos As WorldPos
@@ -2019,7 +2025,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en TirarTodosLosItems. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 

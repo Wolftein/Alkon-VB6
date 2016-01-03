@@ -367,7 +367,7 @@ Function TieneHechizo(ByVal i As Integer, ByVal UserIndex As Integer) As Boolean
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     
     Dim j As Integer
     For j = 1 To MAXUSERHECHIZOS
@@ -378,7 +378,7 @@ On Error GoTo Errhandler
     Next
 
 Exit Function
-Errhandler:
+ErrHandler:
 
 End Function
 
@@ -456,7 +456,7 @@ Sub DecirPalabrasMagicas(ByVal SpellWords As String, ByVal UserIndex As Integer)
 '17/11/2009: ZaMa - Now the user become visible when casting a spell, if it is hidden
 '11/06/2011: CHOTS - Color de dialogos customizables
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         If .flags.AdminInvisible <> 1 Then
@@ -477,7 +477,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en DecirPalabrasMagicas. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -580,7 +580,9 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
         
         If (Hechizos(HechizoIndex).Warp = 0 And _
             .Stats.MinMAN < Hechizos(HechizoIndex).ManaRequerido * DruidManaBonus) Or _
-           (HechizoIndex = 53 And .Stats.MinMAN < FullAttributesRequiredManna(UserIndex)) Then
+           (HechizoIndex = 53 And .Stats.MinMAN < FullAttributesRequiredManna(UserIndex)) Or _
+           (Hechizos(HechizoIndex).Warp = 1 And _
+            .Stats.MinMAN < PetInvocationRequiredManna(UserIndex, HechizoIndex) * DruidManaBonus) Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficiente maná.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
@@ -646,6 +648,7 @@ Sub HechizoInvocacion(ByVal UserIndex As Integer, ByRef HechizoCasteado As Boole
 '18/11/2009: Optimizacion de codigo.
 '18/09/2010: ZaMa - No se permite invocar en mapas con InvocarSinEfecto.
 '29/01/2015: D'Artagnan - Ring required.
+'08/11/2015: D'Artagnan - Earn skill experience when warping.
 '***************************************************
 
 On Error GoTo error
@@ -693,6 +696,7 @@ With UserList(UserIndex)
         ' La invoco cerca mio
         If PetIndex > 0 Then
             Call WarpMascota(UserIndex, PetIndex)
+            Call SubirSkill(UserIndex, eSkill.Domar, True)
         End If
         
     ' Invocacion normal
@@ -775,9 +779,15 @@ Sub HandleHechizoTerreno(ByVal UserIndex As Integer, ByVal SpellIndex As Integer
             
             ManaRequerida = Hechizos(SpellIndex).ManaRequerido
             
-            If Hechizos(SpellIndex).Warp = 1 Or (Hechizos(SpellIndex).Revivir = True And .clase = eClass.Druid) Then ' Invocó o resucitó una mascota una mascota
-                ' Consume toda la mana
-                ManaRequerida = IIf(.Stats.MinMAN > Hechizos(SpellIndex).ManaRequerido, Hechizos(SpellIndex).ManaRequerido, .Stats.MinMAN)
+            'If Hechizos(SpellIndex).Warp = 1 Or (Hechizos(SpellIndex).Revivir = eReviveTarget.Pet And _
+            '    .clase = eClass.Druid) Then ' Invocó o resucitó una mascota una mascota
+            '    ' Consume toda la mana
+            '    ManaRequerida = IIf(.Stats.MinMAN > Hechizos(SpellIndex).ManaRequerido, _
+            '                        Hechizos(SpellIndex).ManaRequerido, .Stats.MinMAN)
+            'End If
+            
+            If Hechizos(SpellIndex).Warp = 1 Then
+                ManaRequerida = PetInvocationRequiredManna(UserIndex, SpellIndex)
             End If
             
             ' Bonificaciones en hechizos
@@ -1019,8 +1029,9 @@ Sub LanzarHechizo(ByVal SpellIndex As Integer, ByVal UserIndex As Integer, ByVal
 'Last Modification: 02/16/2010
 '24/01/2007 ZaMa - Optimizacion de codigo.
 '02/16/2010: Marco - Now .flags.hechizo makes reference to global spell index instead of user's spell index
+'14/11/2015: D'Artagnan - Pet-revival spell only applicable to myself.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
 With UserList(UserIndex)
     Dim i As Integer
@@ -1032,7 +1043,12 @@ With UserList(UserIndex)
             Case TargetType.uUsuarios
                 If .flags.TargetUser > 0 Then
                     i = 2
-                    If Abs(UserList(.flags.TargetUser).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
+                    ' Pet-revival spell only applicable to myself.
+                    If Hechizos(SpellIndex).Revivir = eReviveTarget.Pet And _
+                       .flags.TargetUser <> UserIndex Then
+                        Call WriteConsoleMsg(UserIndex, "No puedes revivir las mascotas de otros usuarios.", _
+                                             FontTypeNames.FONTTYPE_INFO)
+                    ElseIf Abs(UserList(.flags.TargetUser).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
                         Call HandleHechizoUsuario(UserIndex, SpellIndex)
                         i = 3
                     Else
@@ -1112,7 +1128,7 @@ End With
 
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en LanzarHechizo. Error " & Err.Number & " : " & Err.Description & _
         " Hechizo: " & Hechizos(SpellIndex).Nombre & "(" & SpellIndex & _
         "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & "). TargetType: " & Hechizos(SpellIndex).Target & ". Line: " & i & ".")
@@ -1397,7 +1413,7 @@ With UserList(UserIndex)
     End If
     
     ' <-------- Revive ---------->
-    If Hechizos(HechizoIndex).Revivir = 1 Then
+    If Hechizos(HechizoIndex).Revivir = eReviveTarget.User Then
         If UserList(TargetIndex).flags.Muerto = 1 Then
             
             'Seguro de resurreccion (solo afecta a los hechizos, no al sacerdote ni al comando de GM)
@@ -2366,7 +2382,7 @@ Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex A
 'Checks if caster can cast support magic on target user.
 '***************************************************
      
- On Error GoTo Errhandler
+ On Error GoTo ErrHandler
  
     With UserList(CasterIndex)
         
@@ -2454,7 +2470,7 @@ Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex A
 
     Exit Function
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en CanSupportUser, Error: " & Err.Number & " - " & Err.Description & _
                   " CasterIndex: " & CasterIndex & ", TargetIndex: " & TargetIndex)
 
@@ -2500,7 +2516,7 @@ Public Function CanSupportNpc(ByVal CasterIndex As Integer, ByVal TargetIndex As
 'Checks if caster can cast support magic on target Npc.
 '***************************************************
      
- On Error GoTo Errhandler
+ On Error GoTo ErrHandler
  
     Dim OwnerIndex As Integer
  
@@ -2588,7 +2604,7 @@ Public Function CanSupportNpc(ByVal CasterIndex As Integer, ByVal TargetIndex As
 
     Exit Function
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en CanSupportNpc, Error: " & Err.Number & " - " & Err.Description & _
                   " CasterIndex: " & CasterIndex & ", OwnerIndex: " & OwnerIndex)
 
@@ -2889,4 +2905,21 @@ Private Function FullAttributesRequiredManna(ByVal nUserIndex As Integer) As Int
 '***************************************************
     FullAttributesRequiredManna = UserList(nUserIndex).Stats.MaxMAN * 0.5
     If FullAttributesRequiredManna > 1000 Then FullAttributesRequiredManna = 1000
+End Function
+
+Private Function PetInvocationRequiredManna(ByVal nUserIndex As Integer, ByVal nSpellIndex As Integer) As Integer
+'***************************************************
+'Author: D'Artagnan
+'Last Modification: 14/11/2015
+'If the user's maximum manna is lower than the required by the spell,
+'then it will take the whole available amount.
+'***************************************************
+    PetInvocationRequiredManna = Hechizos(nSpellIndex).ManaRequerido
+    
+    With UserList(nUserIndex)
+        If .Stats.MaxMAN < PetInvocationRequiredManna And _
+           .Stats.MinMAN = .Stats.MaxMAN Then
+            PetInvocationRequiredManna = .Stats.MaxMAN
+        End If
+    End With
 End Function
