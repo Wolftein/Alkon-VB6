@@ -433,7 +433,7 @@ Public Function MakeUserChar(ByVal toMap As Boolean, ByVal sndIndex As Integer, 
 '15/01/2010: ZaMa - Ahora se envia el color del nick.
 '*************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim CharIndex As Integer
     Dim ClanTag As String
@@ -500,7 +500,7 @@ On Error GoTo Errhandler
     
     Exit Function
 
-Errhandler:
+ErrHandler:
     Dim UserErrName As String
     Dim UserMap As Integer
     If UserIndex > 0 Then
@@ -561,7 +561,7 @@ Public Sub CheckUserLevel(ByVal UserIndex As Integer)
     Dim GI As Integer 'Guild Index
     Dim SubioNivel As Boolean
     
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     
     WasNewbie = EsNewbie(UserIndex)
     
@@ -798,7 +798,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Dim UserName As String
     Dim UserMap As Integer
 
@@ -1785,7 +1785,7 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
 '***************************************************
 
 
-On Error GoTo Errhandler:
+On Error GoTo ErrHandler:
     If EsNewbie(VictimIndex) Then Exit Sub
     
     With UserList(AttackerIndex)
@@ -1888,7 +1888,7 @@ On Error GoTo Errhandler:
     End With
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en ContarMuerte. Error: " & Err.Number & " - " & Err.Description & " - Atacante: " & UserList(AttackerIndex).Name & " - Victima: " & UserList(VictimIndex).Name)
 End Sub
 
@@ -1900,7 +1900,7 @@ Sub Tilelibre(ByRef Pos As WorldPos, ByRef nPos As WorldPos, ByRef Obj As Obj, _
 '23/01/2007 -> Pablo (ToxicWaste): El agua es ahora un TileLibre agregando las condiciones necesarias.
 '18/09/2010: ZaMa - Aplico optimizacion de busqueda de tile libre en forma de rombo.
 '**************************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Found As Boolean
     Dim LoopC As Integer
@@ -1943,7 +1943,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en Tilelibre. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -2680,7 +2680,7 @@ Public Function FarthestPet(ByVal UserIndex As Integer) As Integer
 'Last Modify Date: 18/11/2009
 'Devuelve el indice de la mascota mas lejana.
 '**************************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     
     Dim PetIndex As Integer
     Dim Distancia As Integer
@@ -2716,7 +2716,7 @@ On Error GoTo Errhandler
 
     Exit Function
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en FarthestPet")
 End Function
 

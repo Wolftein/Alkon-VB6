@@ -351,6 +351,11 @@ Public Enum TargetType
     uTerreno = 4
 End Enum
 
+Public Enum eReviveTarget
+    User = 1
+    Pet
+End Enum
+
 ' <<<<<< Acciona sobre >>>>>>
 Public Enum TipoHechizo
     uPropiedades = 1
@@ -795,7 +800,7 @@ Public Type tHechizo
     Bendicion As Byte
     Estupidez As Byte
     Ceguera As Byte
-    Revivir As Byte
+    Revivir As eReviveTarget
     Morph As Byte
     Mimetiza As Byte
     RemueveInvisibilidadParcial As Byte

@@ -47,7 +47,7 @@ Public Function TirarItemAlPiso(Pos As WorldPos, Obj As Obj, Optional NotPirata 
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim NuevaPos As WorldPos
     NuevaPos.X = 0
@@ -60,9 +60,51 @@ On Error GoTo Errhandler
     TirarItemAlPiso = NuevaPos
 
     Exit Function
-Errhandler:
+ErrHandler:
 
 End Function
+
+Public Sub NPCDropArrows(ByRef npc As npc, ByVal nUserIndex As Integer)
+'***************************************************
+'Author: D'Artagnan (original version implemented by Mithrandir)
+'Last Modification: 08/11/2015
+'07/01/2014: Mithrandir - Drop arrow objects.
+'08/11/2015: D'Artagnan - Earn skill experience.
+'***************************************************
+    Dim MiObj As Obj
+    Dim bDrop As Boolean
+    Dim i As Long
+     
+    'Flecha en NPC
+    For i = 1 To 4
+        With npc
+            If .TengoFlechas(i) > 0 Then
+                'modificar más adelante
+                MiObj.Amount = Porcentaje(RandomNumber(10, 30), .TengoFlechas(i))
+                
+                If MiObj.Amount <> 0 Then
+                    Select Case i
+                        Case 1
+                            MiObj.ObjIndex = NUM_FLECHA      ' Flecha
+                        Case 2
+                            MiObj.ObjIndex = NUM_FLECHA_UNO  ' Fecha + 1
+                        Case 3
+                            MiObj.ObjIndex = NUM_FLECHA_DOS  ' Flecha +2
+                        Case 4
+                            MiObj.ObjIndex = NUM_FLECHA_TRES ' Flecha +3
+                    End Select
+                    
+                    Call TirarItemAlPiso(.Pos, MiObj)
+                    bDrop = True
+                End If
+            End If
+        End With
+    Next
+    
+    If bDrop Then
+        Call SubirSkill(nUserIndex, eSkill.Supervivencia, True)
+    End If
+End Sub
 
 Public Sub NPC_TIRAR_ITEMS(ByRef npc As npc, ByVal IsPretoriano As Boolean)
 '***************************************************
@@ -72,18 +114,15 @@ Public Sub NPC_TIRAR_ITEMS(ByRef npc As npc, ByVal IsPretoriano As Boolean)
 '28/11/2009: ZaMa - Implementado drops complejos
 '02/04/2010: ZaMa - Los pretos vuelven a tirar oro.
 '10/04/2011: ZaMa - Logueo los objetos logueables dropeados.
-'07/01/2014: Mithrandir - Dropeo de flechas lanzadas al NPC
 '***************************************************
 On Error Resume Next
 
     With npc
-        
         Dim i As Byte
         Dim MiObj As Obj
         Dim NroDrop As Integer
         Dim Random As Integer
         Dim ObjIndex As Integer
-        
         
         ' Tira todo el inventario
         If IsPretoriano Then
@@ -138,39 +177,10 @@ On Error Resume Next
                         Call LogDesarrollo(npc.Name & " dropeó " & MiObj.Amount & " " & _
                             ObjData(ObjIndex).Name & "[" & ObjIndex & "]")
                     End If
-                    
                 End If
             End If
-
         End If
-        
-       'Flecha en NPC
-        For i = 1 To 4
-            If .TengoFlechas(i) > 0 Then
-                'modificar más adelante
-                MiObj.Amount = Porcentaje(RandomNumber(10, 30), .TengoFlechas(i))
-               
-                If MiObj.Amount <> 0 Then
-                    Select Case i
-                        Case 1
-                            MiObj.ObjIndex = NUM_FLECHA 'flecha
-                            Call TirarItemAlPiso(.Pos, MiObj)
-                        Case 2
-                            MiObj.ObjIndex = NUM_FLECHA_UNO 'flecha + 1
-                            Call TirarItemAlPiso(.Pos, MiObj)
-                        Case 3
-                            MiObj.ObjIndex = NUM_FLECHA_DOS 'flecha +2
-                            Call TirarItemAlPiso(.Pos, MiObj)
-                        Case 4
-                            MiObj.ObjIndex = NUM_FLECHA_TRES 'flecha +3
-                            Call TirarItemAlPiso(.Pos, MiObj)
-                    End Select
-                End If
-            End If
-        Next
-
     End With
-
 End Sub
 
 Function QuedanItems(ByVal NpcIndex As Integer, ByVal ObjIndex As Integer) As Boolean
@@ -343,7 +353,7 @@ Public Sub TirarOroNpc(ByVal Cantidad As Long, ByRef Pos As WorldPos)
 'Autor: ZaMa
 'Last Modification: 13/02/2010
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     If Cantidad > 0 Then
         Dim MiObj As Obj
@@ -372,7 +382,7 @@ On Error GoTo Errhandler
 
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en TirarOro. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
