@@ -4758,11 +4758,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(buffer.ReadLong())
         
         If reputation > 0 Then
-            .Status.Caption = " Ciudadano"
-            .Status.ForeColor = vbBlue
+            .status.Caption = " Ciudadano"
+            .status.ForeColor = vbBlue
         Else
-            .Status.Caption = " Criminal"
-            .Status.ForeColor = vbRed
+            .status.Caption = " Criminal"
+            .status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -5652,7 +5652,7 @@ Private Sub HandleShowNpcQuestList()
 'Recibe y maneja el paquete ShowNpcQuestList del servidor.
 '25/01/2011: ZaMa - Sincronizo el paquete acorde a lo modficado en el server
 '***************************************************
-    If incomingData.length < 4 Then
+    If incomingData.length < 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
