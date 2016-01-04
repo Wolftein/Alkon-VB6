@@ -15594,7 +15594,7 @@ Public Sub HandleQuest(ByVal UserIndex As Integer)
 
         'Leemos el paquete
         Call .incomingData.ReadByte
-    
+
         NpcIndex = .flags.TargetNPC
         
         If NpcIndex = 0 Then
@@ -15643,7 +15643,7 @@ Public Sub HandleQuest(ByVal UserIndex As Integer)
             Call WriteShowNpcQuestList(UserIndex, Npclist(NpcIndex).Numero)
         End If
     End With
-    
+
 End Sub
 
 Public Sub HandleQuestAbandon(ByVal UserIndex As Integer)

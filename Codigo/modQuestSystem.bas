@@ -1125,7 +1125,7 @@ Public Sub UpdateUserQuestInv(ByVal UpdateAll As Boolean, ByVal UserIndex As Int
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim Counter As Long
     
@@ -1145,7 +1145,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en UpdateUserQuestInv. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
@@ -1157,7 +1157,7 @@ Public Function PutIntoQuestInv(ByVal UserIndex As Integer, ByVal ObjIndex As In
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim Counter As Long
     
@@ -1203,7 +1203,7 @@ On Error GoTo ErrHandler
     
     Exit Function
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en PutIntoQuestInv. Error " & Err.Number & " : " & Err.Description)
 End Function
 

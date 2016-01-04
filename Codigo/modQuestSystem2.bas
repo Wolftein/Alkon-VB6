@@ -122,25 +122,22 @@ Public Sub LoadQuestData()
                         .index = j
                         .NpcDest = CInt(Val(clsQuests.GetValue(stageName, "NpcDest")))
                         .Time.Amount = CInt(Val(clsQuests.GetValue(stageName, "Time")))
-                        .Rewards.RewardEXP = CLng(Val(clsQuests.GetValue(stageName, "RewardEXP")))
-                        .Rewards.RewardGLD = CLng(Val(clsQuests.GetValue(stageName, "RewardGLD")))
-                        
+
                         If .NpcDest < UBound(NpcData) Then
                             NpcData(.NpcDest).NumQuests = NpcData(.NpcDest).NumQuests + 1
                         End If
-                        
-                        ' Object rewards
-                        .Rewards.RewardOBJs = CInt(Val(clsQuests.GetValue(stageName, "RewardOBJs")))
-                        If .Rewards.RewardOBJs > 0 Then
-                            ReDim .Rewards.RewardOBJ(1 To .Rewards.RewardOBJs)
+
+                        ' Object Requirements
+                        .RequiredObjs = CInt(Val(clsQuests.GetValue(stageName, "RequiredOBJs")))
+                        If .RequiredObjs > 0 Then
+                            ReDim .RequiredObj(1 To .RequiredObjs)
                             'Dim lCounter As Integer
                             
-                            
-                            For lCounter = 1 To .Rewards.RewardOBJs
-                                sTemp = clsQuests.GetValue(stageName, "RewardOBJ" & lCounter)
+                            For lCounter = 1 To .RequiredObjs
+                                sTemp = clsQuests.GetValue(stageName, "RequiredOBJ" & lCounter)
         
-                                .Rewards.RewardOBJ(lCounter).ObjIndex = CInt(Val(ReadField(1, sTemp, 45)))
-                                .Rewards.RewardOBJ(lCounter).Amount = CInt(Val(ReadField(2, sTemp, 45)))
+                                .RequiredObj(lCounter).ObjIndex = CInt(Val(ReadField(1, sTemp, 45)))
+                                .RequiredObj(lCounter).Amount = CInt(Val(ReadField(2, sTemp, 45)))
                             Next lCounter
                         End If
                         
@@ -155,6 +152,26 @@ Public Sub LoadQuestData()
         
                                 .RequiredNpc(lCounter).index = CInt(Val(ReadField(1, sTemp, 45)))
                                 .RequiredNpc(lCounter).cant = CInt(Val(ReadField(2, sTemp, 45)))
+                            Next lCounter
+                        End If
+                        
+                        
+                        ' Rewards
+                        .Rewards.RewardEXP = CLng(Val(clsQuests.GetValue(stageName, "RewardEXP")))
+                        .Rewards.RewardGLD = CLng(Val(clsQuests.GetValue(stageName, "RewardGLD")))
+                        
+                        ' Object rewards
+                        .Rewards.RewardOBJs = CInt(Val(clsQuests.GetValue(stageName, "RewardOBJs")))
+                        If .Rewards.RewardOBJs > 0 Then
+                            ReDim .Rewards.RewardOBJ(1 To .Rewards.RewardOBJs)
+                            'Dim lCounter As Integer
+                            
+                            
+                            For lCounter = 1 To .Rewards.RewardOBJs
+                                sTemp = clsQuests.GetValue(stageName, "RewardOBJ" & lCounter)
+        
+                                .Rewards.RewardOBJ(lCounter).ObjIndex = CInt(Val(ReadField(1, sTemp, 45)))
+                                .Rewards.RewardOBJ(lCounter).Amount = CInt(Val(ReadField(2, sTemp, 45)))
                             Next lCounter
                         End If
                         
