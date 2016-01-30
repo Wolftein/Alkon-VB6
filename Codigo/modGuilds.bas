@@ -1882,8 +1882,7 @@ Public Function AcceptApplicant(ByVal UserIndex As Integer, ByRef ApplicantName 
         refError = "No tienes sufientes puntos para aceptar a " & ApplicantName & ", necesitas: " & NeededAP & "."
         Exit Function
     End If
-    
-    
+
     Call RemoveApplicantFromEverywhere(ApplicantName)
     
     Call Guilds(GuildIndex).AddNewMember(ApplicantName)
@@ -2804,7 +2803,7 @@ Dim i As Integer
         NumApplicant = Guilds(i).GetApplicantIndex(ApplicantName)
         If NumApplicant <> 0 Then
             Call Guilds(i).RemoveApplicantData(userID)
-            'Call Guilds(i).RemoveApplicant(ApplicantName, NumApplicant)
+            Guilds(i).Applications = Guilds(i).Applications - 1
         End If
     Next
 End Sub
