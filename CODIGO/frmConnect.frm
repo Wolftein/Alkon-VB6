@@ -28,6 +28,7 @@ Begin VB.Form frmConnect
       Left            =   9600
       TabIndex        =   6
       Top             =   960
+      Visible         =   0   'False
       Width           =   735
    End
    Begin MSWinsockLib.Winsock wskPortDownloader 
@@ -62,7 +63,7 @@ Begin VB.Form frmConnect
       Left            =   3975
       PasswordChar    =   "*"
       TabIndex        =   1
-      Top             =   4545
+      Top             =   4725
       Width           =   4050
    End
    Begin VB.TextBox txtNombre 
@@ -82,7 +83,7 @@ Begin VB.Form frmConnect
       Height          =   345
       Left            =   3975
       TabIndex        =   0
-      Top             =   3630
+      Top             =   3705
       Width           =   4050
    End
    Begin VB.TextBox PortTxt 
@@ -105,6 +106,7 @@ Begin VB.Form frmConnect
       TabIndex        =   2
       Text            =   "7666"
       Top             =   2700
+      Visible         =   0   'False
       Width           =   900
    End
    Begin VB.TextBox IPTxt 
@@ -580,7 +582,7 @@ Public Sub imgCrearCuenta_Click()
 End Sub
 
 Private Sub imgManual_Click()
-    Call ShellExecute(0, "Open", "http://www.comunidadargentum.com/manual/", "", App.path, SW_SHOWNORMAL)
+    Call ShellExecute(0, "Open", "http://wiki.comunidadargentum.com/", "", App.path, SW_SHOWNORMAL)
 End Sub
 
 Private Sub imgRecuperar_Click()
