@@ -21531,7 +21531,7 @@ On Error GoTo Errhandler
     Dim sCurrentPasswordInput As String
     Dim sNewPassword As String
     Dim sToken As String
-    
+        
     With UserList(UserIndex)
 #If SeguridadAlkon Then
         sCurrentPasswordInput = buffer.ReadASCIIStringFixed(32)
@@ -21541,6 +21541,7 @@ On Error GoTo Errhandler
         sNewPassword = buffer.ReadASCIIString()
 #End If
         sToken = buffer.ReadASCIIString()
+        .ClientTempCode = buffer.ReadASCIIString()
         
         If AccountUpdateFromSession(UserIndex, sToken) Then
             ' Get account password.
