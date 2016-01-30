@@ -47,7 +47,7 @@ Public Function TirarItemAlPiso(Pos As WorldPos, Obj As Obj, Optional NotPirata 
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim NuevaPos As WorldPos
     NuevaPos.X = 0
@@ -60,7 +60,7 @@ On Error GoTo ErrHandler
     TirarItemAlPiso = NuevaPos
 
     Exit Function
-ErrHandler:
+Errhandler:
 
 End Function
 
@@ -106,7 +106,7 @@ Public Sub NPCDropArrows(ByRef npc As npc, ByVal nUserIndex As Integer)
     End If
 End Sub
 
-Public Sub NPC_TIRAR_ITEMS(ByRef npc As npc, ByVal IsPretoriano As Boolean)
+Public Sub NPC_TIRAR_ITEMS(ByRef npc As npc, ByVal IsPretoriano As Boolean, Optional ByVal canDropGuildItem As Boolean = True)
 '***************************************************
 'Autor: Unknown (orginal version)
 'Last Modification: 28/11/2009
@@ -137,7 +137,6 @@ On Error Resume Next
             ' Dropea oro?
             If .GiveGLD > 0 Then _
                 Call TirarOroNpc(.GiveGLD, .Pos)
-                
             Exit Sub
         End If
         
@@ -164,6 +163,11 @@ On Error Resume Next
 
             ObjIndex = .Drop(NroDrop).ObjIndex
             If ObjIndex > 0 Then
+            
+                'Exit if we can't drop guild items.
+                If ObjIndex = REQUIRED_GUILD_ITEM And Not canDropGuildItem Then
+                    Exit Sub
+                End If
             
                 If ObjIndex = iORO Then
                     Call TirarOroNpc(.Drop(NroDrop).Amount, npc.Pos)
@@ -353,13 +357,13 @@ Public Sub TirarOroNpc(ByVal Cantidad As Long, ByRef Pos As WorldPos)
 'Autor: ZaMa
 'Last Modification: 13/02/2010
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     If Cantidad > 0 Then
         Dim MiObj As Obj
         Dim RemainingGold As Long
         
-        RemainingGold = Cantidad * 10
+        RemainingGold = Cantidad ' * 10
         
         While (RemainingGold > 0)
             
@@ -382,7 +386,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en TirarOro. Error " & Err.Number & " : " & Err.Description)
 End Sub
 

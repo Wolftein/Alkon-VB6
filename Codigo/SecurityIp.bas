@@ -53,7 +53,7 @@ Private Const IntervaloEntreConexiones As Long = 5000
 Private MaxConTables()      As Long
 Private MaxConTablesEntry   As Long     'puntero a la ultima insertada
 
-Private Const LIMITECONEXIONESxIP As Long = 10
+Private Const LIMITECONEXIONESxIP As Long = 20
 
 Private Enum e_SecurityIpTabla
     IP_INTERVALOS = 1
@@ -119,7 +119,7 @@ Public Function IpSecurityAceptarNuevaConexion(ByVal ip As Long) As Boolean
             IpSecurityAceptarNuevaConexion = False
 
             Debug.Print "CONEXION NO ACEPTADA"
-            Call OutputDebugString("CONEXION NO ACEPTADA (Posible intento de ataque) - " & GetAscIP(ip))
+            Call OutputDebugString("AO: CONEXION NO ACEPTADA (Posible intento de ataque) - " & GetAscIP(ip))
             Exit Function
         End If
     Else
@@ -215,36 +215,36 @@ Public Sub IpRestarConexion(ByVal ip As Long)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
-Dim key As Long
+Dim Key As Long
     'Debug.Print "resta conexion a " & ip
     
-    key = FindTableIp(ip, IP_LIMITECONEXIONES)
+    Key = FindTableIp(ip, IP_LIMITECONEXIONES)
     
-    If key >= 0 Then
-        If MaxConTables(key + 1) > 0 Then
-            MaxConTables(key + 1) = MaxConTables(key + 1) - 1
+    If Key >= 0 Then
+        If MaxConTables(Key + 1) > 0 Then
+            MaxConTables(Key + 1) = MaxConTables(Key + 1) - 1
         End If
         'Call LogIP("restamos conexion a " & ip & " key=" & key & ". Conexiones: " & MaxConTables(key + 1))
         'Comento esto, sino se nos va el HD en logs, jaja
-        If MaxConTables(key + 1) <= 0 Then
+        If MaxConTables(Key + 1) <= 0 Then
             'la limpiamos
             MaxConTablesEntry = MaxConTablesEntry - 1
             
-            If key + 2 < UBound(MaxConTables) Then
-                Call CopyMemory(MaxConTables(key), MaxConTables(key + 2), (MaxConTablesEntry - (key \ 2)) * 8)
+            If Key + 2 < UBound(MaxConTables) Then
+                Call CopyMemory(MaxConTables(Key), MaxConTables(Key + 2), (MaxConTablesEntry - (Key \ 2)) * 8)
             End If
         End If
     Else 'Key < 0
-        Call LogIP("restamos conexion a " & GetAscIP(ip) & " key=" & key & ". NEGATIVO!!")
+        Call LogIP("restamos conexion a " & GetAscIP(ip) & " key=" & Key & ". NEGATIVO!!")
         'LogCriticEvent "SecurityIp.IpRestarconexion obtuvo un valor negativo en key"
     End If
     
     Exit Sub
 
-ErrHandler:
-    Call LogError("Error en IpRestarConexion. Error: " & Err.Number & " - " & Err.Description & ". Ip: " & GetAscIP(ip) & " Key:" & key)
+Errhandler:
+    Call LogError("Error en IpRestarConexion. Error: " & Err.Number & " - " & Err.Description & ". Ip: " & GetAscIP(ip) & " Key:" & Key)
 End Sub
 
 

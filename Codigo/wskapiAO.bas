@@ -79,8 +79,8 @@ hWndMsg = hwndParent
 OldWProc = SetWindowLong(hWndMsg, GWL_WNDPROC, AddressOf WndProc)
 ActualWProc = GetWindowLong(hWndMsg, GWL_WNDPROC)
 
-Dim Desc As String
-Call StartWinsock(Desc)
+Dim desc As String
+Call StartWinsock(desc)
 End Sub
 
 Public Sub LimpiaWsApi()
@@ -412,7 +412,7 @@ Public Sub EventoSockRead(ByVal Slot As Integer, ByRef Datos() As Byte)
                 'If amount > 1 Then Call OutputDebugString(.Name & " - Reprocess " & CStr(amount) & " - LastPacket: " & .LastCompletedPacket)
                 
                 If Amount >= 100 Then
-                    OutputDebugString (.Name & "(" & .ip & ") - Reprocess " & CStr(Amount) & " - LastPacket: " & .LastCompletedPacket)
+                    OutputDebugString ("AO: " & .Name & "(" & .ip & ") - Reprocess " & CStr(Amount) & " - LastPacket: " & .LastCompletedPacket)
                     
                     If (.LastCompletedPacket = 137 Or .LastCompletedPacket = 138) And Amount >= 100 Then
                         Dim m As Integer
@@ -432,7 +432,7 @@ Public Sub EventoSockRead(ByVal Slot As Integer, ByRef Datos() As Byte)
                         For i = 0 To m
                             str = str & CStr(buffer.ReadByte()) & " "
                         Next i
-                        Call OutputDebugString(str)
+                        Call OutputDebugString("AO: " & str)
                         
                         Set buffer = Nothing
                     End If

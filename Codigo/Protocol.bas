@@ -55,7 +55,7 @@ Private auxiliarBuffer As clsByteQueue
 
 #If SeguridadAlkon = 0 Then
 Private Enum ServerPacketID
-    Logged                  ' LOGGED
+    logged                  ' LOGGED
     RemoveDialogs           ' QTDL
     RemoveCharDialog        ' QDL
     NavigateToggle          ' NAVEG
@@ -96,7 +96,7 @@ Private Enum ServerPacketID
     ObjectCreate            ' HO
     ObjectDelete            ' BO
     BlockPosition           ' BQ
-    PlayMidi                ' TM
+    PlayMIDI                ' TM
     PlayWave                ' TW
     GuildList               ' GL
     AreaChanged             ' CA
@@ -189,7 +189,7 @@ Private Enum ServerPacketID
     AccountShow
     AccountPersonaje
     AccountQuestion
-        
+    
     'Punishment
     PunishmentTypeList
     
@@ -441,7 +441,7 @@ On Error Resume Next
     UserList(UserIndex).StringPacketBuffer = PacketID & "-" & UserList(UserIndex).StringPacketBuffer
 
     If PacketID > 171 Then
-        Call OutputDebugString("Nick:" & UserList(UserIndex).Name & " - " & UserList(UserIndex).StringPacketBuffer)
+        Call OutputDebugString("AO: Nick:" & UserList(UserIndex).Name & " - " & UserList(UserIndex).StringPacketBuffer)
         UserList(UserIndex).StringPacketBuffer = ""
     End If
     
@@ -6934,7 +6934,8 @@ On Error GoTo Errhandler
         
         Dim Description As String
         
-        Description = buffer.ReadASCIIString()
+        Description = Trim$(buffer.ReadASCIIString())
+        Description = Left$(Description, 50)  'Only 50 chars allowed.
         
         If .flags.Muerto = 1 Then
             Call WriteConsoleMsg(UserIndex, "No puedes cambiar la descripción estando muerto.", FontTypeNames.FONTTYPE_INFO)
@@ -15738,7 +15739,7 @@ Public Sub WriteLoggedMessage(ByVal UserIndex As Integer)
 '***************************************************
 On Error GoTo Errhandler
     With UserList(UserIndex)
-        Call .outgoingData.WriteByte(ServerPacketID.Logged)
+        Call .outgoingData.WriteByte(ServerPacketID.logged)
     
         Call .outgoingData.WriteByte(.clase)
     End With
@@ -19217,7 +19218,7 @@ Public Function PrepareMessagePlayMidi(ByVal midi As Integer, Optional ByVal Loo
 'Prepares the "GuildChat" message and returns it
 '***************************************************
     With auxiliarBuffer
-        Call .WriteByte(ServerPacketID.PlayMidi)
+        Call .WriteByte(ServerPacketID.PlayMIDI)
         Call .WriteInteger(midi)
         Call .WriteInteger(Loops)
         
@@ -21055,7 +21056,7 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
 '20/06/2014: D'Artagnan - Read account session token.
 '***************************************************
     
-    If UserList(UserIndex).incomingData.length < 7 Then
+    If UserList(UserIndex).incomingData.length < 9 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -21076,6 +21077,7 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
         CharSlot = buffer.ReadByte()
         sVersion = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
         sToken = buffer.ReadASCIIString()
+        .ClientTempCode = buffer.ReadASCIIString()
         
         If Not VersionOK(sVersion) Then
             Call WriteErrorMsg(UserIndex, OUTDATED_VERSION)
@@ -21135,6 +21137,7 @@ Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
     Dim s_Home      As Byte
     Dim sVersion    As String
     Dim sToken      As String
+    Dim sClientTempCode As String
     
     Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
     'Remove packetID.
@@ -21148,6 +21151,9 @@ Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
     s_Home = buffer.ReadByte()
     sVersion = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
     sToken = buffer.ReadASCIIString()
+    sClientTempCode = buffer.ReadASCIIString()
+    
+    UserList(UserIndex).ClientTempCode = sClientTempCode
     
     If Not VersionOK(sVersion) Then
         Call DisconnectWithMessage(UserIndex, OUTDATED_VERSION)
@@ -21194,6 +21200,7 @@ On Error GoTo Errhandler
         Dim sPreviousToken As String
         Dim clientMD5 As String
         Dim version As String
+        Dim sClientTempCode As String
 
         'Remove packetID.
         Call buffer.ReadByte
@@ -21205,15 +21212,17 @@ On Error GoTo Errhandler
         Password = buffer.ReadASCIIString()
     #End If
         sPreviousToken = buffer.ReadASCIIString()
-
+        sClientTempCode = buffer.ReadASCIIString
         version = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
+        
+        .ClientTempCode = sClientTempCode
 
     #If SeguridadAlkon Then
-        'clientMD5 = buffer.ReadASCIIString()
+        clientMD5 = buffer.ReadASCIIStringFixed(16)
         
         If MD5ClientesActivado Then
-            If Not MD5ok(buffer.ReadASCIIStringFixed(16)) Then
-                Call WriteErrorMsg(UserIndex, "El cliente está dañado, por favor descarguelo nuevamente desde www.argentumonline.com.ar")
+            If Not MD5ok(clientMD5) Then
+                Call WriteErrorMsg(UserIndex, "El cliente está dañado, por favor descarguelo nuevamente desde www.comunidadargentum.com")
                 isValidData = False
             End If
         End If
@@ -21227,7 +21236,7 @@ On Error GoTo Errhandler
         If Len(sPreviousToken) = 1 Then sPreviousToken = vbNullString
         
         If isValidData Then
-            If modAccount.connect(UserIndex, AccountName, Password, sPreviousToken) Then
+            If modAccount.connect(UserIndex, AccountName, Password, sPreviousToken, , sClientTempCode) Then
                 ' Copy the buffer back to the original user
                 Call .incomingData.CopyBuffer(buffer)
             End If
@@ -21269,12 +21278,12 @@ Private Sub HandleAccountCreate(ByVal UserIndex As Integer)
 '***************************************************
 
 #If SeguridadAlkon Then
-    If UserList(UserIndex).incomingData.length < 44 Then
+    If UserList(UserIndex).incomingData.length < 46 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
 #Else
-    If UserList(UserIndex).incomingData.length < 14 Then
+    If UserList(UserIndex).incomingData.length < 16 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -21308,6 +21317,7 @@ On Error GoTo Errhandler
         SecretQuestion = buffer.ReadASCIIString()
         Answer = buffer.ReadASCIIString()
         sVersion = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
+        .ClientTempCode = buffer.ReadASCIIString()
         
         If Not VersionOK(sVersion) Then
             Call WriteCloseForm(UserIndex, "frmAccountCreate")
@@ -21321,7 +21331,7 @@ On Error GoTo Errhandler
                 Call Protocol.WriteErrorMsg(UserIndex, "Su cuenta ha sido creada con exito y un correo electrónico fue enviado a su casilla de correo. Por favor, complete el proceso de verificación antes de ingresar al juego.", True)
                 Call WriteCloseForm(UserIndex, "frmAccountCreate")
             #Else
-                Call modAccount.connect(UserIndex, AccountName, Password)
+                Call modAccount.connect(UserIndex, AccountName, Password, vbNullString, True, .ClientTempCode)
             #End If
         End If
          
@@ -21365,6 +21375,7 @@ Private Sub HandleAccountDeleteChar(ByVal UserIndex As Integer)
         sVersion = CStr(.incomingData.ReadByte()) & "." & CStr(.incomingData.ReadByte()) & "." & _
                    CStr(.incomingData.ReadByte())
         auxToken = .incomingData.ReadASCIIString()
+        .ClientTempCode = .incomingData.ReadASCIIString()
         
         If Not VersionOK(sVersion) Then
             Call DisconnectWithMessage(UserIndex, OUTDATED_VERSION)
@@ -21418,6 +21429,7 @@ On Error GoTo Errhandler
         UserToken = UCase$(buffer.ReadASCIIString())
 
         sVersion = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
+        UserList(UserIndex).ClientTempCode = buffer.ReadASCIIString()
         
         If Not VersionOK(sVersion) Then
             Call DisconnectWithMessage(UserIndex, OUTDATED_VERSION)

@@ -55,7 +55,7 @@ Public Sub SaveUserDB(ByVal UserIndex As Integer, ByVal SaveTimeOnline As Boolea
 'Saves user to DB
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
         'ESTO TIENE QUE EVITAR ESE BUGAZO QUE NO SE POR QUE GRABA USUARIOS NULOS
@@ -106,7 +106,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en SaveUserDB. Error" & Err.Description)
 End Sub
 
@@ -564,6 +564,13 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
 #End If
 
         Dim Sql As String
+        
+        ' Remove the extra characters from all the fields.
+        .Name = Left(.Name, 30)
+        .Email = Left(.Email, 50)
+        Password = Left(Password, 32)
+        .desc = Left(.desc, 50)
+        
 
         If NewChar Then
             Sql = _
@@ -732,6 +739,8 @@ Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal userID As Lon
         For Slot = 1 To MAX_PRIVATE_MESSAGES
             
             With .Mensajes(Slot)
+                .Contenido = Left(.Contenido, 100)
+            
                 If LenB(.Contenido) <> 0 Then
                     CurrentSlot = CurrentSlot + 1
                     
@@ -739,7 +748,7 @@ Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal userID As Lon
                         "INSERT INTO USER_MESSAGES VALUES ('" & _
                             CStr(userID) & "','" & _
                             CStr(CurrentSlot) & "','" & _
-                            CStr(.Contenido) & "','" & _
+                            EscapeString(Left$(CStr(.Contenido), 100)) & "','" & _
                             CStr(IIf(.Nuevo, 1, 0)) & "' " & _
                         ")"
                     
@@ -794,7 +803,9 @@ Public Sub SaveCriticEventDB(ByRef sEvent As String)
 'Last Modification: -
 'Saves critic event in DB.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
+
+    sEvent = Left(sEvent, 100)
 
     Dim Sql As String
     Sql = _
@@ -809,7 +820,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -821,7 +832,7 @@ Public Sub SaveUserConnectEventDB(ByRef UserName As String, ByVal UserIndex As I
 'Last Modification: -
 'Saves user connection/disconnection event in DB.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim Sql As String
     Sql = _
@@ -829,17 +840,17 @@ On Error GoTo ErrHandler
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
             CStr(Time) & "', '" & _
-            UserName & "', '" & _
+            Left$(UserName, 20) & "', '" & _
             CStr(UserIndex) & "', '" & _
-            sEvent & "', '" & _
-            UserIP & "' " & _
+            Left$(sEvent, 50) & "', '" & _
+            Left$(UserIP, 15) & "' " & _
         ")"
     
     Call ExecuteSql(Sql)
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -1201,7 +1212,7 @@ Public Sub AddPunishmentDB2(ByVal userID As Long, ByRef PunisherName As String, 
 'Last Modification: -
 'Saves user punishment into DB
 '***************************************************
-                
+    Exit Sub
     Dim Sql As String
     Sql = _
         "INSERT INTO USER_PUNISHMENT VALUES ('" & _
@@ -1237,8 +1248,8 @@ Public Sub AddPunishmentDB(ByVal userID As Long, ByVal punisherID As Long, ByVal
             CStr(punishmentType) & ",'" & _
             FormatDateDB(Now) & "','" & _
             FormatDateDB(EndDate) & "','" & _
-            Reason & "','" & _
-            AdminNotes & "'" & _
+            EscapeString(Left$(Reason, 255)) & "','" & _
+            EscapeString(Left$(AdminNotes, 255)) & "'" & _
             ")"
             
     
@@ -1395,7 +1406,7 @@ Public Sub UpdateUserPunishmentDB(ByVal userID As Long, ByVal punishmentID As Lo
 'Last Modification: -
 'Updates user punishment index descrip.
 '***************************************************
-
+    Exit Sub
     Dim Sql As String
     Sql = _
         "UPDATE " & _
@@ -1547,7 +1558,7 @@ Public Sub AddUserPrivateMsjDB(ByVal userID As Long, ByRef message As String)
         "INSERT INTO USER_MESSAGES VALUES ('" & _
             CStr(userID) & "','" & _
             CStr(MpIndex) & "','" & _
-            Left$(message, 100) & "','" & _
+            EscapeString(Left$(message, 100)) & "','" & _
             "1' " & _
         ")"
         
@@ -1562,8 +1573,10 @@ Public Sub SaveErrorDB(ByRef sError As String)
 'Last Modification: -
 'Saves error in DB.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
+    sError = Left(sError, 10000)
+    
     Dim Sql As String
     Sql = _
         "INSERT INTO ERRORES VALUES ('" & _
@@ -1577,7 +1590,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -1588,7 +1601,7 @@ Public Sub SaveStatictisDB(ByVal userID As Long, ByRef sDescrip As String)
 'Last Modification: -
 'Saves statictics in DB.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim Sql As String
     Sql = _
@@ -1597,14 +1610,14 @@ On Error GoTo ErrHandler
             Format(Date, "yyyy-mm-dd") & "','" & _
             CStr(Time) & "','" & _
             CStr(userID) & "','" & _
-            sDescrip & "' " & _
+            Left$(sDescrip, 100) & "' " & _
         ")"
     
     Call ExecuteSql(Sql)
 
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -1633,7 +1646,7 @@ Public Sub SaveUserBanDetailDB(ByVal userID As Long, ByRef sBanedBy As String, B
 'Last Modification: -
 'Saves user ban detail in DB.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim Sql As String
     Sql = _
@@ -1650,7 +1663,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -2517,6 +2530,7 @@ Public Sub SaveUserVoteDB(ByVal ID As Long, ByVal PollID As Long, ByVal PollOpti
 'Last Modification: -
 'Saves user poll vote into DB
 '***************************************************
+    Email = Left(Email, 50)
     
     Dim Sql As String
     Sql = _
@@ -2524,7 +2538,7 @@ Public Sub SaveUserVoteDB(ByVal ID As Long, ByVal PollID As Long, ByVal PollOpti
             CStr(ID) & "','" & _
             CStr(PollID) & "','" & _
             CStr(PollOption) & "','" & _
-            Email & "','" & _
+            EscapeString(Left$(Email, 50)) & "','" & _
             CStr(CStr(Date) & " " & Time$) & "' " & _
         ")"
 End Sub
@@ -2575,9 +2589,17 @@ Public Function SaveAccountInfoDB(ByRef accountId As Long, ByRef sName As String
 'Last Modification: -
 'Saves account info in DB.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     Dim Sql As String
+    
+    sName = Left(sName, 30)
+    sEmail = Left(sEmail, 50)
+    sPassword = Left(sPassword, 32)
+    sSecretQuestion = Left(sSecretQuestion, 50)
+    sAnswer = Left(sAnswer, 50)
+    
+    
     Sql = _
         "INSERT INTO ACCOUNT_INFO VALUES ('" & _
             "0" & "','" & _
@@ -2608,7 +2630,7 @@ On Error GoTo ErrHandler
     
     Exit Function
     
-ErrHandler:
+Errhandler:
     Call LogErrorDB(Err.Description, Sql)
 End Function
 
@@ -2619,7 +2641,7 @@ Public Sub SaveAccountCharShareDB(ByVal OwnerAccountID As Long, ByVal SharedAcco
 'Last Modification: -
 'Saves account char sharing info in DB.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim Sql As String
     Sql = _
@@ -2635,7 +2657,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -2738,6 +2760,9 @@ Public Sub UpdateAccountMail(ByVal nAccountID As Long, ByRef sMail As String)
 'Date: 05/01/2015
 'Update the account email.
 '***************************************************
+
+    sMail = Left(sMail, 50)
+
     Call ExecuteSql("UPDATE ACCOUNT_INFO SET EMAIL = '" & sMail & _
                     "' WHERE ID_ACCOUNT = '" & CStr(nAccountID) & "'")
 End Sub
@@ -2749,6 +2774,8 @@ Public Sub UpdateCharPassword(ByRef UserName As String, ByRef sNewPassword As St
 'Last Modification: -
 'Updates account password.
 '***************************************************
+
+    sNewPassword = Left(sNewPassword, 32)
     
     Dim Sql As String
     Sql = _
@@ -2770,7 +2797,7 @@ Public Sub UpdateAccountPassword(ByVal accountId As Long, ByRef sNewPassword As 
 '***************************************************
     
     Dim Sql As String
-    
+
     ' If the password we are going to save is not in MD5 format
     ' we need to hash the string. Let's do it in the database directly.
     If fromMd5Password = False Then
@@ -2780,6 +2807,8 @@ Public Sub UpdateAccountPassword(ByVal accountId As Long, ByRef sNewPassword As 
             "SET PASSWORD = UPPER(MD5('" & sNewPassword & "')) " & _
             "WHERE ID_ACCOUNT ='" & CStr(accountId) & "' "
     Else
+        sNewPassword = Left(sNewPassword, 32)
+        
         Sql = _
         "UPDATE " & _
             "ACCOUNT_INFO " & _

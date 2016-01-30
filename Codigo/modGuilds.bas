@@ -74,6 +74,9 @@ Private Const SEPARATOR As String * 1 = vbNullChar
 ' Contains a list of guild names (separated by SEPARATOR)
 Public GuildNameList As String
 
+Public Const REQUIRED_GUILD_ITEM As Integer = 1161
+Public Const REQUIRED_GUILD_ITEM_CANT As Integer = 50
+
 ' Constants
 Public Const NEWS_LENGTH = 100
 Public Const DESC_LENGTH = 100
@@ -156,7 +159,7 @@ Public Sub LoadGuildsDB()
 'Loads guilds info from DB
 '***************************************************
     
-    On Error GoTo ErrHandler
+    On Error GoTo Errhandler
     
     NroClanes = GetMaxGuilID()
     If NroClanes = 0 Then Exit Sub
@@ -393,7 +396,7 @@ Public Sub LoadGuildsDB()
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Call LogError("Error number " & Err.Number & ". " & Err.Description)
 
 End Sub
@@ -556,7 +559,10 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
 
     ' Initialize foundation
     If NroClanes < MAX_GUILDS Then
-        
+    
+        ' Remove the items needed to create the guild
+        Call QuitarObjetos(REQUIRED_GUILD_ITEM, REQUIRED_GUILD_ITEM_CANT, FounderIndex)
+    
         NroClanes = NroClanes + 1
         GuildIndex = NroClanes
         FounderName = UCase$(UserList(FounderIndex).Name)
@@ -665,8 +671,22 @@ Public Function CanCreateGuild(ByVal FounderIndex As Integer, ByVal alignment As
             Exit Function
         End If
         
-        Select Case alignment
+        Dim haveRequiredItem As Boolean
+        Dim LoopI As Integer
+        haveRequiredItem = False
         
+        For LoopI = 1 To MAX_INVENTORY_SLOTS
+            If .Invent.Object(LoopI).ObjIndex = REQUIRED_GUILD_ITEM And .Invent.Object(LoopI).Amount >= REQUIRED_GUILD_ITEM_CANT Then
+               haveRequiredItem = True
+            End If
+        Next LoopI
+        
+        If Not haveRequiredItem Then
+            Call WriteConsoleMsg(FounderIndex, "Para fundar un clan necesitas obtener " & REQUIRED_GUILD_ITEM_CANT & " papiros de la Sabiduría.", FontTypeNames.FONTTYPE_GUILD)
+            Exit Function
+        End If
+        
+        Select Case alignment
             Case ALINEACION_GUILD.Armada
                 If .Faccion.ArmadaReal <> 1 Then
                     Call WriteConsoleMsg(FounderIndex, "Para fundar un clan real debes ser miembro del ejército real.", FontTypeNames.FONTTYPE_GUILD)
@@ -1060,7 +1080,7 @@ Public Sub CheckGuildsElections()
 'Last Modification: 12/03/2011
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim GuildIndex As Long
 
@@ -1091,7 +1111,7 @@ NextGuild:
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("CheckGuildsElections: " & Err.Number & " - " & Err.Description)
     Resume NextGuild
 End Sub
@@ -1170,7 +1190,7 @@ Public Sub SendToGuildMembers(ByVal GuildIndex As Integer, ByRef sndData As Stri
 'Last Modification: 12/03/2011
 'Sends given data to all online members of the given guild.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim OnlineMembers() As Integer
     Dim NumOnlineMembers As Integer
@@ -1190,7 +1210,7 @@ On Error GoTo ErrHandler
         
     Exit Sub
     
-ErrHandler:
+Errhandler:
 End Sub
 
 Private Sub SendToOnlineAdmins(ByVal GuildIndex As Integer, ByRef sndData As String)
@@ -1199,7 +1219,7 @@ Private Sub SendToOnlineAdmins(ByVal GuildIndex As Integer, ByRef sndData As Str
 'Last Modification: 12/03/2011
 'Sends given data to all online members of the given guild.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim OnlineAdmins() As Integer
     Dim NumOnlineAdmins As Integer
@@ -1219,7 +1239,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
 End Sub
 
 Public Function GetGuildIndex(ByRef GuildName As String) As Integer
@@ -1790,11 +1810,17 @@ Public Function AcceptApplicant(ByVal UserIndex As Integer, ByRef ApplicantName 
         Exit Function
     End If
     
-    ' Can accept anymore?
-    If Not Guilds(GuildIndex).AllowNewMembers Then
-        refError = "No puedes aceptar mas miembros. Intenta incrementar el nivel del clan."
+    'Check if there's more than 10 members.
+    If Guilds(GuildIndex).GetTotalMembers() >= 10 Then
+        refError = "Tu tipo de clan no puede aceptar más miembros. Debes elegir entre un clan Social o un clan de Combate."
         Exit Function
     End If
+        
+    '' Can accept anymore?
+    'If Not Guilds(GuildIndex).AllowNewMembers Then
+    '    refError = "No puedes aceptar mas miembros. Intenta incrementar el nivel del clan."
+    '    Exit Function
+    'End If
     
     ' Is applicant?
     NumApplicant = Guilds(GuildIndex).GetApplicantIndex(ApplicantName)
@@ -2469,7 +2495,7 @@ Public Sub SendCharsDetails(ByVal UserIndex As Integer, ByRef charName As String
 'Last Modification: 14/03/2011
 'Sends char details.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim GuildIndex As Integer
     Dim NumApplicant As Integer
@@ -2516,7 +2542,7 @@ On Error GoTo ErrHandler
 
     Exit Sub
     
-ErrHandler:
+Errhandler:
 
     If userID = 0 Then
         Call LogError("El usuario " & UserList(UserIndex).Name & " (" & UserIndex & _

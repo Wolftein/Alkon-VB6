@@ -716,9 +716,15 @@ End Sub
 
 Private Sub Command3_Click()
 On Error GoTo Err:
-
-    Call frmMain.ListenProxySender
-    'Call frmMain.sckProxySender.SendData("fogata|1|50|50<EOF>")
+    Dim i As Integer
+    Dim cnt As Integer
+    For i = 0 To UBound(aActiveSessions) - 1
+        If aActiveSessions(i).ClientIP <> vbNullString Then
+            cnt = cnt + 1
+        End If
+    Next i
+    
+    Call OutputDebugString("Cantidad de slots usados: " & cnt)
     
     Exit Sub
     
