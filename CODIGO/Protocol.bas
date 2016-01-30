@@ -79,7 +79,7 @@ Private Type tFont
 End Type
 
 Private Enum ServerPacketID
-    logged                  ' LOGGED
+        logged                  ' LOGGED
     RemoveDialogs           ' QTDL
     RemoveCharDialog        ' QDL
     NavigateToggle          ' NAVEG
@@ -11870,15 +11870,16 @@ Public Sub WriteAccountLogin()
         Call .WriteASCIIString(Acc_Data.Acc_Password)
     #End If
         Call .WriteASCIIString(AccountGetToken())
+        Call .WriteASCIIString(RandomClientToken)
         
         Call .WriteByte(App.Major)
         Call .WriteByte(App.Minor)
         Call .WriteByte(App.Revision)
         
     #If SeguridadAlkon Then
+        Debug.Print MD5HushYo
         Call .WriteASCIIStringFixed(MD5HushYo)
     #End If
-
     End With
  
 End Sub
@@ -11896,6 +11897,7 @@ Public Sub WriteAccountLoginChar()
          Call .WriteByte(App.Minor)
          Call .WriteByte(App.Revision)
          Call .WriteASCIIString(AccountGetToken())
+         Call .WriteASCIIString(RandomClientToken)
  
     End With
  
@@ -11920,6 +11922,7 @@ Public Sub WriteAccountCreateChar()
         Call .WriteByte(App.Minor)
         Call .WriteByte(App.Revision)
         Call .WriteASCIIString(AccountGetToken())
+        Call .WriteASCIIString(RandomClientToken)
         
         Acc_Data.Acc_Waiting_CharName = UserName
                  
@@ -11947,6 +11950,8 @@ Public Sub WriteAccountCreate()
         Call .WriteByte(App.Major)
         Call .WriteByte(App.Minor)
         Call .WriteByte(App.Revision)
+        Call .WriteASCIIString(RandomClientToken)
+        
     End With
  
 End Sub
@@ -11964,6 +11969,7 @@ Public Sub WriteAccountDeleteChar()
          Call .WriteByte(App.Minor)
          Call .WriteByte(App.Revision)
          Call .WriteASCIIString(AccountGetToken())
+         Call .WriteASCIIString(RandomClientToken)
  
     End With
  
@@ -12000,6 +12006,7 @@ Public Sub WriteAccountChangePassword()
         #End If
         
         Call .WriteASCIIString(AccountGetToken())
+        Call .WriteASCIIString(RandomClientToken)
     End With
 End Sub
  

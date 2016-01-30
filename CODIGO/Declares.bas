@@ -68,6 +68,9 @@ Public outgoingData As clsByteQueue
 'The main timer of the game.
 Public MainTimer As clsTimer
 
+'Random client token. This will be generated when the client starts
+Public RandomClientToken As String
+
 #If SeguridadAlkon Then
 Public MD5 As clsMD5
 #End If
