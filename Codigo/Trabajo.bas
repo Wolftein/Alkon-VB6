@@ -1482,7 +1482,7 @@ If exito = 1 Then
     
     Obj.Amount = MapData(Map, X, Y).ObjInfo.Amount \ 3
     
-    Call WriteConsoleMsg(UserIndex, "Has hecho " & Obj.Amount & " fogatas.", FontTypeNames.FONTTYPE_INFO)
+    Call WriteConsoleMsg(UserIndex, "Has hecho " & Obj.Amount & " fogata.", FontTypeNames.FONTTYPE_INFO)
     
     Call MakeObj(Obj, Map, X, Y)
     
