@@ -879,7 +879,7 @@ On Error GoTo hayerror
                                         ' If the user is a warrior and it has the Regeneration passive,
                                         ' then it should regenerate instead of just heal
                                         If .clase = Warrior And HasPassiveAssigned(iUserIndex, ePassiveSpells.Regeneration) Then
-                                            Call DoRegeneration(iUserIndex, bEnviarStats, StaminaIntervaloDescansar)
+                                            Call DoRegeneration(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
     
                                             finishResting = .Stats.MaxHp = .Stats.MinHp And .Stats.MaxSta = .Stats.MinSta
                                             finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Agilidad) >= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2))
@@ -926,7 +926,7 @@ On Error GoTo hayerror
                                 Else
                                 'esta descansando
                                     If .clase = Warrior And HasPassiveAssigned(iUserIndex, ePassiveSpells.Regeneration) Then
-                                        Call DoRegeneration(iUserIndex, bEnviarStats, StaminaIntervaloDescansar)
+                                        Call DoRegeneration(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
                                         finishResting = .Stats.MaxHp = .Stats.MinHp And .Stats.MaxSta = .Stats.MinSta
                                         finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Agilidad) >= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2))
                                         finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Fuerza) >= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2))
