@@ -3695,6 +3695,10 @@ Private Sub HandleChangeHeading(ByVal UserIndex As Integer)
                 
         heading = .incomingData.ReadByte()
         
+        If heading > 5 Then
+            heading = eHeading.WEST
+        End If
+        
         If .flags.Paralizado = 1 And .flags.Inmovilizado = 0 Then
             Select Case heading
                 Case eHeading.NORTH
