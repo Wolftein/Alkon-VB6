@@ -53,7 +53,7 @@ Private Const IntervaloEntreConexiones As Long = 5000
 Private MaxConTables()      As Long
 Private MaxConTablesEntry   As Long     'puntero a la ultima insertada
 
-Private Const LIMITECONEXIONESxIP As Long = 20
+Private Const LIMITECONEXIONESxIP As Long = 10
 
 Private Enum e_SecurityIpTabla
     IP_INTERVALOS = 1
@@ -170,12 +170,15 @@ Dim IpTableIndex As Long
     If IpTableIndex >= 0 Then
         
         If MaxConTables(IpTableIndex + 1) < LIMITECONEXIONESxIP Then
-            LogIP ("Agregamos conexion a " & GetAscIP(ip) & " iptableindex=" & IpTableIndex & ". Conexiones: " & MaxConTables(IpTableIndex + 1))
+            'TODO: Nightw - Comenté esto para ver qué tal responde
+            'LogIP ("Agregamos conexion a " & GetAscIP(ip) & " iptableindex=" & IpTableIndex & ". Conexiones: " & MaxConTables(IpTableIndex + 1))
+            'TODO: Nightw - Comenté esto para ver qué tal responde
             Debug.Print "suma conexion a " & GetAscIP(ip) & " total " & MaxConTables(IpTableIndex + 1) + 1
             MaxConTables(IpTableIndex + 1) = MaxConTables(IpTableIndex + 1) + 1
             IPSecuritySuperaLimiteConexiones = False
         Else
-            LogIP ("rechazamos conexion de " & GetAscIP(ip) & " iptableindex=" & IpTableIndex & ". Conexiones: " & MaxConTables(IpTableIndex + 1))
+            'TODO: Nightw - Comenté esto para ver qué tal responde
+            'LogIP ("rechazamos conexion de " & GetAscIP(ip) & " iptableindex=" & IpTableIndex & ". Conexiones: " & MaxConTables(IpTableIndex + 1))
             Debug.Print "rechaza conexion a " & GetAscIP(ip)
             IPSecuritySuperaLimiteConexiones = True
         End If
@@ -186,7 +189,8 @@ Dim IpTableIndex As Long
             AddNewIpLimiteConexiones ip, IpTableIndex    'iptableindex es donde lo agrego
             MaxConTables(IpTableIndex + 1) = 1
         Else
-            Call LogCriticEvent("SecurityIP.IPSecuritySuperaLimiteConexiones: Se supero la disponibilidad de slots.")
+            'TODO: Nightw - Comenté esto para ver qué tal responde
+            'Call LogCriticEvent("SecurityIP.IPSecuritySuperaLimiteConexiones: Se supero la disponibilidad de slots.")
         End If
     End If
 
@@ -215,7 +219,7 @@ Public Sub IpRestarConexion(ByVal ip As Long)
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
 Dim Key As Long
     'Debug.Print "resta conexion a " & ip
@@ -237,13 +241,14 @@ Dim Key As Long
             End If
         End If
     Else 'Key < 0
-        Call LogIP("restamos conexion a " & GetAscIP(ip) & " key=" & Key & ". NEGATIVO!!")
+        'TODO: Nightw - Comenté esto para ver qué tal responde
+        'Call LogIP("restamos conexion a " & GetAscIP(ip) & " key=" & Key & ". NEGATIVO!!")
         'LogCriticEvent "SecurityIp.IpRestarconexion obtuvo un valor negativo en key"
     End If
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en IpRestarConexion. Error: " & Err.Number & " - " & Err.Description & ". Ip: " & GetAscIP(ip) & " Key:" & Key)
 End Sub
 
