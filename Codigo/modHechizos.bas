@@ -154,14 +154,20 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
                 End If
                 
                 If Hechizos(Spell).Inmoviliza = 1 Then
-                    .flags.Inmovilizado = 1
-                    
+                    If HasPassiveEnabled(UserIndex, Berserk) Then
+                        Call WriteConsoleMsg(UserIndex, "Tu habilidades te protegen del hechizo inmovilizante del NPC " & Npclist(NpcIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                        Exit Sub
+                    End If
+
                     If AnilloObjIndex > 0 Then
                         If ObjData(AnilloObjIndex).ImpideInmobilizar <> 0 Then
                             .flags.Inmovilizado = 0
                             Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos del hechizo inmobilizar.", FontTypeNames.FONTTYPE_FIGHT)
+                            Exit Sub
                         End If
                     End If
+                    
+                    .flags.Inmovilizado = 1
                 End If
                   
                 .flags.Paralizado = 1
@@ -367,7 +373,7 @@ Function TieneHechizo(ByVal i As Integer, ByVal UserIndex As Integer) As Boolean
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     Dim j As Integer
     For j = 1 To MAXUSERHECHIZOS
@@ -378,7 +384,7 @@ On Error GoTo ErrHandler
     Next
 
 Exit Function
-ErrHandler:
+Errhandler:
 
 End Function
 
@@ -456,7 +462,7 @@ Sub DecirPalabrasMagicas(ByVal SpellWords As String, ByVal UserIndex As Integer)
 '17/11/2009: ZaMa - Now the user become visible when casting a spell, if it is hidden
 '11/06/2011: CHOTS - Color de dialogos customizables
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex)
         If .flags.AdminInvisible <> 1 Then
@@ -477,7 +483,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en DecirPalabrasMagicas. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -1031,7 +1037,7 @@ Sub LanzarHechizo(ByVal SpellIndex As Integer, ByVal UserIndex As Integer, ByVal
 '02/16/2010: Marco - Now .flags.hechizo makes reference to global spell index instead of user's spell index
 '14/11/2015: D'Artagnan - Pet-revival spell only applicable to myself.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
 With UserList(UserIndex)
     Dim i As Integer
@@ -1128,7 +1134,7 @@ End With
 
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en LanzarHechizo. Error " & Err.Number & " : " & Err.Description & _
         " Hechizo: " & Hechizos(SpellIndex).Nombre & "(" & SpellIndex & _
         "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & "). TargetType: " & Hechizos(SpellIndex).Target & ". Line: " & i & ".")
@@ -2382,7 +2388,7 @@ Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex A
 'Checks if caster can cast support magic on target user.
 '***************************************************
      
- On Error GoTo ErrHandler
+ On Error GoTo Errhandler
  
     With UserList(CasterIndex)
         
@@ -2470,7 +2476,7 @@ Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex A
 
     Exit Function
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en CanSupportUser, Error: " & Err.Number & " - " & Err.Description & _
                   " CasterIndex: " & CasterIndex & ", TargetIndex: " & TargetIndex)
 
@@ -2516,7 +2522,7 @@ Public Function CanSupportNpc(ByVal CasterIndex As Integer, ByVal TargetIndex As
 'Checks if caster can cast support magic on target Npc.
 '***************************************************
      
- On Error GoTo ErrHandler
+ On Error GoTo Errhandler
  
     Dim OwnerIndex As Integer
  
@@ -2604,7 +2610,7 @@ Public Function CanSupportNpc(ByVal CasterIndex As Integer, ByVal TargetIndex As
 
     Exit Function
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en CanSupportNpc, Error: " & Err.Number & " - " & Err.Description & _
                   " CasterIndex: " & CasterIndex & ", OwnerIndex: " & OwnerIndex)
 
