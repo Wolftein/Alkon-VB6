@@ -37,7 +37,7 @@ Public Function AccountUpdateFromSession(ByVal nUserIndex As Integer, ByRef sTok
     Dim nSessionID As Integer
     
     ' Validate token.
-    AccountUpdateFromSession = SessionIsValidToken(sToken, nSessionID)
+    AccountUpdateFromSession = SessionIsValidToken(sToken, nSessionID, UserList(nUserIndex).ip, UserList(nUserIndex).ClientTempCode)
 
     If AccountUpdateFromSession Then
         With UserList(nUserIndex)
@@ -272,7 +272,7 @@ End Sub
  
 Public Function connect(ByVal UserIndex As Integer, ByRef AccountName As String, ByRef sPassword As String, _
                         Optional ByRef sPreviousToken As String = vbNullString, _
-                        Optional ByVal bCheckPassword As Boolean = True) As Boolean
+                        Optional ByVal bCheckPassword As Boolean = True, Optional ByRef ClientTempCode As String = "") As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
@@ -295,7 +295,7 @@ Public Function connect(ByVal UserIndex As Integer, ByRef AccountName As String,
     End If
     
     ' Create new session.
-    nSessionID = SessionAppend(sPreviousToken, accountId, AccountName, sToken)
+    nSessionID = SessionAppend(sPreviousToken, accountId, AccountName, sToken, UserList(UserIndex).ip, ClientTempCode)
     If nSessionID = -1 Then Exit Function
     UserList(UserIndex).nSessionID = nSessionID
      
@@ -317,7 +317,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName A
 '02/06/2014: D'Artagnan - Error handling and set user info into the db.
 '***************************************************
  
- On Error GoTo ErrHandler
+ On Error GoTo Errhandler
  
     ' Next free slot
     Dim CharSlot  As Byte
@@ -345,7 +345,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName A
     Account_AddChar = True
     Exit Function
 
-ErrHandler:
+Errhandler:
     Call LogError("Account_AddChar failed. Error " & Err.Number & ": " & Err.Description & ".")
     Account_AddChar = False
     
@@ -631,7 +631,7 @@ Public Function AccountLogin_Validate(ByRef accountId As Long, ByRef AccountName
     
     If bCheckPassword Then
         If Not AccountIsPremium(accountId) Then
-            If GetUsersCount(False) >= 200 Then
+            If GetUsersCount(False) >= MaxUsers Then
                 sError = "El servidor ha alcanzado el límite de jugadores. Por favor intente más tarde."
                 Exit Function
             End If
@@ -851,7 +851,7 @@ Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal sAccountName
 'Fill the buffer with the user(s) info stored in the specified account.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim nSlot As Integer
     Dim nAccountID As Long
@@ -912,7 +912,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error " & Err.Number & " in GetAccountCharacters(). " & Err.Description)
     
 End Sub

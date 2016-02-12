@@ -467,7 +467,7 @@ Public Sub SaveUserGuildRecordDB(ByVal ID As Long, ByVal GuildID As Long)
 'Last Modification: -
 'Saves user guild history into DB
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim Sql As String
     Sql = _
@@ -476,7 +476,7 @@ On Error GoTo ErrHandler
             CStr(GuildID) & "','" & _
             CStr(CStr(Date) & " " & Time$) & "' " & _
         ")"
-ErrHandler:
+Errhandler:
 ' Por si ya había estado en el clan (?)
 End Sub
 
@@ -488,7 +488,7 @@ Public Sub SaveUserGuildPetitionRecordDB(ByVal ID As Long, ByVal GuildID As Long
 'Saves user guild petitions history into DB
 ' TODO: Fix this, that is not calling anything
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim Sql As String
     Sql = _
@@ -497,7 +497,7 @@ On Error GoTo ErrHandler
             CStr(GuildID) & "','" & _
             CStr(CStr(Date) & " " & Time$) & "' " & _
         ")"
-ErrHandler:
+Errhandler:
 ' Por si ya había estado en el clan (?)
 End Sub
 

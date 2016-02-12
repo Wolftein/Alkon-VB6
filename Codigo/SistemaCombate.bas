@@ -902,7 +902,7 @@ Public Function UsuarioAtacaNpc(ByVal UserIndex As Integer, ByVal NpcIndex As In
 '03/08/2012: ZaMa - Ahora apuñlar sube skills como fallido al fallar el golpe.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     If Not PuedeAtacarNPC(UserIndex, NpcIndex) Then Exit Function
     
@@ -948,7 +948,7 @@ On Error GoTo ErrHandler
     
     Exit Function
     
-ErrHandler:
+Errhandler:
     Dim UserName As String
     
     If UserIndex > 0 Then UserName = UserList(UserIndex).Name
@@ -1054,7 +1054,7 @@ Public Function UsuarioImpacto(ByVal AtacanteIndex As Integer, ByVal VictimaInde
 '21/05/2010: ZaMa - Evito division por cero.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim ProbRechazo As Long
     Dim Rechazo As Boolean
@@ -1145,7 +1145,7 @@ On Error GoTo ErrHandler
     
     Exit Function
     
-ErrHandler:
+Errhandler:
     Dim AtacanteNick As String
     Dim VictimaNick As String
     
@@ -1166,7 +1166,7 @@ Public Function UsuarioAtacaUsuario(ByVal AtacanteIndex As Integer, ByVal Victim
 '03/08/2012: ZaMa - Ahora apuñlar sube skills como fallido al fallar el golpe.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     If Not PuedeAtacar(AtacanteIndex, VictimaIndex) Then Exit Function
     
@@ -1234,7 +1234,7 @@ On Error GoTo ErrHandler
     
     Exit Function
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en UsuarioAtacaUsuario. Error " & Err.Number & " : " & Err.Description)
 End Function
 
@@ -1248,7 +1248,7 @@ Public Sub UserDañoUser(ByVal AtacanteIndex As Integer, ByVal VictimaIndex As In
 '03/06/2011: Amraphen - Agrego defensa adicional de armadura de segunda jerarquía.
 '***************************************************
     
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim daño As Long
     Dim Lugar As Byte
@@ -1414,7 +1414,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Dim AtacanteNick As String
     Dim VictimaNick As String
     
@@ -1520,7 +1520,7 @@ Public Function PuedeAtacar(ByVal AttackerIndex As Integer, ByVal VictimIndex As
 '24/02/2009: ZaMa - Los usuarios pueden atacarse entre si.
 '02/04/2010: ZaMa - Los armadas no pueden atacar nunca a los ciudas, salvo que esten atacables.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     'MUY importante el orden de estos "IF"...
     
@@ -1659,7 +1659,7 @@ On Error GoTo ErrHandler
     PuedeAtacar = True
 Exit Function
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en PuedeAtacar. Error " & Err.Number & " : " & Err.Description)
 End Function
 
@@ -1678,7 +1678,7 @@ Public Function PuedeAtacarNPC(ByVal AttackerIndex As Integer, ByVal NpcIndex As
 '04/07/2010: ZaMa - Ahora no se puede apropiar del dragon de dd.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With Npclist(NpcIndex)
     
@@ -2059,7 +2059,7 @@ On Error GoTo ErrHandler
         
     Exit Function
         
-ErrHandler:
+Errhandler:
     
     Dim AtckName As String
     Dim OwnerName As String
@@ -2146,7 +2146,7 @@ Public Function TriggerZonaPelea(ByVal Origen As Integer, ByVal Destino As Integ
 
 'TODO: Pero que rebuscado!!
 'Nigo:  Te lo rediseñe, pero no te borro el TODO para que lo revises.
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     Dim tOrg As eTrigger
     Dim tDst As eTrigger
     
@@ -2164,7 +2164,7 @@ On Error GoTo ErrHandler
     End If
 
 Exit Function
-ErrHandler:
+Errhandler:
     TriggerZonaPelea = TRIGGER6_AUSENTE
     LogError ("Error en TriggerZonaPelea - " & Err.Description)
 End Function
@@ -2208,7 +2208,7 @@ Public Sub LanzarProyectil(ByVal UserIndex As Integer, ByVal X As Byte, ByVal Y 
 'Last Modification: 10/07/2010
 'Throws an arrow or knive to target user/npc.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim MunicionSlot As Byte
     Dim MunicionIndex As Integer
@@ -2274,7 +2274,7 @@ On Error GoTo ErrHandler
         
         If DummyInt <> 0 Then
             If DummyInt = 1 Then
-                Call Desequipar(UserIndex, WeaponSlot, False)
+                Call Desequipar(UserIndex, WeaponSlot, True)
             End If
             
             Call Desequipar(UserIndex, MunicionSlot, True)
@@ -2367,7 +2367,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
 
     Dim UserName As String
     Dim Map As Integer

@@ -87,7 +87,7 @@ Public Sub MuereNpc(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
 '13/07/2010: ZaMa - Optimizaciones de logica en la seleccion de pretoriano, y el posible cambio de alencion del usuario.
 '27/12/2014: D'Artagnan - Criminal users don't earn nobility if the safe mode is enabled.
 '********************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim MiNPC As npc
     MiNPC = Npclist(NpcIndex)
@@ -212,72 +212,21 @@ On Error GoTo ErrHandler
     If MiNPC.MaestroUser = 0 Then
         If Not ShouldApplyExpMod(UserIndex, NpcIndex) Then
             'Tiramos el inventario
-            Call NPC_TIRAR_ITEMS(MiNPC, MiNPC.NPCtype = eNPCType.Pretoriano)
+            Call NPC_TIRAR_ITEMS(MiNPC, MiNPC.NPCtype = eNPCType.Pretoriano, UserList(UserIndex).GuildIndex <= 0)
         End If
         
         Call NPCDropArrows(MiNPC, UserIndex)
         
         'ReSpawn o no
         Call ReSpawnNpc(MiNPC)
-        
-        Dim QuestCounter As Long
-        Dim Counter As Long
-        Dim QuestIndex As Integer
-        Dim StageIndex As Integer
-        Dim RequiredNpcs As Integer
-        
-        For QuestCounter = 1 To MAX_USER_QUESTS
-            With UserList(UserIndex).QuestStats.Quests(QuestCounter)
-                
-                QuestIndex = .QuestIndex
-                If QuestIndex <> 0 Then
-                    
-                    StageIndex = QuestList(QuestIndex).Stages(.CurrentStage)
-                    RequiredNpcs = StagesList(StageIndex).RequiredNpcs
-                    
-                    If RequiredNpcs <> 0 Then
-                        For Counter = 1 To RequiredNpcs
-                            ' Same npc?
-                            If StagesList(StageIndex).RequiredNPC(Counter).NpcIndex = MiNPC.Numero Then
-                                ' Need to kill?
-                                If StagesList(StageIndex).RequiredNPC(Counter).Amount <> 0 Then
-                                    ' Any remaining?
-                                    If StagesList(StageIndex).RequiredNPC(Counter).Amount > .NPCsKilled(Counter) Then
-                                        ' Increment
-                                        .NPCsKilled(Counter) = .NPCsKilled(Counter) + 1
-                                        
-                                        ' Update client
-                                        Call WriteUpdateStageSlotProgress(UserIndex, CByte(QuestCounter), _
-                                            ieNpCs, .NPCsKilled(Counter), CByte(Counter))
-                                    End If
-                                    
-                                ' Need to loot
-                                Else
-                                    Dim QuestObjIndex As Integer
-                                    QuestObjIndex = StagesList(StageIndex).RequiredNPC(Counter).DropQuestObjIndex
-                                    ' Drops something?
-                                    If QuestObjIndex <> 0 Then
-                                        
-                                        Dim iProb As Integer
-                                        iProb = RandomNumber(1, 100)
-                                        
-                                        If iProb <= StagesList(StageIndex).RequiredNPC(Counter).DropProbability Then
-                                            Call PutIntoQuestInv(UserIndex, QuestObjIndex, 1)
-                                            Call WriteConsoleMsg(UserIndex, "Has obtenido 1 " & ObjData(QuestObjIndex).Name & ".", FontTypeNames.FONTTYPE_INFO)
-                                        End If
-                                    End If
-                                End If
-                            End If
-                        Next Counter
-                    End If
-                End If
-            End With
-        Next QuestCounter
+
+        'Check if the NPC counts for the user's quest.
+        Call CheckQuestNPCKill(UserIndex, NpcIndex)
     End If
     
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en MuereNpc - Error: " & Err.Number & " - Desc: " & Err.Description)
 End Sub
 
@@ -462,7 +411,7 @@ Public Sub QuitarNPC(ByVal NpcIndex As Integer)
 'Last Modification: 16/11/2009
 '16/11/2009: ZaMa - Now npcs lose their owner
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With Npclist(NpcIndex)
         .flags.NPCActive = False
@@ -493,7 +442,7 @@ On Error GoTo ErrHandler
     End If
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en QuitarNPC")
 End Sub
 
@@ -503,7 +452,7 @@ Public Sub QuitarPet(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 'Last Modification: 18/11/2009
 'Kills a pet
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim i As Integer
     Dim PetIndex As Integer
@@ -530,7 +479,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en QuitarPet. Error: " & Err.Number & " Desc: " & Err.Description & " NpcIndex: " & NpcIndex & " UserIndex: " & UserIndex & " PetIndex: " & PetIndex)
 End Sub
 
@@ -694,7 +643,7 @@ Public Sub MakeNPCChar(ByVal toMap As Boolean, sndIndex As Integer, NpcIndex As 
     If Not toMap Then
         With Npclist(NpcIndex)
             Call WriteCharacterCreate(sndIndex, .Char.body, .Char.head, .Char.heading, .Char.CharIndex, X, Y, _
-                                      0, 0, 0, 0, 0, vbNullString, 0, 0, CBool(.Hostile), CBool(.Comercia))
+                                      0, 0, 0, 0, 0, vbNullString, 0, 0, CBool(.Hostile), CBool(.Comercia), Npclist(NpcIndex).Numero)
         End With
         Call FlushBuffer(sndIndex)
     Else
@@ -874,7 +823,7 @@ Function NextOpenNPC() As Integer
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     Dim LoopC As Long
       
     For LoopC = 1 To MAXNPCS + 1
@@ -885,7 +834,7 @@ On Error GoTo ErrHandler
     NextOpenNPC = LoopC
 Exit Function
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en NextOpenNPC")
 End Function
 
@@ -1062,9 +1011,9 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, By
         If NumQuests <> 0 Then
             ReDim .Quest(1 To NumQuests) As Integer
             
-            For LoopC = 1 To NumQuests
-                .Quest(LoopC) = NpcData(NpcNumber).Quest(LoopC)
-            Next LoopC
+            'For LoopC = 1 To NumQuests
+            '    .Quest(LoopC) = NpcData(NpcNumber).Quest(LoopC)
+            'Next LoopC
         End If
 
         

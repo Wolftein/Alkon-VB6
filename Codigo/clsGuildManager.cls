@@ -1590,7 +1590,7 @@ Private Function CountVotes(ByRef NumWinners As Integer) As String
 'Last Modification: 14/11/2010
 'Counts members votes.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     Dim VotedName As String
     Dim MemberName As String
@@ -1627,7 +1627,7 @@ On Error GoTo ErrHandler
     
     Exit Function
 
-ErrHandler:
+Errhandler:
     LogError ("Error en CountVotes. Error: " & Err.Number & " - " & Err.Description)
     If Not Dictionary Is Nothing Then Set Dictionary = Nothing
 End Function
@@ -2080,6 +2080,15 @@ Public Function HasChaos() As Boolean
 'Returns True when guild has at least one chaos
 '***************************************************
     HasChaos = (GuildNumChaos <> 0)
+End Function
+
+Public Function GetTotalMembers() As Integer
+'***************************************************
+'Autor: Nightw
+'Last Modification: 22/01/2016
+'Returns The members quantity
+'***************************************************
+    GetTotalMembers = TotalMembers
 End Function
 
 Public Function AllowNewMembers() As Boolean

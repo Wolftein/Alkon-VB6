@@ -119,7 +119,7 @@ Public Function IpSecurityAceptarNuevaConexion(ByVal ip As Long) As Boolean
             IpSecurityAceptarNuevaConexion = False
 
             Debug.Print "CONEXION NO ACEPTADA"
-            Call OutputDebugString("CONEXION NO ACEPTADA (Posible intento de ataque) - " & GetAscIP(ip))
+            Call OutputDebugString("AO: CONEXION NO ACEPTADA (Posible intento de ataque) - " & GetAscIP(ip))
             Exit Function
         End If
     Else
@@ -170,12 +170,15 @@ Dim IpTableIndex As Long
     If IpTableIndex >= 0 Then
         
         If MaxConTables(IpTableIndex + 1) < LIMITECONEXIONESxIP Then
-            LogIP ("Agregamos conexion a " & GetAscIP(ip) & " iptableindex=" & IpTableIndex & ". Conexiones: " & MaxConTables(IpTableIndex + 1))
+            'TODO: Nightw - Comenté esto para ver qué tal responde
+            'LogIP ("Agregamos conexion a " & GetAscIP(ip) & " iptableindex=" & IpTableIndex & ". Conexiones: " & MaxConTables(IpTableIndex + 1))
+            'TODO: Nightw - Comenté esto para ver qué tal responde
             Debug.Print "suma conexion a " & GetAscIP(ip) & " total " & MaxConTables(IpTableIndex + 1) + 1
             MaxConTables(IpTableIndex + 1) = MaxConTables(IpTableIndex + 1) + 1
             IPSecuritySuperaLimiteConexiones = False
         Else
-            LogIP ("rechazamos conexion de " & GetAscIP(ip) & " iptableindex=" & IpTableIndex & ". Conexiones: " & MaxConTables(IpTableIndex + 1))
+            'TODO: Nightw - Comenté esto para ver qué tal responde
+            'LogIP ("rechazamos conexion de " & GetAscIP(ip) & " iptableindex=" & IpTableIndex & ". Conexiones: " & MaxConTables(IpTableIndex + 1))
             Debug.Print "rechaza conexion a " & GetAscIP(ip)
             IPSecuritySuperaLimiteConexiones = True
         End If
@@ -186,7 +189,8 @@ Dim IpTableIndex As Long
             AddNewIpLimiteConexiones ip, IpTableIndex    'iptableindex es donde lo agrego
             MaxConTables(IpTableIndex + 1) = 1
         Else
-            Call LogCriticEvent("SecurityIP.IPSecuritySuperaLimiteConexiones: Se supero la disponibilidad de slots.")
+            'TODO: Nightw - Comenté esto para ver qué tal responde
+            'Call LogCriticEvent("SecurityIP.IPSecuritySuperaLimiteConexiones: Se supero la disponibilidad de slots.")
         End If
     End If
 
@@ -217,34 +221,35 @@ Public Sub IpRestarConexion(ByVal ip As Long)
 
 On Error GoTo ErrHandler
 
-Dim key As Long
+Dim Key As Long
     'Debug.Print "resta conexion a " & ip
     
-    key = FindTableIp(ip, IP_LIMITECONEXIONES)
+    Key = FindTableIp(ip, IP_LIMITECONEXIONES)
     
-    If key >= 0 Then
-        If MaxConTables(key + 1) > 0 Then
-            MaxConTables(key + 1) = MaxConTables(key + 1) - 1
+    If Key >= 0 Then
+        If MaxConTables(Key + 1) > 0 Then
+            MaxConTables(Key + 1) = MaxConTables(Key + 1) - 1
         End If
         'Call LogIP("restamos conexion a " & ip & " key=" & key & ". Conexiones: " & MaxConTables(key + 1))
         'Comento esto, sino se nos va el HD en logs, jaja
-        If MaxConTables(key + 1) <= 0 Then
+        If MaxConTables(Key + 1) <= 0 Then
             'la limpiamos
             MaxConTablesEntry = MaxConTablesEntry - 1
             
-            If key + 2 < UBound(MaxConTables) Then
-                Call CopyMemory(MaxConTables(key), MaxConTables(key + 2), (MaxConTablesEntry - (key \ 2)) * 8)
+            If Key + 2 < UBound(MaxConTables) Then
+                Call CopyMemory(MaxConTables(Key), MaxConTables(Key + 2), (MaxConTablesEntry - (Key \ 2)) * 8)
             End If
         End If
     Else 'Key < 0
-        Call LogIP("restamos conexion a " & GetAscIP(ip) & " key=" & key & ". NEGATIVO!!")
+        'TODO: Nightw - Comenté esto para ver qué tal responde
+        'Call LogIP("restamos conexion a " & GetAscIP(ip) & " key=" & Key & ". NEGATIVO!!")
         'LogCriticEvent "SecurityIp.IpRestarconexion obtuvo un valor negativo en key"
     End If
     
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error en IpRestarConexion. Error: " & Err.Number & " - " & Err.Description & ". Ip: " & GetAscIP(ip) & " Key:" & key)
+    Call LogError("Error en IpRestarConexion. Error: " & Err.Number & " - " & Err.Description & ". Ip: " & GetAscIP(ip) & " Key:" & Key)
 End Sub
 
 

@@ -47,7 +47,7 @@ Private Function ApplyUpdate(ByVal NumUpdate As Integer) As Integer
 'Last Modification: -
 'Applies several db updates
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     Dim Sql As String
     
@@ -190,7 +190,7 @@ On Error GoTo ErrHandler
     End Select
         
     Exit Function
-ErrHandler:
+Errhandler:
     Call MsgBox("Error en la actualización " & NumUpdate & "! " & vbCrLf & _
         "Error " & Err.Description, vbCritical)
 End Function
@@ -202,7 +202,7 @@ Private Function NextUpdateCode() As Integer
 'Last Modification: -
 'Verifies if there's any update to apply
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim Sql As String
     Sql = _
@@ -218,7 +218,7 @@ On Error GoTo ErrHandler
     Set Rs = Nothing
     
     Exit Function
-ErrHandler:
+Errhandler:
     ' If first time, table is created in update number 0
     If Err.Number <> TABLE_NOT_EXISTS Then
         Err.Raise Err.Number, Err.source, Err.Description, Err.HelpFile, Err.HelpContext
@@ -677,7 +677,7 @@ Public Sub RunStartupSQL()
 'Last Modification: 28/03/2015
 'Execute startup SQL code located in SQL/struct/ and SQL/data/.
 '***************************************************
-    On Error GoTo ErrHandler
+    On Error GoTo Errhandler
     
     Dim nLocalVersion As Integer
     Dim nRemoteVersion As Integer  ' Database version.
@@ -739,7 +739,7 @@ Public Sub RunStartupSQL()
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Call MsgBox(Err.Number & ": " & Err.Description, vbCritical, _
                 "Error while running startup SQL" & IIf(LenB(sFileName) > 0, " (" & sFileName & ")", "") & ".")
 End Sub

@@ -1422,6 +1422,13 @@ Sub ResetBasicUserInfo(ByVal UserIndex As Integer)
         .Hogar = 0
         .raza = 0
         
+        For LoopC = 1 To 8
+            UserList(UserIndex).AccountCharNames(LoopC) = vbNullString
+        Next LoopC
+        
+        UserList(UserIndex).nSessionID = -1
+        UserList(UserIndex).ClientTempCode = vbNullString
+        
         .PartyIndex = 0
         .PartySolicitud = 0
         

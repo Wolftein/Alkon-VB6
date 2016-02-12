@@ -1108,6 +1108,158 @@ Public Type tFrags
     NumChaos As Integer
 End Type
 
+
+Public Type tUserQuest
+    NPCsKilled(1 To MAX_QUEST_NPC_KILLS) As Integer
+    Frags As tFrags
+    
+    QuestIndex As Integer
+    CurrentStage As Byte
+    
+    QuestTime As Long
+    StageTime As Long
+    
+    StageTimeLimit As Long
+    QuestTimeLimit As Long
+    
+    AceptedQuestTime As Date
+End Type
+
+#If NewQuest = 1 Then
+    Public Type tQuestSkills
+        skill As Byte
+        Amount As Byte
+    End Type
+    
+    Public Type tQuestRewards
+        RewardGLD As Long
+        RewardEXP As Long
+        
+        RewardSkills As Byte
+        RewardSkill() As tQuestSkills
+        
+        RewardOBJs As Byte
+        RewardOBJ() As Obj
+    End Type
+    
+    Private Type tQuestStat
+        Amount As Long
+        Obtained As Long
+    End Type
+    
+    Private Type tRequirementInfo
+        index As Integer
+        Name As String
+        Stat As tQuestStat
+    End Type
+    
+    Private Type tNPCRequirementInfo
+        index As Integer
+        cant As Integer
+    End Type
+    
+    Private Type tStage
+        ' Stage info
+        index As Integer
+        Name As String
+        desc As String
+        
+        ' Requirements
+        RequiredObjs As Byte
+        RequiredObj() As Obj
+        
+        RequiredNpcs As Byte
+        RequiredNpc() As tNPCRequirementInfo
+        
+        RequiredPk As tQuestStat
+        RequiredCitizens As tQuestStat
+        RequiredArmys As tQuestStat
+        RequiredChaos As tQuestStat
+        
+        Time As tQuestStat
+        
+        NpcDestIndex As Integer
+        NpcDest As String
+        NpcOrigIndex As Integer
+        
+        ' Recompensas
+        Rewards As tQuestRewards
+    End Type
+    
+    
+    Private Type tQuest
+    
+        Number As Integer
+        Nombre As String
+        desc As String
+        
+        NpcOrig As Long
+        
+        ' Requisitos
+        RequiredLevelMin As Byte
+        RequiredLevelMax As Byte
+        RequiredStatus As Byte
+        RequiredQuest As String
+        RequiredRace As Byte
+        RequiredClass As Byte
+        RequiredGender As Byte
+        RequiredFaction As Byte
+    
+        ' Limitaciones
+        ForbiddenQuest As String
+        ForbiddenRace As Byte
+        ForbiddenClass As Byte
+    
+        Time As Long
+        Repeatable As Byte
+        
+        ' Recompensas
+        Rewards As tQuestRewards
+        
+        ' Stages
+        NumStages As Integer
+        Stages() As tStage
+        
+    End Type
+    
+    Public Type tQuestNPCs
+        QuestsPresentAmount As Integer
+        QuestsPresent() As Integer
+    End Type
+    
+    
+    Public Type tQuestStats
+        Quest As tUserQuest
+        NumInvItems As Integer
+        QuestInvent(1 To MAX_QUEST_INVENTORY_SLOTS) As Obj
+        NumQuestsDone As Integer
+        QuestsDone() As Integer
+    End Type
+    
+    Public QuestNPCList() As tQuestNPCs
+    Public QuestList() As tQuest
+#End If
+
+
+
+#If NewQuest = 0 Then
+Public QuestList() As tQuest
+Public StagesList() As tStage
+
+Public Type tQuestNpc
+    NpcIndex As Integer
+    Amount As Integer
+    DropQuestObjIndex As Integer
+    DropProbability As Byte
+End Type
+
+Public Type tFrags
+    NumCitizens As Integer
+    NumPks As Integer
+    NumArmies As Integer
+    NumChaos As Integer
+End Type
+
 Public Type tUserQuest
     NPCsKilled(1 To MAX_QUEST_NPC_KILLS) As Integer
     Frags As tFrags
@@ -1125,7 +1277,7 @@ Public Type tUserQuest
 End Type
 
 Public Type tQuestStats
-    Quests(1 To MAX_USER_QUESTS) As tUserQuest
+    Quest As tUserQuest
     NumInvItems As Integer
     QuestInvent(1 To MAX_QUEST_INVENTORY_SLOTS) As Obj
     NumQuestsDone As Integer
@@ -1146,7 +1298,7 @@ Public Enum eQuestUpdateInfo
     ieQuestTime
     ieStageTime
 End Enum
-
+#End If
 
 '[Pablo ToxicWaste]
 Public Type ModClase
@@ -1228,6 +1380,8 @@ Public Type tForo
     GeneralPost(1 To MAX_GENERAL_POST) As String
 End Type
 
+#If NewQuest = 0 Then
+
 '*********************************************************
 '*********************************************************
 '*********************************************************
@@ -1250,6 +1404,29 @@ Public Type tQuestRewards
     
     RewardSpells As Byte
     RewardSpell() As Byte
+End Type
+
+Public Type tStage
+
+    desc As String
+    ' Final npc (End of stage; if = 0 => automatic reward)
+    NpcDest As Integer
+    TimeLimit As Long
+    
+    ' Requirements / objectives
+    RequiredObjs As Byte
+    RequiredObj() As Obj
+    
+    RequiredNpcs As Byte
+    RequiredNpc() As tQuestNpc
+    
+    RequiredPk As Byte
+    RequiredCitizens As Byte
+    RequiredArmys As Byte
+    RequiredChaos As Byte
+
+    ' Rewards
+    Rewards As tQuestRewards
 End Type
 
 Public Type tQuest
@@ -1278,34 +1455,13 @@ Public Type tQuest
     
     ' Etapas
     NumStages As Integer
-    Stages() As Integer
-    
+    Stages() As tStage
+        
     ' Recompensas
     Rewards As tQuestRewards
 End Type
+#End If
 
-Public Type tStage
-
-    desc As String
-    ' Final npc (End of stage; if = 0 => automatic reward)
-    NPCDest As Integer
-    TimeLimit As Long
-    
-    ' Requirements / objectives
-    RequiredOBJs As Byte
-    RequiredOBJ() As Obj
-    
-    RequiredNpcs As Byte
-    RequiredNPC() As tQuestNpc
-    
-    RequiredPk As Byte
-    RequiredCitizens As Byte
-    RequiredArmys As Byte
-    RequiredChaos As Byte
-
-    ' Rewards
-    Rewards As tQuestRewards
-End Type
 
 Public Type tReputacion 'Fama del usuario
     NobleRep As Long
@@ -1602,6 +1758,7 @@ Public Type User
     accountId As Long
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
     nSessionID As Integer
+    ClientTempCode As String
     bIsPremium As Boolean
     
     showName As Boolean 'Permite que los GMs oculten su nick con el comando /SHOWNAME
@@ -2028,8 +2185,6 @@ Public Ciudades(1 To NUMCIUDADES) As WorldPos
 Public ListaCiudades(1 To NUMCIUDADES) As String
 Public distanceToCities() As HomeDistance
 Public Records() As tRecord
-Public QuestList() As tQuest
-Public StagesList() As tStage
 '*********************************************************
 
 Type HomeDistance

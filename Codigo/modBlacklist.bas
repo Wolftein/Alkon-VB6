@@ -29,7 +29,9 @@ Public Sub BlacklistAppend(ByRef sNickname As String)
 '******************************************
     If LenB(sNickname) = 0 Then Exit Sub
     
-    Call ExecuteSql("INSERT INTO NICKNAMES_BLACKLIST VALUES ('" & UCase$(sNickname) & "')")
+    
+    
+    Call ExecuteSql("INSERT INTO NICKNAMES_BLACKLIST VALUES ('" & Left$(UCase$(sNickname), 45) & "')")
 End Sub
 
 Public Function BlacklistGetNicknames() As String

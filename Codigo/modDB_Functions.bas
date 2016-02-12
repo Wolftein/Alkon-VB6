@@ -79,7 +79,7 @@ On Error GoTo Errhandler
         ' Skills
         Call SaveUserSkillsDB(UserIndex, .ID, NewChar)
         ' Quest info
-        Call SaveUserQuestInfoDB(UserIndex, .ID, NewChar)
+        'Call SaveUserQuestInfoDB(UserIndex, .ID, NewChar)
         ' Bank
         Call SaveUserBankDB(UserIndex, .ID, NewChar)
         ' Inventory
@@ -564,6 +564,13 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
 #End If
 
         Dim Sql As String
+        
+        ' Remove the extra characters from all the fields.
+        .Name = Left(.Name, 30)
+        .Email = Left(.Email, 50)
+        Password = Left(Password, 32)
+        .desc = Left(.desc, 50)
+        
 
         If NewChar Then
             Sql = _
@@ -732,6 +739,8 @@ Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal userID As Lon
         For Slot = 1 To MAX_PRIVATE_MESSAGES
             
             With .Mensajes(Slot)
+                .Contenido = Left(.Contenido, 100)
+            
                 If LenB(.Contenido) <> 0 Then
                     CurrentSlot = CurrentSlot + 1
                     
@@ -739,7 +748,7 @@ Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal userID As Lon
                         "INSERT INTO USER_MESSAGES VALUES ('" & _
                             CStr(userID) & "','" & _
                             CStr(CurrentSlot) & "','" & _
-                            CStr(.Contenido) & "','" & _
+                            EscapeString(Left$(CStr(.Contenido), 100)) & "','" & _
                             CStr(IIf(.Nuevo, 1, 0)) & "' " & _
                         ")"
                     
@@ -796,6 +805,8 @@ Public Sub SaveCriticEventDB(ByRef sEvent As String)
 '***************************************************
 On Error GoTo Errhandler
 
+    sEvent = Left(sEvent, 100)
+
     Dim Sql As String
     Sql = _
         "INSERT INTO CRITIC_EVENTS VALUES ('" & _
@@ -829,10 +840,10 @@ On Error GoTo Errhandler
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
             CStr(Time) & "', '" & _
-            UserName & "', '" & _
+            Left$(UserName, 20) & "', '" & _
             CStr(UserIndex) & "', '" & _
-            sEvent & "', '" & _
-            UserIP & "' " & _
+            Left$(sEvent, 50) & "', '" & _
+            Left$(UserIP, 15) & "' " & _
         ")"
     
     Call ExecuteSql(Sql)
@@ -1201,7 +1212,7 @@ Public Sub AddPunishmentDB2(ByVal userID As Long, ByRef PunisherName As String, 
 'Last Modification: -
 'Saves user punishment into DB
 '***************************************************
-                
+    Exit Sub
     Dim Sql As String
     Sql = _
         "INSERT INTO USER_PUNISHMENT VALUES ('" & _
@@ -1237,8 +1248,8 @@ Public Sub AddPunishmentDB(ByVal userID As Long, ByVal punisherID As Long, ByVal
             CStr(punishmentType) & ",'" & _
             FormatDateDB(Now) & "','" & _
             FormatDateDB(EndDate) & "','" & _
-            Reason & "','" & _
-            AdminNotes & "'" & _
+            EscapeString(Left$(Reason, 255)) & "','" & _
+            EscapeString(Left$(AdminNotes, 255)) & "'" & _
             ")"
             
     
@@ -1395,7 +1406,7 @@ Public Sub UpdateUserPunishmentDB(ByVal userID As Long, ByVal punishmentID As Lo
 'Last Modification: -
 'Updates user punishment index descrip.
 '***************************************************
-
+    Exit Sub
     Dim Sql As String
     Sql = _
         "UPDATE " & _
@@ -1547,7 +1558,7 @@ Public Sub AddUserPrivateMsjDB(ByVal userID As Long, ByRef message As String)
         "INSERT INTO USER_MESSAGES VALUES ('" & _
             CStr(userID) & "','" & _
             CStr(MpIndex) & "','" & _
-            Left$(message, 100) & "','" & _
+            EscapeString(Left$(message, 100)) & "','" & _
             "1' " & _
         ")"
         
@@ -1564,6 +1575,8 @@ Public Sub SaveErrorDB(ByRef sError As String)
 '***************************************************
 On Error GoTo Errhandler
 
+    sError = Left(sError, 10000)
+    
     Dim Sql As String
     Sql = _
         "INSERT INTO ERRORES VALUES ('" & _
@@ -1597,7 +1610,7 @@ On Error GoTo Errhandler
             Format(Date, "yyyy-mm-dd") & "','" & _
             CStr(Time) & "','" & _
             CStr(userID) & "','" & _
-            sDescrip & "' " & _
+            Left$(sDescrip, 100) & "' " & _
         ")"
     
     Call ExecuteSql(Sql)
@@ -2341,45 +2354,43 @@ Private Sub SaveUserQuestInfoDB(ByVal UserIndex As Integer, ByVal ID As Long, By
     
     Dim QuestCounter As Long
     Dim QuestEnd As Boolean
-    
-    For QuestCounter = 1 To MAX_USER_QUESTS
-        With UserList(UserIndex).QuestStats.Quests(QuestCounter)
-            
-            If .QuestIndex <> 0 Then
-   
-                ' Save Time if has quest or stage time limit
-                If .QuestTimeLimit <> 0 Or .StageTimeLimit <> 0 Then
-                    'Se actualiza el tiempo transcurrido en las quests con tiempo límite
-                    Call AddQuestTime(UserIndex, QuestCounter)
-                End If
-                
-                Sql = _
-                    "INSERT INTO USER_QUEST_INFO VALUES ('" & _
-                        CStr(ID) & "','" & _
-                        CStr(QuestCounter) & "','" & _
-                        CStr(.QuestIndex) & "','" & _
-                        CStr(.CurrentStage) & "','" & _
-                        CStr(.QuestTime) & "','" & _
-                        CStr(.StageTime) & "','" & _
-                        CStr(.QuestTimeLimit) & "','" & _
-                        CStr(.StageTimeLimit) & "','" & _
-                        CStr(.Frags.NumCitizens) & "','" & _
-                        CStr(.Frags.NumPks) & "','" & _
-                        CStr(.Frags.NumArmies) & "','" & _
-                        CStr(.Frags.NumChaos) & "','" & _
-                        CStr(.NPCsKilled(1)) & "','" & _
-                        CStr(.NPCsKilled(2)) & "','" & _
-                        CStr(.NPCsKilled(3)) & "','" & _
-                        CStr(.NPCsKilled(4)) & "','" & _
-                        CStr(.NPCsKilled(5)) & "','" & _
-                        CStr(.AceptedQuestTime) & "' " & _
-                    ")"
-                    
-                Call ExecuteSql(Sql)
-            End If
-            
-        End With
-    Next QuestCounter
+
+     With UserList(UserIndex).QuestStats.Quest
+         
+         If .QuestIndex <> 0 Then
+
+             ' Save Time if has quest or stage time limit
+             If .QuestTimeLimit <> 0 Or .StageTimeLimit <> 0 Then
+                 'Se actualiza el tiempo transcurrido en las quests con tiempo límite
+                 Call AddQuestTime(UserIndex, QuestCounter)
+             End If
+             
+             Sql = _
+                 "INSERT INTO USER_QUEST_INFO VALUES ('" & _
+                     CStr(ID) & "','" & _
+                     CStr(QuestCounter) & "','" & _
+                     CStr(.QuestIndex) & "','" & _
+                     CStr(.CurrentStage) & "','" & _
+                     CStr(.QuestTime) & "','" & _
+                     CStr(.StageTime) & "','" & _
+                     CStr(.QuestTimeLimit) & "','" & _
+                     CStr(.StageTimeLimit) & "','" & _
+                     CStr(.Frags.NumCitizens) & "','" & _
+                     CStr(.Frags.NumPks) & "','" & _
+                     CStr(.Frags.NumArmies) & "','" & _
+                     CStr(.Frags.NumChaos) & "','" & _
+                     CStr(.NPCsKilled(1)) & "','" & _
+                     CStr(.NPCsKilled(2)) & "','" & _
+                     CStr(.NPCsKilled(3)) & "','" & _
+                     CStr(.NPCsKilled(4)) & "','" & _
+                     CStr(.NPCsKilled(5)) & "','" & _
+                     CStr(.AceptedQuestTime) & "' " & _
+                 ")"
+                 
+             Call ExecuteSql(Sql)
+         End If
+         
+     End With
     
 End Sub
 
@@ -2519,6 +2530,7 @@ Public Sub SaveUserVoteDB(ByVal ID As Long, ByVal PollID As Long, ByVal PollOpti
 'Last Modification: -
 'Saves user poll vote into DB
 '***************************************************
+    Email = Left(Email, 50)
     
     Dim Sql As String
     Sql = _
@@ -2526,7 +2538,7 @@ Public Sub SaveUserVoteDB(ByVal ID As Long, ByVal PollID As Long, ByVal PollOpti
             CStr(ID) & "','" & _
             CStr(PollID) & "','" & _
             CStr(PollOption) & "','" & _
-            Email & "','" & _
+            EscapeString(Left$(Email, 50)) & "','" & _
             CStr(CStr(Date) & " " & Time$) & "' " & _
         ")"
 End Sub
@@ -2580,6 +2592,14 @@ Public Function SaveAccountInfoDB(ByRef accountId As Long, ByRef sName As String
 On Error GoTo Errhandler
     
     Dim Sql As String
+    
+    sName = Left(sName, 30)
+    sEmail = Left(sEmail, 50)
+    sPassword = Left(sPassword, 32)
+    sSecretQuestion = Left(sSecretQuestion, 50)
+    sAnswer = Left(sAnswer, 50)
+    
+    
     Sql = _
         "INSERT INTO ACCOUNT_INFO VALUES ('" & _
             "0" & "','" & _
@@ -2740,6 +2760,9 @@ Public Sub UpdateAccountMail(ByVal nAccountID As Long, ByRef sMail As String)
 'Date: 05/01/2015
 'Update the account email.
 '***************************************************
+
+    sMail = Left(sMail, 50)
+
     Call ExecuteSql("UPDATE ACCOUNT_INFO SET EMAIL = '" & sMail & _
                     "' WHERE ID_ACCOUNT = '" & CStr(nAccountID) & "'")
 End Sub
@@ -2751,6 +2774,8 @@ Public Sub UpdateCharPassword(ByRef UserName As String, ByRef sNewPassword As St
 'Last Modification: -
 'Updates account password.
 '***************************************************
+
+    sNewPassword = Left(sNewPassword, 32)
     
     Dim Sql As String
     Sql = _
@@ -2772,7 +2797,7 @@ Public Sub UpdateAccountPassword(ByVal accountId As Long, ByRef sNewPassword As 
 '***************************************************
     
     Dim Sql As String
-    
+
     ' If the password we are going to save is not in MD5 format
     ' we need to hash the string. Let's do it in the database directly.
     If fromMd5Password = False Then
@@ -2782,6 +2807,8 @@ Public Sub UpdateAccountPassword(ByVal accountId As Long, ByRef sNewPassword As 
             "SET PASSWORD = UPPER(MD5('" & sNewPassword & "')) " & _
             "WHERE ID_ACCOUNT ='" & CStr(accountId) & "' "
     Else
+        sNewPassword = Left(sNewPassword, 32)
+        
         Sql = _
         "UPDATE " & _
             "ACCOUNT_INFO " & _

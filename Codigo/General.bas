@@ -249,6 +249,10 @@ On Error Resume Next
     frmCargando.Label1(2).Caption = "Cargando NPCs.Dat"
     Call CargaNpcsDat
     
+    ' Quests
+    frmCargando.Label1(2).Caption = "Iniciando lista de quests..."
+    Call modQuestSystem2.LoadQuestData
+    
     ' Hechizos.dat
     frmCargando.Label1(2).Caption = "Cargando Hechizos.Dat"
     Call CargarHechizos
@@ -508,8 +512,6 @@ On Error Resume Next
     Call LoadRecords
     ' Load guilds info
     Call LoadGuilds
-    ' Quests
-    Call LoadQuests
     ' Load spawn list
     Call CargarSpawnList
     ' Load forbidden words
@@ -744,7 +746,7 @@ Public Sub LogError(desc As String)
 On Error GoTo Errhandler
 
 #If USE_DB = 1 Then
-    Debug.Print desc
+    desc = "AO: " & desc
     Call OutputDebugString(desc)
     'Call SaveErrorDB(desc)
 #Else
@@ -1776,10 +1778,10 @@ Public Sub CargaNpcsDat()
                 .Comercia = Val(Leer.GetValue("NPC" & NpcNumber, "Comercia"))
                 .Hostile = Val(Leer.GetValue("NPC" & NpcNumber, "Hostile"))
                 
-                .GiveEXP = Val(Leer.GetValue("NPC" & NpcNumber, "GiveEXP")) * 20
+                .GiveEXP = Val(Leer.GetValue("NPC" & NpcNumber, "GiveEXP")) ' * 20
                 .GiveEXPTierra = Val(Leer.GetValue("NPC" & NpcNumber, "GiveEXPTierra"))
                 
-                If .GiveEXPTierra = 0 Then .GiveEXPTierra = .GiveEXP / 20
+                If .GiveEXPTierra = 0 Then .GiveEXPTierra = .GiveEXP ' / 20
                 
                 .Veneno = Val(Leer.GetValue("NPC" & NpcNumber, "Veneno"))
                 
@@ -1938,7 +1940,7 @@ On Error GoTo Errhandler
                             If .PartyIndex > 0 Then Call mdParty.SalirDeParty(i)
                             Call SaveUserDB(i, True, False, vbNullString)
                             ' Show the account form when logged out.
-                            Call modAccount.connect(i, .AccountName, vbNullString, vbNullString, False)
+                            Call modAccount.connect(i, .AccountName, vbNullString, vbNullString, False, .ClientTempCode)
                         ElseIf .bForceCloseAccount Then
                             Call WriteLoginScreenShow(i)
                         End If

@@ -716,9 +716,15 @@ End Sub
 
 Private Sub Command3_Click()
 On Error GoTo Err:
-
-    Call frmMain.ListenProxySender
-    'Call frmMain.sckProxySender.SendData("fogata|1|50|50<EOF>")
+    Dim i As Integer
+    Dim cnt As Integer
+    For i = 0 To UBound(aActiveSessions) - 1
+        If aActiveSessions(i).ClientIP <> vbNullString Then
+            cnt = cnt + 1
+        End If
+    Next i
+    
+    Call OutputDebugString("Cantidad de slots usados: " & cnt)
     
     Exit Sub
     
@@ -873,7 +879,7 @@ On Error GoTo hayerror
                                         ' If the user is a warrior and it has the Regeneration passive,
                                         ' then it should regenerate instead of just heal
                                         If .clase = Warrior And HasPassiveAssigned(iUserIndex, ePassiveSpells.Regeneration) Then
-                                            Call DoRegeneration(iUserIndex, bEnviarStats, StaminaIntervaloDescansar)
+                                            Call DoRegeneration(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
     
                                             finishResting = .Stats.MaxHp = .Stats.MinHp And .Stats.MaxSta = .Stats.MinSta
                                             finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Agilidad) >= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2))
@@ -920,7 +926,7 @@ On Error GoTo hayerror
                                 Else
                                 'esta descansando
                                     If .clase = Warrior And HasPassiveAssigned(iUserIndex, ePassiveSpells.Regeneration) Then
-                                        Call DoRegeneration(iUserIndex, bEnviarStats, StaminaIntervaloDescansar)
+                                        Call DoRegeneration(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
                                         finishResting = .Stats.MaxHp = .Stats.MinHp And .Stats.MaxSta = .Stats.MinSta
                                         finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Agilidad) >= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2))
                                         finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Fuerza) >= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2))
