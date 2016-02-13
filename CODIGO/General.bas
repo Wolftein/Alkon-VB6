@@ -264,7 +264,7 @@ On Error Resume Next
             Call frmMain.NewMessageMainTab(eConsoleType.General)
             
             ' Determine which console to write in
-            Dim vbConsoles(eConsoleType.last - 1) As Boolean
+            Dim vbConsoles(eConsoleType.Last - 1) As Boolean
                 
             Select Case eeMessageType
                 
@@ -294,7 +294,7 @@ On Error Resume Next
             End Select
             
             Dim Index As Long
-            For Index = 1 To eConsoleType.last - 1 ' Ignore general
+            For Index = 1 To eConsoleType.Last - 1 ' Ignore general
                 If vbConsoles(Index) Then
                     Call AddtoConsole(frmMain.RecTxt(Index), Text, red, green, blue, bold, italic, bCrLf)
                     Call frmMain.NewMessageMainTab(Index)
@@ -959,9 +959,9 @@ Sub Main()
     'Obtener el HushMD5
     Dim fMD5HushYo As String * 32
     
-    Set MD5 = New clsMD5
-    fMD5HushYo = MD5.GetMD5File(App.path & "\Argentum.exe")
-    Call MD5.MD5Reset
+    Set md5 = New clsMD5
+    fMD5HushYo = md5.GetMD5File(App.path & "\Argentum.exe")
+    Call md5.MD5Reset
     MD5HushYo = txtOffset(hexMd52Asc(fMD5HushYo), 55)
     
     Debug.Print fMD5HushYo
@@ -979,17 +979,11 @@ Sub Main()
         Call Resolution.SetResolution(Config_Inicio.SavedResolution)
         Call StartGame
     End If
-
 End Sub
 
 Public Sub StartGame()
-
-    
-'Set resolution BEFORE the loading form is displayed, therefore it will be centered.
-'Call Resolution.SetResolution
-
-' Load constants, classes, flags, graphics..
-LoadInitialConfig
+    ' Load constants, classes, flags, graphics.
+    LoadInitialConfig
 
 #If Testeo <> 1 Then
     Dim PresPath As String
@@ -1113,7 +1107,7 @@ Private Sub LoadInitialConfig()
     
     
 #If SeguridadAlkon Then
-    Set MD5 = New clsMD5
+    Set md5 = New clsMD5
 #End If
     Set DirectX = New DirectX7
     Call SetInitialConfigStatusIcon(frmCargando.imgClases, True, "Clases")
@@ -1357,7 +1351,7 @@ Private Sub AoUpdate(ByVal UpToDate As Boolean, ByVal NoRes As Boolean)
 'Last modified: 25/11/2008
 '
 '*************************************************
-On Error GoTo Error
+On Error GoTo error
     Dim extraArgs As String
     If Not UpToDate Then
         'No recibe update, ejecutar AU
@@ -1380,7 +1374,7 @@ On Error GoTo Error
     End If
 Exit Sub
 
-Error:
+error:
     If Err.Number = 75 Then 'Si el archivo AoUpdateTMP.exe está en uso, entonces esperamos 5 ms y volvemos a intentarlo hasta que nos deje.
         Sleep 5
         Resume
@@ -1424,7 +1418,6 @@ Private Sub LoadClientSetup()
         ClientSetup.ddexConfig.vsync = True
         ClientSetup.ddexConfigured = True
     End If
-
     
     NoRes = ClientSetup.bNoRes
     
@@ -1562,7 +1555,7 @@ Public Sub CleanDialogs()
 '**************************************************************
     'Clean console and dialogs
     Dim Index As Long
-    For Index = 0 To eConsoleType.last - 1
+    For Index = 0 To eConsoleType.Last - 1
         frmMain.RecTxt(Index).Text = vbNullString
     Next Index
     
@@ -1604,7 +1597,7 @@ Public Sub CloseClient()
     Set outgoingData = Nothing
     
 #If SeguridadAlkon Then
-    Set MD5 = Nothing
+    Set md5 = Nothing
 #End If
     
     Call UnloadAllForms

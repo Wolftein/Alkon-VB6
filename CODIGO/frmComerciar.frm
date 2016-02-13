@@ -418,6 +418,11 @@ error:
     MsgBox Err.Description, vbExclamation, "Error: " & Err.Number
 End Function
 
+Private Sub Form_Unload(Cancel As Integer)
+    Set dragNPCInventory = Nothing
+    Set dragUserInventory = Nothing
+End Sub
+
 Private Sub imgComprar_Click()
     ' Debe tener seleccionado un item para comprarlo.
     If InvComNpc.SelectedItem = 0 Then Exit Sub

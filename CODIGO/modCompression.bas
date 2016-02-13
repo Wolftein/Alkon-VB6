@@ -106,7 +106,7 @@ End Function
 ' @param    first The first index in the list.
 ' @param    last The last index in the list.
 
-Private Sub Sort_Info_Headers(ByRef InfoHead() As INFOHEADER, ByVal first As Long, ByVal last As Long)
+Private Sub Sort_Info_Headers(ByRef InfoHead() As INFOHEADER, ByVal First As Long, ByVal Last As Long)
 '*****************************************************************
 'Author: Nicolas Matias Gonzalez (NIGO)
 'Last Modify Date: 08/20/2007
@@ -117,16 +117,16 @@ Private Sub Sort_Info_Headers(ByRef InfoHead() As INFOHEADER, ByVal first As Lon
     Dim max As Long
     Dim comp As String
     
-    min = first
-    max = last
+    min = First
+    max = Last
     
     comp = InfoHead((min + max) \ 2).strFileName
     
     Do While min <= max
-        Do While InfoHead(min).strFileName < comp And min < last
+        Do While InfoHead(min).strFileName < comp And min < Last
             min = min + 1
         Loop
-        Do While InfoHead(max).strFileName > comp And max > first
+        Do While InfoHead(max).strFileName > comp And max > First
             max = max - 1
         Loop
         If min <= max Then
@@ -138,8 +138,8 @@ Private Sub Sort_Info_Headers(ByRef InfoHead() As INFOHEADER, ByVal first As Lon
         End If
     Loop
     
-    If first < max Then Call Sort_Info_Headers(InfoHead, first, max)
-    If min < last Then Call Sort_Info_Headers(InfoHead, min, last)
+    If First < max Then Call Sort_Info_Headers(InfoHead, First, max)
+    If min < Last Then Call Sort_Info_Headers(InfoHead, min, Last)
 End Sub
 
 ''
@@ -676,12 +676,8 @@ Public Function Get_File_Data(ByRef ResourcePath As String, ByRef FileName As St
         Call MsgBox("No se se encontro el recurso " & FileName)
     End If
 End Function
-
-
-
 Public Sub DDEXProxyGetBytes(ByRef data As DDEXFILEARR)
-    
-    
+    DDEXProxyFreeBytes
     If GetImageFromNum(data.fileNum, imageBytes) Then
         data.FileType = 1
         data.pointer = VarPtr(imageBytes(0))
@@ -691,6 +687,11 @@ Public Sub DDEXProxyGetBytes(ByRef data As DDEXFILEARR)
     End If
     
 End Sub
+
+Public Sub DDEXProxyFreeBytes()
+    Erase imageBytes
+End Sub
+
 
 Public Function GetImageFromNum(ByVal fileNum As Long, ByRef data() As Byte) As Boolean
 '*****************************************************************
@@ -772,7 +773,7 @@ End Function
 '
 ' @return   True if are equals.
 
-Private Function Compare_Datas(ByRef data1() As Byte, ByRef data2() As Byte) As Boolean
+Private Function Compare_Datas(ByRef Data1() As Byte, ByRef Data2() As Byte) As Boolean
 '*****************************************************************
 'Author: Nicolas Matias Gonzalez (NIGO)
 'Last Modify Date: 02/11/2007
@@ -781,11 +782,11 @@ Private Function Compare_Datas(ByRef data1() As Byte, ByRef data2() As Byte) As 
     Dim length As Long
     Dim act As Long
     
-    length = UBound(data1) + 1
+    length = UBound(Data1) + 1
     
-    If (UBound(data2) + 1) = length Then
+    If (UBound(Data2) + 1) = length Then
         While act < length
-            If data1(act) Xor data2(act) Then Exit Function
+            If Data1(act) Xor Data2(act) Then Exit Function
             
             act = act + 1
         Wend

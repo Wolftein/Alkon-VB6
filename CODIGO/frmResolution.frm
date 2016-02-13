@@ -50,7 +50,6 @@ Public LastButtonPressed As clsGraphicalButton
 Public checked As Boolean
 Public imgTemp As Picture
 
-
 Private Sub Form_Load()
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaResolucion.jpg")
     checked = False
@@ -66,8 +65,6 @@ Private Sub LoadButtons()
     Set cBotonNo = New clsGraphicalButton
     Set cBotonCheck = New clsGraphicalButton
     Set LastButtonPressed = New clsGraphicalButton
-    
-    
     
     Call cBotonSi.Initialize(imgYes, GrhPath & "BotonResolucionSi.jpg", _
                                         GrhPath & "BotonResolucionSiRollover.jpg", _
@@ -95,29 +92,23 @@ Private Sub imgCheck_Click()
     End If
 End Sub
 
-Private Sub imgNo_Click()
-    'Set resolution BEFORE the loading form is displayed, therefore it will be centered.
+Private Sub SetOption(ByVal bFullScreen As Boolean)
+    'Set resolution before the loading form is displayed, therefore it will be centered.
     If checked Then
-        Config_Inicio.CheckedResolution = True 'True. Next time client will not check resolution
-        Config_Inicio.SavedResolution = False 'False. We go on normal window
+        Config_Inicio.CheckedResolution = True ' Next time client will not check resolution.
+        Config_Inicio.SavedResolution = bFullScreen
     End If
     
     Me.Visible = False
-    Call Resolution.SetResolution(False)
+    Call Resolution.SetResolution(bFullScreen)
     Call StartGame
     Unload Me
 End Sub
 
-Private Sub imgYes_Click()
+Private Sub imgNo_Click()
+    Call SetOption(False)
+End Sub
 
-    'Set resolution BEFORE the loading form is displayed, therefore it will be centered.
-    If checked Then
-        Config_Inicio.CheckedResolution = True 'True. Next time client will not check resolution
-        Config_Inicio.SavedResolution = True 'True. We go fullscreen
-    End If
-    
-    Me.Visible = False
-    Call Resolution.SetResolution(True)
-    Call StartGame
-    Unload Me
+Private Sub imgYes_Click()
+    Call SetOption(True)
 End Sub
