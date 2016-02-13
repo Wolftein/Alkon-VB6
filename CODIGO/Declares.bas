@@ -68,6 +68,9 @@ Public outgoingData As clsByteQueue
 'The main timer of the game.
 Public MainTimer As clsTimer
 
+'Random client token. This will be generated when the client starts
+Public RandomClientToken As String
+
 #If SeguridadAlkon Then
 Public MD5 As clsMD5
 #End If
@@ -201,6 +204,7 @@ Public Site As String
 
 Public UserCiego As Boolean
 Public UserEstupido As Boolean
+Public UserCompletedQuests() As Integer
 
 Public NoRes As Boolean 'no cambiar la resolucion
 Public GraphicsFile As String 'Que graficos.ind usamos
@@ -947,8 +951,8 @@ Public Declare Function writeprivateprofilestring Lib "kernel32" Alias "WritePri
 Public Declare Function getprivateprofilestring Lib "kernel32" Alias "GetPrivateProfileStringA" (ByVal lpApplicationname As String, ByVal lpKeyname As Any, ByVal lpdefault As String, ByVal lpreturnedstring As String, ByVal nsize As Long, ByVal lpFileName As String) As Long
 
 'Teclado
-Public Declare Function GetKeyState Lib "User32" (ByVal nVirtKey As Long) As Integer
-Public Declare Function GetAsyncKeyState Lib "User32" (ByVal nVirtKey As Long) As Integer
+Public Declare Function GetKeyState Lib "user32" (ByVal nVirtKey As Long) As Integer
+Public Declare Function GetAsyncKeyState Lib "user32" (ByVal nVirtKey As Long) As Integer
 
 Public Declare Sub Sleep Lib "kernel32" (ByVal dwMilliseconds As Long)
 

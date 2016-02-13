@@ -184,6 +184,7 @@ Public Type Char
     ' NPC attributes
     bHostile As Boolean
     bMerchant As Boolean
+    NpcNumber As Integer
 End Type
 
 'Info de un objeto

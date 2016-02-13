@@ -1,4 +1,6 @@
 Attribute VB_Name = "modQuest"
+#If NewQuest = 0 Then
+
 Option Explicit
 
 Public Type tQuestSkills
@@ -15,50 +17,6 @@ Public Type tQuestRewards
     
     RewardOBJs As Byte
     RewardOBJ() As Obj
-End Type
-
-Private Type tQuest
-
-    Number As Integer
-    Nombre As String
-    Desc As String
-    
-    ' Requisitos
-    RequiredLevelMin As Byte
-    RequiredLevelMax As Byte
-    RequiredStatus As Byte
-    RequiredQuest As String
-    RequiredRace As Byte
-    RequiredClass As Byte
-    RequiredGender As Byte
-    RequiredFaction As Byte
-
-    ' Limitaciones
-    ForbiddenQuest As String
-    ForbiddenRace As Byte
-    ForbiddenClass As Byte
-
-    Time As Long
-    Repeatable As Byte
-    
-    ' Recompensas
-    Rewards As tQuestRewards
-End Type
-
-Public NumNpcQuests As Long
-Public NpcQuestList() As tQuest
-
-Public Const MAX_USER_QUESTS As Integer = 5
-
-Private Type tQuestStat
-    Amount As Long
-    Obtained As Long
-End Type
-
-Private Type tRequirementInfo
-    Index As Integer
-    Name As String
-    Stat As tQuestStat
 End Type
 
 Private Type tStage
@@ -97,7 +55,68 @@ Private Type tUserQuest
     Stages() As tStage
 End Type
 
+Private Type tQuest
+
+    Number As Integer
+    Nombre As String
+    Desc As String
+    
+    ' Requisitos
+    RequiredLevelMin As Byte
+    RequiredLevelMax As Byte
+    RequiredStatus As Byte
+    RequiredQuest As String
+    RequiredRace As Byte
+    RequiredClass As Byte
+    RequiredGender As Byte
+    RequiredFaction As Byte
+
+    ' Limitaciones
+    ForbiddenQuest As String
+    ForbiddenRace As Byte
+    ForbiddenClass As Byte
+
+    Time As Long
+    Repeatable As Byte
+    
+    ' Recompensas
+    Rewards As tQuestRewards
+    
+    Stages() As tStage
+End Type
+
+Public NumNpcQuests As Long
+
+
+
+Public Const MAX_USER_QUESTS As Integer = 5
+
+Private Type tQuestStat
+    Amount As Long
+    Obtained As Long
+End Type
+
+Private Type tRequirementInfo
+    Index As Integer
+    Name As String
+    Stat As tQuestStat
+End Type
+
+
+
 Public QuestList(1 To MAX_USER_QUESTS) As tUserQuest
+
+
+
+'NPCs DAT. This is mostly used for in quest system. TODO: Nightw
+Public Type tNPCQuestData
+    NpcNumber As Integer
+    NpcName As String
+    Quest As tQuest
+End Type
+
+'Public NpcList() As tNPCData
+
 
 Public Enum eQuestUpdateInfo
     ieNpCs
@@ -210,3 +229,7 @@ Private Function ObjQuestInventoryAmount(ByVal ObjIndex As Integer) As Long
 
 End Function
 
+
+
+
+#End If

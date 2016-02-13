@@ -360,7 +360,7 @@ End Sub
 Function AsciiValidos(ByRef cad As String) As Boolean
     Dim car As Byte
     Dim i As Long
-    Dim j As Long
+    Dim J As Long
     
     cad = LCase$(cad)
     
@@ -371,12 +371,12 @@ Function AsciiValidos(ByRef cad As String) As Boolean
         If ((car >= 97 And car <= 122)) Or (car = 32) Or (car = 46) Or (car = 44) Or (car = 59) Then
             AsciiValidos = True
         Else
-            For j = 1 To Len(CAR_ESPECIALES)
-                If car = Asc(mid$(CAR_ESPECIALES, j, 1)) Then
+            For J = 1 To Len(CAR_ESPECIALES)
+                If car = Asc(mid$(CAR_ESPECIALES, J, 1)) Then
                     AsciiValidos = True
                     Exit For
                 End If
-            Next j
+            Next J
         End If
         If Not AsciiValidos Then Exit Function
     Next i
@@ -955,6 +955,8 @@ Sub Main()
     ChDrive App.path
     ChDir App.path
     
+    RandomClientToken = RandomString(32)
+    
 #If SeguridadAlkon And (Testeo = 0) Then
     'Obtener el HushMD5
     Dim fMD5HushYo As String * 32
@@ -964,9 +966,11 @@ Sub Main()
     Call md5.MD5Reset
     MD5HushYo = txtOffset(hexMd52Asc(fMD5HushYo), 55)
     
+    'MD5HushYo = "12D09100938B77FD0037C57560FA0CBD"  'We aren't using a real MD5
     Debug.Print fMD5HushYo
+
 #Else
-    MD5HushYo = "0123456789abcdef"  'We aren't using a real MD5
+    MD5HushYo = "0123456789AFSdef"  'We aren't using a real MD5
 #End If
     DDEXInit
     
@@ -1095,20 +1099,29 @@ Private Sub LoadInitialConfig()
     Call SetInitialConfigStatusIcon(frmCargando.imgClases, False, "Clases")
     
     Set Dialogos = New clsDialogs
+
     Set Audio = New clsAudio
+
     Set Inventario = New clsGraphicalInventory
+
     Set frmMain.UserMenu = New clsMenuManager
+
     Set CustomKeys = New clsCustomKeys
+
     Set CustomMessages = New clsCustomMessages
+
     Set incomingData = New clsByteQueue
+
     Set outgoingData = New clsByteQueue
+
     Set MainTimer = New clsTimer
+
     Set clsForos = New clsForum
-    
-    
+
 #If SeguridadAlkon Then
     Set md5 = New clsMD5
 #End If
+
     Set DirectX = New DirectX7
     Call SetInitialConfigStatusIcon(frmCargando.imgClases, True, "Clases")
     
@@ -1157,6 +1170,7 @@ Private Sub LoadInitialConfig()
     Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3")
     Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.PicInv)
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, True, "Extras")
+    Call modQuests.LoadQuestData
     
     ' Inicializo aca para que se asigne bien el inventario
     Call frmMain.Inicializar
@@ -1542,7 +1556,11 @@ Private Sub InicializarDats()
     If FileExist(sPath, vbArchive) Then
         clsQuests.Initialize sPath
     End If
+    
+    ' Quest System
+    'Call modQuests.LoadQuestNPCData
 End Sub
+
 
 ''
 ' Removes all text from the console and dialogs
@@ -2061,4 +2079,17 @@ Public Function IsSecondaryArmour(ByVal nObjectIndex As Integer) As Boolean
     sKey = "OBJ" & CStr(nObjectIndex)
     IsSecondaryArmour = clsObjs.GetValue(sKey, "Real") = "2" Or _
                         clsObjs.GetValue(sKey, "Caos") = "2"
+End Function
+
+Public Function RandomString(cb As Integer) As String
+
+    Randomize
+    Dim rgch As String
+    rgch = "abcdefghijklmnopqrstuvwxyz"
+    rgch = rgch & UCase(rgch) & "0123456789"
+
+    Dim i As Long
+    For i = 1 To cb
+        RandomString = RandomString & mid$(rgch, Int(Rnd() * Len(rgch) + 1), 1)
+    Next
 End Function

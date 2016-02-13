@@ -211,6 +211,8 @@ On Local Error GoTo ErrHandler
     'Set InfoHeader we are looking for
     InfoHead.strFileName = UCase$(FileName)
     
+    'InfoHead.strFileNameExt = Split(InfoHead.strFileName, ".")(1)
+    
 #If SeguridadAlkon Then
     Call Secure_Info_Header(InfoHead)
 #End If
@@ -731,6 +733,10 @@ Public Function Get_Bitmap(ByRef ResourcePath As String, ByRef FileName As Strin
     Dim offBits As Long
     Dim bitmapSize As Long
     Dim colorCount As Long
+    
+    If Trim(FileName) = "9026.BMP" Then
+        Debug.Print ""
+    End If
     
     If Get_InfoHeader(ResourcePath, FileName, InfoHead) Then
         'Extract the file and create the bitmap data from it.
@@ -1387,12 +1393,12 @@ On Local Error GoTo ErrHandler
     'Check integrity
     If (PatchFileHead.lngNumFiles = WrittenFiles) Then
 #If SeguridadAlkon Then
-        Dim md5 As clsMD5
-        Set md5 = New clsMD5
-        md5.MD5Reset
-        Debug.Print md5.GetMD5File(OutputFilePath)
-        md5.MD5Reset
-        If md5.GetMD5File(OutputFilePath) = CheckSum Then
+        Dim MD5 As clsMD5
+        Set MD5 = New clsMD5
+        MD5.MD5Reset
+        Debug.Print MD5.GetMD5File(OutputFilePath)
+        MD5.MD5Reset
+        If MD5.GetMD5File(OutputFilePath) = CheckSum Then
 #End If
             'Replace File
             Call Kill(ResourceFilePath)

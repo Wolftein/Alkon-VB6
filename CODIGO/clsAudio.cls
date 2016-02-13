@@ -90,7 +90,7 @@ Private Type SoundBuffer
     X As Byte
     Y As Byte
     normalFq As Long
-    Buffer As DirectSoundBuffer
+    buffer As DirectSoundBuffer
 End Type
 
 ''
@@ -102,7 +102,7 @@ End Type
 Public Enum LoopStyle
     Default = 0
     Disabled = 1
-    Enabled = 2
+    enabled = 2
 End Enum
 
 ''
@@ -338,20 +338,20 @@ On Error GoTo ErrHandler
     
     With DSBuffers(bufferIndex)
         If .looping Then
-            .Buffer.Play DSBPLAY_LOOPING
+            .buffer.Play DSBPLAY_LOOPING
         Else
-            .Buffer.Play DSBPLAY_DEFAULT
+            .buffer.Play DSBPLAY_DEFAULT
         End If
         
         'Apply volume
-        Call .Buffer.SetVolume(SndVolume)
+        Call .buffer.SetVolume(SndVolume)
         
         'Store position
         .X = srcX
         .Y = srcY
         
         'Get standard frequency
-        .normalFq = .Buffer.GetFrequency()
+        .normalFq = .buffer.GetFrequency()
     End With
     
     PlayWave = bufferIndex
@@ -375,11 +375,11 @@ Private Sub ResetSoundValues()
     Dim i As Long
     
     For i = 1 To NumSoundBuffers
-        If Not DSBuffers(i).Buffer Is Nothing Then
+        If Not DSBuffers(i).buffer Is Nothing Then
             With DSBuffers(i)
-                Call .Buffer.SetFrequency(.normalFq)
-                Call .Buffer.SetVolume(SndVolume)
-                Call .Buffer.SetPan(0)
+                Call .buffer.SetFrequency(.normalFq)
+                Call .buffer.SetVolume(SndVolume)
+                Call .buffer.SetPan(0)
             End With
         End If
     Next i
@@ -419,20 +419,20 @@ Private Sub Update3DSound(ByVal bufferIndex As Long, ByVal deltaX As Integer, By
         perceivedFq = .normalFq * (1 - deltaDistance / DELTA_FQ)
         If perceivedFq < DSBFREQUENCY_MIN Then perceivedFq = DSBFREQUENCY_MIN
         
-        Call .Buffer.SetFrequency(perceivedFq)
+        Call .buffer.SetFrequency(perceivedFq)
         
         'Set volumen amortiguation according to distance
         If linearDistanceNew > MAX_DISTANCE_TO_SOURCE Then
-            Call .Buffer.SetVolume(SndVolume + (DSBVOLUME_MIN - SndVolume))
+            Call .buffer.SetVolume(SndVolume + (DSBVOLUME_MIN - SndVolume))
         Else
-            Call .Buffer.SetVolume(SndVolume + (linearDistanceNew / MAX_DISTANCE_TO_SOURCE) * (DSBVOLUME_MIN - SndVolume))
+            Call .buffer.SetVolume(SndVolume + (linearDistanceNew / MAX_DISTANCE_TO_SOURCE) * (DSBVOLUME_MIN - SndVolume))
         End If
         
         'Prevent division by zero
         If linearDistanceNew = 0 Then linearDistanceNew = 1
         
         'Set panning according to relative position of the source to the listener
-        Call .Buffer.SetPan((distanceXNew / linearDistanceNew) * DSBPAN_RIGHT)
+        Call .buffer.SetPan((distanceXNew / linearDistanceNew) * DSBPAN_RIGHT)
     End With
 End Sub
 
@@ -461,8 +461,8 @@ Public Sub MoveListener(ByVal X As Integer, ByVal Y As Integer)
     deltaY = Y - lastPosY
     
     For i = 1 To NumSoundBuffers
-        If Not DSBuffers(i).Buffer Is Nothing Then
-            If DSBuffers(i).Buffer.GetStatus And DSBSTATUS_PLAYING Then
+        If Not DSBuffers(i).buffer Is Nothing Then
+            If DSBuffers(i).buffer.GetStatus And DSBSTATUS_PLAYING Then
                 If DSBuffers(i).X <> 0 And DSBuffers(i).Y <> 0 Then
                     Call Update3DSound(i, deltaX, deltaY)
                 End If
@@ -503,15 +503,15 @@ On Error GoTo ErrHandler
     'Check if the buffer is in memory and not playing
     For i = 1 To NumSoundBuffers
         If DSBuffers(i).FileName = FileName Then
-            If DSBuffers(i).Buffer.GetStatus = 0 Or DSBuffers(i).Buffer.GetStatus() = DSBSTATUS_BUFFERLOST Then
+            If DSBuffers(i).buffer.GetStatus = 0 Or DSBuffers(i).buffer.GetStatus() = DSBSTATUS_BUFFERLOST Then
                 'Found it!!! We just play this one :)
                 LoadWave = i
                 
                 'Set looping if needed
-                If looping <> LoopStyle.Default Then DSBuffers(i).looping = (looping = LoopStyle.Enabled)
+                If looping <> LoopStyle.Default Then DSBuffers(i).looping = (looping = LoopStyle.enabled)
                 
                 'Reset default sound frecuency to avoid issues.
-                Call DSBuffers(i).Buffer.SetFrequency(DSBuffers(i).normalFq)
+                Call DSBuffers(i).buffer.SetFrequency(DSBuffers(i).normalFq)
                 
                 Exit Function
             End If
@@ -520,7 +520,7 @@ On Error GoTo ErrHandler
     
     'Not in memory, search for an empty buffer
     For i = 1 To NumSoundBuffers
-        If DSBuffers(i).Buffer Is Nothing Then
+        If DSBuffers(i).buffer Is Nothing Then
             Exit For
         End If
     Next i
@@ -528,7 +528,7 @@ On Error GoTo ErrHandler
     'No empty buffers?? Search for one not being played and use that slot
     If i > NumSoundBuffers Then
         For i = 1 To NumSoundBuffers
-            If DSBuffers(i).Buffer.GetStatus() = DSBSTATUS_BUFFERLOST Or DSBuffers(i).Buffer.GetStatus() = 0 Then
+            If DSBuffers(i).buffer.GetStatus() = DSBSTATUS_BUFFERLOST Or DSBuffers(i).buffer.GetStatus() = 0 Then
                 Exit For
             End If
         Next i
@@ -537,8 +537,8 @@ On Error GoTo ErrHandler
     'Still no free buffers?? Get the first non-looping sound
     If i > NumSoundBuffers Then
         For i = 1 To NumSoundBuffers
-            If Not (DSBuffers(i).Buffer.GetStatus() And DSBSTATUS_LOOPING) Then
-                Call DSBuffers(i).Buffer.Stop
+            If Not (DSBuffers(i).buffer.GetStatus() And DSBSTATUS_LOOPING) Then
+                Call DSBuffers(i).buffer.Stop
                 Exit For
             End If
         Next i
@@ -561,12 +561,12 @@ On Error GoTo ErrHandler
     waveFormat.lAvgBytesPerSec = waveFormat.lSamplesPerSec * waveFormat.nBlockAlign
     
     With DSBuffers(i)
-        Set .Buffer = Nothing   'Get rid of any previous data
+        Set .buffer = Nothing   'Get rid of any previous data
         
         .FileName = FileName
-        .looping = (looping = LoopStyle.Enabled)
+        .looping = (looping = LoopStyle.enabled)
         
-        Set .Buffer = DirectSound.CreateSoundBufferFromFile(SoundPath & FileName, bufferDesc, waveFormat)
+        Set .buffer = DirectSound.CreateSoundBufferFromFile(SoundPath & FileName, bufferDesc, waveFormat)
     End With
     
     LoadWave = i
@@ -588,15 +588,15 @@ Public Sub StopWave(Optional ByVal bufferIndex As Long = 0)
 'index is 0
 '***************************************************
     If bufferIndex > 0 And bufferIndex <= NumSoundBuffers Then
-        If DSBuffers(bufferIndex).Buffer.GetStatus() And DSBSTATUS_PLAYING Then
-            Call DSBuffers(bufferIndex).Buffer.Stop
+        If DSBuffers(bufferIndex).buffer.GetStatus() And DSBSTATUS_PLAYING Then
+            Call DSBuffers(bufferIndex).buffer.Stop
         End If
     ElseIf bufferIndex = 0 Then
         Dim i As Long
         For i = 1 To NumSoundBuffers
-            If Not DSBuffers(i).Buffer Is Nothing Then
-                If DSBuffers(i).Buffer.GetStatus() <> 0 And DSBuffers(i).Buffer.GetStatus() <> DSBSTATUS_BUFFERLOST Then
-                    Call DSBuffers(i).Buffer.Stop
+            If Not DSBuffers(i).buffer Is Nothing Then
+                If DSBuffers(i).buffer.GetStatus() <> 0 And DSBuffers(i).buffer.GetStatus() <> DSBSTATUS_BUFFERLOST Then
+                    Call DSBuffers(i).buffer.Stop
                 End If
             End If
         Next i
@@ -617,8 +617,8 @@ Public Property Get PlayingSound() As Boolean
     Dim i As Long
     
     For i = 1 To NumSoundBuffers
-        If Not DSBuffers(i).Buffer Is Nothing Then
-            If DSBuffers(i).Buffer.GetStatus() And DSBSTATUS_PLAYING Then
+        If Not DSBuffers(i).buffer Is Nothing Then
+            If DSBuffers(i).buffer.GetStatus() And DSBSTATUS_PLAYING Then
                 PlayingSound = True
                 Exit Property
             End If
@@ -645,9 +645,9 @@ Public Property Let SoundVolume(ByVal Volume As Byte)
     SndVolume = Volume * (DSBVOLUME_MAX - DSBVOLUME_MIN) / 100 + DSBVOLUME_MIN
     
     For i = 1 To NumSoundBuffers
-        If Not DSBuffers(i).Buffer Is Nothing Then
-            If DSBuffers(i).Buffer.GetStatus And DSBSTATUS_PLAYING Then
-                Call DSBuffers(i).Buffer.SetVolume(SndVolume)
+        If Not DSBuffers(i).buffer Is Nothing Then
+            If DSBuffers(i).buffer.GetStatus And DSBSTATUS_PLAYING Then
+                Call DSBuffers(i).buffer.SetVolume(SndVolume)
             End If
         End If
     Next i
@@ -675,15 +675,15 @@ End Property
 '
 ' @return   True if file was properly loaded and started playing, False otherwise.
 
-Public Function PlayMIDI(Optional ByVal file As String = "", Optional ByVal Loops As Long = -1) As Boolean
+Public Function PlayMIDI(Optional ByVal File As String = "", Optional ByVal Loops As Long = -1) As Boolean
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 16/03/04
 'Loads a midi and start to play it
 '***************************************************
 On Error GoTo ErrHandler
-    If LenB(file) > 0 Then _
-        CurrentMusicFile = file
+    If LenB(File) > 0 Then _
+        CurrentMusicFile = File
     
     LastPlayMP3 = False
     
@@ -693,8 +693,8 @@ On Error GoTo ErrHandler
     
     If PlayingMusic Then StopMidi
     
-    If LenB(file) > 0 Then
-        If Not LoadMidi(file) Then Exit Function
+    If LenB(File) > 0 Then
+        If Not LoadMidi(File) Then Exit Function
     Else
         'Make sure we have a loaded segment
         If Segment Is Nothing Then Exit Function
@@ -720,21 +720,21 @@ End Function
 '
 ' @return   True if file was properly loaded and started playing, False otherwise.
 
-Private Function LoadMidi(ByVal file As String) As Boolean
+Private Function LoadMidi(ByVal File As String) As Boolean
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 16/03/04
 'Loads a midi to memory
 '***************************************************
 On Error GoTo ErrHandler
-    If Not FileExist(MusicPath & file, vbArchive) Then Exit Function
+    If Not FileExist(MusicPath & File, vbArchive) Then Exit Function
     
     Call StopMidi
     
     'Destroy old object
     Set Segment = Nothing
     
-    Set Segment = Loader.LoadSegment(MusicPath & file)
+    Set Segment = Loader.LoadSegment(MusicPath & File)
     
     If Segment Is Nothing Then
         Exit Function
@@ -917,10 +917,10 @@ Public Function MusicMP3Load(ByVal FilePath As String, Optional ByVal Volume As 
     Call IMC.RenderFile(FilePath)
     
     Set IBA = IMC
-    
+
     If Volume > 0 Then Volume = 0
     If Volume < -4000 Then Volume = -4000
-    
+
     IBA.Volume = Volume
     
     If Balance > 5000 Then Balance = 5000

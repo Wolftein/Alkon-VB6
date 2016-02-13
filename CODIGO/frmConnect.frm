@@ -22,6 +22,15 @@ Begin VB.Form frmConnect
    ScaleWidth      =   800
    StartUpPosition =   2  'CenterScreen
    Visible         =   0   'False
+   Begin VB.CommandButton Command1 
+      Caption         =   "Command1"
+      Height          =   315
+      Left            =   9600
+      TabIndex        =   6
+      Top             =   960
+      Visible         =   0   'False
+      Width           =   735
+   End
    Begin MSWinsockLib.Winsock wskPortDownloader 
       Left            =   1200
       Top             =   480
@@ -54,7 +63,7 @@ Begin VB.Form frmConnect
       Left            =   3975
       PasswordChar    =   "*"
       TabIndex        =   1
-      Top             =   4545
+      Top             =   4725
       Width           =   4050
    End
    Begin VB.TextBox txtNombre 
@@ -74,7 +83,7 @@ Begin VB.Form frmConnect
       Height          =   345
       Left            =   3975
       TabIndex        =   0
-      Top             =   3630
+      Top             =   3705
       Width           =   4050
    End
    Begin VB.TextBox PortTxt 
@@ -97,6 +106,7 @@ Begin VB.Form frmConnect
       TabIndex        =   2
       Text            =   "7666"
       Top             =   2700
+      Visible         =   0   'False
       Width           =   900
    End
    Begin VB.TextBox IPTxt 
@@ -266,7 +276,7 @@ Attribute VB_Exposed = False
 'Argentum Online is based on Baronsoft's VB6 Online RPG
 'You can contact the original creator of ORE at aaron@baronsoft.com
 'for more information about ORE please visit http://www.baronsoft.com/
-'
+
 '
 'You can contact me at:
 'morgolock@speedy.com.ar
@@ -300,6 +310,10 @@ Private cBotonTeclas As clsGraphicalButton
 Public GettingPort As Boolean
 Public sPuertoActual As String
 Public LastButtonPressed As clsGraphicalButton
+
+Private Sub Command1_Click()
+    frmQuestActive.Show
+End Sub
 
 Private Sub Form_Activate()
     'On Error Resume Next
@@ -373,15 +387,15 @@ End Sub
 
 Private Sub CheckLicenseAgreement()
     'Recordatorio para cumplir la licencia, por si borrás el Boton sin leer el code...
-    Dim i As Long
+    Dim I As Long
     
-    For i = 0 To Me.Controls.Count - 1
-        If Me.Controls(i).Name = "imgCodigoFuente" Then
+    For I = 0 To Me.Controls.Count - 1
+        If Me.Controls(I).Name = "imgCodigoFuente" Then
             Exit For
         End If
-    Next i
+    Next I
     
-    If i = Me.Controls.Count Then
+    If I = Me.Controls.Count Then
         MsgBox "No debe eliminarse la posibilidad de bajar el código de su servidor. Caso contrario estarían violando la licencia Affero GPL y con ella derechos de autor, incurriendo de esta forma en un delito punible por ley." & vbCrLf & vbCrLf & vbCrLf & _
                 "Argentum Online es libre, es de todos. Mantengamoslo así. Si tanto te gusta el juego y querés los cambios que hacemos nosotros, compartí los tuyos. Es un cambio justo. Si no estás de acuerdo, no uses nuestro código, pues nadie te obliga o bien utiliza una versión anterior a la 0.12.0.", vbCritical Or vbApplicationModal
     End If
@@ -568,7 +582,7 @@ Public Sub imgCrearCuenta_Click()
 End Sub
 
 Private Sub imgManual_Click()
-    Call ShellExecute(0, "Open", "http://www.comunidadargentum.com/manual/", "", App.path, SW_SHOWNORMAL)
+    Call ShellExecute(0, "Open", "http://wiki.comunidadargentum.com/", "", App.path, SW_SHOWNORMAL)
 End Sub
 
 Private Sub imgRecuperar_Click()
