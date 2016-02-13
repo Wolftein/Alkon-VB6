@@ -8,7 +8,6 @@ Begin VB.Form frmPres
    ClientTop       =   0
    ClientWidth     =   4680
    ControlBox      =   0   'False
-   Icon            =   "frmPres.frx":0000
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False

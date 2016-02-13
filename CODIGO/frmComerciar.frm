@@ -418,7 +418,6 @@ Error:
     MsgBox Err.Description, vbExclamation, "Error: " & Err.Number
 End Function
 
-
 Private Sub Form_Unload(Cancel As Integer)
     Set dragNPCInventory = Nothing
     Set dragUserInventory = Nothing
