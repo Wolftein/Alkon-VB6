@@ -86,6 +86,7 @@ Public Sub MuereNpc(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
 '23/05/2010: ZaMa - El usuario pierde la pertenencia del npc.
 '13/07/2010: ZaMa - Optimizaciones de logica en la seleccion de pretoriano, y el posible cambio de alencion del usuario.
 '27/12/2014: D'Artagnan - Criminal users don't earn nobility if the safe mode is enabled.
+'13/02/2016: Nightw - Ahora nos aseguramos de que al estar en party, si el NPC muere la EXP otorgada usa el modificador de nivel.
 '********************************************************
 On Error GoTo Errhandler
 
@@ -124,9 +125,11 @@ On Error GoTo Errhandler
             End If
             
             '[KEVIN]
-            If MiNPC.flags.ExpCount > 0 Then
+              
+              If MiNPC.flags.ExpCount > 0 Then
                 If .PartyIndex > 0 Then
-                    Call mdParty.ObtenerExito(UserIndex, MiNPC.flags.ExpCount, MiNPC.Pos.Map, MiNPC.Pos.X, MiNPC.Pos.Y)
+                    nExperience = ApplyExperienceModifier(UserIndex, NpcIndex, MiNPC.flags.ExpCount)
+                    Call mdParty.ObtenerExito(UserIndex, nExperience, MiNPC.Pos.Map, MiNPC.Pos.X, MiNPC.Pos.Y)
                 Else
                     nExperience = ApplyExperienceModifier(UserIndex, NpcIndex, MiNPC.flags.ExpCount)
                     .Stats.Exp = .Stats.Exp + nExperience
