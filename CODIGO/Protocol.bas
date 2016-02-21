@@ -1437,7 +1437,7 @@ Private Sub HandleBankInit()
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.target, InvBanco(1))
-    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For I = 1 To Inventario.MaxObjs
@@ -3094,7 +3094,7 @@ Private Sub HandleUpdateUserStats()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 26 Then
+    If incomingData.length < 28 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3112,6 +3112,7 @@ Private Sub HandleUpdateUserStats()
     UserLvl = incomingData.ReadByte()
     UserPasarNivel = incomingData.ReadLong()
     UserExp = incomingData.ReadLong()
+    UserMasteryPoints = incomingData.ReadInteger()
     
     frmMain.lblExp.Caption = "Exp: " & UserExp & "/" & UserPasarNivel
     
@@ -3122,7 +3123,12 @@ Private Sub HandleUpdateUserStats()
     End If
     
     frmMain.GldLbl.Caption = UserGLD
-    frmMain.lblLvl.Caption = UserLvl
+    
+    If UserLvl < 42 Then
+        frmMain.lblLvl.Caption = UserLvl
+    Else
+        frmMain.lblLvl.Caption = UserLvl & " (" & UserMasteryPoints & ")"
+    End If
     
     Dim bWidth As Byte
     
@@ -11985,10 +11991,12 @@ Public Sub WriteAccountRecover()
         Call .WriteByte(ClientPacketID.AccountRecover)
         Call .WriteASCIIString(Acc_Data.Acc_Name)
         Call .WriteASCIIString(Acc_Data.Acc_Token)
-         
+        
         Call .WriteByte(App.Major)
         Call .WriteByte(App.Minor)
         Call .WriteByte(App.Revision)
+        
+        Call .WriteASCIIString(RandomClientToken)
     End With
  
 End Sub
