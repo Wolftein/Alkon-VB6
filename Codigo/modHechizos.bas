@@ -503,7 +503,7 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
 '05/04/2015: D'Artagnan - New requirements for casting spells.
 '23/05/2015: D'Artagnan - Minimum level.
 '***************************************************
-    Dim DruidManaBonus As Single
+    Dim ManaBonus As Single
     Dim bMage As Boolean
     Dim sRequirements As String
 
@@ -558,20 +558,20 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
             Exit Function
         End If
     
-        DruidManaBonus = 1
+        ManaBonus = 1
         If .clase = eClass.Druid Then
             If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
                 ' 50% menos de mana requerido para mimetismo
                 If Hechizos(HechizoIndex).Mimetiza = 1 Then
-                    DruidManaBonus = 0.5
+                    ManaBonus = 0.5
                     
                 ' 30% menos de mana requerido para invocaciones
                 ElseIf Hechizos(HechizoIndex).Tipo = uInvocacion Then
-                    DruidManaBonus = 0.7
+                    ManaBonus = 0.7
                 
                 ' 10% menos de mana requerido para las demas magias, excepto apoca
                 ElseIf HechizoIndex <> APOCALIPSIS_SPELL_INDEX Then
-                    DruidManaBonus = 0.9
+                    ManaBonus = 0.9
                 End If
             End If
             
@@ -582,13 +582,30 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
                     Exit Function
                 End If
             End If
+        ElseIf .clase = eClass.Bard Then
+            If .Invent.AnilloEqpObjIndex = LAUDELFICO Then
+                'Si tiene laud élfico
+                If HechizoIndex = FIRE_ELEMENTAL_SPELL_INDEX Or HechizoIndex = EARTH_ELEMENTAL_SPELL_INDEX Or HechizoIndex = WATER_ELEMENTAL_SPELL_INDEX Then
+                    '30% menos de mana requerido para elementales
+                    ManaBonus = 0.7
+                End If
+            End If
+        ElseIf .clase = eClass.Mage Then
+            If .Invent.AnilloEqpObjIndex = ENGARZADO Then
+                'Si tiene engarzado
+                If HechizoIndex = FIRE_ELEMENTAL_SPELL_INDEX Or HechizoIndex = EARTH_ELEMENTAL_SPELL_INDEX Or HechizoIndex = WATER_ELEMENTAL_SPELL_INDEX Then
+                    '30% menos de mana requerido para elementales
+                    ManaBonus = 0.9
+                End If
+            End If
         End If
         
+        
         If (Hechizos(HechizoIndex).Warp = 0 And _
-            .Stats.MinMAN < Hechizos(HechizoIndex).ManaRequerido * DruidManaBonus) Or _
+            .Stats.MinMAN < Hechizos(HechizoIndex).ManaRequerido * ManaBonus) Or _
            (HechizoIndex = 53 And .Stats.MinMAN < FullAttributesRequiredManna(UserIndex)) Or _
            (Hechizos(HechizoIndex).Warp = 1 And _
-            .Stats.MinMAN < PetInvocationRequiredManna(UserIndex, HechizoIndex) * DruidManaBonus) Then
+            .Stats.MinMAN < PetInvocationRequiredManna(UserIndex, HechizoIndex) * ManaBonus) Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficiente maná.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
@@ -806,10 +823,19 @@ Sub HandleHechizoTerreno(ByVal UserIndex As Integer, ByVal SpellIndex As Integer
             ElseIf .clase = eClass.Bard Then
                 ' Solo con laud elfico
                 If .Invent.AnilloEqpObjIndex = LAUDELFICO Then
-                    ' 30% menos de mana para invocaciones
-                    ManaRequerida = ManaRequerida * 0.7
+                    If HechizoIndex = FIRE_ELEMENTAL_SPELL_INDEX Or HechizoIndex = EARTH_ELEMENTAL_SPELL_INDEX Or HechizoIndex = WATER_ELEMENTAL_SPELL_INDEX Then
+                        ' 30% menos de mana para elementales
+                        ManaRequerida = ManaRequerida * 0.7
+                    End If
                 End If
-            
+            ElseIf .clase = eClass.Mage Then
+                ' Solo con engarzado
+                If .Invent.AnilloEqpObjIndex = ENGARZADO Then
+                    If HechizoIndex = FIRE_ELEMENTAL_SPELL_INDEX Or HechizoIndex = EARTH_ELEMENTAL_SPELL_INDEX Or HechizoIndex = WATER_ELEMENTAL_SPELL_INDEX Then
+                        ' 10% menos de mana para elementales
+                        ManaRequerida = ManaRequerida * 0.9
+                    End If
+                End If
             End If
             
             ' Quito la mana requerida
