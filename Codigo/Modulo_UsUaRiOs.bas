@@ -433,7 +433,7 @@ Public Function MakeUserChar(ByVal toMap As Boolean, ByVal sndIndex As Integer, 
 '15/01/2010: ZaMa - Ahora se envia el color del nick.
 '*************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim CharIndex As Integer
     Dim ClanTag As String
@@ -500,7 +500,7 @@ On Error GoTo ErrHandler
     
     Exit Function
 
-ErrHandler:
+Errhandler:
     Dim UserErrName As String
     Dim UserMap As Integer
     If UserIndex > 0 Then
@@ -523,6 +523,18 @@ ErrHandler:
     
     
 End Function
+
+''
+' Raises a user mastery point.
+'
+' @param UserIndex Specifies reference to user
+Public Sub RaiseUserMastery(ByVal UserIndex As Integer)
+    With UserList(UserIndex)
+            
+    End With
+
+End Sub
+
 
 ''
 ' Checks if the user gets the next level.
@@ -548,6 +560,7 @@ Public Sub CheckUserLevel(ByVal UserIndex As Integer)
 '08/04/2011: Amraphen - Arreglada la distribución de probabilidades para la vida en el caso de promedio entero.
 '07/08/2014: D'Artagnan - Level up animation.
 '14/04/2015: D'Artagnan - Free skills for each class.
+'21/02/2016: Nightw - Added the missing funcionallity for the mastery points after reaching lvl max.
 '*************************************************
     Dim Pts As Integer
     Dim AumentoHIT As Integer
@@ -561,7 +574,7 @@ Public Sub CheckUserLevel(ByVal UserIndex As Integer)
     Dim GI As Integer 'Guild Index
     Dim SubioNivel As Boolean
     
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     WasNewbie = EsNewbie(UserIndex)
     
@@ -571,20 +584,15 @@ On Error GoTo ErrHandler
         
         Do While .Stats.Exp >= .Stats.ELU And .Stats.Exp > 0 And .Stats.ELU > 0
             'Checkea si alcanzó el máximo nivel
-            If .Stats.ELV >= STAT_MAXELV Then
+            If .Stats.ELV > STAT_MAXELV Then
                 .Stats.Exp = 0
-                .Stats.ELU = 0
+                .Stats.ELU = TablaExperiencia(STAT_MAXELV)
+                .Stats.ELV = STAT_MAXELV
                 Exit Sub
             End If
             
             SubioNivel = True
-            
-            'Store it!
-            Call Statistics.UserLevelUp(UserIndex)
-            
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_NIVEL, .Pos.X, .Pos.Y))
-            Call WriteConsoleMsg(UserIndex, "¡Has subido de nivel!", FontTypeNames.FONTTYPE_INFO)
-            
+
             ' Level up animation.
             If Not (.flags.invisible = 1) And Not (.flags.AdminInvisible = 1) And _
                Not (.flags.Oculto = 1) Then
@@ -593,182 +601,201 @@ On Error GoTo ErrHandler
             End If
             
             Pts = Pts + FreeSkillsByClass(.clase)
-            .Stats.ELV = .Stats.ELV + 1
-            .Stats.Exp = .Stats.Exp - .Stats.ELU
             
-            'Nueva subida de exp x lvl. Pablo (ToxicWaste)
-            If .Stats.ELV < 50 Then
-                .Stats.ELU = TablaExperiencia(.Stats.ELV)
-            Else
-                .Stats.ELU = .Stats.ELU * 1.375
-            End If
-            
-            'Calculo subida de vida
-            Promedio = ModVida(.clase) - (21 - .Stats.UserAtributos(eAtributos.Constitucion)) * 0.5
-            aux = RandomNumber(0, 100)
-            
-            If Promedio - Int(Promedio) = 0.5 Then
-                'Es promedio semientero
-                DistVida(1) = DistribucionSemienteraVida(1)
-                DistVida(2) = DistVida(1) + DistribucionSemienteraVida(2)
-                DistVida(3) = DistVida(2) + DistribucionSemienteraVida(3)
-                DistVida(4) = DistVida(3) + DistribucionSemienteraVida(4)
+            ' If the user reached the max level, then compute the mastery points
+            If .Stats.ELV = STAT_MAXELV Then
+                ' Insert Mastery shit here
+                .Stats.Exp = .Stats.Exp - .Stats.ELU
+                .Stats.ELU = TablaExperiencia(42)
+                .Stats.MasteryPoints = .Stats.MasteryPoints + 1
+                    
+                Call WriteConsoleMsg(UserIndex, "Has ganado un punto de maestría. Tienes " & .Stats.MasteryPoints & IIf(.Stats.MasteryPoints > 0, " puntos disponibles.", " punto disponible"), FontTypeNames.FONTTYPE_INFO)
                 
-                If aux <= DistVida(1) Then
-                    AumentoHP = Promedio + 1.5
-                ElseIf aux <= DistVida(2) Then
-                    AumentoHP = Promedio + 0.5
-                ElseIf aux <= DistVida(3) Then
-                    AumentoHP = Promedio - 0.5
-                Else
-                    AumentoHP = Promedio - 1.5
-                End If
+                ' Log the mastery raise.
+                Call Statistics.UserLevelUp(UserIndex, True)
+                                
             Else
-                'Es promedio entero
-                DistVida(1) = DistribucionEnteraVida(1)
-                DistVida(2) = DistVida(1) + DistribucionEnteraVida(2)
-                DistVida(3) = DistVida(2) + DistribucionEnteraVida(3)
-                DistVida(4) = DistVida(3) + DistribucionEnteraVida(4)
-                DistVida(5) = DistVida(4) + DistribucionEnteraVida(5)
+                .Stats.ELV = .Stats.ELV + 1
+                .Stats.Exp = .Stats.Exp - .Stats.ELU
                 
-                If aux <= DistVida(1) Then
-                    AumentoHP = Promedio + 2
-                ElseIf aux <= DistVida(2) Then
-                    AumentoHP = Promedio + 1
-                ElseIf aux <= DistVida(3) Then
-                    AumentoHP = Promedio
-                ElseIf aux <= DistVida(4) Then
-                    AumentoHP = Promedio - 1
+                'Store it!
+                Call Statistics.UserLevelUp(UserIndex)
+                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_NIVEL, .Pos.X, .Pos.Y))
+                Call WriteConsoleMsg(UserIndex, "¡Has subido de nivel!", FontTypeNames.FONTTYPE_INFO)
+                
+                'Nueva subida de exp x lvl. Pablo (ToxicWaste)
+                If .Stats.ELV < 50 Then
+                    .Stats.ELU = TablaExperiencia(.Stats.ELV)
                 Else
-                    AumentoHP = Promedio - 2
+                    .Stats.ELU = .Stats.ELU * 2.1
                 End If
                 
-            End If
-        
-            Select Case .clase
-                Case eClass.Warrior
-                    AumentoHIT = IIf(.Stats.ELV > 35, 2, 3)
-                    AumentoSTA = AumentoSTDef
+                'Calculo subida de vida
+                Promedio = ModVida(.clase) - (21 - .Stats.UserAtributos(eAtributos.Constitucion)) * 0.5
+                aux = RandomNumber(0, 100)
                 
-                Case eClass.Paladin
-                    AumentoHIT = IIf(.Stats.ELV > 35, 1, 3)
-                    AumentoMANA = .Stats.UserAtributos(eAtributos.Inteligencia)
-                    AumentoSTA = AumentoSTDef
-                
-                Case eClass.Thief
-                    AumentoHIT = 3
-                    AumentoSTA = AumentoSTLadron
-                
-                Case eClass.Mage
-                    AumentoHIT = 1
-                    AumentoMANA = (3.74 * .Stats.UserAtributos(eAtributos.Inteligencia)) - 20
-                    AumentoSTA = AumentoSTMago
-                
-                Case eClass.Worker
-                    AumentoHIT = 2
-                    AumentoSTA = AumentoSTTrabajador
-                
-                Case eClass.Cleric
-                    AumentoHIT = 2
-                    AumentoMANA = 2 * .Stats.UserAtributos(eAtributos.Inteligencia)
-                    AumentoSTA = AumentoSTDef
-                
-                Case eClass.Druid
-                    AumentoHIT = 2
-                    AumentoMANA = 2 * .Stats.UserAtributos(eAtributos.Inteligencia)
-                    AumentoSTA = AumentoSTDef
-                
-                Case eClass.Assasin
-                    AumentoHIT = IIf(.Stats.ELV > 35, 1, 3)
-                    AumentoMANA = .Stats.UserAtributos(eAtributos.Inteligencia)
-                    AumentoSTA = AumentoSTDef
-                
-                Case eClass.Bard
-                    AumentoHIT = 2
-                    AumentoMANA = 2 * .Stats.UserAtributos(eAtributos.Inteligencia)
-                    AumentoSTA = AumentoSTDef
+                If Promedio - Int(Promedio) = 0.5 Then
+                    'Es promedio semientero
+                    DistVida(1) = DistribucionSemienteraVida(1)
+                    DistVida(2) = DistVida(1) + DistribucionSemienteraVida(2)
+                    DistVida(3) = DistVida(2) + DistribucionSemienteraVida(3)
+                    DistVida(4) = DistVida(3) + DistribucionSemienteraVida(4)
                     
-                Case eClass.Bandit
-                    AumentoHIT = IIf(.Stats.ELV > 35, 1, 3)
-                    AumentoMANA = .Stats.UserAtributos(eAtributos.Inteligencia) / 3 * 2
-                    AumentoSTA = AumentoStBandido
+                    If aux <= DistVida(1) Then
+                        AumentoHP = Promedio + 1.5
+                    ElseIf aux <= DistVida(2) Then
+                        AumentoHP = Promedio + 0.5
+                    ElseIf aux <= DistVida(3) Then
+                        AumentoHP = Promedio - 0.5
+                    Else
+                        AumentoHP = Promedio - 1.5
+                    End If
+                Else
+                    'Es promedio entero
+                    DistVida(1) = DistribucionEnteraVida(1)
+                    DistVida(2) = DistVida(1) + DistribucionEnteraVida(2)
+                    DistVida(3) = DistVida(2) + DistribucionEnteraVida(3)
+                    DistVida(4) = DistVida(3) + DistribucionEnteraVida(4)
+                    DistVida(5) = DistVida(4) + DistribucionEnteraVida(5)
+                    
+                    If aux <= DistVida(1) Then
+                        AumentoHP = Promedio + 2
+                    ElseIf aux <= DistVida(2) Then
+                        AumentoHP = Promedio + 1
+                    ElseIf aux <= DistVida(3) Then
+                        AumentoHP = Promedio
+                    ElseIf aux <= DistVida(4) Then
+                        AumentoHP = Promedio - 1
+                    Else
+                        AumentoHP = Promedio - 2
+                    End If
+                    
+                End If
+            
+                Select Case .clase
+                    Case eClass.Warrior
+                        AumentoHIT = IIf(.Stats.ELV > 35, 2, 3)
+                        AumentoSTA = AumentoSTDef
+                    
+                    Case eClass.Paladin
+                        AumentoHIT = IIf(.Stats.ELV > 35, 1, 3)
+                        AumentoMANA = .Stats.UserAtributos(eAtributos.Inteligencia)
+                        AumentoSTA = AumentoSTDef
+                    
+                    Case eClass.Thief
+                        AumentoHIT = 3
+                        AumentoSTA = AumentoSTLadron
+                    
+                    Case eClass.Mage
+                        AumentoHIT = 1
+                        AumentoMANA = (3.74 * .Stats.UserAtributos(eAtributos.Inteligencia)) - 20
+                        AumentoSTA = AumentoSTMago
+                    
+                    Case eClass.Worker
+                        AumentoHIT = 2
+                        AumentoSTA = AumentoSTTrabajador
+                    
+                    Case eClass.Cleric
+                        AumentoHIT = 2
+                        AumentoMANA = 2 * .Stats.UserAtributos(eAtributos.Inteligencia)
+                        AumentoSTA = AumentoSTDef
+                    
+                    Case eClass.Druid
+                        AumentoHIT = 2
+                        AumentoMANA = 2 * .Stats.UserAtributos(eAtributos.Inteligencia)
+                        AumentoSTA = AumentoSTDef
+                    
+                    Case eClass.Assasin
+                        AumentoHIT = IIf(.Stats.ELV > 35, 1, 3)
+                        AumentoMANA = .Stats.UserAtributos(eAtributos.Inteligencia)
+                        AumentoSTA = AumentoSTDef
+                    
+                    Case eClass.Bard
+                        AumentoHIT = 2
+                        AumentoMANA = 2 * .Stats.UserAtributos(eAtributos.Inteligencia)
+                        AumentoSTA = AumentoSTDef
+                        
+                    Case eClass.Bandit
+                        AumentoHIT = IIf(.Stats.ELV > 35, 1, 3)
+                        AumentoMANA = .Stats.UserAtributos(eAtributos.Inteligencia) / 3 * 2
+                        AumentoSTA = AumentoStBandido
+                    
+                    Case Else
+                        AumentoHIT = 2
+                        AumentoSTA = AumentoSTDef
+                End Select
                 
-                Case Else
-                    AumentoHIT = 2
-                    AumentoSTA = AumentoSTDef
-            End Select
-            
-            'Actualizamos HitPoints
-            .Stats.MaxHp = .Stats.MaxHp + AumentoHP
-            If .Stats.MaxHp > STAT_MAXHP Then .Stats.MaxHp = STAT_MAXHP
-            
-            'Actualizamos Stamina
-            .Stats.MaxSta = .Stats.MaxSta + AumentoSTA
-            If .Stats.MaxSta > STAT_MAXSTA Then .Stats.MaxSta = STAT_MAXSTA
-            
-            'Actualizamos Mana
-            .Stats.MaxMAN = .Stats.MaxMAN + AumentoMANA
-            If .Stats.MaxMAN > STAT_MAXMAN Then .Stats.MaxMAN = STAT_MAXMAN
-            
-            'Actualizamos Golpe Máximo
-            .Stats.MaxHit = .Stats.MaxHit + AumentoHIT
-            If .Stats.ELV < 36 Then
-                If .Stats.MaxHit > STAT_MAXHIT_UNDER36 Then _
-                    .Stats.MaxHit = STAT_MAXHIT_UNDER36
-            Else
-                If .Stats.MaxHit > STAT_MAXHIT_OVER36 Then _
-                    .Stats.MaxHit = STAT_MAXHIT_OVER36
-            End If
-            
-            'Actualizamos Golpe Mínimo
-            .Stats.MinHit = .Stats.MinHit + AumentoHIT
-            If .Stats.ELV < 36 Then
-                If .Stats.MinHit > STAT_MAXHIT_UNDER36 Then _
-                    .Stats.MinHit = STAT_MAXHIT_UNDER36
-            Else
-                If .Stats.MinHit > STAT_MAXHIT_OVER36 Then _
-                    .Stats.MinHit = STAT_MAXHIT_OVER36
-            End If
-            
-            'Notificamos al user
-            If AumentoHP > 0 Then
-                Call WriteConsoleMsg(UserIndex, "Has ganado " & AumentoHP & " puntos de vida.", FontTypeNames.FONTTYPE_INFO)
-            End If
-            If AumentoSTA > 0 Then
-                Call WriteConsoleMsg(UserIndex, "Has ganado " & AumentoSTA & " puntos de energía.", FontTypeNames.FONTTYPE_INFO)
-            End If
-            If AumentoMANA > 0 Then
-                Call WriteConsoleMsg(UserIndex, "Has ganado " & AumentoMANA & " puntos de maná.", FontTypeNames.FONTTYPE_INFO)
-            End If
-            If AumentoHIT > 0 Then
-                Call WriteConsoleMsg(UserIndex, "Tu golpe máximo aumentó en " & AumentoHIT & " puntos.", FontTypeNames.FONTTYPE_INFO)
-                Call WriteConsoleMsg(UserIndex, "Tu golpe mínimo aumentó en " & AumentoHIT & " puntos.", FontTypeNames.FONTTYPE_INFO)
-            End If
-            
-            Call LogDesarrollo(.Name & " paso a nivel " & .Stats.ELV & " gano HP: " & AumentoHP)
-            
-            .Stats.MinHp = .Stats.MaxHp
-
-            'If user is in a party, we modify the variable p_sumaniveleselevados
-            Call mdParty.ActualizarSumaNivelesElevados(UserIndex)
-            
-            'If user reaches lvl 25 and he is in a guild, we check the guild's alignment and expulses the user if guild has factionary alignment
-            If .Stats.ELV = 25 Then
-                GI = .GuildIndex
-                If GI > 0 Then
-                    
-                    Dim alignment As String
-                    alignment = GuildAlignmentString(GI)
-                    
-                    If alignment = "Del Mal" Or alignment = "Real" Then
-                        'We get here, so guild has factionary alignment, we have to expulse the user
-                        Call modGuilds.ExpellGuildMember(-1, .Name)
-                        Call SendData(SendTarget.ToGuildMembers, GI, PrepareMessageConsoleMsg(.Name & " deja el clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
-                        Call WriteConsoleMsg(UserIndex, "¡Ya tienes la madurez suficiente como para decidir bajo que estandarte pelearás! Por esta razón, hasta tanto no te enlistes en la facción bajo la cual tu clan está alineado, estarás excluído del mismo.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
+                'Actualizamos HitPoints
+                .Stats.MaxHp = .Stats.MaxHp + AumentoHP
+                If .Stats.MaxHp > STAT_MAXHP Then .Stats.MaxHp = STAT_MAXHP
+                
+                'Actualizamos Stamina
+                .Stats.MaxSta = .Stats.MaxSta + AumentoSTA
+                If .Stats.MaxSta > STAT_MAXSTA Then .Stats.MaxSta = STAT_MAXSTA
+                
+                'Actualizamos Mana
+                .Stats.MaxMAN = .Stats.MaxMAN + AumentoMANA
+                If .Stats.MaxMAN > STAT_MAXMAN Then .Stats.MaxMAN = STAT_MAXMAN
+                
+                'Actualizamos Golpe Máximo
+                .Stats.MaxHit = .Stats.MaxHit + AumentoHIT
+                If .Stats.ELV < 36 Then
+                    If .Stats.MaxHit > STAT_MAXHIT_UNDER36 Then _
+                        .Stats.MaxHit = STAT_MAXHIT_UNDER36
+                Else
+                    If .Stats.MaxHit > STAT_MAXHIT_OVER36 Then _
+                        .Stats.MaxHit = STAT_MAXHIT_OVER36
+                End If
+                
+                'Actualizamos Golpe Mínimo
+                .Stats.MinHit = .Stats.MinHit + AumentoHIT
+                If .Stats.ELV < 36 Then
+                    If .Stats.MinHit > STAT_MAXHIT_UNDER36 Then _
+                        .Stats.MinHit = STAT_MAXHIT_UNDER36
+                Else
+                    If .Stats.MinHit > STAT_MAXHIT_OVER36 Then _
+                        .Stats.MinHit = STAT_MAXHIT_OVER36
+                End If
+                
+                'Notificamos al user
+                If AumentoHP > 0 Then
+                    Call WriteConsoleMsg(UserIndex, "Has ganado " & AumentoHP & " puntos de vida.", FontTypeNames.FONTTYPE_INFO)
+                End If
+                If AumentoSTA > 0 Then
+                    Call WriteConsoleMsg(UserIndex, "Has ganado " & AumentoSTA & " puntos de energía.", FontTypeNames.FONTTYPE_INFO)
+                End If
+                If AumentoMANA > 0 Then
+                    Call WriteConsoleMsg(UserIndex, "Has ganado " & AumentoMANA & " puntos de maná.", FontTypeNames.FONTTYPE_INFO)
+                End If
+                If AumentoHIT > 0 Then
+                    Call WriteConsoleMsg(UserIndex, "Tu golpe máximo aumentó en " & AumentoHIT & " puntos.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Tu golpe mínimo aumentó en " & AumentoHIT & " puntos.", FontTypeNames.FONTTYPE_INFO)
+                End If
+                
+                Call LogDesarrollo(.Name & " paso a nivel " & .Stats.ELV & " gano HP: " & AumentoHP)
+                
+                .Stats.MinHp = .Stats.MaxHp
+    
+                'If user is in a party, we modify the variable p_sumaniveleselevados
+                Call mdParty.ActualizarSumaNivelesElevados(UserIndex)
+                
+                'If user reaches lvl 25 and he is in a guild, we check the guild's alignment and expulses the user if guild has factionary alignment
+                If .Stats.ELV = 25 Then
+                    GI = .GuildIndex
+                    If GI > 0 Then
+                        
+                        Dim alignment As String
+                        alignment = GuildAlignmentString(GI)
+                        
+                        If alignment = "Del Mal" Or alignment = "Real" Then
+                            'We get here, so guild has factionary alignment, we have to expulse the user
+                            Call modGuilds.ExpellGuildMember(-1, .Name)
+                            Call SendData(SendTarget.ToGuildMembers, GI, PrepareMessageConsoleMsg(.Name & " deja el clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
+                            Call WriteConsoleMsg(UserIndex, "¡Ya tienes la madurez suficiente como para decidir bajo que estandarte pelearás! Por esta razón, hasta tanto no te enlistes en la facción bajo la cual tu clan está alineado, estarás excluído del mismo.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
+                        End If
                     End If
                 End If
             End If
-
         Loop
         
         If SubioNivel Then
@@ -794,11 +821,12 @@ On Error GoTo ErrHandler
         Else
             Call WriteUpdateExp(UserIndex)
         End If
+
     End With
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Dim UserName As String
     Dim UserMap As Integer
 
@@ -1785,7 +1813,7 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
 '***************************************************
 
 
-On Error GoTo ErrHandler:
+On Error GoTo Errhandler:
     If EsNewbie(VictimIndex) Then Exit Sub
     
     With UserList(AttackerIndex)
@@ -1888,7 +1916,7 @@ On Error GoTo ErrHandler:
     End With
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en ContarMuerte. Error: " & Err.Number & " - " & Err.Description & " - Atacante: " & UserList(AttackerIndex).Name & " - Victima: " & UserList(VictimIndex).Name)
 End Sub
 
@@ -1900,7 +1928,7 @@ Sub Tilelibre(ByRef Pos As WorldPos, ByRef nPos As WorldPos, ByRef Obj As Obj, _
 '23/01/2007 -> Pablo (ToxicWaste): El agua es ahora un TileLibre agregando las condiciones necesarias.
 '18/09/2010: ZaMa - Aplico optimizacion de busqueda de tile libre en forma de rombo.
 '**************************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim Found As Boolean
     Dim LoopC As Integer
@@ -1943,7 +1971,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en Tilelibre. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -2680,7 +2708,7 @@ Public Function FarthestPet(ByVal UserIndex As Integer) As Integer
 'Last Modify Date: 18/11/2009
 'Devuelve el indice de la mascota mas lejana.
 '**************************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     Dim PetIndex As Integer
     Dim Distancia As Integer
@@ -2716,7 +2744,7 @@ On Error GoTo ErrHandler
 
     Exit Function
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en FarthestPet")
 End Function
 

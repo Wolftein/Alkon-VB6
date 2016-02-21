@@ -1431,8 +1431,7 @@ Sub ResetBasicUserInfo(ByVal UserIndex As Integer)
         
         .PartyIndex = 0
         .PartySolicitud = 0
-        
-        
+
         With .Stats
             .Banco = 0
             .ELV = 0
@@ -1454,6 +1453,7 @@ Sub ResetBasicUserInfo(ByVal UserIndex As Integer)
             .UserAtributosBackUP(3) = 0
             .UserAtributosBackUP(4) = 0
             .UserAtributosBackUP(5) = 0
+            .MasteryPoints = 0
             
             For LoopC = 1 To MAXUSERPASSIVES
                 .UserPassives(LoopC).ID = 0

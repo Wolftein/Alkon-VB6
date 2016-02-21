@@ -193,7 +193,7 @@ Private Sub SaveUserStatsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal 
                     CStr(.ELU) & "','" & _
                     CStr(.UsuariosMatados) & "','" & _
                     CStr(.NPCsMuertos) & "','" & _
-                    CStr(.PlayerPoints) & "' " & _
+                    CStr(.PlayerPoints) & "', '" & CStr(.MasteryPoints) & "'" & _
                 ")"
         Else
             Sql = _
@@ -218,7 +218,7 @@ Private Sub SaveUserStatsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal 
                     "EXP_NEXT = '" & CStr(.ELU) & "', " & _
                     "USERS_KILLED = '" & CStr(.UsuariosMatados) & "', " & _
                     "NPCS_KILLED = '" & CStr(.NPCsMuertos) & "', " & _
-                    "PLAYER_POINTS = '" & CStr(.PlayerPoints) & "' " & _
+                    "PLAYER_POINTS = '" & CStr(.PlayerPoints) & "', " & "MASTERY_POINTS = '" & CStr(.MasteryPoints) & "' " & _
                 "WHERE ID_USER = '" & CStr(ID) & "' "
         End If
         

@@ -17045,6 +17045,7 @@ On Error GoTo Errhandler
         Call .WriteByte(UserList(UserIndex).Stats.ELV)
         Call .WriteLong(UserList(UserIndex).Stats.ELU)
         Call .WriteLong(UserList(UserIndex).Stats.Exp)
+        Call .WriteInteger(UserList(UserIndex).Stats.MasteryPoints)
     End With
 Exit Sub
 
@@ -21431,6 +21432,7 @@ On Error GoTo Errhandler
         AccountName = buffer.ReadASCIIString()
 
         UserToken = UCase$(buffer.ReadASCIIString())
+        
 
         sVersion = CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte()) & "." & CStr(buffer.ReadByte())
         UserList(UserIndex).ClientTempCode = buffer.ReadASCIIString()

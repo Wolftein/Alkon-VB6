@@ -58,21 +58,27 @@ Public Sub UserDisconnected(ByVal UserIndex As Integer)
     End With
 End Sub
 
-Public Sub UserLevelUp(ByVal UserIndex As Integer)
+Public Sub UserLevelUp(ByVal UserIndex As Integer, Optional ByVal LogMasteryPoint As Boolean = False)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim handle As Integer
     
     With UserList(UserIndex)
         
         Dim Descrip As String
-        Descrip = "Completó el nivel " & CStr(.Stats.ELV) & " en " & _
-            CStr(.trainningData.trainningTime + ((GetTickCount() And &H7FFFFFFF) - .trainningData.startTick) / 1000) & " segundos."
+        
+        If Not LogMasteryPoint Then
+            Descrip = "Completó el nivel " & CStr(.Stats.ELV) & " en " & _
+                CStr(.trainningData.trainningTime + ((GetTickCount() And &H7FFFFFFF) - .trainningData.startTick) / 1000) & " segundos."
+        Else
+            Descrip = "Ganó una maestría. Ahora tiene: " & CStr(.Stats.MasteryPoints) & " en " & _
+                CStr(.trainningData.trainningTime + ((GetTickCount() And &H7FFFFFFF) - .trainningData.startTick) / 1000) & " segundos."
+        End If
         
 #If USE_DB = 1 Then
         Call SaveStatictisDB(.ID, Descrip)
@@ -93,7 +99,7 @@ On Error GoTo ErrHandler
     End With
     
     Exit Sub
-ErrHandler:
+Errhandler:
     Call LogError("Error en UserLevelUp. Error: " & Err.Description & ". User: " & UserList(UserIndex).Name)
     If handle <> 0 Then Close handle
 End Sub
@@ -527,12 +533,12 @@ Public Sub ParseChat(ByRef S As String)
 '***************************************************
 
     Dim i As Long
-    Dim key As Integer
+    Dim Key As Integer
     
     For i = 1 To Len(S)
-        key = Asc(mid$(S, i, 1))
+        Key = Asc(mid$(S, i, 1))
         
-        keyOcurrencies(key) = keyOcurrencies(key) + 1
+        keyOcurrencies(Key) = keyOcurrencies(Key) + 1
     Next i
     
     'Add a NULL-terminated to consider that possibility too....

@@ -76,6 +76,7 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             "USER_STATS.EXP_NEXT," & _
             "USER_STATS.USERS_KILLED, " & _
             "USER_STATS.NPCS_KILLED, " & _
+            "USER_STATS.MASTERY_POINTS, " & _
             "USER_INFO.GUILD_INDEX, " & _
             "USER_INFO.REQUESTING_GUILD, " & _
             "USER_INFO.GUILD_REJECT_DETAIL, "
@@ -342,6 +343,7 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
                 
                 .UsuariosMatados = CLng(Rs.Fields("USERS_KILLED"))
                 .NPCsMuertos = CLng(Rs.Fields("NPCS_KILLED"))
+                .MasteryPoints = CInt(Rs.Fields("MASTERY_POINTS"))
                 
                 ' ATTRIBUTES
                 .UserAtributos(eAtributos.Fuerza) = CByte(Rs.Fields("STRENGHT"))
