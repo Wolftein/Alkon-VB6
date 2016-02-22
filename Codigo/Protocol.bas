@@ -21148,7 +21148,7 @@ Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
     'Remove packetID.
     Call buffer.ReadByte
     
-    s_name = buffer.ReadASCIIString()
+    s_name = Trim(buffer.ReadASCIIString())
     s_Raza = buffer.ReadByte()
     s_Genero = buffer.ReadByte()
     s_Clase = buffer.ReadByte()
@@ -21164,7 +21164,7 @@ Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
         Call DisconnectWithMessage(UserIndex, OUTDATED_VERSION)
         Exit Sub
     End If
-    
+
     If AccountUpdateFromSession(UserIndex, sToken) Then
         Call modAccount.ConectarNuevoPersonaje(UserIndex, s_name, s_Genero, s_Raza, s_Clase, s_Head, s_Home)
         Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
