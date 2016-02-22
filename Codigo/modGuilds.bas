@@ -189,13 +189,13 @@ Public Sub LoadGuildsDB()
         "ORDER BY " & _
             "ID_GUILD ASC "
     
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
     Dim GuildIndex As Integer
     
-    While Not Rs.EOF
-        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
+    While Not rs.EOF
+        GuildIndex = CInt(rs.Fields("ID_GUILD"))
         
         Set Guilds(GuildIndex) = New clsGuildManager
         
@@ -204,26 +204,26 @@ Public Sub LoadGuildsDB()
             
             Call .Initilize(GuildIndex)
             
-            .Name = CStr(Rs.Fields("NAME"))
-            .SpecialName = CStr(Rs.Fields("SPECIAL_NAME"))
-            .Founder = GetCharData("USER_INFO", "NAME", CLng(Rs.Fields("FOUNDER_ID")))
-            .SetLeader GetCharData("USER_INFO", "NAME", CLng(Rs.Fields("LEADER_ID"))), 0
-            .Description = CStr(Rs.Fields("DESCRIPTION"))
-            .Antifactions = CInt(Rs.Fields("ANTIFACTIONS"))
-            .alignment = CInt(Rs.Fields("ALIGNEMENT"))
-            .News = CStr(Rs.Fields("NEWS"))
-            .FoundationDate = CStr(Rs.Fields("CREATION_DATE"))
-            .URL = CStr(Rs.Fields("WEB"))
-            .ElectionsOpened = CInt(Rs.Fields("ELECTIONS_OPENED"))
-            .ElectionsEndDate = CStr(Rs.Fields("ELECTIONS_END_DATE"))
-            .Points = CLng(Rs.Fields("POINTS"))
-            .level = CByte(Rs.Fields("LEVEL"))
-            .AprovalPoints = CLng(Rs.Fields("APROVAL_POINTS"))
+            .Name = CStr(rs.Fields("NAME"))
+            .SpecialName = CStr(rs.Fields("SPECIAL_NAME"))
+            .Founder = GetCharData("USER_INFO", "NAME", CLng(rs.Fields("FOUNDER_ID")))
+            .SetLeader GetCharData("USER_INFO", "NAME", CLng(rs.Fields("LEADER_ID"))), 0
+            .Description = CStr(rs.Fields("DESCRIPTION"))
+            .Antifactions = CInt(rs.Fields("ANTIFACTIONS"))
+            .alignment = CInt(rs.Fields("ALIGNEMENT"))
+            .News = CStr(rs.Fields("NEWS"))
+            .FoundationDate = CStr(rs.Fields("CREATION_DATE"))
+            .URL = CStr(rs.Fields("WEB"))
+            .ElectionsOpened = CInt(rs.Fields("ELECTIONS_OPENED"))
+            .ElectionsEndDate = CStr(rs.Fields("ELECTIONS_END_DATE"))
+            .Points = CLng(rs.Fields("POINTS"))
+            .level = CByte(rs.Fields("LEVEL"))
+            .AprovalPoints = CLng(rs.Fields("APROVAL_POINTS"))
             
             .LoadingGuild = False
         End With
         
-        Rs.MoveNext
+        rs.MoveNext
     Wend
     
     ' CODEX
@@ -237,17 +237,17 @@ Public Sub LoadGuildsDB()
         "ORDER BY " & _
             "ID_GUILD ASC "
     
-    Set Rs = ExecuteSql(Sql)
+    Set rs = ExecuteSql(Sql)
     
-    While Not Rs.EOF
+    While Not rs.EOF
     
-        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
+        GuildIndex = CInt(rs.Fields("ID_GUILD"))
         
         Guilds(GuildIndex).LoadingGuild = True
-        Call Guilds(GuildIndex).SetCodex(CInt(Rs.Fields("CODEX_INDEX")), CStr(Rs.Fields("CODEX"))) '' error
+        Call Guilds(GuildIndex).SetCodex(CInt(rs.Fields("CODEX_INDEX")), CStr(rs.Fields("CODEX"))) '' error
         Guilds(GuildIndex).LoadingGuild = False
         
-        Rs.MoveNext
+        rs.MoveNext
     Wend
     
     ' MEMBERS
@@ -265,16 +265,16 @@ Public Sub LoadGuildsDB()
             "GUILD_MEMBER.ID_GUILD ASC, " & _
             "GUILD_MEMBER.ID_MEMBER ASC "
     
-    Set Rs = ExecuteSql(Sql)
+    Set rs = ExecuteSql(Sql)
     
-    While Not Rs.EOF
+    While Not rs.EOF
     
-        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
+        GuildIndex = CInt(rs.Fields("ID_GUILD"))
         
-        Call Guilds(GuildIndex).AddMember(CLng(Rs.Fields("ID_MEMBER")), _
-            CLng(Rs.Fields("ID_USER")), CStr(Rs.Fields("NAME")))
+        Call Guilds(GuildIndex).AddMember(CLng(rs.Fields("ID_MEMBER")), _
+            CLng(rs.Fields("ID_USER")), CStr(rs.Fields("NAME")))
         
-        Rs.MoveNext
+        rs.MoveNext
     Wend
     
     ' RELATIONS
@@ -291,19 +291,19 @@ Public Sub LoadGuildsDB()
         "ORDER BY " & _
             "ID_GUILD ASC "
     
-    Set Rs = ExecuteSql(Sql)
+    Set rs = ExecuteSql(Sql)
     
-    While Not Rs.EOF
+    While Not rs.EOF
     
-        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
+        GuildIndex = CInt(rs.Fields("ID_GUILD"))
         
         Guilds(GuildIndex).LoadingGuild = True
-        Call Guilds(GuildIndex).SetRelacion(CInt(Rs.Fields("ID_GUILD_RELATION")), _
-            CInt(Rs.Fields("RELATION")), _
-            CStr(Rs.Fields("NAME")), True)
+        Call Guilds(GuildIndex).SetRelacion(CInt(rs.Fields("ID_GUILD_RELATION")), _
+            CInt(rs.Fields("RELATION")), _
+            CStr(rs.Fields("NAME")), True)
         Guilds(GuildIndex).LoadingGuild = False
         
-        Rs.MoveNext
+        rs.MoveNext
     Wend
     
     ' PROPOSALS
@@ -321,20 +321,20 @@ Public Sub LoadGuildsDB()
         "ORDER BY " & _
             "ID_GUILD ASC "
     
-    Set Rs = ExecuteSql(Sql)
+    Set rs = ExecuteSql(Sql)
     
-    While Not Rs.EOF
+    While Not rs.EOF
     
-        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
+        GuildIndex = CInt(rs.Fields("ID_GUILD"))
         
         Guilds(GuildIndex).LoadingGuild = True
-        Call Guilds(GuildIndex).SetProposal(CStr(Rs.Fields("NAME")), _
-            CInt(Rs.Fields("RELATION")), _
-            CInt(Rs.Fields("ID_GUILD_PROPOSAL")), _
-            CStr(Rs.Fields("PROPOSAL_DETAIL")))
+        Call Guilds(GuildIndex).SetProposal(CStr(rs.Fields("NAME")), _
+            CInt(rs.Fields("RELATION")), _
+            CInt(rs.Fields("ID_GUILD_PROPOSAL")), _
+            CStr(rs.Fields("PROPOSAL_DETAIL")))
         Guilds(GuildIndex).LoadingGuild = False
         
-        Rs.MoveNext
+        rs.MoveNext
     Wend
     
     ' GUILD_REQUEST
@@ -352,18 +352,18 @@ Public Sub LoadGuildsDB()
             "GUILD_REQUEST.ID_GUILD ASC, " & _
             "GUILD_REQUEST.ID_REQUEST ASC "
     
-    Set Rs = ExecuteSql(Sql)
+    Set rs = ExecuteSql(Sql)
     
-    While Not Rs.EOF
+    While Not rs.EOF
     
-        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
+        GuildIndex = CInt(rs.Fields("ID_GUILD"))
         
-        Call Guilds(GuildIndex).AddApplicantData(CLng(Rs.Fields("ID_USER")), _
-            CStr(Rs.Fields("NAME")), CStr(Rs.Fields("REQUEST_DETAIL")))
+        Call Guilds(GuildIndex).AddApplicantData(CLng(rs.Fields("ID_USER")), _
+            CStr(rs.Fields("NAME")), CStr(rs.Fields("REQUEST_DETAIL")))
         
         Guilds(GuildIndex).Applications = Guilds(GuildIndex).Applications + 1
         
-        Rs.MoveNext
+        rs.MoveNext
     Wend
     
     ' VOTATION
@@ -380,18 +380,18 @@ Public Sub LoadGuildsDB()
         "ORDER BY " & _
             "GUILD_VOTATION.ID_GUILD ASC "
     
-    Set Rs = ExecuteSql(Sql)
+    Set rs = ExecuteSql(Sql)
     
-    While Not Rs.EOF
+    While Not rs.EOF
     
-        GuildIndex = CInt(Rs.Fields("ID_GUILD"))
+        GuildIndex = CInt(rs.Fields("ID_GUILD"))
         
         Guilds(GuildIndex).LoadingGuild = True
         Call Guilds(GuildIndex).AddVote("", _
-            CStr(Rs.Fields("NAME")), CLng(Rs.Fields("ID_USER")), CStr(Rs.Fields("ID_VOTED_USER")))
+            CStr(rs.Fields("NAME")), CLng(rs.Fields("ID_USER")), CStr(rs.Fields("ID_VOTED_USER")))
         Guilds(GuildIndex).LoadingGuild = True
         
-        Rs.MoveNext
+        rs.MoveNext
     Wend
     
     Exit Sub
@@ -2637,11 +2637,11 @@ Public Function AddApplicantRequest(ByVal UserIndex As Integer, ByRef GuildName 
     End If
 
     ' Is there already max number of guild requests? thesword
-    If GetGuildRequestsByUserID(UserList(UserIndex).ID) >= MAXGUILDREQUESTS Then
-        refError = "Alcanzaste el máximo numero de solicitudes."
-        Exit Function
-    End If
-    
+    'If GetGuildRequestsByUserID(UserList(UserIndex).ID) >= MAXGUILDREQUESTS Then
+    '    refError = "Alcanzaste el máximo numero de solicitudes."
+    '    Exit Function
+    'End If
+        
     ' Only one petition per guild.
     If PreviousGuildPetition(UserIndex, NewGuildIndex) Then
         refError = "Ya tienes una petición pendiente para este clan."
@@ -3193,7 +3193,7 @@ Public Sub BanGuild(ByVal GuildIndex As Integer, ByVal punisherID As Integer)
 '***************************************************
 
     Dim strQuery As String
-    Dim Rs As Recordset
+    Dim rs As Recordset
     Dim MemberName As String
     Dim userID As Integer
     Dim tIndex As Integer
@@ -3204,14 +3204,14 @@ Public Sub BanGuild(ByVal GuildIndex As Integer, ByVal punisherID As Integer)
                 "FROM USER_INFO UI " & _
                 "WHERE UI.GUILD_INDEX = " & GuildIndex
 
-    Set Rs = ExecuteSql(strQuery)
+    Set rs = ExecuteSql(strQuery)
     
     
     EndDate = DateAdd("yyyy", 500, Now)
     
-    While Not Rs.EOF
-        userID = CInt(Rs.Fields("ID_USER"))
-        MemberName = CStr(Rs.Fields("NAME"))
+    While Not rs.EOF
+        userID = CInt(rs.Fields("ID_USER"))
+        MemberName = CStr(rs.Fields("NAME"))
         
         tIndex = NameIndex(MemberName)
     
@@ -3239,14 +3239,14 @@ Public Sub BanGuild(ByVal GuildIndex As Integer, ByVal punisherID As Integer)
         
         'Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("   " & member & "<" & GuildName & "> ha sido expulsado del servidor.", FontTypeNames.FONTTYPE_FIGHT))
                
-        Rs.MoveNext
+        rs.MoveNext
     Wend
     
     ' Lets update all the BAN flag of all the chars. We include the previous assigned one, just in case.
     strQuery = "UPDATE USER_INFO SET BANNED = 1 " & _
                 "WHERE GUILD_INDEX = " & GuildIndex
 
-    Set Rs = ExecuteSql(strQuery)
+    Set rs = ExecuteSql(strQuery)
   
 
 End Sub

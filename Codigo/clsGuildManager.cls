@@ -1241,6 +1241,9 @@ Public Sub AddApplicant(ByVal userID As Long, ByRef Name As String, ByRef Petiti
 'Adds an applicant to the requests file.
 '***************************************************
     
+    ' Remove the old applicants and make space for another one.
+    Call RemoveOlderGuildRequestDB(userID)
+    
     Dim ApplicantIndex As Integer
 
     ' Add an application

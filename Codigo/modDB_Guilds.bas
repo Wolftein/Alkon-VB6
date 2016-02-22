@@ -135,10 +135,10 @@ Public Sub SaveGuildMemberDB(ByRef MemberID As Long, ByVal GuildID As Long, ByVa
         "FROM " & _
             "GUILD_MEMBER "
     
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
-    MemberID = CLng(Rs.Fields(0))
+    MemberID = CLng(rs.Fields(0))
     
 End Sub
 
@@ -261,11 +261,11 @@ Public Function IsGuildMemberDB(ByRef Name As String, ByVal GuildIndex As Intege
             "AND USER_INFO.ID_USER = GUILD_MEMBER.ID_USER " & _
             "AND GUILD_MEMBER.ID_GUILD ='" & CStr(GuildIndex) & "' "
     
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
-    If Not Rs.EOF Then
-        userID = CLng(Rs.Fields("ID_USER"))
+    If Not rs.EOF Then
+        userID = CLng(rs.Fields("ID_USER"))
         IsGuildMemberDB = True
     End If
     
@@ -318,15 +318,57 @@ Public Function IsGuildApplicantDB(ByRef Name As String, ByVal GuildIndex As Int
             "WHERE UI.NAME = '" & Name & "' " & _
                 "AND GR.ID_GUILD = " & CStr(GuildIndex)
 
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
-    If Not Rs.EOF Then
-        userID = CLng(Rs.Fields("ID_USER"))
+    If Not rs.EOF Then
+        userID = CLng(rs.Fields("ID_USER"))
         IsGuildApplicantDB = True
     End If
     
 End Function
+
+Public Sub RemoveOlderGuildRequestDB(ByVal userID As Long)
+'***************************************************
+'Author: Nightw
+'Creation Date: 21/02/2016
+'Last Modification: -
+'If there's more than 10 guild requests, then remove the older one.
+'***************************************************
+
+    Dim Sql As String
+    Sql = _
+        "SELECT ID_REQUEST FROM GUILD_REQUEST WHERE ID_USER = '" & userID & "' ORDER BY ID_REQUEST DESC LIMIT " & MAXGUILDREQUESTS
+      
+
+    Call ExecuteSql(Sql)
+    
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
+    Dim numRequests As Integer
+    Dim lastRequest As Long
+    numRequests = 0
+    
+    With rs
+        'If .RecordCount = 10 Then
+            While Not .EOF
+                numRequests = numRequests + 1
+                lastRequest = CLng(.Fields("ID_REQUEST"))
+                
+                rs.MoveNext
+            Wend
+        'End If
+        
+    End With
+    
+    If numRequests >= MAXGUILDREQUESTS And lastRequest > 0 Then
+        Sql = _
+            "DELETE FROM GUILD_REQUEST WHERE ID_REQUEST <= '" & CStr(lastRequest) & "' AND ID_USER = '" & userID & "'"
+        
+        Call ExecuteSql(Sql)
+    End If
+
+End Sub
 
 Public Sub RemoveGuildRequestDB(ByVal GuildIndex As Integer, ByVal userID As Long, Optional ByVal fromAllGuilds As Boolean = False)
 '***************************************************
@@ -346,7 +388,7 @@ Public Sub RemoveGuildRequestDB(ByVal GuildIndex As Integer, ByVal userID As Lon
             Sql = Sql & "AND ID_GUILD ='" & CStr(GuildIndex) & "' "
         End If
 
-    Call ExecuteSql(Sql)
+        Call ExecuteSql(Sql)
 
 End Sub
 
@@ -365,12 +407,12 @@ Public Function GetMaxGuilID() As Long
         "FROM " & _
             "GUILD_INFO "
             
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
-    If Not Rs.EOF Then
-        If Not IsNull(Rs.Fields(0)) Then
-            GetMaxGuilID = CLng(Rs.Fields(0))
+    If Not rs.EOF Then
+        If Not IsNull(rs.Fields(0)) Then
+            GetMaxGuilID = CLng(rs.Fields(0))
         End If
     End If
 End Function
@@ -392,12 +434,12 @@ Public Function GetGuildRequestsByUserID(ByVal UserIndex As Integer) As Long
             "GUILD_REQUEST " & _
         "WHERE ID_USER = '" & CStr(UserIndex) & "' "
             
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
-    If Not Rs.EOF Then
-        If Not IsNull(Rs.Fields(0)) Then
-            GetGuildRequestsByUserID = CLng(Rs.Fields(0))
+    If Not rs.EOF Then
+        If Not IsNull(rs.Fields(0)) Then
+            GetGuildRequestsByUserID = CLng(rs.Fields(0))
         End If
     End If
 End Function
