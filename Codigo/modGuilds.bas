@@ -60,6 +60,9 @@ Public Const CANTIDADMAXIMACODEX As Byte = 8
 Public Const MAXASPIRANTES As Byte = 10
 'cantidad maxima de aspirantes que puede tener un clan acumulados a la vez
 
+'MAX AMOUNT OF USER MEMBERS
+Private Const MAXGUILDMEMBERS As Byte = 20
+
 Private Const MAXANTIFACCION As Byte = 5
 'puntos maximos de antifaccion que un clan tolera antes de ser cambiada su alineacion
 
@@ -1811,8 +1814,8 @@ Public Function AcceptApplicant(ByVal UserIndex As Integer, ByRef ApplicantName 
     End If
     
     'Check if there's more than 10 members.
-    If Guilds(GuildIndex).GetTotalMembers() >= 10 Then
-        refError = "Tu tipo de clan no puede aceptar más miembros. Debes elegir entre un clan Social o un clan de Combate."
+    If Guilds(GuildIndex).GetTotalMembers() >= MAXGUILDMEMBERS Then
+        refError = "Tu clan no puede aceptar más miembros."
         Exit Function
     End If
         
