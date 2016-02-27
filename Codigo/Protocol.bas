@@ -21086,6 +21086,9 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
         
         If Not VersionOK(sVersion) Then
             Call WriteErrorMsg(UserIndex, OUTDATED_VERSION)
+            Call WriteCloseForm(UserIndex, "frmAccount")
+            Call FlushBuffer(UserIndex)
+            Call TCP.CloseSocket(UserIndex)
             GoTo Disconnect
         End If
         
@@ -21098,23 +21101,37 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
                 ' Remove token once used.
                 Call SessionRemove(.nSessionID, True)
             Else
+                Call WriteCloseForm(UserIndex, "frmAccount")
+                Call FlushBuffer(UserIndex)
+                Call TCP.CloseSocket(UserIndex)
                 GoTo Disconnect
             End If
         Else
             ' Not valid, close connection.
             Call WriteErrorMsg(UserIndex, "Su sesión ha expirado. Por favor vuelva a ingresar.")
+            Call WriteCloseForm(UserIndex, "frmAccount")
+            Call FlushBuffer(UserIndex)
+            Call TCP.CloseSocket(UserIndex)
             GoTo Disconnect
         End If
         
         Call .incomingData.CopyBuffer(buffer)
+        
+        If .incomingData.length > 0 Then
+            Call OutputDebugString("AO: Error en HandleAccountLogin - El buffer quedó con información dentro después de haber terminado")
+        End If
     End With
     
     Exit Sub
     
 Disconnect:
-    Call WriteCloseForm(UserIndex, "frmAccount")
-    Call FlushBuffer(UserIndex)
-    Call TCP.CloseSocket(UserIndex)
+    If UserList(UserIndex).incomingData.length > 0 Then
+        Call OutputDebugString("AO: Error en HandleAccountLogin - El buffer quedó con información dentro después de haber terminado")
+    End If
+    Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+    'Call WriteCloseForm(UserIndex, "frmAccount")
+    'Call FlushBuffer(UserIndex)
+    'Call TCP.CloseSocket(UserIndex)
 End Sub
  
 Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
@@ -21226,10 +21243,10 @@ On Error GoTo Errhandler
         clientMD5 = buffer.ReadASCIIStringFixed(16)
         
         If MD5ClientesActivado Then
-            If Not MD5ok(clientMD5) Then
-                Call WriteErrorMsg(UserIndex, "El cliente está dañado, por favor descarguelo nuevamente desde www.comunidadargentum.com")
-                isValidData = False
-            End If
+        '    If Not MD5ok(clientMD5) Then
+        '        Call WriteErrorMsg(UserIndex, "El cliente está dañado, por favor descarguelo nuevamente desde www.comunidadargentum.com")
+        '        isValidData = False
+        '    End If
         End If
     #End If
         If Not VersionOK(version) Then
@@ -21444,9 +21461,10 @@ On Error GoTo Errhandler
         
         ' Account exists?
         Dim sSecretQuestion As String
+        Dim sSecretAnswer As String
         Dim accountId As Long
 
-        accountId = GetAccountID(AccountName, , sSecretQuestion)
+        accountId = GetAccountID(AccountName, , sSecretQuestion, sSecretAnswer)
         If accountId <> 0 Then
             UserList(UserIndex).accountId = accountId
 
@@ -21462,7 +21480,7 @@ On Error GoTo Errhandler
         End If
 
         ' valid answer?. We are using the "ANSWER" field to store the token.
-        If UserToken = UCase$(modAccount.GetAccountAnswer(UserList(UserIndex).AccountName, UserList(UserIndex).accountId)) Then
+        If UCase$(UserToken) = UCase$(sSecretAnswer) Then
            
             Dim NewPass As Integer
             NewPass = RandomNumber(1555, 6666)
