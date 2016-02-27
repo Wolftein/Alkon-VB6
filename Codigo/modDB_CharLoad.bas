@@ -137,51 +137,51 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             "AND USER_REPUTATION.ID_USER = USER_INFO.ID_USER " & _
             "AND USER_FACTION.ID_USER = USER_INFO.ID_USER "
         
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
     With UserList(UserIndex)
-        If Not Rs.EOF Then
+        If Not rs.EOF Then
         
-            userID = CLng(Rs.Fields("ID_USER"))
+            userID = CLng(rs.Fields("ID_USER"))
             .ID = userID
             
             With .Faccion
-                .ArmadaReal = CByte(Rs.Fields("ARMY"))
-                .FuerzasCaos = CByte(Rs.Fields("CHAOS"))
-                .CiudadanosMatados = CLng(Rs.Fields("CITY_KILLED"))
-                .CriminalesMatados = CLng(Rs.Fields("CRI_KILLED"))
-                .RecibioArmaduraCaos = CByte(Rs.Fields("CHAOS_ARMOUR_GIVEN"))
-                .RecibioArmaduraReal = CByte(Rs.Fields("ARMY_ARMOUR_GIVEN"))
-                .RecibioExpInicialCaos = CByte(Rs.Fields("CHAOS_EXP_GIVEN"))
-                .RecibioExpInicialReal = CByte(Rs.Fields("ARMY_EXP_GIVEN"))
-                .RecompensasCaos = CLng(Rs.Fields("CHAOS_REWARD_GIVEN"))
-                .RecompensasReal = CLng(Rs.Fields("ARMY_REWARD_GIVEN"))
-                .Reenlistadas = CByte(Rs.Fields("NUM_SIGNS"))
-                .NivelIngreso = CInt(Rs.Fields("SIGNING_LEVEL"))
-                .FechaIngreso = CStr(Rs.Fields("SIGNING_DATE"))
-                .MatadosIngreso = CInt(Rs.Fields("SIGNING_KILLED"))
-                .NextRecompensa = CInt(Rs.Fields("NEXT_REWARD"))
+                .ArmadaReal = CByte(rs.Fields("ARMY"))
+                .FuerzasCaos = CByte(rs.Fields("CHAOS"))
+                .CiudadanosMatados = CLng(rs.Fields("CITY_KILLED"))
+                .CriminalesMatados = CLng(rs.Fields("CRI_KILLED"))
+                .RecibioArmaduraCaos = CByte(rs.Fields("CHAOS_ARMOUR_GIVEN"))
+                .RecibioArmaduraReal = CByte(rs.Fields("ARMY_ARMOUR_GIVEN"))
+                .RecibioExpInicialCaos = CByte(rs.Fields("CHAOS_EXP_GIVEN"))
+                .RecibioExpInicialReal = CByte(rs.Fields("ARMY_EXP_GIVEN"))
+                .RecompensasCaos = CLng(rs.Fields("CHAOS_REWARD_GIVEN"))
+                .RecompensasReal = CLng(rs.Fields("ARMY_REWARD_GIVEN"))
+                .Reenlistadas = CByte(rs.Fields("NUM_SIGNS"))
+                .NivelIngreso = CInt(rs.Fields("SIGNING_LEVEL"))
+                .FechaIngreso = CStr(rs.Fields("SIGNING_DATE"))
+                .MatadosIngreso = CInt(rs.Fields("SIGNING_KILLED"))
+                .NextRecompensa = CInt(rs.Fields("NEXT_REWARD"))
             End With
             
             With .flags
-                .Muerto = CByte(Rs.Fields("MUERTO"))
-                .Escondido = CByte(Rs.Fields("ESCONDIDO"))
+                .Muerto = CByte(rs.Fields("MUERTO"))
+                .Escondido = CByte(rs.Fields("ESCONDIDO"))
                 
-                .Hambre = CByte(Rs.Fields("HAMBRE"))
-                .Sed = CByte(Rs.Fields("SED"))
-                .Desnudo = CByte(Rs.Fields("DESNUDO"))
-                .Navegando = CByte(Rs.Fields("NAVEGANDO"))
-                .Envenenado = CByte(Rs.Fields("ENVENENADO"))
-                .Paralizado = CByte(Rs.Fields("PARALIZADO"))
+                .Hambre = CByte(rs.Fields("HAMBRE"))
+                .Sed = CByte(rs.Fields("SED"))
+                .Desnudo = CByte(rs.Fields("DESNUDO"))
+                .Navegando = CByte(rs.Fields("NAVEGANDO"))
+                .Envenenado = CByte(rs.Fields("ENVENENADO"))
+                .Paralizado = CByte(rs.Fields("PARALIZADO"))
                 
                 'Matrix
-                .lastMap = CInt(Rs.Fields("LAST_MAP"))
+                .lastMap = CInt(rs.Fields("LAST_MAP"))
                 
-                If CByte(Rs.Fields("ROYAL_COUNCIL")) <> 0 Then _
+                If CByte(rs.Fields("ROYAL_COUNCIL")) <> 0 Then _
                     .Privilegios = .Privilegios Or PlayerType.RoyalCouncil
                 
-                If CByte(Rs.Fields("CHAOS_COUNCIL")) <> 0 Then _
+                If CByte(rs.Fields("CHAOS_COUNCIL")) <> 0 Then _
                     .Privilegios = .Privilegios Or PlayerType.ChaosCouncil
             End With
             
@@ -189,32 +189,40 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
                 .Counters.Paralisis = IntervaloParalizado
             End If
             
-            .Counters.Pena = CLng(Rs.Fields("PUNISHMENT"))
+            .Counters.Pena = CLng(rs.Fields("PUNISHMENT"))
             
-            .Email = CStr(Rs.Fields("EMAIL"))
+            .Email = CStr(rs.Fields("EMAIL"))
             
-            .Genero = CByte(Rs.Fields("GENDER"))
-            .clase = CByte(Rs.Fields("CLASS"))
-            .raza = CByte(Rs.Fields("RACE"))
-            .Hogar = CByte(Rs.Fields("HOME"))
-            .Char.heading = CInt(Rs.Fields("HEADING"))
+            .Genero = CByte(rs.Fields("GENDER"))
+            .clase = CByte(rs.Fields("CLASS"))
+            .raza = CByte(rs.Fields("RACE"))
+            .Hogar = CByte(rs.Fields("HOME"))
+            .Char.heading = CInt(rs.Fields("HEADING"))
+            
+            If .Char.heading > 4 Then
+                .Char.heading = SOUTH
+            End If
             
             ' Trainning Data
-            .trainningData.trainningTime = CLng(Rs.Fields("TRAINNING_TIME"))
+            .trainningData.trainningTime = CLng(rs.Fields("TRAINNING_TIME"))
             .trainningData.startTick = (GetTickCount() And &H7FFFFFFF)
         
             With .OrigChar
-                .head = CInt(Rs.Fields("HEAD"))
-                .body = CInt(Rs.Fields("BODY"))
-                .WeaponAnim = CInt(Rs.Fields("WEAPON_ANIM"))
-                .ShieldAnim = CInt(Rs.Fields("SHIELD_ANIM"))
-                .CascoAnim = CInt(Rs.Fields("HELMET_ANIM"))
+                .head = CInt(rs.Fields("HEAD"))
+                .body = CInt(rs.Fields("BODY"))
+                .WeaponAnim = CInt(rs.Fields("WEAPON_ANIM"))
+                .ShieldAnim = CInt(rs.Fields("SHIELD_ANIM"))
+                .CascoAnim = CInt(rs.Fields("HELMET_ANIM"))
                 
-                .heading = CInt(Rs.Fields("HEADING"))
+                .heading = CInt(rs.Fields("HEADING"))
+                
+                If .heading > 4 Then
+                    .heading = SOUTH
+                End If
             End With
             
 #If ConUpTime Then
-            .UpTime = CLng(Rs.Fields("UP_TIME"))
+            .UpTime = CLng(rs.Fields("UP_TIME"))
 #End If
             
             If .flags.Muerto = 0 Then
@@ -227,48 +235,48 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
                 .Char.CascoAnim = NingunCasco
             End If
             
-            .desc = CStr(Rs.Fields("DESCRIP"))
+            .desc = CStr(rs.Fields("DESCRIP"))
             
             Dim sPos As String
-            sPos = CStr(Rs.Fields("LAST_POS"))
+            sPos = CStr(rs.Fields("LAST_POS"))
             .Pos.Map = CInt(ReadField(1, sPos, 45))
             .Pos.X = CInt(ReadField(2, sPos, 45))
             .Pos.Y = CInt(ReadField(3, sPos, 45))
             
-            .GuildIndex = CInt(Rs.Fields("GUILD_INDEX"))
-            .AspiranteA = CInt(Rs.Fields("REQUESTING_GUILD"))
+            .GuildIndex = CInt(rs.Fields("GUILD_INDEX"))
+            .AspiranteA = CInt(rs.Fields("REQUESTING_GUILD"))
             
             Dim sGuildRejectDetail As String
             
             ' Sends message and update
             Dim Reason As String
-            Reason = CStr(Rs.Fields("GUILD_REJECT_DETAIL"))
+            Reason = CStr(rs.Fields("GUILD_REJECT_DETAIL"))
             If Len(Reason) > 0 Then
                 Call WriteShowMessageBox(UserIndex, "Tu solicitud de ingreso al clan ha sido rechazada. El clan te explica que: " & Reason)
-                Call UpdateCharInfo("GUILD_REJECT_DETAIL", CStr(Rs.Fields("NAME")), "")
+                Call UpdateCharInfo("GUILD_REJECT_DETAIL", CStr(rs.Fields("NAME")), "")
             End If
             
             ' Reputacion
             With .Reputacion
-                .AsesinoRep = CLng(Rs.Fields("ASSASIN"))
-                .BandidoRep = CLng(Rs.Fields("BANDIT"))
-                .BurguesRep = CLng(Rs.Fields("BOURGEOIS"))
-                .LadronesRep = CLng(Rs.Fields("THIEF"))
-                .NobleRep = CLng(Rs.Fields("NOBLE"))
-                .PlebeRep = CLng(Rs.Fields("RABBLE"))
+                .AsesinoRep = CLng(rs.Fields("ASSASIN"))
+                .BandidoRep = CLng(rs.Fields("BANDIT"))
+                .BurguesRep = CLng(rs.Fields("BOURGEOIS"))
+                .LadronesRep = CLng(rs.Fields("THIEF"))
+                .NobleRep = CLng(rs.Fields("NOBLE"))
+                .PlebeRep = CLng(rs.Fields("RABBLE"))
                 .Promedio = GetPromedioReputacion(.NobleRep, .BurguesRep, .PlebeRep, .LadronesRep, .BandidoRep, .AsesinoRep)
             End With
             
             Call LoadUserInventoryDB(UserIndex, userID)
 
             'Obtiene el indice-objeto del arma
-            .Invent.WeaponEqpSlot = CByte(Rs.Fields("WEAPON_SLOT"))
+            .Invent.WeaponEqpSlot = CByte(rs.Fields("WEAPON_SLOT"))
             If .Invent.WeaponEqpSlot > 0 Then
                 .Invent.WeaponEqpObjIndex = .Invent.Object(.Invent.WeaponEqpSlot).ObjIndex
             End If
 
             'Obtiene el indice-objeto del armadura
-            .Invent.ArmourEqpSlot = CByte(Rs.Fields("ARMOUR_SLOT"))
+            .Invent.ArmourEqpSlot = CByte(rs.Fields("ARMOUR_SLOT"))
             If .Invent.ArmourEqpSlot > 0 Then
                 .Invent.ArmourEqpObjIndex = .Invent.Object(.Invent.ArmourEqpSlot).ObjIndex
                 .flags.Desnudo = 0
@@ -277,88 +285,88 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             End If
 
             'Obtiene el indice-objeto del escudo
-            .Invent.EscudoEqpSlot = CByte(Rs.Fields("SHIELD_SLOT"))
+            .Invent.EscudoEqpSlot = CByte(rs.Fields("SHIELD_SLOT"))
             If .Invent.EscudoEqpSlot > 0 Then
                 .Invent.EscudoEqpObjIndex = .Invent.Object(.Invent.EscudoEqpSlot).ObjIndex
             End If
 
             'Obtiene el indice-objeto del casco
-            .Invent.CascoEqpSlot = CByte(Rs.Fields("HELMET_SLOT"))
+            .Invent.CascoEqpSlot = CByte(rs.Fields("HELMET_SLOT"))
             If .Invent.CascoEqpSlot > 0 Then
                 .Invent.CascoEqpObjIndex = .Invent.Object(.Invent.CascoEqpSlot).ObjIndex
             End If
 
             'Obtiene el indice-objeto barco
-            .Invent.BarcoSlot = CByte(Rs.Fields("BOAT_SLOT"))
+            .Invent.BarcoSlot = CByte(rs.Fields("BOAT_SLOT"))
             If .Invent.BarcoSlot > 0 Then
                 .Invent.BarcoObjIndex = .Invent.Object(.Invent.BarcoSlot).ObjIndex
             End If
 
             'Obtiene el indice-objeto municion
-            .Invent.MunicionEqpSlot = CByte(Rs.Fields("MUNITION_SLOT"))
+            .Invent.MunicionEqpSlot = CByte(rs.Fields("MUNITION_SLOT"))
             If .Invent.MunicionEqpSlot > 0 Then
                 .Invent.MunicionEqpObjIndex = .Invent.Object(.Invent.MunicionEqpSlot).ObjIndex
             End If
 
             '[Alejo]
             'Obtiene el indice-objeto anilo
-            .Invent.AnilloEqpSlot = CByte(Rs.Fields("RING_SLOT"))
+            .Invent.AnilloEqpSlot = CByte(rs.Fields("RING_SLOT"))
             If .Invent.AnilloEqpSlot > 0 Then
                 .Invent.AnilloEqpObjIndex = .Invent.Object(.Invent.AnilloEqpSlot).ObjIndex
             End If
 
-            .Invent.MochilaEqpSlot = CByte(Rs.Fields("SACKPACK_SLOT"))
+            .Invent.MochilaEqpSlot = CByte(rs.Fields("SACKPACK_SLOT"))
             If .Invent.MochilaEqpSlot > 0 Then
                 .Invent.MochilaEqpObjIndex = .Invent.Object(.Invent.MochilaEqpSlot).ObjIndex
             End If
     
             ' STATS
             With .Stats
-                .GLD = CLng(Rs.Fields("ORO"))
-                .Banco = CLng(Rs.Fields("ORO_BANCO"))
+                .GLD = CLng(rs.Fields("ORO"))
+                .Banco = CLng(rs.Fields("ORO_BANCO"))
                 
-                .MaxHp = CInt(Rs.Fields("HP_MAX"))
-                .MinHp = CInt(Rs.Fields("HP_MIN"))
+                .MaxHp = CInt(rs.Fields("HP_MAX"))
+                .MinHp = CInt(rs.Fields("HP_MIN"))
                 
-                .MaxSta = CInt(Rs.Fields("STAMINA_MAX"))
-                .MinSta = CInt(Rs.Fields("STAMINA_MIN"))
+                .MaxSta = CInt(rs.Fields("STAMINA_MAX"))
+                .MinSta = CInt(rs.Fields("STAMINA_MIN"))
                 
-                .MaxMAN = CInt(Rs.Fields("MANA_MAX"))
-                .MinMAN = CInt(Rs.Fields("MANA_MIN"))
+                .MaxMAN = CInt(rs.Fields("MANA_MAX"))
+                .MinMAN = CInt(rs.Fields("MANA_MIN"))
                 
-                .MaxHit = CInt(Rs.Fields("HIT_MAX"))
-                .MinHit = CInt(Rs.Fields("HIT_MIN"))
+                .MaxHit = CInt(rs.Fields("HIT_MAX"))
+                .MinHit = CInt(rs.Fields("HIT_MIN"))
                 
-                .MaxAGU = CByte(Rs.Fields("AGUA_MAX"))
-                .MinAGU = CByte(Rs.Fields("AGUA_MIN"))
+                .MaxAGU = CByte(rs.Fields("AGUA_MAX"))
+                .MinAGU = CByte(rs.Fields("AGUA_MIN"))
                 
-                .MaxHam = CByte(Rs.Fields("HAMBRE_MAX"))
-                .MinHam = CByte(Rs.Fields("HAMBRE_MIN"))
+                .MaxHam = CByte(rs.Fields("HAMBRE_MAX"))
+                .MinHam = CByte(rs.Fields("HAMBRE_MIN"))
                 
-                .SkillPts = CInt(Rs.Fields("SKILLS"))
+                .SkillPts = CInt(rs.Fields("SKILLS"))
                 
-                .Exp = CDbl(Rs.Fields("EXP"))
-                .ELU = CLng(Rs.Fields("EXP_NEXT"))
-                .ELV = CByte(Rs.Fields("NIVEL"))
+                .Exp = CDbl(rs.Fields("EXP"))
+                .ELU = CLng(rs.Fields("EXP_NEXT"))
+                .ELV = CByte(rs.Fields("NIVEL"))
                 
-                .UsuariosMatados = CLng(Rs.Fields("USERS_KILLED"))
-                .NPCsMuertos = CLng(Rs.Fields("NPCS_KILLED"))
-                .MasteryPoints = CInt(Rs.Fields("MASTERY_POINTS"))
+                .UsuariosMatados = CLng(rs.Fields("USERS_KILLED"))
+                .NPCsMuertos = CLng(rs.Fields("NPCS_KILLED"))
+                .MasteryPoints = CInt(rs.Fields("MASTERY_POINTS"))
                 
                 ' ATTRIBUTES
-                .UserAtributos(eAtributos.Fuerza) = CByte(Rs.Fields("STRENGHT"))
+                .UserAtributos(eAtributos.Fuerza) = CByte(rs.Fields("STRENGHT"))
                 .UserAtributosBackUP(eAtributos.Fuerza) = .UserAtributos(eAtributos.Fuerza)
                 
-                .UserAtributos(eAtributos.Agilidad) = CByte(Rs.Fields("DEXERITY"))
+                .UserAtributos(eAtributos.Agilidad) = CByte(rs.Fields("DEXERITY"))
                 .UserAtributosBackUP(eAtributos.Agilidad) = .UserAtributos(eAtributos.Agilidad)
                 
-                .UserAtributos(eAtributos.Inteligencia) = CByte(Rs.Fields("INTELLIGENCE"))
+                .UserAtributos(eAtributos.Inteligencia) = CByte(rs.Fields("INTELLIGENCE"))
                 .UserAtributosBackUP(eAtributos.Inteligencia) = .UserAtributos(eAtributos.Inteligencia)
                 
-                .UserAtributos(eAtributos.Carisma) = CByte(Rs.Fields("CHARISM"))
+                .UserAtributos(eAtributos.Carisma) = CByte(rs.Fields("CHARISM"))
                 .UserAtributosBackUP(eAtributos.Carisma) = .UserAtributos(eAtributos.Carisma)
                 
-                .UserAtributos(eAtributos.Constitucion) = CByte(Rs.Fields("HEALTH"))
+                .UserAtributos(eAtributos.Constitucion) = CByte(rs.Fields("HEALTH"))
                 .UserAtributosBackUP(eAtributos.Constitucion) = .UserAtributos(eAtributos.Constitucion)
             End With
         End If
@@ -384,22 +392,22 @@ Private Sub LoadUserInventoryDB(ByVal UserIndex As Integer, ByVal userID As Long
             "USER_INVENTORY " & _
         "WHERE ID_USER = '" & CStr(userID) & "' "
     
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
     Dim Slot As Byte
     
     With UserList(UserIndex).Invent
-        While Not Rs.EOF
+        While Not rs.EOF
             
             .NroItems = .NroItems + 1
             
-            Slot = CByte(Rs.Fields("SLOT"))
-            .Object(Slot).ObjIndex = CInt(Rs.Fields("OBJ_INDEX"))
-            .Object(Slot).Amount = CInt(Rs.Fields("AMOUNT"))
-            .Object(Slot).Equipped = CByte(Rs.Fields("EQUIPPED"))
+            Slot = CByte(rs.Fields("SLOT"))
+            .Object(Slot).ObjIndex = CInt(rs.Fields("OBJ_INDEX"))
+            .Object(Slot).Amount = CInt(rs.Fields("AMOUNT"))
+            .Object(Slot).Equipped = CByte(rs.Fields("EQUIPPED"))
             
-            Rs.MoveNext
+            rs.MoveNext
         Wend
     End With
 End Sub
@@ -421,21 +429,21 @@ Public Sub LoadUserBankDB(ByVal UserIndex As Integer, ByVal userID As Long)
             "USER_BANK " & _
         "WHERE ID_USER = '" & CStr(userID) & "' "
     
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
     Dim Slot As Byte
     
     With UserList(UserIndex).BancoInvent
-        While Not Rs.EOF
+        While Not rs.EOF
             
             .NroItems = .NroItems + 1
             
-            Slot = CByte(Rs.Fields("SLOT"))
-            .Object(Slot).ObjIndex = CInt(Rs.Fields("OBJ_INDEX"))
-            .Object(Slot).Amount = CInt(Rs.Fields("AMOUNT"))
+            Slot = CByte(rs.Fields("SLOT"))
+            .Object(Slot).ObjIndex = CInt(rs.Fields("OBJ_INDEX"))
+            .Object(Slot).Amount = CInt(rs.Fields("AMOUNT"))
             
-            Rs.MoveNext
+            rs.MoveNext
         Wend
     End With
 End Sub
@@ -456,18 +464,18 @@ Public Sub LoadUserSpellsDB(ByVal UserIndex As Integer, ByVal userID As Long)
             "USER_SPELLS " & _
         "WHERE ID_USER = '" & CStr(userID) & "' "
     
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
     Dim Slot As Byte
     
     With UserList(UserIndex).Stats
-        While Not Rs.EOF
+        While Not rs.EOF
             
-            Slot = CByte(Rs.Fields("SLOT"))
-            .UserHechizos(Slot) = CInt(Rs.Fields("SPELL_INDEX"))
+            Slot = CByte(rs.Fields("SLOT"))
+            .UserHechizos(Slot) = CInt(rs.Fields("SPELL_INDEX"))
             
-            Rs.MoveNext
+            rs.MoveNext
         Wend
     End With
 End Sub
@@ -491,24 +499,24 @@ Public Sub LoadUserSkillsDB(ByVal UserIndex As Integer, ByVal userID As Long)
             "USER_SKILLS " & _
         "WHERE ID_USER = '" & CStr(userID) & "' "
     
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
     Dim skill As Byte
     
     With UserList(UserIndex).Stats
-        While Not Rs.EOF
+        While Not rs.EOF
             
-            skill = CByte(Rs.Fields("SKILL"))
+            skill = CByte(rs.Fields("SKILL"))
             
             Call ZeroSkills(UserIndex, skill)
-            Call AddNaturalSkills(UserIndex, skill, CByte(Rs.Fields("NATURAL_AMOUNT")))
-            Call AddAssignedSkills(UserIndex, skill, CByte(Rs.Fields("ASSIGNED_AMOUNT")))
+            Call AddNaturalSkills(UserIndex, skill, CByte(rs.Fields("NATURAL_AMOUNT")))
+            Call AddAssignedSkills(UserIndex, skill, CByte(rs.Fields("ASSIGNED_AMOUNT")))
             
-            .EluSkills(skill) = CLng(Rs.Fields("SKILL_EXP_NEXT_LEVEL"))
-            .ExpSkills(skill) = CLng(Rs.Fields("SKILL_EXP"))
+            .EluSkills(skill) = CLng(rs.Fields("SKILL_EXP_NEXT_LEVEL"))
+            .ExpSkills(skill) = CLng(rs.Fields("SKILL_EXP"))
             
-            Rs.MoveNext
+            rs.MoveNext
         Wend
     End With
 End Sub
@@ -531,22 +539,22 @@ Public Sub LoadUserPetsDB(ByVal UserIndex As Integer, ByVal userID As Long)
             "USER_PETS " & _
         "WHERE ID_USER = '" & CStr(userID) & "' "
     
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
     Dim Slot As Byte
     
     With UserList(UserIndex)
-        While Not Rs.EOF
+        While Not rs.EOF
             
             .NroMascotas = .NroMascotas + 1
             
-            Slot = CByte(Rs.Fields("NUM_PET"))
-            .MascotasIndex(Slot) = CInt(Rs.Fields("NPC_INDEX"))
-            .MascotasType(Slot) = CInt(Rs.Fields("NPC_TYPE"))
-            .MascotasLife(Slot) = CInt(Rs.Fields("NPC_LIFE"))
+            Slot = CByte(rs.Fields("NUM_PET"))
+            .MascotasIndex(Slot) = CInt(rs.Fields("NPC_INDEX"))
+            .MascotasType(Slot) = CInt(rs.Fields("NPC_TYPE"))
+            .MascotasLife(Slot) = CInt(rs.Fields("NPC_LIFE"))
             
-            Rs.MoveNext
+            rs.MoveNext
         Wend
     End With
 End Sub
@@ -569,21 +577,21 @@ Public Sub LoadUserMessagesDB(ByVal UserIndex As Integer, ByVal userID As Long)
         "WHERE ID_USER = '" & CStr(userID) & "' " & _
         "ORDER BY MSG_INDEX "
     
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
     Dim Slot As Byte
     
     With UserList(UserIndex)
-        While Not Rs.EOF
+        While Not rs.EOF
             
-            .UltimoMensaje = CByte(Rs.Fields("MSG_INDEX"))
+            .UltimoMensaje = CByte(rs.Fields("MSG_INDEX"))
             With .Mensajes(.UltimoMensaje)
-                .Contenido = CStr(Rs.Fields("MESSAGE"))
-                .Contenido = (CByte(Rs.Fields("UNREAD")) = 1)
+                .Contenido = CStr(rs.Fields("MESSAGE"))
+                .Contenido = (CByte(rs.Fields("UNREAD")) = 1)
             End With
             
-            Rs.MoveNext
+            rs.MoveNext
         Wend
     End With
 End Sub
@@ -619,8 +627,8 @@ Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal userID As Long)
             "USER_QUEST_INFO " & _
         "WHERE ID_USER = '" & CStr(userID) & "' "
     
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
     Dim Slot As Byte
     
@@ -632,16 +640,16 @@ Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal userID As Long)
     Dim tmpInt As Integer
     Dim tmpLng As Long
     
-    While Not Rs.EOF
+    While Not rs.EOF
         
         'Slot = CByte(Rs.Fields("SLOT"))
         With UserList(UserIndex).QuestStats.Quest 'For now, leave this as the only stage as we will be handling only 1 quest at the same time
             
-            QuestIndex = CInt(Rs.Fields("QUEST_ID"))
+            QuestIndex = CInt(rs.Fields("QUEST_ID"))
             .QuestIndex = QuestIndex
             If QuestIndex <> 0 Then
                 
-                StageSlot = CInt(Rs.Fields("STAGE_ID"))
+                StageSlot = CInt(rs.Fields("STAGE_ID"))
                 .CurrentStage = StageSlot
                 
                 ' Already fullfill stage requirements (quest reward pending)
@@ -659,7 +667,7 @@ Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal userID As Long)
                 
                 If RequiredNpcs <> 0 Then
                     For Counter = 1 To MAX_QUEST_NPC_KILLS
-                        tmpInt = CInt(Rs.Fields("NPC_KILLED" & Counter))
+                        tmpInt = CInt(rs.Fields("NPC_KILLED" & Counter))
                         
                         If tmpInt <> 0 Then
                             .NPCsKilled(Counter) = tmpInt
@@ -670,28 +678,28 @@ Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal userID As Long)
                 End If
                 
                 With .Frags
-                    tmpInt = CInt(Rs.Fields("CITIZENS_KILLED"))
+                    tmpInt = CInt(rs.Fields("CITIZENS_KILLED"))
                     If tmpInt <> 0 Then
                         .NumCitizens = tmpInt
                         ' Send data to client
                         'Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieCitizens, tmpInt)
                     End If
                     
-                    tmpInt = CInt(Rs.Fields("PKS_KILLED"))
+                    tmpInt = CInt(rs.Fields("PKS_KILLED"))
                     If tmpInt <> 0 Then
                         .NumPks = tmpInt
                         ' Send data to client
                         'Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.iePks, tmpInt)
                     End If
                         
-                    tmpInt = CInt(Rs.Fields("ARMIES_KILLED"))
+                    tmpInt = CInt(rs.Fields("ARMIES_KILLED"))
                     If tmpInt <> 0 Then
                         .NumArmies = tmpInt
                         ' Send data to client
                         'Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieArmies, tmpInt)
                     End If
                         
-                    tmpInt = CInt(Rs.Fields("CHAOS_KILLED"))
+                    tmpInt = CInt(rs.Fields("CHAOS_KILLED"))
                     If tmpInt <> 0 Then
                         .NumChaos = tmpInt
                         ' Send data to client
@@ -700,14 +708,14 @@ Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal userID As Long)
                 End With
                 
                 ' Load Time
-                tmpLng = CLng(Rs.Fields("QUEST_TIME"))
+                tmpLng = CLng(rs.Fields("QUEST_TIME"))
                 If tmpLng <> 0 Then
                     .QuestTime = tmpLng
                     ' Send data to client
                     'Call WriteUpdateStageSlotProgress(UserIndex, Slot, eQuestUpdateInfo.ieStageTime, tmpLng)
                 End If
                 
-                tmpLng = CLng(Rs.Fields("STAGE_TIME"))
+                tmpLng = CLng(rs.Fields("STAGE_TIME"))
                 If tmpLng <> 0 Then
                     .QuestTime = tmpLng
                     ' Send data to client
@@ -715,8 +723,8 @@ Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal userID As Long)
                 End If
 
                 ' Load Time Limit
-                .StageTimeLimit = CLng(Rs.Fields("STAGE_TIME_LIMIT"))
-                .QuestTimeLimit = CLng(Rs.Fields("QUEST_TIME_LIMIT"))
+                .StageTimeLimit = CLng(rs.Fields("STAGE_TIME_LIMIT"))
+                .QuestTimeLimit = CLng(rs.Fields("QUEST_TIME_LIMIT"))
                 
                 If .StageTimeLimit <> 0 Or .QuestTimeLimit <> 0 Then
                     UserList(UserIndex).flags.CountQuestTime = True
@@ -725,7 +733,7 @@ Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal userID As Long)
             End If
         End With
         
-        Rs.MoveNext
+        rs.MoveNext
     Wend
     
 End Sub
@@ -746,21 +754,21 @@ Public Sub LoadUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal userID As 
             "USER_QUEST_INVENTORY " & _
         "WHERE ID_USER = '" & CStr(userID) & "' "
     
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
     Dim Slot As Byte
    
     With UserList(UserIndex).QuestStats
-        While Not Rs.EOF
+        While Not rs.EOF
             
             .NumInvItems = .NumInvItems + 1
             
-            Slot = CByte(Rs.Fields("SLOT"))
-            .QuestInvent(Slot).ObjIndex = CInt(Rs.Fields("OBJ_INDEX"))
-            .QuestInvent(Slot).Amount = CInt(Rs.Fields("AMOUNT"))
+            Slot = CByte(rs.Fields("SLOT"))
+            .QuestInvent(Slot).ObjIndex = CInt(rs.Fields("OBJ_INDEX"))
+            .QuestInvent(Slot).Amount = CInt(rs.Fields("AMOUNT"))
             
-            Rs.MoveNext
+            rs.MoveNext
         Wend
     End With
 End Sub
@@ -780,11 +788,11 @@ Public Sub LoadUserQuestRecordDB(ByVal UserIndex As Integer, ByVal userID As Lon
             "USER_QUEST_RECORD " & _
         "WHERE ID_USER = '" & CStr(userID) & "' "
     
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
 
     Dim NumQuestsDone As Integer
-    With Rs
+    With rs
         While Not .EOF
             
             NumQuestsDone = NumQuestsDone + 1
@@ -814,18 +822,18 @@ Public Sub LoadUserPassivesDB(ByVal UserIndex As Integer, ByVal userID As Long)
             "USER_PASSIVE_SPELLS " & _
         "WHERE ID_USER = '" & CStr(userID) & "' "
     
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
     Dim Slot As Byte
     
     With UserList(UserIndex).Stats
-        While Not Rs.EOF
+        While Not rs.EOF
             
-            Slot = CByte(Rs.Fields("SLOT"))
-            .UserPassives(Slot).ID = CInt(Rs.Fields("ID_PASSIVE"))
+            Slot = CByte(rs.Fields("SLOT"))
+            .UserPassives(Slot).ID = CInt(rs.Fields("ID_PASSIVE"))
             
-            Rs.MoveNext
+            rs.MoveNext
         Wend
     End With
 End Sub
