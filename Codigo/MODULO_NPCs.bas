@@ -88,7 +88,7 @@ Public Sub MuereNpc(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
 '27/12/2014: D'Artagnan - Criminal users don't earn nobility if the safe mode is enabled.
 '13/02/2016: Nightw - Ahora nos aseguramos de que al estar en party, si el NPC muere la EXP otorgada usa el modificador de nivel.
 '********************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim MiNPC As npc
     MiNPC = Npclist(NpcIndex)
@@ -215,7 +215,11 @@ On Error GoTo Errhandler
     If MiNPC.MaestroUser = 0 Then
         If Not ShouldApplyExpMod(UserIndex, NpcIndex) Then
             'Tiramos el inventario
-            Call NPC_TIRAR_ITEMS(MiNPC, MiNPC.NPCtype = eNPCType.Pretoriano, UserList(UserIndex).GuildIndex <= 0)
+            If UserIndex > 0 Then
+                Call NPC_TIRAR_ITEMS(MiNPC, MiNPC.NPCtype = eNPCType.Pretoriano, UserList(UserIndex).GuildIndex <= 0)
+            Else
+                Call NPC_TIRAR_ITEMS(MiNPC, MiNPC.NPCtype = eNPCType.Pretoriano)
+            End If
         End If
         
         Call NPCDropArrows(MiNPC, UserIndex)
@@ -229,7 +233,7 @@ On Error GoTo Errhandler
     
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en MuereNpc - Error: " & Err.Number & " - Desc: " & Err.Description)
 End Sub
 
@@ -414,7 +418,7 @@ Public Sub QuitarNPC(ByVal NpcIndex As Integer)
 'Last Modification: 16/11/2009
 '16/11/2009: ZaMa - Now npcs lose their owner
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     With Npclist(NpcIndex)
         .flags.NPCActive = False
@@ -445,7 +449,7 @@ On Error GoTo Errhandler
     End If
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en QuitarNPC")
 End Sub
 
@@ -455,7 +459,7 @@ Public Sub QuitarPet(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 'Last Modification: 18/11/2009
 'Kills a pet
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim i As Integer
     Dim PetIndex As Integer
@@ -482,7 +486,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en QuitarPet. Error: " & Err.Number & " Desc: " & Err.Description & " NpcIndex: " & NpcIndex & " UserIndex: " & UserIndex & " PetIndex: " & PetIndex)
 End Sub
 
@@ -826,7 +830,7 @@ Function NextOpenNPC() As Integer
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     Dim LoopC As Long
       
     For LoopC = 1 To MAXNPCS + 1
@@ -837,7 +841,7 @@ On Error GoTo Errhandler
     NextOpenNPC = LoopC
 Exit Function
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en NextOpenNPC")
 End Function
 
@@ -1170,9 +1174,13 @@ Public Function ShouldApplyExpMod(ByVal nUserIndex As Integer, ByVal nNPCIndex A
 'Last Modification: 29/03/2015
 '
 '***************************************************
-    With Npclist(nNPCIndex)
-        ShouldApplyExpMod = .level > 0 And (CInt(UserList(nUserIndex).Stats.ELV) - CInt(.level) >= .OffsetReducedExp)
-    End With
+    If nUserIndex > 0 Then
+        With Npclist(nNPCIndex)
+            ShouldApplyExpMod = .level > 0 And (CInt(UserList(nUserIndex).Stats.ELV) - CInt(.level) >= .OffsetReducedExp)
+        End With
+    Else
+        ShouldApplyExpMod = False
+    End If
 End Function
 
 Public Function ApplyExperienceModifier(ByVal nUserIndex As Integer, ByVal nNPCIndex As Integer, _
