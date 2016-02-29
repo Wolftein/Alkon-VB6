@@ -27,7 +27,7 @@ Public Function HasParalysisImmunity(ByVal UserIndex As Integer) As Boolean
         End If
             'End Function
         
-        If .UserAtributos(eAtributos.Agilidad) = MinimoInt(MAXATRIBUTOS, .UserAtributosBackUP(Agilidad) * 2) And .UserAtributos(eAtributos.Fuerza) = MinimoInt(MAXATRIBUTOS, .UserAtributosBackUP(Fuerza) * 2) Then
+        If HasMaxAttributes(UserIndex) Then
             If HasPassive = True Then
                 HasParalysisImmunity = True
             End If
@@ -138,13 +138,19 @@ Dim HasPassive As Boolean
         '    End If
         '
         'Next
+        Dim i As Integer
+         For i = 1 To MAXUSERPASSIVES
+            If .UserPassives(i).ID = ePassiveSpells.ParalysisImmunity Then
+                HasPassive = True
+            End If
+         Next i
     
         If HasPassive = False Then
             HasIndomitableWill = False
         End If
             'End Function
         
-        If .UserAtributos(eAtributos.Agilidad) = MinimoInt(MAXATRIBUTOS, .UserAtributosBackUP(Agilidad) * 2) And .UserAtributos(eAtributos.Fuerza) = MinimoInt(MAXATRIBUTOS, .UserAtributosBackUP(Fuerza) * 2) Then
+        If HasMaxAttributes(TargetIndex) Then
             If HasPassive = True Then
                 HasIndomitableWill = True
             End If
