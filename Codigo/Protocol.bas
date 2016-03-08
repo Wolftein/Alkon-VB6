@@ -1561,9 +1561,9 @@ With UserList(UserIndex)
     Else
         If .flags.Muerto = 1 Then
             'Si es un mapa común y no está en cana
-            If (MapInfo(.Pos.Map).Restringir = eRestrict.restrict_no) And (.Counters.Pena = 0) Then
+            If (MapInfo(.pos.Map).Restringir = eRestrict.restrict_no) And (.Counters.Pena = 0) Then
                 If .flags.Traveling = 0 Then
-                    If Ciudades(.Hogar).Map <> .Pos.Map Then
+                    If Ciudades(.Hogar).Map <> .pos.Map Then
                         Call goHome(UserIndex)
                     Else
                         Call WriteConsoleMsg(UserIndex, "Ya te encuentras en tu hogar.", FontTypeNames.FONTTYPE_INFO)
@@ -2247,7 +2247,7 @@ On Error GoTo Errhandler
                     End If
 
                     ' Step into trap?
-                    Call CheckTriggerActivation(UserIndex, 0, .Pos.Map, .Pos.X, .Pos.Y, True)
+                    Call CheckTriggerActivation(UserIndex, 0, .pos.Map, .pos.X, .pos.Y, True)
                     
                 End If
             End If
@@ -2734,7 +2734,7 @@ Private Sub HandleDrop(ByVal UserIndex As Integer)
                     Exit Sub
                 End If
                 
-                Call DropObj(UserIndex, Slot, Amount, .Pos.Map, .Pos.X, .Pos.Y, True)
+                Call DropObj(UserIndex, Slot, Amount, .pos.Map, .pos.X, .pos.Y, True)
             End If
         End If
     End With
@@ -2765,9 +2765,9 @@ Private Sub HandleDropXY(ByVal UserIndex As Integer)
         X = .incomingData.ReadByte()
         Y = .incomingData.ReadByte()
         
-        If MapData(.Pos.Map, X, Y).Blocked Then Exit Sub
-        If MapData(.Pos.Map, X, Y).TileExit.Map > 0 Then Exit Sub
-        If MapData(.Pos.Map, X, Y).NpcIndex > 0 Then Exit Sub
+        If MapData(.pos.Map, X, Y).Blocked Then Exit Sub
+        If MapData(.pos.Map, X, Y).TileExit.Map > 0 Then Exit Sub
+        If MapData(.pos.Map, X, Y).NpcIndex > 0 Then Exit Sub
 
         'low rank admins can't drop item. Neither can the dead nor those sailing.
         If .flags.Navegando = 1 Or _
@@ -2867,7 +2867,7 @@ Private Sub HandleLeftClick(ByVal UserIndex As Integer)
         X = .ReadByte()
         Y = .ReadByte()
         
-        Call LookatTile(UserIndex, UserList(UserIndex).Pos.Map, X, Y)
+        Call LookatTile(UserIndex, UserList(UserIndex).pos.Map, X, Y)
     End With
 End Sub
 
@@ -2897,7 +2897,7 @@ Private Sub HandleDoubleClick(ByVal UserIndex As Integer)
         X = .ReadByte()
         Y = .ReadByte()
         
-        Call Accion(UserIndex, UserList(UserIndex).Pos.Map, X, Y)
+        Call Accion(UserIndex, UserList(UserIndex).pos.Map, X, Y)
     End With
 End Sub
 
@@ -2927,7 +2927,7 @@ Private Sub HandleRightClick(ByVal UserIndex As Integer)
         X = .ReadByte()
         Y = .ReadByte()
         
-        Call Extra.ShowMenu(UserIndex, UserList(UserIndex).Pos.Map, X, Y)
+        Call Extra.ShowMenu(UserIndex, UserList(UserIndex).pos.Map, X, Y)
     End With
 End Sub
 
@@ -2970,7 +2970,7 @@ Private Sub HandleWork(ByVal UserIndex As Integer)
             Case Ocultarse
                 
                 ' Verifico si se peude ocultar en este mapa
-                If MapInfo(.Pos.Map).OcultarSinEfecto = 1 Then
+                If MapInfo(.pos.Map).OcultarSinEfecto = 1 Then
                     Call WriteConsoleMsg(UserIndex, "¡Ocultarse no funciona aquí!", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
@@ -3222,7 +3222,7 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
         
         
         If .flags.Muerto = 1 Or .flags.Descansar Or .flags.Meditando _
-        Or Not InMapBounds(.Pos.Map, X, Y) Then Exit Sub
+        Or Not InMapBounds(.pos.Map, X, Y) Then Exit Sub
 
         If Not InRangoVision(UserIndex, X, Y) Then
             Call WritePosUpdate(UserIndex)
@@ -3246,17 +3246,17 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                             
             Case eSkill.Magia
                 'Check the map allows spells to be casted.
-                If MapInfo(.Pos.Map).MagiaSinEfecto > 0 Then
+                If MapInfo(.pos.Map).MagiaSinEfecto > 0 Then
                     Call WriteConsoleMsg(UserIndex, "Una fuerza oscura te impide canalizar tu energía.", FontTypeNames.FONTTYPE_FIGHT)
                     Exit Sub
                 End If
                 
                 'Target whatever is in that tile
-                Call LookatTile(UserIndex, .Pos.Map, X, Y)
+                Call LookatTile(UserIndex, .pos.Map, X, Y)
                 
                 'If it's outside range log it and exit
-                If Abs(.Pos.X - X) > RANGO_VISION_X Or Abs(.Pos.Y - Y) > RANGO_VISION_Y Then
-                    Call LogCheating("Ataque fuera de rango de " & .Name & "(" & .Pos.Map & "/" & .Pos.X & "/" & .Pos.Y & ") ip: " & .ip & " a la posición (" & .Pos.Map & "/" & X & "/" & Y & ")")
+                If Abs(.pos.X - X) > RANGO_VISION_X Or Abs(.pos.Y - Y) > RANGO_VISION_Y Then
+                    Call LogCheating("Ataque fuera de rango de " & .Name & "(" & .pos.Map & "/" & .pos.X & "/" & .pos.Y & ") ip: " & .ip & " a la posición (" & .pos.Map & "/" & X & "/" & Y & ")")
                     Exit Sub
                 End If
                 
@@ -3290,12 +3290,12 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                 
                 'Basado en la idea de Barrin
                 'Comentario por Barrin: jah, "basado", caradura ! ^^
-                If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 1 Then
+                If MapData(.pos.Map, .pos.X, .pos.Y).Trigger = 1 Then
                     Call WriteConsoleMsg(UserIndex, "No puedes pescar desde donde te encuentras.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
-                If HayAgua(.Pos.Map, X, Y) Then
+                If HayAgua(.pos.Map, X, Y) Then
                     Select Case WeaponIndex
                         Case CAÑA_PESCA, CAÑA_PESCA_NEWBIE
                             Call DoPescar(UserIndex)
@@ -3309,12 +3309,12 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                             '    Exit Sub
                             'End If
                             
-                            If Abs(.Pos.X - X) + Abs(.Pos.Y - Y) > 2 Then
+                            If Abs(.pos.X - X) + Abs(.pos.Y - Y) > 2 Then
                                 Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para pescar.", FontTypeNames.FONTTYPE_INFO)
                                 Exit Sub
                             End If
                             
-                            If .Pos.X = X And .Pos.Y = Y Then
+                            If .pos.X = X And .pos.Y = Y Then
                                 Call WriteConsoleMsg(UserIndex, "No puedes pescar desde allí.", FontTypeNames.FONTTYPE_INFO)
                                 Exit Sub
                             End If
@@ -3332,20 +3332,20 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                     End Select
                     
                     'Play sound!
-                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_PESCAR, .Pos.X, .Pos.Y))
+                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_PESCAR, .pos.X, .pos.Y))
                 Else
                     Call WriteConsoleMsg(UserIndex, "No hay agua donde pescar. Busca un lago, río o mar.", FontTypeNames.FONTTYPE_INFO)
                 End If
             
             Case eSkill.Robar
                 'Does the map allow us to steal here?
-                If MapInfo(.Pos.Map).Pk Then
+                If MapInfo(.pos.Map).Pk Then
                     
                     'Check interval
                     If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
                     
                     'Target whatever is in that tile
-                    Call LookatTile(UserIndex, UserList(UserIndex).Pos.Map, X, Y)
+                    Call LookatTile(UserIndex, UserList(UserIndex).pos.Map, X, Y)
                     
                     tU = .flags.TargetUser
                     
@@ -3353,19 +3353,19 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                         'Can't steal administrative players
                         If UserList(tU).flags.Privilegios And PlayerType.User Then
                             If UserList(tU).flags.Muerto = 0 Then
-                                 If Abs(.Pos.X - X) + Abs(.Pos.Y - Y) > 2 Then
+                                 If Abs(.pos.X - X) + Abs(.pos.Y - Y) > 2 Then
                                      Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
                                      Exit Sub
                                  End If
                                  
                                  '17/09/02
                                  'Check the trigger
-                                 If MapData(UserList(tU).Pos.Map, X, Y).Trigger = eTrigger.ZONASEGURA Then
+                                 If MapData(UserList(tU).pos.Map, X, Y).Trigger = eTrigger.ZONASEGURA Then
                                      Call WriteConsoleMsg(UserIndex, "No puedes robar aquí.", FontTypeNames.FONTTYPE_WARNING)
                                      Exit Sub
                                  End If
                                  
-                                 If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ZONASEGURA Then
+                                 If MapData(.pos.Map, .pos.X, .pos.Y).Trigger = eTrigger.ZONASEGURA Then
                                      Call WriteConsoleMsg(UserIndex, "No puedes robar aquí.", FontTypeNames.FONTTYPE_WARNING)
                                      Exit Sub
                                  End If
@@ -3398,16 +3398,16 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                     Exit Sub
                 End If
                 
-                DummyInt = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
+                DummyInt = MapData(.pos.Map, X, Y).ObjInfo.ObjIndex
                 
                 If DummyInt > 0 Then
-                    If Abs(.Pos.X - X) + Abs(.Pos.Y - Y) > 2 Then
+                    If Abs(.pos.X - X) + Abs(.pos.Y - Y) > 2 Then
                         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
                         Exit Sub
                     End If
                     
                     'Barrin 29/9/03
-                    If .Pos.X = X And .Pos.Y = Y Then
+                    If .pos.X = X And .pos.Y = Y Then
                         Call WriteConsoleMsg(UserIndex, "No puedes talar desde allí.", FontTypeNames.FONTTYPE_INFO)
                         Exit Sub
                     End If
@@ -3415,7 +3415,7 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                     '¿Hay un arbol normal donde clickeo?
                     If ObjData(DummyInt).OBJType = eOBJType.otArboles Then
                         If WeaponIndex = HACHA_LEÑADOR Or WeaponIndex = HACHA_LEÑADOR_NEWBIE Then
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_TALAR, .Pos.X, .Pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_TALAR, .pos.X, .pos.Y))
                             Call DoTalar(UserIndex)
                         Else
                             Call WriteConsoleMsg(UserIndex, "No puedes extraer leña de éste árbol con éste hacha.", FontTypeNames.FONTTYPE_INFO)
@@ -3425,7 +3425,7 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                     ElseIf ObjData(DummyInt).OBJType = eOBJType.otArbolElfico Then
                     
                         If WeaponIndex = HACHA_LEÑA_ELFICA Then
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_TALAR, .Pos.X, .Pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_TALAR, .pos.X, .pos.Y))
                             Call DoTalar(UserIndex, True)
                         Else
                             Call WriteConsoleMsg(UserIndex, "El hacha utilizado no es suficientemente poderosa.", FontTypeNames.FONTTYPE_INFO)
@@ -3448,13 +3448,13 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                 End If
                 
                 'Target whatever is in the tile
-                Call LookatTile(UserIndex, .Pos.Map, X, Y)
+                Call LookatTile(UserIndex, .pos.Map, X, Y)
                 
-                DummyInt = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
+                DummyInt = MapData(.pos.Map, X, Y).ObjInfo.ObjIndex
                 
                 If DummyInt > 0 Then
                     'Check distance
-                    If Abs(.Pos.X - X) + Abs(.Pos.Y - Y) > 2 Then
+                    If Abs(.pos.X - X) + Abs(.pos.Y - Y) > 2 Then
                         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
                         Exit Sub
                     End If
@@ -3475,7 +3475,7 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                 'criaturas hostiles.
                 
                 'Target whatever is that tile
-                Call LookatTile(UserIndex, .Pos.Map, X, Y)
+                Call LookatTile(UserIndex, .pos.Map, X, Y)
                 tN = .flags.TargetNPC
                 
                 If tN > 0 Then
@@ -3714,7 +3714,7 @@ Private Sub HandleChangeHeading(ByVal UserIndex As Integer)
                     posX = -1
             End Select
             
-                If LegalPos(.Pos.Map, .Pos.X + posX, .Pos.Y + posY, CBool(.flags.Navegando), Not CBool(.flags.Navegando)) Then
+                If LegalPos(.pos.Map, .pos.X + posX, .pos.Y + posY, CBool(.flags.Navegando), Not CBool(.flags.Navegando)) Then
                     Exit Sub
                 End If
         End If
@@ -3831,7 +3831,7 @@ Private Sub HandleTrain(ByVal UserIndex As Integer)
         If Npclist(.flags.TargetNPC).Mascotas < MAXMASCOTASENTRENADOR Then
             If PetIndex > 0 And PetIndex < Npclist(.flags.TargetNPC).NroCriaturas + 1 Then
                 'Create the creature
-                SpawnedNpc = SpawnNpc(Npclist(.flags.TargetNPC).Criaturas(PetIndex).NpcIndex, Npclist(.flags.TargetNPC).Pos, True, False)
+                SpawnedNpc = SpawnNpc(Npclist(.flags.TargetNPC).Criaturas(PetIndex).NpcIndex, Npclist(.flags.TargetNPC).pos, True, False)
                 .flags.LastNpcInvocked = PetIndex
                 
                 If SpawnedNpc > 0 Then
@@ -5515,7 +5515,7 @@ Private Sub HandleRequestAccountState(ByVal UserIndex As Integer)
             Exit Sub
         End If
         
-        If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 3 Then
+        If Distancia(Npclist(.flags.TargetNPC).pos, .pos) > 3 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -5573,7 +5573,7 @@ Private Sub HandlePetStand(ByVal UserIndex As Integer)
         NpcIndex = .flags.TargetNPC
         
         'Make sure it's close enough
-        If Distancia(Npclist(NpcIndex).Pos, .Pos) > 10 Then
+        If Distancia(Npclist(NpcIndex).pos, .pos) > 10 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -5620,7 +5620,7 @@ Private Sub HandlePetFollow(ByVal UserIndex As Integer)
         NpcIndex = .flags.TargetNPC
         
         'Make sure it's close enough
-        If Distancia(Npclist(NpcIndex).Pos, .Pos) > 10 Then
+        If Distancia(Npclist(NpcIndex).pos, .pos) > 10 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -5668,7 +5668,7 @@ Private Sub HandleReleasePet(ByVal UserIndex As Integer)
         If Npclist(.flags.TargetNPC).MaestroUser <> UserIndex Then Exit Sub
         
         'Make sure it's close enough
-        If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 10 Then
+        If Distancia(Npclist(.flags.TargetNPC).pos, .pos) > 10 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -5707,7 +5707,7 @@ Private Sub HandleTrainList(ByVal UserIndex As Integer)
         End If
         
         'Make sure it's close enough
-        If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 10 Then
+        If Distancia(Npclist(.flags.TargetNPC).pos, .pos) > 10 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -5740,7 +5740,7 @@ Private Sub HandleRest(ByVal UserIndex As Integer)
             Exit Sub
         End If
         
-        If HayOBJarea(.Pos, FOGATA) Then
+        If MapData(.pos.Map, .pos.X, .pos.Y).ObjInfo.ObjIndex = FOGATA Then
             Call WriteRestOK(UserIndex)
             
             If Not .flags.Descansar Then
@@ -5815,7 +5815,7 @@ Private Sub HandleMeditate(ByVal UserIndex As Integer)
             .Char.Loops = INFINITE_LOOPS
             
             'Show proper FX according to level if not dark zone
-            If Not MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.zonaOscura Then
+            If Not MapData(.pos.Map, .pos.X, .pos.Y).Trigger = eTrigger.zonaOscura Then
                 If .Stats.ELV < 13 Then
                     .Char.FX = FXIDs.FXMEDITARCHICO
             
@@ -5872,7 +5872,7 @@ On Error GoTo Errhandler
             Or .flags.Muerto = 0 Then Exit Sub
         
         'Make sure it's close enough
-        If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 10 Then
+        If Distancia(.pos, Npclist(.flags.TargetNPC).pos) > 10 Then
             Call WriteConsoleMsg(UserIndex, "El sacerdote no puede resucitarte debido a que estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -5995,7 +5995,7 @@ Private Sub HandleHeal(ByVal UserIndex As Integer)
             And Npclist(.flags.TargetNPC).NPCtype <> eNPCType.ResucitadorNewbie) _
             Or .flags.Muerto <> 0 Then Exit Sub
         
-        If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 10 Then
+        If Distancia(.pos, Npclist(.flags.TargetNPC).pos) > 10 Then
             Call WriteConsoleMsg(UserIndex, "El sacerdote no puede curarte debido a que estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -6071,7 +6071,7 @@ Private Sub HandleCommerceStart(ByVal UserIndex As Integer)
                 Exit Sub
             End If
             
-            If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 3 Then
+            If Distancia(Npclist(.flags.TargetNPC).pos, .pos) > 3 Then
                 Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
@@ -6100,7 +6100,7 @@ Private Sub HandleCommerceStart(ByVal UserIndex As Integer)
             End If
             
             'Check distance
-            If Distancia(UserList(.flags.TargetUser).Pos, .Pos) > 3 Then
+            If Distancia(UserList(.flags.TargetUser).pos, .pos) > 3 Then
                 Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del usuario.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
@@ -6152,7 +6152,7 @@ Private Sub HandleBankStart(ByVal UserIndex As Integer)
         
         'Validate target NPC
         If .flags.TargetNPC > 0 Then
-            If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 3 Then
+            If Distancia(Npclist(.flags.TargetNPC).pos, .pos) > 3 Then
                 Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del vendedor.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
@@ -6191,7 +6191,7 @@ Private Sub HandleEnlist(ByVal UserIndex As Integer)
         If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Noble _
             Or .flags.Muerto <> 0 Then Exit Sub
         
-        If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 4 Then
+        If Distancia(.pos, Npclist(.flags.TargetNPC).pos) > 4 Then
             Call WriteConsoleMsg(UserIndex, "Debes acercarte más.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -6232,7 +6232,7 @@ Private Sub HandleInformation(ByVal UserIndex As Integer)
         If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Noble _
                 Or .flags.Muerto <> 0 Then Exit Sub
         
-        If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 4 Then
+        If Distancia(.pos, Npclist(.flags.TargetNPC).pos) > 4 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -6296,7 +6296,7 @@ Private Sub HandleReward(ByVal UserIndex As Integer)
         If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Noble _
             Or .flags.Muerto <> 0 Then Exit Sub
         
-        If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 4 Then
+        If Distancia(.pos, Npclist(.flags.TargetNPC).pos) > 4 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -7164,7 +7164,7 @@ Private Sub HandleGamble(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre él.", FontTypeNames.FONTTYPE_INFO)
         
         ' Validate Distance
-        ElseIf Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 10 Then
+        ElseIf Distancia(Npclist(.flags.TargetNPC).pos, .pos) > 10 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
         
         ' Validate NpcType
@@ -7281,7 +7281,7 @@ Private Sub HandleBankExtractGold(ByVal UserIndex As Integer)
         
         If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Banquero Then Exit Sub
         
-        If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 10 Then
+        If Distancia(.pos, Npclist(.flags.TargetNPC).pos) > 10 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -7433,7 +7433,7 @@ Private Sub HandleBankDepositGold(ByVal UserIndex As Integer)
             Exit Sub
         End If
         
-        If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 10 Then
+        If Distancia(Npclist(.flags.TargetNPC).pos, .pos) > 10 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -8087,12 +8087,12 @@ On Error GoTo Errhandler
                     Call WriteConsoleMsg(UserIndex, "Usuario offline.", FontTypeNames.FONTTYPE_INFO)
                 Else
                     For i = 2 To 5 'esto for sirve ir cambiando la distancia destino
-                        For X = UserList(tIndex).Pos.X - i To UserList(tIndex).Pos.X + i
-                            For Y = UserList(tIndex).Pos.Y - i To UserList(tIndex).Pos.Y + i
-                                If MapData(UserList(tIndex).Pos.Map, X, Y).UserIndex = 0 Then
-                                    If LegalPos(UserList(tIndex).Pos.Map, X, Y, True, True) Then
-                                        Call WarpUserChar(UserIndex, UserList(tIndex).Pos.Map, X, Y, True)
-                                        Call LogGM(.Name, "/IRCERCA " & UserName & " Mapa:" & UserList(tIndex).Pos.Map & " X:" & UserList(tIndex).Pos.X & " Y:" & UserList(tIndex).Pos.Y)
+                        For X = UserList(tIndex).pos.X - i To UserList(tIndex).pos.X + i
+                            For Y = UserList(tIndex).pos.Y - i To UserList(tIndex).pos.Y + i
+                                If MapData(UserList(tIndex).pos.Map, X, Y).UserIndex = 0 Then
+                                    If LegalPos(UserList(tIndex).pos.Map, X, Y, True, True) Then
+                                        Call WarpUserChar(UserIndex, UserList(tIndex).pos.Map, X, Y, True)
+                                        Call LogGM(.Name, "/IRCERCA " & UserName & " Mapa:" & UserList(tIndex).pos.Map & " X:" & UserList(tIndex).pos.X & " Y:" & UserList(tIndex).pos.Y)
                                         Found = True
                                         Exit For
                                     End If
@@ -8268,7 +8268,7 @@ On Error GoTo Errhandler
                 End If
             Else
                 If (UserList(tUser).flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios)) <> 0 Or ((UserList(tUser).flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin) <> 0) And (.flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin)) <> 0) Then
-                    Call WriteConsoleMsg(UserIndex, "Ubicación  " & UserName & ": " & UserList(tUser).Pos.Map & ", " & UserList(tUser).Pos.X & ", " & UserList(tUser).Pos.Y & ".", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(UserIndex, "Ubicación  " & UserName & ": " & UserList(tUser).pos.Map & ", " & UserList(tUser).pos.X & ", " & UserList(tUser).pos.Y & ".", FontTypeNames.FONTTYPE_INFO)
                 End If
             End If
             
@@ -8328,19 +8328,19 @@ Private Sub HandleCreaturesInMap(ByVal UserIndex As Integer)
         If MapaValido(Map) Then
             For i = 1 To LastNPC
                 'VB isn't lazzy, so we put more restrictive condition first to speed up the process
-                If Npclist(i).Pos.Map = Map Then
+                If Npclist(i).pos.Map = Map Then
                     '¿esta vivo?
                     If Npclist(i).flags.NPCActive And Npclist(i).Hostile = 1 And Npclist(i).Stats.Alineacion = 2 Then
                         If NPCcount1 = 0 Then
                             ReDim List1(0) As String
                             ReDim NPCcant1(0) As Integer
                             NPCcount1 = 1
-                            List1(0) = Npclist(i).Name & ": (" & Npclist(i).Pos.X & "," & Npclist(i).Pos.Y & ")"
+                            List1(0) = Npclist(i).Name & ": (" & Npclist(i).pos.X & "," & Npclist(i).pos.Y & ")"
                             NPCcant1(0) = 1
                         Else
                             For j = 0 To NPCcount1 - 1
                                 If Left$(List1(j), Len(Npclist(i).Name)) = Npclist(i).Name Then
-                                    List1(j) = List1(j) & ", (" & Npclist(i).Pos.X & "," & Npclist(i).Pos.Y & ")"
+                                    List1(j) = List1(j) & ", (" & Npclist(i).pos.X & "," & Npclist(i).pos.Y & ")"
                                     NPCcant1(j) = NPCcant1(j) + 1
                                     Exit For
                                 End If
@@ -8349,7 +8349,7 @@ Private Sub HandleCreaturesInMap(ByVal UserIndex As Integer)
                                 ReDim Preserve List1(0 To NPCcount1) As String
                                 ReDim Preserve NPCcant1(0 To NPCcount1) As Integer
                                 NPCcount1 = NPCcount1 + 1
-                                List1(j) = Npclist(i).Name & ": (" & Npclist(i).Pos.X & "," & Npclist(i).Pos.Y & ")"
+                                List1(j) = Npclist(i).Name & ": (" & Npclist(i).pos.X & "," & Npclist(i).pos.Y & ")"
                                 NPCcant1(j) = 1
                             End If
                         End If
@@ -8358,12 +8358,12 @@ Private Sub HandleCreaturesInMap(ByVal UserIndex As Integer)
                             ReDim List2(0) As String
                             ReDim NPCcant2(0) As Integer
                             NPCcount2 = 1
-                            List2(0) = Npclist(i).Name & ": (" & Npclist(i).Pos.X & "," & Npclist(i).Pos.Y & ")"
+                            List2(0) = Npclist(i).Name & ": (" & Npclist(i).pos.X & "," & Npclist(i).pos.Y & ")"
                             NPCcant2(0) = 1
                         Else
                             For j = 0 To NPCcount2 - 1
                                 If Left$(List2(j), Len(Npclist(i).Name)) = Npclist(i).Name Then
-                                    List2(j) = List2(j) & ", (" & Npclist(i).Pos.X & "," & Npclist(i).Pos.Y & ")"
+                                    List2(j) = List2(j) & ", (" & Npclist(i).pos.X & "," & Npclist(i).pos.Y & ")"
                                     NPCcant2(j) = NPCcant2(j) + 1
                                     Exit For
                                 End If
@@ -8372,7 +8372,7 @@ Private Sub HandleCreaturesInMap(ByVal UserIndex As Integer)
                                 ReDim Preserve List2(0 To NPCcount2) As String
                                 ReDim Preserve NPCcant2(0 To NPCcount2) As Integer
                                 NPCcount2 = NPCcount2 + 1
-                                List2(j) = Npclist(i).Name & ": (" & Npclist(i).Pos.X & "," & Npclist(i).Pos.Y & ")"
+                                List2(j) = Npclist(i).Name & ": (" & Npclist(i).pos.X & "," & Npclist(i).pos.Y & ")"
                                 NPCcant2(j) = 1
                             End If
                         End If
@@ -8426,7 +8426,7 @@ Private Sub HandleWarpMeToTarget(ByVal UserIndex As Integer)
         
         Call FindLegalPos(UserIndex, .flags.TargetMap, X, Y)
         Call WarpUserChar(UserIndex, .flags.TargetMap, X, Y, True)
-        Call LogGM(.Name, "/TELEPLOC a x:" & .flags.TargetX & " Y:" & .flags.TargetY & " Map:" & .Pos.Map)
+        Call LogGM(.Name, "/TELEPLOC a x:" & .flags.TargetX & " Y:" & .flags.TargetY & " Map:" & .pos.Map)
     End With
 End Sub
 
@@ -8744,18 +8744,18 @@ On Error GoTo Errhandler
                 If tUser <= 0 Then
                     Call WriteConsoleMsg(UserIndex, "Usuario offline.", FontTypeNames.FONTTYPE_INFO)
                 Else
-                    X = UserList(tUser).Pos.X
-                    Y = UserList(tUser).Pos.Y + 1
-                    Call FindLegalPos(UserIndex, UserList(tUser).Pos.Map, X, Y)
+                    X = UserList(tUser).pos.X
+                    Y = UserList(tUser).pos.Y + 1
+                    Call FindLegalPos(UserIndex, UserList(tUser).pos.Map, X, Y)
                     
-                    Call WarpUserChar(UserIndex, UserList(tUser).Pos.Map, X, Y, True)
+                    Call WarpUserChar(UserIndex, UserList(tUser).pos.Map, X, Y, True)
                     
                     If .flags.AdminInvisible = 0 Then
                         Call WriteConsoleMsg(tUser, .Name & " se ha trasportado hacia donde te encuentras.", FontTypeNames.FONTTYPE_INFO)
                         Call FlushBuffer(tUser)
                     End If
                     
-                    Call LogGM(.Name, "/IRA " & UserName & " Mapa:" & UserList(tUser).Pos.Map & " X:" & UserList(tUser).Pos.X & " Y:" & UserList(tUser).Pos.Y)
+                    Call LogGM(.Name, "/IRA " & UserName & " Mapa:" & UserList(tUser).pos.Map & " X:" & UserList(tUser).pos.X & " Y:" & UserList(tUser).pos.Y)
                 End If
             End If
         End If
@@ -9089,7 +9089,7 @@ Private Sub HandleKillNPC(ByVal UserIndex As Integer)
         
         'Los consejeros no pueden RMATAr a nada en el mapa pretoriano
         If .flags.Privilegios And PlayerType.Consejero Then
-            If .Pos.Map = MAPA_PRETORIANO Then
+            If .pos.Map = MAPA_PRETORIANO Then
                 Call WriteConsoleMsg(UserIndex, "Los consejeros no pueden usar este comando en el mapa pretoriano.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
@@ -10387,7 +10387,7 @@ Private Sub HandleOnlineMap(ByVal UserIndex As Integer)
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin) Then priv = priv + (PlayerType.Dios Or PlayerType.Admin)
         
         For LoopC = 1 To LastUser
-            If LenB(UserList(LoopC).Name) <> 0 And UserList(LoopC).Pos.Map = Map Then
+            If LenB(UserList(LoopC).Name) <> 0 And UserList(LoopC).pos.Map = Map Then
                 If UserList(LoopC).flags.Privilegios And priv Then _
                     list = list & UserList(LoopC).Name & ", "
             End If
@@ -10821,11 +10821,11 @@ On Error GoTo Errhandler
                     If (.flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin)) <> 0 Or _
                       (UserList(tUser).flags.Privilegios And (PlayerType.Consejero Or PlayerType.User)) <> 0 Then
                         Call WriteConsoleMsg(tUser, .Name & " te ha trasportado.", FontTypeNames.FONTTYPE_INFO)
-                        X = .Pos.X
-                        Y = .Pos.Y + 1
-                        Call FindLegalPos(tUser, .Pos.Map, X, Y)
-                        Call WarpUserChar(tUser, .Pos.Map, X, Y, True, True)
-                        Call LogGM(.Name, "/SUM " & names(i) & " Map:" & .Pos.Map & " X:" & .Pos.X & " Y:" & .Pos.Y)
+                        X = .pos.X
+                        Y = .pos.Y + 1
+                        Call FindLegalPos(tUser, .pos.Map, X, Y)
+                        Call WarpUserChar(tUser, .pos.Map, X, Y, True, True)
+                        Call LogGM(.Name, "/SUM " & names(i) & " Map:" & .pos.Map & " X:" & .pos.X & " Y:" & .pos.Y)
                     Else
                         Call WriteConsoleMsg(UserIndex, "Imposible invocar a " & names(i) & ". No puedes invocar a dioses y admins.", FontTypeNames.FONTTYPE_INFO)
                     End If
@@ -10895,7 +10895,7 @@ Private Sub HandleSpawnCreature(ByVal UserIndex As Integer)
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) Then
             If npc > 0 And npc <= UBound(Declaraciones.SpawnList()) Then _
-              Call SpawnNpc(Declaraciones.SpawnList(npc).NpcIndex, .Pos, True, False)
+              Call SpawnNpc(Declaraciones.SpawnList(npc).NpcIndex, .pos, True, False)
             
             Call LogGM(.Name, "Sumoneo " & Declaraciones.SpawnList(npc).NpcName)
         End If
@@ -11028,7 +11028,7 @@ On Error GoTo Errhandler
             If LenB(message) <> 0 Then
                 
                 Dim mapa As Integer
-                mapa = .Pos.Map
+                mapa = .pos.Map
                 
                 Call LogGM(.Name, "Mensaje a mapa " & mapa & ":" & message)
                 Call SendData(SendTarget.toMap, mapa, PrepareMessageConsoleMsg(message, FontTypeNames.FONTTYPE_TALK, eMessageType.Admin))
@@ -11291,10 +11291,10 @@ Private Sub HandleTeleportCreate(ByVal UserIndex As Integer)
         If Not MapaValido(mapa) Or Not InMapBounds(mapa, X, Y) Then _
             Exit Sub
         
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y - 1).ObjInfo.ObjIndex > 0 Then _
+        If MapData(.pos.Map, .pos.X, .pos.Y - 1).ObjInfo.ObjIndex > 0 Then _
             Exit Sub
         
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y - 1).TileExit.Map > 0 Then _
+        If MapData(.pos.Map, .pos.X, .pos.Y - 1).TileExit.Map > 0 Then _
             Exit Sub
         
         If MapData(mapa, X, Y).ObjInfo.ObjIndex > 0 Then
@@ -11312,13 +11312,13 @@ Private Sub HandleTeleportCreate(ByVal UserIndex As Integer)
         ' Es el numero en el dat. El indice es el comienzo + el radio, todo harcodeado :(.
         ET.ObjIndex = TELEP_OBJ_INDEX + Radio
         
-        With MapData(.Pos.Map, .Pos.X, .Pos.Y - 1)
+        With MapData(.pos.Map, .pos.X, .pos.Y - 1)
             .TileExit.Map = mapa
             .TileExit.X = X
             .TileExit.Y = Y
         End With
         
-        Call MakeObj(ET, .Pos.Map, .Pos.X, .Pos.Y - 1)
+        Call MakeObj(ET, .pos.Map, .pos.X, .pos.Y - 1)
     End With
 End Sub
 
@@ -11536,12 +11536,12 @@ Private Sub HanldeForceMIDIToMap(ByVal UserIndex As Integer)
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.RoleMaster) Then
             'Si el mapa no fue enviado tomo el actual
             If Not InMapBounds(mapa, 50, 50) Then
-                mapa = .Pos.Map
+                mapa = .pos.Map
             End If
         
             If midiID = 0 Then
                 'Ponemos el default del mapa
-                Call SendData(SendTarget.toMap, mapa, PrepareMessagePlayMidi(MapInfo(.Pos.Map).Music))
+                Call SendData(SendTarget.toMap, mapa, PrepareMessagePlayMidi(MapInfo(.pos.Map).Music))
             Else
                 'Ponemos el pedido por el GM
                 Call SendData(SendTarget.toMap, mapa, PrepareMessagePlayMidi(midiID))
@@ -11584,9 +11584,9 @@ Private Sub HandleForceWAVEToMap(ByVal UserIndex As Integer)
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.RoleMaster) Then
         'Si el mapa no fue enviado tomo el actual
             If Not InMapBounds(mapa, X, Y) Then
-                mapa = .Pos.Map
-                X = .Pos.X
-                Y = .Pos.Y
+                mapa = .pos.Map
+                X = .pos.X
+                Y = .pos.Y
             End If
             
             'Ponemos el pedido por el GM
@@ -11866,13 +11866,13 @@ Private Sub HandleDestroyAllItemsInArea(ByVal UserIndex As Integer)
         Dim Y As Long
         Dim bIsExit As Boolean
         
-        For Y = .Pos.Y - MinYBorder + 1 To .Pos.Y + MinYBorder - 1
-            For X = .Pos.X - MinXBorder + 1 To .Pos.X + MinXBorder - 1
+        For Y = .pos.Y - MinYBorder + 1 To .pos.Y + MinYBorder - 1
+            For X = .pos.X - MinXBorder + 1 To .pos.X + MinXBorder - 1
                 If X > 0 And Y > 0 And X < 101 And Y < 101 Then
-                    If MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex > 0 Then
-                        bIsExit = MapData(.Pos.Map, X, Y).TileExit.Map > 0
-                        If ItemNoEsDeMapa(MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex, bIsExit) Then
-                            Call EraseObj(MAX_INVENTORY_OBJS, .Pos.Map, X, Y)
+                    If MapData(.pos.Map, X, Y).ObjInfo.ObjIndex > 0 Then
+                        bIsExit = MapData(.pos.Map, X, Y).TileExit.Map > 0
+                        If ItemNoEsDeMapa(MapData(.pos.Map, X, Y).ObjInfo.ObjIndex, bIsExit) Then
+                            Call EraseObj(MAX_INVENTORY_OBJS, .pos.Map, X, Y)
                         End If
                     End If
                 End If
@@ -11923,7 +11923,7 @@ On Error GoTo Errhandler
                     If .flags.Privilegios And PlayerType.ChaosCouncil Then .flags.Privilegios = .flags.Privilegios - PlayerType.ChaosCouncil
                     If Not .flags.Privilegios And PlayerType.RoyalCouncil Then .flags.Privilegios = .flags.Privilegios + PlayerType.RoyalCouncil
                     
-                    Call WarpUserChar(tUser, .Pos.Map, .Pos.X, .Pos.Y, False)
+                    Call WarpUserChar(tUser, .pos.Map, .pos.X, .pos.Y, False)
                 End With
             End If
         End If
@@ -11985,7 +11985,7 @@ On Error GoTo Errhandler
                     If .flags.Privilegios And PlayerType.RoyalCouncil Then .flags.Privilegios = .flags.Privilegios - PlayerType.RoyalCouncil
                     If Not .flags.Privilegios And PlayerType.ChaosCouncil Then .flags.Privilegios = .flags.Privilegios + PlayerType.ChaosCouncil
 
-                    Call WarpUserChar(tUser, .Pos.Map, .Pos.X, .Pos.Y, False)
+                    Call WarpUserChar(tUser, .pos.Map, .pos.X, .pos.Y, False)
                 End With
             End If
         End If
@@ -12029,7 +12029,7 @@ Private Sub HandleItemsInTheFloor(ByVal UserIndex As Integer)
         
         For X = 5 To 95
             For Y = 5 To 95
-                tObj = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
+                tObj = MapData(.pos.Map, X, Y).ObjInfo.ObjIndex
                 If tObj > 0 Then
                     If ObjData(tObj).OBJType <> eOBJType.otArboles Then
                         Call WriteConsoleMsg(UserIndex, "(" & X & "," & Y & ") " & ObjData(tObj).Name, FontTypeNames.FONTTYPE_INFO)
@@ -12232,7 +12232,7 @@ On Error GoTo Errhandler
                         Call WriteConsoleMsg(tUser, "Has sido echado del consejo de Banderbill.", FontTypeNames.FONTTYPE_TALK)
                         .flags.Privilegios = .flags.Privilegios - PlayerType.RoyalCouncil
                         
-                        Call WarpUserChar(tUser, .Pos.Map, .Pos.X, .Pos.Y, False)
+                        Call WarpUserChar(tUser, .pos.Map, .pos.X, .pos.Y, False)
                         Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(UserName & " fue expulsado del consejo de Banderbill.", FontTypeNames.FONTTYPE_CONSEJO))
                     End If
                     
@@ -12240,7 +12240,7 @@ On Error GoTo Errhandler
                         Call WriteConsoleMsg(tUser, "Has sido echado del Concilio de las Sombras.", FontTypeNames.FONTTYPE_TALK)
                         .flags.Privilegios = .flags.Privilegios - PlayerType.ChaosCouncil
                         
-                        Call WarpUserChar(tUser, .Pos.Map, .Pos.X, .Pos.Y, False)
+                        Call WarpUserChar(tUser, .pos.Map, .pos.X, .pos.Y, False)
                         Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg(UserName & " fue expulsado del Concilio de las Sombras.", FontTypeNames.FONTTYPE_CONSEJO))
                     End If
                 End With
@@ -12292,15 +12292,15 @@ Private Sub HandleSetTrigger(ByVal UserIndex As Integer)
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
         If tTrigger >= 0 Then
-            If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.zonaOscura Then
+            If MapData(.pos.Map, .pos.X, .pos.Y).Trigger = eTrigger.zonaOscura Then
                 If tTrigger <> eTrigger.zonaOscura Then
                     If Not (.flags.AdminInvisible = 1) Then _
                         Call SendData(SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
                     
-                    ObjIndex = MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex
+                    ObjIndex = MapData(.pos.Map, .pos.X, .pos.Y).ObjInfo.ObjIndex
                     
                     If ObjIndex > 0 Then
-                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, .Pos.X, .Pos.Y))
+                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageObjectCreate(ObjData(ObjIndex).GrhIndex, .pos.X, .pos.Y))
                     End If
                 End If
             Else
@@ -12308,16 +12308,16 @@ Private Sub HandleSetTrigger(ByVal UserIndex As Integer)
                     If Not (.flags.AdminInvisible = 1) Then _
                         Call SendData(SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
                     
-                    ObjIndex = MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex
+                    ObjIndex = MapData(.pos.Map, .pos.X, .pos.Y).ObjInfo.ObjIndex
                     
                     If ObjIndex > 0 Then
-                        Call SendData(SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs, UserIndex, PrepareMessageObjectDelete(.Pos.X, .Pos.Y))
+                        Call SendData(SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs, UserIndex, PrepareMessageObjectDelete(.pos.X, .pos.Y))
                     End If
                 End If
             End If
             
-            MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = tTrigger
-            tLog = "Trigger " & tTrigger & " en mapa " & .Pos.Map & " " & .Pos.X & "," & .Pos.Y
+            MapData(.pos.Map, .pos.X, .pos.Y).Trigger = tTrigger
+            tLog = "Trigger " & tTrigger & " en mapa " & .pos.Map & " " & .pos.X & "," & .pos.Y
             
             Call LogGM(.Name, tLog)
             Call WriteConsoleMsg(UserIndex, tLog, FontTypeNames.FONTTYPE_INFO)
@@ -12344,12 +12344,12 @@ Private Sub HandleAskTrigger(ByVal UserIndex As Integer)
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
-        tTrigger = MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger
+        tTrigger = MapData(.pos.Map, .pos.X, .pos.Y).Trigger
         
-        Call LogGM(.Name, "Miro el trigger en " & .Pos.Map & "," & .Pos.X & "," & .Pos.Y & ". Era " & tTrigger)
+        Call LogGM(.Name, "Miro el trigger en " & .pos.Map & "," & .pos.X & "," & .pos.Y & ". Era " & tTrigger)
         
         Call WriteConsoleMsg(UserIndex, _
-            "Trigger " & tTrigger & " en mapa " & .Pos.Map & " " & .Pos.X & ", " & .Pos.Y _
+            "Trigger " & tTrigger & " en mapa " & .pos.Map & " " & .pos.X & ", " & .pos.Y _
             , FontTypeNames.FONTTYPE_INFO)
     End With
 End Sub
@@ -12632,9 +12632,9 @@ Private Sub HandleCreateItem(ByVal UserIndex As Integer)
         Dim X As Byte
         Dim Y As Byte
         
-        mapa = .Pos.Map
-        X = .Pos.X
-        Y = .Pos.Y
+        mapa = .pos.Map
+        X = .pos.X
+        Y = .pos.Y
             
         Call LogGM(.Name, "/CI: " & tObj & " en mapa " & _
             mapa & " (" & X & "," & Y & ")")
@@ -12687,9 +12687,9 @@ Private Sub HandleDestroyItems(ByVal UserIndex As Integer)
         Dim X As Byte
         Dim Y As Byte
         
-        mapa = .Pos.Map
-        X = .Pos.X
-        Y = .Pos.Y
+        mapa = .pos.Map
+        X = .pos.X
+        Y = .pos.Y
         
         Dim ObjIndex As Integer
         ObjIndex = MapData(mapa, X, Y).ObjInfo.ObjIndex
@@ -13091,13 +13091,13 @@ Private Sub HandleTileBlockedToggle(ByVal UserIndex As Integer)
 
         Call LogGM(.Name, "/BLOQ")
         
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Blocked = 0 Then
-            MapData(.Pos.Map, .Pos.X, .Pos.Y).Blocked = 1
+        If MapData(.pos.Map, .pos.X, .pos.Y).Blocked = 0 Then
+            MapData(.pos.Map, .pos.X, .pos.Y).Blocked = 1
         Else
-            MapData(.Pos.Map, .Pos.X, .Pos.Y).Blocked = 0
+            MapData(.pos.Map, .pos.X, .pos.Y).Blocked = 0
         End If
         
-        Call Bloquear(True, .Pos.Map, .Pos.X, .Pos.Y, MapData(.Pos.Map, .Pos.X, .Pos.Y).Blocked)
+        Call Bloquear(True, .pos.Map, .pos.X, .pos.Y, MapData(.pos.Map, .pos.X, .pos.Y).Blocked)
     End With
 End Sub
 
@@ -13145,10 +13145,10 @@ Private Sub HandleKillAllNearbyNPCs(ByVal UserIndex As Integer)
         Dim X As Long
         Dim Y As Long
         
-        For Y = .Pos.Y - MinYBorder + 1 To .Pos.Y + MinYBorder - 1
-            For X = .Pos.X - MinXBorder + 1 To .Pos.X + MinXBorder - 1
+        For Y = .pos.Y - MinYBorder + 1 To .pos.Y + MinYBorder - 1
+            For X = .pos.X - MinXBorder + 1 To .pos.X + MinXBorder - 1
                 If X > 0 And Y > 0 And X < 101 And Y < 101 Then
-                    If MapData(.Pos.Map, X, Y).NpcIndex > 0 Then Call QuitarNPC(MapData(.Pos.Map, X, Y).NpcIndex)
+                    If MapData(.pos.Map, X, Y).NpcIndex > 0 Then Call QuitarNPC(MapData(.pos.Map, X, Y).NpcIndex)
                 End If
             Next X
         Next Y
@@ -13687,15 +13687,15 @@ Public Sub HandleChangeMapInfoBackup(ByVal UserIndex As Integer)
         
         'Change the boolean to byte in a fast way
         If doTheBackUp Then
-            MapInfo(.Pos.Map).BackUp = 1
+            MapInfo(.pos.Map).BackUp = 1
         Else
-            MapInfo(.Pos.Map).BackUp = 0
+            MapInfo(.pos.Map).BackUp = 0
         End If
         
         'Change the boolean to string in a fast way
-        Call WriteVar(App.Path & MapPath & "mapa" & .Pos.Map & ".dat", "Mapa" & .Pos.Map, "backup", MapInfo(.Pos.Map).BackUp)
+        Call WriteVar(App.Path & MapPath & "mapa" & .pos.Map & ".dat", "Mapa" & .pos.Map, "backup", MapInfo(.pos.Map).BackUp)
         
-        Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " Backup: " & MapInfo(.Pos.Map).BackUp, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Mapa " & .pos.Map & " Backup: " & MapInfo(.pos.Map).BackUp, FontTypeNames.FONTTYPE_INFO)
     End With
 End Sub
 
@@ -13728,12 +13728,12 @@ Public Sub HandleChangeMapInfoPK(ByVal UserIndex As Integer)
         
         Call LogGM(.Name, .Name & " ha cambiado la información sobre si es PK el mapa.")
         
-        MapInfo(.Pos.Map).Pk = isMapPk
+        MapInfo(.pos.Map).Pk = isMapPk
         
         'Change the boolean to string in a fast way
-        Call WriteVar(App.Path & MapPath & "mapa" & .Pos.Map & ".dat", "Mapa" & .Pos.Map, "Pk", IIf(isMapPk, "1", "0"))
+        Call WriteVar(App.Path & MapPath & "mapa" & .pos.Map & ".dat", "Mapa" & .pos.Map, "Pk", IIf(isMapPk, "1", "0"))
 
-        Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " PK: " & MapInfo(.Pos.Map).Pk, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Mapa " & .pos.Map & " PK: " & MapInfo(.pos.Map).Pk, FontTypeNames.FONTTYPE_INFO)
     End With
 End Sub
 
@@ -13770,10 +13770,10 @@ On Error GoTo Errhandler
             If tStr = "NEWBIE" Or tStr = "NO" Or tStr = "ARMADA" Or tStr = "CAOS" Or tStr = "FACCION" Then
                 Call LogGM(.Name, .Name & " ha cambiado la información sobre si es restringido el mapa.")
                 
-                MapInfo(UserList(UserIndex).Pos.Map).Restringir = RestrictStringToByte(tStr)
+                MapInfo(UserList(UserIndex).pos.Map).Restringir = RestrictStringToByte(tStr)
                 
-                Call WriteVar(App.Path & MapPath & "mapa" & UserList(UserIndex).Pos.Map & ".dat", "Mapa" & UserList(UserIndex).Pos.Map, "Restringir", tStr)
-                Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " Restringido: " & RestrictByteToString(MapInfo(.Pos.Map).Restringir), FontTypeNames.FONTTYPE_INFO)
+                Call WriteVar(App.Path & MapPath & "mapa" & UserList(UserIndex).pos.Map & ".dat", "Mapa" & UserList(UserIndex).pos.Map, "Restringir", tStr)
+                Call WriteConsoleMsg(UserIndex, "Mapa " & .pos.Map & " Restringido: " & RestrictByteToString(MapInfo(.pos.Map).Restringir), FontTypeNames.FONTTYPE_INFO)
             Else
                 Call WriteConsoleMsg(UserIndex, "Opciones para restringir: 'NEWBIE', 'NO', 'ARMADA', 'CAOS', 'FACCION'", FontTypeNames.FONTTYPE_INFO)
             End If
@@ -13821,9 +13821,9 @@ Public Sub HandleChangeMapInfoNoMagic(ByVal UserIndex As Integer)
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             Call LogGM(.Name, .Name & " ha cambiado la información sobre si está permitido usar la magia el mapa.")
-            MapInfo(UserList(UserIndex).Pos.Map).MagiaSinEfecto = nomagic
-            Call WriteVar(App.Path & MapPath & "mapa" & UserList(UserIndex).Pos.Map & ".dat", "Mapa" & UserList(UserIndex).Pos.Map, "MagiaSinEfecto", nomagic)
-            Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " MagiaSinEfecto: " & MapInfo(.Pos.Map).MagiaSinEfecto, FontTypeNames.FONTTYPE_INFO)
+            MapInfo(UserList(UserIndex).pos.Map).MagiaSinEfecto = nomagic
+            Call WriteVar(App.Path & MapPath & "mapa" & UserList(UserIndex).pos.Map & ".dat", "Mapa" & UserList(UserIndex).pos.Map, "MagiaSinEfecto", nomagic)
+            Call WriteConsoleMsg(UserIndex, "Mapa " & .pos.Map & " MagiaSinEfecto: " & MapInfo(.pos.Map).MagiaSinEfecto, FontTypeNames.FONTTYPE_INFO)
         End If
     End With
 End Sub
@@ -13854,9 +13854,9 @@ Public Sub HandleChangeMapInfoNoInvi(ByVal UserIndex As Integer)
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             Call LogGM(.Name, .Name & " ha cambiado la información sobre si está permitido usar la invisibilidad en el mapa.")
-            MapInfo(UserList(UserIndex).Pos.Map).InviSinEfecto = noinvi
-            Call WriteVar(App.Path & MapPath & "mapa" & UserList(UserIndex).Pos.Map & ".dat", "Mapa" & UserList(UserIndex).Pos.Map, "InviSinEfecto", noinvi)
-            Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " InviSinEfecto: " & MapInfo(.Pos.Map).InviSinEfecto, FontTypeNames.FONTTYPE_INFO)
+            MapInfo(UserList(UserIndex).pos.Map).InviSinEfecto = noinvi
+            Call WriteVar(App.Path & MapPath & "mapa" & UserList(UserIndex).pos.Map & ".dat", "Mapa" & UserList(UserIndex).pos.Map, "InviSinEfecto", noinvi)
+            Call WriteConsoleMsg(UserIndex, "Mapa " & .pos.Map & " InviSinEfecto: " & MapInfo(.pos.Map).InviSinEfecto, FontTypeNames.FONTTYPE_INFO)
         End If
     End With
 End Sub
@@ -13887,9 +13887,9 @@ Public Sub HandleChangeMapInfoNoResu(ByVal UserIndex As Integer)
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             Call LogGM(.Name, .Name & " ha cambiado la información sobre si está permitido usar el resucitar en el mapa.")
-            MapInfo(UserList(UserIndex).Pos.Map).ResuSinEfecto = noresu
-            Call WriteVar(App.Path & MapPath & "mapa" & UserList(UserIndex).Pos.Map & ".dat", "Mapa" & UserList(UserIndex).Pos.Map, "ResuSinEfecto", noresu)
-            Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " ResuSinEfecto: " & MapInfo(.Pos.Map).ResuSinEfecto, FontTypeNames.FONTTYPE_INFO)
+            MapInfo(UserList(UserIndex).pos.Map).ResuSinEfecto = noresu
+            Call WriteVar(App.Path & MapPath & "mapa" & UserList(UserIndex).pos.Map & ".dat", "Mapa" & UserList(UserIndex).pos.Map, "ResuSinEfecto", noresu)
+            Call WriteConsoleMsg(UserIndex, "Mapa " & .pos.Map & " ResuSinEfecto: " & MapInfo(.pos.Map).ResuSinEfecto, FontTypeNames.FONTTYPE_INFO)
         End If
     End With
 End Sub
@@ -13927,10 +13927,10 @@ On Error GoTo Errhandler
             If tStr = "BOSQUE" Or tStr = "NIEVE" Or tStr = "DESIERTO" Or tStr = "CIUDAD" Or tStr = "CAMPO" Or tStr = "DUNGEON" Then
                 Call LogGM(.Name, .Name & " ha cambiado la información del terreno del mapa.")
                 
-                MapInfo(UserList(UserIndex).Pos.Map).Terreno = TerrainZoneStringToByte(tStr)
+                MapInfo(UserList(UserIndex).pos.Map).Terreno = TerrainZoneStringToByte(tStr)
                 
-                Call WriteVar(App.Path & MapPath & "mapa" & UserList(UserIndex).Pos.Map & ".dat", "Mapa" & UserList(UserIndex).Pos.Map, "Terreno", tStr)
-                Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " Terreno: " & tStr, FontTypeNames.FONTTYPE_INFO)
+                Call WriteVar(App.Path & MapPath & "mapa" & UserList(UserIndex).pos.Map & ".dat", "Mapa" & UserList(UserIndex).pos.Map, "Terreno", tStr)
+                Call WriteConsoleMsg(UserIndex, "Mapa " & .pos.Map & " Terreno: " & tStr, FontTypeNames.FONTTYPE_INFO)
             Else
                 Call WriteConsoleMsg(UserIndex, "Opciones para terreno: 'BOSQUE', 'NIEVE', 'DESIERTO', 'CIUDAD', 'CAMPO', 'DUNGEON'", FontTypeNames.FONTTYPE_INFO)
                 Call WriteConsoleMsg(UserIndex, "Igualmente, el único útil es 'NIEVE' ya que al ingresarlo, la gente muere de frío en el mapa.", FontTypeNames.FONTTYPE_INFO)
@@ -13985,9 +13985,9 @@ On Error GoTo Errhandler
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             If tStr = "BOSQUE" Or tStr = "NIEVE" Or tStr = "DESIERTO" Or tStr = "CIUDAD" Or tStr = "CAMPO" Or tStr = "DUNGEON" Then
                 Call LogGM(.Name, .Name & " ha cambiado la información de la zona del mapa.")
-                MapInfo(UserList(UserIndex).Pos.Map).Zona = TerrainZoneStringToByte(tStr)
-                Call WriteVar(App.Path & MapPath & "mapa" & UserList(UserIndex).Pos.Map & ".dat", "Mapa" & UserList(UserIndex).Pos.Map, "Zona", tStr)
-                Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " Zona: " & tStr, FontTypeNames.FONTTYPE_INFO)
+                MapInfo(UserList(UserIndex).pos.Map).Zona = TerrainZoneStringToByte(tStr)
+                Call WriteVar(App.Path & MapPath & "mapa" & UserList(UserIndex).pos.Map & ".dat", "Mapa" & UserList(UserIndex).pos.Map, "Zona", tStr)
+                Call WriteConsoleMsg(UserIndex, "Mapa " & .pos.Map & " Zona: " & tStr, FontTypeNames.FONTTYPE_INFO)
             Else
                 Call WriteConsoleMsg(UserIndex, "Opciones para terreno: 'BOSQUE', 'NIEVE', 'DESIERTO', 'CIUDAD', 'CAMPO', 'DUNGEON'", FontTypeNames.FONTTYPE_INFO)
                 Call WriteConsoleMsg(UserIndex, "Igualmente, el único útil es 'DUNGEON' ya que al ingresarlo, NO se sentirá el efecto de la lluvia en este mapa.", FontTypeNames.FONTTYPE_INFO)
@@ -14037,10 +14037,10 @@ Public Sub HandleChangeMapInfoStealNpc(ByVal UserIndex As Integer)
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             Call LogGM(.Name, .Name & " ha cambiado la información sobre si está permitido robar npcs en el mapa.")
             
-            MapInfo(UserList(UserIndex).Pos.Map).RoboNpcsPermitido = RoboNpc
+            MapInfo(UserList(UserIndex).pos.Map).RoboNpcsPermitido = RoboNpc
             
-            Call WriteVar(App.Path & MapPath & "mapa" & UserList(UserIndex).Pos.Map & ".dat", "Mapa" & UserList(UserIndex).Pos.Map, "RoboNpcsPermitido", RoboNpc)
-            Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " RoboNpcsPermitido: " & MapInfo(.Pos.Map).RoboNpcsPermitido, FontTypeNames.FONTTYPE_INFO)
+            Call WriteVar(App.Path & MapPath & "mapa" & UserList(UserIndex).pos.Map & ".dat", "Mapa" & UserList(UserIndex).pos.Map, "RoboNpcsPermitido", RoboNpc)
+            Call WriteConsoleMsg(UserIndex, "Mapa " & .pos.Map & " RoboNpcsPermitido: " & MapInfo(.pos.Map).RoboNpcsPermitido, FontTypeNames.FONTTYPE_INFO)
         End If
     End With
 End Sub
@@ -14073,7 +14073,7 @@ Public Sub HandleChangeMapInfoNoOcultar(ByVal UserIndex As Integer)
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             
-            mapa = .Pos.Map
+            mapa = .pos.Map
             
             Call LogGM(.Name, .Name & " ha cambiado la información sobre si está permitido ocultarse en el mapa " & mapa & ".")
             
@@ -14115,7 +14115,7 @@ Public Sub HandleChangeMapInfoNoInvocar(ByVal UserIndex As Integer)
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             
-            mapa = .Pos.Map
+            mapa = .pos.Map
             
             Call LogGM(.Name, .Name & " ha cambiado la información sobre si está permitido invocar en el mapa " & mapa & ".")
             
@@ -14146,9 +14146,9 @@ Public Sub HandleSaveMap(ByVal UserIndex As Integer)
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
-        Call LogGM(.Name, .Name & " ha guardado el mapa " & CStr(.Pos.Map))
+        Call LogGM(.Name, .Name & " ha guardado el mapa " & CStr(.pos.Map))
         
-        Call GrabarMapa(.Pos.Map, App.Path & "\WorldBackUp\Mapa" & .Pos.Map)
+        Call GrabarMapa(.pos.Map, App.Path & "\WorldBackUp\Mapa" & .pos.Map)
         
         Call WriteConsoleMsg(UserIndex, "Mapa Guardado.", FontTypeNames.FONTTYPE_INFO)
     End With
@@ -14659,10 +14659,10 @@ Public Sub HandleCreateNPC(ByVal UserIndex As Integer)
             Exit Sub
         End If
         
-        NpcIndex = SpawnNpc(NpcIndex, .Pos, True, False)
+        NpcIndex = SpawnNpc(NpcIndex, .pos, True, False)
         
         If NpcIndex <> 0 Then
-            Call LogGM(.Name, "Sumoneó a " & Npclist(NpcIndex).Name & " en mapa " & .Pos.Map)
+            Call LogGM(.Name, "Sumoneó a " & Npclist(NpcIndex).Name & " en mapa " & .pos.Map)
         End If
     End With
 End Sub
@@ -14699,10 +14699,10 @@ Public Sub HandleCreateNPCWithRespawn(ByVal UserIndex As Integer)
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
         
-        NpcIndex = SpawnNpc(NpcIndex, .Pos, True, True)
+        NpcIndex = SpawnNpc(NpcIndex, .pos, True, True)
         
         If NpcIndex <> 0 Then
-            Call LogGM(.Name, "Sumoneó con respawn " & Npclist(NpcIndex).Name & " en mapa " & .Pos.Map)
+            Call LogGM(.Name, "Sumoneó con respawn " & Npclist(NpcIndex).Name & " en mapa " & .pos.Map)
         End If
     End With
 End Sub
@@ -15540,7 +15540,7 @@ Public Sub HandleQuestAccept(ByVal UserIndex As Integer)
         If NpcIndex = 0 Then Exit Sub
         
         'Está el personaje en la distancia correcta?
-        If Distancia(.Pos, Npclist(NpcIndex).Pos) > 5 Then
+        If Distancia(.pos, Npclist(NpcIndex).pos) > 5 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -15612,7 +15612,7 @@ Public Sub HandleQuest(ByVal UserIndex As Integer)
             Exit Sub
         End If
         'Está el personaje en la distancia correcta?
-        If Distancia(.Pos, Npclist(NpcIndex).Pos) > 5 Then
+        If Distancia(.pos, Npclist(NpcIndex).pos) > 5 Then
             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
@@ -16412,8 +16412,8 @@ Public Sub WritePosUpdate(ByVal UserIndex As Integer)
 On Error GoTo Errhandler
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.PosUpdate)
-        Call .WriteByte(UserList(UserIndex).Pos.X)
-        Call .WriteByte(UserList(UserIndex).Pos.Y)
+        Call .WriteByte(UserList(UserIndex).pos.X)
+        Call .WriteByte(UserList(UserIndex).pos.Y)
     End With
 Exit Sub
 
@@ -16939,8 +16939,8 @@ Public Sub WriteAreaChanged(ByVal UserIndex As Integer)
 On Error GoTo Errhandler
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.AreaChanged)
-        Call .WriteByte(UserList(UserIndex).Pos.X)
-        Call .WriteByte(UserList(UserIndex).Pos.Y)
+        Call .WriteByte(UserList(UserIndex).pos.X)
+        Call .WriteByte(UserList(UserIndex).pos.Y)
     End With
 Exit Sub
 
@@ -19705,11 +19705,11 @@ Private Sub HandleImpersonate(ByVal UserIndex As Integer)
         Call ImitateNpc(UserIndex, NpcIndex)
         
         ' Teleports user to npc's coords
-        Call WarpUserChar(UserIndex, Npclist(NpcIndex).Pos.Map, Npclist(NpcIndex).Pos.X, _
-            Npclist(NpcIndex).Pos.Y, False, True)
+        Call WarpUserChar(UserIndex, Npclist(NpcIndex).pos.Map, Npclist(NpcIndex).pos.X, _
+            Npclist(NpcIndex).pos.Y, False, True)
         
         ' Log gm
-        Call LogGM(.Name, "/IMPERSONAR con " & Npclist(NpcIndex).Name & " en mapa " & .Pos.Map)
+        Call LogGM(.Name, "/IMPERSONAR con " & Npclist(NpcIndex).Name & " en mapa " & .pos.Map)
         
         ' Remove npc
         Call QuitarNPC(NpcIndex)
@@ -19746,7 +19746,7 @@ Private Sub HandleImitate(ByVal UserIndex As Integer)
         
         ' Copy head, body and desc
         Call ImitateNpc(UserIndex, NpcIndex)
-        Call LogGM(.Name, "/MIMETIZAR con " & Npclist(NpcIndex).Name & " en mapa " & .Pos.Map)
+        Call LogGM(.Name, "/MIMETIZAR con " & Npclist(NpcIndex).Name & " en mapa " & .pos.Map)
         
     End With
     
