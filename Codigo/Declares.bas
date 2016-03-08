@@ -271,7 +271,7 @@ Public Const ENGARZADO As Integer = 660
 Public Const APOCALIPSIS_SPELL_INDEX As Integer = 25
 Public Const DESCARGA_SPELL_INDEX As Integer = 23
 Public Const FIRE_ELEMENTAL_SPELL_INDEX As Integer = 26
-Public Const WATER_ELEMENTAL_SPELL_INDEX As Integer = 26
+Public Const WATER_ELEMENTAL_SPELL_INDEX As Integer = 27
 Public Const EARTH_ELEMENTAL_SPELL_INDEX As Integer = 28
 
 Public Const SLOTS_POR_FILA As Byte = 5
