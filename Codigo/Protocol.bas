@@ -2762,9 +2762,12 @@ Private Sub HandleDropXY(ByVal UserIndex As Integer)
 
         Slot = .incomingData.ReadByte()
         Amount = .incomingData.ReadInteger()
-    X = .incomingData.ReadByte()
-    Y = .incomingData.ReadByte()
-    If MapData(.Pos.Map, X, Y).Blocked Then Exit Sub
+        X = .incomingData.ReadByte()
+        Y = .incomingData.ReadByte()
+        
+        If MapData(.Pos.Map, X, Y).Blocked Then Exit Sub
+        If MapData(.Pos.Map, X, Y).TileExit.Map > 0 Then Exit Sub
+        If MapData(.Pos.Map, X, Y).NpcIndex > 0 Then Exit Sub
 
         'low rank admins can't drop item. Neither can the dead nor those sailing.
         If .flags.Navegando = 1 Or _
@@ -21066,6 +21069,8 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
         Exit Sub
     End If
     
+    On Error GoTo Errhandler
+    
     With UserList(UserIndex)
     
         'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
@@ -21132,6 +21137,19 @@ Disconnect:
     'Call WriteCloseForm(UserIndex, "frmAccount")
     'Call FlushBuffer(UserIndex)
     'Call TCP.CloseSocket(UserIndex)
+    Exit Sub
+    
+Errhandler:
+    Dim error As Long
+    error = Err.Number
+On Error GoTo 0
+    
+    'Destroy auxiliar buffer
+    Set buffer = Nothing
+    
+    If error <> 0 Then _
+        Err.Raise error
+        
 End Sub
  
 Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
