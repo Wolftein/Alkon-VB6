@@ -2712,7 +2712,7 @@ Public Function GetAccountData(ByRef sField As String, _
 'Last Modification: -
 'Returns an account field
 '***************************************************
-    
+
     Dim Sql As String
     Sql = _
         "SELECT " & _
@@ -2720,10 +2720,10 @@ Public Function GetAccountData(ByRef sField As String, _
         "FROM " & _
             "ACCOUNT_INFO " & _
         "WHERE ID_ACCOUNT ='" & CStr(accountId) & "' "
-        
+
     Dim Rs As Recordset
     Set Rs = ExecuteSql(Sql)
-    
+
     If Not Rs.EOF Then
         GetAccountData = CStr(Rs.Fields(sField))
     End If

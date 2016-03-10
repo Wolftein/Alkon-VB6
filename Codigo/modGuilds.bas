@@ -1914,7 +1914,9 @@ Private Function CanStayInGuild(ByVal UserIndex As Integer, ByVal GuildIndex As 
     Dim CanStay As Boolean
 
     With UserList(UserIndex)
-    
+        If Not IsLeader(UserIndex, GuildIndex) Then
+        
+        End If
         Select Case Guilds(GuildIndex).alignment
             ' Armada
             Case ALINEACION_GUILD.Armada
@@ -1929,6 +1931,7 @@ Private Function CanStayInGuild(ByVal UserIndex As Integer, ByVal GuildIndex As 
             Case ALINEACION_GUILD.NEUTRO
                 CanStay = .Faccion.ArmadaReal = 0 And _
                           .Faccion.FuerzasCaos = 0
+
             ' Ciuda
             Case ALINEACION_GUILD.CIUDA
                 CanStay = Not criminal(UserIndex)
@@ -2159,15 +2162,19 @@ Public Function ConnectGuildMember(ByVal UserIndex As Integer, ByVal GuildIndex 
 
     Dim Conected As Boolean
 
+
     ' Valid Guild?
     If Not ValidGuild(GuildIndex) Then Exit Function
 
     If CanStayInGuild(UserIndex, GuildIndex) Then
-        Call Guilds(GuildIndex).AddOnlineMember(UserIndex)
-        UserList(UserIndex).GuildIndex = GuildIndex
         Conected = True
     Else
         Conected = CheckGuildAlignmentChange(UserIndex, False)
+    End If
+    
+    If Conected Then
+        Call Guilds(GuildIndex).AddOnlineMember(UserIndex)
+        UserList(UserIndex).GuildIndex = GuildIndex
     End If
 
     ConnectGuildMember = Conected
@@ -2188,9 +2195,11 @@ Public Function CheckGuildAlignmentChange(ByVal UserIndex As Integer, _
     CheckGuildAlignmentChange = CheckMemberStat(UserIndex, True, CheckCanStay)
     
     GuildIndex = UserList(UserIndex).GuildIndex
-    
-    If NewAlignment Then _
+
+    If Guilds(GuildIndex).alignment <> NEUTRO And NewAlignment Then _
         Guilds(GuildIndex).News = Guilds(GuildIndex).News & "El clan tiene nueva alineación."
+       
+    Guilds(GuildIndex).alignment = NEUTRO
 End Function
 
 Public Sub DisconnectGuildMember(ByVal UserIndex As Integer, ByVal GuildIndex As Integer)
@@ -2241,6 +2250,18 @@ Public Function CheckMemberStat(ByVal UserIndex As Integer, ByVal AddAntifaction
         
             ' Leader?
             If IsLeader(UserIndex, GuildIndex) Then
+            
+                'Check the faction and expel from it if its the leader
+                
+                If UserList(UserIndex).Faccion.ArmadaReal <> 0 Then
+                    Call ExpulsarFaccionReal(UserIndex)
+                    UserList(UserIndex).Faccion.Reenlistadas = UserList(UserIndex).Faccion.Reenlistadas - 1
+                ElseIf UserList(UserIndex).Faccion.FuerzasCaos <> 0 Then
+                    Call ExpulsarFaccionCaos(UserIndex)
+                    UserList(UserIndex).Faccion.Reenlistadas = UserList(UserIndex).Faccion.Reenlistadas - 1
+                End If
+                
+               CheckMemberStat = True
     
                 ' Army guild?
                 If .alignment = ALINEACION_GUILD.Armada Then
@@ -2334,7 +2355,7 @@ Public Sub ExpellFactionaryMembers(ByVal GuildIndex As Integer, ByVal ExpellArmi
 'Last Modification: 14/03/2011 (ZaMa)
 'Remove all factonary members except for the leader, who is expelled from faction.
 '***************************************************
-
+On Error GoTo Err:
     Dim FactionKey As String
     Dim GuildMembers() As String
     Dim MemberIndex As Long
@@ -2362,7 +2383,7 @@ Public Sub ExpellFactionaryMembers(ByVal GuildIndex As Integer, ByVal ExpellArmi
                 Expell = (UserList(UserIndex).Faccion.FuerzasCaos = 1)
             End If
         Else
-            Expell = (CByte(GetVar(CharPath & MemberName & ".chr", "FACCIONES", FactionKey)) = 1)
+            Expell = True
         End If
         
         ' Expell?
@@ -2411,7 +2432,9 @@ Public Sub ExpellFactionaryMembers(ByVal GuildIndex As Integer, ByVal ExpellArmi
             End If
         End If
     Next MemberIndex
-
+    Exit Sub
+Err:
+    Debug.Print Err.Description
 End Sub
 
 Private Function LowerRank(ByVal GuildIndex As Integer, ByVal NumRanksToLower As Byte) As ALINEACION_GUILD
