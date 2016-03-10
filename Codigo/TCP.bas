@@ -1126,7 +1126,7 @@ With UserList(UserIndex)
     Call WriteVar(CharPath & .Name & ".chr", "INIT", "Logged", "1")
 #End If
 
-    Call EstadisticasWeb.Informar(CANTIDAD_ONLINE, NumUsers)
+    'Call EstadisticasWeb.Informar(CANTIDAD_ONLINE, NumUsers)
     
     MapInfo(.Pos.Map).NumUsers = MapInfo(.Pos.Map).NumUsers + 1
     
@@ -1426,8 +1426,8 @@ Sub ResetBasicUserInfo(ByVal UserIndex As Integer)
             UserList(UserIndex).AccountCharNames(LoopC) = vbNullString
         Next LoopC
         
-        UserList(UserIndex).nSessionID = -1
-        UserList(UserIndex).ClientTempCode = vbNullString
+        .nSessionID = -1
+        .ClientTempCode = vbNullString
         
         .PartyIndex = 0
         .PartySolicitud = 0
