@@ -76,7 +76,7 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
 'Reorder remaining characters to fill the free slot.
 'Allways check last slot data and flush char name(Luke)
 '******************************************
-    Dim i As Integer
+    Dim I As Integer
     Dim tempCharacter As tAccChars
     Dim emptyCharacter As tAccChars
     
@@ -84,18 +84,18 @@ Public Sub AccountRemoveCharacter(ByVal nCharSlot As Byte)
     
     ' Reorder array if necessary.
     If nCharSlot < Acc_Data.nCharCount Then
-        For i = nCharSlot + 1 To Acc_Data.nCharCount
+        For I = nCharSlot + 1 To Acc_Data.nCharCount
             ' Get character data at the current slot.
-            tempCharacter = Acc_Data.Acc_Char(i)
+            tempCharacter = Acc_Data.Acc_Char(I)
             
             If tempCharacter.Char_Name <> vbNullString Then
                 ' Store it in the previous slot.
-                Acc_Data.Acc_Char(i - 1) = tempCharacter
-                Call Draw_Char_Slot(i - 1)
+                Acc_Data.Acc_Char(I - 1) = tempCharacter
+                Call Draw_Char_Slot(I - 1)
                 
-                Call AccountCleanGUISlot(i)
+                Call AccountCleanGUISlot(I)
             End If
-        Next i
+        Next I
     Else
         Acc_Data.Acc_Char(nCharSlot) = emptyCharacter
     End If
@@ -121,7 +121,7 @@ Public Sub AccountReset()
 'Date: 19/07/2014
 'Reset account data.
 '******************************************
-    Dim i As Long
+    Dim I As Long
     Dim emptyData As tAccData
     Dim sToken As String
     
@@ -129,9 +129,9 @@ Public Sub AccountReset()
     Acc_Data = emptyData
     Acc_Data.Acc_Token = sToken
     
-    For i = 1 To ACCPJS
-        Call AccountCleanGUISlot(i)
-    Next i
+    For I = 1 To ACCPJS
+        Call AccountCleanGUISlot(I)
+    Next I
 End Sub
 
 Public Sub Agregar_Personaje(ByVal char_Slot As Byte, ByRef acc_Type As tAccChars)
@@ -220,22 +220,32 @@ With Acc_Data
 End With
  
 End Sub
+
+Public Sub Set_Acc_Data_To_Delete()
+'
+' @ Set account token to validate char deletion on the server
+With Acc_Data
+
+    .Acc_Token = frmDeleteCharValidation.txtToken.Text
+End With
+
+End Sub
  
 Public Sub Draw_All_Chars()
  
 '
 ' @ Dibuja todos los personajes
  
-Dim i   As Long
+Dim I   As Long
  
  
-For i = 1 To UBound(Acc_Data.Acc_Char())
-    With Acc_Data.Acc_Char(i)
+For I = 1 To UBound(Acc_Data.Acc_Char())
+    With Acc_Data.Acc_Char(I)
          If .Char_Name <> vbNullString Then
-            Call Draw_Char_Slot(CByte(i))
+            Call Draw_Char_Slot(CByte(I))
          End If
     End With
-Next i
+Next I
  
 End Sub
  
@@ -359,7 +369,7 @@ Dim iGrhIndex As Integer
         .Bottom = 84
     End With
    
-    Call Mod_TileEngine.Draw_Account_Grh(char_Slot, X, Y, GrhData(iGrhIndex).FileNum, N_Rect, AUX_Rect)
+    Call Mod_TileEngine.Draw_Account_Grh(char_Slot, X, Y, GrhData(iGrhIndex).fileNum, N_Rect, AUX_Rect)
    
 End Sub
 

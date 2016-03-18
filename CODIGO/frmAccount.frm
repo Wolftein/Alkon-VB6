@@ -342,13 +342,12 @@ Private Sub Form_Load()
     Call LoadButtons
 End Sub
 
-
 Public Sub imgBorrarPersonaje_Click()
     If Acc_Data.Acc_Char_Selected > 0 Then
         If Not IntervalAllowConnection(Me, "imgBorrarPersonaje_Click") Then Exit Sub
-        If MsgBox("¿Eliminar el personaje seleccionado?", vbYesNo) = vbYes Then
-            Call modAccount.Prepare_And_Connect(E_MODO.AccountDeleteChar)
-        End If
+        Call frmDeleteCharValidation.Show(vbModal, Me)
+        'If MsgBox("¿Eliminar el personaje seleccionado?", vbYesNo) = vbYes Then
+        'End If
     End If
 End Sub
 
@@ -359,16 +358,16 @@ End Sub
 Public Sub imgCrearPersonaje_Click()
     If Not IntervalAllowConnection(Me, "imgCrearPersonaje_Click") Then Exit Sub
     
-    Dim i As Long
+    Dim I As Long
     Dim bAvailableSlot As Boolean
     
     ' Look for a free slot. However, this is checked by the server.
-    For i = 1 To UBound(Acc_Data.Acc_Char)
-        If LenB(Acc_Data.Acc_Char(i).Char_Name) = 0 Then
+    For I = 1 To UBound(Acc_Data.Acc_Char)
+        If LenB(Acc_Data.Acc_Char(I).Char_Name) = 0 Then
             bAvailableSlot = True
             Exit For
         End If
-    Next i
+    Next I
     
     If bAvailableSlot Then
         Call modAccount.Prepare_And_Connect(E_MODO.Dados)
@@ -393,7 +392,7 @@ Public Sub imgEntrarPersonaje_Click()
 End Sub
 
 Private Sub picPj_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
-    Dim i As Long
+    Dim I As Long
     
     If Acc_Data.Acc_Char_Selected <> Index + 1 And LenB(Acc_Data.Acc_Char(Index + 1).Char_Name) Then
         ' Remove previous selection, if any.
@@ -417,7 +416,7 @@ Public Sub DrawPictureBorder(ByVal nIndex As Integer, ByVal bRemove As Boolean)
 '******************************************
     Dim pixelArray As clsPixelArray
     Dim crColor As Long
-    Dim i As Long
+    Dim I As Long
     
     Set pixelArray = New clsPixelArray
     crColor = IIf(bRemove, vbBlack, vbYellow)
@@ -425,18 +424,18 @@ Public Sub DrawPictureBorder(ByVal nIndex As Integer, ByVal bRemove As Boolean)
     With picPj(nIndex)
         Call pixelArray.LoadDC(.hdc, .ScaleWidth, .ScaleHeight)
         
-        While i < .ScaleHeight
+        While I < .ScaleHeight
             ' Horizontal lines
-            If i < .ScaleWidth Then
-                Call pixelArray.SetPixel(i, 0, crColor)
-                Call pixelArray.SetPixel(i, .ScaleHeight - 1, crColor)
+            If I < .ScaleWidth Then
+                Call pixelArray.SetPixel(I, 0, crColor)
+                Call pixelArray.SetPixel(I, .ScaleHeight - 1, crColor)
             End If
             
             ' Vertical lines
-            Call pixelArray.SetPixel(0, i, crColor)
-            Call pixelArray.SetPixel(.ScaleWidth - 1, i, crColor)
+            Call pixelArray.SetPixel(0, I, crColor)
+            Call pixelArray.SetPixel(.ScaleWidth - 1, I, crColor)
             
-            i = i + 1
+            I = I + 1
         Wend
         
         Call pixelArray.Refresh(0, 0, .ScaleWidth, .ScaleHeight)
