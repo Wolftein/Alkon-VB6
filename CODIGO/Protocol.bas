@@ -4764,11 +4764,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(buffer.ReadLong())
         
         If reputation > 0 Then
-            .status.Caption = " Ciudadano"
-            .status.ForeColor = vbBlue
+            .Status.Caption = " Ciudadano"
+            .Status.ForeColor = vbBlue
         Else
-            .status.Caption = " Criminal"
-            .status.ForeColor = vbRed
+            .Status.Caption = " Criminal"
+            .Status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -11976,7 +11976,7 @@ Public Sub WriteAccountDeleteChar()
          Call .WriteByte(App.Revision)
          Call .WriteASCIIString(AccountGetToken())
          Call .WriteASCIIString(RandomClientToken)
-         Call .WriteASCIIString(Acc_Data.Acc_Token)
+         Call .WriteASCIIString(Acc_Data.Acc_Respuesta)
     End With
  
 End Sub

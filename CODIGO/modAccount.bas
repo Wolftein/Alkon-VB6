@@ -226,7 +226,7 @@ Public Sub Set_Acc_Data_To_Delete()
 ' @ Set account token to validate char deletion on the server
 With Acc_Data
 
-    .Acc_Token = frmDeleteCharValidation.txtToken.Text
+    .Acc_Respuesta = frmDeleteCharValidation.txtToken.Text
 End With
 
 End Sub

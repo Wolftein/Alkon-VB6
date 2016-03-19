@@ -10,11 +10,10 @@ Begin VB.Form frmDeleteCharValidation
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   456
    ShowInTaskbar   =   0   'False
-   StartUpPosition =   3  'Windows Default
+   StartUpPosition =   1  'CenterOwner
    Begin VB.TextBox txtToken 
       Alignment       =   2  'Center
       Appearance      =   0  'Flat
-      BackColor       =   &H80000008&
       Height          =   360
       IMEMode         =   3  'DISABLE
       Left            =   1800
@@ -78,13 +77,14 @@ Private Sub imgCancelar_Click()
 End Sub
 
 Private Sub imgConfirmar_Click()
-    If Not IntervalAllowConnection(Me, "imgConfirmar_Click") Then Exit Sub
+    'If Not IntervalAllowConnection(Me, "imgConfirmar_Click") Then Exit Sub
     If txtToken = "" Then
         MsgBox "Debes indicar un token para borrar el personaje"
         Exit Sub
     End If
     Call Set_Acc_Data_To_Delete
     Call modAccount.Prepare_And_Connect(E_MODO.AccountDeleteChar)
+    Call CerrarVentana
 End Sub
 
 Private Sub CerrarVentana()

@@ -187,10 +187,14 @@ Private Sub imgCreateAccount_Click()
                   txtEmail.Text, txtSecurityCode.Text) Then
         If txtPassword.Text = txtRePassword.Text Then
             If CheckMailString(txtEmail.Text) Then
-                Call modAccount.Set_Acc_Data_To_Create
+                If Not txtSecurityCode.Text = txtName.Text Then
+                    Call modAccount.Set_Acc_Data_To_Create
                 
-                ' Already connected.
-                Call Login
+                    ' Already connected.
+                    Call Login
+                Else
+                    Call MsgBox("El token no puede ser igual al nombre de la cuenta")
+                End If
             Else
                 Call MsgBox("Ingrese una dirección de correo electrónico válida.")
             End If
