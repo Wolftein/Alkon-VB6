@@ -34,16 +34,16 @@ Public Function AccountUpdateFromSession(ByVal nUserIndex As Integer, ByRef sTok
 'Update account information.
 'Return True on succeed. False otherwise.
 '******************************************
-    Dim nSessionID As Integer
+    Dim nSessionId As Integer
     
     ' Validate token.
-    AccountUpdateFromSession = SessionIsValidToken(sToken, nSessionID, UserList(nUserIndex).ip, UserList(nUserIndex).ClientTempCode)
+    AccountUpdateFromSession = SessionIsValidToken(sToken, nSessionId, UserList(nUserIndex).ip, UserList(nUserIndex).ClientTempCode)
 
     If AccountUpdateFromSession Then
         With UserList(nUserIndex)
             ' Update account data.
-            .nSessionID = nSessionID
-            .AccountName = SessionGetAccountName(nSessionID)
+            .nSessionId = nSessionId
+            .AccountName = SessionGetAccountName(nSessionId)
             .accountId = GetAccountID(.AccountName)
             
             AccountUpdateFromSession = LenB(.AccountName) > 0
@@ -164,8 +164,16 @@ Public Function ConnectChar(ByVal UserIndex As Integer, ByVal CharSlot As Byte) 
 '***************************************************
     Dim sUserName As String
     Dim sSpecialName As String
+
+    Dim CharList(1 To MAX_ACCOUNT_CHARS) As Char_Acc_Data
+    Call GetAccountCharacters(UserIndex, SessionGetAccountName(UserList(UserIndex).nSessionId), CharList)
     
-    sUserName = SessionGetAccountCharName(UserList(UserIndex).nSessionID, CharSlot)
+    If UBound(CharList) < CharSlot Then
+        ConnectChar = False
+        Exit Function
+    End If
+    
+    sUserName = CharList(CharSlot).Nick_Name
 
     If InStr(1, sUserName, vbNullChar) > 0 Then
         sSpecialName = ReadField(1, sUserName, Asc(vbNullChar))
@@ -214,7 +222,7 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
     ' Store them in a new array.
     asUserInfoTables = Split(UCase$(sUserInfoTables), ", ")
     
-    nUserID = GetUserID(SessionGetAccountCharName(UserList(UserIndex).nSessionID, CharSlot))
+    nUserID = GetUserID(SessionGetAccountCharName(UserList(UserIndex).nSessionId, CharSlot))
     
     ' Remove character from database: execute deletion queries.
     For i = 0 To UBound(asUserInfoTables)
@@ -222,7 +230,7 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
     Next i
     
     ' Remove character from session.
-    Call SessionRemoveAccountCharName(UserList(UserIndex).nSessionID, CharSlot)
+    Call SessionRemoveAccountCharName(UserList(UserIndex).nSessionId, CharSlot)
     
     Call WriteAccountRemoveChar(UserIndex, CharSlot)
     Call Protocol.FlushBuffer(UserIndex)
@@ -283,7 +291,7 @@ Public Function connect(ByVal UserIndex As Integer, ByRef AccountName As String,
     Dim sError As String
     Dim sToken As String
     Dim accountId As Long
-    Dim nSessionID As Integer
+    Dim nSessionId As Integer
     
     ' valid?
     If Not AccountLogin_Validate(accountId, AccountName, sPassword, sError, bCheckPassword) Then
@@ -295,9 +303,9 @@ Public Function connect(ByVal UserIndex As Integer, ByRef AccountName As String,
     End If
     
     ' Create new session.
-    nSessionID = SessionAppend(sPreviousToken, accountId, AccountName, sToken, UserList(UserIndex).ip, ClientTempCode)
-    If nSessionID = -1 Then Exit Function
-    UserList(UserIndex).nSessionID = nSessionID
+    nSessionId = SessionAppend(sPreviousToken, accountId, AccountName, sToken, UserList(UserIndex).ip, ClientTempCode)
+    If nSessionId = -1 Then Exit Function
+    UserList(UserIndex).nSessionId = nSessionId
      
     ' Send char List
     Call SendCharList(UserIndex, sToken, AccountName)
@@ -375,7 +383,7 @@ Public Sub SendCharList(ByVal UserIndex As Integer, ByRef sToken As String, ByVa
         ' Make sure it's not an empty item.
         If (aCharactersData(Slot).Nick_Name <> vbNullString) Then
             ' Store character in session.
-            Call SessionSetAccountCharName(UserList(UserIndex).nSessionID, Slot, _
+            Call SessionSetAccountCharName(UserList(UserIndex).nSessionId, Slot, _
                                            aCharactersData(Slot).Nick_Name)
                                            
             ' Send character to client.
@@ -411,13 +419,13 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
     End If
     
     ' Valid char?
-    Dim charName As String
+    Dim CharName As String
 #If USE_DB = 1 Then
-    charName = SessionGetAccountCharName(UserList(UserIndex).nSessionID, CharSlot)
+    CharName = SessionGetAccountCharName(UserList(UserIndex).nSessionId, CharSlot)
 #Else
-    charName = GetAccountCharName(AccountName, CharSlot)
+    CharName = GetAccountCharName(AccountName, CharSlot)
 #End If
-    If LenB(charName) = 0 Then
+    If LenB(CharName) = 0 Then
         sError = "Personaje inválido!"
         Exit Function
     End If
@@ -426,13 +434,13 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
     Dim sPassword As String
     Dim isBanned As Boolean
     
-    Call GetCharInfo(charName, userID, sPassword, isBanned)
+    Call GetCharInfo(CharName, userID, sPassword, isBanned)
     
     ' Exists?
 #If USE_DB = 1 Then
     If userID = 0 Then
 #Else
-    If Not PersonajeExiste(charName) Then
+    If Not PersonajeExiste(CharName) Then
 #End If
         sError = "Personaje inexistente!"
         Exit Function
@@ -446,7 +454,7 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
     
     ' Online?
     Dim CharIndex As Integer
-    CharIndex = NameIndex(charName)
+    CharIndex = NameIndex(CharName)
     If (CharIndex <> 0) Then
        sError = "El personaje está conectado, no puede ser eliminado."
        Exit Function
@@ -457,7 +465,7 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
 #If USE_DB = 1 Then
     GuildIndex = Val(GetCharData("USER_INFO", "GUILD_INDEX", userID))
 #Else
-    GuildIndex = Val(GetVar(CharPath & charName & ".chr", "GUILD", "GUILDINDEX"))
+    GuildIndex = Val(GetVar(CharPath & CharName & ".chr", "GUILD", "GUILDINDEX"))
 #End If
     
     If GuildIndex <> 0 Then
@@ -752,16 +760,16 @@ Private Function GetFreeSlot(ByVal UserIndex As Integer) As Byte
     Dim AccountName As String
     AccountName = UserList(UserIndex).AccountName
     
-    Dim charName As String
+    Dim CharName As String
     Dim Slot As Long
     
     For Slot = 1 To MAX_ACCOUNT_CHARS
 #If USE_DB = 1 Then
-        charName = SessionGetAccountCharName(UserList(UserIndex).nSessionID, Slot)
+        CharName = SessionGetAccountCharName(UserList(UserIndex).nSessionId, Slot)
 #Else
-        charName = GetAccountCharName(AccountName, CByte(Slot))
+        CharName = GetAccountCharName(AccountName, CByte(Slot))
 #End If
-        If LenB(charName) = 0 Or charName = vbNullString Then
+        If LenB(CharName) = 0 Or CharName = vbNullString Then
            GetFreeSlot = CByte(Slot)
            Exit Function
         End If
@@ -899,7 +907,7 @@ On Error GoTo Errhandler
             .Character.CascoAnim = CInt(rsQuery.Fields("HELMET_ANIM"))
     
             If .Nick_Name <> vbNullString Then
-                Call SessionSetAccountCharName(UserList(nUserIndex).nSessionID, _
+                Call SessionSetAccountCharName(UserList(nUserIndex).nSessionId, _
                                                nSlot, .Nick_Name)
             End If
         End With
@@ -916,6 +924,28 @@ Errhandler:
     Call LogError("Error " & Err.Number & " in GetAccountCharacters(). " & Err.Description)
     
 End Sub
+
+Public Function IsCharFromAccount(ByVal accountId As Integer, ByRef CharName As String) As Boolean
+    
+On Error GoTo Errhandler
+    Dim sQuery As String
+    Dim rsQuery As Recordset
+    
+    sQuery = "SELECT COUNT(1) as CharMatches FROM USER_INFO "
+    sQuery = sQuery & " INNER JOIN ACCOUNT_INFO ON USER_INFO.ID_ACCOUNT = ACCOUNT_INFO.ID_ACCOUNT "
+    sQuery = sQuery & " WHERE USER_INFO.NAME = '" & CharName & "' and USER_INFO.ID_ACCOUNT = " & accountId
+    
+    Set rsQuery = ExecuteSql(sQuery)
+    
+    If rsQuery.EOF Then Exit Function
+
+    IsCharFromAccount = CInt(rsQuery.Fields("CharMatches")) = 1
+    
+    Exit Function
+
+Errhandler:
+    Call LogError("Error " & Err.Number & " in GetAccountCharacters(). " & Err.Description)
+End Function
 
 Private Function GetAccountCharName(ByRef AccountName As String, ByVal CharSlot As Byte) As String
 '***************************************************
