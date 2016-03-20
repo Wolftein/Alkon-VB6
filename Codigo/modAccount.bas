@@ -34,16 +34,15 @@ Public Function AccountUpdateFromSession(ByVal nUserIndex As Integer, ByRef sTok
 'Update account information.
 'Return True on succeed. False otherwise.
 '******************************************
-    Dim nSessionId As Integer
+    Dim nSessionID As Integer
     
     ' Validate token.
-    AccountUpdateFromSession = SessionIsValidToken(sToken, nSessionId, UserList(nUserIndex).ip, UserList(nUserIndex).ClientTempCode)
+    AccountUpdateFromSession = SessionIsValidToken(sToken, nSessionID, UserList(nUserIndex).ip, UserList(nUserIndex).ClientTempCode)
 
     If AccountUpdateFromSession Then
         With UserList(nUserIndex)
             ' Update account data.
-            .nSessionId = nSessionId
-            .AccountName = SessionGetAccountName(nSessionId)
+            .AccountName = SessionGetAccountName(nSessionID)
             .accountId = GetAccountID(.AccountName)
             
             AccountUpdateFromSession = LenB(.AccountName) > 0
@@ -168,6 +167,7 @@ Public Function ConnectChar(ByVal UserIndex As Integer, ByVal CharSlot As Byte) 
     Dim CharList(1 To MAX_ACCOUNT_CHARS) As Char_Acc_Data
     Call GetAccountCharacters(UserIndex, SessionGetAccountName(UserList(UserIndex).nSessionId), CharList)
     
+    'sUserName = SessionGetAccountCharName(UserList(UserIndex).nSessionID, CharSlot)
     If UBound(CharList) < CharSlot Then
         ConnectChar = False
         Exit Function
@@ -188,7 +188,7 @@ Public Function ConnectChar(ByVal UserIndex As Integer, ByVal CharSlot As Byte) 
     ConnectChar = ConnectUser(UserIndex, sUserName, "", sSpecialName, False)
 End Function
  
-Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As String, ByVal CharSlot As Byte)
+Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As String, ByVal CharSlot As Byte, ByRef AccountAnswer As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
@@ -198,14 +198,14 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
 '***************************************************
      
     Dim sError As String
-    If Not AccountCharDelete_Validate(UserIndex, AccountName, CharSlot, sError) Then
+    If Not AccountCharDelete_Validate(UserIndex, AccountName, CharSlot, AccountAnswer, sError) Then
         Call Protocol.WriteErrorMsg(UserIndex, sError)
         Call Protocol.FlushBuffer(UserIndex)
         Call TCP.CloseSocket(UserIndex)
         
         Exit Sub
     End If
-
+    
     Dim i As Integer
     Dim nUserID As Integer
     Dim asUserInfoTables() As String
@@ -222,9 +222,8 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
     ' Store them in a new array.
     asUserInfoTables = Split(UCase$(sUserInfoTables), ", ")
     
-    nUserID = GetUserID(SessionGetAccountCharName(UserList(UserIndex).nSessionId, CharSlot))
-    
-    ' Remove character from database: execute deletion queries.
+
+
     For i = 0 To UBound(asUserInfoTables)
         Call ExecuteSql("DELETE FROM " & asUserInfoTables(i) & " WHERE ID_USER=" & nUserID)
     Next i
@@ -234,6 +233,7 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
     
     Call WriteAccountRemoveChar(UserIndex, CharSlot)
     Call Protocol.FlushBuffer(UserIndex)
+
 End Sub
  
 Private Sub CharList_Reorder(ByRef AccountName As String)
@@ -325,7 +325,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName A
 '02/06/2014: D'Artagnan - Error handling and set user info into the db.
 '***************************************************
  
- On Error GoTo Errhandler
+ On Error GoTo ErrHandler
  
     ' Next free slot
     Dim CharSlot  As Byte
@@ -353,7 +353,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName A
     Account_AddChar = True
     Exit Function
 
-Errhandler:
+ErrHandler:
     Call LogError("Account_AddChar failed. Error " & Err.Number & ": " & Err.Description & ".")
     Account_AddChar = False
     
@@ -396,7 +396,7 @@ Public Sub SendCharList(ByVal UserIndex As Integer, ByRef sToken As String, ByVa
 End Sub
  
 Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef AccountName As String, _
-                                           ByVal CharSlot As Byte, ByRef sError As String) As Boolean
+                                           ByVal CharSlot As Byte, ByRef AccountAnswer As String, ByRef sError As String) As Boolean
 '***************************************************
 'Author: ZaMa
 'Creation Date: 23/01/2014
@@ -470,6 +470,26 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
     
     If GuildIndex <> 0 Then
         sError = "El personaje se encuentra en un clan, no puede ser eliminado."
+        Exit Function
+    End If
+                   
+    ' Is Level 30 or more
+    Dim CharLevel As Integer
+    CharLevel = Val(GetCharData("USER_STATS", "NIVEL", userID))
+    If CharLevel > 30 Then
+        sError = "No puedes borrar personajes nivel 30 a superiores."
+        Exit Function
+    End If
+    
+    ' Valid account answer?
+    Dim nUserID As Integer
+    Dim StoredAccAnswer As String
+    Dim nAccountID As Long
+    nUserID = GetUserID(SessionGetAccountCharName(UserList(UserIndex).nSessionID, CharSlot))
+    nAccountID = GetAccountIDByUserID(CLng(nUserID))
+    StoredAccAnswer = GetAccountAnswer(AccountName, nAccountID)
+    If StoredAccAnswer <> AccountAnswer Then
+        sError = "El token ingresado es inválido."
         Exit Function
     End If
                    
@@ -859,7 +879,7 @@ Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal sAccountName
 'Fill the buffer with the user(s) info stored in the specified account.
 '***************************************************
 
-On Error GoTo Errhandler
+
 
     Dim nSlot As Integer
     Dim nAccountID As Long
@@ -907,7 +927,7 @@ On Error GoTo Errhandler
             .Character.CascoAnim = CInt(rsQuery.Fields("HELMET_ANIM"))
     
             If .Nick_Name <> vbNullString Then
-                Call SessionSetAccountCharName(UserList(nUserIndex).nSessionId, _
+                Call SessionSetAccountCharName(UserList(nUserIndex).nSessionID, _
                                                nSlot, .Nick_Name)
             End If
         End With
@@ -920,7 +940,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error " & Err.Number & " in GetAccountCharacters(). " & Err.Description)
     
 End Sub
