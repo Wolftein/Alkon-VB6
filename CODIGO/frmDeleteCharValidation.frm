@@ -13,14 +13,16 @@ Begin VB.Form frmDeleteCharValidation
    StartUpPosition =   1  'CenterOwner
    Begin VB.TextBox txtToken 
       Alignment       =   2  'Center
-      Appearance      =   0  'Flat
-      Height          =   360
+      BackColor       =   &H00000000&
+      BorderStyle     =   0  'None
+      ForeColor       =   &H00FFFFFF&
+      Height          =   300
       IMEMode         =   3  'DISABLE
-      Left            =   1800
+      Left            =   1920
       PasswordChar    =   "*"
       TabIndex        =   0
-      Top             =   720
-      Width           =   3030
+      Top             =   690
+      Width           =   2970
    End
    Begin VB.Image imgCancelar 
       Height          =   450
@@ -40,6 +42,15 @@ Attribute VB_GlobalNameSpace = False
 Attribute VB_Creatable = False
 Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
+Option Explicit
+
+Private clsFormulario As clsFormMovementManager
+
+Private cBotonCancelar As clsGraphicalButton
+Private cBotonConfirmar As clsGraphicalButton
+
+Public LastButtonPressed As clsGraphicalButton
+
 Private Sub txtToken_Validator()
 
 End Sub
@@ -48,8 +59,10 @@ Private Sub Form_Load()
 ' Handles Form movement (drag and drop).
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
+    
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaBorrarChar.jpg")
     Call LoadButtons
+    
 End Sub
 
 Private Sub LoadButtons()
@@ -63,13 +76,13 @@ Private Sub LoadButtons()
     Set LastButtonPressed = New clsGraphicalButton
     
     
-    Call cBotonCancelar.Initialize(imgCancelar, GrhPath & "BotonDeleteCharCancelar.bmp", _
-                                    GrhPath & "BotonDeleteCharCancelarRollover.bmp", _
-                                    GrhPath & "BotonDeleteCharCancelarClick.bmp", Me)
+    Call cBotonCancelar.Initialize(imgCancelar, GrhPath & "BotonDeleteCharCancelar.jpg", _
+                                    GrhPath & "BotonDeleteCharCancelarRollover.jpg", _
+                                    GrhPath & "BotonDeleteCharCancelarClick.jpg", Me)
 
-    Call cBotonConfirmar.Initialize(imgConfirmar, GrhPath & "BotonDeleteCharConfirmar.bmp", _
-                                    GrhPath & "BotonDeleteCharConfirmarRollover.bmp", _
-                                    GrhPath & "BotonDeleteCharConfirmarClick.bmp", Me)
+    Call cBotonConfirmar.Initialize(imgConfirmar, GrhPath & "BotonDeleteCharConfirmar.jpg", _
+                                    GrhPath & "BotonDeleteCharConfirmarRollover.jpg", _
+                                    GrhPath & "BotonDeleteCharConfirmarClick.jpg", Me)
 End Sub
 
 Private Sub imgCancelar_Click()
@@ -92,6 +105,9 @@ Private Sub CerrarVentana()
     If frmMain.Visible Then frmMain.SetFocus
 End Sub
 
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    LastButtonPressed.ToggleToNormal
+End Sub
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyEscape Then CerrarVentana
 End Sub

@@ -60,7 +60,7 @@ Begin VB.Form frmConnect
       ForeColor       =   &H00FFFFFF&
       Height          =   345
       IMEMode         =   3  'DISABLE
-      Left            =   3975
+      Left            =   3960
       PasswordChar    =   "*"
       TabIndex        =   1
       Top             =   4725

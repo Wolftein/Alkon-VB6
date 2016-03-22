@@ -8,13 +8,13 @@ Begin VB.Form frmAccountChangePassword
    ClientWidth     =   4770
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   Picture         =   "frmAccountChangePassword.frx":0000
    ScaleHeight     =   3570
    ScaleWidth      =   4770
    StartUpPosition =   1  'CenterOwner
    Begin VB.TextBox txtNewPassword 
       Alignment       =   2  'Center
       Appearance      =   0  'Flat
+      BackColor       =   &H00000000&
       Height          =   285
       IMEMode         =   3  'DISABLE
       Index           =   1
@@ -27,6 +27,7 @@ Begin VB.Form frmAccountChangePassword
    Begin VB.TextBox txtNewPassword 
       Alignment       =   2  'Center
       Appearance      =   0  'Flat
+      BackColor       =   &H00000000&
       Height          =   285
       IMEMode         =   3  'DISABLE
       Index           =   0
@@ -39,6 +40,7 @@ Begin VB.Form frmAccountChangePassword
    Begin VB.TextBox txtPassword 
       Alignment       =   2  'Center
       Appearance      =   0  'Flat
+      BackColor       =   &H00000000&
       Height          =   285
       IMEMode         =   3  'DISABLE
       Left            =   400
@@ -99,11 +101,11 @@ Public Sub imgAceptar_Click()
                 .Acc_Password = txtPassword.Text
                 .Acc_New_Password = txtNewPassword(0).Text
 #If SeguridadAlkon Then
-                .Acc_Password = md5.GetMD5String(.Acc_Password)
-                Call md5.MD5Reset
+                .Acc_Password = MD5.GetMD5String(.Acc_Password)
+                Call MD5.MD5Reset
                 
-                .Acc_New_Password = md5.GetMD5String(.Acc_New_Password)
-                Call md5.MD5Reset
+                .Acc_New_Password = MD5.GetMD5String(.Acc_New_Password)
+                Call MD5.MD5Reset
 #End If
             End With
             
