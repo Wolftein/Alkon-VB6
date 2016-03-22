@@ -103,6 +103,8 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
             
                 .Stats.MinHp = .Stats.MinHp - daño
                 
+                If .Stats.MinHp < 0 Then .Stats.MinHp = 0
+                
                 Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha quitado " & daño & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 Call WriteUpdateUserStats(UserIndex)
                 
@@ -1202,7 +1204,8 @@ Sub HechizoEstadoUsuario(ByVal UserIndex As Integer, ByRef HechizoCasteado As Bo
 '16/09/2010: ZaMa - Solo se hace invi para los clientes si no esta navegando.
 '26/01/2014: D'Artagnan - New requirements to revive.
 '***************************************************
-
+On Error GoTo Err:
+Dim errorLogLine As Integer
 
 Dim HechizoIndex As Integer
 Dim TargetIndex As Integer
@@ -1673,6 +1676,10 @@ With UserList(UserIndex)
         
     End If
 End With
+
+Exit Sub
+Err:
+    Call LogError("Error HechizoEstadoUsuario en línea " & "")
 
 End Sub
 
