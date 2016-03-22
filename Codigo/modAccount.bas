@@ -34,17 +34,17 @@ Public Function AccountUpdateFromSession(ByVal nUserIndex As Integer, ByRef sTok
 'Update account information.
 'Return True on succeed. False otherwise.
 '******************************************
-    Dim nSessionID As Integer
+    Dim nSessionId As Integer
     
     ' Validate token.
-    AccountUpdateFromSession = SessionIsValidToken(sToken, nSessionID, UserList(nUserIndex).ip, UserList(nUserIndex).ClientTempCode)
+    AccountUpdateFromSession = SessionIsValidToken(sToken, nSessionId, UserList(nUserIndex).ip, UserList(nUserIndex).ClientTempCode)
 
     If AccountUpdateFromSession Then
         With UserList(nUserIndex)
             ' Update account data.
-            .AccountName = SessionGetAccountName(nSessionID)
+            .AccountName = SessionGetAccountName(nSessionId)
             .accountId = GetAccountID(.AccountName)
-            
+            .nSessionId = nSessionId
             AccountUpdateFromSession = LenB(.AccountName) > 0
         End With
     Else
@@ -325,7 +325,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName A
 '02/06/2014: D'Artagnan - Error handling and set user info into the db.
 '***************************************************
  
- On Error GoTo ErrHandler
+ On Error GoTo Errhandler
  
     ' Next free slot
     Dim CharSlot  As Byte
@@ -353,7 +353,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName A
     Account_AddChar = True
     Exit Function
 
-ErrHandler:
+Errhandler:
     Call LogError("Account_AddChar failed. Error " & Err.Number & ": " & Err.Description & ".")
     Account_AddChar = False
     
@@ -436,6 +436,20 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
     
     Call GetCharInfo(CharName, userID, sPassword, isBanned)
     
+    
+    ' Valid account answer?
+    Dim nUserID As Integer
+    Dim StoredAccAnswer As String
+    Dim nAccountID As Long
+    nUserID = GetUserID(SessionGetAccountCharName(UserList(UserIndex).nSessionId, CharSlot))
+    nAccountID = GetAccountIDByUserID(CLng(nUserID))
+    StoredAccAnswer = GetAccountAnswer(AccountName, nAccountID)
+    If StoredAccAnswer <> AccountAnswer Then
+        sError = "El token ingresado es inválido."
+        Exit Function
+    End If
+                   
+    
     ' Exists?
 #If USE_DB = 1 Then
     If userID = 0 Then
@@ -481,18 +495,6 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
         Exit Function
     End If
     
-    ' Valid account answer?
-    Dim nUserID As Integer
-    Dim StoredAccAnswer As String
-    Dim nAccountID As Long
-    nUserID = GetUserID(SessionGetAccountCharName(UserList(UserIndex).nSessionID, CharSlot))
-    nAccountID = GetAccountIDByUserID(CLng(nUserID))
-    StoredAccAnswer = GetAccountAnswer(AccountName, nAccountID)
-    If StoredAccAnswer <> AccountAnswer Then
-        sError = "El token ingresado es inválido."
-        Exit Function
-    End If
-                   
     AccountCharDelete_Validate = True
     
 End Function
@@ -927,7 +929,7 @@ Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal sAccountName
             .Character.CascoAnim = CInt(rsQuery.Fields("HELMET_ANIM"))
     
             If .Nick_Name <> vbNullString Then
-                Call SessionSetAccountCharName(UserList(nUserIndex).nSessionID, _
+                Call SessionSetAccountCharName(UserList(nUserIndex).nSessionId, _
                                                nSlot, .Nick_Name)
             End If
         End With
@@ -940,7 +942,7 @@ Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal sAccountName
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error " & Err.Number & " in GetAccountCharacters(). " & Err.Description)
     
 End Sub
