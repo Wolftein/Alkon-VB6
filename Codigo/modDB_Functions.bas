@@ -1352,7 +1352,7 @@ Public Sub SendUserPunishments(ByVal UserIndex As Integer, ByVal userID As Long)
                 NumPunishment & " - " & CStr(.Fields("PUNISHER_NAME")) & ": " & _
                 CStr(.Fields("DESCRIPTION")) & " (" & _
                 CStr(.Fields("REASON")) & ") - " & _
-                Format(.Fields("EVENT_DATE"), "dd/mm/yyyy") & " - " & _
+                CStr(.Fields("EVENT_DATE")) & " - " & _
                 CStr(.Fields("END_DATE")), FontTypeNames.FONTTYPE_INFO)
         
             .MoveNext
