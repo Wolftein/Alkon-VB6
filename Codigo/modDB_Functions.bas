@@ -662,10 +662,10 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
             Sql = _
                 "SELECT MAX(ID_USER) FROM USER_INFO LIMIT 1 "
                 
-            Dim Rs As Recordset
-            Set Rs = ExecuteSql(Sql)
+            Dim rs As Recordset
+            Set rs = ExecuteSql(Sql)
             
-            .ID = CLng(Rs.Fields(0))
+            .ID = CLng(rs.Fields(0))
         End If
     End With
 End Sub
@@ -872,10 +872,10 @@ Public Function GetCharInfo(ByRef UserName As String, ByRef userID As Long, _
             "USER_INFO " & _
         "WHERE UPPER(NAME) = '" & UCase$(UserName) & "' "
         
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
-    With Rs
+    With rs
         If Not .EOF Then
             userID = CLng(.Fields("ID_USER"))
             Password = CStr(.Fields("PASSWORD"))
@@ -919,11 +919,11 @@ Public Function GetUserID(ByRef sUserName As String) As Long
             "USER_INFO " & _
         "WHERE UPPER(NAME) ='" & UCase$(Left$(sUserName, 30)) & "' "
         
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
-    If Not Rs.EOF Then
-        GetUserID = CLng(Rs.Fields("ID_USER"))
+    If Not rs.EOF Then
+        GetUserID = CLng(rs.Fields("ID_USER"))
     End If
 End Function
 
@@ -943,11 +943,11 @@ Public Function GetUserPass(ByRef sUserName As String) As String
             "USER_INFO " & _
         "WHERE UPPER(NAME) ='" & UCase$(sUserName) & "' "
         
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
-    If Not Rs.EOF Then
-        GetUserPass = Rs.Fields("PASSWORD")
+    If Not rs.EOF Then
+        GetUserPass = rs.Fields("PASSWORD")
     End If
 End Function
 
@@ -968,11 +968,11 @@ Public Function GetCharData(ByRef sTable As String, ByRef sField As String, _
             sTable & " " & _
         "WHERE ID_USER ='" & CStr(userID) & "' "
         
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
-    If Not Rs.EOF Then
-        GetCharData = CStr(Rs.Fields(sField))
+    If Not rs.EOF Then
+        GetCharData = CStr(rs.Fields(sField))
     End If
 End Function
 
@@ -993,11 +993,11 @@ Public Function GetUserNameDataByID(ByRef sTable As String, ByRef sField As Stri
             sTable & " " & _
         "WHERE ID_USER = " & CStr(userID)
         
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
-    If Not Rs.EOF Then
-        GetUserNameDataByID = CStr(Rs.Fields(sField))
+    If Not rs.EOF Then
+        GetUserNameDataByID = CStr(rs.Fields(sField))
     End If
 End Function
 
@@ -1018,11 +1018,11 @@ Public Function GetUserNameData(ByRef sTable As String, ByRef sField As String, 
             sTable & " " & _
         "WHERE UPPER(NAME) ='" & UCase$(UserName) & "' "
         
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
-    If Not Rs.EOF Then
-        GetUserNameData = CStr(Rs.Fields(sField))
+    If Not rs.EOF Then
+        GetUserNameData = CStr(rs.Fields(sField))
     End If
 End Function
 
@@ -1047,11 +1047,11 @@ Public Function GetCharDataWithName(ByRef sTable As String, ByRef sField As Stri
         "WHERE USER_INFO.ID_USER = " & sTable & ".ID_USER " & _
             "AND UPPER(USER_INFO.NAME) = '" & UCase$(UserName) & "' "
         
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
-    If Not Rs.EOF Then
-        GetCharDataWithName = CStr(Rs.Fields(sField))
+    If Not rs.EOF Then
+        GetCharDataWithName = CStr(rs.Fields(sField))
     End If
 End Function
 
@@ -1132,14 +1132,14 @@ Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType 
     Dim EndDate As Date
     Dim pAmount As Integer
     Dim Sql As String
-    Dim Rs As Recordset
+    Dim rs As Recordset
     
     ' Get the amount of punishment of the same previously applied to the user
     Sql = "SELECT COUNT(1) as COUNT FROM USER_PUNISHMENT WHERE ID_PUNISHMENT_TYPE = " & CStr(punishmentType) & " AND ID_USER = " & CStr(userID)
     
-    Set Rs = ExecuteSql(Sql)
-    If Not Rs.EOF Then
-        pAmount = CInt(Rs.Fields("COUNT").value)
+    Set rs = ExecuteSql(Sql)
+    If Not rs.EOF Then
+        pAmount = CInt(rs.Fields("COUNT").value)
     End If
      
      
@@ -1150,8 +1150,8 @@ Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType 
             " AND PUNISHMENT_COUNT > " & CStr(pAmount) & _
             " AND ENABLED = 1" & _
             " ORDER BY PUNISHMENT_COUNT LIMIT 1"
-    Set Rs = ExecuteSql(Sql)
-    If Not Rs.EOF Then
+    Set rs = ExecuteSql(Sql)
+    If Not rs.EOF Then
         
         'yyyy Year
         'q Quarter
@@ -1167,31 +1167,31 @@ Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType 
         Dim retPunishment As tPunishmentType
         
         With retPunishment
-            .ID = CInt(Rs.Fields("ID").value)
-            .BaseType = Rs.Fields("BASE_TYPE").value
-            .Name = Rs.Fields("DESCRIPTION").value
+            .ID = CInt(rs.Fields("ID").value)
+            .BaseType = rs.Fields("BASE_TYPE").value
+            .Name = rs.Fields("DESCRIPTION").value
             
-            .AddBan = CBool(Rs.Fields("ADD_BAN").value)
-            .AddJail = CBool(Rs.Fields("ADD_JAIL").value)
-            .NextPunishment = CInt(Rs.Fields("NEXT_PUNISHMENT_ID").value)
+            .AddBan = CBool(rs.Fields("ADD_BAN").value)
+            .AddJail = CBool(rs.Fields("ADD_JAIL").value)
+            .NextPunishment = CInt(rs.Fields("NEXT_PUNISHMENT_ID").value)
             
             ReDim .Rules(0)
-            .Rules(0).Count = CInt(Rs.Fields("PUNISHMENT_COUNT").value)
-            .Rules(0).severity = CInt(Rs.Fields("PUNISHMENT_SEVERITY").value)
+            .Rules(0).Count = CInt(rs.Fields("PUNISHMENT_COUNT").value)
+            .Rules(0).severity = CInt(rs.Fields("PUNISHMENT_SEVERITY").value)
             
-            Select Case CStr(Rs.Fields("BASE_TYPE").value)
+            Select Case CStr(rs.Fields("BASE_TYPE").value)
                 Case PUNISHMENT_SUBTYPE_JAIL ' Jail
-                    If Rs.Fields("PUNISHMENT_SEVERITY").value >= 999 Then
+                    If rs.Fields("PUNISHMENT_SEVERITY").value >= 999 Then
                         .EndDate = DateValue("01/01/2050")
                     ' Jail might be unlimited.
-                    ElseIf Rs.Fields("PUNISHMENT_SEVERITY").value > 0 Then
-                        .EndDate = DateAdd("N", Rs.Fields("PUNISHMENT_SEVERITY").value, Now)
+                    ElseIf rs.Fields("PUNISHMENT_SEVERITY").value > 0 Then
+                        .EndDate = DateAdd("N", rs.Fields("PUNISHMENT_SEVERITY").value, Now)
                     End If
                 Case PUNISHMENT_SUBTYPE_BAN ' Ban
-                    If Rs.Fields("PUNISHMENT_SEVERITY").value >= 999 Then
+                    If rs.Fields("PUNISHMENT_SEVERITY").value >= 999 Then
                         .EndDate = DateValue("01/01/2050")
                     Else
-                        .EndDate = DateAdd("d", Rs.Fields("PUNISHMENT_SEVERITY").value, Now)
+                        .EndDate = DateAdd("d", rs.Fields("PUNISHMENT_SEVERITY").value, Now)
                     End If
             End Select
             
@@ -1340,11 +1340,11 @@ Public Sub SendUserPunishments(ByVal UserIndex As Integer, ByVal userID As Long)
                 "WHERE UP.ID_USER = " & CStr(userID) & _
                 " ORDER BY ID_PUNISHMENT"
         
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
     Dim NumPunishment As Integer
-    With Rs
+    With rs
         While Not .EOF
             
             NumPunishment = NumPunishment + 1
@@ -1389,12 +1389,12 @@ Public Function GetUserPunishmentDB(ByVal userID As Long, ByVal PunishmentIndex 
         "LIMIT 1 " & _
         "OFFSET " & CStr(PunishmentIndex - 1)
         
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
-    If Not Rs.EOF Then
-        PunishmentDescrip = CStr(Rs.Fields("DESCRIP"))
-        GetUserPunishmentDB = CLng(Rs.Fields("ID_PUNISHMENT"))
+    If Not rs.EOF Then
+        PunishmentDescrip = CStr(rs.Fields("DESCRIP"))
+        GetUserPunishmentDB = CLng(rs.Fields("ID_PUNISHMENT"))
     End If
     
 End Function
@@ -1497,12 +1497,12 @@ Public Sub SendUserMessagesDB(ByVal UserIndex As Integer, ByVal userID As Long, 
                 "INDEX "
     End If
         
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
     Call WriteConsoleMsg(UserIndex, "Mensajes privados de " & UserName & ":", FontTypeNames.FONTTYPE_INFOBOLD)
     
-    With Rs
+    With rs
         
         If .EOF Then
             If MpIndex = 0 Then
@@ -1511,9 +1511,9 @@ Public Sub SendUserMessagesDB(ByVal UserIndex As Integer, ByVal userID As Long, 
                 Call EnviarMensaje(UserIndex, MpIndex, "VACIO", False)
             End If
         Else
-            While Not Rs.EOF
-                Call EnviarMensaje(UserIndex, CByte(Rs.Fields("INDEX")), _
-                    CStr(Rs.Fields("MESSAGE")), CByte(Rs.Fields("UNREAD")) = 1)
+            While Not rs.EOF
+                Call EnviarMensaje(UserIndex, CByte(rs.Fields("INDEX")), _
+                    CStr(rs.Fields("MESSAGE")), CByte(rs.Fields("UNREAD")) = 1)
                     
                 .MoveNext
             Wend
@@ -1539,12 +1539,12 @@ Public Sub AddUserPrivateMsjDB(ByVal userID As Long, ByRef message As String)
         "WHERE ID_USER ='" & CStr(userID) & "' "
             
             
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
     Dim MpIndex As Byte
-    If Not Rs.EOF Then
-         MpIndex = CByte(Rs.Fields("LAST_INDEX"))
+    If Not rs.EOF Then
+         MpIndex = CByte(rs.Fields("LAST_INDEX"))
     End If
     
     ' Delete the first
@@ -1690,22 +1690,22 @@ Public Sub SendUserIps(ByVal UserIndex As Integer, ByVal userID As Long, ByRef U
             "CONN_DATE DESC " & _
         "LIMIT 5 "
         
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
     Dim iCounter As Integer
     
     Dim sLista As String
     sLista = "Las ultimas IPs con las que " & UserName & " se conectó son:"
-    With Rs
+    With rs
         While Not .EOF
             
             iCounter = iCounter + 1
 
             sLista = sLista & vbCrLf & _
-                iCounter & " - " & CStr(Rs.Fields("IP")) & " - " & _
-                    CStr(Rs.Fields("CONN_DATE")) & " " & _
-                    CStr(Rs.Fields("CONN_TIME"))
+                iCounter & " - " & CStr(rs.Fields("IP")) & " - " & _
+                    CStr(rs.Fields("CONN_DATE")) & " " & _
+                    CStr(rs.Fields("CONN_TIME"))
             
             .MoveNext
         Wend
@@ -1767,42 +1767,42 @@ Public Sub SendUserStatsDB(ByVal UserIndex As Integer, ByRef UserName As String)
             "AND USER_STATS.ID_USER = USER_INFO.ID_USER " & _
             "AND USER_ATTRIBUTES.ID_USER = USER_INFO.ID_USER "
         
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
     Call WriteConsoleMsg(UserIndex, "Estadísticas de: " & UserName, FontTypeNames.FONTTYPE_INFO)
     
-    If Not Rs.EOF Then
-        Call WriteConsoleMsg(UserIndex, "Nivel: " & CStr(Rs.Fields("NIVEL")) & _
-            "  EXP: " & CStr(Rs.Fields("EXP")) & _
-            "/" & CStr(Rs.Fields("EXP_NEXT")), FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(UserIndex, "Energía: " & CStr(Rs.Fields("STAMINA_MIN")) & _
-            "/" & CStr(Rs.Fields("STAMINA_MAX")), FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(UserIndex, "Salud: " & CStr(Rs.Fields("HP_MIN")) & _
-            "/" & CStr(Rs.Fields("HP_MAX")) & _
-            "  Maná: " & CStr(Rs.Fields("MANA_MIN")) & _
-            "/" & CStr(Rs.Fields("MANA_MAX")), FontTypeNames.FONTTYPE_INFO)
+    If Not rs.EOF Then
+        Call WriteConsoleMsg(UserIndex, "Nivel: " & CStr(rs.Fields("NIVEL")) & _
+            "  EXP: " & CStr(rs.Fields("EXP")) & _
+            "/" & CStr(rs.Fields("EXP_NEXT")), FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Energía: " & CStr(rs.Fields("STAMINA_MIN")) & _
+            "/" & CStr(rs.Fields("STAMINA_MAX")), FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Salud: " & CStr(rs.Fields("HP_MIN")) & _
+            "/" & CStr(rs.Fields("HP_MAX")) & _
+            "  Maná: " & CStr(rs.Fields("MANA_MIN")) & _
+            "/" & CStr(rs.Fields("MANA_MAX")), FontTypeNames.FONTTYPE_INFO)
         
         Call WriteConsoleMsg(UserIndex, "Menor Golpe/Mayor Golpe: " & _
-            CStr(Rs.Fields("HIT_MIN")) & _
-            "/" & CStr(Rs.Fields("HIT_MAX")), FontTypeNames.FONTTYPE_INFO)
+            CStr(rs.Fields("HIT_MIN")) & _
+            "/" & CStr(rs.Fields("HIT_MAX")), FontTypeNames.FONTTYPE_INFO)
         
-        Call WriteConsoleMsg(UserIndex, "Oro: " & CStr(Rs.Fields("ORO")), FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "Oro: " & CStr(rs.Fields("ORO")), FontTypeNames.FONTTYPE_INFO)
         
 #If ConUpTime Then
         Dim TempSecs As Long
         Dim TempStr As String
-        TempSecs = Val(Rs.Fields("UP_TIME"))
+        TempSecs = Val(rs.Fields("UP_TIME"))
         TempStr = (TempSecs \ 86400) & " Días, " & ((TempSecs Mod 86400) \ 3600) & " Horas, " & ((TempSecs Mod 86400) Mod 3600) \ 60 & " Minutos, " & (((TempSecs Mod 86400) Mod 3600) Mod 60) & " Segundos."
         Call WriteConsoleMsg(UserIndex, "Tiempo Logeado: " & TempStr, FontTypeNames.FONTTYPE_INFO)
 #End If
         
         Call WriteConsoleMsg(UserIndex, "Dados: " & _
-            CStr(Rs.Fields("STRENGHT")) & ", " & _
-            CStr(Rs.Fields("DEXERITY")) & ", " & _
-            CStr(Rs.Fields("INTELLIGENCE")) & ", " & _
-            CStr(Rs.Fields("CHARISM")) & ", " & _
-            CStr(Rs.Fields("HEALTH")), FontTypeNames.FONTTYPE_INFO)
+            CStr(rs.Fields("STRENGHT")) & ", " & _
+            CStr(rs.Fields("DEXERITY")) & ", " & _
+            CStr(rs.Fields("INTELLIGENCE")) & ", " & _
+            CStr(rs.Fields("CHARISM")) & ", " & _
+            CStr(rs.Fields("HEALTH")), FontTypeNames.FONTTYPE_INFO)
     End If
 End Sub
 
@@ -1834,16 +1834,16 @@ Public Sub SendUserSkillsDB(ByVal UserIndex As Integer, ByRef UserName As String
         "ORDER BY " & _
             "SKILL ASC "
         
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
     Dim sMensaje As String
-    While Not Rs.EOF
+    While Not rs.EOF
         
         sMensaje = sMensaje & _
-            "CHAR>" & SkillsNames(CInt(Rs.Fields("SKILL"))) & " = " & _
-                CStr(CByte(Rs.Fields("NATURAL_AMOUNT")) + CByte(Rs.Fields("ASSIGNED_AMOUNT"))) & vbCrLf
-        Rs.MoveNext
+            "CHAR>" & SkillsNames(CInt(rs.Fields("SKILL"))) & " = " & _
+                CStr(CByte(rs.Fields("NATURAL_AMOUNT")) + CByte(rs.Fields("ASSIGNED_AMOUNT"))) & vbCrLf
+        rs.MoveNext
     Wend
     
     ' Libres
@@ -1855,10 +1855,10 @@ Public Sub SendUserSkillsDB(ByVal UserIndex As Integer, ByRef UserName As String
         "WHERE " & _
             "ID_USER = '" & CStr(userID) & "' "
         
-    Set Rs = ExecuteSql(Sql)
-    If Not Rs.EOF Then
+    Set rs = ExecuteSql(Sql)
+    If Not rs.EOF Then
         sMensaje = sMensaje & _
-            "CHAR> Libres: " & CStr(Rs.Fields("SKILLS"))
+            "CHAR> Libres: " & CStr(rs.Fields("SKILLS"))
     End If
     
     Call WriteConsoleMsg(UserIndex, sMensaje, FontTypeNames.FONTTYPE_INFO)
@@ -1927,10 +1927,10 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
             
     Debug.Print (Sql)
         
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
         
-    With Rs
+    With rs
         If Not .EOF Then
             
             Call WriteConsoleMsg(UserIndex, "Usuario: " & UserName, FontTypeNames.FONTTYPE_INFO)
@@ -2059,10 +2059,10 @@ Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal userID As Long, 
     Dim CurrentPetitionsList As String
     CurrentPetitionsList = GetCurrentPetitionsListDB(userID)
     
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
         
-    With Rs
+    With rs
         If Not .EOF Then
         
             Dim GuildID As Long
@@ -2138,10 +2138,10 @@ Public Function GetApplicantInfoDB(ByRef UserName As String, ByVal GuildIndex As
             "AND USER_FACTION.ID_USER = USER_INFO.ID_USER " & _
             "AND USER_REPUTATION.ID_USER = USER_INFO.ID_USER "
     
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
         
-    With Rs
+    With rs
         If .EOF Then Exit Function
  
         lReputacion = GetPromedioReputacion( _
@@ -2180,15 +2180,15 @@ Public Sub SendUserInvTxtFromDB(ByVal UserIndex As Integer, ByVal userID As Long
         "WHERE ID_USER = '" & CStr(userID) & "' " & _
             "ORDER BY SLOT ASC "
         
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
     Call WriteConsoleMsg(UserIndex, "Items en inventario de " & UserName, FontTypeNames.FONTTYPE_INFO)
     
     Dim sMensaje As String
     Dim lNumItems As Long
     Dim ObjIndex As Integer
-    With Rs
+    With rs
         While Not .EOF
 
             ObjIndex = CInt(.Fields("OBJ_INDEX"))
@@ -2232,15 +2232,15 @@ Public Sub SendUserBovedaTxtFromDB(ByVal UserIndex As Integer, ByVal userID As L
         "WHERE ID_USER = '" & CStr(userID) & "' " & _
             "ORDER BY SLOT ASC "
         
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
     Call WriteConsoleMsg(UserIndex, "Items en bóveda de " & UserName, FontTypeNames.FONTTYPE_INFO)
     
     Dim sMensaje As String
     Dim lNumItems As Long
     Dim ObjIndex As Integer
-    With Rs
+    With rs
         While Not .EOF
 
             ObjIndex = CInt(.Fields("OBJ_INDEX"))
@@ -2426,11 +2426,11 @@ Public Function GetPrevGuildsListDB(ByVal userID As Long) As String
             "USER_GUILD_RECORD " & _
         "WHERE ID_USER = '" & CStr(userID) & "' "
     
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
 
     Dim GuildList As String
-    With Rs
+    With rs
         While Not .EOF
             
             GuildList = GuildList & _
@@ -2463,11 +2463,11 @@ Public Function GetPrevPetitionsListDB(ByVal userID As Long) As String
             "USER_GUILD_PETITIONS_RECORD " & _
         "WHERE ID_USER = '" & CStr(userID) & "' "
     
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
 
     Dim GuildList As String
-    With Rs
+    With rs
         While Not .EOF
             
             GuildList = GuildList & _
@@ -2500,11 +2500,11 @@ Public Function GetCurrentPetitionsListDB(ByVal userID As Long) As String
             "GUILD_REQUEST " & _
         "WHERE ID_USER = '" & CStr(userID) & "' "
     
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
 
     Dim GuildList As String
-    With Rs
+    With rs
         While Not .EOF
             
             GuildList = GuildList & _
@@ -2565,10 +2565,10 @@ Public Sub GetUserPollInfo(ByVal userID As Long, ByVal PollID As Integer, _
                 "OR UPPER(EMAIL) = '" & UCase$(UserEmail) & "' " & _
             ") "
     
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
 
-    With Rs
+    With rs
         While Not .EOF
             
             YaVoto = YaVoto Or (CLng(.Fields("ID_USER")) = userID)
@@ -2621,10 +2621,10 @@ On Error GoTo Errhandler
     Sql = _
         "SELECT MAX(ID_ACCOUNT) FROM ACCOUNT_INFO LIMIT 1 "
         
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
-    accountId = CLng(Rs.Fields(0))
+    accountId = CLng(rs.Fields(0))
     
     SaveAccountInfoDB = True
     
@@ -2685,10 +2685,10 @@ Public Function GetAccountID(ByRef sAccountName As String, Optional ByRef sPassw
             "ACCOUNT_INFO " & _
         "WHERE UPPER(NAME) ='" & UCase$(Left$(sAccountName, 30)) & "' "
         
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
-    With Rs
+    With rs
         If Not .EOF Then
             sPassword = CStr(.Fields("PASSWORD"))
             sSecretQuestion = CStr(.Fields("SECRET_QUESTION"))
@@ -2721,11 +2721,11 @@ Public Function GetAccountData(ByRef sField As String, _
             "ACCOUNT_INFO " & _
         "WHERE ID_ACCOUNT ='" & CStr(accountId) & "' "
 
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
 
-    If Not Rs.EOF Then
-        GetAccountData = CStr(Rs.Fields(sField))
+    If Not rs.EOF Then
+        GetAccountData = CStr(rs.Fields(sField))
     End If
 End Function
 
@@ -2745,10 +2745,10 @@ Public Function AccountEmailExists(ByRef sEmail As String) As Boolean
             "ACCOUNT_INFO " & _
         "WHERE UPPER(EMAIL) ='" & UCase$(sEmail) & "' "
         
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(Sql)
     
-    If Rs.EOF Then Exit Function
+    If rs.EOF Then Exit Function
        
     AccountEmailExists = True
     
@@ -2947,7 +2947,7 @@ Public Function FormatDateDB(ByVal value As Date) As String
 'Last Modification: 05/02/2015
 'Just for dates consistency.
 '***************************************************
-    FormatDateDB = Format(value, "yyyy-mm-dd ttttt")
+    FormatDateDB = Format(value, "yyyy-mm-dd hh:mm:ss")
 End Function
 
 Public Sub SaveUserPassiveDB(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells)
