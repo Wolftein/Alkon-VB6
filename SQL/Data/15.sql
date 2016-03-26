@@ -1,0 +1,1 @@
+INSERT INTO punishment_type (ID, DESCRIPTION, BASE_TYPE, ENABLED) VALUES ('46', 'Advertencia', '3', 1)
