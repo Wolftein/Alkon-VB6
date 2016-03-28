@@ -1763,7 +1763,7 @@ Public Type User
     AccountName As String
     accountId As Long
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
-    nSessionID As Integer
+    nSessionId As Integer
     ClientTempCode As String
     bIsPremium As Boolean
     
@@ -1946,6 +1946,7 @@ End Type
 
 
 Public Type Char_Acc_Data
+    ID               As Long
     Nick_Name        As String
     Character        As Char
     Nivel            As Byte
@@ -2167,7 +2168,7 @@ Public Npclist(1 To MAXNPCS) As npc 'NPCS
 Public MapData() As MapBlock
 Public MapInfo() As MapInfo
 Public Hechizos() As tHechizo
-Public CharList(1 To MAXCHARS) As Integer
+Public charList(1 To MAXCHARS) As Integer
 Public ObjData() As ObjData
 Public NpcData() As npc
 Public FX() As FXdata
