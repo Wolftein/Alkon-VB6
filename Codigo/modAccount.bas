@@ -164,16 +164,16 @@ Public Function ConnectChar(ByVal UserIndex As Integer, ByVal CharSlot As Byte) 
     Dim sUserName As String
     Dim sSpecialName As String
 
-    Dim CharList(1 To MAX_ACCOUNT_CHARS) As Char_Acc_Data
-    Call GetAccountCharacters(UserIndex, SessionGetAccountName(UserList(UserIndex).nSessionId), CharList)
+    Dim charList(1 To MAX_ACCOUNT_CHARS) As Char_Acc_Data
+    Call GetAccountCharacters(UserIndex, SessionGetAccountName(UserList(UserIndex).nSessionId), charList)
     
     'sUserName = SessionGetAccountCharName(UserList(UserIndex).nSessionID, CharSlot)
-    If UBound(CharList) < CharSlot Then
+    If UBound(charList) < CharSlot Then
         ConnectChar = False
         Exit Function
     End If
     
-    sUserName = CharList(CharSlot).Nick_Name
+    sUserName = charList(CharSlot).Nick_Name
 
     If InStr(1, sUserName, vbNullChar) > 0 Then
         sSpecialName = ReadField(1, sUserName, Asc(vbNullChar))
@@ -210,6 +210,19 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
     Dim nUserID As Integer
     Dim asUserInfoTables() As String
     Dim sUserInfoTables As String
+    
+    ' Get the char list
+    Dim charList() As Char_Acc_Data
+    ReDim charList(1 To MAX_ACCOUNT_CHARS)
+    Call GetAccountCharacters(UserIndex, AccountName, charList)
+       
+    nUserID = charList(CharSlot).ID
+        
+    If nUserID < 0 Then
+        Call Protocol.WriteErrorMsg(UserIndex, "Error al eliminar el personaje. Contacte a un administrador.")
+        Call Protocol.FlushBuffer(UserIndex)
+        Call TCP.CloseSocket(UserIndex)
+    End If
     
     ' Tables which contain user information.
     sUserInfoTables = "account_char_share, guild_member, guild_request, guild_votation, statictics, " & _
@@ -908,9 +921,10 @@ Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal sAccountName
         
         With currentCharacter
             ' User ID
-            nCurrentCharacterID = CInt(rsQuery.Fields("ID_USER"))
+            nCurrentCharacterID = CLng(rsQuery.Fields("ID_USER"))
     
             ' General
+            .ID = nCurrentCharacterID
             .Nick_Name = CStr(rsQuery.Fields("NAME"))
             .Pos_Map = CStr(rsQuery.Fields("LAST_POS"))
     
