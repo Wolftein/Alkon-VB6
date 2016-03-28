@@ -55,6 +55,7 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             "USER_INFO.SACKPACK_SLOT, " & _
             "USER_INFO.RING_SLOT, " & _
             "USER_INFO.TRAINNING_TIME, " & _
+            "" & _
             "USER_STATS.ORO," & _
             "USER_STATS.ORO_BANCO," & _
             "USER_STATS.HP_MAX," & _

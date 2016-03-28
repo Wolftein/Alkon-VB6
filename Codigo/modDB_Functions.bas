@@ -610,7 +610,8 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     "NULL,'" & _
                     "1" & "', '" & _
                     "0" & "', '" & _
-                    CStr(.accountId) & "' " & _
+                    CStr(.accountId) & "', " & _
+                    "1" & _
                 ")"
         Else
             Sql = _
