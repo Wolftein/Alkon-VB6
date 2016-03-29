@@ -317,10 +317,10 @@ On Error GoTo ErrorHandler
     With UserList(UserIndex)
         
         If .Char.CharIndex > 0 And .Char.CharIndex <= LastChar Then
-            CharList(.Char.CharIndex) = 0
+            charList(.Char.CharIndex) = 0
             
             If .Char.CharIndex = LastChar Then
-                Do Until CharList(LastChar) > 0
+                Do Until charList(LastChar) > 0
                     LastChar = LastChar - 1
                     If LastChar <= 1 Then Exit Do
                 Loop
@@ -433,7 +433,7 @@ Public Function MakeUserChar(ByVal toMap As Boolean, ByVal sndIndex As Integer, 
 '15/01/2010: ZaMa - Ahora se envia el color del nick.
 '*************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim CharIndex As Integer
     Dim ClanTag As String
@@ -449,7 +449,7 @@ On Error GoTo ErrHandler
             If .Char.CharIndex = 0 Then
                 CharIndex = NextOpenCharIndex
                 .Char.CharIndex = CharIndex
-                CharList(CharIndex) = UserIndex
+                charList(CharIndex) = UserIndex
             End If
             
             'Place character on map if needed
@@ -500,7 +500,7 @@ On Error GoTo ErrHandler
     
     Exit Function
 
-ErrHandler:
+Errhandler:
     Dim UserErrName As String
     Dim UserMap As Integer
     If UserIndex > 0 Then
@@ -574,7 +574,7 @@ Public Sub CheckUserLevel(ByVal UserIndex As Integer)
     Dim GI As Integer 'Guild Index
     Dim SubioNivel As Boolean
     
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     WasNewbie = EsNewbie(UserIndex)
     
@@ -826,7 +826,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Dim UserName As String
     Dim UserMap As Integer
 
@@ -1030,7 +1030,7 @@ Function NextOpenCharIndex() As Integer
     Dim LoopC As Long
     
     For LoopC = 1 To MAXCHARS
-        If CharList(LoopC) = 0 Then
+        If charList(LoopC) = 0 Then
             NextOpenCharIndex = LoopC
             NumChars = NumChars + 1
             
@@ -1205,7 +1205,7 @@ Sub SendUserMiniStatsTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
     End With
 End Sub
 
-Sub SendUserMiniStatsTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
+Sub SendUserMiniStatsTxtFromChar(ByVal sendIndex As Integer, ByVal CharName As String)
 '*************************************************
 'Author: Unknown
 'Last modified: 23/01/2007
@@ -1217,10 +1217,10 @@ Sub SendUserMiniStatsTxtFromChar(ByVal sendIndex As Integer, ByVal charName As S
     Dim BanDetailPath As String
     
     BanDetailPath = App.Path & "\logs\" & "BanDetail.dat"
-    CharFile = CharPath & charName & ".chr"
+    CharFile = CharPath & CharName & ".chr"
     
     If FileExist(CharFile) Then
-        Call WriteConsoleMsg(sendIndex, "Pj: " & charName, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Pj: " & CharName, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Ciudadanos matados: " & GetVar(CharFile, "FACCIONES", "CiudMatados") & " CriminalesMatados: " & GetVar(CharFile, "FACCIONES", "CrimMatados") & " usuarios matados: " & GetVar(CharFile, "MUERTES", "UserMuertes"), FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "NPCs muertos: " & GetVar(CharFile, "MUERTES", "NpcsMuertes"), FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Clase: " & ListaClases(GetVar(CharFile, "INIT", "Clase")), FontTypeNames.FONTTYPE_INFO)
@@ -1259,10 +1259,10 @@ Sub SendUserMiniStatsTxtFromChar(ByVal sendIndex As Integer, ByVal charName As S
         Call WriteConsoleMsg(sendIndex, "Ban: " & Ban, FontTypeNames.FONTTYPE_INFO)
         
         If Ban = "1" Then
-            Call WriteConsoleMsg(sendIndex, "Ban por: " & GetVar(CharFile, charName, "BannedBy") & " Motivo: " & GetVar(BanDetailPath, charName, "Reason"), FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Ban por: " & GetVar(CharFile, CharName, "BannedBy") & " Motivo: " & GetVar(BanDetailPath, CharName, "Reason"), FontTypeNames.FONTTYPE_INFO)
         End If
     Else
-        Call WriteConsoleMsg(sendIndex, "El pj no existe: " & charName, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "El pj no existe: " & CharName, FontTypeNames.FONTTYPE_INFO)
     End If
 End Sub
 
@@ -1294,7 +1294,7 @@ Sub SendUserInvTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
     End With
 End Sub
 
-Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
+Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal CharName As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -1308,17 +1308,17 @@ Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
     
 #If USE_DB = 1 Then
     Dim userID As Long
-    userID = GetUserID(charName)
+    userID = GetUserID(CharName)
     
     If userID <> 0 Then
-        Call SendUserInvTxtFromDB(sendIndex, userID, charName)
+        Call SendUserInvTxtFromDB(sendIndex, userID, CharName)
 #Else
     Dim CharFile As String
-    CharFile = CharPath & charName & ".chr"
+    CharFile = CharPath & CharName & ".chr"
     
     If FileExist(CharFile, vbNormal) Then
 
-        Call WriteConsoleMsg(sendIndex, "Items en inventario de " & charName, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Items en inventario de " & CharName, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Tiene " & GetVar(CharFile, "Inventory", "CantidadItems") & " objetos.", FontTypeNames.FONTTYPE_INFO)
         
         For j = 1 To MAX_INVENTORY_SLOTS
@@ -1331,7 +1331,7 @@ Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
         Next j
 #End If
     Else
-        Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & charName, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & CharName, FontTypeNames.FONTTYPE_INFO)
     End If
 End Sub
 
@@ -1821,7 +1821,7 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
 '***************************************************
 
 
-On Error GoTo ErrHandler:
+On Error GoTo Errhandler:
     If EsNewbie(VictimIndex) Then Exit Sub
     
     With UserList(AttackerIndex)
@@ -1924,7 +1924,7 @@ On Error GoTo ErrHandler:
     End With
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en ContarMuerte. Error: " & Err.Number & " - " & Err.Description & " - Atacante: " & UserList(AttackerIndex).Name & " - Victima: " & UserList(VictimIndex).Name)
 End Sub
 
@@ -1936,7 +1936,7 @@ Sub Tilelibre(ByRef Pos As WorldPos, ByRef nPos As WorldPos, ByRef Obj As Obj, _
 '23/01/2007 -> Pablo (ToxicWaste): El agua es ahora un TileLibre agregando las condiciones necesarias.
 '18/09/2010: ZaMa - Aplico optimizacion de busqueda de tile libre en forma de rombo.
 '**************************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim Found As Boolean
     Dim LoopC As Integer
@@ -1979,7 +1979,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en Tilelibre. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -1998,8 +1998,11 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
     Dim OldY As Integer
     
     With UserList(UserIndex)
-        'Quitar el dialogo
-        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageRemoveCharDialog(.Char.CharIndex))
+    
+        'Quitar el dialogo solo si no es GM.
+        If .flags.AdminInvisible = 0 Then
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageRemoveCharDialog(.Char.CharIndex))
+        End If
         
         OldMap = .Pos.Map
         OldX = .Pos.X
@@ -2065,7 +2068,9 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
                 .flags.lastMap = .flags.lastMap
             End If
             
-            Call WriteRemoveAllDialogs(UserIndex)
+            If .flags.Privilegios = PlayerType.User Or .flags.Privilegios = PlayerType.RoyalCouncil Or .flags.Privilegios = PlayerType.ChaosCouncil Then
+                Call WriteRemoveAllDialogs(UserIndex)
+            End If
         End If
         
         .Pos.X = X
@@ -2425,7 +2430,7 @@ Sub SendUserStatsTxtOFF(ByVal sendIndex As Integer, ByVal Nombre As String)
     End If
 End Sub
 
-Sub SendUserOROTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
+Sub SendUserOROTxtFromChar(ByVal sendIndex As Integer, ByVal CharName As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -2437,23 +2442,23 @@ Sub SendUserOROTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
 #If USE_DB = 1 Then
     
     Dim userID As Long
-    userID = GetUserID(charName)
+    userID = GetUserID(CharName)
     
     If userID <> 0 Then
         dOro = Val(GetCharData("USER_STATS", "ORO_BANCO", userID))
     
 #Else
     Dim CharFile As String
-    CharFile = CharPath & charName & ".chr"
+    CharFile = CharPath & CharName & ".chr"
     
     If FileExist(CharFile, vbNormal) Then
         dOro = Val(GetVar(CharFile, "STATS", "BANCO"))
 #End If
 
-        Call WriteConsoleMsg(sendIndex, charName, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, CharName, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Tiene " & dOro & " en el banco.", FontTypeNames.FONTTYPE_INFO)
     Else
-        Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & charName, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & CharName, FontTypeNames.FONTTYPE_INFO)
     End If
 End Sub
 
@@ -2716,7 +2721,7 @@ Public Function FarthestPet(ByVal UserIndex As Integer) As Integer
 'Last Modify Date: 18/11/2009
 'Devuelve el indice de la mascota mas lejana.
 '**************************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     
     Dim PetIndex As Integer
     Dim Distancia As Integer
@@ -2752,7 +2757,7 @@ On Error GoTo ErrHandler
 
     Exit Function
     
-ErrHandler:
+Errhandler:
     Call LogError("Error en FarthestPet")
 End Function
 
