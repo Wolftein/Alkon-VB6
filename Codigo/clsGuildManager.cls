@@ -737,23 +737,23 @@ Public Function GetMemberList() As String()
 '***************************************************
     
     Dim index As Long
-    Dim memberList() As String
+    Dim MemberList() As String
 
 #If USE_DB = 1 Then
-    ReDim memberList(1 To TotalMembers)
+    ReDim MemberList(1 To TotalMembers)
     
     For index = 1 To TotalMembers
-        memberList(index) = Members(index).UserName
+        MemberList(index) = Members(index).UserName
     Next index
 #Else
-    ReDim memberList(1 To GuildMembers)
+    ReDim MemberList(1 To GuildMembers)
     
     For index = 1 To GuildMembers
-        memberList(index) = UCase$(GetVar(MembersFile, "Members", "Member" & index))
+        MemberList(index) = UCase$(GetVar(MembersFile, "Members", "Member" & index))
     Next index
 #End If
 
-    GetMemberList = memberList
+    GetMemberList = MemberList
     
 End Function
 
@@ -763,14 +763,14 @@ Public Function GetMemberListString() As String
 'Last Modification: 12/03/2011
 'Returns the member list.
 '***************************************************
-    Dim memberList As String
-    memberList = vbNullString
-    Dim I As Integer
-    For I = 1 To UBound(Members)
-        memberList = memberList & Members(I).UserName & ", "
-    Next I
+    Dim MemberList As String
+    MemberList = vbNullString
+    Dim i As Integer
+    For i = 1 To UBound(Members)
+        MemberList = MemberList & Members(i).UserName & IIf(i < UBound(Members), SEPARATOR & " ", "")
+    Next i
     
-    GetMemberListString = memberList
+    GetMemberListString = MemberList
     
 End Function
 
@@ -783,7 +783,7 @@ Public Function GetOnlineMemberListString(ByVal IgnoreUserIndex As Integer, _
 '***************************************************
     
     Dim index As Long
-    Dim memberList As String
+    Dim MemberList As String
     Dim UserIndex As Integer
     
     For index = 1 To NumOnline
@@ -791,21 +791,21 @@ Public Function GetOnlineMemberListString(ByVal IgnoreUserIndex As Integer, _
         UserIndex = OnlineMembers(index)
         If UserIndex <> 0 Then
             If UserIndex <> IgnoreUserIndex And (UserList(UserIndex).flags.Privilegios And Privileges) Then
-                memberList = memberList & UserList(UserIndex).Name & ","
+                MemberList = MemberList & UserList(UserIndex).Name & ","
             End If
         End If
         
     Next index
     
-    If Len(memberList) > 0 Then
-        memberList = Left$(memberList, Len(memberList) - 1)
+    If Len(MemberList) > 0 Then
+        MemberList = Left$(MemberList, Len(MemberList) - 1)
     End If
     
-    GetOnlineMemberListString = memberList
+    GetOnlineMemberListString = MemberList
     
 End Function
 
-Public Function GetOnlineMemberIndexList(ByRef memberList() As Integer) As Integer
+Public Function GetOnlineMemberIndexList(ByRef MemberList() As Integer) As Integer
 '***************************************************
 'Author: ZaMa
 'Last Modification: 12/03/2011
@@ -816,7 +816,7 @@ Public Function GetOnlineMemberIndexList(ByRef memberList() As Integer) As Integ
     Dim UserIndex As Integer
     
     If NumOnline = 0 Then Exit Function
-    ReDim memberList(1 To NumOnline) As Integer
+    ReDim MemberList(1 To NumOnline) As Integer
     Dim CurrentIndex As Integer
     
     For index = 1 To NumOnline
@@ -824,12 +824,12 @@ Public Function GetOnlineMemberIndexList(ByRef memberList() As Integer) As Integ
         UserIndex = OnlineMembers(index)
         If UserIndex <> 0 Then
             CurrentIndex = CurrentIndex + 1
-            memberList(CurrentIndex) = UserIndex
+            MemberList(CurrentIndex) = UserIndex
         End If
         
     Next index
     
-    If CurrentIndex > 0 Then ReDim Preserve memberList(1 To CurrentIndex) As Integer
+    If CurrentIndex > 0 Then ReDim Preserve MemberList(1 To CurrentIndex) As Integer
     
     GetOnlineMemberIndexList = CurrentIndex
     

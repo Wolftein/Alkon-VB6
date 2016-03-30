@@ -7850,7 +7850,7 @@ On Error GoTo Errhandler
             
             If nGuildIndex > 0 Then
                 Call WriteConsoleMsg(UserIndex, "Miembros del clan " & guild & ": " & _
-                                     GetGuildMembersNames(nGuildIndex) & ".", FontTypeNames.FONTTYPE_INFO)
+                                     Replace(GetGuildMembersNames(nGuildIndex), SEPARATOR, ",") & ".", FontTypeNames.FONTTYPE_INFO)
             Else
                 Call WriteConsoleMsg(UserIndex, "No existe el clan: " & guild & ".", FontTypeNames.FONTTYPE_INFO)
             End If
