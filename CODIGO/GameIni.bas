@@ -100,8 +100,28 @@ Public Function LeerGameIni() As tGameIni
     Get #N, , GameIni
     
     Close #N
+
     LeerGameIni = GameIni
 End Function
+
+Public Sub LoadDefaultGamePaths()
+    ' Check if the default data isn't loaded, then use the default values.
+    If Config_Inicio.DirGraficos = vbNullString Then
+        Config_Inicio.DirGraficos = "Graficos"
+    End If
+    
+    If Config_Inicio.DirMapas = vbNullString Then
+        Config_Inicio.DirMapas = "Mapas"
+    End If
+    
+    If Config_Inicio.DirMusica = vbNullString Then
+        Config_Inicio.DirMusica = "Midi"
+    End If
+    
+    If Config_Inicio.DirSonidos = vbNullString Then
+        Config_Inicio.DirSonidos = "WAV"
+    End If
+End Sub
 
 Public Sub EscribirGameIni(ByRef GameIniConfiguration As tGameIni)
 On Local Error Resume Next

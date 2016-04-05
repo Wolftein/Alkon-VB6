@@ -927,6 +927,8 @@ Sub Main()
     'Load config file
     If FileExist(App.path & "\init\Inicio.con", vbNormal) Then
         Config_Inicio = LeerGameIni()
+    Else
+        Call LoadDefaultGamePaths
     End If
     
     'Load ao.dat config file
