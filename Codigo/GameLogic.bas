@@ -1227,8 +1227,9 @@ With UserList(UserIndex)
                     
                     'Enviamos el mensaje propiamente dicho:
                     Call WriteChatOverHead(UserIndex, Stat, Npclist(TempCharIndex).Char.CharIndex, vbWhite)
-                Else
+                End If
                 
+                If Npclist(TempCharIndex).Attackable Then
                     Dim CentinelaIndex As Integer
                     CentinelaIndex = EsCentinela(TempCharIndex)
                     
