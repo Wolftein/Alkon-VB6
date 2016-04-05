@@ -955,22 +955,22 @@ Private Const BAR_LEFT_POS As Integer = 361 'pixeles
 
 Private Sub Iniciar_Labels()
 'Iniciamos los labels con los valores de los atributos y los skills
-Dim i As Integer
+Dim I As Integer
 Dim Ancho As Integer
 
-For i = 1 To NUMATRIBUTOS
-    Atri(i).Caption = UserAtributos(i)
+For I = 1 To NUMATRIBUTOS
+    Atri(I).Caption = UserAtributos(I)
 Next
 
-For i = 1 To NUMSKILLS
-    With UserSkills(i)
-        Skills(i).Caption = .Both
-        Skills(i).ToolTipText = .Natural & " naturales, " & .Assigned & " asignados."
+For I = 1 To NUMSKILLS
+    With UserSkills(I)
+        Skills(I).Caption = .Both
+        Skills(I).ToolTipText = .Natural & " naturales, " & .Assigned & " asignados."
     End With
     
-    Ancho = IIf(PorcentajeSkills(i) = 0, ANCHO_BARRA, (100 - PorcentajeSkills(i)) / 100 * ANCHO_BARRA)
-    shpSkillsBar(i).Width = Ancho
-    shpSkillsBar(i).Left = BAR_LEFT_POS + ANCHO_BARRA - Ancho
+    Ancho = IIf(PorcentajeSkills(I) = 0, ANCHO_BARRA, (100 - PorcentajeSkills(I)) / 100 * ANCHO_BARRA)
+    shpSkillsBar(I).Width = Ancho
+    shpSkillsBar(I).Left = BAR_LEFT_POS + ANCHO_BARRA - Ancho
 Next
 
 
@@ -1053,12 +1053,4 @@ End Sub
 Private Sub CerrarVentana()
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
-End Sub
-
-Private Sub imgCerrar_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
-    If imgCerrar.Tag = 1 Then
-        imgCerrar.Picture = LoadPicture(App.path & "\graficos\BotonCerrarApretadoEstadisticas.jpg")
-        imgCerrar.Tag = 0
-    End If
-
 End Sub
