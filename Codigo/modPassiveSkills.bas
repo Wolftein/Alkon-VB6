@@ -71,26 +71,63 @@ Public Function PassiveConditionMet(ByVal TargetIndex As Integer, ByVal Passive 
     PassiveConditionMet = True
     
     With UserList(TargetIndex)
-        If .clase <> Warrior And .clase <> Worker Then
-            PassiveConditionMet = False
-            Exit Function
-        End If
-        
+
         Select Case Passive
             ' Berserker Conditions
             Case ePassiveSpells.Berserk
+                If .clase <> Warrior Then
+                    PassiveConditionMet = False
+                    Exit Function
+                End If
+
                 If .Invent.EscudoEqpSlot = 0 And .flags.Navegando = False And HasMaxAttributes(TargetIndex) = True Then
                     If .Invent.WeaponEqpSlot = 0 Then
                         PassiveConditionMet = True
                     Else
                         PassiveConditionMet = ObjData(.Invent.WeaponEqpObjIndex).proyectil = 0
                     End If
+                Else
+                    PassiveConditionMet = False
+                End If
+            Case ePassiveSpells.ParalysisImmunity
+                If .clase <> Warrior And .clase <> Worker And .clase = Thief Then
+                    PassiveConditionMet = False
+                    Exit Function
+                End If
+                    
+                If .Invent.EscudoEqpSlot = 0 And .flags.Navegando = False And HasMaxAttributes(TargetIndex) = True Then
+                    If .Invent.WeaponEqpSlot = 0 Then
+                        PassiveConditionMet = True
+                    Else
+                        PassiveConditionMet = ObjData(.Invent.WeaponEqpObjIndex).proyectil = 0
+                    End If
+                Else
+                    PassiveConditionMet = False
                 End If
                 
+                Exit Function
             ' IndomitableWill Conditions
             Case ePassiveSpells.IndomitableWill
+                If .clase <> Warrior And .clase <> Worker And .clase = Thief Then
+                    PassiveConditionMet = False
+                    Exit Function
+                End If
+                
                 PassiveConditionMet = HasMaxAttributes(TargetIndex)
         
+                Exit Function
+            Case ePassiveSpells.Regeneration
+                If .clase <> Warrior And .clase <> Worker And .clase = Thief Then
+                    PassiveConditionMet = False
+                    Exit Function
+                End If
+                
+            Case ePassiveSpells.VitalRestoration
+                If .clase <> Warrior And .clase <> Worker And .clase = Thief Then
+                    PassiveConditionMet = False
+                    Exit Function
+                End If
+            
         End Select
     
     End With

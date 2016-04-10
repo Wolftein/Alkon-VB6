@@ -1374,12 +1374,13 @@ With UserList(UserIndex)
         End If
         
         If Hechizos(HechizoIndex).Paraliza = 1 Then
-                If HasParalysisImmunity(TargetIndex) = True Then
-                    Call WriteConsoleMsg(UserIndex, "El usuario es inmune a tu hechizo.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo paralizante de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    Call FlushBuffer(TargetIndex)
-                    Exit Sub
-                End If
+            If HasPassiveEnabled(HechizoIndex, ParalysisImmunity) Then
+            'If HasParalysisImmunity(TargetIndex) = True Then
+                Call WriteConsoleMsg(UserIndex, "El usuario es inmune a tu hechizo.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo paralizante de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call FlushBuffer(TargetIndex)
+                Exit Sub
+            End If
        End If
         
          If UserList(TargetIndex).flags.Paralizado = 0 Then
@@ -2123,8 +2124,8 @@ With UserList(TargetIndex)
         Call WriteUpdateDexterity(TargetIndex)
         
         ' Enable Berserk
-        If HasPassiveAssigned(TargetIndex, Berserk) Then
-            If BerzerkConditionMet(TargetIndex) Then
+        If HasPassiveAssigned(TargetIndex, Berserk) And HasPassiveEnabled(TargetIndex, Berserk) = False Then
+            If PassiveConditionMet(TargetIndex, Berserk) Then
                 Call EnablePassive(TargetIndex, Berserk)
             End If
         End If
@@ -2132,7 +2133,14 @@ With UserList(TargetIndex)
         ' Enable Indomitable Will
         If HasPassiveAssigned(TargetIndex, IndomitableWill) Then
             If PassiveConditionMet(TargetIndex, IndomitableWill) Then
-                Call EnablePassive(TargetIndex, Berserk)
+                Call EnablePassive(TargetIndex, IndomitableWill)
+            End If
+        End If
+        
+        ' Enable Indomitable Will
+        If HasPassiveAssigned(TargetIndex, ParalysisImmunity) Then
+            If PassiveConditionMet(TargetIndex, ParalysisImmunity) Then
+                Call EnablePassive(TargetIndex, ParalysisImmunity)
             End If
         End If
         
@@ -2191,6 +2199,7 @@ With UserList(TargetIndex)
         .flags.TomoPocion = True
         Call WriteUpdateStrenght(TargetIndex)
         
+        ' Enable Berserk
         If HasPassiveAssigned(TargetIndex, Berserk) And HasPassiveEnabled(TargetIndex, Berserk) = False Then
             If BerzerkConditionMet(TargetIndex) Then
                 Call EnablePassive(TargetIndex, Berserk)
@@ -2200,7 +2209,14 @@ With UserList(TargetIndex)
         ' Enable Indomitable Will
         If HasPassiveAssigned(TargetIndex, IndomitableWill) Then
             If PassiveConditionMet(TargetIndex, IndomitableWill) Then
-                Call EnablePassive(TargetIndex, Berserk)
+                Call EnablePassive(TargetIndex, IndomitableWill)
+            End If
+        End If
+        
+        ' Enable Indomitable Will
+        If HasPassiveAssigned(TargetIndex, ParalysisImmunity) Then
+            If PassiveConditionMet(TargetIndex, ParalysisImmunity) Then
+                Call EnablePassive(TargetIndex, ParalysisImmunity)
             End If
         End If
         
