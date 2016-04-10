@@ -97,7 +97,7 @@ Public Type GrhData
     sX As Integer
     sY As Integer
     
-    fileNum As Long
+    FileNum As Long
     
     pixelWidth As Integer
     pixelHeight As Integer
@@ -1001,8 +1001,8 @@ On Error GoTo ErrorHandler
                     If .TileHeight <= 0 Then GoTo ErrorHandler
                 Else
                     'Read in normal GRH data
-                    Get handle, , .fileNum
-                    If .fileNum <= 0 Then GoTo ErrorHandler
+                    Get handle, , .FileNum
+                    If .FileNum <= 0 Then GoTo ErrorHandler
                     
                     Get handle, , GrhData(Grh).sX
                     If .sX < 0 Then GoTo ErrorHandler
@@ -1178,7 +1178,7 @@ On Error GoTo Error
         
         'Draw
         'Call BackBufferSurface.BltFast(X, Y, SurfaceDB.Surface(.fileNum), SourceRect, DDBLTFAST_WAIT)
-        Call MainDDEX.DBGrafico(.fileNum, X, Y, SourceRect)
+        Call MainDDEX.DBGrafico(.FileNum, X, Y, SourceRect)
     End With
 Exit Sub
 
@@ -1214,7 +1214,7 @@ Sub DDrawTransGrhIndextoSurface(ByVal GrhIndex As Integer, ByVal X As Integer, B
         SourceRect.Bottom = SourceRect.Top + .pixelHeight
         
         'Draw
-        Call MainDDEX.DBGrafico(.fileNum, X, Y, SourceRect)
+        Call MainDDEX.DBGrafico(.FileNum, X, Y, SourceRect)
     End With
 End Sub
 
@@ -1277,7 +1277,7 @@ On Error GoTo Error
         End If
         
         'Draw
-        Call MainDDEX.DBGrafico(.fileNum, X, Y, SourceRect)
+        Call MainDDEX.DBGrafico(.FileNum, X, Y, SourceRect)
     End With
 Exit Sub
 
@@ -1352,7 +1352,7 @@ On Error GoTo Error
         End If
         
         'Draw
-        Call MainDDEX.DBAlfa(.fileNum, SourceRect, X, Y, DDEXRGBA(125, 255, 255, 255))
+        Call MainDDEX.DBAlfa(.FileNum, SourceRect, X, Y, DDEXRGBA(125, 255, 255, 255))
     End With
 Exit Sub
 
@@ -1392,7 +1392,7 @@ Sub DrawGrhtoHdc(ByVal hdc As Long, ByVal GrhIndex As Integer, ByRef SourceRect 
 '*****************************************************************
 'Draws a Grh's portion to the given area of any Device Context
 '*****************************************************************
-MainDDEX.DBGrafico GrhData(GrhIndex).fileNum, destRect.Left, destRect.Top, SourceRect, False
+MainDDEX.DBGrafico GrhData(GrhIndex).FileNum, destRect.Left, destRect.Top, SourceRect, False
 MainDDEX.MostrarPantallaEx destRect, destRect, hdc
 '    Call SurfaceDB.Surface(GrhData(GrhIndex).FileNum).BltToDC(hdc, SourceRect, destRect)
 End Sub
@@ -1410,7 +1410,7 @@ Public Sub DrawTransparentGrhtoHdc(ByVal dsthdc As Long, ByVal dstX As Long, ByV
     Dim srchdc As Long
     Dim Surface As DirectDrawSurface7
     
-    Set Surface = SurfaceDB.Surface(GrhData(GrhIndex).fileNum)
+    Set Surface = SurfaceDB.Surface(GrhData(GrhIndex).FileNum)
     
     srchdc = Surface.GetDC
     
@@ -1445,7 +1445,6 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
 'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
 'Renders everything to the viewport
 '**************************************************************
-
     Dim Y           As Long     'Keeps track of where on map we are
     Dim X           As Long     'Keeps track of where on map we are
     Dim screenminY  As Integer  'Start Y pos on current screen
@@ -1640,6 +1639,7 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
             Next Y
         End If
     End If
+    
 End Sub
 
 Public Function RenderSounds()
@@ -2165,9 +2165,11 @@ Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, B
                 End If
             End If
         End If
-        
+
         If .UsandoArma And .Arma.WeaponWalk(.Heading).Started Then _
             attacked = True
+            
+            
         
         'If done moving stop animation
         If Not moved Then
@@ -2215,39 +2217,32 @@ Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, B
                     Call DDrawTransGrhtoSurface(.Escudo.ShieldWalk(.Heading), PixelOffsetX, PixelOffsetY, 1, 1, 0)
                 
                 Dim fuente As tFuente
+                ' Set a default font.
                 fuente = FuentesJuego.FuenteBase
+                
                 'Draw name over head
                 If LenB(.Nombre) > 0 Then
                     If Nombres And (esGM(UserCharIndex) Or Abs(MouseTileX - .Pos.X) < 2 And (Abs(MouseTileY - .Pos.Y)) < 2) Then
                         Pos = getTagPosition(.Nombre)
-                        'Pos = InStr(.Nombre, "<")
-                        'If Pos = 0 Then Pos = Len(.Nombre) + 2
-                        
+
                         If .priv = 0 Then
                             If .Atacable Then
-                                color = RGB(ColoresPJ(48).r, ColoresPJ(48).g, ColoresPJ(48).b)
+                                fuente = FuentesJuego.NickAtacable
                             Else
                                 If .Criminal Then
                                     fuente = FuentesJuego.NickCriminal
-                                    'Color = RGB(ColoresPJ(50).r, ColoresPJ(50).g, ColoresPJ(50).b)
                                 Else
                                     fuente = FuentesJuego.NickCiudadano
-                                    'Color = RGB(ColoresPJ(49).r, ColoresPJ(49).g, ColoresPJ(49).b)
                                 End If
                             End If
                         Else
-                        'TODO: Ver qué corno es esta fuente.
+                            'TODO: Ver qué corno es esta fuente.
                             fuente = GetFontByPrivs(.priv)
-                            'Color = RGB(ColoresPJ(.priv).r, ColoresPJ(.priv).g, ColoresPJ(.priv).b)
                         End If
-                        
-                        'Nick
-                        
+
                         line = Left$(.Nombre, Pos - 2)
-                        'Call RenderTextCentered(PixelOffsetX + TilePixelWidth \ 2 + 5, PixelOffsetY + 30, line, Color, frmMain.font)
                         Call RenderTextCenteredDDex(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 30, line, fuente.color, fuente)
-                     
-                        
+
                         'Clan
                         line = mid$(.Nombre, Pos)
                         Call RenderTextCenteredDDex(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 45, line, fuente.color, fuente)

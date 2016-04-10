@@ -12,7 +12,7 @@ Public Type tDDEXRGBA
 End Type
 
 Public Type DDEXFILEARR
-     fileNum As Long
+     FileNum As Long
      pointer As Long
      size As Long
      FileType As Byte
@@ -44,6 +44,7 @@ Public Type tFuentesJuego
     'Nicks
     NickCriminal As tFuente
     NickCiudadano As tFuente
+    NickAtacable As tFuente
     NickConcilio As tFuente
     NickConsejo As tFuente
     NickDios As tFuente
@@ -242,10 +243,11 @@ Public Sub LoadFontDescription()
     FuentesJuego.FuenteBase = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 255, 255, 255, 255)
     FuentesJuego.NickCriminal = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 255, 0, 0, 255)
     FuentesJuego.NickCiudadano = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 0, 128, 255, 255)
+    FuentesJuego.NickAtacable = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 179, 50, 255, 255)
+    FuentesJuego.NickAdmins = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 255, 255, 255, 255)
     FuentesJuego.NickDios = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 250, 250, 150, 255)
     FuentesJuego.NickSemidios = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 30, 255, 30, 255)
     FuentesJuego.NickConsejero = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 30, 150, 30, 255)
-    FuentesJuego.NickAdmins = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 255, 255, 255, 255)
     FuentesJuego.NickAdmins = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 180, 180, 180, 255)
     FuentesJuego.NickConcilio = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 255, 50, 0, 255)
     FuentesJuego.NickConsejo = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 0, 195, 255, 255)
