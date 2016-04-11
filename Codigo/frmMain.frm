@@ -925,7 +925,7 @@ On Error GoTo hayerror
                                     
                                 Else
                                 'esta descansando
-                                    If .clase = Warrior And HasPassiveAssigned(iUserIndex, ePassiveSpells.Regeneration) Then
+                                    If HasPassiveAssigned(iUserIndex, ePassiveSpells.Regeneration) And PassiveConditionMet(iUserIndex, ePassiveSpells.Regeneration) Then
                                         Call DoRegeneration(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
                                         finishResting = .Stats.MaxHp = .Stats.MinHp And .Stats.MaxSta = .Stats.MinSta
                                         finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Agilidad) >= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2))

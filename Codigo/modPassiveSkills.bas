@@ -90,7 +90,7 @@ Public Function PassiveConditionMet(ByVal TargetIndex As Integer, ByVal Passive 
                     PassiveConditionMet = False
                 End If
             Case ePassiveSpells.ParalysisImmunity
-                If .clase <> Warrior And .clase <> Worker And .clase = Thief Then
+                If .clase <> eClass.Warrior And .clase <> eClass.Worker And .clase <> eClass.Thief Then
                     PassiveConditionMet = False
                     Exit Function
                 End If
@@ -108,7 +108,7 @@ Public Function PassiveConditionMet(ByVal TargetIndex As Integer, ByVal Passive 
                 Exit Function
             ' IndomitableWill Conditions
             Case ePassiveSpells.IndomitableWill
-                If .clase <> Warrior And .clase <> Worker And .clase = Thief Then
+                If .clase <> eClass.Warrior And .clase <> eClass.Worker And .clase <> eClass.Thief Then
                     PassiveConditionMet = False
                     Exit Function
                 End If
@@ -117,13 +117,13 @@ Public Function PassiveConditionMet(ByVal TargetIndex As Integer, ByVal Passive 
         
                 Exit Function
             Case ePassiveSpells.Regeneration
-                If .clase <> Warrior And .clase <> Worker And .clase = Thief Then
+                If .clase <> eClass.Warrior And .clase <> eClass.Worker And .clase <> eClass.Thief Then
                     PassiveConditionMet = False
                     Exit Function
                 End If
                 
             Case ePassiveSpells.VitalRestoration
-                If .clase <> Warrior And .clase <> Worker And .clase = Thief Then
+                If .clase <> eClass.Warrior And .clase <> eClass.Worker And .clase <> eClass.Thief Then
                     PassiveConditionMet = False
                     Exit Function
                 End If
