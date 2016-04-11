@@ -2192,14 +2192,14 @@ Public Function CheckGuildAlignmentChange(ByVal UserIndex As Integer, _
     Dim NewAlignment As Boolean
     Dim GuildIndex As Integer
     
-    CheckGuildAlignmentChange = CheckMemberStat(UserIndex, True, CheckCanStay)
+    CheckGuildAlignmentChange = CheckMemberStat(UserIndex, True, NewAlignment, CheckCanStay)
     
     GuildIndex = UserList(UserIndex).GuildIndex
 
-    If Guilds(GuildIndex).alignment <> NEUTRO And NewAlignment Then _
+    If Guilds(GuildIndex).alignment <> NEUTRO And NewAlignment Then
         Guilds(GuildIndex).News = Guilds(GuildIndex).News & "El clan tiene nueva alineación."
-       
-    Guilds(GuildIndex).alignment = NEUTRO
+        Guilds(GuildIndex).alignment = NEUTRO
+    End If
 End Function
 
 Public Sub DisconnectGuildMember(ByVal UserIndex As Integer, ByVal GuildIndex As Integer)
@@ -2514,7 +2514,7 @@ Public Sub RejectApplicantChar(ByRef ApplicantName As String, ByVal GuildIndex A
     Call Guilds(GuildIndex).SetRejectDetails(ApplicantName, Details)
 End Sub
 
-Public Sub SendCharsDetails(ByVal UserIndex As Integer, ByRef charName As String)
+Public Sub SendCharsDetails(ByVal UserIndex As Integer, ByRef CharName As String)
 '***************************************************
 'Autor: ZaMa
 'Last Modification: 14/03/2011
@@ -2542,18 +2542,18 @@ On Error GoTo Errhandler
     End If
     
     ' Remove invalid chars
-    charName = UCase$(charName)
-    If InStrB(charName, "\") <> 0 Then charName = Replace$(charName, "\", vbNullString)
-    If InStrB(charName, "/") <> 0 Then charName = Replace$(charName, "/", vbNullString)
-    If InStrB(charName, ".") <> 0 Then charName = Replace$(charName, ".", vbNullString)
+    CharName = UCase$(CharName)
+    If InStrB(CharName, "\") <> 0 Then CharName = Replace$(CharName, "\", vbNullString)
+    If InStrB(CharName, "/") <> 0 Then CharName = Replace$(CharName, "/", vbNullString)
+    If InStrB(CharName, ".") <> 0 Then CharName = Replace$(CharName, ".", vbNullString)
     
     With Guilds(GuildIndex)
         
         ' Is applicant?
-        NumApplicant = .GetApplicantIndex(charName)
+        NumApplicant = .GetApplicantIndex(CharName)
         If NumApplicant = 0 Then
             ' Is member?
-            If Not .IsMember(charName) Then
+            If Not .IsMember(CharName) Then
                 Call Protocol.WriteConsoleMsg(UserIndex, "El personaje no es ni aspirante ni miembro del clan.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
@@ -2561,9 +2561,9 @@ On Error GoTo Errhandler
     End With
     
     Dim userID As Long
-    userID = GetUserID(charName)
+    userID = GetUserID(CharName)
     
-    Call SendCharsDetailsDB(UserIndex, userID, charName)
+    Call SendCharsDetailsDB(UserIndex, userID, CharName)
 
     Exit Sub
     
@@ -2571,14 +2571,14 @@ Errhandler:
 
     If userID = 0 Then
         Call LogError("El usuario " & UserList(UserIndex).Name & " (" & UserIndex & _
-                    " ) ha pedido los detalles del personaje " & charName & " que no se encuentra." & _
+                    " ) ha pedido los detalles del personaje " & CharName & " que no se encuentra." & _
                     "Solicitud eliminada.")
 On Error Resume Next
-        If NumApplicant > 0 Then Call Guilds(GuildIndex).RemoveApplicant(charName, NumApplicant)
+        If NumApplicant > 0 Then Call Guilds(GuildIndex).RemoveApplicant(CharName, NumApplicant)
  
     Else
         Call LogError("[" & Err.Number & "] " & Err.Description & " En la rutina SendCharsDetails, por el usuario " & _
-                    UserList(UserIndex).Name & " (" & UserIndex & " ), pidiendo información sobre el personaje " & charName)
+                    UserList(UserIndex).Name & " (" & UserIndex & " ), pidiendo información sobre el personaje " & CharName)
     End If
 End Sub
 
