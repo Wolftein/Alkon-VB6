@@ -245,7 +245,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -309,7 +308,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -338,7 +336,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -367,7 +364,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1129,6 +1125,7 @@ Public MouseX As Long
 Public MouseY As Long
 Public MouseBoton As Long
 Public MouseShift As Long
+Public ShiftKey As Boolean
 Private clicX As Long
 Private clicY As Long
 
@@ -1506,6 +1503,13 @@ End Select
 SMStatus(Index) = Mostrar
 End Sub
 
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If (KeyCode = 16 And (Shift = 1)) Then
+        ShiftKey = True
+    End If
+
+End Sub
+
 Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
     
 '***************************************************
@@ -1550,6 +1554,11 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
                 Exit Sub
             End If
         End If
+        
+        If KeyCode = 16 Then
+            ShiftKey = False
+        End If
+        
         
         'Cambio de pestañas (D'Artagnan)
         If KeyCode = vbKeyTab Then
@@ -1786,22 +1795,31 @@ Private Sub lblLvl_Click()
     End If
 End Sub
 
-Private Sub picMain_DragDrop(source As Control, X As Single, Y As Single)
+Private Sub picMain_DragDrop(Source As Control, X As Single, Y As Single)
     Inventario.DragFinish
     Dim tx As Byte
     Dim tY As Byte
     Call ConvertCPtoTP(X, Y, tx, tY)
 
-    Protocol.WriteDropXY Inventario.SelectedItem, 1, tx, tY
+    If ShiftKey Then
+        Debug.Print "Drop con shift"
+        Call TirarItem
+        ShiftKey = False
+    Else
+        Protocol.WriteDropXY Inventario.SelectedItem, 1, tx, tY
+    End If
+    
 
 End Sub
-
-
 
 Private Sub picMain_GotFocus()
 If SendCMSTXT.Visible Then
 SendCMSTXT.SetFocus
 End If
+End Sub
+
+Private Sub picMain_KeyDown(KeyCode As Integer, Shift As Integer)
+
 End Sub
 
 Private Sub picMain_KeyPress(KeyAscii As Integer)
@@ -2045,8 +2063,8 @@ ElseIf (Not Comerciando) And (Not MirandoAsignarSkills) And _
     (Not frmMSG.Visible) And (Not MirandoForo) And _
     (Not MirandoEstadisticas) And (Not frmCantidad.Visible) And (Not MirandoParty) Then
              
-    If PicInv.Visible Then
-        PicInv.SetFocus
+    If picInv.Visible Then
+        picInv.SetFocus
     ElseIf hlst.Visible Then
         hlst.SetFocus
     End If
@@ -2056,8 +2074,8 @@ End If
 End Sub
 
 Private Sub RecTxt_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer)
-If PicInv.Visible Then
-    PicInv.SetFocus
+If picInv.Visible Then
+    picInv.SetFocus
 Else
     hlst.SetFocus
 End If
@@ -2122,8 +2140,8 @@ Private Sub SendTxt_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         SendTxt.Visible = False
         
-        If PicInv.Visible Then
-            PicInv.SetFocus
+        If picInv.Visible Then
+            picInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2499,7 +2517,7 @@ Private Sub Label4_Click()
     InvEqu.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "CentroInventario.jpg")
 
     ' Activo controles de inventario
-    PicInv.Visible = True
+    picInv.Visible = True
     imgInvScrollUp.Visible = True
     imgInvScrollDown.Visible = True
 
@@ -2531,7 +2549,7 @@ Private Sub Label7_Click()
     imgMoveMagicDown.Visible = True
     
     ' Desactivo controles de inventario
-    PicInv.Visible = False
+    picInv.Visible = False
     imgInvScrollUp.Visible = False
     imgInvScrollDown.Visible = False
 
@@ -2602,8 +2620,8 @@ Private Sub SendCMSTXT_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         Me.SendCMSTXT.Visible = False
         
-        If PicInv.Visible Then
-            PicInv.SetFocus
+        If picInv.Visible Then
+            picInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2931,7 +2949,7 @@ Private Sub Winsock1_DataArrival(ByVal bytesTotal As Long)
     Call HandleIncomingData
 End Sub
 
-Private Sub Winsock1_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
+Private Sub Winsock1_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal Source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
     '*********************************************
     'Handle socket errors
     '*********************************************
