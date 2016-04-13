@@ -145,7 +145,7 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
         If Hechizos(Spell).Paraliza = 1 Or Hechizos(Spell).Inmoviliza = 1 Then
             
             If Hechizos(Spell).Paraliza = 1 Then
-                If HasParalysisImmunity(UserIndex) = True Then
+                If PassiveConditionMet(UserIndex, ParalysisImmunity) Then
                     Call WriteConsoleMsg(UserIndex, "Tu habilidades te protegen del hechizo paralizante del NPC " & Npclist(NpcIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                     Exit Sub
                 End If
@@ -194,8 +194,8 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
             If .flags.Estupidez = 0 Then
             
                 Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
-            
-                If HasIndomitableWill(UserIndex) Then
+
+                If PassiveConditionMet(UserIndex, IndomitableWill) Then
                     Call WriteConsoleMsg(UserIndex, "Tu habilidades te protegen del efecto de turbación del NPC " & Npclist(NpcIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                     Exit Sub
                 End If
@@ -1374,13 +1374,12 @@ With UserList(UserIndex)
         End If
         
         If Hechizos(HechizoIndex).Paraliza = 1 Then
-            If HasPassiveEnabled(HechizoIndex, ParalysisImmunity) Then
-            'If HasParalysisImmunity(TargetIndex) = True Then
-                Call WriteConsoleMsg(UserIndex, "El usuario es inmune a tu hechizo.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo paralizante de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                Call FlushBuffer(TargetIndex)
-                Exit Sub
-            End If
+                If PassiveConditionMet(TargetIndex, ParalysisImmunity) Then
+                    Call WriteConsoleMsg(UserIndex, "El usuario es inmune a tu hechizo.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                    Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo paralizante de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                    Call FlushBuffer(TargetIndex)
+                    Exit Sub
+                End If
        End If
         
          If UserList(TargetIndex).flags.Paralizado = 0 Then
@@ -1655,13 +1654,14 @@ With UserList(UserIndex)
             End If
         End If
         
-        If HasIndomitableWill(TargetIndex) Then
+        If PassiveConditionMet(TargetIndex, IndomitableWill) Then
             HechizoCasteado = False
             Call WriteConsoleMsg(TargetIndex, "Tu habilidades te protegen del hechizo aturdidor de " & UserList(UserIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Call WriteConsoleMsg(UserIndex, " ¡El hechizo no tiene efecto!", FontTypeNames.FONTTYPE_FIGHT)
             Call FlushBuffer(TargetIndex)
             Exit Sub
         End If
+
         
         Call InfoHechizo(UserIndex)
         HechizoCasteado = True

@@ -89,21 +89,19 @@ Public Function PassiveConditionMet(ByVal TargetIndex As Integer, ByVal Passive 
                 Else
                     PassiveConditionMet = False
                 End If
+            ' Protection Conditions
             Case ePassiveSpells.ParalysisImmunity
                 If .clase <> eClass.Warrior And .clase <> eClass.Worker And .clase <> eClass.Thief Then
                     PassiveConditionMet = False
                     Exit Function
                 End If
-                    
-                If .Invent.EscudoEqpSlot = 0 And .flags.Navegando = False And HasMaxAttributes(TargetIndex) = True Then
-                    If .Invent.WeaponEqpSlot = 0 Then
-                        PassiveConditionMet = True
-                    Else
-                        PassiveConditionMet = ObjData(.Invent.WeaponEqpObjIndex).proyectil = 0
-                    End If
-                Else
+                
+                If Not CheckPassiveAssigned(TargetIndex, ParalysisImmunity) Then
                     PassiveConditionMet = False
+                    Exit Function
                 End If
+                
+                PassiveConditionMet = HasMaxAttributes(TargetIndex)
                 
                 Exit Function
             ' IndomitableWill Conditions
@@ -113,6 +111,11 @@ Public Function PassiveConditionMet(ByVal TargetIndex As Integer, ByVal Passive 
                     Exit Function
                 End If
                 
+                If Not CheckPassiveAssigned(TargetIndex, IndomitableWill) Then
+                    PassiveConditionMet = False
+                    Exit Function
+                End If
+               
                 PassiveConditionMet = HasMaxAttributes(TargetIndex)
         
                 Exit Function

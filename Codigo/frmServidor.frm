@@ -381,6 +381,8 @@ End Sub
 
 Public Sub ApagarConBackup()
     
+    Dim N As Integer
+    
     If MsgBox("¿Está seguro que desea hacer WorldSave, guardar pjs y cerrar?", vbYesNo, _
         "Apagar Magicamente") = vbNo Then Exit Sub
     
@@ -396,6 +398,12 @@ Public Sub ApagarConBackup()
 
     'Guardar Pjs
     Call GuardarUsuarios
+    
+    'Dejamos en 0 el contador de numusers.log
+    N = FreeFile
+    Open App.Path & "\logs\numusers.log" For Output As N
+    Print #N, 0
+    Close #N
     
     'Chauuu
     Unload frmMain
@@ -593,7 +601,7 @@ Private Sub cmdVerTrafico_Click()
 End Sub
 
 Private Sub cmdWorldBackup_Click()
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Me.MousePointer = 11
     FrmStat.Show
@@ -603,7 +611,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en WORLDSAVE")
 End Sub
 
