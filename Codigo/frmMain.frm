@@ -533,7 +533,7 @@ End Sub
 
 Private Sub AutoSave_Timer()
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 'fired every minute
 Static Minutos As Long
 Static MinutosLatsClean As Long
@@ -635,7 +635,7 @@ Close #N
 '<<<<<-------- Log the number of users online ------>>>
 
 Exit Sub
-Errhandler:
+ErrHandler:
     Call LogError("Error en TimerAutoSave " & Err.Number & ": " & Err.Description)
     Resume Next
 End Sub
@@ -658,6 +658,14 @@ End Sub
 Private Sub cmdCerrarServer_Click()
     If MsgBox("¡¡Atencion!! Si cierra el servidor puede provocar la perdida de datos. " & _
         "¿Desea hacerlo de todas maneras?", vbYesNo) = vbYes Then
+        
+        Dim N As Integer
+        
+        'Dejamos en 0 el contador de numusers.log
+        N = FreeFile
+        Open App.Path & "\logs\numusers.log" For Output As N
+        Print #N, 0
+        Close #N
         
         Dim f
         For Each f In Forms
@@ -1099,7 +1107,7 @@ ErrorHandler:
 End Sub
 
 Private Sub tLluvia_Timer()
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
 Dim iCount As Long
 If Lloviendo Then
@@ -1109,7 +1117,7 @@ If Lloviendo Then
 End If
 
 Exit Sub
-Errhandler:
+ErrHandler:
 Call LogError("tLluvia " & Err.Number & ": " & Err.Description)
 End Sub
 
@@ -1161,7 +1169,7 @@ Private Sub tPiqueteC_Timer()
    
     Dim i As Long
     
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     For i = 1 To LastUser
         With UserList(i)
             If .flags.UserLogged And Not EsGm(i) Then
@@ -1185,7 +1193,7 @@ On Error GoTo Errhandler
     Next i
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en tPiqueteC_Timer " & Err.Number & ": " & Err.Description)
 End Sub
 
