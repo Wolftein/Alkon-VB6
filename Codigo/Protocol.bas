@@ -12757,7 +12757,7 @@ On Error GoTo Errhandler
                 Call WriteConsoleMsg(tUser, .Name & " te ha expulsado en forma definitiva de las fuerzas del caos.", FontTypeNames.FONTTYPE_FIGHT)
 
 #If USE_DB = 1 Then
-                Call AddPunishmentDB2(UserList(tUser).ID, .Name, "EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & Time)
+                Call AddPunishmentDB(UserList(tUser).ID, .ID, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
 #Else
                 cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                 Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
@@ -12772,7 +12772,7 @@ On Error GoTo Errhandler
                 
                 If userID <> 0 Then
                     Call ExpellUserFromFactionDB(userID, "CHAOS", .Name, "200")
-                    Call AddPunishmentDB2(userID, .Name, "EXPULSADO de la Legión Oscura por: " & LCase$(Reason) & " " & Date & " " & Time)
+                    Call AddPunishmentDB(userID, .ID, 45, Now, "Personaje expulsado de la legión oscura por: " & LCase$(Reason), LCase$(Reason))
 #Else
                 If FileExist(CharPath & UserName & ".chr") Then
                     Call WriteVar(CharPath & UserName & ".chr", "FACCIONES", "EjercitoCaos", 0)
@@ -12863,7 +12863,7 @@ On Error GoTo Errhandler
                 Call FlushBuffer(tUser)
 
 #If USE_DB = 1 Then
-                Call AddPunishmentDB2(UserList(tUser).ID, .Name, "EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & Time)
+                Call AddPunishmentDB(UserList(tUser).ID, .ID, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
 #Else
                 cantPenas = Val(GetVar(CharPath & UserName & ".chr", "PENAS", "Cant"))
                 Call WriteVar(CharPath & UserName & ".chr", "PENAS", "Cant", cantPenas + 1)
@@ -12876,7 +12876,7 @@ On Error GoTo Errhandler
                 
                 If userID <> 0 Then
                     Call ExpellUserFromFactionDB(userID, "ARMY", .Name, "200")
-                    Call AddPunishmentDB2(userID, .Name, "EXPULSADO del Ejército Real por: " & LCase$(Reason) & " " & Date & " " & Time)
+                    Call AddPunishmentDB(userID, .ID, 45, Now, "Personaje expulsado del Ejército Real por: " & LCase$(Reason), LCase$(Reason))
 #Else
 
                 If FileExist(CharPath & UserName & ".chr") Then

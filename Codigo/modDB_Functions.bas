@@ -1232,7 +1232,7 @@ Public Function GetPunishmentTypes(ByVal BaseType As Byte)
     
 End Function
 
-Public Sub AddPunishmentDB(ByVal userID As Long, ByVal punisherID As Long, ByVal punishmentType As Integer, ByRef EndDate As Date, ByRef reason As String, ByRef AdminNotes As String)
+Public Sub AddPunishmentDB(ByVal userID As Long, ByVal punisherID As Long, ByVal punishmentType As Integer, ByRef EndDate As Date, ByRef Reason As String, ByRef AdminNotes As String)
 '***************************************************
 'Author: Nightw
 'Creation Date: 18/09/2014
@@ -1249,7 +1249,7 @@ Public Sub AddPunishmentDB(ByVal userID As Long, ByVal punisherID As Long, ByVal
             CStr(punishmentType) & ",'" & _
             FormatDateDB(Now) & "','" & _
             FormatDateDB(EndDate) & "','" & _
-            EscapeString(Left$(reason, 255)) & "','" & _
+            EscapeString(Left$(Reason, 255)) & "','" & _
             EscapeString(Left$(AdminNotes, 255)) & "'" & _
             ")"
             
@@ -1458,7 +1458,7 @@ Public Sub ExpellUserFromFactionDB(ByVal userID As Long, ByRef FactionField As S
         "SET " & _
             FactionField & "= '0', " & _
             "NUM_SIGNS = " & sNumSigns & ", " & _
-            "EXPELLER = " & Expeller & " " & _
+            "EXPELLER = '" & Expeller & "' " & _
         "WHERE " & _
             "ID_USER ='" & CStr(userID) & "' "
 
@@ -1988,7 +1988,7 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
             If Ban = 1 Then
                 Dim bannedBy As String
                 Dim desc As String
-                Dim reason As String
+                Dim Reason As String
                 ' if rs.fields.item("rsField").value & "" = "" then
                 If Not (.Fields("BANNED_BY").value & "" = "") Then
                     bannedBy = CStr(.Fields("BANNED_BY"))
@@ -1997,11 +1997,11 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
                     desc = CStr(.Fields("PUNISHMENT_DESC"))
                 End If
                 If Not (.Fields("PUNISHMENT_REASON").value & "" = "") Then
-                    reason = CStr(.Fields("PUNISHMENT_REASON"))
+                    Reason = CStr(.Fields("PUNISHMENT_REASON"))
                 End If
                 
                 Call WriteConsoleMsg(UserIndex, "Ban por: " & bannedBy & _
-                    " - Motivo: " & desc & " (" & reason & ")", FontTypeNames.FONTTYPE_INFO)
+                    " - Motivo: " & desc & " (" & Reason & ")", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
     End With
