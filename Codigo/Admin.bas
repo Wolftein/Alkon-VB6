@@ -248,7 +248,7 @@ Public Sub Encarcelar(ByVal UserIndex As Integer, ByVal Minutos As Long, Optiona
     End If
 End Sub
 
-Public Sub EncarcelarUserOffline(ByVal userID As Integer, ByVal Minutos As Long, Optional ByVal GmName As String = vbNullString)
+Public Sub EncarcelarUserOffline(ByVal userID As Long, ByVal Minutos As Long, Optional ByVal GmName As String = vbNullString)
 '***************************************************
 'Author: Unknown
 'Last Modification: -

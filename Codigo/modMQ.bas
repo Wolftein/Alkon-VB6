@@ -47,7 +47,7 @@ Private Sub CloseConnection(ByVal socketIndex As Integer)
     frmMain.sckMQReceiver(socketIndex).Close
 End Sub
 
-Private Sub HandleKick(ByVal charId As Integer)
+Private Sub HandleKick(ByVal charId As Long)
 '***************************************************
 'Author: Sergio Alejandro Masolini (Nightw)
 'Last Modification: -
@@ -81,7 +81,7 @@ Private Sub HandleKick(ByVal charId As Integer)
         Call ExitSecureCommerce(UserIndex)
         
         ' Remove token once used.
-        Call SessionRemove(.nSessionID)
+        Call SessionRemove(.nSessionId)
         
         .bForceCloseAccount = True
         .bShowAccountForm = False

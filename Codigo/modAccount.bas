@@ -207,7 +207,7 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
     End If
     
     Dim i As Integer
-    Dim nUserID As Integer
+    Dim nUserID As Long
     Dim asUserInfoTables() As String
     Dim sUserInfoTables As String
     
@@ -338,7 +338,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName A
 '02/06/2014: D'Artagnan - Error handling and set user info into the db.
 '***************************************************
  
- On Error GoTo Errhandler
+ On Error GoTo ErrHandler
  
     ' Next free slot
     Dim CharSlot  As Byte
@@ -366,7 +366,7 @@ Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName A
     Account_AddChar = True
     Exit Function
 
-Errhandler:
+ErrHandler:
     Call LogError("Account_AddChar failed. Error " & Err.Number & ": " & Err.Description & ".")
     Account_AddChar = False
     
@@ -451,7 +451,7 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
     
     
     ' Valid account answer?
-    Dim nUserID As Integer
+    Dim nUserID As Long
     Dim StoredAccAnswer As String
     Dim nAccountID As Long
     nUserID = GetUserID(SessionGetAccountCharName(UserList(UserIndex).nSessionId, CharSlot))
@@ -898,7 +898,7 @@ Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal sAccountName
 
     Dim nSlot As Integer
     Dim nAccountID As Long
-    Dim nCurrentCharacterID As Integer
+    Dim nCurrentCharacterID As Long
     Dim currentCharacter As Char_Acc_Data
     Dim sQuery As String
     Dim rsQuery As Recordset
@@ -956,14 +956,14 @@ Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal sAccountName
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error " & Err.Number & " in GetAccountCharacters(). " & Err.Description)
     
 End Sub
 
 Public Function IsCharFromAccount(ByVal accountId As Integer, ByRef CharName As String) As Boolean
     
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     Dim sQuery As String
     Dim rsQuery As Recordset
     
@@ -979,7 +979,7 @@ On Error GoTo Errhandler
     
     Exit Function
 
-Errhandler:
+ErrHandler:
     Call LogError("Error " & Err.Number & " in GetAccountCharacters(). " & Err.Description)
 End Function
 
