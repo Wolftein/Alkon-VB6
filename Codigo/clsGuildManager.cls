@@ -765,10 +765,10 @@ Public Function GetMemberListString() As String
 '***************************************************
     Dim MemberList As String
     MemberList = vbNullString
-    Dim i As Integer
-    For i = 1 To UBound(Members)
-        MemberList = MemberList & Members(i).UserName & IIf(i < UBound(Members), SEPARATOR & " ", "")
-    Next i
+    Dim I As Integer
+    For I = 1 To UBound(Members)
+        MemberList = MemberList & Members(I).UserName & IIf(I < UBound(Members), SEPARATOR & " ", "")
+    Next I
     
     GetMemberListString = MemberList
     
@@ -889,7 +889,7 @@ Public Function IsMember(ByRef Name As String) As Boolean
 
 End Function
 
-Public Sub AddOnlineMember(ByVal UserIndex As Integer)
+Public Sub AddOnlineMember(ByVal UserIndex As Integer, Optional ByVal Silent As Boolean = False)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 07/11/2010
@@ -925,7 +925,10 @@ Public Sub AddOnlineMember(ByVal UserIndex As Integer)
     With UserList(UserIndex)
         ' Send message to other members (if not admin)
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) = 0 Then
-            Call SendData(SendTarget.ToDiosesYclan, .GuildIndex, PrepareMessageGuildChat(.Name & " se ha conectado."))
+            ' only send the information if not a silent login
+            If Silent = False Then
+                Call SendData(SendTarget.ToDiosesYclan, .GuildIndex, PrepareMessageGuildChat(.Name & " se ha conectado."))
+            End If
         End If
     End With
 

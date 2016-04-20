@@ -2,7 +2,7 @@ VERSION 5.00
 Begin VB.Form frmServidor 
    BackColor       =   &H00FFC0C0&
    Caption         =   "Configuración del Servidor"
-   ClientHeight    =   6000
+   ClientHeight    =   6795
    ClientLeft      =   60
    ClientTop       =   345
    ClientWidth     =   6600
@@ -17,7 +17,7 @@ Begin VB.Form frmServidor
       Strikethrough   =   0   'False
    EndProperty
    LinkTopic       =   "Form1"
-   ScaleHeight     =   400
+   ScaleHeight     =   453
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   440
    StartUpPosition =   2  'CenterScreen
@@ -28,7 +28,7 @@ Begin VB.Form frmServidor
       Left            =   4440
       Style           =   1  'Graphical
       TabIndex        =   30
-      Top             =   2880
+      Top             =   3600
       Width           =   1935
    End
    Begin VB.CommandButton cmdReiniciar 
@@ -39,7 +39,7 @@ Begin VB.Form frmServidor
       Left            =   1920
       Style           =   1  'Graphical
       TabIndex        =   17
-      Top             =   5520
+      Top             =   6240
       Width           =   1695
    End
    Begin VB.Frame Frame3 
@@ -48,7 +48,7 @@ Begin VB.Form frmServidor
       Height          =   2415
       Left            =   120
       TabIndex        =   16
-      Top             =   2040
+      Top             =   2760
       Width           =   6375
       Begin VB.CommandButton cmdResetListen 
          BackColor       =   &H00FFC0C0&
@@ -169,7 +169,7 @@ Begin VB.Form frmServidor
       Left            =   120
       Style           =   1  'Graphical
       TabIndex        =   15
-      Top             =   5520
+      Top             =   6240
       Width           =   1695
    End
    Begin VB.CommandButton cmdApagarServer 
@@ -179,7 +179,7 @@ Begin VB.Form frmServidor
       Left            =   3720
       Style           =   1  'Graphical
       TabIndex        =   14
-      Top             =   5520
+      Top             =   6240
       Width           =   2775
    End
    Begin VB.Frame Frame2 
@@ -188,7 +188,7 @@ Begin VB.Form frmServidor
       Height          =   735
       Left            =   120
       TabIndex        =   10
-      Top             =   4560
+      Top             =   5280
       Width           =   6375
       Begin VB.CommandButton cmdLoadWorldBackup 
          BackColor       =   &H00FFC0C0&
@@ -224,11 +224,21 @@ Begin VB.Form frmServidor
    Begin VB.Frame Frame1 
       BackColor       =   &H00FFC0C0&
       Caption         =   "Recargar"
-      Height          =   1815
+      Height          =   2415
       Left            =   120
       TabIndex        =   0
       Top             =   120
       Width           =   6375
+      Begin VB.CommandButton cmdReloadGuilds 
+         BackColor       =   &H00FFC0C0&
+         Caption         =   "Guilds"
+         Height          =   375
+         Left            =   120
+         Style           =   1  'Graphical
+         TabIndex        =   31
+         Top             =   1800
+         Width           =   1455
+      End
       Begin VB.CommandButton cmdRecargarAdministradores 
          BackColor       =   &H0080C0FF&
          Caption         =   "Administradores"
@@ -365,6 +375,10 @@ Attribute VB_Exposed = False
 'Pablo Ignacio Márquez
 
 Option Explicit
+
+Private Sub cmdReloadGuilds_Click()
+    Call LoadGuilds(True)
+End Sub
 
 Private Sub cmdSocketStatus_Click()
     frmSocketStatus.Show
@@ -601,7 +615,7 @@ Private Sub cmdVerTrafico_Click()
 End Sub
 
 Private Sub cmdWorldBackup_Click()
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Me.MousePointer = 11
     FrmStat.Show
@@ -611,7 +625,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en WORLDSAVE")
 End Sub
 
