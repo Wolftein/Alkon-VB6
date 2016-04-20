@@ -250,8 +250,8 @@ With UserList(UserIndex)
     
     '¿Existe el personaje?
 #If USE_DB = 1 Then
-    Dim userID As Long
-    If GetCharInfo(Name, userID, "", False) Then
+    Dim UserID As Long
+    If GetCharInfo(Name, UserID, "", False) Then
 #Else
     If FileExist(CharPath & UCase$(Name) & ".chr", vbNormal) = True Then
 #End If
@@ -779,9 +779,9 @@ With UserList(UserIndex)
 #If USE_DB = 1 Then
         Dim PassDB As String
         Dim BannedDB As Boolean
-        Dim userID As Long
+        Dim UserID As Long
         
-        If Not GetCharInfo(Name, userID, PassDB, BannedDB) Then
+        If Not GetCharInfo(Name, UserID, PassDB, BannedDB) Then
 #Else
         If Not PersonajeExiste(Name) Then
 #End If
@@ -801,11 +801,11 @@ With UserList(UserIndex)
             Dim sDesc As String
             Dim dEndDate As Date
             
-            Call GetBanDetails(userID, sAdminName, sDesc, dEndDate)
+            Call GetBanDetails(UserID, sAdminName, sDesc, dEndDate)
             
             If dEndDate <= Now And dEndDate > "0:00:00" Then
                 Call UnBan(Name, .Name)
-                Call AddPunishmentDB(userID, -1, PunishmentStaticIds.UnBanChar, Now, "Automatic UNBAN", "")
+                Call AddPunishmentDB(UserID, -1, PunishmentStaticIds.UnBanChar, Now, "Automatic UNBAN", "")
             Else
                 Call WriteErrorMsg(UserIndex, _
                 "Se te ha prohibido la entrada a Argentum Online debido a tu mal comportamiento. " & _
@@ -1218,7 +1218,7 @@ With UserList(UserIndex)
     Close #N
     
 #If USE_DB = 1 Then
-    Call SaveUserConnectEventDB(.Name, .ID, "Ha entrado al juego.", .ip)
+    Call SaveUserConnectEventDB(.Name, UserIndex, "Ha entrado al juego.", .ip)
 #Else
     N = FreeFile
     'Log
@@ -1269,19 +1269,19 @@ Private Sub LoadCharFromDB(ByVal UserIndex As Integer, ByRef Name As String)
 '***************************************************
 
 
-    Dim userID As Long
-    Call LoadUserInfoDB(UserIndex, Name, userID)
-    Call LoadUserBankDB(UserIndex, userID)
-    Call LoadUserSpellsDB(UserIndex, userID)
-    Call LoadUserSkillsDB(UserIndex, userID)
-    Call LoadUserPetsDB(UserIndex, userID)
-    Call LoadUserMessagesDB(UserIndex, userID)
-    Call LoadUserPassivesDB(UserIndex, userID)
+    Dim UserID As Long
+    Call LoadUserInfoDB(UserIndex, Name, UserID)
+    Call LoadUserBankDB(UserIndex, UserID)
+    Call LoadUserSpellsDB(UserIndex, UserID)
+    Call LoadUserSkillsDB(UserIndex, UserID)
+    Call LoadUserPetsDB(UserIndex, UserID)
+    Call LoadUserMessagesDB(UserIndex, UserID)
+    Call LoadUserPassivesDB(UserIndex, UserID)
     
     ' Quests
-    Call LoadUserQuestInfoDB(UserIndex, userID)
-    Call LoadUserQuestInventoryDB(UserIndex, userID)
-    Call LoadUserQuestRecordDB(UserIndex, userID)
+    Call LoadUserQuestInfoDB(UserIndex, UserID)
+    Call LoadUserQuestInventoryDB(UserIndex, UserID)
+    Call LoadUserQuestRecordDB(UserIndex, UserID)
 
 End Sub
 #End If ' USE_DB
@@ -1426,7 +1426,7 @@ Sub ResetBasicUserInfo(ByVal UserIndex As Integer)
             UserList(UserIndex).AccountCharNames(LoopC) = vbNullString
         Next LoopC
         
-        .nSessionID = -1
+        .nSessionId = -1
         .ClientTempCode = vbNullString
         
         .PartyIndex = 0

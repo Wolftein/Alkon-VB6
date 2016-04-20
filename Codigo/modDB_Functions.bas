@@ -719,7 +719,7 @@ Private Sub SaveUserAttributesDB(ByVal UserIndex As Integer, ByVal NewChar As Bo
     End With
 End Sub
 
-Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal userID As Long)
+Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 14/09/2012
@@ -732,7 +732,7 @@ Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal userID As Lon
         Dim Sql As String
         
         ' Delete previous
-        Call DeleteUserPrivateMsjDB(userID, 0)
+        Call DeleteUserPrivateMsjDB(UserID, 0)
         
         ' Store actual
         Dim Slot As Long
@@ -747,7 +747,7 @@ Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal userID As Lon
                     
                     Sql = _
                         "INSERT INTO USER_MESSAGES VALUES ('" & _
-                            CStr(userID) & "','" & _
+                            CStr(UserID) & "','" & _
                             CStr(CurrentSlot) & "','" & _
                             EscapeString(Left$(CStr(.Contenido), 100)) & "','" & _
                             CStr(IIf(.Nuevo, 1, 0)) & "' " & _
@@ -761,7 +761,7 @@ Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal userID As Lon
     End With
 End Sub
 
-Public Sub DeleteUserPrivateMsjDB(ByVal userID As Long, ByVal MpIndex As Byte)
+Public Sub DeleteUserPrivateMsjDB(ByVal UserID As Long, ByVal MpIndex As Byte)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 14/09/2012
@@ -774,7 +774,7 @@ Public Sub DeleteUserPrivateMsjDB(ByVal userID As Long, ByVal MpIndex As Byte)
     ' Delete previous
     Sql = _
         "DELETE FROM USER_MESSAGES " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
     
     If MpIndex <> 0 Then
         Sql = Sql & _
@@ -790,7 +790,7 @@ Public Sub DeleteUserPrivateMsjDB(ByVal userID As Long, ByVal MpIndex As Byte)
                 "USER_MESSAGES " & _
             "SET " & _
                 "MSG_INDEX = MSG_INDEX - 1 " & _
-            "WHERE ID_USER = '" & CStr(userID) & "' " & _
+            "WHERE ID_USER = '" & CStr(UserID) & "' " & _
                 "AND MSG_INDEX > '" & CStr(MpIndex) & "' "
                 
         Call ExecuteSql(Sql)
@@ -825,7 +825,7 @@ Errhandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
-Public Sub SaveUserConnectEventDB(ByRef UserName As String, ByVal UserIndex As Integer, ByRef sEvent As String, _
+Public Sub SaveUserConnectEventDB(ByRef UserName As String, ByVal UserID As Long, ByRef sEvent As String, _
     ByRef UserIP As String)
 '***************************************************
 'Author: ZaMa
@@ -842,7 +842,7 @@ On Error GoTo Errhandler
             Format(Date, "yyyy-mm-dd") & "','" & _
             CStr(Time) & "', '" & _
             Left$(UserName, 20) & "', '" & _
-            CStr(UserIndex) & "', '" & _
+            CStr(UserID) & "', '" & _
             Left$(sEvent, 50) & "', '" & _
             Left$(UserIP, 15) & "' " & _
         ")"
@@ -855,7 +855,7 @@ Errhandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
-Public Function GetCharInfo(ByRef UserName As String, ByRef userID As Long, _
+Public Function GetCharInfo(ByRef UserName As String, ByRef UserID As Long, _
     ByRef Password As String, ByRef Banned As Boolean) As Boolean
 '***************************************************
 'Author: ZaMa
@@ -878,7 +878,7 @@ Public Function GetCharInfo(ByRef UserName As String, ByRef userID As Long, _
     
     With rs
         If Not .EOF Then
-            userID = CLng(.Fields("ID_USER"))
+            UserID = CLng(.Fields("ID_USER"))
             Password = CStr(.Fields("PASSWORD"))
             Banned = (CByte(.Fields("BANNED")) = 1)
             
@@ -887,7 +887,7 @@ Public Function GetCharInfo(ByRef UserName As String, ByRef userID As Long, _
     End With
 End Function
 
-Public Sub SetUserLoggedStateDB(ByVal userID As Long, ByVal State As Byte)
+Public Sub SetUserLoggedStateDB(ByVal UserID As Long, ByVal State As Byte)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 29/08/2012
@@ -898,7 +898,7 @@ Public Sub SetUserLoggedStateDB(ByVal userID As Long, ByVal State As Byte)
     Sql = _
         "UPDATE USER_INFO SET " & _
             "LOGGED = '" & CStr(State) & "' " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
         
     Call ExecuteSql(Sql)
     
@@ -953,7 +953,7 @@ Public Function GetUserPass(ByRef sUserName As String) As String
 End Function
 
 Public Function GetCharData(ByRef sTable As String, ByRef sField As String, _
-    ByVal userID As Long) As String
+    ByVal UserID As Long) As String
 '***************************************************
 'Author: ZaMa
 'Creation Date: 08/09/2012
@@ -967,7 +967,7 @@ Public Function GetCharData(ByRef sTable As String, ByRef sField As String, _
             sField & " " & _
         "FROM " & _
             sTable & " " & _
-        "WHERE ID_USER ='" & CStr(userID) & "' "
+        "WHERE ID_USER ='" & CStr(UserID) & "' "
         
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -978,7 +978,7 @@ Public Function GetCharData(ByRef sTable As String, ByRef sField As String, _
 End Function
 
 Public Function GetUserNameDataByID(ByRef sTable As String, ByRef sField As String, _
-    ByRef userID As Long) As String
+    ByRef UserID As Long) As String
 '***************************************************
 'Author: Nightw
 'Creation Date: 08/09/2012
@@ -992,7 +992,7 @@ Public Function GetUserNameDataByID(ByRef sTable As String, ByRef sField As Stri
             sField & " " & _
         "FROM " & _
             sTable & " " & _
-        "WHERE ID_USER = " & CStr(userID)
+        "WHERE ID_USER = " & CStr(UserID)
         
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -1057,7 +1057,7 @@ Public Function GetCharDataWithName(ByRef sTable As String, ByRef sField As Stri
 End Function
 
 Public Sub UpdateCharData(ByRef sTable As String, ByRef sField As String, _
-    ByVal userID As Long, ByRef sNewValue As String, Optional ByVal UseQuotes As Boolean = True)
+    ByVal UserID As Long, ByRef sNewValue As String, Optional ByVal UseQuotes As Boolean = True)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 07/09/2012
@@ -1076,7 +1076,7 @@ Public Sub UpdateCharData(ByRef sTable As String, ByRef sField As String, _
     Sql = _
         "UPDATE " & sTable & " SET " & _
             sField & " = " & sValue & " " & _
-        "WHERE ID_USER ='" & CStr(userID) & "' "
+        "WHERE ID_USER ='" & CStr(UserID) & "' "
         
     Call ExecuteSql(Sql)
 End Sub
@@ -1099,7 +1099,7 @@ Public Sub UpdateCharInfo(ByRef sField As String, _
     Call ExecuteSql(Sql)
 End Sub
 
-Public Sub UpdateCharSkills(ByVal userID As Long, ByVal skill As Byte, _
+Public Sub UpdateCharSkills(ByVal UserID As Long, ByVal skill As Byte, _
     ByVal NaturalAmount As Byte, ByVal AssignedAmount As Byte, ByVal EluSkills As Long, ByVal ExpSkills As Long)
 '***************************************************
 'Author: ZaMa
@@ -1115,14 +1115,14 @@ Public Sub UpdateCharSkills(ByVal userID As Long, ByVal skill As Byte, _
             "ASSIGNED_AMOUNT = '" & CStr(AssignedAmount) & "', " & _
             "SKILL_EXP_NEXT_LEVEL = '" & CStr(EluSkills) & "', " & _
             "SKILL_EXP = '" & CStr(ExpSkills) & "' " & _
-        "WHERE ID_USER ='" & CStr(userID) & "' " & _
+        "WHERE ID_USER ='" & CStr(UserID) & "' " & _
             "AND SKILL ='" & CStr(skill) & "' "
         
     Call ExecuteSql(Sql)
     
 End Sub
 
-Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType As Long) As tPunishmentType
+Public Function GetPunishmentEndDate(ByVal UserID As Long, ByVal punishmentType As Long) As tPunishmentType
 '***************************************************
 'Author: Nightw
 'Creation Date: 10/09/2014
@@ -1136,7 +1136,7 @@ Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType 
     Dim rs As Recordset
     
     ' Get the amount of punishment of the same previously applied to the user
-    Sql = "SELECT COUNT(1) as COUNT FROM USER_PUNISHMENT WHERE ID_PUNISHMENT_TYPE = " & CStr(punishmentType) & " AND ID_USER = " & CStr(userID)
+    Sql = "SELECT COUNT(1) as COUNT FROM USER_PUNISHMENT WHERE ID_PUNISHMENT_TYPE = " & CStr(punishmentType) & " AND ID_USER = " & CStr(UserID)
     
     Set rs = ExecuteSql(Sql)
     If Not rs.EOF Then
@@ -1206,7 +1206,7 @@ Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType 
 
 End Function
 
-Public Sub AddPunishmentDB2(ByVal userID As Long, ByRef PunisherName As String, ByRef Description As String)
+Public Sub AddPunishmentDB2(ByVal UserID As Long, ByRef PunisherName As String, ByRef Description As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 11/08/2012
@@ -1218,7 +1218,7 @@ Public Sub AddPunishmentDB2(ByVal userID As Long, ByRef PunisherName As String, 
     Sql = _
         "INSERT INTO USER_PUNISHMENT VALUES ('" & _
             "0','" & _
-            CStr(userID) & "','" & _
+            CStr(UserID) & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
             CStr(Time) & "','" & _
             PunisherName & "','" & _
@@ -1232,7 +1232,7 @@ Public Function GetPunishmentTypes(ByVal BaseType As Byte)
     
 End Function
 
-Public Sub AddPunishmentDB(ByVal userID As Long, ByVal punisherID As Long, ByVal punishmentType As Integer, ByRef EndDate As Date, ByRef Reason As String, ByRef AdminNotes As String)
+Public Sub AddPunishmentDB(ByVal UserID As Long, ByVal punisherID As Long, ByVal punishmentType As Integer, ByRef EndDate As Date, ByRef Reason As String, ByRef AdminNotes As String)
 '***************************************************
 'Author: Nightw
 'Creation Date: 18/09/2014
@@ -1244,7 +1244,7 @@ Public Sub AddPunishmentDB(ByVal userID As Long, ByVal punisherID As Long, ByVal
         
     Sql = _
     "INSERT INTO USER_PUNISHMENT VALUES (0," & _
-            CStr(userID) & "," & _
+            CStr(UserID) & "," & _
             CStr(punisherID) & "," & _
             CStr(punishmentType) & ",'" & _
             FormatDateDB(Now) & "','" & _
@@ -1276,7 +1276,7 @@ End Sub
 
 
 
-Public Function GetLastPunishmentApplied(ByVal userID As Long)
+Public Function GetLastPunishmentApplied(ByVal UserID As Long)
     
     Dim Sql As String
     Dim rsQuery As ADODB.Recordset
@@ -1284,7 +1284,7 @@ Public Function GetLastPunishmentApplied(ByVal userID As Long)
     Sql = _
         "SELECT ID_PUNISHMENT " & _
         "FROM USER_PUNISHMENT " & _
-        "Where ID_USER = " & CStr(userID) & _
+        "Where ID_USER = " & CStr(UserID) & _
         " ORDER BY ID_PUNISHMENT DESC " & _
         "LIMIT 0, 1 "
         
@@ -1298,7 +1298,7 @@ Public Function GetLastPunishmentApplied(ByVal userID As Long)
 End Function
 
 
-Public Sub ExpellFromCouncilDB(ByVal userID As Long)
+Public Sub ExpellFromCouncilDB(ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 12/09/2012
@@ -1311,13 +1311,13 @@ Public Sub ExpellFromCouncilDB(ByVal userID As Long)
         "UPDATE USER_FACTION SET " & _
             "ROYAL_COUNCIL = '0', " & _
             "CHAOS_COUNCIL = '0' " & _
-        "WHERE ID_USER ='" & CStr(userID) & "' "
+        "WHERE ID_USER ='" & CStr(UserID) & "' "
         
     Call ExecuteSql(Sql)
     
 End Sub
 
-Public Sub SendUserPunishments(ByVal UserIndex As Integer, ByVal userID As Long)
+Public Sub SendUserPunishments(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 12/09/2012
@@ -1338,7 +1338,7 @@ Public Sub SendUserPunishments(ByVal UserIndex As Integer, ByVal userID As Long)
                 "    ON UP.ID_PUNISHER = UI.ID_USER " & _
                 "INNER JOIN PUNISHMENT_TYPE PT " & _
                 "    ON PT.ID = UP.ID_PUNISHMENT_TYPE " & _
-                "WHERE UP.ID_USER = " & CStr(userID) & _
+                "WHERE UP.ID_USER = " & CStr(UserID) & _
                 " ORDER BY ID_PUNISHMENT"
         
     Dim rs As Recordset
@@ -1365,7 +1365,7 @@ Public Sub SendUserPunishments(ByVal UserIndex As Integer, ByVal userID As Long)
     End If
 End Sub
 
-Public Function GetUserPunishmentDB(ByVal userID As Long, ByVal PunishmentIndex As Byte, ByRef PunishmentDescrip As String) As Long
+Public Function GetUserPunishmentDB(ByVal UserID As Long, ByVal PunishmentIndex As Byte, ByRef PunishmentDescrip As String) As Long
 '***************************************************
 'Author: ZaMa
 'Creation Date: 12/09/2012
@@ -1384,7 +1384,7 @@ Public Function GetUserPunishmentDB(ByVal userID As Long, ByVal PunishmentIndex 
         "FROM " & _
             "USER_PUNISHMENT " & _
         "WHERE " & _
-            "ID_USER ='" & CStr(userID) & "' " & _
+            "ID_USER ='" & CStr(UserID) & "' " & _
         "ORDER BY " & _
             "ID_PUNISHMENT " & _
         "LIMIT 1 " & _
@@ -1400,7 +1400,7 @@ Public Function GetUserPunishmentDB(ByVal userID As Long, ByVal PunishmentIndex 
     
 End Function
 
-Public Sub UpdateUserPunishmentDB(ByVal userID As Long, ByVal punishmentID As Long, ByRef NewPunishmentDescrip As String)
+Public Sub UpdateUserPunishmentDB(ByVal UserID As Long, ByVal punishmentID As Long, ByRef NewPunishmentDescrip As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 12/09/2012
@@ -1415,13 +1415,13 @@ Public Sub UpdateUserPunishmentDB(ByVal userID As Long, ByVal punishmentID As Lo
         "SET " & _
             "DESCRIP ='" & Left$(NewPunishmentDescrip, 100) & "' " & _
         "WHERE " & _
-            "ID_USER ='" & CStr(userID) & "' " & _
+            "ID_USER ='" & CStr(UserID) & "' " & _
             "AND ID_PUNISHMENT ='" & CStr(punishmentID) & "' "
 
     Call ExecuteSql(Sql)
 End Sub
 
-Public Sub UpdateUserNameDB(ByVal userID As Long, ByRef newName As String)
+Public Sub UpdateUserNameDB(ByVal UserID As Long, ByRef newName As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 12/09/2012
@@ -1436,13 +1436,13 @@ Public Sub UpdateUserNameDB(ByVal userID As Long, ByRef newName As String)
         "SET " & _
             "NAME ='" & Left$(newName, 30) & "' " & _
         "WHERE " & _
-            "ID_USER ='" & CStr(userID) & "' "
+            "ID_USER ='" & CStr(UserID) & "' "
 
     Call ExecuteSql(Sql)
 
 End Sub
 
-Public Sub ExpellUserFromFactionDB(ByVal userID As Long, ByRef FactionField As String, ByRef Expeller As String, _
+Public Sub ExpellUserFromFactionDB(ByVal UserID As Long, ByRef FactionField As String, ByRef Expeller As String, _
     ByRef sNumSigns As String)
 '***************************************************
 'Author: ZaMa
@@ -1460,13 +1460,13 @@ Public Sub ExpellUserFromFactionDB(ByVal userID As Long, ByRef FactionField As S
             "NUM_SIGNS = " & sNumSigns & ", " & _
             "EXPELLER = '" & Expeller & "' " & _
         "WHERE " & _
-            "ID_USER ='" & CStr(userID) & "' "
+            "ID_USER ='" & CStr(UserID) & "' "
 
     Call ExecuteSql(Sql)
 
 End Sub
 
-Public Sub SendUserMessagesDB(ByVal UserIndex As Integer, ByVal userID As Long, _
+Public Sub SendUserMessagesDB(ByVal UserIndex As Integer, ByVal UserID As Long, _
     ByRef UserName As String, ByVal MpIndex As Byte)
 '***************************************************
 'Author: ZaMa
@@ -1487,7 +1487,7 @@ Public Sub SendUserMessagesDB(ByVal UserIndex As Integer, ByVal userID As Long, 
         "FROM " & _
             "USER_MESSAGES " & _
         "WHERE " & _
-            "ID_USER ='" & CStr(userID) & "' "
+            "ID_USER ='" & CStr(UserID) & "' "
     
     If MpIndex <> 0 Then
         Sql = Sql & _
@@ -1522,7 +1522,7 @@ Public Sub SendUserMessagesDB(ByVal UserIndex As Integer, ByVal userID As Long, 
     End With
 End Sub
 
-Public Sub AddUserPrivateMsjDB(ByVal userID As Long, ByRef message As String)
+Public Sub AddUserPrivateMsjDB(ByVal UserID As Long, ByRef message As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 13/09/2012
@@ -1537,7 +1537,7 @@ Public Sub AddUserPrivateMsjDB(ByVal userID As Long, ByRef message As String)
             "MAX(INDEX) AS LAST_INDEX " & _
         "FROM " & _
             "USER_MESSAGES " & _
-        "WHERE ID_USER ='" & CStr(userID) & "' "
+        "WHERE ID_USER ='" & CStr(UserID) & "' "
             
             
     Dim rs As Recordset
@@ -1550,14 +1550,14 @@ Public Sub AddUserPrivateMsjDB(ByVal userID As Long, ByRef message As String)
     
     ' Delete the first
     If MpIndex = MAX_PRIVATE_MESSAGES Then
-        Call DeleteUserPrivateMsjDB(userID, 1)
+        Call DeleteUserPrivateMsjDB(UserID, 1)
     Else
         MpIndex = MpIndex + 1
     End If
     
     Sql = _
         "INSERT INTO USER_MESSAGES VALUES ('" & _
-            CStr(userID) & "','" & _
+            CStr(UserID) & "','" & _
             CStr(MpIndex) & "','" & _
             EscapeString(Left$(message, 100)) & "','" & _
             "1' " & _
@@ -1595,7 +1595,7 @@ Errhandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
-Public Sub SaveStatictisDB(ByVal userID As Long, ByRef sDescrip As String)
+Public Sub SaveStatictisDB(ByVal UserID As Long, ByRef sDescrip As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 11/10/2012
@@ -1610,7 +1610,7 @@ On Error GoTo Errhandler
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
             CStr(Time) & "','" & _
-            CStr(userID) & "','" & _
+            CStr(UserID) & "','" & _
             Left$(sDescrip, 100) & "' " & _
         ")"
     
@@ -1640,7 +1640,7 @@ Public Sub UpdateCharGuildRequest(ByRef sUserName As String, ByRef sRejectDetail
     Call ExecuteSql(Sql)
 End Sub
 
-Public Sub SaveUserBanDetailDB(ByVal userID As Long, ByRef sBanedBy As String, ByRef sDetail As String)
+Public Sub SaveUserBanDetailDB(ByVal UserID As Long, ByRef sBanedBy As String, ByRef sDetail As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 17/10/2012
@@ -1655,7 +1655,7 @@ On Error GoTo Errhandler
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
             CStr(Time) & "','" & _
-            CStr(userID) & "','" & _
+            CStr(UserID) & "','" & _
             Left$(sBanedBy, 30) & "','" & _
             Left$(sDetail, 50) & "' " & _
         ")"
@@ -1668,7 +1668,7 @@ Errhandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
-Public Sub SendUserIps(ByVal UserIndex As Integer, ByVal userID As Long, ByRef UserName As String)
+Public Sub SendUserIps(ByVal UserIndex As Integer, ByVal UserID As Long, ByRef UserName As String)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 14/01/2014
@@ -1685,7 +1685,7 @@ Public Sub SendUserIps(ByVal UserIndex As Integer, ByVal userID As Long, ByRef U
         "FROM " & _
             "USER_CONECTIONS " & _
         "WHERE " & _
-            "USER_INDEX = '" & CStr(userID) & "' " & _
+            "USER_INDEX = '" & CStr(UserID) & "' " & _
             "AND IP <> '' " & _
         "ORDER BY " & _
             "CONN_DATE DESC " & _
@@ -1728,10 +1728,10 @@ Public Sub SendUserStatsDB(ByVal UserIndex As Integer, ByRef UserName As String)
 '
 '***************************************************
     
-    Dim userID As Long
-    userID = GetUserID(UserName)
+    Dim UserID As Long
+    UserID = GetUserID(UserName)
     
-    If userID = 0 Then
+    If UserID = 0 Then
         Call WriteConsoleMsg(UserIndex, "Pj Inexistente", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
@@ -1764,7 +1764,7 @@ Public Sub SendUserStatsDB(ByVal UserIndex As Integer, ByRef UserName As String)
             "USER_INFO, " & _
             "USER_ATTRIBUTES " & _
         "WHERE " & _
-            "USER_INFO.ID_USER = '" & CStr(userID) & "' " & _
+            "USER_INFO.ID_USER = '" & CStr(UserID) & "' " & _
             "AND USER_STATS.ID_USER = USER_INFO.ID_USER " & _
             "AND USER_ATTRIBUTES.ID_USER = USER_INFO.ID_USER "
         
@@ -1814,10 +1814,10 @@ Public Sub SendUserSkillsDB(ByVal UserIndex As Integer, ByRef UserName As String
 '
 '***************************************************
     
-    Dim userID As Long
-    userID = GetUserID(UserName)
+    Dim UserID As Long
+    UserID = GetUserID(UserName)
     
-    If userID = 0 Then
+    If UserID = 0 Then
         Call WriteConsoleMsg(UserIndex, "Pj Inexistente", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
@@ -1831,7 +1831,7 @@ Public Sub SendUserSkillsDB(ByVal UserIndex As Integer, ByRef UserName As String
         "FROM " & _
             "USER_SKILLS " & _
         "WHERE " & _
-            "ID_USER = '" & CStr(userID) & "' " & _
+            "ID_USER = '" & CStr(UserID) & "' " & _
         "ORDER BY " & _
             "SKILL ASC "
         
@@ -1854,7 +1854,7 @@ Public Sub SendUserSkillsDB(ByVal UserIndex As Integer, ByRef UserName As String
         "FROM " & _
             "USER_STATS " & _
         "WHERE " & _
-            "ID_USER = '" & CStr(userID) & "' "
+            "ID_USER = '" & CStr(UserID) & "' "
         
     Set rs = ExecuteSql(Sql)
     If Not rs.EOF Then
@@ -1873,10 +1873,10 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
 'Shows the users Stats when the user is offline.
 '***************************************************
     
-    Dim userID As Long
-    userID = GetUserID(UserName)
+    Dim UserID As Long
+    UserID = GetUserID(UserName)
     
-    If userID = 0 Then
+    If UserID = 0 Then
         Call WriteConsoleMsg(UserIndex, "El usuario no existe: " & UserName, FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
@@ -1924,7 +1924,7 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
                 "ON UPUNISH.ID_PUNISHMENT_TYPE = PTYPE.ID " & _
             "LEFT JOIN USER_INFO UPUNISHER " & _
                 "ON UPUNISH.ID_PUNISHER = UPUNISHER.ID_USER " & _
-            "WHERE UI.ID_USER = " & userID
+            "WHERE UI.ID_USER = " & UserID
 
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -2007,7 +2007,7 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
     End With
 End Sub
 
-Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal userID As Long, ByRef UserName As String)
+Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal UserID As Long, ByRef UserName As String)
 '***************************************************
 'Author: Zama
 'Last Modification: 05/08/2014
@@ -2016,7 +2016,7 @@ Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal userID As Long, 
 '***************************************************
     
     ' Exists?
-    If userID = 0 Then
+    If UserID = 0 Then
         Call WriteConsoleMsg(UserIndex, "El usuario " & UserName & " no existe.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
@@ -2052,7 +2052,7 @@ Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal userID As Long, 
             "USER_REPUTATION, " & _
             "USER_INFO " & _
         "WHERE " & _
-            "USER_INFO.ID_USER = '" & CStr(userID) & "' " & _
+            "USER_INFO.ID_USER = '" & CStr(UserID) & "' " & _
             "AND USER_STATS.ID_USER = USER_INFO.ID_USER " & _
             "AND USER_FACTION.ID_USER = USER_INFO.ID_USER " & _
             "AND USER_REPUTATION.ID_USER = USER_INFO.ID_USER "
@@ -2060,17 +2060,17 @@ Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal userID As Long, 
     
     'Get previous guilds
     Dim PrevGuildsList As String
-    PrevGuildsList = GetPrevGuildsListDB(userID)
+    PrevGuildsList = GetPrevGuildsListDB(UserID)
     If Len(PrevGuildsList) > 400 Then PrevGuildsList = ".." & Right$(PrevGuildsList, 400)
     
     'Get previous petitions
     Dim PrevPetitionsList As String
-    PrevGuildsList = GetPrevPetitionsListDB(userID)
+    PrevGuildsList = GetPrevPetitionsListDB(UserID)
     If Len(PrevPetitionsList) > 400 Then PrevPetitionsList = ".." & Right$(PrevPetitionsList, 400)
     
     'Get current guild requests
     Dim CurrentPetitionsList As String
-    CurrentPetitionsList = GetCurrentPetitionsListDB(userID)
+    CurrentPetitionsList = GetCurrentPetitionsListDB(UserID)
     
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -2174,7 +2174,7 @@ Public Function GetApplicantInfoDB(ByRef UserName As String, ByVal GuildIndex As
     
 End Function
 
-Public Sub SendUserInvTxtFromDB(ByVal UserIndex As Integer, ByVal userID As Long, ByRef UserName As String)
+Public Sub SendUserInvTxtFromDB(ByVal UserIndex As Integer, ByVal UserID As Long, ByRef UserName As String)
 '***************************************************
 'Author: Zama
 'Last Modification: 17/10/2014
@@ -2190,7 +2190,7 @@ Public Sub SendUserInvTxtFromDB(ByVal UserIndex As Integer, ByVal userID As Long
             "EQUIPPED " & _
         "FROM " & _
             "USER_INVENTORY " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' " & _
             "ORDER BY SLOT ASC "
         
     Dim rs As Recordset
@@ -2227,7 +2227,7 @@ Public Sub SendUserInvTxtFromDB(ByVal UserIndex As Integer, ByVal userID As Long
     
 End Sub
 
-Public Sub SendUserBovedaTxtFromDB(ByVal UserIndex As Integer, ByVal userID As Long, ByRef UserName As String)
+Public Sub SendUserBovedaTxtFromDB(ByVal UserIndex As Integer, ByVal UserID As Long, ByRef UserName As String)
 '***************************************************
 'Author: Zama
 'Last Modification: 17/10/2014
@@ -2242,7 +2242,7 @@ Public Sub SendUserBovedaTxtFromDB(ByVal UserIndex As Integer, ByVal userID As L
             "AMOUNT " & _
         "FROM " & _
             "USER_BANK " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' " & _
             "ORDER BY SLOT ASC "
         
     Dim rs As Recordset
@@ -2276,7 +2276,7 @@ Public Sub SendUserBovedaTxtFromDB(ByVal UserIndex As Integer, ByVal userID As L
 End Sub
 
 
-Public Sub ResetUserFactionDB(ByVal userID As Long)
+Public Sub ResetUserFactionDB(ByVal UserID As Long)
 '***************************************************
 'Author: Zama
 'Last Modification: 18/10/2014
@@ -2303,7 +2303,7 @@ Public Sub ResetUserFactionDB(ByVal userID As Long)
             "NEXT_REWARD = '0', " & _
             "ROYAL_COUNCIL = '0', " & _
             "CHAOS_COUNCIL = '0' " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
         
     Call ExecuteSql(Sql)
     
@@ -2424,7 +2424,7 @@ Public Sub SaveUserQuestRecordDB(ByVal ID As Long, ByVal QuestID As Long)
         ")"
 End Sub
 
-Public Function GetPrevGuildsListDB(ByVal userID As Long) As String
+Public Function GetPrevGuildsListDB(ByVal UserID As Long) As String
 '***************************************************
 'Author: ZaMa
 'Last Modification: 18/01/2014
@@ -2437,7 +2437,7 @@ Public Function GetPrevGuildsListDB(ByVal userID As Long) As String
             "GUILD_ID " & _
         "FROM " & _
             "USER_GUILD_RECORD " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
     
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -2461,7 +2461,7 @@ Public Function GetPrevGuildsListDB(ByVal userID As Long) As String
     
 End Function
 
-Public Function GetPrevPetitionsListDB(ByVal userID As Long) As String
+Public Function GetPrevPetitionsListDB(ByVal UserID As Long) As String
 '***************************************************
 'Author: ZaMa
 'Last Modification: 18/01/2014
@@ -2474,7 +2474,7 @@ Public Function GetPrevPetitionsListDB(ByVal userID As Long) As String
             "GUILD_ID " & _
         "FROM " & _
             "USER_GUILD_PETITIONS_RECORD " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
     
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -2498,7 +2498,7 @@ Public Function GetPrevPetitionsListDB(ByVal userID As Long) As String
     
 End Function
 
-Public Function GetCurrentPetitionsListDB(ByVal userID As Long) As String
+Public Function GetCurrentPetitionsListDB(ByVal UserID As Long) As String
 '***************************************************
 'Author: thesword
 'Last Modification: 05/08/2014
@@ -2511,7 +2511,7 @@ Public Function GetCurrentPetitionsListDB(ByVal userID As Long) As String
             "ID_GUILD " & _
         "FROM " & _
             "GUILD_REQUEST " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
     
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -2556,7 +2556,7 @@ Public Sub SaveUserVoteDB(ByVal ID As Long, ByVal PollID As Long, ByVal PollOpti
         ")"
 End Sub
 
-Public Sub GetUserPollInfo(ByVal userID As Long, ByVal PollID As Integer, _
+Public Sub GetUserPollInfo(ByVal UserID As Long, ByVal PollID As Integer, _
     ByRef UserEmail As String, ByRef YaVoto As Boolean, ByRef YaVotoMail As Boolean)
     
 '***************************************************
@@ -2574,7 +2574,7 @@ Public Sub GetUserPollInfo(ByVal userID As Long, ByVal PollID As Integer, _
             "USER_POLLS " & _
         "WHERE POLL_ID = '" & CStr(PollID) & "' " & _
             "AND (" & _
-                "ID_USER = '" & CStr(userID) & "' " & _
+                "ID_USER = '" & CStr(UserID) & "' " & _
                 "OR UPPER(EMAIL) = '" & UCase$(UserEmail) & "' " & _
             ") "
     
@@ -2584,7 +2584,7 @@ Public Sub GetUserPollInfo(ByVal userID As Long, ByVal PollID As Integer, _
     With rs
         While Not .EOF
             
-            YaVoto = YaVoto Or (CLng(.Fields("ID_USER")) = userID)
+            YaVoto = YaVoto Or (CLng(.Fields("ID_USER")) = UserID)
             YaVotoMail = YaVotoMail Or (CStr(.Fields("EMAIL")) = UCase$(UserEmail))
             
             .MoveNext
@@ -2647,7 +2647,7 @@ Errhandler:
     Call LogErrorDB(Err.Description, Sql)
 End Function
 
-Public Sub SaveAccountCharShareDB(ByVal OwnerAccountID As Long, ByVal SharedAccountID As Long, ByVal userID As Long)
+Public Sub SaveAccountCharShareDB(ByVal OwnerAccountID As Long, ByVal SharedAccountID As Long, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 24/01/2014
@@ -2661,7 +2661,7 @@ On Error GoTo Errhandler
         "INSERT INTO ACCOUNT_CHAR_SHARE VALUES ('" & _
             CStr(OwnerAccountID) & "','" & _
             CStr(SharedAccountID) & "', " & _
-            CStr(userID) & "', " & _
+            CStr(UserID) & "', " & _
             Format(Date, "yyyy-mm-dd") & "','" & _
             CStr(Time) & "' " & _
         ")"
