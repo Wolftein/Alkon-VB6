@@ -1688,7 +1688,7 @@ Public Sub SendUserIps(ByVal UserIndex As Integer, ByVal userID As Long, ByRef U
             "USER_INDEX = '" & CStr(userID) & "' " & _
             "AND IP <> '' " & _
         "ORDER BY " & _
-            "CONN_DATE DESC " & _
+            "ID_EVENT DESC " & _
         "LIMIT 5 "
         
     Dim rs As Recordset
