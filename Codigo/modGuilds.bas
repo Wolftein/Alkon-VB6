@@ -51,7 +51,7 @@ Private Const MAX_GUILDS As Integer = 1000
 Public NroClanes As Integer
 'cantidad actual de clanes en el servidor
 
-Private Guilds(1 To MAX_GUILDS) As clsGuildManager
+Public Guilds(1 To MAX_GUILDS) As clsGuildManager
 'array global de guilds, se indexa por userlist().guildindex
 
 Public Const CANTIDADMAXIMACODEX As Byte = 8
@@ -124,13 +124,13 @@ Public Sub LoadGuilds(Optional ByVal ReloadOnlineMembers As Boolean = False)
     Call LoadGuildsDB
     
     If ReloadOnlineMembers Then
-        Dim i As Integer
-            For i = 1 To UBound(UserList)
-                If UserList(i).ID > 0 And UserList(i).GuildIndex > 0 Then
-                    Call Guilds(UserList(i).GuildIndex).AddOnlineMember(i, True)
+        Dim I As Integer
+            For I = 1 To UBound(UserList)
+                If UserList(I).ID > 0 And UserList(I).GuildIndex > 0 Then
+                    Call Guilds(UserList(I).GuildIndex).AddOnlineMember(I, True)
                 End If
                 
-            Next i
+            Next I
     End If
     
 #Else
@@ -900,17 +900,17 @@ Public Function PreviousGuildPetition(ByVal nUserIndex As Integer, ByVal nGuildI
 '***************************************************
     Dim asCurrentPetitions() As String
     Dim sGuildName As String
-    Dim i As Long
+    Dim I As Long
     
     asCurrentPetitions = Split(GetCurrentPetitionsListDB(UserList(nUserIndex).ID), ", ")
     sGuildName = GuildName(nGuildID)
     
-    For i = 0 To UBound(asCurrentPetitions)
-        If sGuildName = asCurrentPetitions(i) Then
+    For I = 0 To UBound(asCurrentPetitions)
+        If sGuildName = asCurrentPetitions(I) Then
             PreviousGuildPetition = True
             Exit Function
         End If
-    Next i
+    Next I
 End Function
 
 
@@ -2820,7 +2820,7 @@ Public Sub RemoveApplicantFromEverywhere(ByRef ApplicantName As String)
 'Removes an user from every guild application
 '***************************************************
 Dim NumApplicant As Integer
-Dim i As Integer
+Dim I As Integer
 
  ' Is applicant?
     Dim userID As Long
@@ -2836,11 +2836,11 @@ Dim i As Integer
         'Me.Applications = Me.Applications - 1
     'End If
 
-    For i = 1 To NroClanes
-        NumApplicant = Guilds(i).GetApplicantIndex(ApplicantName)
+    For I = 1 To NroClanes
+        NumApplicant = Guilds(I).GetApplicantIndex(ApplicantName)
         If NumApplicant <> 0 Then
-            Call Guilds(i).RemoveApplicantData(userID)
-            Guilds(i).Applications = Guilds(i).Applications - 1
+            Call Guilds(I).RemoveApplicantData(userID)
+            Guilds(I).Applications = Guilds(I).Applications - 1
         End If
     Next
 End Sub

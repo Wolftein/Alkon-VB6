@@ -2,7 +2,7 @@ VERSION 5.00
 Begin VB.Form frmServidor 
    BackColor       =   &H00FFC0C0&
    Caption         =   "Configuración del Servidor"
-   ClientHeight    =   6795
+   ClientHeight    =   7350
    ClientLeft      =   60
    ClientTop       =   345
    ClientWidth     =   6600
@@ -17,7 +17,7 @@ Begin VB.Form frmServidor
       Strikethrough   =   0   'False
    EndProperty
    LinkTopic       =   "Form1"
-   ScaleHeight     =   453
+   ScaleHeight     =   490
    ScaleMode       =   3  'Pixel
    ScaleWidth      =   440
    StartUpPosition =   2  'CenterScreen
@@ -39,17 +39,27 @@ Begin VB.Form frmServidor
       Left            =   1920
       Style           =   1  'Graphical
       TabIndex        =   17
-      Top             =   6240
+      Top             =   6840
       Width           =   1695
    End
    Begin VB.Frame Frame3 
       BackColor       =   &H00FFC0C0&
       Caption         =   "Administración"
-      Height          =   2415
+      Height          =   2895
       Left            =   120
       TabIndex        =   16
       Top             =   2760
       Width           =   6375
+      Begin VB.CommandButton cmdGuildMenu 
+         BackColor       =   &H00FFC0C0&
+         Caption         =   "Lista de Clanes"
+         Height          =   375
+         Left            =   240
+         Style           =   1  'Graphical
+         TabIndex        =   32
+         Top             =   2400
+         Width           =   1935
+      End
       Begin VB.CommandButton cmdResetListen 
          BackColor       =   &H00FFC0C0&
          Caption         =   "Reset Listen"
@@ -169,7 +179,7 @@ Begin VB.Form frmServidor
       Left            =   120
       Style           =   1  'Graphical
       TabIndex        =   15
-      Top             =   6240
+      Top             =   6840
       Width           =   1695
    End
    Begin VB.CommandButton cmdApagarServer 
@@ -179,7 +189,7 @@ Begin VB.Form frmServidor
       Left            =   3720
       Style           =   1  'Graphical
       TabIndex        =   14
-      Top             =   6240
+      Top             =   6840
       Width           =   2775
    End
    Begin VB.Frame Frame2 
@@ -188,7 +198,7 @@ Begin VB.Form frmServidor
       Height          =   735
       Left            =   120
       TabIndex        =   10
-      Top             =   5280
+      Top             =   5880
       Width           =   6375
       Begin VB.CommandButton cmdLoadWorldBackup 
          BackColor       =   &H00FFC0C0&
@@ -375,6 +385,10 @@ Attribute VB_Exposed = False
 'Pablo Ignacio Márquez
 
 Option Explicit
+
+Private Sub cmdGuildMenu_Click()
+    frmGuildManagement.Show
+End Sub
 
 Private Sub cmdReloadGuilds_Click()
     Call LoadGuilds(True)
@@ -594,7 +608,7 @@ On Error Resume Next
 End Sub
 
 Private Sub cmdUnbanAllIps_Click()
-    Dim i As Long, N As Long
+    Dim I As Long, N As Long
     
     Dim sENtrada As String
     
@@ -602,9 +616,9 @@ Private Sub cmdUnbanAllIps_Click()
     If sENtrada = "estoy DE acuerdo" Then
         
         N = BanIps.Count
-        For i = 1 To BanIps.Count
+        For I = 1 To BanIps.Count
             BanIps.Remove 1
-        Next i
+        Next I
         
         MsgBox "Se han habilitado " & N & " ipes"
     End If

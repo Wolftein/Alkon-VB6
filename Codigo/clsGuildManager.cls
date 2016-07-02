@@ -45,6 +45,7 @@ Private Type tMember
     VotedName As String
     VotedID As Long
 End Type
+
 Private Members() As tMember
 Private TotalMembers As Integer
 Private sMemberList As String
@@ -86,7 +87,7 @@ Private GuildDescription As String
 Private GuildNews As String
 Private GuildURL As String
 Private GuildAntifactions As Integer
-Private GuildMembers As Integer
+Private guildMembers As Integer
 Private GuildFoundationDate As String
 
 'FALTA_CLANES: Falta usar esto
@@ -157,7 +158,7 @@ Private Sub Class_Initialize()
     NumAllyGuilds = 0
     NumPeaceProposals = 0
     NumAllianceProposals = 0
-    GuildMembers = 0
+    guildMembers = 0
     TotalMembers = 0
     TotalApplicants = 0
     
@@ -175,7 +176,7 @@ Public Sub Initilize(ByVal index As Integer)
 '***************************************************
     
     GuildIndex = index
-    GuildMembers = GetGuildMembers(GuildIndex)
+    guildMembers = GetGuildMembers(GuildIndex)
     
     ' Load Relations and Proposals
     ReDim Relations(1 To NroClanes) As tRelations
@@ -213,7 +214,7 @@ Public Sub Initilize(ByVal index As Integer)
     GuildNews = GetVar(GUILDINFOFILE, "GUILD" & index, "GuildNews")
     GuildURL = GetVar(GUILDINFOFILE, "GUILD" & index, "URL")
     GuildAntifactions = Val(GetVar(GUILDINFOFILE, "GUILD" & index, "Antifaccion"))
-    GuildMembers = Val(GetVar(MembersFile, "INIT", "NroMembers"))
+    guildMembers = Val(GetVar(MembersFile, "INIT", "NroMembers"))
     
     NumAplications = Val(GetVar(RequestsFile, "INIT", "CantSolicitudes"))
     GuildElectionsOpened = (GetVar(GUILDINFOFILE, "GUILD" & GuildIndex, "EleccionesAbiertas") = "1")
@@ -358,7 +359,7 @@ Public Property Get NumMembers() As String
 'Last Modification: 13/11/2010
 'Returns number of guild's members.
 '***************************************************
-    NumMembers = GuildMembers
+    NumMembers = guildMembers
 End Property
 
 Public Property Get alignment() As ALINEACION_GUILD
@@ -746,9 +747,9 @@ Public Function GetMemberList() As String()
         MemberList(index) = Members(index).UserName
     Next index
 #Else
-    ReDim MemberList(1 To GuildMembers)
+    ReDim MemberList(1 To guildMembers)
     
-    For index = 1 To GuildMembers
+    For index = 1 To guildMembers
         MemberList(index) = UCase$(GetVar(MembersFile, "Members", "Member" & index))
     Next index
 #End If
@@ -878,7 +879,7 @@ Public Function IsMember(ByRef Name As String) As Boolean
         If UCase$(Members(index).UserName) = Name Then
 #Else
     
-    For index = 1 To GuildMembers
+    For index = 1 To guildMembers
         If UCase$(GetVar(MembersFile, "Members", "Member" & index)) = Name Then
 #End If
             IsMember = True
@@ -1008,7 +1009,7 @@ Public Sub AddNewMember(ByRef Name As String)
         Call SaveGuildMemberDB(MemberID, GuildIndex, userID)
         
         ' Increment number of guild members
-        GuildMembers = GuildMembers + 1
+        guildMembers = guildMembers + 1
         
         ' Store info
         Call AddMember(MemberID, userID, Name)
@@ -1023,11 +1024,11 @@ Public Sub AddNewMember(ByRef Name As String)
         Call WriteVar(Path, "GUILD", "AspiranteA", "0")
         
         ' Increment number of guild members
-        GuildMembers = GuildMembers + 1
+        guildMembers = guildMembers + 1
         
         ' Update Gukld Member Info
-        Call WriteVar(MembersFile, "INIT", "NroMembers", CStr(GuildMembers))
-        Call WriteVar(MembersFile, "Members", "Member" & CStr(GuildMembers), Name)
+        Call WriteVar(MembersFile, "INIT", "NroMembers", CStr(guildMembers))
+        Call WriteVar(MembersFile, "Members", "Member" & CStr(guildMembers), Name)
     End If
 #End If
 
@@ -1049,7 +1050,7 @@ Public Sub ExpelMember(ByRef Name As String)
         ' Remove from guild
         Call ExpellGuildMemberDB(GuildIndex, userID)
         ' Update member count
-        GuildMembers = GuildMembers - 1
+        guildMembers = guildMembers - 1
         ' Remove it
         Call RemoveMember(userID)
         ' Save history
@@ -1067,7 +1068,7 @@ Public Sub ExpelMember(ByRef Name As String)
     If FileExist(Path) Then
         
         ' Search for expelled member name in file, and reorder the member list
-        For index = 1 To GuildMembers
+        For index = 1 To guildMembers
             
             MemberName = UCase$(Trim$(GetVar(MembersFile, "Members", "Member" & index)))
         
@@ -1088,11 +1089,11 @@ Public Sub ExpelMember(ByRef Name As String)
         If Reorder Then
         
             ' Update last slot
-            Call WriteVar(MembersFile, "Members", "Member" & GuildMembers, vbNullString)
+            Call WriteVar(MembersFile, "Members", "Member" & guildMembers, vbNullString)
             
             ' Update member count
-            GuildMembers = GuildMembers - 1
-            Call WriteVar(MembersFile, "INIT", "NroMembers", GuildMembers)
+            guildMembers = guildMembers - 1
+            Call WriteVar(MembersFile, "INIT", "NroMembers", guildMembers)
             
             ' Update previous clan history log
             Dim PreviousClanList As String
@@ -1620,7 +1621,7 @@ On Error GoTo Errhandler
         If Members(MemberIndex).VotedID <> 0 Then
             VotedName = Members(MemberIndex).VotedName
 #Else
-    For MemberIndex = 1 To GuildMembers
+    For MemberIndex = 1 To guildMembers
         ' Voter
         MemberName = GetVar(MembersFile, "MEMBERS", "Member" & MemberIndex)
         ' Voted
