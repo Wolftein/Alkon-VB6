@@ -361,7 +361,6 @@ Private Enum ClientPacketID
     
     'Punishments
     RequestPunishmentList
-    
 End Enum
 #End If
  
@@ -1532,6 +1531,9 @@ With UserList(UserIndex)
         
         Case eGMCommands.GetPunishmentTypeList
             Call HandleGetPunishmentList(UserIndex)
+            
+        Case eGMCommands.AdminChangeGuildAlign
+            Call HandleAdminChangeGuildAlign(UserIndex)
     End Select
 End With
 
@@ -11232,6 +11234,88 @@ On Error GoTo Errhandler
         Call .incomingData.CopyBuffer(buffer)
     End With
 
+Errhandler:
+    Dim error As Long
+    error = Err.Number
+On Error GoTo 0
+    
+    'Destroy auxiliar buffer
+    Set buffer = Nothing
+    
+    If error <> 0 Then _
+        Err.Raise error
+End Sub
+
+''
+' Handles the "AdminChangeGuildAlign" message.
+'
+' @param    userIndex The index of the user sending the message.
+
+Private Sub HandleAdminChangeGuildAlign(ByVal UserIndex As Integer)
+    If UserList(UserIndex).incomingData.length < 5 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    On Error GoTo Errhandler
+    
+    With UserList(UserIndex)
+        'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
+        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
+        Call buffer.CopyBuffer(.incomingData)
+        
+                'Remove packet ID
+        Call buffer.ReadByte
+        
+        Dim strGuildName As String
+        Dim strNewAlign As Integer
+        
+        strGuildName = buffer.ReadASCIIString()
+        strNewAlign = buffer.ReadByte()
+        
+        If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
+            If strNewAlign <> ALINEACION_GUILD.MASTER Then
+                Dim GuildIndex As Integer
+                GuildIndex = modGuilds.GuildIndexByName(strGuildName)
+                
+                Dim validationMessage As String
+
+                If GuildIndex > 0 Then
+                    
+                    ' Validate if its a normal guild
+                    If modGuilds.Guilds(GuildIndex).alignment <> MASTER Then
+                        modGuilds.Guilds(GuildIndex).alignment = strNewAlign
+                    Else
+                        
+                        ' We should not allow to change the info of an admin's guild.
+                        Call WriteConsoleMsg(UserIndex, "No se puede alterar la información de un clan con alineación GameMaster utilizando este comando.", FontTypeNames.FONTTYPE_INFO)
+                        'If we got here then packet is complete, copy data back to original queue
+                        Call .incomingData.CopyBuffer(buffer)
+                        Exit Sub
+                    End If
+                Else
+                    'Guild not found.
+                    Call WriteConsoleMsg(UserIndex, "Clan inexistente", FontTypeNames.FONTTYPE_INFO)
+                    'If we got here then packet is complete, copy data back to original queue
+                    Call .incomingData.CopyBuffer(buffer)
+                    Exit Sub
+                End If
+                
+            Else
+                ' We should not allow to set the alignment to MASTER
+                Call WriteConsoleMsg(UserIndex, "No se puede setear la alineación GameMaster a un clan utilizando este comando.", FontTypeNames.FONTTYPE_INFO)
+                'If we got here then packet is complete, copy data back to original queue
+                Call .incomingData.CopyBuffer(buffer)
+                Exit Sub
+            End If
+        End If
+
+        'If we got here then packet is complete, copy data back to original queue
+        Call .incomingData.CopyBuffer(buffer)
+
+    End With
+
+    Exit Sub
 Errhandler:
     Dim error As Long
     error = Err.Number

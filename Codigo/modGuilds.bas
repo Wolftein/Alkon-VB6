@@ -124,13 +124,13 @@ Public Sub LoadGuilds(Optional ByVal ReloadOnlineMembers As Boolean = False)
     Call LoadGuildsDB
     
     If ReloadOnlineMembers Then
-        Dim I As Integer
-            For I = 1 To UBound(UserList)
-                If UserList(I).ID > 0 And UserList(I).GuildIndex > 0 Then
-                    Call Guilds(UserList(I).GuildIndex).AddOnlineMember(I, True)
+        Dim i As Integer
+            For i = 1 To UBound(UserList)
+                If UserList(i).ID > 0 And UserList(i).GuildIndex > 0 Then
+                    Call Guilds(UserList(i).GuildIndex).AddOnlineMember(i, True)
                 End If
                 
-            Next I
+            Next i
     End If
     
 #Else
@@ -900,17 +900,17 @@ Public Function PreviousGuildPetition(ByVal nUserIndex As Integer, ByVal nGuildI
 '***************************************************
     Dim asCurrentPetitions() As String
     Dim sGuildName As String
-    Dim I As Long
+    Dim i As Long
     
     asCurrentPetitions = Split(GetCurrentPetitionsListDB(UserList(nUserIndex).ID), ", ")
     sGuildName = GuildName(nGuildID)
     
-    For I = 0 To UBound(asCurrentPetitions)
-        If sGuildName = asCurrentPetitions(I) Then
+    For i = 0 To UBound(asCurrentPetitions)
+        If sGuildName = asCurrentPetitions(i) Then
             PreviousGuildPetition = True
             Exit Function
         End If
-    Next I
+    Next i
 End Function
 
 
@@ -1174,6 +1174,24 @@ Public Function GuildAlignmentString(ByVal GuildIndex As Integer) As String
 'Returns the guild's string alignment
 '***************************************************
     GuildAlignmentString = Alineacion2String(Guilds(GuildIndex).alignment)
+End Function
+
+Public Function GuildIndexByName(ByVal GuildName As String) As Integer
+'***************************************************
+'Author: ZaMa
+'Last Modification: 12/03/2011
+'Returns the the guild's index by guildname
+'***************************************************
+    GuildName = UCase(GuildName)
+    
+    Dim i As Integer
+    For i = 1 To modGuilds.NroClanes
+        If UCase(modGuilds.Guilds(i).Name) = GuildName Then
+            GuildIndexByName = i
+            Exit Function
+        End If
+    Next i
+
 End Function
 
 Public Function GuildName(ByVal GuildIndex As Integer) As String
@@ -2368,7 +2386,7 @@ Public Sub ExpellFactionaryMembers(ByVal GuildIndex As Integer, ByVal ExpellArmi
 '***************************************************
 On Error GoTo Err:
     Dim FactionKey As String
-    Dim GuildMembers() As String
+    Dim guildMembers() As String
     Dim MemberIndex As Long
     Dim MemberName As String
     Dim Expell As Boolean
@@ -2378,12 +2396,12 @@ On Error GoTo Err:
     FactionKey = IIf(ExpellArmies, "EjercitoReal", "EjercitoCaos")
     
     ' Members info
-    GuildMembers = Guilds(GuildIndex).GetMemberList()
+    guildMembers = Guilds(GuildIndex).GetMemberList()
     
     For MemberIndex = 1 To Guilds(GuildIndex).NumMembers
         
         ' Member Name & index
-        MemberName = GuildMembers(MemberIndex)
+        MemberName = guildMembers(MemberIndex)
         UserIndex = NameIndex(MemberName)
         
         ' Expell only factionary members
@@ -2820,7 +2838,7 @@ Public Sub RemoveApplicantFromEverywhere(ByRef ApplicantName As String)
 'Removes an user from every guild application
 '***************************************************
 Dim NumApplicant As Integer
-Dim I As Integer
+Dim i As Integer
 
  ' Is applicant?
     Dim userID As Long
@@ -2836,11 +2854,11 @@ Dim I As Integer
         'Me.Applications = Me.Applications - 1
     'End If
 
-    For I = 1 To NroClanes
-        NumApplicant = Guilds(I).GetApplicantIndex(ApplicantName)
+    For i = 1 To NroClanes
+        NumApplicant = Guilds(i).GetApplicantIndex(ApplicantName)
         If NumApplicant <> 0 Then
-            Call Guilds(I).RemoveApplicantData(userID)
-            Guilds(I).Applications = Guilds(I).Applications - 1
+            Call Guilds(i).RemoveApplicantData(userID)
+            Guilds(i).Applications = Guilds(i).Applications - 1
         End If
     Next
 End Sub
