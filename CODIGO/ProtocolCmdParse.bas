@@ -1740,7 +1740,18 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                     Call ShowConsoleMsg("Faltan parámetros. Utilice /ACLAN ORIGEN@DESTINO.")
                 End If
                     
-            
+            Case "/ALIGNCLAN"
+                If notNullArguments Then
+                    tmpArr = Split(ArgumentosRaw, "@", 2)
+                    If UBound(tmpArr) = 1 Then
+                        Call WriteAdminChangeGuildAlign(tmpArr(0), tmpArr(1))
+                    Else
+                        'Faltan los parametros con el formato propio
+                        Call ShowConsoleMsg("Formato incorrecto. Utilice /ALIGNCLAN NOMBRE CLAN@ALINEACION. Donde ALINEACION es un número entre 1 y 6.")
+                    End If
+                    
+                End If
+
 #If SeguridadAlkon Then
             Case Else
                 Call ParseUserCommandEx(Comando, CantidadArgumentos, ArgumentosAll, ArgumentosRaw)

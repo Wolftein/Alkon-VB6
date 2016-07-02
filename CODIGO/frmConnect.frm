@@ -129,6 +129,7 @@ Begin VB.Form frmConnect
       TabIndex        =   4
       Text            =   "localhost"
       Top             =   2700
+      Visible         =   0   'False
       Width           =   2445
    End
    Begin VB.PictureBox WebAuxiliar 
