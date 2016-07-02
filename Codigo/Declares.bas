@@ -1825,7 +1825,7 @@ Public Type User
     Challenge As t_challenge
     
     GuildRange As Byte
-    guildIndex As Integer   'puntero al array global de guilds
+    GuildIndex As Integer   'puntero al array global de guilds
     FundandoGuildAlineacion As ALINEACION_GUILD     'esto esta aca hasta que se parchee el cliente y se pongan cadenas de datos distintas para cada alineacion
     EscucheClan As Integer
     AspiranteA As Integer
@@ -2072,6 +2072,7 @@ Type MapInfo
     ResuSinEfecto As Byte
     OcultarSinEfecto As Byte
     InvocarSinEfecto As Byte
+    InmovilizarSinEfecto As Byte
     
     RoboNpcsPermitido As Byte
     
