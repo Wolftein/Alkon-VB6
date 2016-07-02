@@ -967,6 +967,8 @@ On Error Resume Next
 #End If
     End Select
     
+    Call SockReady
+    
     'Done with this packet, move on to next one
     If incomingData.length > 0 And Err.Number <> incomingData.NotEnoughDataErrCode Then
         Err.Clear
@@ -8111,6 +8113,21 @@ Public Sub WriteGuildMemberList(ByVal Guild As String)
         Call .WriteByte(eGMCommands.GuildMemberList)
         
         Call .WriteASCIIString(Guild)
+    End With
+End Sub
+
+Public Sub WriteAdminChangeGuildAlign(ByVal GuildName As String, ByVal NewAlignment As Byte)
+'***************************************************
+'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Last Modification: 05/17/06
+'Writes the "GuildMemberList" message to the outgoing data buffer
+'***************************************************
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.AdminChangeGuildAlign)
+        
+        Call .WriteASCIIString(GuildName)
+        Call .WriteByte(NewAlignment)
     End With
 End Sub
 

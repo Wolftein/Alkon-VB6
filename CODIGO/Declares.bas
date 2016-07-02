@@ -564,6 +564,7 @@ Public Enum eGMCommands
     AlterGuildName
     HigherAdminsMessage
     GetPunishmentTypeList
+    AdminChangeGuildAlign
 End Enum
 
 '
