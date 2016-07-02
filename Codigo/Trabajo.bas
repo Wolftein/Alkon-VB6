@@ -2581,7 +2581,10 @@ Public Sub DoHandInmo(ByVal UserIndex As Integer, ByVal VictimaIndex As Integer)
     
     Dim res As Integer
     res = RandomNumber(0, 100)
-    If res < (GetSkills(UserIndex, eSkill.Wrestling) / 4) Then
+    
+    Debug.Print ("Formula: " & GetSkills(UserIndex, eSkill.Wrestling) * 0.2 + UserList(UserIndex).Stats.ELV * 0.75)
+    
+    If res < (GetSkills(UserIndex, eSkill.Wrestling) * 0.2 + UserList(UserIndex).Stats.ELV * 0.75) Then
     
         If HasPassiveAssigned(VictimaIndex, Berserk) And HasPassiveEnabled(VictimaIndex, Berserk) Then
             Call WriteConsoleMsg(UserIndex, "Las habilidades de " & UserList(VictimaIndex).Name & " lo protegen de tu habilidad inmovilizante.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
