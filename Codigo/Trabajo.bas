@@ -2034,10 +2034,10 @@ Public Sub DoApuñalar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Intege
             Else
                 Suerte = Assassin_NPC_Stab_Chance '24
             End If
-        Case eClass.Cleric, eClass.Paladin, eClass.Thief
+        Case eClass.Cleric, eClass.Thief
             Suerte = Int(((0.000003 * skill + 0.0006) * skill + 0.0107) * skill + 4.93)
         
-        Case eClass.Bard
+        Case eClass.Bard, eClass.Paladin
             Suerte = Int(((0.000002 * skill + 0.0002) * skill + 0.032) * skill + 4.81)
         
         Case Else
