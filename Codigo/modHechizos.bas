@@ -513,6 +513,7 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
 '05/04/2015: D'Artagnan - New requirements for casting spells.
 '23/05/2015: D'Artagnan - Minimum level.
 '08/07/2016: Anagrama - Invocar mascota ahora requiere amuleto ligero o flauta elfica.
+'                       Reduccion de mana para bardo con laud elfico y mago con engarzado al invocar es ahora de 26%.
 '***************************************************
     Dim ManaBonus As Single
     Dim bMage As Boolean
@@ -604,16 +605,16 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
             If .Invent.AnilloEqpObjIndex = LAUDELFICO Then
                 'Si tiene laud élfico
                 If HechizoIndex = FIRE_ELEMENTAL_SPELL_INDEX Or HechizoIndex = EARTH_ELEMENTAL_SPELL_INDEX Or HechizoIndex = WATER_ELEMENTAL_SPELL_INDEX Then
-                    '30% menos de mana requerido para elementales
-                    ManaBonus = 0.7
+                    '26% menos de mana requerido para elementales
+                    ManaBonus = 0.74
                 End If
             End If
         ElseIf .clase = eClass.Mage Then
             If .Invent.WeaponEqpObjIndex = ENGARZADO Then
                 'Si tiene engarzado
                 If HechizoIndex = FIRE_ELEMENTAL_SPELL_INDEX Or HechizoIndex = EARTH_ELEMENTAL_SPELL_INDEX Or HechizoIndex = WATER_ELEMENTAL_SPELL_INDEX Then
-                    '30% menos de mana requerido para elementales
-                    ManaBonus = 0.9
+                    '26% menos de mana requerido para elementales
+                    ManaBonus = 0.74
                 End If
             End If
         End If
