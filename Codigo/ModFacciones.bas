@@ -519,11 +519,16 @@ Public Function TituloReal(ByVal UserIndex As Integer) As String
 'Autor: Unknown
 'Last Modification: 23/01/2007 Pablo (ToxicWaste)
 '08/07/2016: Anagrama - Trabajadores tienen un titulo fijo.
+'                       Modificados nombres de los rangos y otorgada distinción por género.
 'Handles the titles of the members of the "Armada Real"
 '***************************************************
 
 If UserList(UserIndex).clase = eClass.Worker Then
-    TituloReal = "Trabajador Real"
+    If UserList(UserIndex).Genero = eGenero.Hombre Then
+        TituloReal = "Trabajador Real"
+    Else
+        TituloReal = "Trabajadora Real"
+    End If
     Exit Function
 End If
 
@@ -546,35 +551,55 @@ Select Case UserList(UserIndex).Faccion.RecompensasReal
 'Rango 15: Campeón de la Luz (5000 Criminales + 6.000.000 Nobleza + > lvl 37)
     
     Case 0
-        TituloReal = "Aprendiz"
+        TituloReal = "Recluta"
     Case 1
-        TituloReal = "Escudero"
-    Case 2
         TituloReal = "Soldado"
-    Case 3
+    Case 2
         TituloReal = "Sargento"
-    Case 4
+    Case 3
         TituloReal = "Teniente"
+    Case 4
+        TituloReal = "Capitán"
     Case 5
         TituloReal = "Comandante"
     Case 6
-        TituloReal = "Capitán"
+        TituloReal = "Coronel"
     Case 7
-        TituloReal = "Senescal"
+        TituloReal = "General"
     Case 8
-        TituloReal = "Mariscal"
-    Case 9
-        TituloReal = "Condestable"
-    Case 10
         TituloReal = "Ejecutor Imperial"
+    Case 9
+        If UserList(UserIndex).Genero = eGenero.Hombre Then
+            TituloReal = "Emisario de la Paz"
+        Else
+            TituloReal = "Emisaria de la Paz"
+        End If
+    Case 10
+        If UserList(UserIndex).Genero = eGenero.Hombre Then
+            TituloReal = "Protector del Reino"
+        Else
+            TituloReal = "Protectora del Reino"
+        End If
     Case 11
-        TituloReal = "Protector del Reino"
+        If UserList(UserIndex).Genero = eGenero.Hombre Then
+            TituloReal = "Defensor de la Ley"
+        Else
+            TituloReal = "Defensora de la Ley"
+        End If
     Case 12
-        TituloReal = "Avatar de la Justicia"
+        If UserList(UserIndex).Genero = eGenero.Hombre Then
+            TituloReal = "Guardián del Bien"
+        Else
+            TituloReal = "Guardiana del Bien"
+        End If
     Case 13
-        TituloReal = "Guardián del Bien"
+        TituloReal = "Lider de la Justicia"
     Case Else
-        TituloReal = "Campeón de la Luz"
+        If UserList(UserIndex).Genero = eGenero.Hombre Then
+            TituloReal = "Campeón de la Luz"
+        Else
+            TituloReal = "Campeona de la Luz"
+        End If
 End Select
 
 
@@ -817,6 +842,7 @@ Public Function TituloCaos(ByVal UserIndex As Integer) As String
 'Autor: Unknown (orginal version)
 'Last Modification: 23/01/2007 Pablo (ToxicWaste)
 '08/07/2016: Anagrama - El titulo de los trabajadores es fijo.
+'                       Modificados los nombres de los rangos y otorgada distinción por género.
 'Handles the titles of the members of the "Legión Oscura"
 '***************************************************
 'Rango 1: Acólito (70)
@@ -836,41 +862,77 @@ Public Function TituloCaos(ByVal UserIndex As Integer) As String
 'Rango 15: Campeón de la Oscuridad (11500 + lvl 37)
 
 If UserList(UserIndex).clase = eClass.Worker Then
-    TituloCaos = "Trabajador Caótico"
+    If UserList(UserIndex).Genero = eGenero.Hombre Then
+        TituloCaos = "Trabajador Caótico"
+    Else
+        TituloCaos = "Trabajadora Caótica"
+    End If
     Exit Function
 End If
 
 Select Case UserList(UserIndex).Faccion.RecompensasCaos
     Case 0
-        TituloCaos = "Acólito"
-    Case 1
-        TituloCaos = "Alma Corrupta"
-    Case 2
-        TituloCaos = "Paria"
-    Case 3
-        TituloCaos = "Condenado"
-    Case 4
         TituloCaos = "Esbirro"
+    Case 1
+        TituloCaos = "Alma Siniestra"
+    Case 2
+        If UserList(UserIndex).Genero = eGenero.Hombre Then
+            TituloCaos = "Servidor del Mal"
+        Else
+            TituloCaos = "Servidora del Mal"
+        End If
+    Case 3
+        If UserList(UserIndex).Genero = eGenero.Hombre Then
+            TituloCaos = "Acechador Sombrío"
+        Else
+            TituloCaos = "Acechadora Sombría"
+        End If
+    Case 4
+        TituloCaos = "Acólito"
     Case 5
-        TituloCaos = "Sanguinario"
+        TituloCaos = "Verdugo"
     Case 6
-        TituloCaos = "Corruptor"
+        TituloCaos = "Vigía Espectral"
     Case 7
-        TituloCaos = "Heraldo Impío"
+        If UserList(UserIndex).Genero = eGenero.Hombre Then
+            TituloCaos = "Caballero Oscuro"
+        Else
+            TituloCaos = "Dama Oscura"
+        End If
     Case 8
-        TituloCaos = "Caballero de la Oscuridad"
-    Case 9
-        TituloCaos = "Señor del Miedo"
-    Case 10
         TituloCaos = "Ejecutor Infernal"
+    Case 9
+        If UserList(UserIndex).Genero = eGenero.Hombre Then
+            TituloCaos = "Emisario del Caos"
+        Else
+            TituloCaos = "Emisaria del Caos"
+        End If
+    Case 10
+        If UserList(UserIndex).Genero = eGenero.Hombre Then
+            TituloCaos = "Protector del Averno"
+        Else
+            TituloCaos = "Protectora del Averno"
+        End If
     Case 11
-        TituloCaos = "Protector del Averno"
+        If UserList(UserIndex).Genero = eGenero.Hombre Then
+            TituloCaos = "Señor del Miedo"
+        Else
+            TituloCaos = "Señora del Miedo"
+        End If
     Case 12
-        TituloCaos = "Avatar de la Destrucción"
+        TituloCaos = "Bastión de la Destrucción"
     Case 13
-        TituloCaos = "Guardián del Mal"
+        If UserList(UserIndex).Genero = eGenero.Hombre Then
+            TituloCaos = "Devordaro de Almas"
+        Else
+            TituloCaos = "Devoradora de Almas"
+        End If
     Case Else
-        TituloCaos = "Campeón de la Oscuridad"
+        If UserList(UserIndex).Genero = eGenero.Hombre Then
+            TituloCaos = "Campeón de la Oscuridad"
+        Else
+            TituloCaos = "Campeona de la Oscuridad"
+        End If
 End Select
 
 End Function
