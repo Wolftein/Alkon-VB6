@@ -882,7 +882,7 @@ Private Function MineralesParaLingote(ByVal Lingote As iMinerales) As Integer
 '***************************************************
     Select Case Lingote
         Case iMinerales.HierroCrudo
-            MineralesParaLingote = 14
+            MineralesParaLingote = 7
         Case iMinerales.PlataCruda
             MineralesParaLingote = 20
         Case iMinerales.OroCrudo
