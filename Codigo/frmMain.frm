@@ -871,17 +871,18 @@ On Error GoTo hayerror
                             If Not .flags.Descansar Then
                             'No esta descansando
                                 
-                                Call Sanar(iUserIndex, bEnviarStats, SanaIntervaloSinDescansar)
-                                If bEnviarStats Then
-                                    Call WriteUpdateHP(iUserIndex)
-                                    bEnviarStats = False
+                                If Not Lloviendo Or (Lloviendo And Not Intemperie(iUserIndex)) Then
+                                    Call Sanar(iUserIndex, bEnviarStats, SanaIntervaloSinDescansar)
+                                    If bEnviarStats Then
+                                        Call WriteUpdateHP(iUserIndex)
+                                        bEnviarStats = False
+                                    End If
+                                    Call RecStamina(iUserIndex, bEnviarStats, StaminaIntervaloSinDescansar)
+                                    If bEnviarStats Then
+                                        Call WriteUpdateSta(iUserIndex)
+                                        bEnviarStats = False
+                                    End If
                                 End If
-                                Call RecStamina(iUserIndex, bEnviarStats, StaminaIntervaloSinDescansar)
-                                If bEnviarStats Then
-                                    Call WriteUpdateSta(iUserIndex)
-                                    bEnviarStats = False
-                                End If
-                                
                             Else
                             'esta descansando
                                 If HasPassiveAssigned(iUserIndex, ePassiveSpells.Regeneration) And PassiveConditionMet(iUserIndex, ePassiveSpells.Regeneration) Then
