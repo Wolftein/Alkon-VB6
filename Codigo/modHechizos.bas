@@ -383,7 +383,7 @@ Function TieneHechizo(ByVal i As Integer, ByVal UserIndex As Integer) As Boolean
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     
     Dim j As Integer
     For j = 1 To MAXUSERHECHIZOS
@@ -394,7 +394,7 @@ On Error GoTo Errhandler
     Next
 
 Exit Function
-Errhandler:
+ErrHandler:
 
 End Function
 
@@ -472,7 +472,7 @@ Sub DecirPalabrasMagicas(ByVal SpellWords As String, ByVal UserIndex As Integer)
 '17/11/2009: ZaMa - Now the user become visible when casting a spell, if it is hidden
 '11/06/2011: CHOTS - Color de dialogos customizables
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         If .flags.AdminInvisible <> 1 Then
@@ -493,7 +493,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en DecirPalabrasMagicas. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -512,6 +512,7 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
 '12/01/2010: ZaMa - Validacion de mana para hechizos lanzados por druida.
 '05/04/2015: D'Artagnan - New requirements for casting spells.
 '23/05/2015: D'Artagnan - Minimum level.
+'08/07/2016: Anagrama - Invocar mascota ahora requiere amuleto ligero o flauta elfica.
 '***************************************************
     Dim ManaBonus As Single
     Dim bMage As Boolean
@@ -592,6 +593,10 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
                 ' Si no tiene mascotas, no tiene sentido que lo use
                 If .NroMascotas = 0 Then
                     Call WriteConsoleMsg(UserIndex, "Debes poseer alguna mascota para poder lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
+                    Exit Function
+                ElseIf (.Invent.AnilloEqpObjIndex <> FLAUTAELFICA) And (.Invent.AnilloEqpObjIndex <> AMULETOLIGERO) Then 'Verifica que tenga equipados los objetos necesarios.
+                    Call WriteConsoleMsg(UserIndex, "Necesitas un amuleto ligero o una flauta élfica para lanzar este hechizo.", _
+                                        FontTypeNames.FONTTYPE_INFO)
                     Exit Function
                 End If
             End If
@@ -1082,8 +1087,9 @@ Sub LanzarHechizo(ByVal SpellIndex As Integer, ByVal UserIndex As Integer, ByVal
 '24/01/2007 ZaMa - Optimizacion de codigo.
 '02/16/2010: Marco - Now .flags.hechizo makes reference to global spell index instead of user's spell index
 '14/11/2015: D'Artagnan - Pet-revival spell only applicable to myself.
+'08/07/2016: Anagrama - Resucitar mascota ahora pide flauta elfica.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
 With UserList(UserIndex)
     Dim i As Integer
@@ -1096,10 +1102,14 @@ With UserList(UserIndex)
                 If .flags.TargetUser > 0 Then
                     i = 2
                     ' Pet-revival spell only applicable to myself.
-                    If Hechizos(SpellIndex).Revivir = eReviveTarget.Pet And _
-                       .flags.TargetUser <> UserIndex Then
-                        Call WriteConsoleMsg(UserIndex, "No puedes revivir las mascotas de otros usuarios.", _
-                                             FontTypeNames.FONTTYPE_INFO)
+                    If Hechizos(SpellIndex).Revivir = eReviveTarget.Pet Then
+                        If .flags.TargetUser <> UserIndex Then
+                            Call WriteConsoleMsg(UserIndex, "No puedes revivir las mascotas de otros usuarios.", _
+                                                 FontTypeNames.FONTTYPE_INFO)
+                        ElseIf (.Invent.AnilloEqpObjIndex <> FLAUTAELFICA) Then
+                            Call WriteConsoleMsg(UserIndex, "Necesitas una flauta élfica para lanzar este hechizo.", _
+                                                FontTypeNames.FONTTYPE_INFO)
+                        End If
                     ElseIf Abs(UserList(.flags.TargetUser).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
                         Call HandleHechizoUsuario(UserIndex, SpellIndex)
                         i = 3
@@ -1180,7 +1190,7 @@ End With
 
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en LanzarHechizo. Error " & Err.Number & " : " & Err.Description & _
         " Hechizo: " & Hechizos(SpellIndex).Nombre & "(" & SpellIndex & _
         "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & "). TargetType: " & Hechizos(SpellIndex).Target & ". Line: " & i & ".")
@@ -2483,7 +2493,7 @@ Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex A
 'Checks if caster can cast support magic on target user.
 '***************************************************
      
- On Error GoTo Errhandler
+ On Error GoTo ErrHandler
  
     With UserList(CasterIndex)
         
@@ -2571,7 +2581,7 @@ Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex A
 
     Exit Function
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en CanSupportUser, Error: " & Err.Number & " - " & Err.Description & _
                   " CasterIndex: " & CasterIndex & ", TargetIndex: " & TargetIndex)
 
@@ -2617,7 +2627,7 @@ Public Function CanSupportNpc(ByVal CasterIndex As Integer, ByVal TargetIndex As
 'Checks if caster can cast support magic on target Npc.
 '***************************************************
      
- On Error GoTo Errhandler
+ On Error GoTo ErrHandler
  
     Dim OwnerIndex As Integer
  
@@ -2705,7 +2715,7 @@ Public Function CanSupportNpc(ByVal CasterIndex As Integer, ByVal TargetIndex As
 
     Exit Function
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en CanSupportNpc, Error: " & Err.Number & " - " & Err.Description & _
                   " CasterIndex: " & CasterIndex & ", OwnerIndex: " & OwnerIndex)
 
