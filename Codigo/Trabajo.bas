@@ -1243,6 +1243,7 @@ Sub DoDomar(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '02/03/2009: ZaMa - Las criaturas domadas en zona segura, esperan afuera (desaparecen).
 '01/05/2010: ZaMa - Agrego bonificacion 11% para domar con flauta magica.
 '25/05/2015: Nightw - Added a new formula that uses the balance modificators
+'08/07/2016: Anagrama - Removida la bonificacion de 20% a domar con flauta elfica.
 '***************************************************
 
 On Error GoTo ErrHandler
@@ -1282,8 +1283,8 @@ On Error GoTo ErrHandler
                           ModDoma(.clase)
 
             ' 20% de bonificacion
-            If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
-                puntosRequeridos = Npclist(NpcIndex).flags.Domable * 0.8
+            'If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
+            '    puntosRequeridos = Npclist(NpcIndex).flags.Domable * 0.8
             
             ' 11% de bonificacion
             ElseIf .Invent.AnilloEqpObjIndex = FLAUTAMAGICA Then
