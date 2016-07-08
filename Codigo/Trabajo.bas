@@ -1285,9 +1285,10 @@ On Error GoTo ErrHandler
             ' 20% de bonificacion
             'If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
             '    puntosRequeridos = Npclist(NpcIndex).flags.Domable * 0.8
+            'End If
             
             ' 11% de bonificacion
-            ElseIf .Invent.AnilloEqpObjIndex = FLAUTAMAGICA Then
+            If .Invent.AnilloEqpObjIndex = FLAUTAMAGICA Then
                 puntosRequeridos = Npclist(NpcIndex).flags.Domable * 0.89
             Else
                 puntosRequeridos = Npclist(NpcIndex).flags.Domable
