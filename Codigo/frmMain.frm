@@ -867,102 +867,52 @@ On Error GoTo hayerror
 
                         If .flags.Hambre = 0 And .flags.Sed = 0 Then
                             Dim finishResting As Boolean
-                            If Lloviendo Then
-                                If Not Intemperie(iUserIndex) Then
-                                    If Not .flags.Descansar Then
-                                    'No esta descansando
-                                        Call Sanar(iUserIndex, bEnviarStats, SanaIntervaloSinDescansar)
-                                        If bEnviarStats Then
-                                            Call WriteUpdateHP(iUserIndex)
-                                            bEnviarStats = False
-                                        End If
-                                        Call RecStamina(iUserIndex, bEnviarStats, StaminaIntervaloSinDescansar)
-                                        If bEnviarStats Then
-                                            Call WriteUpdateSta(iUserIndex)
-                                            bEnviarStats = False
-                                        End If
-                                    Else
-                                    'esta descansando
-                                        
-                                        ' If the user is a warrior and it has the Regeneration passive,
-                                        ' then it should regenerate instead of just heal
-                                        If .clase = Warrior And HasPassiveAssigned(iUserIndex, ePassiveSpells.Regeneration) Then
-                                            Call DoRegeneration(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
-    
-                                            finishResting = .Stats.MaxHp = .Stats.MinHp And .Stats.MaxSta = .Stats.MinSta
-                                            finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Agilidad) >= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2))
-                                            finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Fuerza) >= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2))
-                                        Else
-                                            Call Sanar(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
-                                            finishResting = .Stats.MaxHp = .Stats.MinHp And .Stats.MaxSta = .Stats.MinSta
-                                        End If
-                                            
-                                        If bEnviarStats Then
-                                            Call WriteUpdateHP(iUserIndex)
-                                            bEnviarStats = False
-                                        End If
-                                        
-                                        Call RecStamina(iUserIndex, bEnviarStats, StaminaIntervaloDescansar)
-                                        If bEnviarStats Then
-                                            Call WriteUpdateSta(iUserIndex)
-                                            bEnviarStats = False
-                                        End If
-                                        'termina de descansar automaticamente
-                                        If finishResting Then
-                                            Call WriteRestOK(iUserIndex)
-                                            Call WriteConsoleMsg(iUserIndex, "Has terminado de descansar.", FontTypeNames.FONTTYPE_INFO)
-                                            .flags.Descansar = False
-                                        End If
-                                        
-                                    End If
-                                End If
-                            Else
-                                If Not .flags.Descansar Then
-                                'No esta descansando
-                                    
-                                    Call Sanar(iUserIndex, bEnviarStats, SanaIntervaloSinDescansar)
-                                    If bEnviarStats Then
-                                        Call WriteUpdateHP(iUserIndex)
-                                        bEnviarStats = False
-                                    End If
-                                    Call RecStamina(iUserIndex, bEnviarStats, StaminaIntervaloSinDescansar)
-                                    If bEnviarStats Then
-                                        Call WriteUpdateSta(iUserIndex)
-                                        bEnviarStats = False
-                                    End If
-                                    
-                                Else
-                                'esta descansando
-                                    If HasPassiveAssigned(iUserIndex, ePassiveSpells.Regeneration) And PassiveConditionMet(iUserIndex, ePassiveSpells.Regeneration) Then
-                                        Call DoRegeneration(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
-                                        finishResting = .Stats.MaxHp = .Stats.MinHp And .Stats.MaxSta = .Stats.MinSta
-                                        finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Agilidad) >= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2))
-                                        finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Fuerza) >= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2))
 
-                                    Else
-                                        Call Sanar(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
-                                        finishResting = .Stats.MaxHp = .Stats.MinHp And .Stats.MaxSta = .Stats.MinSta
-                                    End If
-                                    
-                                    'Call Sanar(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
-                                    If bEnviarStats Then
-                                        Call WriteUpdateHP(iUserIndex)
-                                        bEnviarStats = False
-                                    End If
-                                    
-                                    Call RecStamina(iUserIndex, bEnviarStats, StaminaIntervaloDescansar)
-                                    If bEnviarStats Then
-                                        Call WriteUpdateSta(iUserIndex)
-                                        bEnviarStats = False
-                                    End If
-                                    'termina de descansar automaticamente
-                                    If finishResting Then
-                                        Call WriteRestOK(iUserIndex)
-                                        Call WriteConsoleMsg(iUserIndex, "Has terminado de descansar.", FontTypeNames.FONTTYPE_INFO)
-                                        .flags.Descansar = False
-                                    End If
-                                    
+                            If Not .flags.Descansar Then
+                            'No esta descansando
+                                
+                                Call Sanar(iUserIndex, bEnviarStats, SanaIntervaloSinDescansar)
+                                If bEnviarStats Then
+                                    Call WriteUpdateHP(iUserIndex)
+                                    bEnviarStats = False
                                 End If
+                                Call RecStamina(iUserIndex, bEnviarStats, StaminaIntervaloSinDescansar)
+                                If bEnviarStats Then
+                                    Call WriteUpdateSta(iUserIndex)
+                                    bEnviarStats = False
+                                End If
+                                
+                            Else
+                            'esta descansando
+                                If HasPassiveAssigned(iUserIndex, ePassiveSpells.Regeneration) And PassiveConditionMet(iUserIndex, ePassiveSpells.Regeneration) Then
+                                    Call DoRegeneration(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
+                                    finishResting = .Stats.MaxHp = .Stats.MinHp And .Stats.MaxSta = .Stats.MinSta
+                                    finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Agilidad) >= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2))
+                                    finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Fuerza) >= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2))
+
+                                Else
+                                    Call Sanar(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
+                                    finishResting = .Stats.MaxHp = .Stats.MinHp And .Stats.MaxSta = .Stats.MinSta
+                                End If
+                                
+                                'Call Sanar(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
+                                If bEnviarStats Then
+                                    Call WriteUpdateHP(iUserIndex)
+                                    bEnviarStats = False
+                                End If
+                                
+                                Call RecStamina(iUserIndex, bEnviarStats, StaminaIntervaloDescansar)
+                                If bEnviarStats Then
+                                    Call WriteUpdateSta(iUserIndex)
+                                    bEnviarStats = False
+                                End If
+                                'termina de descansar automaticamente
+                                If finishResting Then
+                                    Call WriteRestOK(iUserIndex)
+                                    Call WriteConsoleMsg(iUserIndex, "Has terminado de descansar.", FontTypeNames.FONTTYPE_INFO)
+                                    .flags.Descansar = False
+                                End If
+                                
                             End If
                         End If
                         
