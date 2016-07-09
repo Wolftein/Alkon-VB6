@@ -29,6 +29,14 @@ Begin VB.Form frmMain
    ScaleWidth      =   5190
    StartUpPosition =   2  'CenterScreen
    WindowState     =   1  'Minimized
+   Begin VB.CommandButton cmdSessions 
+      Caption         =   "Sesiones"
+      Height          =   255
+      Left            =   3360
+      TabIndex        =   20
+      Top             =   5280
+      Width           =   1095
+   End
    Begin VB.CommandButton Command3 
       Caption         =   "Command3"
       Height          =   255
@@ -690,6 +698,10 @@ On Error Resume Next
     
     Call LogCriticEvent("Lastuser: " & LastUser & " NextOpenUser: " & NextOpenUser)
 
+End Sub
+
+Private Sub cmdSessions_Click()
+    Call frmSessionsManagement.Show
 End Sub
 
 Private Sub cmdSystray_Click()
