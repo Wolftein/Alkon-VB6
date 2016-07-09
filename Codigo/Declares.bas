@@ -1020,6 +1020,7 @@ Public Type ObjData
     MochilaType As Byte 'Tipo de Mochila (1 la chica, 2 la grande)
     
     Guante As Byte ' Indica si es un guante o no.
+    Critical As Byte ' Critical damage?
     
     IndexAbierta As Integer
     IndexCerrada As Integer

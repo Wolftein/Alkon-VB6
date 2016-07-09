@@ -1113,6 +1113,7 @@ On Error GoTo Errhandler
             .ForoID = Leer.GetValue("OBJ" & Object, "ID")
             
             .Acuchilla = Val(Leer.GetValue("OBJ" & Object, "Acuchilla"))
+            .Critical = Val(Leer.GetValue("OBJ" & Object, "Critical"))
             
             .Guante = Val(Leer.GetValue("OBJ" & Object, "Guante"))
             

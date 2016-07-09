@@ -2121,8 +2121,12 @@ Public Sub DoGolpeCritico(ByVal UserIndex As Integer, ByVal VictimNpcIndex As In
         
         WeaponIndex = .Invent.WeaponEqpObjIndex
     End With
+    
+    ' Only allowed to do critical hits with a weapon
+    If WeaponIndex <= 0 Then Exit Sub
+      
         ' Si no es 2 filos, mazo de juicio o espada de plata no hay critico
-    If WeaponIndex = HACHA_2FILOS Or WeaponIndex = MAZO_JUICIO Or WeaponIndex = ESPADA_PLATA Then
+    If ObjData(WeaponIndex).Critical Then
     
             skill = GetSkills(UserIndex, eSkill.Wrestling)
     
