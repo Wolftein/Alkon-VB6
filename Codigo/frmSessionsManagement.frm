@@ -48,6 +48,14 @@ Begin VB.Form frmSessionsManagement
       TabIndex        =   0
       Top             =   120
       Width           =   7815
+      Begin VB.CommandButton cmdRemover 
+         Caption         =   "Remover Sesion"
+         Height          =   375
+         Left            =   5760
+         TabIndex        =   9
+         Top             =   1080
+         Width           =   1935
+      End
       Begin VB.ListBox lstSessions 
          Height          =   3375
          Left            =   120
@@ -68,7 +76,7 @@ Begin VB.Form frmSessionsManagement
          Height          =   375
          Left            =   5760
          TabIndex        =   1
-         Top             =   1080
+         Top             =   1560
          Width           =   1935
       End
       Begin VB.Label lblSesiones 
@@ -99,9 +107,9 @@ Private Sub cmdAgregar_Click()
     Dim i As Integer
     Dim Cantidad As Integer
     
-    Cantidad = InputBox("Ingrese cantidad de sesiones para generar.")
-    If Cantidad < 1 Or Cantidad > 1000 - NumSessions Then
-        MsgBox "La cantidad ingresada no puede superar el máximo de 1000 sesiones."
+    Cantidad = Val(InputBox("Ingrese cantidad de sesiones para generar."))
+    If Cantidad < 1 Or Cantidad > 1001 - NumSessions Then
+        MsgBox "La cantidad ingresada no puede superar el máximo de 1001 sesiones."
         Exit Sub
     End If
     
@@ -119,6 +127,11 @@ End Sub
 
 Private Sub cmdReloadUsers_Click()
     Call ReloadUsers
+End Sub
+
+Private Sub cmdRemover_Click()
+    Call SessionRemove(Left$(lstSessions.list(lstSessions.ListIndex), InStr(1, lstSessions.list(lstSessions.ListIndex), "-") - 1), True)
+    Call ReloadSessions
 End Sub
 
 Private Sub Form_Load()
@@ -149,10 +162,8 @@ Private Sub ReloadUsers()
     lstUsers.Clear
     
     For i = 1 To MaxUsers
-        If UserList(i).ConnID <> -1 Or UserList(i).nSessionId > 0 Then
-            NumUsuarios = NumUsuarios + 1
-            lstUsers.AddItem i & "-" & UserList(i).Name & "-" & UserList(i).incomingData.length & "-" & UserList(i).outgoingData.length
-        End If
+        NumUsuarios = NumUsuarios + 1
+        lstUsers.AddItem i & "-" & UserList(i).nSessionId & "-" & UserList(i).Name & "-" & UserList(i).incomingData.length & "-" & UserList(i).outgoingData.length
     Next i
     
     lblUsuarios.Caption = "Usuarios: " & NumUsuarios
