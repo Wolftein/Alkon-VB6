@@ -618,6 +618,7 @@ Public Sub HerreroConstruirItem(ByVal UserIndex As Integer, ByVal ItemIndex As I
 '16/11/2009: ZaMa - Implementado nuevo sistema de construccion de items.
 '22/05/2010: ZaMa - Los caos ya no suben plebe al trabajar.
 '30/05/2010: ZaMa - Los pks no suben plebe al trabajar.
+'09/07/2016: Anagrama - Ahora la plebe no sube solo si es criminal y tiene seguro activado.
 '***************************************************
 Dim CantidadItems As Long
 Dim TieneMateriales As Boolean
@@ -719,7 +720,7 @@ With UserList(UserIndex)
         Call SubirSkill(UserIndex, eSkill.Herreria, True)
         Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(MARTILLOHERRERO, .Pos.X, .Pos.Y))
         
-        If Not criminal(UserIndex) Then
+        If Not criminal(UserIndex) Or .flags.Seguro = False Then
             .Reputacion.PlebeRep = .Reputacion.PlebeRep + vlProleta
             If .Reputacion.PlebeRep > MAXREP Then _
                 .Reputacion.PlebeRep = MAXREP
@@ -756,6 +757,7 @@ Public Sub CarpinteroConstruirItem(ByVal UserIndex As Integer, ByVal ItemIndex A
 '16/11/2009: ZaMa - Implementado nuevo sistema de construccion de items
 '22/05/2010: ZaMa - Los caos ya no suben plebe al trabajar.
 '28/05/2010: ZaMa - Los pks no suben plebe al trabajar.
+'09/07/2016: Anagrama - Ahora la plebe no sube solo si es criminal y tiene seguro activado.
 '***************************************************
 On Error GoTo ErrHandler
 
@@ -859,7 +861,7 @@ On Error GoTo ErrHandler
             Call SubirSkill(UserIndex, eSkill.Carpinteria, True)
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(LABUROCARPINTERO, .Pos.X, .Pos.Y))
             
-            If Not criminal(UserIndex) Then
+            If Not criminal(UserIndex) Or .flags.Seguro = False Then
                 .Reputacion.PlebeRep = .Reputacion.PlebeRep + vlProleta
                 If .Reputacion.PlebeRep > MAXREP Then _
                     .Reputacion.PlebeRep = MAXREP
@@ -1027,6 +1029,7 @@ Public Sub DoUpgrade(ByVal UserIndex As Integer, ByVal ItemIndex As Integer)
 'Author: Torres Patricio (Pato)
 'Last Modification: 12/08/2009
 '12/08/2009: Pato - Implementado nuevo sistema de mejora de items
+'09/07/2016: Anagrama - Ahora la plebe no sube solo si es criminal y tiene seguro activado.
 '***************************************************
 Dim ItemUpgrade As Integer
 Dim WeaponIndex As Integer
@@ -1144,11 +1147,13 @@ With UserList(UserIndex)
     
     If ObjData(ItemIndex).Log = 1 Then _
         Call LogDesarrollo(.Name & " ha mejorado el ítem " & ObjData(ItemIndex).Name & " a " & ObjData(ItemUpgrade).Name)
-        
-    .Reputacion.PlebeRep = .Reputacion.PlebeRep + vlProleta
-    If .Reputacion.PlebeRep > MAXREP Then _
-        .Reputacion.PlebeRep = MAXREP
-        
+    
+    If Not criminal(UserIndex) Or .flags.Seguro = False Then
+        .Reputacion.PlebeRep = .Reputacion.PlebeRep + vlProleta
+        If .Reputacion.PlebeRep > MAXREP Then _
+            .Reputacion.PlebeRep = MAXREP
+    End If
+    
     .Counters.Trabajando = .Counters.Trabajando + 1
 End With
 End Sub
@@ -1532,6 +1537,7 @@ Public Sub DoPescar(ByVal UserIndex As Integer)
 '22/05/2010: ZaMa - Los caos ya no suben plebe al trabajar.
 '28/05/2010: ZaMa - Los pks no suben plebe al trabajar.
 '24/01/2015: D'Artagnan - Fishing rod and code optimization.
+'09/07/2016: Anagrama - Ahora la plebe no sube solo si es criminal y tiene seguro activado.
 '***************************************************
 On Error GoTo ErrHandler
 
@@ -1583,7 +1589,7 @@ With UserList(UserIndex)
         Call SubirSkill(UserIndex, eSkill.Pesca, False)
     End If
     
-    If Not criminal(UserIndex) Then
+    If Not criminal(UserIndex) Or .flags.Seguro = False Then
         .Reputacion.PlebeRep = .Reputacion.PlebeRep + vlProleta
         If .Reputacion.PlebeRep > MAXREP Then _
             .Reputacion.PlebeRep = MAXREP
@@ -1604,6 +1610,7 @@ Public Sub DoPescarRed(ByVal UserIndex As Integer)
 'Last Modification: 24/01/2015
 '12/10/2014: D'Artagnan - Surprise items.
 '24/01/2015: D'Artagnan - New logic and code optimization.
+'09/07/2016: Anagrama - Ahora la plebe no sube solo si es criminal y tiene seguro activado.
 '***************************************************
 On Error GoTo ErrHandler
 
@@ -1688,8 +1695,10 @@ On Error GoTo ErrHandler
             End If
         End If
         
-        .Reputacion.PlebeRep = .Reputacion.PlebeRep + vlProleta
-        If .Reputacion.PlebeRep > MAXREP Then .Reputacion.PlebeRep = MAXREP
+        If Not criminal(UserIndex) Or .flags.Seguro = False Then
+            .Reputacion.PlebeRep = .Reputacion.PlebeRep + vlProleta
+            If .Reputacion.PlebeRep > MAXREP Then .Reputacion.PlebeRep = MAXREP
+        End If
      .Counters.Trabajando = .Counters.Trabajando + 1
     End With
     
@@ -2188,6 +2197,7 @@ Public Sub DoTalar(ByVal UserIndex As Integer, Optional ByVal DarMaderaElfica As
 '05/13/2010: Pato - Refix a la formula de maximo de items construibles/extraibles.
 '22/05/2010: ZaMa - Los caos ya no suben plebe al trabajar.
 '28/05/2010: ZaMa - Los pks no suben plebe al trabajar.
+'09/07/2016: Anagrama - Ahora la plebe no sube solo si es criminal y tiene seguro activado.
 '***************************************************
 On Error GoTo ErrHandler
 
@@ -2238,7 +2248,7 @@ With UserList(UserIndex)
         Call SubirSkill(UserIndex, eSkill.Talar, False)
     End If
     
-    If Not criminal(UserIndex) Then
+    If Not criminal(UserIndex) Or .flags.Seguro = False Then
         .Reputacion.PlebeRep = .Reputacion.PlebeRep + vlProleta
         If .Reputacion.PlebeRep > MAXREP Then _
             .Reputacion.PlebeRep = MAXREP
@@ -2263,6 +2273,7 @@ Public Sub DoMineria(ByVal UserIndex As Integer)
 '05/13/2010: Pato - Refix a la formula de maximo de items construibles/extraibles.
 '22/05/2010: ZaMa - Los caos ya no suben plebe al trabajar.
 '28/05/2010: ZaMa - Los pks no suben plebe al trabajar.
+'09/07/2016: Anagrama - Ahora la plebe no sube solo si es criminal y tiene seguro activado.
 '***************************************************
 On Error GoTo ErrHandler
 
@@ -2314,7 +2325,7 @@ With UserList(UserIndex)
         Call SubirSkill(UserIndex, eSkill.Mineria, False)
     End If
     
-    If Not criminal(UserIndex) Then
+    If Not criminal(UserIndex) Or .flags.Seguro = False Then
         .Reputacion.PlebeRep = .Reputacion.PlebeRep + vlProleta
         If .Reputacion.PlebeRep > MAXREP Then _
             .Reputacion.PlebeRep = MAXREP
