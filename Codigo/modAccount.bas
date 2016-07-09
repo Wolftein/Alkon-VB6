@@ -47,11 +47,6 @@ Public Function AccountUpdateFromSession(ByVal nUserIndex As Integer, ByRef sTok
             .nSessionId = nSessionId
             AccountUpdateFromSession = LenB(.AccountName) > 0
         End With
-    Else
-        ' Invalid token, disconnect.
-        Call WriteCloseForm(nUserIndex, "frmAccount")
-        Call FlushBuffer(nUserIndex)
-        Call TCP.CloseSocket(nUserIndex)
     End If
 End Function
 
