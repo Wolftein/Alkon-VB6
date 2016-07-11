@@ -541,7 +541,7 @@ End Sub
 
 Private Sub AutoSave_Timer()
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 'fired every minute
 Static Minutos As Long
 Static MinutosLatsClean As Long
@@ -643,7 +643,7 @@ Close #N
 '<<<<<-------- Log the number of users online ------>>>
 
 Exit Sub
-ErrHandler:
+Errhandler:
     Call LogError("Error en TimerAutoSave " & Err.Number & ": " & Err.Description)
     Resume Next
 End Sub
@@ -701,7 +701,7 @@ On Error Resume Next
 End Sub
 
 Private Sub cmdSessions_Click()
-    Call frmSessionsManagement.Show
+    'Call frmSessionsManagement.Show
 End Sub
 
 Private Sub cmdSystray_Click()
@@ -1070,7 +1070,7 @@ ErrorHandler:
 End Sub
 
 Private Sub tLluvia_Timer()
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
 Dim iCount As Long
 If Lloviendo Then
@@ -1080,7 +1080,7 @@ If Lloviendo Then
 End If
 
 Exit Sub
-ErrHandler:
+Errhandler:
 Call LogError("tLluvia " & Err.Number & ": " & Err.Description)
 End Sub
 
@@ -1132,7 +1132,7 @@ Private Sub tPiqueteC_Timer()
    
     Dim i As Long
     
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     For i = 1 To LastUser
         With UserList(i)
             If .flags.UserLogged And Not EsGm(i) Then
@@ -1156,7 +1156,7 @@ On Error GoTo ErrHandler
     Next i
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en tPiqueteC_Timer " & Err.Number & ": " & Err.Description)
 End Sub
 

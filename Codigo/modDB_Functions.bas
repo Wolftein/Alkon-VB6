@@ -135,7 +135,8 @@ Private Sub SaveUserFlagsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal 
                     CStr(.Navegando) & "','" & _
                     CStr(.Envenenado) & "','" & _
                     CStr(.Paralizado) & "','" & _
-                    CStr(.lastMap) & "' " & _
+                    CStr(.lastMap) & "','" & _
+                    CStr(.LastTamedPet) & "'" & _
                 ")"
         Else
             Sql = _
@@ -149,7 +150,8 @@ Private Sub SaveUserFlagsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal 
                     "NAVEGANDO = '" & CStr(.Navegando) & "', " & _
                     "ENVENENADO = '" & CStr(.Envenenado) & "', " & _
                     "PARALIZADO = '" & CStr(.Paralizado) & "', " & _
-                    "LAST_MAP = '" & CStr(.lastMap) & "' " & _
+                    "LAST_MAP = '" & CStr(.lastMap) & "', " & _
+                    "LAST_TAMED_PET = '" & CStr(.LastTamedPet) & "' " & _
                 "WHERE ID_USER = '" & CStr(ID) & "' "
         End If
         
