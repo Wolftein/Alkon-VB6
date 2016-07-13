@@ -113,7 +113,7 @@ With UserList(UserIndex)
     
     '[Barrin 17-12-03] Si el usuario dejó de ser Newbie, y estaba en el Newbie Dungeon
     'es transportado a su hogar de origen ;)
-    If MapInfo(.pos.Map).Restringir = eRestrict.restrict_newbie Then
+    If MapInfo(.Pos.Map).Restringir = eRestrict.restrict_newbie Then
         
         Dim DeDonde As WorldPos
         
@@ -177,6 +177,10 @@ With UserList(UserIndex)
     
     .Invent.MochilaEqpObjIndex = 0
     .Invent.MochilaEqpSlot = 0
+    
+    .Invent.FactionArmourEqpObjIndex = 0
+    .Invent.FactionArmourEqpSlot = 0
+    
 End With
 
 End Sub
@@ -204,9 +208,9 @@ With UserList(UserIndex)
                 Dim k As Integer
                 Dim m As Integer
                 Dim Cercanos As String
-                m = .pos.Map
-                For j = .pos.X - 10 To .pos.X + 10
-                    For k = .pos.Y - 10 To .pos.Y + 10
+                m = .Pos.Map
+                For j = .Pos.X - 10 To .Pos.X + 10
+                    For k = .Pos.Y - 10 To .Pos.Y + 10
                         If InMapBounds(m, j, k) Then
                             If MapData(m, j, k).UserIndex > 0 Then
                                 Cercanos = Cercanos & UserList(MapData(m, j, k).UserIndex).Name & ","
@@ -215,7 +219,7 @@ With UserList(UserIndex)
                     Next k
                 Next j
                 Cercanos = Left$(Cercanos, Len(Cercanos) - 1)
-                Call LogDesarrollo(.Name & " tir? " & Cantidad & " monedas de oro en " & .pos.Map & ", " & .pos.X & ", " & .pos.Y & ". Cercanos: " & Cercanos)
+                Call LogDesarrollo(.Name & " tir? " & Cantidad & " monedas de oro en " & .Pos.Map & ", " & .Pos.X & ", " & .Pos.Y & ". Cercanos: " & Cercanos)
             End If
             '/Seguridad
             Dim Extra As Long
@@ -242,12 +246,12 @@ With UserList(UserIndex)
                 Dim AuxPos As WorldPos
                 
                 If .clase = eClass.Thief And .Invent.BarcoObjIndex = 476 Then
-                    AuxPos = TirarItemAlPiso(.pos, MiObj, False)
+                    AuxPos = TirarItemAlPiso(.Pos, MiObj, False)
                     If AuxPos.X <> 0 And AuxPos.Y <> 0 Then
                         .Stats.GLD = .Stats.GLD - MiObj.Amount
                     End If
                 Else
-                    AuxPos = TirarItemAlPiso(.pos, MiObj, True)
+                    AuxPos = TirarItemAlPiso(.Pos, MiObj, True)
                     If AuxPos.X <> 0 And AuxPos.Y <> 0 Then
                         .Stats.GLD = .Stats.GLD - MiObj.Amount
                     End If
@@ -367,21 +371,21 @@ Sub DropObjCloseUser(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num A
     ByVal X As Integer, ByVal Y As Integer, Optional ByVal isDrop As Boolean = False)
     Dim diff As Integer
     
-    diff = Abs(UserList(UserIndex).pos.X - X)
+    diff = Abs(UserList(UserIndex).Pos.X - X)
     
     If diff > 1 Then
-        Call DropObj(UserIndex, Slot, num, UserList(UserIndex).pos.Map, UserList(UserIndex).pos.X, UserList(UserIndex).pos.Y, isDrop)
+        Call DropObj(UserIndex, Slot, num, UserList(UserIndex).Pos.Map, UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, isDrop)
         Exit Sub
     End If
     
-    diff = Abs(UserList(UserIndex).pos.Y - Y)
+    diff = Abs(UserList(UserIndex).Pos.Y - Y)
     
     If diff > 1 Then
-        Call DropObj(UserIndex, Slot, num, UserList(UserIndex).pos.Map, UserList(UserIndex).pos.X, UserList(UserIndex).pos.Y, isDrop)
+        Call DropObj(UserIndex, Slot, num, UserList(UserIndex).Pos.Map, UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, isDrop)
         Exit Sub
     End If
     
-        Call DropObj(UserIndex, Slot, num, UserList(UserIndex).pos.Map, X, Y, isDrop)
+        Call DropObj(UserIndex, Slot, num, UserList(UserIndex).Pos.Map, X, Y, isDrop)
     
     
 End Sub
@@ -418,8 +422,8 @@ Sub DropObj(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer
             DropObj.Amount = MinimoInt(num, .Invent.Object(Slot).Amount)
     
             'Check objeto en el suelo
-            MapObj.ObjIndex = MapData(.pos.Map, X, Y).ObjInfo.ObjIndex
-            MapObj.Amount = MapData(.pos.Map, X, Y).ObjInfo.Amount
+            MapObj.ObjIndex = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
+            MapObj.Amount = MapData(.Pos.Map, X, Y).ObjInfo.Amount
             
             If MapObj.ObjIndex = 0 Or MapObj.ObjIndex = DropObj.ObjIndex Then
             
@@ -589,53 +593,53 @@ Sub GetObj(ByVal UserIndex As Integer)
         If .flags.Muerto = 1 Then Exit Sub
         
         '¿Hay algun obj?
-        If MapData(.pos.Map, .pos.X, .pos.Y).ObjInfo.ObjIndex > 0 Then
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex > 0 Then
             '¿Esta permitido agarrar este obj?
-            If ObjData(MapData(.pos.Map, .pos.X, .pos.Y).ObjInfo.ObjIndex).Agarrable <> 1 Then
+            If ObjData(MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex).Agarrable <> 1 Then
                 Dim X As Integer
                 Dim Y As Integer
                 
-                X = .pos.X
-                Y = .pos.Y
+                X = .Pos.X
+                Y = .Pos.Y
                 
-                Obj = ObjData(MapData(.pos.Map, .pos.X, .pos.Y).ObjInfo.ObjIndex)
-                MiObj.Amount = MapData(.pos.Map, X, Y).ObjInfo.Amount
-                MiObj.ObjIndex = MapData(.pos.Map, X, Y).ObjInfo.ObjIndex
+                Obj = ObjData(MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex)
+                MiObj.Amount = MapData(.Pos.Map, X, Y).ObjInfo.Amount
+                MiObj.ObjIndex = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
                 
                 ' Oro directo a la billetera!
                 If Obj.OBJType = otGuita Then
                     .Stats.GLD = .Stats.GLD + MiObj.Amount
                     'Quitamos el objeto
-                    Call EraseObj(MapData(.pos.Map, X, Y).ObjInfo.Amount, .pos.Map, .pos.X, .pos.Y)
+                    Call EraseObj(MapData(.Pos.Map, X, Y).ObjInfo.Amount, .Pos.Map, .Pos.X, .Pos.Y)
                         
                     Call WriteUpdateGold(UserIndex)
                     
                     If MiObj.Amount >= MIN_GOLD_AMOUNT_LOG Then
-                        ObjPos = " Mapa: " & .pos.Map & " X: " & .pos.X & " Y: " & .pos.Y
+                        ObjPos = " Mapa: " & .Pos.Map & " X: " & .Pos.X & " Y: " & .Pos.Y
                         Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " monedas de oro" & ObjData(MiObj.ObjIndex).Name & ObjPos)
                     End If
                 Else
                     If MeterItemEnInventario(UserIndex, MiObj) Then
                     
                         'Quitamos el objeto
-                        Call EraseObj(MapData(.pos.Map, X, Y).ObjInfo.Amount, .pos.Map, .pos.X, .pos.Y)
+                        Call EraseObj(MapData(.Pos.Map, X, Y).ObjInfo.Amount, .Pos.Map, .Pos.X, .Pos.Y)
                         If ((.flags.Privilegios And PlayerType.User) = 0) Then Call LogGM(.Name, "Agarro:" & MiObj.Amount & " Objeto:" & ObjData(MiObj.ObjIndex).Name)
         
                         'Log de Objetos que se agarran del piso. Pablo (ToxicWaste) 07/09/07
                         'Es un Objeto que tenemos que loguear?
                         If ObjData(MiObj.ObjIndex).Log = 1 Or (ObjData(MiObj.ObjIndex).OBJType = eOBJType.otLlaves) Then
-                            ObjPos = " Mapa: " & .pos.Map & " X: " & .pos.X & " Y: " & .pos.Y
+                            ObjPos = " Mapa: " & .Pos.Map & " X: " & .Pos.X & " Y: " & .Pos.Y
                             Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name & ObjPos)
                         ElseIf MiObj.Amount > MIN_AMOUNT_LOG Then 'Es mucha cantidad?
                             'Si no es de los prohibidos de loguear, lo logueamos.
                             If ObjData(MiObj.ObjIndex).NoLog <> 1 Then
-                                ObjPos = " Mapa: " & .pos.Map & " X: " & .pos.X & " Y: " & .pos.Y
+                                ObjPos = " Mapa: " & .Pos.Map & " X: " & .Pos.X & " Y: " & .Pos.Y
                                 Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name & ObjPos)
                             End If
                         ElseIf (MiObj.Amount * ObjData(MiObj.ObjIndex).Valor) >= MIN_VALUE_LOG Then
                             'Si no es de los prohibidos de loguear, lo logueamos.
                             If ObjData(MiObj.ObjIndex).NoLog <> 1 Then
-                                ObjPos = " Mapa: " & .pos.Map & " X: " & .pos.X & " Y: " & .pos.Y
+                                ObjPos = " Mapa: " & .Pos.Map & " X: " & .Pos.X & " Y: " & .Pos.Y
                                 Call LogDesarrollo(.Name & " juntó del piso " & MiObj.Amount & " " & ObjData(MiObj.ObjIndex).Name & ObjPos)
                             End If
                         End If
@@ -986,7 +990,7 @@ On Error GoTo Errhandler
                     
                     'El sonido solo se envia si no lo produce un admin invisible
                     If Not (.flags.AdminInvisible = 1) Then _
-                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_SACARARMA, .pos.X, .pos.Y))
+                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_SACARARMA, .Pos.X, .Pos.Y))
                     
                     If .flags.Mimetizado Then
                         .OrigChar.WeaponAnim = GetWeaponAnim(UserIndex, ObjIndex)
@@ -1493,9 +1497,9 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         End If
 
                         Call WriteUpdateDexterity(UserIndex)
@@ -1530,9 +1534,9 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         End If
                         
                         Call WriteUpdateStrenght(UserIndex)
@@ -1563,9 +1567,9 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         End If
                     
                     Case 4 'Pocion azul, restaura MANA
@@ -1580,9 +1584,9 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         End If
                         
                     Case 5 ' Pocion violeta
@@ -1595,9 +1599,9 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                         End If
                         
                     Case 6  ' Pocion Negra
@@ -1626,9 +1630,9 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 
                 ' Los admin invisibles solo producen sonidos a si mismos
                 If .flags.AdminInvisible = 1 Then
-                    Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                    Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                 Else
-                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .pos.X, .pos.Y))
+                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
                 End If
             
             Case eOBJType.otLlaves
@@ -1685,12 +1689,12 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 clickPos.X = .flags.TargetX
                 clickPos.Y = .flags.TargetY
                 
-                If Not HayAgua(.pos.Map, .flags.TargetX, .flags.TargetY) Then
+                If Not HayAgua(.Pos.Map, .flags.TargetX, .flags.TargetY) Then
                     Call WriteConsoleMsg(UserIndex, "No hay agua allí.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
                 
-                If Distancia(clickPos, .pos) > 2 Then
+                If Distancia(clickPos, .Pos) > 2 Then
                     Call WriteConsoleMsg(UserIndex, "Estás muy lejos para realizar esta acción.", FontTypeNames.FONTTYPE_INFO)
                     Exit Sub
                 End If
@@ -1701,7 +1705,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 Call QuitarUserInvItem(UserIndex, Slot, 1)
                 
                 If Not MeterItemEnInventario(UserIndex, MiObj) Then
-                    Call TirarItemAlPiso(.pos, MiObj)
+                    Call TirarItemAlPiso(.Pos, MiObj)
                 End If
             
             Case eOBJType.otBotellaLlena
@@ -1724,7 +1728,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 Call QuitarUserInvItem(UserIndex, Slot, 1)
                 
                 If Not MeterItemEnInventario(UserIndex, MiObj) Then
-                    Call TirarItemAlPiso(.pos, MiObj)
+                    Call TirarItemAlPiso(.Pos, MiObj)
                 End If
             
             Case eOBJType.otPergaminos
@@ -1759,17 +1763,17 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 
                 If Obj.Real Then '¿Es el Cuerno Real?
                     If FaccionPuedeUsarItem(UserIndex, ObjIndex) Then
-                        If MapInfo(.pos.Map).Pk = False Then
+                        If MapInfo(.Pos.Map).Pk = False Then
                             Call WriteConsoleMsg(UserIndex, "No hay peligro aquí. Es zona segura.", FontTypeNames.FONTTYPE_INFO)
                             Exit Sub
                         End If
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(Obj.Snd1, .pos.X, .pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(Obj.Snd1, .Pos.X, .Pos.Y))
                         Else
                             Call AlertarFaccionarios(UserIndex)
-                            Call SendData(SendTarget.toMap, .pos.Map, PrepareMessagePlayWave(Obj.Snd1, .pos.X, .pos.Y))
+                            Call SendData(SendTarget.toMap, .Pos.Map, PrepareMessagePlayWave(Obj.Snd1, .Pos.X, .Pos.Y))
                         End If
                         
                         Exit Sub
@@ -1779,17 +1783,17 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                     End If
                 ElseIf Obj.Caos Then '¿Es el Cuerno Legión?
                     If FaccionPuedeUsarItem(UserIndex, ObjIndex) Then
-                        If MapInfo(.pos.Map).Pk = False Then
+                        If MapInfo(.Pos.Map).Pk = False Then
                             Call WriteConsoleMsg(UserIndex, "No hay peligro aquí. Es zona segura.", FontTypeNames.FONTTYPE_INFO)
                             Exit Sub
                         End If
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(Obj.Snd1, .pos.X, .pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(Obj.Snd1, .Pos.X, .Pos.Y))
                         Else
                             Call AlertarFaccionarios(UserIndex)
-                            Call SendData(SendTarget.toMap, .pos.Map, PrepareMessagePlayWave(Obj.Snd1, .pos.X, .pos.Y))
+                            Call SendData(SendTarget.toMap, .Pos.Map, PrepareMessagePlayWave(Obj.Snd1, .Pos.X, .Pos.Y))
                         End If
                         
                         Exit Sub
@@ -1801,9 +1805,9 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 'Si llega aca es porque es o Laud o Tambor o Flauta
                 ' Los admin invisibles solo producen sonidos a si mismos
                 If .flags.AdminInvisible = 1 Then
-                    Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(Obj.Snd1, .pos.X, .pos.Y))
+                    Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(Obj.Snd1, .Pos.X, .Pos.Y))
                 Else
-                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(Obj.Snd1, .pos.X, .pos.Y))
+                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(Obj.Snd1, .Pos.X, .Pos.Y))
                 End If
                
             Case eOBJType.otBarcos
@@ -1836,7 +1840,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 End If
                 
                 ' Set it
-                Call DropObj(UserIndex, Slot, 1, .pos.Map, .pos.X, .pos.Y)
+                Call DropObj(UserIndex, Slot, 1, .Pos.Map, .Pos.X, .Pos.Y)
                 
             Case eOBJType.otSurpriseBox
                 ' Dead?
@@ -1851,7 +1855,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                     Call WriteConsoleMsg(UserIndex, "¡Has obtenido " & ObjData(MiObj.ObjIndex).Name & "(" & MiObj.Amount & ") de la caja sorpresa!", FontTypeNames.FONTTYPE_INFO)
                     
                     If Not MeterItemEnInventario(UserIndex, MiObj) Then
-                        Call TirarItemAlPiso(.pos, MiObj)
+                        Call TirarItemAlPiso(.Pos, MiObj)
                     End If
                 Else
                     Call WriteConsoleMsg(UserIndex, "Parece que la caja sorpresa no ha arrojado ningún objeto.", FontTypeNames.FONTTYPE_INFO)
@@ -1939,7 +1943,7 @@ Sub TirarTodo(ByVal UserIndex As Integer)
 On Error GoTo Errhandler
 
     With UserList(UserIndex)
-        If MapData(.pos.Map, .pos.X, .pos.Y).Trigger = 6 Then Exit Sub
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
         
         Call TirarTodosLosItems(UserIndex)
         
@@ -2023,7 +2027,7 @@ On Error GoTo Errhandler
                     End Select
                    
                     
-                    Call Tilelibre(.pos, NuevaPos, MiObj, DropAgua, True)
+                    Call Tilelibre(.Pos, NuevaPos, MiObj, DropAgua, True)
                     
                     If canDrop And NuevaPos.X <> 0 And NuevaPos.Y <> 0 Then
                         Call DropObj(UserIndex, i, MAX_INVENTORY_OBJS, NuevaPos.Map, NuevaPos.X, NuevaPos.Y)
@@ -2064,7 +2068,7 @@ Sub TirarTodosLosItemsNoNewbies(ByVal UserIndex As Integer)
     Dim ItemIndex As Integer
     
     With UserList(UserIndex)
-        If MapData(.pos.Map, .pos.X, .pos.Y).Trigger = 6 Then Exit Sub
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
             
         Dim Cantidad As Long
         Cantidad = .Stats.GLD - CLng(.Stats.ELV) * 10000
@@ -2084,7 +2088,7 @@ Sub TirarTodosLosItemsNoNewbies(ByVal UserIndex As Integer)
                     MiObj.ObjIndex = ItemIndex
                     'Pablo (ToxicWaste) 24/01/2007
                     'Tira los Items no newbies en todos lados.
-                    Tilelibre .pos, NuevaPos, MiObj, True, True
+                    Tilelibre .Pos, NuevaPos, MiObj, True, True
                     If NuevaPos.X <> 0 And NuevaPos.Y <> 0 Then
                         Call DropObj(UserIndex, i, MAX_INVENTORY_OBJS, NuevaPos.Map, NuevaPos.X, NuevaPos.Y)
                     End If
@@ -2106,7 +2110,7 @@ Sub TirarTodosLosItemsEnMochila(ByVal UserIndex As Integer)
     Dim ItemIndex As Integer
     
     With UserList(UserIndex)
-        If MapData(.pos.Map, .pos.X, .pos.Y).Trigger = 6 Then Exit Sub
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
         
         For i = MAX_NORMAL_INVENTORY_SLOTS + 1 To .CurrentInventorySlots
             ItemIndex = .Invent.Object(i).ObjIndex
@@ -2118,7 +2122,7 @@ Sub TirarTodosLosItemsEnMochila(ByVal UserIndex As Integer)
                     'Creo MiObj
                     MiObj.Amount = .Invent.Object(i).Amount
                     MiObj.ObjIndex = ItemIndex
-                    Tilelibre .pos, NuevaPos, MiObj, True, True
+                    Tilelibre .Pos, NuevaPos, MiObj, True, True
                     If NuevaPos.X <> 0 And NuevaPos.Y <> 0 Then
                         Call DropObj(UserIndex, i, MAX_INVENTORY_OBJS, NuevaPos.Map, NuevaPos.X, NuevaPos.Y)
                     End If
@@ -2223,7 +2227,7 @@ Public Sub AddInventoryItem(ByVal nUserIndex As Integer, ByVal nItemID As Intege
     Item.Amount = nAmount
     
     If Not MeterItemEnInventario(nUserIndex, Item) And bPull Then
-        Call TirarItemAlPiso(UserList(nUserIndex).pos, Item)
+        Call TirarItemAlPiso(UserList(nUserIndex).Pos, Item)
     End If
 End Sub
 
