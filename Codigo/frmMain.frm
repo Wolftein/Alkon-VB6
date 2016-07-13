@@ -701,7 +701,7 @@ On Error Resume Next
 End Sub
 
 Private Sub cmdSessions_Click()
-    Call frmSessionsManagement.Show
+    'Call frmSessionsManagement.Show
 End Sub
 
 Private Sub cmdSystray_Click()

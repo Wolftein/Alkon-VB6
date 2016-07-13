@@ -2249,6 +2249,92 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
     UserList(UserIndex).NroMascotas = NroPets
 End Sub
 
+Public Function RevivePet(ByVal UserIndex As Integer) As Boolean
+    Dim index As Integer
+    
+    RevivePet = False
+    
+    With UserList(UserIndex)
+    
+        If .flags.TargetUser <> UserIndex Then
+            Call WriteConsoleMsg(UserIndex, "No puedes revivir las mascotas de otros usuarios.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+        
+        If (.Invent.AnilloEqpObjIndex <> FLAUTAELFICA) Then
+            Call WriteConsoleMsg(UserIndex, "Necesitas una flauta élfica para lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+
+        If .NroMascotas >= MAXMASCOTAS Then
+            Call WriteConsoleMsg(UserIndex, "Has alcanzado el máximo de mascotas disponibles", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+
+        index = FreeMascotaIndex(UserIndex)
+        If index = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Has alcanzado el máximo de mascotas disponibles", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+        
+        If .NroMascotas > 0 Then
+            Dim PetIndex As Integer
+            Dim PetCounter As Integer
+            For PetCounter = 1 To MAXMASCOTAS
+            
+                PetIndex = .MascotasIndex(PetCounter)
+                
+                If PetIndex > 0 Then
+                    
+                    If Npclist(PetIndex).Numero = .flags.LastTamedPet Then
+                        Call WriteConsoleMsg(UserIndex, "No puedes revivir un " & NpcData(Npclist(PetIndex).Numero).Name & " si ya tienes otro.", FontTypeNames.FONTTYPE_INFO)
+                        Exit Function
+                    End If
+                End If
+                
+            Next PetCounter
+        End If
+        
+        .NroMascotas = .NroMascotas + 1
+
+        Dim NpcIndex As Integer
+        Dim petPoss As WorldPos
+        
+        Call ClosestLegalPos(.Pos, petPoss)
+        
+        NpcIndex = CrearNPC(.flags.LastTamedPet, .Pos.Map, petPoss)
+        .MascotasIndex(index) = NpcIndex
+        .MascotasType(index) = Npclist(NpcIndex).Numero
+        
+        Npclist(NpcIndex).MaestroUser = UserIndex
+        Npclist(NpcIndex).MenuIndex = eMenues.ieMascota
+        
+        Call FollowAmo(NpcIndex)
+        
+        Call WriteConsoleMsg(UserIndex, "Has revivido a tu mascota.", FontTypeNames.FONTTYPE_INFO)
+        
+        ' Es zona segura?
+        Dim CanStay As Boolean
+        CanStay = (MapInfo(.Pos.Map).Pk = True)
+        
+        If Not CanStay Then
+            Call QuitarNPC(NpcIndex)
+            
+            .MascotasType(index) = Npclist(NpcIndex).Numero
+            .NroMascotas = .NroMascotas
+            
+            Call WriteConsoleMsg(UserIndex, "No se permiten mascotas en zona segura. Éstas te esperarán afuera.", FontTypeNames.FONTTYPE_INFO)
+        End If
+        
+        ' We need to add skill exp after reviving the pet.
+        Call SubirSkill(UserIndex, eSkill.Domar, True)
+
+        Call InfoHechizo(UserIndex)
+        RevivePet = True
+    End With
+                
+End Function
+
 Public Sub WarpMascota(ByVal UserIndex As Integer, ByVal PetIndex As Integer)
 '************************************************
 'Author: ZaMa

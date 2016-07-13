@@ -91,7 +91,8 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             "USER_FLAGS.NAVEGANDO, " & _
             "USER_FLAGS.ENVENENADO, " & _
             "USER_FLAGS.PARALIZADO, " & _
-            "USER_FLAGS.LAST_MAP, "
+            "USER_FLAGS.LAST_MAP, " & _
+            "USER_FLAGS.LAST_TAMED_PET, "
     Sql = Sql & _
             "USER_ATTRIBUTES.STRENGHT, " & _
             "USER_ATTRIBUTES.DEXERITY, " & _
@@ -184,6 +185,8 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
                 
                 If CByte(rs.Fields("CHAOS_COUNCIL")) <> 0 Then _
                     .Privilegios = .Privilegios Or PlayerType.ChaosCouncil
+                    
+                .LastTamedPet = CInt(rs.Fields("LAST_TAMED_PET"))
             End With
             
             If .flags.Paralizado = 1 Then

@@ -1330,6 +1330,9 @@ On Error GoTo Errhandler
                 
                 Call WriteConsoleMsg(UserIndex, "La criatura te ha aceptado como su amo.", FontTypeNames.FONTTYPE_INFO)
                 
+                ' Set the last tamed npc
+                .flags.LastTamedPet = Npclist(NpcIndex).Numero
+                
                 ' Es zona segura?
                 CanStay = (MapInfo(.Pos.Map).Pk = True)
                 
