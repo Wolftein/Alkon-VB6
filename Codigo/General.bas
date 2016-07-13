@@ -344,7 +344,7 @@ On Error Resume Next
     If Not ClanPretoriano(1).Active Then
         Call ClanPretoriano(1).SpawnClan(163, 35, 25, 1)
     End If
-
+    
 End Sub
 
 Private Sub LoadConstants()
@@ -1774,6 +1774,10 @@ Public Sub CargaNpcsDat()
                 .Char.head = Val(Leer.GetValue("NPC" & NpcNumber, "Head"))
                 .Char.heading = Val(Leer.GetValue("NPC" & NpcNumber, "Heading"))
                 
+                .Char.ShieldAnim = Val(Leer.GetValue("NPC" & NpcNumber, "EquippedShield"))
+                .Char.CascoAnim = Val(Leer.GetValue("NPC" & NpcNumber, "EquippedHelmet"))
+                .Char.WeaponAnim = Val(Leer.GetValue("NPC" & NpcNumber, "EquippedWeapon"))
+        
                 .Attackable = Val(Leer.GetValue("NPC" & NpcNumber, "Attackable"))
                 .Comercia = Val(Leer.GetValue("NPC" & NpcNumber, "Comercia"))
                 .Hostile = Val(Leer.GetValue("NPC" & NpcNumber, "Hostile"))
@@ -2067,7 +2071,7 @@ Public Sub FreeCharIndexes()
 'Releases all char indexes
 '***************************************************
     ' Free all char indexes (set them all to 0)
-    Call ZeroMemory(CharList(1), MAXCHARS * Len(CharList(1)))
+    Call ZeroMemory(charList(1), MAXCHARS * Len(charList(1)))
 End Sub
 
 Public Function isTrading(ByVal UserIndex As Integer) As Boolean

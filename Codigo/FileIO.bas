@@ -2314,6 +2314,7 @@ Sub BackUPnPc(ByVal NpcIndex As Integer, ByVal hFile As Integer)
 'Author: Unknown
 'Last Modification: 10/09/2010
 '10/09/2010 - Pato: Optimice el BackUp de NPCs
+'13/07/2016: Anagrama - Ahora guarda el escudo, casco y arma del npc.
 '***************************************************
 
     Dim LoopC As Integer
@@ -2336,6 +2337,9 @@ Sub BackUPnPc(ByVal NpcIndex As Integer, ByVal hFile As Integer)
         Print #hFile, "GiveGLD=" & Val(.GiveGLD)
         Print #hFile, "InvReSpawn=" & Val(.InvReSpawn)
         Print #hFile, "NpcType=" & Val(.NPCtype)
+        Print #hFile, "EquippedWeapon=" & Val(.Char.WeaponAnim)
+        Print #hFile, "EquippedShield=" & Val(.Char.ShieldAnim)
+        Print #hFile, "EquippedHelmet=" & Val(.Char.CascoAnim)
         
         'Stats
         Print #hFile, "Alineacion=" & Val(.Stats.Alineacion)
@@ -2392,6 +2396,10 @@ Sub CargarNpcBackUp(ByVal NpcIndex As Integer, ByVal NpcNumber As Integer)
         .Char.body = Val(GetVar(npcfile, "NPC" & NpcNumber, "Body"))
         .Char.head = Val(GetVar(npcfile, "NPC" & NpcNumber, "Head"))
         .Char.heading = Val(GetVar(npcfile, "NPC" & NpcNumber, "Heading"))
+        
+        .Char.ShieldAnim = Val(GetVar(npcfile, "NPC" & NpcNumber, "EquippedShield"))
+        .Char.CascoAnim = Val(GetVar(npcfile, "NPC" & NpcNumber, "EquippedHelmet"))
+        .Char.WeaponAnim = Val(GetVar(npcfile, "NPC" & NpcNumber, "EquippedWeapon"))
         
         .Attackable = Val(GetVar(npcfile, "NPC" & NpcNumber, "Attackable"))
         .Comercia = Val(GetVar(npcfile, "NPC" & NpcNumber, "Comercia"))

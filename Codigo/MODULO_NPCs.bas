@@ -88,7 +88,7 @@ Public Sub MuereNpc(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
 '27/12/2014: D'Artagnan - Criminal users don't earn nobility if the safe mode is enabled.
 '13/02/2016: Nightw - Ahora nos aseguramos de que al estar en party, si el NPC muere la EXP otorgada usa el modificador de nivel.
 '********************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim MiNPC As npc
     MiNPC = Npclist(NpcIndex)
@@ -233,7 +233,7 @@ On Error GoTo ErrHandler
     
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en MuereNpc - Error: " & Err.Number & " - Desc: " & Err.Description)
 End Sub
 
@@ -418,7 +418,7 @@ Public Sub QuitarNPC(ByVal NpcIndex As Integer)
 'Last Modification: 16/11/2009
 '16/11/2009: ZaMa - Now npcs lose their owner
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     With Npclist(NpcIndex)
         .flags.NPCActive = False
@@ -449,7 +449,7 @@ On Error GoTo ErrHandler
     End If
 Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en QuitarNPC")
 End Sub
 
@@ -459,7 +459,7 @@ Public Sub QuitarPet(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 'Last Modification: 18/11/2009
 'Kills a pet
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim i As Integer
     Dim PetIndex As Integer
@@ -486,7 +486,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en QuitarPet. Error: " & Err.Number & " Desc: " & Err.Description & " NpcIndex: " & NpcIndex & " UserIndex: " & UserIndex & " PetIndex: " & PetIndex)
 End Sub
 
@@ -635,6 +635,7 @@ Public Sub MakeNPCChar(ByVal toMap As Boolean, sndIndex As Integer, NpcIndex As 
 'Last Modification: 17/09/2014
 '
 '17/09/2014: D'Artagnan - Send Hostile and Merchant attributes.
+'13/07/2016: Anagrama - Ahora se crea con su escudo, casco y arma.
 '***************************************************
     
     Dim CharIndex As Integer
@@ -642,7 +643,7 @@ Public Sub MakeNPCChar(ByVal toMap As Boolean, sndIndex As Integer, NpcIndex As 
     If Npclist(NpcIndex).Char.CharIndex = 0 Then
         CharIndex = NextOpenCharIndex
         Npclist(NpcIndex).Char.CharIndex = CharIndex
-        CharList(CharIndex) = NpcIndex
+        charList(CharIndex) = NpcIndex
     End If
     
     MapData(Map, X, Y).NpcIndex = NpcIndex
@@ -650,7 +651,7 @@ Public Sub MakeNPCChar(ByVal toMap As Boolean, sndIndex As Integer, NpcIndex As 
     If Not toMap Then
         With Npclist(NpcIndex)
             Call WriteCharacterCreate(sndIndex, .Char.body, .Char.head, .Char.heading, .Char.CharIndex, X, Y, _
-                                      0, 0, 0, 0, 0, vbNullString, 0, 0, CBool(.Hostile), CBool(.Comercia), Npclist(NpcIndex).Numero)
+                                      .Char.WeaponAnim, .Char.ShieldAnim, 0, 0, .Char.CascoAnim, vbNullString, 0, 0, CBool(.Hostile), CBool(.Comercia), Npclist(NpcIndex).Numero)
         End With
         Call FlushBuffer(sndIndex)
     Else
@@ -683,10 +684,10 @@ Private Sub EraseNPCChar(ByVal NpcIndex As Integer)
 '
 '***************************************************
 
-If Npclist(NpcIndex).Char.CharIndex <> 0 Then CharList(Npclist(NpcIndex).Char.CharIndex) = 0
+If Npclist(NpcIndex).Char.CharIndex <> 0 Then charList(Npclist(NpcIndex).Char.CharIndex) = 0
 
 If Npclist(NpcIndex).Char.CharIndex = LastChar Then
-    Do Until CharList(LastChar) > 0
+    Do Until charList(LastChar) > 0
         LastChar = LastChar - 1
         If LastChar <= 1 Then Exit Do
     Loop
@@ -830,7 +831,7 @@ Function NextOpenNPC() As Integer
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     Dim LoopC As Long
       
     For LoopC = 1 To MAXNPCS + 1
@@ -841,7 +842,7 @@ On Error GoTo ErrHandler
     NextOpenNPC = LoopC
 Exit Function
 
-ErrHandler:
+Errhandler:
     Call LogError("Error en NextOpenNPC")
 End Function
 
@@ -992,6 +993,10 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, By
         .Char.body = NpcData(NpcNumber).Char.body
         .Char.head = NpcData(NpcNumber).Char.head
         .Char.heading = NpcData(NpcNumber).Char.heading
+        
+        .Char.WeaponAnim = NpcData(NpcNumber).Char.WeaponAnim
+        .Char.ShieldAnim = NpcData(NpcNumber).Char.ShieldAnim
+        .Char.CascoAnim = NpcData(NpcNumber).Char.CascoAnim
         
         .Attackable = NpcData(NpcNumber).Attackable
         .Comercia = NpcData(NpcNumber).Comercia
