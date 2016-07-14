@@ -934,7 +934,6 @@ On Error Resume Next
         Case ClientPacketID.RequestPunishmentList
             '
         Case ClientPacketID.RequestPunishmentList
-            '
             
         
 #If SeguridadAlkon Then
@@ -11618,7 +11617,7 @@ Private Sub HanldeForceMIDIToMap(ByVal UserIndex As Integer)
         
             If midiID = 0 Then
                 'Ponemos el default del mapa
-                Call SendData(SendTarget.toMap, mapa, PrepareMessagePlayMidi(MapInfo(.Pos.Map).Music))
+                Call SendData(SendTarget.toMap, mapa, PrepareMessagePlayMidi(MapInfo(.Pos.Map).Music(RandomNumber(1, MapInfo(.Pos.Map).NumMusic))))
             Else
                 'Ponemos el pedido por el GM
                 Call SendData(SendTarget.toMap, mapa, PrepareMessagePlayMidi(midiID))
@@ -16928,14 +16927,14 @@ End Sub
 ' @param    loops Number of repets for the midi.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WritePlayMidi(ByVal UserIndex As Integer, ByVal midi As Integer, Optional ByVal Loops As Integer = -1)
+Public Sub WritePlayMidi(ByVal UserIndex As Integer, ByVal Map As Integer, Optional ByVal Loops As Integer = 0)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "PlayMidi" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo Errhandler
-    Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed(PrepareMessagePlayMidi(midi, Loops))
+    Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed(PrepareMessagePlayMidi(Map, Loops))
 Exit Sub
 
 Errhandler:
@@ -18205,7 +18204,7 @@ End Sub
 ' @param    criminalsKilled The number of criminals killed by the requested char.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCharacterInfo(ByVal UserIndex As Integer, ByVal CharName As String, ByVal race As eRaza, ByVal Class As eClass, _
+Public Sub WriteCharacterInfo(ByVal UserIndex As Integer, ByVal charName As String, ByVal race As eRaza, ByVal Class As eClass, _
     ByVal gender As eGenero, ByVal level As Byte, ByVal gold As Long, ByVal bank As Long, ByVal reputation As Long, _
     ByVal previousPetitions As String, ByVal CurrentGuild As String, ByVal previousGuilds As String, ByVal currentPetitions As String, ByVal RoyalArmy As Boolean, _
     ByVal CaosLegion As Boolean, ByVal citicensKilled As Long, ByVal criminalsKilled As Long, _
@@ -18220,7 +18219,7 @@ On Error GoTo Errhandler
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.CharacterInfo)
         
-        Call .WriteASCIIString(CharName)
+        Call .WriteASCIIString(charName)
         Call .WriteByte(race)
         Call .WriteByte(Class)
         Call .WriteByte(gender)
@@ -19296,15 +19295,21 @@ End Function
 ' @return   The formated message ready to be writen as is on outgoing buffers.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Function PrepareMessagePlayMidi(ByVal midi As Integer, Optional ByVal Loops As Integer = -1) As String
+Public Function PrepareMessagePlayMidi(ByVal Map As Integer, Optional ByVal Loops As Integer = -1) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Prepares the "GuildChat" message and returns it
+'14/07/2016: Anagrama - Ahora envia una lista de los posibles midi/mp3 del mapa.
 '***************************************************
+    Dim i As Byte
+    
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.PlayMIDI)
-        Call .WriteInteger(midi)
+        Call .WriteByte(MapInfo(Map).NumMusic)
+        For i = 1 To MapInfo(Map).NumMusic
+            Call .WriteInteger(MapInfo(Map).Music(i))
+        Next i
         Call .WriteInteger(Loops)
         
         PrepareMessagePlayMidi = .ReadASCIIStringFixed(.length)
@@ -22100,5 +22105,3 @@ Errhandler:
         Resume
     End If
 End Sub
-
-
