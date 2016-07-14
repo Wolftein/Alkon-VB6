@@ -39,6 +39,7 @@ Public Dialogos As clsDialogs
 Public Audio As clsAudio
 Public Inventario As clsGraphicalInventory
 Public InvBanco(1) As clsGraphicalInventory
+Public MusicFile() As Integer
 
 'Inventarios de comercio con usuario
 Public InvComUsu As clsGraphicalInventory  ' Inventario del usuario visible en el comercio
@@ -945,6 +946,11 @@ Public PuertoDelServidor As String
 '
 '********** FUNCIONES API ***********
 '
+Public Declare Function mciSendString Lib "winmm" Alias "mciSendStringA" (ByVal lpstrCommand As String, _
+                                                                            ByVal lpstrReturnString As String, _
+                                                                            ByVal uReturnLength As Long, _
+                                                                            ByVal hwndCallback As Long) As Long
+                                                                    
 
 Public Declare Function GetTickCount Lib "kernel32" () As Long
 
@@ -953,8 +959,8 @@ Public Declare Function writeprivateprofilestring Lib "kernel32" Alias "WritePri
 Public Declare Function getprivateprofilestring Lib "kernel32" Alias "GetPrivateProfileStringA" (ByVal lpApplicationname As String, ByVal lpKeyname As Any, ByVal lpdefault As String, ByVal lpreturnedstring As String, ByVal nsize As Long, ByVal lpFileName As String) As Long
 
 'Teclado
-Public Declare Function GetKeyState Lib "user32" (ByVal nVirtKey As Long) As Integer
-Public Declare Function GetAsyncKeyState Lib "user32" (ByVal nVirtKey As Long) As Integer
+Public Declare Function GetKeyState Lib "User32" (ByVal nVirtKey As Long) As Integer
+Public Declare Function GetAsyncKeyState Lib "User32" (ByVal nVirtKey As Long) As Integer
 
 Public Declare Sub Sleep Lib "kernel32" (ByVal dwMilliseconds As Long)
 
@@ -1083,7 +1089,7 @@ Public picMouseIcon As Picture
 
 Public Enum eMoveType
     Inventory = 1
-    target
+    Target
     InventoryToTarget
     TargetToInventory
     None

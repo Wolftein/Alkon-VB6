@@ -63,6 +63,9 @@ Attribute VB_Exposed = False
 
 Option Explicit
 
+'Identificador del timer que checkea la reproduccion del audio.
+Private MyTimerId As Long
+
 ''
 ' Maximum number of sound buffers to hold in memory at any time.
 Private Const NumSoundBuffers As Byte = 30
@@ -372,17 +375,17 @@ Private Sub ResetSoundValues()
 'Last Modification: 03/04/10
 'Reset the frequency, volume and pan.
 '***************************************************
-    Dim i As Long
+    Dim I As Long
     
-    For i = 1 To NumSoundBuffers
-        If Not DSBuffers(i).buffer Is Nothing Then
-            With DSBuffers(i)
+    For I = 1 To NumSoundBuffers
+        If Not DSBuffers(I).buffer Is Nothing Then
+            With DSBuffers(I)
                 Call .buffer.SetFrequency(.normalFq)
                 Call .buffer.SetVolume(SndVolume)
                 Call .buffer.SetPan(0)
             End With
         End If
-    Next i
+    Next I
 End Sub
 
 Private Sub Update3DSound(ByVal bufferIndex As Long, ByVal deltaX As Integer, ByVal deltaY As Integer)
@@ -451,7 +454,7 @@ Public Sub MoveListener(ByVal X As Integer, ByVal Y As Integer)
 'Last Modification by: Franco Zeoli (Noich)
 'Moves the position of the listener updating all 3D sounds.
 '***************************************************
-    Dim i As Long
+    Dim I As Long
     Dim deltaX As Integer
     Dim deltaY As Integer
     
@@ -460,15 +463,15 @@ Public Sub MoveListener(ByVal X As Integer, ByVal Y As Integer)
     deltaX = X - lastPosX
     deltaY = Y - lastPosY
     
-    For i = 1 To NumSoundBuffers
-        If Not DSBuffers(i).buffer Is Nothing Then
-            If DSBuffers(i).buffer.GetStatus And DSBSTATUS_PLAYING Then
-                If DSBuffers(i).X <> 0 And DSBuffers(i).Y <> 0 Then
-                    Call Update3DSound(i, deltaX, deltaY)
+    For I = 1 To NumSoundBuffers
+        If Not DSBuffers(I).buffer Is Nothing Then
+            If DSBuffers(I).buffer.GetStatus And DSBSTATUS_PLAYING Then
+                If DSBuffers(I).X <> 0 And DSBuffers(I).Y <> 0 Then
+                    Call Update3DSound(I, deltaX, deltaY)
                 End If
             End If
         End If
-    Next i
+    Next I
     
     lastPosX = X
     lastPosY = Y
@@ -493,7 +496,7 @@ Private Function LoadWave(ByVal FileName As String, ByVal looping As LoopStyle) 
 On Error GoTo ErrHandler
     Dim bufferDesc As DSBUFFERDESC
     Dim waveFormat As WAVEFORMATEX
-    Dim i As Long
+    Dim I As Long
     
     FileName = UCase$(FileName)
     
@@ -501,53 +504,53 @@ On Error GoTo ErrHandler
         Exit Function
     
     'Check if the buffer is in memory and not playing
-    For i = 1 To NumSoundBuffers
-        If DSBuffers(i).FileName = FileName Then
-            If DSBuffers(i).buffer.GetStatus = 0 Or DSBuffers(i).buffer.GetStatus() = DSBSTATUS_BUFFERLOST Then
+    For I = 1 To NumSoundBuffers
+        If DSBuffers(I).FileName = FileName Then
+            If DSBuffers(I).buffer.GetStatus = 0 Or DSBuffers(I).buffer.GetStatus() = DSBSTATUS_BUFFERLOST Then
                 'Found it!!! We just play this one :)
-                LoadWave = i
+                LoadWave = I
                 
                 'Set looping if needed
-                If looping <> LoopStyle.Default Then DSBuffers(i).looping = (looping = LoopStyle.enabled)
+                If looping <> LoopStyle.Default Then DSBuffers(I).looping = (looping = LoopStyle.enabled)
                 
                 'Reset default sound frecuency to avoid issues.
-                Call DSBuffers(i).buffer.SetFrequency(DSBuffers(i).normalFq)
+                Call DSBuffers(I).buffer.SetFrequency(DSBuffers(I).normalFq)
                 
                 Exit Function
             End If
         End If
-    Next i
+    Next I
     
     'Not in memory, search for an empty buffer
-    For i = 1 To NumSoundBuffers
-        If DSBuffers(i).buffer Is Nothing Then
+    For I = 1 To NumSoundBuffers
+        If DSBuffers(I).buffer Is Nothing Then
             Exit For
         End If
-    Next i
+    Next I
     
     'No empty buffers?? Search for one not being played and use that slot
-    If i > NumSoundBuffers Then
-        For i = 1 To NumSoundBuffers
-            If DSBuffers(i).buffer.GetStatus() = DSBSTATUS_BUFFERLOST Or DSBuffers(i).buffer.GetStatus() = 0 Then
+    If I > NumSoundBuffers Then
+        For I = 1 To NumSoundBuffers
+            If DSBuffers(I).buffer.GetStatus() = DSBSTATUS_BUFFERLOST Or DSBuffers(I).buffer.GetStatus() = 0 Then
                 Exit For
             End If
-        Next i
+        Next I
     End If
     
     'Still no free buffers?? Get the first non-looping sound
-    If i > NumSoundBuffers Then
-        For i = 1 To NumSoundBuffers
-            If Not (DSBuffers(i).buffer.GetStatus() And DSBSTATUS_LOOPING) Then
-                Call DSBuffers(i).buffer.Stop
+    If I > NumSoundBuffers Then
+        For I = 1 To NumSoundBuffers
+            If Not (DSBuffers(I).buffer.GetStatus() And DSBSTATUS_LOOPING) Then
+                Call DSBuffers(I).buffer.Stop
                 Exit For
             End If
-        Next i
+        Next I
     End If
     
     'If every sound is looping, just ignore new sound unless it's looping too (in which case we set it at the first slot by default)
-    If i > NumSoundBuffers Then
+    If I > NumSoundBuffers Then
         If Not looping Then Exit Function
-        i = 1
+        I = 1
     End If
     
     'Create new sound
@@ -560,7 +563,7 @@ On Error GoTo ErrHandler
     waveFormat.nBlockAlign = waveFormat.nBitsPerSample / 8 * waveFormat.nChannels
     waveFormat.lAvgBytesPerSec = waveFormat.lSamplesPerSec * waveFormat.nBlockAlign
     
-    With DSBuffers(i)
+    With DSBuffers(I)
         Set .buffer = Nothing   'Get rid of any previous data
         
         .FileName = FileName
@@ -569,7 +572,7 @@ On Error GoTo ErrHandler
         Set .buffer = DirectSound.CreateSoundBufferFromFile(SoundPath & FileName, bufferDesc, waveFormat)
     End With
     
-    LoadWave = i
+    LoadWave = I
 Exit Function
 
 ErrHandler:
@@ -592,14 +595,14 @@ Public Sub StopWave(Optional ByVal bufferIndex As Long = 0)
             Call DSBuffers(bufferIndex).buffer.Stop
         End If
     ElseIf bufferIndex = 0 Then
-        Dim i As Long
-        For i = 1 To NumSoundBuffers
-            If Not DSBuffers(i).buffer Is Nothing Then
-                If DSBuffers(i).buffer.GetStatus() <> 0 And DSBuffers(i).buffer.GetStatus() <> DSBSTATUS_BUFFERLOST Then
-                    Call DSBuffers(i).buffer.Stop
+        Dim I As Long
+        For I = 1 To NumSoundBuffers
+            If Not DSBuffers(I).buffer Is Nothing Then
+                If DSBuffers(I).buffer.GetStatus() <> 0 And DSBuffers(I).buffer.GetStatus() <> DSBSTATUS_BUFFERLOST Then
+                    Call DSBuffers(I).buffer.Stop
                 End If
             End If
-        Next i
+        Next I
     End If
 End Sub
 
@@ -614,16 +617,16 @@ Public Property Get PlayingSound() As Boolean
 'Last Modification: 16/03/04
 'Returns true if there is at least one sound playing
 '***************************************************
-    Dim i As Long
+    Dim I As Long
     
-    For i = 1 To NumSoundBuffers
-        If Not DSBuffers(i).buffer Is Nothing Then
-            If DSBuffers(i).buffer.GetStatus() And DSBSTATUS_PLAYING Then
+    For I = 1 To NumSoundBuffers
+        If Not DSBuffers(I).buffer Is Nothing Then
+            If DSBuffers(I).buffer.GetStatus() And DSBSTATUS_PLAYING Then
                 PlayingSound = True
                 Exit Property
             End If
         End If
-    Next i
+    Next I
 End Property
 
 ''
@@ -637,20 +640,20 @@ Public Property Let SoundVolume(ByVal Volume As Byte)
 'Last Modification: 16/03/04
 'Sets the sound's volume as a percentage
 '***************************************************
-    Dim i As Long
+    Dim I As Long
     
     If Volume > 100 Then Exit Property
     
     'Take percentage to actual value
     SndVolume = Volume * (DSBVOLUME_MAX - DSBVOLUME_MIN) / 100 + DSBVOLUME_MIN
     
-    For i = 1 To NumSoundBuffers
-        If Not DSBuffers(i).buffer Is Nothing Then
-            If DSBuffers(i).buffer.GetStatus And DSBSTATUS_PLAYING Then
-                Call DSBuffers(i).buffer.SetVolume(SndVolume)
+    For I = 1 To NumSoundBuffers
+        If Not DSBuffers(I).buffer Is Nothing Then
+            If DSBuffers(I).buffer.GetStatus And DSBSTATUS_PLAYING Then
+                Call DSBuffers(I).buffer.SetVolume(SndVolume)
             End If
         End If
-    Next i
+    Next I
 End Property
 
 ''
@@ -675,15 +678,23 @@ End Property
 '
 ' @return   True if file was properly loaded and started playing, False otherwise.
 
-Public Function PlayMIDI(Optional ByVal File As String = "", Optional ByVal Loops As Long = -1) As Boolean
+Public Function PlayMIDI(Optional ByVal File As String = "", Optional ByVal Loops As Long = 0, Optional ByVal NoTimer As Byte = 0) As Boolean
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 16/03/04
 'Loads a midi and start to play it
+'13/07/2016: Anagrama - Ahora no reproduce si se esta reproduciendo el mismo MIDI.
+'14/07/2016: Anagrama - Ahora si asi se lo indica crea un timer para solicitar nueva musica al finalizar la actual.
 '***************************************************
 On Error GoTo ErrHandler
-    If LenB(File) > 0 Then _
-        CurrentMusicFile = File
+    If LenB(File) > 0 Then
+        If CurrentMusicFile = File Then
+            PlayMIDI = True
+            If MyTimerId > 1 Then Exit Function
+        Else
+            CurrentMusicFile = File
+        End If
+    End If
     
     LastPlayMP3 = False
     
@@ -701,13 +712,20 @@ On Error GoTo ErrHandler
     End If
     
     MusicMP3Stop
-    
+
     'Play it
     Call Segment.SetRepeats(Loops)
     
     Set SegState = Performance.PlaySegment(Segment, 0, 0)
     
     PlayMIDI = True
+    
+    If MyTimerId > 1 Then Call KillTimer(0, MyTimerId)
+    
+    If NoTimer = 0 Then
+        MyTimerId = SetTimer(0, 0, Segment.GetLength, AddressOf RequestNewAudio)
+    End If
+    
 Exit Function
 
 ErrHandler:
@@ -948,15 +966,23 @@ End Function
 '
 ' @return   True    If file was properly loaded and started playing, False otherwise.
 
-Public Function MusicMP3Play(Optional ByVal FilePath As String = "") As Boolean
+Public Function MusicMP3Play(Optional ByVal FilePath As String = "", Optional ByVal NoTimer As Byte = 0) As Boolean
 '**************************************
 '* Created by: Fredrik Alexandersson  *
 '* Modify Date: 20/5/2003             *
+'13/07/2016: Anagrama - Ahora no reproduce si se esta reproduciendo el mismo MP3.
+'14/07/2016: Anagrama - Ahora si asi se lo indica crea un timer para solicitar nueva musica al finalizar la actual.
 '**************************************
     On Error GoTo ErrorHandl
     
-    If LenB(FilePath) > 0 Then _
-        CurrentMusicFile = FilePath
+    If LenB(FilePath) > 0 Then
+        If CurrentMusicFile = FilePath Then
+            MusicMP3Play = True
+            If MyTimerId > 1 Then Exit Function
+        Else
+            CurrentMusicFile = FilePath
+        End If
+    End If
     
     LastPlayMP3 = True
     
@@ -974,6 +1000,13 @@ Public Function MusicMP3Play(Optional ByVal FilePath As String = "") As Boolean
     Call IMC.Run
     
     MusicMP3Play = True
+
+    If MyTimerId > 1 Then Call KillTimer(0, MyTimerId)
+    
+    If NoTimer = 0 Then
+        MyTimerId = SetTimer(0, 0, GetMediaLength(FilePath), AddressOf RequestNewAudio)
+    End If
+    
     Exit Function
 
 ErrorHandl:
@@ -1171,3 +1204,71 @@ Public Property Get SoundEffectsActivated() As Boolean
 '***************************************************
     SoundEffectsActivated = sEffectsActivated
 End Property
+
+Public Property Let TimerId(ByVal nValue As Long)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 13/07/2016
+'Otorga un nuevo valor al ID del timer.
+'***************************************************
+    MyTimerId = nValue
+End Property
+
+Public Property Get TimerId() As Long
+'***************************************************
+'Author: Anagrama
+'Last Modification: 13/07/2016
+'Devuelve el ID del timer utilizado para solicitar una nueva pista al finalizar la actual.
+'***************************************************
+    TimerId = MyTimerId
+End Property
+
+Public Property Let MusicFile(ByVal nValue As String)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 13/07/2016
+'Otorga un nuevo valor para el archivo que esta siendo reproducido actualmente.
+'***************************************************
+    CurrentMusicFile = nValue
+End Property
+
+Public Property Get MusicFile() As String
+'***************************************************
+'Author: Anagrama
+'Last Modification: 13/07/2016
+'Devuelve el archivo siendo reproducido actualmente.
+'***************************************************
+    MusicFile = CurrentMusicFile
+End Property
+
+Private Function GetMediaLength(ByVal FileName As String) As Long
+'***************************************************
+'Author: Anagrama
+'Last Modification: 13/07/2016
+'Devuelve la duracion en milesimas del archivo de audio.
+'***************************************************
+
+Dim MediaLength As Long
+Dim RetString As String * 256
+Dim CommandString As String
+
+'open the media file
+CommandString = "Open " & FileName & " alias MediaFile"
+mciSendString CommandString, vbNullString, 0, 0&
+
+'get the media file length
+CommandString = "Set MediaFile time format milliseconds"
+mciSendString CommandString, vbNullString, 0, 0&
+CommandString = "Status MediaFile length"
+mciSendString CommandString, RetString, Len(RetString), 0&
+GetMediaLength = CLng(RetString)
+
+'close the media file
+CommandString = "Close MediaFile"
+mciSendString CommandString, vbNullString, 0, 0&
+
+End Function
+
+Public Sub ShowLength()
+    Debug.Print Segment.GetLength
+End Sub

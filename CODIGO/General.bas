@@ -264,7 +264,7 @@ On Error Resume Next
             Call frmMain.NewMessageMainTab(eConsoleType.General)
             
             ' Determine which console to write in
-            Dim vbConsoles(eConsoleType.last - 1) As Boolean
+            Dim vbConsoles(eConsoleType.Last - 1) As Boolean
                 
             Select Case eeMessageType
                 
@@ -294,7 +294,7 @@ On Error Resume Next
             End Select
             
             Dim Index As Long
-            For Index = 1 To eConsoleType.last - 1 ' Ignore general
+            For Index = 1 To eConsoleType.Last - 1 ' Ignore general
                 If vbConsoles(Index) Then
                     Call AddtoConsole(frmMain.RecTxt(Index), Text, red, green, blue, bold, italic, bCrLf)
                     Call frmMain.NewMessageMainTab(Index)
@@ -1171,7 +1171,7 @@ Private Sub LoadInitialConfig()
     'Inicializamos el inventario gráfico
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, False, "Extras")
     Call Inventario.Initialize(ClientSetup.ddexConfig, frmMain.PicInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
-    Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3")
+    Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3", 1)
     Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.PicInv)
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, True, "Extras")
     Call modQuests.LoadQuestData
@@ -1351,7 +1351,8 @@ Public Sub LeerLineaComandos()
     Call AoUpdate(UpToDate, NoRes)
 #Else
     If App.LogMode = 0 Then NoRes = True
-    If App.LogMode <> 0 Then Call AoUpdate(UpToDate, NoRes)
+    'If App.LogMode <> 0 Then Call AoUpdate(UpToDate, NoRes)
+    NoRes = True
 #End If
 
 End Sub
@@ -1369,7 +1370,7 @@ Private Sub AoUpdate(ByVal UpToDate As Boolean, ByVal NoRes As Boolean)
 'Last modified: 25/11/2008
 '
 '*************************************************
-On Error GoTo Error
+On Error GoTo error
     Dim extraArgs As String
     If Not UpToDate Then
         'No recibe update, ejecutar AU
@@ -1392,7 +1393,7 @@ On Error GoTo Error
     End If
 Exit Sub
 
-Error:
+error:
     If Err.Number = 75 Then 'Si el archivo AoUpdateTMP.exe está en uso, entonces esperamos 5 ms y volvemos a intentarlo hasta que nos deje.
         Sleep 5
         Resume
@@ -1577,7 +1578,7 @@ Public Sub CleanDialogs()
 '**************************************************************
     'Clean console and dialogs
     Dim Index As Long
-    For Index = 0 To eConsoleType.last - 1
+    For Index = 0 To eConsoleType.Last - 1
         frmMain.RecTxt(Index).Text = vbNullString
     Next Index
     
@@ -1673,16 +1674,16 @@ End Sub
 
 Public Function getStrenghtColor(ByVal iFuerza As Integer) As Long
 
-    Dim M As Long
+    Dim m As Long
     Dim green As Byte
     Dim red As Byte
     
-    M = 255 / MAXATRIBUTOS
-    If M * iFuerza > 255 Then
+    m = 255 / MAXATRIBUTOS
+    If m * iFuerza > 255 Then
         green = 255
         red = 255
     Else
-        green = CByte(M * iFuerza)
+        green = CByte(m * iFuerza)
     End If
     
     getStrenghtColor = RGB(red, green, 0)
@@ -1691,11 +1692,11 @@ End Function
 
 Public Function getDexterityColor(ByVal iAgilidad As Integer) As Long
     
-    Dim M As Long
+    Dim m As Long
     Dim green As Byte
-    M = 255 / MAXATRIBUTOS
+    m = 255 / MAXATRIBUTOS
     
-    If M * iAgilidad > 255 Then green = 255 Else green = CByte(M * iAgilidad)
+    If m * iAgilidad > 255 Then green = 255 Else green = CByte(m * iAgilidad)
     
     getDexterityColor = RGB(255, green, 0)
     
@@ -1868,7 +1869,7 @@ Public Sub ResetAllInfo()
 #End If
 
     ' Connection screen midi
-    Call Audio.PlayMIDI("2.mid")
+    Call Audio.PlayMIDI("2.mid", -1, 1)
 
 End Sub
 
@@ -2097,3 +2098,33 @@ Public Function RandomString(cb As Integer) As String
         RandomString = RandomString & mid$(rgch, Int(Rnd() * Len(rgch) + 1), 1)
     Next
 End Function
+
+Public Sub RequestNewAudio(ByVal hwnd As Long, ByVal uMsg As Long, ByVal idEvent As Long, ByVal dwTime As Long)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 14/07/2016
+'Handle del timer encargado de solicitar un nuevo audio al terminar de reproducirse la musica actual.
+'***************************************************
+    
+    Dim NewFile As Integer
+    
+    If Audio Is Nothing Then
+        Call KillTimer(0, idEvent)
+        Exit Sub
+    End If
+    
+    Audio.TimerId = KillTimer(0, Audio.TimerId)
+    If Audio.TimerId = 0 Then
+       Debug.Print "couldn't kill the timer"
+       Exit Sub
+    End If
+    
+    NewFile = RandomNumber(1, UBound(MusicFile))
+    
+    If FileExist(App.path & "\MP3\" & NewFile & ".mp3", vbNormal) Then
+        Call Audio.MusicMP3Play(App.path & "\MP3\" & NewFile & ".mp3")
+    Else
+        Call Audio.PlayMIDI(CStr(NewFile) & ".mid")
+    End If
+End Sub
+
