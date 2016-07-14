@@ -2058,7 +2058,10 @@ End Type
 'Info del mapa
 Type MapInfo
     NumUsers As Integer
-    Music As String
+    
+    NumMusic As Byte
+    Music() As String
+    
     Name As String
     StartPos As WorldPos
     OnDeathGoTo As WorldPos
