@@ -642,11 +642,17 @@ On Error Resume Next
     
     Set MapWriter = Nothing
     Set InfWriter = Nothing
-
+    
+    Dim i As Byte
+    
     With MapInfo(Map)
         'write .dat file
         Call IniManager.ChangeValue("Mapa" & Map, "Name", .Name)
-        Call IniManager.ChangeValue("Mapa" & Map, "MusicNum", .Music)
+        
+        For i = 1 To .NumMusic
+            Call IniManager.ChangeValue("Mapa" & Map, "MusicNum" & i, .Music(i))
+        Next i
+        
         Call IniManager.ChangeValue("Mapa" & Map, "MagiaSinefecto", .MagiaSinEfecto)
         Call IniManager.ChangeValue("Mapa" & Map, "InviSinEfecto", .InviSinEfecto)
         Call IniManager.ChangeValue("Mapa" & Map, "ResuSinEfecto", .ResuSinEfecto)
@@ -1698,9 +1704,18 @@ On Error GoTo errh
     
     Call Leer.Initialize(MAPFl & ".dat")
     
+    Dim i As Byte
+    
     With MapInfo(Map)
         .Name = Leer.GetValue("Mapa" & Map, "Name")
-        .Music = Leer.GetValue("Mapa" & Map, "MusicNum")
+        .NumMusic = Leer.GetValue("Mapa" & Map, "NumMusic")
+        
+        ReDim .Music(1 To .NumMusic) As String
+        
+        For i = 1 To .NumMusic
+            .Music(i) = Leer.GetValue("Mapa" & Map, "MusicNum" & i)
+        Next i
+        
         .StartPos.Map = Val(ReadField(1, Leer.GetValue("Mapa" & Map, "StartPos"), Asc("-")))
         .StartPos.X = Val(ReadField(2, Leer.GetValue("Mapa" & Map, "StartPos"), Asc("-")))
         .StartPos.Y = Val(ReadField(3, Leer.GetValue("Mapa" & Map, "StartPos"), Asc("-")))
