@@ -1335,6 +1335,7 @@ Public Sub LeerLineaComandos()
     Dim I As Long
     
     Dim UpToDate As Boolean
+    Dim TestEnvironment As Boolean
     
     'Parseo los comandos
     T = Split(Command, " ")
@@ -1344,14 +1345,16 @@ Public Sub LeerLineaComandos()
                 NoRes = True
             Case "/UPTODATE"
                 UpToDate = True
+            Case "/TEST" 'Use the test environment with the autoupdate.
+                TestEnvironment = True
         End Select
     Next I
     
 #If Testeo = 0 Then
-    Call AoUpdate(UpToDate, NoRes)
+    Call AoUpdate(UpToDate, NoRes, TestEnvironment)
 #Else
     If App.LogMode = 0 Then NoRes = True
-    If App.LogMode <> 0 Then Call AoUpdate(UpToDate, NoRes)
+    If App.LogMode <> 0 Then Call AoUpdate(UpToDate, NoRes, TestEnvironment)
 #End If
 
 End Sub
@@ -1362,7 +1365,7 @@ End Sub
 ' @param UpToDate Specifies if we have checked for updates or not
 ' @param NoREs Specifies if we have to set nores arg when running the client once again (if the AoUpdate is executed).
 
-Private Sub AoUpdate(ByVal UpToDate As Boolean, ByVal NoRes As Boolean)
+Private Sub AoUpdate(ByVal UpToDate As Boolean, ByVal NoRes As Boolean, ByVal TestEnvironment As Boolean)
 '*************************************************
 'Author: BrianPr
 'Created: 25/11/2008
@@ -1382,6 +1385,10 @@ On Error GoTo Error
             
             If NoRes Then
                 extraArgs = " /nores"
+            End If
+            
+            If TestEnvironment Then
+                extraArgs = extraArgs & " /test"
             End If
             
             Call ShellExecute(0, "Open", App.path & "\AoUpdateTMP.exe", App.EXEName & ".exe" & extraArgs, App.path, SW_SHOWNORMAL)
