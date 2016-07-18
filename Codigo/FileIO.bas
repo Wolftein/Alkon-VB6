@@ -1708,14 +1708,17 @@ On Error GoTo errh
     
     With MapInfo(Map)
         .Name = Leer.GetValue("Mapa" & Map, "Name")
-        .NumMusic = Leer.GetValue("Mapa" & Map, "NumMusic")
         
-        ReDim .Music(1 To .NumMusic) As String
+        If Val(Leer.GetValue("Mapa" & Map, "NumMusic")) > 0 Then
+            .NumMusic = Leer.GetValue("Mapa" & Map, "NumMusic")
         
-        For i = 1 To .NumMusic
-            .Music(i) = Leer.GetValue("Mapa" & Map, "MusicNum" & i)
-        Next i
+            ReDim .Music(1 To .NumMusic) As String
         
+            For i = 1 To .NumMusic
+                .Music(i) = Leer.GetValue("Mapa" & Map, "MusicNum" & i)
+            Next i
+        End If
+
         .StartPos.Map = Val(ReadField(1, Leer.GetValue("Mapa" & Map, "StartPos"), Asc("-")))
         .StartPos.X = Val(ReadField(2, Leer.GetValue("Mapa" & Map, "StartPos"), Asc("-")))
         .StartPos.Y = Val(ReadField(3, Leer.GetValue("Mapa" & Map, "StartPos"), Asc("-")))
