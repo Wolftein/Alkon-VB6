@@ -1205,7 +1205,7 @@ Sub SendUserMiniStatsTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
     End With
 End Sub
 
-Sub SendUserMiniStatsTxtFromChar(ByVal sendIndex As Integer, ByVal CharName As String)
+Sub SendUserMiniStatsTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
 '*************************************************
 'Author: Unknown
 'Last modified: 23/01/2007
@@ -1217,10 +1217,10 @@ Sub SendUserMiniStatsTxtFromChar(ByVal sendIndex As Integer, ByVal CharName As S
     Dim BanDetailPath As String
     
     BanDetailPath = App.Path & "\logs\" & "BanDetail.dat"
-    CharFile = CharPath & CharName & ".chr"
+    CharFile = CharPath & charName & ".chr"
     
     If FileExist(CharFile) Then
-        Call WriteConsoleMsg(sendIndex, "Pj: " & CharName, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Pj: " & charName, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Ciudadanos matados: " & GetVar(CharFile, "FACCIONES", "CiudMatados") & " CriminalesMatados: " & GetVar(CharFile, "FACCIONES", "CrimMatados") & " usuarios matados: " & GetVar(CharFile, "MUERTES", "UserMuertes"), FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "NPCs muertos: " & GetVar(CharFile, "MUERTES", "NpcsMuertes"), FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Clase: " & ListaClases(GetVar(CharFile, "INIT", "Clase")), FontTypeNames.FONTTYPE_INFO)
@@ -1259,10 +1259,10 @@ Sub SendUserMiniStatsTxtFromChar(ByVal sendIndex As Integer, ByVal CharName As S
         Call WriteConsoleMsg(sendIndex, "Ban: " & Ban, FontTypeNames.FONTTYPE_INFO)
         
         If Ban = "1" Then
-            Call WriteConsoleMsg(sendIndex, "Ban por: " & GetVar(CharFile, CharName, "BannedBy") & " Motivo: " & GetVar(BanDetailPath, CharName, "Reason"), FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Ban por: " & GetVar(CharFile, charName, "BannedBy") & " Motivo: " & GetVar(BanDetailPath, charName, "Reason"), FontTypeNames.FONTTYPE_INFO)
         End If
     Else
-        Call WriteConsoleMsg(sendIndex, "El pj no existe: " & CharName, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "El pj no existe: " & charName, FontTypeNames.FONTTYPE_INFO)
     End If
 End Sub
 
@@ -1294,7 +1294,7 @@ Sub SendUserInvTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
     End With
 End Sub
 
-Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal CharName As String)
+Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -1308,17 +1308,17 @@ Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal CharName As String)
     
 #If USE_DB = 1 Then
     Dim userID As Long
-    userID = GetUserID(CharName)
+    userID = GetUserID(charName)
     
     If userID <> 0 Then
-        Call SendUserInvTxtFromDB(sendIndex, userID, CharName)
+        Call SendUserInvTxtFromDB(sendIndex, userID, charName)
 #Else
     Dim CharFile As String
-    CharFile = CharPath & CharName & ".chr"
+    CharFile = CharPath & charName & ".chr"
     
     If FileExist(CharFile, vbNormal) Then
 
-        Call WriteConsoleMsg(sendIndex, "Items en inventario de " & CharName, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Items en inventario de " & charName, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Tiene " & GetVar(CharFile, "Inventory", "CantidadItems") & " objetos.", FontTypeNames.FONTTYPE_INFO)
         
         For j = 1 To MAX_INVENTORY_SLOTS
@@ -1331,7 +1331,7 @@ Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal CharName As String)
         Next j
 #End If
     Else
-        Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & CharName, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & charName, FontTypeNames.FONTTYPE_INFO)
     End If
 End Sub
 
@@ -2040,7 +2040,7 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
                 End If
             End If
             
-            Call WritePlayMidi(UserIndex, Val(ReadField(1, MapInfo(Map).Music, 45)))
+            Call WritePlayMidi(UserIndex, Map)
             
             'Update new Map Users
             MapInfo(Map).NumUsers = MapInfo(Map).NumUsers + 1
@@ -2516,7 +2516,7 @@ Sub SendUserStatsTxtOFF(ByVal sendIndex As Integer, ByVal Nombre As String)
     End If
 End Sub
 
-Sub SendUserOROTxtFromChar(ByVal sendIndex As Integer, ByVal CharName As String)
+Sub SendUserOROTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -2528,23 +2528,23 @@ Sub SendUserOROTxtFromChar(ByVal sendIndex As Integer, ByVal CharName As String)
 #If USE_DB = 1 Then
     
     Dim userID As Long
-    userID = GetUserID(CharName)
+    userID = GetUserID(charName)
     
     If userID <> 0 Then
         dOro = Val(GetCharData("USER_STATS", "ORO_BANCO", userID))
     
 #Else
     Dim CharFile As String
-    CharFile = CharPath & CharName & ".chr"
+    CharFile = CharPath & charName & ".chr"
     
     If FileExist(CharFile, vbNormal) Then
         dOro = Val(GetVar(CharFile, "STATS", "BANCO"))
 #End If
 
-        Call WriteConsoleMsg(sendIndex, CharName, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, charName, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Tiene " & dOro & " en el banco.", FontTypeNames.FONTTYPE_INFO)
     Else
-        Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & CharName, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & charName, FontTypeNames.FONTTYPE_INFO)
     End If
 End Sub
 

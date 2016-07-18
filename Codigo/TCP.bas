@@ -1039,7 +1039,7 @@ With UserList(UserIndex)
     'Info
     Call WriteUserIndexInServer(UserIndex) 'Enviamos el User index
     Call WriteChangeMap(UserIndex, .Pos.Map, MapInfo(.Pos.Map).MapVersion) 'Carga el mapa
-    Call WritePlayMidi(UserIndex, Val(ReadField(1, MapInfo(.Pos.Map).Music, 45)))
+    Call WritePlayMidi(UserIndex, .Pos.Map, 45)
     
     If .flags.Privilegios = PlayerType.Dios Then
         .flags.ChatColor = RGB(250, 250, 150)
