@@ -68,6 +68,388 @@ Public Const RANGO_VISION_Y As Byte = 6
 '?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�
 '?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�?�
 
+'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+'''''''''''''''''''''''''''Nuevas IAs''''''''''''''''''''''''''''''''''
+'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+
+Private Sub GeneralPathFinder(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
+'---------------------------------------------------------------------------------------
+' Module    : AI
+' Author    : Anagrama
+' Date      : 17/07/2016
+' Purpose   : Busca el mejor camino hacia el usuario sobre la marcha.
+' Aclaro que la lectura de esto es una tortura porque son puros if con el
+' fin de ahorrar la mayor cantidad de recursos posibles.
+' Todavia se puede mejorar muchisimo esto para optimizarlo mas.
+'---------------------------------------------------------------------------------------
+    Dim AxisX As Byte
+    Dim AxisY As Byte
+    
+    If Distancia(Npclist(NpcIndex).Pos, UserList(UserIndex).Pos) = 1 Then Exit Sub
+    
+    With Npclist(NpcIndex)
+        'Aca se encuentra la posicion relativa en los ejes X e Y
+        If .Pos.Y < UserList(UserIndex).Pos.Y Then
+            AxisY = 0 'Npc arriba
+        ElseIf .Pos.Y > UserList(UserIndex).Pos.Y Then
+            AxisY = 1 'Npc abajo
+        Else
+            AxisY = 2 'Npc vertical
+        End If
+        
+        If .Pos.X > UserList(UserIndex).Pos.X Then
+            AxisX = 0 'Npc derecha
+        ElseIf .Pos.X < UserList(UserIndex).Pos.X Then
+            AxisX = 1 'Npc izquierda
+        Else
+            AxisX = 2 'Npc horizontal
+        End If
+        
+        'Segun la direccion de npc revisa su posicion en relacion a la pos del target,
+        'seguido a eso intenta moverse eliminando la diferencia en el eje contrario
+        'al que esta apuntando.
+        Select Case .Char.heading
+            Case eHeading.NORTH
+                If AxisX = 1 Then
+                    If LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                        Call MoveNPCChar(NpcIndex, eHeading.EAST)
+                        Exit Sub
+                    ElseIf LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                        Call MoveNPCChar(NpcIndex, eHeading.NORTH)
+                        Exit Sub
+                    Else
+                        If RandomNumber(1, 2) = 1 Then
+                            If LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.WEST)
+                                Exit Sub
+                            ElseIf LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.SOUTH)
+                                Exit Sub
+                            End If
+                        Else
+                            If LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.SOUTH)
+                                Exit Sub
+                            ElseIf LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.WEST)
+                                Exit Sub
+                            End If
+                        End If
+                    End If
+                ElseIf AxisX = 0 Then
+                    If LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                        Call MoveNPCChar(NpcIndex, eHeading.WEST)
+                        Exit Sub
+                    ElseIf LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                        Call MoveNPCChar(NpcIndex, eHeading.NORTH)
+                        Exit Sub
+                    Else
+                        If RandomNumber(1, 2) = 1 Then
+                            If LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.EAST)
+                                Exit Sub
+                            ElseIf LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.SOUTH)
+                                Exit Sub
+                            End If
+                        Else
+                            If LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.SOUTH)
+                                Exit Sub
+                            ElseIf LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.EAST)
+                                Exit Sub
+                            End If
+                        End If
+                    End If
+                Else
+                    If AxisY = 0 Then
+                        If LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.SOUTH)
+                            Exit Sub
+                        End If
+                    Else
+                        If LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.NORTH)
+                            Exit Sub
+                        End If
+                    End If
+                    If RandomNumber(1, 2) = 1 Then
+                        If LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.WEST)
+                            Exit Sub
+                        ElseIf LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.EAST)
+                            Exit Sub
+                        End If
+                    Else
+                        If LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.WEST)
+                            Exit Sub
+                        ElseIf LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.EAST)
+                            Exit Sub
+                        End If
+                    End If
+                End If
+            Case eHeading.WEST
+                If AxisY = 1 Then
+                    If LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                        Call MoveNPCChar(NpcIndex, eHeading.NORTH)
+                        Exit Sub
+                    ElseIf LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                        Call MoveNPCChar(NpcIndex, eHeading.WEST)
+                        Exit Sub
+                    Else
+                        If RandomNumber(1, 2) = 1 Then
+                            If LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.SOUTH)
+                                Exit Sub
+                            ElseIf LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.EAST)
+                                Exit Sub
+                            End If
+                        Else
+                            If LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.EAST)
+                                Exit Sub
+                            ElseIf LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.SOUTH)
+                                Exit Sub
+                            End If
+                        End If
+                    End If
+                ElseIf AxisY = 0 Then
+                    If LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                        Call MoveNPCChar(NpcIndex, eHeading.SOUTH)
+                        Exit Sub
+                    ElseIf LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                        Call MoveNPCChar(NpcIndex, eHeading.WEST)
+                        Exit Sub
+                    Else
+                        If RandomNumber(1, 2) = 1 Then
+                            If LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.NORTH)
+                                Exit Sub
+                            ElseIf LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.EAST)
+                                Exit Sub
+                            End If
+                        Else
+                            If LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.EAST)
+                                Exit Sub
+                            ElseIf LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.NORTH)
+                                Exit Sub
+                            End If
+                        End If
+                    End If
+                Else
+                    If AxisX = 0 Then
+                        If LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.WEST)
+                            Exit Sub
+                        End If
+                    Else
+                        If LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.EAST)
+                            Exit Sub
+                        End If
+                    End If
+                    
+                    If RandomNumber(1, 2) = 1 Then
+                        If LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.NORTH)
+                            Exit Sub
+                        ElseIf LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.SOUTH)
+                            Exit Sub
+                        End If
+                    Else
+                        If LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.SOUTH)
+                            Exit Sub
+                        ElseIf LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.NORTH)
+                            Exit Sub
+                        End If
+                    End If
+                End If
+            Case eHeading.SOUTH
+                If AxisX = 1 Then
+                    If LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                        Call MoveNPCChar(NpcIndex, eHeading.EAST)
+                        Exit Sub
+                    ElseIf LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                        Call MoveNPCChar(NpcIndex, eHeading.SOUTH)
+                        Exit Sub
+                    Else
+                        If RandomNumber(1, 2) = 1 Then
+                            If LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.WEST)
+                                Exit Sub
+                            ElseIf LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.NORTH)
+                                Exit Sub
+                            End If
+                        Else
+                            If LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.NORTH)
+                                Exit Sub
+                            ElseIf LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.WEST)
+                                Exit Sub
+                            End If
+                        End If
+                    End If
+                ElseIf AxisX = 0 Then
+                    If LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                        Call MoveNPCChar(NpcIndex, eHeading.WEST)
+                        Exit Sub
+                    ElseIf LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                        Call MoveNPCChar(NpcIndex, eHeading.SOUTH)
+                        Exit Sub
+                    Else
+                        If RandomNumber(1, 2) = 1 Then
+                            If LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.EAST)
+                                Exit Sub
+                            ElseIf LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.NORTH)
+                                Exit Sub
+                            End If
+                        Else
+                            If LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.NORTH)
+                                Exit Sub
+                            ElseIf LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.EAST)
+                                Exit Sub
+                            End If
+                        End If
+                    End If
+                Else
+                    If AxisY = 1 Then
+                        If LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.NORTH)
+                            Exit Sub
+                        End If
+                    Else
+                        If LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.SOUTH)
+                            Exit Sub
+                        End If
+                    End If
+                    If RandomNumber(1, 2) = 1 Then
+                        If LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.WEST)
+                            Exit Sub
+                        ElseIf LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.EAST)
+                            Exit Sub
+                        End If
+                    Else
+                        If LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.WEST)
+                            Exit Sub
+                        ElseIf LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.EAST)
+                            Exit Sub
+                        End If
+                    End If
+                End If
+            Case eHeading.EAST
+                If AxisY = 1 Then
+                    If LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                        Call MoveNPCChar(NpcIndex, eHeading.NORTH)
+                        Exit Sub
+                    ElseIf LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                        Call MoveNPCChar(NpcIndex, eHeading.EAST)
+                        Exit Sub
+                    Else
+                        If RandomNumber(1, 2) = 1 Then
+                            If LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.SOUTH)
+                                Exit Sub
+                            ElseIf LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.WEST)
+                                Exit Sub
+                            End If
+                        Else
+                            If LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.WEST)
+                                Exit Sub
+                            ElseIf LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.SOUTH)
+                                Exit Sub
+                            End If
+                        End If
+                    End If
+                ElseIf AxisY = 0 Then
+                    If LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                        Call MoveNPCChar(NpcIndex, eHeading.SOUTH)
+                        Exit Sub
+                    ElseIf LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                        Call MoveNPCChar(NpcIndex, eHeading.EAST)
+                        Exit Sub
+                    Else
+                        If RandomNumber(1, 2) = 1 Then
+                            If LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.NORTH)
+                                Exit Sub
+                            ElseIf LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.WEST)
+                                Exit Sub
+                            End If
+                        Else
+                            If LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.WEST)
+                                Exit Sub
+                            ElseIf LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                                Call MoveNPCChar(NpcIndex, eHeading.NORTH)
+                                Exit Sub
+                            End If
+                        End If
+                    End If
+                Else
+                    If AxisX = 1 Then
+                        If LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.EAST)
+                            Exit Sub
+                        End If
+                    Else
+                        If LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.WEST)
+                            Exit Sub
+                        End If
+                    End If
+                    If RandomNumber(1, 2) = 1 Then
+                        If LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.NORTH)
+                            Exit Sub
+                        ElseIf LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.SOUTH)
+                            Exit Sub
+                        End If
+                    Else
+                        If LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.SOUTH)
+                            Exit Sub
+                        ElseIf LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, .flags.AguaValida, Not .flags.TierraInvalida) Then
+                            Call MoveNPCChar(NpcIndex, eHeading.NORTH)
+                            Exit Sub
+                        End If
+                    End If
+                End If
+        End Select
+    End With
+End Sub
+
+'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+''''''''''''''''''''''''Viejas, feas y aburridas IAs :(''''''''''''''''
+'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+
 Private Sub GuardiasAI(ByVal NpcIndex As Integer, ByVal DelCaos As Boolean)
 '***************************************************
 'Autor: Unknown (orginal version)
@@ -328,9 +710,14 @@ Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
                             If UserList(OwnerIndex).flags.invisible = 0 And UserList(OwnerIndex).flags.Oculto = 0 And Not UserList(OwnerIndex).flags.EnConsulta And Not UserList(OwnerIndex).flags.Ignorado Then
                                 If .flags.LanzaSpells <> 0 Then Call NpcLanzaUnSpell(NpcIndex, OwnerIndex)
                                     
-                                tHeading = FindDirection(.Pos, UserList(OwnerIndex).Pos)
-                                Call MoveNPCChar(NpcIndex, tHeading)
-                                Exit Sub
+                                If Npclist(NpcIndex).PathFinding = 1 Then
+                                    Call GeneralPathFinder(NpcIndex, OwnerIndex)
+                                    Exit Sub
+                                Else
+                                    tHeading = FindDirection(Npclist(NpcIndex).Pos, .Pos)
+                                    Call MoveNPCChar(NpcIndex, tHeading)
+                                    Exit Sub
+                                End If
                             End If
                         End If
                     End If
@@ -363,9 +750,14 @@ Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
                                 
                                 If Npclist(NpcIndex).flags.LanzaSpells <> 0 Then Call NpcLanzaUnSpell(NpcIndex, UserIndex)
                                 
-                                tHeading = FindDirection(Npclist(NpcIndex).Pos, .Pos)
-                                Call MoveNPCChar(NpcIndex, tHeading)
-                                Exit Sub
+                                If Npclist(NpcIndex).PathFinding = 1 Then
+                                    Call GeneralPathFinder(NpcIndex, UserIndex)
+                                    Exit Sub
+                                Else
+                                    tHeading = FindDirection(Npclist(NpcIndex).Pos, .Pos)
+                                    Call MoveNPCChar(NpcIndex, tHeading)
+                                    Exit Sub
+                                End If
                             End If
                             
                         End With
