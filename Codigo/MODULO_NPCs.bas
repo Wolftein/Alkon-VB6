@@ -377,6 +377,7 @@ Private Sub ResetNpcMainInfo(ByVal NpcIndex As Integer)
         .MaestroNpc = 0
         .Owner = 0
         
+        .PathFinding = 0
         .Mascotas = 0
         .Movement = 0
         .Name = vbNullString
@@ -985,6 +986,7 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, By
         .Name = NpcData(NpcNumber).Name
         .desc = NpcData(NpcNumber).desc
         
+        .PathFinding = NpcData(NpcNumber).PathFinding
         .Movement = NpcData(NpcNumber).Movement
         .flags.OldMovement = .Movement
         

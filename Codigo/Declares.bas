@@ -1979,6 +1979,8 @@ Public Type npc
     Orig As WorldPos
     SkillDomar As Integer
 
+    PathFinding As Byte 'Tipo de PathFinding que usa
+    
     Movement As TipoAI
     Attackable As Byte
     Hostile As Byte

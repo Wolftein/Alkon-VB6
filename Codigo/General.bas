@@ -1762,6 +1762,7 @@ Public Sub CargaNpcsDat()
                 .desc = Leer.GetValue("NPC" & NpcNumber, "Desc")
                 
                 .Movement = Val(Leer.GetValue("NPC" & NpcNumber, "Movement"))
+                .PathFinding = Val(Leer.GetValue("NPC" & NpcNumber, "PathFinding"))
                 
                 .flags.AguaValida = Val(Leer.GetValue("NPC" & NpcNumber, "AguaValida"))
                 .flags.TierraInvalida = Val(Leer.GetValue("NPC" & NpcNumber, "TierraInValida"))
