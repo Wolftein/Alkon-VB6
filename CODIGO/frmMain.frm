@@ -29,11 +29,6 @@ Begin VB.Form frmMain
    ScaleWidth      =   798
    StartUpPosition =   1  'CenterOwner
    Visible         =   0   'False
-   Begin VB.Timer CheckSavedPackets 
-      Interval        =   1000
-      Left            =   10080
-      Top             =   6720
-   End
    Begin SocketWrenchCtrl.Socket Socket1 
       Left            =   8070
       Top             =   1920
@@ -65,6 +60,11 @@ Begin VB.Form frmMain
       Timeout         =   10000
       Type            =   1
       Urgent          =   0   'False
+   End
+   Begin VB.Timer CheckSavedPackets 
+      Interval        =   1000
+      Left            =   10080
+      Top             =   6720
    End
    Begin VB.Timer tmInv 
       Enabled         =   0   'False
@@ -1787,6 +1787,12 @@ Private Sub Form_Load()
 End Sub
 
 Private Sub imgCerrar_Click()
+    If SavingPackets Then
+        If SavedPackets(1).Data <> vbNullString Then
+            Call LogPackets
+        End If
+        SavingPackets = 0
+    End If
     prgRun = False
 End Sub
 
@@ -2094,7 +2100,7 @@ End Sub
 Private Sub CheckSavedPackets_Timer()
     If SavingPackets Then
         If SavedPackets(1).Data <> vbNullString Then
-            If DateDiff("s", Time, SavedPackets(1).Time) > 60 Then
+            If DateDiff("s", SavedPackets(1).Time, Time) >= 60 Then
                 Call RemoveSavedPacket(1)
             End If
         End If
@@ -2737,12 +2743,6 @@ Private Sub Socket1_Connect()
 End Sub
 
 Private Sub Socket1_Disconnect()
-    If SavingPackets Then
-        If SavedPackets(1).Data <> vbNullString Then
-            Call LogPackets
-        End If
-    End If
-    
     ResetAllInfo
     Socket1.Cleanup
 End Sub
@@ -3093,6 +3093,12 @@ Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As 
 End Sub
 
 Public Sub Disconnect()
+    If SavingPackets Then
+        If SavedPackets(1).Data <> vbNullString Then
+            Call LogPackets
+        End If
+        SavingPackets = 0
+    End If
     If frmMain.Socket1.Connected Then
         frmMain.Socket1.Disconnect
         Call Socket1_Disconnect

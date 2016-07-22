@@ -2141,7 +2141,7 @@ Public Sub RemoveSavedPacket(ByVal Slot As Integer)
         SavedPackets(Slot).Data = vbNullString
         Exit Sub
     End If
-    For i = Slot To UBound(SavedPackets)
+    For i = Slot To UBound(SavedPackets) - 1
         SavedPackets(i).Data = SavedPackets(i + 1).Data
         SavedPackets(i).Time = SavedPackets(i + 1).Time
     Next i
@@ -2155,7 +2155,7 @@ Public Sub LogPackets()
     
     Do
         i = i + 1
-        FileName = App.path & UserName & i & ".log"
+        FileName = App.path & "\" & UserName & i & ".log"
         If FileExist(FileName, vbArchive) Then FileName = vbNullString
     Loop While FileName = vbNullString
     
