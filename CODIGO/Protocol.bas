@@ -67,7 +67,7 @@ Public Enum eConsoleType
     Acciones
     Agrupaciones
     Custom
-    last '4 (Used for redim)
+    Last '4 (Used for redim)
 End Enum
 
 Private Type tFont
@@ -352,6 +352,7 @@ Private Enum ClientPacketID
     Consultation
     moveItem                'Drag and drop
     RightClick
+    RequestPacketSaving
     
     PMDeleteList
     PMList
@@ -1373,7 +1374,7 @@ Private Sub HandleCommerceInit()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    Dim I As Long
+    Dim i As Long
     
     'Remove packet ID
     Call incomingData.ReadByte
@@ -1385,33 +1386,33 @@ Private Sub HandleCommerceInit()
     Call InvComUsu.Initialize(ClientSetup.ddexConfig, frmComerciar.picInvUser, Inventario.MaxObjs, , , , , , , , , True, _
                               eMoveType.Inventory, InvComNpc)
     Call InvComNpc.Initialize(ClientSetup.ddexConfig, frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS, , , , , , , , , True, _
-                              eMoveType.target, InvComUsu)
+                              eMoveType.Target, InvComUsu)
 Set InvComUsu.dropInventory = InvComNpc
 Set InvComNpc.dropInventory = InvComUsu
 
     'Fill user inventory
-    For I = 1 To MAX_INVENTORY_SLOTS
-        If Inventario.ObjIndex(I) <> 0 Then
+    For i = 1 To MAX_INVENTORY_SLOTS
+        If Inventario.ObjIndex(i) <> 0 Then
             With Inventario
-                Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                    .Amount(I), .Equipped(I), .GrhIndex(I), _
-                    .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                    .Valor(I), .ItemName(I), 0)
+                Call InvComUsu.SetItem(i, .ObjIndex(i), _
+                    .Amount(i), .Equipped(i), .GrhIndex(i), _
+                    .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
+                    .Valor(i), .ItemName(i), 0)
             End With
         End If
-    Next I
+    Next i
     
     ' Fill Npc inventory
-    For I = 1 To MAX_NPC_INVENTORY_SLOTS
-        If NPCInventory(I).ObjIndex <> 0 Then
-            With NPCInventory(I)
-                Call InvComNpc.SetItem(I, .ObjIndex, _
+    For i = 1 To MAX_NPC_INVENTORY_SLOTS
+        If NPCInventory(i).ObjIndex <> 0 Then
+            With NPCInventory(i)
+                Call InvComNpc.SetItem(i, .ObjIndex, _
                     .Amount, 0, .GrhIndex, _
                     .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                     .Valor, .Name, 0)
             End With
         End If
-    Next I
+    Next i
     
     'Set state and show form
     Comerciando = True
@@ -1427,7 +1428,7 @@ Private Sub HandleBankInit()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    Dim I As Long
+    Dim i As Long
     Dim BankGold As Long
     
     'Remove packet ID
@@ -1438,27 +1439,27 @@ Private Sub HandleBankInit()
     
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.target, InvBanco(1))
-    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+                                eMoveType.Target, InvBanco(1))
+    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
-    For I = 1 To Inventario.MaxObjs
+    For i = 1 To Inventario.MaxObjs
         With Inventario
-            Call InvBanco(1).SetItem(I, .ObjIndex(I), _
-                .Amount(I), .Equipped(I), .GrhIndex(I), _
-                .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                .Valor(I), .ItemName(I), 0)
+            Call InvBanco(1).SetItem(i, .ObjIndex(i), _
+                .Amount(i), .Equipped(i), .GrhIndex(i), _
+                .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
+                .Valor(i), .ItemName(i), 0)
         End With
-    Next I
+    Next i
     
-    For I = 1 To MAX_BANCOINVENTORY_SLOTS
-        With UserBancoInventory(I)
-            Call InvBanco(0).SetItem(I, .ObjIndex, _
+    For i = 1 To MAX_BANCOINVENTORY_SLOTS
+        With UserBancoInventory(i)
+            Call InvBanco(0).SetItem(i, .ObjIndex, _
                 .Amount, .Equipped, .GrhIndex, _
                 .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                 .Valor, .Name, 0)
         End With
-    Next I
+    Next i
     
     'Set state and show form
     Comerciando = True
@@ -1477,7 +1478,7 @@ Private Sub HandleUserCommerceInit()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    Dim I As Long
+    Dim i As Long
     
     'Remove packet ID
     Call incomingData.ReadByte
@@ -1502,16 +1503,16 @@ Private Sub HandleUserCommerceInit()
 
 
     'Fill user inventory
-    For I = 1 To MAX_INVENTORY_SLOTS
-        If Inventario.ObjIndex(I) <> 0 Then
+    For i = 1 To MAX_INVENTORY_SLOTS
+        If Inventario.ObjIndex(i) <> 0 Then
             With Inventario
-                Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                    .Amount(I), .Equipped(I), .GrhIndex(I), _
-                    .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                    .Valor(I), .ItemName(I), 0)
+                Call InvComUsu.SetItem(i, .ObjIndex(i), _
+                    .Amount(i), .Equipped(i), .GrhIndex(i), _
+                    .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
+                    .Valor(i), .ItemName(i), 0)
             End With
         End If
-    Next I
+    Next i
 
     ' Inventarios de oro
     Call InvOroComUsu(0).SetItem(1, ORO_INDEX, UserGLD, 0, ORO_GRH, 0, 0, 0, 0, 0, 0, "Oro", 0)
@@ -2095,15 +2096,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
 
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -2146,15 +2147,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
 
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 Private Sub HandleConsoleMessage()
 '***************************************************
@@ -2229,15 +2230,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -2317,15 +2318,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -2393,15 +2394,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -2433,15 +2434,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -2570,7 +2571,7 @@ On Error GoTo ErrHandler
             End If
             
             'Log2 of the bit flags sent by the server gives our numbers ^^
-            .priv = log(privs) / log(2)
+            .priv = Log(privs) / Log(2)
         Else
             .priv = 0
         End If
@@ -2590,15 +2591,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 Private Sub HandleCharacterChangeNick()
@@ -2878,7 +2879,7 @@ Private Sub HandlePlayMIDI()
     Dim currentMidi As Integer
     Dim Loops As Integer
     Dim NumMusic As Byte
-    Dim I As Byte
+    Dim i As Byte
     
     'Remove packet ID
     Call incomingData.ReadByte
@@ -2887,9 +2888,9 @@ Private Sub HandlePlayMIDI()
     
     If NumMusic > 0 Then
     ReDim MusicFile(1 To NumMusic) As Integer
-        For I = 1 To NumMusic
-            MusicFile(I) = incomingData.ReadInteger()
-        Next I
+        For i = 1 To NumMusic
+            MusicFile(i) = incomingData.ReadInteger()
+        Next i
             
         currentMidi = RandomNumber(1, UBound(MusicFile))
         
@@ -2968,10 +2969,10 @@ On Error GoTo ErrHandler
         
         GuildNames = Split(buffer.ReadASCIIString(), SEPARATOR)
         
-        Dim I As Long
-        For I = 0 To UBound(GuildNames())
-            Call .guildslist.AddItem(GuildNames(I))
-        Next I
+        Dim i As Long
+        For i = 0 To UBound(GuildNames())
+            Call .guildslist.AddItem(GuildNames(i))
+        Next i
         
         'If we got here then packet is complete, copy data back to original queue
         Call incomingData.CopyBuffer(buffer)
@@ -2980,15 +2981,15 @@ On Error GoTo ErrHandler
     End With
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -3239,7 +3240,7 @@ Private Sub HandleChangeInventorySlot()
         Exit Sub
     End If
     
-    Dim slot As Byte
+    Dim Slot As Byte
     Dim ObjIndex As Integer
     Dim oldObjIndex As Integer
     Dim Name As String
@@ -3261,13 +3262,13 @@ Private Sub HandleChangeInventorySlot()
     ' Remove packet
     incomingData.ReadByte
     
-    slot = incomingData.ReadByte()
+    Slot = incomingData.ReadByte()
     ObjIndex = incomingData.ReadInteger()
     Amount = incomingData.ReadInteger()
     Equipped = incomingData.ReadBoolean()
     
     ' Limpio todo
-    If slot = 0 Then
+    If Slot = 0 Then
         Inventario.ClearAllSlots
         frmMain.lblWeapon = "0/0"
         UserWeaponEqpSlot = 0
@@ -3310,31 +3311,31 @@ Private Sub HandleChangeInventorySlot()
             Select Case OBJType
                 Case eObjType.otWeapon
                     frmMain.lblWeapon = MinHit & "/" & MaxHit
-                    UserWeaponEqpSlot = slot
+                    UserWeaponEqpSlot = Slot
                 Case eObjType.otArmadura
                     If IsSecondaryArmour(ObjIndex) Then
                         ' Apply defense modifier.
                         MaxDef = nPrimaryArmourMaxDef * MOD_DEF_SEG_JERARQUIA
                         MinDef = nPrimaryArmourMinDef * MOD_DEF_SEG_JERARQUIA
                         
-                        UserSecArmourEqpSlot = slot
+                        UserSecArmourEqpSlot = Slot
                     Else
                         If UserSecArmourEqpSlot > 0 Then
                             MaxDef = MaxDef * MOD_DEF_SEG_JERARQUIA
                             MinDef = MinDef * MOD_DEF_SEG_JERARQUIA
                         End If
-                        UserArmourEqpSlot = slot
+                        UserArmourEqpSlot = Slot
                     End If
                     frmMain.lblArmor = MinDef & "/" & MaxDef
                 Case eObjType.otEscudo
                     frmMain.lblShielder = MinDef & "/" & MaxDef
-                    UserHelmEqpSlot = slot
+                    UserHelmEqpSlot = Slot
                 Case eObjType.otCasco
                     frmMain.lblHelm = MinDef & "/" & MaxDef
-                    UserShieldEqpSlot = slot
+                    UserShieldEqpSlot = Slot
             End Select
         Else
-            Select Case slot
+            Select Case Slot
                 Case UserWeaponEqpSlot
                     frmMain.lblWeapon = "0/0"
                     UserWeaponEqpSlot = 0
@@ -3353,10 +3354,10 @@ Private Sub HandleChangeInventorySlot()
             End Select
         End If
         
-        OldName = Inventario.ItemName(slot)
-        oldObjIndex = Inventario.ObjIndex(slot)
+        OldName = Inventario.ItemName(Slot)
+        oldObjIndex = Inventario.ObjIndex(Slot)
         
-        Call Inventario.SetItem(slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
+        Call Inventario.SetItem(Slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
             MaxHit, MinHit, MaxDef, MinDef, value, Name, 0)
     
         If Not (InvBanco(1) Is Nothing) Then
@@ -3366,7 +3367,7 @@ Private Sub HandleChangeInventorySlot()
         End If
         
         If Not (tempInventory Is Nothing) Then
-            Call tempInventory.SetItem(slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
+            Call tempInventory.SetItem(Slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
                 MaxHit, MinHit, MaxDef, MinDef, value, Name, 0)
             Call tempInventory.RaiseUpdateSlotInfoEvent(0)
         End If
@@ -3419,23 +3420,23 @@ Private Sub HandleCancelOfferItem()
 'Last Modification: 05/03/10
 '
 '***************************************************
-    Dim slot As Byte
+    Dim Slot As Byte
     Dim Amount As Long
     
     Call incomingData.ReadByte
     
-    slot = incomingData.ReadByte
+    Slot = incomingData.ReadByte
     
     With InvOfferComUsu(0)
-        Amount = .Amount(slot)
+        Amount = .Amount(Slot)
         
         ' No tiene sentido que se quiten 0 unidades
         If Amount <> 0 Then
             ' Actualizo el inventario general
-            Call frmComerciarUsu.UpdateInvCom(.ObjIndex(slot), Amount)
+            Call frmComerciarUsu.UpdateInvCom(.ObjIndex(Slot), Amount)
             
             ' Borro el item
-            Call .SetItem(slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0)
+            Call .SetItem(Slot, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, "", 0)
         End If
     End With
     
@@ -3465,8 +3466,8 @@ Private Sub HandleChangeBankSlot()
     ' Remove packet
     Call incomingData.ReadByte
     
-    Dim slot As Byte
-    slot = incomingData.ReadByte()
+    Dim Slot As Byte
+    Slot = incomingData.ReadByte()
     
     Dim ObjIndex As Integer
     ObjIndex = incomingData.ReadInteger()
@@ -3474,13 +3475,13 @@ Private Sub HandleChangeBankSlot()
     Dim Amount As Integer
     Amount = incomingData.ReadInteger()
     
-    If slot = 0 Then
+    If Slot = 0 Then
         ReDim UserBancoInventory(1 To MAX_BANCOINVENTORY_SLOTS) As Inventory
     Else
         Dim sMain As String
         sMain = "OBJ" & CStr(ObjIndex)
         
-        With UserBancoInventory(slot)
+        With UserBancoInventory(Slot)
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
@@ -3493,7 +3494,7 @@ Private Sub HandleChangeBankSlot()
             .Valor = CSng(Val(clsObjs.GetValue(sMain, "Valor")))
             
             If Comerciando Then
-                Call InvBanco(0).SetItem(slot, .ObjIndex, .Amount, _
+                Call InvBanco(0).SetItem(Slot, .ObjIndex, .Amount, _
                     .Equipped, .GrhIndex, .OBJType, .MaxHit, _
                     .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0)
                 Call InvBanco(0).RaiseUpdateSlotInfoEvent(0)
@@ -3527,10 +3528,10 @@ On Error GoTo ErrHandler
     Dim OldName As String
     Dim oldObjIndex As Integer
     
-    Dim slot As Byte
-    slot = buffer.ReadByte()
+    Dim Slot As Byte
+    Slot = buffer.ReadByte()
     
-    With UserQuestInventory(slot)
+    With UserQuestInventory(Slot)
         
         OldName = .Name
         oldObjIndex = .ObjIndex
@@ -3560,15 +3561,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -3593,13 +3594,13 @@ On Error GoTo ErrHandler
     'Remove packet ID
     Call buffer.ReadByte
     
-    Dim slot As Byte
-    slot = buffer.ReadByte()
+    Dim Slot As Byte
+    Slot = buffer.ReadByte()
     
-    UserHechizos(slot) = buffer.ReadInteger()
+    UserHechizos(Slot) = buffer.ReadInteger()
     
-    If slot <= frmMain.hlst.ListCount Then
-        frmMain.hlst.List(slot - 1) = buffer.ReadASCIIString()
+    If Slot <= frmMain.hlst.ListCount Then
+        frmMain.hlst.List(Slot - 1) = buffer.ReadASCIIString()
     Else
         Call frmMain.hlst.AddItem(buffer.ReadASCIIString())
     End If
@@ -3608,15 +3609,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -3636,11 +3637,11 @@ Private Sub HandleAtributes()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim I As Long
+    Dim i As Long
     
-    For I = 1 To NUMATRIBUTES
-        UserAtributos(I) = incomingData.ReadByte()
-    Next I
+    For i = 1 To NUMATRIBUTES
+        UserAtributos(i) = incomingData.ReadByte()
+    Next i
 End Sub
 
 ''
@@ -3667,7 +3668,7 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim Count As Integer
-    Dim I As Long
+    Dim i As Long
     Dim J As Long
     Dim k As Long
     
@@ -3676,8 +3677,8 @@ On Error GoTo ErrHandler
     ReDim ArmasHerrero(Count) As tItemsConstruibles
     ReDim HerreroMejorar(0) As tItemsConstruibles
     
-    For I = 1 To Count
-        With ArmasHerrero(I)
+    For i = 1 To Count
+        With ArmasHerrero(i)
             .Name = buffer.ReadASCIIString()    'Get the object's name
             .GrhIndex = buffer.ReadInteger()
             .LinH = buffer.ReadInteger()        'The iron needed
@@ -3686,16 +3687,16 @@ On Error GoTo ErrHandler
             .ObjIndex = buffer.ReadInteger()
             .Upgrade = buffer.ReadInteger()
         End With
-    Next I
+    Next i
     
     isInitialized = InvLingosHerreria(1) Is Nothing
     
-    For I = 1 To MAX_LIST_ITEMS
+    For i = 1 To MAX_LIST_ITEMS
         If isInitialized Then
-            Set InvLingosHerreria(I) = New clsGraphicalInventory
+            Set InvLingosHerreria(i) = New clsGraphicalInventory
         End If
         
-    Next I
+    Next i
     
     With frmHerrero
         If isInitialized Then
@@ -3709,8 +3710,8 @@ On Error GoTo ErrHandler
         Call .RenderList(1, True)
     End With
     
-    For I = 1 To Count
-        With ArmasHerrero(I)
+    For i = 1 To Count
+        With ArmasHerrero(i)
             If .Upgrade Then
                 For k = 1 To Count
                     If .Upgrade = ArmasHerrero(k).ObjIndex Then
@@ -3732,21 +3733,21 @@ On Error GoTo ErrHandler
                 Next k
             End If
         End With
-    Next I
+    Next i
     
     'If we got here then packet is complete, copy data back to original queue
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -3773,7 +3774,7 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim Count As Integer
-    Dim I As Long
+    Dim i As Long
     Dim J As Long
     Dim k As Long
     
@@ -3781,8 +3782,8 @@ On Error GoTo ErrHandler
     
     ReDim ArmadurasHerrero(Count) As tItemsConstruibles
     
-    For I = 1 To Count
-        With ArmadurasHerrero(I)
+    For i = 1 To Count
+        With ArmadurasHerrero(i)
             .Name = buffer.ReadASCIIString()    'Get the object's name
             .GrhIndex = buffer.ReadInteger()
             .LinH = buffer.ReadInteger()        'The iron needed
@@ -3791,12 +3792,12 @@ On Error GoTo ErrHandler
             .ObjIndex = buffer.ReadInteger()
             .Upgrade = buffer.ReadInteger()
         End With
-    Next I
+    Next i
     
     J = UBound(HerreroMejorar)
     
-    For I = 1 To Count
-        With ArmadurasHerrero(I)
+    For i = 1 To Count
+        With ArmadurasHerrero(i)
             If .Upgrade Then
                 For k = 1 To Count
                     If .Upgrade = ArmadurasHerrero(k).ObjIndex Then
@@ -3818,21 +3819,21 @@ On Error GoTo ErrHandler
                 Next k
             End If
         End With
-    Next I
+    Next i
     
     'If we got here then packet is complete, copy data back to original queue
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -3860,7 +3861,7 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim Count As Integer
-    Dim I As Long
+    Dim i As Long
     Dim J As Long
     Dim k As Long
     
@@ -3869,8 +3870,8 @@ On Error GoTo ErrHandler
     ReDim ObjCarpintero(Count) As tItemsConstruibles
     ReDim CarpinteroMejorar(0) As tItemsConstruibles
     
-    For I = 1 To Count
-        With ObjCarpintero(I)
+    For i = 1 To Count
+        With ObjCarpintero(i)
             .Name = buffer.ReadASCIIString()        'Get the object's name
             .GrhIndex = buffer.ReadInteger()
             .Madera = buffer.ReadInteger()          'The wood needed
@@ -3878,16 +3879,16 @@ On Error GoTo ErrHandler
             .ObjIndex = buffer.ReadInteger()
             .Upgrade = buffer.ReadInteger()
         End With
-    Next I
+    Next i
     
     
     isInitialized = InvMaderasCarpinteria(1) Is Nothing
     
-    For I = 1 To MAX_LIST_ITEMS
+    For i = 1 To MAX_LIST_ITEMS
         If isInitialized Then
-            Set InvMaderasCarpinteria(I) = New clsGraphicalInventory
+            Set InvMaderasCarpinteria(i) = New clsGraphicalInventory
         End If
-    Next I
+    Next i
 
     
     With frmCarp
@@ -3903,8 +3904,8 @@ On Error GoTo ErrHandler
         Call .RenderList(1)
     End With
     
-    For I = 1 To Count
-        With ObjCarpintero(I)
+    For i = 1 To Count
+        With ObjCarpintero(i)
             If .Upgrade Then
                 For k = 1 To Count
                     If .Upgrade = ObjCarpintero(k).ObjIndex Then
@@ -3925,21 +3926,21 @@ On Error GoTo ErrHandler
                 Next k
             End If
         End With
-    Next I
+    Next i
     
     'If we got here then packet is complete, copy data back to original queue
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -3998,15 +3999,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4071,15 +4072,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4099,8 +4100,8 @@ Private Sub HandleChangeNPCInventorySlot()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim slot As Byte
-    slot = incomingData.ReadByte()
+    Dim Slot As Byte
+    Slot = incomingData.ReadByte()
     
     Dim Amount As Integer
     Amount = incomingData.ReadInteger()
@@ -4112,13 +4113,13 @@ Private Sub HandleChangeNPCInventorySlot()
     ObjIndex = incomingData.ReadInteger()
     
     ' Clear
-    If slot = 0 Then
+    If Slot = 0 Then
         ReDim NPCInventory(1 To MAX_NPC_INVENTORY_SLOTS) As NpCinV
     Else
         Dim sMain As String
         sMain = "OBJ" & CStr(ObjIndex)
         
-        With NPCInventory(slot)
+        With NPCInventory(Slot)
             .ObjIndex = ObjIndex
             .Name = clsObjs.GetValue(sMain, "Name")
             .Amount = Amount
@@ -4132,14 +4133,14 @@ Private Sub HandleChangeNPCInventorySlot()
             
             If Comerciando Then
                 ' Compraron la totalidad de un item, o vendieron un item que el npc no tenia
-                If .ObjIndex <> InvComNpc.ObjIndex(slot) Then
-                    Call InvComNpc.SetItem(slot, .ObjIndex, _
+                If .ObjIndex <> InvComNpc.ObjIndex(Slot) Then
+                    Call InvComNpc.SetItem(Slot, .ObjIndex, _
                         .Amount, 0, .GrhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                         .Valor, .Name, 0)
                 ' Compraron o vendieron cierta cantidad (no su totalidad)
-                ElseIf .Amount <> InvComNpc.Amount(slot) Then
-                    Call InvComNpc.ChangeSlotItemAmount(slot, .Amount)
+                ElseIf .Amount <> InvComNpc.Amount(Slot) Then
+                    Call InvComNpc.ChangeSlotItemAmount(Slot, .Amount)
                 End If
             End If
         End With
@@ -4310,15 +4311,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4437,13 +4438,13 @@ Private Sub HandleSendSkills()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim I As Long
+    Dim i As Long
 
-    For I = 1 To NUMSKILLS
-        UserSkills(I).Natural = incomingData.ReadByte()
-        UserSkills(I).Assigned = incomingData.ReadByte()
-        PorcentajeSkills(I) = incomingData.ReadByte()
-    Next I
+    For i = 1 To NUMSKILLS
+        UserSkills(i).Natural = incomingData.ReadByte()
+        UserSkills(i).Assigned = incomingData.ReadByte()
+        PorcentajeSkills(i) = incomingData.ReadByte()
+    Next i
     
     If OrigenSkills = eOrigenSkills.ieAsignacion Then
         frmSkills3.Show , frmMain
@@ -4477,28 +4478,28 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim creatures() As String
-    Dim I As Long
+    Dim i As Long
     
     creatures = Split(buffer.ReadASCIIString(), SEPARATOR)
     
-    For I = 0 To UBound(creatures())
-        Call frmEntrenador.lstCriaturas.AddItem(creatures(I))
-    Next I
+    For i = 0 To UBound(creatures())
+        Call frmEntrenador.lstCriaturas.AddItem(creatures(i))
+    Next i
     frmEntrenador.Show , frmMain
     
     'If we got here then packet is complete, copy data back to original queue
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4524,7 +4525,7 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim guildList() As String
-    Dim I As Long
+    Dim i As Long
     Dim sTemp As String
     
     'Get news' string
@@ -4533,18 +4534,18 @@ On Error GoTo ErrHandler
     'Get Enemy guilds list
     guildList = Split(buffer.ReadASCIIString(), SEPARATOR)
     
-    For I = 0 To UBound(guildList)
+    For i = 0 To UBound(guildList)
         sTemp = frmGuildNews.txtClanesGuerra.Text
-        frmGuildNews.txtClanesGuerra.Text = sTemp & guildList(I) & vbCrLf
-    Next I
+        frmGuildNews.txtClanesGuerra.Text = sTemp & guildList(i) & vbCrLf
+    Next i
     
     'Get Allied guilds list
     guildList = Split(buffer.ReadASCIIString(), SEPARATOR)
     
-    For I = 0 To UBound(guildList)
+    For i = 0 To UBound(guildList)
         sTemp = frmGuildNews.txtClanesAliados.Text
-        frmGuildNews.txtClanesAliados.Text = sTemp & guildList(I) & vbCrLf
-    Next I
+        frmGuildNews.txtClanesAliados.Text = sTemp & guildList(i) & vbCrLf
+    Next i
     
     If ClientSetup.bGuildNews Or bShowGuildNews Then frmGuildNews.Show vbModeless, frmMain
     
@@ -4552,15 +4553,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4591,15 +4592,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4625,14 +4626,14 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim vsGuildList() As String
-    Dim I As Long
+    Dim i As Long
     
     vsGuildList = Split(buffer.ReadASCIIString(), SEPARATOR)
     
     Call frmPeaceProp.lista.Clear
-    For I = 0 To UBound(vsGuildList())
-        Call frmPeaceProp.lista.AddItem(vsGuildList(I))
-    Next I
+    For i = 0 To UBound(vsGuildList())
+        Call frmPeaceProp.lista.AddItem(vsGuildList(i))
+    Next i
     
     frmPeaceProp.ProposalType = TIPO_PROPUESTA.ALIANZA
     Call frmPeaceProp.Show(vbModeless, frmMain)
@@ -4641,15 +4642,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4675,14 +4676,14 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim guildList() As String
-    Dim I As Long
+    Dim i As Long
     
     guildList = Split(buffer.ReadASCIIString(), SEPARATOR)
     
     Call frmPeaceProp.lista.Clear
-    For I = 0 To UBound(guildList())
-        Call frmPeaceProp.lista.AddItem(guildList(I))
-    Next I
+    For i = 0 To UBound(guildList())
+        Call frmPeaceProp.lista.AddItem(guildList(i))
+    Next i
     
     frmPeaceProp.ProposalType = TIPO_PROPUESTA.PAZ
     Call frmPeaceProp.Show(vbModeless, frmMain)
@@ -4691,15 +4692,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4796,15 +4797,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4829,7 +4830,7 @@ On Error GoTo ErrHandler
     'Remove packet ID
     Call buffer.ReadByte
     
-    Dim I As Long
+    Dim i As Long
     Dim List() As String
     
     With frmGuildLeader
@@ -4839,9 +4840,9 @@ On Error GoTo ErrHandler
         'Empty the list
         Call .guildslist.Clear
         
-        For I = 0 To UBound(GuildNames())
-            Call .guildslist.AddItem(Trim(GuildNames(I)))
-        Next I
+        For i = 0 To UBound(GuildNames())
+            Call .guildslist.AddItem(Trim(GuildNames(i)))
+        Next i
         
         'Get list of guild's members
         GuildMembers = Split(buffer.ReadASCIIString(), SEPARATOR)
@@ -4850,9 +4851,9 @@ On Error GoTo ErrHandler
         'Empty the list
         Call .members.Clear
         
-        For I = 0 To UBound(GuildMembers())
-            Call .members.AddItem(Trim(GuildMembers(I)))
-        Next I
+        For i = 0 To UBound(GuildMembers())
+            Call .members.AddItem(Trim(GuildMembers(i)))
+        Next i
         
         .txtguildnews = buffer.ReadASCIIString()
         
@@ -4862,9 +4863,9 @@ On Error GoTo ErrHandler
         'Empty the list
         Call .solicitudes.Clear
         
-        For I = 0 To UBound(List())
-            Call .solicitudes.AddItem(Trim(List(I)))
-        Next I
+        For i = 0 To UBound(List())
+            Call .solicitudes.AddItem(Trim(List(i)))
+        Next i
         
         .Show , frmMain
     End With
@@ -4873,15 +4874,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4930,13 +4931,13 @@ On Error GoTo ErrHandler
         .antifaccion.Caption = buffer.ReadASCIIString()
         
         Dim codexStr() As String
-        Dim I As Long
+        Dim i As Long
         
         codexStr = Split(buffer.ReadASCIIString(), SEPARATOR)
         
-        For I = 0 To 7
-            .Codex(I).Caption = codexStr(I)
-        Next I
+        For i = 0 To 7
+            .Codex(i).Caption = codexStr(i)
+        Next i
         
         .Desc.Text = buffer.ReadASCIIString()
     End With
@@ -4947,15 +4948,15 @@ On Error GoTo ErrHandler
     frmGuildBrief.Show vbModeless, frmMain
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -5033,15 +5034,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -5057,39 +5058,39 @@ Private Sub HandleTradeOK()
     Call incomingData.ReadByte
     
     If frmComerciar.Visible Then
-        Dim I As Long
+        Dim i As Long
         
         'Update user inventory
-        For I = 1 To MAX_INVENTORY_SLOTS
+        For i = 1 To MAX_INVENTORY_SLOTS
             ' Agrego o quito un item en su totalidad
-            If Inventario.ObjIndex(I) <> InvComUsu.ObjIndex(I) Then
+            If Inventario.ObjIndex(i) <> InvComUsu.ObjIndex(i) Then
                 With Inventario
-                    Call InvComUsu.SetItem(I, .ObjIndex(I), _
-                        .Amount(I), .Equipped(I), .GrhIndex(I), _
-                        .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
-                        .Valor(I), .ItemName(I), 0)
+                    Call InvComUsu.SetItem(i, .ObjIndex(i), _
+                        .Amount(i), .Equipped(i), .GrhIndex(i), _
+                        .OBJType(i), .MaxHit(i), .MinHit(i), .MaxDef(i), .MinDef(i), _
+                        .Valor(i), .ItemName(i), 0)
                 End With
             ' Vendio o compro cierta cantidad de un item que ya tenia
-            ElseIf Inventario.Amount(I) <> InvComUsu.Amount(I) Then
-                Call InvComUsu.ChangeSlotItemAmount(I, Inventario.Amount(I))
+            ElseIf Inventario.Amount(i) <> InvComUsu.Amount(i) Then
+                Call InvComUsu.ChangeSlotItemAmount(i, Inventario.Amount(i))
             End If
-        Next I
+        Next i
         
         ' Fill Npc inventory
-        For I = 1 To 20
+        For i = 1 To 20
             ' Compraron la totalidad de un item, o vendieron un item que el npc no tenia
-            If NPCInventory(I).ObjIndex <> InvComNpc.ObjIndex(I) Then
-                With NPCInventory(I)
-                    Call InvComNpc.SetItem(I, .ObjIndex, _
+            If NPCInventory(i).ObjIndex <> InvComNpc.ObjIndex(i) Then
+                With NPCInventory(i)
+                    Call InvComNpc.SetItem(i, .ObjIndex, _
                         .Amount, 0, .GrhIndex, _
                         .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
                         .Valor, .Name, 0)
                 End With
             ' Compraron o vendieron cierta cantidad (no su totalidad)
-            ElseIf NPCInventory(I).Amount <> InvComNpc.Amount(I) Then
-                Call InvComNpc.ChangeSlotItemAmount(I, NPCInventory(I).Amount)
+            ElseIf NPCInventory(i).Amount <> InvComNpc.Amount(i) Then
+                Call InvComNpc.ChangeSlotItemAmount(i, NPCInventory(i).Amount)
             End If
-        Next I
+        Next i
     
     End If
 End Sub
@@ -5106,16 +5107,16 @@ Private Sub HandleBankOK()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    Dim I As Long
+    Dim i As Long
     
     If frmBancoObj.Visible Then
-        For I = 1 To Inventario.MaxObjs
+        For i = 1 To Inventario.MaxObjs
             With Inventario
-                Call InvBanco(1).SetItem(I, .ObjIndex(I), .Amount(I), _
-                    .Equipped(I), .GrhIndex(I), .OBJType(I), .MaxHit(I), _
-                    .MinHit(I), .MaxDef(I), .MinDef(I), .Valor(I), .ItemName(I), 0)
+                Call InvBanco(1).SetItem(i, .ObjIndex(i), .Amount(i), _
+                    .Equipped(i), .GrhIndex(i), .OBJType(i), .MaxHit(i), _
+                    .MinHit(i), .MaxDef(i), .MinDef(i), .Valor(i), .ItemName(i), 0)
             End With
-        Next I
+        Next i
         
         'Alter order according to if we bought or sold so the labels and grh remain the same
         If frmBancoObj.LasActionBuy Then
@@ -5227,28 +5228,28 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim creatureList() As String
-    Dim I As Long
+    Dim i As Long
     
     creatureList = Split(buffer.ReadASCIIString(), SEPARATOR)
     
-    For I = 0 To UBound(creatureList())
-        Call frmSpawnList.lstCriaturas.AddItem(creatureList(I))
-    Next I
+    For i = 0 To UBound(creatureList())
+        Call frmSpawnList.lstCriaturas.AddItem(creatureList(i))
+    Next i
     frmSpawnList.Show , frmMain
     
     'If we got here then packet is complete, copy data back to original queue
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -5274,13 +5275,13 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim sosList() As String
-    Dim I As Long
+    Dim i As Long
     
     sosList = Split(buffer.ReadASCIIString(), SEPARATOR)
     
-    For I = 0 To UBound(sosList())
-        Call frmMSG.List1.AddItem(sosList(I))
-    Next I
+    For i = 0 To UBound(sosList())
+        Call frmMSG.List1.AddItem(sosList(i))
+    Next i
     
     frmMSG.Show , frmMain
     
@@ -5288,15 +5289,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -5336,15 +5337,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -5370,14 +5371,14 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim members() As String
-    Dim I As Long
+    Dim i As Long
     
     EsPartyLeader = CBool(buffer.ReadByte())
        
     members = Split(buffer.ReadASCIIString(), SEPARATOR)
-    For I = 0 To UBound(members())
-        Call frmParty.lstMembers.AddItem(members(I))
-    Next I
+    For i = 0 To UBound(members())
+        Call frmParty.lstMembers.AddItem(members(i))
+    Next i
     
     frmParty.lblTotalExp.Caption = buffer.ReadLong
     frmParty.Show , frmMain
@@ -5386,15 +5387,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 
@@ -5428,15 +5429,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -5477,15 +5478,15 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim userList() As String
-    Dim I As Long
+    Dim i As Long
     
     userList = Split(buffer.ReadASCIIString(), SEPARATOR)
     
     If frmPanelGm.Visible Then
         frmPanelGm.cboListaUsus.Clear
-        For I = 0 To UBound(userList())
-            Call frmPanelGm.cboListaUsus.AddItem(userList(I))
-        Next I
+        For i = 0 To UBound(userList())
+            Call frmPanelGm.cboListaUsus.AddItem(userList(i))
+        Next i
         If frmPanelGm.cboListaUsus.ListCount > 0 Then frmPanelGm.cboListaUsus.ListIndex = 0
     End If
     
@@ -5493,15 +5494,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -5548,10 +5549,10 @@ On Error GoTo ErrHandler
         
         GuildNames = Split(buffer.ReadASCIIString(), SEPARATOR)
         
-        Dim I As Long
-        For I = 0 To UBound(GuildNames())
-            Call .lstClanes.AddItem(GuildNames(I))
-        Next I
+        Dim i As Long
+        For i = 0 To UBound(GuildNames())
+            Call .lstClanes.AddItem(GuildNames(i))
+        Next i
         
         'Get list of guild's members
         GuildMembers = Split(buffer.ReadASCIIString(), SEPARATOR)
@@ -5560,9 +5561,9 @@ On Error GoTo ErrHandler
         'Empty the list
         Call .lstMiembros.Clear
         
-        For I = 0 To UBound(GuildMembers())
-            Call .lstMiembros.AddItem(GuildMembers(I))
-        Next I
+        For i = 0 To UBound(GuildMembers())
+            Call .lstMiembros.AddItem(GuildMembers(i))
+        Next i
         
         'If we got here then packet is complete, copy data back to original queue
         Call incomingData.CopyBuffer(buffer)
@@ -5571,15 +5572,15 @@ On Error GoTo ErrHandler
     End With
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -5629,15 +5630,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 Private Sub HandleShowQuestProgress()
@@ -6335,7 +6336,7 @@ End Sub
 ' @param    amount Number of items to drop.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteDropXY(ByVal slot As Byte, ByVal Amount As Integer, X As Byte, Y As Byte)
+Public Sub WriteDropXY(ByVal Slot As Byte, ByVal Amount As Integer, X As Byte, Y As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6344,14 +6345,14 @@ Public Sub WriteDropXY(ByVal slot As Byte, ByVal Amount As Integer, X As Byte, Y
     With outgoingData
         Call .WriteByte(ClientPacketID.DropXY)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
         Call .WriteInteger(Amount)
         Call .WriteByte(X)
         Call .WriteByte(Y)
     End With
 End Sub
 
-Public Sub WriteDrop(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteDrop(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6360,7 +6361,7 @@ Public Sub WriteDrop(ByVal slot As Byte, ByVal Amount As Integer)
     With outgoingData
         Call .WriteByte(ClientPacketID.Drop)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
         Call .WriteInteger(Amount)
     End With
 End Sub
@@ -6371,7 +6372,7 @@ End Sub
 ' @param    slot Spell List slot where the spell to cast is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCastSpell(ByVal slot As Byte)
+Public Sub WriteCastSpell(ByVal Slot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6380,7 +6381,7 @@ Public Sub WriteCastSpell(ByVal slot As Byte)
     With outgoingData
         Call .WriteByte(ClientPacketID.CastSpell)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -6486,7 +6487,7 @@ End Sub
 ' @param    slot Invetory slot where the item to use is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteUseItem(ByVal slot As Byte)
+Public Sub WriteUseItem(ByVal Slot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6495,7 +6496,7 @@ Public Sub WriteUseItem(ByVal slot As Byte)
     With outgoingData
         Call .WriteByte(ClientPacketID.UseItem)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -6592,7 +6593,7 @@ Public Sub WriteCreateNewGuild(ByVal Desc As String, ByVal Name As String, ByVal
 'Writes the "CreateNewGuild" message to the outgoing data buffer
 '***************************************************
     Dim temp As String
-    Dim I As Long
+    Dim i As Long
     
     With outgoingData
         Call .WriteByte(ClientPacketID.CreateNewGuild)
@@ -6602,9 +6603,9 @@ Public Sub WriteCreateNewGuild(ByVal Desc As String, ByVal Name As String, ByVal
         Call .WriteASCIIString(Name)
         Call .WriteASCIIString(Site)
         
-        For I = LBound(Codex()) To UBound(Codex())
-            temp = temp & Codex(I) & SEPARATOR
-        Next I
+        For i = LBound(Codex()) To UBound(Codex())
+            temp = temp & Codex(i) & SEPARATOR
+        Next i
         
         If Len(temp) Then _
             temp = Left$(temp, Len(temp) - 1)
@@ -6619,7 +6620,7 @@ End Sub
 ' @param    slot Spell List slot where the spell which's info is requested is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteSpellInfo(ByVal slot As Byte)
+Public Sub WriteSpellInfo(ByVal Slot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6628,7 +6629,7 @@ Public Sub WriteSpellInfo(ByVal slot As Byte)
     With outgoingData
         Call .WriteByte(ClientPacketID.SpellInfo)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -6638,7 +6639,7 @@ End Sub
 ' @param    slot Invetory slot where the item to equip is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteEquipItem(ByVal slot As Byte)
+Public Sub WriteEquipItem(ByVal Slot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6647,7 +6648,7 @@ Public Sub WriteEquipItem(ByVal slot As Byte)
     With outgoingData
         Call .WriteByte(ClientPacketID.EquipItem)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -6682,14 +6683,14 @@ Public Sub WriteModifySkills(ByRef skillEdt() As Byte)
 'Last Modification: 05/17/06
 'Writes the "ModifySkills" message to the outgoing data buffer
 '***************************************************
-    Dim I As Long
+    Dim i As Long
     
     With outgoingData
         Call .WriteByte(ClientPacketID.ModifySkills)
         
-        For I = 1 To NUMSKILLS
-            Call .WriteByte(skillEdt(I))
-        Next I
+        For i = 1 To NUMSKILLS
+            Call .WriteByte(skillEdt(i))
+        Next i
     End With
 End Sub
 
@@ -6719,7 +6720,7 @@ End Sub
 ' @param    amount Number of items to buy.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCommerceBuy(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteCommerceBuy(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6728,7 +6729,7 @@ Public Sub WriteCommerceBuy(ByVal slot As Byte, ByVal Amount As Integer)
     With outgoingData
         Call .WriteByte(ClientPacketID.CommerceBuy)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
         Call .WriteInteger(Amount)
     End With
 End Sub
@@ -6740,7 +6741,7 @@ End Sub
 ' @param    amount Number of items to extract.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteBankExtractItem(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteBankExtractItem(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6749,7 +6750,7 @@ Public Sub WriteBankExtractItem(ByVal slot As Byte, ByVal Amount As Integer)
     With outgoingData
         Call .WriteByte(ClientPacketID.BankExtractItem)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
         Call .WriteInteger(Amount)
     End With
 End Sub
@@ -6761,7 +6762,7 @@ End Sub
 ' @param    amount Number of items to sell.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCommerceSell(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteCommerceSell(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6770,7 +6771,7 @@ Public Sub WriteCommerceSell(ByVal slot As Byte, ByVal Amount As Integer)
     With outgoingData
         Call .WriteByte(ClientPacketID.CommerceSell)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
         Call .WriteInteger(Amount)
     End With
 End Sub
@@ -6782,7 +6783,7 @@ End Sub
 ' @param    amount Number of items to deposit.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteBankDeposit(ByVal slot As Byte, ByVal Amount As Integer)
+Public Sub WriteBankDeposit(ByVal Slot As Byte, ByVal Amount As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6791,7 +6792,7 @@ Public Sub WriteBankDeposit(ByVal slot As Byte, ByVal Amount As Integer)
     With outgoingData
         Call .WriteByte(ClientPacketID.BankDeposit)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
         Call .WriteInteger(Amount)
     End With
 End Sub
@@ -6825,7 +6826,7 @@ End Sub
 ' @param    slot Spell List slot where the spell which's info is requested is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteMoveSpell(ByVal upwards As Boolean, ByVal slot As Byte)
+Public Sub WriteMoveSpell(ByVal upwards As Boolean, ByVal Slot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6835,7 +6836,7 @@ Public Sub WriteMoveSpell(ByVal upwards As Boolean, ByVal slot As Byte)
         Call .WriteByte(ClientPacketID.MoveSpell)
         
         Call .WriteBoolean(upwards)
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -6846,7 +6847,7 @@ End Sub
 ' @param    slot Bank List slot where the item which's info is requested is.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteMoveBank(ByVal upwards As Boolean, ByVal slot As Byte)
+Public Sub WriteMoveBank(ByVal upwards As Boolean, ByVal Slot As Byte)
 '***************************************************
 'Author: Torres Patricio (Pato)
 'Last Modification: 06/14/09
@@ -6856,7 +6857,7 @@ Public Sub WriteMoveBank(ByVal upwards As Boolean, ByVal slot As Byte)
         Call .WriteByte(ClientPacketID.MoveBank)
         
         Call .WriteBoolean(upwards)
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -6874,16 +6875,16 @@ Public Sub WriteClanCodexUpdate(ByVal Desc As String, ByRef Codex() As String)
 'Writes the "ClanCodexUpdate" message to the outgoing data buffer
 '***************************************************
     Dim temp As String
-    Dim I As Long
+    Dim i As Long
     
     With outgoingData
         Call .WriteByte(ClientPacketID.ClanCodexUpdate)
         
         Call .WriteASCIIString(Desc)
         
-        For I = LBound(Codex()) To UBound(Codex())
-            temp = temp & Codex(I) & SEPARATOR
-        Next I
+        For i = LBound(Codex()) To UBound(Codex())
+            temp = temp & Codex(i) & SEPARATOR
+        Next i
         
         If Len(temp) Then _
             temp = Left$(temp, Len(temp) - 1)
@@ -6899,7 +6900,7 @@ End Sub
 ' @param    amount Number of items to offer.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteUserCommerceOffer(ByVal slot As Byte, ByVal Amount As Long, ByVal OfferSlot As Byte)
+Public Sub WriteUserCommerceOffer(ByVal Slot As Byte, ByVal Amount As Long, ByVal OfferSlot As Byte)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -6908,7 +6909,7 @@ Public Sub WriteUserCommerceOffer(ByVal slot As Byte, ByVal Amount As Long, ByVa
     With outgoingData
         Call .WriteByte(ClientPacketID.UserCommerceOffer)
         
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
         Call .WriteLong(Amount)
         Call .WriteByte(OfferSlot)
     End With
@@ -9146,15 +9147,15 @@ Public Sub WriteIPToNick(ByRef Ip() As Byte)
 '***************************************************
     If UBound(Ip()) - LBound(Ip()) + 1 <> 4 Then Exit Sub   'Invalid IP
     
-    Dim I As Long
+    Dim i As Long
     
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.IPToNick)
         
-        For I = LBound(Ip()) To UBound(Ip())
-            Call .WriteByte(Ip(I))
-        Next I
+        For i = LBound(Ip()) To UBound(Ip())
+            Call .WriteByte(Ip(i))
+        Next i
     End With
 End Sub
 
@@ -9664,7 +9665,7 @@ Public Sub WriteBanIP(ByVal byIp As Boolean, ByRef Ip() As Byte, ByVal Nick As S
 '***************************************************
     If byIp And UBound(Ip()) - LBound(Ip()) + 1 <> 4 Then Exit Sub   'Invalid IP
     
-    Dim I As Long
+    Dim i As Long
     
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
@@ -9673,9 +9674,9 @@ Public Sub WriteBanIP(ByVal byIp As Boolean, ByRef Ip() As Byte, ByVal Nick As S
         Call .WriteBoolean(byIp)
         
         If byIp Then
-            For I = LBound(Ip()) To UBound(Ip())
-                Call .WriteByte(Ip(I))
-            Next I
+            For i = LBound(Ip()) To UBound(Ip())
+                Call .WriteByte(Ip(i))
+            Next i
         Else
             Call .WriteASCIIString(Nick)
         End If
@@ -9698,15 +9699,15 @@ Public Sub WriteUnbanIP(ByRef Ip() As Byte)
 '***************************************************
     If UBound(Ip()) - LBound(Ip()) + 1 <> 4 Then Exit Sub   'Invalid IP
     
-    Dim I As Long
+    Dim i As Long
     
     With outgoingData
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.UnbanIP)
         
-        For I = LBound(Ip()) To UBound(Ip())
-            Call .WriteByte(Ip(I))
-        Next I
+        For i = LBound(Ip()) To UBound(Ip())
+            Call .WriteByte(Ip(i))
+        Next i
     End With
 End Sub
 
@@ -10816,7 +10817,7 @@ End Sub
 ' @param    slot        The slot to be checked.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCheckSlot(ByVal UserName As String, ByVal slot As Byte)
+Public Sub WriteCheckSlot(ByVal UserName As String, ByVal Slot As Byte)
 '***************************************************
 'Author: Pablo (ToxicWaste)
 'Last Modification: 26/01/2007
@@ -10828,7 +10829,7 @@ Public Sub WriteCheckSlot(ByVal UserName As String, ByVal slot As Byte)
         Call .WriteByte(ClientPacketID.GMCommands)
         Call .WriteByte(eGMCommands.CheckSlot)
         Call .WriteASCIIString(UserName)
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -11047,20 +11048,30 @@ Private Sub SendData(ByRef sdData As String)
 #Else
     If frmMain.Winsock1.State <> sckConnected Then Exit Sub
 #End If
-Dim data() As Byte
-    
-#If Testeo Then
-    Dim I As Long
-    Dim tmp As String
+Dim Data() As Byte
+Dim i As Long
+Dim tmp As String
 
+If SavingPackets Then
+    Data = StrConv(sdData, vbFromUnicode)
+
+    For i = 0 To UBound(Data)
+        tmp = tmp & Data(i) & " "
+    Next i
     
-    data = StrConv(sdData, vbFromUnicode)
+    SavedPackets(UBound(SavedPackets)).Data = tmp
+    SavedPackets(UBound(SavedPackets)).Time = Time
+    ReDim Preserve SavedPackets(1 To UBound(SavedPackets) + 1) As tSavedPackets
+End If
+
+#If Testeo Then
+    Data = StrConv(sdData, vbFromUnicode)
     
     tmp = "Bytes Enviados: "
     
-    For I = 0 To UBound(data)
-        tmp = tmp & data(I) & " "
-    Next I
+    For i = 0 To UBound(Data)
+        tmp = tmp & Data(i) & " "
+    Next i
     
     Debug.Print "Datos Enviados: " & sdData
     Debug.Print tmp
@@ -11068,11 +11079,11 @@ Dim data() As Byte
 
 #If SeguridadAlkon Then
     
-    data = StrConv(sdData, vbFromUnicode)
+    Data = StrConv(sdData, vbFromUnicode)
     
-    Call DataSent(data)
+    Call DataSent(Data)
     
-    sdData = StrConv(data, vbUnicode)
+    sdData = StrConv(Data, vbUnicode)
 #End If
     
     'Send data!
@@ -11250,29 +11261,29 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim NumRecords As Byte
-    Dim I As Long
+    Dim i As Long
     
     NumRecords = buffer.ReadByte
     
     'Se limpia el ListBox y se agregan los usuarios
     frmPanelGm.lstUsers.Clear
-    For I = 1 To NumRecords
+    For i = 1 To NumRecords
         frmPanelGm.lstUsers.AddItem buffer.ReadASCIIString
-    Next I
+    Next i
     
     'If we got here then packet is complete, copy data back to original queue
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -11340,15 +11351,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 
@@ -11539,7 +11550,7 @@ End Sub
 ''
 ' Writes the "MenuAction" message to the outgoing data buffer.
 '
-Public Sub WriteMenuAction(ByVal iAction As Integer, ByVal slot As Byte)
+Public Sub WriteMenuAction(ByVal iAction As Integer, ByVal Slot As Byte)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 22/03/2012
@@ -11548,7 +11559,7 @@ Public Sub WriteMenuAction(ByVal iAction As Integer, ByVal slot As Byte)
     With outgoingData
         Call .WriteByte(ClientPacketID.MenuAction)
         Call .WriteInteger(iAction)
-        Call .WriteByte(slot)
+        Call .WriteByte(Slot)
     End With
 End Sub
 
@@ -11803,15 +11814,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 
@@ -12247,7 +12258,7 @@ Public Sub HandleGetPunishmentTypeList()
     Dim amountOfTypes As Integer
     Dim amountOfRules As Integer
     
-    Dim I As Integer, J As Integer
+    Dim i As Integer, J As Integer
     With incomingData
         'Remove the packet id
         Call incomingData.ReadByte
@@ -12259,11 +12270,11 @@ Public Sub HandleGetPunishmentTypeList()
                 
         ReDim ModPunishments.punishmentList(amountOfTypes)
         
-        For I = 0 To amountOfTypes
-            ModPunishments.punishmentList(I).ID = .ReadInteger()
-            ModPunishments.punishmentList(I).Name = .ReadASCIIString()
-            ModPunishments.punishmentList(I).BaseType = frmPunishmentAdm.punishmentType
-        Next I
+        For i = 0 To amountOfTypes
+            ModPunishments.punishmentList(i).ID = .ReadInteger()
+            ModPunishments.punishmentList(i).Name = .ReadASCIIString()
+            ModPunishments.punishmentList(i).BaseType = frmPunishmentAdm.punishmentType
+        Next i
         
         frmPunishmentAdm.Show
         
@@ -12321,4 +12332,10 @@ Private Sub HandleEnableBerserker()
     
     UserBersekerEnabled = incomingData.ReadBoolean
     
+End Sub
+
+Public Sub WriteRequestPacketSaving()
+    With outgoingData
+        Call .WriteByte(ClientPacketID.RequestPacketSaving)
+    End With
 End Sub

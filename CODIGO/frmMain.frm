@@ -29,6 +29,11 @@ Begin VB.Form frmMain
    ScaleWidth      =   798
    StartUpPosition =   1  'CenterOwner
    Visible         =   0   'False
+   Begin VB.Timer CheckSavedPackets 
+      Interval        =   1000
+      Left            =   10080
+      Top             =   6720
+   End
    Begin SocketWrenchCtrl.Socket Socket1 
       Left            =   8070
       Top             =   1920
@@ -245,6 +250,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -308,6 +314,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -336,6 +343,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -364,6 +372,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1245,7 +1254,7 @@ End Sub
 
 Private Sub LoadButtons()
     Dim GrhPath As String
-    Dim I As Integer
+    Dim i As Integer
     
     GrhPath = DirInterfaces & SELECTED_UI
 
@@ -1321,14 +1330,14 @@ Private Sub LoadButtons()
     lblCerrar.MouseIcon = picMouseIcon
     lblMinimizar.MouseIcon = picMouseIcon
     CmdLanzar.MouseIcon = picMouseIcon
-    cmdINFO.MouseIcon = picMouseIcon
+    cmdInfo.MouseIcon = picMouseIcon
     Label7.MouseIcon = picMouseIcon
     Label4.MouseIcon = picMouseIcon
     
     
-    For I = 0 To 3
-        picSM(I).MouseIcon = picMouseIcon
-    Next I
+    For i = 0 To 3
+        picSM(i).MouseIcon = picMouseIcon
+    Next i
 End Sub
 
 Private Sub LoadTabs()
@@ -1336,7 +1345,7 @@ Private Sub LoadTabs()
     Dim GrhPath As String
     GrhPath = DirInterfaces & SELECTED_UI
     
-    ReDim MainTabs(eConsoleType.last - 1)
+    ReDim MainTabs(eConsoleType.Last - 1)
     
     With MainTabs(eConsoleType.General)
         Set .picNormal = LoadPicture(GrhPath & "PestaniaGeneralApagado.jpg")
@@ -1563,7 +1572,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
         'Cambio de pestañas (D'Artagnan)
         If KeyCode = vbKeyTab Then
             If GetAsyncKeyState(vbKeyControl) Then
-                If eeCurrentSelectedTab < eConsoleType.last - 1 Then
+                If eeCurrentSelectedTab < eConsoleType.Last - 1 Then
                     Call imgPestania_Click(eeCurrentSelectedTab + 1)
                 Else
                     Call imgPestania_Click(0)
@@ -1795,7 +1804,7 @@ Private Sub lblLvl_Click()
     End If
 End Sub
 
-Private Sub picMain_DragDrop(Source As Control, X As Single, Y As Single)
+Private Sub picMain_DragDrop(source As Control, X As Single, Y As Single)
     Inventario.DragFinish
     Dim tx As Byte
     Dim tY As Byte
@@ -2059,8 +2068,8 @@ ElseIf (Not Comerciando) And (Not MirandoAsignarSkills) And _
     (Not frmMSG.Visible) And (Not MirandoForo) And _
     (Not MirandoEstadisticas) And (Not frmCantidad.Visible) And (Not MirandoParty) Then
              
-    If PicInv.Visible Then
-        PicInv.SetFocus
+    If picInv.Visible Then
+        picInv.SetFocus
     ElseIf hlst.Visible Then
         hlst.SetFocus
     End If
@@ -2070,8 +2079,8 @@ End If
 End Sub
 
 Private Sub RecTxt_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer)
-If PicInv.Visible Then
-    PicInv.SetFocus
+If picInv.Visible Then
+    picInv.SetFocus
 Else
     hlst.SetFocus
 End If
@@ -2080,6 +2089,16 @@ End Sub
 Private Sub RecTxt_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     StartCheckingLinks
     RestoreTabs
+End Sub
+
+Private Sub CheckSavedPackets_Timer()
+    If SavingPackets Then
+        If SavedPackets(1).Data <> vbNullString Then
+            If DateDiff("s", Time, SavedPackets(1).Time) > 60 Then
+                Call RemoveSavedPacket(1)
+            End If
+        End If
+    End If
 End Sub
 
 Private Sub SendTxt_KeyDown(KeyCode As Integer, Shift As Integer)
@@ -2136,8 +2155,8 @@ Private Sub SendTxt_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         SendTxt.Visible = False
         
-        If PicInv.Visible Then
-            PicInv.SetFocus
+        If picInv.Visible Then
+            picInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2473,7 +2492,7 @@ End Sub
 
 Private Sub RestoreTabs()
     ' Restore Tab
-    If eeCurrentRolloverTab <> eConsoleType.last Then
+    If eeCurrentRolloverTab <> eConsoleType.Last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -2482,7 +2501,7 @@ Private Sub RestoreTabs()
             End If
         End With
         
-        eeCurrentRolloverTab = eConsoleType.last
+        eeCurrentRolloverTab = eConsoleType.Last
     End If
 End Sub
 
@@ -2513,13 +2532,13 @@ Private Sub Label4_Click()
     InvEqu.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "CentroInventario.jpg")
 
     ' Activo controles de inventario
-    PicInv.Visible = True
+    picInv.Visible = True
     imgInvScrollUp.Visible = True
     imgInvScrollDown.Visible = True
 
     ' Desactivo controles de hechizo
     hlst.Visible = False
-    cmdINFO.Visible = False
+    cmdInfo.Visible = False
     CmdLanzar.Visible = False
     
     imgMoveMagicUp.Visible = False
@@ -2538,14 +2557,14 @@ Private Sub Label7_Click()
     
     ' Activo controles de hechizos
     hlst.Visible = True
-    cmdINFO.Visible = True
+    cmdInfo.Visible = True
     CmdLanzar.Visible = True
     
     imgMoveMagicUp.Visible = True
     imgMoveMagicDown.Visible = True
     
     ' Desactivo controles de inventario
-    PicInv.Visible = False
+    picInv.Visible = False
     imgInvScrollUp.Visible = False
     imgInvScrollDown.Visible = False
 
@@ -2576,16 +2595,16 @@ Private Sub SendTxt_Change()
         stxtbuffer = "Soy un cheater, avisenle a un gm"
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
-        Dim I As Long
+        Dim i As Long
         Dim tempstr As String
         Dim CharAscii As Integer
         
-        For I = 1 To Len(SendTxt.Text)
-            CharAscii = Asc(mid$(SendTxt.Text, I, 1))
+        For i = 1 To Len(SendTxt.Text)
+            CharAscii = Asc(mid$(SendTxt.Text, i, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
                 tempstr = tempstr & Chr$(CharAscii)
             End If
-        Next I
+        Next i
         
         If tempstr <> SendTxt.Text Then
             'We only set it if it's different, otherwise the event will be raised
@@ -2616,8 +2635,8 @@ Private Sub SendCMSTXT_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         Me.SendCMSTXT.Visible = False
         
-        If PicInv.Visible Then
-            PicInv.SetFocus
+        If picInv.Visible Then
+            picInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2635,16 +2654,16 @@ Private Sub SendCMSTXT_Change()
         stxtbuffercmsg = "Soy un cheater, avisenle a un GM"
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
-        Dim I As Long
+        Dim i As Long
         Dim tempstr As String
         Dim CharAscii As Integer
         
-        For I = 1 To Len(SendCMSTXT.Text)
-            CharAscii = Asc(mid$(SendCMSTXT.Text, I, 1))
+        For i = 1 To Len(SendCMSTXT.Text)
+            CharAscii = Asc(mid$(SendCMSTXT.Text, i, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
                 tempstr = tempstr & Chr$(CharAscii)
             End If
-        Next I
+        Next i
         
         If tempstr <> SendCMSTXT.Text Then
             'We only set it if it's different, otherwise the event will be raised
@@ -2683,7 +2702,7 @@ Private Sub Socket1_Connect()
 #If SeguridadAlkon Then
             Call MI(CualMI).Inicializar(RandomNumber(1, 1000), 10000)
 #End If
-            Call Audio.PlayMIDI("7.mid")
+            Call Audio.PlayMIDI("7.mid", -1, 1)
             Call frmAccountCreate.Show(vbModal, frmConnect)
             
         Case E_MODO.AccountLogin, E_MODO.AccountLoginChar, E_MODO.AccountDeleteChar
@@ -2707,7 +2726,7 @@ Private Sub Socket1_Connect()
 #If SeguridadAlkon Then
             Call MI(CualMI).Inicializar(RandomNumber(1, 1000), 10000)
 #End If
-            Call Audio.PlayMIDI("7.mid")
+            Call Audio.PlayMIDI("7.mid", -1, 1)
             
             If frmAccount.Visible Then
                 frmAccount.Visible = False
@@ -2718,6 +2737,12 @@ Private Sub Socket1_Connect()
 End Sub
 
 Private Sub Socket1_Disconnect()
+    If SavingPackets Then
+        If SavedPackets(1).Data <> vbNullString Then
+            Call LogPackets
+        End If
+    End If
+    
     ResetAllInfo
     Socket1.Cleanup
 End Sub
@@ -2746,19 +2771,19 @@ End Sub
 
 Private Sub Socket1_Read(dataLength As Integer, IsUrgent As Integer)
     Dim RD As String
-    Dim data() As Byte
+    Dim Data() As Byte
     
     Call Socket1.Read(RD, dataLength)
-    data = StrConv(RD, vbFromUnicode)
+    Data = StrConv(RD, vbFromUnicode)
     
     If RD = vbNullString Then Exit Sub
     
 #If SeguridadAlkon Then
-    Call DataReceived(data)
+    Call DataReceived(Data)
 #End If
     
     'Put data in the buffer
-    Call incomingData.WriteBlock(data)
+    Call incomingData.WriteBlock(Data)
     
     'Send buffer to Handle data
     Call HandleIncomingData
@@ -2775,23 +2800,23 @@ If tx >= MinXBorder And tY >= MinYBorder And _
     If MapData(tx, tY).CharIndex > 0 Then
         If charlist(MapData(tx, tY).CharIndex).invisible = False Then
         
-            Dim M As frmMenuseFashion
-            Set M = New frmMenuseFashion
+            Dim m As frmMenuseFashion
+            Set m = New frmMenuseFashion
             
-            Load M
-            M.SetCallback Me
-            M.SetMenuId 1
-            M.ListaInit 2, False
+            Load m
+            m.SetCallback Me
+            m.SetMenuId 1
+            m.ListaInit 2, False
             
             If charlist(MapData(tx, tY).CharIndex).Nombre <> "" Then
-                M.ListaSetItem 0, charlist(MapData(tx, tY).CharIndex).Nombre, True
+                m.ListaSetItem 0, charlist(MapData(tx, tY).CharIndex).Nombre, True
             Else
-                M.ListaSetItem 0, "<NPC>", True
+                m.ListaSetItem 0, "<NPC>", True
             End If
-            M.ListaSetItem 1, "Comerciar"
+            m.ListaSetItem 1, "Comerciar"
             
-            M.ListaFin
-            M.Show , Me
+            m.ListaFin
+            m.Show , Me
 
         End If
     End If
@@ -2838,7 +2863,7 @@ End Sub
 #If UsarWrench <> 1 Then
 
 Private Sub Winsock1_Close()
-    Dim I As Long
+    Dim i As Long
     
     Second.enabled = False
     Connected = False
@@ -2848,11 +2873,11 @@ Private Sub Winsock1_Close()
     
     frmConnect.MousePointer = vbNormal
     
-    Do While I < Forms.Count - 1
-        I = I + 1
+    Do While i < Forms.Count - 1
+        i = i + 1
         
-        If Forms(I).Name <> Me.Name And Forms(I).Name <> frmConnect.Name And Forms(I).Name <> frmCrearPersonaje.Name Then
-            Unload Forms(I)
+        If Forms(i).Name <> Me.Name And Forms(i).Name <> frmConnect.Name And Forms(i).Name <> frmCrearPersonaje.Name Then
+            Unload Forms(i)
         End If
     Loop
     On Local Error GoTo 0
@@ -2872,13 +2897,13 @@ Private Sub Winsock1_Close()
     UserHogar = 0
     UserEmail = ""
     
-    For I = 1 To NUMSKILLS
-        Call UserSkills(I).Reset
-    Next I
+    For i = 1 To NUMSKILLS
+        Call UserSkills(i).Reset
+    Next i
 
-    For I = 1 To NUMATRIBUTOS
-        UserAtributos(I) = 0
-    Next I
+    For i = 1 To NUMATRIBUTOS
+        UserAtributos(i) = 0
+    Next i
 
     SkillPoints = 0
     Alocados = 0
@@ -2916,7 +2941,7 @@ Private Sub Winsock1_Connect()
 #If SeguridadAlkon Then
             Call MI(CualMI).Inicializar(RandomNumber(1, 1000), 10000)
 #End If
-            Call Audio.PlayMIDI("7.mid")
+            Call Audio.PlayMIDI("7.mid", -1, 1)
             frmCrearPersonaje.Show vbModal
             
 #If SeguridadAlkon Then
@@ -2927,25 +2952,25 @@ End Sub
 
 Private Sub Winsock1_DataArrival(ByVal bytesTotal As Long)
     Dim RD As String
-    Dim data() As Byte
+    Dim Data() As Byte
     
     'Socket1.Read RD, DataLength
     Winsock1.GetData RD
     
-    data = StrConv(RD, vbFromUnicode)
+    Data = StrConv(RD, vbFromUnicode)
     
 #If SeguridadAlkon Then
-    Call DataReceived(data)
+    Call DataReceived(Data)
 #End If
     
     'Set data in the buffer
-    Call incomingData.WriteBlock(data)
+    Call incomingData.WriteBlock(Data)
     
     'Send buffer to Handle data
     Call HandleIncomingData
 End Sub
 
-Private Sub Winsock1_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal Source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
+Private Sub Winsock1_Error(ByVal Number As Integer, Description As String, ByVal Scode As Long, ByVal source As String, ByVal HelpFile As String, ByVal HelpContext As Long, CancelDisplay As Boolean)
     '*********************************************
     'Handle socket errors
     '*********************************************
@@ -3033,7 +3058,7 @@ Private Sub imgPestania_Click(Index As Integer)
     imgPestania(eeCurrentSelectedTab).ZOrder 0
     
     If Index = eeCurrentRolloverTab Then _
-        eeCurrentRolloverTab = eConsoleType.last
+        eeCurrentRolloverTab = eConsoleType.Last
         
     Call Audio.PlayWave(SND_CLICK)
 End Sub
@@ -3044,7 +3069,7 @@ Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As 
     If Index = eeCurrentRolloverTab Then Exit Sub
     
     ' Last=None
-    If eeCurrentRolloverTab <> eConsoleType.last Then
+    If eeCurrentRolloverTab <> eConsoleType.Last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -3063,7 +3088,7 @@ Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As 
             .Rollover = True
         End With
     Else
-        eeCurrentRolloverTab = eConsoleType.last
+        eeCurrentRolloverTab = eConsoleType.Last
     End If
 End Sub
 
