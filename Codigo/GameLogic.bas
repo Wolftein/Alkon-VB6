@@ -36,7 +36,7 @@ Public Function EsNewbie(ByVal UserIndex As Integer) As Boolean
 '
 '***************************************************
 
-    EsNewbie = UserList(UserIndex).Stats.ELV <= LimiteNewbie
+    EsNewbie = UserList(UserIndex).Stats.ELV <= ConstantesBalance.LimiteNewbie
 End Function
 
 Public Function esArmada(ByVal UserIndex As Integer) As Boolean
@@ -1444,7 +1444,7 @@ On Error GoTo Errhandler
                     If MenuIndex = eMenues.ieFogata Then
                         If .Descansar = 1 Then MenuIndex = eMenues.ieFogataDescansando
                     End If
-                    If tmpIndex = LeñaElfica And MenuIndex = eMenues.ieLenia Then
+                    If tmpIndex = ConstantesItems.LeñaElfica And MenuIndex = eMenues.ieLenia Then
                         ' Only users with Regeneration passive skill should be able to create campfires
                         If Not HasPassiveAssigned(UserIndex, VitalRestoration) Then Exit Sub
                     End If
