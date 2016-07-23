@@ -245,6 +245,10 @@ On Error Resume Next
     Call LoadSini
     Call CargaApuestas
     
+        ' Obj.dat
+    frmCargando.Label1(2).Caption = "Cargando Obj.Dat"
+    Call LoadOBJData
+    
     ' Npcs.dat
     frmCargando.Label1(2).Caption = "Cargando NPCs.Dat"
     Call CargaNpcsDat
@@ -257,9 +261,6 @@ On Error Resume Next
     frmCargando.Label1(2).Caption = "Cargando Hechizos.Dat"
     Call CargarHechizos
     
-    ' Obj.dat
-    frmCargando.Label1(2).Caption = "Cargando Obj.Dat"
-    Call LoadOBJData
         
     ' Objetos de Herreria
     frmCargando.Label1(2).Caption = "Cargando Objetos de Herrería"
@@ -1742,7 +1743,7 @@ Public Sub CargaNpcsDat()
     
     Dim LoopC As Long
     Dim ln As String
-    
+    Dim tmpValue As Integer
     Dim Leer As clsIniManager
     Set Leer = New clsIniManager
     Call Leer.Initialize(DatPath & "NPCs.dat")
@@ -1775,10 +1776,21 @@ Public Sub CargaNpcsDat()
                 .Char.head = Val(Leer.GetValue("NPC" & NpcNumber, "Head"))
                 .Char.heading = Val(Leer.GetValue("NPC" & NpcNumber, "Heading"))
                 
-                .Char.ShieldAnim = Val(Leer.GetValue("NPC" & NpcNumber, "EquippedShield"))
-                .Char.CascoAnim = Val(Leer.GetValue("NPC" & NpcNumber, "EquippedHelmet"))
-                .Char.WeaponAnim = Val(Leer.GetValue("NPC" & NpcNumber, "EquippedWeapon"))
-        
+                tmpValue = Val(Leer.GetValue("NPC" & NpcNumber, "EquippedShield"))
+                If tmpValue > 0 Then
+                    .Char.ShieldAnim = ObjData(tmpValue).ShieldAnim
+                End If
+                
+                tmpValue = Val(Leer.GetValue("NPC" & NpcNumber, "EquippedHelmet"))
+                If tmpValue > 0 Then
+                    .Char.CascoAnim = ObjData(tmpValue).CascoAnim
+                End If
+                
+                tmpValue = Val(Leer.GetValue("NPC" & NpcNumber, "EquippedHelmet"))
+                If tmpValue > 0 Then
+                    .Char.WeaponAnim = ObjData(tmpValue).WeaponAnim
+                End If
+
                 .Attackable = Val(Leer.GetValue("NPC" & NpcNumber, "Attackable"))
                 .Comercia = Val(Leer.GetValue("NPC" & NpcNumber, "Comercia"))
                 .Hostile = Val(Leer.GetValue("NPC" & NpcNumber, "Hostile"))
