@@ -1786,7 +1786,7 @@ Public Sub CargaNpcsDat()
                     .Char.CascoAnim = ObjData(tmpValue).CascoAnim
                 End If
                 
-                tmpValue = Val(Leer.GetValue("NPC" & NpcNumber, "EquippedHelmet"))
+                tmpValue = Val(Leer.GetValue("NPC" & NpcNumber, "EquippedWeapon"))
                 If tmpValue > 0 Then
                     .Char.WeaponAnim = ObjData(tmpValue).WeaponAnim
                 End If
