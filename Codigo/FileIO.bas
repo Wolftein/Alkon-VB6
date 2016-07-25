@@ -675,6 +675,7 @@ On Error Resume Next
         
         Call IniManager.ChangeValue("Mapa" & Map, "OcultarSinEfecto", .OcultarSinEfecto)
         Call IniManager.ChangeValue("Mapa" & Map, "InvocarSinEfecto", .InvocarSinEfecto)
+        Call IniManager.ChangeValue("Mapa" & Map, "InmovilizarSinEfecto", .InmovilizarSinEfecto)
         Call IniManager.ChangeValue("Mapa" & Map, "NoEncriptarMP", .NoEncriptarMP)
         Call IniManager.ChangeValue("Mapa" & Map, "RoboNpcsPermitido", .RoboNpcsPermitido)
         Call IniManager.ChangeValue("Mapa" & Map, "MapaTierra", .MapaTierra)
