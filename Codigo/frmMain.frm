@@ -254,6 +254,11 @@ Begin VB.Form frmMain
       TabIndex        =   2
       Top             =   720
       Width           =   4935
+      Begin VB.Timer PacketSaving 
+         Interval        =   1000
+         Left            =   4320
+         Top             =   2880
+      End
       Begin MSWinsockLib.Winsock sckStateServer 
          Left            =   240
          Top             =   1920
@@ -1006,6 +1011,22 @@ On Error Resume Next
         Npclist(npc).CanAttack = 1
     Next npc
 
+End Sub
+
+Private Sub PacketSaving_Timer()
+    Dim UserIndex As Integer
+    
+    For UserIndex = 1 To LastUser
+        With UserList(UserIndex)
+            If .ConnID <> -1 And .ConnIDValida = True And .flags.UserLogged And .flags.SavingPackets Then
+                If .SavedPackets(1).Data <> vbNullString Then
+                    If DateDiff("s", .SavedPackets(1).Time, Time) >= 60 Then
+                        Call RemoveSavedPacket(UserIndex, 1)
+                    End If
+                End If
+            End If
+        End With
+    Next UserIndex
 End Sub
 
 Private Sub securityTimer_Timer()
