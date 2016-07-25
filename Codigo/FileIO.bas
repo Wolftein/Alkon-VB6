@@ -649,6 +649,8 @@ On Error Resume Next
         'write .dat file
         Call IniManager.ChangeValue("Mapa" & Map, "Name", .Name)
         
+        Call IniManager.ChangeValue("Mapa" & Map, "NumMusic", .NumMusic)
+        
         For i = 1 To .NumMusic
             Call IniManager.ChangeValue("Mapa" & Map, "MusicNum" & i, .Music(i))
         Next i
