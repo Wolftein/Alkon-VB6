@@ -417,6 +417,7 @@ On Error GoTo Errhandler
             
             .MinSkill = Val(Leer.GetValue("Hechizo" & Hechizo, "MinSkill"))
             .ManaRequerido = Val(Leer.GetValue("Hechizo" & Hechizo, "ManaRequerido"))
+            .RequireFullMana = Val(Leer.GetValue("Hechizo" & Hechizo, "RequiereManaCompleta"))
             
             'Barrin 30/9/03
             .StaRequerido = Val(Leer.GetValue("Hechizo" & Hechizo, "StaRequerido"))
@@ -1336,7 +1337,7 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
 
         
         With .OrigChar
-            .Head = CInt(UserFile.GetValue("INIT", "Head"))
+            .head = CInt(UserFile.GetValue("INIT", "Head"))
             .body = CInt(UserFile.GetValue("INIT", "Body"))
             .WeaponAnim = CInt(UserFile.GetValue("INIT", "Arma"))
             .ShieldAnim = CInt(UserFile.GetValue("INIT", "Escudo"))
@@ -1353,7 +1354,7 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
             .Char = .OrigChar
         Else
             .Char.body = iCuerpoMuerto
-            .Char.Head = iCabezaMuerto
+            .Char.head = iCabezaMuerto
             .Char.WeaponAnim = NingunArma
             .Char.ShieldAnim = NingunEscudo
             .Char.CascoAnim = NingunCasco
@@ -2347,7 +2348,7 @@ Sub BackUPnPc(ByVal NpcIndex As Integer, ByVal hFile As Integer)
         'General
         Print #hFile, "Name=" & .Name
         Print #hFile, "Desc=" & .desc
-        Print #hFile, "Head=" & Val(.Char.Head)
+        Print #hFile, "Head=" & Val(.Char.head)
         Print #hFile, "Body=" & Val(.Char.body)
         Print #hFile, "Heading=" & Val(.Char.heading)
         Print #hFile, "Movement=" & Val(.Movement)
@@ -2416,7 +2417,7 @@ Sub CargarNpcBackUp(ByVal NpcIndex As Integer, ByVal NpcNumber As Integer)
         .NPCtype = Val(GetVar(npcfile, "NPC" & NpcNumber, "NpcType"))
         
         .Char.body = Val(GetVar(npcfile, "NPC" & NpcNumber, "Body"))
-        .Char.Head = Val(GetVar(npcfile, "NPC" & NpcNumber, "Head"))
+        .Char.head = Val(GetVar(npcfile, "NPC" & NpcNumber, "Head"))
         .Char.heading = Val(GetVar(npcfile, "NPC" & NpcNumber, "Heading"))
         
         .Char.ShieldAnim = Val(GetVar(npcfile, "NPC" & NpcNumber, "EquippedShield"))
