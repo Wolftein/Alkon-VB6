@@ -629,6 +629,11 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
             Exit Function
         End If
         
+        If Hechizos(HechizoIndex).RequireFullMana = 1 And (.Stats.MinMAN < .Stats.MaxMAN) Then
+            Call WriteConsoleMsg(UserIndex, "Este hechizo requiere tu barra de maná completa.", FontTypeNames.FONTTYPE_INFO)
+            Exit Function
+        End If
+        
     End With
     
     PuedeLanzar = True
@@ -912,7 +917,10 @@ On Error GoTo Err:
             line = 11
             ' 53 = Full attributes
             If SpellIndex <> 53 Then
+            
+
                 ManaRequerida = Hechizos(SpellIndex).ManaRequerido
+                
                 line = 20
                 ' Bonificaciones para druida
                 If .clase = eClass.Druid Then
@@ -937,6 +945,10 @@ On Error GoTo Err:
             Else
                 ' Requires 50% of the maximum manna.
                 ManaRequerida = FullAttributesRequiredManna(UserIndex)
+            End If
+            
+            If Hechizos(SpellIndex).RequireFullMana = 1 Then
+                ManaRequerida = .Stats.MaxMAN
             End If
             line = 12
             ' Quito la mana requerida
