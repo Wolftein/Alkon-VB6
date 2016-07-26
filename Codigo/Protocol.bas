@@ -328,8 +328,6 @@ Private Enum ClientPacketID
     moveItem
     RightClick
     
-    RequestPacketSaving
-    
     PMDeleteList
     PMList
 
@@ -363,6 +361,8 @@ Private Enum ClientPacketID
     
     'Punishments
     RequestPunishmentList
+    
+    RequestPacketSaving
 End Enum
 #End If
  
@@ -932,13 +932,11 @@ On Error Resume Next
             
         Case ClientPacketID.Enviardatos_desafio
             Call HandleDatosDesafio(UserIndex)
-            
-        Case ClientPacketID.RequestPacketSaving
-            Call HandleRequestPacketSaving(UserIndex)
         'Desafio
         Case ClientPacketID.RequestPunishmentList
             '
-        Case ClientPacketID.RequestPunishmentList
+        Case ClientPacketID.RequestPacketSaving
+            Call HandleRequestPacketSaving(UserIndex)
             
         
 #If SeguridadAlkon Then
@@ -18079,7 +18077,7 @@ Public Sub WriteGuildNews(ByVal UserIndex As Integer, ByVal GuildNews As String,
 '***************************************************
 On Error GoTo Errhandler
     Dim i As Long
-    Dim tmp As String
+    Dim Tmp As String
     
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.GuildNews)
@@ -18209,7 +18207,7 @@ End Sub
 ' @param    criminalsKilled The number of criminals killed by the requested char.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCharacterInfo(ByVal UserIndex As Integer, ByVal charName As String, ByVal race As eRaza, ByVal Class As eClass, _
+Public Sub WriteCharacterInfo(ByVal UserIndex As Integer, ByVal CharName As String, ByVal race As eRaza, ByVal Class As eClass, _
     ByVal gender As eGenero, ByVal level As Byte, ByVal gold As Long, ByVal bank As Long, ByVal reputation As Long, _
     ByVal previousPetitions As String, ByVal CurrentGuild As String, ByVal previousGuilds As String, ByVal currentPetitions As String, ByVal RoyalArmy As Boolean, _
     ByVal CaosLegion As Boolean, ByVal citicensKilled As Long, ByVal criminalsKilled As Long, _
@@ -18224,7 +18222,7 @@ On Error GoTo Errhandler
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.CharacterInfo)
         
-        Call .WriteASCIIString(charName)
+        Call .WriteASCIIString(CharName)
         Call .WriteByte(race)
         Call .WriteByte(Class)
         Call .WriteByte(gender)
@@ -18607,19 +18605,19 @@ Public Sub WriteSpawnList(ByVal UserIndex As Integer, ByRef npcNames() As String
 '***************************************************
 On Error GoTo Errhandler
     Dim i As Long
-    Dim tmp As String
+    Dim Tmp As String
     
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.SpawnList)
         
         For i = LBound(npcNames()) To UBound(npcNames())
-            tmp = tmp & npcNames(i) & SEPARATOR
+            Tmp = Tmp & npcNames(i) & SEPARATOR
         Next i
         
-        If Len(tmp) Then _
-            tmp = Left$(tmp, Len(tmp) - 1)
+        If Len(Tmp) Then _
+            Tmp = Left$(Tmp, Len(Tmp) - 1)
         
-        Call .WriteASCIIString(tmp)
+        Call .WriteASCIIString(Tmp)
     End With
 Exit Sub
 
@@ -18644,19 +18642,19 @@ Public Sub WriteShowSOSForm(ByVal UserIndex As Integer)
 '***************************************************
 On Error GoTo Errhandler
     Dim i As Long
-    Dim tmp As String
+    Dim Tmp As String
     
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.ShowSOSForm)
         
         For i = 1 To Ayuda.Longitud
-            tmp = tmp & Ayuda.VerElemento(i) & SEPARATOR
+            Tmp = Tmp & Ayuda.VerElemento(i) & SEPARATOR
         Next i
         
-        If LenB(tmp) <> 0 Then _
-            tmp = Left$(tmp, Len(tmp) - 1)
+        If LenB(Tmp) <> 0 Then _
+            Tmp = Left$(Tmp, Len(Tmp) - 1)
         
-        Call .WriteASCIIString(tmp)
+        Call .WriteASCIIString(Tmp)
     End With
 Exit Sub
 
@@ -18719,7 +18717,7 @@ Public Sub WriteShowPartyForm(ByVal UserIndex As Integer)
 '***************************************************
 On Error GoTo Errhandler
     Dim i As Long
-    Dim tmp As String
+    Dim Tmp As String
     Dim PI As Integer
     Dim Members(PARTY_MAXMEMBERS) As Integer
     
@@ -18733,15 +18731,15 @@ On Error GoTo Errhandler
             Call Parties(PI).ObtenerMiembrosOnline(Members())
             For i = 1 To PARTY_MAXMEMBERS
                 If Members(i) > 0 Then
-                    tmp = tmp & UserList(Members(i)).Name & " (" & Fix(Parties(PI).MiExperiencia(Members(i))) & ")" & SEPARATOR
+                    Tmp = Tmp & UserList(Members(i)).Name & " (" & Fix(Parties(PI).MiExperiencia(Members(i))) & ")" & SEPARATOR
                 End If
             Next i
         End If
         
-        If LenB(tmp) <> 0 Then _
-            tmp = Left$(tmp, Len(tmp) - 1)
+        If LenB(Tmp) <> 0 Then _
+            Tmp = Left$(Tmp, Len(Tmp) - 1)
             
-        Call .WriteASCIIString(tmp)
+        Call .WriteASCIIString(Tmp)
         Call .WriteLong(Parties(PI).ObtenerExperienciaTotal)
     End With
 Exit Sub
@@ -18820,20 +18818,20 @@ Public Sub WriteUserNameList(ByVal UserIndex As Integer, ByRef userNamesList() A
 '***************************************************
 On Error GoTo Errhandler
     Dim i As Long
-    Dim tmp As String
+    Dim Tmp As String
     
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.UserNameList)
         
         ' Prepare user's names list
         For i = 1 To cant
-            tmp = tmp & userNamesList(i) & SEPARATOR
+            Tmp = Tmp & userNamesList(i) & SEPARATOR
         Next i
         
-        If Len(tmp) Then _
-            tmp = Left$(tmp, Len(tmp) - 1)
+        If Len(Tmp) Then _
+            Tmp = Left$(Tmp, Len(Tmp) - 1)
         
-        Call .WriteASCIIString(tmp)
+        Call .WriteASCIIString(Tmp)
     End With
 Exit Sub
 
@@ -21044,21 +21042,21 @@ Public Sub WriteTournamentCompetitorList(ByVal UserIndex As Integer)
 On Error GoTo Errhandler
 
     Dim index As Long
-    Dim tmp As String
+    Dim Tmp As String
     
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.TournamentCompetitorList)
         
         With Tournament.CompetitorsList
             For index = 1 To .Longitud
-                tmp = tmp & .VerElemento(index) & SEPARATOR
+                Tmp = Tmp & .VerElemento(index) & SEPARATOR
             Next index
         End With
         
-        If Len(tmp) Then _
-            tmp = Left$(tmp, Len(tmp) - 1)
+        If Len(Tmp) Then _
+            Tmp = Left$(Tmp, Len(Tmp) - 1)
         
-        Call .WriteASCIIString(tmp)
+        Call .WriteASCIIString(Tmp)
     End With
 Exit Sub
 
