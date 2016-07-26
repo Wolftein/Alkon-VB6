@@ -38,7 +38,7 @@ Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (
 
 'Grabacion de paquetes.
 Public Type tSavedPackets
-    Data As String
+    data As String
     Time As Date
 End Type
 
@@ -825,6 +825,7 @@ Public Type tHechizo
     
     MinSkill As Integer
     ManaRequerido As Integer
+    RequireFullMana As Byte
 
     'Barrin 29/9/03
     StaRequerido As Integer
@@ -896,7 +897,7 @@ End Type
 'Datos de user o npc
 Public Type Char
     CharIndex As Integer
-    Head As Integer
+    head As Integer
     body As Integer
     
     WeaponAnim As Integer
