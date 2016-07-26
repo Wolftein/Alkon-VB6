@@ -36,6 +36,12 @@ Option Explicit
 ' Debug
 Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)
 
+'Grabacion de paquetes.
+Public Type tSavedPackets
+    Data As String
+    Time As Date
+End Type
+
 #If SeguridadAlkon Then
 Public aDos As clsAntiDoS
 #End If
@@ -1579,6 +1585,8 @@ Public Type UserFlags
     OwnedNpc As Integer ' Npc que le pertenece (no puede ser atacado)
     NpcInv As Integer
     
+    SavingPackets As Byte 'Si esta guardando los paquetes enviados al cliente
+    
     Ban As Byte
     AdministrativeBan As Byte
     
@@ -1757,6 +1765,8 @@ Public Type User
     Name As String
     secName As String
     ID As Long
+    
+    SavedPackets() As tSavedPackets
     
     LastCompletedPacket As Integer
     StringPacketBuffer As String
