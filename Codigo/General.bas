@@ -2210,3 +2210,45 @@ Public Sub ReconnectStateServer()
     Call frmMain.sckStateServer.Close
     Call frmMain.sckStateServer.connect
 End Sub
+
+Public Sub RemoveSavedPacket(ByVal UserIndex As Integer, ByVal Slot As Integer)
+    Dim i As Integer
+    
+    With UserList(UserIndex)
+        If Slot = UBound(.SavedPackets) Then
+            .SavedPackets(Slot).Data = vbNullString
+            Exit Sub
+        End If
+        For i = Slot To UBound(.SavedPackets)
+            .SavedPackets(i).Data = .SavedPackets(i + 1).Data
+            .SavedPackets(i).Time = .SavedPackets(i + 1).Time
+        Next i
+        ReDim Preserve .SavedPackets(1 To UBound(.SavedPackets) - 1) As tSavedPackets
+    End With
+End Sub
+
+Public Sub LogPackets(ByVal UserIndex As Integer)
+    Dim i As Integer
+    Dim FileName As String
+    Dim oFile As Integer
+    
+    Do
+        i = i + 1
+        FileName = App.Path & "\Paquetes\" & UserList(UserIndex).Name & i & ".log"
+        If FileExist(FileName) Then FileName = vbNullString
+    Loop While FileName = vbNullString
+    
+    i = 0
+    oFile = FreeFile
+    
+    Open FileName For Output As #oFile
+        With UserList(UserIndex)
+            For i = 1 To UBound(.SavedPackets) - 1
+                If .SavedPackets(i).Data <> vbNullString Then
+                    Print #oFile, "Hora: " & .SavedPackets(i).Time & " - Bytes: " & .SavedPackets(i).Data
+                End If
+            Next i
+        End With
+    Close #oFile
+
+End Sub

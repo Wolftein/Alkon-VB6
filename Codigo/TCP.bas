@@ -613,6 +613,10 @@ Sub CloseSocketSL(ByVal UserIndex As Integer)
 If UserList(UserIndex).ConnID <> -1 And UserList(UserIndex).ConnIDValida Then
     Call WSApiCloseSocket(UserList(UserIndex).ConnID, UserIndex)
     UserList(UserIndex).ConnIDValida = False
+    
+    If UserList(UserIndex).flags.SavingPackets Then
+        Call LogPackets(UserIndex)
+    End If
 End If
 End Sub
 
@@ -632,6 +636,23 @@ Public Function EnviarDatosASlot(ByVal UserIndex As Integer, ByRef Datos As Stri
     On Error GoTo Err
     
     Dim ret As Long
+    
+    With UserList(UserIndex)
+        If .flags.SavingPackets Then
+            Dim Data() As Byte
+            Dim tmp As String
+            Dim i As Integer
+    
+            Data = StrConv(Datos, vbFromUnicode)
+
+            For i = 0 To UBound(Data)
+                tmp = tmp & Data(i) & " "
+            Next i
+            .SavedPackets(UBound(.SavedPackets)).Data = tmp
+            .SavedPackets(UBound(.SavedPackets)).Time = Time
+            ReDim Preserve .SavedPackets(1 To UBound(.SavedPackets) + 1)
+        End If
+    End With
     
     ret = WsApiEnviar(UserIndex, Datos)
     
@@ -1513,6 +1534,7 @@ Sub ResetUserFlags(ByVal UserIndex As Integer)
 '06/28/2008 NicoNZ - Agrego el flag Inmovilizado
 '*************************************************
     With UserList(UserIndex).flags
+        .SavingPackets = 0
         .Comerciando = False
         .Ban = 0
         .Escondido = 0
