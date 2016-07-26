@@ -2107,6 +2107,9 @@ Sub CalcularDarExp(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal 
     If Npclist(NpcIndex).Stats.MaxHp <= 0 Then Exit Sub
     If ElDaño > Npclist(NpcIndex).Stats.MinHp Then ElDaño = Npclist(NpcIndex).Stats.MinHp
     
+    ' Pets should not give exp.
+    If Npclist(NpcIndex).MaestroUser > 0 Then Exit Sub
+    
     '[Nacho] La experiencia a dar es la porcion de vida quitada * toda la experiencia
     ExpaDar = CLng(ElDaño * (Npclist(NpcIndex).GiveEXP / Npclist(NpcIndex).Stats.MaxHp))
     If ExpaDar <= 0 Then Exit Sub

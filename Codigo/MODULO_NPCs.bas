@@ -125,17 +125,18 @@ On Error GoTo Errhandler
             End If
             
             '[KEVIN]
-              
-              If MiNPC.flags.ExpCount > 0 Then
-                If .PartyIndex > 0 Then
-                    nExperience = ApplyExperienceModifier(UserIndex, NpcIndex, MiNPC.flags.ExpCount)
-                    Call mdParty.ObtenerExito(UserIndex, nExperience, MiNPC.Pos.Map, MiNPC.Pos.X, MiNPC.Pos.Y)
-                Else
-                    nExperience = ApplyExperienceModifier(UserIndex, NpcIndex, MiNPC.flags.ExpCount)
-                    .Stats.Exp = .Stats.Exp + nExperience
-                    Call WriteConsoleMsg(UserIndex, "Has ganado " & nExperience & " puntos de experiencia.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            If MiNPC.MaestroUser = 0 Then
+                If MiNPC.flags.ExpCount > 0 Then
+                    If .PartyIndex > 0 Then
+                        nExperience = ApplyExperienceModifier(UserIndex, NpcIndex, MiNPC.flags.ExpCount)
+                        Call mdParty.ObtenerExito(UserIndex, nExperience, MiNPC.Pos.Map, MiNPC.Pos.X, MiNPC.Pos.Y)
+                    Else
+                        nExperience = ApplyExperienceModifier(UserIndex, NpcIndex, MiNPC.flags.ExpCount)
+                        .Stats.Exp = .Stats.Exp + nExperience
+                        Call WriteConsoleMsg(UserIndex, "Has ganado " & nExperience & " puntos de experiencia.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                    End If
+                    MiNPC.flags.ExpCount = 0
                 End If
-                MiNPC.flags.ExpCount = 0
             End If
             
             '[/KEVIN]
