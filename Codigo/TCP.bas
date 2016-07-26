@@ -1218,7 +1218,7 @@ With UserList(UserIndex)
     Close #N
     
 #If USE_DB = 1 Then
-    Call SaveUserConnectEventDB(.Name, UserIndex, "Ha entrado al juego.", .ip)
+    Call SaveUserConnectEventDB(.Name, .ID, "Ha entrado al juego.", .ip)
 #Else
     N = FreeFile
     'Log
@@ -1802,7 +1802,7 @@ With UserList(UserIndex)
     Call EstadisticasWeb.Informar(CANTIDAD_ONLINE, NumUsers)
     
 #If USE_DB = 1 Then
-    Call SaveUserConnectEventDB(Name, UserIndex, "Ha dejado el juego.", .ip)
+    Call SaveUserConnectEventDB(Name, .ID, "Ha dejado el juego.", .ip)
 #Else
     N = FreeFile(1)
     Open App.Path & "\logs\Connect.log" For Append Shared As #N
