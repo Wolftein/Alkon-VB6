@@ -264,7 +264,7 @@ On Error Resume Next
             Call frmMain.NewMessageMainTab(eConsoleType.General)
             
             ' Determine which console to write in
-            Dim vbConsoles(eConsoleType.Last - 1) As Boolean
+            Dim vbConsoles(eConsoleType.last - 1) As Boolean
                 
             Select Case eeMessageType
                 
@@ -294,7 +294,7 @@ On Error Resume Next
             End Select
             
             Dim Index As Long
-            For Index = 1 To eConsoleType.Last - 1 ' Ignore general
+            For Index = 1 To eConsoleType.last - 1 ' Ignore general
                 If vbConsoles(Index) Then
                     Call AddtoConsole(frmMain.RecTxt(Index), Text, red, green, blue, bold, italic, bCrLf)
                     Call frmMain.NewMessageMainTab(Index)
@@ -1372,7 +1372,7 @@ Private Sub AoUpdate(ByVal UpToDate As Boolean, ByVal NoRes As Boolean, ByVal Te
 'Last modified: 25/11/2008
 '
 '*************************************************
-On Error GoTo error
+On Error GoTo Error
     Dim extraArgs As String
     If Not UpToDate Then
         'No recibe update, ejecutar AU
@@ -1399,7 +1399,7 @@ On Error GoTo error
     End If
 Exit Sub
 
-error:
+Error:
     If Err.Number = 75 Then 'Si el archivo AoUpdateTMP.exe está en uso, entonces esperamos 5 ms y volvemos a intentarlo hasta que nos deje.
         Sleep 5
         Resume
@@ -1584,7 +1584,7 @@ Public Sub CleanDialogs()
 '**************************************************************
     'Clean console and dialogs
     Dim Index As Long
-    For Index = 0 To eConsoleType.Last - 1
+    For Index = 0 To eConsoleType.last - 1
         frmMain.RecTxt(Index).Text = vbNullString
     Next Index
     
@@ -2111,7 +2111,7 @@ Public Sub RequestNewAudio(ByVal hwnd As Long, ByVal uMsg As Long, ByVal idEvent
 'Last Modification: 14/07/2016
 'Handle del timer encargado de solicitar un nuevo audio al terminar de reproducirse la musica actual.
 '***************************************************
-    
+On Error GoTo Err:
     Dim NewFile As Integer
     
     If Audio Is Nothing Then
@@ -2132,5 +2132,10 @@ Public Sub RequestNewAudio(ByVal hwnd As Long, ByVal uMsg As Long, ByVal idEvent
     Else
         Call Audio.PlayMIDI(CStr(NewFile) & ".mid")
     End If
+    
+    Exit Sub
+    
+Err:
+    Debug.Print (Err.Description)
 End Sub
 
