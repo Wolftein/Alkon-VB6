@@ -33,6 +33,16 @@ Attribute VB_Name = "Mod_Declaraciones"
 
 Option Explicit
 
+'Grabando paquetes de salida.
+Public SavingPackets As Byte
+
+Public Type tSavedPackets
+    Data As String
+    Time As Date
+End Type
+
+Public SavedPackets() As tSavedPackets
+
 'Objetos públicos
 Public DialogosClanes As clsGuildDlg
 Public Dialogos As clsDialogs
