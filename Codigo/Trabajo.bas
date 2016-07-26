@@ -120,7 +120,7 @@ On Error GoTo Errhandler
                 ' Le cambiamos el body a galeon fantasmal
                 .Char.body = iFragataFantasmal
                 ' Actualizamos clientes
-                Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, NingunArma, _
+                Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, NingunArma, _
                                     NingunEscudo, NingunCasco)
                 
                 Call WriteConsoleMsg(UserIndex, "¡Has adquirido una apariencia fantasmal!", FontTypeNames.FONTTYPE_INFO)
@@ -176,7 +176,7 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
             .Invent.BarcoObjIndex = .Invent.Object(Slot).ObjIndex
             .Invent.BarcoSlot = Slot
             
-            .Char.head = 0
+            .Char.Head = 0
             
             ' No esta muerto
             If .flags.Muerto = 0 Then
@@ -234,7 +234,7 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
         
             ' No esta muerto
             If .flags.Muerto = 0 Then
-                .Char.head = .OrigChar.head
+                .Char.Head = .OrigChar.Head
                 
                 ' Cheks if remains mimetized
                 If (.flags.Mimetizado <> 0) Then
@@ -286,7 +286,7 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
             ' Esta muerto
             Else
                 .Char.body = iCuerpoMuerto
-                .Char.head = iCabezaMuerto
+                .Char.Head = iCabezaMuerto
                 .Char.ShieldAnim = NingunEscudo
                 .Char.WeaponAnim = NingunArma
                 .Char.CascoAnim = NingunCasco
@@ -297,7 +297,7 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
         End If
         
         ' Actualizo clientes
-        Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+        Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
     End With
     
     Call WriteNavigateToggle(UserIndex)
@@ -1416,9 +1416,9 @@ Sub DoAdminInvisible(ByVal UserIndex As Integer)
             .flags.invisible = 1
             .flags.Oculto = 1
             .flags.OldBody = .Char.body
-            .flags.OldHead = .Char.head
+            .flags.OldHead = .Char.Head
             .Char.body = 0
-            .Char.head = 0
+            .Char.Head = 0
             
             ' Solo el admin sabe que se hace invi
             Call EnviarDatosASlot(UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
@@ -1430,10 +1430,10 @@ Sub DoAdminInvisible(ByVal UserIndex As Integer)
             .flags.Oculto = 0
             .Counters.TiempoOculto = 0
             .Char.body = .flags.OldBody
-            .Char.head = .flags.OldHead
+            .Char.Head = .flags.OldHead
             
             ' Solo el admin sabe que se hace visible
-            Call EnviarDatosASlot(UserIndex, PrepareMessageCharacterChange(.Char.body, .Char.head, .Char.heading, _
+            Call EnviarDatosASlot(UserIndex, PrepareMessageCharacterChange(.Char.body, .Char.Head, .Char.heading, _
             .Char.CharIndex, .Char.WeaponAnim, .Char.ShieldAnim, .Char.FX, .Char.Loops, .Char.CascoAnim))
             Call EnviarDatosASlot(UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
              
@@ -1944,7 +1944,7 @@ Public Function ThiefRestoreBoatAppearance(ByVal UserIndex As Integer) As Boolea
             ' Switch to normal boat body.
             Call ToggleBoatBody(UserIndex)
             ' Update client.
-            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, NingunArma, _
+            Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, NingunArma, _
                                 NingunEscudo, NingunCasco)
             Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", _
                                  FontTypeNames.FONTTYPE_INFO)
@@ -2029,7 +2029,7 @@ End With
 
 End Sub
 
-Public Sub DoApuñalar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Integer, ByVal VictimUserIndex As Integer, ByVal daño As Long)
+Public Sub DoApuñalar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Integer, ByVal VictimUserIndex As Integer, ByVal daño As Long, Optional ByVal Head As Byte = 0)
 '***************************************************
 'Autor: Nacho (Integer) & Unknown (orginal version)
 'Last Modification: 04/17/08 - (NicoNZ)
@@ -2038,6 +2038,7 @@ Public Sub DoApuñalar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Intege
 '***************************************************
     Dim Suerte As Integer
     Dim skill As Integer
+    Dim tmpDaño As Integer
     
     skill = GetSkills(UserIndex, eSkill.Apuñalar)
     
@@ -2062,12 +2063,27 @@ Public Sub DoApuñalar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Intege
     If RandomNumber(0, 100) < Suerte Then
         If VictimUserIndex <> 0 Then
             If UserList(UserIndex).clase = eClass.Assasin Then
-                daño = Round(daño * 1.4, 0)
-            Else
-                daño = Round(daño * 1.5, 0)
+                tmpDaño = daño + Round((daño * UserList(UserIndex).Stats.ELV * 1.15) / 100)
+                If tmpDaño > Round(daño * 1.4) Then
+                    daño = Round(daño * 1.4, 0)
+                Else
+                    daño = tmpDaño
+                End If
+             Else
+                tmpDaño = daño + Round((daño * UserList(UserIndex).Stats.ELV * 1.43) / 100)
+                If tmpDaño > Round(daño * 1.5) Then
+                    daño = Round(daño * 1.5, 0)
+                Else
+                    daño = tmpDaño
+                End If
             End If
             
             With UserList(VictimUserIndex)
+                If Head = 0 Then
+                    If .Invent.EscudoEqpObjIndex > 0 Then
+                        daño = daño - ObjData(.Invent.EscudoEqpObjIndex).ReduccionApu
+                    End If
+                End If
                 .Stats.MinHp = .Stats.MinHp - daño
                 Call WriteConsoleMsg(UserIndex, "Has apuñalado a " & .Name & " por " & daño, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 Call WriteConsoleMsg(VictimUserIndex, "Te ha apuñalado " & UserList(UserIndex).Name & " por " & daño, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
@@ -2734,12 +2750,12 @@ Public Sub ImitateNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
         If .flags.AdminInvisible = 1 Or .flags.invisible = 1 Or .flags.Oculto = 1 Then
             
             .flags.OldBody = Npclist(NpcIndex).Char.body
-            .flags.OldHead = Npclist(NpcIndex).Char.head
+            .flags.OldHead = Npclist(NpcIndex).Char.Head
         Else
             .Char.body = Npclist(NpcIndex).Char.body
-            .Char.head = Npclist(NpcIndex).Char.head
+            .Char.Head = Npclist(NpcIndex).Char.Head
             
-            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+            Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
         End If
     
     End With

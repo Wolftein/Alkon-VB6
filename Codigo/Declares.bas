@@ -890,7 +890,7 @@ End Type
 'Datos de user o npc
 Public Type Char
     CharIndex As Integer
-    head As Integer
+    Head As Integer
     body As Integer
     
     WeaponAnim As Integer
@@ -962,6 +962,8 @@ Public Type ObjData
     Conte As Inventario
     Apuñala As Byte
     Acuchilla As Byte
+    
+    ReduccionApu As Byte
     
     HechizoIndex As Integer
     

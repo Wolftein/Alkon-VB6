@@ -1375,7 +1375,7 @@ On Error GoTo Errhandler
                     
             'Trata de apuñalar por la espalda al enemigo
             If PuedeApuñalar(AtacanteIndex) Then
-                Call DoApuñalar(AtacanteIndex, 0, VictimaIndex, daño)
+                Call DoApuñalar(AtacanteIndex, 0, VictimaIndex, daño, (Lugar = PartesCuerpo.bCabeza))
             End If
             'e intenta dar un golpe crítico [Pablo (ToxicWaste)]
             Call DoGolpeCritico(AtacanteIndex, 0, VictimaIndex, daño)

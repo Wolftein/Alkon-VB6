@@ -903,7 +903,8 @@ On Error GoTo Errhandler
                     .SkHerreria = Val(Leer.GetValue("OBJ" & Object, "SkHerreria"))
                     .Real = Val(Leer.GetValue("OBJ" & Object, "Real"))
                     .Caos = Val(Leer.GetValue("OBJ" & Object, "Caos"))
-                
+                    .ReduccionApu = Val(Leer.GetValue("OBJ" & Object, "ReduccionApu"))
+                    
                 Case eOBJType.otCASCO
                     .CascoAnim = Val(Leer.GetValue("OBJ" & Object, "Anim"))
                     .LingH = Val(Leer.GetValue("OBJ" & Object, "LingH"))
@@ -1332,7 +1333,7 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
 
         
         With .OrigChar
-            .head = CInt(UserFile.GetValue("INIT", "Head"))
+            .Head = CInt(UserFile.GetValue("INIT", "Head"))
             .body = CInt(UserFile.GetValue("INIT", "Body"))
             .WeaponAnim = CInt(UserFile.GetValue("INIT", "Arma"))
             .ShieldAnim = CInt(UserFile.GetValue("INIT", "Escudo"))
@@ -1349,7 +1350,7 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
             .Char = .OrigChar
         Else
             .Char.body = iCuerpoMuerto
-            .Char.head = iCabezaMuerto
+            .Char.Head = iCabezaMuerto
             .Char.WeaponAnim = NingunArma
             .Char.ShieldAnim = NingunEscudo
             .Char.CascoAnim = NingunCasco
@@ -2343,7 +2344,7 @@ Sub BackUPnPc(ByVal NpcIndex As Integer, ByVal hFile As Integer)
         'General
         Print #hFile, "Name=" & .Name
         Print #hFile, "Desc=" & .desc
-        Print #hFile, "Head=" & Val(.Char.head)
+        Print #hFile, "Head=" & Val(.Char.Head)
         Print #hFile, "Body=" & Val(.Char.body)
         Print #hFile, "Heading=" & Val(.Char.heading)
         Print #hFile, "Movement=" & Val(.Movement)
@@ -2412,7 +2413,7 @@ Sub CargarNpcBackUp(ByVal NpcIndex As Integer, ByVal NpcNumber As Integer)
         .NPCtype = Val(GetVar(npcfile, "NPC" & NpcNumber, "NpcType"))
         
         .Char.body = Val(GetVar(npcfile, "NPC" & NpcNumber, "Body"))
-        .Char.head = Val(GetVar(npcfile, "NPC" & NpcNumber, "Head"))
+        .Char.Head = Val(GetVar(npcfile, "NPC" & NpcNumber, "Head"))
         .Char.heading = Val(GetVar(npcfile, "NPC" & NpcNumber, "Heading"))
         
         .Char.ShieldAnim = Val(GetVar(npcfile, "NPC" & NpcNumber, "EquippedShield"))
