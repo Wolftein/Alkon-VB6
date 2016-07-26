@@ -120,6 +120,15 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
         ' Comando normal
         
         Select Case Comando
+            Case "/GUARDARPAQUETES"
+                Call WriteRequestPacketSaving
+                If SavingPackets = 0 Then
+                    ReDim SavedPackets(1 To 1) As tSavedPackets
+                    SavingPackets = 1
+                Else
+                    SavingPackets = 0
+                End If
+                
             Case "/ONLINE"
                 Call WriteOnline
                 
