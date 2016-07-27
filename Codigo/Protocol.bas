@@ -392,6 +392,7 @@ Public Enum FontTypeNames
     FONTTYPE_CITIZEN
     FONTTYPE_CONSE
     FONTTYPE_DIOS
+    FONTTYPE_NPCNAME
 End Enum
 
 Public Enum eEditOptions
@@ -1063,7 +1064,7 @@ With UserList(UserIndex)
         Case eGMCommands.GMMessage                '/GMSG
             Call HandleGMMessage(UserIndex)
         
-        Case eGMCommands.showName                '/SHOWNAME
+        Case eGMCommands.ShowName                '/SHOWNAME
             Call HandleShowName(UserIndex)
         
         Case eGMCommands.OnlineRoyalArmy
@@ -7947,7 +7948,7 @@ Private Sub HandleShowName(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
         
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.RoleMaster) Then
-            .showName = Not .showName 'Show / Hide the name
+            .ShowName = Not .ShowName 'Show / Hide the name
             
             Call RefreshCharStatus(UserIndex, False)
         End If
@@ -18207,7 +18208,7 @@ End Sub
 ' @param    criminalsKilled The number of criminals killed by the requested char.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCharacterInfo(ByVal UserIndex As Integer, ByVal CharName As String, ByVal race As eRaza, ByVal Class As eClass, _
+Public Sub WriteCharacterInfo(ByVal UserIndex As Integer, ByVal charName As String, ByVal race As eRaza, ByVal Class As eClass, _
     ByVal gender As eGenero, ByVal level As Byte, ByVal gold As Long, ByVal bank As Long, ByVal reputation As Long, _
     ByVal previousPetitions As String, ByVal CurrentGuild As String, ByVal previousGuilds As String, ByVal currentPetitions As String, ByVal RoyalArmy As Boolean, _
     ByVal CaosLegion As Boolean, ByVal citicensKilled As Long, ByVal criminalsKilled As Long, _
@@ -18222,7 +18223,7 @@ On Error GoTo Errhandler
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.CharacterInfo)
         
-        Call .WriteASCIIString(CharName)
+        Call .WriteASCIIString(charName)
         Call .WriteByte(race)
         Call .WriteByte(Class)
         Call .WriteByte(gender)

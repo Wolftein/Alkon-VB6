@@ -638,10 +638,12 @@ Public Sub MakeNPCChar(ByVal toMap As Boolean, sndIndex As Integer, NpcIndex As 
 '
 '17/09/2014: D'Artagnan - Send Hostile and Merchant attributes.
 '13/07/2016: Anagrama - Ahora se crea con su escudo, casco y arma.
+'27/07/2016: Anagrama - Envia nombre si se debe ver el nombre en pantalla.
 '***************************************************
     
     Dim CharIndex As Integer
-
+    Dim Name As String
+    
     If Npclist(NpcIndex).Char.CharIndex = 0 Then
         CharIndex = NextOpenCharIndex
         Npclist(NpcIndex).Char.CharIndex = CharIndex
@@ -649,11 +651,13 @@ Public Sub MakeNPCChar(ByVal toMap As Boolean, sndIndex As Integer, NpcIndex As 
     End If
     
     MapData(Map, X, Y).NpcIndex = NpcIndex
-    
+
     If Not toMap Then
         With Npclist(NpcIndex)
+            If .flags.ShowName Then Name = .Name
+            
             Call WriteCharacterCreate(sndIndex, .Char.body, .Char.head, .Char.heading, .Char.CharIndex, X, Y, _
-                                      .Char.WeaponAnim, .Char.ShieldAnim, 0, 0, .Char.CascoAnim, vbNullString, 0, 0, CBool(.Hostile), CBool(.Comercia), Npclist(NpcIndex).Numero)
+                                      .Char.WeaponAnim, .Char.ShieldAnim, 0, 0, .Char.CascoAnim, Name, 0, 0, CBool(.Hostile), CBool(.Comercia), Npclist(NpcIndex).Numero)
         End With
         Call FlushBuffer(sndIndex)
     Else
@@ -1081,6 +1085,8 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, By
             .Faccion = NpcData(NpcNumber).flags.Faccion
             .AtacaDoble = NpcData(NpcNumber).flags.AtacaDoble
             .Domable = NpcData(NpcNumber).flags.Domable
+            
+            .ShowName = NpcData(NpcNumber).flags.ShowName
             
             .NPCActive = True
             
