@@ -1781,7 +1781,7 @@ Public Type User
     ClientTempCode As String
     bIsPremium As Boolean
     
-    showName As Boolean 'Permite que los GMs oculten su nick con el comando /SHOWNAME
+    ShowName As Boolean 'Permite que los GMs oculten su nick con el comando /SHOWNAME
     
     Char As Char 'Define la apariencia
     OrigChar As Char
@@ -1902,6 +1902,8 @@ Public Type NPCFlags
     Faccion As Byte
     AtacaDoble As Byte
     LanzaSpells As Byte
+    
+    ShowName As Byte
     
     ExpCount As Long
     
@@ -2276,7 +2278,7 @@ End Enum
 
 Public Enum eGMCommands
     GMMessage = 1           '/GMSG
-    showName                '/SHOWNAME
+    ShowName                '/SHOWNAME
     OnlineRoyalArmy         '/ONLINEREAL
     OnlineChaosLegion       '/ONLINECAOS
     GoNearby                '/IRCERCA
