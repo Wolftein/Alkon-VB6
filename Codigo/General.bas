@@ -1868,6 +1868,8 @@ Public Sub CargaNpcsDat()
                 With .flags
                     .Respawn = Val(Leer.GetValue("NPC" & NpcNumber, "ReSpawn"))
                     
+                    .ShowName = Val(Leer.GetValue("NPC" & NpcNumber, "ShowName"))
+                    
                     .BackUp = Val(Leer.GetValue("NPC" & NpcNumber, "BackUp"))
                     .RespawnOrigPos = Val(Leer.GetValue("NPC" & NpcNumber, "OrigPos"))
                     .AfectaParalisis = Val(Leer.GetValue("NPC" & NpcNumber, "AfectaParalisis"))
@@ -2216,11 +2218,11 @@ Public Sub RemoveSavedPacket(ByVal UserIndex As Integer, ByVal Slot As Integer)
     
     With UserList(UserIndex)
         If Slot = UBound(.SavedPackets) Then
-            .SavedPackets(Slot).Data = vbNullString
+            .SavedPackets(Slot).data = vbNullString
             Exit Sub
         End If
         For i = Slot To UBound(.SavedPackets)
-            .SavedPackets(i).Data = .SavedPackets(i + 1).Data
+            .SavedPackets(i).data = .SavedPackets(i + 1).data
             .SavedPackets(i).Time = .SavedPackets(i + 1).Time
         Next i
         ReDim Preserve .SavedPackets(1 To UBound(.SavedPackets) - 1) As tSavedPackets
@@ -2244,8 +2246,8 @@ Public Sub LogPackets(ByVal UserIndex As Integer)
     Open FileName For Output As #oFile
         With UserList(UserIndex)
             For i = 1 To UBound(.SavedPackets) - 1
-                If .SavedPackets(i).Data <> vbNullString Then
-                    Print #oFile, "Hora: " & .SavedPackets(i).Time & " - Bytes: " & .SavedPackets(i).Data
+                If .SavedPackets(i).data <> vbNullString Then
+                    Print #oFile, "Hora: " & .SavedPackets(i).Time & " - Bytes: " & .SavedPackets(i).data
                 End If
             Next i
         End With
