@@ -941,6 +941,7 @@ Sub LookatTile(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Inte
 '13/02/2009: ZaMa - El nombre del gm que aparece por consola al clickearlo, tiene el color correspondiente a su rango
 '07/10/2010: ZaMa - Adaptado para que funcione mas de un centinela en paralelo.
 '16/09/2014: D'Artagnan - Citizen or criminal tags unvisible if enlisted.
+'27/07/2016: Anagrama - Ahora muestra en consola el nombre de los npc no hostiles.
 '***************************************************
 
 On Error GoTo Errhandler
@@ -1042,7 +1043,7 @@ With UserList(UserIndex)
         If FoundChar = 1 Then '  ¿Encontro un Usuario?
            If UserList(TempCharIndex).flags.AdminInvisible = 0 Or .flags.Privilegios And PlayerType.Dios Then
                 With UserList(TempCharIndex)
-                    If LenB(.DescRM) = 0 And (.showName Or .flags.Mimetizado) Then 'No tiene descRM y quiere que se vea su nombre o está mimetizado.
+                    If LenB(.DescRM) = 0 And (.ShowName Or .flags.Mimetizado) Then 'No tiene descRM y quiere que se vea su nombre o está mimetizado.
                         If EsNewbie(TempCharIndex) Then
                             Stat = " <NEWBIE>"
                         End If
@@ -1130,7 +1131,7 @@ With UserList(UserIndex)
                 
                 If .Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin) Then
                     estatus = "(" & MinHp & "/" & MaxHp & ") "
-                Else
+                ElseIf Npclist(TempCharIndex).Hostile = 1 Then
                     If .Muerto = 0 Then
                     
                         If SupervivenciaSkill <= 10 Then
@@ -1251,6 +1252,8 @@ With UserList(UserIndex)
                             End If
                         End If
                     End If
+                Else
+                    Call WriteConsoleMsg(UserIndex, "Ves a " & Npclist(TempCharIndex).Name & ".", FontTypeNames.FONTTYPE_NPCNAME)
                 End If
                 
                 FoundSomething = 1
