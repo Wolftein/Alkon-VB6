@@ -412,9 +412,10 @@ Public Enum FontTypeNames
     FONTTYPE_CITIZEN
     FONTTYPE_CONSE
     FONTTYPE_DIOS
+    FONTTYPE_NPCNAME
 End Enum
 
-Public FontTypes(20) As tFont
+Public FontTypes(21) As tFont
 
 ''
 ' Initializes the fonts array
@@ -547,6 +548,11 @@ Public Sub InitFonts()
         .red = 250
         .green = 250
         .blue = 150
+        .bold = 1
+    End With
+    
+    With FontTypes(FontTypeNames.FONTTYPE_NPCNAME)
+        .green = 255
         .bold = 1
     End With
 End Sub

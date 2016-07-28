@@ -97,7 +97,7 @@ Public Type GrhData
     sX As Integer
     sY As Integer
     
-    FileNum As Long
+    fileNum As Long
     
     pixelWidth As Integer
     pixelHeight As Integer
@@ -1001,8 +1001,8 @@ On Error GoTo ErrorHandler
                     If .TileHeight <= 0 Then GoTo ErrorHandler
                 Else
                     'Read in normal GRH data
-                    Get handle, , .FileNum
-                    If .FileNum <= 0 Then GoTo ErrorHandler
+                    Get handle, , .fileNum
+                    If .fileNum <= 0 Then GoTo ErrorHandler
                     
                     Get handle, , GrhData(Grh).sX
                     If .sX < 0 Then GoTo ErrorHandler
@@ -1136,7 +1136,7 @@ End Function
 Private Sub DDrawGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByVal Center As Byte, ByVal Animate As Byte)
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
-On Error GoTo Error
+On Error GoTo error
         
     If Animate Then
         If Grh.Started = 1 Then
@@ -1178,11 +1178,11 @@ On Error GoTo Error
         
         'Draw
         'Call BackBufferSurface.BltFast(X, Y, SurfaceDB.Surface(.fileNum), SourceRect, DDBLTFAST_WAIT)
-        Call MainDDEX.DBGrafico(.FileNum, X, Y, SourceRect)
+        Call MainDDEX.DBGrafico(.fileNum, X, Y, SourceRect)
     End With
 Exit Sub
 
-Error:
+error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1214,7 +1214,7 @@ Sub DDrawTransGrhIndextoSurface(ByVal GrhIndex As Integer, ByVal X As Integer, B
         SourceRect.Bottom = SourceRect.Top + .pixelHeight
         
         'Draw
-        Call MainDDEX.DBGrafico(.FileNum, X, Y, SourceRect)
+        Call MainDDEX.DBGrafico(.fileNum, X, Y, SourceRect)
     End With
 End Sub
 
@@ -1225,7 +1225,7 @@ Sub DDrawTransGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Inte
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
     
-On Error GoTo Error
+On Error GoTo error
     
     If Animate Then
         If Grh.Started = 1 Then
@@ -1277,11 +1277,11 @@ On Error GoTo Error
         End If
         
         'Draw
-        Call MainDDEX.DBGrafico(.FileNum, X, Y, SourceRect)
+        Call MainDDEX.DBGrafico(.fileNum, X, Y, SourceRect)
     End With
 Exit Sub
 
-Error:
+error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1301,7 +1301,7 @@ Sub DDrawTransGrhtoSurfaceAlpha(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
     
-On Error GoTo Error
+On Error GoTo error
     
     If Animate Then
         If Grh.Started = 1 Then
@@ -1352,11 +1352,11 @@ On Error GoTo Error
         End If
         
         'Draw
-        Call MainDDEX.DBAlfa(.FileNum, SourceRect, X, Y, DDEXRGBA(125, 255, 255, 255))
+        Call MainDDEX.DBAlfa(.fileNum, SourceRect, X, Y, DDEXRGBA(125, 255, 255, 255))
     End With
 Exit Sub
 
-Error:
+error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1392,7 +1392,7 @@ Sub DrawGrhtoHdc(ByVal hdc As Long, ByVal GrhIndex As Integer, ByRef SourceRect 
 '*****************************************************************
 'Draws a Grh's portion to the given area of any Device Context
 '*****************************************************************
-MainDDEX.DBGrafico GrhData(GrhIndex).FileNum, destRect.Left, destRect.Top, SourceRect, False
+MainDDEX.DBGrafico GrhData(GrhIndex).fileNum, destRect.Left, destRect.Top, SourceRect, False
 MainDDEX.MostrarPantallaEx destRect, destRect, hdc
 '    Call SurfaceDB.Surface(GrhData(GrhIndex).FileNum).BltToDC(hdc, SourceRect, destRect)
 End Sub
@@ -1410,7 +1410,7 @@ Public Sub DrawTransparentGrhtoHdc(ByVal dsthdc As Long, ByVal dstX As Long, ByV
     Dim srchdc As Long
     Dim Surface As DirectDrawSurface7
     
-    Set Surface = SurfaceDB.Surface(GrhData(GrhIndex).FileNum)
+    Set Surface = SurfaceDB.Surface(GrhData(GrhIndex).fileNum)
     
     srchdc = Surface.GetDC
     
@@ -2201,30 +2201,31 @@ Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, B
                 Call DDrawTransGrhtoSurface(.Body.Walk(.Heading), PixelOffsetX, PixelOffsetY, 1, 1, 0)
         
             'Draw Head
-            If .Head.Head(.Heading).GrhIndex Then
+            If .Head.Head(.Heading).GrhIndex Then _
                 Call DDrawTransGrhtoSurface(.Head.Head(.Heading), PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y, 1, 0)
                 
-                'Draw Helmet
-                If .Casco.Head(.Heading).GrhIndex Then _
-                    Call DDrawTransGrhtoSurface(.Casco.Head(.Heading), PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y + OFFSET_HEAD, 1, 0)
-                
-                'Draw Weapon
-                If .Arma.WeaponWalk(.Heading).GrhIndex Then _
-                    Call DDrawTransGrhtoSurface(.Arma.WeaponWalk(.Heading), PixelOffsetX, PixelOffsetY, 1, 1, 0)
-                
-                'Draw Shield
-                If .Escudo.ShieldWalk(.Heading).GrhIndex Then _
-                    Call DDrawTransGrhtoSurface(.Escudo.ShieldWalk(.Heading), PixelOffsetX, PixelOffsetY, 1, 1, 0)
-                
-                Dim fuente As tFuente
-                ' Set a default font.
-                fuente = FuentesJuego.FuenteBase
-                
-                'Draw name over head
-                If LenB(.Nombre) > 0 Then
-                    If Nombres And (esGM(UserCharIndex) Or Abs(MouseTileX - .Pos.X) < 2 And (Abs(MouseTileY - .Pos.Y)) < 2) Then
-                        Pos = getTagPosition(.Nombre)
-
+            'Draw Helmet
+            If .Casco.Head(.Heading).GrhIndex Then _
+                Call DDrawTransGrhtoSurface(.Casco.Head(.Heading), PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y + OFFSET_HEAD, 1, 0)
+            
+            'Draw Weapon
+            If .Arma.WeaponWalk(.Heading).GrhIndex Then _
+                Call DDrawTransGrhtoSurface(.Arma.WeaponWalk(.Heading), PixelOffsetX, PixelOffsetY, 1, 1, 0)
+            
+            'Draw Shield
+            If .Escudo.ShieldWalk(.Heading).GrhIndex Then _
+                Call DDrawTransGrhtoSurface(.Escudo.ShieldWalk(.Heading), PixelOffsetX, PixelOffsetY, 1, 1, 0)
+            
+            Dim fuente As tFuente
+            ' Set a default font.
+            fuente = FuentesJuego.FuenteBase
+            
+            'Draw name over head
+            If LenB(.Nombre) > 0 Then
+                If Nombres And (esGM(UserCharIndex) Or Abs(MouseTileX - .Pos.X) < 2 And (Abs(MouseTileY - .Pos.Y)) < 2) Then
+                    Pos = getTagPosition(.Nombre)
+                    
+                    If .NpcNumber = 0 Then
                         If .priv = 0 Then
                             If .Atacable Then
                                 fuente = FuentesJuego.NickAtacable
@@ -2239,14 +2240,16 @@ Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, B
                             'TODO: Ver qué corno es esta fuente.
                             fuente = GetFontByPrivs(.priv)
                         End If
-
-                        line = Left$(.Nombre, Pos - 2)
-                        Call RenderTextCenteredDDex(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 30, line, fuente.color, fuente)
-
-                        'Clan
-                        line = mid$(.Nombre, Pos)
-                        Call RenderTextCenteredDDex(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 45, line, fuente.color, fuente)
+                    Else
+                        fuente = FuentesJuego.NickNpcs
                     End If
+                    
+                    line = Left$(.Nombre, Pos - 2)
+                    Call RenderTextCenteredDDex(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 30, line, fuente.color, fuente)
+
+                    'Clan
+                    line = mid$(.Nombre, Pos)
+                    Call RenderTextCenteredDDex(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 45, line, fuente.color, fuente)
                 End If
             End If
         Else
@@ -2343,9 +2346,9 @@ With BackBufferSurface
     
      Call .BltFast(X, Y, SurfaceDB.Surface(file_Index), N_Rect, DDBLTFAST_SRCCOLORKEY Or DDBLTFAST_WAIT)
      
-     Call .BltToDC(frmAccount.picPj(c_Slot - 1).hdc, AUX_Rect, AUX_Rect)
+     Call .BltToDC(frmAccount.picPJ(c_Slot - 1).hdc, AUX_Rect, AUX_Rect)
      
-     Call frmAccount.picPj(c_Slot - 1).Refresh
+     Call frmAccount.picPJ(c_Slot - 1).Refresh
  
 End With
  
