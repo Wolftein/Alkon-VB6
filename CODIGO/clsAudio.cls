@@ -1253,7 +1253,7 @@ Dim RetString As String * 256
 Dim CommandString As String
 
 'open the media file
-CommandString = "Open " & FileName & " alias MediaFile"
+CommandString = "Open """ & FileName & """ alias MediaFile"
 mciSendString CommandString, vbNullString, 0, 0&
 
 'get the media file length
@@ -1261,7 +1261,7 @@ CommandString = "Set MediaFile time format milliseconds"
 mciSendString CommandString, vbNullString, 0, 0&
 CommandString = "Status MediaFile length"
 mciSendString CommandString, RetString, Len(RetString), 0&
-GetMediaLength = CLng(RetString)
+GetMediaLength = Val(RetString)
 
 'close the media file
 CommandString = "Close MediaFile"
