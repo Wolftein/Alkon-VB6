@@ -202,7 +202,7 @@ Public Function UserImpactoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Int
     End If
     
     ' Chances are rounded
-    ProbExito = MaximoInt(1, MinimoInt(100, 50 + ((PoderAtaque - Npclist(NpcIndex).PoderEvasion) * 0.4)))
+    ProbExito = MaximoInt(10, MinimoInt(100, 50 + ((PoderAtaque - Npclist(NpcIndex).PoderEvasion) * 0.4)))
     
     UserImpactoNpc = (RandomNumber(1, 100) <= ProbExito)
     
@@ -1052,6 +1052,7 @@ Public Function UsuarioImpacto(ByVal AtacanteIndex As Integer, ByVal VictimaInde
 'Author: Unknown
 'Last Modification: 21/05/2010
 '21/05/2010: ZaMa - Evito division por cero.
+'29/07/2016: Anagrama - Arreglado un error que causaba que el minimo de punteria fuera 1%.
 '***************************************************
 
 On Error GoTo Errhandler
@@ -1099,7 +1100,7 @@ On Error GoTo Errhandler
         End If
         
         ' Chances are rounded
-        ProbExito = MaximoInt(1, MinimoInt(100, 50 + (PoderAtaque - UserPoderEvasion) * 0.4))
+        ProbExito = MaximoInt(10, MinimoInt(100, 50 + (PoderAtaque - UserPoderEvasion) * 0.4))
         
         ' Se reduce la evasion un 25%
         If .flags.Meditando Then
