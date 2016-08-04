@@ -100,4 +100,3 @@ Cls_UtilEx = 0, 0, 0, 0, C
 frmResolution = 52, 52, 1267, 641, C, 130, 130, 1252, 780, C
 clsSkill = 0, 0, 0, 0, C
 modQuests = 0, 0, 0, 0, C
-frmDeleteCharValidation = 295, 14, 1417, 664, , 82, 82, 744, 372, C

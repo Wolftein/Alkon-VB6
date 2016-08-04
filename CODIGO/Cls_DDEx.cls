@@ -65,6 +65,10 @@ Private Declare Function LimpiarMotor Lib "DDEX.dll" (ByRef puntero As Any) As L
 
 Private Declare Function DibujarMotor Lib "DDEX.dll" (ByRef puntero As Any) As Long
 
+Private Declare Function FlushBackground Lib "DDEX.dll" (ByRef puntero As Any) As Long
+
+Private Declare Function FlushScreen Lib "DDEX.dll" (ByRef puntero As Any) As Long
+
 Private Declare Function DibujarPantallaEx Lib "DDEX.dll" (ByRef puntero As Any, ByVal ventana As Long, ByRef entrada As Any, ByRef salida As Any) As Long
 
 Private Declare Function DSetGetFileBytes Lib "DDEX.dll" (ByRef puntero As Any, ByVal func As Long) As Long
@@ -198,6 +202,7 @@ Friend Sub MostrarPantallaEx(entrada As RECT, salida As RECT, ventana As Long)
     DibujarPantallaEx ByVal VB6_ArrayPointer(puntero), ventana, entrada, salida
 End Sub
 Public Sub MostrarPantalla()
+    FlushScreen puntero
     DibujarMotor puntero
     'DibujarMotor ByVal VB6_ArrayPointer(puntero)
 End Sub
@@ -206,6 +211,7 @@ Public Sub GirarPantalla(angulo As Long)
 End Sub
 Public Sub LimpiarPantalla()
     LimpiarMotor puntero
+    FlushBackground puntero
     'LimpiarMotor ByVal VB6_ArrayPointer(puntero)
 End Sub
 Friend Sub DBEx(archivo As Long, Rec As RECT, ByVal X As Integer, ByVal Y As Integer, c As tDDEXRGBA, Optional angulo As Long = 0)
