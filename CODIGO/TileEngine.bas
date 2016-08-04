@@ -1462,6 +1462,14 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
     Dim PixelOffsetXTemp As Integer 'For centering grhs
     Dim PixelOffsetYTemp As Integer 'For centering grhs
     
+    Dim lights(100) As RECT
+    Dim lightsCount As Integer
+    Dim objTypeWithLight As Integer
+    
+    lightsCount = 0
+    
+    objTypeWithLight = 15
+    
     Dim startX  As Integer
     Dim startY  As Integer
     
@@ -1560,6 +1568,15 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
                 If .ObjGrh.GrhIndex <> 0 Then
                     Call DDrawTransGrhtoSurface(.ObjGrh, _
                             PixelOffsetXTemp, PixelOffsetYTemp, 1, 1)
+                                     If .ObjGrh.GrhIndex = 1521 Then
+                            
+                             lights(lightsCount).Left = PixelOffsetXTemp
+                             lights(lightsCount).Top = PixelOffsetYTemp
+                             lights(lightsCount).Right = PixelOffsetXTemp + 100
+                             lights(lightsCount).Bottom = PixelOffsetYTemp + 100
+                            
+                                lightsCount = lightsCount + 1
+                            End If
                 End If
                 '***********************************************
                 
@@ -1597,6 +1614,39 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
         ScreenX = startX
         ScreenY = ScreenY + 1
     Next Y
+    
+    
+    Dim rr2 As RECT
+    
+
+    Dim ld As DDEXLIGHTDRAW
+    
+    Dim ncolor As tDDEXRGBA
+    
+    ncolor.a = 255
+    ncolor.r = 255
+    ncolor.g = 255
+    ncolor.b = 255
+    
+    ld.color = ncolor
+    ld.r = rr2
+    ld.image = 35554
+    
+    Call MainDDEX.ResetLights
+    
+     For Y = 0 To lightsCount - 1
+        With lights(Y)
+        
+        ld.r.Left = .Left - 150
+        ld.r.Top = .Top - 150
+        ld.r.Right = .Left + 150
+        ld.r.Bottom = .Top + 150
+        
+            Call MainDDEX.AddLight(ld)
+        End With
+    Next Y
+    
+    MainDDEX.MasterLight -10, -10, -10
     
     ' Draw screen icons that represents the different habilities loaded
     Call DrawScreenIcons
@@ -2346,9 +2396,9 @@ With BackBufferSurface
     
      Call .BltFast(X, Y, SurfaceDB.Surface(file_Index), N_Rect, DDBLTFAST_SRCCOLORKEY Or DDBLTFAST_WAIT)
      
-     Call .BltToDC(frmAccount.picPJ(c_Slot - 1).hdc, AUX_Rect, AUX_Rect)
+     Call .BltToDC(frmAccount.picPj(c_Slot - 1).hdc, AUX_Rect, AUX_Rect)
      
-     Call frmAccount.picPJ(c_Slot - 1).Refresh
+     Call frmAccount.picPj(c_Slot - 1).Refresh
  
 End With
  

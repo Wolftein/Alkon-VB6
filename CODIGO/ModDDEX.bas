@@ -11,6 +11,13 @@ Public Type tDDEXRGBA
     b As Byte
 End Type
 
+Public Type DDEXLIGHTDRAW
+    image As Long
+    r As RECT
+    color As tDDEXRGBA
+End Type
+
+
 Public Type DDEXFILEARR
      fileNum As Long
      pointer As Long

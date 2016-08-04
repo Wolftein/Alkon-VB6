@@ -26,6 +26,15 @@ Option Explicit
 'futura funcion que iniciara la prueba de rendimiento
 Private Declare Function IniciarPrueba Lib "DDEX.dll" () As Long
 
+Private Declare Function SetPresentEffect Lib "DDEX.dll" (ByRef puntero As Any, ByVal effect As Long, ByRef data As Any) As Long
+
+Private Declare Function CleanSolidObject Lib "DDEX.dll" (ByRef puntero As Any) As Long
+
+Private Declare Function CleanLight Lib "DDEX.dll" (ByRef puntero As Any) As Long
+
+Private Declare Function SetLight Lib "DDEX.dll" (ByRef puntero As Any, ByRef ld As Any) As Long
+
+Private Declare Function SetMasterLight Lib "DDEX.dll" (ByRef puntero As Any, ByVal redLight As Long, ByVal greenLight As Long, ByVal blueLight As Long) As Long
 
 Private Declare Function DGetHDCFont Lib "DDEX.dll" (ByRef puntero As Any, ByVal fuente As Long) As Long
 
@@ -119,11 +128,28 @@ Friend Sub SetGetBytes(ByVal func As Long)
     DSetGetFileBytes ByVal VB6_ArrayPointer(puntero), func
     
 End Sub
+Public Sub MasterLight(redLight As Long, greenLight As Long, blueLight As Long)
+
+    SetMasterLight ByVal VB6_ArrayPointer(puntero), redLight, greenLight, blueLight
+
+End Sub
+Public Sub ResetLights()
+     CleanLight ByVal VB6_ArrayPointer(puntero)
+End Sub
+
+Friend Sub AddLight(ld As DDEXLIGHTDRAW)
+     SetLight ByVal VB6_ArrayPointer(puntero), ld
+End Sub
+
 Public Function GetFontHDC(ByVal fuente As Long) As Long
     On Error Resume Next
     
     GetFontHDC = DGetHDCFont(ByVal VB6_ArrayPointer(puntero), fuente)
     
+End Function
+
+Public Function PresentEffect(effect As Long)
+    SetPresentEffect ByVal VB6_ArrayPointer(puntero), effect, ByVal 0
 End Function
 
 'carpeta = la carpeta donde se encuentren los graficos
@@ -133,6 +159,7 @@ Friend Function Iniciar(ByVal hwnd As Long, carpeta As String, cfg As DDEXCFG) A
     On Error Resume Next
     puntero = 0
     Iniciar = True
+    cfg.MODO2 = 1
     If IniciarMotor(puntero, hwnd, ByVal StrPtr(StrConv(carpeta, vbFromUnicode)), cfg) = -1 Then Iniciar = False
     'IniciarMotor ByVal VB6_ArrayPointer(puntero), hwnd, ByVal StrPtr(StrConv(carpeta, vbFromUnicode)), cc
 End Function
@@ -212,6 +239,7 @@ End Sub
 Public Sub LimpiarPantalla()
     LimpiarMotor puntero
     FlushBackground puntero
+    CleanSolidObject puntero
     'LimpiarMotor ByVal VB6_ArrayPointer(puntero)
 End Sub
 Friend Sub DBEx(archivo As Long, Rec As RECT, ByVal X As Integer, ByVal Y As Integer, c As tDDEXRGBA, Optional angulo As Long = 0)
