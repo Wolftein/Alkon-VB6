@@ -236,6 +236,12 @@ Public Sub DDEXLoad(hwnd As Long)
     
     MainDDEX.SetGetBytes AddressOf DDEXProxyGetBytes
     
+    Set ColorAnimation = New Cls_DDEXColorAnimation
+    
+    Call ColorAnimation.Init(DDEXRGBA(255, 0, 0, 0), DDEXRGBA(255, 255, 255, 255), 1000, True)
+    
+    Call ColorAnimation.Start
+    
     Call LoadFontDescription
     
 End Sub

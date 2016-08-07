@@ -112,6 +112,7 @@ Form=CODIGO\frmResolution.frm
 Class=clsSkill; CODIGO\clsSkill.cls
 Module=modQuests; CODIGO\modQuests.bas
 Form=CODIGO\frmDeleteCharValidation.frm
+Class=Cls_DDEXColorAnimation; CODIGO\Cls_DDEXColorAnimation.cls
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""
