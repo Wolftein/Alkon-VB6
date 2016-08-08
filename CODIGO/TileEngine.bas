@@ -1136,7 +1136,7 @@ End Function
 Private Sub DDrawGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByVal Center As Byte, ByVal Animate As Byte)
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
-On Error GoTo error
+On Error GoTo Error
         
     If Animate Then
         If Grh.Started = 1 Then
@@ -1182,7 +1182,7 @@ On Error GoTo error
     End With
 Exit Sub
 
-error:
+Error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1225,7 +1225,7 @@ Sub DDrawTransGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Inte
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
     
-On Error GoTo error
+On Error GoTo Error
     
     If Animate Then
         If Grh.Started = 1 Then
@@ -1281,7 +1281,7 @@ On Error GoTo error
     End With
 Exit Sub
 
-error:
+Error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1301,7 +1301,7 @@ Sub DDrawTransGrhtoSurfaceAlpha(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
     
-On Error GoTo error
+On Error GoTo Error
     
     If Animate Then
         If Grh.Started = 1 Then
@@ -1356,7 +1356,7 @@ On Error GoTo error
     End With
 Exit Sub
 
-error:
+Error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1646,7 +1646,11 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
         End With
     Next Y
     
-    MainDDEX.MasterLight -10, -10, -10
+    'Anochecer
+    MainDDEX.MasterLight MLightR, MLightG, MLightB
+    
+    'Amanecer
+    'MainDDEX.MasterLight 100, 100, -10
     
     ' Draw screen icons that represents the different habilities loaded
     Call DrawScreenIcons
@@ -2396,9 +2400,9 @@ With BackBufferSurface
     
      Call .BltFast(X, Y, SurfaceDB.Surface(file_Index), N_Rect, DDBLTFAST_SRCCOLORKEY Or DDBLTFAST_WAIT)
      
-     Call .BltToDC(frmAccount.picPj(c_Slot - 1).hdc, AUX_Rect, AUX_Rect)
+     Call .BltToDC(frmAccount.picPJ(c_Slot - 1).hdc, AUX_Rect, AUX_Rect)
      
-     Call frmAccount.picPj(c_Slot - 1).Refresh
+     Call frmAccount.picPJ(c_Slot - 1).Refresh
  
 End With
  
