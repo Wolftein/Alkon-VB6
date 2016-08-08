@@ -38,7 +38,7 @@ Option Explicit
 '''
 ''' DDEX
 '''
-
+Public ColorAnimation As Cls_DDEXColorAnimation
 Public MainDDEX As Cls_DDEx
 
 ''''''''''''''''''''''''''''''''''''''''''
@@ -1628,7 +1628,8 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
     ncolor.g = 255
     ncolor.b = 255
     
-    ld.color = ncolor
+    ld.color = ColorAnimation.GetColor()
+    
     ld.r = rr2
     ld.image = 35554
     
@@ -1655,6 +1656,7 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
     ' Draw screen icons that represents the different habilities loaded
     Call DrawScreenIcons
 
+    Call ColorAnimation.Tick
    
     If Not bTecho Then
     ScreenX = startX
