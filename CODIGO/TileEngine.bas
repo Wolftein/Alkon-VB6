@@ -39,6 +39,7 @@ Option Explicit
 ''' DDEX
 '''
 Public ColorAnimation As Cls_DDEXColorAnimation
+Public DayLightAnimation As Cls_DDEXColorAnimation
 Public MainDDEX As Cls_DDEx
 
 ''''''''''''''''''''''''''''''''''''''''''
@@ -1140,7 +1141,7 @@ End Function
 Private Sub DDrawGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByVal Center As Byte, ByVal Animate As Byte)
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
-On Error GoTo error
+On Error GoTo Error
         
     If Animate Then
         If Grh.Started = 1 Then
@@ -1186,7 +1187,7 @@ On Error GoTo error
     End With
 Exit Sub
 
-error:
+Error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1229,7 +1230,7 @@ Sub DDrawTransGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Inte
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
     
-On Error GoTo error
+On Error GoTo Error
     
     If Animate Then
         If Grh.Started = 1 Then
@@ -1285,7 +1286,7 @@ On Error GoTo error
     End With
 Exit Sub
 
-error:
+Error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1305,7 +1306,7 @@ Sub DDrawTransGrhtoSurfaceAlpha(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
     
-On Error GoTo error
+On Error GoTo Error
     
     If Animate Then
         If Grh.Started = 1 Then
@@ -1360,7 +1361,7 @@ On Error GoTo error
     End With
 Exit Sub
 
-error:
+Error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1564,10 +1565,9 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
     
     Call MainDDEX.ResetLights
     
-    
     Dim rr2 As RECT
-
     Dim ld As DDEXLIGHTDRAW
+    Dim masterLightColor As tDDEXRGBA
     
     Dim ncolor As tDDEXRGBA
     
@@ -1577,7 +1577,8 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
     ncolor.b = 255
     
     ld.color = ColorAnimation.GetColor()
-    
+    masterLightColor = DayLightAnimation.GetColor()
+        
     ld.r = rr2
     ld.image = 35554
     
@@ -1650,7 +1651,8 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
     
     
     'Anochecer
-    MainDDEX.MasterLight MLightR, MLightG, MLightB
+    'MainDDEX.MasterLight MLightR, MLightG, MLightB
+    MainDDEX.MasterLight GetLightValue(masterLightColor.r), GetLightValue(masterLightColor.g), GetLightValue(masterLightColor.b)
     
     'Amanecer
     'MainDDEX.MasterLight 100, 100, -10
@@ -1659,6 +1661,7 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
     Call DrawScreenIcons
 
     Call ColorAnimation.Tick
+    Call DayLightAnimation.Tick
    
     If Not bTecho Then
     ScreenX = startX

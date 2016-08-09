@@ -237,10 +237,13 @@ Public Sub DDEXLoad(hwnd As Long)
     MainDDEX.SetGetBytes AddressOf DDEXProxyGetBytes
     
     Set ColorAnimation = New Cls_DDEXColorAnimation
+    Set DayLightAnimation = New Cls_DDEXColorAnimation
     
     Call ColorAnimation.Init(DDEXRGBA(255, 200, 200, 200), DDEXRGBA(255, 255, 255, 255), 200, True)
+    Call DayLightAnimation.Init(DDEXRGBA(255, 200, 200, 200), DDEXRGBA(250, 200, 200, 200), 1000, False)
     
     Call ColorAnimation.Start
+    Call DayLightAnimation.Start
     
     Call LoadFontDescription
     
@@ -364,4 +367,11 @@ Err:
     
 End Function
 
-
+Public Function GetLightValue(ByVal value As Integer) As Integer
+    Dim m As Integer
+    Dim r As Integer
+    m = value * 50 / 127
+    r = CInt(m - 50)
+    
+    GetLightValue = IIf(r < -50, 0, r)
+End Function
