@@ -2,7 +2,7 @@ VERSION 5.00
 Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.ocx"
 Object = "{33101C00-75C3-11CF-A8A0-444553540000}#1.0#0"; "CSWSK32.ocx"
 Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"
 Begin VB.Form frmMain 
    BorderStyle     =   0  'None
    ClientHeight    =   9000
@@ -30,6 +30,14 @@ Begin VB.Form frmMain
    ScaleWidth      =   798
    StartUpPosition =   1  'CenterOwner
    Visible         =   0   'False
+   Begin VB.CommandButton Command2 
+      Caption         =   "Command2"
+      Height          =   315
+      Left            =   8490
+      TabIndex        =   48
+      Top             =   1620
+      Width           =   465
+   End
    Begin SocketWrenchCtrl.Socket Socket1 
       Left            =   8070
       Top             =   1920
@@ -307,6 +315,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -370,6 +379,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -398,6 +408,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -426,6 +437,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1285,6 +1297,11 @@ Private Sub Command1_Click()
     Call MainDDEX.SetScreenEffect(0)
 End Sub
 
+Private Sub Command2_Click()
+    Call ColorAnimation.Configure(DDEXRGBA(255, 0, 0, 0), DDEXRGBA(255, 255, 255, 255), 3000, False)
+        Call ColorAnimation.Start
+End Sub
+
 Private Sub Coord_DblClick()
     miniMapOpened = Not miniMapOpened
     
@@ -1437,7 +1454,7 @@ Private Sub LoadTabs()
     Dim GrhPath As String
     GrhPath = DirInterfaces & SELECTED_UI
     
-    ReDim MainTabs(eConsoleType.last - 1)
+    ReDim MainTabs(eConsoleType.Last - 1)
     
     With MainTabs(eConsoleType.General)
         Set .picNormal = LoadPicture(GrhPath & "PestaniaGeneralApagado.jpg")
@@ -1471,14 +1488,14 @@ Private Sub LoadTabs()
         imgPestania(eConsoleType.Agrupaciones).MouseIcon = picMouseIcon
     End With
     
-    With MainTabs(eConsoleType.Custom)
+    With MainTabs(eConsoleType.CUSTOM)
         Set .picNormal = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaPersonalizadaApagado.jpg")
         Set .picSelected = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaPersonalizadaSeleccionado.jpg")
         Set .picNewMessages = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaPersonalizadaMensajesNuevos.jpg")
         Set .picRollover = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaPersonalizadaRollover.jpg")
         
-        Set imgPestania(eConsoleType.Custom) = .picNormal
-        imgPestania(eConsoleType.Custom).MouseIcon = picMouseIcon
+        Set imgPestania(eConsoleType.CUSTOM) = .picNormal
+        imgPestania(eConsoleType.CUSTOM).MouseIcon = picMouseIcon
     End With
     
     eeCurrentSelectedTab = eConsoleType.General
@@ -1664,7 +1681,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
         'Cambio de pestañas (D'Artagnan)
         If KeyCode = vbKeyTab Then
             If GetAsyncKeyState(vbKeyControl) Then
-                If eeCurrentSelectedTab < eConsoleType.last - 1 Then
+                If eeCurrentSelectedTab < eConsoleType.Last - 1 Then
                     Call imgPestania_Click(eeCurrentSelectedTab + 1)
                 Else
                     Call imgPestania_Click(0)
@@ -2166,8 +2183,8 @@ ElseIf (Not Comerciando) And (Not MirandoAsignarSkills) And _
     (Not frmMSG.Visible) And (Not MirandoForo) And _
     (Not MirandoEstadisticas) And (Not frmCantidad.Visible) And (Not MirandoParty) Then
              
-    If PicInv.Visible Then
-        PicInv.SetFocus
+    If picInv.Visible Then
+        picInv.SetFocus
     ElseIf hlst.Visible Then
         hlst.SetFocus
     End If
@@ -2177,8 +2194,8 @@ End If
 End Sub
 
 Private Sub RecTxt_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer)
-If PicInv.Visible Then
-    PicInv.SetFocus
+If picInv.Visible Then
+    picInv.SetFocus
 Else
     hlst.SetFocus
 End If
@@ -2253,8 +2270,8 @@ Private Sub SendTxt_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         SendTxt.Visible = False
         
-        If PicInv.Visible Then
-            PicInv.SetFocus
+        If picInv.Visible Then
+            picInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2622,7 +2639,7 @@ End Sub
 
 Private Sub RestoreTabs()
     ' Restore Tab
-    If eeCurrentRolloverTab <> eConsoleType.last Then
+    If eeCurrentRolloverTab <> eConsoleType.Last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -2631,7 +2648,7 @@ Private Sub RestoreTabs()
             End If
         End With
         
-        eeCurrentRolloverTab = eConsoleType.last
+        eeCurrentRolloverTab = eConsoleType.Last
     End If
 End Sub
 
@@ -2662,7 +2679,7 @@ Private Sub Label4_Click()
     InvEqu.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "CentroInventario.jpg")
 
     ' Activo controles de inventario
-    PicInv.Visible = True
+    picInv.Visible = True
     imgInvScrollUp.Visible = True
     imgInvScrollDown.Visible = True
 
@@ -2694,7 +2711,7 @@ Private Sub Label7_Click()
     imgMoveMagicDown.Visible = True
     
     ' Desactivo controles de inventario
-    PicInv.Visible = False
+    picInv.Visible = False
     imgInvScrollUp.Visible = False
     imgInvScrollDown.Visible = False
 
@@ -2765,8 +2782,8 @@ Private Sub SendCMSTXT_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         Me.SendCMSTXT.Visible = False
         
-        If PicInv.Visible Then
-            PicInv.SetFocus
+        If picInv.Visible Then
+            picInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -3182,7 +3199,7 @@ Private Sub imgPestania_Click(Index As Integer)
     imgPestania(eeCurrentSelectedTab).ZOrder 0
     
     If Index = eeCurrentRolloverTab Then _
-        eeCurrentRolloverTab = eConsoleType.last
+        eeCurrentRolloverTab = eConsoleType.Last
         
     Call Audio.PlayWave(SND_CLICK)
 End Sub
@@ -3193,7 +3210,7 @@ Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As 
     If Index = eeCurrentRolloverTab Then Exit Sub
     
     ' Last=None
-    If eeCurrentRolloverTab <> eConsoleType.last Then
+    If eeCurrentRolloverTab <> eConsoleType.Last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -3212,7 +3229,7 @@ Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As 
             .Rollover = True
         End With
     Else
-        eeCurrentRolloverTab = eConsoleType.last
+        eeCurrentRolloverTab = eConsoleType.Last
     End If
 End Sub
 

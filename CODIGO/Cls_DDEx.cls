@@ -28,6 +28,8 @@ Private Declare Function IniciarPrueba Lib "DDEX.dll" () As Long
 
 Private Declare Function SetPresentEffect Lib "DDEX.dll" (ByRef puntero As Any, ByVal effect As Long, ByRef data As Any) As Long
 
+Private Declare Function SetRenderEffect Lib "DDEX.dll" (ByRef puntero As Any, ByVal effect As Long, ByRef data As Any) As Long
+
 Private Declare Function CleanSolidObject Lib "DDEX.dll" (ByRef puntero As Any) As Long
 
 Private Declare Function CleanLight Lib "DDEX.dll" (ByRef puntero As Any) As Long
@@ -116,6 +118,16 @@ Public Enum PRESENT_EFFECTS
     DRUNK = 16
 End Enum
 
+Public Enum RENDER_EFFECTS
+    NONE = 0
+    INVERTCOLORS = 1
+    GREYSCALE = 2
+    REDSCALE = 3
+    GREENSCALE = 4
+    BLUESCALE = 5
+    INVERTTEXTURE = 6
+    CUSTOM = 100
+End Enum
 
 Private Declare Function VB6_ArrayPointer Lib "msvbvm60" Alias "VarPtr" (arr As Any) As Long
 
@@ -275,6 +287,9 @@ End Sub
 Friend Sub DBGrafico(archivo As Long, ByVal X As Long, ByVal Y As Long, RRect As RECT, Optional ColorKey As Boolean = True)
     DibujarRGrafico puntero, archivo, RRect, X, Y
     'DibujarRGrafico ByVal VB6_ArrayPointer(puntero), archivo, RRect, X, Y
+End Sub
+Public Sub SetDrawEffect(Optional effect As Long = 0)
+    SetRenderEffect puntero, effect, 0
 End Sub
 
 Public Sub SetScreenEffect(Optional effect As Long = 0)

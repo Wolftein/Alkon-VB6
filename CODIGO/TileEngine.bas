@@ -1136,7 +1136,7 @@ End Function
 Private Sub DDrawGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByVal Center As Byte, ByVal Animate As Byte)
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
-On Error GoTo Error
+On Error GoTo error
         
     If Animate Then
         If Grh.Started = 1 Then
@@ -1182,7 +1182,7 @@ On Error GoTo Error
     End With
 Exit Sub
 
-Error:
+error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1225,7 +1225,7 @@ Sub DDrawTransGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Inte
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
     
-On Error GoTo Error
+On Error GoTo error
     
     If Animate Then
         If Grh.Started = 1 Then
@@ -1281,7 +1281,7 @@ On Error GoTo Error
     End With
 Exit Sub
 
-Error:
+error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1301,7 +1301,7 @@ Sub DDrawTransGrhtoSurfaceAlpha(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
     
-On Error GoTo Error
+On Error GoTo error
     
     If Animate Then
         If Grh.Started = 1 Then
@@ -1356,7 +1356,7 @@ On Error GoTo Error
     End With
 Exit Sub
 
-Error:
+error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1583,6 +1583,7 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
                 
                 'Char layer ************************************
                 If .CharIndex <> 0 Then
+            
                     Call CharRender(.CharIndex, PixelOffsetXTemp, PixelOffsetYTemp)
                 
                     If charlist(.CharIndex).bHostile Then
@@ -1592,6 +1593,7 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
                      ElseIf .CharIndex = UserCharIndex Then
                         Call MiniMapDrawPoint(X, Y, 100, 100, 255)
                      End If
+                      
                  End If
                 '*************************************************
                 
@@ -1628,7 +1630,13 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
     ncolor.g = 255
     ncolor.b = 255
     
-    ld.color = ColorAnimation.GetColor()
+    'ld.color = ColorAnimation.GetColor()
+    'Call ColorAnimation.Init(DDEXRGBA(255, 0, 0, 0), DDEXRGBA(255, 255, 255, 255), 1000, True)
+    If ColorAnimation.GetColorAndIsComplete(ld.color) Then
+        Call ColorAnimation.Configure(DDEXRGBA(255, 255, 255, 255), DDEXRGBA(255, 200, 200, 200), 2000, True)
+        Call ColorAnimation.Start
+    End If
+    
     
     ld.r = rr2
     ld.image = 35554
@@ -2010,12 +2018,12 @@ Sub ShowNextFrame(ByVal DisplayFormTop As Integer, ByVal DisplayFormLeft As Inte
         'Display front-buffer!
         'MainDDEX.MostrarPantalla
         
-        Call MainDDEX.DibujarCosas
+        Call MainDDEX.DibujarScreen
         
         Call DialogosClanes.Draw(FuentesJuego.Guild)
         Call DibujarCartel
                 
-        Call MainDDEX.MostrarCosas
+        Call MainDDEX.MostrarScreen
         
         'Limit FPS to 100 (an easy number higher than monitor's vertical refresh rates)
         While (DirectX.TickCount - fpsLastCheck) \ 10 < FramesPerSecCounter

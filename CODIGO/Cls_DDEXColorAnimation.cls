@@ -21,13 +21,21 @@ Option Explicit
 'Pagina=Ddex.com.ar
 'Mail=Loopzer@gmail.com
 
-Private Declare Function ColorAnimation_Create Lib "DDEX.dll" (ByRef fromColor As tDDEXRGBA, ByRef toColor As tDDEXRGBA, ByVal duration As Long, ByVal isLoop As Boolean) As Long
+Private Declare Function ColorAnimation_Create Lib "DDEX.dll" (ByRef fromColor As tDDEXRGBA, ByRef toColor As tDDEXRGBA, ByVal duration As Long, ByVal isLoop As Long) As Long
+
+Private Declare Function ColorAnimation_Configure Lib "DDEX.dll" (ByVal pointer As Long, ByRef fromColor As tDDEXRGBA, ByRef toColor As tDDEXRGBA, ByVal duration As Long, ByVal isLoop As Long) As Long
 
 Private Declare Function ColorAnimation_Start Lib "DDEX.dll" (ByVal pointer As Long) As Long
 
+Private Declare Function ColorAnimation_StartWithTicks Lib "DDEX.dll" (ByVal pointer As Long, ByVal ticks As Long) As Long
+
 Private Declare Sub ColorAnimation_GetColorRef Lib "DDEX.dll" (ByVal pointer As Long, ByRef c As tDDEXRGBA)
 
+Private Declare Function ColorAnimation_GetColorAndIsComplete Lib "DDEX.dll" (ByVal pointer As Long, ByRef c As tDDEXRGBA) As Long
+
 Private Declare Function ColorAnimation_Tick Lib "DDEX.dll" (ByVal pointer As Long) As Long
+
+Private Declare Function ColorAnimation_TickWithTicks Lib "DDEX.dll" (ByVal pointer As Long, ByVal ticks As Long) As Long
 
 Private Declare Function ColorAnimation_Delete Lib "DDEX.dll" (ByVal pointer As Long) As Long
 
@@ -45,23 +53,27 @@ End Sub
 Public Sub Start()
     ColorAnimation_Start pointer
 End Sub
+
+Friend Sub Configure(fromColor As tDDEXRGBA, toColor As tDDEXRGBA, duration As Long, isLoop As Boolean)
+    ColorAnimation_Configure pointer, fromColor, toColor, duration, isLoop
+End Sub
+
 Public Sub StartWithTicks(ticks As Long)
+ColorAnimation_StartWithTicks pointer, ticks
 End Sub
 
 Public Sub Tick()
     ColorAnimation_Tick pointer
 End Sub
 Public Sub TickWithTicks(ticks As Long)
+ColorAnimation_TickWithTicks pointer, ticks
 End Sub
 
 Public Function IsComplete() As Boolean
     IsComplete = True
 End Function
 Friend Function GetColorAndIsComplete(ByRef c As tDDEXRGBA) As Boolean
-    c.r = 255
-    c.g = 255
-    c.b = 255
-    GetColorAndIsComplete = True
+    GetColorAndIsComplete = ColorAnimation_GetColorAndIsComplete(pointer, c)
 End Function
 Friend Function GetColor() As tDDEXRGBA
     Dim c As tDDEXRGBA
