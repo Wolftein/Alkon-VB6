@@ -505,9 +505,9 @@ Sub MakeObj(ByRef Obj As Obj, ByVal Map As Integer, ByVal X As Integer, ByVal Y 
                 .ObjInfo = Obj
                 
                 If .Trigger <> eTrigger.zonaOscura Then
-                    Call modSendData.SendToAreaByPos(Map, X, Y, PrepareMessageObjectCreate(ObjData(Obj.ObjIndex).GrhIndex, X, Y))
+                    Call modSendData.SendToAreaByPos(Map, X, Y, PrepareMessageObjectCreate(ObjData(Obj.ObjIndex).GrhIndex, X, Y, ObjData(Obj.ObjIndex).Luminous, ObjData(Obj.ObjIndex).LightOffsetX, ObjData(Obj.ObjIndex).LightOffsetY, ObjData(Obj.ObjIndex).LightSize))
                 Else
-                    Call modSendData.SendToAreaByPosButCounselors(Map, X, Y, PrepareMessageObjectCreate(ObjData(Obj.ObjIndex).GrhIndex, X, Y))
+                    Call modSendData.SendToAreaByPosButCounselors(Map, X, Y, PrepareMessageObjectCreate(ObjData(Obj.ObjIndex).GrhIndex, X, Y, ObjData(Obj.ObjIndex).Luminous, ObjData(Obj.ObjIndex).LightOffsetX, ObjData(Obj.ObjIndex).LightOffsetY, ObjData(Obj.ObjIndex).LightSize))
                 End If
             End If
         End With

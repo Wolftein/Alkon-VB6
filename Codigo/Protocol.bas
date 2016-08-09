@@ -16850,14 +16850,16 @@ End Sub
 ' @param    Y Y coord of the character's new position.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteObjectCreate(ByVal UserIndex As Integer, ByVal GrhIndex As Integer, ByVal X As Byte, ByVal Y As Byte)
+Public Sub WriteObjectCreate(ByVal UserIndex As Integer, ByVal GrhIndex As Integer, ByVal X As Byte, ByVal Y As Byte, _
+                                Optional ByVal Luminous As Boolean = False, Optional ByVal OffsetX As Integer, Optional ByVal OffsetY As Integer, _
+                                Optional ByVal LightSize As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "ObjectCreate" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo Errhandler
-    Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed(PrepareMessageObjectCreate(GrhIndex, X, Y))
+    Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed(PrepareMessageObjectCreate(GrhIndex, X, Y, Luminous, OffsetX, OffsetY, LightSize))
 Exit Sub
 
 Errhandler:
@@ -18208,7 +18210,7 @@ End Sub
 ' @param    criminalsKilled The number of criminals killed by the requested char.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteCharacterInfo(ByVal UserIndex As Integer, ByVal charName As String, ByVal race As eRaza, ByVal Class As eClass, _
+Public Sub WriteCharacterInfo(ByVal UserIndex As Integer, ByVal CharName As String, ByVal race As eRaza, ByVal Class As eClass, _
     ByVal gender As eGenero, ByVal level As Byte, ByVal gold As Long, ByVal bank As Long, ByVal reputation As Long, _
     ByVal previousPetitions As String, ByVal CurrentGuild As String, ByVal previousGuilds As String, ByVal currentPetitions As String, ByVal RoyalArmy As Boolean, _
     ByVal CaosLegion As Boolean, ByVal citicensKilled As Long, ByVal criminalsKilled As Long, _
@@ -18223,7 +18225,7 @@ On Error GoTo Errhandler
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.CharacterInfo)
         
-        Call .WriteASCIIString(charName)
+        Call .WriteASCIIString(CharName)
         Call .WriteByte(race)
         Call .WriteByte(Class)
         Call .WriteByte(gender)
@@ -19415,7 +19417,8 @@ End Function
 ' @return   The formated message ready to be writen as is on outgoing buffers.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Function PrepareMessageObjectCreate(ByVal GrhIndex As Integer, ByVal X As Byte, ByVal Y As Byte) As String
+Public Function PrepareMessageObjectCreate(ByVal GrhIndex As Integer, ByVal X As Byte, ByVal Y As Byte, Optional ByVal Luminous As Boolean = False, _
+                                            Optional ByVal OffsetX As Integer, Optional ByVal OffsetY As Integer, Optional ByVal LightSize As Integer) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -19426,6 +19429,10 @@ Public Function PrepareMessageObjectCreate(ByVal GrhIndex As Integer, ByVal X As
         Call .WriteByte(X)
         Call .WriteByte(Y)
         Call .WriteInteger(GrhIndex)
+        Call .WriteBoolean(Luminous)
+        Call .WriteInteger(OffsetX)
+        Call .WriteInteger(OffsetY)
+        Call .WriteInteger(LightSize)
         
         PrepareMessageObjectCreate = .ReadASCIIStringFixed(.length)
     End With

@@ -1049,6 +1049,11 @@ Public Type ObjData
     
     Agarrable As Byte
     
+    Luminous As Boolean
+    LightOffsetX As Integer
+    LightOffsetY As Integer
+    LightSize As Integer
+    
     LingH As Integer
     LingO As Integer
     LingP As Integer

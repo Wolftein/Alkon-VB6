@@ -890,6 +890,14 @@ On Error GoTo Errhandler
             .Newbie = Val(Leer.GetValue("OBJ" & Object, "Newbie"))
             .Agarrable = Val(Leer.GetValue("OBJ" & Object, "Agarrable"))
             
+            .Luminous = Val(Leer.GetValue("OBJ" & Object, "Luminous"))
+            
+            If .Luminous Then
+                .LightOffsetX = CInt(Val(Leer.GetValue("OBJ" & Object, "LightOffsetX")))
+                .LightOffsetY = CInt(Val(Leer.GetValue("OBJ" & Object, "LightOffsetY")))
+                .LightSize = CInt(Val(Leer.GetValue("OBJ" & Object, "LightSize")))
+            End If
+            
             Select Case .OBJType
                 Case eOBJType.otArmadura
                     .Real = Val(Leer.GetValue("OBJ" & Object, "Real"))
