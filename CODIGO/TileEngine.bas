@@ -1140,7 +1140,7 @@ End Function
 Private Sub DDrawGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByVal Center As Byte, ByVal Animate As Byte)
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
-On Error GoTo Error
+On Error GoTo error
         
     If Animate Then
         If Grh.Started = 1 Then
@@ -1186,7 +1186,7 @@ On Error GoTo Error
     End With
 Exit Sub
 
-Error:
+error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1229,7 +1229,7 @@ Sub DDrawTransGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Inte
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
     
-On Error GoTo Error
+On Error GoTo error
     
     If Animate Then
         If Grh.Started = 1 Then
@@ -1285,7 +1285,7 @@ On Error GoTo Error
     End With
 Exit Sub
 
-Error:
+error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1305,7 +1305,7 @@ Sub DDrawTransGrhtoSurfaceAlpha(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
     
-On Error GoTo Error
+On Error GoTo error
     
     If Animate Then
         If Grh.Started = 1 Then
@@ -1360,7 +1360,7 @@ On Error GoTo Error
     End With
 Exit Sub
 
-Error:
+error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1614,6 +1614,7 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
                 
                 'Char layer ************************************
                 If .CharIndex <> 0 Then
+            
                     Call CharRender(.CharIndex, PixelOffsetXTemp, PixelOffsetYTemp)
                 
                     If charlist(.CharIndex).bHostile Then
@@ -1623,6 +1624,7 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
                      ElseIf .CharIndex = UserCharIndex Then
                         Call MiniMapDrawPoint(X, Y, 100, 100, 255)
                      End If
+                      
                  End If
                 '*************************************************
                 
