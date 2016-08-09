@@ -279,7 +279,7 @@ Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal head As Byte,
                         End If
                            
                         If Create Then
-                            Call WriteObjectCreate(UserIndex, ObjData(TempInt).GrhIndex, X, Y)
+                            Call WriteObjectCreate(UserIndex, ObjData(TempInt).GrhIndex, X, Y, ObjData(TempInt).Luminous, ObjData(TempInt).LightOffsetX, ObjData(TempInt).LightOffsetY, ObjData(TempInt).LightSize)
                             
                             If ObjData(TempInt).OBJType = eOBJType.otPuertas Then
                                 Call Bloquear(False, UserIndex, X, Y, MapData(Map, X, Y).Blocked)
@@ -454,7 +454,7 @@ Public Sub AgregarUser(ByVal UserIndex As Integer, ByVal Map As Integer, Optiona
 '   - Now the method checks for repetead users instead of trusting parameters.
 '   - If the character is new to the map, update it
 '**************************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     Dim TempVal As Long
     Dim EsNuevo As Boolean
     Dim i As Long
@@ -495,7 +495,7 @@ On Error GoTo ErrHandler
     
     Call CheckUpdateNeededUser(UserIndex, USER_NUEVO, ButIndex)
      Exit Sub
-ErrHandler:
+Errhandler:
     LogError ("AgregarUser: num: " & Err.Number & " desc: " & Err.Description & _
         ".UserIndex: " & UserIndex & ". Map: " & Map & ". ButIndex: " & ButIndex)
 End Sub
