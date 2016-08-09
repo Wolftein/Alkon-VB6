@@ -1450,7 +1450,7 @@ Private Sub HandleBankInit()
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.target, InvBanco(1))
-    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For I = 1 To Inventario.MaxObjs
@@ -2807,14 +2807,30 @@ Private Sub HandleObjectCreate()
     
     Dim X As Byte
     Dim Y As Byte
+    Dim Luminous As Byte
+    Dim OffsetX As Integer
+    Dim OffsetY As Integer
+    Dim LightSize As Integer
+    Dim GrhIndex As Integer
     
     X = incomingData.ReadByte()
     Y = incomingData.ReadByte()
+    GrhIndex = incomingData.ReadInteger()
+    Luminous = incomingData.ReadByte()
+    OffsetX = incomingData.ReadInteger()
+    OffsetY = incomingData.ReadInteger()
+    LightSize = incomingData.ReadInteger()
     
-    MapData(X, Y).ObjGrh.GrhIndex = incomingData.ReadInteger()
+    With MapData(X, Y)
+        .ObjGrh.GrhIndex = GrhIndex
+        .OBJInfo.Luminous = Luminous
+        .OBJInfo.LightOffsetX = OffsetX
+        .OBJInfo.LightOffsetY = OffsetY
+        .OBJInfo.LightSize = LightSize
+        
+        Call InitGrh(.ObjGrh, .ObjGrh.GrhIndex)
+    End With
 
-    
-    Call InitGrh(MapData(X, Y).ObjGrh, MapData(X, Y).ObjGrh.GrhIndex)
 End Sub
 
 ''

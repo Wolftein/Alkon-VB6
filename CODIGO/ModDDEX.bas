@@ -238,7 +238,7 @@ Public Sub DDEXLoad(hwnd As Long)
     
     Set ColorAnimation = New Cls_DDEXColorAnimation
     
-    Call ColorAnimation.Init(DDEXRGBA(255, 0, 0, 0), DDEXRGBA(255, 255, 255, 255), 1000, True)
+    Call ColorAnimation.Init(DDEXRGBA(255, 200, 200, 200), DDEXRGBA(255, 255, 255, 255), 200, True)
     
     Call ColorAnimation.Start
     

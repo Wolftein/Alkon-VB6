@@ -191,6 +191,10 @@ End Type
 Public Type Obj
     ObjIndex As Integer
     Amount As Integer
+    Luminous As Boolean
+    LightOffsetX As Integer
+    LightOffsetY As Integer
+    LightSize As Integer
 End Type
 
 'Tipo de las celdas del mapa
@@ -1558,6 +1562,26 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
     ScreenX = startX
     ScreenY = startY
     
+    Call MainDDEX.ResetLights
+    
+    
+    Dim rr2 As RECT
+
+    Dim ld As DDEXLIGHTDRAW
+    
+    Dim ncolor As tDDEXRGBA
+    
+    ncolor.a = 255
+    ncolor.r = 255
+    ncolor.g = 255
+    ncolor.b = 255
+    
+    ld.color = ColorAnimation.GetColor()
+    
+    ld.r = rr2
+    ld.image = 35554
+    
+    
         For Y = minY To maxY
         For X = minX To maxX
             
@@ -1567,16 +1591,23 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
                 'Object Layer **********************************
                 If .ObjGrh.GrhIndex <> 0 Then
                     Call DDrawTransGrhtoSurface(.ObjGrh, _
-                            PixelOffsetXTemp, PixelOffsetYTemp, 1, 1)
-                                     If .ObjGrh.GrhIndex = 1521 Then
+                        PixelOffsetXTemp, PixelOffsetYTemp, 1, 1)
+                        ' Draw luminous objects
+                        If .OBJInfo.Luminous Then
+                            'lights(lightsCount).Left = PixelOffsetXTemp
+                            'lights(lightsCount).Top = PixelOffsetYTemp
+                            'lights(lightsCount).Right = PixelOffsetXTemp + 100
+                            'lights(lightsCount).Bottom = PixelOffsetYTemp + 100
                             
-                             lights(lightsCount).Left = PixelOffsetXTemp
-                             lights(lightsCount).Top = PixelOffsetYTemp
-                             lights(lightsCount).Right = PixelOffsetXTemp + 100
-                             lights(lightsCount).Bottom = PixelOffsetYTemp + 100
+                            'lightsCount = lightsCount + 1
+                            ld.r.Left = (PixelOffsetXTemp - 115) - .OBJInfo.LightOffsetX  '150
+                            ld.r.Top = (PixelOffsetYTemp - 115) - .OBJInfo.LightOffsetY '150
+                            ld.r.Right = (PixelOffsetXTemp + 115) + .OBJInfo.LightSize
+                            ld.r.Bottom = (PixelOffsetYTemp + 115) + .OBJInfo.LightSize
                             
-                                lightsCount = lightsCount + 1
-                            End If
+                            Call MainDDEX.AddLight(ld)
+
+                        End If
                 End If
                 '***********************************************
                 
@@ -1615,37 +1646,6 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
         ScreenY = ScreenY + 1
     Next Y
     
-    
-    Dim rr2 As RECT
-    
-
-    Dim ld As DDEXLIGHTDRAW
-    
-    Dim ncolor As tDDEXRGBA
-    
-    ncolor.a = 255
-    ncolor.r = 255
-    ncolor.g = 255
-    ncolor.b = 255
-    
-    ld.color = ColorAnimation.GetColor()
-    
-    ld.r = rr2
-    ld.image = 35554
-    
-    Call MainDDEX.ResetLights
-    
-     For Y = 0 To lightsCount - 1
-        With lights(Y)
-        
-        ld.r.Left = .Left - 115 '150
-        ld.r.Top = .Top - 115 '150
-        ld.r.Right = .Left + 150
-        ld.r.Bottom = .Top + 150
-        
-            Call MainDDEX.AddLight(ld)
-        End With
-    Next Y
     
     'Anochecer
     MainDDEX.MasterLight MLightR, MLightG, MLightB
@@ -2010,12 +2010,12 @@ Sub ShowNextFrame(ByVal DisplayFormTop As Integer, ByVal DisplayFormLeft As Inte
         'Display front-buffer!
         'MainDDEX.MostrarPantalla
         
-        Call MainDDEX.DibujarCosas
+        Call MainDDEX.DibujarScreen
         
         Call DialogosClanes.Draw(FuentesJuego.Guild)
         Call DibujarCartel
                 
-        Call MainDDEX.MostrarCosas
+        Call MainDDEX.MostrarScreen
         
         'Limit FPS to 100 (an easy number higher than monitor's vertical refresh rates)
         While (DirectX.TickCount - fpsLastCheck) \ 10 < FramesPerSecCounter
