@@ -107,6 +107,14 @@ Public Enum Modo
 End Enum
 
 
+Public Enum PRESENT_EFFECTS
+    NONE = 0
+    SHAKE = 1
+    GREYSCALE = 2
+    VIBRATION_FULL = 4
+    VIBRATION_SIMPLE = 8
+    DRUNK = 16
+End Enum
 
 
 Private Declare Function VB6_ArrayPointer Lib "msvbvm60" Alias "VarPtr" (arr As Any) As Long
@@ -228,11 +236,24 @@ End Sub
 Friend Sub MostrarPantallaEx(entrada As RECT, salida As RECT, ventana As Long)
     DibujarPantallaEx ByVal VB6_ArrayPointer(puntero), ventana, entrada, salida
 End Sub
+
+' Dibuja y muestra en pantalla lo dibujado
 Public Sub MostrarPantalla()
     FlushScreen puntero
     DibujarMotor puntero
     'DibujarMotor ByVal VB6_ArrayPointer(puntero)
 End Sub
+
+' Todo lo que se dibujó hasta ahora se presenta junto con el resto de los efectos (incluídas luces)
+Public Sub DibujarScreen()
+    FlushScreen puntero
+End Sub
+
+' Muestra el buffer dibujado.
+Public Sub MostrarScreen()
+    DibujarMotor puntero
+End Sub
+
 Public Sub GirarPantalla(angulo As Long)
     RotarPantalla ByVal VB6_ArrayPointer(puntero), angulo
 End Sub
@@ -254,6 +275,10 @@ End Sub
 Friend Sub DBGrafico(archivo As Long, ByVal X As Long, ByVal Y As Long, RRect As RECT, Optional ColorKey As Boolean = True)
     DibujarRGrafico puntero, archivo, RRect, X, Y
     'DibujarRGrafico ByVal VB6_ArrayPointer(puntero), archivo, RRect, X, Y
+End Sub
+
+Public Sub SetScreenEffect(Optional effect As Long = 0)
+    SetPresentEffect puntero, effect, 0
 End Sub
 
 

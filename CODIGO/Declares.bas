@@ -92,9 +92,9 @@ Public Const REFUSED As Long = 24061
 Public Const TIME_OUT As Long = 24060
 
 
-Public MLightR As Integer
-Public MLightG As Integer
-Public MLightB As Integer
+Public MLightR As Long
+Public MLightG As Long
+Public MLightB As Long
 
 
 'Sonidos

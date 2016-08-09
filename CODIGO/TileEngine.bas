@@ -1638,8 +1638,8 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
      For Y = 0 To lightsCount - 1
         With lights(Y)
         
-        ld.r.Left = .Left - 150
-        ld.r.Top = .Top - 150
+        ld.r.Left = .Left - 115 '150
+        ld.r.Top = .Top - 115 '150
         ld.r.Right = .Left + 150
         ld.r.Bottom = .Top + 150
         
@@ -2006,12 +2006,16 @@ Sub ShowNextFrame(ByVal DisplayFormTop As Integer, ByVal DisplayFormLeft As Inte
         End If
         
         Call Dialogos.Render
-        Call DibujarCartel
+            
+        'Display front-buffer!
+        'MainDDEX.MostrarPantalla
+        
+        Call MainDDEX.DibujarCosas
         
         Call DialogosClanes.Draw(FuentesJuego.Guild)
-        
-        'Display front-buffer!
-        MainDDEX.MostrarPantalla
+        Call DibujarCartel
+                
+        Call MainDDEX.MostrarCosas
         
         'Limit FPS to 100 (an easy number higher than monitor's vertical refresh rates)
         While (DirectX.TickCount - fpsLastCheck) \ 10 < FramesPerSecCounter
@@ -2402,9 +2406,9 @@ With BackBufferSurface
     
      Call .BltFast(X, Y, SurfaceDB.Surface(file_Index), N_Rect, DDBLTFAST_SRCCOLORKEY Or DDBLTFAST_WAIT)
      
-     Call .BltToDC(frmAccount.picPJ(c_Slot - 1).hdc, AUX_Rect, AUX_Rect)
+     Call .BltToDC(frmAccount.picPj(c_Slot - 1).hdc, AUX_Rect, AUX_Rect)
      
-     Call frmAccount.picPJ(c_Slot - 1).Refresh
+     Call frmAccount.picPj(c_Slot - 1).Refresh
  
 End With
  
