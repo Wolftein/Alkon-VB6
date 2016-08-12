@@ -306,7 +306,7 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 1
-            .Faccion.NextRecompensa = 130
+            .Faccion.NextRecompensa = 100
         
         Case 100:
             If Lvl < 29 Then
@@ -314,7 +314,7 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 2
-            .Faccion.NextRecompensa = 210
+            .Faccion.NextRecompensa = 150
         
         Case 150:
             If Lvl < 31 Then
@@ -322,11 +322,11 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 3
-            .Faccion.NextRecompensa = 320
+            .Faccion.NextRecompensa = 200
         
         Case 200:
             .Faccion.RecompensasReal = 4
-            .Faccion.NextRecompensa = 460
+            .Faccion.NextRecompensa = 300
         
         Case 300:
             If Nobleza < 1000000 Then
@@ -334,7 +334,7 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 5
-            .Faccion.NextRecompensa = 640
+            .Faccion.NextRecompensa = 450
         
         Case 450:
             If Lvl < 33 Then
@@ -342,11 +342,11 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 6
-            .Faccion.NextRecompensa = 870
+            .Faccion.NextRecompensa = 600
         
         Case 600:
             .Faccion.RecompensasReal = 7
-            .Faccion.NextRecompensa = 1160
+            .Faccion.NextRecompensa = 800
         
         Case 800:
             If Lvl < 35 Then
@@ -354,7 +354,7 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 8
-            .Faccion.NextRecompensa = 2000
+            .Faccion.NextRecompensa = 1100
         
         Case 1100:
             If Nobleza < 2000000 Then
@@ -362,7 +362,7 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 9
-            .Faccion.NextRecompensa = 2500
+            .Faccion.NextRecompensa = 1400
         
         Case 1400:
             If Lvl < 36 Then
@@ -370,7 +370,7 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 10
-            .Faccion.NextRecompensa = 3000
+            .Faccion.NextRecompensa = 1800
         
         Case 1800:
             If Lvl < 37 Then
@@ -378,7 +378,7 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 11
-            .Faccion.NextRecompensa = 3500
+            .Faccion.NextRecompensa = 2200
         
         Case 2200:
             If Lvl < 38 Then
@@ -390,7 +390,7 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 12
-            .Faccion.NextRecompensa = 4000
+            .Faccion.NextRecompensa = 2600
         
         Case 2600:
             If Lvl < 39 Then
@@ -398,7 +398,7 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             .Faccion.RecompensasReal = 13
-            .Faccion.NextRecompensa = 5000
+            .Faccion.NextRecompensa = 3000
         
         Case 3000:
             If Lvl < 40 Then
@@ -728,7 +728,7 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             .Faccion.RecompensasCaos = 1
-            .Faccion.NextRecompensa = 300
+            .Faccion.NextRecompensa = 200
         
         Case 200:
             If Lvl < 29 Then
@@ -736,7 +736,7 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             .Faccion.RecompensasCaos = 2
-            .Faccion.NextRecompensa = 490
+            .Faccion.NextRecompensa = 300
         
         Case 300:
             If Lvl < 31 Then
@@ -744,15 +744,15 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             .Faccion.RecompensasCaos = 3
-            .Faccion.NextRecompensa = 740
+            .Faccion.NextRecompensa = 500
         
         Case 500:
             .Faccion.RecompensasCaos = 4
-            .Faccion.NextRecompensa = 1100
+            .Faccion.NextRecompensa = 800
         
         Case 800:
             .Faccion.RecompensasCaos = 5
-            .Faccion.NextRecompensa = 1500
+            .Faccion.NextRecompensa = 1100
         
         Case 1100:
             If Lvl < 33 Then
@@ -760,11 +760,11 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             .Faccion.RecompensasCaos = 6
-            .Faccion.NextRecompensa = 2010
+            .Faccion.NextRecompensa = 1400
         
         Case 1400:
             .Faccion.RecompensasCaos = 7
-            .Faccion.NextRecompensa = 2700
+            .Faccion.NextRecompensa = 1700
         
         Case 1700:
             If Lvl < 35 Then
@@ -772,11 +772,11 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             .Faccion.RecompensasCaos = 8
-            .Faccion.NextRecompensa = 4600
+            .Faccion.NextRecompensa = 2000
         
         Case 2000:
             .Faccion.RecompensasCaos = 9
-            .Faccion.NextRecompensa = 5800
+            .Faccion.NextRecompensa = 2400
         
         Case 2400:
             If Lvl < 36 Then
@@ -784,7 +784,7 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             .Faccion.RecompensasCaos = 10
-            .Faccion.NextRecompensa = 6990
+            .Faccion.NextRecompensa = 2800
         
         Case 2800:
             If Lvl < 37 Then
@@ -792,7 +792,7 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             .Faccion.RecompensasCaos = 11
-            .Faccion.NextRecompensa = 8100
+            .Faccion.NextRecompensa = 3200
         
         Case 3200:
             If Lvl < 38 Then
@@ -800,7 +800,7 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             .Faccion.RecompensasCaos = 12
-            .Faccion.NextRecompensa = 9300
+            .Faccion.NextRecompensa = 3600
         
         Case 3600:
             If Lvl < 39 Then
@@ -808,7 +808,7 @@ With UserList(UserIndex)
                 Exit Sub
             End If
             .Faccion.RecompensasCaos = 13
-            .Faccion.NextRecompensa = 11500
+            .Faccion.NextRecompensa = 4000
         
         Case 4000:
             If Lvl < 40 Then
@@ -923,7 +923,7 @@ Select Case UserList(UserIndex).Faccion.RecompensasCaos
         TituloCaos = "Bastión de la Destrucción"
     Case 13
         If UserList(UserIndex).Genero = eGenero.Hombre Then
-            TituloCaos = "Devordaro de Almas"
+            TituloCaos = "Devorador de Almas"
         Else
             TituloCaos = "Devoradora de Almas"
         End If
