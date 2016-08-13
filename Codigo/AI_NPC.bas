@@ -714,7 +714,7 @@ Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
                                     Call GeneralPathFinder(NpcIndex, OwnerIndex)
                                     Exit Sub
                                 Else
-                                    tHeading = FindDirection(Npclist(NpcIndex).Pos, .Pos)
+                                    tHeading = FindDirection(Npclist(NpcIndex).Pos, UserList(OwnerIndex).Pos)
                                     Call MoveNPCChar(NpcIndex, tHeading)
                                     Exit Sub
                                 End If
@@ -754,7 +754,7 @@ Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
                                     Call GeneralPathFinder(NpcIndex, UserIndex)
                                     Exit Sub
                                 Else
-                                    tHeading = FindDirection(Npclist(NpcIndex).Pos, .Pos)
+                                    tHeading = FindDirection(Npclist(NpcIndex).Pos, UserList(UserIndex).Pos)
                                     Call MoveNPCChar(NpcIndex, tHeading)
                                     Exit Sub
                                 End If
