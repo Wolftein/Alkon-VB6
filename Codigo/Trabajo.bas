@@ -43,7 +43,7 @@ Public Sub DoPermanecerOculto(ByVal UserIndex As Integer)
 '13/01/2010: ZaMa - Arreglo condicional para que el bandido camine oculto.
 '17/03/2015: Luke - Hunter no longer needs Armor to hide permanently. Only needs 100 skill points.
 '********************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     With UserList(UserIndex)
         .Counters.TiempoOculto = .Counters.TiempoOculto - 1
         If .Counters.TiempoOculto <= 0 Then
@@ -67,7 +67,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en Sub DoPermanecerOculto")
 
 
@@ -82,7 +82,7 @@ Public Sub DoOcultarse(ByVal UserIndex As Integer)
 '13/01/2010: ZaMa - El pirata se transforma en galeon fantasmal cuando se oculta en agua.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Suerte As Double
     Dim res As Integer
@@ -120,7 +120,7 @@ On Error GoTo Errhandler
                 ' Le cambiamos el body a galeon fantasmal
                 .Char.body = iFragataFantasmal
                 ' Actualizamos clientes
-                Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, NingunArma, _
+                Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, NingunArma, _
                                     NingunEscudo, NingunCasco)
                 
                 Call WriteConsoleMsg(UserIndex, "¡Has adquirido una apariencia fantasmal!", FontTypeNames.FONTTYPE_INFO)
@@ -143,7 +143,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en Sub DoOcultarse")
 
 End Sub
@@ -176,7 +176,7 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
             .Invent.BarcoObjIndex = .Invent.Object(Slot).ObjIndex
             .Invent.BarcoSlot = Slot
             
-            .Char.Head = 0
+            .Char.head = 0
             
             ' No esta muerto
             If .flags.Muerto = 0 Then
@@ -234,7 +234,7 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
         
             ' No esta muerto
             If .flags.Muerto = 0 Then
-                .Char.Head = .OrigChar.Head
+                .Char.head = .OrigChar.head
                 
                 ' Cheks if remains mimetized
                 If (.flags.Mimetizado <> 0) Then
@@ -286,7 +286,7 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
             ' Esta muerto
             Else
                 .Char.body = iCuerpoMuerto
-                .Char.Head = iCabezaMuerto
+                .Char.head = iCabezaMuerto
                 .Char.ShieldAnim = NingunEscudo
                 .Char.WeaponAnim = NingunArma
                 .Char.CascoAnim = NingunCasco
@@ -297,7 +297,7 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
         End If
         
         ' Actualizo clientes
-        Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+        Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
     End With
     
     Call WriteNavigateToggle(UserIndex)
@@ -311,7 +311,7 @@ Public Sub FundirMineral(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         If .flags.TargetObjInvIndex > 0 Then
@@ -327,7 +327,7 @@ On Error GoTo Errhandler
 
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en FundirMineral. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
@@ -339,7 +339,7 @@ Public Sub FundirArmas(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     With UserList(UserIndex)
         If .flags.TargetObjInvIndex > 0 Then
             If ObjData(.flags.TargetObjInvIndex).OBJType = eOBJType.otWeapon Then
@@ -355,7 +355,7 @@ On Error GoTo Errhandler
     End With
     
     Exit Sub
-Errhandler:
+ErrHandler:
     Call LogError("Error en FundirArmas. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
@@ -759,7 +759,7 @@ Public Sub CarpinteroConstruirItem(ByVal UserIndex As Integer, ByVal ItemIndex A
 '28/05/2010: ZaMa - Los pks no suben plebe al trabajar.
 '09/07/2016: Anagrama - Ahora la plebe no sube solo si es criminal y tiene seguro activado.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim CantidadItems As Long
     Dim TieneMateriales As Boolean
@@ -872,7 +872,7 @@ On Error GoTo Errhandler
     End With
     
     Exit Sub
-Errhandler:
+ErrHandler:
     Call LogError("Error en CarpinteroConstruirItem. Error " & Err.Number & " : " & Err.Description & ". UserIndex:" & UserIndex & ". ItemIndex:" & ItemIndex)
 End Sub
 
@@ -1251,7 +1251,7 @@ Sub DoDomar(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '08/07/2016: Anagrama - Removida la bonificacion de 20% a domar con flauta elfica.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim puntosDomar As Integer
     Dim puntosRequeridos As Integer
@@ -1279,7 +1279,7 @@ On Error GoTo Errhandler
             End If
             
             If Not PuedeDomarMascota(UserIndex, NpcIndex) Then
-                Call WriteConsoleMsg(UserIndex, "No puedes domar más de dos criaturas del mismo tipo.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, "No puedes domar más criaturas del mismo tipo.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
                         
@@ -1365,7 +1365,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en DoDomar. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
@@ -1392,7 +1392,7 @@ Private Function PuedeDomarMascota(ByVal UserIndex As Integer, ByVal NpcIndex As
         End If
     Next i
     
-    If numMascotas <= 1 Then PuedeDomarMascota = True
+    If numMascotas < 1 Then PuedeDomarMascota = True
     
 End Function
 
@@ -1416,9 +1416,9 @@ Sub DoAdminInvisible(ByVal UserIndex As Integer)
             .flags.invisible = 1
             .flags.Oculto = 1
             .flags.OldBody = .Char.body
-            .flags.OldHead = .Char.Head
+            .flags.OldHead = .Char.head
             .Char.body = 0
-            .Char.Head = 0
+            .Char.head = 0
             
             ' Solo el admin sabe que se hace invi
             Call EnviarDatosASlot(UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
@@ -1430,10 +1430,10 @@ Sub DoAdminInvisible(ByVal UserIndex As Integer)
             .flags.Oculto = 0
             .Counters.TiempoOculto = 0
             .Char.body = .flags.OldBody
-            .Char.Head = .flags.OldHead
+            .Char.head = .flags.OldHead
             
             ' Solo el admin sabe que se hace visible
-            Call EnviarDatosASlot(UserIndex, PrepareMessageCharacterChange(.Char.body, .Char.Head, .Char.heading, _
+            Call EnviarDatosASlot(UserIndex, PrepareMessageCharacterChange(.Char.body, .Char.head, .Char.heading, _
             .Char.CharIndex, .Char.WeaponAnim, .Char.ShieldAnim, .Char.FX, .Char.Loops, .Char.CascoAnim))
             Call EnviarDatosASlot(UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, False))
              
@@ -1542,7 +1542,7 @@ Public Sub DoPescar(ByVal UserIndex As Integer)
 '24/01/2015: D'Artagnan - Fishing rod and code optimization.
 '09/07/2016: Anagrama - Ahora la plebe no sube solo si es criminal y tiene seguro activado.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
 Dim Suerte As Integer
 Dim res As Integer
@@ -1603,7 +1603,7 @@ End With
 
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en DoPescar. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
@@ -1615,7 +1615,7 @@ Public Sub DoPescarRed(ByVal UserIndex As Integer)
 '24/01/2015: D'Artagnan - New logic and code optimization.
 '09/07/2016: Anagrama - Ahora la plebe no sube solo si es criminal y tiene seguro activado.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim iSkill As Integer
     Dim Suerte As Integer
@@ -1707,7 +1707,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en DoPescarRed")
 End Sub
 
@@ -1732,7 +1732,7 @@ Public Sub DoRobar(ByVal LadrOnIndex As Integer, ByVal VictimaIndex As Integer)
 '08/11/2015: D'Artagnan - On failure, earn skill experience as it would on success.
 '*************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim OtroUserIndex As Integer
 
@@ -1894,7 +1894,7 @@ On Error GoTo Errhandler
 
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en DoRobar. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
@@ -1944,7 +1944,7 @@ Public Function ThiefRestoreBoatAppearance(ByVal UserIndex As Integer) As Boolea
             ' Switch to normal boat body.
             Call ToggleBoatBody(UserIndex)
             ' Update client.
-            Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, NingunArma, _
+            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, NingunArma, _
                                 NingunEscudo, NingunCasco)
             Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", _
                                  FontTypeNames.FONTTYPE_INFO)
@@ -2029,7 +2029,7 @@ End With
 
 End Sub
 
-Public Sub DoApuñalar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Integer, ByVal VictimUserIndex As Integer, ByVal daño As Long, Optional ByVal Head As Byte = 0)
+Public Sub DoApuñalar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Integer, ByVal VictimUserIndex As Integer, ByVal daño As Long, Optional ByVal head As Byte = 0)
 '***************************************************
 'Autor: Nacho (Integer) & Unknown (orginal version)
 'Last Modification: 04/17/08 - (NicoNZ)
@@ -2079,7 +2079,7 @@ Public Sub DoApuñalar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Intege
             End If
             
             With UserList(VictimUserIndex)
-                If Head = 0 Then
+                If head = 0 Then
                     If .Invent.EscudoEqpObjIndex > 0 Then
                         daño = daño - ObjData(.Invent.EscudoEqpObjIndex).ReduccionApu
                     End If
@@ -2193,7 +2193,7 @@ Public Sub QuitarSta(ByVal UserIndex As Integer, ByVal Cantidad As Integer)
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     UserList(UserIndex).Stats.MinSta = UserList(UserIndex).Stats.MinSta - Cantidad
     If UserList(UserIndex).Stats.MinSta < 0 Then UserList(UserIndex).Stats.MinSta = 0
@@ -2201,7 +2201,7 @@ On Error GoTo Errhandler
     
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en QuitarSta. Error " & Err.Number & " : " & Err.Description)
     
 End Sub
@@ -2218,7 +2218,7 @@ Public Sub DoTalar(ByVal UserIndex As Integer, Optional ByVal DarMaderaElfica As
 '28/05/2010: ZaMa - Los pks no suben plebe al trabajar.
 '09/07/2016: Anagrama - Ahora la plebe no sube solo si es criminal y tiene seguro activado.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
 Dim Suerte As Integer
 Dim res As Integer
@@ -2278,7 +2278,7 @@ End With
 
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en DoTalar")
 
 End Sub
@@ -2294,7 +2294,7 @@ Public Sub DoMineria(ByVal UserIndex As Integer)
 '28/05/2010: ZaMa - Los pks no suben plebe al trabajar.
 '09/07/2016: Anagrama - Ahora la plebe no sube solo si es criminal y tiene seguro activado.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
 Dim Suerte As Integer
 Dim res As Integer
@@ -2355,7 +2355,7 @@ End With
 
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en Sub DoMineria")
 
 End Sub
@@ -2750,12 +2750,12 @@ Public Sub ImitateNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
         If .flags.AdminInvisible = 1 Or .flags.invisible = 1 Or .flags.Oculto = 1 Then
             
             .flags.OldBody = Npclist(NpcIndex).Char.body
-            .flags.OldHead = Npclist(NpcIndex).Char.Head
+            .flags.OldHead = Npclist(NpcIndex).Char.head
         Else
             .Char.body = Npclist(NpcIndex).Char.body
-            .Char.Head = Npclist(NpcIndex).Char.Head
+            .Char.head = Npclist(NpcIndex).Char.head
             
-            Call ChangeUserChar(UserIndex, .Char.body, .Char.Head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
+            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
         End If
     
     End With
@@ -2768,7 +2768,7 @@ Public Sub PerformMenuAction(ByVal UserIndex As Integer, ByVal iAction As Intege
 'Last Modification: 23/03/2012
 'Performs menu action.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         
@@ -2832,7 +2832,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en PerformMenuAction. Userindex: " & UserIndex & " Action: " & iAction & " Slot: " & Slot)
 End Sub
 
