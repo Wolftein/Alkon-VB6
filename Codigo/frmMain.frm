@@ -242,7 +242,7 @@ Begin VB.Form frmMain
    End
    Begin VB.Timer TIMER_AI 
       Enabled         =   0   'False
-      Interval        =   100
+      Interval        =   1
       Left            =   4455
       Top             =   2580
    End
@@ -546,7 +546,7 @@ End Sub
 
 Private Sub AutoSave_Timer()
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 'fired every minute
 Static Minutos As Long
 Static MinutosLatsClean As Long
@@ -625,12 +625,12 @@ Else
 End If
 
 If MinsSendMotd >= MinutosMotd Then
-    Dim i As Long
-    For i = 1 To LastUser
-        If UserList(i).flags.UserLogged Then
-            Call SendMOTD(i)
+    Dim I As Long
+    For I = 1 To LastUser
+        If UserList(I).flags.UserLogged Then
+            Call SendMOTD(I)
         End If
-    Next i
+    Next I
     MinsSendMotd = 0
 End If
 
@@ -648,7 +648,7 @@ Close #N
 '<<<<<-------- Log the number of users online ------>>>
 
 Exit Sub
-Errhandler:
+ErrHandler:
     Call LogError("Error en TimerAutoSave " & Err.Number & ": " & Err.Description)
     Resume Next
 End Sub
@@ -694,12 +694,12 @@ End Sub
 Private Sub CMDDUMP_Click()
 On Error Resume Next
 
-    Dim i As Integer
-    For i = 1 To MaxUsers
-        Call LogCriticEvent(i & ") ConnID: " & UserList(i).ConnID & _
-            ". ConnidValida: " & UserList(i).ConnIDValida & " Name: " & UserList(i).Name & _
-            " UserLogged: " & UserList(i).flags.UserLogged)
-    Next i
+    Dim I As Integer
+    For I = 1 To MaxUsers
+        Call LogCriticEvent(I & ") ConnID: " & UserList(I).ConnID & _
+            ". ConnidValida: " & UserList(I).ConnIDValida & " Name: " & UserList(I).Name & _
+            " UserLogged: " & UserList(I).flags.UserLogged)
+    Next I
     
     Call LogCriticEvent("Lastuser: " & LastUser & " NextOpenUser: " & NextOpenUser)
 
@@ -741,13 +741,13 @@ End Sub
 
 Private Sub Command3_Click()
 On Error GoTo Err:
-    Dim i As Integer
+    Dim I As Integer
     Dim cnt As Integer
-    For i = 0 To UBound(aActiveSessions) - 1
-        If aActiveSessions(i).ClientIP <> vbNullString Then
+    For I = 0 To UBound(aActiveSessions) - 1
+        If aActiveSessions(I).ClientIP <> vbNullString Then
             cnt = cnt + 1
         End If
-    Next i
+    Next I
     
     Call OutputDebugString("Cantidad de slots usados: " & cnt)
     
@@ -782,12 +782,12 @@ Private Sub QuitarIconoSystray()
 On Error Resume Next
 
 'Borramos el icono del systray
-Dim i As Integer
+Dim I As Integer
 Dim nid As NOTIFYICONDATA
 
 nid = setNOTIFYICONDATA(frmMain.hWnd, vbNull, NIF_MESSAGE Or NIF_ICON Or NIF_TIP, vbNull, frmMain.Icon, "")
 
-i = Shell_NotifyIconA(NIM_DELETE, nid)
+I = Shell_NotifyIconA(NIM_DELETE, nid)
     
 
 End Sub
@@ -989,29 +989,29 @@ End Sub
 
 Private Sub SetSystray()
 
-    Dim i As Integer
+    Dim I As Integer
     Dim S As String
     Dim nid As NOTIFYICONDATA
     
     S = "ARGENTUM-ONLINE"
     nid = setNOTIFYICONDATA(frmMain.hWnd, vbNull, NIF_MESSAGE Or NIF_ICON Or NIF_TIP, WM_MOUSEMOVE, frmMain.Icon, S)
-    i = Shell_NotifyIconA(NIM_ADD, nid)
+    I = Shell_NotifyIconA(NIM_ADD, nid)
         
     If WindowState <> vbMinimized Then WindowState = vbMinimized
     Visible = False
 
 End Sub
 
-Private Sub npcataca_Timer()
+'Private Sub npcataca_Timer()
 
-On Error Resume Next
-    Dim npc As Long
-    
-    For npc = 1 To LastNPC
-        Npclist(npc).CanAttack = 1
-    Next npc
+'On Error Resume Next
+'    Dim npc As Long
 
-End Sub
+'    For npc = 1 To LastNPC
+'        Npclist(npc).CanAttack = 1
+'    Next npc
+
+'End Sub
 
 Private Sub PacketSaving_Timer()
     Dim UserIndex As Integer
@@ -1019,7 +1019,7 @@ Private Sub PacketSaving_Timer()
     For UserIndex = 1 To LastUser
         With UserList(UserIndex)
             If .ConnID <> -1 And .ConnIDValida = True And .flags.UserLogged And .flags.SavingPackets Then
-                If .SavedPackets(1).Data <> vbNullString Then
+                If .SavedPackets(1).data <> vbNullString Then
                     If DateDiff("s", .SavedPackets(1).Time, Time) >= 60 Then
                         Call RemoveSavedPacket(UserIndex, 1)
                     End If
@@ -1071,7 +1071,10 @@ On Error GoTo ErrorHandler
                             If mapa > 0 Then
                                 If MapInfo(mapa).NumUsers > 0 Then
                                     If .Movement <> TipoAI.ESTATICO Then
-                                        Call NPCAI(NpcIndex)
+                                        If .Timers.Check(TimersIndex.Walk) Then
+                                            Call AIMovimiento(NpcIndex)
+                                        End If
+                                        Call AIAtaque(NpcIndex)
                                     End If
                                 End If
                             End If
@@ -1091,7 +1094,7 @@ ErrorHandler:
 End Sub
 
 Private Sub tLluvia_Timer()
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
 Dim iCount As Long
 If Lloviendo Then
@@ -1101,7 +1104,7 @@ If Lloviendo Then
 End If
 
 Exit Sub
-Errhandler:
+ErrHandler:
 Call LogError("tLluvia " & Err.Number & ": " & Err.Description)
 End Sub
 
@@ -1151,20 +1154,20 @@ End Sub
 
 Private Sub tPiqueteC_Timer()
    
-    Dim i As Long
+    Dim I As Long
     
-On Error GoTo Errhandler
-    For i = 1 To LastUser
-        With UserList(i)
-            If .flags.UserLogged And Not EsGm(i) Then
+On Error GoTo ErrHandler
+    For I = 1 To LastUser
+        With UserList(I)
+            If .flags.UserLogged And Not EsGm(I) Then
                 If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ANTIPIQUETE Then
                     If .flags.Muerto = 0 Then
                         .Counters.PiqueteC = .Counters.PiqueteC + 1
-                        Call WriteConsoleMsg(i, "¡¡¡Estás obstruyendo la vía pública, muévete o serás encarcelado!!!", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(I, "¡¡¡Estás obstruyendo la vía pública, muévete o serás encarcelado!!!", FontTypeNames.FONTTYPE_INFO)
                         
                         If .Counters.PiqueteC > 23 Then
                             .Counters.PiqueteC = 0
-                            Call Encarcelar(i, TIEMPO_CARCEL_PIQUETE)
+                            Call Encarcelar(I, TIEMPO_CARCEL_PIQUETE)
                         End If
                     Else
                         .Counters.PiqueteC = 0
@@ -1174,20 +1177,20 @@ On Error GoTo Errhandler
                 End If
             End If
         End With
-    Next i
+    Next I
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en tPiqueteC_Timer " & Err.Number & ": " & Err.Description)
 End Sub
 
 Private Sub sckMQListener_ConnectionRequest(ByVal requestID As Long)
-    Dim i As Integer
-    i = getFreeSocket()
+    Dim I As Integer
+    I = getFreeSocket()
         
-    If i <> -1 Then
-        Call sckMQReceiver.Item(i).accept(requestID)
-        Debug.Print "Connection accepted: " & requestID & "(" & CStr(i) & ")"
+    If I <> -1 Then
+        Call sckMQReceiver.Item(I).accept(requestID)
+        Debug.Print "Connection accepted: " & requestID & "(" & CStr(I) & ")"
     End If
 End Sub
 
@@ -1215,17 +1218,17 @@ Private Sub sckMQReceiver_Close(index As Integer)
 End Sub
 
 Private Function getFreeSocket() As Integer
-    Dim i As Integer
-    i = 0
+    Dim I As Integer
+    I = 0
     
     getFreeSocket = -1
     
-    For i = 0 To sckMQReceiver.Count - 1
-        If sckMQReceiver(i).State = sckClosed Then
-            getFreeSocket = i
+    For I = 0 To sckMQReceiver.Count - 1
+        If sckMQReceiver(I).State = sckClosed Then
+            getFreeSocket = I
             Exit For
         End If
-    Next i
+    Next I
 
 End Function
 
@@ -1255,14 +1258,14 @@ Err:
 End Sub
 
 Public Sub SetSocketStatusLabels()
-    Dim i As Integer
+    Dim I As Integer
     Dim mqConnected As Boolean
     mqConnected = False
-    For i = 0 To sckMQReceiver.Count - 1
-        If sckMQReceiver.Item(i).State = sckConnected Then
+    For I = 0 To sckMQReceiver.Count - 1
+        If sckMQReceiver.Item(I).State = sckConnected Then
             mqConnected = True
         End If
-    Next i
+    Next I
     
 
     If mqConnected Then

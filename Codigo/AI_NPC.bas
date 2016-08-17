@@ -462,6 +462,8 @@ Private Sub GuardiasAI(ByVal NpcIndex As Integer, ByVal DelCaos As Boolean)
     Dim UI As Integer
     Dim UserProtected As Boolean
     
+    If Not Npclist(NpcIndex).Timers.Check(TimersIndex.Hit, False) Then Exit Sub
+    
     With Npclist(NpcIndex)
         For headingloop = eHeading.NORTH To eHeading.WEST
             nPos = .Pos
@@ -479,12 +481,14 @@ Private Sub GuardiasAI(ByVal NpcIndex As Integer, ByVal DelCaos As Boolean)
                                 If criminal(UI) Then
                                     If NpcAtacaUser(NpcIndex, UI) Then
                                         Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
+                                        Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
                                     End If
                                     Exit Sub
                                 ElseIf .flags.AttackedBy = UserList(UI).Name And Not .flags.Follow Then
                                     
                                     If NpcAtacaUser(NpcIndex, UI) Then
                                         Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
+                                        Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
                                     End If
                                     Exit Sub
                                 End If
@@ -492,12 +496,14 @@ Private Sub GuardiasAI(ByVal NpcIndex As Integer, ByVal DelCaos As Boolean)
                                 If Not criminal(UI) Then
                                     If NpcAtacaUser(NpcIndex, UI) Then
                                         Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
+                                        Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
                                     End If
                                     Exit Sub
                                 ElseIf .flags.AttackedBy = UserList(UI).Name And Not .flags.Follow Then
                                       
                                     If NpcAtacaUser(NpcIndex, UI) Then
                                         Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
+                                        Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
                                     End If
                                     Exit Sub
                                 End If
@@ -531,6 +537,8 @@ Private Sub HostilMalvadoAI(ByVal NpcIndex As Integer)
     Dim atacoPJ As Boolean
     Dim UserProtected As Boolean
     
+    If Not Npclist(NpcIndex).Timers.Check(TimersIndex.Hit, False) Then Exit Sub
+    
     atacoPJ = False
     
     With Npclist(NpcIndex)
@@ -559,6 +567,7 @@ Private Sub HostilMalvadoAI(ByVal NpcIndex As Integer)
                                         If (RandomNumber(0, 1)) Then
                                             If NpcAtacaUser(NpcIndex, UI) Then
                                                 Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
+                                                Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
                                             End If
                                             Exit Sub
                                         End If
@@ -566,10 +575,12 @@ Private Sub HostilMalvadoAI(ByVal NpcIndex As Integer)
                                     
                                     Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
                                     Call NpcLanzaUnSpell(NpcIndex, UI)
+                                    Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
                                 End If
                             End If
                             If NpcAtacaUser(NpcIndex, UI) Then
                                 Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
+                                Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
                             End If
                             Exit Sub
 
@@ -578,6 +589,7 @@ Private Sub HostilMalvadoAI(ByVal NpcIndex As Integer)
                         If Npclist(NPCI).MaestroUser > 0 And Npclist(NPCI).flags.Paralizado = 0 Then
                             Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
                             Call SistemaCombate.NpcAtacaNpc(NpcIndex, NPCI, False)
+                            Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
                             Exit Sub
                         End If
                     End If
@@ -601,6 +613,8 @@ Private Sub HostilBuenoAI(ByVal NpcIndex As Integer)
     Dim UI As Integer
     Dim UserProtected As Boolean
     
+    If Not Npclist(NpcIndex).Timers.Check(TimersIndex.Hit, False) Then Exit Sub
+    
     With Npclist(NpcIndex)
         For headingloop = eHeading.NORTH To eHeading.WEST
             nPos = .Pos
@@ -617,10 +631,12 @@ Private Sub HostilBuenoAI(ByVal NpcIndex As Integer)
                             If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
                                 If .flags.LanzaSpells > 0 Then
                                     Call NpcLanzaUnSpell(NpcIndex, UI)
+                                    Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
                                 End If
                                 
                                 If NpcAtacaUser(NpcIndex, UI) Then
                                     Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
+                                    Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
                                 End If
                                 Exit Sub
                             End If
@@ -646,7 +662,7 @@ Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
     Dim UserIndex As Integer
     Dim SignoNS As Integer
     Dim SignoEO As Integer
-    Dim i As Long
+    Dim I As Long
     Dim UserProtected As Boolean
     
     With Npclist(NpcIndex)
@@ -669,8 +685,8 @@ Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
                     SignoNS = 0
             End Select
             
-            For i = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-                UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(i)
+            For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+                UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
                 
                 'Is it in it's range of vision??
                 If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X And Sgn(UserList(UserIndex).Pos.X - .Pos.X) = SignoEO Then
@@ -688,7 +704,7 @@ Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
                         
                     End If
                 End If
-            Next i
+            Next I
             
         ' No esta inmobilizado
         Else
@@ -733,8 +749,8 @@ Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
             End If
             
             ' No le pertenece a nadie o el dueño no esta en el rango de vision, sigue a cualquiera
-            For i = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-                UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(i)
+            For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+                UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
                 
                 'Is it in it's range of vision??
                 If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then
@@ -764,7 +780,7 @@ Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
                         
                     End If
                 End If
-            Next i
+            Next I
             
             'Si llega aca es que no habï¿½a ningï¿½n usuario cercano vivo.
             'A bailar. Pablo (ToxicWaste)
@@ -792,7 +808,7 @@ Private Sub SeguirAgresor(ByVal NpcIndex As Integer)
     Dim tHeading As Byte
     Dim UI As Integer
     
-    Dim i As Long
+    Dim I As Long
     
     Dim SignoNS As Integer
     Dim SignoEO As Integer
@@ -817,8 +833,8 @@ Private Sub SeguirAgresor(ByVal NpcIndex As Integer)
                     SignoNS = 0
             End Select
 
-            For i = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-                UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(i)
+            For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+                UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
 
                 'Is it in it's range of vision??
                 If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X And Sgn(UserList(UI).Pos.X - .Pos.X) = SignoEO Then
@@ -836,12 +852,12 @@ Private Sub SeguirAgresor(ByVal NpcIndex As Integer)
 
                             If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.invisible = 0 And UserList(UI).flags.Oculto = 0 Then
                                  If .flags.LanzaSpells > 0 Then
-                                      Call NpcLanzaUnSpell(NpcIndex, UI)
+                                    If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcLanzaUnSpell(NpcIndex, UI)
                                  Else
                                     If Distancia(UserList(UI).Pos, Npclist(NpcIndex).Pos) <= 1 Then
                                         ' TODO : Set this a separate AI for Elementals and Druid's pets
                                         If Npclist(NpcIndex).Numero <> 92 Then
-                                            Call NpcAtacaUser(NpcIndex, UI)
+                                            If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcAtacaUser(NpcIndex, UI)
                                         End If
                                     End If
                                  End If
@@ -852,10 +868,10 @@ Private Sub SeguirAgresor(ByVal NpcIndex As Integer)
                     End If
                 End If
                 
-            Next i
+            Next I
         Else
-            For i = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-                UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(i)
+            For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+                UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
                 
                 'Is it in it's range of vision??
                 If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X Then
@@ -874,12 +890,12 @@ Private Sub SeguirAgresor(ByVal NpcIndex As Integer)
                             
                             If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.invisible = 0 And UserList(UI).flags.Oculto = 0 Then
                                  If .flags.LanzaSpells > 0 Then
-                                        Call NpcLanzaUnSpell(NpcIndex, UI)
+                                        If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcLanzaUnSpell(NpcIndex, UI)
                                  Else
                                     If Distancia(UserList(UI).Pos, Npclist(NpcIndex).Pos) <= 1 Then
                                         ' TODO : Set this a separate AI for Elementals and Druid's pets
                                         If Npclist(NpcIndex).Numero <> 92 Then
-                                            Call NpcAtacaUser(NpcIndex, UI)
+                                            If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcAtacaUser(NpcIndex, UI)
                                         End If
                                     End If
                                  End If
@@ -894,7 +910,7 @@ Private Sub SeguirAgresor(ByVal NpcIndex As Integer)
                     End If
                 End If
                 
-            Next i
+            Next I
         End If
     End With
     
@@ -920,12 +936,12 @@ Private Sub PersigueCiudadano(ByVal NpcIndex As Integer)
 '***************************************************
     Dim UserIndex As Integer
     Dim tHeading As Byte
-    Dim i As Long
+    Dim I As Long
     Dim UserProtected As Boolean
     
     With Npclist(NpcIndex)
-        For i = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-            UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(i)
+        For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+            UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
                 
             'Is it in it's range of vision??
             If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then
@@ -940,7 +956,7 @@ Private Sub PersigueCiudadano(ByVal NpcIndex As Integer)
                             UserList(UserIndex).flags.Oculto = 0 And UserList(UserIndex).flags.AdminPerseguible And Not UserProtected Then
                             
                             If .flags.LanzaSpells > 0 Then
-                                Call NpcLanzaUnSpell(NpcIndex, UserIndex)
+                                If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcLanzaUnSpell(NpcIndex, UserIndex)
                             End If
                             tHeading = FindDirection(.Pos, UserList(UserIndex).Pos)
                             Call MoveNPCChar(NpcIndex, tHeading)
@@ -951,7 +967,7 @@ Private Sub PersigueCiudadano(ByVal NpcIndex As Integer)
                End If
             End If
             
-        Next i
+        Next I
     End With
     
     Call RestoreOldMovement(NpcIndex)
@@ -966,7 +982,7 @@ Private Sub PersigueCriminal(ByVal NpcIndex As Integer)
 '***************************************************
     Dim UserIndex As Integer
     Dim tHeading As Byte
-    Dim i As Long
+    Dim I As Long
     Dim SignoNS As Integer
     Dim SignoEO As Integer
     Dim UserProtected As Boolean
@@ -991,8 +1007,8 @@ Private Sub PersigueCriminal(ByVal NpcIndex As Integer)
                     SignoNS = 0
             End Select
             
-            For i = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-                UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(i)
+            For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+                UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
                 
                 'Is it in it's range of vision??
                 If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X And Sgn(UserList(UserIndex).Pos.X - .Pos.X) = SignoEO Then
@@ -1008,7 +1024,7 @@ Private Sub PersigueCriminal(ByVal NpcIndex As Integer)
                                     .flags.Oculto = 0 And .flags.AdminPerseguible And Not UserProtected Then
                                      
                                      If Npclist(NpcIndex).flags.LanzaSpells > 0 Then
-                                           Call NpcLanzaUnSpell(NpcIndex, UserIndex)
+                                            If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcLanzaUnSpell(NpcIndex, UserIndex)
                                      End If
                                      Exit Sub
                                 End If
@@ -1017,10 +1033,10 @@ Private Sub PersigueCriminal(ByVal NpcIndex As Integer)
                         
                    End If
                 End If
-            Next i
+            Next I
         Else
-            For i = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-                UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(i)
+            For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+                UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
                 
                 'Is it in it's range of vision??
                 If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then
@@ -1034,7 +1050,7 @@ Private Sub PersigueCriminal(ByVal NpcIndex As Integer)
                             If UserList(UserIndex).flags.Muerto = 0 And UserList(UserIndex).flags.invisible = 0 And _
                                UserList(UserIndex).flags.Oculto = 0 And UserList(UserIndex).flags.AdminPerseguible And Not UserProtected Then
                                 If .flags.LanzaSpells > 0 Then
-                                    Call NpcLanzaUnSpell(NpcIndex, UserIndex)
+                                    If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcLanzaUnSpell(NpcIndex, UserIndex)
                                 End If
                                 If .flags.Inmovilizado = 1 Then Exit Sub
                                 tHeading = FindDirection(.Pos, UserList(UserIndex).Pos)
@@ -1046,7 +1062,7 @@ Private Sub PersigueCriminal(ByVal NpcIndex As Integer)
                    End If
                 End If
                 
-            Next i
+            Next I
         End If
     End With
     
@@ -1088,6 +1104,52 @@ Private Sub SeguirAmo(ByVal NpcIndex As Integer)
     Call RestoreOldMovement(NpcIndex)
 End Sub
 
+Private Sub MovimientoNpcAtacaNpc(ByVal NpcIndex As Integer)
+
+'***************************************************
+'Author: Anagrama
+'Last Modification: 17/08/2016
+'Movimiento de eles y mascotas.
+'***************************************************
+    Dim tHeading As Byte
+    Dim X As Long
+    Dim Y As Long
+    Dim NI As Integer
+    Dim bNoEsta As Boolean
+    
+    Dim SignoNS As Integer
+    Dim SignoEO As Integer
+
+    With Npclist(NpcIndex)
+        If .flags.Inmovilizado = 0 Then
+            For Y = .Pos.Y - RANGO_VISION_Y To .Pos.Y + RANGO_VISION_Y
+                For X = .Pos.X - RANGO_VISION_Y To .Pos.X + RANGO_VISION_Y
+                    If X >= MinXBorder And X <= MaxXBorder And Y >= MinYBorder And Y <= MaxYBorder Then
+                       NI = MapData(.Pos.Map, X, Y).NpcIndex
+                       If NI > 0 Then
+                            If .TargetNPC = NI Then
+                                 bNoEsta = True
+                                 tHeading = FindDirection(.Pos, Npclist(MapData(.Pos.Map, X, Y).NpcIndex).Pos)
+                                 Call MoveNPCChar(NpcIndex, tHeading)
+                                 Exit Sub
+                            End If
+                       End If
+                    End If
+                Next X
+            Next Y
+        End If
+        
+        If Not bNoEsta Then
+            If .MaestroUser > 0 Then
+                Call FollowAmo(NpcIndex)
+            Else
+                .Movement = .flags.OldMovement
+                .Hostile = .flags.OldHostil
+            End If
+        End If
+    End With
+End Sub
+
 Private Sub AiNpcAtacaNpc(ByVal NpcIndex As Integer)
 '***************************************************
 'Author: Unknown
@@ -1103,6 +1165,8 @@ Private Sub AiNpcAtacaNpc(ByVal NpcIndex As Integer)
     
     Dim SignoNS As Integer
     Dim SignoEO As Integer
+    
+    If Not Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Exit Sub
     
     With Npclist(NpcIndex)
         If .flags.Inmovilizado = 1 Then
@@ -1134,7 +1198,6 @@ Private Sub AiNpcAtacaNpc(ByVal NpcIndex As Integer)
                                 If .Numero = ELEMENTALFUEGO Then
                                     Call NpcLanzaUnSpellSobreNpc(NpcIndex, NI)
                                     If Npclist(NI).NPCtype = DRAGON Then
-                                        Npclist(NI).CanAttack = 1
                                         Call NpcLanzaUnSpellSobreNpc(NI, NpcIndex)
                                      End If
                                  Else
@@ -1160,7 +1223,6 @@ Private Sub AiNpcAtacaNpc(ByVal NpcIndex As Integer)
                                  If .Numero = ELEMENTALFUEGO Then
                                      Call NpcLanzaUnSpellSobreNpc(NpcIndex, NI)
                                      If Npclist(NI).NPCtype = DRAGON Then
-                                        Npclist(NI).CanAttack = 1
                                         Call NpcLanzaUnSpellSobreNpc(NI, NpcIndex)
                                      End If
                                  Else
@@ -1169,10 +1231,6 @@ Private Sub AiNpcAtacaNpc(ByVal NpcIndex As Integer)
                                         Call SistemaCombate.NpcAtacaNpc(NpcIndex, NI)
                                     End If
                                  End If
-                                 If .flags.Inmovilizado = 1 Then Exit Sub
-                                 If .TargetNPC = 0 Then Exit Sub
-                                 tHeading = FindDirection(.Pos, Npclist(MapData(.Pos.Map, X, Y).NpcIndex).Pos)
-                                 Call MoveNPCChar(NpcIndex, tHeading)
                                  Exit Sub
                             End If
                        End If
@@ -1199,12 +1257,14 @@ Public Sub AiNpcObjeto(ByVal NpcIndex As Integer)
 '14/09/2009: ZaMa - Now npcs don't follow protected users.
 '***************************************************
     Dim UserIndex As Integer
-    Dim i As Long
+    Dim I As Long
     Dim UserProtected As Boolean
     
+    If Not Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Exit Sub
+    
     With Npclist(NpcIndex)
-        For i = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-            UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(i)
+        For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+            UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
             
             'Is it in it's range of vision??
             If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then
@@ -1229,9 +1289,152 @@ Public Sub AiNpcObjeto(ByVal NpcIndex As Integer)
                End If
             End If
             
-        Next i
+        Next I
     End With
 
+End Sub
+
+Sub AIAtaque(ByVal NpcIndex As Integer)
+'**************************************************************
+'Author: Anagrama
+'Last Modify Date: 17/08/2016
+'Maneja el ataque de los npcs.
+'**************************************************************
+On Error GoTo ErrorHandler
+    With Npclist(NpcIndex)
+        '<<<<<<<<<<< Ataques >>>>>>>>>>>>>>>>
+        
+        If .MaestroUser = 0 Then
+            'Busca a alguien para atacar
+            'ï¿½Es un guardia?
+            
+            If .NPCtype = eNPCType.GuardiaReal Then
+                Call GuardiasAI(NpcIndex, False)
+            ElseIf .NPCtype = eNPCType.GuardiasCaos Then
+                Call GuardiasAI(NpcIndex, True)
+            ElseIf .Hostile And .Stats.Alineacion <> 0 Then
+                Call HostilMalvadoAI(NpcIndex)
+            ElseIf .Hostile And .Stats.Alineacion = 0 Then
+                Call HostilBuenoAI(NpcIndex)
+            End If
+        Else
+            If .Movement = TipoAI.NpcAtacaNpc Then
+                Call AiNpcAtacaNpc(NpcIndex)
+            End If
+            'Evitamos que ataque a su amo, a menos
+            'que el amo lo ataque.
+            'Call HostilBuenoAI(NpcIndex)
+        End If
+    End With
+    
+    Exit Sub
+    
+ErrorHandler:
+    With Npclist(NpcIndex)
+        Call LogError("Error en NPCAI. Error: " & Err.Number & " - " & Err.Description & ". " & _
+        "Npc: " & .Name & ", Index: " & NpcIndex & ", MaestroUser: " & .MaestroUser & _
+        ", MaestroNpc: " & .MaestroNpc & ", Mapa: " & .Pos.Map & " x:" & .Pos.X & " y:" & _
+        .Pos.Y & " Mov:" & .Movement & " TargU:" & _
+        .Target & " TargN:" & .TargetNPC)
+    End With
+    
+    Dim MiNPC As npc
+    MiNPC = Npclist(NpcIndex)
+    Call QuitarNPC(NpcIndex)
+    Call ReSpawnNpc(MiNPC)
+End Sub
+
+Sub AIMovimiento(ByVal NpcIndex As Integer)
+'**************************************************************
+'Author: Anagrama
+'Last Modify Date: 17/08/2016
+'Maneja el movimiento de los npcs.
+'**************************************************************
+On Error GoTo ErrorHandler
+    With Npclist(NpcIndex)
+        
+        Select Case .Movement
+
+            Case TipoAI.MueveAlAzar
+                If .flags.Inmovilizado = 1 Then Exit Sub
+                If .NPCtype = eNPCType.GuardiaReal Then
+                    If RandomNumber(1, 12) = 3 Then
+                        Call MoveNPCChar(NpcIndex, CByte(RandomNumber(eHeading.NORTH, eHeading.WEST)))
+                    End If
+                    
+                    Call PersigueCriminal(NpcIndex)
+                    
+                ElseIf .NPCtype = eNPCType.GuardiasCaos Then
+                    If RandomNumber(1, 12) = 3 Then
+                        Call MoveNPCChar(NpcIndex, CByte(RandomNumber(eHeading.NORTH, eHeading.WEST)))
+                    End If
+                    
+                    Call PersigueCiudadano(NpcIndex)
+                    
+                Else
+                    If RandomNumber(1, 12) = 3 Then
+                        Call MoveNPCChar(NpcIndex, CByte(RandomNumber(eHeading.NORTH, eHeading.WEST)))
+                    End If
+                End If
+
+            'Va hacia el usuario cercano
+            Case TipoAI.NpcMaloAtacaUsersBuenos
+                Call IrUsuarioCercano(NpcIndex)
+            
+            'Va hacia el usuario que lo ataco(FOLLOW)
+            Case TipoAI.NPCDEFENSA
+                Call SeguirAgresor(NpcIndex)
+            
+            'Persigue criminales
+            Case TipoAI.GuardiasAtacanCriminales
+                Call PersigueCriminal(NpcIndex)
+            
+            Case TipoAI.SigueAmo
+                If .flags.Inmovilizado = 1 Then Exit Sub
+                Call SeguirAmo(NpcIndex)
+                If RandomNumber(1, 12) = 3 Then
+                    Call MoveNPCChar(NpcIndex, CByte(RandomNumber(eHeading.NORTH, eHeading.WEST)))
+                End If
+            
+            Case TipoAI.NpcAtacaNpc
+                Call MovimientoNpcAtacaNpc(NpcIndex)
+                
+            Case TipoAI.NpcObjeto
+                Call AiNpcObjeto(NpcIndex)
+                
+            Case TipoAI.NpcPathfinding
+                If .flags.Inmovilizado = 1 Then Exit Sub
+                If ReCalculatePath(NpcIndex) Then
+                    Call PathFindingAI(NpcIndex)
+                    'Existe el camino?
+                    If .PFINFO.NoPath Then 'Si no existe nos movemos al azar
+                        'Move randomly
+                        Call MoveNPCChar(NpcIndex, RandomNumber(eHeading.NORTH, eHeading.WEST))
+                    End If
+                Else
+                    If Not PathEnd(NpcIndex) Then
+                        Call FollowPath(NpcIndex)
+                    Else
+                        .PFINFO.PathLenght = 0
+                    End If
+                End If
+        End Select
+    End With
+Exit Sub
+
+ErrorHandler:
+    With Npclist(NpcIndex)
+        Call LogError("Error en NPCAI. Error: " & Err.Number & " - " & Err.Description & ". " & _
+        "Npc: " & .Name & ", Index: " & NpcIndex & ", MaestroUser: " & .MaestroUser & _
+        ", MaestroNpc: " & .MaestroNpc & ", Mapa: " & .Pos.Map & " x:" & .Pos.X & " y:" & _
+        .Pos.Y & " Mov:" & .Movement & " TargU:" & _
+        .Target & " TargN:" & .TargetNPC)
+    End With
+    
+    Dim MiNPC As npc
+    MiNPC = Npclist(NpcIndex)
+    Call QuitarNPC(NpcIndex)
+    Call ReSpawnNpc(MiNPC)
 End Sub
 
 Sub NPCAI(ByVal NpcIndex As Integer)
@@ -1250,7 +1453,7 @@ On Error GoTo ErrorHandler
             'ï¿½Es un guardia?
             If .NPCtype = eNPCType.GuardiaReal Then
                 Call GuardiasAI(NpcIndex, False)
-            ElseIf .NPCtype = eNPCType.Guardiascaos Then
+            ElseIf .NPCtype = eNPCType.GuardiasCaos Then
                 Call GuardiasAI(NpcIndex, True)
             ElseIf .Hostile And .Stats.Alineacion <> 0 Then
                 Call HostilMalvadoAI(NpcIndex)
@@ -1274,7 +1477,7 @@ On Error GoTo ErrorHandler
                     
                     Call PersigueCriminal(NpcIndex)
                     
-                ElseIf .NPCtype = eNPCType.Guardiascaos Then
+                ElseIf .NPCtype = eNPCType.GuardiasCaos Then
                     If RandomNumber(1, 12) = 3 Then
                         Call MoveNPCChar(NpcIndex, CByte(RandomNumber(eHeading.NORTH, eHeading.WEST)))
                     End If

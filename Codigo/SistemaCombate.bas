@@ -393,7 +393,7 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
     Dim PI As Integer
     Dim MembersOnline(1 To PARTY_MAXMEMBERS) As Integer
     Dim Text As String
-    Dim i As Integer
+    Dim I As Integer
     
     Dim BoatIndex As Integer
     
@@ -469,11 +469,11 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
                         Call Parties(PI).ObtenerMiembrosOnline(MembersOnline())
                         Text = Text & " estando en party "
                         
-                        For i = 1 To PARTY_MAXMEMBERS
-                            If MembersOnline(i) > 0 Then
-                                Text = Text & UserList(MembersOnline(i)).Name & ", "
+                        For I = 1 To PARTY_MAXMEMBERS
+                            If MembersOnline(I) > 0 Then
+                                Text = Text & UserList(MembersOnline(I)).Name & ", "
                             End If
-                        Next i
+                        Next I
                         
                         Text = Left$(Text, Len(Text) - 2) & ")"
                     End If
@@ -484,14 +484,14 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
             
             ' Para que las mascotas no sigan intentando luchar y
             ' comiencen a seguir al amo
-            For i = 1 To MAXMASCOTAS
-                If UserList(UserIndex).MascotasIndex(i) > 0 Then
-                    If Npclist(UserList(UserIndex).MascotasIndex(i)).TargetNPC = NpcIndex Then
-                        Npclist(UserList(UserIndex).MascotasIndex(i)).TargetNPC = 0
-                        Npclist(UserList(UserIndex).MascotasIndex(i)).Movement = TipoAI.SigueAmo
+            For I = 1 To MAXMASCOTAS
+                If UserList(UserIndex).MascotasIndex(I) > 0 Then
+                    If Npclist(UserList(UserIndex).MascotasIndex(I)).TargetNPC = NpcIndex Then
+                        Npclist(UserList(UserIndex).MascotasIndex(I)).TargetNPC = 0
+                        Npclist(UserList(UserIndex).MascotasIndex(I)).Movement = TipoAI.SigueAmo
                     End If
                 End If
-            Next i
+            Next I
             
             Call MuereNpc(NpcIndex, UserIndex)
         End If
@@ -715,21 +715,14 @@ Public Function NpcAtacaUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integ
     
     With Npclist(NpcIndex)
         ' El npc puede atacar ???
-        If .CanAttack = 1 Then
-            NpcAtacaUser = True
-            Call CheckPets(NpcIndex, UserIndex, False)
-            
-            If .Target = 0 Then .Target = UserIndex
-            
-            If UserList(UserIndex).flags.AtacadoPorNpc = 0 And UserList(UserIndex).flags.AtacadoPorUser = 0 Then
-                UserList(UserIndex).flags.AtacadoPorNpc = NpcIndex
-            End If
-        Else
-            NpcAtacaUser = False
-            Exit Function
-        End If
+        NpcAtacaUser = True
+        Call CheckPets(NpcIndex, UserIndex, False)
         
-        .CanAttack = 0
+        If .Target = 0 Then .Target = UserIndex
+        
+        If UserList(UserIndex).flags.AtacadoPorNpc = 0 And UserList(UserIndex).flags.AtacadoPorUser = 0 Then
+            UserList(UserIndex).flags.AtacadoPorNpc = NpcIndex
+        End If
         
         If .flags.Snd1 > 0 Then
             Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessagePlayWave(.flags.Snd1, .Pos.X, .Pos.Y))
@@ -838,17 +831,11 @@ Public Sub NpcAtacaNpc(ByVal Atacante As Integer, ByVal Victima As Integer, Opti
             End If
         End If
         
-        ' El npc puede atacar ???
-        If .CanAttack = 1 Then
-            .CanAttack = 0
-            If cambiarMOvimiento Then
-                Npclist(Victima).TargetNPC = Atacante
-                Npclist(Victima).Movement = TipoAI.NpcAtacaNpc
-            End If
-        Else
-            Exit Sub
+        If cambiarMOvimiento Then
+            Npclist(Victima).TargetNPC = Atacante
+            Npclist(Victima).Movement = TipoAI.NpcAtacaNpc
         End If
-        
+
         If .flags.Snd1 > 0 Then
             Call SendData(SendTarget.ToNPCArea, Atacante, PrepareMessagePlayWave(.flags.Snd1, .Pos.X, .Pos.Y))
         End If
@@ -902,7 +889,7 @@ Public Function UsuarioAtacaNpc(ByVal UserIndex As Integer, ByVal NpcIndex As In
 '03/08/2012: ZaMa - Ahora apuñlar sube skills como fallido al fallar el golpe.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     If Not PuedeAtacarNPC(UserIndex, NpcIndex) Then Exit Function
     
@@ -948,7 +935,7 @@ On Error GoTo Errhandler
     
     Exit Function
     
-Errhandler:
+ErrHandler:
     Dim UserName As String
     
     If UserIndex > 0 Then UserName = UserList(UserIndex).Name
@@ -1055,7 +1042,7 @@ Public Function UsuarioImpacto(ByVal AtacanteIndex As Integer, ByVal VictimaInde
 '29/07/2016: Anagrama - Arreglado un error que causaba que el minimo de punteria fuera 1%.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim ProbRechazo As Long
     Dim Rechazo As Boolean
@@ -1146,7 +1133,7 @@ On Error GoTo Errhandler
     
     Exit Function
     
-Errhandler:
+ErrHandler:
     Dim AtacanteNick As String
     Dim VictimaNick As String
     
@@ -1167,7 +1154,7 @@ Public Function UsuarioAtacaUsuario(ByVal AtacanteIndex As Integer, ByVal Victim
 '03/08/2012: ZaMa - Ahora apuñlar sube skills como fallido al fallar el golpe.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     If Not PuedeAtacar(AtacanteIndex, VictimaIndex) Then Exit Function
     
@@ -1235,7 +1222,7 @@ On Error GoTo Errhandler
     
     Exit Function
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en UsuarioAtacaUsuario. Error " & Err.Number & " : " & Err.Description)
 End Function
 
@@ -1249,7 +1236,7 @@ Public Sub UserDañoUser(ByVal AtacanteIndex As Integer, ByVal VictimaIndex As In
 '03/06/2011: Amraphen - Agrego defensa adicional de armadura de segunda jerarquía.
 '***************************************************
     
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim daño As Long
     Dim Lugar As Byte
@@ -1415,7 +1402,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Dim AtacanteNick As String
     Dim VictimaNick As String
     
@@ -1521,7 +1508,7 @@ Public Function PuedeAtacar(ByVal AttackerIndex As Integer, ByVal VictimIndex As
 '24/02/2009: ZaMa - Los usuarios pueden atacarse entre si.
 '02/04/2010: ZaMa - Los armadas no pueden atacar nunca a los ciudas, salvo que esten atacables.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     'MUY importante el orden de estos "IF"...
     
@@ -1660,7 +1647,7 @@ On Error GoTo Errhandler
     PuedeAtacar = True
 Exit Function
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en PuedeAtacar. Error " & Err.Number & " : " & Err.Description)
 End Function
 
@@ -1679,7 +1666,7 @@ Public Function PuedeAtacarNPC(ByVal AttackerIndex As Integer, ByVal NpcIndex As
 '04/07/2010: ZaMa - Ahora no se puede apropiar del dragon de dd.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     With Npclist(NpcIndex)
     
@@ -1716,7 +1703,7 @@ On Error GoTo Errhandler
         'Es una criatura No-Hostil?
         If .Hostile = 0 Then
             'Es Guardia del Caos?
-            If .NPCtype = eNPCType.Guardiascaos Then
+            If .NPCtype = eNPCType.GuardiasCaos Then
                 'Lo quiere atacar un caos?
                 If esCaos(AttackerIndex) Then
                     Call WriteConsoleMsg(AttackerIndex, "No puedes atacar Guardias del Caos siendo de la legión oscura.", FontTypeNames.FONTTYPE_INFO)
@@ -2060,7 +2047,7 @@ On Error GoTo Errhandler
         
     Exit Function
         
-Errhandler:
+ErrHandler:
     
     Dim AtckName As String
     Dim OwnerName As String
@@ -2150,7 +2137,7 @@ Public Function TriggerZonaPelea(ByVal Origen As Integer, ByVal Destino As Integ
 
 'TODO: Pero que rebuscado!!
 'Nigo:  Te lo rediseñe, pero no te borro el TODO para que lo revises.
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     Dim tOrg As eTrigger
     Dim tDst As eTrigger
     
@@ -2168,7 +2155,7 @@ On Error GoTo Errhandler
     End If
 
 Exit Function
-Errhandler:
+ErrHandler:
     TriggerZonaPelea = TRIGGER6_AUSENTE
     LogError ("Error en TriggerZonaPelea - " & Err.Description)
 End Function
@@ -2212,7 +2199,7 @@ Public Sub LanzarProyectil(ByVal UserIndex As Integer, ByVal X As Byte, ByVal Y 
 'Last Modification: 10/07/2010
 'Throws an arrow or knive to target user/npc.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim MunicionSlot As Byte
     Dim MunicionIndex As Integer
@@ -2371,7 +2358,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
 
     Dim UserName As String
     Dim Map As Integer
