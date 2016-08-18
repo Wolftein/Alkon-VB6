@@ -766,10 +766,10 @@ Public Function GetMemberListString() As String
 '***************************************************
     Dim MemberList As String
     MemberList = vbNullString
-    Dim I As Integer
-    For I = 1 To UBound(Members)
-        MemberList = MemberList & Members(I).UserName & IIf(I < UBound(Members), SEPARATOR & " ", "")
-    Next I
+    Dim i As Integer
+    For i = 1 To UBound(Members)
+        MemberList = MemberList & Members(i).UserName & IIf(i < UBound(Members), SEPARATOR & " ", "")
+    Next i
     
     GetMemberListString = MemberList
     
@@ -940,17 +940,30 @@ Public Sub RemoveOnlineMember(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Modification: 07/11/2010
 'Removes a member from the current online member list and sends message to other members.
+'15/08/2016: Anagrama - Ahora pushea la lista al deslogear un user.
 '***************************************************
 
     Dim index As Long
+    Dim i As Long
     
     ' Search for userindex in array
     For index = 1 To UBound(OnlineMembers)
         ' Found?
         If OnlineMembers(index) = UserIndex Then
-            ' Remove it
-            OnlineMembers(index) = 0
+
+            If index < UBound(OnlineMembers) Then
+                For i = index To UBound(OnlineMembers) - 1
+                    OnlineMembers(i) = OnlineMembers(i + 1)
+                Next i
+            Else
+                ' Remove it
+                OnlineMembers(index) = 0
+            End If
             
+            ' Decrease online members
+            NumOnline = NumOnline - 1
+            If NumOnline > 0 Then ReDim Preserve OnlineMembers(1 To NumOnline)
+    
             With UserList(UserIndex)
                  ' Send message to other members (if not admin)
                 If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) = 0 Then
@@ -962,8 +975,6 @@ Public Sub RemoveOnlineMember(ByVal UserIndex As Integer)
         End If
     Next index
     
-    ' Decrease online members
-    NumOnline = NumOnline - 1
 
 End Sub
 
@@ -1605,7 +1616,7 @@ Private Function CountVotes(ByRef NumWinners As Integer) As String
 'Last Modification: 14/11/2010
 'Counts members votes.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     
     Dim VotedName As String
     Dim MemberName As String
@@ -1642,7 +1653,7 @@ On Error GoTo Errhandler
     
     Exit Function
 
-Errhandler:
+ErrHandler:
     LogError ("Error en CountVotes. Error: " & Err.Number & " - " & Err.Description)
     If Not Dictionary Is Nothing Then Set Dictionary = Nothing
 End Function
