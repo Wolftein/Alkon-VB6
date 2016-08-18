@@ -2214,6 +2214,7 @@ Public Sub ReconnectStateServer()
 End Sub
 
 Public Sub RemoveSavedPacket(ByVal UserIndex As Integer, ByVal Slot As Integer)
+On Error GoTo ErrHandler
     Dim i As Integer
     
     With UserList(UserIndex)
@@ -2227,9 +2228,16 @@ Public Sub RemoveSavedPacket(ByVal UserIndex As Integer, ByVal Slot As Integer)
         Next i
         ReDim Preserve .SavedPackets(1 To UBound(.SavedPackets) - 1) As tSavedPackets
     End With
+    
+    Exit Sub
+    
+ErrHandler:
+    UserList(UserIndex).flags.SavingPackets = 0
+    ReDim UserList(UserIndex).SavedPackets(1 To 1) As tSavedPackets
 End Sub
 
 Public Sub LogPackets(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
     Dim i As Integer
     Dim FileName As String
     Dim oFile As Integer
@@ -2252,5 +2260,10 @@ Public Sub LogPackets(ByVal UserIndex As Integer)
             Next i
         End With
     Close #oFile
-
+    
+    Exit Sub
+    
+ErrHandler:
+    UserList(UserIndex).flags.SavingPackets = 0
+    ReDim UserList(UserIndex).SavedPackets(1 To 1) As tSavedPackets
 End Sub
