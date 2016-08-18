@@ -173,7 +173,7 @@ Public Sub LoadGuildsDB()
 'Loads guilds info from DB
 '***************************************************
     
-    On Error GoTo Errhandler
+    On Error GoTo ErrHandler
     
     NroClanes = GetMaxGuilID()
     If NroClanes = 0 Then Exit Sub
@@ -410,7 +410,7 @@ Public Sub LoadGuildsDB()
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogError("Error number " & Err.Number & ". " & Err.Description)
 
 End Sub
@@ -835,7 +835,7 @@ Public Function IsLeaderName(ByRef UserName As String, ByVal GuildIndex As Integ
     IsLeaderName = (UCase$(Guilds(GuildIndex).leader) = UCase$(UserName))
 End Function
 
-Public Function UserHasFoundedAlready(ByVal UserIndex As Integer) As Boolean
+Public Function UserHasFoundedAlready(ByVal UserID As Long) As Boolean
 '***************************************************
 'Author: Nightw
 'Last Modification: 16/05/2015
@@ -843,7 +843,7 @@ Public Function UserHasFoundedAlready(ByVal UserIndex As Integer) As Boolean
 '***************************************************
      Dim rsQuery As Recordset
     
-    Set rsQuery = ExecuteSql("SELECT 1 FROM GUILD_INFO  WHERE FOUNDER_ID = " & str(UserIndex))
+    Set rsQuery = ExecuteSql("SELECT 1 FROM GUILD_INFO  WHERE FOUNDER_ID = " & str(UserID))
     
     UserHasFoundedAlready = Not rsQuery.EOF
 
@@ -1094,7 +1094,7 @@ Public Sub CheckGuildsElections()
 'Last Modification: 12/03/2011
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim GuildIndex As Long
 
@@ -1125,7 +1125,7 @@ NextGuild:
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("CheckGuildsElections: " & Err.Number & " - " & Err.Description)
     Resume NextGuild
 End Sub
@@ -1222,7 +1222,7 @@ Public Sub SendToGuildMembers(ByVal GuildIndex As Integer, ByRef sndData As Stri
 'Last Modification: 12/03/2011
 'Sends given data to all online members of the given guild.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim OnlineMembers() As Integer
     Dim NumOnlineMembers As Integer
@@ -1242,7 +1242,7 @@ On Error GoTo Errhandler
         
     Exit Sub
     
-Errhandler:
+ErrHandler:
 End Sub
 
 Private Sub SendToOnlineAdmins(ByVal GuildIndex As Integer, ByRef sndData As String)
@@ -1251,7 +1251,7 @@ Private Sub SendToOnlineAdmins(ByVal GuildIndex As Integer, ByRef sndData As Str
 'Last Modification: 12/03/2011
 'Sends given data to all online members of the given guild.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim OnlineAdmins() As Integer
     Dim NumOnlineAdmins As Integer
@@ -1271,7 +1271,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
 End Sub
 
 Public Function GetGuildIndex(ByRef GuildName As String) As Integer
@@ -2437,11 +2437,11 @@ On Error GoTo Err:
                 Else
                     ' Expell him from faction. Doen't count as a renlist.
 #If USE_DB = 1 Then
-                    Dim userID As Long
-                    userID = GetUserID(MemberName)
+                    Dim UserID As Long
+                    UserID = GetUserID(MemberName)
                     
-                    If userID <> 0 Then
-                        Call ExpellUserFromFactionDB(userID, _
+                    If UserID <> 0 Then
+                        Call ExpellUserFromFactionDB(UserID, _
                             CStr(IIf(ExpellArmies, "ARMY", "CHAOS")), "GuildLeader", _
                             "IF(NUM_SIGNS>0, NUM_SIGNS-1, '0')")
 #Else
@@ -2543,13 +2543,13 @@ Public Sub RejectApplicantChar(ByRef ApplicantName As String, ByVal GuildIndex A
     Call Guilds(GuildIndex).SetRejectDetails(ApplicantName, Details)
 End Sub
 
-Public Sub SendCharsDetails(ByVal UserIndex As Integer, ByRef CharName As String)
+Public Sub SendCharsDetails(ByVal UserIndex As Integer, ByRef charName As String)
 '***************************************************
 'Autor: ZaMa
 'Last Modification: 14/03/2011
 'Sends char details.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim GuildIndex As Integer
     Dim NumApplicant As Integer
@@ -2571,43 +2571,43 @@ On Error GoTo Errhandler
     End If
     
     ' Remove invalid chars
-    CharName = UCase$(CharName)
-    If InStrB(CharName, "\") <> 0 Then CharName = Replace$(CharName, "\", vbNullString)
-    If InStrB(CharName, "/") <> 0 Then CharName = Replace$(CharName, "/", vbNullString)
-    If InStrB(CharName, ".") <> 0 Then CharName = Replace$(CharName, ".", vbNullString)
+    charName = UCase$(charName)
+    If InStrB(charName, "\") <> 0 Then charName = Replace$(charName, "\", vbNullString)
+    If InStrB(charName, "/") <> 0 Then charName = Replace$(charName, "/", vbNullString)
+    If InStrB(charName, ".") <> 0 Then charName = Replace$(charName, ".", vbNullString)
     
     With Guilds(GuildIndex)
         
         ' Is applicant?
-        NumApplicant = .GetApplicantIndex(CharName)
+        NumApplicant = .GetApplicantIndex(charName)
         If NumApplicant = 0 Then
             ' Is member?
-            If Not .IsMember(CharName) Then
+            If Not .IsMember(charName) Then
                 Call Protocol.WriteConsoleMsg(UserIndex, "El personaje no es ni aspirante ni miembro del clan.", FontTypeNames.FONTTYPE_INFO)
                 Exit Sub
             End If
         End If
     End With
     
-    Dim userID As Long
-    userID = GetUserID(CharName)
+    Dim UserID As Long
+    UserID = GetUserID(charName)
     
-    Call SendCharsDetailsDB(UserIndex, userID, CharName)
+    Call SendCharsDetailsDB(UserIndex, UserID, charName)
 
     Exit Sub
     
-Errhandler:
+ErrHandler:
 
-    If userID = 0 Then
+    If UserID = 0 Then
         Call LogError("El usuario " & UserList(UserIndex).Name & " (" & UserIndex & _
-                    " ) ha pedido los detalles del personaje " & CharName & " que no se encuentra." & _
+                    " ) ha pedido los detalles del personaje " & charName & " que no se encuentra." & _
                     "Solicitud eliminada.")
 On Error Resume Next
-        If NumApplicant > 0 Then Call Guilds(GuildIndex).RemoveApplicant(CharName, NumApplicant)
+        If NumApplicant > 0 Then Call Guilds(GuildIndex).RemoveApplicant(charName, NumApplicant)
  
     Else
         Call LogError("[" & Err.Number & "] " & Err.Description & " En la rutina SendCharsDetails, por el usuario " & _
-                    UserList(UserIndex).Name & " (" & UserIndex & " ), pidiendo información sobre el personaje " & CharName)
+                    UserList(UserIndex).Name & " (" & UserIndex & " ), pidiendo información sobre el personaje " & charName)
     End If
 End Sub
 
@@ -2841,11 +2841,11 @@ Dim NumApplicant As Integer
 Dim i As Integer
 
  ' Is applicant?
-    Dim userID As Long
-    userID = GetUserID(ApplicantName)
+    Dim UserID As Long
+    UserID = GetUserID(ApplicantName)
     'If IsGuildApplicantDB(Name, GuildIndex, UserID) Then
         ' Remove request
-    Call RemoveGuildRequestDB(0, userID, True)
+    Call RemoveGuildRequestDB(0, UserID, True)
         ' Remove class info
         'Call RemoveApplicantData(UserID)
         ' Save story
@@ -2857,7 +2857,7 @@ Dim i As Integer
     For i = 1 To NroClanes
         NumApplicant = Guilds(i).GetApplicantIndex(ApplicantName)
         If NumApplicant <> 0 Then
-            Call Guilds(i).RemoveApplicantData(userID)
+            Call Guilds(i).RemoveApplicantData(UserID)
             Guilds(i).Applications = Guilds(i).Applications - 1
         End If
     Next
@@ -3250,7 +3250,7 @@ Public Sub BanGuild(ByVal GuildIndex As Integer, ByVal punisherID As Long)
     Dim strQuery As String
     Dim rs As Recordset
     Dim MemberName As String
-    Dim userID As Long
+    Dim UserID As Long
     Dim tIndex As Integer
     Dim EndDate As Date
     
@@ -3265,7 +3265,7 @@ Public Sub BanGuild(ByVal GuildIndex As Integer, ByVal punisherID As Long)
     EndDate = DateAdd("yyyy", 500, Now)
     
     While Not rs.EOF
-        userID = CInt(rs.Fields("ID_USER"))
+        UserID = CInt(rs.Fields("ID_USER"))
         MemberName = CStr(rs.Fields("NAME"))
         
         tIndex = NameIndex(MemberName)
@@ -3273,10 +3273,10 @@ Public Sub BanGuild(ByVal GuildIndex As Integer, ByVal punisherID As Long)
         ' Modify this function to use the right one
         'Call AddPunishmentDB2(userId, LCase$(.Name), "BAN AL CLAN: " & GuildName)
         
-        Call AddPunishmentDB(userID, punisherID, PunishmentStaticIds.PermanentBan, EndDate, "BAN CLAN", "Personaje baneado automáticamente por el comando /BANCLAN.")
+        Call AddPunishmentDB(UserID, punisherID, PunishmentStaticIds.PermanentBan, EndDate, "BAN CLAN", "Personaje baneado automáticamente por el comando /BANCLAN.")
         
         ' Set the ID of the punishment that correspond to the ban applied to the user.
-        Call UpdateCharInfo("ID_BAN_PUNISHMENT", MemberName, GetLastPunishmentApplied(userID))
+        Call UpdateCharInfo("ID_BAN_PUNISHMENT", MemberName, GetLastPunishmentApplied(UserID))
     
         ' Save a log for the action
         Call LogBan(MemberName, "Adm. del servidor", "Clan Banned")
@@ -3284,7 +3284,7 @@ Public Sub BanGuild(ByVal GuildIndex As Integer, ByVal punisherID As Long)
         ' Is the user online?
         If tIndex > 0 Then
             
-            userID = UserList(tIndex).ID
+            UserID = UserList(tIndex).ID
             UserList(tIndex).flags.Ban = 1
             
             ' Close the connection. This operation will also save the Ban flag in the database
