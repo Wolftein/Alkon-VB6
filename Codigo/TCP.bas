@@ -543,7 +543,7 @@ Sub CloseSocket(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean 
 '28/07/2014: D'Artagnan - Closing an user is now optional.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     With UserList(UserIndex)
         Call SecurityIp.IpRestarConexion(GetLongIp(.ip))
         
@@ -594,7 +594,7 @@ On Error GoTo Errhandler
     End With
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call ResetUserSlot(UserIndex)
         
     Call FreeSlot(UserIndex)
@@ -639,18 +639,23 @@ Public Function EnviarDatosASlot(ByVal UserIndex As Integer, ByRef Datos As Stri
     
     With UserList(UserIndex)
         If .flags.SavingPackets Then
-            Dim Data() As Byte
-            Dim tmp As String
-            Dim i As Integer
+            Dim data() As Byte
+            Dim Tmp As String
+            Dim i As Long
     
-            Data = StrConv(Datos, vbFromUnicode)
-
-            For i = 0 To UBound(Data)
-                tmp = tmp & Data(i) & " "
-            Next i
-            .SavedPackets(UBound(.SavedPackets)).Data = tmp
-            .SavedPackets(UBound(.SavedPackets)).Time = Time
-            ReDim Preserve .SavedPackets(1 To UBound(.SavedPackets) + 1)
+            data = StrConv(Datos, vbFromUnicode)
+            
+            If UBound(.SavedPackets) < 30000 Then
+                For i = 0 To UBound(data)
+                    Tmp = Tmp & data(i) & " "
+                Next i
+                .SavedPackets(UBound(.SavedPackets)).data = Tmp
+                .SavedPackets(UBound(.SavedPackets)).Time = Time
+                ReDim Preserve .SavedPackets(1 To UBound(.SavedPackets) + 1) As tSavedPackets
+            Else
+                Call LogPackets(UserIndex)
+                ReDim .SavedPackets(1 To 1) As tSavedPackets
+            End If
         End If
     End With
     
@@ -1038,7 +1043,7 @@ With UserList(UserIndex)
     .Name = Name
     .secName = uName
     
-    .showName = True 'Por default los nombres son visibles
+    .ShowName = True 'Por default los nombres son visibles
     
     'If in the water, and has a boat, equip it!
     If .Invent.BarcoObjIndex > 0 And _
@@ -1724,7 +1729,7 @@ Sub CloseUser(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean = 
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
 Dim N As Integer
 Dim Map As Integer
@@ -1835,7 +1840,7 @@ End With
 
 Exit Sub
 
-Errhandler:
+ErrHandler:
 
     Dim UserName As String
     If UserIndex > 0 Then UserName = UserList(UserIndex).Name
@@ -1851,7 +1856,7 @@ Sub ReloadSokcet()
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     Call LogApiSock("ReloadSokcet() " & NumUsers & " " & LastUser & " " & MaxUsers)
     
     If NumUsers <= 0 Then
@@ -1862,7 +1867,7 @@ On Error GoTo Errhandler
     End If
 
 Exit Sub
-Errhandler:
+ErrHandler:
     Call LogError("Error en CheckSocketState " & Err.Number & ": " & Err.Description)
 
 End Sub
