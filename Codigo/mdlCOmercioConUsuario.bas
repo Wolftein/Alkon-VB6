@@ -49,7 +49,7 @@ Public Sub IniciarComercioConUsuario(ByVal Origen As Integer, ByVal Destino As I
 'Last Modification: 25/12/2014
 '25/12/2014: D'Artagnan - Store source user in a new flag.
 '***************************************************
-    On Error GoTo ErrHandler
+    On Error GoTo errhandler
     
     'Si ambos pusieron /comerciar entonces
     If getTradingUser(Origen) = Destino And _
@@ -65,6 +65,11 @@ Public Sub IniciarComercioConUsuario(ByVal Origen As Integer, ByVal Destino As I
         'TODO: Es necesario esto O.o?
         'Actualiza el inventario del usuario
         'Call UpdateUserInv(True, Origen, 0)
+        
+        If (EnMapaDuelos(Origen) Or EnMapaDuelos(Destino) Or (UserList(Origen).flags.DueloIndex > 0 Or UserList(Destino).flags.DueloIndex > 0)) Then
+            Call WriteConsoleMsg(Origen, "No puedes comerciar en este momento.", FontTypeNames.FONTTYPE_TALK)
+            Exit Sub
+        End If
         
         UserList(Destino).flags.nCommerceSourceUser = 0
         
@@ -92,7 +97,7 @@ Public Sub IniciarComercioConUsuario(ByVal Origen As Integer, ByVal Destino As I
     Call FlushBuffer(Destino)
     
     Exit Sub
-ErrHandler:
+errhandler:
         Call LogError("Error en IniciarComercioConUsuario: " & Err.Description)
 End Sub
 
@@ -103,7 +108,7 @@ Public Sub EnviarOferta(ByVal UserIndex As Integer, ByVal OfferSlot As Byte)
 'Sends the offer change to the other trading user
 '25/11/2009: ZaMa - Implementado nuevo sistema de comercio con ofertas variables.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo errhandler
 
     Dim ObjIndex As Integer
     Dim ObjAmount As Long
@@ -127,7 +132,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+errhandler:
     LogError "Error en EnviarOferta. Error: " & Err.Description & ". UserIndex: " & UserIndex & ". OfferSlot: " & OfferSlot
 End Sub
 
@@ -138,9 +143,9 @@ Public Sub FinComerciarUsu(ByVal UserIndex As Integer, Optional ByVal bResetTarg
 '25/11/2009: ZaMa - Limpio los arrays (por el nuevo sistema)
 '29/11/2014: D'Artagnan - New parameter: bResetTargetUser.
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo errhandler
 
-    Dim i As Long
+    Dim I As Long
     
     With UserList(UserIndex)
         If getTradingUser(UserIndex) > 0 Then
@@ -150,10 +155,10 @@ On Error GoTo ErrHandler
         .ComUsu.Acepto = False
         .ComUsu.Confirmo = False
         
-        For i = 1 To MAX_OFFER_SLOTS
-            .ComUsu.cant(i) = 0
-            .ComUsu.Objeto(i) = 0
-        Next i
+        For I = 1 To MAX_OFFER_SLOTS
+            .ComUsu.cant(I) = 0
+            .ComUsu.Objeto(I) = 0
+        Next I
         
         .ComUsu.GoldAmount = 0
         .ComUsu.DestNick = vbNullString
@@ -164,7 +169,7 @@ On Error GoTo ErrHandler
     
     Exit Sub
 
-ErrHandler:
+errhandler:
     LogError "Error en FinComerciarUsu. Error: " & Err.Description & ". UserIndex: " & UserIndex
 End Sub
 
@@ -333,7 +338,7 @@ Public Sub AgregarOferta(ByVal UserIndex As Integer, ByVal OfferSlot As Byte, By
 'Last Modification: 24/11/2009
 'Adds gold or items to the user's offer
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo errhandler
 
     With UserList(UserIndex).ComUsu
         ' Si ya confirmo su oferta, no puede cambiarla!
@@ -361,7 +366,7 @@ On Error GoTo ErrHandler
     End With
     
     Exit Sub
-ErrHandler:
+errhandler:
     LogError "Error en AgregarOferta. Error: " & Err.Description & ". UserIndex: " & UserIndex
 End Sub
 
@@ -371,7 +376,7 @@ Public Function PuedeSeguirComerciando(ByVal UserIndex As Integer) As Boolean
 'Last Modification: 24/11/2009
 'Validates wether the conditions for the commerce to keep going are satisfied
 '***************************************************
-On Error GoTo ErrHandler
+On Error GoTo errhandler
 
     Dim OtroUserIndex As Integer
     Dim ComercioInvalido As Boolean
@@ -436,7 +441,7 @@ On Error GoTo ErrHandler
     
     Exit Function
 
-ErrHandler:
+errhandler:
     LogError "Error en PuedeSeguirComerciando. Error: " & Err.Description & ". UserIndex: " & UserIndex
 End Function
 

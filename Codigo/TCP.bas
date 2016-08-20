@@ -123,14 +123,14 @@ Function AsciiValidos(ByVal cad As String, ByVal cEspec As Boolean, _
                       Optional ByVal bIncludeNumbers As Boolean = False, _
                       Optional ByVal bIncludeSpaces As Boolean = True) As Boolean
     Dim car As Byte
-    Dim i As Long
+    Dim I As Long
     Dim j As Long
     
     cad = LCase$(cad)
     
-    For i = 1 To Len(cad)
+    For I = 1 To Len(cad)
         AsciiValidos = False
-        car = Asc(mid$(cad, i, 1))
+        car = Asc(mid$(cad, I, 1))
         If ((car >= 97 And car <= 122)) Or (bIncludeSpaces And car = 32) Or _
            (bIncludeNumbers And car >= 48 And car <= 57) Then
             AsciiValidos = True
@@ -147,7 +147,7 @@ Function AsciiValidos(ByVal cad As String, ByVal cEspec As Boolean, _
                 Exit Function
             End If
         End If
-    Next i
+    Next I
     
 End Function
 
@@ -159,19 +159,19 @@ Function Numeric(ByVal cad As String) As Boolean
 '***************************************************
 
 Dim car As Byte
-Dim i As Integer
+Dim I As Integer
 
 cad = LCase$(cad)
 
-For i = 1 To Len(cad)
-    car = Asc(mid$(cad, i, 1))
+For I = 1 To Len(cad)
+    car = Asc(mid$(cad, I, 1))
     
     If (car < 48 Or car > 57) Then
         Numeric = False
         Exit Function
     End If
     
-Next i
+Next I
 
 Numeric = True
 
@@ -185,14 +185,14 @@ Function NombrePermitido(ByVal Nombre As String) As Boolean
 '
 '***************************************************
 
-Dim i As Integer
+Dim I As Integer
 
-For i = 1 To UBound(ForbidenNames)
-    If InStr(Nombre, ForbidenNames(i)) Then
+For I = 1 To UBound(ForbidenNames)
+    If InStr(Nombre, ForbidenNames(I)) Then
         NombrePermitido = False
         Exit Function
     End If
-Next i
+Next I
 
 NombrePermitido = True
 
@@ -284,7 +284,7 @@ Public Sub CreateCharacter(ByVal UserIndex As Integer, ByRef Name As String, ByR
 '14/04/2015: D'Artagnan - Free skills for each class.
 '*************************************************
 
-Dim i As Long
+Dim I As Long
 
 With UserList(UserIndex)
     .flags.Muerto = 0
@@ -315,10 +315,10 @@ With UserList(UserIndex)
     .Stats.UserAtributos(eAtributos.Constitucion) = 18 + ModRaza(UserRaza).Constitucion
     '[/Pablo (Toxic Waste)]
     
-    For i = 1 To NUMSKILLS
-        Call ZeroSkills(UserIndex, i)
-        Call CheckEluSkill(UserIndex, i, True)
-    Next i
+    For I = 1 To NUMSKILLS
+        Call ZeroSkills(UserIndex, I)
+        Call CheckEluSkill(UserIndex, I, True)
+    Next I
     
     ' Initial skills for each class.
     .Stats.SkillPts = InitialSkillsByClass(.clase)
@@ -543,7 +543,7 @@ Sub CloseSocket(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean 
 '28/07/2014: D'Artagnan - Closing an user is now optional.
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo errhandler
     With UserList(UserIndex)
         Call SecurityIp.IpRestarConexion(GetLongIp(.ip))
         
@@ -594,7 +594,7 @@ On Error GoTo ErrHandler
     End With
 Exit Sub
 
-ErrHandler:
+errhandler:
     Call ResetUserSlot(UserIndex)
         
     Call FreeSlot(UserIndex)
@@ -641,14 +641,14 @@ Public Function EnviarDatosASlot(ByVal UserIndex As Integer, ByRef Datos As Stri
         If .flags.SavingPackets Then
             Dim data() As Byte
             Dim Tmp As String
-            Dim i As Long
+            Dim I As Long
     
             data = StrConv(Datos, vbFromUnicode)
             
             If UBound(.SavedPackets) < 30000 Then
-                For i = 0 To UBound(data)
-                    Tmp = Tmp & data(i) & " "
-                Next i
+                For I = 0 To UBound(data)
+                    Tmp = Tmp & data(I) & " "
+                Next I
                 .SavedPackets(UBound(.SavedPackets)).data = Tmp
                 .SavedPackets(UBound(.SavedPackets)).Time = Time
                 ReDim Preserve .SavedPackets(1 To UBound(.SavedPackets) + 1) As tSavedPackets
@@ -682,7 +682,7 @@ Dim X As Integer, Y As Integer
 For Y = UserList(index).Pos.Y - MinYBorder + 1 To UserList(index).Pos.Y + MinYBorder - 1
         For X = UserList(index).Pos.X - MinXBorder + 1 To UserList(index).Pos.X + MinXBorder - 1
 
-            If MapData(UserList(index).Pos.Map, X, Y).UserIndex = Index2 Then
+            If MapData(UserList(index).Pos.map, X, Y).UserIndex = Index2 Then
                 EstaPCarea = True
                 Exit Function
             End If
@@ -703,7 +703,7 @@ Dim X As Integer, Y As Integer
 For Y = Pos.Y - MinYBorder + 1 To Pos.Y + MinYBorder - 1
         For X = Pos.X - MinXBorder + 1 To Pos.X + MinXBorder - 1
             If X > 0 And Y > 0 And X < 101 And Y < 101 Then
-                If MapData(Pos.Map, X, Y).UserIndex > 0 Then
+                If MapData(Pos.map, X, Y).UserIndex > 0 Then
                     HayPCarea = True
                     Exit Function
                 End If
@@ -723,7 +723,7 @@ Function HayOBJarea(Pos As WorldPos, ObjIndex As Integer) As Boolean
 Dim X As Integer, Y As Integer
 For Y = Pos.Y - MinYBorder + 1 To Pos.Y + MinYBorder - 1
         For X = Pos.X - MinXBorder + 1 To Pos.X + MinXBorder - 1
-            If MapData(Pos.Map, X, Y).ObjInfo.ObjIndex = ObjIndex Then
+            If MapData(Pos.map, X, Y).ObjInfo.ObjIndex = ObjIndex Then
                 HayOBJarea = True
                 Exit Function
             End If
@@ -945,12 +945,12 @@ With UserList(UserIndex)
     End If
     
     Dim mapa As Integer
-    mapa = .Pos.Map
+    mapa = .Pos.map
     
     'Posicion de comienzo
     If mapa = 0 Then
         .Pos = Nemahuak
-        mapa = Nemahuak.Map
+        mapa = Nemahuak.map
     Else
     
         If Not MapaValido(mapa) Then
@@ -961,7 +961,7 @@ With UserList(UserIndex)
         
         ' If map has different initial coords, update it
         Dim StartMap As Integer
-        StartMap = MapInfo(mapa).StartPos.Map
+        StartMap = MapInfo(mapa).StartPos.map
         If StartMap <> 0 Then
             If MapaValido(StartMap) Then
                 .Pos = MapInfo(mapa).StartPos
@@ -1064,8 +1064,8 @@ With UserList(UserIndex)
     
     'Info
     Call WriteUserIndexInServer(UserIndex) 'Enviamos el User index
-    Call WriteChangeMap(UserIndex, .Pos.Map, MapInfo(.Pos.Map).MapVersion) 'Carga el mapa
-    Call WritePlayMidi(UserIndex, .Pos.Map, 45)
+    Call WriteChangeMap(UserIndex, .Pos.map, MapInfo(.Pos.map).MapVersion) 'Carga el mapa
+    Call WritePlayMidi(UserIndex, .Pos.map, 45)
     
     If .flags.Privilegios = PlayerType.Dios Then
         .flags.ChatColor = RGB(250, 250, 150)
@@ -1090,7 +1090,7 @@ With UserList(UserIndex)
         .Char.head = 0
     
     'Crea  el personaje del usuario
-    If Not MakeUserChar(True, .Pos.Map, UserIndex, .Pos.Map, .Pos.X, .Pos.Y) Then
+    If Not MakeUserChar(True, .Pos.map, UserIndex, .Pos.map, .Pos.X, .Pos.Y) Then
         Exit Function
     End If
     
@@ -1098,7 +1098,7 @@ With UserList(UserIndex)
         Call DoAdminInvisible(UserIndex)
         .flags.SendDenounces = True
     Else
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.zonaOscura Then
+        If MapData(.Pos.map, .Pos.X, .Pos.Y).Trigger = eTrigger.zonaOscura Then
             Call SendData(SendTarget.ToUsersAndRmsAndCounselorsAreaButGMs, UserIndex, PrepareMessageSetInvisible(.Char.CharIndex, True))
         End If
     End If
@@ -1106,7 +1106,7 @@ With UserList(UserIndex)
     Call WriteUserCharIndexInServer(UserIndex)
     ''[/el oso]
     
-    Call DoTileEvents(UserIndex, .Pos.Map, .Pos.X, .Pos.Y)
+    Call DoTileEvents(UserIndex, .Pos.map, .Pos.X, .Pos.Y)
     
     Call CheckUserLevel(UserIndex)
     Call WriteUpdateUserStats(UserIndex)
@@ -1115,7 +1115,7 @@ With UserList(UserIndex)
     Call WriteUpdateStrenghtAndDexterity(UserIndex)
     
     ' Step on trigger?
-    Call CheckTriggerActivation(UserIndex, 0, .Pos.Map, .Pos.X, .Pos.Y, False)
+    Call CheckTriggerActivation(UserIndex, 0, .Pos.map, .Pos.X, .Pos.Y, False)
     
     Call SendMOTD(UserIndex)
     
@@ -1154,7 +1154,7 @@ With UserList(UserIndex)
 
     'Call EstadisticasWeb.Informar(CANTIDAD_ONLINE, NumUsers)
     
-    MapInfo(.Pos.Map).NumUsers = MapInfo(.Pos.Map).NumUsers + 1
+    MapInfo(.Pos.map).NumUsers = MapInfo(.Pos.map).NumUsers + 1
     
     If .Stats.SkillPts > 0 Then
         Call WriteLevelUp(UserIndex, .Stats.SkillPts)
@@ -1168,27 +1168,27 @@ With UserList(UserIndex)
         Call EstadisticasWeb.Informar(RECORD_USUARIOS, RECORDusuarios)
     End If
     
-    If .NroMascotas > 0 And MapInfo(.Pos.Map).Pk Then
-        Dim i As Integer
+    If .NroMascotas > 0 And MapInfo(.Pos.map).Pk Then
+        Dim I As Integer
         Dim MascotasIndex As Integer
         
-        For i = 1 To MAXMASCOTAS
-            If .MascotasType(i) > 0 Then
-                MascotasIndex = SpawnNpc(.MascotasType(i), .Pos, True, True)
-                .MascotasIndex(i) = MascotasIndex
+        For I = 1 To MAXMASCOTAS
+            If .MascotasType(I) > 0 Then
+                MascotasIndex = SpawnNpc(.MascotasType(I), .Pos, True, True)
+                .MascotasIndex(I) = MascotasIndex
                 
                 If MascotasIndex > 0 Then
                     Npclist(MascotasIndex).MaestroUser = UserIndex
                     Npclist(MascotasIndex).MenuIndex = eMenues.ieMascota
-                    If (.MascotasLife(i) <> 0) Then
-                        Npclist(MascotasIndex).Stats.MinHp = .MascotasLife(i)
+                    If (.MascotasLife(I) <> 0) Then
+                        Npclist(MascotasIndex).Stats.MinHp = .MascotasLife(I)
                     End If
                     Call FollowAmo(MascotasIndex)
                 Else
-                    .MascotasIndex(i) = 0
+                    .MascotasIndex(I) = 0
                 End If
             End If
-        Next i
+        Next I
     End If
     
     If .flags.Navegando = 1 Then
@@ -1438,7 +1438,7 @@ Sub ResetBasicUserInfo(ByVal UserIndex As Integer)
         .secName = vbNullString
         .desc = vbNullString
         .DescRM = vbNullString
-        .Pos.Map = 0
+        .Pos.map = 0
         .Pos.X = 0
         .Pos.Y = 0
         .ip = vbNullString
@@ -1539,6 +1539,9 @@ Sub ResetUserFlags(ByVal UserIndex As Integer)
 '06/28/2008 NicoNZ - Agrego el flag Inmovilizado
 '*************************************************
     With UserList(UserIndex).flags
+        .DueloIndex = 0
+        .DueloPublico = 0
+        .DueloTeam = 0
         .SavingPackets = 0
         .Comerciando = False
         .Ban = 0
@@ -1681,7 +1684,7 @@ Sub ResetUserSlot(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-Dim i As Long
+Dim I As Long
 
 UserList(UserIndex).ConnIDValida = False
 UserList(UserIndex).ConnID = -1
@@ -1707,10 +1710,10 @@ Call UserList(UserIndex).incomingData.ReadASCIIStringFixed(UserList(UserIndex).i
 With UserList(UserIndex).ComUsu
     .Acepto = False
     
-    For i = 1 To MAX_OFFER_SLOTS
-        .cant(i) = 0
-        .Objeto(i) = 0
-    Next i
+    For I = 1 To MAX_OFFER_SLOTS
+        .cant(I) = 0
+        .Objeto(I) = 0
+    Next I
     
     .GoldAmount = 0
     .DestNick = vbNullString
@@ -1729,12 +1732,12 @@ Sub CloseUser(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean = 
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo errhandler
 
 Dim N As Integer
-Dim Map As Integer
+Dim map As Integer
 Dim Name As String
-Dim i As Integer
+Dim I As Integer
 
 Dim aN As Integer
 
@@ -1742,6 +1745,21 @@ If NumUsers > 0 Then NumUsers = NumUsers - 1
 
 With UserList(UserIndex)
 
+    If UserList(UserIndex).flags.DueloPublico > 0 Then
+        PublicDuel(UserList(UserIndex).flags.DueloPublico) = 0
+    End If
+    
+    If UserList(UserIndex).flags.DueloIndex > 0 Then
+        If DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Estado = eDuelState.Esperando_Inicio Or DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Estado = eDuelState.Iniciado Then
+            Call AbandonarDuelo(UserList(UserIndex).flags.DueloIndex, UserIndex)
+        ElseIf DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Estado = eDuelState.Esperando_Jugadores Then
+            Call SendData(SendTarget.ToDuelo, UserList(UserIndex).flags.DueloIndex, PrepareMessageConsoleMsg("El Duelo ha sido cancelado, " & UserList(UserIndex).Name & " se ha desconectado.", FontTypeNames.FONTTYPE_INFO))
+            Call CancelarDuelo(UserList(UserIndex).flags.DueloIndex)
+        ElseIf DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Estado = eDuelState.Esperando_Final Then
+            Call ApresurarFinalDuelo(UserList(UserIndex).flags.DueloIndex)
+        End If
+    End If
+    
     .StringPacketBuffer = vbNullString
     
     aN = .flags.AtacadoPorNpc
@@ -1760,7 +1778,7 @@ With UserList(UserIndex)
     .flags.AtacadoPorNpc = 0
     .flags.NPCAtacado = 0
     
-    Map = .Pos.Map
+    map = .Pos.map
     Name = UCase$(.Name)
     
     .Char.FX = 0
@@ -1793,16 +1811,16 @@ With UserList(UserIndex)
     '    Call SendToUserArea(UserIndex, "QDL" & .Char.charindex)
     'End If
     
-    If MapaValido(Map) Then
-        If MapInfo(Map).NumUsers > 0 Then
+    If MapaValido(map) Then
+        If MapInfo(map).NumUsers > 0 Then
             Call SendData(SendTarget.ToPCAreaButIndex, UserIndex, PrepareMessageRemoveCharDialog(.Char.CharIndex))
         End If
     
         'Update Map Users
-        MapInfo(Map).NumUsers = MapInfo(Map).NumUsers - 1
+        MapInfo(map).NumUsers = MapInfo(map).NumUsers - 1
 
-        If MapInfo(Map).NumUsers < 0 Then
-            MapInfo(Map).NumUsers = 0
+        If MapInfo(map).NumUsers < 0 Then
+            MapInfo(map).NumUsers = 0
         End If
     End If
 
@@ -1812,12 +1830,12 @@ With UserList(UserIndex)
     End If
     
     'Borrar mascotas
-    For i = 1 To MAXMASCOTAS
-        If .MascotasIndex(i) > 0 Then
-            If Npclist(.MascotasIndex(i)).flags.NPCActive Then _
-                Call QuitarNPC(.MascotasIndex(i))
+    For I = 1 To MAXMASCOTAS
+        If .MascotasIndex(I) > 0 Then
+            If Npclist(.MascotasIndex(I)).flags.NPCActive Then _
+                Call QuitarNPC(.MascotasIndex(I))
         End If
-    Next i
+    Next I
     
     ' Si el usuario habia dejado un msg en la gm's queue lo borramos
     If Ayuda.Existe(.Name) Then Call Ayuda.Quitar(.Name)
@@ -1840,13 +1858,13 @@ End With
 
 Exit Sub
 
-ErrHandler:
+errhandler:
 
     Dim UserName As String
     If UserIndex > 0 Then UserName = UserList(UserIndex).Name
 
     Call LogError("Error en CloseUser. Número " & Err.Number & " Descripción: " & Err.Description & _
-        ".User: " & UserName & "(" & UserIndex & "). Map: " & Map)
+        ".User: " & UserName & "(" & UserIndex & "). Map: " & map)
 End Sub
 
 Sub ReloadSokcet()
@@ -1856,7 +1874,7 @@ Sub ReloadSokcet()
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo errhandler
     Call LogApiSock("ReloadSokcet() " & NumUsers & " " & LastUser & " " & MaxUsers)
     
     If NumUsers <= 0 Then
@@ -1867,7 +1885,7 @@ On Error GoTo ErrHandler
     End If
 
 Exit Sub
-ErrHandler:
+errhandler:
     Call LogError("Error en CheckSocketState " & Err.Number & ": " & Err.Description)
 
 End Sub
@@ -1879,7 +1897,7 @@ Public Sub EnviarNoche(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-    Call WriteSendNight(UserIndex, IIf(DeNoche And (MapInfo(UserList(UserIndex).Pos.Map).Zona = eTerrainZone.zone_campo Or MapInfo(UserList(UserIndex).Pos.Map).Zona = eTerrainZone.zone_ciudad), True, False))
+    Call WriteSendNight(UserIndex, IIf(DeNoche And (MapInfo(UserList(UserIndex).Pos.map).Zona = eTerrainZone.zone_campo Or MapInfo(UserList(UserIndex).Pos.map).Zona = eTerrainZone.zone_ciudad), True, False))
     'Call WriteSendNight(UserIndex, IIf(DeNoche, True, False))
 End Sub
 

@@ -55,7 +55,7 @@ Public Sub SaveUserDB(ByVal UserIndex As Integer, ByVal SaveTimeOnline As Boolea
 'Saves user to DB
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         'ESTO TIENE QUE EVITAR ESE BUGAZO QUE NO SE POR QUE GRABA USUARIOS NULOS
@@ -106,7 +106,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en SaveUserDB. Error" & Err.Description)
 End Sub
 
@@ -177,50 +177,42 @@ Private Sub SaveUserStatsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal 
                     CStr(ID) & "','" & _
                     CStr(.GLD) & "','" & _
                     CStr(.Banco) & "','" & _
-                    CStr(.MaxHp) & "','" & _
-                    CStr(.MinHp) & "','" & _
-                    CStr(.MaxSta) & "','" & _
-                    CStr(.MinSta) & "','" & _
-                    CStr(.MaxMAN) & "','" & _
-                    CStr(.MinMAN) & "','" & _
-                    CStr(.MaxHit) & "','" & _
-                    CStr(.MinHit) & "','" & _
-                    CStr(.MaxAGU) & "','" & _
-                    CStr(.MinAGU) & "','" & _
-                    CStr(.MaxHam) & "','" & _
-                    CStr(.MinHam) & "','" & _
+                    CStr(.MaxHp) & "','" & CStr(.MinHp) & "','" & _
+                    CStr(.MaxSta) & "','" & CStr(.MinSta) & "','" & _
+                    CStr(.MaxMAN) & "','" & CStr(.MinMAN) & "','" & _
+                    CStr(.MaxHit) & "','" & CStr(.MinHit) & "','" & _
+                    CStr(.MaxAGU) & "','" & CStr(.MinAGU) & "','" & _
+                    CStr(.MaxHam) & "','" & CStr(.MinHam) & "','" & _
                     CStr(.SkillPts) & "','" & _
                     CStr(.Exp) & "','" & _
                     CStr(.ELV) & "','" & _
                     CStr(.ELU) & "','" & _
                     CStr(.UsuariosMatados) & "','" & _
                     CStr(.NPCsMuertos) & "','" & _
-                    CStr(.PlayerPoints) & "', '" & CStr(.MasteryPoints) & "'" & _
+                    CStr(.PlayerPoints) & "', '" & CStr(.MasteryPoints) & "','" & _
+                    CStr(.DuelosGanados) & "','" & CStr(.DuelosPerdidos) & "','" & _
+                    CStr(.OroDuelos) & "'" & _
                 ")"
         Else
             Sql = _
                 "UPDATE USER_STATS SET " & _
                     "ORO = '" & CStr(.GLD) & "', " & _
                     "ORO_BANCO = '" & CStr(.Banco) & "', " & _
-                    "HP_MAX = '" & CStr(.MaxHp) & "', " & _
-                    "HP_MIN = '" & CStr(.MinHp) & "', " & _
-                    "STAMINA_MAX = '" & CStr(.MaxSta) & "', " & _
-                    "STAMINA_MIN = '" & CStr(.MinSta) & "', " & _
-                    "MANA_MAX = '" & CStr(.MaxMAN) & "', " & _
-                    "MANA_MIN = '" & CStr(.MinMAN) & "', " & _
-                    "HIT_MAX = '" & CStr(.MaxHit) & "', " & _
-                    "HIT_MIN = '" & CStr(.MinHit) & "', " & _
-                    "AGUA_MAX = '" & CStr(.MaxAGU) & "', " & _
-                    "AGUA_MIN = '" & CStr(.MinAGU) & "', " & _
-                    "HAMBRE_MAX = '" & CStr(.MaxHam) & "', " & _
-                    "HAMBRE_MIN = '" & CStr(.MinHam) & "', " & _
+                    "HP_MAX = '" & CStr(.MaxHp) & "', " & "HP_MIN = '" & CStr(.MinHp) & "', " & _
+                    "STAMINA_MAX = '" & CStr(.MaxSta) & "', " & "STAMINA_MIN = '" & CStr(.MinSta) & "', " & _
+                    "MANA_MAX = '" & CStr(.MaxMAN) & "', " & "MANA_MIN = '" & CStr(.MinMAN) & "', " & _
+                    "HIT_MAX = '" & CStr(.MaxHit) & "', " & "HIT_MIN = '" & CStr(.MinHit) & "', " & _
+                    "AGUA_MAX = '" & CStr(.MaxAGU) & "', " & "AGUA_MIN = '" & CStr(.MinAGU) & "', " & _
+                    "HAMBRE_MAX = '" & CStr(.MaxHam) & "', " & "HAMBRE_MIN = '" & CStr(.MinHam) & "', " & _
                     "SKILLS = '" & CStr(.SkillPts) & "', " & _
                     "EXP = '" & CStr(.Exp) & "', " & _
                     "NIVEL = '" & CStr(.ELV) & "', " & _
                     "EXP_NEXT = '" & CStr(.ELU) & "', " & _
                     "USERS_KILLED = '" & CStr(.UsuariosMatados) & "', " & _
                     "NPCS_KILLED = '" & CStr(.NPCsMuertos) & "', " & _
-                    "PLAYER_POINTS = '" & CStr(.PlayerPoints) & "', " & "MASTERY_POINTS = '" & CStr(.MasteryPoints) & "' " & _
+                    "PLAYER_POINTS = '" & CStr(.PlayerPoints) & "', " & "MASTERY_POINTS = '" & CStr(.MasteryPoints) & "', " & _
+                    "DUELOS_GANADOS = '" & CStr(.DuelosGanados) & "', " & "DUELOS_PERDIDOS = '" & CStr(.DuelosPerdidos) & "', " & _
+                    "ORO_DUELOS = '" & CStr(.OroDuelos) & "', " & _
                 "WHERE ID_USER = '" & CStr(ID) & "' "
         End If
         
@@ -806,7 +798,7 @@ Public Sub SaveCriticEventDB(ByRef sEvent As String)
 'Last Modification: -
 'Saves critic event in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     sEvent = Left(sEvent, 100)
 
@@ -823,7 +815,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -835,7 +827,7 @@ Public Sub SaveUserConnectEventDB(ByRef UserName As String, ByVal userID As Long
 'Last Modification: -
 'Saves user connection/disconnection event in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
@@ -853,7 +845,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -1576,7 +1568,7 @@ Public Sub SaveErrorDB(ByRef sError As String)
 'Last Modification: -
 'Saves error in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     sError = Left(sError, 10000)
     
@@ -1593,7 +1585,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -1604,7 +1596,7 @@ Public Sub SaveStatictisDB(ByVal userID As Long, ByRef sDescrip As String)
 'Last Modification: -
 'Saves statictics in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
@@ -1620,7 +1612,7 @@ On Error GoTo Errhandler
 
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -1649,7 +1641,7 @@ Public Sub SaveUserBanDetailDB(ByVal userID As Long, ByRef sBanedBy As String, B
 'Last Modification: -
 'Saves user ban detail in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
@@ -1666,7 +1658,7 @@ On Error GoTo Errhandler
 
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
@@ -2604,7 +2596,7 @@ Public Function SaveAccountInfoDB(ByRef accountId As Long, ByRef sName As String
 'Last Modification: -
 'Saves account info in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     
     Dim Sql As String
     
@@ -2645,7 +2637,7 @@ On Error GoTo Errhandler
     
     Exit Function
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Function
 
@@ -2656,7 +2648,7 @@ Public Sub SaveAccountCharShareDB(ByVal OwnerAccountID As Long, ByVal SharedAcco
 'Last Modification: -
 'Saves account char sharing info in DB.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
@@ -2672,7 +2664,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogErrorDB(Err.Description, Sql)
 End Sub
 
