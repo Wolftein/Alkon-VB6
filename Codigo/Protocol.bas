@@ -22127,7 +22127,7 @@ On Error GoTo Errhandler:
             Call .WriteByte(transition.EndRGB.Green)
             Call .WriteByte(transition.EndRGB.Blue)
             
-            Call .WriteInteger(transition.Duration)
+            Call .WriteLong(transition.Duration)
 
         End With
 

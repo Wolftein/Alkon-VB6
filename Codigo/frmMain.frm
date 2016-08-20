@@ -254,6 +254,11 @@ Begin VB.Form frmMain
       TabIndex        =   2
       Top             =   720
       Width           =   4935
+      Begin VB.Timer AmbientEffects 
+         Interval        =   30000
+         Left            =   3840
+         Top             =   2880
+      End
       Begin VB.Timer PacketSaving 
          Interval        =   1000
          Left            =   4320
@@ -497,6 +502,10 @@ Sub CheckIdleUser()
             End If
         End With
     Next iUserIndex
+End Sub
+
+Private Sub AmbientEffects_Timer()
+    Call modAmbientEffects.DoLightTransitions
 End Sub
 
 Private Sub Auditoria_Timer()

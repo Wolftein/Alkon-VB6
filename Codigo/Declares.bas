@@ -53,7 +53,7 @@ Public Type tLightTransition
     StartRGB As RGBColor
     EndRGB As RGBColor
     StartHour As Byte
-    Duration As Integer
+    Duration As Long
     TransitionStarted As Boolean
 End Type
 
