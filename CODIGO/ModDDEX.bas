@@ -240,7 +240,7 @@ Public Sub DDEXLoad(hwnd As Long)
     Set DayLightAnimation = New Cls_DDEXColorAnimation
     
     Call ColorAnimation.Init(DDEXRGBA(255, 200, 200, 200), DDEXRGBA(255, 255, 255, 255), 200, True)
-    Call DayLightAnimation.Init(DDEXRGBA(255, 200, 200, 200), DDEXRGBA(250, 200, 200, 200), 1000, False)
+    Call DayLightAnimation.Init(DDEXRGBA(255, 160, 160, 160), DDEXRGBA(250, 160, 160, 160), 1000, False)
     
     Call ColorAnimation.Start
     Call DayLightAnimation.Start

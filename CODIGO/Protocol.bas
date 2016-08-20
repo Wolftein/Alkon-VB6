@@ -52,7 +52,7 @@ Public CombateMsg As Byte
 Public TrabajoMsg As Byte
 
 Public Enum eMessageType
-    None = -1
+    NONE = -1
     Info = 0
     Admin = 1
     Guild = 2
@@ -67,7 +67,7 @@ Public Enum eConsoleType
     Acciones
     Agrupaciones
     Custom
-    last '4 (Used for redim)
+    Last '4 (Used for redim)
 End Enum
 
 Private Type tFont
@@ -220,6 +220,7 @@ Private Enum ServerPacketID
     LoginScreenShow
     CloseForm
     EnableBerserker
+    StartLightTransition
 End Enum
 
 Private Enum ClientPacketID
@@ -963,6 +964,9 @@ On Error Resume Next
             
         Case ServerPacketID.EnableBerserker
             Call HandleEnableBerserker
+            
+        Case ServerPacketID.StartLightTransition
+            Call HandleStartLightTransition
                 
             
 #If SeguridadAlkon Then
@@ -4806,11 +4810,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(buffer.ReadLong())
         
         If reputation > 0 Then
-            .status.Caption = " Ciudadano"
-            .status.ForeColor = vbBlue
+            .Status.Caption = " Ciudadano"
+            .Status.ForeColor = vbBlue
         Else
-            .status.Caption = " Criminal"
-            .status.ForeColor = vbRed
+            .Status.Caption = " Criminal"
+            .Status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -12359,6 +12363,38 @@ Private Sub HandleEnableBerserker()
     UserBersekerEnabled = incomingData.ReadBoolean
     
 End Sub
+
+
+Private Sub HandleStartLightTransition()
+    If incomingData.length < 9 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    Dim startR As Byte
+    Dim startG  As Byte
+    Dim startB As Byte
+    Dim endR As Byte
+    Dim endG As Byte
+    Dim endB As Byte
+    Dim duration As Long
+    
+    Call incomingData.ReadByte
+    
+    endR = incomingData.ReadByte
+    endG = incomingData.ReadByte
+    endB = incomingData.ReadByte
+    
+    duration = incomingData.ReadInteger
+    
+    ' Get the current light
+    currentLight = DayLightAnimation.GetColor
+    
+    Call DayLightAnimation.Configure(currentLight, DDEXRGBA(255, endR, endG, endB), duration, False)
+    Call DayLightAnimation.Start
+
+End Sub
+
 
 Public Sub WriteRequestPacketSaving()
     With outgoingData

@@ -1107,7 +1107,7 @@ Public Enum eMoveType
     target
     InventoryToTarget
     TargetToInventory
-    None
+    NONE
 End Enum
 
 Public Const MP3_INITIAL_INDEX As Integer = 1000
@@ -1183,3 +1183,6 @@ Public miniMapOpened As Boolean
 
 'Right click
 Public rightClickActivated As Boolean
+
+'Current light schema
+Public currentLight As tDDEXRGBA
