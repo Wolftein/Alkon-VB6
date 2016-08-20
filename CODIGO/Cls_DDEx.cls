@@ -84,6 +84,8 @@ Private Declare Function DibujarPantallaEx Lib "DDEX.dll" (ByRef puntero As Any,
 
 Private Declare Function DSetGetFileBytes Lib "DDEX.dll" (ByRef puntero As Any, ByVal func As Long) As Long
 
+Private Declare Function DDEXSaveImage Lib "DDEX.dll" Alias "SaveImage" (ByRef puntero As Any, ByVal hwnd As Long, ByRef fileName As Any, ByVal imageType As Long) As Long
+
 Public Enum MODO_MEMORIA
     DX9_MEM_D = 0 'manejo de memoria por defecto
     DX9_MEM_A = 1 'manejo de memoria administrador
@@ -175,6 +177,14 @@ Public Function PresentEffect(effect As Long)
     SetPresentEffect ByVal VB6_ArrayPointer(puntero), effect, ByVal 0
 End Function
 
+Friend Function IniciarDefferal(ByVal hwnd As Long, carpeta As String, cfg As DDEXCFG) As Boolean
+Dim cfg2 As DDEXCFG
+
+cfg2 = cfg
+cfg2.isDefferal = 1
+IniciarDefferal = Iniciar(hwnd, carpeta, cfg2)
+
+End Function
 'carpeta = la carpeta donde se encuentren los graficos
 'soporta BMP y PNG  automaticamente se carga el BMP numero y si no existe lo busca en PNG
 
@@ -183,6 +193,7 @@ Friend Function Iniciar(ByVal hwnd As Long, carpeta As String, cfg As DDEXCFG) A
     puntero = 0
     Iniciar = True
     cfg.MODO2 = 1
+    cfg.isDefferal = 0
     If IniciarMotor(puntero, hwnd, ByVal StrPtr(StrConv(carpeta, vbFromUnicode)), cfg) = -1 Then Iniciar = False
     'IniciarMotor ByVal VB6_ArrayPointer(puntero), hwnd, ByVal StrPtr(StrConv(carpeta, vbFromUnicode)), cc
 End Function
@@ -220,6 +231,13 @@ Friend Sub DBTexto(ByVal str As String, ByVal X As Integer, ByVal Y As Integer, 
     If LenB(str) = 0 Then Exit Sub
     DibujarTexto puntero, ByVal StrPtr(StrConv(str, vbFromUnicode)), X, Y, lColor, fuente.IDFuente
 End Sub
+
+Public Sub SaveScreenShot(ByVal hwnd As Long, fileName As String, imageType As Long)
+
+DDEXSaveImage puntero, hwnd, ByVal StrPtr(StrConv(fileName, vbFromUnicode)), imageType
+
+End Sub
+
 Friend Sub DbCaja(X As Long, Y As Long, Ancho As Long, alto As Long, lColor As tDDEXRGBA, Optional angulo As Long = 0)
     Dim r As RECT
     r.Left = X
