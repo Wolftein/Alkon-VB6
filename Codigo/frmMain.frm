@@ -741,20 +741,14 @@ End Sub
 
 Private Sub Command3_Click()
 On Error GoTo Err:
-    Dim i As Integer
-    Dim cnt As Integer
-    For i = 0 To UBound(aActiveSessions) - 1
-        If aActiveSessions(i).ClientIP <> vbNullString Then
-            cnt = cnt + 1
-        End If
-    Next i
     
-    Call OutputDebugString("Cantidad de slots usados: " & cnt)
+    Call modAmbientEffects.LoadLightTransitions
+    Call SendTransitionToUsers(LightTransitions(1))
     
     Exit Sub
     
 Err:
-    Debug.Print ""
+    Call OutputDebugString("Error: " & Err.Description)
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -1019,7 +1013,7 @@ Private Sub PacketSaving_Timer()
     For UserIndex = 1 To LastUser
         With UserList(UserIndex)
             If .ConnID <> -1 And .ConnIDValida = True And .flags.UserLogged And .flags.SavingPackets Then
-                If .SavedPackets(1).Data <> vbNullString Then
+                If .SavedPackets(1).data <> vbNullString Then
                     If DateDiff("s", .SavedPackets(1).Time, Time) >= 60 Then
                         Call RemoveSavedPacket(UserIndex, 1)
                     End If
