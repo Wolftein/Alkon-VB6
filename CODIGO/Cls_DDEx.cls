@@ -116,6 +116,8 @@ Public Enum PRESENT_EFFECTS
     VIBRATION_FULL = 4
     VIBRATION_SIMPLE = 8
     DRUNK = 16
+    FLASH = 32
+    RELIEF = 64
 End Enum
 
 Public Enum RENDER_EFFECTS
@@ -126,6 +128,7 @@ Public Enum RENDER_EFFECTS
     GREENSCALE = 4
     BLUESCALE = 5
     INVERTTEXTURE = 6
+    RELIEF = 7
     CUSTOM = 100
 End Enum
 
