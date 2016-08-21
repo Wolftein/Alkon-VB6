@@ -316,7 +316,7 @@ Public Sub CargarHechizos()
 '
 '###################################################
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando Hechizos."
     
@@ -436,7 +436,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     MsgBox "Error cargando hechizos.dat " & Err.Number & ": " & Err.Description
  
 End Sub
@@ -838,7 +838,7 @@ Sub LoadOBJData()
 
 'Call LogTarea("Sub LoadOBJData")
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando base de datos de los objetos."
     
@@ -1179,7 +1179,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     MsgBox "error cargando objetos " & Err.Number & ": " & Err.Description
 
 
@@ -1679,15 +1679,12 @@ On Error GoTo errh
                      .NpcIndex = InfReader.getInteger
 
                     If .NpcIndex > 0 Then
-                        'Si el npc debe hacer respawn en la pos
-                        'original la guardamos
-                        If Val(GetVar(npcfile, "NPC" & .NpcIndex, "PosOrig")) = 1 Then
-                            .NpcIndex = OpenNPC(.NpcIndex, True, Map)
+                        .NpcIndex = OpenNPC(.NpcIndex, True, Map)
+                        
+                        If Npclist(.NpcIndex).flags.RespawnOrigPos Then
                             Npclist(.NpcIndex).Orig.Map = Map
                             Npclist(.NpcIndex).Orig.X = X
                             Npclist(.NpcIndex).Orig.Y = Y
-                        Else
-                            .NpcIndex = OpenNPC(.NpcIndex, True, Map)
                         End If
 
                         Npclist(.NpcIndex).Pos.Map = Map
@@ -2471,6 +2468,7 @@ Sub CargarNpcBackUp(ByVal NpcIndex As Integer, ByVal NpcNumber As Integer)
         .flags.BackUp = Val(GetVar(npcfile, "NPC" & NpcNumber, "BackUp"))
         .flags.Domable = Val(GetVar(npcfile, "NPC" & NpcNumber, "Domable"))
         .flags.RespawnOrigPos = Val(GetVar(npcfile, "NPC" & NpcNumber, "OrigPos"))
+        .flags.DistanciaMaxima = Val(GetVar(npcfile, "NPC" & NpcNumber, "DistanciaMaxima"))
         
         'Tipo de items con los que comercia
         .TipoItems = Val(GetVar(npcfile, "NPC" & NpcNumber, "TipoItems"))

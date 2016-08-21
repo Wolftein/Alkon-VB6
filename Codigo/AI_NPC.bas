@@ -693,6 +693,12 @@ Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
         ' No esta inmobilizado
         Else
             
+            If .flags.VolviendoOrig Then
+                tHeading = FindDirection(Npclist(NpcIndex).Pos, Npclist(NpcIndex).Orig)
+                Call MoveNPCChar(NpcIndex, tHeading)
+                Exit Sub
+            End If
+            
             ' Tiene prioridad de seguir al usuario al que le pertenece si esta en el rango de vision
             Dim OwnerIndex As Integer
             
@@ -854,6 +860,12 @@ Private Sub SeguirAgresor(ByVal NpcIndex As Integer)
                 
             Next i
         Else
+            If .flags.VolviendoOrig Then
+                tHeading = FindDirection(Npclist(NpcIndex).Pos, Npclist(NpcIndex).Orig)
+                Call MoveNPCChar(NpcIndex, tHeading)
+                Exit Sub
+            End If
+            
             For i = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
                 UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(i)
                 
@@ -924,6 +936,11 @@ Private Sub PersigueCiudadano(ByVal NpcIndex As Integer)
     Dim UserProtected As Boolean
     
     With Npclist(NpcIndex)
+        If .flags.VolviendoOrig Then
+            tHeading = FindDirection(Npclist(NpcIndex).Pos, Npclist(NpcIndex).Orig)
+            Call MoveNPCChar(NpcIndex, tHeading)
+            Exit Sub
+        End If
         For i = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
             UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(i)
                 
@@ -1019,6 +1036,11 @@ Private Sub PersigueCriminal(ByVal NpcIndex As Integer)
                 End If
             Next i
         Else
+            If .flags.VolviendoOrig Then
+                tHeading = FindDirection(Npclist(NpcIndex).Pos, Npclist(NpcIndex).Orig)
+                Call MoveNPCChar(NpcIndex, tHeading)
+                Exit Sub
+            End If
             For i = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
                 UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(i)
                 

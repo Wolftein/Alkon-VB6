@@ -88,7 +88,7 @@ Public Sub MuereNpc(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
 '27/12/2014: D'Artagnan - Criminal users don't earn nobility if the safe mode is enabled.
 '13/02/2016: Nightw - Ahora nos aseguramos de que al estar en party, si el NPC muere la EXP otorgada usa el modificador de nivel.
 '********************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim MiNPC As npc
     MiNPC = Npclist(NpcIndex)
@@ -234,7 +234,7 @@ On Error GoTo Errhandler
     
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en MuereNpc - Error: " & Err.Number & " - Desc: " & Err.Description)
 End Sub
 
@@ -268,6 +268,9 @@ Private Sub ResetNpcFlags(ByVal NpcIndex As Integer)
         .Inmovilizado = 0
         .Respawn = 0
         .RespawnOrigPos = 0
+        .DistanciaMaxima = 0
+        .VolviendoOrig = 0
+        .VolviendoInt = 0
         .Snd1 = 0
         .Snd2 = 0
         .Snd3 = 0
@@ -420,7 +423,7 @@ Public Sub QuitarNPC(ByVal NpcIndex As Integer)
 'Last Modification: 16/11/2009
 '16/11/2009: ZaMa - Now npcs lose their owner
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     With Npclist(NpcIndex)
         .flags.NPCActive = False
@@ -451,7 +454,7 @@ On Error GoTo Errhandler
     End If
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en QuitarNPC")
 End Sub
 
@@ -461,7 +464,7 @@ Public Sub QuitarPet(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 'Last Modification: 18/11/2009
 'Kills a pet
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim i As Integer
     Dim PetIndex As Integer
@@ -488,7 +491,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en QuitarPet. Error: " & Err.Number & " Desc: " & Err.Description & " NpcIndex: " & NpcIndex & " UserIndex: " & UserIndex & " PetIndex: " & PetIndex)
 End Sub
 
@@ -813,10 +816,30 @@ On Error GoTo errh
             ' Step into trap?
             Call CheckTriggerActivation(0, NpcIndex, .Pos.Map, .Pos.X, .Pos.Y, False)
             
+            If .flags.DistanciaMaxima Then
+                If .flags.VolviendoOrig = 0 Then
+                    If Distance(.Pos.X, .Pos.Y, .Orig.X, .Orig.Y) > .flags.DistanciaMaxima Then
+                        .flags.VolviendoOrig = 1
+                    End If
+                Else
+                    If Distance(.Pos.X, .Pos.Y, .Orig.X, .Orig.Y) = 0 Then
+                        .flags.VolviendoOrig = 0
+                        .flags.VolviendoInt = 0
+                    End If
+                End If
+            End If
+            
             ' Npc has moved
             MoveNPCChar = True
         
         ElseIf .MaestroUser = 0 Then
+            If .flags.VolviendoOrig Then
+                .flags.VolviendoInt = .flags.VolviendoInt + 1
+                If .flags.VolviendoInt > 10 Then
+                    .flags.VolviendoOrig = 0
+                    .flags.VolviendoInt = 0
+                End If
+            End If
             If .Movement = TipoAI.NpcPathfinding Then
                 'Someone has blocked the npc's way, we must to seek a new path!
                 .PFINFO.PathLenght = 0
@@ -837,7 +860,7 @@ Function NextOpenNPC() As Integer
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     Dim LoopC As Long
       
     For LoopC = 1 To MAXNPCS + 1
@@ -848,7 +871,7 @@ On Error GoTo Errhandler
     NextOpenNPC = LoopC
 Exit Function
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en NextOpenNPC")
 End Function
 
@@ -928,6 +951,12 @@ If Not PosicionValida Then
     Call QuitarNPC(nIndex)
     SpawnNpc = 0
     Exit Function
+End If
+
+If Npclist(nIndex).flags.RespawnOrigPos Then
+    Npclist(nIndex).Orig.Map = Npclist(nIndex).Pos.Map
+    Npclist(nIndex).Orig.X = Npclist(nIndex).Pos.X
+    Npclist(nIndex).Orig.Y = Npclist(nIndex).Pos.Y
 End If
 
 'asignamos las nuevas coordenas
@@ -1099,6 +1128,8 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, By
             .BackUp = NpcData(NpcNumber).flags.BackUp
             .RespawnOrigPos = NpcData(NpcNumber).flags.RespawnOrigPos
             .AfectaParalisis = NpcData(NpcNumber).flags.AfectaParalisis
+            
+            .DistanciaMaxima = NpcData(NpcNumber).flags.DistanciaMaxima
             
             .Snd1 = NpcData(NpcNumber).flags.Snd1
             .Snd2 = NpcData(NpcNumber).flags.Snd2
