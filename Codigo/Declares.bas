@@ -1573,6 +1573,8 @@ Public Type UserFlags
     TomoPocion As Boolean
     TipoPocion As Byte
     
+    AccountBank As Integer
+    
     NoPuedeSerAtacado As Boolean
     AtacablePor As Integer
     ShareNpcWith As Integer
@@ -1775,7 +1777,7 @@ Public Type User
     StringPacketBuffer As String
     
     AccountName As String
-    accountId As Long
+    AccountID As Long
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
     nSessionId As Integer
     ClientTempCode As String
