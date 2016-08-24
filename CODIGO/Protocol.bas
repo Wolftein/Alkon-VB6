@@ -1454,7 +1454,7 @@ Private Sub HandleBankInit()
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.target, InvBanco(1))
-    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For I = 1 To Inventario.MaxObjs
@@ -12366,18 +12366,17 @@ End Sub
 
 
 Private Sub HandleStartLightTransition()
-    If incomingData.length < 8 Then
+    If incomingData.length < 12 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
-    Dim startR As Byte
-    Dim startG  As Byte
-    Dim startB As Byte
     Dim endR As Byte
     Dim endG As Byte
     Dim endB As Byte
     Dim duration As Long
+    Dim currentServerTick As Long
+    Dim fromTick As Long
     
     Call incomingData.ReadByte
     
@@ -12386,12 +12385,20 @@ Private Sub HandleStartLightTransition()
     endB = incomingData.ReadByte
     
     duration = incomingData.ReadLong
+    fromTick = incomingData.ReadLong
+    currentServerTick = incomingData.ReadLong
     
     ' Get the current light
     currentLight = DayLightAnimation.GetColor
     
+    Dim currentTick As Long
+    
+    currentTick = GetTickCount() ' And &H7FFFFFFF
+    
+    currentTick = currentTick + fromTick
+    
     Call DayLightAnimation.Configure(currentLight, DDEXRGBA(255, endR, endG, endB), duration, False)
-    Call DayLightAnimation.Start
+    Call DayLightAnimation.StartWithTicks(currentTick)
 
 End Sub
 

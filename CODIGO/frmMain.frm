@@ -275,8 +275,8 @@ Begin VB.Form frmMain
    Begin VB.Timer TrainingMacro 
       Enabled         =   0   'False
       Interval        =   3121
-      Left            =   6600
-      Top             =   2520
+      Left            =   8520
+      Top             =   2040
    End
    Begin VB.Timer Macro 
       Interval        =   750
@@ -315,6 +315,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -378,6 +379,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -406,6 +408,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -434,6 +437,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1291,14 +1295,16 @@ Dim CtrlMaskOn As Boolean
 
 Private Sub Command1_Click()
     'Call MainDDEX.SetScreenEffect(0)
-    Call DayLightAnimation.Configure(DDEXRGBA(255, 160, 160, 160), DDEXRGBA(255, 160, 160, 160), 100, False)
+    currentLight = DDEXRGBA(255, 160, 160, 160)
     
-    Call DayLightAnimation.Start
+    Call DayLightAnimation.Configure(currentLight, currentLight, 100, False)
 End Sub
 
 Private Sub Command2_Click()
-    Call DayLightAnimation.Configure(DDEXRGBA(255, 200, 200, 200), DDEXRGBA(255, 20, 20, 20), 5000, False)
-    Call DayLightAnimation.Start
+
+    currentLight = DDEXRGBA(255, 160, 160, 160)
+
+    Call DayLightAnimation.Configure(currentLight, DDEXRGBA(255, 20, 20, 20), 5000, False)
 End Sub
 
 Private Sub Coord_DblClick()
