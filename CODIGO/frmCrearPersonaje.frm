@@ -1026,25 +1026,25 @@ Private Sub IniciarGraficos()
 End Sub
 
 Private Sub CargarCombos()
-    Dim i As Integer
+    Dim I As Integer
     
     lstProfesion.Clear
     
-    For i = LBound(ListaClases) To NroClases
-        lstProfesion.AddItem ListaClases(i)
-    Next i
+    For I = LBound(ListaClases) To NroClases
+        lstProfesion.AddItem ListaClases(I)
+    Next I
     
     lstHogar.Clear
     
-    For i = LBound(Ciudades()) To UBound(Ciudades())
-        lstHogar.AddItem Ciudades(i)
-    Next i
+    For I = LBound(Ciudades()) To UBound(Ciudades())
+        lstHogar.AddItem Ciudades(I)
+    Next I
     
     lstRaza.Clear
     
-    For i = LBound(ListaRazas()) To NroRazas
-        lstRaza.AddItem ListaRazas(i)
-    Next i
+    For I = LBound(ListaRazas()) To NroRazas
+        lstRaza.AddItem ListaRazas(I)
+    Next I
     
 End Sub
 
@@ -1140,7 +1140,7 @@ End Sub
 
 Private Sub imgCrear_Click()
 
-    Dim i As Integer
+    Dim I As Integer
     Dim CharAscii As Byte
     
     UserName = complexNameToSimple(txtNombre.Text, True)
@@ -1275,7 +1275,7 @@ Private Sub imgVolver_Click()
 End Sub
 
 Private Sub CerrarVentana()
-    Call Audio.PlayMIDI("2.mid")
+    Call Audio.PlayMIDI("2.mid", -1, 1)
     bShowTutorial = False
     
     ' Disconnect before going back.
@@ -1678,7 +1678,7 @@ End Sub
 
 Private Sub UpdateRazaMod()
     Dim SelRaza As Integer
-    Dim i As Integer
+    Dim I As Integer
        
    SelRaza = lstRaza.ListIndex + 1
    
@@ -1783,7 +1783,7 @@ End Sub
 
 Private Sub LoadCharInfo()
     Dim SearchVar As String
-    Dim i As Integer
+    Dim I As Integer
     
     NroRazas = UBound(ListaRazas())
     NroClases = UBound(ListaClases())
@@ -1792,9 +1792,9 @@ Private Sub LoadCharInfo()
     ReDim ModClase(1 To NroClases)
     
     'Modificadores de Clase
-    For i = 1 To NroClases
-        With ModClase(i)
-            SearchVar = ListaClases(i)
+    For I = 1 To NroClases
+        With ModClase(I)
+            SearchVar = ListaClases(I)
             
             .Evasion = Val(GetVar(IniPath & "CharInfo.dat", "MODEVASION", SearchVar))
             .AtaqueArmas = Val(GetVar(IniPath & "CharInfo.dat", "MODATAQUEARMAS", SearchVar))
@@ -1806,12 +1806,12 @@ Private Sub LoadCharInfo()
             .Magia = Val(GetVar(IniPath & "CharInfo.dat", "MODMAGIA", SearchVar))
             .Vida = Val(GetVar(IniPath & "CharInfo.dat", "MODVIDA", SearchVar))
         End With
-    Next i
+    Next I
     
     'Modificadores de Raza
-    For i = 1 To NroRazas
-        With ModRaza(i)
-            SearchVar = Replace(ListaRazas(i), " ", "")
+    For I = 1 To NroRazas
+        With ModRaza(I)
+            SearchVar = Replace(ListaRazas(I), " ", "")
         
             .Fuerza = Val(GetVar(IniPath & "CharInfo.dat", "MODRAZA", SearchVar + "Fuerza"))
             .Agilidad = Val(GetVar(IniPath & "CharInfo.dat", "MODRAZA", SearchVar + "Agilidad"))
@@ -1819,7 +1819,7 @@ Private Sub LoadCharInfo()
             .Carisma = Val(GetVar(IniPath & "CharInfo.dat", "MODRAZA", SearchVar + "Carisma"))
             .Constitucion = Val(GetVar(IniPath & "CharInfo.dat", "MODRAZA", SearchVar + "Constitucion"))
         End With
-    Next i
+    Next I
 
 End Sub
 
