@@ -158,8 +158,8 @@ Private Type JPEG_CORE_PROPERTIES_VB ' Sadly, due to a limitation in VB (UDT var
 End Type
 
 '
-Private Declare Function GetDC Lib "User32" (ByVal hwnd As Long) As Long
-Private Declare Function ReleaseDC Lib "User32" (ByVal hwnd As Long, ByVal hdc As Long) As Long
+Private Declare Function GetDC Lib "user32" (ByVal hwnd As Long) As Long
+Private Declare Function ReleaseDC Lib "user32" (ByVal hwnd As Long, ByVal hdc As Long) As Long
 Private Declare Sub CopyMemory Lib "kernel32" Alias "RtlMoveMemory" (ByRef dest As Any, ByRef source As Any, ByVal byteCount As Long)
 
 '
@@ -513,22 +513,8 @@ Public Sub ScreenCapture(Optional ByVal Autofragshooter As Boolean = False)
 '**************************************************************
 On Error GoTo Err:
     Dim File As String
-    Dim c As cDIBSection
-    Set c = New cDIBSection
-    Dim hdcc As Long
     
     Dim dirFile As String
-    
-    hdcc = GetDC(frmMain.hwnd)
-    
-    frmScreenshots.Picture1.AutoRedraw = True
-    frmScreenshots.Picture1.Width = 12090
-    frmScreenshots.Picture1.Height = 9075
-
-    Call BitBlt(frmScreenshots.Picture1.hdc, 0, 0, 800, 600, hdcc, 0, 0, SRCCOPY)
-    Call ReleaseDC(frmMain.hwnd, hdcc)
-    
-    hdcc = INVALID_HANDLE
     
     ' Primero chequea si existe la carpeta Screenshots
     dirFile = App.path & "\Screenshots"
@@ -554,21 +540,14 @@ On Error GoTo Err:
         File = dirFile & "\" & Format(Now, "DD-MM-YYYY hh-mm-ss") & ".jpg"
     End If
     
-    frmScreenshots.Picture1.Refresh
-    frmScreenshots.Picture1.Picture = frmScreenshots.Picture1.Image
-    
-    c.CreateFromPicture frmScreenshots.Picture1.Picture
-    
-    SaveJPG c, File
-    
+    '    SaveJPG c, File
+    Call MainDDEX.SaveScreenShot(frmMain.hwnd, File, 0)
     AddtoRichTextBox frmMain.RecTxt(0), "Screen Capturada!", 200, 200, 200, False, False, True, eMessageType.Info
 Exit Sub
 
 Err:
     Call AddtoRichTextBox(frmMain.RecTxt(0), Err.Number & "-" & Err.Description, 200, 200, 200, False, False, True, eMessageType.Info)
-    
-    If hdcc <> INVALID_HANDLE Then _
-        Call ReleaseDC(frmMain.hwnd, hdcc)
+
 End Sub
 
 Public Function FullScreenCapture(ByVal File As String) As Boolean
@@ -601,11 +580,13 @@ Public Function FullScreenCapture(ByVal File As String) As Boolean
     If Not FileExist(App.path & "\TEMP", vbDirectory) Then MkDir (App.path & "\TEMP")
     
     frmScreenshots.Picture1.Refresh
-    frmScreenshots.Picture1.Picture = frmScreenshots.Picture1.Image
+    frmScreenshots.Picture1.Picture = frmScreenshots.Picture1.image
     
     c.CreateFromPicture frmScreenshots.Picture1.Picture
     
     SaveJPG c, File
+    
+
     
     FullScreenCapture = True
 End Function

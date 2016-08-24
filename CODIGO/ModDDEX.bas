@@ -119,6 +119,7 @@ Public Type DDEXCFG
     Modo As Byte
     MODO2 As Byte
     memoria As Byte
+    isDefferal As Byte
 End Type
 
 'Public Type RECT
