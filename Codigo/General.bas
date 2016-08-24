@@ -152,16 +152,16 @@ Sub LimpiarMundo()
 '***************************************************
 On Error GoTo Errhandler
 
-    Dim I As Integer
+    Dim i As Integer
     Dim d As cGarbage
     Set d = New cGarbage
     
-    For I = TrashCollector.Count To 1 Step -1
-        Set d = TrashCollector(I)
+    For i = TrashCollector.Count To 1 Step -1
+        Set d = TrashCollector(i)
         Call EraseObj(1, d.Map, d.X, d.Y)
-        Call TrashCollector.Remove(I)
+        Call TrashCollector.Remove(i)
         Set d = Nothing
-    Next I
+    Next i
     
     Call SecurityIp.IpSecurityMantenimientoLista
     
@@ -612,17 +612,17 @@ Function ReadField(ByVal Pos As Integer, ByRef Text As String, ByVal SepASCII As
 'Gets a field from a delimited string
 '*****************************************************************
 
-    Dim I As Long
+    Dim i As Long
     Dim lastPos As Long
     Dim CurrentPos As Long
     Dim delimiter As String * 1
     
     delimiter = Chr$(SepASCII)
     
-    For I = 1 To Pos
+    For i = 1 To Pos
         lastPos = CurrentPos
         CurrentPos = InStr(lastPos + 1, Text, delimiter, vbBinaryCompare)
-    Next I
+    Next i
     
     If CurrentPos = 0 Then
         ReadField = mid$(Text, lastPos + 1, Len(Text) - lastPos)
@@ -1041,16 +1041,16 @@ Function ValidInputNP(ByVal cad As String) As Boolean
 '***************************************************
 
     Dim Arg As String
-    Dim I As Integer
+    Dim i As Integer
     
     
-    For I = 1 To 33
+    For i = 1 To 33
     
-    Arg = ReadField(I, cad, 44)
+    Arg = ReadField(i, cad, 44)
     
     If LenB(Arg) = 0 Then Exit Function
     
-    Next I
+    Next i
     
     ValidInputNP = True
 
@@ -1181,18 +1181,18 @@ Public Sub TiempoInvocacion(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-    Dim I As Integer
-    For I = 1 To MAXMASCOTAS
+    Dim i As Integer
+    For i = 1 To MAXMASCOTAS
         With UserList(UserIndex)
-            If .MascotasIndex(I) > 0 Then
-                If Npclist(.MascotasIndex(I)).Contadores.TiempoExistencia > 0 Then
-                   Npclist(.MascotasIndex(I)).Contadores.TiempoExistencia = _
-                   Npclist(.MascotasIndex(I)).Contadores.TiempoExistencia - 1
-                   If Npclist(.MascotasIndex(I)).Contadores.TiempoExistencia = 0 Then Call MuereNpc(.MascotasIndex(I), 0)
+            If .MascotasIndex(i) > 0 Then
+                If Npclist(.MascotasIndex(i)).Contadores.TiempoExistencia > 0 Then
+                   Npclist(.MascotasIndex(i)).Contadores.TiempoExistencia = _
+                   Npclist(.MascotasIndex(i)).Contadores.TiempoExistencia - 1
+                   If Npclist(.MascotasIndex(i)).Contadores.TiempoExistencia = 0 Then Call MuereNpc(.MascotasIndex(i), 0)
                 End If
             End If
         End With
-    Next I
+    Next i
 End Sub
 
 Public Sub EfectoFrio(ByVal UserIndex As Integer)
@@ -1944,42 +1944,42 @@ Sub PasarSegundo()
 '***************************************************
 
 On Error GoTo Errhandler
-    Dim I As Long
+    Dim i As Long
     
-    For I = 1 To LastUser
-        With UserList(I)
+    For i = 1 To LastUser
+        With UserList(i)
             If .flags.UserLogged Then
                 'Cerrar usuario
                 If .Counters.Saliendo Then
                     .Counters.Salir = .Counters.Salir - 1
                     If .Counters.Salir <= 0 Then
-                        Call WriteConsoleMsg(I, "Gracias por jugar Argentum Online", FontTypeNames.FONTTYPE_INFO)
-                        Call WriteDisconnect(I)
+                        Call WriteConsoleMsg(i, "Gracias por jugar Argentum Online", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteDisconnect(i)
                         
                     #If ACCOUNTS = 1 Then
                         If .bShowAccountForm Then
                             ' Save user first to update data.
-                            If .PartyIndex > 0 Then Call mdParty.SalirDeParty(I)
-                            Call SaveUserDB(I, True, False, vbNullString)
+                            If .PartyIndex > 0 Then Call mdParty.SalirDeParty(i)
+                            Call SaveUserDB(i, True, False, vbNullString)
                             ' Show the account form when logged out.
-                            Call modAccount.connect(I, .AccountName, vbNullString, vbNullString, False, .ClientTempCode)
+                            Call modAccount.connect(i, .AccountName, vbNullString, vbNullString, False, .ClientTempCode)
                         ElseIf .bForceCloseAccount Then
-                            Call WriteLoginScreenShow(I)
+                            Call WriteLoginScreenShow(i)
                         End If
                     #End If
                         
-                        Call FlushBuffer(I)
-                        Call CloseSocket(I, Not .bShowAccountForm)
+                        Call FlushBuffer(i)
+                        Call CloseSocket(i, Not .bShowAccountForm)
                     End If
                 End If
             End If
         End With
-    Next I
+    Next i
     
 Exit Sub
 
 Errhandler:
-    Call LogError("Error en PasarSegundo. Err: " & Err.Description & " - " & Err.Number & " - UserIndex: " & I)
+    Call LogError("Error en PasarSegundo. Err: " & Err.Description & " - " & Err.Number & " - UserIndex: " & i)
     Resume Next
 End Sub
 
@@ -2028,16 +2028,16 @@ Sub GuardarUsuarios()
     Call SendData(SendTarget.ToAll, 0, PrepareMessagePauseToggle())
     Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> Grabando Personajes", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
     
-    Dim I As Integer
-    For I = 1 To LastUser
-        If UserList(I).flags.UserLogged Then
+    Dim i As Integer
+    For i = 1 To LastUser
+        If UserList(i).flags.UserLogged Then
 #If USE_DB = 1 Then
-            Call SaveUserDB(I, False, False, "")
+            Call SaveUserDB(i, False, False, "")
 #Else
-            Call SaveUser(I, CharPath & UCase$(UserList(I).Name) & ".chr", False)
+            Call SaveUser(i, CharPath & UCase$(UserList(i).Name) & ".chr", False)
 #End If
         End If
-    Next I
+    Next i
     
     'se guardan los seguimientos
     Call SaveRecords
@@ -2159,24 +2159,24 @@ Function complexNameToSimple(ByVal str As String, ByVal isGuild As Boolean) As S
 'Last Modification: 06/12/2011
 '
 '***************************************************
-Dim I As Long
+Dim i As Long
 Dim aux As String
 
-    For I = 1 To Len(CAR_ESPECIALES)
-    aux = mid$(CAR_ESPECIALES, I, 1)
+    For i = 1 To Len(CAR_ESPECIALES)
+    aux = mid$(CAR_ESPECIALES, i, 1)
         If InStr(1, str, aux) Then
-            str = Replace(str, aux, mid$(CAR_COMUNES, I, 1))
+            str = Replace(str, aux, mid$(CAR_COMUNES, i, 1))
         End If
-    Next I
+    Next i
     
     If isGuild Then
     
-        For I = 1 To Len(CAR_ESPECIALES_CLANES)
-        aux = mid$(CAR_ESPECIALES_CLANES, I, 1)
+        For i = 1 To Len(CAR_ESPECIALES_CLANES)
+        aux = mid$(CAR_ESPECIALES_CLANES, i, 1)
             If InStr(1, str, aux) Then
-                str = Replace(str, aux, mid$(CAR_COMUNES_CLANES, I, 1))
+                str = Replace(str, aux, mid$(CAR_COMUNES_CLANES, i, 1))
             End If
-        Next I
+        Next i
     End If
     
     complexNameToSimple = str
@@ -2203,8 +2203,8 @@ Public Function GenerateRandomCode(ByVal lenght As Byte) As String
     rgch = "abcdefghijklmnopqrstuvwxyz"
     rgch = rgch & UCase(rgch) & "0123456789"
 
-    Dim I As Long
-    For I = 1 To lenght
+    Dim i As Long
+    For i = 1 To lenght
         returnData = returnData & mid$(rgch, Int(rnd() * Len(rgch) + 1), 1)
     Next
     
@@ -2217,43 +2217,57 @@ Public Sub ReconnectStateServer()
 End Sub
 
 Public Sub RemoveSavedPacket(ByVal UserIndex As Integer, ByVal Slot As Integer)
-    Dim I As Integer
+    Dim i As Integer
     
     With UserList(UserIndex)
         If Slot = UBound(.SavedPackets) Then
             .SavedPackets(Slot).data = vbNullString
             Exit Sub
         End If
-        For I = Slot To UBound(.SavedPackets)
-            .SavedPackets(I).data = .SavedPackets(I + 1).data
-            .SavedPackets(I).Time = .SavedPackets(I + 1).Time
-        Next I
+        For i = Slot To UBound(.SavedPackets)
+            .SavedPackets(i).data = .SavedPackets(i + 1).data
+            .SavedPackets(i).Time = .SavedPackets(i + 1).Time
+        Next i
         ReDim Preserve .SavedPackets(1 To UBound(.SavedPackets) - 1) As tSavedPackets
     End With
 End Sub
 
 Public Sub LogPackets(ByVal UserIndex As Integer)
-    Dim I As Integer
+    Dim i As Integer
     Dim FileName As String
     Dim oFile As Integer
     
     Do
-        I = I + 1
-        FileName = App.Path & "\Paquetes\" & UserList(UserIndex).Name & I & ".log"
+        i = i + 1
+        FileName = App.Path & "\Paquetes\" & UserList(UserIndex).Name & i & ".log"
         If FileExist(FileName) Then FileName = vbNullString
     Loop While FileName = vbNullString
     
-    I = 0
+    i = 0
     oFile = FreeFile
     
     Open FileName For Output As #oFile
         With UserList(UserIndex)
-            For I = 1 To UBound(.SavedPackets) - 1
-                If .SavedPackets(I).data <> vbNullString Then
-                    Print #oFile, "Hora: " & .SavedPackets(I).Time & " - Bytes: " & .SavedPackets(I).data
+            For i = 1 To UBound(.SavedPackets) - 1
+                If .SavedPackets(i).data <> vbNullString Then
+                    Print #oFile, "Hora: " & .SavedPackets(i).Time & " - Bytes: " & .SavedPackets(i).data
                 End If
-            Next I
+            Next i
         End With
     Close #oFile
 
 End Sub
+
+Public Function GetMillisecondsFromCurrentHour() As Long
+    Dim minute As Byte
+    Dim second As Byte
+    
+    Dim ms As Long
+    minute = DatePart("n", Now)
+    second = DatePart("s", Now)
+    
+    GetMillisecondsFromCurrentHour = CLng((CLng((minute * 60)) + second) * 1000)
+
+End Function
+
+

@@ -20071,7 +20071,7 @@ On Error GoTo Errhandler
         If tIndex > 0 Then
             'Tiempo logueado.
             TempDate = Now - UserList(tIndex).LogOnTime
-            tmpStr = Hour(TempDate) & ":" & Minute(TempDate) & ":" & Second(TempDate)
+            tmpStr = Hour(TempDate) & ":" & minute(TempDate) & ":" & second(TempDate)
         Else
             'Envío string nulo.
             tmpStr = vbNullString
@@ -22118,7 +22118,7 @@ Errhandler:
     End If
 End Sub
 
-Public Sub WriteStartLightTransition(ByVal UserIndex As Integer, ByRef transition As tLightTransition)
+Public Sub WriteStartLightTransition(ByVal UserIndex As Integer, ByRef transition As tLightTransition, ByVal startFromTick As Long)
 On Error GoTo Errhandler:
         With UserList(UserIndex).outgoingData
             Call .WriteByte(ServerPacketID.StartLightTransition)
@@ -22127,8 +22127,9 @@ On Error GoTo Errhandler:
             Call .WriteByte(transition.EndRGB.Green)
             Call .WriteByte(transition.EndRGB.Blue)
             
-            Call .WriteLong(transition.Duration)
-
+            Call .WriteLong(transition.duration)
+            Call .WriteLong(startFromTick)
+            
         End With
 
     Exit Sub
