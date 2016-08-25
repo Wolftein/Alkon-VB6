@@ -258,7 +258,7 @@ Public Function NpcImpacto(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
                 
             If Rechazo Then
                 'Se rechazo el ataque con el escudo
-                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_ESCUDO, UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y))
+                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Escudo, UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y))
                 Call WriteMultiMessage(UserIndex, eMessages.BlockedWithShieldUser) 'Call WriteBlockedWithShieldUser(UserIndex)
                 Call SubirSkill(UserIndex, eSkill.Defensa, True)
             Else
@@ -308,7 +308,7 @@ Public Function CalcularDaño(ByVal UserIndex As Integer, Optional ByVal NpcIndex
                 Else
                     ModifClase = ModClase(.clase).DañoArmas
                     
-                    If .Invent.WeaponEqpObjIndex = EspadaMataDragonesIndex Then ' Usa la mata Dragones?
+                    If .Invent.WeaponEqpObjIndex = ConstantesItems.EspadaMataDragones Then ' Usa la mata Dragones?
                         If Npclist(NpcIndex).NPCtype = DRAGON Then 'Ataca Dragon?
                             DañoArma = RandomNumber(Arma.MinHit, Arma.MaxHit)
                             DañoMaxArma = Arma.MaxHit
@@ -337,7 +337,7 @@ Public Function CalcularDaño(ByVal UserIndex As Integer, Optional ByVal NpcIndex
                 Else
                     ModifClase = ModClase(.clase).DañoArmas
                     
-                    If .Invent.WeaponEqpObjIndex = EspadaMataDragonesIndex Then
+                    If .Invent.WeaponEqpObjIndex = ConstantesItems.EspadaMataDragones Then
                         ModifClase = ModClase(.clase).DañoArmas
                         DañoArma = 1 ' Si usa la espada mataDragones daño es 1
                         DañoMaxArma = 1
@@ -391,7 +391,8 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
     Dim daño As Long
     Dim DañoBase As Long
     Dim PI As Integer
-    Dim MembersOnline(1 To PARTY_MAXMEMBERS) As Integer
+    Dim MembersOnline() As Integer
+    ReDim MembersOnline(1 To Constantes.MaxPartyMembers) As Integer
     Dim Text As String
     Dim i As Integer
     
@@ -421,13 +422,13 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
         If UserList(UserIndex).Invent.WeaponEqpObjIndex <> 0 Then
             If ObjData(UserList(UserIndex).Invent.WeaponEqpObjIndex).Municion = 1 Then
                 Select Case UserList(UserIndex).Invent.MunicionEqpObjIndex
-                    Case NUM_FLECHA
+                    Case ConstantesItems.Flecha
                         .TengoFlechas(1) = .TengoFlechas(1) + 1
-                    Case NUM_FLECHA_UNO
+                    Case ConstantesItems.Flecha1
                         .TengoFlechas(2) = .TengoFlechas(2) + 1
-                    Case NUM_FLECHA_DOS
+                    Case ConstantesItems.Flecha2
                         .TengoFlechas(3) = .TengoFlechas(3) + 1
-                    Case NUM_FLECHA_TRES
+                    Case ConstantesItems.Flecha3
                         .TengoFlechas(4) = .TengoFlechas(4) + 1
                 End Select
             End If
@@ -458,8 +459,8 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
             ' Si era un Dragon perdemos la espada mataDragones
             If .NPCtype = DRAGON Then
                 'Si tiene equipada la matadracos se la sacamos
-                If UserList(UserIndex).Invent.WeaponEqpObjIndex = EspadaMataDragonesIndex Then
-                    Call QuitarObjetos(EspadaMataDragonesIndex, 1, UserIndex)
+                If UserList(UserIndex).Invent.WeaponEqpObjIndex = ConstantesItems.EspadaMataDragones Then
+                    Call QuitarObjetos(ConstantesItems.EspadaMataDragones, 1, UserIndex)
                 End If
                 If .Stats.MaxHp > 100000 Then
                     Text = UserList(UserIndex).Name & " mató un dragón"
@@ -469,7 +470,7 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
                         Call Parties(PI).ObtenerMiembrosOnline(MembersOnline())
                         Text = Text & " estando en party "
                         
-                        For i = 1 To PARTY_MAXMEMBERS
+                        For i = 1 To Constantes.MaxPartyMembers
                             If MembersOnline(i) > 0 Then
                                 Text = Text & UserList(MembersOnline(i)).Name & ", "
                             End If
@@ -484,7 +485,7 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
             
             ' Para que las mascotas no sigan intentando luchar y
             ' comiencen a seguir al amo
-            For i = 1 To MAXMASCOTAS
+            For i = 1 To ConstantesBalance.MaxMascotas
                 If UserList(UserIndex).MascotasIndex(i) > 0 Then
                     If Npclist(UserList(UserIndex).MascotasIndex(i)).TargetNPC = NpcIndex Then
                         Npclist(UserList(UserIndex).MascotasIndex(i)).TargetNPC = 0
@@ -560,8 +561,8 @@ Public Sub NpcDaño(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
                 
                 'Si tiene armadura de segunda jerarquía obtiene un porcentaje de defensa adicional.
                 If .Invent.FactionArmourEqpObjIndex > 0 Then
-                    MinDef = MinDef * MOD_DEF_SEG_JERARQUIA
-                    MaxDef = MaxDef * MOD_DEF_SEG_JERARQUIA
+                    MinDef = MinDef * ConstantesBalance.ModDefSegJerarquia
+                    MaxDef = MaxDef * ConstantesBalance.ModDefSegJerarquia
                 End If
                 
                 ' Si tiene escudo absorbe el golpe
@@ -638,10 +639,10 @@ Public Sub RestarCriminalidad(ByVal UserIndex As Integer)
     
     With UserList(UserIndex).Reputacion
         If .BandidoRep > 0 Then
-             .BandidoRep = .BandidoRep - vlASALTO
+             .BandidoRep = .BandidoRep - ConstantesReputacion.Asalto
              If .BandidoRep < 0 Then .BandidoRep = 0
         ElseIf .LadronesRep > 0 Then
-             .LadronesRep = .LadronesRep - (vlCAZADOR * 10)
+             .LadronesRep = .LadronesRep - (ConstantesReputacion.RestarLadron)
              If .LadronesRep < 0 Then .LadronesRep = 0
         End If
     
@@ -671,10 +672,10 @@ Public Sub CheckPets(ByVal NpcIndex As Integer, ByVal UserIndex As Integer, Opti
     If Not PuedeAtacarNPC(UserIndex, NpcIndex, , True) Then Exit Sub
     
     With UserList(UserIndex)
-        For j = 1 To MAXMASCOTAS
+        For j = 1 To ConstantesBalance.MaxMascotas
             If .MascotasIndex(j) > 0 Then
                If .MascotasIndex(j) <> NpcIndex Then
-                If CheckElementales Or (Npclist(.MascotasIndex(j)).Numero <> ELEMENTALFUEGO And Npclist(.MascotasIndex(j)).Numero <> ELEMENTALTIERRA) Then
+                If CheckElementales Or (Npclist(.MascotasIndex(j)).Numero <> ConstantesNPCs.EleFuego And Npclist(.MascotasIndex(j)).Numero <> ConstantesNPCs.EleTierra) Then
                     
                     If Npclist(.MascotasIndex(j)).TargetNPC = 0 Then Npclist(.MascotasIndex(j)).TargetNPC = NpcIndex
                     Npclist(.MascotasIndex(j)).Movement = TipoAI.NpcAtacaNpc
@@ -694,7 +695,7 @@ Public Sub AllFollowAmo(ByVal UserIndex As Integer)
 
     Dim j As Integer
     
-    For j = 1 To MAXMASCOTAS
+    For j = 1 To ConstantesBalance.MaxMascotas
         If UserList(UserIndex).MascotasIndex(j) > 0 Then
             Call FollowAmo(UserList(UserIndex).MascotasIndex(j))
         End If
@@ -741,11 +742,11 @@ Public Function NpcAtacaUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integ
     
     If NpcImpacto(NpcIndex, UserIndex) Then
         With UserList(UserIndex)
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_IMPACTO, .Pos.X, .Pos.Y))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Impacto, .Pos.X, .Pos.Y))
             
             If .flags.Meditando = False Then
                 If .flags.Navegando = 0 Then
-                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, FXSANGRE, 0))
+                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, ConstantesFX.FxSangre, 0))
                 End If
             End If
             
@@ -869,23 +870,23 @@ Public Sub NpcAtacaNpc(ByVal Atacante As Integer, ByVal Victima As Integer, Opti
             If Npclist(Victima).flags.Snd2 > 0 Then
                 Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(Npclist(Victima).flags.Snd2, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y))
             Else
-                Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(SND_IMPACTO2, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y))
+                Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(ConstantesSonidos.Impacto2, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y))
             End If
         
             If MasterIndex > 0 Then
                 
-                Call SendData(SendTarget.ToNPCArea, Atacante, PrepareMessagePlayWave(SND_IMPACTO, .Pos.X, .Pos.Y))
+                Call SendData(SendTarget.ToNPCArea, Atacante, PrepareMessagePlayWave(ConstantesSonidos.Impacto, .Pos.X, .Pos.Y))
             Else
-                Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(SND_IMPACTO, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y))
+                Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(ConstantesSonidos.Impacto, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y))
             End If
             
             Call NpcDañoNpc(Atacante, Victima)
         Else
             If MasterIndex > 0 Then
                 
-                Call SendData(SendTarget.ToNPCArea, Atacante, PrepareMessagePlayWave(SND_SWING, .Pos.X, .Pos.Y))
+                Call SendData(SendTarget.ToNPCArea, Atacante, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y))
             Else
-                Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(SND_SWING, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y))
+                Call SendData(SendTarget.ToNPCArea, Victima, PrepareMessagePlayWave(ConstantesSonidos.Swing, Npclist(Victima).Pos.X, Npclist(Victima).Pos.Y))
             End If
         End If
     End With
@@ -915,7 +916,7 @@ On Error GoTo Errhandler
         If Npclist(NpcIndex).flags.Snd2 > 0 Then
             Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessagePlayWave(Npclist(NpcIndex).flags.Snd2, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y))
         Else
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_IMPACTO2, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Impacto2, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y))
         End If
         
         'y ahora, el ladrón puede llegar a paralizar con el golpe.
@@ -933,7 +934,7 @@ On Error GoTo Errhandler
         'Send animation
         Call SendCharacterSwing(UserIndex)
             
-        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_SWING, UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y))
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y))
     
         Call WriteMultiMessage(UserIndex, eMessages.UserSwing)
     End If
@@ -996,7 +997,7 @@ Public Sub UsuarioAtaca(ByVal UserIndex As Integer)
         
         'Exit if not legal
         If AttackPos.X < XMinMapSize Or AttackPos.X > XMaxMapSize Or AttackPos.Y <= YMinMapSize Or AttackPos.Y > YMaxMapSize Then
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_SWING, .Pos.X, .Pos.Y))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y))
             Exit Sub
         End If
         
@@ -1037,7 +1038,7 @@ Public Sub UsuarioAtaca(ByVal UserIndex As Integer)
         Call SendCharacterSwing(UserIndex)
         
         'Send sound
-        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_SWING, .Pos.X, .Pos.Y))
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y))
         
         Call WriteUpdateUserStats(UserIndex)
         
@@ -1125,7 +1126,7 @@ On Error GoTo Errhandler
                 Rechazo = (RandomNumber(1, 100) <= ProbRechazo)
                 If Rechazo Then
                     'Se rechazo el ataque con el escudo
-                    Call SendData(SendTarget.ToPCArea, VictimaIndex, PrepareMessagePlayWave(SND_ESCUDO, .Pos.X, .Pos.Y))
+                    Call SendData(SendTarget.ToPCArea, VictimaIndex, PrepareMessagePlayWave(ConstantesSonidos.Escudo, .Pos.X, .Pos.Y))
                       
                     Call WriteMultiMessage(AtacanteIndex, eMessages.BlockedWithShieldother)
                     Call WriteMultiMessage(VictimaIndex, eMessages.BlockedWithShieldUser)
@@ -1186,10 +1187,10 @@ On Error GoTo Errhandler
             'Send animation
             Call SendCharacterSwing(AtacanteIndex)
         
-            Call SendData(SendTarget.ToPCArea, AtacanteIndex, PrepareMessagePlayWave(SND_IMPACTO, .Pos.X, .Pos.Y))
+            Call SendData(SendTarget.ToPCArea, AtacanteIndex, PrepareMessagePlayWave(ConstantesSonidos.Impacto, .Pos.X, .Pos.Y))
             
             If UserList(VictimaIndex).flags.Navegando = 0 Then
-                Call SendData(SendTarget.ToPCArea, VictimaIndex, PrepareMessageCreateFX(UserList(VictimaIndex).Char.CharIndex, FXSANGRE, 0))
+                Call SendData(SendTarget.ToPCArea, VictimaIndex, PrepareMessageCreateFX(UserList(VictimaIndex).Char.CharIndex, ConstantesFX.FxSangre, 0))
             End If
             
             'Pablo (ToxicWaste): Guantes de Hurto del Bandido en acción
@@ -1212,12 +1213,12 @@ On Error GoTo Errhandler
                     
             ' Invisible admins doesn't make sound to other clients except itself
             If .flags.AdminInvisible = 1 Then
-                Call EnviarDatosASlot(AtacanteIndex, PrepareMessagePlayWave(SND_SWING, .Pos.X, .Pos.Y))
+                Call EnviarDatosASlot(AtacanteIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y))
             Else
                 'Send animation
                 Call SendCharacterSwing(AtacanteIndex)
                 
-                Call SendData(SendTarget.ToPCArea, AtacanteIndex, PrepareMessagePlayWave(SND_SWING, .Pos.X, .Pos.Y))
+                Call SendData(SendTarget.ToPCArea, AtacanteIndex, PrepareMessagePlayWave(ConstantesSonidos.Swing, .Pos.X, .Pos.Y))
             End If
             
             Call WriteMultiMessage(AtacanteIndex, eMessages.UserSwing)
@@ -1330,8 +1331,8 @@ On Error GoTo Errhandler
                 
                 'Si tiene armadura de segunda jerarquía obtiene un porcentaje de defensa adicional.
                 If UserList(VictimaIndex).Invent.FactionArmourEqpObjIndex > 0 Then
-                    MinDef = MinDef * MOD_DEF_SEG_JERARQUIA
-                    MaxDef = MaxDef * MOD_DEF_SEG_JERARQUIA
+                    MinDef = MinDef * ConstantesBalance.ModDefSegJerarquia
+                    MaxDef = MaxDef * ConstantesBalance.ModDefSegJerarquia
                 End If
                 
                 ' Si tiene escudo, tambien absorbe el golpe
@@ -1394,7 +1395,7 @@ On Error GoTo Errhandler
             ' Para que las mascotas no sigan intentando luchar y
             ' comiencen a seguir al amo
             Dim j As Integer
-            For j = 1 To MAXMASCOTAS
+            For j = 1 To ConstantesBalance.MaxMascotas
                 If .MascotasIndex(j) > 0 Then
                     If Npclist(.MascotasIndex(j)).Target = VictimaIndex Then
                         Npclist(.MascotasIndex(j)).Target = 0
@@ -1465,13 +1466,13 @@ Sub UsuarioAtacadoPorUsuario(ByVal AttackerIndex As Integer, ByVal VictimIndex A
     If Not VictimaEsAtacable Then
         With UserList(AttackerIndex).Reputacion
             If Not criminal(VictimIndex) Then
-                .BandidoRep = .BandidoRep + vlASALTO
-                If .BandidoRep > MAXREP Then .BandidoRep = MAXREP
+                .BandidoRep = .BandidoRep + ConstantesReputacion.Asalto
+                If .BandidoRep > ConstantesBalance.MaxRep Then .BandidoRep = ConstantesBalance.MaxRep
                 
                 .NobleRep = .NobleRep * 0.5
                 If .NobleRep < 0 Then .NobleRep = 0
             Else
-                Call EarnNobility(AttackerIndex, vlNoble)
+                Call EarnNobility(AttackerIndex, ConstantesReputacion.Noble)
             End If
         End With
     End If
@@ -1503,7 +1504,7 @@ Sub AllMascotasAtacanUser(ByVal victim As Integer, ByVal Maestro As Integer)
     'Reaccion de las mascotas
     Dim iCount As Integer
     
-    For iCount = 1 To MAXMASCOTAS
+    For iCount = 1 To ConstantesBalance.MaxMascotas
         If UserList(Maestro).MascotasIndex(iCount) > 0 Then
             Npclist(UserList(Maestro).MascotasIndex(iCount)).flags.AttackedBy = UserList(victim).Name
             Npclist(UserList(Maestro).MascotasIndex(iCount)).Movement = TipoAI.NPCDEFENSA

@@ -120,7 +120,7 @@ Private Sub HandleChangeHead(ByRef charId As String, ByRef headNum As String)
             .OrigChar.head = head
 
             Call WriteConsoleMsg(UserIndex, "La apariencia de tu personaje fue modificada desde la web. Reloguea para ver el cambio.", FontTypeNames.FONTTYPE_WARNING)
-            Call ChangeUserChar(UserIndex, .Char.body, .OrigChar.head, .Char.heading, NingunArma, NingunEscudo, NingunCasco)
+            Call ChangeUserChar(UserIndex, .Char.body, .OrigChar.head, .Char.heading, ConstantesGRH.NingunArma, ConstantesGRH.NingunEscudo, ConstantesGRH.NingunCasco)
         End With
     End If
     Call UpdateCharData("USER_INFO", "HEAD", userID, head)

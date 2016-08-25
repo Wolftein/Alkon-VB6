@@ -340,8 +340,8 @@ Public Sub CastSpellUser(ByVal UserIndex As Integer, _
                 
                     .flags.DuracionEfecto = 1200
                     .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) + Danio
-                    If .Stats.UserAtributos(eAtributos.Agilidad) > MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2) Then _
-                        .Stats.UserAtributos(eAtributos.Agilidad) = MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2)
+                    If .Stats.UserAtributos(eAtributos.Agilidad) > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2) Then _
+                        .Stats.UserAtributos(eAtributos.Agilidad) = MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2)
                     
                     Accion = "aumentado"
                     
@@ -350,7 +350,7 @@ Public Sub CastSpellUser(ByVal UserIndex As Integer, _
                 
                     .flags.DuracionEfecto = 700
                     .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) - Danio
-                    If .Stats.UserAtributos(eAtributos.Agilidad) < MINATRIBUTOS Then .Stats.UserAtributos(eAtributos.Agilidad) = MINATRIBUTOS
+                    If .Stats.UserAtributos(eAtributos.Agilidad) < ConstantesBalance.MinAtributos Then .Stats.UserAtributos(eAtributos.Agilidad) = ConstantesBalance.MinAtributos
                     
                     Accion = "disminuído"
                 End If
@@ -370,8 +370,8 @@ Public Sub CastSpellUser(ByVal UserIndex As Integer, _
                     .flags.DuracionEfecto = 1200
                 
                     .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + Danio
-                    If .Stats.UserAtributos(eAtributos.Fuerza) > MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2) Then _
-                        .Stats.UserAtributos(eAtributos.Fuerza) = MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2)
+                    If .Stats.UserAtributos(eAtributos.Fuerza) > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2) Then _
+                        .Stats.UserAtributos(eAtributos.Fuerza) = MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2)
                     
                     Accion = "aumentado"
                     
@@ -380,7 +380,7 @@ Public Sub CastSpellUser(ByVal UserIndex As Integer, _
                 
                     .flags.DuracionEfecto = 700
                     .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) - Danio
-                    If .Stats.UserAtributos(eAtributos.Fuerza) < MINATRIBUTOS Then .Stats.UserAtributos(eAtributos.Fuerza) = MINATRIBUTOS
+                    If .Stats.UserAtributos(eAtributos.Fuerza) < ConstantesBalance.MinAtributos Then .Stats.UserAtributos(eAtributos.Fuerza) = ConstantesBalance.MinAtributos
                 
                     Accion = "disminuído"
                 End If
@@ -398,7 +398,7 @@ Public Sub CastSpellUser(ByVal UserIndex As Integer, _
                 ' Mana (+)
                 If Hechizos(SpellIndex).SubeMana = 1 Then
                     .Stats.MinMAN = .Stats.MinMAN + Danio
-                    If .Stats.MinMAN > .Stats.MaxMAN Then .Stats.MinMAN = .Stats.MaxMAN
+                    If .Stats.MinMAN > .Stats.MaxMan Then .Stats.MinMAN = .Stats.MaxMan
                     
                     Accion = "restaurado"
                     
