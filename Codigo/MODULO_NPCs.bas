@@ -88,7 +88,7 @@ Public Sub MuereNpc(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
 '27/12/2014: D'Artagnan - Criminal users don't earn nobility if the safe mode is enabled.
 '13/02/2016: Nightw - Ahora nos aseguramos de que al estar en party, si el NPC muere la EXP otorgada usa el modificador de nivel.
 '********************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim MiNPC As npc
     MiNPC = Npclist(NpcIndex)
@@ -234,7 +234,7 @@ On Error GoTo Errhandler
     
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en MuereNpc - Error: " & Err.Number & " - Desc: " & Err.Description)
 End Sub
 
@@ -420,7 +420,7 @@ Public Sub QuitarNPC(ByVal NpcIndex As Integer)
 'Last Modification: 16/11/2009
 '16/11/2009: ZaMa - Now npcs lose their owner
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     With Npclist(NpcIndex)
         .flags.NPCActive = False
@@ -451,7 +451,7 @@ On Error GoTo Errhandler
     End If
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en QuitarNPC")
 End Sub
 
@@ -461,7 +461,7 @@ Public Sub QuitarPet(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 'Last Modification: 18/11/2009
 'Kills a pet
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim i As Integer
     Dim PetIndex As Integer
@@ -488,7 +488,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en QuitarPet. Error: " & Err.Number & " Desc: " & Err.Description & " NpcIndex: " & NpcIndex & " UserIndex: " & UserIndex & " PetIndex: " & PetIndex)
 End Sub
 
@@ -643,6 +643,7 @@ Public Sub MakeNPCChar(ByVal toMap As Boolean, sndIndex As Integer, NpcIndex As 
     
     Dim CharIndex As Integer
     Dim Name As String
+    Dim Tag As String
     
     If Npclist(NpcIndex).Char.CharIndex = 0 Then
         CharIndex = NextOpenCharIndex
@@ -654,7 +655,12 @@ Public Sub MakeNPCChar(ByVal toMap As Boolean, sndIndex As Integer, NpcIndex As 
 
     If Not toMap Then
         With Npclist(NpcIndex)
-            If .flags.ShowName Then Name = .Name
+            If .flags.ShowName Then
+                Name = .Name
+                If LenB(.Tag) > 0 Then
+                    Name = Name & " <" & .Tag & ">"
+                End If
+            End If
             
             Call WriteCharacterCreate(sndIndex, .Char.body, .Char.head, .Char.heading, .Char.CharIndex, X, Y, _
                                       .Char.WeaponAnim, .Char.ShieldAnim, 0, 0, .Char.CascoAnim, Name, 0, 0, CBool(.Hostile), CBool(.Comercia), Npclist(NpcIndex).Numero)
@@ -837,7 +843,7 @@ Function NextOpenNPC() As Integer
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     Dim LoopC As Long
       
     For LoopC = 1 To MAXNPCS + 1
@@ -848,7 +854,7 @@ On Error GoTo Errhandler
     NextOpenNPC = LoopC
 Exit Function
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en NextOpenNPC")
 End Function
 
@@ -990,6 +996,8 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, By
         .Numero = NpcNumber
         .Name = NpcData(NpcNumber).Name
         .desc = NpcData(NpcNumber).desc
+        
+        .Tag = NpcData(NpcNumber).Tag
         
         .PathFinding = NpcData(NpcNumber).PathFinding
         .Movement = NpcData(NpcNumber).Movement
