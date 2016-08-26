@@ -67,7 +67,7 @@ Public Enum eConsoleType
     Acciones
     Agrupaciones
     Custom
-    last '4 (Used for redim)
+    Last '4 (Used for redim)
 End Enum
 
 Private Type tFont
@@ -220,6 +220,13 @@ Private Enum ServerPacketID
     LoginScreenShow
     CloseForm
     EnableBerserker
+    
+    'Boveda de cuenta
+    AccBankChangeSlot
+    AccBankInit
+    AccBankUpdateGold
+    AccBankEnd
+    AccBankRequestPass
 End Enum
 
 Private Enum ClientPacketID
@@ -388,6 +395,15 @@ Private Enum ClientPacketID
     RequestPunishmentList
     
     RequestPacketSaving
+    
+    'Boveda de cuenta
+    AccBankExtractItem
+    AccBankDepositItem
+    AccBankExtractGold
+    AccBankDepositGold
+    AccBankStart
+    AccBankEnd
+    AccBankChangePass
 End Enum
 
 Public Enum FontTypeNames
@@ -964,6 +980,20 @@ On Error Resume Next
         Case ServerPacketID.EnableBerserker
             Call HandleEnableBerserker
                 
+        Case ServerPacketID.AccBankChangeSlot
+            Call HandleAccBankChangeSlot
+            
+        Case ServerPacketID.AccBankInit
+            Call HandleAccBankInit
+            
+        Case ServerPacketID.AccBankUpdateGold
+            Call HandleAccBankUpdateGold
+            
+        Case ServerPacketID.AccBankEnd
+            Call HandleAccBankEnd
+            
+        Case ServerPacketID.AccBankRequestPass
+            Call HandleAccBankRequestPass
             
 #If SeguridadAlkon Then
         Case Else
@@ -1396,7 +1426,7 @@ Private Sub HandleCommerceInit()
     Call InvComUsu.Initialize(ClientSetup.ddexConfig, frmComerciar.picInvUser, Inventario.MaxObjs, , , , , , , , , True, _
                               eMoveType.Inventory, InvComNpc)
     Call InvComNpc.Initialize(ClientSetup.ddexConfig, frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS, , , , , , , , , True, _
-                              eMoveType.target, InvComUsu)
+                              eMoveType.Target, InvComUsu)
 Set InvComUsu.dropInventory = InvComNpc
 Set InvComNpc.dropInventory = InvComUsu
 
@@ -1449,8 +1479,8 @@ Private Sub HandleBankInit()
     
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.target, InvBanco(1))
-    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+                                eMoveType.Target, InvBanco(1))
+    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For I = 1 To Inventario.MaxObjs
@@ -2106,15 +2136,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
 
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -2157,15 +2187,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
 
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 Private Sub HandleConsoleMessage()
 '***************************************************
@@ -2240,15 +2270,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -2328,15 +2358,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -2404,15 +2434,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -2444,15 +2474,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -2581,7 +2611,7 @@ On Error GoTo ErrHandler
             End If
             
             'Log2 of the bit flags sent by the server gives our numbers ^^
-            .priv = log(privs) / log(2)
+            .priv = Log(privs) / Log(2)
         Else
             .priv = 0
         End If
@@ -2601,15 +2631,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 Private Sub HandleCharacterChangeNick()
@@ -2991,15 +3021,15 @@ On Error GoTo ErrHandler
     End With
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -3374,8 +3404,10 @@ Private Sub HandleChangeInventorySlot()
             Set tempInventory = InvBanco(1)
         ElseIf Not (InvComUsu Is Nothing) Then
             Set tempInventory = InvComUsu
+        ElseIf Not (AccBank(1) Is Nothing) Then
+            Set tempInventory = AccBank(1)
         End If
-        
+
         If Not (tempInventory Is Nothing) Then
             Call tempInventory.SetItem(slot, ObjIndex, Amount, Equipped, GrhIndex, OBJType, _
                 MaxHit, MinHit, MaxDef, MinDef, value, Name, 0)
@@ -3571,15 +3603,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -3619,15 +3651,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -3749,15 +3781,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -3835,15 +3867,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -3942,15 +3974,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4009,15 +4041,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4082,15 +4114,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4321,15 +4353,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4501,15 +4533,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4563,15 +4595,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4602,15 +4634,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4652,15 +4684,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4702,15 +4734,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4807,15 +4839,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4884,15 +4916,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -4958,15 +4990,15 @@ On Error GoTo ErrHandler
     frmGuildBrief.Show vbModeless, frmMain
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -5044,15 +5076,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -5251,15 +5283,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -5299,15 +5331,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -5347,15 +5379,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -5397,15 +5429,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 
@@ -5439,15 +5471,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -5504,15 +5536,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -5582,15 +5614,15 @@ On Error GoTo ErrHandler
     End With
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -5640,15 +5672,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 Private Sub HandleShowQuestProgress()
@@ -11285,15 +11317,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 ''
@@ -11361,15 +11393,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 
@@ -11824,15 +11856,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim Error As Long
-    Error = Err.Number
+    Dim error As Long
+    error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If Error <> 0 Then _
-        Err.Raise Error
+    If error <> 0 Then _
+        Err.Raise error
 End Sub
 
 
@@ -12348,4 +12380,237 @@ Public Sub WriteRequestPacketSaving()
     With outgoingData
         Call .WriteByte(ClientPacketID.RequestPacketSaving)
     End With
+End Sub
+
+Private Sub HandleAccBankChangeSlot()
+'***************************************************
+'Author: Anagrama
+'Creation Date: 21/08/2016
+'Actualiza el slot de la boveda de cuenta.
+'***************************************************
+    If incomingData.length < 6 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    ' Remove packet
+    Call incomingData.ReadByte
+    
+    Dim slot As Byte
+    slot = incomingData.ReadByte()
+    
+    Dim ObjIndex As Integer
+    ObjIndex = incomingData.ReadInteger()
+    
+    Dim Amount As Integer
+    Amount = incomingData.ReadInteger()
+    
+    If slot = 0 Then
+        ReDim AccBankInventory(1 To MAX_BANCOINVENTORY_SLOTS) As Inventory
+    Else
+        Dim sMain As String
+        sMain = "OBJ" & CStr(ObjIndex)
+        
+        With AccBankInventory(slot)
+            .ObjIndex = ObjIndex
+            .Name = clsObjs.GetValue(sMain, "Name")
+            .Amount = Amount
+            .GrhIndex = CInt(Val(clsObjs.GetValue(sMain, "GrhIndex")))
+            .OBJType = CInt(Val(clsObjs.GetValue(sMain, "OBJType")))
+            .MaxHit = CInt(Val(clsObjs.GetValue(sMain, "MaxHit")))
+            .MinHit = CInt(Val(clsObjs.GetValue(sMain, "MinHit")))
+            .MaxDef = CInt(Val(clsObjs.GetValue(sMain, "MaxDef")))
+            .MinDef = CInt(Val(clsObjs.GetValue(sMain, "MinDef")))
+            .Valor = CSng(Val(clsObjs.GetValue(sMain, "Valor")))
+            
+            If Comerciando Then
+                Call AccBank(0).SetItem(slot, .ObjIndex, .Amount, _
+                    .Equipped, .GrhIndex, .OBJType, .MaxHit, _
+                    .MinHit, .MaxDef, .MinDef, .Valor, .Name, 0)
+                Call AccBank(0).RaiseUpdateSlotInfoEvent(0)
+            End If
+        End With
+    End If
+End Sub
+
+Private Sub HandleAccBankInit()
+'***************************************************
+'Author: Anagrama
+'Last Modification: 21/08/06
+'Inicia la transaccion con la boveda de cuenta
+'***************************************************
+    Dim I As Long
+    Dim AccBankGold As Long
+    
+    'Remove packet ID
+    Call incomingData.ReadByte
+    
+    Set AccBank(0) = New clsGraphicalInventory
+    Set AccBank(1) = New clsGraphicalInventory
+    
+    AccBankGold = incomingData.ReadLong
+    Call AccBank(0).Initialize(ClientSetup.ddexConfig, frmBancoAcc.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
+                                eMoveType.Target, AccBank(1))
+    Call AccBank(1).Initialize(ClientSetup.ddexConfig, frmBancoAcc.picInv, Inventario.MaxObjs, , , , , , , , , True, _
+                                eMoveType.Inventory, AccBank(0))
+    
+    For I = 1 To Inventario.MaxObjs
+        With Inventario
+            Call AccBank(1).SetItem(I, .ObjIndex(I), _
+                .Amount(I), .Equipped(I), .GrhIndex(I), _
+                .OBJType(I), .MaxHit(I), .MinHit(I), .MaxDef(I), .MinDef(I), _
+                .Valor(I), .ItemName(I), 0)
+        End With
+    Next I
+    
+    For I = 1 To MAX_BANCOINVENTORY_SLOTS
+        With AccBankInventory(I)
+            Call AccBank(0).SetItem(I, .ObjIndex, _
+                .Amount, .Equipped, .GrhIndex, _
+                .OBJType, .MaxHit, .MinHit, .MaxDef, .MinDef, _
+                .Valor, .Name, 0)
+        End With
+    Next I
+    
+    'Set state and show form
+    Comerciando = True
+    
+    frmBancoAcc.lblUserGld.Caption = AccBankGold
+    
+    frmBancoAcc.Show , frmMain
+    If frmBancoAccPass.Visible = True Then Unload frmBancoAccPass
+End Sub
+
+Public Sub WriteAccBankExtractGold(ByVal Amount As Long)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 21/08/06
+'Solicita extraer Amount cantidad de oro de la boveda de cuenta
+'***************************************************
+    With outgoingData
+        Call .WriteByte(ClientPacketID.AccBankExtractGold)
+        
+        Call .WriteLong(Amount)
+    End With
+End Sub
+
+
+Public Sub WriteAccBankDepositGold(ByVal Amount As Long)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 21/08/06
+'Solicita depositar Amount cantidad de oro de la boveda de cuenta
+'***************************************************
+    With outgoingData
+        Call .WriteByte(ClientPacketID.AccBankDepositGold)
+        
+        Call .WriteLong(Amount)
+    End With
+End Sub
+
+Public Sub WriteAccBankExtractItem(ByVal slot As Byte, ByVal Amount As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 21/08/06
+'Solicita extraer uno o mas items de la boveda de cuenta
+'***************************************************
+    With outgoingData
+        Call .WriteByte(ClientPacketID.AccBankExtractItem)
+        
+        Call .WriteByte(slot)
+        Call .WriteInteger(Amount)
+    End With
+End Sub
+
+Public Sub WriteAccBankDeposit(ByVal slot As Byte, ByVal Amount As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 21/08/06
+'Solicita depositar uno o mas items de la boveda de cuenta
+'***************************************************
+    With outgoingData
+        Call .WriteByte(ClientPacketID.AccBankDepositItem)
+        
+        Call .WriteByte(slot)
+        Call .WriteInteger(Amount)
+    End With
+End Sub
+
+Private Sub HandleAccBankUpdateGold()
+'***************************************************
+'Author: Anagrama
+'Last Modification: 21/08/06
+'Actualiza el oro de la boveda de cuenta
+'***************************************************
+    'Check packet is complete
+    If incomingData.length < 5 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    'Remove packet ID
+    Call incomingData.ReadByte
+    
+    frmBancoAcc.lblUserGld.Caption = incomingData.ReadLong
+    If frmBancoAcc.Visible = False Then
+        Unload frmBancoAcc
+    End If
+End Sub
+
+Public Sub WriteAccBankStart(ByVal Password As String)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 21/08/06
+'Solicita abrir la boveda de cuenta y envia la contraseña
+'***************************************************
+    Call outgoingData.WriteByte(ClientPacketID.AccBankStart)
+    Call outgoingData.WriteASCIIString(Password)
+End Sub
+
+Public Sub WriteAccBankEnd()
+'***************************************************
+'Author: Anagrama
+'Last Modification: 21/08/06
+'Envia la terminacion la transaccion con la boveda de cuenta
+'***************************************************
+    Call outgoingData.WriteByte(ClientPacketID.AccBankEnd)
+End Sub
+
+Private Sub HandleAccBankEnd()
+'***************************************************
+'Author: Anagrama
+'Last Modification: 21/08/06
+'Termina la transaccion con la boveda de cuenta
+'***************************************************
+    'Remove packet ID
+    Call incomingData.ReadByte
+    
+    Set AccBank(0) = Nothing
+    Set AccBank(1) = Nothing
+    
+    Unload frmBancoAcc
+    Comerciando = False
+End Sub
+
+Public Sub WriteAccBankChangePass(ByVal Token As String, ByVal Password As String)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 21/08/06
+'Cambia la contraseña de la boveda
+'***************************************************
+    Call outgoingData.WriteByte(ClientPacketID.AccBankChangePass)
+    Call outgoingData.WriteASCIIString(Token)
+    Call outgoingData.WriteASCIIString(Password)
+End Sub
+
+Private Sub HandleAccBankRequestPass()
+'***************************************************
+'Author: Anagrama
+'Last Modification: 21/08/06
+'Solicita la contraseña de la boveda
+'***************************************************
+    'Remove packet ID
+    Call incomingData.ReadByte
+    
+    frmBancoAccPass.Show , frmMain
 End Sub
