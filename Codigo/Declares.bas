@@ -883,7 +883,7 @@ Public Type Position
 End Type
 
 Public Type WorldPos
-    Map As Integer
+    map As Integer
     X As Integer
     Y As Integer
 End Type
@@ -1522,6 +1522,10 @@ Public Type UserStats
     ELU As Long
     MasteryPoints As Integer
     
+    DuelosGanados As Long
+    DuelosPerdidos As Long
+    OroDuelos As Long
+    
     UserAtributos(1 To NUMATRIBUTOS) As Byte
     UserAtributosBackUP(1 To NUMATRIBUTOS) As Byte
     UserHechizos(1 To MAXUSERHECHIZOS) As Integer
@@ -1578,6 +1582,10 @@ Public Type UserFlags
     NoPuedeSerAtacado As Boolean
     AtacablePor As Integer
     ShareNpcWith As Integer
+    
+    DueloPublico As Integer
+    DueloIndex As Byte
+    DueloTeam As Byte
     
     Vuela As Byte
     Navegando As Byte
@@ -1800,7 +1808,8 @@ Public Type User
     Invent As Inventario
     
     Pos As WorldPos
-    
+    VolverDueloPos As WorldPos
+
     ConnIDValida As Boolean
     ConnID As Long 'ID
     

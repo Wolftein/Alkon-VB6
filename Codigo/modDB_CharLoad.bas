@@ -78,6 +78,9 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             "USER_STATS.USERS_KILLED, " & _
             "USER_STATS.NPCS_KILLED, " & _
             "USER_STATS.MASTERY_POINTS, " & _
+            "USER_STATS.DUELOS_GANADOS, " & _
+            "USER_STATS.DUELOS_PERDIDOS, " & _
+            "USER_STATS.ORO_DUELOS, " & _
             "USER_INFO.GUILD_INDEX, " & _
             "USER_INFO.REQUESTING_GUILD, " & _
             "USER_INFO.GUILD_REJECT_DETAIL, "
@@ -243,7 +246,7 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             
             Dim sPos As String
             sPos = CStr(rs.Fields("LAST_POS"))
-            .Pos.Map = CInt(ReadField(1, sPos, 45))
+            .Pos.map = CInt(ReadField(1, sPos, 45))
             .Pos.X = CInt(ReadField(2, sPos, 45))
             .Pos.Y = CInt(ReadField(3, sPos, 45))
             
@@ -356,6 +359,10 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
                 .UsuariosMatados = CLng(rs.Fields("USERS_KILLED"))
                 .NPCsMuertos = CLng(rs.Fields("NPCS_KILLED"))
                 .MasteryPoints = CInt(rs.Fields("MASTERY_POINTS"))
+                
+                .DuelosGanados = CLng(rs.Fields("DUELOS_GANADOS"))
+                .DuelosPerdidos = CLng(rs.Fields("DUELOS_PERDIDOS"))
+                .OroDuelos = CLng(rs.Fields("ORO_DUELOS"))
                 
                 ' ATTRIBUTES
                 .UserAtributos(eAtributos.Fuerza) = CByte(rs.Fields("STRENGHT"))

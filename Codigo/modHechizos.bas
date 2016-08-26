@@ -62,7 +62,7 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
         End If
         
         ' Si no se peude usar magia en el mapa, no le deja hacerlo.
-        If MapInfo(UserList(UserIndex).Pos.Map).MagiaSinEfecto > 0 Then Exit Sub
+        If MapInfo(UserList(UserIndex).Pos.map).MagiaSinEfecto > 0 Then Exit Sub
         
         Npclist(NpcIndex).CanAttack = 0
         Dim daño As Integer
@@ -376,25 +376,25 @@ Public Sub NpcLanzaSpellSobreNpc(ByVal NpcIndex As Integer, ByVal TargetNPC As I
 
 End Sub
 
-Function TieneHechizo(ByVal i As Integer, ByVal UserIndex As Integer) As Boolean
+Function TieneHechizo(ByVal I As Integer, ByVal UserIndex As Integer) As Boolean
 '***************************************************
 'Author: Unknown
 'Last Modification: -
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo errhandler
     
     Dim j As Integer
     For j = 1 To MAXUSERHECHIZOS
-        If UserList(UserIndex).Stats.UserHechizos(j) = i Then
+        If UserList(UserIndex).Stats.UserHechizos(j) = I Then
             TieneHechizo = True
             Exit Function
         End If
     Next
 
 Exit Function
-Errhandler:
+errhandler:
 
 End Function
 
@@ -472,7 +472,7 @@ Sub DecirPalabrasMagicas(ByVal SpellWords As String, ByVal UserIndex As Integer)
 '17/11/2009: ZaMa - Now the user become visible when casting a spell, if it is hidden
 '11/06/2011: CHOTS - Color de dialogos customizables
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo errhandler
 
     With UserList(UserIndex)
         If .flags.AdminInvisible <> 1 Then
@@ -493,7 +493,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+errhandler:
     Call LogError("Error en DecirPalabrasMagicas. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -703,7 +703,7 @@ On Error GoTo error
 With UserList(UserIndex)
 
     Dim mapa As Integer
-    mapa = .Pos.Map
+    mapa = .Pos.map
     
     'No permitimos se invoquen criaturas en zonas seguras
     If MapInfo(mapa).Pk = False Or MapData(mapa, .Pos.X, .Pos.Y).Trigger = eTrigger.ZONASEGURA Then
@@ -730,7 +730,7 @@ With UserList(UserIndex)
     Dim TargetPos As WorldPos
     
     
-    TargetPos.Map = .flags.TargetMap
+    TargetPos.map = .flags.TargetMap
     TargetPos.X = .flags.TargetX
     TargetPos.Y = .flags.TargetY
     
@@ -796,7 +796,7 @@ Exit Sub
 error:
     With UserList(UserIndex)
         LogError ("[" & Err.Number & "] " & Err.Description & " por el usuario " & .Name & "(" & UserIndex & _
-                ") en (" & .Pos.Map & ", " & .Pos.X & ", " & .Pos.Y & "). Tratando de tirar el hechizo " & _
+                ") en (" & .Pos.map & ", " & .Pos.X & ", " & .Pos.Y & "). Tratando de tirar el hechizo " & _
                 Hechizos(SpellIndex).Nombre & "(" & SpellIndex & ") en la posicion ( " & .flags.TargetX & ", " & .flags.TargetY & ")")
     End With
 
@@ -1106,39 +1106,39 @@ Sub LanzarHechizo(ByVal SpellIndex As Integer, ByVal UserIndex As Integer, ByVal
 '14/11/2015: D'Artagnan - Pet-revival spell only applicable to myself.
 '08/07/2016: Anagrama - Resucitar mascota ahora pide flauta elfica.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo errhandler
 
 With UserList(UserIndex)
-    Dim i As Integer
+    Dim I As Integer
     
-    i = 0
+    I = 0
     If PuedeLanzar(UserIndex, SpellIndex) Then
-        i = 1
+        I = 1
         Select Case Hechizos(SpellIndex).Target
             Case TargetType.uUsuarios
                 If .flags.TargetUser > 0 Then
-                    i = 2
+                    I = 2
                     ' Pet-revival spell only applicable to myself.
                     
                     If Abs(UserList(.flags.TargetUser).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
                         Call HandleHechizoUsuario(UserIndex, SpellIndex)
-                        i = 3
+                        I = 3
                     Else
                         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
-                        i = 5
+                        I = 5
                     End If
-                    i = 4
+                    I = 4
                 Else
                     Call WriteConsoleMsg(UserIndex, "Este hechizo actúa sólo sobre usuarios.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
                 End If
             
             Case TargetType.uNPC
-                i = 10
+                I = 10
                 If .flags.TargetNPC > 0 Then
                     If Abs(Npclist(.flags.TargetNPC).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
-                        i = 11
+                        I = 11
                         Call HandleHechizoNPC(UserIndex, SpellIndex)
-                        i = 12
+                        I = 12
                     Else
                         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
                     End If
@@ -1147,33 +1147,33 @@ With UserList(UserIndex)
                 End If
             
             Case TargetType.uUsuariosYnpc
-                i = 20
+                I = 20
                 If .flags.TargetUser > 0 Then
-                    i = 21
+                    I = 21
                     If Abs(UserList(.flags.TargetUser).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
-                        i = 22
+                        I = 22
                         Call HandleHechizoUsuario(UserIndex, SpellIndex)
-                        i = 23
+                        I = 23
                     Else
                         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
                     End If
                 ElseIf .flags.TargetNPC > 0 Then
-                    i = 30
+                    I = 30
                     If Abs(Npclist(.flags.TargetNPC).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
-                        i = 31
+                        I = 31
                         Call HandleHechizoNPC(UserIndex, SpellIndex)
-                        i = 32
+                        I = 32
                     Else
                         Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
                     End If
                 ElseIf .flags.TargetObj > 0 Then
-                    i = 40
+                    I = 40
                     If (ObjData(.flags.TargetObj).OBJType = otArboles) Or (ObjData(.flags.TargetObj).OBJType = otArbolElfico) Then
-                        i = 41
+                        I = 41
                         If Abs(Y - .Pos.Y) <= RANGO_VISION_Y Then
-                            i = 42
+                            I = 42
                             Call HandleHechizoObj(UserIndex, SpellIndex)
-                            i = 43
+                            I = 43
                         Else
                             Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos para lanzar este hechizo.", FontTypeNames.FONTTYPE_WARNING, eMessageType.Combate)
                         End If
@@ -1183,9 +1183,9 @@ With UserList(UserIndex)
                 End If
             
             Case TargetType.uTerreno
-                i = 50
+                I = 50
                 Call HandleHechizoTerreno(UserIndex, SpellIndex)
-                i = 51
+                I = 51
         End Select
         
     End If
@@ -1200,10 +1200,10 @@ End With
 
 Exit Sub
 
-Errhandler:
+errhandler:
     Call LogError("Error en LanzarHechizo. Error " & Err.Number & " : " & Err.Description & _
         " Hechizo: " & Hechizos(SpellIndex).Nombre & "(" & SpellIndex & _
-        "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & "). TargetType: " & Hechizos(SpellIndex).Target & ". Line: " & i & ".")
+        "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & "). TargetType: " & Hechizos(SpellIndex).Target & ". Line: " & I & ".")
     
 End Sub
 
@@ -1258,7 +1258,7 @@ With UserList(UserIndex)
         End If
         
         'No usar invi mapas InviSinEfecto
-        If MapInfo(UserList(TargetIndex).Pos.Map).InviSinEfecto > 0 Then
+        If MapInfo(UserList(TargetIndex).Pos.map).InviSinEfecto > 0 Then
             Call WriteConsoleMsg(UserIndex, "¡La invisibilidad no funciona aquí!", FontTypeNames.FONTTYPE_INFO)
             HechizoCasteado = False
             Exit Sub
@@ -1266,7 +1266,7 @@ With UserList(UserIndex)
         
         'No usar invi desafios si no lo permite
         If .Challenge.InSand > 0 Then
-            If .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map And SandsChallenge(.Challenge.InSand).Invisibility > 0 Then
+            If .Pos.map = SandsChallenge(.Challenge.InSand).Event_map And SandsChallenge(.Challenge.InSand).Invisibility > 0 Then
                 Call WriteConsoleMsg(UserIndex, "¡La invisibilidad no funciona aquí!", FontTypeNames.FONTTYPE_INFO)
                 HechizoCasteado = False
                 Exit Sub
@@ -1417,7 +1417,7 @@ With UserList(UserIndex)
                     Exit Sub
                 End If
                 
-                If MapInfo(UserList(UserIndex).Pos.Map).InmovilizarSinEfecto = 1 Then
+                If MapInfo(UserList(UserIndex).Pos.map).InmovilizarSinEfecto = 1 Then
                     HechizoCasteado = False
                     Call WriteConsoleMsg(UserIndex, "No puedes lanzar este hechizo en el mapa.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                     Call FlushBuffer(UserIndex)
@@ -1518,10 +1518,20 @@ With UserList(UserIndex)
             End If
         
             'No usar resu en mapas con ResuSinEfecto
-            If MapInfo(UserList(TargetIndex).Pos.Map).ResuSinEfecto > 0 Then
+            If MapInfo(UserList(TargetIndex).Pos.map).ResuSinEfecto > 0 Then
                 Call WriteConsoleMsg(UserIndex, "¡Revivir no está permitido aquí! Retirate de la Zona si deseas utilizar el Hechizo.", FontTypeNames.FONTTYPE_INFO)
                 HechizoCasteado = False
                 Exit Sub
+            End If
+            
+            If EnMapaDuelos(UserIndex) Then
+                If UserList(UserIndex).flags.DueloIndex > 0 Then
+                    If Not DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Resucitar Then
+                        Call WriteConsoleMsg(UserIndex, "¡No está permitido resucitar en este duelo!", FontTypeNames.FONTTYPE_INFO)
+                        HechizoCasteado = False
+                        Exit Sub
+                    End If
+                End If
             End If
             
             'No usar resu en desafios si no lo permite
@@ -1841,7 +1851,7 @@ With Npclist(NpcIndex)
      
     If Hechizos(SpellIndex).Inmoviliza = 1 Then
     
-        If MapInfo(UserList(UserIndex).Pos.Map).InmovilizarSinEfecto = 1 Then
+        If MapInfo(UserList(UserIndex).Pos.map).InmovilizarSinEfecto = 1 Then
             Call WriteConsoleMsg(UserIndex, "No puedes lanzar este hechizo en el mapa.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Call FlushBuffer(UserIndex)
             Exit Sub
@@ -2003,7 +2013,7 @@ Sub InfoHechizo(ByVal UserIndex As Integer)
         
         If tUser > 0 Then
             If UserIndex <> tUser Then
-                If .showName Then
+                If .ShowName Then
                     Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).HechizeroMsg & " " & UserList(tUser).Name, FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 Else
                     Call WriteConsoleMsg(UserIndex, Hechizos(SpellIndex).HechizeroMsg & " alguien.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
@@ -2503,7 +2513,7 @@ Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex A
 'Checks if caster can cast support magic on target user.
 '***************************************************
      
- On Error GoTo Errhandler
+ On Error GoTo errhandler
  
     With UserList(CasterIndex)
         
@@ -2591,7 +2601,7 @@ Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex A
 
     Exit Function
     
-Errhandler:
+errhandler:
     Call LogError("Error en CanSupportUser, Error: " & Err.Number & " - " & Err.Description & _
                   " CasterIndex: " & CasterIndex & ", TargetIndex: " & TargetIndex)
 
@@ -2637,7 +2647,7 @@ Public Function CanSupportNpc(ByVal CasterIndex As Integer, ByVal TargetIndex As
 'Checks if caster can cast support magic on target Npc.
 '***************************************************
      
- On Error GoTo Errhandler
+ On Error GoTo errhandler
  
     Dim OwnerIndex As Integer
  
@@ -2725,7 +2735,7 @@ Public Function CanSupportNpc(ByVal CasterIndex As Integer, ByVal TargetIndex As
 
     Exit Function
     
-Errhandler:
+errhandler:
     Call LogError("Error en CanSupportNpc, Error: " & Err.Number & " - " & Err.Description & _
                   " CasterIndex: " & CasterIndex & ", OwnerIndex: " & OwnerIndex)
 
@@ -2797,7 +2807,7 @@ Public Sub DisNobAuBan(ByVal UserIndex As Integer, NoblePts As Long, BandidoPts 
     
     With UserList(UserIndex)
         'Si estamos en la arena no hacemos nada
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
+        If MapData(.Pos.map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero) Then
             'pierdo nobleza...
@@ -2964,7 +2974,7 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
             .Char.CascoAnim = Npclist(TargetIndex).Char.CascoAnim
             .Char.ShieldAnim = Npclist(TargetIndex).Char.ShieldAnim
             .Char.WeaponAnim = Npclist(TargetIndex).Char.WeaponAnim
-            .showName = False
+            .ShowName = False
             Call RefreshCharStatus(UserIndex, False)
             
             .flags.Mimetizado = 2

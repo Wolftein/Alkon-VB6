@@ -394,7 +394,7 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
     Dim MembersOnline() As Integer
     ReDim MembersOnline(1 To Constantes.MaxPartyMembers) As Integer
     Dim Text As String
-    Dim i As Integer
+    Dim I As Integer
     
     Dim BoatIndex As Integer
     
@@ -474,7 +474,7 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
                             If MembersOnline(i) > 0 Then
                                 Text = Text & UserList(MembersOnline(i)).Name & ", "
                             End If
-                        Next i
+                        Next I
                         
                         Text = Left$(Text, Len(Text) - 2) & ")"
                     End If
@@ -492,7 +492,7 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
                         Npclist(UserList(UserIndex).MascotasIndex(i)).Movement = TipoAI.SigueAmo
                     End If
                 End If
-            Next i
+            Next I
             
             Call MuereNpc(NpcIndex, UserIndex)
         End If
@@ -903,7 +903,7 @@ Public Function UsuarioAtacaNpc(ByVal UserIndex As Integer, ByVal NpcIndex As In
 '03/08/2012: ZaMa - Ahora apuñlar sube skills como fallido al fallar el golpe.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo errhandler
 
     If Not PuedeAtacarNPC(UserIndex, NpcIndex) Then Exit Function
     
@@ -949,7 +949,7 @@ On Error GoTo Errhandler
     
     Exit Function
     
-Errhandler:
+errhandler:
     Dim UserName As String
     
     If UserIndex > 0 Then UserName = UserList(UserIndex).Name
@@ -1001,7 +1001,7 @@ Public Sub UsuarioAtaca(ByVal UserIndex As Integer)
             Exit Sub
         End If
         
-        index = MapData(AttackPos.Map, AttackPos.X, AttackPos.Y).UserIndex
+        index = MapData(AttackPos.map, AttackPos.X, AttackPos.Y).UserIndex
         
         'Look for user
         If index > 0 Then
@@ -1011,12 +1011,12 @@ Public Sub UsuarioAtaca(ByVal UserIndex As Integer)
             Exit Sub
         End If
         
-        index = MapData(AttackPos.Map, AttackPos.X, AttackPos.Y).NpcIndex
+        index = MapData(AttackPos.map, AttackPos.X, AttackPos.Y).NpcIndex
         
         'Look for NPC
         If index > 0 Then
             If Npclist(index).Attackable Then
-                If Npclist(index).MaestroUser > 0 And MapInfo(Npclist(index).Pos.Map).Pk = False Then
+                If Npclist(index).MaestroUser > 0 And MapInfo(Npclist(index).Pos.map).Pk = False Then
                     Call WriteConsoleMsg(UserIndex, "No puedes atacar mascotas en zona segura.", FontTypeNames.FONTTYPE_FIGHT)
                     Exit Sub
                 End If
@@ -1056,7 +1056,7 @@ Public Function UsuarioImpacto(ByVal AtacanteIndex As Integer, ByVal VictimaInde
 '29/07/2016: Anagrama - Arreglado un error que causaba que el minimo de punteria fuera 1%.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo errhandler
 
     Dim ProbRechazo As Long
     Dim Rechazo As Boolean
@@ -1147,7 +1147,7 @@ On Error GoTo Errhandler
     
     Exit Function
     
-Errhandler:
+errhandler:
     Dim AtacanteNick As String
     Dim VictimaNick As String
     
@@ -1168,7 +1168,7 @@ Public Function UsuarioAtacaUsuario(ByVal AtacanteIndex As Integer, ByVal Victim
 '03/08/2012: ZaMa - Ahora apuñlar sube skills como fallido al fallar el golpe.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo errhandler
 
     If Not PuedeAtacar(AtacanteIndex, VictimaIndex) Then Exit Function
     
@@ -1236,7 +1236,7 @@ On Error GoTo Errhandler
     
     Exit Function
     
-Errhandler:
+errhandler:
     Call LogError("Error en UsuarioAtacaUsuario. Error " & Err.Number & " : " & Err.Description)
 End Function
 
@@ -1250,7 +1250,7 @@ Public Sub UserDañoUser(ByVal AtacanteIndex As Integer, ByVal VictimaIndex As In
 '03/06/2011: Amraphen - Agrego defensa adicional de armadura de segunda jerarquía.
 '***************************************************
     
-On Error GoTo Errhandler
+On Error GoTo errhandler
 
     Dim daño As Long
     Dim Lugar As Byte
@@ -1416,7 +1416,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+errhandler:
     Dim AtacanteNick As String
     Dim VictimaNick As String
     
@@ -1522,7 +1522,7 @@ Public Function PuedeAtacar(ByVal AttackerIndex As Integer, ByVal VictimIndex As
 '24/02/2009: ZaMa - Los usuarios pueden atacarse entre si.
 '02/04/2010: ZaMa - Los armadas no pueden atacar nunca a los ciudas, salvo que esten atacables.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo errhandler
 
     'MUY importante el orden de estos "IF"...
     
@@ -1552,6 +1552,22 @@ On Error GoTo Errhandler
         Exit Function
     End If
 
+    If EnMapaDuelos(AttackerIndex) Then
+        If UserList(AttackerIndex).flags.DueloIndex > 0 Then
+            If Not DuelData.Duelo(UserList(AttackerIndex).flags.DueloIndex).Estado = eDuelState.Iniciado Then
+                Call WriteConsoleMsg(AttackerIndex, "¡El duelo aun no ha iniciado!", FontTypeNames.FONTTYPE_INFO)
+                Exit Function
+            End If
+            
+            If Not GetTipoDuelo(UserList(AttackerIndex).flags.DueloIndex) = eDuelType.vs1 Then
+                If GetUserTeam(UserList(AttackerIndex).flags.DueloIndex, AttackerIndex) = GetUserTeam(UserList(VictimIndex).flags.DueloIndex, VictimIndex) Then
+                    Call WriteConsoleMsg(AttackerIndex, "¡No puedes atacar a alguien de tu equipo!", FontTypeNames.FONTTYPE_INFO)
+                    Exit Function
+                End If
+            End If
+        End If
+    End If
+    
     'Estamos en una Arena? o un trigger zona segura?
     Select Case TriggerZonaPelea(AttackerIndex, VictimIndex)
         Case eTrigger6.TRIGGER6_PERMITE
@@ -1626,10 +1642,10 @@ On Error GoTo Errhandler
     End If
     
     'Estas en un Mapa Seguro?
-    If MapInfo(UserList(VictimIndex).Pos.Map).Pk = False Then
+    If MapInfo(UserList(VictimIndex).Pos.map).Pk = False Then
         If esArmada(AttackerIndex) Then
             If UserList(AttackerIndex).Faccion.RecompensasReal > 11 Then
-                If UserList(VictimIndex).Pos.Map = 58 Or UserList(VictimIndex).Pos.Map = 59 Or UserList(VictimIndex).Pos.Map = 60 Then
+                If UserList(VictimIndex).Pos.map = 58 Or UserList(VictimIndex).Pos.map = 59 Or UserList(VictimIndex).Pos.map = 60 Then
                 Call WriteConsoleMsg(VictimIndex, "¡Huye de la ciudad! Estás siendo atacado y no podrás defenderte.", FontTypeNames.FONTTYPE_WARNING)
                 PuedeAtacar = True 'Beneficio de Armadas que atacan en su ciudad.
                 Exit Function
@@ -1638,7 +1654,7 @@ On Error GoTo Errhandler
         End If
         If esCaos(AttackerIndex) Then
             If UserList(AttackerIndex).Faccion.RecompensasCaos > 11 Then
-                If UserList(VictimIndex).Pos.Map = 151 Or UserList(VictimIndex).Pos.Map = 156 Then
+                If UserList(VictimIndex).Pos.map = 151 Or UserList(VictimIndex).Pos.map = 156 Then
                 Call WriteConsoleMsg(VictimIndex, "¡Huye de la ciudad! Estás siendo atacado y no podrás defenderte.", FontTypeNames.FONTTYPE_WARNING)
                 PuedeAtacar = True 'Beneficio de Caos que atacan en su ciudad.
                 Exit Function
@@ -1651,8 +1667,8 @@ On Error GoTo Errhandler
     End If
     
     'Estas atacando desde un trigger seguro? o tu victima esta en uno asi?
-    If MapData(UserList(VictimIndex).Pos.Map, UserList(VictimIndex).Pos.X, UserList(VictimIndex).Pos.Y).Trigger = eTrigger.ZONASEGURA Or _
-        MapData(UserList(AttackerIndex).Pos.Map, UserList(AttackerIndex).Pos.X, UserList(AttackerIndex).Pos.Y).Trigger = eTrigger.ZONASEGURA Then
+    If MapData(UserList(VictimIndex).Pos.map, UserList(VictimIndex).Pos.X, UserList(VictimIndex).Pos.Y).Trigger = eTrigger.ZONASEGURA Or _
+        MapData(UserList(AttackerIndex).Pos.map, UserList(AttackerIndex).Pos.X, UserList(AttackerIndex).Pos.Y).Trigger = eTrigger.ZONASEGURA Then
         Call WriteConsoleMsg(AttackerIndex, "No puedes pelear aquí.", FontTypeNames.FONTTYPE_WARNING)
         PuedeAtacar = False
         Exit Function
@@ -1661,7 +1677,7 @@ On Error GoTo Errhandler
     PuedeAtacar = True
 Exit Function
 
-Errhandler:
+errhandler:
     Call LogError("Error en PuedeAtacar. Error " & Err.Number & " : " & Err.Description)
 End Function
 
@@ -1680,7 +1696,7 @@ Public Function PuedeAtacarNPC(ByVal AttackerIndex As Integer, ByVal NpcIndex As
 '04/07/2010: ZaMa - Ahora no se puede apropiar del dragon de dd.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo errhandler
 
     With Npclist(NpcIndex)
     
@@ -2061,7 +2077,7 @@ On Error GoTo Errhandler
         
     Exit Function
         
-Errhandler:
+errhandler:
     
     Dim AtckName As String
     Dim OwnerName As String
@@ -2131,7 +2147,7 @@ Sub CalcularDarExp(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal 
         ExpaDar = ApplyExperienceModifier(UserIndex, NpcIndex, ExpaDar)
         
         If UserList(UserIndex).PartyIndex > 0 Then
-            Call mdParty.ObtenerExito(UserIndex, ExpaDar, Npclist(NpcIndex).Pos.Map, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y)
+            Call mdParty.ObtenerExito(UserIndex, ExpaDar, Npclist(NpcIndex).Pos.map, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y)
         Else
             UserList(UserIndex).Stats.Exp = UserList(UserIndex).Stats.Exp + ExpaDar
             Call WriteConsoleMsg(UserIndex, "Has ganado " & ExpaDar & " puntos de experiencia.", _
@@ -2151,12 +2167,12 @@ Public Function TriggerZonaPelea(ByVal Origen As Integer, ByVal Destino As Integ
 
 'TODO: Pero que rebuscado!!
 'Nigo:  Te lo rediseñe, pero no te borro el TODO para que lo revises.
-On Error GoTo Errhandler
+On Error GoTo errhandler
     Dim tOrg As eTrigger
     Dim tDst As eTrigger
     
-    tOrg = MapData(UserList(Origen).Pos.Map, UserList(Origen).Pos.X, UserList(Origen).Pos.Y).Trigger
-    tDst = MapData(UserList(Destino).Pos.Map, UserList(Destino).Pos.X, UserList(Destino).Pos.Y).Trigger
+    tOrg = MapData(UserList(Origen).Pos.map, UserList(Origen).Pos.X, UserList(Origen).Pos.Y).Trigger
+    tDst = MapData(UserList(Destino).Pos.map, UserList(Destino).Pos.X, UserList(Destino).Pos.Y).Trigger
     
     If tOrg = eTrigger.ZONAPELEA Or tDst = eTrigger.ZONAPELEA Then
         If tOrg = tDst Then
@@ -2169,7 +2185,7 @@ On Error GoTo Errhandler
     End If
 
 Exit Function
-Errhandler:
+errhandler:
     TriggerZonaPelea = TRIGGER6_AUSENTE
     LogError ("Error en TriggerZonaPelea - " & Err.Description)
 End Function
@@ -2213,7 +2229,7 @@ Public Sub LanzarProyectil(ByVal UserIndex As Integer, ByVal X As Byte, ByVal Y 
 'Last Modification: 10/07/2010
 'Throws an arrow or knive to target user/npc.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo errhandler
 
     Dim MunicionSlot As Byte
     Dim MunicionIndex As Integer
@@ -2315,7 +2331,7 @@ On Error GoTo Errhandler
             End If
         End If
         
-        Call LookatTile(UserIndex, .Pos.Map, X, Y)
+        Call LookatTile(UserIndex, .Pos.map, X, Y)
         
         TargetUserIndex = .flags.TargetUser
         TargetNpcIndex = .flags.TargetNPC
@@ -2372,17 +2388,17 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+errhandler:
 
     Dim UserName As String
-    Dim Map As Integer
+    Dim map As Integer
     If UserIndex > 0 Then
         UserName = UserList(UserIndex).Name
-        Map = UserList(UserIndex).Pos.Map
+        map = UserList(UserIndex).Pos.map
     End If
 
     Call LogError("Error en LanzarProyectil " & Err.Number & ": " & Err.Description & _
-                   ". User: " & UserName & "(" & UserIndex & "). Map: " & Map)
+                   ". User: " & UserName & "(" & UserIndex & "). Map: " & map)
 
 End Sub
 
