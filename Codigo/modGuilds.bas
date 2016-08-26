@@ -61,7 +61,7 @@ Public Const MAXASPIRANTES As Byte = 10
 'cantidad maxima de aspirantes que puede tener un clan acumulados a la vez
 
 'MAX AMOUNT OF USER MEMBERS
-Private Const MAXGUILDMEMBERS As Byte = 20
+Private Const MaxGuildMembers As Byte = 20
 
 Private Const MAXANTIFACCION As Byte = 5
 'puntos maximos de antifaccion que un clan tolera antes de ser cambiada su alineacion
@@ -575,7 +575,7 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
     If NroClanes < MAX_GUILDS Then
     
         ' Remove the items needed to create the guild
-        Call QuitarObjetos(REQUIRED_GUILD_ITEM, REQUIRED_GUILD_ITEM_CANT, FounderIndex)
+        Call QuitarObjetos(ConstantesItems.RequiredGuildItem, ConstantesItems.RequiredGuildItemCant, FounderIndex)
     
         NroClanes = NroClanes + 1
         GuildIndex = NroClanes
@@ -690,13 +690,13 @@ Public Function CanCreateGuild(ByVal FounderIndex As Integer, ByVal alignment As
         haveRequiredItem = False
         
         For LoopI = 1 To MAX_INVENTORY_SLOTS
-            If .Invent.Object(LoopI).ObjIndex = REQUIRED_GUILD_ITEM And .Invent.Object(LoopI).Amount >= REQUIRED_GUILD_ITEM_CANT Then
+            If .Invent.Object(LoopI).ObjIndex = ConstantesItems.RequiredGuildItem And .Invent.Object(LoopI).Amount >= ConstantesItems.RequiredGuildItemCant Then
                haveRequiredItem = True
             End If
         Next LoopI
         
         If Not haveRequiredItem Then
-            Call WriteConsoleMsg(FounderIndex, "Para fundar un clan necesitas obtener " & REQUIRED_GUILD_ITEM_CANT & " papiros de la Sabiduría.", FontTypeNames.FONTTYPE_GUILD)
+            Call WriteConsoleMsg(FounderIndex, "Para fundar un clan necesitas obtener " & ConstantesItems.RequiredGuildItemCant & " papiros de la Sabiduría.", FontTypeNames.FONTTYPE_GUILD)
             Exit Function
         End If
         
@@ -1843,7 +1843,7 @@ Public Function AcceptApplicant(ByVal UserIndex As Integer, ByRef ApplicantName 
     End If
     
     'Check if there's more than 10 members.
-    If Guilds(GuildIndex).GetTotalMembers() >= MAXGUILDMEMBERS Then
+    If Guilds(GuildIndex).GetTotalMembers() >= Constantes.MaxGuildMembers Then
         refError = "Tu clan no puede aceptar más miembros."
         Exit Function
     End If
@@ -2589,10 +2589,10 @@ On Error GoTo ErrHandler
         End If
     End With
     
-    Dim UserID As Long
-    UserID = GetUserID(charName)
+    Dim userID As Long
+    userID = GetUserID(charName)
     
-    Call SendCharsDetailsDB(UserIndex, UserID, charName)
+    Call SendCharsDetailsDB(UserIndex, userID, charName)
 
     Exit Sub
     

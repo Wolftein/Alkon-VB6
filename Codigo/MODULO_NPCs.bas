@@ -53,7 +53,7 @@ Sub QuitarMascota(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 
     Dim i As Integer
     
-    For i = 1 To MAXMASCOTAS
+    For i = 1 To ConstantesBalance.MaxMascotas
       If UserList(UserIndex).MascotasIndex(i) = NpcIndex Then
          UserList(UserIndex).MascotasIndex(i) = 0
          UserList(UserIndex).MascotasType(i) = 0
@@ -115,7 +115,7 @@ On Error GoTo ErrHandler
             'El user que lo mato tiene mascotas?
             If .NroMascotas > 0 Then
                 Dim T As Integer
-                For T = 1 To MAXMASCOTAS
+                For T = 1 To ConstantesBalance.MaxMascotas
                       If .MascotasIndex(T) > 0 Then
                           If Npclist(.MascotasIndex(T)).TargetNPC = NpcIndex Then
                                   Call FollowAmo(.MascotasIndex(T))
@@ -151,37 +151,37 @@ On Error GoTo ErrHandler
                 If MiNPC.Numero = Guardias Then
                     .Reputacion.NobleRep = 0
                     .Reputacion.PlebeRep = 0
-                    .Reputacion.AsesinoRep = .Reputacion.AsesinoRep + 500
-                    If .Reputacion.AsesinoRep > MAXREP Then _
-                        .Reputacion.AsesinoRep = MAXREP
+                    .Reputacion.AsesinoRep = .Reputacion.AsesinoRep + ConstantesReputacion.AsesinoGuardiaBueno
+                    If .Reputacion.AsesinoRep > ConstantesBalance.MaxRep Then _
+                        .Reputacion.AsesinoRep = ConstantesBalance.MaxRep
                 End If
                 
                 If MiNPC.MaestroUser = 0 Then
-                    .Reputacion.AsesinoRep = .Reputacion.AsesinoRep + vlASESINO
-                    If .Reputacion.AsesinoRep > MAXREP Then _
-                        .Reputacion.AsesinoRep = MAXREP
+                    .Reputacion.AsesinoRep = .Reputacion.AsesinoRep + ConstantesReputacion.Asesino
+                    If .Reputacion.AsesinoRep > ConstantesBalance.MaxRep Then _
+                        .Reputacion.AsesinoRep = ConstantesBalance.MaxRep
                 End If
                 
             ElseIf Not esCaos(UserIndex) Then
                 If MiNPC.Stats.Alineacion = 1 Then
-                    .Reputacion.PlebeRep = .Reputacion.PlebeRep + vlCAZADOR
-                    If .Reputacion.PlebeRep > MAXREP Then _
-                        .Reputacion.PlebeRep = MAXREP
+                    .Reputacion.PlebeRep = .Reputacion.PlebeRep + ConstantesReputacion.Cazador
+                    If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then _
+                        .Reputacion.PlebeRep = ConstantesBalance.MaxRep
                         
                 ElseIf MiNPC.Stats.Alineacion = 2 Then
                     If EraCriminal Then
                         If Not .flags.Seguro Then
-                            Call EarnNobility(UserIndex, vlASESINO / 2)
+                            Call EarnNobility(UserIndex, ConstantesReputacion.AsesinoNPCMalo)
                         Else
                         End If
                     Else
-                        Call EarnNobility(UserIndex, vlASESINO / 2)
+                        Call EarnNobility(UserIndex, ConstantesReputacion.AsesinoNPCMalo)
                     End If
                         
                 ElseIf MiNPC.Stats.Alineacion = 4 Then
-                    .Reputacion.PlebeRep = .Reputacion.PlebeRep + vlCAZADOR
-                    If .Reputacion.PlebeRep > MAXREP Then _
-                        .Reputacion.PlebeRep = MAXREP
+                    .Reputacion.PlebeRep = .Reputacion.PlebeRep + ConstantesReputacion.Cazador
+                    If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then _
+                        .Reputacion.PlebeRep = ConstantesBalance.MaxRep
                         
                 End If
             End If
@@ -469,7 +469,7 @@ On Error GoTo ErrHandler
     With UserList(UserIndex)
         
         ' Busco el indice de la mascota
-        For i = 1 To MAXMASCOTAS
+        For i = 1 To ConstantesBalance.MaxMascotas
             If .MascotasIndex(i) = NpcIndex Then PetIndex = i
         Next i
         
@@ -945,8 +945,8 @@ Y = Npclist(nIndex).Pos.Y
 Call MakeNPCChar(True, Map, nIndex, Map, X, Y)
 
 If FX Then
-    Call SendData(SendTarget.ToNPCArea, nIndex, PrepareMessagePlayWave(SND_WARP, X, Y))
-    Call SendData(SendTarget.ToNPCArea, nIndex, PrepareMessageCreateFX(Npclist(nIndex).Char.CharIndex, FXIDs.FXWARP, 0))
+    Call SendData(SendTarget.ToNPCArea, nIndex, PrepareMessagePlayWave(ConstantesSonidos.Warp, X, Y))
+    Call SendData(SendTarget.ToNPCArea, nIndex, PrepareMessageCreateFX(Npclist(nIndex).Char.CharIndex, ConstantesFX.FxWarp, 0))
 End If
 
 SpawnNpc = nIndex
@@ -1067,7 +1067,8 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, By
             Next LoopC
         End With
         
-        For LoopC = 1 To MAX_NPC_DROPS
+        ReDim .Drop(1 To Constantes.MaxNpcDrops) As tDrops
+        For LoopC = 1 To Constantes.MaxNpcDrops
             .Drop(LoopC).ObjIndex = NpcData(NpcNumber).Drop(LoopC).ObjIndex
             .Drop(LoopC).Amount = NpcData(NpcNumber).Drop(LoopC).Amount
         Next LoopC

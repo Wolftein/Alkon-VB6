@@ -254,6 +254,11 @@ Begin VB.Form frmMain
       TabIndex        =   2
       Top             =   720
       Width           =   4935
+      Begin VB.Timer TimerDuelos 
+         Interval        =   1000
+         Left            =   3840
+         Top             =   2880
+      End
       Begin VB.Timer PacketSaving 
          Interval        =   1000
          Left            =   4320
@@ -546,7 +551,7 @@ End Sub
 
 Private Sub AutoSave_Timer()
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 'fired every minute
 Static Minutos As Long
 Static MinutosLatsClean As Long
@@ -648,7 +653,7 @@ Close #N
 '<<<<<-------- Log the number of users online ------>>>
 
 Exit Sub
-Errhandler:
+ErrHandler:
     Call LogError("Error en TimerAutoSave " & Err.Number & ": " & Err.Description)
     Resume Next
 End Sub
@@ -905,8 +910,8 @@ On Error GoTo hayerror
                                 If HasPassiveAssigned(iUserIndex, ePassiveSpells.Regeneration) And PassiveConditionMet(iUserIndex, ePassiveSpells.Regeneration) Then
                                     Call DoRegeneration(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
                                     finishResting = .Stats.MaxHp = .Stats.MinHp And .Stats.MaxSta = .Stats.MinSta
-                                    finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Agilidad) >= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2))
-                                    finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Fuerza) >= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2))
+                                    finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Agilidad) >= MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2))
+                                    finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Fuerza) >= MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2))
 
                                 Else
                                     Call Sanar(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
@@ -1019,7 +1024,7 @@ Private Sub PacketSaving_Timer()
     For UserIndex = 1 To LastUser
         With UserList(UserIndex)
             If .ConnID <> -1 And .ConnIDValida = True And .flags.UserLogged And .flags.SavingPackets Then
-                If .SavedPackets(1).Data <> vbNullString Then
+                If .SavedPackets(1).data <> vbNullString Then
                     If DateDiff("s", .SavedPackets(1).Time, Time) >= 60 Then
                         Call RemoveSavedPacket(UserIndex, 1)
                     End If
@@ -1090,8 +1095,50 @@ ErrorHandler:
     Call MuereNpc(NpcIndex, 0)
 End Sub
 
+Private Sub TimerDuelos_Timer()
+On Error GoTo ErrHandler
+    Dim i As Byte
+
+    For i = 1 To UBound(DuelData.Duelo)
+        If Not DuelData.Duelo(i).estado = eDuelState.Vacio Then
+            If DuelData.Duelo(i).estado = eDuelState.Esperando_Inicio Then
+                If DuelData.Duelo(i).Counter > 0 Then
+                    DuelData.Duelo(i).Counter = DuelData.Duelo(i).Counter - 1
+                    Call SendData(SendTarget.ToDuelo, i, PrepareMessageConsoleMsg("El duelo iniciará en: " & DuelData.Duelo(i).Counter & " segundos.", FontTypeNames.FONTTYPE_INFO))
+                    If DuelData.Duelo(i).Counter <= 0 Then
+                        DuelData.Duelo(i).Counter = 0
+                        Call IniciarDuelo(i)
+                    End If
+                End If
+            End If
+            If DuelData.Duelo(i).estado = eDuelState.Esperando_Final Then
+                If DuelData.Duelo(i).Counter > 0 Then
+                    DuelData.Duelo(i).Counter = DuelData.Duelo(i).Counter - 1
+                    If DuelData.Duelo(i).Counter <= 0 Then
+                        DuelData.Duelo(i).Counter = 0
+                        Call CerrarDuelo(i)
+                    End If
+                End If
+            End If
+            If DuelData.Duelo(i).estado = eDuelState.Esperando_Jugadores Then
+                If DuelData.Duelo(i).Counter > 0 Then
+                    DuelData.Duelo(i).Counter = DuelData.Duelo(i).Counter - 1
+                    If DuelData.Duelo(i).Counter <= 0 Then
+                        DuelData.Duelo(i).Counter = 0
+                        Call CancelarDuelo(i, False)
+                    End If
+                End If
+            End If
+        End If
+    Next i
+    
+    Exit Sub
+ErrHandler:
+        Call LogError("Error en TimerRetos." & " " & Err.Description)
+End Sub
+
 Private Sub tLluvia_Timer()
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
 Dim iCount As Long
 If Lloviendo Then
@@ -1101,7 +1148,7 @@ If Lloviendo Then
 End If
 
 Exit Sub
-Errhandler:
+ErrHandler:
 Call LogError("tLluvia " & Err.Number & ": " & Err.Description)
 End Sub
 
@@ -1153,7 +1200,7 @@ Private Sub tPiqueteC_Timer()
    
     Dim i As Long
     
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     For i = 1 To LastUser
         With UserList(i)
             If .flags.UserLogged And Not EsGm(i) Then
@@ -1164,7 +1211,7 @@ On Error GoTo Errhandler
                         
                         If .Counters.PiqueteC > 23 Then
                             .Counters.PiqueteC = 0
-                            Call Encarcelar(i, TIEMPO_CARCEL_PIQUETE)
+                            Call Encarcelar(i, Constantes.TiempoCarcelPiquete)
                         End If
                     Else
                         .Counters.PiqueteC = 0
@@ -1177,7 +1224,7 @@ On Error GoTo Errhandler
     Next i
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en tPiqueteC_Timer " & Err.Number & ": " & Err.Description)
 End Sub
 

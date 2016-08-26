@@ -98,8 +98,8 @@ Public Sub CallUserAttention()
                     If TActual - .SpawnTime >= 5000 Then
                     
                         If Not UserList(UserIndex).flags.CentinelaOK Then
-                            Call WritePlayWave(UserIndex, SND_WARP, Npclist(.NpcIndex).Pos.X, Npclist(.NpcIndex).Pos.Y)
-                            Call WriteCreateFX(UserIndex, Npclist(.NpcIndex).Char.CharIndex, FXIDs.FXWARP, 0)
+                            Call WritePlayWave(UserIndex, ConstantesSonidos.Warp, Npclist(.NpcIndex).Pos.X, Npclist(.NpcIndex).Pos.Y)
+                            Call WriteCreateFX(UserIndex, Npclist(.NpcIndex).Char.CharIndex, ConstantesFX.FxWarp, 0)
                             
                             'Resend the key
                             Call CentinelaSendClave(UserIndex, index)
@@ -381,7 +381,7 @@ Public Sub PasarMinutoCentinela()
 'Control del timer. Llamado cada un minuto.
 '03/10/2010: ZaMa - Adaptado para que funcione mas de un centinela en paralelo.
 '*************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim index As Long
     Dim UserIndex As Integer
@@ -463,7 +463,7 @@ On Error GoTo ErrHandler
     End If
     
     Exit Sub
-ErrHandler:
+Errhandler:
     Call LogError("Error en PasarMinutoCentinela. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -536,7 +536,7 @@ Private Sub LogCentinela(ByVal texto As String)
 'Last modified: 03/15/2006
 'Loguea un evento del centinela
 '*************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -546,7 +546,7 @@ On Error GoTo ErrHandler
     Close #nfile
 Exit Sub
 
-ErrHandler:
+Errhandler:
 End Sub
 
 Public Sub ResetCentinelas()
