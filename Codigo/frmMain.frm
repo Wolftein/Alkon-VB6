@@ -910,8 +910,8 @@ On Error GoTo hayerror
                                 If HasPassiveAssigned(iUserIndex, ePassiveSpells.Regeneration) And PassiveConditionMet(iUserIndex, ePassiveSpells.Regeneration) Then
                                     Call DoRegeneration(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
                                     finishResting = .Stats.MaxHp = .Stats.MinHp And .Stats.MaxSta = .Stats.MinSta
-                                    finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Agilidad) >= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2))
-                                    finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Fuerza) >= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2))
+                                    finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Agilidad) >= MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2))
+                                    finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Fuerza) >= MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2))
 
                                 Else
                                     Call Sanar(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
@@ -1211,7 +1211,7 @@ On Error GoTo ErrHandler
                         
                         If .Counters.PiqueteC > 23 Then
                             .Counters.PiqueteC = 0
-                            Call Encarcelar(i, TIEMPO_CARCEL_PIQUETE)
+                            Call Encarcelar(i, Constantes.TiempoCarcelPiquete)
                         End If
                     Else
                         .Counters.PiqueteC = 0

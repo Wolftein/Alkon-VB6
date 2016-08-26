@@ -32,7 +32,7 @@ Attribute VB_Exposed = False
 
 Option Explicit
 
-Private p_members(1 To PARTY_MAXMEMBERS) As tPartyMember
+Private p_members() As tPartyMember
 'miembros
 
 Private p_expTotal As Long
@@ -58,6 +58,7 @@ Public Sub Class_Initialize()
 ' - 09/29/07 p_SumaNiveles added (Tavo)
 ' - 07/04/08 p_SumaNiveles changed to p_SumaNivelesElevados (MarKoxX)
 '***************************************************
+    ReDim p_members(1 To Constantes.MaxPartyMembers) As tPartyMember
     p_expTotal = 0
     p_CantMiembros = 0
     p_SumaNivelesElevados = 0
@@ -94,11 +95,11 @@ Public Function MiExperiencia(ByVal UserIndex As Integer) As Long
 Dim i As Integer
 i = 1
 
-While i <= PARTY_MAXMEMBERS And p_members(i).UserIndex <> UserIndex
+While i <= Constantes.MaxPartyMembers And p_members(i).UserIndex <> UserIndex
     i = i + 1
 Wend
 
-If i <= PARTY_MAXMEMBERS Then
+If i <= Constantes.MaxPartyMembers Then
     MiExperiencia = Fix(p_members(i).Experiencia)
 Else        'esto no deberia pasar :p
     MiExperiencia = -1
@@ -124,7 +125,7 @@ Dim expThisUser As Double
 
 p_expTotal = p_expTotal + ExpGanada
 
-For i = 1 To PARTY_MAXMEMBERS
+For i = 1 To Constantes.MaxPartyMembers
     UI = p_members(i).UserIndex
     If UI > 0 Then
         ' Formula: Exp* (Nivel ^ ExponenteNivelParty) / sumadeNivelesElevados
@@ -153,7 +154,7 @@ Public Sub MandarMensajeAConsola(ByVal texto As String, ByVal Sender As String)
 
 Dim i As Integer
 
-For i = 1 To PARTY_MAXMEMBERS
+For i = 1 To Constantes.MaxPartyMembers
     If p_members(i).UserIndex > 0 Then
         Call WriteConsoleMsg(p_members(i).UserIndex, " [" & Sender & "] " & texto, FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
     End If
@@ -176,11 +177,11 @@ Public Function NuevoMiembro(ByVal UserIndex As Integer) As Boolean
 
 Dim i As Integer
 i = 1
-While i <= PARTY_MAXMEMBERS And p_members(i).UserIndex > 0
+While i <= Constantes.MaxPartyMembers And p_members(i).UserIndex > 0
     i = i + 1
 Wend
 
-If i <= PARTY_MAXMEMBERS Then
+If i <= Constantes.MaxPartyMembers Then
     p_members(i).Experiencia = 0
     p_members(i).UserIndex = UserIndex
     NuevoMiembro = True
@@ -209,7 +210,7 @@ Public Function SaleMiembro(ByVal UserIndex As Integer) As Boolean
     
     i = 1
     SaleMiembro = False
-    While i <= PARTY_MAXMEMBERS And p_members(i).UserIndex <> UserIndex
+    While i <= Constantes.MaxPartyMembers And p_members(i).UserIndex <> UserIndex
         i = i + 1
     Wend
     
@@ -218,7 +219,7 @@ Public Function SaleMiembro(ByVal UserIndex As Integer) As Boolean
         SaleMiembro = True
         Call MandarMensajeAConsola("El líder disuelve la party.", "Servidor")
         
-        For j = PARTY_MAXMEMBERS To 1 Step -1
+        For j = Constantes.MaxPartyMembers To 1 Step -1
             
             With p_members(j)
             
@@ -251,7 +252,7 @@ Public Function SaleMiembro(ByVal UserIndex As Integer) As Boolean
             
         Next j
     Else
-        If i <= PARTY_MAXMEMBERS Then
+        If i <= Constantes.MaxPartyMembers Then
             
             MemberIndex = p_members(i).UserIndex
             
@@ -293,7 +294,7 @@ Dim UserIndexIndex As Integer
 UserIndexIndex = 0
 HacerLeader = True
 
-For i = 1 To PARTY_MAXMEMBERS
+For i = 1 To Constantes.MaxPartyMembers
     If p_members(i).UserIndex > 0 Then
         If p_members(i).UserIndex = UserIndex Then
             UserIndexIndex = i
@@ -341,7 +342,7 @@ Public Sub ObtenerMiembrosOnline(ByRef MemberList() As Integer)
 
 Dim i As Integer
 
-For i = 1 To PARTY_MAXMEMBERS
+For i = 1 To Constantes.MaxPartyMembers
     If p_members(i).UserIndex > 0 Then
         MemberList(i) = p_members(i).UserIndex
     End If
@@ -380,9 +381,9 @@ MyLevel = UserList(UserIndex).Stats.ELV
 
 rv = Distancia(UserList(p_members(1).UserIndex).Pos, UserList(UserIndex).Pos) <= MAXDISTANCIAINGRESOPARTY
 If rv Then
-    rv = (p_members(PARTY_MAXMEMBERS).UserIndex = 0)
+    rv = (p_members(Constantes.MaxPartyMembers).UserIndex = 0)
     If rv Then
-        For i = 1 To PARTY_MAXMEMBERS
+        For i = 1 To Constantes.MaxPartyMembers
             UI = p_members(i).UserIndex
             'pongo los casos que evitarian que pueda entrar
             'aspirante armada en party crimi
@@ -411,7 +412,7 @@ If rv Then
             End If
         Next i
     Else
-        razon = "La mayor cantidad de miembros es " & PARTY_MAXMEMBERS
+        razon = "La mayor cantidad de miembros es " & Constantes.MaxPartyMembers
     End If
 Else
     '¿Con o sin nombre?
@@ -436,7 +437,7 @@ Public Sub FlushExperiencia()
 
 Dim i As Integer
 If Not PARTY_EXPERIENCIAPORGOLPE Then   'esto sirve SOLO cuando acumulamos la experiencia!
-    For i = 1 To PARTY_MAXMEMBERS
+    For i = 1 To Constantes.MaxPartyMembers
         If p_members(i).UserIndex > 0 Then
             If p_members(i).Experiencia > 0 Then
                 UserList(p_members(i).UserIndex).Stats.Exp = UserList(p_members(i).UserIndex).Stats.Exp + Fix(p_members(i).Experiencia)
@@ -463,7 +464,7 @@ Private Sub CompactMemberList()
 Dim i As Integer
 Dim freeIndex As Integer
 i = 1
-While i <= PARTY_MAXMEMBERS
+While i <= Constantes.MaxPartyMembers
     If p_members(i).UserIndex = 0 And freeIndex = 0 Then
         freeIndex = i
     ElseIf p_members(i).UserIndex > 0 And freeIndex > 0 Then

@@ -316,6 +316,9 @@ On Error Resume Next
     ' Timers
     Call InitMainTimers
     
+    ' Boveda de cuenta
+    Call InitAccBank
+    
     ' Sockets
     Call SocketConfig
     
@@ -359,7 +362,9 @@ Private Sub LoadConstants()
 'Loads all constants and general parameters.
 '*****************************************************************
 On Error Resume Next
-   
+    Dim Leer As clsIniManager
+    Set Leer = New clsIniManager
+    
     LastBackup = Format(Now, "Short Time")
     Minutos = Format(Now, "Short Time")
     
@@ -465,11 +470,219 @@ On Error Resume Next
     ListaAtributos(eAtributos.Carisma) = "Carisma"
     ListaAtributos(eAtributos.Constitucion) = "Constitucion"
     
+    Call Leer.Initialize(DatPath & "Constantes.dat")
+    
+    With Constantes
+        .GoHomePenalty = Val(Leer.GetValue("Misc", "GoHomePenalty"))
+        .MaxPrivateMessages = Val(Leer.GetValue("Misc", "MaxPrivateMessages"))
+        .TiempoCarcelPiquete = Val(Leer.GetValue("Misc", "TiempoCarcelPiquete"))
+        .MaxNpcDrops = Val(Leer.GetValue("Misc", "MaxNpcDrops"))
+        .MaxDenuncias = Val(Leer.GetValue("Misc", "MaxDenuncias"))
+        .MaxPartyMembers = Val(Leer.GetValue("Misc", "MaxPartyMembers"))
+        .MaxPartyDifLevel = Val(Leer.GetValue("Misc", "MaxPartyDifLevel"))
+        .MaxMensajesForo = Val(Leer.GetValue("Misc", "MaxMensajesForo"))
+        .MaxAnunciosForo = Val(Leer.GetValue("Misc", "MaxAnunciosForo"))
+        .GuildLevelMax = Val(Leer.GetValue("Misc", "GuildLevelMax"))
+        .MaxGuildMembers = Val(Leer.GetValue("Misc", "MaxGuildMembers"))
+    End With
+    
+    With ConstantesFX
+        .FxSangre = Val(Leer.GetValue("FX", "Sangre"))
+        .FxWarp = Val(Leer.GetValue("FX", "Warp"))
+        .FxMeditarChico = Val(Leer.GetValue("FX", "MeditarChico"))
+        .FxMeditarMediano = Val(Leer.GetValue("FX", "MeditarMediano"))
+        .FxMeditarGrande = Val(Leer.GetValue("FX", "MeditarGrande"))
+        .FxMeditarXGrande = Val(Leer.GetValue("FX", "MeditarXGrande"))
+        .FxMeditarXXGrande = Val(Leer.GetValue("FX", "MeditarXXGrande"))
+    End With
+    
+    With ConstantesGRH
+        .FragataFantasmal = Val(Leer.GetValue("GRH", "FragataFantasmal"))
+        .FragataReal = Val(Leer.GetValue("GRH", "FragataReal"))
+        .FragataCaos = Val(Leer.GetValue("GRH", "FragataCaos"))
+        .Barca = Val(Leer.GetValue("GRH", "Barca"))
+        .Galera = Val(Leer.GetValue("GRH", "Galera"))
+        .Galeon = Val(Leer.GetValue("GRH", "Galeon"))
+        .BarcaCiuda = Val(Leer.GetValue("GRH", "BarcaCiuda"))
+        .BarcaCiudaAtacable = Val(Leer.GetValue("GRH", "BarcaCiudaAtacable"))
+        .GaleraCiuda = Val(Leer.GetValue("GRH", "GaleraCiuda"))
+        .GaleraCiudaAtacable = Val(Leer.GetValue("GRH", "GaleraCiudaAtacable"))
+        .GaleonCiuda = Val(Leer.GetValue("GRH", "GaleonCiuda"))
+        .GaleonCiudaAtacable = Val(Leer.GetValue("GRH", "GaleonCiudaAtacable"))
+        .BarcaReal = Val(Leer.GetValue("GRH", "BarcaReal"))
+        .BarcaRealAtacable = Val(Leer.GetValue("GRH", "BarcaRealAtacable"))
+        .GaleraReal = Val(Leer.GetValue("GRH", "GaleraReal"))
+        .GaleraRealAtacable = Val(Leer.GetValue("GRH", "GaleraRealAtacable"))
+        .GaleonReal = Val(Leer.GetValue("GRH", "GaleonReal"))
+        .GaleonRealAtacable = Val(Leer.GetValue("GRH", "GaleonRealAtacable"))
+        .BarcaPk = Val(Leer.GetValue("GRH", "BarcaPk"))
+        .GaleraPk = Val(Leer.GetValue("GRH", "GaleraPk"))
+        .GaleonPk = Val(Leer.GetValue("GRH", "GaleonPk"))
+        .BarcaCaos = Val(Leer.GetValue("GRH", "BarcaCaos"))
+        .GaleraCaos = Val(Leer.GetValue("GRH", "GaleraCaos"))
+        .GaleonCaos = Val(Leer.GetValue("GRH", "GaleonCaos"))
+        .NingunEscudo = Val(Leer.GetValue("GRH", "NingunEscudo"))
+        .NingunCasco = Val(Leer.GetValue("GRH", "NingunCasco"))
+        .NingunArma = Val(Leer.GetValue("GRH", "NingunArma"))
+        .CuerpoMuerto = Val(Leer.GetValue("GRH", "CuerpoMuerto"))
+        .CabezaMuerto = Val(Leer.GetValue("GRH", "CabezaMuerto"))
+        .HumanoHPrimerCabeza = Val(Leer.GetValue("GRH", "HumanoHPrimerCabeza"))
+        .HumanoHUltimaCabeza = Val(Leer.GetValue("GRH", "HumanoHUltimaCabeza"))
+        .ElfoHPrimerCabeza = Val(Leer.GetValue("GRH", "ElfoHPrimerCabeza"))
+        .ElfoHUltimaCabeza = Val(Leer.GetValue("GRH", "ElfoHUltimaCabeza"))
+        .DrowHPrimerCabeza = Val(Leer.GetValue("GRH", "DrowHPrimerCabeza"))
+        .DrowHUltimaCabeza = Val(Leer.GetValue("GRH", "DrowHUltimaCabeza"))
+        .EnanoHPrimerCabeza = Val(Leer.GetValue("GRH", "EnanoHPrimerCabeza"))
+        .EnanoHUltimaCabeza = Val(Leer.GetValue("GRH", "EnanoHUltimaCabeza"))
+        .GnomoHPrimerCabeza = Val(Leer.GetValue("GRH", "GnomoHPrimerCabeza"))
+        .GnomoHUltimaCabeza = Val(Leer.GetValue("GRH", "GnomoHUltimaCabeza"))
+        .HumanoMPrimerCabeza = Val(Leer.GetValue("GRH", "HumanoMPrimerCabeza"))
+        .HumanoMUltimaCabeza = Val(Leer.GetValue("GRH", "HumanoMUltimaCabeza"))
+        .ElfoMPrimerCabeza = Val(Leer.GetValue("GRH", "ElfoMPrimerCabeza"))
+        .ElfoMUltimaCabeza = Val(Leer.GetValue("GRH", "ElfoMUltimaCabeza"))
+        .DrowMPrimerCabeza = Val(Leer.GetValue("GRH", "DrowMPrimerCabeza"))
+        .DrowMUltimaCabeza = Val(Leer.GetValue("GRH", "DrowMUltimaCabeza"))
+        .EnanoMPrimerCabeza = Val(Leer.GetValue("GRH", "EnanoMPrimerCabeza"))
+        .EnanoMUltimaCabeza = Val(Leer.GetValue("GRH", "EnanoMUltimaCabeza"))
+        .GnomoMPrimerCabeza = Val(Leer.GetValue("GRH", "GnomoMPrimerCabeza"))
+        .GnomoMUltimaCabeza = Val(Leer.GetValue("GRH", "GnomoMUltimaCabeza"))
+    End With
+    
+    With ConstantesItems
+        .EspadaMataDragones = Val(Leer.GetValue("Items", "EspadaMataDragones"))
+        .LaudMagico = Val(Leer.GetValue("Items", "LaudMagico"))
+        .LaudElfico = Val(Leer.GetValue("Items", "LaudElfico"))
+        .FlautaMagica = Val(Leer.GetValue("Items", "FlautaMagica"))
+        .FlautaElfica = Val(Leer.GetValue("Items", "FlautaElfica"))
+        .AnilloResMagica = Val(Leer.GetValue("Items", "AnilloResMagica"))
+        .AnilloDefMagica = Val(Leer.GetValue("Items", "AnilloDefMagica"))
+        .AnilloDisMagica = Val(Leer.GetValue("Items", "AnilloDisMagica"))
+        .AmuletoLigero = Val(Leer.GetValue("Items", "AmuletoLigero"))
+        .Engarzado = Val(Leer.GetValue("Items", "Engarzado"))
+        .LingoteHierro = Val(Leer.GetValue("Items", "LingoteHierro"))
+        .LingotePlata = Val(Leer.GetValue("Items", "LingotePlata"))
+        .LingoteOro = Val(Leer.GetValue("Items", "LingoteOro"))
+        .Leña = Val(Leer.GetValue("Items", "Leña"))
+        .LeñaElfica = Val(Leer.GetValue("Items", "LeñaElfica"))
+        .HachaLeñador = Val(Leer.GetValue("Items", "HachaLeñador"))
+        .HachaLeñaElfica = Val(Leer.GetValue("Items", "HachaLeñaElfica"))
+        .PiqueteMinero = Val(Leer.GetValue("Items", "PiqueteMinero"))
+        .HachaLeñadorNW = Val(Leer.GetValue("Items", "HachaLeñadorNW"))
+        .PiqueteMineroNW = Val(Leer.GetValue("Items", "PiqueteMineroNW"))
+        .CañaPescaNW = Val(Leer.GetValue("Items", "CañaPescaNW"))
+        .SerruchoCarpinteroNW = Val(Leer.GetValue("Items", "SerruchoCarpinteroNW"))
+        .MartilloHerreroNW = Val(Leer.GetValue("Items", "MartilloHerreroNW"))
+        .Daga = Val(Leer.GetValue("Items", "Daga"))
+        .FogataApagada = Val(Leer.GetValue("Items", "FogataApagada"))
+        .Fogata = Val(Leer.GetValue("Items", "Fogata"))
+        .FogataElfica = Val(Leer.GetValue("Items", "FogataElfica"))
+        .RamitaElfica = Val(Leer.GetValue("Items", "RamitaElfica"))
+        .MartilloHerrero = Val(Leer.GetValue("Items", "MartilloHerrero"))
+        .SerruchoCarpintero = Val(Leer.GetValue("Items", "SerruchoCarpintero"))
+        .RedPesca = Val(Leer.GetValue("Items", "RedPesca"))
+        .CañaPesca = Val(Leer.GetValue("Items", "CañaPesca"))
+        .Flecha = Val(Leer.GetValue("Items", "Flecha"))
+        .Flecha1 = Val(Leer.GetValue("Items", "Flecha1"))
+        .Flecha2 = Val(Leer.GetValue("Items", "Flecha2"))
+        .Flecha3 = Val(Leer.GetValue("Items", "Flecha3"))
+        .Oro = Val(Leer.GetValue("Items", "Oro"))
+        .NumPescados = Val(Leer.GetValue("Items", "NumPescados"))
+        .Pescado1 = Val(Leer.GetValue("Items", "Pescado1"))
+        .Pescado2 = Val(Leer.GetValue("Items", "Pescado2"))
+        .Pescado3 = Val(Leer.GetValue("Items", "Pescado3"))
+        .Pescado4 = Val(Leer.GetValue("Items", "Pescado4"))
+        .Telep = Val(Leer.GetValue("Items", "Telep"))
+        .GuanteHurto = Val(Leer.GetValue("Items", "GuanteHurto"))
+        .RequiredGuildItem = Val(Leer.GetValue("Items", "RequiredGuildItem"))
+        .RequiredGuildItemCant = Val(Leer.GetValue("Items", "RequiredGuildItemCant"))
+    End With
+    
+    With ConstantesHechizos
+        .Apocalipsis = Val(Leer.GetValue("Hechizos", "Apocalipsis"))
+        .Descarga = Val(Leer.GetValue("Hechizos", "Descarga"))
+        .EleFuego = Val(Leer.GetValue("Hechizos", "EleFuego"))
+        .EleTierra = Val(Leer.GetValue("Hechizos", "EleTierra"))
+        .EleAgua = Val(Leer.GetValue("Hechizos", "EleAgua"))
+    End With
+    
+    With ConstantesCombate
+        .ProbAcuchillar = Val(Leer.GetValue("Combate", "ProbAcuchillar"))
+        .DañoAcuchillar = Val(Leer.GetValue("Combate", "DañoAcuchillar"))
+        .AssassinNpcStabChance = Val(Leer.GetValue("Combate", "AssasinNpcStabChance"))
+    End With
+    
+    With ConstantesTrabajo
+        .EsfuerzoTalarGeneral = Val(Leer.GetValue("Trabajo", "EsfuerzoTalarGeneral"))
+        .EsfuerzoTalarLeñador = Val(Leer.GetValue("Trabajo", "EsfuerzoTalarLeñador"))
+        .EsfuerzoPescarGeneral = Val(Leer.GetValue("Trabajo", "EsfuerzoPescarGeneral"))
+        .EsfuerzoPescarPescador = Val(Leer.GetValue("Trabajo", "EsfuerzoPescarPescador"))
+        .EsfuerzoExcavarGeneral = Val(Leer.GetValue("Trabajo", "EsfuerzoExcavarGeneral"))
+        .EsfuerzoExcavarMinero = Val(Leer.GetValue("Trabajo", "EsfuerzoExcavarMinero"))
+        .PorcentajeMaterialesUpgrade = Val(Leer.GetValue("Trabajo", "PorcentajeMaterialesUpgrade"))
+    End With
+    
+    With ConstantesNPCs
+        .EleFuego = Val(Leer.GetValue("NPCs", "EleFuego"))
+        .EleTierra = Val(Leer.GetValue("NPCs", "EleTierra"))
+        .EleAgua = Val(Leer.GetValue("NPCs", "EleAgua"))
+    End With
+    
+    With ConstantesReputacion
+        .Asalto = Val(Leer.GetValue("Reputacion", "Asalto"))
+        .Asesino = Val(Leer.GetValue("Reputacion", "Asesino"))
+        .AsesinoGuardiaBueno = Val(Leer.GetValue("Reputacion", "AsesinoGuardiaBueno"))
+        .AsesinoNPCMalo = Val(Leer.GetValue("Reputacion", "AsesinoNPCMalo"))
+        .AsesinoCiuda = Val(Leer.GetValue("Reputacion", "AsesinoCiuda"))
+        .AtacoNPCMalo = Val(Leer.GetValue("Reputacion", "AtacoNPCMalo"))
+        .Cazador = Val(Leer.GetValue("Reputacion", "Cazador"))
+        .Noble = Val(Leer.GetValue("Reputacion", "Noble"))
+        .Ladron = Val(Leer.GetValue("Reputacion", "Ladron"))
+        .RestarLadron = Val(Leer.GetValue("Reputacion", "RestarLadron"))
+        .Proleta = Val(Leer.GetValue("Reputacion", "Proleta"))
+    End With
+    
+    With ConstantesPersonajes
+        .AumentoSTDef = Val(Leer.GetValue("Personajes", "AumentoSTDef"))
+        .AumentoStBandido = Val(Leer.GetValue("Personajes", "AumentoSTBandido"))
+        .AumentoSTLadron = Val(Leer.GetValue("Personajes", "AumentoSTLadron"))
+        .AumentoSTMago = Val(Leer.GetValue("Personajes", "AumentoSTMago"))
+        .AumentoSTTrabajador = Val(Leer.GetValue("Personajes", "AumentoSTTrabajador"))
+    End With
+    
+    With ConstantesSonidos
+        .Swing = Val(Leer.GetValue("Sonidos", "Swing"))
+        .Talar = Val(Leer.GetValue("Sonidos", "Talar"))
+        .Pescar = Val(Leer.GetValue("Sonidos", "Pescar"))
+        .Minero = Val(Leer.GetValue("Sonidos", "Minero"))
+        .Warp = Val(Leer.GetValue("Sonidos", "Warp"))
+        .Puerta = Val(Leer.GetValue("Sonidos", "Puerta"))
+        .Nivel = Val(Leer.GetValue("Sonidos", "Nivel"))
+        .UserMuere = Val(Leer.GetValue("Sonidos", "UserMuere"))
+        .Impacto = Val(Leer.GetValue("Sonidos", "Impacto"))
+        .Impacto2 = Val(Leer.GetValue("Sonidos", "Impacto2"))
+        .Leñador = Val(Leer.GetValue("Sonidos", "Leñador"))
+        .Fogata = Val(Leer.GetValue("Sonidos", "Fogata"))
+        .Ave = Val(Leer.GetValue("Sonidos", "Ave"))
+        .Ave2 = Val(Leer.GetValue("Sonidos", "Ave2"))
+        .Ave3 = Val(Leer.GetValue("Sonidos", "Ave3"))
+        .Grillo = Val(Leer.GetValue("Sonidos", "Grillo"))
+        .Grillo2 = Val(Leer.GetValue("Sonidos", "Grillo2"))
+        .SacarArma = Val(Leer.GetValue("Sonidos", "SacarArma"))
+        .Escudo = Val(Leer.GetValue("Sonidos", "Escudo"))
+        .MartilloHerrero = Val(Leer.GetValue("Sonidos", "MartilloHerrero"))
+        .TrabajoCarpintero = Val(Leer.GetValue("Sonidos", "TrabajoCarpintero"))
+        .Tomar = Val(Leer.GetValue("Sonidos", "Tomar"))
+    End With
+    
+    Set Leer = Nothing
+    
+    ReDim ListaPeces(1 To ConstantesItems.NumPescados) As Integer
+    
     ' Fishes
-    ListaPeces(1) = PECES_POSIBLES.PESCADO1
-    ListaPeces(2) = PECES_POSIBLES.PESCADO2
-    ListaPeces(3) = PECES_POSIBLES.PESCADO3
-    ListaPeces(4) = PECES_POSIBLES.PESCADO4
+    ListaPeces(1) = ConstantesItems.Pescado1
+    ListaPeces(2) = ConstantesItems.Pescado2
+    ListaPeces(3) = ConstantesItems.Pescado3
+    ListaPeces(4) = ConstantesItems.Pescado4
 
     'Bordes del mapa
     MinXBorder = XMinMapSize + (XWindow \ 2)
@@ -479,7 +692,7 @@ On Error Resume Next
     
     Set Ayuda = New cCola
     Set Denuncias = New cCola
-    Denuncias.MaxLenght = MAX_DENOUNCES
+    Denuncias.MaxLenght = Constantes.MaxDenuncias
 
     With Prision
         .Map = 66
@@ -1183,7 +1396,7 @@ Public Sub TiempoInvocacion(ByVal UserIndex As Integer)
 '***************************************************
 
     Dim i As Integer
-    For i = 1 To MAXMASCOTAS
+    For i = 1 To ConstantesBalance.MaxMascotas
         With UserList(UserIndex)
             If .MascotasIndex(i) > 0 Then
                 If Npclist(.MascotasIndex(i)).Contadores.TiempoExistencia > 0 Then
@@ -1425,7 +1638,7 @@ Public Sub EfectoParalisisUser(ByVal UserIndex As Integer)
             CasterIndex = .flags.ParalizedByIndex
         
             ' Only aplies to non-magic clases
-            If .Stats.MaxMAN = 0 Then
+            If .Stats.MaxMan = 0 Then
                 ' Paralized by user?
                 If CasterIndex <> 0 Then
                 
@@ -1697,7 +1910,7 @@ Public Sub DoRegeneration(ByVal UserIndex As Integer, ByRef EnviarStats As Boole
         
         Dim rnd As Integer
         
-        If (.Stats.MinHp < .Stats.MaxHp) Or (.Stats.UserAtributos(eAtributos.Agilidad) <= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2) And .Stats.UserAtributos(eAtributos.Fuerza) <= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2)) Then
+        If (.Stats.MinHp < .Stats.MaxHp) Or (.Stats.UserAtributos(eAtributos.Agilidad) <= MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2) And .Stats.UserAtributos(eAtributos.Fuerza) <= MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2)) Then
             If .Counters.RegenerationCounter < Intervalo Then
                 .Counters.RegenerationCounter = .Counters.RegenerationCounter + 1
             Else
@@ -1709,20 +1922,20 @@ Public Sub DoRegeneration(ByVal UserIndex As Integer, ByRef EnviarStats As Boole
                     If .Stats.MinHp > .Stats.MaxHp Then .Stats.MinHp = .Stats.MaxHp
                 End If
 
-                If .Stats.UserAtributos(eAtributos.Agilidad) <= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2) And .Stats.UserAtributos(eAtributos.Fuerza) <= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2) Then
+                If .Stats.UserAtributos(eAtributos.Agilidad) <= MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2) And .Stats.UserAtributos(eAtributos.Fuerza) <= MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2) Then
                     rnd = RandomNumber(2, 4)
                     
                     .flags.TomoPocion = True
                     .flags.DuracionEfecto = 1200
                 
                     .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) + rnd
-                    If .Stats.UserAtributos(eAtributos.Agilidad) > MAXATRIBUTOS Then _
-                        .Stats.UserAtributos(eAtributos.Agilidad) = MAXATRIBUTOS
+                    If .Stats.UserAtributos(eAtributos.Agilidad) > ConstantesBalance.MaxAtributos Then _
+                        .Stats.UserAtributos(eAtributos.Agilidad) = ConstantesBalance.MaxAtributos
                     If .Stats.UserAtributos(eAtributos.Agilidad) > 2 * .Stats.UserAtributosBackUP(Agilidad) Then .Stats.UserAtributos(eAtributos.Agilidad) = 2 * .Stats.UserAtributosBackUP(Agilidad)
                     
                     .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + rnd
-                    If .Stats.UserAtributos(eAtributos.Fuerza) > MAXATRIBUTOS Then _
-                        .Stats.UserAtributos(eAtributos.Fuerza) = MAXATRIBUTOS
+                    If .Stats.UserAtributos(eAtributos.Fuerza) > ConstantesBalance.MaxAtributos Then _
+                        .Stats.UserAtributos(eAtributos.Fuerza) = ConstantesBalance.MaxAtributos
                     If .Stats.UserAtributos(eAtributos.Fuerza) > 2 * .Stats.UserAtributosBackUP(Fuerza) Then .Stats.UserAtributos(eAtributos.Fuerza) = 2 * .Stats.UserAtributosBackUP(Fuerza)
                     
                     Call WriteUpdateStrenghtAndDexterity(UserIndex)
@@ -1847,7 +2060,8 @@ Public Sub CargaNpcsDat()
                     .Invent.Object(LoopC).Amount = Val(ReadField(2, ln, 45))
                 Next LoopC
                 
-                For LoopC = 1 To MAX_NPC_DROPS
+                ReDim .Drop(1 To Constantes.MaxNpcDrops) As tDrops
+                For LoopC = 1 To Constantes.MaxNpcDrops
                     ln = Leer.GetValue("NPC" & NpcNumber, "Drop" & LoopC)
                     .Drop(LoopC).ObjIndex = Val(ReadField(1, ln, 45))
                     .Drop(LoopC).Amount = Val(ReadField(2, ln, 45))

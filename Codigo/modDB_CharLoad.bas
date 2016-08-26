@@ -235,11 +235,11 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             If .flags.Muerto = 0 Then
                 .Char = .OrigChar
             Else
-                .Char.body = iCuerpoMuerto
-                .Char.head = iCabezaMuerto
-                .Char.WeaponAnim = NingunArma
-                .Char.ShieldAnim = NingunEscudo
-                .Char.CascoAnim = NingunCasco
+                .Char.body = ConstantesGRH.CuerpoMuerto
+                .Char.head = ConstantesGRH.CabezaMuerto
+                .Char.WeaponAnim = ConstantesGRH.NingunArma
+                .Char.ShieldAnim = ConstantesGRH.NingunEscudo
+                .Char.CascoAnim = ConstantesGRH.NingunCasco
             End If
             
             .desc = CStr(rs.Fields("DESCRIP"))
@@ -338,7 +338,7 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
                 .MaxSta = CInt(rs.Fields("STAMINA_MAX"))
                 .MinSta = CInt(rs.Fields("STAMINA_MIN"))
                 
-                .MaxMAN = CInt(rs.Fields("MANA_MAX"))
+                .MaxMan = CInt(rs.Fields("MANA_MAX"))
                 .MinMAN = CInt(rs.Fields("MANA_MIN"))
                 
                 .MaxHit = CInt(rs.Fields("HIT_MAX"))

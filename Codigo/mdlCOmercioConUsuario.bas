@@ -49,7 +49,7 @@ Public Sub IniciarComercioConUsuario(ByVal Origen As Integer, ByVal Destino As I
 'Last Modification: 25/12/2014
 '25/12/2014: D'Artagnan - Store source user in a new flag.
 '***************************************************
-    On Error GoTo errhandler
+    On Error GoTo Errhandler
     
     'Si ambos pusieron /comerciar entonces
     If getTradingUser(Origen) = Destino And _
@@ -65,11 +65,6 @@ Public Sub IniciarComercioConUsuario(ByVal Origen As Integer, ByVal Destino As I
         'TODO: Es necesario esto O.o?
         'Actualiza el inventario del usuario
         'Call UpdateUserInv(True, Origen, 0)
-        
-        If (EnMapaDuelos(Origen) Or EnMapaDuelos(Destino) Or (UserList(Origen).flags.DueloIndex > 0 Or UserList(Destino).flags.DueloIndex > 0)) Then
-            Call WriteConsoleMsg(Origen, "No puedes comerciar en este momento.", FontTypeNames.FONTTYPE_TALK)
-            Exit Sub
-        End If
         
         UserList(Destino).flags.nCommerceSourceUser = 0
         
@@ -97,7 +92,7 @@ Public Sub IniciarComercioConUsuario(ByVal Origen As Integer, ByVal Destino As I
     Call FlushBuffer(Destino)
     
     Exit Sub
-errhandler:
+Errhandler:
         Call LogError("Error en IniciarComercioConUsuario: " & Err.Description)
 End Sub
 
@@ -108,7 +103,7 @@ Public Sub EnviarOferta(ByVal UserIndex As Integer, ByVal OfferSlot As Byte)
 'Sends the offer change to the other trading user
 '25/11/2009: ZaMa - Implementado nuevo sistema de comercio con ofertas variables.
 '***************************************************
-On Error GoTo errhandler
+On Error GoTo Errhandler
 
     Dim ObjIndex As Integer
     Dim ObjAmount As Long
@@ -119,7 +114,7 @@ On Error GoTo errhandler
     
     With UserList(OtherUserIndex)
         If OfferSlot = GOLD_OFFER_SLOT Then
-            ObjIndex = iORO
+            ObjIndex = ConstantesItems.Oro
             ObjAmount = .ComUsu.GoldAmount
         Else
             ObjIndex = .ComUsu.Objeto(OfferSlot)
@@ -132,7 +127,7 @@ On Error GoTo errhandler
     
     Exit Sub
 
-errhandler:
+Errhandler:
     LogError "Error en EnviarOferta. Error: " & Err.Description & ". UserIndex: " & UserIndex & ". OfferSlot: " & OfferSlot
 End Sub
 
@@ -143,9 +138,9 @@ Public Sub FinComerciarUsu(ByVal UserIndex As Integer, Optional ByVal bResetTarg
 '25/11/2009: ZaMa - Limpio los arrays (por el nuevo sistema)
 '29/11/2014: D'Artagnan - New parameter: bResetTargetUser.
 '***************************************************
-On Error GoTo errhandler
+On Error GoTo Errhandler
 
-    Dim I As Long
+    Dim i As Long
     
     With UserList(UserIndex)
         If getTradingUser(UserIndex) > 0 Then
@@ -155,10 +150,10 @@ On Error GoTo errhandler
         .ComUsu.Acepto = False
         .ComUsu.Confirmo = False
         
-        For I = 1 To MAX_OFFER_SLOTS
-            .ComUsu.cant(I) = 0
-            .ComUsu.Objeto(I) = 0
-        Next I
+        For i = 1 To MAX_OFFER_SLOTS
+            .ComUsu.cant(i) = 0
+            .ComUsu.Objeto(i) = 0
+        Next i
         
         .ComUsu.GoldAmount = 0
         .ComUsu.DestNick = vbNullString
@@ -169,7 +164,7 @@ On Error GoTo errhandler
     
     Exit Sub
 
-errhandler:
+Errhandler:
     LogError "Error en FinComerciarUsu. Error: " & Err.Description & ". UserIndex: " & UserIndex
 End Sub
 
@@ -338,7 +333,7 @@ Public Sub AgregarOferta(ByVal UserIndex As Integer, ByVal OfferSlot As Byte, By
 'Last Modification: 24/11/2009
 'Adds gold or items to the user's offer
 '***************************************************
-On Error GoTo errhandler
+On Error GoTo Errhandler
 
     With UserList(UserIndex).ComUsu
         ' Si ya confirmo su oferta, no puede cambiarla!
@@ -366,7 +361,7 @@ On Error GoTo errhandler
     End With
     
     Exit Sub
-errhandler:
+Errhandler:
     LogError "Error en AgregarOferta. Error: " & Err.Description & ". UserIndex: " & UserIndex
 End Sub
 
@@ -376,7 +371,7 @@ Public Function PuedeSeguirComerciando(ByVal UserIndex As Integer) As Boolean
 'Last Modification: 24/11/2009
 'Validates wether the conditions for the commerce to keep going are satisfied
 '***************************************************
-On Error GoTo errhandler
+On Error GoTo Errhandler
 
     Dim OtroUserIndex As Integer
     Dim ComercioInvalido As Boolean
@@ -441,7 +436,7 @@ On Error GoTo errhandler
     
     Exit Function
 
-errhandler:
+Errhandler:
     LogError "Error en PuedeSeguirComerciando. Error: " & Err.Description & ". UserIndex: " & UserIndex
 End Function
 

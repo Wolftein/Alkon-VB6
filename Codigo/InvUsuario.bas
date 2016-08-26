@@ -245,7 +245,7 @@ With UserList(UserIndex)
                     Cantidad = Cantidad - MiObj.Amount
                 End If
     
-                MiObj.ObjIndex = iORO
+                MiObj.ObjIndex = ConstantesItems.Oro
                 
                 If EsGm(UserIndex) Then Call LogGM(.Name, "Tiró cantidad:" & MiObj.Amount & " Objeto:" & ObjData(MiObj.ObjIndex).Name)
                 Dim AuxPos As WorldPos
@@ -699,7 +699,7 @@ On Error GoTo ErrHandler
                 
                 If .flags.Mimetizado = 0 Then
                     With .Char
-                        .WeaponAnim = NingunArma
+                        .WeaponAnim = ConstantesGRH.NingunArma
                         
                         If RefreshChar And UserList(UserIndex).flags.Navegando <> 1 Then
                             Call ChangeUserChar(UserIndex, .body, .head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
@@ -786,7 +786,7 @@ On Error GoTo ErrHandler
                 
                 If .flags.Mimetizado = 0 Then
                     With .Char
-                        .CascoAnim = NingunCasco
+                        .CascoAnim = ConstantesGRH.NingunCasco
                         
                         If RefreshChar Then
                             Call ChangeUserChar(UserIndex, .body, .head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
@@ -803,7 +803,7 @@ On Error GoTo ErrHandler
                 
                 If .flags.Mimetizado = 0 Then
                     With .Char
-                        .ShieldAnim = NingunEscudo
+                        .ShieldAnim = ConstantesGRH.NingunEscudo
                         
                         If RefreshChar Then
                             Call ChangeUserChar(UserIndex, .body, .head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
@@ -969,9 +969,9 @@ On Error GoTo ErrHandler
                         
                         'Animacion por defecto
                         If .flags.Mimetizado Then
-                            .OrigChar.WeaponAnim = NingunArma
+                            .OrigChar.WeaponAnim = ConstantesGRH.NingunArma
                         Else
-                            .Char.WeaponAnim = NingunArma
+                            .Char.WeaponAnim = ConstantesGRH.NingunArma
                             Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                         End If
                         
@@ -1002,7 +1002,7 @@ On Error GoTo ErrHandler
                     
                     'El sonido solo se envia si no lo produce un admin invisible
                     If Not (.flags.AdminInvisible = 1) Then _
-                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_SACARARMA, .Pos.X, .Pos.Y))
+                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.SacarArma, .Pos.X, .Pos.Y))
                     
                     If .flags.Mimetizado Then
                         .OrigChar.WeaponAnim = GetWeaponAnim(UserIndex, ObjIndex)
@@ -1153,9 +1153,9 @@ On Error GoTo ErrHandler
                     If .Invent.Object(Slot).Equipped Then
                         Call Desequipar(UserIndex, Slot, False)
                         If .flags.Mimetizado Then
-                            .OrigChar.CascoAnim = NingunCasco
+                            .OrigChar.CascoAnim = ConstantesGRH.NingunCasco
                         ElseIf .flags.Navegando = 0 Then
-                            .Char.CascoAnim = NingunCasco
+                            .Char.CascoAnim = ConstantesGRH.NingunCasco
                             Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                         End If
                         Exit Sub
@@ -1192,9 +1192,9 @@ On Error GoTo ErrHandler
                     If .Invent.Object(Slot).Equipped Then
                         Call Desequipar(UserIndex, Slot, False)
                         If .flags.Mimetizado Then
-                            .OrigChar.ShieldAnim = NingunEscudo
+                            .OrigChar.ShieldAnim = ConstantesGRH.NingunEscudo
                         ElseIf .flags.Navegando = 0 Then
-                            .Char.ShieldAnim = NingunEscudo
+                            .Char.ShieldAnim = ConstantesGRH.NingunEscudo
                             Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                         End If
                          ' Enable the berserk if it mets the requirements.
@@ -1407,14 +1407,14 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         Exit Sub
                     End If
                     Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, eSkill.Proyectiles)  'Call WriteWorkRequestTarget(UserIndex, Proyectiles)
-                ElseIf .flags.TargetObj = Leña Or .flags.TargetObj = LeñaElfica Then
-                    If .Invent.Object(Slot).ObjIndex = DAGA Then
+                ElseIf .flags.TargetObj = ConstantesItems.Leña Or .flags.TargetObj = ConstantesItems.LeñaElfica Then
+                    If .Invent.Object(Slot).ObjIndex = ConstantesItems.Daga Then
                         If .Invent.Object(Slot).Equipped = 0 Then
                             Call WriteConsoleMsg(UserIndex, "Antes de usar la herramienta deberías equipartela.", FontTypeNames.FONTTYPE_INFO)
                             Exit Sub
                         End If
                         
-                        If .flags.TargetObj = LeñaElfica And Not HasPassiveAssigned(UserIndex, ePassiveSpells.VitalRestoration) Then
+                        If .flags.TargetObj = ConstantesItems.LeñaElfica And Not HasPassiveAssigned(UserIndex, ePassiveSpells.VitalRestoration) Then
                             Exit Sub
                         End If
                             
@@ -1425,7 +1425,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                     
                     Select Case ObjIndex
                     
-                        Case CAÑA_PESCA, RED_PESCA, CAÑA_PESCA_NEWBIE
+                        Case ConstantesItems.CañaPesca, ConstantesItems.RedPesca, ConstantesItems.CañaPescaNW
                             
                             ' Lo tiene equipado?
                             If .Invent.WeaponEqpObjIndex = ObjIndex Then
@@ -1434,7 +1434,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                                  Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
                             End If
                             
-                        Case HACHA_LEÑADOR, HACHA_LEÑA_ELFICA, HACHA_LEÑADOR_NEWBIE
+                        Case ConstantesItems.HachaLeñador, ConstantesItems.HachaLeñaElfica, ConstantesItems.HachaLeñadorNW
                             
                             ' Lo tiene equipado?
                             If .Invent.WeaponEqpObjIndex = ObjIndex Then
@@ -1443,7 +1443,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                                 Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
                             End If
                             
-                        Case PIQUETE_MINERO, PIQUETE_MINERO_NEWBIE
+                        Case ConstantesItems.PiqueteMinero, ConstantesItems.PiqueteMineroNW
                         
                             ' Lo tiene equipado?
                             If .Invent.WeaponEqpObjIndex = ObjIndex Then
@@ -1452,7 +1452,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                                 Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
                             End If
                             
-                        Case MARTILLO_HERRERO, MARTILLO_HERRERO_NEWBIE
+                        Case ConstantesItems.MartilloHerrero, ConstantesItems.MartilloHerreroNW
                         
                             ' Lo tiene equipado?
                             If .Invent.WeaponEqpObjIndex = ObjIndex Then
@@ -1461,7 +1461,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                                 Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
                             End If
                             
-                        Case SERRUCHO_CARPINTERO, SERRUCHO_CARPINTERO_NEWBIE
+                        Case ConstantesItems.SerruchoCarpintero, ConstantesItems.SerruchoCarpinteroNW
                             
                             ' Lo tiene equipado?
                             If .Invent.WeaponEqpObjIndex = ObjIndex Then
@@ -1500,8 +1500,8 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 
                         'Usa el item
                         .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) + RandomNumber(Obj.MinModificador, Obj.MaxModificador)
-                        If .Stats.UserAtributos(eAtributos.Agilidad) > MAXATRIBUTOS Then _
-                            .Stats.UserAtributos(eAtributos.Agilidad) = MAXATRIBUTOS
+                        If .Stats.UserAtributos(eAtributos.Agilidad) > ConstantesBalance.MaxAtributos Then _
+                            .Stats.UserAtributos(eAtributos.Agilidad) = ConstantesBalance.MaxAtributos
                         If .Stats.UserAtributos(eAtributos.Agilidad) > 2 * .Stats.UserAtributosBackUP(Agilidad) Then .Stats.UserAtributos(eAtributos.Agilidad) = 2 * .Stats.UserAtributosBackUP(Agilidad)
                         
                         'Quitamos del inv el item
@@ -1509,9 +1509,9 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                         Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                         End If
 
                         Call WriteUpdateDexterity(UserIndex)
@@ -1536,8 +1536,8 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 
                         'Usa el item
                         .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + RandomNumber(Obj.MinModificador, Obj.MaxModificador)
-                        If .Stats.UserAtributos(eAtributos.Fuerza) > MAXATRIBUTOS Then _
-                            .Stats.UserAtributos(eAtributos.Fuerza) = MAXATRIBUTOS
+                        If .Stats.UserAtributos(eAtributos.Fuerza) > ConstantesBalance.MaxAtributos Then _
+                            .Stats.UserAtributos(eAtributos.Fuerza) = ConstantesBalance.MaxAtributos
                         If .Stats.UserAtributos(eAtributos.Fuerza) > 2 * .Stats.UserAtributosBackUP(Fuerza) Then .Stats.UserAtributos(eAtributos.Fuerza) = 2 * .Stats.UserAtributosBackUP(Fuerza)
                         
                         
@@ -1546,9 +1546,9 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                         Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                         End If
                         
                         Call WriteUpdateStrenght(UserIndex)
@@ -1579,26 +1579,26 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                         Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                         End If
                     
                     Case 4 'Pocion azul, restaura MANA
                         'Usa el item
                         'nuevo calculo para recargar mana
-                        .Stats.MinMAN = .Stats.MinMAN + Porcentaje(.Stats.MaxMAN, 4) + .Stats.ELV \ 2 + 40 / .Stats.ELV
-                        If .Stats.MinMAN > .Stats.MaxMAN Then _
-                            .Stats.MinMAN = .Stats.MaxMAN
+                        .Stats.MinMAN = .Stats.MinMAN + Porcentaje(.Stats.MaxMan, 4) + .Stats.ELV \ 2 + 40 / .Stats.ELV
+                        If .Stats.MinMAN > .Stats.MaxMan Then _
+                            .Stats.MinMAN = .Stats.MaxMan
                         
                         'Quitamos del inv el item
                         Call QuitarUserInvItem(UserIndex, Slot, 1)
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                         Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                         End If
                         
                     Case 5 ' Pocion violeta
@@ -1611,9 +1611,9 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                         Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                         End If
                         
                     Case 6  ' Pocion Negra
@@ -1642,9 +1642,9 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 
                 ' Los admin invisibles solo producen sonidos a si mismos
                 If .flags.AdminInvisible = 1 Then
-                    Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                    Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                 Else
-                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                 End If
             
             Case eOBJType.otLlaves
@@ -1749,7 +1749,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                     Exit Sub
                 End If
                 
-                If .Stats.MaxMAN > 0 Then
+                If .Stats.MaxMan > 0 Then
                     If .flags.Hambre = 0 And _
                         .flags.Sed = 0 Then
                         Call AgregarHechizo(UserIndex, Slot)
@@ -2290,20 +2290,20 @@ Public Function MagicObjectEquipped(ByVal nUserIndex As Integer) As Boolean
     With UserList(nUserIndex)
         Select Case .clase
             Case eClass.Mage
-                MagicObjectEquipped = .Invent.AnilloEqpObjIndex = AMULETOLIGERO
+                MagicObjectEquipped = .Invent.AnilloEqpObjIndex = ConstantesItems.AmuletoLigero
             Case eClass.Bard
-                MagicObjectEquipped = .Invent.AnilloEqpObjIndex = LAUDELFICO Or _
-                                      .Invent.AnilloEqpObjIndex = ANILLORESMAGICA Or _
-                                      .Invent.AnilloEqpObjIndex = ANILLODEFMAGICA Or _
-                                      .Invent.AnilloEqpObjIndex = ANILLODISMAGICA Or _
-                                      .Invent.AnilloEqpObjIndex = AMULETOLIGERO
+                MagicObjectEquipped = .Invent.AnilloEqpObjIndex = ConstantesItems.LaudElfico Or _
+                                      .Invent.AnilloEqpObjIndex = ConstantesItems.AnilloResMagica Or _
+                                      .Invent.AnilloEqpObjIndex = ConstantesItems.AnilloDefMagica Or _
+                                      .Invent.AnilloEqpObjIndex = ConstantesItems.AnilloDisMagica Or _
+                                      .Invent.AnilloEqpObjIndex = ConstantesItems.AmuletoLigero
             Case eClass.Druid
-                MagicObjectEquipped = .Invent.AnilloEqpObjIndex = FLAUTAELFICA Or _
-                                      .Invent.AnilloEqpObjIndex = AMULETOLIGERO
+                MagicObjectEquipped = .Invent.AnilloEqpObjIndex = ConstantesItems.FlautaElfica Or _
+                                      .Invent.AnilloEqpObjIndex = ConstantesItems.AmuletoLigero
             Case eClass.Cleric
-                MagicObjectEquipped = .Invent.AnilloEqpObjIndex = ANILLORESMAGICA Or _
-                                      .Invent.AnilloEqpObjIndex = ANILLODEFMAGICA Or _
-                                      .Invent.AnilloEqpObjIndex = AMULETOLIGERO
+                MagicObjectEquipped = .Invent.AnilloEqpObjIndex = ConstantesItems.AnilloResMagica Or _
+                                      .Invent.AnilloEqpObjIndex = ConstantesItems.AnilloDefMagica Or _
+                                      .Invent.AnilloEqpObjIndex = ConstantesItems.AmuletoLigero
             Case Else
                 MagicObjectEquipped = True
         End Select

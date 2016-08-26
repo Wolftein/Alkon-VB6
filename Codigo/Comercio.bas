@@ -124,7 +124,7 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
                ObjData(Objeto.ObjIndex).NoComerciable = 1 Then
             Call WriteConsoleMsg(UserIndex, "No puedes vender este tipo de objeto.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
-        ElseIf (Npclist(NpcIndex).TipoItems <> ObjData(Objeto.ObjIndex).OBJType And Npclist(NpcIndex).TipoItems <> eOBJType.otCualquiera) Or Objeto.ObjIndex = iORO Then
+        ElseIf (Npclist(NpcIndex).TipoItems <> ObjData(Objeto.ObjIndex).OBJType And Npclist(NpcIndex).TipoItems <> eOBJType.otCualquiera) Or Objeto.ObjIndex = ConstantesItems.Oro Then
             If ObjData(Objeto.ObjIndex).Real = 0 And ObjData(Objeto.ObjIndex).Caos = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Lo siento, no estoy interesado en este tipo de objetos.", FontTypeNames.FONTTYPE_INFO)
                 'Call WriteTradeOK(UserIndex)
@@ -165,8 +165,8 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
         Precio = Fix(SalePrice(Objeto.ObjIndex) * Cantidad)
         UserList(UserIndex).Stats.GLD = UserList(UserIndex).Stats.GLD + Precio
         
-        If UserList(UserIndex).Stats.GLD > MAXORO Then _
-            UserList(UserIndex).Stats.GLD = MAXORO
+        If UserList(UserIndex).Stats.GLD > ConstantesBalance.MaxOro Then _
+            UserList(UserIndex).Stats.GLD = ConstantesBalance.MaxOro
         
         Dim NpcSlot As Integer
         NpcSlot = SlotEnNPCInv(NpcIndex, Objeto.ObjIndex, Objeto.Amount)

@@ -201,6 +201,14 @@ Private Enum ServerPacketID
     Retar
     MensajeDuelo
     OkDueloPublico
+    
+    'Boveda de cuenta
+    AccBankChangeSlot
+    AccBankInit
+    AccBankUpdateGold
+    AccBankEnd
+    AccBankRequestPass
+
 End Enum
 
 Private Enum ClientPacketID
@@ -377,6 +385,15 @@ Private Enum ClientPacketID
     CancelarElDuelo
     DueloPublico
     CancelarEspera
+    
+    'Boveda de cuenta
+    AccBankExtractItem
+    AccBankDepositItem
+    AccBankExtractGold
+    AccBankDepositGold
+    AccBankStart
+    AccBankEnd
+    AccBankChangePass
 End Enum
 #End If
  
@@ -955,6 +972,8 @@ On Error Resume Next
             
         Case ClientPacketID.Retar
             Call HandleRetar(UserIndex)
+        Case ClientPacketID.AccBankExtractItem
+            Call HandleAccBankExtractItem(UserIndex)
         
         Case ClientPacketID.Duelos
             Call HandleDuelos(UserIndex)
@@ -973,6 +992,24 @@ On Error Resume Next
             
         Case ClientPacketID.CancelarElDuelo
             Call HandleCancelarElDuelo(UserIndex)
+        Case ClientPacketID.AccBankDepositItem
+            Call HandleAccBankDepositItem(UserIndex)
+            
+        Case ClientPacketID.AccBankExtractGold
+            Call HandleAccBankExtractGold(UserIndex)
+        
+        Case ClientPacketID.AccBankDepositGold
+            Call HandleAccBankDepositGold(UserIndex)
+            
+        Case ClientPacketID.AccBankStart
+            Call HandleAccBankStart(UserIndex)
+            
+        Case ClientPacketID.AccBankEnd
+            Call HandleAccBankEnd(UserIndex)
+        
+        Case ClientPacketID.AccBankChangePass
+            Call HandleAccBankChangePass(UserIndex)
+            
 #If SeguridadAlkon Then
         Case Else
             Call HandleIncomingDataEx(UserIndex)
@@ -1983,8 +2020,8 @@ On Error GoTo ErrHandler
                     ' Pierde la apariencia de fragata fantasmal
                     Call ToggleBoatBody(UserIndex)
                     Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
-                    Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, NingunArma, _
-                                        NingunEscudo, NingunCasco)
+                    Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, ConstantesGRH.NingunArma, _
+                                        ConstantesGRH.NingunEscudo, ConstantesGRH.NingunCasco)
                 End If
             Else
                 If .flags.invisible = 0 Then
@@ -3335,10 +3372,10 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                 
                 If HayAgua(.Pos.Map, X, Y) Then
                     Select Case WeaponIndex
-                        Case CAÑA_PESCA, CAÑA_PESCA_NEWBIE
+                        Case ConstantesItems.CañaPesca, ConstantesItems.CañaPescaNW
                             Call DoPescar(UserIndex)
                         
-                        Case RED_PESCA
+                        Case ConstantesItems.RedPesca
                             
                             'DummyInt = MapData(.Pos.Map, X, Y).ObjInfo.ObjIndex
                             '
@@ -3370,7 +3407,7 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                     End Select
                     
                     'Play sound!
-                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_PESCAR, .Pos.X, .Pos.Y))
+                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Pescar, .Pos.X, .Pos.Y))
                 Else
                     Call WriteConsoleMsg(UserIndex, "No hay agua donde pescar. Busca un lago, río o mar.", FontTypeNames.FONTTYPE_INFO)
                 End If
@@ -3429,9 +3466,9 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                     Exit Sub
                 End If
                 
-                If WeaponIndex <> HACHA_LEÑADOR And _
-                   WeaponIndex <> HACHA_LEÑA_ELFICA And _
-                   WeaponIndex <> HACHA_LEÑADOR_NEWBIE Then
+                If WeaponIndex <> ConstantesItems.HachaLeñador And _
+                   WeaponIndex <> ConstantesItems.HachaLeñaElfica And _
+                   WeaponIndex <> ConstantesItems.HachaLeñadorNW Then
                     ' Podemos llegar acá si el user equipó el anillo dsp de la U y antes del click
                     Exit Sub
                 End If
@@ -3452,8 +3489,8 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                     
                     '¿Hay un arbol normal donde clickeo?
                     If ObjData(DummyInt).OBJType = eOBJType.otArboles Then
-                        If WeaponIndex = HACHA_LEÑADOR Or WeaponIndex = HACHA_LEÑADOR_NEWBIE Then
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_TALAR, .Pos.X, .Pos.Y))
+                        If WeaponIndex = ConstantesItems.HachaLeñador Or WeaponIndex = ConstantesItems.HachaLeñadorNW Then
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Talar, .Pos.X, .Pos.Y))
                             Call DoTalar(UserIndex)
                         Else
                             Call WriteConsoleMsg(UserIndex, "No puedes extraer leña de éste árbol con éste hacha.", FontTypeNames.FONTTYPE_INFO)
@@ -3462,8 +3499,8 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                     ' Arbol Elfico?
                     ElseIf ObjData(DummyInt).OBJType = eOBJType.otArbolElfico Then
                     
-                        If WeaponIndex = HACHA_LEÑA_ELFICA Then
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_TALAR, .Pos.X, .Pos.Y))
+                        If WeaponIndex = ConstantesItems.HachaLeñaElfica Then
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Talar, .Pos.X, .Pos.Y))
                             Call DoTalar(UserIndex, True)
                         Else
                             Call WriteConsoleMsg(UserIndex, "El hacha utilizado no es suficientemente poderosa.", FontTypeNames.FONTTYPE_INFO)
@@ -3480,7 +3517,7 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                                 
                 If WeaponIndex = 0 Then Exit Sub
                 
-                If WeaponIndex <> PIQUETE_MINERO And WeaponIndex <> PIQUETE_MINERO_NEWBIE Then
+                If WeaponIndex <> ConstantesItems.PiqueteMinero And WeaponIndex <> ConstantesItems.PiqueteMineroNW Then
                     ' Podemos llegar acá si el user equipó el anillo dsp de la U y antes del click
                     Exit Sub
                 End If
@@ -3866,7 +3903,7 @@ Private Sub HandleTrain(ByVal UserIndex As Integer)
         
         If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Entrenador Then Exit Sub
         
-        If Npclist(.flags.TargetNPC).Mascotas < MAXMASCOTASENTRENADOR Then
+        If Npclist(.flags.TargetNPC).Mascotas < MaxMascotasEntrenador Then
             If PetIndex > 0 And PetIndex < Npclist(.flags.TargetNPC).NroCriaturas + 1 Then
                 'Create the creature
                 SpawnedNpc = SpawnNpc(Npclist(.flags.TargetNPC).Criaturas(PetIndex).NpcIndex, Npclist(.flags.TargetNPC).Pos, True, False)
@@ -5778,7 +5815,7 @@ Private Sub HandleRest(ByVal UserIndex As Integer)
             Exit Sub
         End If
         
-        If MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex = FOGATA Then
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex = ConstantesItems.Fogata Then
             Call WriteRestOK(UserIndex)
             
             If Not .flags.Descansar Then
@@ -5825,14 +5862,14 @@ Private Sub HandleMeditate(ByVal UserIndex As Integer)
         End If
         
         'Can he meditate?
-        If .Stats.MaxMAN = 0 Then
+        If .Stats.MaxMan = 0 Then
              Call WriteConsoleMsg(UserIndex, "Sólo las clases mágicas conocen el arte de la meditación.", FontTypeNames.FONTTYPE_INFO)
              Exit Sub
         End If
         
         'Admins don't have to wait :D
         If Not .flags.Privilegios And PlayerType.User Then
-            .Stats.MinMAN = .Stats.MaxMAN
+            .Stats.MinMAN = .Stats.MaxMan
             Call WriteConsoleMsg(UserIndex, "Maná restaurado.", FontTypeNames.FONTTYPE_VENENO)
             Call WriteUpdateMana(UserIndex)
             Exit Sub
@@ -5855,19 +5892,19 @@ Private Sub HandleMeditate(ByVal UserIndex As Integer)
             'Show proper FX according to level if not dark zone
             If Not MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.zonaOscura Then
                 If .Stats.ELV < 13 Then
-                    .Char.FX = FXIDs.FXMEDITARCHICO
+                    .Char.FX = ConstantesFX.FxMeditarChico
             
                 ElseIf .Stats.ELV < 25 Then
-                    .Char.FX = FXIDs.FXMEDITARMEDIANO
+                    .Char.FX = ConstantesFX.FxMeditarMediano
             
                 ElseIf .Stats.ELV < 35 Then
-                    .Char.FX = FXIDs.FXMEDITARGRANDE
+                    .Char.FX = ConstantesFX.FxMeditarGrande
             
                 ElseIf .Stats.ELV < 42 Then
-                    .Char.FX = FXIDs.FXMEDITARXGRANDE
+                    .Char.FX = ConstantesFX.FxMeditarXGrande
             
                 Else
-                    .Char.FX = FXIDs.FXMEDITARXXGRANDE
+                    .Char.FX = ConstantesFX.FxMeditarXXGrande
                 End If
             End If
             
@@ -9427,7 +9464,7 @@ On Error GoTo ErrHandler
                         CommandString = CommandString & "HEAD "
                     
                     Case eEditOptions.eo_CriminalsKilled
-                        Var = IIf(Val(Arg1) > MAXUSERMATADOS, MAXUSERMATADOS, Val(Arg1))
+                        Var = IIf(Val(Arg1) > ConstantesBalance.MaxUsersMatados, ConstantesBalance.MaxUsersMatados, Val(Arg1))
                         
                         If tUser <= 0 Then ' Offline
 #If USE_DB = 1 Then
@@ -9444,7 +9481,7 @@ On Error GoTo ErrHandler
                         CommandString = CommandString & "CRI "
                     
                     Case eEditOptions.eo_CiticensKilled
-                        Var = IIf(Val(Arg1) > MAXUSERMATADOS, MAXUSERMATADOS, Val(Arg1))
+                        Var = IIf(Val(Arg1) > ConstantesBalance.MaxUsersMatados, ConstantesBalance.MaxUsersMatados, Val(Arg1))
                         
                         If tUser <= 0 Then ' Offline
 #If USE_DB = 1 Then
@@ -9461,9 +9498,9 @@ On Error GoTo ErrHandler
                         CommandString = CommandString & "CIU "
                     
                     Case eEditOptions.eo_Level
-                        If Val(Arg1) > STAT_MAXELV Then
-                            Arg1 = CStr(STAT_MAXELV)
-                            Call WriteConsoleMsg(UserIndex, "No puedes tener un nivel superior a " & STAT_MAXELV & ".", FONTTYPE_INFO)
+                        If Val(Arg1) > ConstantesBalance.MaxLvl Then
+                            Arg1 = CStr(ConstantesBalance.MaxLvl)
+                            Call WriteConsoleMsg(UserIndex, "No puedes tener un nivel superior a " & ConstantesBalance.MaxLvl & ".", FONTTYPE_INFO)
                         End If
                         
                         ' Chequeamos si puede permanecer en el clan
@@ -9545,7 +9582,7 @@ On Error GoTo ErrHandler
                                 
                                 Dim EluSkill As Long
                                 If CByte(Arg2) < MAXSKILLPOINTS Then
-                                    EluSkill = ELU_SKILL_INICIAL * 1.05 ^ Val(Arg2)
+                                    EluSkill = ConstantesBalance.EluSkillInicial * 1.05 ^ Val(Arg2)
                                 End If
                                 
                                 Call UpdateCharSkills(userID, CByte(LoopC), 0, CByte(Arg2), EluSkill, 0)
@@ -9578,7 +9615,7 @@ On Error GoTo ErrHandler
                         CommandString = CommandString & "SKILLSLIBRES "
                     
                     Case eEditOptions.eo_Nobleza
-                        Var = IIf(Val(Arg1) > MAXREP, MAXREP, Val(Arg1))
+                        Var = IIf(Val(Arg1) > ConstantesBalance.MaxRep, ConstantesBalance.MaxRep, Val(Arg1))
                         
                         If tUser <= 0 Then ' Offline
 #If USE_DB = 1 Then
@@ -9595,7 +9632,7 @@ On Error GoTo ErrHandler
                         CommandString = CommandString & "NOB "
                         
                     Case eEditOptions.eo_Asesino
-                        Var = IIf(Val(Arg1) > MAXREP, MAXREP, Val(Arg1))
+                        Var = IIf(Val(Arg1) > ConstantesBalance.MaxRep, ConstantesBalance.MaxRep, Val(Arg1))
                         
                         If tUser <= 0 Then ' Offline
 #If USE_DB = 1 Then
@@ -11423,7 +11460,7 @@ Private Sub HandleTeleportCreate(ByVal UserIndex As Integer)
         Dim ET As Obj
         ET.Amount = 1
         ' Es el numero en el dat. El indice es el comienzo + el radio, todo harcodeado :(.
-        ET.ObjIndex = TELEP_OBJ_INDEX + Radio
+        ET.ObjIndex = ConstantesItems.Telep + Radio
         
         With MapData(.Pos.Map, .Pos.X, .Pos.Y - 1)
             .TileExit.Map = mapa
@@ -17153,7 +17190,7 @@ On Error GoTo ErrHandler
         Call .WriteByte(ServerPacketID.UpdateUserStats)
         Call .WriteInteger(UserList(UserIndex).Stats.MaxHp)
         Call .WriteInteger(UserList(UserIndex).Stats.MinHp)
-        Call .WriteInteger(UserList(UserIndex).Stats.MaxMAN)
+        Call .WriteInteger(UserList(UserIndex).Stats.MaxMan)
         Call .WriteInteger(UserList(UserIndex).Stats.MinMAN)
         Call .WriteInteger(UserList(UserIndex).Stats.MaxSta)
         Call .WriteInteger(UserList(UserIndex).Stats.MinSta)
@@ -18753,7 +18790,8 @@ On Error GoTo ErrHandler
     Dim i As Long
     Dim Tmp As String
     Dim PI As Integer
-    Dim Members(PARTY_MAXMEMBERS) As Integer
+    Dim Members() As Integer
+    ReDim Members(Constantes.MaxPartyMembers) As Integer
     
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.ShowPartyForm)
@@ -18763,7 +18801,7 @@ On Error GoTo ErrHandler
         
         If PI > 0 Then
             Call Parties(PI).ObtenerMiembrosOnline(Members())
-            For i = 1 To PARTY_MAXMEMBERS
+            For i = 1 To Constantes.MaxPartyMembers
                 If Members(i) > 0 Then
                     Tmp = Tmp & UserList(Members(i)).Name & " (" & Fix(Parties(PI).MiExperiencia(Members(i))) & ")" & SEPARATOR
                 End If
@@ -20459,7 +20497,7 @@ On Error GoTo ErrHandler
                         Call LimpiarMensajesOFF(UserName)
                         
                         Call WriteConsoleMsg(UserIndex, "Mensajes borrados.", FontTypeNames.FONTTYPE_INFO)
-                    ElseIf MpIndex >= 1 And MpIndex <= MAX_PRIVATE_MESSAGES Then
+                    ElseIf MpIndex >= 1 And MpIndex <= Constantes.MaxPrivateMessages Then
                         Call BorrarMensajeOFF(UserName, MpIndex)
                         
                         Call WriteConsoleMsg(UserIndex, "Mensaje borrado.", FontTypeNames.FONTTYPE_INFO)
@@ -20474,7 +20512,7 @@ On Error GoTo ErrHandler
                     Call WriteConsoleMsg(UserIndex, "Mensajes borrados.", FontTypeNames.FONTTYPE_INFO)
                     
                     Call WriteConsoleMsg(UserIndex, "Mensajes borrados.", FontTypeNames.FONTTYPE_INFO)
-                ElseIf MpIndex >= 1 And MpIndex <= MAX_PRIVATE_MESSAGES Then
+                ElseIf MpIndex >= 1 And MpIndex <= Constantes.MaxPrivateMessages Then
                     Call BorrarMensaje(TargetIndex, MpIndex)
                     
                     Call WriteConsoleMsg(UserIndex, "Mensaje borrado.", FontTypeNames.FONTTYPE_INFO)
@@ -21604,11 +21642,11 @@ On Error GoTo ErrHandler
         ' Account exists?
         Dim sSecretQuestion As String
         Dim sSecretAnswer As String
-        Dim accountId As Long
+        Dim AccountID As Long
 
-        accountId = GetAccountID(AccountName, , sSecretQuestion, sSecretAnswer)
-        If accountId <> 0 Then
-            UserList(UserIndex).accountId = accountId
+        AccountID = GetAccountID(AccountName, , sSecretQuestion, sSecretAnswer)
+        If AccountID <> 0 Then
+            UserList(UserIndex).AccountID = AccountID
 
             'Call WriteAccountQuestion(UserIndex, sSecretQuestion)
             UserList(UserIndex).AccountName = AccountName
@@ -21629,7 +21667,7 @@ On Error GoTo ErrHandler
             
             ' Update Password
 '#If USE_DB = 1 Then
-            Call UpdateAccountPassword(UserList(UserIndex).accountId, CStr(NewPass), False)
+            Call UpdateAccountPassword(UserList(UserIndex).AccountID, CStr(NewPass), False)
 '#Else
 '            WriteVar GetAccountPath & UserList(UserIndex).AccountName & ".cuenta", "INIT", "Password", CStr(s_Code)
 '#End If
@@ -21715,7 +21753,7 @@ On Error GoTo ErrHandler
             
             ' Must match.
             If sCurrentPassword = sCurrentPasswordInput Then
-                Call UpdateAccountPassword(.accountId, sNewPassword, True)
+                Call UpdateAccountPassword(.AccountID, sNewPassword, True)
                 Call WriteErrorMsg(UserIndex, "La contraseña ha sido cambiada con éxito.")
                 Call WriteCloseForm(UserIndex, "frmAccountChangePassword")
             Else
@@ -22426,3 +22464,378 @@ Private Sub HandleCancelarElDuelo(ByVal UserIndex As Integer)
     End If
 End Sub
 
+
+Public Sub WriteChangeAccBankSlot(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal ObjIndex As Integer, _
+    ByVal Amount As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 22/08/2016
+'Envia el slot de la boveda de cuenta
+'***************************************************
+On Error GoTo ErrHandler
+
+    With UserList(UserIndex).outgoingData
+        Call .WriteByte(ServerPacketID.AccBankChangeSlot)
+        Call .WriteByte(Slot)
+        Call .WriteInteger(ObjIndex)
+        Call .WriteInteger(Amount)
+    End With
+Exit Sub
+
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+End Sub
+
+Public Sub WriteAccBankInit(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 22/08/2016
+'Inicia la boveda de cuenta
+'***************************************************
+On Error GoTo ErrHandler
+    Call UserList(UserIndex).outgoingData.WriteByte(ServerPacketID.AccBankInit)
+    Call UserList(UserIndex).outgoingData.WriteLong(BovedaCuenta(UserList(UserIndex).flags.AccountBank).Oro)
+Exit Sub
+
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+End Sub
+
+Private Sub HandleAccBankExtractItem(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 22/08/2016
+'Usuario retira objeto de la boveda
+'***************************************************
+    If UserList(UserIndex).incomingData.length < 4 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    With UserList(UserIndex)
+        'Remove packet ID
+        Call .incomingData.ReadByte
+        
+        Dim Slot As Byte
+        Dim Amount As Integer
+        
+        Slot = .incomingData.ReadByte()
+        Amount = .incomingData.ReadInteger()
+        
+        'Dead people can't commerce
+        If .flags.Muerto = 1 Then
+            Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        '¿El target es un NPC valido?
+        If .flags.TargetNPC < 1 Then Exit Sub
+        
+        '¿Es el banquero?
+        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Banquero Then
+            Exit Sub
+        End If
+        
+        'User retira el item del slot
+        Call AccBankRetirarItem(UserIndex, Slot, Amount)
+    End With
+End Sub
+
+Private Sub HandleAccBankDepositItem(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 22/08/2016
+'Usuario deposita objeto en al boveda
+'***************************************************
+    If UserList(UserIndex).incomingData.length < 4 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    With UserList(UserIndex)
+        'Remove packet ID
+        Call .incomingData.ReadByte
+        
+        Dim Slot As Byte
+        Dim Amount As Integer
+        
+        Slot = .incomingData.ReadByte()
+        Amount = .incomingData.ReadInteger()
+        
+        'Dead people can't commerce...
+        If .flags.Muerto = 1 Then
+            Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        '¿El target es un NPC valido?
+        If .flags.TargetNPC < 1 Then Exit Sub
+        
+        '¿El NPC puede comerciar?
+        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Banquero Then
+            Exit Sub
+        End If
+        
+        'User deposita el item del slot rdata
+        Call UserDepositaAccBankItem(UserIndex, Slot, Amount)
+    End With
+End Sub
+
+Private Sub HandleAccBankExtractGold(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 22/08/2016
+'Usuario retira oro
+'***************************************************
+    If UserList(UserIndex).incomingData.length < 5 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    With UserList(UserIndex)
+        'Remove packet ID
+        Call .incomingData.ReadByte
+        
+        Dim Amount As Long
+        
+        Amount = .incomingData.ReadLong()
+        
+        'Dead people can't leave a faction.. they can't talk...
+        If .flags.Muerto = 1 Then
+            Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        'Validate target NPC
+        If .flags.TargetNPC = 0 Then
+             Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre él.", FontTypeNames.FONTTYPE_INFO)
+             Exit Sub
+        End If
+        
+        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Banquero Then Exit Sub
+        
+        If Distancia(.Pos, Npclist(.flags.TargetNPC).Pos) > 10 Then
+            Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        If .flags.AccountBank = 0 Then Exit Sub
+        
+        If Amount > 0 And Amount <= BovedaCuenta(.flags.AccountBank).Oro Then
+             BovedaCuenta(.flags.AccountBank).Oro = BovedaCuenta(.flags.AccountBank).Oro - Amount
+             .Stats.GLD = .Stats.GLD + Amount
+             Call WriteChatOverHead(UserIndex, "Tenés " & .Stats.Banco & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+        Else
+            Call WriteChatOverHead(UserIndex, "No tienes esa cantidad.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+        End If
+        
+        Call WriteUpdateGold(UserIndex)
+        Call WriteUpdateAccBankGold(UserIndex)
+    End With
+End Sub
+
+Private Sub HandleAccBankDepositGold(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 22/08/2016
+'Usuario deposita oro
+'***************************************************
+    If UserList(UserIndex).incomingData.length < 5 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    With UserList(UserIndex)
+        'Remove packet ID
+        Call .incomingData.ReadByte
+        
+        Dim Amount As Long
+        
+        Amount = .incomingData.ReadLong()
+        
+        'Dead people can't leave a faction.. they can't talk...
+        If .flags.Muerto = 1 Then
+            Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        'Validate target NPC
+        If .flags.TargetNPC = 0 Then
+            Call WriteConsoleMsg(UserIndex, "Primero tienes que seleccionar un personaje, haz click izquierdo sobre él.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        If Distancia(Npclist(.flags.TargetNPC).Pos, .Pos) > 10 Then
+            Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
+        If Npclist(.flags.TargetNPC).NPCtype <> eNPCType.Banquero Then Exit Sub
+        
+        If .flags.AccountBank = 0 Then Exit Sub
+        
+        If Amount > 0 And Amount <= .Stats.GLD Then
+            BovedaCuenta(.flags.AccountBank).Oro = BovedaCuenta(.flags.AccountBank).Oro + Amount
+            .Stats.GLD = .Stats.GLD - Amount
+            Call WriteChatOverHead(UserIndex, "Tenés " & BovedaCuenta(.flags.AccountBank).Oro & " monedas de oro en tu cuenta.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+            
+            Call WriteUpdateGold(UserIndex)
+            Call WriteUpdateAccBankGold(UserIndex)
+        Else
+            Call WriteChatOverHead(UserIndex, "No tenés esa cantidad.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
+        End If
+    End With
+End Sub
+
+Public Sub WriteUpdateAccBankGold(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 22/08/2016
+'Envia el oro de la boveda de cuenta
+'***************************************************
+On Error GoTo ErrHandler
+    With UserList(UserIndex).outgoingData
+        Call .WriteByte(ServerPacketID.AccBankUpdateGold)
+        Call .WriteLong(BovedaCuenta(UserList(UserIndex).flags.AccountBank).Oro)
+    End With
+Exit Sub
+
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+End Sub
+
+Private Sub HandleAccBankStart(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 22/08/2016
+'Recibe la solicitud para iniciar la boveda de cuenta
+'***************************************************
+    If UserList(UserIndex).incomingData.length < 3 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    Dim Pass As String
+    
+    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
+    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
+    Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
+    
+    With buffer
+        'Remove packet ID
+        Call .ReadByte
+        
+        Pass = .ReadASCIIString()
+        
+        If Not CommerceAllowed(UserIndex) Then Exit Sub
+        
+        'Validate target NPC
+        If UserList(UserIndex).flags.TargetNPC > 0 Then
+            If Distancia(Npclist(UserList(UserIndex).flags.TargetNPC).Pos, UserList(UserIndex).Pos) > 3 Then
+                Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos del banco.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
+            
+            'If it's the banker....
+            If Npclist(UserList(UserIndex).flags.TargetNPC).NPCtype = eNPCType.Banquero Then
+                Call IniciarDepositoAcc(UserIndex, Pass)
+            End If
+        Else
+            Call WriteConsoleMsg(UserIndex, "Primero haz click izquierdo sobre el personaje.", FontTypeNames.FONTTYPE_INFO)
+        End If
+    End With
+    
+    Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+    
+End Sub
+
+Private Sub HandleAccBankEnd(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 22/08/2016
+'Cierra al boveda en el servidor
+'***************************************************
+    With UserList(UserIndex)
+        'Remove packet ID
+        Call .incomingData.ReadByte
+        
+        'User exits banking mode
+        .flags.Comerciando = 0
+        Call WriteAccBankEnd(UserIndex)
+    End With
+End Sub
+
+Public Sub WriteAccBankEnd(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 22/08/2016
+'Cierra la boveda en el cliente
+'***************************************************
+On Error GoTo ErrHandler
+    Call UserList(UserIndex).outgoingData.WriteByte(ServerPacketID.AccBankEnd)
+Exit Sub
+
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+End Sub
+
+Private Sub HandleAccBankChangePass(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 22/08/2016
+'Cambia la contraseña de la boveda de cuenta
+'***************************************************
+    If UserList(UserIndex).incomingData.length < 5 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    Dim Pass As String
+    Dim Token As String
+    
+    'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
+    Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
+    Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
+    
+    With buffer
+        'Remove packet ID
+        Call .ReadByte
+        
+        Token = .ReadASCIIString()
+        Pass = .ReadASCIIString()
+            
+        Call ChangeAccBankPass(UserIndex, Token, Pass)
+    End With
+    
+    Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+    
+End Sub
+
+Public Sub WriteAccBankRequestPass(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 22/08/2016
+'Solicita la contraseña para ingresar a la boveda
+'***************************************************
+On Error GoTo ErrHandler
+    Call UserList(UserIndex).outgoingData.WriteByte(ServerPacketID.AccBankRequestPass)
+Exit Sub
+
+ErrHandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+End Sub

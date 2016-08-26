@@ -396,14 +396,15 @@ Public Sub OnlineParty(ByVal UserIndex As Integer)
 Dim i As Integer
 Dim PI As Integer
 Dim Text As String
-Dim MembersOnline(1 To PARTY_MAXMEMBERS) As Integer
+Dim MembersOnline() As Integer
+ReDim MembersOnline(1 To Constantes.MaxPartyMembers) As Integer
 
     PI = UserList(UserIndex).PartyIndex
     
     If PI > 0 Then
         Call Parties(PI).ObtenerMiembrosOnline(MembersOnline())
         Text = "Nombre(Exp): "
-        For i = 1 To PARTY_MAXMEMBERS
+        For i = 1 To Constantes.MaxPartyMembers
             If MembersOnline(i) > 0 Then
                 Text = Text & " - " & UserList(MembersOnline(i)).Name & " (" & Fix(Parties(PI).MiExperiencia(MembersOnline(i))) & ")"
             End If
