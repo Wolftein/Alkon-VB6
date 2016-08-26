@@ -305,7 +305,7 @@ With UserList(UserIndex)
     .Genero = UserSexo
     .Email = UserEmail
     .Hogar = Hogar
-    .accountId = nAccountID
+    .AccountID = nAccountID
     
     '[Pablo (Toxic Waste) 9/01/08]
     .Stats.UserAtributos(eAtributos.Fuerza) = 18 + ModRaza(UserRaza).Fuerza
@@ -481,6 +481,11 @@ With UserList(UserIndex)
     .UpTime = 0
 #End If
 
+    ' Crea la boveda de cuenta si no existe
+    .flags.AccountBank = GetAccBankIndex(.AccountID)
+    If .flags.AccountBank = 0 Then
+        Call LoadAccountBankDB(UserIndex)
+    End If
 End With
     
     'Valores Default de facciones al Activar nuevo usuario
@@ -919,6 +924,12 @@ With UserList(UserIndex)
     
     Call LoadCharFromDB(UserIndex, Name)
     
+    'Carga la boveda de cuenta
+    .flags.AccountBank = GetAccBankIndex(.AccountID)
+    If .flags.AccountBank = 0 Then
+        Call LoadAccountBankDB(UserIndex)
+    End If
+    
     If Not Validatechr(UserIndex) Then
         Call WriteErrorMsg(UserIndex, "Error en el personaje.")
         Call CloseSocket(UserIndex)
@@ -1235,7 +1246,7 @@ With UserList(UserIndex)
     End If
 #End If
     
-    .bIsPremium = AccountIsPremium(.accountId)
+    .bIsPremium = AccountIsPremium(.AccountID)
     
     Call MostrarNumUsers
     
@@ -1544,6 +1555,7 @@ Sub ResetUserFlags(ByVal UserIndex As Integer)
 '06/28/2008 NicoNZ - Agrego el flag Inmovilizado
 '*************************************************
     With UserList(UserIndex).flags
+        .AccountBank = 0
         .SavingPackets = 0
         .Comerciando = False
         .Ban = 0
@@ -1791,7 +1803,10 @@ With UserList(UserIndex)
         If .PartyIndex > 0 Then Call mdParty.SalirDeParty(UserIndex)
         Call SaveUserDB(UserIndex, True, False, "")
     End If
+    
     Call SetUserLoggedStateDB(.ID, 0)
+    
+    Call CloseAccBank(UserList(UserIndex).flags.AccountBank)
     
     'Quitar el dialogo
     'If MapInfo(Map).NumUsers > 0 Then

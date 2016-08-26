@@ -312,6 +312,9 @@ On Error Resume Next
     ' Timers
     Call InitMainTimers
     
+    ' Boveda de cuenta
+    Call InitAccBank
+    
     ' Sockets
     Call SocketConfig
     
