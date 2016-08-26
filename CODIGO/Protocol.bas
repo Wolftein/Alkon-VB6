@@ -1454,7 +1454,7 @@ Private Sub HandleBankInit()
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.target, InvBanco(1))
-    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For I = 1 To Inventario.MaxObjs
@@ -12386,7 +12386,7 @@ Private Sub HandleStartLightTransition()
     
     duration = incomingData.ReadLong
     fromTick = incomingData.ReadLong
-    currentServerTick = incomingData.ReadLong
+    'currentServerTick = incomingData.ReadLong
     
     ' Get the current light
     currentLight = DayLightAnimation.GetColor
@@ -12397,8 +12397,19 @@ Private Sub HandleStartLightTransition()
     
     currentTick = currentTick + fromTick
     
-    Call DayLightAnimation.Configure(currentLight, DDEXRGBA(255, endR, endG, endB), duration, False)
-    Call DayLightAnimation.StartWithTicks(currentTick)
+    If fromTick >= duration Then
+        Call DayLightAnimation.Configure(DDEXRGBA(255, endR, endG, endB), DDEXRGBA(255, endR, endG, endB), duration, False)
+        Call DayLightAnimation.Start
+        
+    Else
+        Call DayLightAnimation.Configure(currentLight, DDEXRGBA(255, endR, endG, endB), duration, False)
+        Call DayLightAnimation.StartWithTicks(currentTick)
+    End If
+    
+
+    
+        
+    Debug.Print ("Current Light:" & currentLight.r & "," & currentLight.g & "," & currentLight.b)
 
 End Sub
 
