@@ -120,6 +120,18 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
         ' Comando normal
         
         Select Case Comando
+            Case "/DUELO"
+                Call WriteDuelos
+                
+            Case "/ACEPTARDUELO"
+                Call WriteAceptarDuelo
+            
+            Case "/RECHAZARDUELO"
+                Call WriteRechazarDuelo
+                
+            Case "/CANCELARDUELO"
+                Call WriteCancelarDuelo
+                
             Case "/BOVEDACUENTA"
                 If UserEstado = 1 Then 'Muerto
                     With FontTypes(FontTypeNames.FONTTYPE_INFO)
