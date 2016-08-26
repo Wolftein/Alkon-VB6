@@ -27,13 +27,13 @@ Public Sub UpdateDBCode(ByRef Descrip As String, ByVal NumUpdate As Integer)
 'Updates DB codes
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "UPDATE CODES SET " & _
             "CODE = '" & CStr(NumUpdate) & "' " & _
         "WHERE DESCRIP ='" & Descrip & "' "
         
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
 End Sub
 
 Public Sub ImportStruct(ByVal actualVersion As Integer, ByVal newVersion As Integer)
@@ -122,10 +122,10 @@ Private Sub SaveUserFlagsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal 
 
     With UserList(UserIndex).flags
                 
-        Dim sql As String
+        Dim Sql As String
         
         If NewChar Then
-            sql = _
+            Sql = _
                 "INSERT INTO USER_FLAGS VALUES ('" & _
                     CStr(ID) & "','" & _
                     CStr(.Muerto) & "','" & _
@@ -141,7 +141,7 @@ Private Sub SaveUserFlagsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal 
                     CStr(.LastTamedPet) & "'" & _
                 ")"
         Else
-            sql = _
+            Sql = _
                 "UPDATE USER_FLAGS SET " & _
                     "MUERTO = '" & CStr(.Muerto) & "', " & _
                     "ESCONDIDO = '" & CStr(.Escondido) & "', " & _
@@ -157,7 +157,7 @@ Private Sub SaveUserFlagsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal 
                 "WHERE ID_USER = '" & CStr(ID) & "' "
         End If
         
-        Call ExecuteSql(sql)
+        Call ExecuteSql(Sql)
     End With
 End Sub
 
@@ -171,62 +171,54 @@ Private Sub SaveUserStatsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal 
 
     With UserList(UserIndex).Stats
                 
-        Dim sql As String
+        Dim Sql As String
        
         If NewChar Then
-            sql = _
+            Sql = _
                 "INSERT INTO USER_STATS VALUES ('" & _
                     CStr(ID) & "','" & _
                     CStr(.GLD) & "','" & _
                     CStr(.Banco) & "','" & _
-                    CStr(.MaxHp) & "','" & _
-                    CStr(.MinHp) & "','" & _
-                    CStr(.MaxSta) & "','" & _
-                    CStr(.MinSta) & "','" & _
-                    CStr(.MaxMan) & "','" & _
-                    CStr(.MinMAN) & "','" & _
-                    CStr(.MaxHit) & "','" & _
-                    CStr(.MinHit) & "','" & _
-                    CStr(.MaxAGU) & "','" & _
-                    CStr(.MinAGU) & "','" & _
-                    CStr(.MaxHam) & "','" & _
-                    CStr(.MinHam) & "','" & _
+                    CStr(.MaxHp) & "','" & CStr(.MinHp) & "','" & _
+                    CStr(.MaxSta) & "','" & CStr(.MinSta) & "','" & _
+                    CStr(.MaxMan) & "','" & CStr(.MinMAN) & "','" & _
+                    CStr(.MaxHit) & "','" & CStr(.MinHit) & "','" & _
+                    CStr(.MaxAGU) & "','" & CStr(.MinAGU) & "','" & _
+                    CStr(.MaxHam) & "','" & CStr(.MinHam) & "','" & _
                     CStr(.SkillPts) & "','" & _
                     CStr(.Exp) & "','" & _
                     CStr(.ELV) & "','" & _
                     CStr(.ELU) & "','" & _
                     CStr(.UsuariosMatados) & "','" & _
                     CStr(.NPCsMuertos) & "','" & _
-                    CStr(.PlayerPoints) & "', '" & CStr(.MasteryPoints) & "'" & _
+                    CStr(.PlayerPoints) & "','" & CStr(.MasteryPoints) & "','" & _
+                    CStr(.DuelosGanados) & "','" & CStr(.DuelosPerdidos) & "','" & _
+                    CStr(.OroDuelos) & "'" & _
                 ")"
         Else
-            sql = _
+            Sql = _
                 "UPDATE USER_STATS SET " & _
                     "ORO = '" & CStr(.GLD) & "', " & _
                     "ORO_BANCO = '" & CStr(.Banco) & "', " & _
-                    "HP_MAX = '" & CStr(.MaxHp) & "', " & _
-                    "HP_MIN = '" & CStr(.MinHp) & "', " & _
-                    "STAMINA_MAX = '" & CStr(.MaxSta) & "', " & _
-                    "STAMINA_MIN = '" & CStr(.MinSta) & "', " & _
-                    "MANA_MAX = '" & CStr(.MaxMan) & "', " & _
-                    "MANA_MIN = '" & CStr(.MinMAN) & "', " & _
-                    "HIT_MAX = '" & CStr(.MaxHit) & "', " & _
-                    "HIT_MIN = '" & CStr(.MinHit) & "', " & _
-                    "AGUA_MAX = '" & CStr(.MaxAGU) & "', " & _
-                    "AGUA_MIN = '" & CStr(.MinAGU) & "', " & _
-                    "HAMBRE_MAX = '" & CStr(.MaxHam) & "', " & _
-                    "HAMBRE_MIN = '" & CStr(.MinHam) & "', " & _
+                    "HP_MAX = '" & CStr(.MaxHp) & "', " & "HP_MIN = '" & CStr(.MinHp) & "', " & _
+                    "STAMINA_MAX = '" & CStr(.MaxSta) & "', " & "STAMINA_MIN = '" & CStr(.MinSta) & "', " & _
+                    "MANA_MAX = '" & CStr(.MaxMan) & "', " & "MANA_MIN = '" & CStr(.MinMAN) & "', " & _
+                    "HIT_MAX = '" & CStr(.MaxHit) & "', " & "HIT_MIN = '" & CStr(.MinHit) & "', " & _
+                    "AGUA_MAX = '" & CStr(.MaxAGU) & "', " & "AGUA_MIN = '" & CStr(.MinAGU) & "', " & _
+                    "HAMBRE_MAX = '" & CStr(.MaxHam) & "', " & "HAMBRE_MIN = '" & CStr(.MinHam) & "', " & _
                     "SKILLS = '" & CStr(.SkillPts) & "', " & _
                     "EXP = '" & CStr(.Exp) & "', " & _
                     "NIVEL = '" & CStr(.ELV) & "', " & _
                     "EXP_NEXT = '" & CStr(.ELU) & "', " & _
                     "USERS_KILLED = '" & CStr(.UsuariosMatados) & "', " & _
                     "NPCS_KILLED = '" & CStr(.NPCsMuertos) & "', " & _
-                    "PLAYER_POINTS = '" & CStr(.PlayerPoints) & "', " & "MASTERY_POINTS = '" & CStr(.MasteryPoints) & "' " & _
+                    "PLAYER_POINTS = '" & CStr(.PlayerPoints) & "', " & "MASTERY_POINTS = '" & CStr(.MasteryPoints) & "', " & _
+                    "DUELOS_GANADOS = '" & CStr(.DuelosGanados) & "', " & "DUELOS_PERDIDOS = '" & CStr(.DuelosPerdidos) & "', " & _
+                    "ORO_DUELOS = '" & CStr(.OroDuelos) & "' " & _
                 "WHERE ID_USER = '" & CStr(ID) & "' "
         End If
         
-        Call ExecuteSql(sql)
+        Call ExecuteSql(Sql)
     End With
 End Sub
 
@@ -240,10 +232,10 @@ Private Sub SaveUserFactionsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByV
 
     With UserList(UserIndex).Faccion
                 
-        Dim sql As String
+        Dim Sql As String
         
         If NewChar Then
-            sql = _
+            Sql = _
                 "INSERT INTO USER_FACTION VALUES ('" & _
                     CStr(ID) & "','" & _
                     CStr(.ArmadaReal) & "','" & _
@@ -266,7 +258,7 @@ Private Sub SaveUserFactionsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByV
                     "'' " & _
                 ")"
         Else
-            sql = _
+            Sql = _
                 "UPDATE USER_FACTION SET " & _
                     "ARMY = '" & CStr(.ArmadaReal) & "', " & _
                     "CHAOS = '" & CStr(.FuerzasCaos) & "', " & _
@@ -288,7 +280,7 @@ Private Sub SaveUserFactionsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByV
                 "WHERE ID_USER = '" & CStr(ID) & "' "
         End If
         
-        Call ExecuteSql(sql)
+        Call ExecuteSql(Sql)
     End With
 End Sub
 
@@ -302,15 +294,15 @@ Private Sub SaveUserInventoryDB(ByVal UserIndex As Integer, ByVal ID As Long, By
 
     With UserList(UserIndex).Invent
         
-        Dim sql As String
+        Dim Sql As String
         
         ' Delete previous
         If Not NewChar Then
-            sql = _
+            Sql = _
                 "DELETE FROM USER_INVENTORY " & _
                 "WHERE ID_USER = '" & CStr(ID) & "' "
                 
-            Call ExecuteSql(sql)
+            Call ExecuteSql(Sql)
         End If
         
         ' Store actual
@@ -319,7 +311,7 @@ Private Sub SaveUserInventoryDB(ByVal UserIndex As Integer, ByVal ID As Long, By
             
             With .Object(Slot)
                 If .ObjIndex <> 0 Then
-                    sql = _
+                    Sql = _
                         "INSERT INTO USER_INVENTORY VALUES ('" & _
                             CStr(ID) & "','" & _
                             CStr(Slot) & "','" & _
@@ -328,7 +320,7 @@ Private Sub SaveUserInventoryDB(ByVal UserIndex As Integer, ByVal ID As Long, By
                             CStr(.Equipped) & "' " & _
                         ")"
                     
-                    Call ExecuteSql(sql)
+                    Call ExecuteSql(Sql)
                 End If
             End With
         Next Slot
@@ -345,15 +337,15 @@ Private Sub SaveUserBankDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal N
 
     With UserList(UserIndex).BancoInvent
         
-        Dim sql As String
+        Dim Sql As String
         
         ' Delete previous
         If Not NewChar Then
-            sql = _
+            Sql = _
                 "DELETE FROM USER_BANK " & _
                 "WHERE ID_USER = '" & CStr(ID) & "' "
                 
-            Call ExecuteSql(sql)
+            Call ExecuteSql(Sql)
         End If
         
         ' Store actual
@@ -362,7 +354,7 @@ Private Sub SaveUserBankDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal N
             
             With .Object(Slot)
                 If .ObjIndex <> 0 Then
-                    sql = _
+                    Sql = _
                         "INSERT INTO USER_BANK VALUES ('" & _
                             CStr(ID) & "','" & _
                             CStr(Slot) & "','" & _
@@ -370,7 +362,7 @@ Private Sub SaveUserBankDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal N
                             CStr(.Amount) & "' " & _
                         ")"
                     
-                    Call ExecuteSql(sql)
+                    Call ExecuteSql(Sql)
                 End If
             End With
         Next Slot
@@ -387,29 +379,29 @@ Private Sub SaveUserSpellsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal
 
     With UserList(UserIndex).Stats
         
-        Dim sql As String
+        Dim Sql As String
         
         ' Delete previous
         If Not NewChar Then
-            sql = _
+            Sql = _
                 "DELETE FROM USER_SPELLS " & _
                 "WHERE ID_USER = '" & CStr(ID) & "' "
                 
-            Call ExecuteSql(sql)
+            Call ExecuteSql(Sql)
         End If
         
         ' Store actual
         Dim Slot As Long
         For Slot = 1 To MAXUSERHECHIZOS
             If .UserHechizos(Slot) <> 0 Then
-                sql = _
+                Sql = _
                     "INSERT INTO USER_SPELLS VALUES ('" & _
                         CStr(ID) & "','" & _
                         CStr(Slot) & "','" & _
                         CStr(.UserHechizos(Slot)) & "' " & _
                     ")"
                 
-                Call ExecuteSql(sql)
+                Call ExecuteSql(Sql)
             End If
         Next Slot
     End With
@@ -425,15 +417,15 @@ Private Sub SaveUserSkillsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal
 
     With UserList(UserIndex).Stats
         
-        Dim sql As String
+        Dim Sql As String
         
         ' Delete previous
         If Not NewChar Then
-            sql = _
+            Sql = _
                 "DELETE FROM USER_SKILLS " & _
                 "WHERE ID_USER = '" & CStr(ID) & "' "
                 
-            Call ExecuteSql(sql)
+            Call ExecuteSql(Sql)
         End If
         
         ' Store actual
@@ -441,7 +433,7 @@ Private Sub SaveUserSkillsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal
         For skill = 1 To NUMSKILLS
             If (GetSkills(UserIndex, skill) <> 0) Or (.ExpSkills(skill) <> 0) Or (.EluSkills(skill) <> 0) Then
 
-                sql = _
+                Sql = _
                     "INSERT INTO USER_SKILLS VALUES ('" & _
                         CStr(ID) & "','" & _
                         CStr(skill) & "','" & _
@@ -451,7 +443,7 @@ Private Sub SaveUserSkillsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal
                         CStr(.ExpSkills(skill)) & "' " & _
                     ")"
                 
-                Call ExecuteSql(sql)
+                Call ExecuteSql(Sql)
             End If
         Next skill
     End With
@@ -467,15 +459,15 @@ Private Sub SaveUserPetsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal N
 
     With UserList(UserIndex)
         
-        Dim sql As String
+        Dim Sql As String
         
         ' Delete previous
         If Not NewChar Then
-            sql = _
+            Sql = _
                 "DELETE FROM USER_PETS " & _
                 "WHERE ID_USER = '" & CStr(ID) & "' "
                 
-            Call ExecuteSql(sql)
+            Call ExecuteSql(Sql)
         End If
         
         ' Store actual
@@ -493,7 +485,7 @@ Private Sub SaveUserPetsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal N
             
             ' TODO: Eliminar NpcIndex de la db, no tiene sentido la columna
             If StorePet Then
-                sql = _
+                Sql = _
                     "INSERT INTO USER_PETS VALUES ('" & _
                         CStr(ID) & "','" & _
                         CStr(index) & "','" & _
@@ -502,7 +494,7 @@ Private Sub SaveUserPetsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal N
                         CStr(.MascotasLife(index)) & "' " & _
                     ")"
                     
-                Call ExecuteSql(sql)
+                Call ExecuteSql(Sql)
             End If
         Next index
     End With
@@ -518,10 +510,10 @@ Private Sub SaveUserReputationDB(ByVal UserIndex As Integer, ByVal ID As Long, B
 
     With UserList(UserIndex).Reputacion
                 
-        Dim sql As String
+        Dim Sql As String
         
         If NewChar Then
-            sql = _
+            Sql = _
                 "INSERT INTO USER_REPUTATION VALUES ('" & _
                     CStr(ID) & "','" & _
                     CStr(.AsesinoRep) & "','" & _
@@ -532,7 +524,7 @@ Private Sub SaveUserReputationDB(ByVal UserIndex As Integer, ByVal ID As Long, B
                     CStr(.PlebeRep) & "' " & _
                 ")"
         Else
-            sql = _
+            Sql = _
                 "UPDATE USER_REPUTATION SET " & _
                     "ASSASIN ='" & CStr(.AsesinoRep) & "', " & _
                     "BANDIT ='" & CStr(.BandidoRep) & "', " & _
@@ -543,7 +535,7 @@ Private Sub SaveUserReputationDB(ByVal UserIndex As Integer, ByVal ID As Long, B
                 "WHERE ID_USER = '" & CStr(ID) & "' "
         End If
         
-        Call ExecuteSql(sql)
+        Call ExecuteSql(Sql)
     End With
 End Sub
 
@@ -567,7 +559,7 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
         End If
 #End If
 
-        Dim sql As String
+        Dim Sql As String
         
         ' Remove the extra characters from all the fields.
         .Name = Left(.Name, 30)
@@ -577,7 +569,7 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
         
 
         If NewChar Then
-            sql = _
+            Sql = _
                 "INSERT INTO USER_INFO VALUES ('" & _
                     "0','" & _
                     .Name & "','" & _
@@ -598,7 +590,7 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     CStr(.UpTime) & "','" & _
                     CStr(.ip) & "','" & _
                     CStr(.Pos.Map & "-" & .Pos.X & "-" & .Pos.Y) & "','"
-            sql = sql & _
+            Sql = Sql & _
                     CStr(.Invent.WeaponEqpSlot) & "','" & _
                     CStr(.Invent.ArmourEqpSlot) & "','" & _
                     CStr(.Invent.CascoEqpSlot) & "','" & _
@@ -618,7 +610,7 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     "0" & _
                 ")"
         Else
-            sql = _
+            Sql = _
                 "UPDATE USER_INFO SET " & _
                     "NAME ='" & .Name & "', " & _
                     "EMAIL ='" & .Email & "', " & _
@@ -633,12 +625,12 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     
             If .flags.Muerto = 0 Then
                 If .Char.body <> 0 Then
-                    sql = sql & _
+                    Sql = Sql & _
                         "BODY ='" & CStr(.Char.body) & "', "
                 End If
             End If
                     
-            sql = sql & _
+            Sql = Sql & _
                     "WEAPON_ANIM ='" & CStr(.Char.WeaponAnim) & "', " & _
                     "SHIELD_ANIM ='" & CStr(.Char.ShieldAnim) & "', " & _
                     "HELMET_ANIM ='" & CStr(.Char.CascoAnim) & "', " & _
@@ -660,15 +652,15 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                 "WHERE ID_USER = '" & CStr(.ID) & "' "
         End If
 
-        Call ExecuteSql(sql)
+        Call ExecuteSql(Sql)
         
         ' Retrieve user_id
         If NewChar Then
-            sql = _
+            Sql = _
                 "SELECT MAX(ID_USER) FROM USER_INFO LIMIT 1 "
                 
             Dim rs As Recordset
-            Set rs = ExecuteSql(sql)
+            Set rs = ExecuteSql(Sql)
             
             .ID = CLng(rs.Fields(0))
         End If
@@ -684,10 +676,10 @@ Private Sub SaveUserAttributesDB(ByVal UserIndex As Integer, ByVal NewChar As Bo
 '***************************************************
     With UserList(UserIndex)
                 
-        Dim sql As String
+        Dim Sql As String
         
         If NewChar Then
-            sql = _
+            Sql = _
                 "INSERT INTO USER_ATTRIBUTES VALUES ('" & _
                     CStr(.ID) & "','" & _
                     CStr(.Stats.UserAtributos(eAtributos.Fuerza)) & "','" & _
@@ -699,7 +691,7 @@ Private Sub SaveUserAttributesDB(ByVal UserIndex As Integer, ByVal NewChar As Bo
         Else
             
             If Not .flags.TomoPocion Then
-                sql = _
+                Sql = _
                     "UPDATE USER_ATTRIBUTES SET " & _
                         "STRENGHT ='" & CStr(.Stats.UserAtributos(eAtributos.Fuerza)) & "'," & _
                         "DEXERITY ='" & CStr(.Stats.UserAtributos(eAtributos.Agilidad)) & "'," & _
@@ -708,7 +700,7 @@ Private Sub SaveUserAttributesDB(ByVal UserIndex As Integer, ByVal NewChar As Bo
                         "HEALTH ='" & CStr(.Stats.UserAtributos(eAtributos.Constitucion)) & "' " & _
                     "WHERE ID_USER = '" & CStr(.ID) & "' "
             Else
-                sql = _
+                Sql = _
                     "UPDATE USER_ATTRIBUTES SET " & _
                         "STRENGHT ='" & CStr(.Stats.UserAtributosBackUP(eAtributos.Fuerza)) & "'," & _
                         "DEXERITY ='" & CStr(.Stats.UserAtributosBackUP(eAtributos.Agilidad)) & "'," & _
@@ -719,7 +711,7 @@ Private Sub SaveUserAttributesDB(ByVal UserIndex As Integer, ByVal NewChar As Bo
             End If
         End If
         
-        Call ExecuteSql(sql)
+        Call ExecuteSql(Sql)
     End With
 End Sub
 
@@ -733,7 +725,7 @@ Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal userID As Lon
 
     With UserList(UserIndex)
         
-        Dim sql As String
+        Dim Sql As String
         
         ' Delete previous
         Call DeleteUserPrivateMsjDB(userID, 0)
@@ -749,7 +741,7 @@ Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal userID As Lon
                 If LenB(.Contenido) <> 0 Then
                     CurrentSlot = CurrentSlot + 1
                     
-                    sql = _
+                    Sql = _
                         "INSERT INTO USER_MESSAGES VALUES ('" & _
                             CStr(userID) & "','" & _
                             CStr(CurrentSlot) & "','" & _
@@ -757,7 +749,7 @@ Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal userID As Lon
                             CStr(IIf(.Nuevo, 1, 0)) & "' " & _
                         ")"
                     
-                    Call ExecuteSql(sql)
+                    Call ExecuteSql(Sql)
                 
                 End If
             End With
@@ -773,23 +765,23 @@ Public Sub DeleteUserPrivateMsjDB(ByVal userID As Long, ByVal MpIndex As Byte)
 'Deletes user private messaje from DB and reorder index.
 '***************************************************
         
-    Dim sql As String
+    Dim Sql As String
     
     ' Delete previous
-    sql = _
+    Sql = _
         "DELETE FROM USER_MESSAGES " & _
         "WHERE ID_USER = '" & CStr(userID) & "' "
     
     If MpIndex <> 0 Then
-        sql = sql & _
+        Sql = Sql & _
             "AND MSG_INDEX = '" & CStr(MpIndex) & "' "
     End If
     
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
     
     ' Reorder (Not necesary if it's last one)
     If MpIndex <> 0 And MpIndex <> Constantes.MaxPrivateMessages Then
-        sql = _
+        Sql = _
             "UPDATE " & _
                 "USER_MESSAGES " & _
             "SET " & _
@@ -797,7 +789,7 @@ Public Sub DeleteUserPrivateMsjDB(ByVal userID As Long, ByVal MpIndex As Byte)
             "WHERE ID_USER = '" & CStr(userID) & "' " & _
                 "AND MSG_INDEX > '" & CStr(MpIndex) & "' "
                 
-        Call ExecuteSql(sql)
+        Call ExecuteSql(Sql)
     End If
 End Sub
 
@@ -812,8 +804,8 @@ On Error GoTo ErrHandler
 
     sEvent = Left(sEvent, 100)
 
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "INSERT INTO CRITIC_EVENTS VALUES ('" & _
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
@@ -821,12 +813,12 @@ On Error GoTo ErrHandler
             sEvent & "' " & _
         ")"
     
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
     
     Exit Sub
     
 ErrHandler:
-    Call LogErrorDB(Err.Description, sql)
+    Call LogErrorDB(Err.Description, Sql)
 End Sub
 
 Public Sub SaveUserConnectEventDB(ByRef UserName As String, ByVal userID As Long, ByRef sEvent As String, _
@@ -839,8 +831,8 @@ Public Sub SaveUserConnectEventDB(ByRef UserName As String, ByVal userID As Long
 '***************************************************
 On Error GoTo ErrHandler
 
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "INSERT INTO USER_CONECTIONS VALUES ('" & _
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
@@ -851,12 +843,12 @@ On Error GoTo ErrHandler
             Left$(UserIP, 15) & "' " & _
         ")"
     
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
     
     Exit Sub
     
 ErrHandler:
-    Call LogErrorDB(Err.Description, sql)
+    Call LogErrorDB(Err.Description, Sql)
 End Sub
 
 Public Function GetCharInfo(ByRef UserName As String, ByRef userID As Long, _
@@ -867,8 +859,8 @@ Public Function GetCharInfo(ByRef UserName As String, ByRef userID As Long, _
 'Last Modification: -
 'Get main user info from DB. Returns false if no user name matches.
 '***************************************************
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             "ID_USER, " & _
             "BANNED, " & _
@@ -878,7 +870,7 @@ Public Function GetCharInfo(ByRef UserName As String, ByRef userID As Long, _
         "WHERE UPPER(NAME) = '" & UCase$(UserName) & "' "
         
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     
     With rs
         If Not .EOF Then
@@ -898,13 +890,13 @@ Public Sub SetUserLoggedStateDB(ByVal userID As Long, ByVal State As Byte)
 'Last Modification: -
 'Sets user logged state.
 '***************************************************
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "UPDATE USER_INFO SET " & _
             "LOGGED = '" & CStr(State) & "' " & _
         "WHERE ID_USER = '" & CStr(userID) & "' "
         
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
     
 End Sub
 
@@ -916,8 +908,8 @@ Public Function GetUserID(ByRef sUserName As String) As Long
 'Returns user DB ID
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             "ID_USER " & _
         "FROM " & _
@@ -925,7 +917,7 @@ Public Function GetUserID(ByRef sUserName As String) As Long
         "WHERE UPPER(NAME) ='" & UCase$(Left$(sUserName, 30)) & "' "
         
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     
     If Not rs.EOF Then
         GetUserID = CLng(rs.Fields("ID_USER"))
@@ -940,8 +932,8 @@ Public Function GetUserPass(ByRef sUserName As String) As String
 'Returns user DB Pass
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             "PASSWORD " & _
         "FROM " & _
@@ -949,7 +941,7 @@ Public Function GetUserPass(ByRef sUserName As String) As String
         "WHERE UPPER(NAME) ='" & UCase$(sUserName) & "' "
         
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     
     If Not rs.EOF Then
         GetUserPass = rs.Fields("PASSWORD")
@@ -965,8 +957,8 @@ Public Function GetCharData(ByRef sTable As String, ByRef sField As String, _
 'Returns a char field
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             sField & " " & _
         "FROM " & _
@@ -974,7 +966,7 @@ Public Function GetCharData(ByRef sTable As String, ByRef sField As String, _
         "WHERE ID_USER ='" & CStr(userID) & "' "
         
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     
     If Not rs.EOF Then
         GetCharData = CStr(rs.Fields(sField))
@@ -990,8 +982,8 @@ Public Function GetUserNameDataByID(ByRef sTable As String, ByRef sField As Stri
 'Returns a char field by userID
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             sField & " " & _
         "FROM " & _
@@ -999,7 +991,7 @@ Public Function GetUserNameDataByID(ByRef sTable As String, ByRef sField As Stri
         "WHERE ID_USER = " & CStr(userID)
         
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     
     If Not rs.EOF Then
         GetUserNameDataByID = CStr(rs.Fields(sField))
@@ -1015,8 +1007,8 @@ Public Function GetUserNameData(ByRef sTable As String, ByRef sField As String, 
 'Returns a char field with user name.
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             sField & " " & _
         "FROM " & _
@@ -1024,7 +1016,7 @@ Public Function GetUserNameData(ByRef sTable As String, ByRef sField As String, 
         "WHERE UPPER(NAME) ='" & UCase$(UserName) & "' "
         
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     
     If Not rs.EOF Then
         GetUserNameData = CStr(rs.Fields(sField))
@@ -1042,8 +1034,8 @@ Public Function GetCharDataWithName(ByRef sTable As String, ByRef sField As Stri
 'Returns a char field
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             sTable & "." & sField & " " & _
         "FROM " & _
@@ -1053,7 +1045,7 @@ Public Function GetCharDataWithName(ByRef sTable As String, ByRef sField As Stri
             "AND UPPER(USER_INFO.NAME) = '" & UCase$(UserName) & "' "
         
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     
     If Not rs.EOF Then
         GetCharDataWithName = CStr(rs.Fields(sField))
@@ -1076,13 +1068,13 @@ Public Sub UpdateCharData(ByRef sTable As String, ByRef sField As String, _
         sValue = sNewValue
     End If
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "UPDATE " & sTable & " SET " & _
             sField & " = " & sValue & " " & _
         "WHERE ID_USER ='" & CStr(userID) & "' "
         
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
 End Sub
 
 Public Sub UpdateCharInfo(ByRef sField As String, _
@@ -1094,13 +1086,13 @@ Public Sub UpdateCharInfo(ByRef sField As String, _
 'Updates a char field of user_info table
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "UPDATE USER_INFO SET " & _
             sField & " = '" & sNewValue & "' " & _
         "WHERE UPPER(NAME) ='" & UCase$(sUserName) & "' "
         
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
 End Sub
 
 Public Sub UpdateCharSkills(ByVal userID As Long, ByVal skill As Byte, _
@@ -1112,8 +1104,8 @@ Public Sub UpdateCharSkills(ByVal userID As Long, ByVal skill As Byte, _
 'Updates a char given skill
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "UPDATE USER_SKILLS SET " & _
             "NATURAL_AMOUNT = '" & CStr(NaturalAmount) & "', " & _
             "ASSIGNED_AMOUNT = '" & CStr(AssignedAmount) & "', " & _
@@ -1122,7 +1114,7 @@ Public Sub UpdateCharSkills(ByVal userID As Long, ByVal skill As Byte, _
         "WHERE ID_USER ='" & CStr(userID) & "' " & _
             "AND SKILL ='" & CStr(skill) & "' "
         
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
     
 End Sub
 
@@ -1136,26 +1128,26 @@ Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType 
 '***************************************************
     Dim EndDate As Date
     Dim pAmount As Integer
-    Dim sql As String
+    Dim Sql As String
     Dim rs As Recordset
     
     ' Get the amount of punishment of the same previously applied to the user
-    sql = "SELECT COUNT(1) as COUNT FROM USER_PUNISHMENT WHERE ID_PUNISHMENT_TYPE = " & CStr(punishmentType) & " AND ID_USER = " & CStr(userID)
+    Sql = "SELECT COUNT(1) as COUNT FROM USER_PUNISHMENT WHERE ID_PUNISHMENT_TYPE = " & CStr(punishmentType) & " AND ID_USER = " & CStr(userID)
     
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     If Not rs.EOF Then
         pAmount = CInt(rs.Fields("COUNT").value)
     End If
      
      
     ' Get the punishment rules that applies to the next round
-    sql = "SELECT * FROM PUNISHMENT_TYPE_RULES TR " & _
+    Sql = "SELECT * FROM PUNISHMENT_TYPE_RULES TR " & _
             " INNER JOIN PUNISHMENT_TYPE T ON TR.ID_PUNISHMENT_TYPE = T.ID " & _
             " Where ID_PUNISHMENT_TYPE = " & CStr(punishmentType) & _
             " AND PUNISHMENT_COUNT > " & CStr(pAmount) & _
             " AND ENABLED = 1" & _
             " ORDER BY PUNISHMENT_COUNT LIMIT 1"
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     If Not rs.EOF Then
         
         'yyyy Year
@@ -1218,8 +1210,8 @@ Public Sub AddPunishmentDB2(ByVal userID As Long, ByRef PunisherName As String, 
 'Saves user punishment into DB
 '***************************************************
     Exit Sub
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "INSERT INTO USER_PUNISHMENT VALUES ('" & _
             "0','" & _
             CStr(userID) & "','" & _
@@ -1229,7 +1221,7 @@ Public Sub AddPunishmentDB2(ByVal userID As Long, ByRef PunisherName As String, 
             Left$(Description, 100) & "' " & _
         ")"
     
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
 End Sub
 
 Public Function GetPunishmentTypes(ByVal BaseType As Byte)
@@ -1244,9 +1236,9 @@ Public Sub AddPunishmentDB(ByVal userID As Long, ByVal punisherID As Long, ByVal
 'Saves user punishment into DB and returns the ID of the
 '***************************************************
                 
-    Dim sql As String
+    Dim Sql As String
         
-    sql = _
+    Sql = _
     "INSERT INTO USER_PUNISHMENT VALUES (0," & _
             CStr(userID) & "," & _
             CStr(punisherID) & "," & _
@@ -1258,7 +1250,7 @@ Public Sub AddPunishmentDB(ByVal userID As Long, ByVal punisherID As Long, ByVal
             ")"
             
     
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
 End Sub
 
 Public Sub AdjustPunishmentEndDate(ByVal punishmentID As Long, ByRef EndDate As Date)
@@ -1268,24 +1260,24 @@ Public Sub AdjustPunishmentEndDate(ByVal punishmentID As Long, ByRef EndDate As 
 'Adjust the end date for a given punishmentID
 '***************************************************
                 
-    Dim sql As String
+    Dim Sql As String
         
-    sql = _
+    Sql = _
     "UPDATE USER_PUNISHMENT " & _
     "SET END_DATE = '" & Format(EndDate, "yyyy-mm-dd ttttt") & "' " & _
     "WHERE ID_PUNISHMENT = " & punishmentID
     
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
 End Sub
 
 
 
 Public Function GetLastPunishmentApplied(ByVal userID As Long)
     
-    Dim sql As String
+    Dim Sql As String
     Dim rsQuery As ADODB.Recordset
         
-    sql = _
+    Sql = _
         "SELECT ID_PUNISHMENT " & _
         "FROM USER_PUNISHMENT " & _
         "Where ID_USER = " & CStr(userID) & _
@@ -1293,7 +1285,7 @@ Public Function GetLastPunishmentApplied(ByVal userID As Long)
         "LIMIT 0, 1 "
         
         
-    Set rsQuery = ExecuteSql(sql)
+    Set rsQuery = ExecuteSql(Sql)
     
     If Not rsQuery.EOF Then
         GetLastPunishmentApplied = CInt(rsQuery.Fields("ID_PUNISHMENT").value)
@@ -1310,14 +1302,14 @@ Public Sub ExpellFromCouncilDB(ByVal userID As Long)
 'Expells user from royal and chaos council
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "UPDATE USER_FACTION SET " & _
             "ROYAL_COUNCIL = '0', " & _
             "CHAOS_COUNCIL = '0' " & _
         "WHERE ID_USER ='" & CStr(userID) & "' "
         
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
     
 End Sub
 
@@ -1330,9 +1322,9 @@ Public Sub SendUserPunishments(ByVal UserIndex As Integer, ByVal userID As Long)
 ' 8/12/2014 - Nightw: Some changes to the way we retreive the punishment list.
 '***************************************************
 
-    Dim sql As String
+    Dim Sql As String
     
-    sql = "SELECT  PT.DESCRIPTION, " & _
+    Sql = "SELECT  PT.DESCRIPTION, " & _
                 "UP.REASON, " & _
                 "CASE WHEN ISNULL(UI.`NAME`) THEN '@SYSTEM@' ELSE UI.`NAME` END AS PUNISHER_NAME, " & _
                 "UP.EVENT_DATE, " & _
@@ -1346,7 +1338,7 @@ Public Sub SendUserPunishments(ByVal UserIndex As Integer, ByVal userID As Long)
                 " ORDER BY ID_PUNISHMENT"
         
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     
     Dim NumPunishment As Integer
     With rs
@@ -1380,8 +1372,8 @@ Public Function GetUserPunishmentDB(ByVal userID As Long, ByVal PunishmentIndex 
     ' Invalid Index
     If PunishmentIndex <= 0 Then Exit Function
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             "ID_PUNISHMENT, " & _
             "DESCRIP " & _
@@ -1395,7 +1387,7 @@ Public Function GetUserPunishmentDB(ByVal userID As Long, ByVal PunishmentIndex 
         "OFFSET " & CStr(PunishmentIndex - 1)
         
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     
     If Not rs.EOF Then
         PunishmentDescrip = CStr(rs.Fields("DESCRIP"))
@@ -1412,8 +1404,8 @@ Public Sub UpdateUserPunishmentDB(ByVal userID As Long, ByVal punishmentID As Lo
 'Updates user punishment index descrip.
 '***************************************************
     Exit Sub
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "UPDATE " & _
             "USER_PUNISHMENT " & _
         "SET " & _
@@ -1422,7 +1414,7 @@ Public Sub UpdateUserPunishmentDB(ByVal userID As Long, ByVal punishmentID As Lo
             "ID_USER ='" & CStr(userID) & "' " & _
             "AND ID_PUNISHMENT ='" & CStr(punishmentID) & "' "
 
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
 End Sub
 
 Public Sub UpdateUserNameDB(ByVal userID As Long, ByRef newName As String)
@@ -1433,8 +1425,8 @@ Public Sub UpdateUserNameDB(ByVal userID As Long, ByRef newName As String)
 'Updates user's name.
 '***************************************************
 
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "UPDATE " & _
             "USER_INFO " & _
         "SET " & _
@@ -1442,7 +1434,7 @@ Public Sub UpdateUserNameDB(ByVal userID As Long, ByRef newName As String)
         "WHERE " & _
             "ID_USER ='" & CStr(userID) & "' "
 
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
 
 End Sub
 
@@ -1455,8 +1447,8 @@ Public Sub ExpellUserFromFactionDB(ByVal userID As Long, ByRef FactionField As S
 'Expells user from given faction.
 '***************************************************
 
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "UPDATE " & _
             "USER_FACTION " & _
         "SET " & _
@@ -1466,7 +1458,7 @@ Public Sub ExpellUserFromFactionDB(ByVal userID As Long, ByRef FactionField As S
         "WHERE " & _
             "ID_USER ='" & CStr(userID) & "' "
 
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
 
 End Sub
 
@@ -1482,8 +1474,8 @@ Public Sub SendUserMessagesDB(ByVal UserIndex As Integer, ByVal userID As Long, 
     ' Invalid Index
     If MpIndex < 0 Or MpIndex > Constantes.MaxPrivateMessages Then Exit Sub
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             "MESSAGE, " & _
             "MSG_INDEX, " & _
@@ -1494,16 +1486,16 @@ Public Sub SendUserMessagesDB(ByVal UserIndex As Integer, ByVal userID As Long, 
             "ID_USER ='" & CStr(userID) & "' "
     
     If MpIndex <> 0 Then
-        sql = sql & _
+        Sql = Sql & _
             "AND INDEX = '" & CStr(MpIndex) & "' "
     Else
-        sql = sql & _
+        Sql = Sql & _
             "ORDER BY " & _
                 "INDEX "
     End If
         
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     
     Call WriteConsoleMsg(UserIndex, "Mensajes privados de " & UserName & ":", FontTypeNames.FONTTYPE_INFOBOLD)
     
@@ -1535,8 +1527,8 @@ Public Sub AddUserPrivateMsjDB(ByVal userID As Long, ByRef message As String)
 '***************************************************
     
     ' Last index
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             "MAX(INDEX) AS LAST_INDEX " & _
         "FROM " & _
@@ -1545,7 +1537,7 @@ Public Sub AddUserPrivateMsjDB(ByVal userID As Long, ByRef message As String)
             
             
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     
     Dim MpIndex As Byte
     If Not rs.EOF Then
@@ -1559,7 +1551,7 @@ Public Sub AddUserPrivateMsjDB(ByVal userID As Long, ByRef message As String)
         MpIndex = MpIndex + 1
     End If
     
-    sql = _
+    Sql = _
         "INSERT INTO USER_MESSAGES VALUES ('" & _
             CStr(userID) & "','" & _
             CStr(MpIndex) & "','" & _
@@ -1567,7 +1559,7 @@ Public Sub AddUserPrivateMsjDB(ByVal userID As Long, ByRef message As String)
             "1' " & _
         ")"
         
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
     
 End Sub
 
@@ -1582,8 +1574,8 @@ On Error GoTo ErrHandler
 
     sError = Left(sError, 10000)
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "INSERT INTO ERRORES VALUES ('" & _
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
@@ -1591,12 +1583,12 @@ On Error GoTo ErrHandler
             sError & "' " & _
         ")"
     
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
     
     Exit Sub
     
 ErrHandler:
-    Call LogErrorDB(Err.Description, sql)
+    Call LogErrorDB(Err.Description, Sql)
 End Sub
 
 Public Sub SaveStatictisDB(ByVal userID As Long, ByRef sDescrip As String)
@@ -1608,8 +1600,8 @@ Public Sub SaveStatictisDB(ByVal userID As Long, ByRef sDescrip As String)
 '***************************************************
 On Error GoTo ErrHandler
 
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "INSERT INTO STATICTICS VALUES ('" & _
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
@@ -1618,12 +1610,12 @@ On Error GoTo ErrHandler
             Left$(sDescrip, 100) & "' " & _
         ")"
     
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
 
     Exit Sub
     
 ErrHandler:
-    Call LogErrorDB(Err.Description, sql)
+    Call LogErrorDB(Err.Description, Sql)
 End Sub
 
 Public Sub UpdateCharGuildRequest(ByRef sUserName As String, ByRef sRejectDetail As String)
@@ -1634,14 +1626,14 @@ Public Sub UpdateCharGuildRequest(ByRef sUserName As String, ByRef sRejectDetail
 'Updates a char guild request info.
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "UPDATE USER_INFO SET " & _
             "GUILD_REJECT_DETAIL = '" & sRejectDetail & "', " & _
             "REQUESTING_GUILD = '0' " & _
         "WHERE UPPER(NAME) ='" & UCase$(sUserName) & "' "
         
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
 End Sub
 
 Public Sub SaveUserBanDetailDB(ByVal userID As Long, ByRef sBanedBy As String, ByRef sDetail As String)
@@ -1653,8 +1645,8 @@ Public Sub SaveUserBanDetailDB(ByVal userID As Long, ByRef sBanedBy As String, B
 '***************************************************
 On Error GoTo ErrHandler
 
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "INSERT INTO USER_BAN_DETAIL VALUES ('" & _
             "0" & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
@@ -1664,12 +1656,12 @@ On Error GoTo ErrHandler
             Left$(sDetail, 50) & "' " & _
         ")"
     
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
 
     Exit Sub
     
 ErrHandler:
-    Call LogErrorDB(Err.Description, sql)
+    Call LogErrorDB(Err.Description, Sql)
 End Sub
 
 Public Sub SendUserIps(ByVal UserIndex As Integer, ByVal userID As Long, ByRef UserName As String)
@@ -1680,8 +1672,8 @@ Public Sub SendUserIps(ByVal UserIndex As Integer, ByVal userID As Long, ByRef U
 'Sends user top 5 ips
 '***************************************************
 
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             "CONN_DATE, " & _
             "CONN_TIME, " & _
@@ -1696,7 +1688,7 @@ Public Sub SendUserIps(ByVal UserIndex As Integer, ByVal userID As Long, ByRef U
         "LIMIT 5 "
         
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     
     Dim iCounter As Integer
     
@@ -1740,8 +1732,8 @@ Public Sub SendUserStatsDB(ByVal UserIndex As Integer, ByRef UserName As String)
         Exit Sub
     End If
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             "USER_STATS.NIVEL," & _
             "USER_STATS.EXP," & _
@@ -1755,7 +1747,7 @@ Public Sub SendUserStatsDB(ByVal UserIndex As Integer, ByRef UserName As String)
             "USER_STATS.HIT_MAX," & _
             "USER_STATS.HIT_MIN,"
                 
-   sql = sql & _
+   Sql = Sql & _
             "USER_STATS.ORO," & _
             "USER_ATTRIBUTES.STRENGHT, " & _
             "USER_ATTRIBUTES.DEXERITY, " & _
@@ -1773,7 +1765,7 @@ Public Sub SendUserStatsDB(ByVal UserIndex As Integer, ByRef UserName As String)
             "AND USER_ATTRIBUTES.ID_USER = USER_INFO.ID_USER "
         
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     
     Call WriteConsoleMsg(UserIndex, "Estadísticas de: " & UserName, FontTypeNames.FONTTYPE_INFO)
     
@@ -1826,8 +1818,8 @@ Public Sub SendUserSkillsDB(ByVal UserIndex As Integer, ByRef UserName As String
         Exit Sub
     End If
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             "SKILL, " & _
             "NATURAL_AMOUNT, " & _
@@ -1840,7 +1832,7 @@ Public Sub SendUserSkillsDB(ByVal UserIndex As Integer, ByRef UserName As String
             "SKILL ASC "
         
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     
     Dim sMensaje As String
     While Not rs.EOF
@@ -1852,7 +1844,7 @@ Public Sub SendUserSkillsDB(ByVal UserIndex As Integer, ByRef UserName As String
     Wend
     
     ' Libres
-    sql = _
+    Sql = _
         "SELECT " & _
             "SKILLS " & _
         "FROM " & _
@@ -1860,7 +1852,7 @@ Public Sub SendUserSkillsDB(ByVal UserIndex As Integer, ByRef UserName As String
         "WHERE " & _
             "ID_USER = '" & CStr(userID) & "' "
         
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     If Not rs.EOF Then
         sMensaje = sMensaje & _
             "CHAR> Libres: " & CStr(rs.Fields("SKILLS"))
@@ -1885,9 +1877,9 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
         Exit Sub
     End If
     
-    Dim sql As String
+    Dim Sql As String
 
-    sql = "SELECT " & _
+    Sql = "SELECT " & _
                         "US.USERS_KILLED, " & _
                         "US.NPCS_KILLED, " & _
                         "UF.CITY_KILLED, " & _
@@ -1904,7 +1896,7 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
                         "UR.BANDIT, " & _
                         "UR.NOBLE, "
 
-    sql = sql & _
+    Sql = Sql & _
                         "UI.GUILD_INDEX, " & _
                         "UI.PUNISHMENT, " & _
                         "UI.CLASS, " & _
@@ -1931,7 +1923,7 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
             "WHERE UI.ID_USER = " & userID
 
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
         
     With rs
         If Not .EOF Then
@@ -2025,8 +2017,8 @@ Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal userID As Long, 
         Exit Sub
     End If
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             "USER_INFO.RACE, " & _
             "USER_INFO.CLASS, " & _
@@ -2049,7 +2041,7 @@ Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal userID As Long, 
             "USER_FACTION.CRI_KILLED, " & _
             "USER_STATS.PLAYER_POINTS "
 
-    sql = sql & _
+    Sql = Sql & _
         "FROM " & _
             "USER_STATS, " & _
             "USER_FACTION, " & _
@@ -2077,7 +2069,7 @@ Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal userID As Long, 
     CurrentPetitionsList = GetCurrentPetitionsListDB(userID)
     
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
         
     With rs
         If Not .EOF Then
@@ -2130,8 +2122,8 @@ Public Function GetApplicantInfoDB(ByRef UserName As String, ByVal GuildIndex As
 'Return needed info byref to determine wether a char can stay or not in a clan from db.
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             "USER_STATS.NIVEL, " & _
             "USER_REPUTATION.NOBLE, " & _
@@ -2143,7 +2135,7 @@ Public Function GetApplicantInfoDB(ByRef UserName As String, ByVal GuildIndex As
             "USER_FACTION.ARMY, " & _
             "USER_FACTION.CHAOS "
 
-    sql = sql & _
+    Sql = Sql & _
         "FROM " & _
             "USER_INFO, " & _
             "USER_STATS, " & _
@@ -2156,7 +2148,7 @@ Public Function GetApplicantInfoDB(ByRef UserName As String, ByVal GuildIndex As
             "AND USER_REPUTATION.ID_USER = USER_INFO.ID_USER "
     
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
         
     With rs
         If .EOF Then Exit Function
@@ -2185,8 +2177,8 @@ Public Sub SendUserInvTxtFromDB(ByVal UserIndex As Integer, ByVal userID As Long
 '
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             "SLOT, " & _
             "OBJ_INDEX, " & _
@@ -2198,7 +2190,7 @@ Public Sub SendUserInvTxtFromDB(ByVal UserIndex As Integer, ByVal userID As Long
             "ORDER BY SLOT ASC "
         
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     
     Call WriteConsoleMsg(UserIndex, "Items en inventario de " & UserName, FontTypeNames.FONTTYPE_INFO)
     
@@ -2238,8 +2230,8 @@ Public Sub SendUserBovedaTxtFromDB(ByVal UserIndex As Integer, ByVal userID As L
 '
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             "SLOT, " & _
             "OBJ_INDEX, " & _
@@ -2250,7 +2242,7 @@ Public Sub SendUserBovedaTxtFromDB(ByVal UserIndex As Integer, ByVal userID As L
             "ORDER BY SLOT ASC "
         
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     
     Call WriteConsoleMsg(UserIndex, "Items en bóveda de " & UserName, FontTypeNames.FONTTYPE_INFO)
     
@@ -2287,8 +2279,8 @@ Public Sub ResetUserFactionDB(ByVal userID As Long)
 '
 '***************************************************
 
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "UPDATE USER_FACTION SET " & _
             "ARMY = '0', " & _
             "CHAOS = '0', " & _
@@ -2309,7 +2301,7 @@ Public Sub ResetUserFactionDB(ByVal userID As Long)
             "CHAOS_COUNCIL = '0' " & _
         "WHERE ID_USER = '" & CStr(userID) & "' "
         
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
     
 End Sub
 
@@ -2323,12 +2315,12 @@ Private Sub SaveUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal ID As Lon
 
     With UserList(UserIndex).QuestStats
         
-        Dim sql As String
-        sql = _
+        Dim Sql As String
+        Sql = _
             "DELETE FROM USER_QUEST_INVENTORY " & _
             "WHERE ID_USER = '" & CStr(ID) & "' "
             
-        Call ExecuteSql(sql)
+        Call ExecuteSql(Sql)
         
         ' Store actual
         Dim Slot As Long
@@ -2336,7 +2328,7 @@ Private Sub SaveUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal ID As Lon
             
             With .QuestInvent(Slot)
                 If .ObjIndex <> 0 Then
-                    sql = _
+                    Sql = _
                         "INSERT INTO USER_QUEST_INVENTORY VALUES ('" & _
                             CStr(ID) & "','" & _
                             CStr(Slot) & "','" & _
@@ -2344,7 +2336,7 @@ Private Sub SaveUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal ID As Lon
                             CStr(.Amount) & "' " & _
                         ")"
                     
-                    Call ExecuteSql(sql)
+                    Call ExecuteSql(Sql)
                 End If
             End With
         Next Slot
@@ -2360,13 +2352,13 @@ Private Sub SaveUserQuestInfoDB(ByVal UserIndex As Integer, ByVal ID As Long, By
 '***************************************************
     
     ' Delete previous
-    Dim sql As String
+    Dim Sql As String
     If Not NewChar Then
-        sql = _
+        Sql = _
             "DELETE FROM USER_QUEST_INFO " & _
             "WHERE ID_USER = '" & CStr(ID) & "' "
             
-        Call ExecuteSql(sql)
+        Call ExecuteSql(Sql)
     End If
     
     Dim QuestCounter As Long
@@ -2382,7 +2374,7 @@ Private Sub SaveUserQuestInfoDB(ByVal UserIndex As Integer, ByVal ID As Long, By
                  Call AddQuestTime(UserIndex, QuestCounter)
              End If
              
-             sql = _
+             Sql = _
                  "INSERT INTO USER_QUEST_INFO VALUES ('" & _
                      CStr(ID) & "','" & _
                      CStr(QuestCounter) & "','" & _
@@ -2404,7 +2396,7 @@ Private Sub SaveUserQuestInfoDB(ByVal UserIndex As Integer, ByVal ID As Long, By
                      CStr(.AceptedQuestTime) & "' " & _
                  ")"
                  
-             Call ExecuteSql(sql)
+             Call ExecuteSql(Sql)
          End If
          
      End With
@@ -2419,8 +2411,8 @@ Public Sub SaveUserQuestRecordDB(ByVal ID As Long, ByVal QuestID As Long)
 'Saves user quest history into DB
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "INSERT INTO USER_QUEST_RECORD VALUES ('" & _
             CStr(ID) & "','" & _
             CStr(QuestID) & "','" & _
@@ -2435,8 +2427,8 @@ Public Function GetPrevGuildsListDB(ByVal userID As Long) As String
 'REturns user previous guild history info from DB
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             "GUILD_ID " & _
         "FROM " & _
@@ -2444,7 +2436,7 @@ Public Function GetPrevGuildsListDB(ByVal userID As Long) As String
         "WHERE ID_USER = '" & CStr(userID) & "' "
     
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
 
     Dim GuildList As String
     With rs
@@ -2472,8 +2464,8 @@ Public Function GetPrevPetitionsListDB(ByVal userID As Long) As String
 'REturns user previous guild history info from DB
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             "GUILD_ID " & _
         "FROM " & _
@@ -2481,7 +2473,7 @@ Public Function GetPrevPetitionsListDB(ByVal userID As Long) As String
         "WHERE ID_USER = '" & CStr(userID) & "' "
     
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
 
     Dim GuildList As String
     With rs
@@ -2509,8 +2501,8 @@ Public Function GetCurrentPetitionsListDB(ByVal userID As Long) As String
 'Returns user current active guild requests
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             "ID_GUILD " & _
         "FROM " & _
@@ -2518,7 +2510,7 @@ Public Function GetCurrentPetitionsListDB(ByVal userID As Long) As String
         "WHERE ID_USER = '" & CStr(userID) & "' "
     
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
 
     Dim GuildList As String
     With rs
@@ -2549,8 +2541,8 @@ Public Sub SaveUserVoteDB(ByVal ID As Long, ByVal PollID As Long, ByVal PollOpti
 '***************************************************
     Email = Left(Email, 50)
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "INSERT INTO USER_POLLS VALUES ('" & _
             CStr(ID) & "','" & _
             CStr(PollID) & "','" & _
@@ -2569,8 +2561,8 @@ Public Sub GetUserPollInfo(ByVal userID As Long, ByVal PollID As Integer, _
 'Returns user previous guild history info from DB
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             "ID_USER, " & _
             "UPPER(EMAIL) AS EMAIL " & _
@@ -2583,7 +2575,7 @@ Public Sub GetUserPollInfo(ByVal userID As Long, ByVal PollID As Integer, _
             ") "
     
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
 
     With rs
         While Not .EOF
@@ -2608,7 +2600,7 @@ Public Function SaveAccountInfoDB(ByRef AccountID As Long, ByRef sName As String
 '***************************************************
 On Error GoTo ErrHandler
     
-    Dim sql As String
+    Dim Sql As String
     
     sName = Left(sName, 30)
     sEmail = Left(sEmail, 50)
@@ -2617,7 +2609,7 @@ On Error GoTo ErrHandler
     sAnswer = Left(sAnswer, 50)
     
     
-    sql = _
+    Sql = _
         "INSERT INTO ACCOUNT_INFO VALUES ('" & _
             "0" & "','" & _
             sName & "','" & _
@@ -2632,14 +2624,14 @@ On Error GoTo ErrHandler
             CStr(Time) & "' " & _
         ")"
     
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
     
     ' Retrieve ID_ACCOUNT
-    sql = _
+    Sql = _
         "SELECT MAX(ID_ACCOUNT) FROM ACCOUNT_INFO LIMIT 1 "
         
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     
     AccountID = CLng(rs.Fields(0))
     
@@ -2648,7 +2640,7 @@ On Error GoTo ErrHandler
     Exit Function
     
 ErrHandler:
-    Call LogErrorDB(Err.Description, sql)
+    Call LogErrorDB(Err.Description, Sql)
 End Function
 
 Public Sub SaveAccountCharShareDB(ByVal OwnerAccountID As Long, ByVal SharedAccountID As Long, ByVal userID As Long)
@@ -2660,8 +2652,8 @@ Public Sub SaveAccountCharShareDB(ByVal OwnerAccountID As Long, ByVal SharedAcco
 '***************************************************
 On Error GoTo ErrHandler
 
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "INSERT INTO ACCOUNT_CHAR_SHARE VALUES ('" & _
             CStr(OwnerAccountID) & "','" & _
             CStr(SharedAccountID) & "', " & _
@@ -2670,12 +2662,12 @@ On Error GoTo ErrHandler
             CStr(Time) & "' " & _
         ")"
     
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
     
     Exit Sub
     
 ErrHandler:
-    Call LogErrorDB(Err.Description, sql)
+    Call LogErrorDB(Err.Description, Sql)
 End Sub
 
 Public Function GetAccountID(ByRef sAccountName As String, Optional ByRef sPassword As String, _
@@ -2688,8 +2680,8 @@ Public Function GetAccountID(ByRef sAccountName As String, Optional ByRef sPassw
 'Returns account DB ID. Optionally, returns byref other info.
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             "ID_ACCOUNT, " & _
             "PASSWORD, " & _
@@ -2703,7 +2695,7 @@ Public Function GetAccountID(ByRef sAccountName As String, Optional ByRef sPassw
         "WHERE UPPER(NAME) ='" & UCase$(Left$(sAccountName, 30)) & "' "
         
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     
     With rs
         If Not .EOF Then
@@ -2730,8 +2722,8 @@ Public Function GetAccountData(ByRef sField As String, _
 'Returns an account field
 '***************************************************
 
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             sField & " " & _
         "FROM " & _
@@ -2739,7 +2731,7 @@ Public Function GetAccountData(ByRef sField As String, _
         "WHERE ID_ACCOUNT ='" & CStr(AccountID) & "' "
 
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
 
     If Not rs.EOF Then
         GetAccountData = CStr(rs.Fields(sField))
@@ -2754,8 +2746,8 @@ Public Function AccountEmailExists(ByRef sEmail As String) As Boolean
 'Returns True if account email exists
 '***************************************************
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "SELECT " & _
             "ID_ACCOUNT " & _
         "FROM " & _
@@ -2763,7 +2755,7 @@ Public Function AccountEmailExists(ByRef sEmail As String) As Boolean
         "WHERE UPPER(EMAIL) ='" & UCase$(sEmail) & "' "
         
     Dim rs As Recordset
-    Set rs = ExecuteSql(sql)
+    Set rs = ExecuteSql(Sql)
     
     If rs.EOF Then Exit Function
        
@@ -2794,14 +2786,14 @@ Public Sub UpdateCharPassword(ByRef UserName As String, ByRef sNewPassword As St
 
     sNewPassword = Left(sNewPassword, 32)
     
-    Dim sql As String
-    sql = _
+    Dim Sql As String
+    Sql = _
         "UPDATE " & _
     "ACCOUNT_INFO " & _
     "SET PASSWORD = '" & sNewPassword & "' " & _
     "WHERE ID_ACCOUNT = " & GetAccountIDByUserID(GetUserID(UserName))
 
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
     
 End Sub
 
@@ -2813,12 +2805,12 @@ Public Sub UpdateAccountPassword(ByVal AccountID As Long, ByRef sNewPassword As 
 'Updates account password.
 '***************************************************
     
-    Dim sql As String
+    Dim Sql As String
 
     ' If the password we are going to save is not in MD5 format
     ' we need to hash the string. Let's do it in the database directly.
     If fromMd5Password = False Then
-        sql = _
+        Sql = _
             "UPDATE " & _
                 "ACCOUNT_INFO " & _
             "SET PASSWORD = UPPER(MD5('" & sNewPassword & "')) " & _
@@ -2826,7 +2818,7 @@ Public Sub UpdateAccountPassword(ByVal AccountID As Long, ByRef sNewPassword As 
     Else
         sNewPassword = Left(sNewPassword, 32)
         
-        sql = _
+        Sql = _
         "UPDATE " & _
             "ACCOUNT_INFO " & _
         "SET PASSWORD = '" & sNewPassword & "' " & _
@@ -2834,7 +2826,7 @@ Public Sub UpdateAccountPassword(ByVal AccountID As Long, ByRef sNewPassword As 
     End If
     
         
-    Call ExecuteSql(sql)
+    Call ExecuteSql(Sql)
     
 End Sub
 
