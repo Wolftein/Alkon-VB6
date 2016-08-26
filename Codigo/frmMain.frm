@@ -752,7 +752,8 @@ Private Sub Command3_Click()
 On Error GoTo Err:
     
     Call modAmbientEffects.LoadLightTransitions
-    Call SendTransitionToUsers(LightTransitions(1))
+    Call modAmbientEffects.DoLightTransitions
+    'Call SendTransitionToUsers(LightTransitions(1))
     
     Exit Sub
     

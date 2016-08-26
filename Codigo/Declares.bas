@@ -50,15 +50,15 @@ Public Type RGBColor
 End Type
 
 Public Type tLightTransition
-    StartRGB As RGBColor
-    EndRGB As RGBColor
+    TransitionRGB As RGBColor
     StartHour As Byte
-    Duration As Long
-    TransitionStarted As Boolean
+    duration As Long
+    transitionStarted As Boolean
 End Type
 
 Public LightTransitionsCount As Integer
 Public LightTransitions() As tLightTransition
+Public CurrentLightTransition As tLightTransition
 
 #If SeguridadAlkon Then
 Public aDos As clsAntiDoS

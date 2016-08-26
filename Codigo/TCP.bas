@@ -639,16 +639,16 @@ Public Function EnviarDatosASlot(ByVal UserIndex As Integer, ByRef Datos As Stri
     
     With UserList(UserIndex)
         If .flags.SavingPackets Then
-            Dim Data() As Byte
+            Dim data() As Byte
             Dim tmp As String
             Dim i As Integer
     
-            Data = StrConv(Datos, vbFromUnicode)
+            data = StrConv(Datos, vbFromUnicode)
 
-            For i = 0 To UBound(Data)
-                tmp = tmp & Data(i) & " "
+            For i = 0 To UBound(data)
+                tmp = tmp & data(i) & " "
             Next i
-            .SavedPackets(UBound(.SavedPackets)).Data = tmp
+            .SavedPackets(UBound(.SavedPackets)).data = tmp
             .SavedPackets(UBound(.SavedPackets)).Time = Time
             ReDim Preserve .SavedPackets(1 To UBound(.SavedPackets) + 1)
         End If
@@ -1038,7 +1038,7 @@ With UserList(UserIndex)
     .Name = Name
     .secName = uName
     
-    .showName = True 'Por default los nombres son visibles
+    .ShowName = True 'Por default los nombres son visibles
     
     'If in the water, and has a boat, equip it!
     If .Invent.BarcoObjIndex > 0 And _
@@ -1208,6 +1208,8 @@ With UserList(UserIndex)
     Call modGuilds.SendGuildNews(UserIndex)
     
     Call CheckIsBeingFollowed(UserIndex)
+    
+    Call SendDefaultLightToUser(CurrentLightTransition, UserIndex)
     
     ' Esta protegido del ataque de npcs por 5 segundos, si no realiza ninguna accion
     Call IntervaloPermiteSerAtacado(UserIndex, True)
