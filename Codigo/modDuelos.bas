@@ -181,8 +181,8 @@ Public Sub BuscarContrincante(ByVal DuelIndex As Byte)
     For i = 1 To UBound(PublicDuel)
         If PublicDuel(i) > 0 Then
             If i <> DuelIndex Then
-                If (UserList(PublicDuel(DuelIndex)).Stats.MaxMAN = 0 And UserList(PublicDuel(i)).Stats.MaxMAN = 0) _
-                    Or (UserList(PublicDuel(DuelIndex)).Stats.MaxMAN > 0 And UserList(PublicDuel(i)).Stats.MaxMAN > 0) Then
+                If (UserList(PublicDuel(DuelIndex)).Stats.MaxMan = 0 And UserList(PublicDuel(i)).Stats.MaxMan = 0) _
+                    Or (UserList(PublicDuel(DuelIndex)).Stats.MaxMan > 0 And UserList(PublicDuel(i)).Stats.MaxMan > 0) Then
                     a = UserList(PublicDuel(DuelIndex)).Stats.ELV
                     b = UserList(PublicDuel(i)).Stats.ELV
                     If Abs(a - b) <= 3 Then
@@ -1062,7 +1062,7 @@ On Error GoTo ErrHandler
             UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD = UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD + DuelData.Duelo(Slot).Oro
             UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.OroDuelos = UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.OroDuelos + DuelData.Duelo(Slot).Oro
             UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.DuelosGanados = UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.DuelosGanados + 1
-            If UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD > MAXORO Then UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD = MAXORO
+            If UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD > MaxOro Then UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD = MaxOro
             Call WriteUpdateGold(DuelData.Duelo(Slot).Team(Team).Player(1))
         End If
         Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("¡Hás ganado el duelo!. Prepárate para regresar en " & DuelData.Duelo(Slot).Counter & " segundos.", FontTypeNames.FONTTYPE_INFO))
@@ -1071,14 +1071,14 @@ On Error GoTo ErrHandler
             UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD = UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD + DuelData.Duelo(Slot).Oro
             UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.OroDuelos = UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.OroDuelos + DuelData.Duelo(Slot).Oro
             UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.DuelosGanados = UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.DuelosGanados + 1
-            If UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD > MAXORO Then UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD = MAXORO
+            If UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD > MaxOro Then UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD = MaxOro
             Call WriteUpdateGold(DuelData.Duelo(Slot).Team(Team).Player(1))
         End If
         If DuelData.Duelo(Slot).Team(Team).Player(2) > 0 Then
             UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.GLD = UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.GLD + DuelData.Duelo(Slot).Oro
             UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.OroDuelos = UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.OroDuelos + DuelData.Duelo(Slot).Oro
             UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.DuelosGanados = UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.DuelosGanados + 1
-            If UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.GLD > MAXORO Then UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.GLD = MAXORO
+            If UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.GLD > MaxOro Then UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.GLD = MaxOro
             Call WriteUpdateGold(DuelData.Duelo(Slot).Team(Team).Player(2))
         End If
         Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("¡Hás ganado el duelo!. Prepárate para regresar en " & DuelData.Duelo(Slot).Counter & " segundos.", FontTypeNames.FONTTYPE_INFO))
@@ -1087,21 +1087,21 @@ On Error GoTo ErrHandler
             UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD = UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD + DuelData.Duelo(Slot).Oro
             UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.OroDuelos = UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.OroDuelos + DuelData.Duelo(Slot).Oro
             UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.DuelosGanados = UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.DuelosGanados + 1
-            If UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD > MAXORO Then UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD = MAXORO
+            If UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD > MaxOro Then UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD = MaxOro
             Call WriteUpdateGold(DuelData.Duelo(Slot).Team(Team).Player(1))
         End If
         If DuelData.Duelo(Slot).Team(Team).Player(2) > 0 Then
             UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.GLD = UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.GLD + DuelData.Duelo(Slot).Oro
             UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.OroDuelos = UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.OroDuelos + DuelData.Duelo(Slot).Oro
             UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.DuelosGanados = UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.DuelosGanados + 1
-            If UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.GLD > MAXORO Then UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.GLD = MAXORO
+            If UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.GLD > MaxOro Then UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.GLD = MaxOro
             Call WriteUpdateGold(DuelData.Duelo(Slot).Team(Team).Player(2))
         End If
         If DuelData.Duelo(Slot).Team(Team).Player(3) > 0 Then
             UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.GLD = UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.GLD + DuelData.Duelo(Slot).Oro
             UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.OroDuelos = UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.OroDuelos + DuelData.Duelo(Slot).Oro
             UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.DuelosGanados = UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.DuelosGanados + 1
-            If UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.GLD > MAXORO Then UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.GLD = MAXORO
+            If UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.GLD > MaxOro Then UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.GLD = MaxOro
             Call WriteUpdateGold(DuelData.Duelo(Slot).Team(Team).Player(3))
         End If
         Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("¡Hás ganado el duelo!. Prepárate para regresar en " & DuelData.Duelo(Slot).Counter & " segundos.", FontTypeNames.FONTTYPE_INFO))
@@ -1110,28 +1110,28 @@ On Error GoTo ErrHandler
             UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD = UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD + DuelData.Duelo(Slot).Oro
             UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.OroDuelos = UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.OroDuelos + DuelData.Duelo(Slot).Oro
             UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.DuelosGanados = UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.DuelosGanados + 1
-            If UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD > MAXORO Then UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD = MAXORO
+            If UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD > MaxOro Then UserList(DuelData.Duelo(Slot).Team(Team).Player(1)).Stats.GLD = MaxOro
             Call WriteUpdateGold(DuelData.Duelo(Slot).Team(Team).Player(1))
         End If
         If DuelData.Duelo(Slot).Team(Team).Player(2) > 0 Then
             UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.GLD = UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.GLD + DuelData.Duelo(Slot).Oro
             UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.OroDuelos = UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.OroDuelos + DuelData.Duelo(Slot).Oro
             UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.DuelosGanados = UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.DuelosGanados + 1
-            If UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.GLD > MAXORO Then UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.GLD = MAXORO
+            If UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.GLD > MaxOro Then UserList(DuelData.Duelo(Slot).Team(Team).Player(2)).Stats.GLD = MaxOro
             Call WriteUpdateGold(DuelData.Duelo(Slot).Team(Team).Player(2))
         End If
         If DuelData.Duelo(Slot).Team(Team).Player(3) > 0 Then
             UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.GLD = UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.GLD + DuelData.Duelo(Slot).Oro
             UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.OroDuelos = UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.OroDuelos + DuelData.Duelo(Slot).Oro
             UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.DuelosGanados = UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.DuelosGanados + 1
-            If UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.GLD > MAXORO Then UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.GLD = MAXORO
+            If UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.GLD > MaxOro Then UserList(DuelData.Duelo(Slot).Team(Team).Player(3)).Stats.GLD = MaxOro
             Call WriteUpdateGold(DuelData.Duelo(Slot).Team(Team).Player(3))
         End If
         If DuelData.Duelo(Slot).Team(Team).Player(4) > 0 Then
             UserList(DuelData.Duelo(Slot).Team(Team).Player(4)).Stats.GLD = UserList(DuelData.Duelo(Slot).Team(Team).Player(4)).Stats.GLD + DuelData.Duelo(Slot).Oro
             UserList(DuelData.Duelo(Slot).Team(Team).Player(4)).Stats.OroDuelos = UserList(DuelData.Duelo(Slot).Team(Team).Player(4)).Stats.OroDuelos + DuelData.Duelo(Slot).Oro
             UserList(DuelData.Duelo(Slot).Team(Team).Player(4)).Stats.DuelosGanados = UserList(DuelData.Duelo(Slot).Team(Team).Player(4)).Stats.DuelosGanados + 1
-            If UserList(DuelData.Duelo(Slot).Team(Team).Player(4)).Stats.GLD > MAXORO Then UserList(DuelData.Duelo(Slot).Team(Team).Player(4)).Stats.GLD = MAXORO
+            If UserList(DuelData.Duelo(Slot).Team(Team).Player(4)).Stats.GLD > MaxOro Then UserList(DuelData.Duelo(Slot).Team(Team).Player(4)).Stats.GLD = MaxOro
             Call WriteUpdateGold(DuelData.Duelo(Slot).Team(Team).Player(4))
         End If
         Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("¡Hás ganado el duelo!. Prepárate para regresar en " & DuelData.Duelo(Slot).Counter & " segundos.", FontTypeNames.FONTTYPE_INFO))
@@ -1499,8 +1499,8 @@ On Error GoTo ErrHandler
         Pos2.Y = Arena1v1(DuelData.Duelo(Slot).Arena).Y2
         UserList(DuelData.Duelo(Slot).Team(1).Player(1)).VolverDueloPos = UserList(DuelData.Duelo(Slot).Team(1).Player(1)).Pos
         UserList(DuelData.Duelo(Slot).Team(2).Player(1)).VolverDueloPos = UserList(DuelData.Duelo(Slot).Team(2).Player(1)).Pos
-        Call SetInvisible(DuelData.Duelo(Slot).Team(1).Player(1), UserList(DuelData.Duelo(Slot).Team(1).Player(1)).Char.CharIndex, False)
-        Call SetInvisible(DuelData.Duelo(Slot).Team(2).Player(1), UserList(DuelData.Duelo(Slot).Team(2).Player(1)).Char.CharIndex, False)
+        Call UsUaRiOs.SetInvisible(DuelData.Duelo(Slot).Team(1).Player(1), UserList(DuelData.Duelo(Slot).Team(1).Player(1)).Char.CharIndex, False)
+        Call UsUaRiOs.SetInvisible(DuelData.Duelo(Slot).Team(2).Player(1), UserList(DuelData.Duelo(Slot).Team(2).Player(1)).Char.CharIndex, False)
         Call WarpUserChar(DuelData.Duelo(Slot).Team(1).Player(1), Pos1.Map, Pos1.X, Pos1.Y, False)
         Call WarpUserChar(DuelData.Duelo(Slot).Team(2).Player(1), Pos2.Map, Pos2.X, Pos2.Y, False)
         Call WriteParalizeOK(DuelData.Duelo(Slot).Team(1).Player(1), False)
@@ -1522,10 +1522,10 @@ On Error GoTo ErrHandler
         UserList(DuelData.Duelo(Slot).Team(1).Player(2)).VolverDueloPos = UserList(DuelData.Duelo(Slot).Team(1).Player(2)).Pos
         UserList(DuelData.Duelo(Slot).Team(2).Player(1)).VolverDueloPos = UserList(DuelData.Duelo(Slot).Team(2).Player(1)).Pos
         UserList(DuelData.Duelo(Slot).Team(2).Player(2)).VolverDueloPos = UserList(DuelData.Duelo(Slot).Team(2).Player(2)).Pos
-        Call SetInvisible(DuelData.Duelo(Slot).Team(1).Player(1), UserList(DuelData.Duelo(Slot).Team(1).Player(1)).Char.CharIndex, False)
-        Call SetInvisible(DuelData.Duelo(Slot).Team(1).Player(2), UserList(DuelData.Duelo(Slot).Team(1).Player(2)).Char.CharIndex, False)
-        Call SetInvisible(DuelData.Duelo(Slot).Team(2).Player(1), UserList(DuelData.Duelo(Slot).Team(2).Player(1)).Char.CharIndex, False)
-        Call SetInvisible(DuelData.Duelo(Slot).Team(2).Player(2), UserList(DuelData.Duelo(Slot).Team(2).Player(2)).Char.CharIndex, False)
+        Call UsUaRiOs.SetInvisible(DuelData.Duelo(Slot).Team(1).Player(1), UserList(DuelData.Duelo(Slot).Team(1).Player(1)).Char.CharIndex, False)
+        Call UsUaRiOs.SetInvisible(DuelData.Duelo(Slot).Team(1).Player(2), UserList(DuelData.Duelo(Slot).Team(1).Player(2)).Char.CharIndex, False)
+        Call UsUaRiOs.SetInvisible(DuelData.Duelo(Slot).Team(2).Player(1), UserList(DuelData.Duelo(Slot).Team(2).Player(1)).Char.CharIndex, False)
+        Call UsUaRiOs.SetInvisible(DuelData.Duelo(Slot).Team(2).Player(2), UserList(DuelData.Duelo(Slot).Team(2).Player(2)).Char.CharIndex, False)
         Call WarpUserChar(DuelData.Duelo(Slot).Team(1).Player(1), Pos1.Map, Pos1.X, Pos1.Y, False)
         Call WarpUserChar(DuelData.Duelo(Slot).Team(1).Player(2), Pos2.Map, Pos2.X, Pos2.Y, False)
         Call WarpUserChar(DuelData.Duelo(Slot).Team(2).Player(1), Pos3.Map, Pos3.X, Pos3.Y, False)
@@ -1559,12 +1559,12 @@ On Error GoTo ErrHandler
         UserList(DuelData.Duelo(Slot).Team(2).Player(1)).VolverDueloPos = UserList(DuelData.Duelo(Slot).Team(2).Player(1)).Pos
         UserList(DuelData.Duelo(Slot).Team(2).Player(2)).VolverDueloPos = UserList(DuelData.Duelo(Slot).Team(2).Player(2)).Pos
         UserList(DuelData.Duelo(Slot).Team(2).Player(3)).VolverDueloPos = UserList(DuelData.Duelo(Slot).Team(2).Player(3)).Pos
-        Call SetInvisible(DuelData.Duelo(Slot).Team(1).Player(1), UserList(DuelData.Duelo(Slot).Team(1).Player(1)).Char.CharIndex, False)
-        Call SetInvisible(DuelData.Duelo(Slot).Team(1).Player(2), UserList(DuelData.Duelo(Slot).Team(1).Player(2)).Char.CharIndex, False)
-        Call SetInvisible(DuelData.Duelo(Slot).Team(1).Player(3), UserList(DuelData.Duelo(Slot).Team(1).Player(3)).Char.CharIndex, False)
-        Call SetInvisible(DuelData.Duelo(Slot).Team(2).Player(1), UserList(DuelData.Duelo(Slot).Team(2).Player(1)).Char.CharIndex, False)
-        Call SetInvisible(DuelData.Duelo(Slot).Team(2).Player(2), UserList(DuelData.Duelo(Slot).Team(2).Player(2)).Char.CharIndex, False)
-        Call SetInvisible(DuelData.Duelo(Slot).Team(2).Player(3), UserList(DuelData.Duelo(Slot).Team(2).Player(3)).Char.CharIndex, False)
+        Call UsUaRiOs.SetInvisible(DuelData.Duelo(Slot).Team(1).Player(1), UserList(DuelData.Duelo(Slot).Team(1).Player(1)).Char.CharIndex, False)
+        Call UsUaRiOs.SetInvisible(DuelData.Duelo(Slot).Team(1).Player(2), UserList(DuelData.Duelo(Slot).Team(1).Player(2)).Char.CharIndex, False)
+        Call UsUaRiOs.SetInvisible(DuelData.Duelo(Slot).Team(1).Player(3), UserList(DuelData.Duelo(Slot).Team(1).Player(3)).Char.CharIndex, False)
+        Call UsUaRiOs.SetInvisible(DuelData.Duelo(Slot).Team(2).Player(1), UserList(DuelData.Duelo(Slot).Team(2).Player(1)).Char.CharIndex, False)
+        Call UsUaRiOs.SetInvisible(DuelData.Duelo(Slot).Team(2).Player(2), UserList(DuelData.Duelo(Slot).Team(2).Player(2)).Char.CharIndex, False)
+        Call UsUaRiOs.SetInvisible(DuelData.Duelo(Slot).Team(2).Player(3), UserList(DuelData.Duelo(Slot).Team(2).Player(3)).Char.CharIndex, False)
         Call WarpUserChar(DuelData.Duelo(Slot).Team(1).Player(1), Pos1.Map, Pos1.X, Pos1.Y, False)
         Call WarpUserChar(DuelData.Duelo(Slot).Team(1).Player(2), Pos2.Map, Pos2.X, Pos2.Y, False)
         Call WarpUserChar(DuelData.Duelo(Slot).Team(1).Player(3), Pos3.Map, Pos3.X, Pos3.Y, False)
@@ -1610,14 +1610,14 @@ On Error GoTo ErrHandler
         UserList(DuelData.Duelo(Slot).Team(2).Player(2)).VolverDueloPos = UserList(DuelData.Duelo(Slot).Team(2).Player(2)).Pos
         UserList(DuelData.Duelo(Slot).Team(2).Player(3)).VolverDueloPos = UserList(DuelData.Duelo(Slot).Team(2).Player(3)).Pos
         UserList(DuelData.Duelo(Slot).Team(2).Player(4)).VolverDueloPos = UserList(DuelData.Duelo(Slot).Team(2).Player(4)).Pos
-        Call SetInvisible(DuelData.Duelo(Slot).Team(1).Player(1), UserList(DuelData.Duelo(Slot).Team(1).Player(1)).Char.CharIndex, False)
-        Call SetInvisible(DuelData.Duelo(Slot).Team(1).Player(2), UserList(DuelData.Duelo(Slot).Team(1).Player(2)).Char.CharIndex, False)
-        Call SetInvisible(DuelData.Duelo(Slot).Team(1).Player(3), UserList(DuelData.Duelo(Slot).Team(1).Player(3)).Char.CharIndex, False)
-        Call SetInvisible(DuelData.Duelo(Slot).Team(1).Player(4), UserList(DuelData.Duelo(Slot).Team(1).Player(4)).Char.CharIndex, False)
-        Call SetInvisible(DuelData.Duelo(Slot).Team(2).Player(1), UserList(DuelData.Duelo(Slot).Team(2).Player(1)).Char.CharIndex, False)
-        Call SetInvisible(DuelData.Duelo(Slot).Team(2).Player(2), UserList(DuelData.Duelo(Slot).Team(2).Player(2)).Char.CharIndex, False)
-        Call SetInvisible(DuelData.Duelo(Slot).Team(2).Player(3), UserList(DuelData.Duelo(Slot).Team(2).Player(3)).Char.CharIndex, False)
-        Call SetInvisible(DuelData.Duelo(Slot).Team(2).Player(4), UserList(DuelData.Duelo(Slot).Team(2).Player(4)).Char.CharIndex, False)
+        Call UsUaRiOs.SetInvisible(DuelData.Duelo(Slot).Team(1).Player(1), UserList(DuelData.Duelo(Slot).Team(1).Player(1)).Char.CharIndex, False)
+        Call UsUaRiOs.SetInvisible(DuelData.Duelo(Slot).Team(1).Player(2), UserList(DuelData.Duelo(Slot).Team(1).Player(2)).Char.CharIndex, False)
+        Call UsUaRiOs.SetInvisible(DuelData.Duelo(Slot).Team(1).Player(3), UserList(DuelData.Duelo(Slot).Team(1).Player(3)).Char.CharIndex, False)
+        Call UsUaRiOs.SetInvisible(DuelData.Duelo(Slot).Team(1).Player(4), UserList(DuelData.Duelo(Slot).Team(1).Player(4)).Char.CharIndex, False)
+        Call UsUaRiOs.SetInvisible(DuelData.Duelo(Slot).Team(2).Player(1), UserList(DuelData.Duelo(Slot).Team(2).Player(1)).Char.CharIndex, False)
+        Call UsUaRiOs.SetInvisible(DuelData.Duelo(Slot).Team(2).Player(2), UserList(DuelData.Duelo(Slot).Team(2).Player(2)).Char.CharIndex, False)
+        Call UsUaRiOs.SetInvisible(DuelData.Duelo(Slot).Team(2).Player(3), UserList(DuelData.Duelo(Slot).Team(2).Player(3)).Char.CharIndex, False)
+        Call UsUaRiOs.SetInvisible(DuelData.Duelo(Slot).Team(2).Player(4), UserList(DuelData.Duelo(Slot).Team(2).Player(4)).Char.CharIndex, False)
         Call WarpUserChar(DuelData.Duelo(Slot).Team(1).Player(1), Pos1.Map, Pos1.X, Pos1.Y, False)
         Call WarpUserChar(DuelData.Duelo(Slot).Team(1).Player(2), Pos2.Map, Pos2.X, Pos2.Y, False)
         Call WarpUserChar(DuelData.Duelo(Slot).Team(1).Player(3), Pos3.Map, Pos3.X, Pos3.Y, False)
