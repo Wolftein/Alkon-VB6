@@ -128,8 +128,8 @@ On Error Resume Next
                     Case eOBJType.otForos 'Foro
                         Call AccionParaForo(Map, X, Y, UserIndex)
                     Case eOBJType.otLeña    'Leña
-                        If (tempIndex = FOGATA_APAG Or tempIndex = RAMITA_ELFICA) And .flags.Muerto = 0 Then
-                            If tempIndex = RAMITA_ELFICA And Not HasPassiveAssigned(UserIndex, VitalRestoration) Then
+                        If (tempIndex = ConstantesItems.FogataApagada Or tempIndex = ConstantesItems.RamitaElfica) And .flags.Muerto = 0 Then
+                            If tempIndex = ConstantesItems.RamitaElfica And Not HasPassiveAssigned(UserIndex, VitalRestoration) Then
                                 Exit Sub
                             End If
                             Call AccionParaRamita(Map, X, Y, UserIndex)
@@ -226,7 +226,7 @@ If Not (Distance(UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, X, Y) > 2
                     
                       
                     'Sonido
-                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_PUERTA, X, Y))
+                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Puerta, X, Y))
                     
                 Else
                      Call WriteConsoleMsg(UserIndex, "La puerta esta cerrada con llave.", FontTypeNames.FONTTYPE_INFO)
@@ -244,7 +244,7 @@ If Not (Distance(UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, X, Y) > 2
                 Call Bloquear(True, Map, X - 1, Y, 1)
                 Call Bloquear(True, Map, X, Y, 1)
                 
-                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_PUERTA, X, Y))
+                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Puerta, X, Y))
         End If
         
         UserList(UserIndex).flags.TargetObj = MapData(Map, X, Y).ObjInfo.ObjIndex
@@ -324,9 +324,9 @@ With UserList(UserIndex)
     If exito = 1 Then
         If MapInfo(.Pos.Map).Zona <> eTerrainZone.zone_ciudad Then
         
-            If MapData(Map, X, Y).ObjInfo.ObjIndex = RAMITA_ELFICA Then
+            If MapData(Map, X, Y).ObjInfo.ObjIndex = ConstantesItems.RamitaElfica Then
                 ' Set an elfic campfire as the spawn object
-                Obj.ObjIndex = FOGATA_ELFICA
+                Obj.ObjIndex = ConstantesItems.FogataElfica
                 
                 ' TODO: Nightw - Make this campfire to dissapear after X minutes from creation depending on the survival skills of the user.
                 ' Control this in a separate process to prevent
@@ -337,7 +337,7 @@ With UserList(UserIndex)
                 Call WriteConsoleMsg(UserIndex, "Has encendido la fogata élfica. Sus propiedades divinas ayudarán otros usuarios", FontTypeNames.FONTTYPE_INFO)
             Else
                 ' Set an normal campfire as the spawn object
-                Obj.ObjIndex = FOGATA
+                Obj.ObjIndex = ConstantesItems.Fogata
                 
                 ' Normal campfires should dissapear
                 Dim Fogatita As cGarbage
@@ -414,7 +414,7 @@ Private Sub SumLastNpcInvocked(ByVal UserIndex As Integer)
             Exit Sub
         End If
                
-        If Npclist(.flags.TargetNPC).Mascotas < MAXMASCOTASENTRENADOR Then
+        If Npclist(.flags.TargetNPC).Mascotas < MaxMascotasEntrenador Then
             If PetIndex > 0 And PetIndex < Npclist(.flags.TargetNPC).NroCriaturas + 1 Then
                 'Create the creature
                 SpawnedNpc = SpawnNpc(Npclist(.flags.TargetNPC).Criaturas(PetIndex).NpcIndex, Npclist(.flags.TargetNPC).Pos, True, False)

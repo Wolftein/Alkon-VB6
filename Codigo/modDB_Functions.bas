@@ -103,7 +103,7 @@ On Error GoTo ErrHandler
         End If
         
         'Devuelve el head de muerto
-        If .flags.Muerto = 1 Then .Char.head = iCabezaMuerto
+        If .flags.Muerto = 1 Then .Char.head = ConstantesGRH.CabezaMuerto
     End With
     
     Exit Sub
@@ -183,7 +183,7 @@ Private Sub SaveUserStatsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal 
                     CStr(.MinHp) & "','" & _
                     CStr(.MaxSta) & "','" & _
                     CStr(.MinSta) & "','" & _
-                    CStr(.MaxMAN) & "','" & _
+                    CStr(.MaxMan) & "','" & _
                     CStr(.MinMAN) & "','" & _
                     CStr(.MaxHit) & "','" & _
                     CStr(.MinHit) & "','" & _
@@ -208,7 +208,7 @@ Private Sub SaveUserStatsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal 
                     "HP_MIN = '" & CStr(.MinHp) & "', " & _
                     "STAMINA_MAX = '" & CStr(.MaxSta) & "', " & _
                     "STAMINA_MIN = '" & CStr(.MinSta) & "', " & _
-                    "MANA_MAX = '" & CStr(.MaxMAN) & "', " & _
+                    "MANA_MAX = '" & CStr(.MaxMan) & "', " & _
                     "MANA_MIN = '" & CStr(.MinMAN) & "', " & _
                     "HIT_MAX = '" & CStr(.MaxHit) & "', " & _
                     "HIT_MIN = '" & CStr(.MinHit) & "', " & _
@@ -481,7 +481,7 @@ Private Sub SaveUserPetsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal N
         ' Store actual
         Dim index As Long
         Dim StorePet As Boolean
-        For index = 1 To MAXMASCOTAS
+        For index = 1 To ConstantesBalance.MaxMascotas
             
             StorePet = False
             If (.MascotasIndex(index) <> 0) Then
@@ -741,7 +741,7 @@ Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal userID As Lon
         ' Store actual
         Dim Slot As Long
         Dim CurrentSlot As Byte
-        For Slot = 1 To MAX_PRIVATE_MESSAGES
+        For Slot = 1 To Constantes.MaxPrivateMessages
             
             With .Mensajes(Slot)
                 .Contenido = Left(.Contenido, 100)
@@ -788,7 +788,7 @@ Public Sub DeleteUserPrivateMsjDB(ByVal userID As Long, ByVal MpIndex As Byte)
     Call ExecuteSql(sql)
     
     ' Reorder (Not necesary if it's last one)
-    If MpIndex <> 0 And MpIndex <> MAX_PRIVATE_MESSAGES Then
+    If MpIndex <> 0 And MpIndex <> Constantes.MaxPrivateMessages Then
         sql = _
             "UPDATE " & _
                 "USER_MESSAGES " & _
@@ -1480,7 +1480,7 @@ Public Sub SendUserMessagesDB(ByVal UserIndex As Integer, ByVal userID As Long, 
 '***************************************************
     
     ' Invalid Index
-    If MpIndex < 0 Or MpIndex > MAX_PRIVATE_MESSAGES Then Exit Sub
+    If MpIndex < 0 Or MpIndex > Constantes.MaxPrivateMessages Then Exit Sub
     
     Dim sql As String
     sql = _
@@ -1553,7 +1553,7 @@ Public Sub AddUserPrivateMsjDB(ByVal userID As Long, ByRef message As String)
     End If
     
     ' Delete the first
-    If MpIndex = MAX_PRIVATE_MESSAGES Then
+    If MpIndex = Constantes.MaxPrivateMessages Then
         Call DeleteUserPrivateMsjDB(userID, 1)
     Else
         MpIndex = MpIndex + 1

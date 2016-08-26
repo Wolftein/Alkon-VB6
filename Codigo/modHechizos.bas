@@ -575,7 +575,7 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
     
         ManaBonus = 1
         If .clase = eClass.Druid Then
-            If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
+            If .Invent.AnilloEqpObjIndex = FlautaElfica Then
                 ' 50% menos de mana requerido para mimetismo
                 If Hechizos(HechizoIndex).Mimetiza = 1 Then
                     ManaBonus = 0.5
@@ -585,7 +585,7 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
                     ManaBonus = 0.7
                 
                 ' 10% menos de mana requerido para las demas magias, excepto apoca
-                ElseIf HechizoIndex <> APOCALIPSIS_SPELL_INDEX Then
+                ElseIf HechizoIndex <> ConstantesHechizos.Apocalipsis Then
                     ManaBonus = 0.9
                 End If
             End If
@@ -595,24 +595,24 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
                 If .NroMascotas = 0 Then
                     Call WriteConsoleMsg(UserIndex, "Debes poseer alguna mascota para poder lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
                     Exit Function
-                ElseIf (.Invent.AnilloEqpObjIndex <> FLAUTAELFICA) And (.Invent.AnilloEqpObjIndex <> AMULETOLIGERO) Then 'Verifica que tenga equipados los objetos necesarios.
+                ElseIf (.Invent.AnilloEqpObjIndex <> FlautaElfica) And (.Invent.AnilloEqpObjIndex <> ConstantesItems.AmuletoLigero) Then 'Verifica que tenga equipados los objetos necesarios.
                     Call WriteConsoleMsg(UserIndex, "Necesitas un amuleto ligero o una flauta élfica para lanzar este hechizo.", _
                                         FontTypeNames.FONTTYPE_INFO)
                     Exit Function
                 End If
             End If
         ElseIf .clase = eClass.Bard Then
-            If .Invent.AnilloEqpObjIndex = LAUDELFICO Then
+            If .Invent.AnilloEqpObjIndex = ConstantesItems.LaudElfico Then
                 'Si tiene laud élfico
-                If HechizoIndex = FIRE_ELEMENTAL_SPELL_INDEX Or HechizoIndex = EARTH_ELEMENTAL_SPELL_INDEX Or HechizoIndex = WATER_ELEMENTAL_SPELL_INDEX Then
+                If HechizoIndex = ConstantesHechizos.EleFuego Or HechizoIndex = ConstantesHechizos.EleTierra Or HechizoIndex = ConstantesHechizos.EleAgua Then
                     '26% menos de mana requerido para elementales
                     ManaBonus = 0.74
                 End If
             End If
         ElseIf .clase = eClass.Mage Then
-            If .Invent.WeaponEqpObjIndex = ENGARZADO Then
+            If .Invent.WeaponEqpObjIndex = ConstantesItems.Engarzado Then
                 'Si tiene engarzado
-                If HechizoIndex = FIRE_ELEMENTAL_SPELL_INDEX Or HechizoIndex = EARTH_ELEMENTAL_SPELL_INDEX Or HechizoIndex = WATER_ELEMENTAL_SPELL_INDEX Then
+                If HechizoIndex = ConstantesHechizos.EleFuego Or HechizoIndex = ConstantesHechizos.EleTierra Or HechizoIndex = ConstantesHechizos.EleAgua Then
                     '26% menos de mana requerido para elementales
                     ManaBonus = 0.74
                 End If
@@ -748,7 +748,7 @@ With UserList(UserIndex)
         
     ' Invocacion normal
     Else
-        If .NroMascotas >= MAXMASCOTAS Then Exit Sub
+        If .NroMascotas >= ConstantesBalance.MaxMascotas Then Exit Sub
         
         ' Ring required.
         If Not SpellAllowedByWeaponStaff(UserIndex, SpellIndex) And Not MagicObjectEquipped(UserIndex) Then
@@ -759,7 +759,7 @@ With UserList(UserIndex)
         
         For NroNpcs = 1 To Hechizos(SpellIndex).cant
             
-            If .NroMascotas < MAXMASCOTAS Then
+            If .NroMascotas < ConstantesBalance.MaxMascotas Then
                 NpcIndex = SpawnNpc(Hechizos(SpellIndex).NumNpc, TargetPos, True, False)
                 If NpcIndex > 0 Then
                     .NroMascotas = .NroMascotas + 1
@@ -840,22 +840,22 @@ Sub HandleHechizoTerreno(ByVal UserIndex As Integer, ByVal SpellIndex As Integer
             ' Bonificaciones en hechizos
             If .clase = eClass.Druid Then
                 ' Solo con flauta equipada
-                If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
+                If .Invent.AnilloEqpObjIndex = ConstantesItems.FlautaElfica Then
                     ' 30% menos de mana para invocaciones
                     ManaRequerida = ManaRequerida * 0.7
                 End If
             ElseIf .clase = eClass.Bard Then
                 ' Solo con laud elfico
-                If .Invent.AnilloEqpObjIndex = LAUDELFICO Then
-                    If SpellIndex = FIRE_ELEMENTAL_SPELL_INDEX Or SpellIndex = EARTH_ELEMENTAL_SPELL_INDEX Or SpellIndex = WATER_ELEMENTAL_SPELL_INDEX Then
+                If .Invent.AnilloEqpObjIndex = ConstantesItems.LaudElfico Then
+                    If SpellIndex = ConstantesHechizos.EleFuego Or SpellIndex = ConstantesHechizos.EleTierra Or SpellIndex = ConstantesHechizos.EleAgua Then
                         ' 30% menos de mana para elementales
                         ManaRequerida = ManaRequerida * 0.7
                     End If
                 End If
             ElseIf .clase = eClass.Mage Then
                 ' Solo con engarzado
-                If .Invent.WeaponEqpObjIndex = ENGARZADO Then
-                    If SpellIndex = FIRE_ELEMENTAL_SPELL_INDEX Or SpellIndex = EARTH_ELEMENTAL_SPELL_INDEX Or SpellIndex = WATER_ELEMENTAL_SPELL_INDEX Then
+                If .Invent.WeaponEqpObjIndex = ConstantesItems.Engarzado Then
+                    If SpellIndex = ConstantesHechizos.EleFuego Or SpellIndex = ConstantesHechizos.EleTierra Or SpellIndex = ConstantesHechizos.EleAgua Then
                         ' 10% menos de mana para elementales
                         ManaRequerida = ManaRequerida * 0.9
                     End If
@@ -926,13 +926,13 @@ On Error GoTo Err:
                 If .clase = eClass.Druid Then
                     ' Solo con flauta magica
                     line = 30
-                    If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
+                    If .Invent.AnilloEqpObjIndex = ConstantesItems.FlautaElfica Then
                         If Hechizos(SpellIndex).Mimetiza = 1 Then
                             line = 40
                             ' 50% menos de mana para mimetismo
                             ManaRequerida = ManaRequerida * 0.5
                             line = 42
-                        ElseIf SpellIndex <> APOCALIPSIS_SPELL_INDEX Then
+                        ElseIf SpellIndex <> ConstantesHechizos.Apocalipsis Then
                             ' 10% menos de mana para todo menos apoca y descarga
                             line = 43
                             ManaRequerida = ManaRequerida * 0.9
@@ -1016,13 +1016,13 @@ Sub HandleHechizoNPC(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer)
                 End If
                 
                 ' Solo con flauta equipada
-                If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
+                If .Invent.AnilloEqpObjIndex = ConstantesItems.FlautaElfica Then
                     If Hechizos(HechizoIndex).Mimetiza = 1 Then
                         ' 50% menos de mana para mimetismo
                         ManaRequerida = ManaRequerida * 0.5
                     Else
                         ' 10% menos de mana para hechizos
-                        If HechizoIndex <> APOCALIPSIS_SPELL_INDEX Then
+                        If HechizoIndex <> ConstantesHechizos.Apocalipsis Then
                              ManaRequerida = ManaRequerida * 0.9
                         End If
                     End If
@@ -1066,7 +1066,7 @@ Sub HandleHechizoObj(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer)
                 .flags.Ignorado = False
                 
                 ' Solo con flauta equipada
-                If .Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
+                If .Invent.AnilloEqpObjIndex = ConstantesItems.FlautaElfica Then
                     If Hechizos(HechizoIndex).Mimetiza = 1 Then
                         ' 50% menos de mana para mimetismo
                         ManaRequerida = ManaRequerida * 0.5
@@ -1074,7 +1074,7 @@ Sub HandleHechizoObj(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer)
                         .flags.Ignorado = True
                     Else
                         ' 10% menos de mana para hechizos
-                        If HechizoIndex <> APOCALIPSIS_SPELL_INDEX Then
+                        If HechizoIndex <> ConstantesHechizos.Apocalipsis Then
                              ManaRequerida = ManaRequerida * 0.9
                         End If
                     End If
@@ -1549,7 +1549,7 @@ With UserList(UserIndex)
                         ObjData(IIf(bWeaponEquipped, .Invent.WeaponEqpObjIndex, 1)).StaffPower < _
                             Hechizos(HechizoIndex).NeedStaff, _
                         True)) And _
-                   (.Invent.AnilloEqpObjIndex <> AMULETOLIGERO) Then
+                   (.Invent.AnilloEqpObjIndex <> ConstantesItems.AmuletoLigero) Then
                     Call WriteConsoleMsg(UserIndex, "Necesitas un báculo más poderoso o un amuleto para lanzar este hechizo.", _
                                          FontTypeNames.FONTTYPE_INFO)
                     HechizoCasteado = False
@@ -1922,7 +1922,7 @@ With Npclist(NpcIndex)
                 End If
             End If
         
-        If UserList(UserIndex).Invent.AnilloEqpObjIndex = LAUDELFICO Or UserList(UserIndex).Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
+        If UserList(UserIndex).Invent.AnilloEqpObjIndex = ConstantesItems.LaudElfico Or UserList(UserIndex).Invent.AnilloEqpObjIndex = ConstantesItems.FlautaElfica Then
             daño = daño * 1.04  'laud magico de los bardos
         End If
     
@@ -2156,8 +2156,8 @@ With UserList(TargetIndex)
         
         .flags.DuracionEfecto = 1200
         .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) + daño
-        If .Stats.UserAtributos(eAtributos.Agilidad) > MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2) Then _
-            .Stats.UserAtributos(eAtributos.Agilidad) = MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2)
+        If .Stats.UserAtributos(eAtributos.Agilidad) > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2) Then _
+            .Stats.UserAtributos(eAtributos.Agilidad) = MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2)
         
         .flags.TomoPocion = True
         Call WriteUpdateDexterity(TargetIndex)
@@ -2201,7 +2201,7 @@ With UserList(TargetIndex)
         daño = RandomNumber(Hechizos(SpellIndex).MinAgilidad, Hechizos(SpellIndex).MaxAgilidad)
         .flags.DuracionEfecto = 700
         .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) - daño
-        If .Stats.UserAtributos(eAtributos.Agilidad) < MINATRIBUTOS Then .Stats.UserAtributos(eAtributos.Agilidad) = MINATRIBUTOS
+        If .Stats.UserAtributos(eAtributos.Agilidad) < ConstantesBalance.MinAtributos Then .Stats.UserAtributos(eAtributos.Agilidad) = ConstantesBalance.MinAtributos
         
         Call WriteUpdateDexterity(TargetIndex)
         
@@ -2232,8 +2232,8 @@ With UserList(TargetIndex)
         .flags.DuracionEfecto = 1200
     
         .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + daño
-        If .Stats.UserAtributos(eAtributos.Fuerza) > MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2) Then _
-            .Stats.UserAtributos(eAtributos.Fuerza) = MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2)
+        If .Stats.UserAtributos(eAtributos.Fuerza) > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2) Then _
+            .Stats.UserAtributos(eAtributos.Fuerza) = MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2)
         
         .flags.TomoPocion = True
         Call WriteUpdateStrenght(TargetIndex)
@@ -2278,7 +2278,7 @@ With UserList(TargetIndex)
         daño = RandomNumber(Hechizos(SpellIndex).MinFuerza, Hechizos(SpellIndex).MaxFuerza)
         .flags.DuracionEfecto = 700
         .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) - daño
-        If .Stats.UserAtributos(eAtributos.Fuerza) < MINATRIBUTOS Then .Stats.UserAtributos(eAtributos.Fuerza) = MINATRIBUTOS
+        If .Stats.UserAtributos(eAtributos.Fuerza) < ConstantesBalance.MinAtributos Then .Stats.UserAtributos(eAtributos.Fuerza) = ConstantesBalance.MinAtributos
         
         Call WriteUpdateStrenght(TargetIndex)
         
@@ -2352,7 +2352,7 @@ With UserList(TargetIndex)
         End If
 
         
-        If UserList(UserIndex).Invent.AnilloEqpObjIndex = LAUDELFICO Or UserList(UserIndex).Invent.AnilloEqpObjIndex = FLAUTAELFICA Then
+        If UserList(UserIndex).Invent.AnilloEqpObjIndex = ConstantesItems.LaudElfico Or UserList(UserIndex).Invent.AnilloEqpObjIndex = ConstantesItems.FlautaElfica Then
             daño = daño * 1.04  'laud magico de los bardos
         End If
         
@@ -2405,8 +2405,8 @@ With UserList(TargetIndex)
         
         Call InfoHechizo(UserIndex)
         .Stats.MinMAN = .Stats.MinMAN + daño
-        If .Stats.MinMAN > .Stats.MaxMAN Then _
-            .Stats.MinMAN = .Stats.MaxMAN
+        If .Stats.MinMAN > .Stats.MaxMan Then _
+            .Stats.MinMAN = .Stats.MaxMan
         
         Call WriteUpdateMana(TargetIndex)
         
@@ -2808,8 +2808,8 @@ Public Sub DisNobAuBan(ByVal UserIndex As Integer, NoblePts As Long, BandidoPts 
             
             'gano bandido...
             .Reputacion.BandidoRep = .Reputacion.BandidoRep + BandidoPts
-            If .Reputacion.BandidoRep > MAXREP Then _
-                .Reputacion.BandidoRep = MAXREP
+            If .Reputacion.BandidoRep > ConstantesBalance.MaxRep Then _
+                .Reputacion.BandidoRep = ConstantesBalance.MaxRep
             Call WriteMultiMessage(UserIndex, eMessages.NobilityLost) 'Call WriteNobilityLost(UserIndex)
             
             If criminal(UserIndex) Then
@@ -2984,9 +2984,9 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
         Else
             .Char.body = Not ObjData(TargetIndex).GrhIndex
             .Char.head = 0
-            .Char.CascoAnim = NingunCasco
-            .Char.ShieldAnim = NingunEscudo
-            .Char.WeaponAnim = NingunArma
+            .Char.CascoAnim = ConstantesGRH.NingunCasco
+            .Char.ShieldAnim = ConstantesGRH.NingunEscudo
+            .Char.WeaponAnim = ConstantesGRH.NingunArma
             
             .flags.Mimetizado = 2
         End If
@@ -3024,7 +3024,7 @@ Private Function FullAttributesRequiredManna(ByVal nUserIndex As Integer) As Int
 'Last Modification: 21/06/2015
 '
 '***************************************************
-    FullAttributesRequiredManna = UserList(nUserIndex).Stats.MaxMAN * 0.5
+    FullAttributesRequiredManna = UserList(nUserIndex).Stats.MaxMan * 0.5
     If FullAttributesRequiredManna > 1000 Then FullAttributesRequiredManna = 1000
 End Function
 
@@ -3038,9 +3038,9 @@ Private Function PetInvocationRequiredManna(ByVal nUserIndex As Integer, ByVal n
     PetInvocationRequiredManna = Hechizos(nSpellIndex).ManaRequerido
     
     With UserList(nUserIndex)
-        If .Stats.MaxMAN < PetInvocationRequiredManna And _
-           .Stats.MinMAN = .Stats.MaxMAN Then
-            PetInvocationRequiredManna = .Stats.MaxMAN
+        If .Stats.MaxMan < PetInvocationRequiredManna And _
+           .Stats.MinMAN = .Stats.MaxMan Then
+            PetInvocationRequiredManna = .Stats.MaxMan
         End If
     End With
 End Function

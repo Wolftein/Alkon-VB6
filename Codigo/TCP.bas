@@ -81,39 +81,39 @@ Select Case UserGenero
     Case eGenero.Hombre
         Select Case UserRaza
             Case eRaza.Humano
-                ValidarCabeza = (head >= HUMANO_H_PRIMER_CABEZA And _
-                                head <= HUMANO_H_ULTIMA_CABEZA)
+                ValidarCabeza = (head >= ConstantesGRH.HumanoHPrimerCabeza And _
+                                head <= ConstantesGRH.HumanoHUltimaCabeza)
             Case eRaza.Elfo
-                ValidarCabeza = (head >= ELFO_H_PRIMER_CABEZA And _
-                                head <= ELFO_H_ULTIMA_CABEZA)
+                ValidarCabeza = (head >= ConstantesGRH.ElfoHPrimerCabeza And _
+                                head <= ConstantesGRH.ElfoHUltimaCabeza)
             Case eRaza.Drow
-                ValidarCabeza = (head >= DROW_H_PRIMER_CABEZA And _
-                                head <= DROW_H_ULTIMA_CABEZA)
+                ValidarCabeza = (head >= ConstantesGRH.DrowHPrimerCabeza And _
+                                head <= ConstantesGRH.DrowHUltimaCabeza)
             Case eRaza.Enano
-                ValidarCabeza = (head >= ENANO_H_PRIMER_CABEZA And _
-                                head <= ENANO_H_ULTIMA_CABEZA)
+                ValidarCabeza = (head >= ConstantesGRH.EnanoHPrimerCabeza And _
+                                head <= ConstantesGRH.EnanoHUltimaCabeza)
             Case eRaza.Gnomo
-                ValidarCabeza = (head >= GNOMO_H_PRIMER_CABEZA And _
-                                head <= GNOMO_H_ULTIMA_CABEZA)
+                ValidarCabeza = (head >= ConstantesGRH.GnomoHPrimerCabeza And _
+                                head <= ConstantesGRH.GnomoHUltimaCabeza)
         End Select
     
     Case eGenero.Mujer
         Select Case UserRaza
             Case eRaza.Humano
-                ValidarCabeza = (head >= HUMANO_M_PRIMER_CABEZA And _
-                                head <= HUMANO_M_ULTIMA_CABEZA)
+                ValidarCabeza = (head >= ConstantesGRH.HumanoMPrimerCabeza And _
+                                head <= ConstantesGRH.HumanoMUltimaCabeza)
             Case eRaza.Elfo
-                ValidarCabeza = (head >= ELFO_M_PRIMER_CABEZA And _
-                                head <= ELFO_M_ULTIMA_CABEZA)
+                ValidarCabeza = (head >= ConstantesGRH.ElfoMPrimerCabeza And _
+                                head <= ConstantesGRH.ElfoMUltimaCabeza)
             Case eRaza.Drow
-                ValidarCabeza = (head >= DROW_M_PRIMER_CABEZA And _
-                                head <= DROW_M_ULTIMA_CABEZA)
+                ValidarCabeza = (head >= ConstantesGRH.DrowMPrimerCabeza And _
+                                head <= ConstantesGRH.DrowMUltimaCabeza)
             Case eRaza.Enano
-                ValidarCabeza = (head >= ENANO_M_PRIMER_CABEZA And _
-                                head <= ENANO_M_ULTIMA_CABEZA)
+                ValidarCabeza = (head >= ConstantesGRH.EnanoMPrimerCabeza And _
+                                head <= ConstantesGRH.EnanoMUltimaCabeza)
             Case eRaza.Gnomo
-                ValidarCabeza = (head >= GNOMO_M_PRIMER_CABEZA And _
-                                head <= GNOMO_M_ULTIMA_CABEZA)
+                ValidarCabeza = (head >= ConstantesGRH.GnomoMPrimerCabeza And _
+                                head <= ConstantesGRH.GnomoMUltimaCabeza)
         End Select
 End Select
         
@@ -352,17 +352,17 @@ With UserList(UserIndex)
     
     '<-----------------MANA----------------------->
     If UserClase = eClass.Mage Then 'Cambio en mana inicial (ToxicWaste)
-        .Stats.MaxMAN = 70
+        .Stats.MaxMan = 70
         .Stats.MinMAN = 70
     ElseIf UserClase = eClass.Cleric Or UserClase = eClass.Druid _
         Or UserClase = eClass.Bard Or UserClase = eClass.Assasin Then
-            .Stats.MaxMAN = 50
+            .Stats.MaxMan = 50
             .Stats.MinMAN = 50
     ElseIf UserClase = eClass.Bandit Then 'Mana Inicial del Bandido (ToxicWaste)
-            .Stats.MaxMAN = 50
+            .Stats.MaxMan = 50
             .Stats.MinMAN = 50
     Else
-        .Stats.MaxMAN = 0
+        .Stats.MaxMan = 0
         .Stats.MinMAN = 0
     End If
     
@@ -396,7 +396,7 @@ With UserList(UserIndex)
     .Invent.Object(Slot).Amount = 200
     
     'Pociones azules (Newbie)
-    If .Stats.MaxMAN > 0 Or IsPaladin Then
+    If .Stats.MaxMan > 0 Or IsPaladin Then
         Slot = Slot + 1
         .Invent.Object(Slot).ObjIndex = 856
         .Invent.Object(Slot).Amount = 200
@@ -470,8 +470,8 @@ With UserList(UserIndex)
     .Invent.Object(Slot).Amount = 100
     
     ' Sin casco y escudo
-    .Char.ShieldAnim = NingunEscudo
-    .Char.CascoAnim = NingunCasco
+    .Char.ShieldAnim = ConstantesGRH.NingunEscudo
+    .Char.CascoAnim = ConstantesGRH.NingunCasco
     
     ' Total Items
     .Invent.NroItems = Slot
@@ -804,6 +804,11 @@ With UserList(UserIndex)
         End If
     End If
     
+    ReDim .Mensajes(1 To Constantes.MaxPrivateMessages) As tUserMensaje
+    ReDim .MascotasType(1 To ConstantesBalance.MaxMascotas) As Integer
+    ReDim .MascotasIndex(1 To ConstantesBalance.MaxMascotas) As Integer
+    ReDim .MascotasLife(1 To ConstantesBalance.MaxMascotas) As Integer
+    
     '¿Existe el personaje?
     If Not IsNewChar Then
         
@@ -931,9 +936,9 @@ With UserList(UserIndex)
         Exit Function
     End If
     
-    If .Invent.EscudoEqpSlot = 0 Then .Char.ShieldAnim = NingunEscudo
-    If .Invent.CascoEqpSlot = 0 Then .Char.CascoAnim = NingunCasco
-    If .Invent.WeaponEqpSlot = 0 Then .Char.WeaponAnim = NingunArma
+    If .Invent.EscudoEqpSlot = 0 Then .Char.ShieldAnim = ConstantesGRH.NingunEscudo
+    If .Invent.CascoEqpSlot = 0 Then .Char.CascoAnim = ConstantesGRH.NingunCasco
+    If .Invent.WeaponEqpSlot = 0 Then .Char.WeaponAnim = ConstantesGRH.NingunArma
     
     If .Invent.MochilaEqpSlot > 0 Then
         .CurrentInventorySlots = MAX_NORMAL_INVENTORY_SLOTS + ObjData(.Invent.Object(.Invent.MochilaEqpSlot).ObjIndex).MochilaType * 5
@@ -1064,10 +1069,10 @@ With UserList(UserIndex)
         If .flags.Muerto = 0 Then
             Call ToggleBoatBody(UserIndex)
         Else
-            .Char.body = iFragataFantasmal
-            .Char.ShieldAnim = NingunEscudo
-            .Char.WeaponAnim = NingunArma
-            .Char.CascoAnim = NingunCasco
+            .Char.body = ConstantesGRH.FragataFantasmal
+            .Char.ShieldAnim = ConstantesGRH.NingunEscudo
+            .Char.WeaponAnim = ConstantesGRH.NingunArma
+            .Char.CascoAnim = ConstantesGRH.NingunCasco
         End If
     
         .flags.Navegando = 1
@@ -1183,7 +1188,7 @@ With UserList(UserIndex)
         Dim i As Integer
         Dim MascotasIndex As Integer
         
-        For i = 1 To MAXMASCOTAS
+        For i = 1 To ConstantesBalance.MaxMascotas
             If .MascotasType(i) > 0 Then
                 MascotasIndex = SpawnNpc(.MascotasType(i), .Pos, True, True)
                 .MascotasIndex(i) = MascotasIndex
@@ -1217,7 +1222,7 @@ With UserList(UserIndex)
         End If
     End If
     
-    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, FXIDs.FXWARP, 0))
+    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, ConstantesFX.FxWarp, 0))
     
     Call WriteLoggedMessage(UserIndex)
     
@@ -1649,7 +1654,7 @@ Sub ResetUserPets(ByVal UserIndex As Integer)
     
     UserList(UserIndex).NroMascotas = 0
         
-    For LoopC = 1 To MAXMASCOTAS
+    For LoopC = 1 To ConstantesBalance.MaxMascotas
         UserList(UserIndex).MascotasIndex(LoopC) = 0
         UserList(UserIndex).MascotasType(LoopC) = 0
     Next LoopC
@@ -1827,7 +1832,7 @@ With UserList(UserIndex)
     End If
     
     'Borrar mascotas
-    For i = 1 To MAXMASCOTAS
+    For i = 1 To ConstantesBalance.MaxMascotas
         If .MascotasIndex(i) > 0 Then
             If Npclist(.MascotasIndex(i)).flags.NPCActive Then _
                 Call QuitarNPC(.MascotasIndex(i))
