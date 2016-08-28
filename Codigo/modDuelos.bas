@@ -10,8 +10,8 @@ Attribute VB_Name = "modDuelos"
 Option Explicit
 
 Public Type tDuelTeams
-    Player(1 To 3) As Integer
-    Muerto(1 To 3) As Boolean
+    Player(1 To 4) As Integer
+    Muerto(1 To 4) As Boolean
 End Type
 
 Public Enum eDuelType
@@ -150,6 +150,8 @@ Public Sub EmpezarDueloPublico(ByVal Duelo1 As Byte, ByVal Duelo2 As Byte)
     If Not MySlot > 0 Then
         Call WriteConsoleMsg(PublicDuel(Duelo1), "Todas las Arenas para Duelos 1vs1 están ocupadas, por favor espera.", FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(PublicDuel(Duelo2), "Todas las Arenas para Duelos 1vs1 están ocupadas, por favor espera.", FontTypeNames.FONTTYPE_INFO)
+        UserList(PublicDuel(Duelo1)).flags.DueloPublico = 1
+        UserList(PublicDuel(Duelo2)).flags.DueloPublico = 1
         Exit Sub
     End If
     
