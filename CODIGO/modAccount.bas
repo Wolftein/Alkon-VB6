@@ -226,7 +226,7 @@ Public Sub Set_Acc_Data_To_Delete()
 ' @ Set account token to validate char deletion on the server
 With Acc_Data
 
-    .Acc_Respuesta = frmDeleteCharValidation.txtToken.Text
+    '.Acc_Respuesta = frmDeleteCharValidation.txtToken.Text
 End With
 
 End Sub
@@ -369,7 +369,7 @@ Dim iGrhIndex As Integer
         .Bottom = 84
     End With
    
-    Call Mod_TileEngine.Draw_Account_Grh(char_Slot, X, Y, GrhData(iGrhIndex).fileNum, N_Rect, AUX_Rect)
+    Call Mod_TileEngine.Draw_Account_Grh(char_Slot, X, Y, GrhData(iGrhIndex).FileNum, N_Rect, AUX_Rect)
    
 End Sub
 
