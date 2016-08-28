@@ -1978,6 +1978,7 @@ Public Sub CargaNpcsDat()
             With NpcData(NpcNumber)
                 .Name = Leer.GetValue("NPC" & NpcNumber, "Name")
                 .desc = Leer.GetValue("NPC" & NpcNumber, "Desc")
+                .Tag = Leer.GetValue("NPC" & NpcNumber, "Tag")
                 
                 .Movement = Val(Leer.GetValue("NPC" & NpcNumber, "Movement"))
                 .PathFinding = Val(Leer.GetValue("NPC" & NpcNumber, "PathFinding"))

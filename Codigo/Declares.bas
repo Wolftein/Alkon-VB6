@@ -1988,7 +1988,9 @@ Public Type npc
     Name As String
     Char As Char 'Define como se vera
     desc As String
-
+    
+    Tag As String
+    
     NPCtype As eNPCType
     Numero As Integer
 
