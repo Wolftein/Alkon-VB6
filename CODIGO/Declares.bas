@@ -35,9 +35,10 @@ Option Explicit
 
 'Grabando paquetes de salida.
 Public SavingPackets As Byte
+Public GuardandoPaquetes As Boolean
 
 Public Type tSavedPackets
-    Data As String
+    data As String
     Time As Date
 End Type
 

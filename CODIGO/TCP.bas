@@ -76,6 +76,9 @@ Sub Login()
         Call WriteAccountLogin
     ElseIf EstadoLogin = E_MODO.AccountLoginChar Then
         Call WriteAccountLoginChar
+        If GuardandoPaquetes Then
+            Call WriteRequestPacketSaving
+        End If
     ElseIf EstadoLogin = E_MODO.AccountDeleteChar Then
         Call WriteAccountDeleteChar
     ElseIf EstadoLogin = E_MODO.AccountRecover Then
