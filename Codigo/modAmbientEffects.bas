@@ -61,7 +61,7 @@ On Error GoTo Errhandler:
         currentHour = Hour(Now)
         
         With LightTransitions(i)
-            If currentHour > .StartHour Then
+            If currentHour >= .StartHour Then
                 selectedIntermediateTransition = i
             End If
         
