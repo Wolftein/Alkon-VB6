@@ -945,7 +945,6 @@ On Error GoTo Errhandler
                     If .Invent.Object(Slot).Equipped Then
                         'Quitamos del inv el item
                         Call Desequipar(UserIndex, Slot, False)
-                        Debug.Print ("Desequipo 1")
                         
                         ' Enable the berserk if it mets the requirements.
                         If HasPassiveAssigned(UserIndex, Berserk) And Not HasPassiveEnabled(UserIndex, Berserk) Then
@@ -969,7 +968,6 @@ On Error GoTo Errhandler
                     'Quitamos el elemento anterior
                     If .Invent.WeaponEqpObjIndex > 0 Then
                         Call Desequipar(UserIndex, .Invent.WeaponEqpSlot, False)
-                        Debug.Print ("Desequipo 2")
                     Else
                         
                     End If
