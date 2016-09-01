@@ -1579,9 +1579,9 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
     ld.color = ColorAnimation.GetColor()
     masterLightColor = DayLightAnimation.GetColor()
     
-    frmMain.lblR.Caption = masterLightColor.r
-    frmMain.lblG.Caption = masterLightColor.g
-    frmMain.lblB.Caption = masterLightColor.b
+    'frmMain.lblR.Caption = masterLightColor.r
+    'frmMain.lblG.Caption = masterLightColor.g
+    'frmMain.lblB.Caption = masterLightColor.b
         
     ld.r = rr2
     ld.image = 35554

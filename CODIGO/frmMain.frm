@@ -2,7 +2,6 @@ VERSION 5.00
 Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.ocx"
 Object = "{33101C00-75C3-11CF-A8A0-444553540000}#1.0#0"; "CSWSK32.ocx"
 Object = "{248DD890-BB45-11CF-9ABC-0080C7E7B78D}#1.0#0"; "MSWINSCK.ocx"
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "mscomctl.ocx"
 Begin VB.Form frmMain 
    BorderStyle     =   0  'None
    ClientHeight    =   9000
@@ -62,22 +61,6 @@ Begin VB.Form frmMain
       Type            =   1
       Urgent          =   0   'False
    End
-   Begin VB.CommandButton Command2 
-      Caption         =   "Command2"
-      Height          =   315
-      Left            =   8490
-      TabIndex        =   48
-      Top             =   1620
-      Width           =   465
-   End
-   Begin VB.CommandButton Command1 
-      Caption         =   "Command1"
-      Height          =   255
-      Left            =   8520
-      TabIndex        =   47
-      Top             =   1320
-      Width           =   255
-   End
    Begin VB.Timer CheckSavedPackets 
       Interval        =   1000
       Left            =   10080
@@ -102,18 +85,6 @@ Begin VB.Form frmMain
       TabIndex        =   36
       Top             =   2059
       Width           =   8175
-      Begin MSComctlLib.Slider sliderG 
-         Height          =   255
-         Left            =   5160
-         TabIndex        =   40
-         Top             =   5160
-         Width           =   2895
-         _ExtentX        =   5106
-         _ExtentY        =   450
-         _Version        =   393216
-         Min             =   -50
-         Max             =   50
-      End
       Begin VB.PictureBox picMenu 
          BackColor       =   &H00000000&
          BorderStyle     =   0  'None
@@ -125,42 +96,6 @@ Begin VB.Form frmMain
          TabIndex        =   37
          Top             =   0
          Width           =   1500
-      End
-      Begin MSComctlLib.Slider sliderB 
-         Height          =   255
-         Left            =   5160
-         TabIndex        =   41
-         Top             =   5520
-         Width           =   2895
-         _ExtentX        =   5106
-         _ExtentY        =   450
-         _Version        =   393216
-         Min             =   -50
-         Max             =   50
-      End
-      Begin MSComctlLib.Slider sliderR 
-         Height          =   255
-         Left            =   5160
-         TabIndex        =   42
-         Top             =   4800
-         Width           =   2895
-         _ExtentX        =   5106
-         _ExtentY        =   450
-         _Version        =   393216
-         Min             =   -50
-         Max             =   50
-      End
-      Begin MSComctlLib.Slider sMaster 
-         Height          =   255
-         Left            =   5160
-         TabIndex        =   46
-         Top             =   5880
-         Width           =   2895
-         _ExtentX        =   5106
-         _ExtentY        =   450
-         _Version        =   393216
-         Min             =   -50
-         Max             =   50
       End
    End
    Begin VB.Timer tmrBlink 
@@ -315,7 +250,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -379,7 +313,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -408,7 +341,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -437,7 +369,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -474,41 +405,6 @@ Begin VB.Form frmMain
       Top             =   1624
       Visible         =   0   'False
       Width           =   8205
-   End
-   Begin VB.Label lblB 
-      Appearance      =   0  'Flat
-      AutoSize        =   -1  'True
-      BackColor       =   &H80000005&
-      BackStyle       =   0  'Transparent
-      Caption         =   "B:"
-      ForeColor       =   &H000000FF&
-      Height          =   195
-      Left            =   8640
-      TabIndex        =   45
-      Top             =   600
-      Width           =   150
-   End
-   Begin VB.Label lblG 
-      AutoSize        =   -1  'True
-      BackStyle       =   0  'Transparent
-      Caption         =   "G:"
-      ForeColor       =   &H000000FF&
-      Height          =   195
-      Left            =   8640
-      TabIndex        =   44
-      Top             =   360
-      Width           =   165
-   End
-   Begin VB.Label lblR 
-      AutoSize        =   -1  'True
-      BackStyle       =   0  'Transparent
-      Caption         =   "R:"
-      ForeColor       =   &H000000FF&
-      Height          =   195
-      Left            =   8640
-      TabIndex        =   43
-      Top             =   120
-      Width           =   165
    End
    Begin VB.Label lblPorcLvl 
       Alignment       =   2  'Center
@@ -1289,23 +1185,6 @@ Attribute UserMenu.VB_VarHelpID = -1
 
 'Usado para controlar que no se dispare el binding de la tecla CTRL cuando se usa CTRL+Tecla.
 Dim CtrlMaskOn As Boolean
-
-
-
-
-Private Sub Command1_Click()
-    'Call MainDDEX.SetScreenEffect(0)
-    currentLight = DDEXRGBA(255, 160, 160, 160)
-    
-    Call DayLightAnimation.Configure(currentLight, currentLight, 100, False)
-End Sub
-
-Private Sub Command2_Click()
-
-    currentLight = DDEXRGBA(255, 160, 160, 160)
-
-    Call DayLightAnimation.Configure(currentLight, DDEXRGBA(255, 20, 20, 20), 5000, False)
-End Sub
 
 Private Sub Coord_DblClick()
     miniMapOpened = Not miniMapOpened
@@ -2281,38 +2160,6 @@ Private Sub SendTxt_KeyUp(KeyCode As Integer, Shift As Integer)
             hlst.SetFocus
         End If
     End If
-End Sub
-
-Private Sub sMaster_Scroll()
-    sliderR.value = sMaster.value
-    sliderG.value = sMaster.value
-    sliderB.value = sMaster.value
-    
-    Call SetMaterLight
-End Sub
-
-Private Sub sliderB_Scroll()
-    Call SetMaterLight
-End Sub
-
-Private Sub sliderG_Scroll()
-    Call SetMaterLight
-End Sub
-
-
-Private Sub sliderR_Scroll()
-    Call SetMaterLight
-End Sub
-
-
-Private Sub SetMaterLight()
-    MLightR = sliderR.value
-    MLightG = sliderG.value
-    MLightB = sliderB.value
-    
-    lblR.Caption = "R: " & sliderR.value
-    lblG.Caption = "G: " & sliderG.value
-    lblB.Caption = "B: " & sliderB.value
 End Sub
 
 Private Sub SpoofCheck_Timer()
