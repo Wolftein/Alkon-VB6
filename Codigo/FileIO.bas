@@ -730,9 +730,33 @@ Sub LoadBalance()
 'Author: Unknown
 'Last Modification: 15/04/2010
 '15/04/2010: ZaMa - Agrego recompensas faccionarias.
+'22/07/2016: Anagrama - Agregadas constantes generales.
 '***************************************************
 
     Dim i As Long
+    
+    'Valores Generales
+    With ConstantesBalance
+        .LimiteNewbie = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "LimiteNewbie"))
+        .MaxRep = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxRep"))
+        .MaxOro = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxOro"))
+        .MaxExp = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxExp"))
+        .MaxUsersMatados = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxUsersMatados"))
+        .MaxAtributos = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxAtributos"))
+        .MinAtributos = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MinAtributos"))
+        .MaxMascotas = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxMascotas"))
+        .MaxLvl = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxLvl"))
+        .MaxHp = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxHP"))
+        .MaxSta = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxSta"))
+        .MaxMan = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxMan"))
+        .MaxHitUnder36 = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxHitUnder36"))
+        .MaxHitOver36 = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MaxHitOver36"))
+        .EluSkillInicial = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "EluSkillInicial"))
+        .ExpAciertoSkill = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ExpAciertoSkill"))
+        .ExpFalloSkill = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ExpFalloSkill"))
+        .ModDefSegJerarquia = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ModDefSegJerarquia"))
+        .MinCrearPartyLevel = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MinCrearPartyLevel"))
+    End With
     
     'Modificadores de Clase
     For i = 1 To NUMCLASES
@@ -1079,11 +1103,11 @@ On Error GoTo Errhandler
             End Select
             
             ' Menues desplegables p/objeto
-            If Object = Leña Or Object = LeñaElfica Then
+            If Object = ConstantesItems.Leña Or Object = ConstantesItems.LeñaElfica Then
                 .MenuIndex = eMenues.ieLenia
-            ElseIf Object = FOGATA Then
+            ElseIf Object = ConstantesItems.Fogata Then
                 .MenuIndex = eMenues.ieFogata
-            ElseIf (Object = FOGATA_APAG Or Object = RAMITA_ELFICA) Then
+            ElseIf (Object = ConstantesItems.FogataApagada Or Object = ConstantesItems.RamitaElfica) Then
                 .MenuIndex = eMenues.ieRamas
             End If
             
@@ -1226,7 +1250,7 @@ With UserList(UserIndex)
         .MinSta = CInt(UserFile.GetValue("STATS", "MinSTA"))
         .MaxSta = CInt(UserFile.GetValue("STATS", "MaxSTA"))
         
-        .MaxMAN = CInt(UserFile.GetValue("STATS", "MaxMAN"))
+        .MaxMan = CInt(UserFile.GetValue("STATS", "MaxMAN"))
         .MinMAN = CInt(UserFile.GetValue("STATS", "MinMAN"))
         
         .MaxHit = CInt(UserFile.GetValue("STATS", "MaxHIT"))
@@ -1361,11 +1385,11 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
         If .flags.Muerto = 0 Then
             .Char = .OrigChar
         Else
-            .Char.body = iCuerpoMuerto
-            .Char.head = iCabezaMuerto
-            .Char.WeaponAnim = NingunArma
-            .Char.ShieldAnim = NingunEscudo
-            .Char.CascoAnim = NingunCasco
+            .Char.body = ConstantesGRH.CuerpoMuerto
+            .Char.head = ConstantesGRH.CabezaMuerto
+            .Char.WeaponAnim = ConstantesGRH.NingunArma
+            .Char.ShieldAnim = ConstantesGRH.NingunEscudo
+            .Char.CascoAnim = ConstantesGRH.NingunCasco
         End If
         
         
@@ -1450,7 +1474,7 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
         End If
         
         .NroMascotas = CInt(UserFile.GetValue("MASCOTAS", "NroMascotas"))
-        For LoopC = 1 To MAXMASCOTAS
+        For LoopC = 1 To ConstantesBalance.MaxMascotas
             .MascotasType(LoopC) = Val(UserFile.GetValue("MASCOTAS", "MAS" & LoopC))
         Next LoopC
         
@@ -2468,7 +2492,7 @@ Sub CargarNpcBackUp(ByVal NpcIndex As Integer, ByVal NpcNumber As Integer)
             Next LoopC
         End If
         
-        For LoopC = 1 To MAX_NPC_DROPS
+        For LoopC = 1 To Constantes.MaxNpcDrops
             ln = GetVar(npcfile, "NPC" & NpcNumber, "Drop" & LoopC)
             .Drop(LoopC).ObjIndex = Val(ReadField(1, ln, 45))
             .Drop(LoopC).Amount = Val(ReadField(2, ln, 45))

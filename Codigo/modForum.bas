@@ -43,8 +43,8 @@ Public Type tPost
 End Type
 
 Public Type tForo
-    vsPost(1 To MAX_MENSAJES_FORO) As tPost
-    vsAnuncio(1 To MAX_ANUNCIOS_FORO) As tPost
+    vsPost() As tPost
+    vsAnuncio() As tPost
     CantPosts As Byte
     CantAnuncios As Byte
     ID As String
@@ -71,7 +71,10 @@ Public Sub AddForum(ByVal sForoID As String)
     ForumPath = App.Path & "\foros\" & sForoID & ".for"
     
     With Foros(NumForos)
-    
+        
+        ReDim .vsPost(1 To Constantes.MaxMensajesForo) As tPost
+        ReDim .vsAnuncio(1 To Constantes.MaxAnunciosForo) As tPost
+        
         .ID = sForoID
         
         If FileExist(ForumPath, vbNormal) Then
@@ -146,7 +149,7 @@ Public Sub AddPost(ByVal ForumIndex As Integer, ByRef Post As String, ByRef Auto
     With Foros(ForumIndex)
         
         If bAnuncio Then
-            If .CantAnuncios < MAX_ANUNCIOS_FORO Then _
+            If .CantAnuncios < Constantes.MaxAnunciosForo Then _
                 .CantAnuncios = .CantAnuncios + 1
             
             Call MoveArray(ForumIndex, bAnuncio)
@@ -159,7 +162,7 @@ Public Sub AddPost(ByVal ForumIndex As Integer, ByRef Post As String, ByRef Auto
             End With
             
         Else
-            If .CantPosts < MAX_MENSAJES_FORO Then _
+            If .CantPosts < Constantes.MaxMensajesForo Then _
                 .CantPosts = .CantPosts + 1
                 
             Call MoveArray(ForumIndex, bAnuncio)

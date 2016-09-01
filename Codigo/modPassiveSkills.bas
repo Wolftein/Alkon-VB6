@@ -156,7 +156,7 @@ End Function
 
 Function HasMaxAttributes(ByVal TargetIndex As Integer) As Boolean
 
-    HasMaxAttributes = UserList(TargetIndex).Stats.UserAtributos(eAtributos.Agilidad) = MinimoInt(MAXATRIBUTOS, UserList(TargetIndex).Stats.UserAtributosBackUP(Agilidad) * 2) And UserList(TargetIndex).Stats.UserAtributos(eAtributos.Fuerza) = MinimoInt(MAXATRIBUTOS, UserList(TargetIndex).Stats.UserAtributosBackUP(Fuerza) * 2)
+    HasMaxAttributes = UserList(TargetIndex).Stats.UserAtributos(eAtributos.Agilidad) = MinimoInt(ConstantesBalance.MaxAtributos, UserList(TargetIndex).Stats.UserAtributosBackUP(Agilidad) * 2) And UserList(TargetIndex).Stats.UserAtributos(eAtributos.Fuerza) = MinimoInt(ConstantesBalance.MaxAtributos, UserList(TargetIndex).Stats.UserAtributosBackUP(Fuerza) * 2)
     
 End Function
 

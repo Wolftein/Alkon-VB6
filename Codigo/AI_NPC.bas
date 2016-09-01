@@ -714,7 +714,7 @@ Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
                                     Call GeneralPathFinder(NpcIndex, OwnerIndex)
                                     Exit Sub
                                 Else
-                                    tHeading = FindDirection(Npclist(NpcIndex).Pos, .Pos)
+                                    tHeading = FindDirection(Npclist(NpcIndex).Pos, UserList(OwnerIndex).Pos)
                                     Call MoveNPCChar(NpcIndex, tHeading)
                                     Exit Sub
                                 End If
@@ -754,7 +754,7 @@ Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
                                     Call GeneralPathFinder(NpcIndex, UserIndex)
                                     Exit Sub
                                 Else
-                                    tHeading = FindDirection(Npclist(NpcIndex).Pos, .Pos)
+                                    tHeading = FindDirection(Npclist(NpcIndex).Pos, UserList(UserIndex).Pos)
                                     Call MoveNPCChar(NpcIndex, tHeading)
                                     Exit Sub
                                 End If
@@ -1131,7 +1131,7 @@ Private Sub AiNpcAtacaNpc(ByVal NpcIndex As Integer)
                         If NI > 0 Then
                             If .TargetNPC = NI Then
                                 bNoEsta = True
-                                If .Numero = ELEMENTALFUEGO Then
+                                If .Numero = ConstantesNPCs.EleFuego Then
                                     Call NpcLanzaUnSpellSobreNpc(NpcIndex, NI)
                                     If Npclist(NI).NPCtype = DRAGON Then
                                         Npclist(NI).CanAttack = 1
@@ -1157,7 +1157,7 @@ Private Sub AiNpcAtacaNpc(ByVal NpcIndex As Integer)
                        If NI > 0 Then
                             If .TargetNPC = NI Then
                                  bNoEsta = True
-                                 If .Numero = ELEMENTALFUEGO Then
+                                 If .Numero = ConstantesNPCs.EleFuego Then
                                      Call NpcLanzaUnSpellSobreNpc(NpcIndex, NI)
                                      If Npclist(NI).NPCtype = DRAGON Then
                                         Npclist(NI).CanAttack = 1

@@ -37,7 +37,7 @@ Public Function SendCampfireState(ByVal Map As Integer, ByVal X As Integer, ByVa
 End Function
 
 Public Sub RemoveCampfire(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
-    If MapData(Map, X, Y).ObjInfo.ObjIndex = FOGATA_ELFICA Then
-        Call EraseObj(FOGATA_ELFICA, Map, X, Y)
+    If MapData(Map, X, Y).ObjInfo.ObjIndex = ConstantesItems.FogataElfica Then
+        Call EraseObj(ConstantesItems.FogataElfica, Map, X, Y)
     End If
 End Sub

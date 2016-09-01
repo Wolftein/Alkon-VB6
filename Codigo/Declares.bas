@@ -70,7 +70,7 @@ Public TrashCollector As Collection
 
 Public Const MAXSPAWNATTEMPS = 60
 Public Const INFINITE_LOOPS As Integer = -1
-Public Const FXSANGRE = 14
+Public Const FxSangre = 14
 
 ''
 ' The maximum number of private messages.
@@ -281,16 +281,16 @@ Public Const NingunCasco As Integer = 2
 Public Const NingunArma As Integer = 2
 
 Public Const EspadaMataDragonesIndex As Integer = 402
-Public Const LAUDMAGICO As Integer = 696
-Public Const FLAUTAMAGICA As Integer = 208
-Public Const ANILLORESMAGICA As Integer = 697
-Public Const ANILLODEFMAGICA As Integer = 698
-Public Const ANILLODISMAGICA As Integer = 699
-Public Const AMULETOLIGERO As Integer = 1128
+Public Const LaudMagico As Integer = 696
+Public Const FlautaMagica As Integer = 208
+Public Const AnilloResMagica As Integer = 697
+Public Const AnilloDefMagica As Integer = 698
+Public Const AnilloDisMagica As Integer = 699
+Public Const AmuletoLigero As Integer = 1128
 
-Public Const LAUDELFICO As Integer = 1049
-Public Const FLAUTAELFICA As Integer = 1050
-Public Const ENGARZADO As Integer = 660
+Public Const LaudElfico As Integer = 1049
+Public Const FlautaElfica As Integer = 1050
+Public Const Engarzado As Integer = 660
 
 Public Const APOCALIPSIS_SPELL_INDEX As Integer = 25
 Public Const DESCARGA_SPELL_INDEX As Integer = 23
@@ -303,15 +303,15 @@ Public Const SLOTS_POR_FILA As Byte = 5
 Public Const PROB_ACUCHILLAR As Byte = 20
 Public Const DAÑO_ACUCHILLAR As Single = 0.2
 
-Public Const MAXMASCOTASENTRENADOR As Byte = 7
+Public Const MaxMascotasEntrenador As Byte = 7
 
 Public Enum FXIDs
-    FXWARP = 1
-    FXMEDITARCHICO = 4
-    FXMEDITARMEDIANO = 5
-    FXMEDITARGRANDE = 6
-    FXMEDITARXGRANDE = 16
-    FXMEDITARXXGRANDE = 34
+    FxWarp = 1
+    FxMeditarChico = 4
+    FxMeditarMediano = 5
+    FxMeditarGrande = 6
+    FxMeditarXGrande = 16
+    FxMeditarXXGrande = 34
 End Enum
 
 Public Const TIEMPO_CARCEL_PIQUETE As Long = 10
@@ -431,14 +431,14 @@ Public Const STANDARD_BOUNTY_HUNTER_MESSAGE As String = "Se te ha otorgado un pr
 Public Const TAG_USER_INVISIBLE As String = "[INVISIBLE]"
 Public Const TAG_CONSULT_MODE As String = "[CONSULTA]"
 
-Public Const MAXREP As Long = 6000000
-Public Const MAXORO As Long = 90000000
-Public Const MAXEXP As Long = 999999999
+Public Const MaxRep As Long = 6000000
+Public Const MaxOro As Long = 90000000
+Public Const MaxExp As Long = 999999999
 
 Public Const MAXUSERMATADOS As Long = 65000
 
-Public Const MAXATRIBUTOS As Byte = 40
-Public Const MINATRIBUTOS As Byte = 6
+Public Const MaxAtributos As Byte = 40
+Public Const MinAtributos As Byte = 6
 
 Public Const LingoteHierro As Integer = 386
 Public Const LingotePlata As Integer = 387
@@ -459,9 +459,9 @@ Public Const CAÑA_PESCA_NEWBIE As Integer = 563
 Public Const SERRUCHO_CARPINTERO_NEWBIE As Integer = 564
 Public Const MARTILLO_HERRERO_NEWBIE As Integer = 565
 
-Public Const DAGA As Integer = 15
+Public Const Daga As Integer = 15
 Public Const FOGATA_APAG As Integer = 136
-Public Const FOGATA As Integer = 63
+Public Const Fogata As Integer = 63
 Public Const FOGATA_ELFICA As Integer = 1144
 Public Const RAMITA_ELFICA As Integer = 1147
 Public Const ORO_MINA As Integer = 194
@@ -540,7 +540,7 @@ End Enum
 
 ''
 ' Cantidad maxima de mascotas
-Public Const MAXMASCOTAS As Byte = 3
+Public Const MaxMascotas As Byte = 3
 
 '%%%%%%%%%% CONSTANTES DE INDICES %%%%%%%%%%%%%%%
 Public Const vlASALTO As Integer = 100
@@ -559,14 +559,14 @@ Public Const iORO As Byte = 12
 Public Const Pescado As Byte = 139
 
 Public Enum PECES_POSIBLES
-    PESCADO1 = 139
-    PESCADO2 = 544
-    PESCADO3 = 545
-    PESCADO4 = 546
+    Pescado1 = 139
+    Pescado2 = 544
+    Pescado3 = 545
+    Pescado4 = 546
 End Enum
 
 Public Const NUM_PECES As Integer = 4
-Public ListaPeces(1 To NUM_PECES) As Integer
+Public ListaPeces() As Integer
 
 
 '%%%%%%%%%% CONSTANTES DE INDICES %%%%%%%%%%%%%%%
@@ -649,7 +649,7 @@ Public Const SND_GRILLO As Byte = 28
 Public Const SND_GRILLO2 As Byte = 29
 Public Const SND_SACARARMA As Byte = 25
 Public Const SND_ESCUDO As Byte = 37
-Public Const MARTILLOHERRERO As Byte = 41
+Public Const MartilloHerrero As Byte = 41
 Public Const LABUROCARPINTERO As Byte = 42
 Public Const SND_BEBER As Byte = 46
 
@@ -901,7 +901,7 @@ Public Type Position
 End Type
 
 Public Type WorldPos
-    Map As Integer
+    map As Integer
     X As Integer
     Y As Integer
 End Type
@@ -1410,12 +1410,12 @@ Public Const MAX_STICKY_POST As Byte = 10
 Public Const MAX_GENERAL_POST As Byte = 35
 
 ' Estructura contenedora de mensajes
-Public Type tForo
-    StickyTitle(1 To MAX_STICKY_POST) As String
-    StickyPost(1 To MAX_STICKY_POST) As String
-    GeneralTitle(1 To MAX_GENERAL_POST) As String
-    GeneralPost(1 To MAX_GENERAL_POST) As String
-End Type
+'Public Type tForo
+    'StickyTitle(1 To Constantes.MaxStickyPost) As String
+    'StickyPost(1 To Constantes.MaxStickyPost) As String
+    'GeneralTitle(1 To Constantes.MaxGeneralPost) As String
+    'GeneralPost(1 To Constantes.MaxGeneralPost) As String
+'End Type
 
 #If NewQuest = 0 Then
 
@@ -1528,7 +1528,7 @@ Public Type UserStats
     
     MaxSta As Integer
     MinSta As Integer
-    MaxMAN As Integer
+    MaxMan As Integer
     MinMAN As Integer
     MaxHit As Integer
     MinHit As Integer
@@ -1544,6 +1544,10 @@ Public Type UserStats
     ELV As Byte
     ELU As Long
     MasteryPoints As Integer
+    
+    DuelosGanados As Long
+    DuelosPerdidos As Long
+    OroDuelos As Long
     
     UserAtributos(1 To NUMATRIBUTOS) As Byte
     UserAtributosBackUP(1 To NUMATRIBUTOS) As Byte
@@ -1596,9 +1600,15 @@ Public Type UserFlags
     TomoPocion As Boolean
     TipoPocion As Byte
     
+    AccountBank As Integer
+    
     NoPuedeSerAtacado As Boolean
     AtacablePor As Integer
     ShareNpcWith As Integer
+    
+    DueloPublico As Integer
+    DueloIndex As Byte
+    DueloTeam As Byte
     
     Vuela As Byte
     Navegando As Byte
@@ -1798,7 +1808,7 @@ Public Type User
     StringPacketBuffer As String
     
     AccountName As String
-    accountId As Long
+    AccountID As Long
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
     nSessionId As Integer
     ClientTempCode As String
@@ -1821,7 +1831,8 @@ Public Type User
     Invent As Inventario
     
     Pos As WorldPos
-    
+    VolverDueloPos As WorldPos
+
     ConnIDValida As Boolean
     ConnID As Long 'ID
     
@@ -1835,9 +1846,9 @@ Public Type User
     
     Construir As tCrafting
     
-    MascotasIndex(1 To MAXMASCOTAS) As Integer
-    MascotasType(1 To MAXMASCOTAS) As Integer
-    MascotasLife(1 To MAXMASCOTAS) As Integer
+    MascotasIndex() As Integer
+    MascotasType() As Integer
+    MascotasLife() As Integer
     NroMascotas As Integer
     
     Stats As UserStats
@@ -1885,7 +1896,7 @@ Public Type User
     
     trainningData As tTrainningData
     
-    Mensajes(1 To MAX_PRIVATE_MESSAGES) As tUserMensaje
+    Mensajes() As tUserMensaje
     UltimoMensaje As Byte
 End Type
 
@@ -2000,7 +2011,9 @@ Public Type npc
     Name As String
     Char As Char 'Define como se vera
     desc As String
-
+    
+    Tag As String
+    
     NPCtype As eNPCType
     Numero As Integer
 
@@ -2035,7 +2048,7 @@ Public Type npc
     GiveEXPTierra As Long
     
     GiveGLD As Long
-    Drop(1 To MAX_NPC_DROPS) As tDrops
+    Drop() As tDrops
     
     'Flecha en NPC
     TengoFlechas(1 To 4) As Integer
@@ -2585,21 +2598,252 @@ Public Enum ePassiveSpells
     Berserk
 End Enum
 
+'Constantes del servidor.
 
+Public Type tConstantes
+    MaxPrivateMessages As Byte
+    TiempoCarcelPiquete As Byte
+    MaxNpcDrops As Byte
+    GoHomePenalty As Byte
+    MaxDenuncias As Byte
+    MaxPartyMembers As Byte
+    MaxPartyDifLevel As Byte
+    MaxMensajesForo As Byte
+    MaxAnunciosForo As Byte
+    GuildLevelMax As Byte
+    MaxGuildMembers As Byte
+End Type
 
+Public Constantes As tConstantes
 
+Public Type tConstantesBalance
+    LimiteNewbie As Byte
+    MaxRep As Long
+    MaxOro As Double
+    MaxExp As Double
+    MaxUsersMatados As Long
+    MaxAtributos As Byte
+    MinAtributos As Byte
+    MaxMascotas As Byte
+    MaxLvl As Byte
+    MaxHp As Integer
+    MaxSta As Integer
+    MaxMan As Integer
+    MaxHitUnder36 As Byte
+    MaxHitOver36 As Integer
+    EluSkillInicial As Integer
+    ExpAciertoSkill As Byte
+    ExpFalloSkill As Byte
+    ModDefSegJerarquia As Single
+    MinCrearPartyLevel As Byte
+End Type
 
+Public ConstantesBalance As tConstantesBalance
 
+Public Type tConstantesFX
+    FxSangre As Byte
+    FxWarp As Byte
+    FxMeditarChico As Byte
+    FxMeditarMediano As Byte
+    FxMeditarGrande As Byte
+    FxMeditarXGrande As Byte
+    FxMeditarXXGrande As Byte
+End Type
 
+Public ConstantesFX As tConstantesFX
 
+Public Type tConstantesGRH
+    FragataFantasmal As Integer
+    FragataReal As Integer
+    FragataCaos As Integer
+    Barca As Integer
+    Galera As Integer
+    Galeon As Integer
+    BarcaCiuda As Integer
+    BarcaCiudaAtacable As Integer
+    GaleraCiuda As Integer
+    GaleraCiudaAtacable As Integer
+    GaleonCiuda As Integer
+    GaleonCiudaAtacable As Integer
+    BarcaReal As Integer
+    BarcaRealAtacable As Integer
+    GaleraReal As Integer
+    GaleraRealAtacable As Integer
+    GaleonReal As Integer
+    GaleonRealAtacable As Integer
+    BarcaPk As Integer
+    GaleraPk As Integer
+    GaleonPk As Integer
+    BarcaCaos As Integer
+    GaleraCaos As Integer
+    GaleonCaos As Integer
+    NingunEscudo As Byte
+    NingunCasco As Byte
+    NingunArma As Byte
+    CuerpoMuerto As Integer
+    CabezaMuerto As Integer
+    HumanoHPrimerCabeza As Integer
+    HumanoHUltimaCabeza As Integer
+    ElfoHPrimerCabeza As Integer
+    ElfoHUltimaCabeza As Integer
+    DrowHPrimerCabeza As Integer
+    DrowHUltimaCabeza As Integer
+    EnanoHPrimerCabeza As Integer
+    EnanoHUltimaCabeza As Integer
+    GnomoHPrimerCabeza As Integer
+    GnomoHUltimaCabeza As Integer
+    HumanoMPrimerCabeza As Integer
+    HumanoMUltimaCabeza As Integer
+    ElfoMPrimerCabeza As Integer
+    ElfoMUltimaCabeza As Integer
+    DrowMPrimerCabeza As Integer
+    DrowMUltimaCabeza As Integer
+    EnanoMPrimerCabeza As Integer
+    EnanoMUltimaCabeza As Integer
+    GnomoMPrimerCabeza As Integer
+    GnomoMUltimaCabeza As Integer
+End Type
 
+Public ConstantesGRH As tConstantesGRH
 
+Public Type tConstantesItems
+    EspadaMataDragones As Integer
+    LaudMagico As Integer
+    LaudElfico As Integer
+    FlautaMagica As Integer
+    FlautaElfica As Integer
+    AnilloResMagica As Integer
+    AnilloDefMagica As Integer
+    AnilloDisMagica As Integer
+    AmuletoLigero As Integer
+    Engarzado As Integer
+    LingoteHierro As Integer
+    LingotePlata As Integer
+    LingoteOro As Integer
+    Leña As Integer
+    LeñaElfica As Integer
+    HachaLeñador As Integer
+    HachaLeñaElfica As Integer
+    PiqueteMinero As Integer
+    HachaLeñadorNW As Integer
+    PiqueteMineroNW As Integer
+    CañaPescaNW As Integer
+    SerruchoCarpinteroNW As Integer
+    MartilloHerreroNW As Integer
+    Daga As Integer
+    FogataApagada As Integer
+    Fogata As Integer
+    FogataElfica As Integer
+    RamitaElfica As Integer
+    MartilloHerrero As Integer
+    SerruchoCarpintero As Integer
+    RedPesca As Integer
+    CañaPesca As Integer
+    Flecha As Integer
+    Flecha1 As Integer
+    Flecha2 As Integer
+    Flecha3 As Integer
+    Oro As Integer
+    NumPescados As Integer
+    Pescado1 As Integer
+    Pescado2 As Integer
+    Pescado3 As Integer
+    Pescado4 As Integer
+    Telep As Integer
+    GuanteHurto As Integer
+    RequiredGuildItem As Integer
+    RequiredGuildItemCant As Integer
+End Type
 
+Public ConstantesItems As tConstantesItems
 
+Public Type tConstantesHechizos
+    Apocalipsis As Byte
+    Descarga As Byte
+    EleFuego As Byte
+    EleAgua As Byte
+    EleTierra As Byte
+End Type
 
+Public ConstantesHechizos As tConstantesHechizos
 
+Public Type tConstantesCombate
+    ProbAcuchillar As Byte
+    DañoAcuchillar As Single
+    AssassinNpcStabChance As Byte
+End Type
 
+Public ConstantesCombate As tConstantesCombate
 
+Public Type tConstantesTrabajo
+    EsfuerzoTalarGeneral As Byte
+    EsfuerzoTalarLeñador As Byte
+    EsfuerzoPescarGeneral As Byte
+    EsfuerzoPescarPescador As Byte
+    EsfuerzoExcavarGeneral As Byte
+    EsfuerzoExcavarMinero As Byte
+    PorcentajeMaterialesUpgrade As Single
+End Type
 
-'
+Public ConstantesTrabajo As tConstantesTrabajo
 
+Public Type tConstantesNPCs
+    EleFuego As Integer
+    EleTierra As Integer
+    EleAgua As Integer
+End Type
+
+Public ConstantesNPCs As tConstantesNPCs
+
+Public Type tConstantesReputacion
+    Asalto As Integer
+    Asesino As Integer
+    AsesinoGuardiaBueno As Integer
+    AsesinoNPCMalo As Integer
+    AsesinoCiuda As Integer
+    AtacoNPCMalo As Integer
+    Cazador As Integer
+    Noble As Integer
+    Ladron As Integer
+    RestarLadron As Integer
+    Proleta As Integer
+End Type
+
+Public ConstantesReputacion As tConstantesReputacion
+
+Public Type tConstantesPersonajes
+    AumentoSTDef As Byte
+    AumentoStBandido As Byte
+    AumentoSTLadron As Byte
+    AumentoSTMago As Byte
+    AumentoSTTrabajador As Byte
+End Type
+
+Public ConstantesPersonajes As tConstantesPersonajes
+
+Public Type tConstantesSonidos
+    Swing As Integer
+    Talar As Integer
+    Pescar As Integer
+    Minero As Integer
+    Warp As Integer
+    Puerta As Integer
+    Nivel As Integer
+    UserMuere As Integer
+    Impacto As Integer
+    Impacto2 As Integer
+    Leñador As Integer
+    Fogata As Integer
+    Ave As Integer
+    Ave2 As Integer
+    Ave3 As Integer
+    Grillo As Integer
+    Grillo2 As Integer
+    SacarArma As Integer
+    Escudo As Integer
+    MartilloHerrero As Integer
+    TrabajoCarpintero As Integer
+    Tomar As Integer
+End Type
+
+Public ConstantesSonidos As tConstantesSonidos

@@ -53,7 +53,7 @@ NPCS PRETORIANOS
 580
 581
 
-Actual Npc con Nro más alto: 979
+Actual Npc con Nro más alto: 1114
 
 
 ##############################################
@@ -72,7 +72,7 @@ Actual Npc con Nro más alto: 979
 [INIT]
 'aca va el número de NPC más alto, NO la cantidad de NPCs.
 'esto sirve para que los GMS puedan ver la lista completa de npcs a invocar en una ventanita.
-NumNPCs=979
+NumNPCs=1114
 
 
 
@@ -236,7 +236,8 @@ BackUp=1
 ##############################################################
 
 [NPC5]
-Name=Sacerdote
+Name=El Padre Maxi
+Tag=Sacerdote
 NpcType=1
 Desc=¡Hola, hijo mío! Soy el Sacerdote de estas tierras. Si quieres que te resucite escribe /RESUCITAR, o haz doble click sobre mí. 
 Head=3
@@ -244,6 +245,7 @@ Heading=3
 Body=49
 Movement=1
 Attackable=0
+ShowName=1
 ReSpawn=0
 Hostile=0
 Domable=0
@@ -506,6 +508,8 @@ Obj2=167-1000 'Mueble Rústico
 Obj3=168-1000 'Silla
 Obj4=198-1000 'Serrucho
 Obj5=480-10000 ' Flecha
+Obj6=478-1000 'Arco Simple
+Obj7=479-1000 'Arco Compuesto
 BackUp=1
 
 #############################################
@@ -770,7 +774,7 @@ BackUp=1
 
 ##############################################
 
-[NPC120] 'Sastre Razas (humanos mujer)
+[NPC120] 'Sastre Razas RING (humanos mujeres)
 Name=Ireth
 Desc=Bienvenido amigo, vendo ropajes para MUJERES HUMANAS.
 Head=71
@@ -784,27 +788,18 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=15
-Obj1=879-1000 'Vestido Bordado de Gala (H/E/EO-M)
-Obj2=880-1000 'Túnica del Oráculo (H/E/EO-M)
-Obj3=884-1000 'Cota de Anillas Compuesta (H/E/EO-M)
-Obj4=885-1000 'Armadura Liviana de Hierro (H/E/EO-M)
-Obj5=886-1000 'Vestido de Arquera (H/E/EO-M)
-Obj6=891-1000 'Armadura de Cuero de Oso Pardo (H/E/EO-M)
-Obj7=892-1000 'Coraza Compuesta Roja (H/E/EO-M)
-Obj8=893-1000 'Anillas Con Manto Verde (H/E/EO-M)
-Obj9=894-1000 'Armadura de Cruzado (H/E/EO-M)
-Obj10=896-1000 'Túnica de Morgana (H/E/EO-M)
-Obj11=899-1000 'Cota de Peto Liso (H/E/EO-M)
-Obj12=900-1000 'Anillas Con Manto Desgastado (H/E/EO-M)
-Obj13=901-1000 'Coraza Compuesta de Mujer (H/E/EO-M)
-Obj14=902-1000 'Cota de Mallas Enteriza (H/E/EO-M)
-Obj15=904-1000 'Placas Combinadas (H/E/EO-M)
+NROITEMS=6
+Obj1=896-1000 'Túnica de Morgana (H/E/EO-M)
+Obj2=901-1000 'Coraza Compuesta de Mujer (H/E/EO-M)
+Obj3=902-1000 'Cota de Mallas Enteriza (H/E/EO-M)
+Obj4=904-1000 'Placas Combinadas (H/E/EO-M)
+Obj5=503-1000 'Trampa Visual (H/E/EO-M)
+Obj6=493-1000 'Armadura de Placas Rojas (H/E/EO-M)
 BackUp=1
 
 ##############################################
 
-[NPC121] 'Sastre Razas (humanos hombres)
+[NPC121] 'Sastre Razas RING (humanos hombres)
 Name=Isaac
 Desc=¿Buscas ropas para HOMBRES HUMANOS? Entonces has hecho bien en acudir a mí.
 Head=7
@@ -818,19 +813,18 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=7
-Obj1=882-1000 'Anillas Livianas de Aventurero (H/E/EO)
-Obj2=887-1000 'Cotas de Manto Marrón (H/E/EO)
-Obj3=888-1000 'Brial del Bosque (H/E/EO)
-Obj4=889-1000 'Anillas Con Manto Verde (H/E/EO)
-Obj5=890-1000 'Armadura de Cuero de Oso Pardo (H/E/EO)
-Obj6=897-1000 'Cota de Piquero (H/E/EO)
-Obj7=903-1000 'Armadura de Campeón (H/E/EO)
+NROITEMS=6
+Obj1=887-1000 'Cotas de Manto Marrón (H/E/EO)
+Obj2=888-1000 'Brial del Bosque (H/E/EO)
+Obj3=889-1000 'Anillas Con Manto Verde (H/E/EO)
+Obj4=890-1000 'Armadura de Cuero de Oso Pardo (H/E/EO)
+Obj5=897-1000 'Cota de Piquero (H/E/EO)
+Obj6=903-1000 'Armadura de Campeón (H/E/EO)
 BackUp=1
 
 ##############################################
 
-[NPC122] 'Sastre Razas (gnomos varón)
+[NPC122] 'Sastre Razas (Gnomos)
 Name=Nelvi
 Desc=Poseo una gran cantidad de ropajes para los astutos GNOMOS, ¿Deseas algo en particular?
 Head=403
@@ -844,32 +838,16 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=20
-Obj1=908-1000 'Vestimentas de Pescador (E/G)
-Obj2=910-1000 'Atuendo de Gnomo (E/G)
-Obj3=911-1000 'Vestimenta Bordo de Poblador (E/G)
-Obj4=912-1000 'Vestimenta Verde de Poblador (E/G)
-Obj5=913-1000 'Ropaje de Ermitaño (E/G)
-Obj6=915-1000 'Ropaje de Aldeano (E/G)
-Obj7=916-1000 'Vestimenta Elegante (E/G)
-Obj8=917-1000 'Vestimenta de Minero (E/G)
-Obj9=918-1000 'Gabán de Cuero Pequeño (E/G)
-Obj10=919-1000 'Alifafe de Serpiente (E/G)
-Obj11=920-1000 'Ropaje de Herrero (E/G)
-Obj12=921-1000 'Túnica Sírica Elegante (E/G)
-Obj13=922-1000 'Traje de Capitán Pirata (E/G)
-Obj14=923-1000 'Traje de Noble (E/G)
-Obj15=924-1000 'Vestimenta de Explorador (E/G)
-Obj16=927-1000 'Alifafe de Lobo (E/G)
-Obj17=928-1000 'Barragán de Cazador (E/G)
-Obj18=929-1000 'Barragán Compuesto (E/G)
-Obj19=930-1000 'Toga de Aprendiz (E/G)
-Obj20=932-1000 'Sotana de Gran Hechicero (E/G)
+NROITEMS=4
+Obj1=969-1000 'Túnica Dorada de Gala (E/G)
+Obj2=877-1000 'Túnica de Gran Hechicero (E/G)
+Obj3=939-1000 'Túnica de Gala Roja (E/G)
+Obj4=972-1000 'Túnica de Mahal (E/G)
 BackUp=1
 
 ##############################################
 
-[NPC123] 'Sastre Razas (gnomos mujer y varón)
+[NPC123] 'Sastre Razas RING (Enanos/gnomos mujeres)
 Name=Aile
 Desc=Bienvenido, vendo ropas para los hermosos GNOMOS de estas tierras.
 Head=473
@@ -883,27 +861,16 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=15
-Obj1=909-1000 'Vestido de Novia (E/G-M)
-Obj2=914-1000 'Ropaje de Aldeana (E/G-M)
-Obj3=925-1000 'Peto de Gladiadora (E/G-M)
-Obj4=926-1000 'Hombreras de Amazona (E/G-M)
-Obj5=931-1000 'Vestido Elegante Púrpura (E/G)
-Obj6=933-1000 'Cota Liviana Verde (E/G-M)
-Obj7=935-1000 'Cotas con Peto Compuesto (E/G-M)
-Obj8=936-1000 'Túnica de Gran Hechicera (E/G-M)
-Obj9=938-1000 'Traje de Bruja (E/G-M)
-Obj10=941-1000 'Traje Seductor de Pitonisa (E/G-M)
-Obj11=942-1000 'Vestido de Gala Turquesa (E/G-M)
-Obj12=934-1000 'Cotas Livianas (E/G)
-Obj13=937-1000 'Cota de Peto Púrpura (E/G)
-Obj14=939-1000 'Túnica de Gala Roja (E/G)
-Obj15=940-1000 'Cota de Mallas Enteriza (E/G)
+NROITEMS=4
+Obj1=936-1000 'Túnica de Gran Hechicera (E/G-M)
+Obj2=973-1000 'Armadura de Placas Livianas Thor (E/G-M)
+Obj3=941-1000 'Traje Seductor de Pitonisa (E/G-M)
+Obj4=942-1000 'Vestido de Gala Turquesa (E/G-M)
 BackUp=1
 
 ##############################################
 
-[NPC124] 'Sastre Razas (elfos)
+[NPC124] 'Sastre Razas RING (elfos)
 Name=Varinya
 Desc=Tengo para ofrecerte los mejores ropajes para ELFOS.
 Head=172
@@ -917,26 +884,16 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=14
-Obj1=943-1000 'Sobrevesta Élfica (H/E/EO)
-Obj2=944-1000 'Vestido Aurë (H/E/EO-M)
-Obj3=945-1000 'Vestido de Gala Alcarinqua (H/E/EO-M)
-Obj4=946-1000 'Vestimentas de Poblador Élfico (H/E/EO)
-Obj5=947-1000 'Hábito Liviano de Ritual (H/E/EO)
-Obj6=948-1000 'Vestido Bordado de Elite (H/E/EO-M)
-Obj7=949-1000 'Hábito Liviano de Ritual (H/E/EO-M)
-Obj8=950-1000 'Sírica Élfica Rojiza (H/E/EO-M)
-Obj9=951-1000 'Prenda de la Naturaleza (H/E/EO-M)
-Obj10=952-1000 'Ropa de Explorador Élfico (H/E/EO)
-Obj11=953-1000 'Manto Élfico Púrpura (H/E/EO-M)
-Obj12=954-1000 'Hábito de Ritual de Hombre (H/E/EO)
-Obj13=955-1000 'Hábito de Ritual Femenino (H/E/EO-M)
-Obj14=956-1000 'Valya Silmeanar (H/E/EO-M)
+NROITEMS=4
+Obj1=953-1000 'Manto Élfico Púrpura (H/E/EO-M)
+Obj2=954-1000 'Hábito de Ritual de Hombre (H/E/EO)
+Obj3=955-1000 'Hábito de Ritual Femenino (H/E/EO-M)
+Obj4=956-1000 'Valya Silmeanar (H/E/EO-M)
 BackUp=1
 
 ##############################################
 
-[NPC125] 'Sastre Razas (enanos)
+[NPC125] 'Sastre Razas RING (Enanos)
 Name=Torke
 Desc=Solo tengo ropajes para ENANOS, si no las puedes usar, ¡vete de aqui!
 Head=371
@@ -950,30 +907,17 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=18
-Obj1=957-1000 'Vestido de Enana (E/G-M)
-Obj2=958-1000 'Vestimenta Común (E/G)
-Obj3=959-1000 'Ropa de Carpintero Enano (E/G)
-Obj4=960-1000 'Ropa de Leñador (E/G)
-Obj5=961-1000 'Ropa de Minero (E/G)
-Obj6=962-1000 'Túnica Elegante (E/G)
-Obj7=963-1000 'Ropaje de Luchador de Las Minas (E/G)
-Obj8=964-1000 'Ropa de Viajero (E/G)
-Obj9=965-1000 'Antigua Armadura Dorada (E/G)
-Obj10=966-1000 'Alifafe de Pirata (E/G)
-Obj11=967-1000 'Ropas de Buscador (E/G)
-Obj12=968-1000 'Armadura Grabada Completa (E/G)
-Obj13=969-1000 'Túnica Dorada de Gala (E/G)
-Obj14=970-1000 'Armadura de Placas Livianas Thor (E/G)
-Obj15=971-1000 'Armadura Metal Oscuro (E/G)
-Obj16=972-1000 'Túnica de Mahal (E/G)
-Obj17=973-1000 'Armadura de Placas Livianas Thor (E/G-M)
-Obj18=974-1000 'Capa de Monje Cocida con Mithril (E/G)
+NROITEMS=5
+Obj1=970-1000 'Armadura de Placas Livianas Thor (E/G)
+Obj2=971-1000 'Armadura Metal Oscuro (E/G)
+Obj3=940-1000 'Cota de Mallas Enteriza (E/G)
+Obj4=975-1000 'Cota de Mallas Larga (E/G)
+Obj5=974-1000 'Capa de Monje Cosida con Mithril (E/G)
 BackUp=1
 
 ##############################################
 
-[NPC126] 'Sastre Razas (drows)
+[NPC126] 'Sastre Razas RING (Elfos Oscuros)
 Name=Gourk
 Desc=Vendo ropas para DROWS, de hermosas telas y refinados detalles.
 Head=203
@@ -987,16 +931,12 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=9
-Obj1=977-1000 'Vestimenta Esclava (H/E/EO)
-Obj2=978-1000 'Harapos de la Cueva (H/E/EO)
-Obj3=979-1000 'Armadura Maghtere Roja (H/E/EO)
-Obj4=980-1000 'Armadura de Combate Liviana (H/E/EO)
-Obj5=981-1000 'Piwafwi de Fuego (H/E/EO)
-Obj6=982-1000 'Armadura Melee de Explorador (H/E/EO)
-Obj7=983-1000 'Piwafwi Purpura del Silencio (H/E/EO)
-Obj8=984-1000 'Piwafwi Alto Narbondel (H/E/EO)
-Obj9=985-1000 'Piwafwi Socere de Lloth (H/E/EO-M)
+NROITEMS=5
+Obj1=981-1000 'Piwafwi de Fuego (H/E/EO)
+Obj2=982-1000 'Armadura Melee de Explorador (H/E/EO)
+Obj3=983-1000 'Piwafwi Purpura del Silencio (H/E/EO)
+Obj4=984-1000 'Piwafwi Alto Narbondel (H/E/EO)
+Obj5=985-1000 'Piwafwi Socere de Lloth (H/E/EO-M)
 BackUp=1
 
 ##############################################
@@ -1038,6 +978,7 @@ Domable=0
 Alineacion=0
 Comercia=0
 BackUp=0
+ShowName=1
 
 #############################################
 
@@ -1080,8 +1021,7 @@ BackUp=0
 [NPC13] 'npc gobernador de ulla
 Name=Gobernador
 NpcType=11
-Desc=Hola, soy el gobernador de 
- ¡Bienvenido a nuestra pequeña aldea! Escribe /Hogar para obtener la ciudadanía.
+Desc=Hola, soy el gobernador de Ullathorpe ¡Bienvenido a nuestra pequeña aldea! Escribe /Hogar para obtener la ciudadanía.
 Head=0
 Ciudad=1
 Heading=3
@@ -1511,15 +1451,17 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=2
-NROITEMS=8
+NROITEMS=10
 Obj1=15-1000 'Daga
-Obj2=619-1000 'Daga Envenenada
-Obj3=165-1000 'Daga +1
+Obj2=164-1000 'Espada corta
+Obj3=990-1000 'Mazo del juicio
 Obj4=9-1000 'Horquilla
 Obj5=2-1000 'Espada Larga
 Obj6=123-1000 'Vikinga
 Obj7=389-1000 'Martillo de Herrero
 Obj8=124-1000 'Katana
+Obj9=1159-1000 'Alfanje
+Obj10=365-1000 'Daga +2
 BackUp=1
 
 #############################################
@@ -1539,7 +1481,7 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=24
-NROITEMS=13
+NROITEMS=10
 Obj1=396-1000 'Celeridad
 Obj2=470-1000 'Fuerza
 Obj3=364-1000 'Terrible Hambre de Igor
@@ -1550,9 +1492,6 @@ Obj7=207-1000 'Devolver Movilidad
 Obj8=673-1000 'Mimetismo
 Obj9=658-1000 'Vara de Fresno
 Obj10=659-1000 'Bastón nudoso
-Obj11=696-1000 'Laúd Mágico
-Obj12=208-1000 'Flauta Mágica
-Obj13=1128-1000 'Amuleto ligero
 BackUp=1
 
 #############################################
@@ -1572,16 +1511,15 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=9
+NROITEMS=8
 Obj1=31-1000 'Vestimentas Comunes
 Obj2=32-1000 'Vestimentas Comunes
 Obj3=35-1000 'Vestimentas Comunes
-Obj4=641-1000 'Ropa de Pordiosero
+Obj4=196-1000 'Túnica de mago
 Obj5=501-1000 'Ropa de Campesino
 Obj6=135-1000 'Túnica Roja Burda
-obj7=238-1000 'Túnica Azul
-obj8=239-1000 'Túnica Roja
-obj9=873-1000 'Guantes de hurto
+obj7=381-1000 'Túnica Antigua
+obj8=873-1000 'Guantes de hurto
 BackUp=1
 
 #############################################
@@ -1601,12 +1539,15 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=5
+NROITEMS=8
 Obj1=170-1000 'Vestimenta de Mujer (H/E/EO-M)
-Obj2=504-1000 'Atuendo Combinado (H/E/EO-M)
-Obj3=505-1000 'Atuendo Azul (H/E/EO-M)
-Obj4=506-1000 'Atuendo Rosa (H/E/EO-M)
+Obj2=527-1000 'Ropa de enana (E/G-M)
+Obj3=512-1000 'Vestido Calipso (E/G-M)
+Obj4=511-1000 'Vestido de Novia Sensual (H/E/EO-M)
 Obj5=382-1000 'Vestido Azul (H/E/EO-M)
+Obj6=909-1000 'Vestido de Novia (E/G-M)
+Obj7=488-1000 'White Lady (H/E/EO-M)
+Obj8=957-1000 'Vestido de Enana (E/G-M)
 BackUp=1
 
 #############################################
@@ -1626,13 +1567,12 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=6
+NROITEMS=5
 Obj1=240-1000 'Ropa de Enano (E/G)
-Obj2=527-1000 'Ropa de Enana (E/G-M)
-Obj3=486-1000 'Ropa de Estilo (E/G)
+Obj2=670-1000 'Túnica de mago (E/G)
+Obj3=962-1000 'Túnica elegante (E/G)
 Obj4=507-1000 'Ropa Violeta (E/G)
 Obj5=502-1000 'Ropa de Campesino (E/G)
-Obj6=707-1000 'Vestimenta de Noble (E/G)
 BackUp=1
 
 #############################################
@@ -1651,12 +1591,13 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=5
+NROITEMS=6
 Obj1=30-1000 'Armadura de Cuero
 Obj2=529-1000 'Armadura de Cuero (H/E/EO-M)
 Obj3=668-1000 'Armadura de Cuero (E/G)
 Obj4=1001-1000 'Casco de Águila
-Obj5=1002-1000 'Casco de Lobo
+Obj5=360-1000 'Armadura de Cazador
+Obj6=648-1000 'Armadura de Cazador (E-G)
 BackUp=1
 
 
@@ -1705,16 +1646,15 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=2
-NROITEMS=9
+NROITEMS=8
 Obj1=15-1000 'Daga
 Obj2=619-1000 'Daga Envenenada
-Obj3=165-1000 'Daga +1
+Obj3=164-1000 'Espada corta
 Obj4=389-1000 'Martillo de Herrero
-Obj5=3-1000 'Hacha
-Obj6=2-1000 'Espada Larga
-Obj7=398-1000 'Garrote
-Obj8=990-1000 'Mazo del Juicio
-Obj9=1009-1000 'Cuchillas
+Obj5=9-1000 'Horquilla
+Obj6=753-1000 'Mayal Triple
+Obj7=19-1000 'Espada dos manos
+Obj8=401-1000 'Martillo de guerra
 BackUp=1
 
 #############################################
@@ -1734,7 +1674,7 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=24
-NROITEMS=13
+NROITEMS=11
 Obj1=199-1000 'Dardo Mágico
 Obj2=204-1000 'Flecha Eléctrica
 Obj3=363-1000 'Ataque de Hambre
@@ -1745,9 +1685,7 @@ Obj7=661-1000 'Sombrero de Aprendiz
 Obj8=383-1000 'Sombrero de Aprendiz Avanzado
 Obj9=658-1000 'Vara de Fresno
 Obj10=659-1000 'Bastón nudoso
-Obj11=696-1000 'Laúd Mágico
-Obj12=208-1000 'Flauta Mágica
-Obj13=1128-1000 'Amuleto ligero
+Obj11=1128-1000 'Amuleto ligero
 BackUp=1
 
 #############################################
@@ -1767,17 +1705,15 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=10
+NROITEMS=8
 Obj1=31-1000 'Vestimentas Comunes
 Obj2=32-1000 'Vestimentas Comunes
 Obj3=35-1000 'Vestimentas Comunes
-Obj4=45-1000 'Ropa de Clan
-Obj5=80-1000 'Ropa de Clan
-Obj6=501-1000 'Ropa de Campesino
-Obj7=135-1000 'Túnica Roja Burda
-obj8=238-1000 'Túnica Azul
-obj9=239-1000 'Túnica Roja
-obj10=1036-1000 'Guantes de lucha
+Obj4=196-1000 'Túnica de mago
+Obj5=501-1000 'Ropa de Campesino
+Obj6=135-1000 'Túnica Roja Burda
+obj7=381-1000 'Túnica Antigua
+obj8=873-1000 'Guantes de hurto
 BackUp=1
 
 #############################################
@@ -1797,12 +1733,15 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=5
+NROITEMS=8
 Obj1=170-1000 'Vestimenta de Mujer (H/E/EO-M)
-Obj2=504-1000 'Atuendo Combinado (H/E/EO-M)
-Obj3=505-1000 'Atuendo Azul (H/E/EO-M)
-Obj4=506-1000 'Atuendo Rosa (H/E/EO-M)
+Obj2=527-1000 'Ropa de enana (E/G-M)
+Obj3=512-1000 'Vestido Calipso (E/G-M)
+Obj4=511-1000 'Vestido de Novia Sensual (H/E/EO-M)
 Obj5=382-1000 'Vestido Azul (H/E/EO-M)
+Obj6=909-1000 'Vestido de Novia (E/G-M)
+Obj7=488-1000 'White Lady (H/E/EO-M)
+Obj8=957-1000 'Vestido de Enana (E/G-M)
 BackUp=1
 
 #############################################
@@ -1822,13 +1761,12 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=6
+NROITEMS=5
 Obj1=240-1000 'Ropa de Enano (E/G)
-Obj2=527-1000 'Ropa de Enana (E/G-M)
-Obj3=486-1000 'Ropa de Estilo (E/G)
+Obj2=670-1000 'Túnica de mago (E/G)
+Obj3=962-1000 'Túnica elegante (E/G)
 Obj4=507-1000 'Ropa Violeta (E/G)
 Obj5=502-1000 'Ropa de Campesino (E/G)
-Obj6=707-1000 'Vestimenta de Noble (E/G)
 BackUp=1
 
 #############################################
@@ -1847,15 +1785,13 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=8
+NROITEMS=6
 Obj1=30-1000 'Armadura de Cuero
 Obj2=529-1000 'Armadura de Cuero (H/E/EO-M)
 Obj3=668-1000 'Armadura de Cuero (E/G)
-Obj4=359-1000 'Cota de Mallas
-Obj5=499-1000 'Cota de Mallas (H/E/EO-M)
-Obj6=667-1000 'Cota de Mallas (E/G)
-Obj7=1001-1000 'Casco de Águila
-Obj8=1002-1000 'Casco de Lobo
+Obj4=1001-1000 'Casco de Águila
+Obj5=360-1000 'Armadura de Cazador
+Obj6=648-1000 'Armadura de Cazador (E-G)
 BackUp=1
 
 
@@ -1910,16 +1846,18 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=2
-NROITEMS=9
+NROITEMS=11
 Obj1=164-1000 'Espada Corta
-Obj2=2-1000 'Espada Larga
+Obj2=15-1000 'Daga
 Obj3=19-1000 'Espada Dos Manos
 Obj4=123-1000 'Espada Vikinga
 Obj5=389-1000 'Martillo de Herrero
 Obj6=401-1000 'Martillo de Guerra
-Obj7=478-1000 'Arco Simple
+Obj7=165-1000 'Daga +1
 Obj8=990-1000 'Mazo del Juicio
-Obj9=1009-1000 'Cuchillas
+Obj9=1159-1000 'Alfanje
+Obj10=124-1000 'Katana
+Obj11=1009-1000 'Cuchillas
 BackUp=1
 
 #############################################
@@ -1939,7 +1877,7 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=24
-NROITEMS=15
+NROITEMS=13
 Obj1=395-1000 'Llamado al Nigromante
 Obj2=530-1000 'Inmovilizar
 Obj3=380-1000 'Invocación Ultratumba
@@ -1952,9 +1890,7 @@ Obj9=537-1000 'Invocar Elemental de Agua
 Obj10=662-1000 'Sombrero de Mago
 Obj11=658-1000 'Vara de Fresno
 Obj12=659-1000 'Bastón nudoso
-Obj13=696-1000 'Laúd Mágico
-Obj14=208-1000 'Flauta Mágica
-Obj15=1128-1000 'Amuleto ligero
+Obj13=1128-1000 'Amuleto ligero
 BackUp=1
 
 #############################################
@@ -1974,18 +1910,13 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=11
-Obj1=501-1000 'Ropa de Campesino
+NROITEMS=6
+Obj1=35-1000 'Vestimentas comunes
 Obj2=135-1000 'Túnica Roja Burda
 Obj3=238-1000 'Túnica Azul
-Obj4=239-1000 'Túnica Roja
-Obj5=381-1000 'Túnica de Monje
-Obj6=196-1000 'Túnica de Mago
-Obj7=357-1000 'Túnica de Monje
-Obj8=986-1000 'Túnica de Druida
-Obj9=873-1000 'Guantes de Hurto
-Obj10=1036-1000 'Guantes de Lucha
-Obj11=1010-1000 'Sombrero de Pirata
+Obj4=381-1000 'Túnica Antigua
+Obj5=357-1000 'Túnica de Monje
+Obj6=873-1000 'Guantes de Hurto
 BackUp=1
 
 #############################################
@@ -2005,12 +1936,15 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=5
-Obj1=504-1000 'Atuendo Combinado (H/E/EO-M)
-Obj2=505-1000 'Atuendo Azul (H/E/EO-M)
-Obj3=506-1000 'Atuendo Rosa (H/E/EO-M)
+NROITEMS=8
+Obj1=512-1000 'Vestido Calipso (E/G-M)
+Obj2=511-1000 'Vestido de Novia Sensual (H/E/EO-M)
+Obj3=909-1000 'Vestido de Novia (E/G-M)
 Obj4=382-1000 'Vestido Azul (H/E/EO-M)
-Obj5=511-1000 'Vestido de Novia Sensual (H/E/EO-M)
+Obj5=488-1000 'White Lady (H/E/EO-M)
+Obj6=957-1000 'Vestido de Enana (E/G-M)
+Obj7=510-1000 'Vestido Indulgente (H/E/EO-M)
+Obj8=931-1000 'Vestido Elegante Púrpura (E/G-M)
 BackUp=1
 
 #############################################
@@ -2030,13 +1964,12 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=6
-Obj1=486-1000 'Ropa de Estilo (E/G)
+NROITEMS=5
+Obj1=240-1000 'Ropa de Enano (E/G)
 Obj2=507-1000 'Ropa Violeta (E/G)
-Obj3=502-1000 'Ropa de Campesino (E/G)
-Obj4=707-1000 'Vestimenta de Noble (E/G)
-Obj5=671-1000 'Túnica de Monje (E/G)
-Obj6=670-1000 'Túnica de Mago (E/G)
+Obj3=962-1000 'Túnica Elegante
+Obj4=671-1000 'Túnica de Monje (E/G)
+Obj5=670-1000 'Túnica de Mago (E/G)
 BackUp=1
 
 #############################################
@@ -2055,13 +1988,17 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=6
+NROITEMS=10
 Obj1=359-1000 'Cota de Mallas
 Obj2=499-1000 'Cota de Mallas (H/E/EO-M)
 Obj3=667-1000 'Cota de Mallas (E/G)
 Obj4=360-1000 'Armadura de Cazador
 Obj5=648-1000 'Armadura de Cazador (E/G)
-Obj6=1003-1000 'Casco de Oso
+Obj6=30-1000 'Armadura de cuero
+Obj7=529-1000 'Armadura de Cuero (H/E/EO-M)
+Obj8=668-1000 'Armadura de Cuero (E/G)
+Obj9=1001-1000 'Casco de Águila
+Obj10=1002-1000 'Casco de Lobo
 BackUp=1
 
 
@@ -2110,14 +2047,15 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=2
-NROITEMS=7
-Obj1=2-1000 'Espada Larga
-Obj2=19-1000 'Espada Dos Manos
+NROITEMS=8
+Obj1=15-1000 'Daga
+Obj2=365-1000 'Daga +2
 Obj3=123-1000 'Espada Vikinga
-Obj4=401-1000 'Martillo de Guerra
-Obj5=753-1000 'Mayal Triple
-Obj6=404-1000 'Escudo de Tortuga
+Obj4=164-1000 'Espada corta
+Obj5=124-1000 'katana
+Obj6=1009-1000 'cuchillas
 Obj7=990-1000 'Mazo del Juicio
+Obj8=1159-1000 'Alfanje
 BackUp=1
 
 #############################################
@@ -2137,7 +2075,7 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=24
-NROITEMS=14
+NROITEMS=12
 Obj1=202-1000 'Toxina
 Obj2=542-1000 'Aturdir
 Obj3=397-1000 'Torpeza
@@ -2149,9 +2087,7 @@ Obj8=536-1000 'Invocar Elemental de Fuego
 Obj9=532-1000 'Apocalipsis
 Obj10=658-1000 'Vara de Fresno
 Obj11=659-1000 'Bastón nudoso
-Obj12=696-1000 'Laúd Mágico
-Obj13=208-1000 'Flauta Mágica
-Obj14=1128-1000 'Amuleto ligero
+Obj12=1128-1000 'Amuleto ligero
 BackUp=1
 
 #############################################
@@ -2171,18 +2107,14 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=11
-Obj1=31-1000 'Vestimentas Comunes
-Obj2=32-1000 'Vestimentas Comunes
-Obj3=35-1000 'Vestimentas Comunes
-Obj4=135-1000 'Túnica Roja Burda
-Obj5=238-1000 'Túnica Azul
-Obj6=239-1000 'Túnica Roja
-Obj7=381-1000 'Túnica de Monje
-Obj8=196-1000 'Túnica de Mago
-Obj9=986-1000 'Túnica de Druida
-Obj10=873-1000 'Guantes de Hurto
-Obj11=1010-1000 'Sombrero de Pirata
+NROITEMS=7
+Obj1=80-1000 'Ropa de Clan
+Obj2=45-1000 'Ropa de Clan
+Obj3=381-1000 'Túnica Antigua
+Obj4=357-1000 'Túnica de Monje
+Obj5=986-1000 'Túnica de Druida
+Obj6=370-1000 'Capucha
+obj7=873-1000 'Guantes de Hurto
 BackUp=1
 
 #############################################
@@ -2202,12 +2134,13 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=5
-Obj1=170-1000 'Vestimenta de Mujer (H/E/EO-M)
-Obj2=382-1000 'Vestido Azul (H/E/EO-M)
-Obj3=511-1000 'Vestido de Novia Sensual (H/E/EO-M)
-Obj4=488-1000 'White Lady (H/E/EO-M)
-Obj5=508-1000 'Ropa Estuaria (H/E/EO-M)
+NROITEMS=6
+Obj1=488-1000 'White Lady (H/E/EO-M)
+Obj2=957-1000 'Vestido de Enana (E/G-M)
+Obj3=510-1000 'Vestido Indulgente (H/E/EO-M)
+Obj4=931-1000 'Vestido Elegante Púrpura (E/G-M)
+Obj5=513-1000 'Vestido de Bruja (H/E/EO-M)
+Obj6=938-1000 'Traje de Bruja (E/G-M)
 BackUp=1
 
 #############################################
@@ -2227,14 +2160,11 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=7
-Obj1=507-1000 'Ropa Violeta (E/G)
-Obj2=502-1000 'Ropa de Campesino (E/G)
-Obj3=707-1000 'Vestimenta de Noble (E/G)
-Obj4=671-1000 'Túnica de Monje (E/G)
-Obj5=670-1000 'Túnica de Mago (E/G)
-Obj6=524-1000 'Túnica Roja Especial (E/G)
-Obj7=370-1000 'Capucha de Cazador
+NROITEMS=4
+Obj1=486-1000 'Ropa de Estilo (E/G)
+Obj2=962-1000 'Túnica Elegante (E/G)
+Obj3=671-1000 'Túnica de Monje (E/G)
+Obj4=524-1000 'Túnica Roja Especial (E/G)
 BackUp=1
 
 #############################################
@@ -2253,14 +2183,19 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=7
-Obj1=359-1000 'Cota de Mallas
-Obj2=499-1000 'Cota de Mallas (H/E/EO-M)
-Obj3=667-1000 'Cota de Mallas (E/G)
+NROITEMS=12
+Obj1=30-1000 'Armadura de Cuero
+Obj2=529-1000 'Armadura de Cuero (H/E/EO-M)
+Obj3=668-1000 'Armadura de Cuero (E/G)
 Obj4=360-1000 'Armadura de Cazador
 Obj5=648-1000 'Armadura de Cazador (E/G)
-Obj6=484-1000 'Manto de Noble 
-Obj7=1004-1000 'Casco de Tigre
+Obj6=359-1000 'Cota de Mallas
+Obj7=499-1000 'Cota de Mallas (H/E/EO-M)
+Obj8=667-1000 'Cota de Mallas (E/G)
+Obj9=903-1000 'Armadura de Campeón (H/E/EO)
+Obj10=672-1000 'Armadura de Elite (E/G)
+Obj11=1002-1000 'Casco de Lobo
+Obj12=1003-1000 'Casco de Oso
 BackUp=1
 
 
@@ -2339,14 +2274,15 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=2
-NROITEMS=7
+NROITEMS=8
 Obj1=15-1000 'Daga
-Obj2=619-1000 'Daga Envenenada
-Obj3=165-1000 'Daga +1
-Obj4=389-1000 'Martillo de Herrero
-Obj5=9-1000 'Horquilla
-Obj6=2-1000 'Espada Larga
-Obj7=123-1000 'Espada Vikinga
+Obj2=365-1000 'Daga +2
+Obj3=123-1000 'Espada Vikinga
+Obj4=164-1000 'Espada corta
+Obj5=124-1000 'katana
+Obj6=1009-1000 'cuchillas
+Obj7=990-1000 'Mazo del Juicio
+Obj8=1159-1000 'Alfanje
 BackUp=1
 
 #############################################
@@ -2393,17 +2329,14 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=10
-Obj1=31-1000 'Vestimentas Comunes
-Obj2=32-1000 'Vestimentas Comunes
-Obj3=35-1000 'Vestimentas Comunes
-Obj4=641-1000 'Ropa de Pordiosero
-Obj5=501-1000 'Ropa de Campesino
-Obj6=135-1000 'Túnica Roja Burda
-obj7=238-1000 'Túnica Azul
-obj8=239-1000 'Túnica Roja
-obj9=873-1000 'Guantes de Hurto
-obj10=1036-1000 'Guantes de Lucha
+NROITEMS=7
+Obj1=80-1000 'Ropa de Clan
+Obj2=45-1000 'Ropa de Clan
+Obj3=381-1000 'Túnica Antigua
+Obj4=357-1000 'Túnica de Monje
+Obj5=986-1000 'Túnica de Druida
+Obj6=370-1000 'Capucha
+obj7=873-1000 'Guantes de Hurto
 BackUp=1
 
 #############################################
@@ -2423,12 +2356,13 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=5
-Obj1=170-1000 'Vestimenta de Mujer (H/E/EO-M)
-Obj2=504-1000 'Atuendo Combinado (H/E/EO-M)
-Obj3=505-1000 'Atuendo Azul (H/E/EO-M)
-Obj4=506-1000 'Atuendo Rosa (H/E/EO-M)
-Obj5=382-1000 'Vestido Azul (H/E/EO-M)
+NROITEMS=6
+Obj1=488-1000 'White Lady (H/E/EO-M)
+Obj2=957-1000 'Vestido de Enana (E/G-M)
+Obj3=510-1000 'Vestido Indulgente (H/E/EO-M)
+Obj4=931-1000 'Vestido Elegante Púrpura (E/G-M)
+Obj5=513-1000 'Vestido de Bruja (H/E/EO-M)
+Obj6=938-1000 'Traje de Bruja (E/G-M)
 BackUp=1
 
 #############################################
@@ -2448,14 +2382,11 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=7
-Obj1=240-1000 'Ropa de Enano (E/G)
-Obj2=527-1000 'Ropa de Enana (E/G-M)
-Obj3=486-1000 'Ropa de Estilo (E/G)
-Obj4=507-1000 'Ropa Violeta (E/G)
-Obj5=502-1000 'Ropa de Campesino (E/G)
-Obj6=707-1000 'Vestimenta de Noble (E/G)
-Obj7=867-1000 'Túnica de Gnomo (E/G)
+NROITEMS=4
+Obj1=486-1000 'Ropa de Estilo (E/G)
+Obj2=962-1000 'Túnica Elegante (E/G)
+Obj3=671-1000 'Túnica de Monje (E/G)
+Obj4=524-1000 'Túnica Roja Especial (E/G)
 BackUp=1
 
 [NPC73] 'Armaduras Arghal
@@ -2472,10 +2403,19 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=3
+NROITEMS=12
 Obj1=30-1000 'Armadura de Cuero
 Obj2=529-1000 'Armadura de Cuero (H/E/EO-M)
 Obj3=668-1000 'Armadura de Cuero (E/G)
+Obj4=360-1000 'Armadura de Cazador
+Obj5=648-1000 'Armadura de Cazador (E/G)
+Obj6=359-1000 'Cota de Mallas
+Obj7=499-1000 'Cota de Mallas (H/E/EO-M)
+Obj8=667-1000 'Cota de Mallas (E/G)
+Obj9=903-1000 'Armadura de Campeón (H/E/EO)
+Obj10=672-1000 'Armadura de Elite (E/G)
+Obj11=1002-1000 'Casco de Lobo
+Obj12=1003-1000 'Casco de Oso
 BackUp=1
 
 
@@ -2529,16 +2469,18 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=2
-NROITEMS=9
+NROITEMS=11
 Obj1=164-1000 'Espada Corta
-Obj2=2-1000 'Espada Larga
+Obj2=15-1000 'Daga
 Obj3=19-1000 'Espada Dos Manos
 Obj4=123-1000 'Espada Vikinga
 Obj5=389-1000 'Martillo de Herrero
 Obj6=401-1000 'Martillo de Guerra
-Obj7=478-1000 'Arco Simple
+Obj7=165-1000 'Daga +1
 Obj8=990-1000 'Mazo del Juicio
-Obj9=1009-1000 'Cuchillas
+Obj9=1159-1000 'Alfanje
+Obj10=124-1000 'Katana
+Obj11=1009-1000 'Cuchillas
 BackUp=1
 
 #############################################
@@ -2557,7 +2499,7 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=24
-NROITEMS=15
+NROITEMS=13
 Obj1=395-1000 'Llamado al Nigromante
 Obj2=530-1000 'Inmovilizar
 Obj3=380-1000 'Invocación Ultratumba
@@ -2570,9 +2512,7 @@ Obj9=537-1000 'Invocar Elemental de Agua
 Obj10=662-1000 'Sombrero de Mago
 Obj11=658-1000 'Vara de Fresno
 Obj12=659-1000 'Bastón nudoso
-Obj13=696-1000 'Laúd Mágico
-Obj14=208-1000 'Flauta Mágica
-Obj15=1128-1000 'Amuleto ligero
+Obj13=1128-1000 'Amuleto ligero
 BackUp=1
 
 #############################################
@@ -2592,21 +2532,13 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=14
-Obj1=45-1000 'Ropa de Clan
-Obj2=80-1000 'Ropa de Clan
-Obj3=641-1000 'Ropa de Pordiosero
-Obj4=501-1000 'Ropa de Campesino
-Obj5=135-1000 'Túnica Roja Burda
-Obj6=238-1000 'Túnica Azul
-Obj7=239-1000 'Túnica Roja
-Obj8=381-1000 'Túnica de Monje
-Obj9=196-1000 'Túnica de Mago
-Obj10=357-1000 'Túnica de Druida
-Obj11=986-1000 'Túnica de Druida
-Obj12=873-1000 'Guantes de Hurto
-Obj13=1036-1000 'Guantes de Lucha
-Obj14=1010-1000 'Sombrero de Pirata
+NROITEMS=6
+Obj1=35-1000 'Vestimentas comunes
+Obj2=135-1000 'Túnica Roja Burda
+Obj3=239-1000 'Túnica Roja
+Obj4=381-1000 'Túnica Antigua
+Obj5=357-1000 'Túnica de Monje
+Obj6=873-1000 'Guantes de Hurto
 BackUp=1
 
 #############################################
@@ -2626,11 +2558,15 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=4
-Obj1=504-1000 'Atuendo Combinado (H/E/EO-M)
-Obj2=505-1000 'Atuendo Azul (H/E/EO-M)
-Obj3=506-1000 'Atuendo Rosa (H/E/EO-M)
+NROITEMS=8
+Obj1=512-1000 'Vestido Calipso (E/G-M)
+Obj2=511-1000 'Vestido de Novia Sensual (H/E/EO-M)
+Obj3=909-1000 'Vestido de Novia (E/G-M)
 Obj4=382-1000 'Vestido Azul (H/E/EO-M)
+Obj5=488-1000 'White Lady (H/E/EO-M)
+Obj6=957-1000 'Vestido de Enana (E/G-M)
+Obj7=513-1000 'Vestido de Bruja (H/E/EO-M)
+Obj8=938-1000 'Traje de Bruja (E/G-M)
 BackUp=1
 
 #############################################
@@ -2650,13 +2586,12 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=6
-Obj1=486-1000 'Ropa de Estilo (E/G)
+NROITEMS=5
+Obj1=240-1000 'Ropa de Enano (E/G)
 Obj2=507-1000 'Ropa Violeta (E/G)
-Obj3=502-1000 'Ropa de Campesino (E/G)
-Obj4=707-1000 'Vestimenta de Noble (E/G)
-Obj5=671-1000 'Túnica de Monje (E/G)
-Obj6=670-1000 'Túnica de Mago (E/G)
+Obj3=962-1000 'Túnica Elegante
+Obj4=671-1000 'Túnica de Monje (E/G)
+Obj5=670-1000 'Túnica de Mago (E/G)
 BackUp=1
 
 #############################################
@@ -2675,13 +2610,17 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=6
+NROITEMS=10
 Obj1=359-1000 'Cota de Mallas
 Obj2=499-1000 'Cota de Mallas (H/E/EO-M)
 Obj3=667-1000 'Cota de Mallas (E/G)
 Obj4=360-1000 'Armadura de Cazador
 Obj5=648-1000 'Armadura de Cazador (E/G)
-Obj6=1003-1000 'Casco de Oso
+Obj6=30-1000 'Armadura de cuero
+Obj7=529-1000 'Armadura de Cuero (H/E/EO-M)
+Obj8=668-1000 'Armadura de Cuero (E/G)
+Obj9=1001-1000 'Casco de Águila
+Obj10=1002-1000 'Casco de Lobo
 BackUp=1
 
 
@@ -2740,14 +2679,14 @@ Alineacion=0
 Comercia=1
 TipoItems=2
 NROITEMS=8
-Obj1=164-1000 'Espada Corta
-Obj2=19-1000 'Espada Dos Manos
+Obj1=15-1000 'Daga
+Obj2=365-1000 'Daga +2
 Obj3=123-1000 'Espada Vikinga
-Obj4=124-1000 'Katana
-Obj5=401-1000 'Martillo de Guerra
-Obj6=753-1000 'Mayal Triple
+Obj4=164-1000 'Espada corta
+Obj5=124-1000 'katana
+Obj6=1009-1000 'cuchillas
 Obj7=990-1000 'Mazo del Juicio
-Obj8=1009-1000 'Cuchillas
+Obj8=1159-1000 'Alfanje
 BackUp=1
 
 #############################################
@@ -2767,14 +2706,12 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=24
-NROITEMS=7
+NROITEMS=5
 Obj1=542-1000 'Turbación
 Obj2=532-1000 'Apocalipsis
 Obj3=658-1000 'Vara de Fresno
 Obj4=659-1000 'Bastón nudoso
-Obj5=696-1000 'Laúd Mágico
-Obj6=208-1000 'Flauta Mágica
-Obj7=1128-1000 'Amuleto ligero
+Obj5=1128-1000 'Amuleto ligero
 BackUp=1
 
 #############################################
@@ -2794,17 +2731,13 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=10
-Obj1=515-1000 'Ropa Legendaria
-Obj2=490-1000 'Ropa de Minero
-Obj3=381-1000 'Túnica de Monje
-Obj4=196-1000 'Túnica de Mago
-Obj5=357-1000 'Túnica de Monje
-Obj6=519-1000 'Túnica Legendaria
-Obj7=986-1000 'Túnica de Druida
-Obj8=873-1000 'Guantes de Hurto
-Obj9=1036-1000 'Guantes de Lucha
-Obj10=1010-1000 'Sombrero de pirata
+NROITEMS=6
+Obj1=357-1000 'Túnica de Monje
+Obj2=986-1000 'Túnica de Druida
+Obj3=519-1000 'Túnica Legendaria
+Obj4=873-1000 'Guantes de Hurto
+Obj5=1036-1000 'Guantes de Lucha
+Obj6=370-1000 'Capucha
 BackUp=1
 
 #############################################
@@ -2824,13 +2757,11 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=6
-Obj1=511-1000 'Vestido de Novia Sensual (H/E/EO-M)
-Obj2=488-1000 'White Lady (H/E/EO-M)
-Obj3=508-1000 'Ropa Estuaria (H/E/EO-M)
-Obj4=510-1000 'Vestido Indulgente (H/E/EO-M)
-Obj5=513-1000 'Vestido de Bruja (H/E/EO-M)
-Obj6=514-1000 'Vestido de Bruja Especial (H/E/EO-M)
+NROITEMS=4
+Obj1=526-1000 'Túnica Combinada de Mujer (E/G-M)
+Obj2=510-1000 'Vestido Indulgente (H/E/EO-M)
+Obj3=938-1000 'Traje de Bruja (E/G-M)
+Obj4=514-1000 'Vestido de Bruja Especial (H/E/EO-M)
 BackUp=1
 
 #############################################
@@ -2850,13 +2781,10 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=6
+NROITEMS=3
 Obj1=671-1000 'Túnica de Monje (E/G)
-Obj2=670-1000 'Túnica de Mago (E/G)
-Obj3=512-1000 'Vestido Calipso (E/G-M)
-Obj4=672-1000 'Armadura de Elite (E/G)
-Obj5=525-1000 'Túnica Combinada (E/G)
-Obj6=526-1000 'Túnica Combinada de Mujer (E/G-M)
+Obj2=525-1000 'Túnica Combinada (E/G)
+Obj3=524-1000 'Túnica Roja Especial (E/G)
 BackUp=1
 
 #############################################
@@ -2875,18 +2803,20 @@ Domable=0
 Alineacion=0
 Comercia=1
 TipoItems=3
-NROITEMS=11
+NROITEMS=13
 Obj1=672-1000 'Armadura de Elite (E/G)
 Obj2=359-1000 'Cota de Mallas
 Obj3=499-1000 'Cota de Mallas (H/E/EO-M)
 Obj4=667-1000 'Cota de Mallas (E/G)
-Obj5=360-1000 'Armadura de Cazador
-Obj6=648-1000 'Armadura de Cazador (E/G)
+Obj5=132-1000 'Casco de hierro
+Obj6=128-1000 'Escudo de hierro
 Obj7=356-1000 'Armadura de las Sombras
 Obj8=854-1000 'Armadura de las Sombras (E/G)
 Obj9=195-1000 'Armadura de Placas Completa
 Obj10=243-1000 'Armadura de Placas Completa (E/G)
-Obj11=1004-1000 'Casco de Tigre
+Obj11=903-1000 'Armadura de Campeón (H/E/EO)
+Obj12=1004-1000 'Casco de Tigre
+Obj13=1003-1000 'Casco de Oso
 BackUp=1
 
 
@@ -2908,11 +2838,14 @@ Movement=5
 PosOrig=1
 GuardiaPersigue=0
 Attackable=1
+Pathfinding=1
 ReSpawn=0
 Hostile=0
 Domable=0
 Alineacion=0
 Comercia=0
+IntWalk=500
+IntHit=1500
 GiveEXP=0
 GiveGLD=0
 MinHP=1000
@@ -3404,6 +3337,7 @@ ReSpawn=0
 Hostile=0
 Domable=0
 Alineacion=2
+ShowName=1
 Comercia=0
 GiveEXP=0
 GiveGLD=0
@@ -3642,8 +3576,8 @@ PoderAtaque=5
 PoderEvasion=5
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 
 #############################################
 
@@ -3658,7 +3592,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=0
-Domable=500
+Domable=90
 Alineacion=0
 Comercia=0
 GiveEXP=15
@@ -3673,8 +3607,8 @@ PoderEvasion=15
 Snd2=4
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 
 #############################################
 
@@ -3689,7 +3623,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=0
-Domable=540
+Domable=90
 Alineacion=0
 Comercia=0
 GiveEXP=10
@@ -3704,8 +3638,8 @@ PoderEvasion=15
 Snd2=8
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 
 #############################################
 
@@ -3734,8 +3668,8 @@ PoderAtaque=5
 PoderEvasion=5
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 
 #############################################
 
@@ -3764,8 +3698,8 @@ PoderAtaque=5
 PoderEvasion=5
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 
 #############################################
 
@@ -3814,8 +3748,8 @@ PoderAtaque=5
 PoderEvasion=5
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 
 #############################################
 
@@ -3844,8 +3778,8 @@ PoderAtaque=5
 PoderEvasion=5
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 
 #############################################
 
@@ -3874,8 +3808,8 @@ PoderAtaque=5
 PoderEvasion=5
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 
 #############################################
 
@@ -3890,7 +3824,7 @@ AguaValida=1
 Attackable=1
 ReSpawn=0
 Hostile=0
-Domable=1100
+Domable=90
 Alineacion=0
 Comercia=0
 GiveEXP=55
@@ -3904,8 +3838,8 @@ PoderAtaque=25
 PoderEvasion=50
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=7
+OffsetModificator=1
 
 #############################################
 
@@ -3920,7 +3854,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=0
-Domable=1080
+Domable=90
 Alineacion=0
 Comercia=0
 GiveEXP=5
@@ -3934,8 +3868,8 @@ PoderAtaque=5
 PoderEvasion=3
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 
 #############################################
 
@@ -3950,7 +3884,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=0
-Domable=700
+Domable=90
 Alineacion=0
 Comercia=0
 GiveEXP=5
@@ -3966,8 +3900,8 @@ Snd1=47
 Snd2=47
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 
 #############################################
 
@@ -3982,8 +3916,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=0
-Domable=1620
-ItemToTame=1128 ' Amuleto ligero requerido para domar
+Domable=1530
 Alineacion=0
 Comercia=0
 GiveEXP=550
@@ -3997,8 +3930,8 @@ PoderAtaque=250
 PoderEvasion=65
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 
 #############################################
 
@@ -4007,28 +3940,32 @@ Name=Tortuga de Mar
 NpcType=0
 Head=0
 Heading=3
-Body=74
-Movement=2
+Body=583
+Movement=3
 AguaValida=0
 Attackable=1
 ReSpawn=0
-Hostile=0
+Hostile=1
 Domable=1080
-Alineacion=0
+Alineacion=2
 Comercia=0
-GiveEXP=350
-GiveGLD=0
-MinHP=315
-MaxHP=315
-MaxHIT=50
-MinHIT=35
-DEF=0
-PoderAtaque=100
-PoderEvasion=45
+GiveEXP=750
+MinHP=825
+MaxHP=825
+MaxHIT=75
+MinHIT=53
+DEF=10
+PoderAtaque=130
+PoderEvasion=55
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=28
+OffsetReducedExp=7
+OffsetModificator=1
+NROITEMS=5
+Drop1=404-1 'Escudo de Tortuga
+Drop2=38-30 'Pocion Rojas
+Drop3=39-15 'Pociones Verdes
+Drop4=370-1 'Capucha
 
 #############################################
 
@@ -4073,7 +4010,6 @@ Attackable=1
 ReSpawn=0
 Hostile=0
 Domable=1800
-ItemToTame=1050 'Flauta élfica requerida para domar
 Alineacion=2
 Comercia=0
 GiveEXP=5
@@ -4081,16 +4017,16 @@ GiveGLD=1000
 MinHP=1900
 MaxHP=1900
 MaxHIT=120
-MinHIT=75
+MinHIT=100
 DEF=30
 PoderAtaque=150
 PoderEvasion=180
 LanzaSpells=1
-Sp1=8
+Sp1=54
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=1
+OffsetReducedExp=17
+OffsetModificator=1
 
 #############################################
 
@@ -4122,8 +4058,8 @@ Sp1=24
 Sp2=23
 BackUp=0
 Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+OffsetReducedExp=7
+OffsetModificator=0.7
 
 #############################################
 
@@ -4138,7 +4074,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=0
-Domable=1200
+Domable=180
 Alineacion=0
 Comercia=0
 GiveEXP=75
@@ -4152,8 +4088,8 @@ PoderAtaque=25
 PoderEvasion=160
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 
 #############################################
 
@@ -4166,6 +4102,7 @@ Body=541
 Movement=2
 AguaValida=1
 Attackable=1
+Pathfinding=1
 ReSpawn=1
 Hostile=0
 Domable=0
@@ -4182,8 +4119,8 @@ PoderAtaque=150
 PoderEvasion=200
 BackUp=0
 Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+OffsetReducedExp=7
+OffsetModificator=0.7
 
 #############################################
 
@@ -4214,8 +4151,8 @@ LanzaSpells=1
 Sp1=15
 BackUp=0
 Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+OffsetReducedExp=7
+OffsetModificator=0.7
 
 #############################################
 
@@ -4243,11 +4180,11 @@ DEF=0
 PoderAtaque=150
 PoderEvasion=100
 LanzaSpells=1
-Sp1=9
+Sp1=24
 BackUp=0
 Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+OffsetReducedExp=7
+OffsetModificator=0.7
 
 #############################################
 
@@ -4262,7 +4199,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=0
-Domable=1080
+Domable=1260
 Alineacion=0
 Comercia=0
 GiveEXP=550
@@ -4276,8 +4213,8 @@ PoderAtaque=130
 PoderEvasion=70
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 
 #############################################
 
@@ -4300,14 +4237,14 @@ GiveGLD=0
 MinHP=800
 MaxHP=800
 MaxHIT=70
-MinHIT=30
+MinHIT=70
 DEF=0
 PoderAtaque=700
 PoderEvasion=45
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 
 #############################################
 
@@ -4337,8 +4274,8 @@ PoderEvasion=10
 Snd3=96
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 
 
 
@@ -4361,7 +4298,7 @@ Hostile=1
 Domable=90
 Alineacion=2
 Comercia=0
-GiveEXP=10
+GiveEXP=999999999
 MinHP=15
 MaxHP=15
 MaxHIT=4
@@ -4372,13 +4309,13 @@ PoderAtaque=30
 PoderEvasion=10
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-1  ' Oro
 Drop2=12-2  ' Oro
 Drop4=12-15 ' Oro
-Drop5=12-70 ' Oro
+Drop5=12-65 ' Oro
 
 ############################################
 
@@ -4393,10 +4330,12 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=810
+Domable=270
 Alineacion=2
 Comercia=0
 GiveEXP=100
+IntWalk=200
+IntHit=1000
 MinHP=75
 MaxHP=75
 MaxHIT=18
@@ -4408,13 +4347,12 @@ Snd1=35
 Snd2=9
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=0.8
 NROITEMS=5
 Drop1=414-1 'Piel de Lobo
-Drop2=38-5 'Pocion Roja
+Drop2=38-2 'Pocion Roja
 Drop4=1002-1 'Casco de Lobo
-Drop5=394-1 'Llamado a la Naturaleza.
 
 ############################################
 
@@ -4433,6 +4371,8 @@ Domable=0
 Alineacion=2
 Comercia=0
 GiveEXP=175
+IntWalk=1000
+IntHit=2000
 MinHP=250
 MaxHP=250
 MaxHIT=12
@@ -4443,14 +4383,14 @@ PoderEvasion=20
 Snd2=33
 Snd3=164
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-21 'Oro
-Drop2=38-5 'POcion Roja
-Drop3=36-5 'Pocion amarilla
-Drop4=38-30 'Pociones Rojas
+Drop2=38-2 'POcion Roja
+Drop3=38-17 'Pocion roja
+Drop4=36-20 'Pociones amarillas
 
 ############################################
 
@@ -4466,6 +4406,8 @@ Attackable=1
 Respawn=0
 Hostile=1
 Domable=0
+IntWalk=500
+IntHit=200
 Alineacion=2
 Comercia=0
 GiveEXP=47
@@ -4478,12 +4420,12 @@ PoderAtaque=30
 PoderEvasion=30
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-8 'Oro
-Drop2=12-15 'Oro
-Drop3=38-20 'POcion Roja
+Drop2=12-12 'Oro
+Drop3=38-5 'POcion Roja
 Drop5=132-2 'Casco de Hierro
 
 ############################################
@@ -4513,8 +4455,8 @@ PoderEvasion=0
 SND2=103
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop3=38-10 'Pociones Rojas
 Drop4=200-1 'Antídoto Mágico
@@ -4533,7 +4475,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=900
+Domable=180
 Alineacion=2
 Comercia=0
 GiveEXP=95
@@ -4547,14 +4489,13 @@ PoderEvasion=40
 Snd3=142
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-15 'Oro
-Drop2=38-6 'Pocion Roja
-Drop3=36-6 'Pocion Amarilla
-Drop4=132-1 'Casco de Hierro
-Drop5=39-10 'Pociones Verdes
+Drop2=38-3 'Pocion Roja
+Drop3=36-3 'Pocion Amarilla
+Drop5=132-1 'Casco de hierro
 
 ############################################
 
@@ -4583,12 +4524,12 @@ PoderEvasion=5
 SND3=67
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=26-1 'Pollo
 Drop2=12-5 'Oro
-Drop3=12-50 'Oro
+Drop3=12-30 'Oro
 
 ############################################
 
@@ -4617,13 +4558,15 @@ PoderEvasion=35
 SND2=33
 Snd3=164
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OrigPos=1
+DistanciaMaxima=6
+OffsetReducedExp=10
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-50 'Oro
-Drop2=38-10 'Pociones Rojas
-Drop3=38-40 'Pociones Rojas
+Drop2=38-5 'Pociones Rojas
+Drop3=39-10 'Pociones verde
 Drop5=395-1 'Llamado Nigromante
 
 ############################################
@@ -4652,12 +4595,12 @@ PoderAtaque=60
 PoderEvasion=50
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-35 'Oro
-Drop2=38-7 'Pocion Roja
-Drop3=36-10 'Pocion Amarilla
+Drop2=38-4 'Pocion Roja
+Drop3=36-7 'Pocion Amarilla
 Drop4=126-1 'Hacha Larga de Guerra
 Drop5=380-1 'Invocación de Ultratumba
 
@@ -4689,13 +4632,13 @@ PoderAtaque=170
 PoderEvasion=140
 Snd3=160
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.6
 NROITEMS=5
 Drop1=12-1000 'Oro
 Drop2=239-1 'Túnica Roja
-Drop3=12-4700 'Oro
+Drop3=1161-50 'Papiro de la sabiduría
 Drop4=981-2 'Piwafwi de Fuego
 Drop5=481-1 'Armadura de Dragón
 
@@ -4712,7 +4655,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=0
+Domable=1530
 Alineacion=2
 Comercia=0
 GiveEXP=1450
@@ -4725,13 +4668,13 @@ PoderAtaque=150
 PoderEvasion=70
 Veneno=1
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.7
 NROITEMS=5
 Drop1=12-260 'Oro
-Drop2=38-50 ' Pociones Rojas
-Drop3=36-20 'Pociones Amarillas
+Drop2=38-40 ' Pociones Rojas
+Drop3=36-25 'Pociones Amarillas
 Drop4=480-300 'Flechas
 Drop5=206-1 'Paralizar
 
@@ -4762,9 +4705,9 @@ PoderAtaque=160
 PoderEvasion=125
 snd2=78
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.7
 NROITEMS=5
 Drop1=12-350 'Oro
 Drop2=37-55 'Pociones Azul
@@ -4800,7 +4743,7 @@ Snd1=35
 Snd2=9
 BackUp=0
 Level=1
-OffsetReducedExp=27
+OffsetReducedExp=17
 OffsetModificator=0.1
 
 ############################################
@@ -4831,8 +4774,8 @@ PoderEvasion=245
 snd2=78
 BackUp=0
 Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+OffsetReducedExp=7
+OffsetModificator=0.6
 NROITEMS=5
 Drop1=12-900 'Oro
 Drop2=37-145 'Poción Azul
@@ -4867,15 +4810,14 @@ PoderAtaque=300
 PoderEvasion=150
 SND2=103
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=1
 NROITEMS=4
 Drop1=12-3000 'Oro
-Drop2=697-3 'Anillo Mágico
-Drop3=698-2 'Anillo de Resistencia Mágica
-Drop4=537-1 'Invocar Elemental de Agua
-Drop5=503-2 'Trampa Visual
+Drop2=697-1 'Anillo Mágico
+Drop3=698-1 'Anillo de Resistencia Mágica
+Drop4=699-1 'Anillo de disolución mágica
 
 ############################################
 
@@ -4890,7 +4832,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=0
+Domable=1620
 Alineacion=2
 Comercia=0
 GiveEXP=1380
@@ -4903,12 +4845,12 @@ DEFm=10
 PoderAtaque=160
 PoderEvasion=70
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.9
 NROITEMS=5
 Drop1=12-400 'Oro
-Drop2=38-60 'Poción Roja
+Drop2=38-73 'Poción Roja
 Drop3=37-100 'Poción Azul
 Drop4=480-500 'Flechas
 Drop5=698-1 'Anillo de Resistencia Mágica
@@ -4940,7 +4882,7 @@ PoderAtaque=50
 PoderEvasion=40
 BackUp=0
 Level=1
-OffsetReducedExp=27
+OffsetReducedExp=17
 OffsetModificator=0.1
 
 ############################################
@@ -4958,28 +4900,27 @@ Hostile=1
 Domable=0
 Alineacion=2
 Comercia=0
-GiveEXP=7000
+GiveEXP=5900
 MinHP=4200
 MaxHP=4200
-MaxHIT=125
-MinHIT=87
-DEF=25
+MaxHIT=140
+MinHIT=75
+DEF=45
 DEFm=5
-PoderAtaque=172
-PoderEvasion=140
+PoderAtaque=200
+PoderEvasion=195
 LanzaSpells=2
 Sp1=9
 Sp2=23
 BackUp=0
 Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+OffsetReducedExp=7
+OffsetModificator=0.7
 NROITEMS=5
-Drop1=12-1200 'Oro
-Drop2=36-25 'Pociones Amarillas
-Drop3=37-175 'Pociones Azules
-Drop4=206-1 'Paralizar
-Drop5=531-1 'Descarga Eléctrica
+Drop1=12-500 'Oro
+Drop2=38-80 'Pociones Rojas
+Drop3=37-215 'Pociones Azules
+Drop5=698-1 'Anillo de Resistencia Magica
 
 ############################################
 
@@ -5011,14 +4952,13 @@ Sp2=15
 Snd3=89
 BackUp=0
 Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+OffsetReducedExp=7
+OffsetModificator=1
 NROITEMS=5
-Drop1=38-100 'Pocion Roja
-Drop2=37-100 'Pocion Azul
-Drop3=39-100 'Pociones Verde
-Drop4=361-1 'Tormenta de Fuego
-Drop5=206-1 'Paralizar
+Drop2=37-275 'Pocion Azul
+Drop3=1128-2 'Amuleto ligero
+Drop4=660-1 'Engarzado
+Drop5=403-1 'Espada de plata
 
 ############################################
 
@@ -5033,7 +4973,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=0
+Domable=1530
 Alineacion=2
 Comercia=0
 GiveEXP=1450
@@ -5046,12 +4986,12 @@ PoderAtaque=150
 PoderEvasion=70
 Veneno=1
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.7
 NROITEMS=5
 Drop1=12-260 'Oro
-Drop2=38-50 'Poción Roja
+Drop2=38-45 'Poción Roja
 Drop3=36-20 'Poción Amarilla
 Drop4=480-365 'Flechas
 
@@ -5082,7 +5022,7 @@ PoderAtaque=130
 PoderEvasion=100
 BackUp=0
 Level=1
-OffsetReducedExp=27
+OffsetReducedExp=17
 OffsetModificator=0.1
 
 ############################################
@@ -5105,17 +5045,17 @@ GiveEXP=600
 MinHP=800
 MaxHP=800
 MaxHIT=70
-MinHIT=30
+MinHIT=70
 DEF=0
 PoderAtaque=700
 PoderEvasion=45
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=414-20 'Piel de Tigre (le pongo de lobo mientras, cambiar!!)
-Drop3=27-23 'Chuleta
+Drop3=27-75 'Chuleta
 Drop4=30-1 'Armadura de Cuero
 Drop5=1004-1 'Casco de Tigre
 
@@ -5149,8 +5089,8 @@ OffsetReducedExp=27
 OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-114 'Oro
-Drop2=3-1 'Hacha
-Drop3=39-10 'Poción Verde
+Drop2=3-2 'Hacha
+Drop3=39-13 'Poción Verde
 Drop4=990-2 'Mazos de Juicio
 Drop5=359-2 'Cotas de Malla
 
@@ -5186,9 +5126,9 @@ Drop3=39-10 'Poción Verde
 Drop4=990-2 'Mazos de Juicio
 Drop5=359-2 'Cotas de Malla
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.9
 
 ############################################
 
@@ -5216,9 +5156,9 @@ PoderAtaque=250
 PoderEvasion=200
 Nroitems=1
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=1
 NROITEMS=5
 Drop1=183-1 'Llave Fuerte
 Drop2=183-1 'Llave Fuerte
@@ -5239,7 +5179,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=720
+Domable=180
 Alineacion=2
 Comercia=0
 GiveEXP=10
@@ -5253,8 +5193,8 @@ PoderEvasion=160
 SND3=62
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop2=139-1 'Pescado
 Drop3=544-5 'Pez Dorado
@@ -5286,9 +5226,9 @@ PoderEvasion=150
 Nroitems=1
 Veneno=1
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=1
 NROITEMS=5
 Drop1=174-1 'Llave Catacumbas de Ulla
 Drop2=174-1 'Llave Catacumbas de Ulla
@@ -5322,9 +5262,9 @@ PoderAtaque=300
 PoderEvasion=250
 Nroitems=1
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=1
 NROITEMS=5
 Drop1=178-1 'Llave Dungeon Malaheing
 Drop2=178-1 'Llave Dungeon Malaheing
@@ -5345,7 +5285,7 @@ AguaValida=0
 Attackable=1
 Respawn=0
 Hostile=1
-Domable=0
+Domable=90
 Alineacion=2
 Comercia=0
 GiveEXP=51
@@ -5359,12 +5299,12 @@ PoderEvasion=0
 SND2=103
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-5 'Oro
-Drop2=12-10 'Oro
-Drop3=12-50 'Oro
+Drop2=12-8 'Oro
+Drop3=12-30 'Oro
 
 ############################################
 
@@ -5379,7 +5319,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=270
+Domable=90
 Alineacion=2
 Comercia=0
 GiveEXP=32
@@ -5394,8 +5334,8 @@ PoderEvasion=10
 Veneno=1
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-2   ' Oro
 Drop3=12-30  ' Oro
@@ -5407,6 +5347,7 @@ Drop5=164-1  ' Espada corta
 [NPC530]
 Name=Bandido
 NpcType=0
+Desc=Otro ingénuo que pisa estos bosques...
 Head=2
 Heading=3
 Body=47
@@ -5429,12 +5370,12 @@ PoderEvasion=50
 Snd3=157
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=0.8
 NROITEMS=5
 Drop1=12-50 'Oro
 Drop2=641-1 'Ropa Pordiosero
-Drop3=38-10 'Pociones Rojas
+Drop3=38-30 'Pociones Rojas
 Drop4=873-1 'Guantes de Hurto
 
 ############################################
@@ -5442,6 +5383,7 @@ Drop4=873-1 'Guantes de Hurto
 [NPC531]
 Name=Asesino
 NpcType=0
+Desc=Ven a probar mi acero...
 Head=201
 Heading=3
 Body=48
@@ -5463,12 +5405,12 @@ PoderAtaque=200
 PoderEvasion=200
 Snd3=155
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.6
 NROITEMS=5
 Drop1=12-200 'Oro
-Drop2=37-35 'Pociones Azul
+Drop2=37-24 'Pociones Azul
 Drop3=366-1 'Daga +3
 Drop4=367-1 'Daga +4
 Drop5=356-1 'Armadura de las Sombras
@@ -5486,7 +5428,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=0
+Domable=1080
 Alineacion=2
 Comercia=0
 GiveEXP=550
@@ -5498,13 +5440,13 @@ DEF=0
 PoderAtaque=230
 PoderEvasion=60
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.7
 NROITEMS=5
 Drop1=415-1 'Piel de Oso Pardo
-Drop3=38-10 'Pociones Rojas
-Drop4=480-50 'Flechas
+Drop3=38-15 'Pociones Rojas
+Drop4=480-40 'Flechas
 
 ############################################
 
@@ -5519,7 +5461,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=1100
+Domable=90
 Alineacion=2
 Comercia=0
 GiveEXP=41
@@ -5535,8 +5477,8 @@ PoderEvasion=25
 SND3=63
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-4    ' Oro
 Drop3=12-53   ' Oro
@@ -5569,14 +5511,14 @@ PoderAtaque=150
 PoderEvasion=100
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=0.8
 NROITEMS=5
 Drop1=12-100 'Oro
-Drop2=478-1 'Arco Simple
-Drop3=479-1 'Arco Compuesto
-Drop4=38-15 'Pociones Rojas
-Drop5=480-500 ' Flechas
+Drop2=478-2 'Arco Simple
+Drop3=479-2 'Arco Compuesto
+Drop4=38-135 'Pociones Rojas
+Drop5=480-1000 ' Flechas
 
 ############################################
 
@@ -5591,7 +5533,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=425
+Domable=90
 Alineacion=2
 Comercia=0
 GiveEXP=5
@@ -5604,10 +5546,11 @@ PoderAtaque=5
 PoderEvasion=3
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-1 'Oro
+Drop2=12-1
 Drop3=12-10 'Oro
 Drop5=12-200 'Oro
 
@@ -5624,7 +5567,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=360
+Domable=90
 Alineacion=2
 Comercia=0
 GiveEXP=16
@@ -5640,13 +5583,13 @@ EXP1=Crick Crick
 EXP2=Clir chuik
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=0.9
 NROITEMS=5
 Drop1=12-2 'Oro
 Drop3=28-10 'Queso de Cabra
 Drop4=534-10 'Odre Vacía
-Drop5=12-100 'Oro
+Drop5=12-400 'Oro
 
 ############################################
 
@@ -5674,14 +5617,14 @@ DEFm=2
 PoderAtaque=200
 PoderEvasion=125
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.6
 NROITEMS=5
 Drop1=12-360 'Oro
-Drop2=37-55 'Pociones Azules
-Drop3=37-100 'Pociones Azules
-Drop4=205-1 'Proyectil Etereo
+Drop2=37-45 'Pociones Azules
+Drop3=37-145 'Pociones Azules
+Drop4=12-7500 'Oro
 Drop5=12-10000 'Oro
 
 ############################################
@@ -5697,8 +5640,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=1620
-ItemToTame=1128 ' Amuleto ligero requerido para domar
+Domable=1530
 Alineacion=2
 Comercia=0
 GiveEXP=850
@@ -5710,13 +5652,13 @@ DEF=0
 PoderAtaque=250
 PoderEvasion=65
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.7
 NROITEMS=5
 Drop1=415-1 'Piel Oso Pardo
 Drop2=480-50 'Flechas
-Drop3=480-100 'Flechas
+Drop3=480-280 'Flechas
 Drop4=479-2 'Arco Compuesto
 Drop5=665-1 'Arco de Cazador
 
@@ -5733,7 +5675,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=1080
+Domable=720
 Alineacion=2
 Comercia=0
 GiveEXP=500
@@ -5746,12 +5688,12 @@ PoderAtaque=100
 PoderEvasion=45
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=404-1 'Escudo de Tortuga
-Drop2=38-25 'Pocion Rojas
-Drop3=38-50 'Pociones Rojas
+Drop2=38-15 'Pocion Rojas
+Drop3=38-65 'Pociones Rojas
 Drop4=203-1 'Aura Sanadora Avanzada
 
 ############################################
@@ -5767,7 +5709,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=990
+Domable=360
 Alineacion=2
 Comercia=0
 GiveEXP=245
@@ -5778,14 +5720,16 @@ MinHIT=8
 DEF=0
 PoderAtaque=80
 PoderEvasion=60
+LanzaSpells=1
+Sp1=55
 Snd3=161
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=0.9
 NROITEMS=5
 Drop1=12-23 'Oro
-Drop3=12-150 'Oro
+Drop3=12-370 'Oro
 Drop4=197-1 'Flecha Mágica
 Drop5=204-1 'Flecha Eléctrica
 
@@ -5815,14 +5759,14 @@ PoderAtaque=185
 PoderEvasion=130
 snd2=78
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.6
 NROITEMS=5
 Drop1=12-512 'Oro
 Drop2=398-20 'Garrote
-Drop3=38-120 'Pociones Rojas
-Drop4=37-150 'Pociones Azules
+Drop3=38-100 'Pociones Rojas
+Drop4=37-100 'Pociones Azules
 Drop5=698-1 'Anillo de Resistencia Mágica
 
 ############################################
@@ -5851,15 +5795,15 @@ PoderAtaque=400
 PoderEvasion=320
 LanzaSpells=2
 Sp1=15
-Sp2=25
+Sp2=56
 SND1=30
 SND2=31
 SND3=32
 AfectaParalisis=1
 BackUp=0
-Level=28
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 NROITEMS=5
 Drop1=12-65000 'Oro
 Drop2= 194-5000 'Minerales de Oro
@@ -5894,14 +5838,14 @@ PoderEvasion=300
 Snd3=159
 AfectaParalisis=1
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-6000 'Oro
-Drop2=12-10000 'Oro
+Drop2=12-12000 'Oro
 Drop3=126-1 'Hacha Larga de Guerra
-Drop4=129-3 'Hacha Doble Filo
+Drop4=129-1 'Hacha Doble Filo
 Drop5=495-1 'Armadura Escarlata.
 
 ############################################
@@ -5918,7 +5862,7 @@ TierraInvalida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=0
+Domable=1530
 Alineacion=2
 Comercia=0
 GiveEXP=1900
@@ -5931,9 +5875,9 @@ DEFm=5
 PoderAtaque=150
 PoderEvasion=70
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.7
 NROITEMS=5
 Drop1=12-400 'Oro
 Drop2=37-60 'Pociones Azules
@@ -5966,15 +5910,15 @@ DEF=17
 PoderAtaque=170
 PoderEvasion=100
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-400 'Oro
-Drop2=38-50 'Poción Roja
-Drop3=1002-2 'Casco de Lobo
+Drop2=38-64 'Poción Roja
+Drop3=1002-1 'Casco de Lobo
 Drop4=129-1 'Hacha dos filos
-Drop5=130-2 'Escudo de Plata
+Drop5=367-1 'Daga +4
 
 ############################################
 
@@ -5997,14 +5941,14 @@ GiveGLD=0
 MinHP=250
 MaxHP=250
 MaxHIT=50
-MinHIT=23
+MinHIT=35
 DEF=0
 PoderAtaque=115
 PoderEvasion=50
 SND2=33
 BackUp=0
 Level=1
-OffsetReducedExp=27
+OffsetReducedExp=17
 OffsetModificator=0.1
 
 ############################################
@@ -6020,7 +5964,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=0
+Domable=1530
 Alineacion=2
 Comercia=0
 GiveEXP=1450
@@ -6033,10 +5977,13 @@ PoderAtaque=150
 PoderEvasion=70
 Veneno=1
 BackUp=0
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.7
 NROITEMS=5
 Drop1=12-175 'Oro
-Drop2=38-25 'Pociones Rojas
-Drop3=36-15 'Poción Amarilla
+Drop2=38-30 'Pociones Rojas
+Drop3=36-13 'Poción Amarilla
 Drop4=39-20 'Poción Verde
 Drop5=159-5 'Hachas de Bárbaro
 
@@ -6067,9 +6014,9 @@ PoderAtaque=220
 PoderEvasion=180
 Snd2=59
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=35
+OffsetReducedExp=5
+OffsetModificator=0.7
 NROITEMS=5
 Drop1=12-1000 'Oro
 Drop2=36-30 'Poción Amarilla
@@ -6102,18 +6049,18 @@ DEF=30
 PoderAtaque=150
 PoderEvasion=180
 LanzaSpells=1
-Sp1=8
+Sp1=54
 Snd3=171
 BackUp=0
 Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+OffsetReducedExp=7
+OffsetModificator=0.7
 NROITEMS=5
 Drop1=12-500 'Oro
-Drop2=12-650 'Oro
-Drop3=205-1 'Proyectil Etéreo
-Drop4=38-300 'Poción Roja
-Drop5=37-500 'Poción Azul
+Drop2=37-65 ' Pociones azules
+Drop3=36-30 ' Pociones amarillas
+Drop4=1049-1 'Laúd élfico
+Drop5=1050-1 ' Flauta élfica
 
 ############################################
 
@@ -6142,19 +6089,19 @@ PoderEvasion=250
 snd2=118
 snd3=158
 LanzaSpells=3
-Sp1=8
+Sp1=54
 Sp2=9
 Sp3=15
 BackUp=0
 Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+OffsetReducedExp=7
+OffsetModificator=0.7
 NROITEMS=5
-Drop1=37-100 'Pocion Azul
-Drop2=697-2 'Anillo Magico
-Drop3=36-200 'Pocion Amarilla
-Drop4=12-10000 'Oro
-Drop5=12-15000 'Oro
+Drop1=12-1250 'Oro
+Drop2=37-172 'Pocion azul
+Drop3=514-1 'Vestido de bruja especial
+Drop4=698-1 'Anillo Resistencia mágica
+Drop5=699-1 'Anillo Disolución mágica
 
 ############################################
 
@@ -6181,19 +6128,19 @@ DEF=30
 PoderAtaque=200
 PoderEvasion=150
 LanzaSpells=3
-Sp1=8
+Sp1=54
 Sp2=9
 Sp3=15
 BackUp=0
 Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+OffsetReducedExp=7
+OffsetModificator=0.8
 NROITEMS=5
 Drop1=12-1000 'Oro
 Drop2=37-150 'Pocion Azul
-Drop3=524-2 'Túnica Roja Especial (E/G)
-Drop4=206-1 'Paralizar
-Drop5=660-5 'Báculos Engarzados
+Drop3=39-42 'Pocion verde
+Drop4=524-1 'Túnica roja especial (E/G)
+Drop5=660-1 'Báculos Engarzados
 
 ############################################
 
@@ -6222,14 +6169,14 @@ PoderEvasion=50
 Snd2=79
 Snd3=89
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 NROITEMS=5
-Drop1=12-2000 'Oro
-Drop2=12-2750 'Oro
-Drop3=12-10000 'Oro
-Drop4=403-2 'Espadas de Plata
+Drop1=12-5000 'Oro
+Drop2=12-8000 'Oro
+Drop3=12-11000 'Oro
+Drop4=403-1 'Espada de Plata
 Drop5=485-1 'Armadura Legendaria
 
 ############################################
@@ -6262,14 +6209,13 @@ Sp1=15
 Sp2=23
 Sp3=9
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 NROITEMS=5
 Drop1=12-1200 'Oro
-Drop2=38-200 'Pociones Rojas
+Drop2=38-148 'Pociones Rojas
 Drop3=37-800 'Pocion Azul
-Drop4=206-1 'Paralizar
 Drop5=531-1 'Descarga Eléctrica
 
 ############################################
@@ -6298,15 +6244,14 @@ PoderAtaque=190
 PoderEvasion=135
 Snd3=168
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.7
 NROITEMS=5
 Drop1=12-1000 'Oro
-Drop2=37-150 'Pocion Azul
-Drop3=196-5 'Túnica de Mago
-Drop4=380-1 'Invocación de Ultratumba
-Drop5=660-5 'Báculos Engarzados
+Drop2=37-146 'Pocion Azul
+Drop3=36-45 'Pociones amarillas
+Drop4=660-1 'Báculos Engarzados
 
 ############################################
 
@@ -6334,14 +6279,14 @@ PoderAtaque=170
 PoderEvasion=100
 BackUp=0
 Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+OffsetReducedExp=7
+OffsetModificator=0.7
 NROITEMS=5
-Drop1=12-800 'Oro
-Drop2=38-100 'Pociones Rojas
-Drop3=126-1 'Hacha Larga de Guerra
-Drop4=129-2 'Hacha dos Filos
-Drop5=130-3 'Escudo de Plata
+Drop1=12-550 'Oro
+Drop2=38-90 'Pociones Rojas
+Drop3=36-31 'Pociones amarillas
+Drop4=129-1 'Hacha dos Filos
+Drop5=130-1 'Escudo de Plata
 
 ############################################
 
@@ -6356,7 +6301,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=450
+Domable=90
 Alineacion=2
 Comercia=0
 GiveEXP=25
@@ -6369,8 +6314,8 @@ PoderAtaque=45
 PoderEvasion=50
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-15  'Oro
 Drop2=12-20  'Oro
@@ -6402,15 +6347,17 @@ MinHIT=65
 DEF=0
 PoderAtaque=130
 PoderEvasion=70
+IntWalk=300
+IntHit=1200
 Snd2=98
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=27-10 'Chuleta
-Drop2=12-50 'Oro
-Drop3=38-20 'Pociones Rojas
+Drop2=12-65 'Oro
+Drop3=38-50 'Pociones Rojas
 
 ############################################
 
@@ -6575,7 +6522,7 @@ PoderEvasion=10
 Veneno=1
 BackUp=0
 Level=1
-OffsetReducedExp=27
+OffsetReducedExp=17
 OffsetModificator=0.1
 
 ############################################
@@ -6606,7 +6553,7 @@ PoderEvasion=0
 SND2=103
 BackUp=0
 Level=1
-OffsetReducedExp=27
+OffsetReducedExp=17
 OffsetModificator=0.1
 
 
@@ -6637,7 +6584,7 @@ PoderAtaque=15
 PoderEvasion=10
 BackUp=0
 Level=1
-OffsetReducedExp=27
+OffsetReducedExp=17
 OffsetModificator=0.1
 
 #############################################
@@ -6653,7 +6600,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=0
+Domable=360
 Alineacion=2
 Comercia=0
 GiveEXP=0
@@ -6668,7 +6615,7 @@ LanzaSpells=1
 Sp1=2
 BackUp=0
 Level=1
-OffsetReducedExp=27
+OffsetReducedExp=17
 OffsetModificator=0.1
 NROITEMS=5
 Drop1=12-50 'Oro
@@ -6693,22 +6640,21 @@ Hostile=1
 Domable=0
 Alineacion=2
 Comercia=0
-GiveEXP=6000
-MinHP=4000
-MaxHP=4000
+GiveEXP=8126
+MinHP=5750
+MaxHP=5750
 MaxHIT=180
 MinHIT=150
-DEF=0
+DEF=30
 PoderAtaque=200
-PoderEvasion=150
+PoderEvasion=170
 Snd3=172
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=35
+OffsetReducedExp=5
+OffsetModificator=0.7
 NROITEMS=5
-Drop1=37-50 'Pocion Azul
-Drop2=12-5000 'Oro (Poner alforja despues)
+Drop2=38-100 'Pociones rojas
 Drop3=474-1 'Barca
 Drop4=475-1 'Galera
 Drop5=476-1 'Galeón
@@ -6742,8 +6688,8 @@ LanzaSpells=1
 Sp1=15
 BackUp=0
 Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+OffsetReducedExp=7
+OffsetModificator=0.7
 NROITEMS=5
 Drop2=12-3500 'Oro (Poner Mochila de Viajero despues)
 Drop3=474-1 'Barca
@@ -6763,7 +6709,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=0
+Domable=90
 Alineacion=2
 Comercia=0
 GiveEXP=100
@@ -6777,7 +6723,7 @@ PoderEvasion=10
 Veneno=1
 BackUp=0
 Level=1
-OffsetReducedExp=27
+OffsetReducedExp=17
 OffsetModificator=0.1
 NROITEMS=5
 Drop2=58-15 'Leña
@@ -6795,7 +6741,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=0
+Domable=1440
 Alineacion=2
 Comercia=0
 GiveEXP=900
@@ -6810,15 +6756,15 @@ Snd1=13
 Snd2=13
 Veneno=1
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=1
 NROITEMS=5
 Drop1=58-50 'Leña
-Drop2=58-100 'Leña
-Drop3=58-500 'Leña
-Drop4=58-3000 'Leña
-Drop5=58-10000 'Leña
+Drop2=58-80 'Leña
+Drop3=58-200 'Leña
+Drop4=58-800 'Leña
+Drop5=58-2800 'Leña
 
 ############################################
 
@@ -6833,14 +6779,14 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=0
+Domable=1440
 Alineacion=2
 Comercia=0
 GiveEXP=100
 MinHP=1500
 MaxHP=1500
-MaxHIT=250
-MinHIT=150
+MaxHIT=120
+MinHIT=50
 DEF=0
 PoderAtaque=100
 PoderEvasion=100
@@ -6848,13 +6794,12 @@ Snd1=13
 Snd2=13
 Veneno=1
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=1
 NROITEMS=5
 Drop1=58-10 'Leña
-Drop2=208-1 'Flauta Mágica
-Drop3=696-5 'Laúd Mágico
+Drop2=12-55 'Oro
 
 ############################################
 
@@ -6869,7 +6814,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=0
+Domable=90
 Alineacion=2
 Comercia=0
 GiveEXP=100
@@ -6883,12 +6828,12 @@ PoderEvasion=10
 Veneno=1
 BackUp=0
 Level=1
-OffsetReducedExp=27
+OffsetReducedExp=17
 OffsetModificator=0.1
 NROITEMS=5
 Drop1=58-10 'Leña
-Drop2=1128-1 'Amuleto
-Drop3=1128-5 'Amuleto
+Drop3=12-55 'oro
+Drop4=1128-5 'Amuleto
 
 ############################################
 
@@ -6920,8 +6865,8 @@ SND2=31
 SND3=32
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-50 'Oro
 Drop2=12-100 'Oro
@@ -6941,7 +6886,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=180
+Domable=90
 Alineacion=2
 Comercia=0
 GiveEXP=15
@@ -6954,11 +6899,12 @@ PoderAtaque=10
 PoderEvasion=15
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=27-1 'Chuleta
 Drop2=12-10 'Oro
+Drop4=12-110 'oro
 
 ############################################
 
@@ -6974,7 +6920,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=540
+Domable=90
 Alineacion=2
 Comercia=0
 GiveEXP=25
@@ -6988,17 +6934,19 @@ PoderEvasion=15
 Snd2=8
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=27-5 'Chuleta
 Drop2=12-50 'Oro
+Drop4=12-600 'oro
 
 ############################################
 
 [NPC582]
 Name=Enano de las Profundidades
 NpcType=0
+Desc=¡Intruso!
 Head=304
 Heading=3
 Body=54
@@ -7021,14 +6969,14 @@ PoderEvasion=140
 AfectaParalisis=1
 BackUp=0
 Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+OffsetReducedExp=7
+OffsetModificator=0.6
 NROITEMS=5
 Drop1=12-500 'Oro
-Drop2=38-50 'Pociones Rojas
-Drop3=159-1 'Hacha de Bárbaro
-Drop4=243-2 'Armadura de Placas Completas (E/G)
-Drop5=393-3 'Armadura de Placas Completas + 2 (E/G)
+Drop2=38-40 'Pociones Rojas
+Drop3=36-53 'Pociones amarillas
+Drop4=243-1 'Armadura de Placas Completas (E/G)
+Drop5=393-1 'Armadura de Placas Completas + 2 (E/G)
 
 ############################################
 
@@ -7060,9 +7008,9 @@ Sp2=23
 Sp3=15
 AfectaParalisis=1
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=35
+OffsetReducedExp=5
+OffsetModificator=1
 NROITEMS=4
 Drop1=12-10000 'Oro
 Drop2=12-15000 'Oro
@@ -7095,15 +7043,15 @@ PoderAtaque=230
 PoderEvasion=220
 Snd3=100
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=35
+OffsetReducedExp=5
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-8000 'Oro
 Drop2=12-16000 'Oro
-Drop3=36-250 'Pocion Amarilla
-Drop4=129-5 'Hachas Doble Filo
-Drop5=495-2 'Armaduras Escarlata
+Drop3=36-136 'Pocion Amarilla
+Drop4=403-2 'Espada de plata
+Drop5=495-1 'Armadura Escarlata
 
 ############################################
 
@@ -7132,15 +7080,15 @@ DEFm=8
 PoderAtaque=170
 PoderEvasion=170
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=35
+OffsetReducedExp=5
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-2500 'Oro
-Drop2=38-700 'Pocion Roja
-Drop3=361-1 'Tormenta de fuego
-Drop4=530-2 'Inmovilizar
-Drop5=699-3 'Anillo de Disolucion Magica
+Drop2=38-365 'Pocion Roja
+Drop3=36-82 'Pocion amarilla
+Drop4=699-1 'Anillo de disolución mágica
+Drop5=495-1 'Armadura escarlata
 
 ############################################
 
@@ -7169,15 +7117,15 @@ PoderEvasion=50
 Snd2=79
 Snd3=89
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=35
+OffsetReducedExp=5
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-15000 'Oro
-Drop2=38-1000 'Pociones Rojas
-Drop3=37-2000 'Pociones Azules
+Drop2=12-24500 'oro
+Drop3=12-77250 'oro
 Drop4=12-100000 'Oro
-Drop5=485-2 'Armaduras Legendarias
+Drop5=12-100000 'oro
 
 ############################################
 
@@ -7204,19 +7152,19 @@ DEF=30
 PoderAtaque=200
 PoderEvasion=150
 LanzaSpells=3
-Sp1=8
+Sp1=54
 Sp2=9
 Sp3=15
 Snd3=156
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=35
+OffsetReducedExp=5
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-2500 'Oro
-Drop2=37-200 'Pociones Azules
-Drop3=361-1 'Tormentas de Fuego
-Drop4=530-2 'Inmovilizar
+Drop2=37-300 'Pociones Azules
+Drop3=39-133 'Poción verde
+Drop4=981-1 'Piwafwi de fuego
 Drop5=402-1 'Espada Mata Dragones
 
 ############################################
@@ -7244,16 +7192,17 @@ DEF=30
 PoderAtaque=200
 PoderEvasion=70
 LanzaSpells=1
-Sp1=8
+Sp1=54
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=35
+OffsetReducedExp=5
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-500 'Oro
-Drop2=38-100 'Pociones Rojas
-Drop3=239-1 'Túnica Roja
-Drop4=205-1 'Proyectil Etéreo
+Drop2=38-90 'Pociones Rojas
+Drop3=36-40 'Pocion amarilla
+Drop4=239-1 'Túnica Roja
+
 
 ############################################
 
@@ -7284,17 +7233,16 @@ snd2=118
 snd3=1
 LanzaSpells=2
 Sp1=15
-Sp2=25
+Sp2=56
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
-NROITEMS=5
+Level=35
+OffsetReducedExp=5
+OffsetModificator=1
+NROITEMS=4
 Drop1=12-10000 'Oro
 Drop2=12-15000 'Oro
-Drop3=39-250 'Pocion Verde
+Drop3=1161-50 'Papiro de la sabiduría
 Drop4=536-1 'Invocar Elemental de Fuego
-Drop5=532-1 'Apocalipsis
 
 ############################################
 
@@ -7322,14 +7270,14 @@ PoderAtaque=150
 PoderEvasion=50
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-100 'Oro
-Drop2=12-150 'Oro
-Drop3=12-300 'Oro
-Drop4=12-600 'Oro
-Drop5=12-1200 'Oro
+Drop2=12-180 'Oro
+Drop3=12-350 'Oro
+Drop4=12-700 'Oro
+Drop5=12-1500 'Oro
 
 ############################################
 
@@ -7357,14 +7305,14 @@ PoderAtaque=200
 PoderEvasion=80
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=0.6
 NROITEMS=5
 Drop1=12-125 'Oro
-Drop2=12-200 'Oro
-Drop3=12-300 'Oro
-Drop4=12-500 'Oro
-Drop5=12-1500 'Oro
+Drop2=12-230 'Oro
+Drop3=12-400 'Oro
+Drop4=12-800 'Oro
+Drop5=12-2000 'Oro
 
 ############################################
 
@@ -7379,7 +7327,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=0
+Domable=900
 Alineacion=2
 Comercia=0
 GiveEXP=700
@@ -7391,19 +7339,20 @@ DEF=0
 PoderAtaque=110
 PoderEvasion=70
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.9
 NROITEMS=5
 Drop1=12-75 'Oro
 Drop2=619-1 'Daga Envenenada
-Drop4=202-1 'Toxina
+Drop5=202-1 'Toxina
 
 ############################################
 
 [NPC593]
 Name=Pirata
 NpcType=0
+Desc=¡Estas son mis aguas marinero!
 Head=509
 Heading=3
 Body=386
@@ -7425,13 +7374,12 @@ PoderAtaque=250
 PoderEvasion=85
 BackUp=0
 Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+OffsetReducedExp=7
+OffsetModificator=0.8
 NROITEMS=4
 Drop1=12-50 'Oro
-Drop3=19-1 'Espada Dos manos
-Drop4=1009-60 'Cuchillas
-Drop5=873-1 'Guantes de Hurto
+Drop3=1009-50 'Cuchillas
+Drop4=873-1 'Guantes de Hurto
 
 ############################################
 
@@ -7446,7 +7394,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=0
+Domable=900
 Alineacion=2
 Comercia=0
 GiveEXP=500
@@ -7459,12 +7407,13 @@ PoderAtaque=100
 PoderEvasion=45
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-150 'Oro
-Drop2=12-200 'Oro
-Drop3=12-600 'Oro
+Drop2=12-250 'Oro
+Drop3=12-750 'Oro
+Drop4=12-1000 'oro
 
 ############################################
 
@@ -7492,8 +7441,8 @@ PoderAtaque=80
 PoderEvasion=100
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=0.7
 NROITEMS=5
 Drop1=12-70 'Oro
 Drop2=12-140 'Oro
@@ -7527,13 +7476,14 @@ PoderEvasion=50
 Snd3=163
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-125 'Oro
-Drop2=38-20 'Pociones Rojas
-Drop3=12-550 'Oro
-Drop4=206-1 'Paralizar
+Drop2=38-10 'Pociones Rojas
+Drop3=36-20 'Pociones amarillas
+Drop4=12-4700 'oro
+Drop5=12-10000 'oro
 
 ############################################
 
@@ -7561,12 +7511,12 @@ PoderAtaque=90
 PoderEvasion=40
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-120 'Oro
-Drop2=37-20 'Pocion Azul
-Drop3=12-475 'Oro
+Drop2=37-5 'Pocion Azul
+Drop3=12-320 'Oro
 Drop4=203-1 'Curar Heridas Graves
 
 
@@ -7595,18 +7545,18 @@ DEF=21
 PoderAtaque=150
 PoderEvasion=140
 LanzaSpells=3
-Sp1=8
+Sp1=54
 Sp2=9
 Sp3=15
 Snd3=166
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.6
 NROITEMS=5
 Drop1=12-1000 'Oro
 Drop2=37-150 'Pocion Azul
-Drop3=38-500 'Pocion Rojas
+Drop3=38-250 'Pocion Rojas
 Drop4=361-1 'Tormenta de Fuego
 Drop5=513-5 'Vestido de Bruja
 
@@ -7623,7 +7573,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=0
+Domable=720
 Alineacion=2
 Comercia=0
 GiveEXP=400
@@ -7638,12 +7588,11 @@ PoderEvasion=45
 Snd3=162
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-175 'Oro
-Drop2=38-25 'Pociones Rojas
-Drop3=12-700 'Oro
+Drop3=38-40 ' Pociones rojas
 Drop4=530-1 'Inmovilizar
 
 ############################################
@@ -7672,14 +7621,13 @@ PoderAtaque=110
 PoderEvasion=55
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-250 'Oro
-Drop2=12-400 'Oro
-Drop3=12-1000 'Oro
-Drop4=380-1 'Invocacion Ultratumba
-Drop5=537-1 'Elemental de Agua
+Drop2=38-32 'Pociones rojas
+Drop3=37-150 'Pociones Azules
+Drop5=380-1 'Invocacion ultratumba
 
 ############################################
 
@@ -7706,15 +7654,15 @@ DEF=17
 PoderAtaque=170
 PoderEvasion=100
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-400 'Oro
-Drop2=38-50 'Poción Roja
-Drop3=1002-2 'Casco de Lobo
+Drop2=38-64 'Poción Roja
+Drop3=1002-1 'Casco de Lobo
 Drop4=129-1 'Hacha dos filos
-Drop5=130-2 'Escudo de Plata
+Drop5=367-1 'Daga +4
 
 ############################################
 
@@ -7731,25 +7679,24 @@ Attackable=1
 ReSpawn=0
 Hostile=1
 Domable=1440
-ItemToTame=1128 ' Amuleto ligero requerido para domar
 Alineacion=2
 Comercia=0
 GiveEXP=1150
 MinHP=800
 MaxHP=800
-MaxHIT=75
-MinHIT=110
+MaxHIT=110
+MinHIT=75
 DEF=15
 PoderAtaque=200
 PoderEvasion=70
 BackUp=0
 Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+OffsetReducedExp=7
+OffsetModificator=0.7
 NROITEMS=5
 Drop1=12-150 'Oro
-Drop2=12-275 'Oro
-Drop3=36-10 'Pociones Amarillas
+Drop2=38-27 'pocion roja
+Drop3=36-12 'Pociones Amarillas
 
 ############################################
 
@@ -7782,13 +7729,13 @@ LanzaSpells=1
 Sp1=9
 BackUp=0
 Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+OffsetReducedExp=7
+OffsetModificator=0.7
 NROITEMS=5
-Drop1=37-50 'Pocion Azul
-Drop2=12-800 'Oro
-Drop3=208-2 'Flauta Mágica
-Drop5=542-1 'Turbación
+Drop2=37-112 'Pocion Azul
+Drop3=1128-1 'Amuleto ligero
+Drop4=1050-1 'Flauta élfica
+Drop5=1049-1 'Laúd élfico
 
 ############################################
 
@@ -7804,7 +7751,7 @@ TierraInvalida=1
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=0
+Domable=900
 Alineacion=2
 Comercia=0
 GiveEXP=550
@@ -7817,8 +7764,8 @@ PoderAtaque=120
 PoderEvasion=45
 BackUp=0
 Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+OffsetReducedExp=7
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-100 'Oro
 Drop2=38-20 'Pociones Rojas
@@ -7838,7 +7785,7 @@ TierraInvalida=1
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=0
+Domable=1260
 Alineacion=2
 Comercia=0
 GiveEXP=2730
@@ -7852,13 +7799,13 @@ PoderAtaque=150
 PoderEvasion=150
 BackUp=0
 Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+OffsetReducedExp=7
+OffsetModificator=0.8
 NROITEMS=5
 Drop1=12-550 'Oro
-Drop2=36-15 'Pociones Amarillas
-Drop3=39-15 'Pociones Verdes
-Drop4=12-13500 'Oro
+Drop2=38-74 'Pociones roja
+Drop3=39-75 'Pociones Verdes
+Drop5=130-1 'escudo plata
 
 ############################################
 
@@ -7888,12 +7835,12 @@ PoderAtaque=220
 PoderEvasion=180
 BackUp=0
 Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+OffsetReducedExp=7
+OffsetModificator=0.7
 NROITEMS=5
 Drop1=12-150 'Oro
 Drop2=38-25 'Pociones Rojas
-Drop3=39-5 'Pociones Verdes
+Drop3=39-13 'Pociones Verdes
 Drop4=12-2100 'Oro
 
 ############################################
@@ -7901,6 +7848,7 @@ Drop4=12-2100 'Oro
 [NPC607]
 Name=Capitán Pirata
 NpcType=0
+Desc=¡A él!
 Head=512
 Heading=3
 Body=428
@@ -7912,24 +7860,24 @@ Hostile=1
 Domable=0
 Alineacion=2
 Comercia=0
-GiveEXP=2700
-MinHP=2700
-MaxHP=2700
+GiveEXP=7700
+MinHP=5500
+MaxHP=5500
 MaxHIT=250
 MinHIT=130
-DEF=35
+DEF=20
 DEFm=10
 PoderAtaque=220
-PoderEvasion=190
+PoderEvasion=180
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=35
+OffsetReducedExp=5
+OffsetModificator=0.7
 NROITEMS=4
 Drop1=12-700 'Oro
-Drop2=12-1101 'Oro
-Drop3=1009-120 'Cuchillas
+Drop2=1009-70 'Cuchilla
 Drop4=474-1 'Barca
+Drop5=1127-1 'Cofre pirata
 
 ############################################
 
@@ -7955,17 +7903,17 @@ MaxHIT=300
 MinHIT=100
 DEF=15
 PoderAtaque=350
-PoderEvasion=210
+PoderEvasion=250
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=35
+OffsetReducedExp=5
+OffsetModificator=0.6
 snd3=210
 NROITEMS=5
-Drop1=38-200 'Pocion Roja
-Drop2=37-200 'Pociones Azules
-Drop3=36-200 'Pociones Amarillas
-Drop4=361-1 'Tormenta de Fuego
+Drop2=37-275 'Pociones Azules
+Drop3=1128-2 'Amuleto ligero
+Drop4=1049-1 'Laúd élfico
+Drop5=1050-1 'Flauta élfica
 
 ############################################
 
@@ -7998,15 +7946,14 @@ Sp1=31
 AtacaDoble=1
 AfectaParalisis=1
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=35
+OffsetReducedExp=5
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-10000 'Oro
 Drop2=12-19050 'Oro
-Drop3=542-1 'Aturdir
+Drop3=1161-50 'Papiro de la sabiduría
 Drop4=537-1 'Invocar Elemental de Agua
-Drop5=12-1840000 'Oro
 
 ############################################
 
@@ -8039,14 +7986,14 @@ LanzaSpells=1
 Sp1=9
 AtacaDoble=1
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=35
+OffsetReducedExp=5
+OffsetModificator=0.6
 NROITEMS=5
 Drop1=12-800 'Oro
-Drop2=38-110 'Pociones Rojas
-Drop3=405-1 'Casco de Plata
-Drop4=206-1 'Paralizar
+Drop2=38-105 'Pociones Rojas
+Drop3=36-52 'pocion amarilla
+Drop4=405-1 'casco plata
 Drop5=475-1 'Galera
 
 ############################################
@@ -8075,13 +8022,13 @@ DEF=0
 PoderAtaque=200
 PoderEvasion=70
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.9
 NROITEMS=5
 Drop1=12-290 'Oro
 Drop2=38-50 'Pociones Rojas
-Drop3=37-100 'Pociones Azules
+Drop3=37-70 'Pociones Azules
 Drop4=36-100 'Pociones Amarillas
 Drop5=39-200 'Pociones Verdes
 
@@ -8099,27 +8046,28 @@ TierraInvalida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=0
+Domable=1620
 Alineacion=2
 Comercia=0
-GiveEXP=1000
-MinHP=550
-MaxHP=550
-MaxHIT=100
+GiveEXP=1800
+MinHP=1250
+MaxHP=1250
+MaxHIT=120
 MinHIT=75
 DEF=10
 DEFm=5
-PoderAtaque=220
-PoderEvasion=60
+PoderAtaque=180
+PoderEvasion=80
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=28
+OffsetReducedExp=7
+OffsetModificator=0.7
 NROITEMS=5
-Drop1=12-150 'Monedas de Oro
-Drop2=36-10 'Poción Amarilla
-Drop3=12-500 'Monedas de Oro
-
+Drop1=12-325 'Oro
+Drop2=404-3 'Escudo de Tortuga
+Drop3=36-30 'Poción Amarilla
+Drop4=480-500 'Flechas
+Drop5=12-6500 'oro
 
 ############################################
 
@@ -8135,7 +8083,7 @@ TierraInvalida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=0
+Domable=1530
 Alineacion=2
 Comercia=0
 GiveEXP=1900
@@ -8148,9 +8096,9 @@ DEFm=5
 PoderAtaque=150
 PoderEvasion=70
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.7
 NROITEMS=5
 Drop1=12-400 'Oro
 Drop2=37-60 'Pociones Azules
@@ -8164,6 +8112,7 @@ Drop5=660-3 'Báculos Engarzados
 [NPC614]
 Name=Elfo Guardián
 NpcType=0
+Desc=Protegeré este bosque... ¡De tí!
 Head=0
 Heading=3
 Body=402
@@ -8188,14 +8137,14 @@ PoderEvasion=100
 LanzaSpells=1
 Sp1=44
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.7
 NROITEMS=5
 Drop1=12-700 'Oro
-Drop2=38-100 'Poción Roja
+Drop2=38-130 'Poción Roja
 Drop3=479-3 'Arcos Compuestos
-Drop4=551-350 'Flechas +1
+Drop4=552-1000 'Flechas +2
 Drop5=665-6 'Arcos de Cazador
 
 ############################################
@@ -8230,14 +8179,15 @@ Sp2=45
 Snd3=173
 AfectaParalisis=0
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.8
 NROITEMS=5
 Drop1=12-1300 'Oro
-Drop2=37-150 'Poción Azules
+Drop2=37-200 'Poción Azules
 Drop3=38-300 'Pociones Rojas
-Drop4=203-1 'Aura Sanadora Avanzada
+Drop4=12-5500 'Oro
+Drop5=12-12000 'Oro
 
 ############################################
 
@@ -8253,7 +8203,7 @@ TierraInvalida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=900
+Domable=90
 Alineacion=2
 Comercia=0
 GiveEXP=60
@@ -8266,9 +8216,9 @@ DEFm=0
 PoderAtaque=40
 PoderEvasion=35
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.6
 NROITEMS=5
 Drop3=12-50 'Oro
 Drop4=12-500 'Oro
@@ -8301,8 +8251,8 @@ PoderAtaque=75
 PoderEvasion=25
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-10  ' Oro
 Drop2=855-10 ' Poción amarilla (newbie)
@@ -8322,7 +8272,7 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=0
+Domable=360
 Alineacion=2
 Comercia=0
 GiveEXP=80
@@ -8335,8 +8285,8 @@ PoderAtaque=90
 PoderEvasion=100
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-65  ' Oro
 Drop2=856-24 ' Poción Azul (newbie)
@@ -8370,8 +8320,8 @@ PoderEvasion=150
 Snd3=166
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5 
 Drop1=12-40  ' Oro
 Drop2=12-85  ' Oro
@@ -8406,8 +8356,8 @@ PoderAtaque=50
 PoderEvasion=20
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-12  ' Oro
 Drop3=12-110 ' Oro
@@ -8417,7 +8367,7 @@ Drop5=30-1   ' Armadura de cuero
 ############################################
 
 [NPC621]
-Name=Piraña
+Name=Piraña de lago
 NpcType=0
 Head=0
 Heading=3
@@ -8428,7 +8378,7 @@ TierraInvalida=1
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=1440
+Domable=0
 Alineacion=2
 Comercia=0
 GiveEXP=135
@@ -8442,8 +8392,8 @@ PoderAtaque=75
 PoderEvasion=25
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-20   ' Oro
 Drop2=480-15  ' Flechas 
@@ -8479,8 +8429,8 @@ PoderEvasion=27
 Snd3=89
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-40   ' Oro 
 Drop2=480-25  ' Flechas
@@ -8501,22 +8451,25 @@ AguaValida=0
 Attackable=1
 ReSpawn=0
 Hostile=1
-Domable=1080
+Domable=1260
 Alineacion=2
 Comercia=0
 GiveEXP=120
 MinHP=210
 MaxHP=210
-MaxHIT=13
-MinHIT=5
+MaxHIT=94
+MinHIT=60
 DEF=3
 DefM=2
-PoderAtaque=45
+PoderAtaque=140
 PoderEvasion=30
+LanzaSpells=2
+Sp1=2
+Sp2=6
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-50 ' Oro 
 Drop2=12-75 ' Oro 
@@ -8550,8 +8503,8 @@ PoderEvasion=50
 Snd3=160
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-25 ' Oro
 Drop2=12-25 ' Oro
@@ -8584,8 +8537,8 @@ PoderEvasion=20
 SND2=103
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop3=38-10 ' Pocion roja
 Drop4=200-1 ' Antidoto magico
@@ -8618,8 +8571,8 @@ PoderEvasion=15
 Snd3=142
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-6   ' Oro
 Drop3=480-10 ' Flechas
@@ -8652,8 +8605,8 @@ PoderAtaque=69
 PoderEvasion=55
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=12-41 ' Oro
 Drop2=12-41 ' Oro
@@ -8688,8 +8641,8 @@ PoderEvasion=32
 Veneno=1
 BackUp=0
 Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+OffsetReducedExp=17
+OffsetModificator=1
 NROITEMS=5
 Drop1=166-5 ' Pocion violeta
 Drop3=201-1 ' Curar heridas leves
@@ -9243,7 +9196,7 @@ PoderAtaque=300
 PoderEvasion=500
 LanzaSpells=2
 Sp1=31
-Sp2=25
+Sp2=56
 AtacaDoble=1
 AfectaParalisis=1
 BackUp=0
@@ -9289,9 +9242,9 @@ Obj1=646-1
 Obj2=403-1
 AfectaParalisis=1
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -9329,9 +9282,9 @@ Obj1=907-1
 Obj2=403-1
 AfectaParalisis=1
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -9365,15 +9318,15 @@ Sp4=5
 Sp5=36
 NROITEMS=6
 Obj1=12-5000 ' Oro
-Obj2=519-1   ' Tunica legendaria
+Obj2=195-1   ' Armadura de placas completa
 Obj3=37-300  ' Pocion Azul
 Obj4=38-300  ' Pocion Roja
-Obj5=361-1   ' Tormenta de Fuego
+Obj5=128-1   ' Escudo de Hierro
 Obj6=697-1   ' Anillo Magico
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -9407,15 +9360,15 @@ Sp4=5
 Sp5=36
 NROITEMS=6
 Obj1=12-5000 ' Oro
-Obj2=525-1   ' Tunica Combinada
+Obj2=243-1   ' Armadura de placas completa
 Obj3=37-300  ' Pocion Azul
 Obj4=38-300  ' Pocion Roja
-Obj5=361-1   ' Tormenta de Fuego
+Obj5=128-1   ' Escudo de Hierro
 Obj6=697-1   ' Anillo Magico
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -9455,9 +9408,9 @@ Obj4=38-300  ' Pocion Roja
 Obj5=132-1   ' Casco de Hierro
 Obj6=1049-1  ' Laud Élfico
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -9497,9 +9450,9 @@ Obj4=38-300  ' Pocion Roja
 Obj5=132-1   ' Casco de Hierro
 Obj6=1049-1  ' Laud Élfico
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -9535,9 +9488,9 @@ Obj3=37-400   ' Pocion Azul
 Obj4=660-1    ' Baculo Engarzado
 Obj5=662-1    ' Sombrero de Mago
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -9573,9 +9526,9 @@ Obj3=37-400   ' Pocion Azul
 Obj4=660-1    ' Baculo Engarzado
 Obj5=662-1    ' Sombrero de Mago
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -9611,9 +9564,9 @@ Obj3=37-400   ' Pocion Azul
 Obj4=1050-1   ' Flauta Élfica
 Obj5=1004-1   ' Casco de Tigre
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -9649,9 +9602,9 @@ Obj3=37-400   ' Pocion Azul
 Obj4=1050-1   ' Flauta Élfica
 Obj5=1004-1   ' Casco de Tigre
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -9683,15 +9636,15 @@ NROITEMS=8
 Obj1=12-5000  ' Oro
 Obj2=665-1    ' Arco de Cazador
 Obj3=553-125  ' Flecha +3
-Obj4=360-1    ' Armadura de Cazador 
-Obj5=370-1    ' Capucha de Cazador 
+Obj4=519-1    ' Túnica Legendaria
+Obj5=1010-1    ' Sombrero Pirata 
 Obj6=128-1    ' Escudo de Hierro
 Obj7=36-20    ' Poción Amarilla
 Obj8=39-20    ' Poción Verde
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
  
@@ -9723,15 +9676,15 @@ NROITEMS=8
 Obj1=12-5000  ' Oro
 Obj2=665-1    ' Arco de Cazador(E/G)
 Obj3=553-125  ' Flecha +3
-Obj4=648-1    ' Armadura de Cazador (E/G) 
-Obj5=370-1    ' Capucha de Cazador 
+Obj4=525-1    ' Túnica Combinada (E/G)
+Obj5=1010-1    ' Sombrero Pirata 
 Obj6=128-1    ' Escudo de Hierro
 Obj7=36-20    ' Poción Amarilla
 Obj8=39-20    ' Poción Verde
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -9761,15 +9714,15 @@ LanzaSpells=1
 Sp1=37
 NROITEMS=6
 Obj1=12-8000  ' Oro
-Obj2=1009-125 ' Cuchillas
+Obj2=1009-400 ' Cuchillas
 Obj3=519-1    ' Tunica Legendaria
 Obj4=1010-1   ' Sombrero Pirata 
 Obj5=36-20    ' Poción Amarilla
 Obj6=39-20    ' Poción Verde
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -9799,15 +9752,15 @@ LanzaSpells=1
 Sp1=37
 NROITEMS=6
 Obj1=12-8000  ' Oro
-Obj2=1009-125 ' Cuchillas
+Obj2=1009-400 ' Cuchillas
 Obj3=525-1    ' Túnica Combinada (E/G)
 Obj4=1010-1   ' Sombrero Pirata 
 Obj5=36-20    ' Poción Amarilla
 Obj6=39-20    ' Poción Verde
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -9844,9 +9797,9 @@ Obj6=36-30   ' Poción Amarilla
 Obj7=39-30   ' Poción Verde
 Obj8=38-300  ' Poción Roja
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -9883,9 +9836,9 @@ Obj6=36-30   ' Poción Amarilla
 Obj7=39-30   ' Poción Verde
 Obj8=38-300  ' Poción Roja
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -9921,9 +9874,9 @@ Obj5=128-1   ' Escudo de Hierro
 Obj6=37-450  ' Poción Azul
 Obj7=38-300  ' Poción Roja
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -9959,9 +9912,9 @@ Obj5=128-1   ' Escudo de Hierro
 Obj6=37-450  ' Poción Azul
 Obj7=38-300  ' Poción Roja
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -9998,9 +9951,9 @@ Obj6=697-1   ' Anillo mágico
 Obj7=37-450  ' Poción Azul
 Obj8=38-300  ' Poción Roja
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -10037,9 +9990,9 @@ Obj6=697-1   ' Anillo mágico
 Obj7=37-450  ' Poción Azul
 Obj8=38-300  ' Poción Roja
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -10068,7 +10021,7 @@ PoderEvasion=250
 LanzaSpells=0
 NROITEMS=8
 Obj1=12-5000 ' Oro
-Obj2=159-2   ' Hacha de Bárbaro
+Obj2=129-2   ' Hacha de Guerra dos Filos
 Obj3=195-1   ' Armadura de Placas Completa
 Obj4=131-1   ' Casco de Hierro Completo
 Obj5=128-1   ' Escudo de Hierro
@@ -10076,9 +10029,9 @@ Obj6=873-1   ' Guantes de hurto
 Obj7=37-450  ' Poción Azul
 Obj8=38-300  ' Poción Roja
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -10115,9 +10068,9 @@ Obj6=873-1   ' Guantes de hurto
 Obj7=37-450  ' Poción Azul
 Obj8=38-300  ' Poción Roja
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -10149,12 +10102,12 @@ Sp1=47 ' Flecha
 Sp2=39 ' Paralisis
 NROITEMS=3
 Obj1=12-10000 ' Oro
-Obj2=873-1    ' Guantes de hurto
-Obj3=132-1    ' Casco de Hierro
+Obj2=1036-1    ' Guantes de lucha
+Obj3=370-1    ' Capucha
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
@@ -10186,21 +10139,21 @@ Sp1=47 ' Flecha
 Sp2=39 ' Paralisis
 NROITEMS=3
 Obj1=12-10000 ' Oro
-Obj2=873-1    ' Guantes de hurto
-Obj3=132-1    ' Casco de Hierro
+Obj2=1036-1    ' Guantes de lucha
+Obj3=370-1    ' Capucha
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
 
 ############################################
 
 [NPC924]
-Name=Ogro Esclavo Acuático
+Name=Ogro Devorador
 NpcType=0
 Head=0
 Heading=3
-Body=205
+Body=575
 Movement=3
 AguaValida=0
 Attackable=1
@@ -10212,17 +10165,17 @@ Comercia=0
 GiveEXP=4110
 MinHP=2750
 MaxHP=2750
-MaxHIT=117
-MinHIT=91
-DEF=18
-DEFm=10
-PoderAtaque=160
-PoderEvasion=125
+MaxHIT=190
+MinHIT=70
+DEF=10
+DEFm=15
+PoderAtaque=200
+PoderEvasion=210
 snd2=78
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=28
+OffsetReducedExp=7
+OffsetModificator=0.7
 NROITEMS=5
 Drop1=12-350 'Oro
 Drop2=37-55 'Pociones Azul
@@ -10232,11 +10185,11 @@ Drop5=697-2 'Anillo Mágico
 ############################################
 
 [NPC925]
-Name=Ogro Acuático
+Name=Ugri
 NpcType=0
 Head=0
 Heading=3
-Body=76
+Body=574
 Movement=3
 AguaValida=0
 Attackable=1
@@ -10250,29 +10203,29 @@ MinHP=2250
 MaxHP=2250
 MaxHIT=191
 MinHIT=80
-DEF=23
-PoderAtaque=185
-PoderEvasion=130
+DEF=10
+PoderAtaque=260
+PoderEvasion=230
 snd2=78
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=28
+OffsetReducedExp=7
+OffsetModificator=0.6
 NROITEMS=5
 Drop1=12-512 'Oro
 Drop2=398-20 'Garrote
-Drop3=38-120 'Pociones Rojas
-Drop4=37-150 'Pociones Azules
+Drop3=38-100 'Pociones Rojas
+Drop4=37-100 'Pociones Azules
 Drop5=698-1 'Anillo de Resistencia Mágica
 
 ############################################
 
 [NPC926]
-Name=Liche Acuático
+Name=Liche Milenario
 NpcType=0
 Head=0
 Heading=3
-Body=149
+Body=573
 Movement=3
 AguaValida=0
 Attackable=1
@@ -10286,29 +10239,29 @@ MinHP=2000
 MaxHP=2000
 MaxHIT=193
 MinHIT=124
-DEF=29
-PoderAtaque=190
-PoderEvasion=135
+DEF=30
+PoderAtaque=220
+PoderEvasion=190
 Snd3=168
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=28
+OffsetReducedExp=7
+OffsetModificator=0.7
 NROITEMS=5
 Drop1=12-750 'Oro
-Drop2=37-122 'Pocion Azul
-Drop3=196-5 'Túnica de Mago
-Drop4=380-1 'Invocación de Ultratumba
-Drop5=660-5 'Báculos Engarzados
+Drop2=38-125 'Pocion roja
+Drop3=39-40 'Poción verde
+Drop4=1050-2 'Flauta élfica
+Drop5=1049-2 'Laúd élfico
 
 ############################################
 
 [NPC927]
-Name=Beholder Acuático
+Name=Beholder Ancestral
 NpcType=0
 Head=0
 Heading=3
-Body=72
+Body=571
 Movement=3
 AguaValida=0
 Attackable=1
@@ -10320,30 +10273,30 @@ Comercia=0
 GiveEXP=2500
 MinHP=1400
 MaxHP=1400
-MaxHIT=118
-MinHIT=88
-DEF=15
-DEFm=2
-PoderAtaque=200
-PoderEvasion=125
+MaxHIT=300
+MinHIT=45
+DEF=0
+DEFm=0
+PoderAtaque=350
+PoderEvasion=200
 BackUp=0
-Level=1
-OffsetReducedExp=27
-OffsetModificator=0.1
+Level=28
+OffsetReducedExp=7
+OffsetModificator=0.6
 NROITEMS=5
 Drop1=12-360 'Oro
-Drop2=37-55 'Pociones Azules
-Drop3=37-100 'Pociones Azules
-Drop4=205-1 'Proyectil Etereo
+Drop2=37-50 'Pociones Azules
+Drop3=480-150 'Flechas
+Drop4=1009-150 'Cuchillas
 Drop5=12-10000 'Oro
 
 ############################################
 
 [NPC928]
-Name=Djinn de Viento Acuático
+Name=Djinn de Polvo
 NpcType=0
 Heading=3
-Body=215
+Body=572
 Movement=3
 AguaValida=1
 Attackable=1
@@ -10365,13 +10318,13 @@ LanzaSpells=2
 Sp1=9
 Sp2=23
 BackUp=0
-Level=28
-OffsetReducedExp=15
-OffsetModificator=0.1
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.6
 NROITEMS=5
 Drop1=12-800 'Oro
 Drop2=12-1000 'Oro
-Drop3=37-175 'Pociones Azules
+Drop3=1161-50 'Papiro de la sabiduría
 Drop4=206-1 'Paralizar
 Drop5=531-1 'Descarga Eléctrica
 
@@ -11578,3 +11531,2436 @@ Sp1=52
 AfectaParalisis=1
 BackUp=0
 NROITEMS=5
+
+[NPC980]
+Name=Gusano de arena Superior
+NpcType=0
+Head=0
+Heading=3
+Body=216
+Movement=3
+AguaValida=0
+Attackable=1
+ReSpawn=0
+Hostile=1
+Domable=0
+Alineacion=2
+Comercia=0
+GiveEXP=1450
+MinHP=1000
+MaxHP=1000
+MaxHIT=100
+MinHIT=75
+DEF=0
+PoderAtaque=150
+PoderEvasion=70
+Veneno=1
+BackUp=0
+Level=28
+OffsetReducedExp=7
+OffsetModificator=0.7
+NROITEMS=5
+Drop1=12-260 'Oro
+Drop2=38-50 'Poción Roja
+Drop3=36-20 'Poción Amarilla
+Drop4=480-365 'Flechas
+
+[NPC981]
+Name=Cangrejo Ermitaño
+NpcType=0
+Head=0
+Heading=3
+Body=578
+Movement=3
+AguaValida=0
+Attackable=1
+ReSpawn=0
+Hostile=1
+Domable=0
+Alineacion=2
+Comercia=0
+GiveEXP=450
+MinHP=250
+MaxHP=250
+MaxHIT=22
+MinHIT=12
+DEF=15
+PoderAtaque=90
+LanzaSpells=1
+Sp1=2
+AtacaDoble=1
+BackUp=0
+Level=1
+OffsetReducedExp=17
+OffsetModificator=0.9
+NROITEMS=5
+Drop1=12-35 'Monedas de Oro
+Drop2=38-4 'Pociones Rojas
+Drop3=199-1 'Dardo Mágico
+Drop4=197-1 'Flecha Mágica
+Drop5=204-1 'Flecha Eléctrica
+
+[NPC982]
+Name=Kappa
+NpcType=0
+Head=0
+Heading=3
+Body=602
+Movement=3
+AguaValida=0
+Attackable=1
+ReSpawn=0
+Hostile=1
+Domable=0
+Alineacion=2
+Comercia=0
+GiveEXP=1160
+MinHP=800
+MaxHP=800
+MaxHIT=70
+MinHIT=50
+DEF=25
+PoderAtaque=120
+PoderEvasion=50
+Veneno=1
+AfectaParalisis=1
+BackUp=0
+Level=18
+OffsetReducedExp=10
+OffsetModificator=0.7
+NROITEMS=5
+Drop1=404-1 'Escudo de Tortuga
+Drop2=38-25 'Pocion Rojas
+Drop3=36-15 'Pociones Amarillas
+Drop4=39-30 'Pociones Verdes
+Drop5=619-269 'Daga Envenenada
+
+[NPC983]
+Name=Huevo de kappa
+NpcType=0
+Head=0
+Heading=3
+Body=581
+Movement=6
+AguaValida=0 
+Attackable=1
+Respawn=0 
+Hostile=1
+Alineacion=2
+Comercia=0
+GiveEXP=40
+MinHP=100
+MaxHP=100
+DEF=25
+DefM=15
+PoderEvasion=20
+AfectaParalisis=1
+BackUp=0
+Level=18
+OffsetReducedExp=10
+OffsetModificator=1
+NROITEMS=5
+Drop1=166-2 'Poción Violeta
+Drop2=12-1 'Oro
+Drop3=404-1 'Escudo de Tortuga
+Drop4=619-1 'Daga Envenenada
+Drop5=202-1 'Toxina
+
+[NPC984] 'quest1npc
+Name=Maestro de fundición
+NpcType=0
+Desc=Tantas tortugas y tan pocos escudos...
+Head=504
+Body=567
+Heading=3
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC985] 'quest5npc
+Name=Testudines
+NpcType=0
+Desc=¿Sabes por qué soy un reconocido criador de tortugas?
+Head=0
+Body=600
+Heading=3
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC986] 'quest6npc
+Name=Haeldrimm
+NpcType=0
+Desc=Escucho pasos... ¿Quién está ahí?
+Head=304
+Body=294
+Heading=3
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC987] 'quest7npc
+Name=Morty Bonney
+NpcType=0
+Desc=¡Argh!
+Head=512
+Body=428
+Heading=3
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC988] 'quest8npc
+Name=Glosh
+NpcType=0
+Desc=Fuerte como un roble y noble como un plátano.
+Head=404
+Body=291
+Heading=3
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC989] 'quest9npc
+Name=Guardia imperial
+NpcType=0
+Desc=¡Proteged la entrada a toda hora! Ningún asesino pasará por debajo de nuestras narices.
+Head=0
+Body=15
+Heading=3
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC990] 'quest10npc
+Name=Mujer de Raodin
+NpcType=0
+Desc=¡Raodin!¡¿A dónde te has metido ahora enano mugriento?!
+Head=370
+Body=375
+Heading=3
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC991] 'quest10npc
+Name=Raodin
+NpcType=0
+Desc=¡Y ahora nos declaro magido y cervezash!¡Shalud!
+Head=301
+Body=389
+Heading=3
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC992] 'quest11npc
+Name=Lilith de Lindos
+NpcType=0
+Desc=Hola, tengo las mejores Pociones de la Alquimia.
+Head=77
+Heading=3
+Body=200
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Comercia=1
+TipoItems=11
+NROITEMS=6
+Obj1=36-1000 'Poción Amarilla
+Obj2=37-1000 'Poción Azul
+Obj3=38-1000 'Poción Roja
+Obj4=39-1000 'Poción Verde
+Obj5=166-1000 'Poción Violeta
+Obj6=645-1000 'Poción Negra
+BackUp=1
+
+[NPC993] 'quest12npc
+Name=Buliwen
+NpcType=0
+Desc=Válgame ¡Qué calor!
+Head=0
+Body=589
+Heading=3
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC994] 'quest13npc
+Name=Aprendiz de sastre
+NpcType=0
+Desc=Lobos por doquier, sálvate...¡Pero llévame contigo!
+Head=28
+Body=234
+Heading=3
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC995] 'quest14npc
+Name=Desertor de la Armada Imperial
+NpcType=0
+Desc=Quien contra legionarios luche, cuide a su vez no convertirse en uno.
+Head=103
+Heading=3
+Body=56
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC996] 'quest15npc
+Name=tyareih
+NpcType=0
+Desc=En el punto en que la hidra ha perdido ya sus cabezas, la imagen terrorífica de la medusa permanece pétrida en los ojos de aquellos que no despertarán de su ensueño.
+Head=106
+Body=258
+Heading=3
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC997] 'quest16npc
+Name=Comandante imperial
+NpcType=0
+Desc=¡Levanten la mirada!¡Firme la guardia! La armada real los necesita.
+Head=7
+Body=494
+Heading=3
+Movement=2
+PosOrig=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC998] 'quest18npc
+Name=Comandante del Caos
+NpcType=0
+Desc=Si en el medio de una batalla un ogro despertara, saldría victorioso quien primero ponga un garrote en sus manos.
+Head=205
+Heading=3
+Body=522
+Movement=2
+PosOrig=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC999] 'quest21npc
+Name=Banquero de Banderville
+NpcType=4
+Desc=Hola, bienvenido a la cadena de finanzas Goliath. Somos la cadena más grande en Argentum, contamos con bancos en las ciudades más importantes.
+Head=503
+Heading=3
+Body=201
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+BackUp=0
+
+[NPC1000] 'quest27npc
+Name=Lilith de Ullathorpe
+NpcType=0
+Desc=Hola, tengo las mejores Pociones de la Alquimia.
+Head=77
+Heading=3
+Body=200
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Comercia=1
+TipoItems=11
+NROITEMS=6
+Obj1=36-1000 'Poción Amarilla
+Obj2=37-1000 'Poción Azul
+Obj3=38-1000 'Poción Roja
+Obj4=39-1000 'Poción Verde
+Obj5=166-1000 'Poción Violeta
+Obj6=645-1000 'Poción Negra
+BackUp=1
+
+[NPC1001] 'quest29npc
+Name=Kron-Amal
+NpcType=0
+Desc=¿Sabías que los druidas aprenden hechizos secretos para controlar a sus mascotas?
+Head=0
+Heading=3
+Body=590
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1002]
+Name=Huevos de tortuga
+NpcType=0
+Head=0
+Heading=3
+Body=580
+Movement=6
+AguaValida=0 
+Attackable=1
+ReSpawn=0
+Hostile=1
+Alineacion=2
+Comercia=0
+GiveEXP=15
+MinHP=30
+MaxHP=30
+DEF=10
+DefM=3
+PoderEvasion=10
+AfectaParalisis=1
+Level=1
+OffsetReducedExp=17
+OffsetModificator=1
+BackUp=0
+NROITEMS=5
+Drop1=12-2 'Oro
+Drop2=12-2 'Oro
+Drop3=38-1 'Poción Roja
+Drop4=404-1 'Escudo de Tortuga
+Drop5=132-1 'Casco de Hierro
+
+[NPC1003] 'quest50npc
+Name=Ethael
+NpcType=0
+Desc=Bonito lugar Eh?
+Head=175
+Heading=3
+Body=253
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1004]
+Name=Cocodrilo
+NpcType=0
+Head=0
+Heading=3
+Body=576
+Movement=3
+AguaValida=1
+TierraInvalida=1
+Attackable=1
+ReSpawn=0
+Hostile=1
+Domable=1620
+Alineacion=2
+Comercia=0
+GiveEXP=1800
+MinHP=1250
+MaxHP=1250
+MaxHIT=120
+MinHIT=75
+DEF=10
+DEFm=5
+PoderAtaque=180
+PoderEvasion=80
+BackUp=0
+Level=28
+OffsetReducedExp=7
+OffsetModificator=0.7
+NROITEMS=5
+Drop1=12-325 'Oro
+Drop2=404-3 'Escudo de Tortuga
+Drop3=36-30 'Poción Amarilla
+Drop4=480-500 'Flechas
+Drop5=12-6500 'oro
+
+[NPC1005] 'npc adorno
+Name=Aldeana de Banderbille
+NpcType=0
+Desc=Aquí me ves, cuidando el ganado de los lobos que merodean la zona
+Head=0
+Heading=3
+Body=19
+Movement=2
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+BackUp=0
+
+[NPC1006] 'npc adorno
+Name=Gaviota
+NpcType=0
+Head=0
+Heading=3
+Body=59
+Movement=2
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+BackUp=0
+
+[NPC1007] 'npc adorno
+Name=Cuervo
+NpcType=0
+Head=0
+Heading=3
+Body=68
+Movement=2
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+BackUp=0
+
+[NPC1008]
+Name=Huevo de kappa
+NpcType=0
+Head=0
+Heading=3
+Body=582
+Movement=6
+AguaValida=0 
+Attackable=1
+Respawn=0 
+Hostile=1
+Alineacion=2
+Comercia=0
+GiveEXP=40
+MinHP=100
+MaxHP=100
+DEF=25
+DefM=15
+PoderEvasion=20
+AfectaParalisis=1
+BackUp=0
+Level=18
+OffsetReducedExp=10
+OffsetModificator=1
+NROITEMS=5
+Drop1=166-2 'Poción Violeta
+Drop2=Nada
+Drop3=404-1 'Escudo de Tortuga
+Drop4=619-1 'Daga Envenenada
+Drop5=202-1 'Toxina
+
+[NPC1009] 'Guardia civil
+Name=Guardia civil de Lindos
+NpcType=0
+Desc=A los habitantes de Lindos nos gusta la tranquilad, si quieres permanecer aquí deberás comportarte.
+Head=14
+Heading=3
+Body=586
+Movement=2
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+BackUp=0
+
+[NPC1010] 'Guardia civil
+Name=Guardia civil de Ullathorpe
+NpcType=0
+Desc=Respeta las leyes y el orden de la ciudad. No queremos alborotadores.
+Head=12
+Heading=3
+Body=588
+Movement=2
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+BackUp=0
+
+[NPC1011] 'Guardia civil
+Name=Guardia civil de Nix
+NpcType=0
+Desc=Mientras no perturbes la paz de nuestra ciudad puedes quedarte el tiempo que desees.
+Head=77
+Heading=3
+Body=587
+Movement=2
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+BackUp=0
+
+[NPC1012]
+Name=Sacerdote Arkhein
+NpcType=1
+Desc=¡Hola, hijo del demonio! Soy el Sacerdote de estas lúgubres tierras. Si quieres que te resucite escribe /RESUCITAR, o haz doble click sobre mí. 
+Head=3
+Heading=3
+Body=585
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+BackUp=0
+
+[NPC1013] 'Guardia civil
+Name=Horadrim, Capitán de la guardia de Nix.
+NpcType=0
+Desc=Soy Horadrim, capitán de la guardia de Nix. La escasa ayuda por parte del ejército real nos ha obligado a formar una guardia civil para garantizar la seguridad de los habitantes del pueblo.
+Head=38
+Heading=3
+Body=587
+EquippedWeapon=1153
+EquippedHelmet=132
+EquippedShield=1157
+Movement=2
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=1
+TipoItems=3
+NROITEMS=1
+Obj1=1157-1000 'Escudo de la Guardia Urbana de Nix
+BackUp=1
+
+[NPC1014] 'Guardia civil
+Name=Janus, Capitán de la guardia de Lindos.
+NpcType=0
+Desc=Janus, para servirte. Recuerda que el mago local ha creado un teletransportador para reducir parte del viaje hacia el este.
+Head=113
+Heading=3
+Body=586
+EquippedWeapon=1153
+EquippedHelmet=132
+EquippedShield=1156
+Movement=2
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=1
+TipoItems=3
+NROITEMS=1
+Obj1=1156-1000 'Escudo de la Guardia Urbana de Lindos
+BackUp=1
+
+[NPC1015] 'Guardia civil
+Name=Xi, Capitán de la guardia de Ullathorpe.
+NpcType=0
+Desc=Si estás buscando trabajo has venido al lugar indicado. Muchos comerciantes ofrecen pequeñas recompensas por sus servicios a viajeros experimentados. Recorre un poco nuestro pequeño pueblo pero no causes alboroto.
+Head=78
+Heading=3
+Body=588
+EquippedWeapon=1153
+EquippedHelmet=132
+EquippedShield=1162
+Movement=2
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=1
+TipoItems=3
+NROITEMS=1
+Obj1=1162-1000 'Escudo de la Guardia Urbana de Ullathorpe
+BackUp=1
+
+[NPC1016]
+Name=Bibliotecario
+NpcType=0
+Desc=Bienvenido viajero. En este lugar podrás encontrar datos interesantes que quizá ayuden en tu travesía. Toma asiento por favor.
+Head=0
+Heading=3
+Body=597
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1017] 'npcs de Bibliotecas ulla
+Name=Lector de Ullathorpe
+NpcType=0
+Desc=Pero qué curioso... 
+Head=0
+Heading=3
+Body=595
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1018] 'npcs de Bibliotecas ulla
+Name=Lector de Ullathorpe
+NpcType=0
+Desc=Es increible la cantidad de información que se ha recopilado a lo largo de los años.
+Head=0
+Heading=3
+Body=596
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1019] 'npcs de Bibliotecas nix
+Name=Lector de Nix
+NpcType=0
+Desc=¿Eres un viajero? Quizá algún día tu también puedas contribuir a este lugar con algunas páginas sobre tus vivencias.
+Head=0
+Heading=3
+Body=595
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1020] 'npcs de Bibliotecas nix
+Name=Lector de Nix
+NpcType=0
+Desc=Algunos libros pueden resumirse como un verdadero desperdicio de tinta y papel.
+Head=0
+Heading=3
+Body=596
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1021] 'npcs de Bibliotecas Lindos
+Name=Lector de Lindos
+NpcType=0
+Desc=¿Así que eres un guerrero? Apuesto que no sabes ni la mitad de las cosas que aquí están escritas.
+Head=0
+Heading=3
+Body=595
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1022] 'npcs de Bibliotecas Lindos
+Name=Lector de Lindos
+NpcType=0
+Desc=Me doy cuenta lo poco que conozco estas tierras
+Head=0
+Heading=3
+Body=596
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1023] 'npcs de Bibliotecas Bander
+Name=Lector de Banderbille
+NpcType=0
+Desc=El bibliotecario fue muy amable al darme este diccionario.
+Head=0
+Heading=3
+Body=595
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1024] 'npcs de Bibliotecas Bander
+Name=Lector de Banderbille
+NpcType=0
+Desc=Desearía haber vivido esto..
+Head=0
+Heading=3
+Body=596
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1025] 'npcs de Bibliotecas Arkhein
+Name=Lector de Arkhein
+NpcType=0
+Desc=¡Que filo tienen estos bordes!
+Head=0
+Heading=3
+Body=595
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1026] 'npcs de Bibliotecas Arkhein
+Name=Lector de Arkhein
+NpcType=0
+Desc=De a poco voy comprendiendo por qué Arkhein es así como es...
+Head=0
+Heading=3
+Body=596
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1027] 'npcs de Bibliotecas Arghal
+Name=Lector de Arghal
+NpcType=0
+Desc=¿¡Qué!?, esto no puedo creerlo
+Head=0
+Heading=3
+Body=595
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1028] 'npcs de Bibliotecas Arghal
+Name=Lector de Arghal
+NpcType=0
+Desc=Gracias a estos textos puedo navegar, con mi mente
+Head=0
+Heading=3
+Body=596
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1029] 'Guild manager Ulla
+Name=Administrador de clanes sociales
+NpcType=0
+Desc=¡Buenos Dias!¿Has oído hablar de los clanes sociales? Pues yo soy quien se encarga de administrar todos y cada uno de ellos.
+Head=0
+Heading=3
+Body=593
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1030] 'Guild manager Lindos
+Name=Administrador de clanes competitivos
+NpcType=0
+Desc=¿Clan social? Nada de eso, yo me encargo de administrar los verdaderos clanes competitivos.
+Head=0
+Heading=3
+Body=599
+Movement=0
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1031] 'Guardia civil
+Name=Guardia civil de la biblioteca de Ullathorpe
+NpcType=0
+Desc=¿Quién anda ahí? Es que me dijeron que proteja... ¿oyes ese ruido?¡No me dejes solo!
+Head=12
+Heading=3
+Body=588
+Movement=2
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+BackUp=0
+
+[NPC1032] 'Sastre Razas NIX (humanos mujeres)
+Name=Ireth
+Desc=Bienvenido amigo, vendo ropajes para MUJERES HUMANAS.
+Head=71
+Heading=3
+Body=254
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=1
+TipoItems=3
+NROITEMS=3
+Obj1=879-1000 'Vestido Bordado de Gala (H/E/EO-M)
+Obj2=880-1000 'Túnica del Oráculo (H/E/EO-M)
+Obj3=504-1000 'Atuendo Combinado (H/E/EO-M)
+Obj4=505-1000 'Atuendo Azul (H/E/EO-M)
+Obj5=506-1000 'Atuendo Rosa (H/E/EO-M)
+Obj6=883-1000 'Cota de Anillas Compuesta (H/E/EO)
+Obj7=886-1000 'Vestido de Arquera (H/E/EO-M)
+Obj8=508-1000 'Ropa Estuaria (H/E/EO-M)
+Obj8=891-1000 'Armadura de Cuero de Oso Pardo (H/E/EO-M)
+BackUp=1
+
+[NPC1033] 'Sastre Razas NIX (gnomos)
+Name=Nelvi
+Desc=Poseo una gran cantidad de ropajes para los astutos GNOMOS, ¿Deseas algo en particular?
+Head=403
+Heading=3
+Body=294
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=1
+TipoItems=3
+NROITEMS=16
+Obj1=958-1000 'Vestimenta Común (E/G)
+Obj2=867-1000 'Túnica de Gnomo (E/G)
+Obj3=867-1000 'Atuendo de Gnomo (E/G)
+Obj4=911-1000 'Vestimenta Bordo de Poblador (E/G)
+Obj5=912-1000 'Vestimenta Verde de Poblador (E/G)
+Obj6=913-1000 'Ropaje de Ermitaño (E/G)
+Obj7=915-1000 'Ropaje de Aldeano (E/G)
+Obj8=916-1000 'Vestimenta Elegante (E/G)
+Obj9=964-1000 'Ropa de Viajero (E/G)
+Obj10=921-1000 'Túnica Sírica Elegante (E/G)
+Obj11=707-1000 'Vestimenta de Noble (E/G)
+Obj12=923-1000 'Traje de Noble (E/G)
+Obj13=924-1000 'Vestimenta de Explorador (E/G)
+Obj14=927-1000 'Toga de Aprendiz (E/G)
+Obj15=932-1000 'Sotana de Gran Hechicero (E/G)
+Obj16=967-1000 'Ropas de Buscador (E/G)
+BackUp=1
+
+[NPC1034] 'Sastre Razas NIX (enanos/gnomos mujer)
+Name=Aile
+Desc=Bienvenido, vendo ropas para los hermosos GNOMOS de estas tierras.
+Head=473
+Heading=3
+Body=288
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=1
+TipoItems=3
+NROITEMS=3
+Obj1=914-1000 'Ropaje de Aldeana (E/G-M)
+Obj2=925-1000 'Peto de Gladiadora (E/G-M)
+Obj3=926-1000 'Hombreras de Amazona (E/G-M)
+BackUp=1
+
+[NPC1035] 'Sastre Razas NIX (elfos)
+Name=Varinya
+Desc=Tengo para ofrecerte los mejores ropajes para ELFOS.
+Head=172
+Heading=3
+Body=234
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=1
+TipoItems=3
+NROITEMS=11
+Obj1=943-1000 'Sobrevesta Élfica (H/E/EO)
+Obj2=944-1000 'Vestido Aurë (H/E/EO-M)
+Obj3=945-1000 'Vestido de Gala Alcarinqua (H/E/EO-M)
+Obj4=946-1000 'Vestimentas de Poblador Élfico (H/E/EO)
+Obj5=947-1000 'Hábito Liviano de Ritual (H/E/EO)
+Obj6=948-1000 'Vestido Bordado de Elite (H/E/EO-M)
+Obj7=949-1000 'Hábito Liviano de Ritual (H/E/EO-M)
+Obj8=950-1000 'Sírica Élfica Rojiza (H/E/EO-M)
+Obj9=951-1000 'Prenda de la Naturaleza (H/E/EO-M)
+Obj10=952-1000 'Ropa de Explorador Élfico (H/E/EO)
+Obj11=953-1000 'Manto Élfico Púrpura (H/E/EO-M)
+BackUp=1
+
+[NPC1036] 'Sastre Razas NIX (enanos)
+Name=Torke
+Desc=Solo tengo ropajes para ENANOS, si no las puedes usar, ¡vete de aqui!
+Head=371
+Heading=3
+Body=306
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=1
+TipoItems=3
+NROITEMS=17
+Obj1=908-1000 'Vestimentas de Pescador (E/G)
+Obj2=959-1000 'Ropa de Carpintero Enano (E/G)
+Obj3=960-1000 'Ropa de Leñador (E/G)
+Obj4=961-1000 'Ropa de Minero (E/G)
+Obj5=919-1000 'Alifafe de Serpiente (E/G)
+Obj6=918-1000 'Gabán de Cuero Pequeño (E/G)
+Obj7=917-1000 'Vestimenta de Minero (E/G)
+Obj8=920-1000 'Ropaje de Herrero (E/G)
+Obj9=963-1000 'Ropaje de Luchador de Las Minas (E/G)
+Obj10=922-1000 'Traje de Capitán Pirata (E/G)
+Obj11=965-1000 'Antigua Armadura Dorada (E/G)
+Obj12=927-1000 'Alifafe de Lobo (E/G)
+Obj13=928-1000 'Barragán de Cazador (E/G)
+Obj14=966-1000 'Alifafe de Pirata (E/G)
+Obj15=968-1000 'Armadura Grabada Completa (E/G)
+Obj16=929-1000 'Barragán Compuesto (E/G)
+Obj17=934-1000 'Cotas Livianas (E/G)
+
+BackUp=1
+
+[NPC1037] 'Sastre Razas NIX (Elfos oscuros)
+Name=Gourk
+Desc=Vendo ropas para DROWS, de hermosas telas y refinados detalles.
+Head=203
+Heading=3
+Body=264
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=1
+TipoItems=3
+NROITEMS=2
+Obj1=977-1000 'Vestimenta Esclava (H/E/EO)
+Obj2=978-1000 'Harapos de la Cueva (H/E/EO)
+BackUp=1
+
+[NPC1038]
+Name=Elemental de Tierra Anciano
+NpcType=0
+Head=0
+Heading=3
+Body=544
+Movement=3
+AguaValida=0
+Attackable=1
+ReSpawn=0
+Hostile=1
+Domable=0
+Alineacion=2
+Comercia=0
+GiveEXP=3000
+MinHP=7000
+MaxHP=7000
+MaxHIT=180
+MinHIT=118
+DEF=30
+DefM=35
+PoderAtaque=220
+PoderEvasion=220
+AfectaParalisis=1
+LanzaSpells=1
+Sp1=24
+BackUp=0
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
+NROITEMS=4
+Drop1=12-10000 'Oro
+Drop2=12-15000 'Oro
+Drop3=1161-50 'Papiro de la sabiduría
+Drop4=538-1 'Invocar Elemental de Tierra
+
+[NPC1039]
+Name=Orco de las Mazmorras
+NpcType=0
+Head=0
+Heading=3
+Body=148
+Movement=3
+AguaValida=0
+Attackable=1
+ReSpawn=0
+Hostile=1
+Domable=0
+Alineacion=2
+Comercia=0
+GiveEXP=4000
+MinHP=2500
+MaxHP=2500
+MaxHIT=200
+MinHIT=144
+DEF=30
+PoderAtaque=193
+PoderEvasion=150
+BackUp=0
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
+NROITEMS=5
+Drop1=12-600 'Oro
+Drop2=38-100 'Pociones Rojas
+Drop3=39-50 'Pociones Verdes
+Drop4=129-1 'Hacha dos Filos
+Drop5=525-5 'Túnica combinada (E-G)
+
+[NPC1040]
+Name=Nigromante
+NpcType=0
+Head=0
+Heading=3
+Body=603
+Movement=3
+AguaValida=0
+Attackable=1
+ReSpawn=0
+Hostile=1
+Domable=0
+Alineacion=2
+Comercia=0
+GiveEXP=4300
+MinHP=3500
+MaxHP=3500
+MaxHIT=144
+MinHIT=99
+DEF=30
+PoderAtaque=150
+PoderEvasion=210
+LanzaSpells=2
+Sp1=9
+Sp2=15
+Snd3=171
+BackUp=0
+Level=40
+OffsetReducedExp=3
+OffsetModificator=0.8
+NROITEMS=5
+Drop1=37-80 'Poción azul
+Drop3=36-50 'Poción amarilla
+Drop4=12-8300 'Oro
+Drop5=519-5 'Túnica legendaria
+
+[NPC1041]
+Name=Leviathan
+NpcType=0
+Head=0
+Heading=3
+Body=604
+Movement=3
+AguaValida=1
+TierraInvalida=1
+Attackable=1
+ReSpawn=0
+Hostile=1
+Domable=0
+Alineacion=2
+Comercia=0
+GiveEXP=8500
+MinHP=6000
+MaxHP=6000
+MaxHIT=181
+MinHIT=60
+DEF=0
+PoderAtaque=220
+PoderEvasion=180
+Snd2=59
+BackUp=0
+Level=28
+OffsetReducedExp=7
+OffsetModificator=0.7
+NROITEMS=5
+Drop1=12-1000 'Oro
+Drop2=38-100 'Poción roja
+Drop3=39-145 'Poción Verde
+Drop5=496-1 'Armadura de la ciénaga
+
+[NPC1042]
+Name=Nídaor, el enano.
+NpcType=0
+Desc=Soy el miembro más antiguo del gremio de pescadores. La pesca puede parecerte una tontería pero aparte de ser una importante fuente de dinero es un arte muy difícil de dominar, creeme. 
+Head=0
+Body=18
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1043]
+Name=Glatheorul, primo de Glatheon.
+NpcType=0
+Desc=No le hagas caso a mi primo, está obsesionado con el trabajo. ¿Yo? No entiendo sobre minería pero tengo buen olfato para coseguir compradores. Sólo lo acompaño parar llevar los materiales a Ullathorpe. 
+Head=303
+Body=112
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1044]
+Name=Líder de los Tantalus.
+NpcType=0
+Desc=Somos los Tantalus, el terror de Nix. Ahora vete de aquí, estamos planeando como colarnos en la ciudad sin que Horadrim se entere. Y ni una palabra de lo que has oído o lo lamentarás. 
+Head=303
+Body=94
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1045]
+Name=Miembro de los Tantalus.
+NpcType=0
+Desc=
+Head=201
+Body=49
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1046]
+Name=Miembro de los Tantalus.
+NpcType=0
+Desc=
+Head=2
+Body=50
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1047]
+Name=Rache, capitán de la legión.
+NpcType=0
+Desc=Pensaba que con la desaparición de Bagronk me nombrarían como el nuevo general de la legión. Pero no, le han dado el puesto a ese salvaje amante de los dragones. Estoy destinado ser un simple capitán. Al menos puedo derramar sangre azul jajaja. 
+Head=208
+Body=77
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1048]
+Name=Azbeck, el nigromante.
+NpcType=0
+Desc=Si, yo soy Azbeck ¿Cómo sabes mi nombre? Ah, ya veo, así que te has encontrado con mi ex aprendiz. Curiosamente lo encontré cuando era apenas un niño en este mismo pantano. Ojala pudiera volver el tiempo atrás y asustarlo como cuando era niño para poder hacerlo pagar por sus pecados
+Head=7
+Body=46
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+
+[NPC1049]
+Name=Zentir, nigromante oscuro.
+NpcType=0
+Desc=Yo he llegado más lejos que nadie en el camino de las artes oscuras. Mi maestro fue un tanto, demasiado débil para soñar con tanto poder. No sé como alguna vez pude admirarlo. Azbeck pronto sabrá quién es más fuerte jajaja! 
+Head=14
+Body=140
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+
+[NPC1050]
+Name=Nilrow, el mercader.
+NpcType=0
+Desc=Pocos saben que si viajan más al este, volviendo al continente, hay un archipiélago donde anidan las tortugas y ya de adultas migran a las costas de Lindos. 
+Head=104
+Body=46
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1051]
+Name=Orthanc, el ogro.
+NpcType=0
+Desc=Sisi mucho oro. Y muchos niños. Ugh.. ¿Dónde dejé mi garrote? Lo tenía en mi mano jaja. Mmm ¿En qué estaba? Ah sí, Ullathorpe. 
+Head=0
+Body=76
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1052]
+Name=Assim, ex soldado de la Armada Real.
+NpcType=0
+Desc=¿Me hablaste? Perdón, estaba distraído.  
+Head=14
+Body=57
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1053]
+Name=Grimmer, el borracho.
+NpcType=0
+Desc=¿De verás no lo sabías? Recibió un flechazo en una pierna durante una misión, por eso le dicen "el cojo" 
+Head=309
+Body=112
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+
+[NPC1054]
+Name=Ledyros, el elfo.
+NpcType=0
+Desc=Parece imposible llegar hasta esa casa, pero no lo es. 
+Head=121
+Body=50
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1055]
+Name=Lay, el jóven inexperto.
+NpcType=0
+Desc=Si sigo perdiendo mi equipo el padre va a resucitarme y matarme de nuevo él mismo 
+Head=514
+Body=8
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1056]
+Name=Aurum, el comerciante…
+NpcType=0
+Desc=¡La gente que me compara con Fermylson no entiende que la honestidad debe ser la principal cualidad de un comerciante! Él solamente ha hecho su fortuna a base de engaños y mentiras.
+Head=24
+Body=126
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+
+[NPC1057]
+Name=Fermylson, el rey del comercio
+NpcType=0
+Desc=Así es, yo soy Fermylson, y soy el comerciante de más renombre a lo largo de todo el continente… ¿Quién? ¿Aurum? ¡Claro que no! Él no es ni la mitad de bueno de lo que soy yo.
+Head=14
+Body=63
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1058]
+Name=Delarn, el constructor de barcos
+NpcType=0
+Desc=Aquí en Banderbill he podido construir los mejores barcos que se hayan visto jamás. Claro que esto se debe a que el rey no mezquina con el dinero para la construcción de los mismos.
+Head=9
+Body=57
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1059]
+Name=Khione, transportador del Ejército Real
+NpcType=0
+Desc=¡Gracias a los excelentes barcos que construye Delarn todos mis peligrosos viajes transportando a las tropas reales han sido un éxito!
+Head=207
+Body=92
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1060]
+Name=Phennicios, mensajero del Ejército Real…
+NpcType=0
+Desc=Tal vez no muchos lo sepan, pero en el pasado he realizado múltiples trabajos para Tancredo, por ello me ha recompensado con el cargo de mensajero en el Ejército Real. 
+Head=404
+Body=135
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1061] 
+Name=Ameh, ciudadano de Banderbill.
+NpcType=0
+Desc=¡¡Otra vez no!!
+Head=514
+Body=8
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1062] 
+Name=Aki, el arqueólogo.
+NpcType=0
+Desc=¿Eres otro de los mercenarios de Arkma?
+Head=9
+Body=46
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1063] 
+Name=Harel, ex guardia de Banderbill.
+NpcType=0
+Desc=Nunca lo hubiera pensado, pero realmente extraño mis días como guardia de la ciudad.
+Head=75
+Body=111
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1064] 
+Name=Newbery, el newbie.
+NpcType=0
+Desc=¿Ya conseguiste el primer tomo del bestiaro de tu tutor? Es super interesante.
+Head=401
+Body=112
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1065]
+Name=Fys, un jóven aventurero.
+NpcType=0
+Desc=He preguntado a todo el mundo pero nadie parece tener una copia extra del bestiario. Quizá en otra ciudad...
+Head=207
+Body=45
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+
+[NPC1066] 
+Name=Claude Maric.
+NpcType=0
+Desc=Me pregunto quién podrá ayudarme a completar el bestiario. Debe ser alguien que sepa mucho sobre como combatir monstruos.
+Head=117
+Body=56
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1067] 
+Name=Bothiel.
+NpcType=0
+Desc=El entrenador de la ciudad me ha dado un tomo del bestiario. Cathiel dice que el carpintero tiene el que sigue.
+Head=173
+Body=49
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+
+[NPC1068] 
+Name=Cathiel.
+NpcType=0
+Desc=No puede ser, en el Mesón escuché bien clarito que decían que el carpintero lo tenía.
+Head=177
+Body=49
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1069]
+Name=Anub, habitante de Lindos.
+NpcType=0
+Desc=Si eres un aventurero deberías ver al capitán de la guardia de la ciudad. Tengo entendido que quiere hablar con ellos que están de paso por aquí
+Head=27
+Body=111
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1070] 
+Name=Hassildor, el explorador.
+NpcType=0
+Desc=...
+Head=107
+Body=56
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1071]
+Name=Lham, habitante de Ullathorpe.
+NpcType=0
+Desc=¿A quién se le ocurrió construir la biblioteca fuera de los límites de la ciudad? Supongo que el pueblo ha crecido demasiado con los años. Ya es hora de extendernos.
+Head=220
+Body=111
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1072]
+Name=Gro-burk, el enano despistado.
+NpcType=0
+Desc=Ya me perdí de nuevo. ¿Por dónde se iba a Nix?
+Head=314
+Body=112
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1073] 
+Name=Maiev, la botánica.
+NpcType=0
+Desc=Yo estudio las propiedades de la flora y sus usos alquímicos. No pises las flores.
+Head=182
+Body=56
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+
+[NPC1074] 
+Name=Thy, el alquimista.
+NpcType=0
+Desc=Junto con Lass desarrollamos nuevas fórmulas.
+Head=403
+Body=159
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1075] 
+Name=Lass, el alquimista.
+NpcType=0
+Desc=Ahora estoy ocupado. 
+Head=24
+Body=79
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1076] 
+Name=Nimble, el investigador.
+NpcType=0
+Desc=En este lugar nos dedicamos a la investigación y desarrollo de casi todos los campos de la magia y la biología. El recinto está abierto a cualquiera que desee aprender o profundizar los conocimientos sobre su area de interés.
+Head=39
+Body=79
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1077]
+Name=Notwen, el investigador.
+NpcType=0
+Desc=Yo sólo doy una mano compilando y catalogando los informes de los investigadores.
+Head=311
+Body=111
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+
+[NPC1078] 
+Name=Alset, el mago.
+NpcType=0
+Desc=Mi equipo se dedica a intentar reproducir teletransportadores y los resultados son prometedores. 
+Head=115
+Body=130
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1079] 
+Name=Icniv, el mago.
+NpcType=0
+Desc=¡¡Lo logramos!! Aunque no se parece a los teletransportadores comunes
+Head=35
+Body=46
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+
+[NPC1080] 
+Name=Eli, la maga.
+NpcType=0
+Desc=¿A dónde llevará? 
+Head=473
+Body=136
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1081] 
+Name=Bibliotecario del centro de investigación.
+NpcType=0
+Desc=Aquí podrás encontrar la información compilada de todas las investigaciones que se llevan y llevaron a cabo en este lugar.
+Head=0
+Body=597
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+
+[NPC1082] 
+Name=Investigador.
+NpcType=0
+Desc=¿Sabías que un elfo llamado Hassildor compiló información de todas las criaturas del mundo y nos donó su manuscrito?
+Head=0
+Body=595
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1083] 
+Name=Investigador.
+NpcType=0
+Desc=Algún día crearé mi propio hechizo.
+Head=0
+Body=596
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1084] 
+Name=Freya, la investigadora.
+NpcType=0
+Desc=La comida es para los investigadores. Fuera. 
+Head=280
+Body=49
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1085] 'Sastre Razas NIX (humanos hombres)
+Name=Isaac
+Desc=¿Buscas ropas para HOMBRES HUMANOS? Entonces has hecho bien en acudir a mí.
+Head=7
+Heading=3
+Body=240
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=1
+TipoItems=3
+NROITEMS=7
+Obj1=882-1000 'Anillas Livianas de Aventurero (H/E/EO)
+Obj2=883-1000 'Cota de Anillas Compuesta (H/E/EO)
+Obj3=515-1000 'Ropa Legendaria
+Obj4=885-1000 'Armadura Liviana de Hierro (H/E/EO)
+Obj5=484-1000 'Manto de Noble
+Obj6=490-1000 'Ropa de Minero
+Obj7=890-1000 'Armadura de Cuero de Oso Pardo (H/E/EO)
+BackUp=1
+
+[NPC1086] 'Sastre Razas ARGHAL (humanos hombres)
+Name=Isaac
+Desc=¿Buscas ropas para HOMBRES HUMANOS? Entonces has hecho bien en acudir a mí.
+Head=7
+Heading=3
+Body=240
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=1
+TipoItems=3
+NROITEMS=5
+Obj1=890-1000 'Armadura de Cuero de Oso Pardo (H/E/EO)
+Obj2=888-1000 'Brial del Bosque (H/E/EO)
+Obj3=887-1000 'Cotas de Manto Marrón (H/E/EO)
+Obj4=889-1000 'Anillas Con Manto Verde (H/E/EO)
+Obj5=897-1000 'Cota de Piquero (H/E/EO)
+BackUp=1
+
+[NPC1087] 'Sastre Razas ARGHAL (humanos mujeres)
+Name=Ireth
+Desc=Bienvenido amigo, vendo ropajes para MUJERES HUMANAS.
+Head=71
+Heading=3
+Body=254
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=1
+TipoItems=3
+NROITEMS=9
+Obj1=891-1000 'Armadura de Cuero de Oso Pardo (H/E/EO-M)
+Obj2=893-1000 'Anillas Con Manto Verde (H/E/EO-M)
+Obj3=894-1000 'Armadura de Cruzada (H/E/EO-M)
+Obj4=900-1000 'Anillas Con Manto Desgastado (H/E/EO-M)
+Obj5=892-1000 'Coraza Compuesta Roja (H/E/EO-M)
+Obj6=899-1000 'Cota de Peto Liso (H/E/EO-M)
+Obj7=896-1000 'Túnica de Morgana (H/E/EO-M)
+Obj8=901-1000 'Coraza Compuesta de Mujer (H/E/EO-M)
+Obj9=902-1000 'Cota de Mallas Enteriza (H/E/EO-M)
+BackUp=1
+
+[NPC1088] 'Sastre Razas ARGHAL (elfos)
+Name=Varinya
+Desc=Tengo para ofrecerte los mejores ropajes para ELFOS.
+Head=172
+Heading=3
+Body=234
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=1
+TipoItems=3
+NROITEMS=3
+Obj1=954-1000 'Hábito de Ritual de Hombre (H/E/EO)
+Obj2=955-1000 'Hábito de Ritual Femenino (H/E/EO-M)
+Obj3=956-1000 'Valya Silmeanar (H/E/EO-M)
+BackUp=1
+
+[NPC1089] 'Sastre Razas ARGHAL (Elfos oscuros)
+Name=Gourk
+Desc=Vendo ropas para DROWS, de hermosas telas y refinados detalles.
+Head=203
+Heading=3
+Body=264
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=1
+TipoItems=3
+NROITEMS=6
+Obj1=979-1000 'Armadura Maghtere Roja (EO)
+Obj2=980-1000 'Armadura de Combate Liviana (EO)
+Obj3=981-1000 'Piwafwi de Fuego (EO)
+Obj4=982-1000 'Armadura Melee de Explorador (EO)
+Obj5=983-1000 'Piwafwi Purpura del Silencio (EO-M)
+Obj6=984-1000 'Piwafwi Alto Narbondel (EO)
+BackUp=1
+
+[NPC1090] 'Sastre Razas ARGHAL (enanos)
+Name=Torke
+Desc=Solo tengo ropajes para ENANOS, si no las puedes usar, ¡vete de aqui!
+Head=371
+Heading=3
+Body=306
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=1
+TipoItems=3
+NROITEMS=6
+Obj1=929-1000 'Barragán Compuesto (E/G)
+Obj2=934-1000 'Cotas Livianas (E/G)
+Obj3=937-1000 'Cota de Peto Púrpura (E/G)
+Obj4=970-1000 'Armadura de Placas Livianas Thor (E/G)
+Obj5=971-1000 'Armadura Metal Oscuro (E/G)
+Obj6=940-1000 'Cota de Mallas Enteriza (E/G)
+BackUp=1
+
+[NPC1091] 'Sastre Razas ARGHAL (gnomos)
+Name=Nelvi
+Desc=Poseo una gran cantidad de ropajes para los astutos GNOMOS, ¿Deseas algo en particular?
+Head=403
+Heading=3
+Body=294
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=1
+TipoItems=3
+NROITEMS=4
+Obj1=969-1000 'Túnica Dorada de Gala (E/G)
+Obj2=877-1000 'Túnica de Gran Hechicero (E/G)
+Obj3=939-1000 'Túnica de Gala Roja (E/G)
+Obj4=972-1000 'Túnica de Mahal (E/G)
+BackUp=1
+
+[NPC1092] 'Sastre Razas ARGHAL (enanos/gnomos mujer)
+Name=Aile
+Desc=Bienvenido, vendo ropas para los hermosos GNOMOS de estas tierras.
+Head=473
+Heading=3
+Body=288
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=1
+TipoItems=3
+NROITEMS=3
+Obj1=935-1000 'Cotas con Peto Compuesto (E/G-M)
+Obj2=878-1000 'Túnica de Gran Hechicera (E/G-M)
+Obj3=973-1000 'Armadura de Placas Livianas Thor (E/G-M)
+BackUp=1
+
+[NPC1093] 
+Name=Bedriel, Capitán del ejército real.
+NpcType=0
+Desc=Tancredo no citó para tener una charla con él. ¿A qué se deberá?
+Head=183
+Body=127
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1094] 
+Name=Leftraru, Capitán del ejército real.
+NpcType=0
+Desc=Imagino que tendrá que ver con el deceso de Athonidas...
+Head=119
+Body=92
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1095] 
+Name=Nagork, comandante de la legión oscura.
+NpcType=0
+Desc=¿Qué estás mirando? ¡Largo!
+Head=50
+Body=522
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1096]
+Name=Seth, el borracho.
+NpcType=0
+Desc=Acabo de enterarme que Nob estuvo enlistado en el ejército hace unos años. Pero si es más bueno que el queso de cabra! 
+Head=8
+Body=111
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1097]
+Name=Glatheon, el enano.
+NpcType=0
+Desc=Nuestra familia siempre se dedico al negocio de la minería y yo no seré la excepción. Ahora déjame trabajar tranquilo, estos minerales no van a extraerse por sí solos. 
+Head=304
+Body=192
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1098]
+Name=Twinky, el hada.
+NpcType=0
+Desc=Cuantos colores.
+Head=0
+Body=143
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1099]
+Name=Laus, el protector de novatos.
+NpcType=0
+Desc=Cuidado más adelante, cerca de las minas de hierro hay montones de muertos vivos.
+Head=30
+Body=320
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1100]
+Name=Caelin, la aventurera
+NpcType=0
+Desc=Eres muy valiente para caminar por estos rumbos, o muy tonto si ignoras la existencia de Marabel.
+Head=76
+Body=142
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1101]
+Name=Mimic
+NpcType=0
+Head=0
+Heading=3
+Body=606
+Movement=6
+AguaValida=0 
+Attackable=1
+ReSpawn=0
+Hostile=1
+Alineacion=2
+Comercia=0
+GiveEXP=250
+MinHP=250
+MaxHP=250
+MaxHIT=250
+MinHIT=250
+DEF=0
+PoderAtaque=250
+PoderEvasion=250
+AfectaParalisis=1
+Level=40
+OffsetReducedExp=3
+OffsetModificator=1
+BackUp=0
+NROITEMS=4
+Drop2=1126-1 'Cofre
+Drop3=1127-1 'Cofre Pirata
+Drop4=1127-2 'Cofre Pirata
+Drop5=1127-3 'Cofre Pirata
+
+[NPC1102]
+Name=Jerme, el cazador de lobos
+NpcType=0
+Desc=Generalmente los aventureros recién iniciados vienen a entrenar aquí, aunque también hay grandes cantidades de lobos en las afueras de Dungeon Dragon. 
+Head=104
+Body=22
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1103]
+Name=Murdock, el asesino
+NpcType=0
+Desc=Cuidado, la tupida vegetación del bosque puede jugarte en contra. 
+Head=220
+Body=48
+Heading=4
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1104]
+Name=Eubans
+NpcType=0
+Desc=Este portal lleva a Dungeon Dragon. No creo que vaya a entrar de todas formas ya que las arañas todavía me causan problemas.  
+Head=470
+Body=605
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1105]
+Name=Limstella, la jóven maga
+NpcType=0
+Desc=Ahora que aprendí algunos hechizos nuevos me han recomendado ir a entrenar a Marabel. Dicen que es un buen lugar para explotar los talentos de jóvenes magos.
+Head=74
+Body=79
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1106]
+Name=Brendan, el cazador.
+NpcType=0
+Desc=Supuestamente la armadura de cazador ayuda a ocultarse de la vista de los demás, pero si tu pudiste encontrarme algo debe andar mal... 
+Head=304
+Body=155
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1107]
+Name=Teodor, el guerrero novato.
+NpcType=0
+Desc=Todavía no puedo navegar pero me pareció buena idea explorar las cavernas del nivel superior. 
+Head=313
+Body=54
+Heading=1
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1108]
+Name=Zoldan, el recién iniciado
+NpcType=0
+Desc=La guardia urbana de Ullathorpe me recomendó entrenar aquí en Peyus pero me asusta una emboscada de cangrejos. 
+Head=13
+Body=3
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1109]
+Name=Oleg, el mago novato
+NpcType=0
+Desc=Creí que sería buena idea entrenar en esta cueva ahora que aprendí flecha mágica, pero al parecer un arma bien afilada es mucho más eficaz en un espacio tan chico. 
+Head=118
+Body=46
+Heading=2
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1110]
+Name=Seale, el cazador de lincántropos
+NpcType=0
+Desc=Sin una armadura decente ni intentes acercarte a los lincántropos. 
+Head=36
+Body=194
+Heading=2
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1111]
+Name=Zuggu, compañero de Batta
+NpcType=0
+Desc=Esos malditos elfos nos disparan desde quién sabe dónde.
+Head=317
+Body=156
+Heading=4
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1112]
+Name=Batta, compañero de Zuggu
+NpcType=0
+Desc=Deben estar escondidos entre los árboles.
+Head=21
+Body=315
+Heading=2
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1113]
+Name=Loz, el solitario
+NpcType=0
+Desc=Mi hermano fue asesinado por un árbol de este mágico bosque. No bajes la guardia.
+Head=121
+Body=130
+Heading=1
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0
+
+[NPC1114]
+Name=Foster, el mago perdido
+NpcType=0
+Desc=Ayúdame! Siento dolor en todo el cuerpo y no sé de dónde me atacan!
+Head=210
+Body=57
+Heading=3
+Movement=1
+Attackable=0
+ReSpawn=0
+Hostile=0
+Domable=0
+Alineacion=0
+Comercia=0

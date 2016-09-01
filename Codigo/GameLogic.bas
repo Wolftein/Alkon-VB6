@@ -36,7 +36,7 @@ Public Function EsNewbie(ByVal UserIndex As Integer) As Boolean
 '
 '***************************************************
 
-    EsNewbie = UserList(UserIndex).Stats.ELV <= LimiteNewbie
+    EsNewbie = UserList(UserIndex).Stats.ELV <= ConstantesBalance.LimiteNewbie
 End Function
 
 Public Function esArmada(ByVal UserIndex As Integer) As Boolean
@@ -82,7 +82,7 @@ Public Sub DoTileEvents(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal 
     Dim TelepRadio As Integer
     Dim DestPos As WorldPos
     
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     'Controla las salidas
     If InMapBounds(Map, X, Y) Then
         With MapData(Map, X, Y)
@@ -253,7 +253,7 @@ On Error GoTo Errhandler
     End If
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en DotileEvents. Error: " & Err.Number & " - Desc: " & Err.Description)
 End Sub
 
@@ -405,7 +405,7 @@ Public Function RhombLegalTilePos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef
 ' which starts at Pos.x - Distance and Pos.y
 ' and searchs for a valid position to drop items
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim i As Long
     
@@ -500,7 +500,7 @@ On Error GoTo Errhandler
     
     Exit Function
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en RhombLegalTilePos. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
@@ -944,7 +944,7 @@ Sub LookatTile(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Inte
 '27/07/2016: Anagrama - Ahora muestra en consola el nombre de los npc no hostiles.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
 'Responde al click del usuario sobre el mapa
 Dim FoundChar As Byte
@@ -1131,7 +1131,7 @@ With UserList(UserIndex)
                 
                 If .Privilegios And (PlayerType.SemiDios Or PlayerType.Dios Or PlayerType.Admin) Then
                     estatus = "(" & MinHp & "/" & MaxHp & ") "
-                ElseIf Npclist(TempCharIndex).Hostile = 1 Then
+                Else
                     If .Muerto = 0 Then
                     
                         If SupervivenciaSkill <= 10 Then
@@ -1300,7 +1300,7 @@ End With
 
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en LookAtTile. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
@@ -1314,7 +1314,7 @@ Public Sub ShowMenu(ByVal UserIndex As Integer, ByVal Map As Integer, _
 '27/11/2014: D'Artagnan - Bug fixes.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     With UserList(UserIndex)
 
@@ -1447,7 +1447,7 @@ On Error GoTo Errhandler
                     If MenuIndex = eMenues.ieFogata Then
                         If .Descansar = 1 Then MenuIndex = eMenues.ieFogataDescansando
                     End If
-                    If tmpIndex = LeñaElfica And MenuIndex = eMenues.ieLenia Then
+                    If tmpIndex = ConstantesItems.LeñaElfica And MenuIndex = eMenues.ieLenia Then
                         ' Only users with Regeneration passive skill should be able to create campfires
                         If Not HasPassiveAssigned(UserIndex, VitalRestoration) Then Exit Sub
                     End If
@@ -1467,7 +1467,7 @@ On Error GoTo Errhandler
 
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en ShowMenu. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
