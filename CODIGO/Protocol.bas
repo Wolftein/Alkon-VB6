@@ -52,7 +52,7 @@ Public CombateMsg As Byte
 Public TrabajoMsg As Byte
 
 Public Enum eMessageType
-    None = -1
+    NONE = -1
     Info = 0
     Admin = 1
     Guild = 2
@@ -220,6 +220,7 @@ Private Enum ServerPacketID
     LoginScreenShow
     CloseForm
     EnableBerserker
+    StartLightTransition
     
     ' Duelos
     Retar
@@ -993,7 +994,11 @@ On Error Resume Next
             
         Case ServerPacketID.EnableBerserker
             Call HandleEnableBerserker
+            
+        Case ServerPacketID.StartLightTransition
+            Call HandleStartLightTransition
                 
+            
         Case ServerPacketID.OkDueloPublico
             Call HandleOkDueloPublico
             
@@ -2860,14 +2865,30 @@ Private Sub HandleObjectCreate()
     
     Dim X As Byte
     Dim Y As Byte
+    Dim Luminous As Byte
+    Dim OffsetX As Integer
+    Dim OffsetY As Integer
+    Dim LightSize As Integer
+    Dim GrhIndex As Integer
     
     X = incomingData.ReadByte()
     Y = incomingData.ReadByte()
+    GrhIndex = incomingData.ReadInteger()
+    Luminous = incomingData.ReadByte()
+    OffsetX = incomingData.ReadInteger()
+    OffsetY = incomingData.ReadInteger()
+    LightSize = incomingData.ReadInteger()
     
-    MapData(X, Y).ObjGrh.GrhIndex = incomingData.ReadInteger()
+    With MapData(X, Y)
+        .ObjGrh.GrhIndex = GrhIndex
+        .OBJInfo.Luminous = Luminous
+        .OBJInfo.LightOffsetX = OffsetX
+        .OBJInfo.LightOffsetY = OffsetY
+        .OBJInfo.LightSize = LightSize
+        
+        Call InitGrh(.ObjGrh, .ObjGrh.GrhIndex)
+    End With
 
-    
-    Call InitGrh(MapData(X, Y).ObjGrh, MapData(X, Y).ObjGrh.GrhIndex)
 End Sub
 
 ''
@@ -12398,6 +12419,56 @@ Private Sub HandleEnableBerserker()
     UserBersekerEnabled = incomingData.ReadBoolean
     
 End Sub
+
+
+Private Sub HandleStartLightTransition()
+    If incomingData.length < 12 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    Dim endR As Byte
+    Dim endG As Byte
+    Dim endB As Byte
+    Dim duration As Long
+    Dim currentServerTick As Long
+    Dim fromTick As Long
+    
+    Call incomingData.ReadByte
+    
+    endR = incomingData.ReadByte
+    endG = incomingData.ReadByte
+    endB = incomingData.ReadByte
+    
+    duration = incomingData.ReadLong
+    fromTick = incomingData.ReadLong
+    'currentServerTick = incomingData.ReadLong
+    
+    ' Get the current light
+    currentLight = DayLightAnimation.GetColor
+    
+    Dim currentTick As Long
+    
+    currentTick = GetTickCount() ' And &H7FFFFFFF
+    
+    currentTick = currentTick + fromTick
+    
+    If fromTick >= duration Then
+        Call DayLightAnimation.Configure(DDEXRGBA(255, endR, endG, endB), DDEXRGBA(255, endR, endG, endB), duration, False)
+        Call DayLightAnimation.Start
+        
+    Else
+        Call DayLightAnimation.Configure(currentLight, DDEXRGBA(255, endR, endG, endB), duration, False)
+        Call DayLightAnimation.StartWithTicks(currentTick)
+    End If
+    
+
+    
+        
+    Debug.Print ("Current Light:" & currentLight.r & "," & currentLight.g & "," & currentLight.b)
+
+End Sub
+
 
 Public Sub WriteRequestPacketSaving()
     With outgoingData

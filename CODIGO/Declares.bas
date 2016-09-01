@@ -93,6 +93,11 @@ Public Const REFUSED As Long = 24061
 Public Const TIME_OUT As Long = 24060
 
 
+Public MLightR As Long
+Public MLightG As Long
+Public MLightB As Long
+
+
 'Sonidos
 Public Const SND_CLICK As String = "click.Wav"
 Public Const SND_PASOS1 As String = "23.Wav"
@@ -972,8 +977,8 @@ Public Declare Function writeprivateprofilestring Lib "kernel32" Alias "WritePri
 Public Declare Function getprivateprofilestring Lib "kernel32" Alias "GetPrivateProfileStringA" (ByVal lpApplicationname As String, ByVal lpKeyname As Any, ByVal lpdefault As String, ByVal lpreturnedstring As String, ByVal nsize As Long, ByVal lpFileName As String) As Long
 
 'Teclado
-Public Declare Function GetKeyState Lib "User32" (ByVal nVirtKey As Long) As Integer
-Public Declare Function GetAsyncKeyState Lib "User32" (ByVal nVirtKey As Long) As Integer
+Public Declare Function GetKeyState Lib "user32" (ByVal nVirtKey As Long) As Integer
+Public Declare Function GetAsyncKeyState Lib "user32" (ByVal nVirtKey As Long) As Integer
 
 Public Declare Sub Sleep Lib "kernel32" (ByVal dwMilliseconds As Long)
 
@@ -1102,10 +1107,10 @@ Public picMouseIcon As Picture
 
 Public Enum eMoveType
     Inventory = 1
-    Target
+    target
     InventoryToTarget
     TargetToInventory
-    None
+    NONE
 End Enum
 
 Public Const MP3_INITIAL_INDEX As Integer = 1000
@@ -1181,3 +1186,6 @@ Public miniMapOpened As Boolean
 
 'Right click
 Public rightClickActivated As Boolean
+
+'Current light schema
+Public currentLight As tDDEXRGBA

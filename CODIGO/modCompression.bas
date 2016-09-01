@@ -685,7 +685,7 @@ Public Sub DDEXProxyGetBytes(ByRef data As DDEXFILEARR)
         data.pointer = VarPtr(imageBytes(0))
         data.size = UBound(imageBytes)
     Else
-        data.FileType = -1
+        data.FileType = 0
     End If
     
 End Sub
@@ -707,7 +707,6 @@ Public Function GetImageFromNum(ByVal fileNum As Long, ByRef data() As Byte) As 
         'Extract!
         GetImageFromNum = Extract_File(App.path & "\" & Config_Inicio.DirGraficos & "\", InfoHead, data)
     Else
-        Call MsgBox("No se se encontro el recurso " & fileNum)
         GetImageFromNum = False
     End If
 End Function

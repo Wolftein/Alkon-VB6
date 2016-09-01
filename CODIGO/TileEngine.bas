@@ -38,7 +38,8 @@ Option Explicit
 '''
 ''' DDEX
 '''
-
+Public ColorAnimation As Cls_DDEXColorAnimation
+Public DayLightAnimation As Cls_DDEXColorAnimation
 Public MainDDEX As Cls_DDEx
 
 ''''''''''''''''''''''''''''''''''''''''''
@@ -191,6 +192,10 @@ End Type
 Public Type Obj
     ObjIndex As Integer
     Amount As Integer
+    Luminous As Boolean
+    LightOffsetX As Integer
+    LightOffsetY As Integer
+    LightSize As Integer
 End Type
 
 'Tipo de las celdas del mapa
@@ -1462,6 +1467,14 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
     Dim PixelOffsetXTemp As Integer 'For centering grhs
     Dim PixelOffsetYTemp As Integer 'For centering grhs
     
+    Dim lights(100) As RECT
+    Dim lightsCount As Integer
+    Dim objTypeWithLight As Integer
+    
+    lightsCount = 0
+    
+    objTypeWithLight = 15
+    
     Dim startX  As Integer
     Dim startY  As Integer
     
@@ -1550,7 +1563,27 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
     ScreenX = startX
     ScreenY = startY
     
-        For Y = minY To maxY
+    Call MainDDEX.ResetLights
+    
+    Dim rr2 As RECT
+    Dim ld As DDEXLIGHTDRAW
+    Dim masterLightColor As tDDEXRGBA
+    
+    Dim ncolor As tDDEXRGBA
+    
+    ncolor.a = 255
+    ncolor.r = 255
+    ncolor.g = 255
+    ncolor.b = 255
+    
+    ld.color = ColorAnimation.GetColor()
+    masterLightColor = DayLightAnimation.GetColor()
+
+    ld.r = rr2
+    ld.image = 35554
+    ld.type = 0 ' This specify that this effect is a light.
+    
+    For Y = minY To maxY
         For X = minX To maxX
             
             PixelOffsetXTemp = (ScreenX) * TilePixelWidth + PixelOffsetX
@@ -1559,13 +1592,30 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
                 'Object Layer **********************************
                 If .ObjGrh.GrhIndex <> 0 Then
                     Call DDrawTransGrhtoSurface(.ObjGrh, _
-                            PixelOffsetXTemp, PixelOffsetYTemp, 1, 1)
+                        PixelOffsetXTemp, PixelOffsetYTemp, 1, 1)
+                        ' Draw luminous objects
+                        If .OBJInfo.Luminous Then
+                            'lights(lightsCount).Left = PixelOffsetXTemp
+                            'lights(lightsCount).Top = PixelOffsetYTemp
+                            'lights(lightsCount).Right = PixelOffsetXTemp + 100
+                            'lights(lightsCount).Bottom = PixelOffsetYTemp + 100
+                            
+                            'lightsCount = lightsCount + 1
+                            ld.r.Left = (PixelOffsetXTemp - 115) - .OBJInfo.LightOffsetX  '150
+                            ld.r.Top = (PixelOffsetYTemp - 115) - .OBJInfo.LightOffsetY '150
+                            ld.r.Right = (PixelOffsetXTemp + 115) + .OBJInfo.LightSize
+                            ld.r.Bottom = (PixelOffsetYTemp + 115) + .OBJInfo.LightSize
+                            
+                            Call MainDDEX.AddLight(ld)
+
+                        End If
                 End If
                 '***********************************************
                 
                 
                 'Char layer ************************************
                 If .CharIndex <> 0 Then
+            
                     Call CharRender(.CharIndex, PixelOffsetXTemp, PixelOffsetYTemp)
                 
                     If charlist(.CharIndex).bHostile Then
@@ -1575,6 +1625,7 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
                      ElseIf .CharIndex = UserCharIndex Then
                         Call MiniMapDrawPoint(X, Y, 100, 100, 255)
                      End If
+                      
                  End If
                 '*************************************************
                 
@@ -1584,6 +1635,14 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
                     'Draw
                     Call DDrawTransGrhtoSurface(.Graphic(3), _
                             PixelOffsetXTemp, PixelOffsetYTemp, 1, 1)
+                End If
+                
+                If .Graphic(4).GrhIndex And Not bTecho Then
+                  Call DrawNegativeLight(.Graphic(4), _
+                                        PixelOffsetXTemp, _
+                                        PixelOffsetYTemp, _
+                                        1, 1)
+
                 End If
                 
 
@@ -1598,15 +1657,25 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
         ScreenY = ScreenY + 1
     Next Y
     
+    
+    'Anochecer
+    'MainDDEX.MasterLight MLightR, MLightG, MLightB
+    MainDDEX.MasterLight CLng(masterLightColor.r), CLng(masterLightColor.g), CLng(masterLightColor.b)
+    
+    'Amanecer
+    'MainDDEX.MasterLight 100, 100, -10
+    
     ' Draw screen icons that represents the different habilities loaded
     Call DrawScreenIcons
 
+    Call ColorAnimation.Tick
+    Call DayLightAnimation.Tick
    
     If Not bTecho Then
     ScreenX = startX
     ScreenY = startY
     
-           For Y = minY To maxY
+    For Y = minY To maxY
         For X = minX To maxX
                If MapData(X, Y).Graphic(4).GrhIndex Then
                     Call DDrawTransGrhtoSurface(MapData(X, Y).Graphic(4), _
@@ -1673,6 +1742,84 @@ Public Function RenderSounds()
     
     DoFogataFx
 End Function
+
+
+Sub DrawNegativeLight(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByVal Center As Byte, ByVal Animate As Byte, Optional ByVal killAtEnd As Byte = 1)
+'*****************************************************************
+'Draws a GRH transparently to a X and Y position
+'*****************************************************************
+    Dim CurrentGrhIndex As Integer
+    Dim SourceRect As RECT
+    
+On Error GoTo error
+    
+    If Animate Then
+        If Grh.Started = 1 Then
+            Grh.FrameCounter = Grh.FrameCounter + (timerElapsedTime * GrhData(Grh.GrhIndex).NumFrames / Grh.Speed)
+            
+            If Grh.FrameCounter > GrhData(Grh.GrhIndex).NumFrames Then
+                Grh.FrameCounter = (Grh.FrameCounter Mod GrhData(Grh.GrhIndex).NumFrames) + 1
+                
+                If Grh.Loops <> INFINITE_LOOPS Then
+                    If Grh.Loops > 0 Then
+                        Grh.Loops = Grh.Loops - 1
+                    Else
+                        Grh.Started = 0
+                        If killAtEnd Then Exit Sub
+                    End If
+                End If
+            End If
+        End If
+    End If
+    
+    'Figure out what frame to draw (always 1 if not animated)
+    CurrentGrhIndex = GrhData(Grh.GrhIndex).Frames(Grh.FrameCounter)
+    
+    With GrhData(CurrentGrhIndex)
+        'Center Grh over X,Y pos
+        If Center Then
+            If .TileWidth <> 1 Then
+                X = X - Int(.TileWidth * TilePixelWidth / 2) + TilePixelWidth \ 2
+            End If
+            
+            If .TileHeight <> 1 Then
+                Y = Y - Int(.TileHeight * TilePixelHeight) + TilePixelHeight
+            End If
+        End If
+                
+        SourceRect.Left = .sX
+        SourceRect.Top = .sY
+        SourceRect.Right = SourceRect.Left + .pixelWidth
+        SourceRect.Bottom = SourceRect.Top + .pixelHeight
+        
+        
+          Dim light As DDEXLIGHTDRAW
+          light.type = 1
+          light.color.a = 255
+          light.color.r = 255
+          light.color.g = 255
+          light.color.b = 255
+          light.image = .fileNum
+          
+          light.r.Left = X
+          light.r.Top = Y
+                  light.r.Right = light.r.Left + .pixelWidth
+        light.r.Bottom = light.r.Top + .pixelHeight
+        'Draw
+                Call MainDDEX.AddLight(light)
+    End With
+Exit Sub
+
+error:
+    If Err.Number = 9 And Grh.FrameCounter < 1 Then
+        Grh.FrameCounter = 1
+        Resume
+    Else
+        MsgBox "Ocurrió un error inesperado, por favor comuniquelo a los administradores del juego." & vbCrLf & "Descripción del error: " & _
+        vbCrLf & Err.Description, vbExclamation, "[ " & Err.Number & " ] Error"
+        End
+    End If
+End Sub
 
 Function HayUserAbajo(ByVal X As Integer, ByVal Y As Integer, ByVal GrhIndex As Integer) As Boolean
     If GrhIndex > 0 Then
@@ -1950,12 +2097,16 @@ Sub ShowNextFrame(ByVal DisplayFormTop As Integer, ByVal DisplayFormLeft As Inte
         End If
         
         Call Dialogos.Render
-        Call DibujarCartel
+            
+        'Display front-buffer!
+        'MainDDEX.MostrarPantalla
+        
+        Call MainDDEX.DibujarScreen
         
         Call DialogosClanes.Draw(FuentesJuego.Guild)
-        
-        'Display front-buffer!
-        MainDDEX.MostrarPantalla
+        Call DibujarCartel
+                
+        Call MainDDEX.MostrarScreen
         
         'Limit FPS to 100 (an easy number higher than monitor's vertical refresh rates)
         While (DirectX.TickCount - fpsLastCheck) \ 10 < FramesPerSecCounter
