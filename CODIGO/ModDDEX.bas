@@ -13,6 +13,7 @@ End Type
 
 Public Type DDEXLIGHTDRAW
     image As Long
+    type As Byte
     r As RECT
     color As tDDEXRGBA
 End Type

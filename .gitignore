@@ -11,6 +11,7 @@ Screenshots/
 *.exe
 *.dll
 *.url
+*.dat
 !utilex.dll
 !freetype6.dll
 !ijl11.dll

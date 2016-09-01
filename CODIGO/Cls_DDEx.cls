@@ -84,7 +84,7 @@ Private Declare Function DibujarPantallaEx Lib "DDEX.dll" (ByRef puntero As Any,
 
 Private Declare Function DSetGetFileBytes Lib "DDEX.dll" (ByRef puntero As Any, ByVal func As Long) As Long
 
-Private Declare Function DDEXSaveImage Lib "DDEX.dll" Alias "SaveImage" (ByRef puntero As Any, ByVal hwnd As Long, ByRef fileName As Any, ByVal imageType As Long) As Long
+Private Declare Function DDEXSaveImage Lib "DDEX.dll" Alias "SaveImage" (ByRef puntero As Any, ByVal hwnd As Long, ByRef FileName As Any, ByVal imageType As Long) As Long
 
 Public Enum MODO_MEMORIA
     DX9_MEM_D = 0 'manejo de memoria por defecto
@@ -131,7 +131,7 @@ Public Enum RENDER_EFFECTS
     BLUESCALE = 5
     INVERTTEXTURE = 6
     RELIEF = 7
-    CUSTOM = 100
+    Custom = 100
 End Enum
 
 Private Declare Function VB6_ArrayPointer Lib "msvbvm60" Alias "VarPtr" (arr As Any) As Long
@@ -232,9 +232,9 @@ Friend Sub DBTexto(ByVal str As String, ByVal X As Integer, ByVal Y As Integer, 
     DibujarTexto puntero, ByVal StrPtr(StrConv(str, vbFromUnicode)), X, Y, lColor, fuente.IDFuente
 End Sub
 
-Public Sub SaveScreenShot(ByVal hwnd As Long, fileName As String, imageType As Long)
+Public Sub SaveScreenShot(ByVal hwnd As Long, FileName As String, imageType As Long)
 
-DDEXSaveImage puntero, hwnd, ByVal StrPtr(StrConv(fileName, vbFromUnicode)), imageType
+DDEXSaveImage puntero, hwnd, ByVal StrPtr(StrConv(FileName, vbFromUnicode)), imageType
 
 End Sub
 
