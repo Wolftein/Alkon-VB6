@@ -786,7 +786,7 @@ Public UserMaxAGU As Byte
 Public UserMinAGU As Byte
 Public UserMaxHAM As Byte
 Public UserMinHAM As Byte
-Public UserGLD As Long
+Public UserGLD As Double
 Public UserLvl As Integer
 Public UserPort As Integer
 Public UserServerIP As String
