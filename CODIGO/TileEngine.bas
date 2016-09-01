@@ -386,7 +386,7 @@ Private midY As Integer
 
 Sub CargarCabezas()
     Dim N As Integer
-    Dim I As Long
+    Dim i As Long
     Dim Numheads As Integer
     Dim Miscabezas() As tIndiceCabeza
     
@@ -403,23 +403,23 @@ Sub CargarCabezas()
     ReDim HeadData(0 To Numheads) As HeadData
     ReDim Miscabezas(0 To Numheads) As tIndiceCabeza
     
-    For I = 1 To Numheads
-        Get #N, , Miscabezas(I)
+    For i = 1 To Numheads
+        Get #N, , Miscabezas(i)
         
-        If Miscabezas(I).Head(1) Then
-            Call InitGrh(HeadData(I).Head(1), Miscabezas(I).Head(1), 0)
-            Call InitGrh(HeadData(I).Head(2), Miscabezas(I).Head(2), 0)
-            Call InitGrh(HeadData(I).Head(3), Miscabezas(I).Head(3), 0)
-            Call InitGrh(HeadData(I).Head(4), Miscabezas(I).Head(4), 0)
+        If Miscabezas(i).Head(1) Then
+            Call InitGrh(HeadData(i).Head(1), Miscabezas(i).Head(1), 0)
+            Call InitGrh(HeadData(i).Head(2), Miscabezas(i).Head(2), 0)
+            Call InitGrh(HeadData(i).Head(3), Miscabezas(i).Head(3), 0)
+            Call InitGrh(HeadData(i).Head(4), Miscabezas(i).Head(4), 0)
         End If
-    Next I
+    Next i
     
     Close #N
 End Sub
 
 Sub CargarCascos()
     Dim N As Integer
-    Dim I As Long
+    Dim i As Long
     Dim NumCascos As Integer
 
     Dim Miscabezas() As tIndiceCabeza
@@ -437,23 +437,23 @@ Sub CargarCascos()
     ReDim CascoAnimData(0 To NumCascos) As HeadData
     ReDim Miscabezas(0 To NumCascos) As tIndiceCabeza
     
-    For I = 1 To NumCascos
-        Get #N, , Miscabezas(I)
+    For i = 1 To NumCascos
+        Get #N, , Miscabezas(i)
         
-        If Miscabezas(I).Head(1) Then
-            Call InitGrh(CascoAnimData(I).Head(1), Miscabezas(I).Head(1), 0)
-            Call InitGrh(CascoAnimData(I).Head(2), Miscabezas(I).Head(2), 0)
-            Call InitGrh(CascoAnimData(I).Head(3), Miscabezas(I).Head(3), 0)
-            Call InitGrh(CascoAnimData(I).Head(4), Miscabezas(I).Head(4), 0)
+        If Miscabezas(i).Head(1) Then
+            Call InitGrh(CascoAnimData(i).Head(1), Miscabezas(i).Head(1), 0)
+            Call InitGrh(CascoAnimData(i).Head(2), Miscabezas(i).Head(2), 0)
+            Call InitGrh(CascoAnimData(i).Head(3), Miscabezas(i).Head(3), 0)
+            Call InitGrh(CascoAnimData(i).Head(4), Miscabezas(i).Head(4), 0)
         End If
-    Next I
+    Next i
     
     Close #N
 End Sub
 
 Sub CargarCuerpos()
     Dim N As Integer
-    Dim I As Long
+    Dim i As Long
     Dim NumCuerpos As Integer
     Dim MisCuerpos() As tIndiceCuerpo
     
@@ -470,26 +470,26 @@ Sub CargarCuerpos()
     ReDim BodyData(0 To NumCuerpos) As BodyData
     ReDim MisCuerpos(0 To NumCuerpos) As tIndiceCuerpo
     
-    For I = 1 To NumCuerpos
-        Get #N, , MisCuerpos(I)
+    For i = 1 To NumCuerpos
+        Get #N, , MisCuerpos(i)
         
-        If MisCuerpos(I).Body(1) Then
-            InitGrh BodyData(I).Walk(1), MisCuerpos(I).Body(1), 0
-            InitGrh BodyData(I).Walk(2), MisCuerpos(I).Body(2), 0
-            InitGrh BodyData(I).Walk(3), MisCuerpos(I).Body(3), 0
-            InitGrh BodyData(I).Walk(4), MisCuerpos(I).Body(4), 0
+        If MisCuerpos(i).Body(1) Then
+            InitGrh BodyData(i).Walk(1), MisCuerpos(i).Body(1), 0
+            InitGrh BodyData(i).Walk(2), MisCuerpos(i).Body(2), 0
+            InitGrh BodyData(i).Walk(3), MisCuerpos(i).Body(3), 0
+            InitGrh BodyData(i).Walk(4), MisCuerpos(i).Body(4), 0
             
-            BodyData(I).HeadOffset.X = MisCuerpos(I).HeadOffsetX
-            BodyData(I).HeadOffset.Y = MisCuerpos(I).HeadOffsetY
+            BodyData(i).HeadOffset.X = MisCuerpos(i).HeadOffsetX
+            BodyData(i).HeadOffset.Y = MisCuerpos(i).HeadOffsetY
         End If
-    Next I
+    Next i
     
     Close #N
 End Sub
 
 Sub CargarFxs()
     Dim N As Integer
-    Dim I As Long
+    Dim i As Long
     Dim NumFxs As Integer
     
     N = FreeFile()
@@ -504,16 +504,16 @@ Sub CargarFxs()
     'Resize array
     ReDim FxData(1 To NumFxs) As tIndiceFx
     
-    For I = 1 To NumFxs
-        Get #N, , FxData(I)
-    Next I
+    For i = 1 To NumFxs
+        Get #N, , FxData(i)
+    Next i
     
     Close #N
 End Sub
 
 Sub CargarTips()
     Dim N As Integer
-    Dim I As Long
+    Dim i As Long
     Dim NumTips As Integer
     
     N = FreeFile
@@ -528,16 +528,16 @@ Sub CargarTips()
     'Resize array
     ReDim Tips(1 To NumTips) As String * 255
     
-    For I = 1 To NumTips
-        Get #N, , Tips(I)
-    Next I
+    For i = 1 To NumTips
+        Get #N, , Tips(i)
+    Next i
     
     Close #N
 End Sub
 
 Sub CargarArrayLluvia()
     Dim N As Integer
-    Dim I As Long
+    Dim i As Long
     Dim Nu As Integer
     
     N = FreeFile()
@@ -552,9 +552,9 @@ Sub CargarArrayLluvia()
     'Resize array
     ReDim bLluvia(1 To Nu) As Byte
     
-    For I = 1 To Nu
-        Get #N, , bLluvia(I)
-    Next I
+    For i = 1 To Nu
+        Get #N, , bLluvia(i)
+    Next i
     
     Close #N
 End Sub
@@ -906,14 +906,14 @@ Sub MoveScreen(ByVal nHeading As E_Heading)
 End Sub
 
 Private Function HayFogata(ByRef location As Position) As Boolean
-    Dim J As Long
+    Dim j As Long
     Dim k As Long
     
-    For J = UserPos.X - 8 To UserPos.X + 8
+    For j = UserPos.X - 8 To UserPos.X + 8
         For k = UserPos.Y - 6 To UserPos.Y + 6
-            If InMapBounds(J, k) Then
-                If MapData(J, k).ObjGrh.GrhIndex = GrhFogata Then
-                    location.X = J
+            If InMapBounds(j, k) Then
+                If MapData(j, k).ObjGrh.GrhIndex = GrhFogata Then
+                    location.X = j
                     location.Y = k
                     
                     HayFogata = True
@@ -921,7 +921,7 @@ Private Function HayFogata(ByRef location As Position) As Boolean
                 End If
             End If
         Next k
-    Next J
+    Next j
 End Function
 
 Function NextOpenChar() As Integer
@@ -2352,55 +2352,57 @@ Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, B
                 Call DDrawTransGrhtoSurface(.Body.Walk(.Heading), PixelOffsetX, PixelOffsetY, 1, 1, 0)
         
             'Draw Head
-            If .Head.Head(.Heading).GrhIndex Then _
-                Call DDrawTransGrhtoSurface(.Head.Head(.Heading), PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y, 1, 0)
+            If .Head.Head(.Heading).GrhIndex Or .NpcNumber > 0 Then
+                If .Head.Head(.Heading).GrhIndex Then _
+                    Call DDrawTransGrhtoSurface(.Head.Head(.Heading), PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y, 1, 0)
                 
-            'Draw Helmet
-            If .Casco.Head(.Heading).GrhIndex Then _
-                Call DDrawTransGrhtoSurface(.Casco.Head(.Heading), PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y + OFFSET_HEAD, 1, 0)
-            
-            'Draw Weapon
-            If .Arma.WeaponWalk(.Heading).GrhIndex Then _
-                Call DDrawTransGrhtoSurface(.Arma.WeaponWalk(.Heading), PixelOffsetX, PixelOffsetY, 1, 1, 0)
-            
-            'Draw Shield
-            If .Escudo.ShieldWalk(.Heading).GrhIndex Then _
-                Call DDrawTransGrhtoSurface(.Escudo.ShieldWalk(.Heading), PixelOffsetX, PixelOffsetY, 1, 1, 0)
-            
-            Dim fuente As tFuente
-            ' Set a default font.
-            fuente = FuentesJuego.FuenteBase
-            
-            'Draw name over head
-            If LenB(.Nombre) > 0 Then
-                If Nombres And (esGM(UserCharIndex) Or Abs(MouseTileX - .Pos.X) < 2 And (Abs(MouseTileY - .Pos.Y)) < 2) Then
-                    Pos = getTagPosition(.Nombre)
-                    
-                    If .NpcNumber = 0 Then
-                        If .priv = 0 Then
-                            If .Atacable Then
-                                fuente = FuentesJuego.NickAtacable
-                            Else
-                                If .Criminal Then
-                                    fuente = FuentesJuego.NickCriminal
+                'Draw Helmet
+                If .Casco.Head(.Heading).GrhIndex Then _
+                    Call DDrawTransGrhtoSurface(.Casco.Head(.Heading), PixelOffsetX + .Body.HeadOffset.X, PixelOffsetY + .Body.HeadOffset.Y + OFFSET_HEAD, 1, 0)
+                
+                'Draw Weapon
+                If .Arma.WeaponWalk(.Heading).GrhIndex Then _
+                    Call DDrawTransGrhtoSurface(.Arma.WeaponWalk(.Heading), PixelOffsetX, PixelOffsetY, 1, 1, 0)
+                
+                'Draw Shield
+                If .Escudo.ShieldWalk(.Heading).GrhIndex Then _
+                    Call DDrawTransGrhtoSurface(.Escudo.ShieldWalk(.Heading), PixelOffsetX, PixelOffsetY, 1, 1, 0)
+                
+                Dim fuente As tFuente
+                ' Set a default font.
+                fuente = FuentesJuego.FuenteBase
+                
+                'Draw name over head
+                If LenB(.Nombre) > 0 Then
+                    If Nombres And (esGM(UserCharIndex) Or Abs(MouseTileX - .Pos.X) < 2 And (Abs(MouseTileY - .Pos.Y)) < 2) Then
+                        Pos = getTagPosition(.Nombre)
+                        
+                        If .NpcNumber = 0 Then
+                            If .priv = 0 Then
+                                If .Atacable Then
+                                    fuente = FuentesJuego.NickAtacable
                                 Else
-                                    fuente = FuentesJuego.NickCiudadano
+                                    If .Criminal Then
+                                        fuente = FuentesJuego.NickCriminal
+                                    Else
+                                        fuente = FuentesJuego.NickCiudadano
+                                    End If
                                 End If
+                            Else
+                                'TODO: Ver qué corno es esta fuente.
+                                fuente = GetFontByPrivs(.priv)
                             End If
                         Else
-                            'TODO: Ver qué corno es esta fuente.
-                            fuente = GetFontByPrivs(.priv)
+                            fuente = FuentesJuego.NickNpcs
                         End If
-                    Else
-                        fuente = FuentesJuego.NickNpcs
+                        
+                        line = Left$(.Nombre, Pos - 2)
+                        Call RenderTextCenteredDDex(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 30, line, fuente.color, fuente)
+    
+                        'Clan
+                        line = mid$(.Nombre, Pos)
+                        Call RenderTextCenteredDDex(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 45, line, fuente.color, fuente)
                     End If
-                    
-                    line = Left$(.Nombre, Pos - 2)
-                    Call RenderTextCenteredDDex(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 30, line, fuente.color, fuente)
-
-                    'Clan
-                    line = mid$(.Nombre, Pos)
-                    Call RenderTextCenteredDDex(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + 45, line, fuente.color, fuente)
                 End If
             End If
         Else

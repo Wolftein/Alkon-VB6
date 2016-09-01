@@ -49,6 +49,7 @@ Public Dialogos As clsDialogs
 Public Audio As clsAudio
 Public Inventario As clsGraphicalInventory
 Public InvBanco(1) As clsGraphicalInventory
+Public AccBank(1) As clsGraphicalInventory
 Public MusicFile() As Integer
 
 'Inventarios de comercio con usuario
@@ -256,6 +257,8 @@ Public CnTd As Byte
 
 Public Const MAX_BANCOINVENTORY_SLOTS As Byte = 40
 Public UserBancoInventory() As Inventory
+
+Public AccBankInventory() As Inventory
 
 Public Const MAX_QUESTINVENTORY_SLOTS As Byte = 20
 Public UserQuestInventory(1 To MAX_QUESTINVENTORY_SLOTS) As Inventory
@@ -788,7 +791,7 @@ Public UserMaxAGU As Byte
 Public UserMinAGU As Byte
 Public UserMaxHAM As Byte
 Public UserMinHAM As Byte
-Public UserGLD As Long
+Public UserGLD As Double
 Public UserLvl As Integer
 Public UserPort As Integer
 Public UserServerIP As String
