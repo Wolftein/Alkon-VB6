@@ -261,7 +261,10 @@ On Error Resume Next
     frmCargando.Label1(2).Caption = "Cargando Hechizos.Dat"
     Call CargarHechizos
     
-        
+    ' LightTransitions.dat
+    frmCargando.Label1(2).Caption = "Cargando efectos ambientales"
+    Call LoadLightTransitions
+            
     ' Objetos de Herreria
     frmCargando.Label1(2).Caption = "Cargando Objetos de Herrería"
     Call LoadArmasHerreria
@@ -2486,3 +2489,17 @@ errhandler:
     UserList(UserIndex).flags.SavingPackets = 0
     ReDim UserList(UserIndex).SavedPackets(1 To 1) As tSavedPackets
 End Sub
+
+Public Function GetMillisecondsFromCurrentHour() As Long
+    Dim minute As Byte
+    Dim second As Byte
+    
+    Dim ms As Long
+    minute = DatePart("n", Now)
+    second = DatePart("s", Now)
+    
+    GetMillisecondsFromCurrentHour = CLng((CLng((minute * 60)) + second) * 1000)
+
+End Function
+
+

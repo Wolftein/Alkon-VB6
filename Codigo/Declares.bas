@@ -42,6 +42,24 @@ Public Type tSavedPackets
     Time As Date
 End Type
 
+' Light Transitions
+Public Type RGBColor
+    Red As Integer
+    Green As Integer
+    Blue As Integer
+End Type
+
+Public Type tLightTransition
+    TransitionRGB As RGBColor
+    StartHour As Byte
+    duration As Long
+    transitionStarted As Boolean
+End Type
+
+Public LightTransitionsCount As Integer
+Public LightTransitions() As tLightTransition
+Public CurrentLightTransition As tLightTransition
+
 #If SeguridadAlkon Then
 Public aDos As clsAntiDoS
 #End If
@@ -1048,6 +1066,11 @@ Public Type ObjData
     Paraliza As Byte
     
     Agarrable As Byte
+    
+    Luminous As Boolean
+    LightOffsetX As Integer
+    LightOffsetY As Integer
+    LightSize As Integer
     
     LingH As Integer
     LingO As Integer

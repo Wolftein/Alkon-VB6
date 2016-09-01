@@ -196,6 +196,7 @@ Private Enum ServerPacketID
     LoginScreenShow
     CloseForm
     EnableBerserker
+    StartLightTransition
     
     ' Duelos
     Retar
@@ -16920,14 +16921,16 @@ End Sub
 ' @param    Y Y coord of the character's new position.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Sub WriteObjectCreate(ByVal UserIndex As Integer, ByVal GrhIndex As Integer, ByVal X As Byte, ByVal Y As Byte)
+Public Sub WriteObjectCreate(ByVal UserIndex As Integer, ByVal GrhIndex As Integer, ByVal X As Byte, ByVal Y As Byte, _
+                                Optional ByVal Luminous As Boolean = False, Optional ByVal OffsetX As Integer, Optional ByVal OffsetY As Integer, _
+                                Optional ByVal LightSize As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
 'Writes the "ObjectCreate" message to the given user's outgoing data buffer
 '***************************************************
 On Error GoTo ErrHandler
-    Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed(PrepareMessageObjectCreate(GrhIndex, X, Y))
+    Call UserList(UserIndex).outgoingData.WriteASCIIStringFixed(PrepareMessageObjectCreate(GrhIndex, X, Y, Luminous, OffsetX, OffsetY, LightSize))
 Exit Sub
 
 ErrHandler:
@@ -19486,7 +19489,8 @@ End Function
 ' @return   The formated message ready to be writen as is on outgoing buffers.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Function PrepareMessageObjectCreate(ByVal GrhIndex As Integer, ByVal X As Byte, ByVal Y As Byte) As String
+Public Function PrepareMessageObjectCreate(ByVal GrhIndex As Integer, ByVal X As Byte, ByVal Y As Byte, Optional ByVal Luminous As Boolean = False, _
+                                            Optional ByVal OffsetX As Integer, Optional ByVal OffsetY As Integer, Optional ByVal LightSize As Integer) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -19497,6 +19501,10 @@ Public Function PrepareMessageObjectCreate(ByVal GrhIndex As Integer, ByVal X As
         Call .WriteByte(X)
         Call .WriteByte(Y)
         Call .WriteInteger(GrhIndex)
+        Call .WriteBoolean(Luminous)
+        Call .WriteInteger(OffsetX)
+        Call .WriteInteger(OffsetY)
+        Call .WriteInteger(LightSize)
         
         PrepareMessageObjectCreate = .ReadASCIIStringFixed(.length)
     End With
@@ -20134,7 +20142,7 @@ On Error GoTo ErrHandler
         If tIndex > 0 Then
             'Tiempo logueado.
             TempDate = Now - UserList(tIndex).LogOnTime
-            tmpStr = Hour(TempDate) & ":" & Minute(TempDate) & ":" & Second(TempDate)
+            tmpStr = Hour(TempDate) & ":" & minute(TempDate) & ":" & second(TempDate)
         Else
             'Envío string nulo.
             tmpStr = vbNullString
@@ -22172,7 +22180,7 @@ On Error GoTo ErrHandler
         Call .WriteBoolean(Enabled)
     End With
 
-Exit Sub
+    Exit Sub
 
 ErrHandler:
     If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
@@ -22181,6 +22189,29 @@ ErrHandler:
     End If
 End Sub
 
+Public Sub WriteStartLightTransition(ByVal UserIndex As Integer, ByRef transition As tLightTransition, ByVal startFromTick As Long)
+On Error GoTo Errhandler:
+        With UserList(UserIndex).outgoingData
+            Call .WriteByte(ServerPacketID.StartLightTransition)
+           
+            Call .WriteByte(transition.TransitionRGB.Red)
+            Call .WriteByte(transition.TransitionRGB.Green)
+            Call .WriteByte(transition.TransitionRGB.Blue)
+            
+            Call .WriteLong(transition.duration)
+            Call .WriteLong(startFromTick)
+            'Call .WriteLong(GetTickCount() And &H7FFFFFFF)
+        End With
+
+    Exit Sub
+Errhandler:
+    If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
+        Call FlushBuffer(UserIndex)
+        Resume
+    End If
+End Sub
+
+
 Private Sub HandleRequestPacketSaving(ByVal UserIndex As Integer)
 
     With UserList(UserIndex)
@@ -22188,14 +22219,14 @@ Private Sub HandleRequestPacketSaving(ByVal UserIndex As Integer)
         Call .incomingData.ReadByte
         
         If (((.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0) And ((.flags.Privilegios And PlayerType.RoleMaster) = 0)) Then
-            If .flags.SavingPackets = 1 Then
-                .flags.SavingPackets = 0
-                Call WriteConsoleMsg(UserIndex, "Detenida grabación de paquetes enviados.", FontTypeNames.FONTTYPE_INFO)
-            Else
-                .flags.SavingPackets = 1
-                ReDim .SavedPackets(1 To 1) As tSavedPackets
-                Call WriteConsoleMsg(UserIndex, "Comenzando a guardar los paquetes enviados.", FontTypeNames.FONTTYPE_INFO)
-            End If
+        If .flags.SavingPackets = 1 Then
+            .flags.SavingPackets = 0
+            Call WriteConsoleMsg(UserIndex, "Detenida grabación de paquetes enviados.", FontTypeNames.FONTTYPE_INFO)
+        Else
+            .flags.SavingPackets = 1
+            ReDim .SavedPackets(1 To 1) As tSavedPackets
+            Call WriteConsoleMsg(UserIndex, "Comenzando a guardar los paquetes enviados.", FontTypeNames.FONTTYPE_INFO)
+        End If
         End If
     End With
 End Sub

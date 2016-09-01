@@ -517,9 +517,9 @@ Sub MakeObj(ByRef Obj As Obj, ByVal Map As Integer, ByVal X As Integer, ByVal Y 
                 .ObjInfo = Obj
                 
                 If .Trigger <> eTrigger.zonaOscura Then
-                    Call modSendData.SendToAreaByPos(Map, X, Y, PrepareMessageObjectCreate(ObjData(Obj.ObjIndex).GrhIndex, X, Y))
+                    Call modSendData.SendToAreaByPos(Map, X, Y, PrepareMessageObjectCreate(ObjData(Obj.ObjIndex).GrhIndex, X, Y, ObjData(Obj.ObjIndex).Luminous, ObjData(Obj.ObjIndex).LightOffsetX, ObjData(Obj.ObjIndex).LightOffsetY, ObjData(Obj.ObjIndex).LightSize))
                 Else
-                    Call modSendData.SendToAreaByPosButCounselors(Map, X, Y, PrepareMessageObjectCreate(ObjData(Obj.ObjIndex).GrhIndex, X, Y))
+                    Call modSendData.SendToAreaByPosButCounselors(Map, X, Y, PrepareMessageObjectCreate(ObjData(Obj.ObjIndex).GrhIndex, X, Y, ObjData(Obj.ObjIndex).Luminous, ObjData(Obj.ObjIndex).LightOffsetX, ObjData(Obj.ObjIndex).LightOffsetY, ObjData(Obj.ObjIndex).LightSize))
                 End If
             End If
         End With
@@ -957,7 +957,6 @@ On Error GoTo ErrHandler
                     If .Invent.Object(Slot).Equipped Then
                         'Quitamos del inv el item
                         Call Desequipar(UserIndex, Slot, False)
-                        Debug.Print ("Desequipo 1")
                         
                         ' Enable the berserk if it mets the requirements.
                         If HasPassiveAssigned(UserIndex, Berserk) And Not HasPassiveEnabled(UserIndex, Berserk) Then
@@ -981,7 +980,6 @@ On Error GoTo ErrHandler
                     'Quitamos el elemento anterior
                     If .Invent.WeaponEqpObjIndex > 0 Then
                         Call Desequipar(UserIndex, .Invent.WeaponEqpSlot, False)
-                        Debug.Print ("Desequipo 2")
                     Else
                         
                     End If

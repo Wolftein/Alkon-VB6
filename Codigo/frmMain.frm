@@ -254,6 +254,11 @@ Begin VB.Form frmMain
       TabIndex        =   2
       Top             =   720
       Width           =   4935
+      Begin VB.Timer AmbientEffects 
+         Interval        =   30000
+         Left            =   3840
+         Top             =   2880
+      End
       Begin VB.Timer TimerDuelos 
          Interval        =   1000
          Left            =   3840
@@ -504,6 +509,10 @@ Sub CheckIdleUser()
     Next iUserIndex
 End Sub
 
+Private Sub AmbientEffects_Timer()
+    Call modAmbientEffects.DoLightTransitions
+End Sub
+
 Private Sub Auditoria_Timer()
 On Error GoTo errhand
 
@@ -746,20 +755,15 @@ End Sub
 
 Private Sub Command3_Click()
 On Error GoTo Err:
-    Dim i As Integer
-    Dim cnt As Integer
-    For i = 0 To UBound(aActiveSessions) - 1
-        If aActiveSessions(i).ClientIP <> vbNullString Then
-            cnt = cnt + 1
-        End If
-    Next i
     
-    Call OutputDebugString("Cantidad de slots usados: " & cnt)
+    Call modAmbientEffects.LoadLightTransitions
+    Call modAmbientEffects.DoLightTransitions
+    'Call SendTransitionToUsers(LightTransitions(1))
     
     Exit Sub
     
 Err:
-    Debug.Print ""
+    Call OutputDebugString("Error: " & Err.Description)
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
