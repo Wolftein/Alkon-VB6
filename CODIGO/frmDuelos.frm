@@ -158,6 +158,11 @@ Private Sub img3vs3_Click()
     Unload Me
 End Sub
 
+Private Sub img4v4_Click()
+    frmDuelo4v4.Show , frmMain
+    Unload Me
+End Sub
+
 Private Sub imgCerrar_Click()
     Unload Me
 End Sub
