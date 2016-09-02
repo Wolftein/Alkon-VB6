@@ -84,6 +84,7 @@ Public Sub ActStats(ByVal VictimIndex As Integer, ByVal AttackerIndex As Integer
         Call WriteMultiMessage(AttackerIndex, eMessages.HaveKilledUser, VictimIndex, VictimELV)
         Call WriteMultiMessage(VictimIndex, eMessages.UserKill, AttackerIndex)
         
+        Call FlushBuffer(AttackerIndex)
         Call FlushBuffer(VictimIndex)
         
         'Log
@@ -341,10 +342,10 @@ On Error GoTo ErrorHandler
             End If
         End If
         
-        Call QuitarUser(UserIndex, .Pos.map)
+        Call QuitarUser(UserIndex, .Pos.Map)
         
-        If MapaValido(.Pos.map) Then
-            MapData(.Pos.map, .Pos.X, .Pos.Y).UserIndex = 0
+        If MapaValido(.Pos.Map) Then
+            MapData(.Pos.Map, .Pos.X, .Pos.Y).UserIndex = 0
         End If
         
         .Char.CharIndex = 0
@@ -431,7 +432,7 @@ Public Function GetNickColor(ByVal UserIndex As Integer) As Byte
 End Function
 
 Public Function MakeUserChar(ByVal toMap As Boolean, ByVal sndIndex As Integer, ByVal UserIndex As Integer, _
-        ByVal map As Integer, ByVal X As Integer, ByVal Y As Integer, Optional ButIndex As Boolean = False) As Boolean
+        ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, Optional ButIndex As Boolean = False) As Boolean
 '*************************************************
 'Author: Unknown
 'Last modified: 15/01/2010
@@ -439,7 +440,7 @@ Public Function MakeUserChar(ByVal toMap As Boolean, ByVal sndIndex As Integer, 
 '15/01/2010: ZaMa - Ahora se envia el color del nick.
 '*************************************************
 
-On Error GoTo errhandler
+On Error GoTo Errhandler
 
     Dim CharIndex As Integer
     Dim ClanTag As String
@@ -449,7 +450,7 @@ On Error GoTo errhandler
     
     With UserList(UserIndex)
     
-        If InMapBounds(map, X, Y) Then
+        If InMapBounds(Map, X, Y) Then
             
             'If needed make a new character in list
             If .Char.CharIndex = 0 Then
@@ -459,7 +460,7 @@ On Error GoTo errhandler
             End If
             
             'Place character on map if needed
-            If toMap Then MapData(map, X, Y).UserIndex = UserIndex
+            If toMap Then MapData(Map, X, Y).UserIndex = UserIndex
             
             'Send make character command to clients
             If Not toMap Then
@@ -497,7 +498,7 @@ On Error GoTo errhandler
                                           False, False)
             Else
                 'Hide the name and clan - set privs as normal user
-                 Call AgregarUser(UserIndex, .Pos.map, ButIndex)
+                 Call AgregarUser(UserIndex, .Pos.Map, ButIndex)
             End If
         End If
     End With
@@ -506,17 +507,17 @@ On Error GoTo errhandler
     
     Exit Function
 
-errhandler:
+Errhandler:
     Dim UserErrName As String
     Dim UserMap As Integer
     If UserIndex > 0 Then
         UserErrName = UserList(UserIndex).Name
-        UserMap = UserList(UserIndex).Pos.map
+        UserMap = UserList(UserIndex).Pos.Map
     End If
     
     Dim sError As String
     sError = "MakeUserChar: num: " & Err.Number & " desc: " & Err.Description & _
-              ".User: " & UserErrName & "(" & UserIndex & "). UserMap: " & UserMap & ". Coor: " & map & "," & X & "," & Y & _
+              ".User: " & UserErrName & "(" & UserIndex & "). UserMap: " & UserMap & ". Coor: " & Map & "," & X & "," & Y & _
               ". toMap: " & toMap & ". sndIndex: " & sndIndex & ". CharIndex: " & CharIndex & _
               ". ButIndex: " & ButIndex
     
@@ -524,7 +525,7 @@ errhandler:
     Call CloseSocket(UserIndex)
     
     'Para ver si clona..
-    sError = sError & ". MapUserIndex: " & MapData(map, X, Y).UserIndex
+    sError = sError & ". MapUserIndex: " & MapData(Map, X, Y).UserIndex
     Call LogError(sError)
     
     
@@ -580,7 +581,7 @@ Public Sub CheckUserLevel(ByVal UserIndex As Integer)
     Dim GI As Integer 'Guild Index
     Dim SubioNivel As Boolean
     
-On Error GoTo errhandler
+On Error GoTo Errhandler
     
     WasNewbie = EsNewbie(UserIndex)
     
@@ -808,7 +809,7 @@ On Error GoTo errhandler
             'If it ceased to be a newbie, remove newbie items and get char away from newbie dungeon
             If Not EsNewbie(UserIndex) And WasNewbie Then
                 Call QuitarNewbieObj(UserIndex)
-                If MapInfo(.Pos.map).Restringir = eRestrict.restrict_newbie Then
+                If MapInfo(.Pos.Map).Restringir = eRestrict.restrict_newbie Then
                     Call WarpUserChar(UserIndex, 1, 50, 50, True)
                     Call WriteConsoleMsg(UserIndex, "Debes abandonar el Dungeon Newbie.", FontTypeNames.FONTTYPE_INFO)
                 End If
@@ -832,13 +833,13 @@ On Error GoTo errhandler
     
     Exit Sub
 
-errhandler:
+Errhandler:
     Dim UserName As String
     Dim UserMap As Integer
 
     If UserIndex > 0 Then
         UserName = UserList(UserIndex).Name
-        UserMap = UserList(UserIndex).Pos.map
+        UserMap = UserList(UserIndex).Pos.Map
     End If
 
     Call LogError("Error en la subrutina CheckUserLevel - Error : " & Err.Number & _
@@ -877,20 +878,20 @@ Function MoveUserChar(ByVal UserIndex As Integer, ByVal nHeading As eHeading) As
     
     sailing = PuedeAtravesarAgua(UserIndex)
     nPos = UserList(UserIndex).Pos
-    isZonaOscura = (MapData(nPos.map, nPos.X, nPos.Y).Trigger = eTrigger.zonaOscura)
+    isZonaOscura = (MapData(nPos.Map, nPos.X, nPos.Y).Trigger = eTrigger.zonaOscura)
     
     Call HeadtoPos(nHeading, nPos)
     
-    isZonaOscuraNewPos = (MapData(nPos.map, nPos.X, nPos.Y).Trigger = eTrigger.zonaOscura)
+    isZonaOscuraNewPos = (MapData(nPos.Map, nPos.X, nPos.Y).Trigger = eTrigger.zonaOscura)
     
     isAdminInvi = (UserList(UserIndex).flags.AdminInvisible = 1)
     
-    If MoveToLegalPos(UserList(UserIndex).Pos.map, nPos.X, nPos.Y, sailing, Not sailing) Then
+    If MoveToLegalPos(UserList(UserIndex).Pos.Map, nPos.X, nPos.Y, sailing, Not sailing) Then
         UserMoved = True
     
         'si no estoy solo en el mapa...
-        If MapInfo(UserList(UserIndex).Pos.map).NumUsers > 1 Then
-            CasperIndex = MapData(UserList(UserIndex).Pos.map, nPos.X, nPos.Y).UserIndex
+        If MapInfo(UserList(UserIndex).Pos.Map).NumUsers > 1 Then
+            CasperIndex = MapData(UserList(UserIndex).Pos.Map, nPos.X, nPos.Y).UserIndex
                         
             'Si hay un usuario, y paso la validacion, entonces es un casper
             If CasperIndex > 0 Then
@@ -928,7 +929,7 @@ Function MoveUserChar(ByVal UserIndex As Integer, ByVal nHeading As eHeading) As
                         
                         'Update map and char
                         .Char.heading = CasperHeading
-                        MapData(.Pos.map, .Pos.X, .Pos.Y).UserIndex = CasperIndex
+                        MapData(.Pos.Map, .Pos.X, .Pos.Y).UserIndex = CasperIndex
                     End With
                 
                     'Actualizamos las áreas de ser necesario
@@ -947,12 +948,12 @@ Function MoveUserChar(ByVal UserIndex As Integer, ByVal nHeading As eHeading) As
             With UserList(UserIndex)
                 ' Si no hay intercambio de pos con nadie
                 If CasperIndex = 0 Then
-                    MapData(.Pos.map, .Pos.X, .Pos.Y).UserIndex = 0
+                    MapData(.Pos.Map, .Pos.X, .Pos.Y).UserIndex = 0
                 End If
                 
                 .Pos = nPos
                 .Char.heading = nHeading
-                MapData(.Pos.map, .Pos.X, .Pos.Y).UserIndex = UserIndex
+                MapData(.Pos.Map, .Pos.X, .Pos.Y).UserIndex = UserIndex
                 
                 If isZonaOscura Then
                     If Not isZonaOscuraNewPos Then
@@ -968,7 +969,7 @@ Function MoveUserChar(ByVal UserIndex As Integer, ByVal nHeading As eHeading) As
                     End If
                 End If
                 Dim intObj As Integer
-                intObj = MapData(.Pos.map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex
+                intObj = MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex
                 
                 
                 If intObj = ConstantesItems.FogataElfica Then
@@ -981,10 +982,10 @@ Function MoveUserChar(ByVal UserIndex As Integer, ByVal nHeading As eHeading) As
                     End If
                     
                     ' We should remove the campfire after the user steps on it.
-                    Call EraseObj(intObj, .Pos.map, .Pos.X, .Pos.Y)
+                    Call EraseObj(intObj, .Pos.Map, .Pos.X, .Pos.Y)
                 End If
                 
-                Call DoTileEvents(UserIndex, .Pos.map, .Pos.X, .Pos.Y)
+                Call DoTileEvents(UserIndex, .Pos.Map, .Pos.X, .Pos.Y)
             End With
             
             
@@ -1152,16 +1153,16 @@ Public Sub SendUserStatsTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integ
         Dim TempSecs As Long
         Dim TempStr As String
         TempDate = Now - .LogOnTime
-        TempSecs = (.UpTime + (Abs(Day(TempDate) - 30) * 24 * 3600) + (Hour(TempDate) * 3600) + (Minute(TempDate) * 60) + Second(TempDate))
+        TempSecs = (.UpTime + (Abs(Day(TempDate) - 30) * 24 * 3600) + (Hour(TempDate) * 3600) + (minute(TempDate) * 60) + second(TempDate))
         TempStr = (TempSecs \ 86400) & " Dias, " & ((TempSecs Mod 86400) \ 3600) & " Horas, " & ((TempSecs Mod 86400) Mod 3600) \ 60 & " Minutos, " & (((TempSecs Mod 86400) Mod 3600) Mod 60) & " Segundos."
-        Call WriteConsoleMsg(sendIndex, "Logeado hace: " & Hour(TempDate) & ":" & Minute(TempDate) & ":" & Second(TempDate), FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Logeado hace: " & Hour(TempDate) & ":" & minute(TempDate) & ":" & second(TempDate), FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Total: " & TempStr, FontTypeNames.FONTTYPE_INFO)
 #End If
         If .flags.Traveling = 1 Then
             Call WriteConsoleMsg(sendIndex, "Tiempo restante para llegar a tu hogar: " & GetHomeArrivalTime(UserIndex) & " segundos.", FontTypeNames.FONTTYPE_INFO)
         End If
         
-        Call WriteConsoleMsg(sendIndex, "Oro: " & .Stats.GLD & "  Posición: " & .Pos.X & "," & .Pos.Y & " en mapa " & .Pos.map, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Oro: " & .Stats.GLD & "  Posición: " & .Pos.X & "," & .Pos.Y & " en mapa " & .Pos.Map, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Dados: " & .Stats.UserAtributos(eAtributos.Fuerza) & ", " & .Stats.UserAtributos(eAtributos.Agilidad) & ", " & .Stats.UserAtributos(eAtributos.Inteligencia) & ", " & .Stats.UserAtributos(eAtributos.Carisma) & ", " & .Stats.UserAtributos(eAtributos.Constitucion), FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Hogar: " & ListaCiudades(.Hogar), FontTypeNames.FONTTYPE_INFO)
     End With
@@ -1589,7 +1590,7 @@ Public Sub UserDie(ByVal UserIndex As Integer)
 '12/01/2010: ZaMa - Los druidas pierden la inmunidad de ser atacados cuando mueren.
 '************************************************
 On Error GoTo ErrorHandler
-    Dim I As Long
+    Dim i As Long
     Dim aN As Integer
     
     Dim iSoundDeath As Integer
@@ -1597,13 +1598,13 @@ On Error GoTo ErrorHandler
     With UserList(UserIndex)
         'Sonido
         If .Genero = eGenero.Mujer Then
-            If HayAgua(.Pos.map, .Pos.X, .Pos.Y) Then
+            If HayAgua(.Pos.Map, .Pos.X, .Pos.Y) Then
                 iSoundDeath = e_SoundIndex.MUERTE_MUJER_AGUA
             Else
                 iSoundDeath = e_SoundIndex.MUERTE_MUJER
             End If
         Else
-            If HayAgua(.Pos.map, .Pos.X, .Pos.Y) Then
+            If HayAgua(.Pos.Map, .Pos.X, .Pos.Y) Then
                 iSoundDeath = e_SoundIndex.MUERTE_HOMBRE_AGUA
             Else
                 iSoundDeath = e_SoundIndex.MUERTE_HOMBRE
@@ -1763,9 +1764,9 @@ On Error GoTo ErrorHandler
         
         ' << Restauramos los atributos >>
         If .flags.TomoPocion = True Then
-            For I = 1 To 5
-                .Stats.UserAtributos(I) = .Stats.UserAtributosBackUP(I)
-            Next I
+            For i = 1 To 5
+                .Stats.UserAtributos(i) = .Stats.UserAtributosBackUP(i)
+            Next i
         End If
         
         '<< Cambiamos la apariencia del char >>
@@ -1784,10 +1785,10 @@ On Error GoTo ErrorHandler
                 Call MuereNpc(.MascotasIndex(i), 0)
             ' Si estan en agua o zona segura
             Else
-                .MascotasType(I) = 0
+                .MascotasType(i) = 0
             End If
-            .MascotasLife(I) = 0
-        Next I
+            .MascotasLife(i) = 0
+        Next i
         
         .NroMascotas = 0
         
@@ -1797,7 +1798,7 @@ On Error GoTo ErrorHandler
         Call WriteUpdateStrenghtAndDexterity(UserIndex)
         '<<Castigos por party>>
         If .PartyIndex > 0 Then
-            Call mdParty.ObtenerExito(UserIndex, .Stats.ELV * -10 * mdParty.CantMiembros(UserIndex), .Pos.map, .Pos.X, .Pos.Y)
+            Call mdParty.ObtenerExito(UserIndex, .Stats.ELV * -10 * mdParty.CantMiembros(UserIndex), .Pos.Map, .Pos.X, .Pos.Y)
         End If
         
         '<<Cerramos comercio seguro>>
@@ -1805,9 +1806,9 @@ On Error GoTo ErrorHandler
         
         ' Hay que teletransportar?
         Dim mapa As Integer
-        mapa = .Pos.map
+        mapa = .Pos.Map
         Dim MapaTelep As Integer
-        MapaTelep = MapInfo(mapa).OnDeathGoTo.map
+        MapaTelep = MapInfo(mapa).OnDeathGoTo.Map
         
         If MapaTelep <> 0 Then
             Call WriteConsoleMsg(UserIndex, "¡¡¡Tu estado no te permite permanecer en el mapa!!!", FontTypeNames.FONTTYPE_INFOBOLD)
@@ -1834,7 +1835,7 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
 '***************************************************
 
 
-On Error GoTo errhandler:
+On Error GoTo Errhandler:
     If EsNewbie(VictimIndex) Then Exit Sub
     
     With UserList(AttackerIndex)
@@ -1937,7 +1938,7 @@ On Error GoTo errhandler:
     End With
     Exit Sub
     
-errhandler:
+Errhandler:
     Call LogError("Error en ContarMuerte. Error: " & Err.Number & " - " & Err.Description & " - Atacante: " & UserList(AttackerIndex).Name & " - Victima: " & UserList(VictimIndex).Name)
 End Sub
 
@@ -1949,7 +1950,7 @@ Sub Tilelibre(ByRef Pos As WorldPos, ByRef nPos As WorldPos, ByRef Obj As Obj, _
 '23/01/2007 -> Pablo (ToxicWaste): El agua es ahora un TileLibre agregando las condiciones necesarias.
 '18/09/2010: ZaMa - Aplico optimizacion de busqueda de tile libre en forma de rombo.
 '**************************************************************
-On Error GoTo errhandler
+On Error GoTo Errhandler
 
     Dim Found As Boolean
     Dim LoopC As Integer
@@ -1963,9 +1964,9 @@ On Error GoTo errhandler
     LoopC = 1
     
     ' La primera posicion es valida?
-    If LegalPos(Pos.map, nPos.X, nPos.Y, PuedeAgua, PuedeTierra, True) Then
+    If LegalPos(Pos.Map, nPos.X, nPos.Y, PuedeAgua, PuedeTierra, True) Then
         
-        If Not HayObjeto(Pos.map, nPos.X, nPos.Y, Obj.ObjIndex, Obj.Amount) Then
+        If Not HayObjeto(Pos.Map, nPos.X, nPos.Y, Obj.ObjIndex, Obj.Amount) Then
             Found = True
         End If
         
@@ -1992,11 +1993,11 @@ On Error GoTo errhandler
     
     Exit Sub
     
-errhandler:
+Errhandler:
     Call LogError("Error en Tilelibre. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
-Sub WarpUserChar(ByVal UserIndex As Integer, ByVal map As Integer, ByVal X As Integer, ByVal Y As Integer, _
+Sub WarpUserChar(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, _
 ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
 '**************************************************************
 'Author: Unknown
@@ -2017,27 +2018,27 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageRemoveCharDialog(.Char.CharIndex))
         End If
         
-        OldMap = .Pos.map
+        OldMap = .Pos.Map
         OldX = .Pos.X
         OldY = .Pos.Y
 
         Call EraseUserChar(UserIndex, .flags.AdminInvisible = 1)
         
-        If OldMap <> map Then
-            Call WriteChangeMap(UserIndex, map, MapInfo(.Pos.map).MapVersion)
+        If OldMap <> Map Then
+            Call WriteChangeMap(UserIndex, Map, MapInfo(.Pos.Map).MapVersion)
             
             If .flags.Privilegios And PlayerType.User Then 'El chequeo de invi/ocultar solo afecta a Usuarios (C4b3z0n)
                 Dim AhoraVisible As Boolean 'Para enviar el mensaje de invi y hacer visible (C4b3z0n)
                 Dim WasInvi As Boolean
                 'Chequeo de flags de mapa por invisibilidad (C4b3z0n)
-                If MapInfo(map).InviSinEfecto > 0 And .flags.invisible = 1 Then
+                If MapInfo(Map).InviSinEfecto > 0 And .flags.invisible = 1 Then
                     .flags.invisible = 0
                     .Counters.Invisibilidad = 0
                     AhoraVisible = True
                     WasInvi = True 'si era invi, para el string
                 End If
                 'Chequeo de flags de mapa por ocultar (C4b3z0n)
-                If MapInfo(map).OcultarSinEfecto > 0 And .flags.Oculto = 1 Then
+                If MapInfo(Map).OcultarSinEfecto > 0 And .flags.Oculto = 1 Then
                     AhoraVisible = True
                     .flags.Oculto = 0
                     .Counters.TiempoOculto = 0
@@ -2053,10 +2054,10 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
                 End If
             End If
             
-            Call WritePlayMidi(UserIndex, map)
+            Call WritePlayMidi(UserIndex, Map)
             
             'Update new Map Users
-            MapInfo(map).NumUsers = MapInfo(map).NumUsers + 1
+            MapInfo(Map).NumUsers = MapInfo(Map).NumUsers + 1
             
             'Update old Map Users
             MapInfo(OldMap).NumUsers = MapInfo(OldMap).NumUsers - 1
@@ -2068,13 +2069,13 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
             Dim nextMap As Boolean
             Dim previousMap As Boolean
             
-            nextMap = IIf(distanceToCities(map).distanceToCity(.Hogar) >= 0, True, False)
-            previousMap = IIf(distanceToCities(.Pos.map).distanceToCity(.Hogar) >= 0, True, False)
+            nextMap = IIf(distanceToCities(Map).distanceToCity(.Hogar) >= 0, True, False)
+            previousMap = IIf(distanceToCities(.Pos.Map).distanceToCity(.Hogar) >= 0, True, False)
 
             If previousMap And nextMap Then '138 => 139 (Ambos superficiales, no tiene que pasar nada)
                 'NO PASA NADA PORQUE NO ENTRO A UN DUNGEON.
             ElseIf previousMap And Not nextMap Then '139 => 140 (139 es superficial, 140 no. Por lo tanto 139 es el ultimo mapa superficial)
-                .flags.lastMap = .Pos.map
+                .flags.lastMap = .Pos.Map
             ElseIf Not previousMap And nextMap Then '140 => 139 (140 es no es superficial, 139 si. Por lo tanto, el último mapa es 0 ya que no esta en un dungeon)
                 .flags.lastMap = 0
             ElseIf Not previousMap And Not nextMap Then '140 => 141 (Ninguno es superficial, el ultimo mapa es el mismo de antes)
@@ -2088,17 +2089,17 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
         
         .Pos.X = X
         .Pos.Y = Y
-        .Pos.map = map
+        .Pos.Map = Map
         
-        If Not MakeUserChar(True, map, UserIndex, map, X, Y) Then _
+        If Not MakeUserChar(True, Map, UserIndex, Map, X, Y) Then _
             Exit Sub
             
         Call WriteUserCharIndexInServer(UserIndex)
         
-        Call DoTileEvents(UserIndex, map, X, Y)
+        Call DoTileEvents(UserIndex, Map, X, Y)
         
         ' Step on trigger?
-        Call CheckTriggerActivation(UserIndex, 0, map, X, Y, False)
+        Call CheckTriggerActivation(UserIndex, 0, Map, X, Y, False)
         
         'Force a flush, so user index is in there before it's destroyed for teleporting
         Call FlushBuffer(UserIndex)
@@ -2142,7 +2143,7 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
         
         ' Automatic toogle navigate
         If (.flags.Privilegios And (PlayerType.User)) = 0 Then
-            If HayAgua(.Pos.map, .Pos.X, .Pos.Y) Then
+            If HayAgua(.Pos.Map, .Pos.X, .Pos.Y) Then
                 If .flags.Navegando = 0 Then
                     .flags.Navegando = 1
                 
@@ -2171,7 +2172,7 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
 '11/05/2009: ZaMa - Chequeo si la mascota pueden spwnear para asiganrle los stats.
 '26/10/2010: ZaMa - Ahora las mascotas rapswnean de forma aleatoria.
 '************************************************
-    Dim I As Integer
+    Dim i As Integer
     Dim petType As Integer
     Dim PetRespawn As Boolean
     Dim PetTiempoDeVida As Integer
@@ -2182,7 +2183,7 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
     Dim iMinHP As Integer
     
     NroPets = UserList(UserIndex).NroMascotas
-    canWarp = (MapInfo(UserList(UserIndex).Pos.map).Pk = True)
+    canWarp = (MapInfo(UserList(UserIndex).Pos.Map).Pk = True)
     
     For i = 1 To ConstantesBalance.MaxMascotas
         index = UserList(UserIndex).MascotasIndex(i)
@@ -2191,7 +2192,7 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
             ' si la mascota tiene tiempo de vida > 0 significa q fue invocada => we kill it
             If Npclist(index).Contadores.TiempoExistencia > 0 Then
                 Call QuitarNPC(index)
-                UserList(UserIndex).MascotasIndex(I) = 0
+                UserList(UserIndex).MascotasIndex(i) = 0
                 InvocadosMatados = InvocadosMatados + 1
                 NroPets = NroPets - 1
                 
@@ -2199,24 +2200,24 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
             Else
                 'Store data and remove NPC to recreate it after warp
                 'PetRespawn = Npclist(index).flags.Respawn = 0
-                petType = UserList(UserIndex).MascotasType(I)
+                petType = UserList(UserIndex).MascotasType(i)
                 'PetTiempoDeVida = Npclist(index).Contadores.TiempoExistencia
                 
                 ' Guardamos el hp, para restaurarlo uando se cree el npc
                 iMinHP = Npclist(index).Stats.MinHp
-                UserList(UserIndex).MascotasLife(I) = iMinHP
+                UserList(UserIndex).MascotasLife(i) = iMinHP
                 
                 Call QuitarNPC(index)
                 
                 ' Restauramos el valor de la variable
-                UserList(UserIndex).MascotasType(I) = petType
-                UserList(UserIndex).MascotasLife(I) = iMinHP
+                UserList(UserIndex).MascotasType(i) = petType
+                UserList(UserIndex).MascotasLife(i) = iMinHP
 
             End If
-        ElseIf UserList(UserIndex).MascotasType(I) > 0 Then
+        ElseIf UserList(UserIndex).MascotasType(i) > 0 Then
             'Store data and remove NPC to recreate it after warp
             PetRespawn = True
-            petType = UserList(UserIndex).MascotasType(I)
+            petType = UserList(UserIndex).MascotasType(i)
             PetTiempoDeVida = 0
         Else
             petType = 0
@@ -2226,7 +2227,7 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
         
             Dim SpawnPos As WorldPos
         
-            SpawnPos.map = UserList(UserIndex).Pos.map
+            SpawnPos.Map = UserList(UserIndex).Pos.Map
             SpawnPos.X = UserList(UserIndex).Pos.X + RandomNumber(-3, 3)
             SpawnPos.Y = UserList(UserIndex).Pos.Y + RandomNumber(-3, 3)
         
@@ -2237,11 +2238,11 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
             If index = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Tus mascotas no pueden transitar este mapa.", FontTypeNames.FONTTYPE_INFO)
             Else
-                UserList(UserIndex).MascotasIndex(I) = index
+                UserList(UserIndex).MascotasIndex(i) = index
 
                 ' Nos aseguramos de que conserve el hp, si estaba dañado
-                If (UserList(UserIndex).MascotasLife(I) <> 0) Then
-                    Npclist(index).Stats.MinHp = UserList(UserIndex).MascotasLife(I)
+                If (UserList(UserIndex).MascotasLife(i) <> 0) Then
+                    Npclist(index).Stats.MinHp = UserList(UserIndex).MascotasLife(i)
                 End If
                 Npclist(index).MenuIndex = eMenues.ieMascota
                 Npclist(index).MaestroUser = UserIndex
@@ -2249,7 +2250,7 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
                 Call FollowAmo(index)
             End If
         End If
-    Next I
+    Next i
     
     If InvocadosMatados > 0 Then
         Call WriteConsoleMsg(UserIndex, "Pierdes el control de tus mascotas invocadas.", FontTypeNames.FONTTYPE_INFO)
@@ -2315,7 +2316,7 @@ Public Function RevivePet(ByVal UserIndex As Integer) As Boolean
         
         Call ClosestLegalPos(.Pos, petPoss)
         
-        NpcIndex = CrearNPC(.flags.LastTamedPet, .Pos.map, petPoss)
+        NpcIndex = CrearNPC(.flags.LastTamedPet, .Pos.Map, petPoss)
         .MascotasIndex(index) = NpcIndex
         .MascotasType(index) = Npclist(NpcIndex).Numero
         
@@ -2328,7 +2329,7 @@ Public Function RevivePet(ByVal UserIndex As Integer) As Boolean
         
         ' Es zona segura?
         Dim CanStay As Boolean
-        CanStay = (MapInfo(.Pos.map).Pk = True)
+        CanStay = (MapInfo(.Pos.Map).Pk = True)
         
         If Not CanStay Then
             Call QuitarNPC(NpcIndex)
@@ -2361,7 +2362,7 @@ Public Sub WarpMascota(ByVal UserIndex As Integer, ByVal PetIndex As Integer)
     
     With UserList(UserIndex)
         
-        TargetPos.map = .flags.TargetMap
+        TargetPos.Map = .flags.TargetMap
         TargetPos.X = .flags.TargetX
         TargetPos.Y = .flags.TargetY
         
@@ -2427,7 +2428,7 @@ Sub Cerrar_Usuario(ByVal UserIndex As Integer, Optional ByVal bShowAccountForm A
     With UserList(UserIndex)
         If .flags.UserLogged And Not .Counters.Saliendo Then
             .Counters.Saliendo = True
-            .Counters.Salir = IIf((.flags.Privilegios And PlayerType.User) And MapInfo(.Pos.map).Pk, IntervaloCerrarConexion, 0)
+            .Counters.Salir = IIf((.flags.Privilegios And PlayerType.User) And MapInfo(.Pos.Map).Pk, IntervaloCerrarConexion, 0)
             
             .bShowAccountForm = bShowAccountForm
             
@@ -2493,7 +2494,7 @@ Public Sub CancelExit(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "/salir cancelado.", FontTypeNames.FONTTYPE_WARNING)
         Else
             'Simply reset
-            UserList(UserIndex).Counters.Salir = IIf((UserList(UserIndex).flags.Privilegios And PlayerType.User) And MapInfo(UserList(UserIndex).Pos.map).Pk, IntervaloCerrarConexion, 0)
+            UserList(UserIndex).Counters.Salir = IIf((UserList(UserIndex).flags.Privilegios And PlayerType.User) And MapInfo(UserList(UserIndex).Pos.Map).Pk, IntervaloCerrarConexion, 0)
         End If
     End If
 End Sub
@@ -2569,7 +2570,7 @@ Sub VolverCriminal(ByVal UserIndex As Integer)
 '21/02/2010: ZaMa - Ahora deja de ser atacable si se hace criminal.
 '**************************************************************
     With UserList(UserIndex)
-        If MapData(.Pos.map, .Pos.X, .Pos.Y).Trigger = eTrigger.ZONAPELEA Then Exit Sub
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ZONAPELEA Then Exit Sub
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero) Then
             .Reputacion.BurguesRep = 0
@@ -2594,7 +2595,7 @@ Sub VolverCiudadano(ByVal UserIndex As Integer)
 'Nacho: Actualiza el tag al cliente.
 '**************************************************************
     With UserList(UserIndex)
-        If MapData(.Pos.map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
         
         .Reputacion.LadronesRep = 0
         .Reputacion.BandidoRep = 0
@@ -2749,7 +2750,7 @@ Public Sub ApropioNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
         If EsGm(UserIndex) Then Exit Sub
         
         Dim mapa As Integer
-        mapa = .Pos.map
+        mapa = .Pos.Map
         
         ' No aplica a triggers seguras
         If MapData(mapa, .Pos.X, .Pos.Y).Trigger = eTrigger.ZONASEGURA Then Exit Sub
@@ -2820,7 +2821,7 @@ Public Function FarthestPet(ByVal UserIndex As Integer) As Integer
 'Last Modify Date: 18/11/2009
 'Devuelve el indice de la mascota mas lejana.
 '**************************************************************
-On Error GoTo errhandler
+On Error GoTo Errhandler
     
     Dim PetIndex As Integer
     Dim Distancia As Integer
@@ -2856,7 +2857,7 @@ On Error GoTo errhandler
 
     Exit Function
     
-errhandler:
+Errhandler:
     Call LogError("Error en FarthestPet")
 End Function
 
@@ -2959,7 +2960,7 @@ Public Sub goHome(ByVal UserIndex As Integer)
     With UserList(UserIndex)
         If .flags.Muerto = 1 Then
             If .flags.lastMap = 0 Then
-                Distance = distanceToCities(.Pos.map).distanceToCity(.Hogar)
+                Distance = distanceToCities(.Pos.Map).distanceToCity(.Hogar)
             Else
                 Distance = distanceToCities(.flags.lastMap).distanceToCity(.Hogar) + Constantes.GoHomePenalty
             End If
@@ -2976,7 +2977,7 @@ Public Sub goHome(ByVal UserIndex As Integer)
             .Char.Loops = INFINITE_LOOPS
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, .Char.FX, INFINITE_LOOPS))
                 
-            Call WriteMultiMessage(UserIndex, eMessages.Home, Distance, Tiempo, , MapInfo(Ciudades(.Hogar).map).Name)
+            Call WriteMultiMessage(UserIndex, eMessages.Home, Distance, Tiempo, , MapInfo(Ciudades(.Hogar).Map).Name)
         Else
             Call WriteConsoleMsg(UserIndex, "Debes estar muerto para poder utilizar este comando.", FontTypeNames.FONTTYPE_FIGHT)
         End If
@@ -2996,7 +2997,7 @@ Public Function ToogleToAtackable(ByVal UserIndex As Integer, ByVal OwnerIndex A
     
     With UserList(UserIndex)
         
-        If MapInfo(.Pos.map).Pk = False Then
+        If MapInfo(.Pos.Map).Pk = False Then
             Call WriteConsoleMsg(UserIndex, "No puedes robar npcs en zonas seguras.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
@@ -3100,7 +3101,7 @@ Public Sub HomeArrival(ByVal UserIndex As Integer)
         
         tX = Ciudades(.Hogar).X
         tY = Ciudades(.Hogar).Y
-        tMap = Ciudades(.Hogar).map
+        tMap = Ciudades(.Hogar).Map
         
         Call FindLegalPos(UserIndex, tMap, tX, tY)
         Call WarpUserChar(UserIndex, tMap, tX, tY, True)
@@ -3281,10 +3282,10 @@ Public Function UserPositionAllowsBoat(ByVal nUserIndex As Integer) As Boolean
 '
 '***************************************************
     With UserList(nUserIndex)
-        UserPositionAllowsBoat = LegalPos(.Pos.map, .Pos.X - 1, .Pos.Y, True, False) Or _
-                                 LegalPos(.Pos.map, .Pos.X, .Pos.Y - 1, True, False) Or _
-                                 LegalPos(.Pos.map, .Pos.X + 1, .Pos.Y, True, False) Or _
-                                 LegalPos(.Pos.map, .Pos.X, .Pos.Y + 1, True, False)
+        UserPositionAllowsBoat = LegalPos(.Pos.Map, .Pos.X - 1, .Pos.Y, True, False) Or _
+                                 LegalPos(.Pos.Map, .Pos.X, .Pos.Y - 1, True, False) Or _
+                                 LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, True, False) Or _
+                                 LegalPos(.Pos.Map, .Pos.X, .Pos.Y + 1, True, False)
     End With
 End Function
 
@@ -3294,15 +3295,15 @@ Public Function GetUsersCount(Optional ByVal bIncludePremium As Boolean = True) 
 'Last Modification: 29/04/2015
 'Included bIncludePremium parameter.
 '***************************************************
-    Dim I As Long
+    Dim i As Long
     
     GetUsersCount = 0
     
-    For I = 1 To LastUser
-        If LenB(UserList(I).Name) <> 0 Then
-            If IIf(bIncludePremium, True, Not UserList(I).bIsPremium) And UserList(I).flags.Privilegios And _
+    For i = 1 To LastUser
+        If LenB(UserList(i).Name) <> 0 Then
+            If IIf(bIncludePremium, True, Not UserList(i).bIsPremium) And UserList(i).flags.Privilegios And _
                 (PlayerType.User Or PlayerType.Consejero) Then _
                 GetUsersCount = GetUsersCount + 1
         End If
-    Next I
+    Next i
 End Function

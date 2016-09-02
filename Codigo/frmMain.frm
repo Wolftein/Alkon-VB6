@@ -256,7 +256,7 @@ Begin VB.Form frmMain
       Width           =   4935
       Begin VB.Timer AmbientEffects 
          Interval        =   30000
-         Left            =   3840
+         Left            =   3360
          Top             =   2880
       End
       Begin VB.Timer TimerDuelos 
@@ -1107,8 +1107,8 @@ On Error GoTo ErrHandler
         If Not DuelData.Duelo(i).estado = eDuelState.Vacio Then
             If DuelData.Duelo(i).estado = eDuelState.Esperando_Inicio Then
                 If DuelData.Duelo(i).Counter > 0 Then
-                    DuelData.Duelo(i).Counter = DuelData.Duelo(i).Counter - 1
                     Call SendData(SendTarget.ToDuelo, i, PrepareMessageConsoleMsg("El duelo iniciará en: " & DuelData.Duelo(i).Counter & " segundos.", FontTypeNames.FONTTYPE_INFO))
+                    DuelData.Duelo(i).Counter = DuelData.Duelo(i).Counter - 1
                     If DuelData.Duelo(i).Counter <= 0 Then
                         DuelData.Duelo(i).Counter = 0
                         Call IniciarDuelo(i)

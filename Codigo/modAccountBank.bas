@@ -99,20 +99,20 @@ Public Sub SaveAccountBankDB(ByVal UserIndex As Integer, ByVal NewChar As Boolea
 '---------------------------------------------------------------------------------------
     Dim query As String
     Dim Slot As Long
-    Dim AccountID As Long
+    Dim accountId As Long
     Dim BovAccIndex As Integer
 
     BovAccIndex = UserList(UserIndex).flags.AccountBank
     
     If BovAccIndex = 0 Then Exit Sub
     
-    AccountID = BovedaCuenta(BovAccIndex).ID
+    accountId = BovedaCuenta(BovAccIndex).ID
 
     With BovedaCuenta(BovAccIndex)
         If Not NewChar Then
             query = _
                 "DELETE FROM ACCOUNT_BANK " & _
-                "WHERE ID_ACCOUNT = '" & CStr(AccountID) & "' "
+                "WHERE ID_ACCOUNT = '" & CStr(accountId) & "' "
                 
             Call ExecuteSql(query)
         End If
@@ -122,7 +122,7 @@ Public Sub SaveAccountBankDB(ByVal UserIndex As Integer, ByVal NewChar As Boolea
                 If .ObjIndex <> 0 Then
                     query = _
                         "INSERT INTO ACCOUNT_BANK VALUES ('" & _
-                            CStr(AccountID) & "','" & _
+                            CStr(accountId) & "','" & _
                             CStr(BovedaCuenta(BovAccIndex).Password) & "','" & _
                             CStr(BovedaCuenta(BovAccIndex).Oro) & "','" & _
                             CStr(Slot) & "','" & _
@@ -146,22 +146,22 @@ Public Sub LoadAccountBankDB(ByVal UserIndex As Integer)
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
     Dim Slot As Byte
-    Dim AccountID As Long
+    Dim accountId As Long
     Dim BovAccIndex As Integer
     Dim query As String
     Dim rs As Recordset
     
-    AccountID = UserList(UserIndex).AccountID
-    BovAccIndex = NextOpenAccBank(AccountID)
+    accountId = UserList(UserIndex).accountId
+    BovAccIndex = NextOpenAccBank(accountId)
     UserList(UserIndex).flags.AccountBank = BovAccIndex
     
     If BovAccIndex = 0 Then Exit Sub
     
-    BovedaCuenta(BovAccIndex).ID = AccountID
+    BovedaCuenta(BovAccIndex).ID = accountId
     
     query = "SELECT PASSWORD, ORO " & _
             "FROM ACCOUNT_BANK " & _
-            "WHERE ID_ACCOUNT = '" & CStr(AccountID) & "' "
+            "WHERE ID_ACCOUNT = '" & CStr(accountId) & "' "
     
     Set rs = ExecuteSql(query)
     
@@ -174,7 +174,7 @@ On Error GoTo ErrHandler
     
     query = "SELECT SLOT, OBJ_INDEX, AMOUNT " & _
         "FROM ACCOUNT_BANK " & _
-        "WHERE ID_ACCOUNT = '" & CStr(AccountID) & "' "
+        "WHERE ID_ACCOUNT = '" & CStr(accountId) & "' "
     
     Set rs = ExecuteSql(query)
     
@@ -195,7 +195,7 @@ ErrHandler:
     
 End Sub
 
-Private Function NextOpenAccBank(ByVal AccountID As Long) As Integer
+Private Function NextOpenAccBank(ByVal accountId As Long) As Integer
 '---------------------------------------------------------------------------------------
 ' Module    : modAccountBank
 ' Author    : Anagrama
@@ -205,7 +205,7 @@ Private Function NextOpenAccBank(ByVal AccountID As Long) As Integer
 On Error GoTo ErrHandler
     Dim i As Integer
     
-    If AccountID = 0 Then Exit Function
+    If accountId = 0 Then Exit Function
     
     For i = 1 To UBound(BovedaCuenta)
         If BovedaCuenta(i).ID = 0 Then
@@ -230,7 +230,7 @@ Public Sub ChangeAccBankPass(ByVal UserIndex As Integer, ByVal Token As String, 
 ' Date      : 21/08/2016
 ' Purpose   : Cambia la contraseña de la boveda si tiene el token correcto.
 '---------------------------------------------------------------------------------------
-    If GetAccountAnswer(UserList(UserIndex).AccountName, UserList(UserIndex).AccountID) <> Token Then
+    If GetAccountAnswer(UserList(UserIndex).AccountName, UserList(UserIndex).accountId) <> Token Then
         Call WriteConsoleMsg(UserIndex, "El Token es inválido.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
@@ -327,6 +327,13 @@ On Error GoTo ErrHandler
     Dim ObjIndex As Integer
 
     If Cantidad < 1 Then Exit Sub
+    
+    If UserList(UserIndex).flags.DueloIndex > 0 Then
+        If DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Drop Then
+            Call WriteConsoleMsg(UserIndex, "No puedes depositar objetos mientras tienes una petición de duelo por drop.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+    End If
     
     Call WriteUpdateUserStats(UserIndex)
     
