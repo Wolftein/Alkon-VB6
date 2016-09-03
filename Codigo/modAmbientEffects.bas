@@ -3,7 +3,7 @@ Option Explicit
 
 
 Public Sub LoadLightTransitions()
-On Error GoTo Errhandler:
+On Error GoTo ErrHandler:
 
     Dim strFileName As String
     Dim tmpColor() As String
@@ -44,12 +44,12 @@ On Error GoTo Errhandler:
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en LoadLightTransitions: " & Err.Number & ": " & Err.Description)
 End Sub
 
 Public Sub DoLightTransitions()
-On Error GoTo Errhandler:
+On Error GoTo ErrHandler:
 
     Dim i As Integer
     Dim currentHour As Integer
@@ -90,7 +90,7 @@ On Error GoTo Errhandler:
 
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en DoLightTransitions: " & Err.Number & ": " & Err.Description)
 End Sub
 
@@ -117,14 +117,14 @@ End Sub
 
 Public Sub SendTransitionToUsers(ByRef transition As tLightTransition)
 
-On Error GoTo Errhandler:
+On Error GoTo ErrHandler:
     
     Dim i As Integer
     
     Dim startFromTick As Long
     Dim currMs As Long
     currMs = GetMillisecondsFromCurrentHour()
-    
+
     ' We should start the transition based on the amount of time elapsed from the start hour
     ' Otherwhise, set the transition to start from the end.
     If currMs < transition.duration Then
@@ -136,15 +136,20 @@ On Error GoTo Errhandler:
     For i = 1 To LastUser
         ' Only send the daylight effect if the user is not in a dungeon.
         ' Dungeons will have a different illumination not controlled by the ambient system.
-        If MapInfo(UserList(i).Pos.Map).Zona <> zone_dungeon Then
-            Call WriteStartLightTransition(i, transition, startFromTick)
-            Call WriteConsoleMsg(i, "Cambio de luz", FONTTYPE_CONSE)
-            Call FlushBuffer(i)
+        If UserList(i).flags.UserLogged Then
+            If MapInfo(UserList(i).Pos.Map).Zona <> zone_dungeon Then
+
+                Call WriteStartLightTransition(i, transition, startFromTick)
+                Call WriteConsoleMsg(i, "Cambio de luz", FONTTYPE_CONSE)
+                Call FlushBuffer(i)
+
+            End If
         End If
+
     Next i
-    
+
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en SendTransitionToUsers: " & Err.Number & ": " & Err.Description)
 End Sub
