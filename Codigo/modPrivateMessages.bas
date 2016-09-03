@@ -10,10 +10,10 @@ Public Sub AgregarMensaje(ByVal UserIndex As Integer, ByRef Autor As String, ByR
 Dim LoopC As Long
 
     With UserList(UserIndex)
-        If .UltimoMensaje < MAX_PRIVATE_MESSAGES Then
+        If .UltimoMensaje < Constantes.MaxPrivateMessages Then
             .UltimoMensaje = .UltimoMensaje + 1
         Else
-            For LoopC = 1 To MAX_PRIVATE_MESSAGES - 1
+            For LoopC = 1 To Constantes.MaxPrivateMessages - 1
                 .Mensajes(LoopC) = .Mensajes(LoopC + 1)
             Next
         End If
@@ -42,10 +42,10 @@ Dim LoopC As Long
     UltimoMensaje = CByte(GetVar(CharFile, "MENSAJES", "UltimoMensaje"))
     Contenido = UCase$(Autor) & ": " & Mensaje & " (" & Now & ")"
 
-    If UltimoMensaje < MAX_PRIVATE_MESSAGES Then
+    If UltimoMensaje < Constantes.MaxPrivateMessages Then
         UltimoMensaje = UltimoMensaje + 1
     Else
-        For LoopC = 1 To MAX_PRIVATE_MESSAGES - 1
+        For LoopC = 1 To Constantes.MaxPrivateMessages - 1
             Call WriteVar(CharFile, "MENSAJES", "MSJ" & LoopC, GetVar(CharFile, "MENSAJES", "MSJ" & LoopC + 1))
             Call WriteVar(CharFile, "MENSAJES", "MSJ" & LoopC & "_NUEVO", GetVar(CharFile, "MENSAJES", "MSJ" & LoopC + 1 & "_NUEVO"))
         Next LoopC
@@ -65,7 +65,7 @@ Public Function TieneMensajesNuevos(ByVal UserIndex As Integer) As Boolean
 '***************************************************
 Dim LoopC As Long
 
-    For LoopC = 1 To MAX_PRIVATE_MESSAGES
+    For LoopC = 1 To Constantes.MaxPrivateMessages
         If UserList(UserIndex).Mensajes(LoopC).Nuevo Then
             TieneMensajesNuevos = True
             Exit Function
@@ -86,7 +86,7 @@ Dim LoopC As Long
     With UserList(UserIndex)
         Call Manager.ChangeValue("MENSAJES", "UltimoMensaje", CStr(.UltimoMensaje))
         
-        For LoopC = 1 To MAX_PRIVATE_MESSAGES
+        For LoopC = 1 To Constantes.MaxPrivateMessages
             Call Manager.ChangeValue("MENSAJES", "MSJ" & LoopC, .Mensajes(LoopC).Contenido)
             If .Mensajes(LoopC).Nuevo Then
                 Call Manager.ChangeValue("MENSAJES", "MSJ" & LoopC & "_NUEVO", 1)
@@ -108,7 +108,7 @@ Dim LoopC As Long
     With UserList(UserIndex)
         .UltimoMensaje = Val(Manager.GetValue("MENSAJES", "UltimoMensaje"))
         
-        For LoopC = 1 To MAX_PRIVATE_MESSAGES
+        For LoopC = 1 To Constantes.MaxPrivateMessages
             With .Mensajes(LoopC)
                 .Nuevo = Val(Manager.GetValue("MENSAJES", "MSJ" & LoopC & "_NUEVO"))
                 .Contenido = CStr(Manager.GetValue("MENSAJES", "MSJ" & LoopC))
@@ -140,7 +140,7 @@ Dim LoopC As Long
     With UserList(UserIndex)
         .UltimoMensaje = 0
         
-        For LoopC = 1 To MAX_PRIVATE_MESSAGES
+        For LoopC = 1 To Constantes.MaxPrivateMessages
             Call LimpiarMensajeSlot(UserIndex, LoopC)
         Next LoopC
     End With
@@ -160,7 +160,7 @@ Dim LoopC As Long
         If Slot = .UltimoMensaje Then
             Call LimpiarMensajeSlot(UserIndex, Slot)
         Else
-            For LoopC = Slot To MAX_PRIVATE_MESSAGES - 1
+            For LoopC = Slot To Constantes.MaxPrivateMessages - 1
                 .Mensajes(LoopC) = .Mensajes(LoopC + 1)
             Next LoopC
             Call LimpiarMensajeSlot(UserIndex, .UltimoMensaje)

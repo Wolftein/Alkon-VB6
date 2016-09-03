@@ -29,7 +29,7 @@ Sub IniciarDeposito(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo errhandler
 
 'Hacemos un Update del inventario del usuario
 Call UpdateBanUserInv(True, UserIndex, 0)
@@ -39,7 +39,7 @@ Call WriteUpdateUserStats(UserIndex)
 Call WriteBankInit(UserIndex)
 UserList(UserIndex).flags.Comerciando = TRADING_BANK
 
-ErrHandler:
+errhandler:
 
 End Sub
 
@@ -87,7 +87,7 @@ Sub UserRetiraItem(ByVal UserIndex As Integer, ByVal SlotIndex As Integer, ByVal
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo errhandler
 
     Dim ObjIndex As Integer
 
@@ -114,7 +114,7 @@ On Error GoTo ErrHandler
     'Actualizamos la ventana de comercio
     'Call UpdateVentanaBanco(UserIndex)
 
-ErrHandler:
+errhandler:
 
 End Sub
 
@@ -217,9 +217,16 @@ Sub UserDepositaItem(ByVal UserIndex As Integer, ByVal SlotIndex As Integer, ByV
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo errhandler
 
     Dim ObjIndex As Integer
+    
+    If UserList(UserIndex).flags.DueloIndex > 0 Then
+        If DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Drop Then
+            Call WriteConsoleMsg(UserIndex, "No puedes depositar objetos mientras tienes una petición de duelo por drop.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+    End If
     
     With UserList(UserIndex)
         If .Invent.Object(SlotIndex).Amount > 0 And Cantidad > 0 Then
@@ -241,7 +248,7 @@ On Error GoTo ErrHandler
     
     'Actualizamos la ventana del banco
     'Call UpdateVentanaBanco(UserIndex)
-ErrHandler:
+errhandler:
 End Sub
 
 Sub UserDejaObj(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, ByVal Cantidad As Integer)

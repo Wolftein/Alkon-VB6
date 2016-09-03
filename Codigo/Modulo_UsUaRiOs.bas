@@ -59,14 +59,14 @@ Public Sub ActStats(ByVal VictimIndex As Integer, ByVal AttackerIndex As Integer
                 
                 With .Reputacion
                     If Not criminal(VictimIndex) Then
-                        .AsesinoRep = .AsesinoRep + vlASESINO * 2
-                        If .AsesinoRep > MAXREP Then .AsesinoRep = MAXREP
+                        .AsesinoRep = .AsesinoRep + ConstantesReputacion.AsesinoCiuda
+                        If .AsesinoRep > ConstantesBalance.MaxRep Then .AsesinoRep = ConstantesBalance.MaxRep
                         .BurguesRep = 0
                         .NobleRep = 0
                         .PlebeRep = 0
                     Else
-                        .NobleRep = .NobleRep + vlNoble
-                        If .NobleRep > MAXREP Then .NobleRep = MAXREP
+                        .NobleRep = .NobleRep + ConstantesReputacion.Noble
+                        If .NobleRep > ConstantesBalance.MaxRep Then .NobleRep = ConstantesBalance.MaxRep
                     End If
                 End With
                 
@@ -84,6 +84,7 @@ Public Sub ActStats(ByVal VictimIndex As Integer, ByVal AttackerIndex As Integer
         Call WriteMultiMessage(AttackerIndex, eMessages.HaveKilledUser, VictimIndex, VictimELV)
         Call WriteMultiMessage(VictimIndex, eMessages.UserKill, AttackerIndex)
         
+        Call FlushBuffer(AttackerIndex)
         Call FlushBuffer(VictimIndex)
         
         'Log
@@ -120,6 +121,12 @@ Public Sub RevivirUsuario(ByVal UserIndex As Integer)
         
         Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
         Call WriteUpdateUserStats(UserIndex)
+        
+        If EnMapaDuelos(UserIndex) Then
+            If UserList(UserIndex).flags.DueloIndex > 0 Then
+                DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Team(GetUserTeam(UserList(UserIndex).flags.DueloIndex, UserIndex)).Muerto(GetTeamSlot(UserList(UserIndex).flags.DueloIndex, GetUserTeam(UserList(UserIndex).flags.DueloIndex, UserIndex), UserIndex)) = False
+            End If
+        End If
     End With
 End Sub
 
@@ -149,25 +156,25 @@ Public Sub ToggleBoatBody(ByVal UserIndex As Integer)
             EsFaccionario = esCaos(UserIndex)
             
             Select Case Ropaje
-                Case iBarca
+                Case ConstantesGRH.Barca
                     If EsFaccionario Then
-                        NewBody = iBarcaCaos
+                        NewBody = ConstantesGRH.BarcaCaos
                     Else
-                        NewBody = iBarcaPk
+                        NewBody = ConstantesGRH.BarcaPk
                     End If
                 
-                Case iGalera
+                Case ConstantesGRH.Galera
                     If EsFaccionario Then
-                        NewBody = iGaleraCaos
+                        NewBody = ConstantesGRH.GaleraCaos
                     Else
-                        NewBody = iGaleraPk
+                        NewBody = ConstantesGRH.GaleraPk
                     End If
                     
-                Case iGaleon
+                Case ConstantesGRH.Galeon
                     If EsFaccionario Then
-                        NewBody = iGaleonCaos
+                        NewBody = ConstantesGRH.GaleonCaos
                     Else
-                        NewBody = iGaleonPk
+                        NewBody = ConstantesGRH.GaleonPk
                     End If
             End Select
         
@@ -180,25 +187,25 @@ Public Sub ToggleBoatBody(ByVal UserIndex As Integer)
             If .flags.AtacablePor <> 0 Then
                 
                 Select Case Ropaje
-                    Case iBarca
+                    Case ConstantesGRH.Barca
                         If EsFaccionario Then
-                            NewBody = iBarcaRealAtacable
+                            NewBody = ConstantesGRH.BarcaRealAtacable
                         Else
-                            NewBody = iBarcaCiudaAtacable
+                            NewBody = ConstantesGRH.BarcaCiudaAtacable
                         End If
                     
-                    Case iGalera
+                    Case ConstantesGRH.Galera
                         If EsFaccionario Then
-                            NewBody = iGaleraRealAtacable
+                            NewBody = ConstantesGRH.GaleraRealAtacable
                         Else
-                            NewBody = iGaleraCiudaAtacable
+                            NewBody = ConstantesGRH.GaleraCiudaAtacable
                         End If
                         
-                    Case iGaleon
+                    Case ConstantesGRH.Galeon
                         If EsFaccionario Then
-                            NewBody = iGaleonRealAtacable
+                            NewBody = ConstantesGRH.GaleonRealAtacable
                         Else
-                            NewBody = iGaleonCiudaAtacable
+                            NewBody = ConstantesGRH.GaleonCiudaAtacable
                         End If
                 End Select
             
@@ -206,25 +213,25 @@ Public Sub ToggleBoatBody(ByVal UserIndex As Integer)
             Else
             
                 Select Case Ropaje
-                    Case iBarca
+                    Case ConstantesGRH.Barca
                         If EsFaccionario Then
-                            NewBody = iBarcaReal
+                            NewBody = ConstantesGRH.BarcaReal
                         Else
-                            NewBody = iBarcaCiuda
+                            NewBody = ConstantesGRH.BarcaCiuda
                         End If
                     
-                    Case iGalera
+                    Case ConstantesGRH.Galera
                         If EsFaccionario Then
-                            NewBody = iGaleraReal
+                            NewBody = ConstantesGRH.GaleraReal
                         Else
-                            NewBody = iGaleraCiuda
+                            NewBody = ConstantesGRH.GaleraCiuda
                         End If
                         
-                    Case iGaleon
+                    Case ConstantesGRH.Galeon
                         If EsFaccionario Then
-                            NewBody = iGaleonReal
+                            NewBody = ConstantesGRH.GaleonReal
                         Else
-                            NewBody = iGaleonCiuda
+                            NewBody = ConstantesGRH.GaleonCiuda
                         End If
                 End Select
             
@@ -233,9 +240,9 @@ Public Sub ToggleBoatBody(ByVal UserIndex As Integer)
         End If
         
         .Char.body = NewBody
-        .Char.ShieldAnim = NingunEscudo
-        .Char.WeaponAnim = NingunArma
-        .Char.CascoAnim = NingunCasco
+        .Char.ShieldAnim = ConstantesGRH.NingunEscudo
+        .Char.WeaponAnim = ConstantesGRH.NingunArma
+        .Char.CascoAnim = ConstantesGRH.NingunCasco
     End With
 
 End Sub
@@ -385,7 +392,7 @@ Public Sub RefreshCharStatus(ByVal UserIndex As Integer, ByVal CheckGuildAlignme
         
         NickColor = GetNickColor(UserIndex)
         
-        If .showName Then
+        If .ShowName Then
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageUpdateTagAndStatus(UserIndex, NickColor, .secName & ClanTag))
         Else
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageUpdateTagAndStatus(UserIndex, NickColor, vbNullString))
@@ -394,7 +401,7 @@ Public Sub RefreshCharStatus(ByVal UserIndex As Integer, ByVal CheckGuildAlignme
         'Si esta navengando, se cambia la barca.
         If .flags.Navegando Then
             If .flags.Muerto = 1 Then
-                .Char.body = iFragataFantasmal
+                .Char.body = ConstantesGRH.FragataFantasmal
             Else
                 Call ToggleBoatBody(UserIndex)
             End If
@@ -465,7 +472,7 @@ On Error GoTo Errhandler
                 Privileges = .flags.Privilegios
                 
                 'Preparo el nick
-                If .showName Then
+                If .ShowName Then
                     UserName = .secName
                     
                     If .flags.EnConsulta Then
@@ -580,14 +587,14 @@ On Error GoTo Errhandler
     
     With UserList(UserIndex)
     
-        If .Stats.Exp > MAXEXP Then .Stats.Exp = MAXEXP
+        If .Stats.Exp > ConstantesBalance.MaxExp Then .Stats.Exp = ConstantesBalance.MaxExp
         
         Do While .Stats.Exp >= .Stats.ELU And .Stats.Exp > 0 And .Stats.ELU > 0
             'Checkea si alcanzó el máximo nivel
-            If .Stats.ELV > STAT_MAXELV Then
+            If .Stats.ELV > ConstantesBalance.MaxLvl Then
                 .Stats.Exp = 0
-                .Stats.ELU = TablaExperiencia(STAT_MAXELV)
-                .Stats.ELV = STAT_MAXELV
+                .Stats.ELU = TablaExperiencia(ConstantesBalance.MaxLvl)
+                .Stats.ELV = ConstantesBalance.MaxLvl
                 Exit Sub
             End If
             
@@ -603,7 +610,7 @@ On Error GoTo Errhandler
             Pts = Pts + FreeSkillsByClass(.clase)
             
             ' If the user reached the max level, then compute the mastery points
-            If .Stats.ELV = STAT_MAXELV Then
+            If .Stats.ELV = ConstantesBalance.MaxLvl Then
                 ' Insert Mastery shit here
                 .Stats.Exp = .Stats.Exp - .Stats.ELU
                 .Stats.ELU = TablaExperiencia(42)
@@ -620,7 +627,7 @@ On Error GoTo Errhandler
                 
                 'Store it!
                 Call Statistics.UserLevelUp(UserIndex)
-                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_NIVEL, .Pos.X, .Pos.Y))
+                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Nivel, .Pos.X, .Pos.Y))
                 Call WriteConsoleMsg(UserIndex, "¡Has subido de nivel!", FontTypeNames.FONTTYPE_INFO)
                 
                 'Nueva subida de exp x lvl. Pablo (ToxicWaste)
@@ -675,86 +682,86 @@ On Error GoTo Errhandler
                 Select Case .clase
                     Case eClass.Warrior
                         AumentoHIT = IIf(.Stats.ELV > 35, 2, 3)
-                        AumentoSTA = AumentoSTDef
+                        AumentoSTA = ConstantesPersonajes.AumentoSTDef
                     
                     Case eClass.Paladin
                         AumentoHIT = IIf(.Stats.ELV > 35, 1, 3)
                         AumentoMANA = .Stats.UserAtributos(eAtributos.Inteligencia)
-                        AumentoSTA = AumentoSTDef
+                        AumentoSTA = ConstantesPersonajes.AumentoSTDef
                     
                     Case eClass.Thief
                         AumentoHIT = 3
-                        AumentoSTA = AumentoSTLadron
+                        AumentoSTA = ConstantesPersonajes.AumentoSTLadron
                     
                     Case eClass.Mage
                         AumentoHIT = 1
                         AumentoMANA = (3.74 * .Stats.UserAtributos(eAtributos.Inteligencia)) - 20
-                        AumentoSTA = AumentoSTMago
+                        AumentoSTA = ConstantesPersonajes.AumentoSTMago
                     
                     Case eClass.Worker
                         AumentoHIT = 2
-                        AumentoSTA = AumentoSTTrabajador
+                        AumentoSTA = ConstantesPersonajes.AumentoSTTrabajador
                     
                     Case eClass.Cleric
                         AumentoHIT = 2
                         AumentoMANA = 2 * .Stats.UserAtributos(eAtributos.Inteligencia)
-                        AumentoSTA = AumentoSTDef
+                        AumentoSTA = ConstantesPersonajes.AumentoSTDef
                     
                     Case eClass.Druid
                         AumentoHIT = 2
                         AumentoMANA = 2 * .Stats.UserAtributos(eAtributos.Inteligencia)
-                        AumentoSTA = AumentoSTDef
+                        AumentoSTA = ConstantesPersonajes.AumentoSTDef
                     
                     Case eClass.Assasin
                         AumentoHIT = IIf(.Stats.ELV > 35, 1, 3)
                         AumentoMANA = .Stats.UserAtributos(eAtributos.Inteligencia)
-                        AumentoSTA = AumentoSTDef
+                        AumentoSTA = ConstantesPersonajes.AumentoSTDef
                     
                     Case eClass.Bard
                         AumentoHIT = 2
                         AumentoMANA = 2 * .Stats.UserAtributos(eAtributos.Inteligencia)
-                        AumentoSTA = AumentoSTDef
+                        AumentoSTA = ConstantesPersonajes.AumentoSTDef
                         
                     Case eClass.Bandit
                         AumentoHIT = IIf(.Stats.ELV > 35, 1, 3)
                         AumentoMANA = .Stats.UserAtributos(eAtributos.Inteligencia) / 3 * 2
-                        AumentoSTA = AumentoStBandido
+                        AumentoSTA = ConstantesPersonajes.AumentoStBandido
                     
                     Case Else
                         AumentoHIT = 2
-                        AumentoSTA = AumentoSTDef
+                        AumentoSTA = ConstantesPersonajes.AumentoSTDef
                 End Select
                 
                 'Actualizamos HitPoints
                 .Stats.MaxHp = .Stats.MaxHp + AumentoHP
-                If .Stats.MaxHp > STAT_MAXHP Then .Stats.MaxHp = STAT_MAXHP
+                If .Stats.MaxHp > ConstantesBalance.MaxHp Then .Stats.MaxHp = ConstantesBalance.MaxHp
                 
                 'Actualizamos Stamina
                 .Stats.MaxSta = .Stats.MaxSta + AumentoSTA
-                If .Stats.MaxSta > STAT_MAXSTA Then .Stats.MaxSta = STAT_MAXSTA
+                If .Stats.MaxSta > ConstantesBalance.MaxSta Then .Stats.MaxSta = ConstantesBalance.MaxSta
                 
                 'Actualizamos Mana
-                .Stats.MaxMAN = .Stats.MaxMAN + AumentoMANA
-                If .Stats.MaxMAN > STAT_MAXMAN Then .Stats.MaxMAN = STAT_MAXMAN
+                .Stats.MaxMan = .Stats.MaxMan + AumentoMANA
+                If .Stats.MaxMan > ConstantesBalance.MaxMan Then .Stats.MaxMan = ConstantesBalance.MaxMan
                 
                 'Actualizamos Golpe Máximo
                 .Stats.MaxHit = .Stats.MaxHit + AumentoHIT
                 If .Stats.ELV < 36 Then
-                    If .Stats.MaxHit > STAT_MAXHIT_UNDER36 Then _
-                        .Stats.MaxHit = STAT_MAXHIT_UNDER36
+                    If .Stats.MaxHit > ConstantesBalance.MaxHitUnder36 Then _
+                        .Stats.MaxHit = ConstantesBalance.MaxHitUnder36
                 Else
-                    If .Stats.MaxHit > STAT_MAXHIT_OVER36 Then _
-                        .Stats.MaxHit = STAT_MAXHIT_OVER36
+                    If .Stats.MaxHit > ConstantesBalance.MaxHitOver36 Then _
+                        .Stats.MaxHit = ConstantesBalance.MaxHitOver36
                 End If
                 
                 'Actualizamos Golpe Mínimo
                 .Stats.MinHit = .Stats.MinHit + AumentoHIT
                 If .Stats.ELV < 36 Then
-                    If .Stats.MinHit > STAT_MAXHIT_UNDER36 Then _
-                        .Stats.MinHit = STAT_MAXHIT_UNDER36
+                    If .Stats.MinHit > ConstantesBalance.MaxHitUnder36 Then _
+                        .Stats.MinHit = ConstantesBalance.MaxHitUnder36
                 Else
-                    If .Stats.MinHit > STAT_MAXHIT_OVER36 Then _
-                        .Stats.MinHit = STAT_MAXHIT_OVER36
+                    If .Stats.MinHit > ConstantesBalance.MaxHitOver36 Then _
+                        .Stats.MinHit = ConstantesBalance.MaxHitOver36
                 End If
                 
                 'Notificamos al user
@@ -965,7 +972,7 @@ Function MoveUserChar(ByVal UserIndex As Integer, ByVal nHeading As eHeading) As
                 intObj = MapData(.Pos.Map, .Pos.X, .Pos.Y).ObjInfo.ObjIndex
                 
                 
-                If intObj = FOGATA_ELFICA Then
+                If intObj = ConstantesItems.FogataElfica Then
                     ' If the user is dead, revive him!
                     If .flags.Muerto Then
                         Call RevivirUsuario(UserIndex)
@@ -1107,7 +1114,7 @@ Public Sub SendUserStatsTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integ
     With UserList(UserIndex)
         Call WriteConsoleMsg(sendIndex, "Estadísticas de: " & .Name, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Nivel: " & .Stats.ELV & "  EXP: " & .Stats.Exp & "/" & .Stats.ELU, FontTypeNames.FONTTYPE_INFO)
-        Call WriteConsoleMsg(sendIndex, "Salud: " & .Stats.MinHp & "/" & .Stats.MaxHp & "  Maná: " & .Stats.MinMAN & "/" & .Stats.MaxMAN & "  Energía: " & .Stats.MinSta & "/" & .Stats.MaxSta, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Salud: " & .Stats.MinHp & "/" & .Stats.MaxHp & "  Maná: " & .Stats.MinMAN & "/" & .Stats.MaxMan & "  Energía: " & .Stats.MinSta & "/" & .Stats.MaxSta, FontTypeNames.FONTTYPE_INFO)
         
         If .Invent.WeaponEqpObjIndex > 0 Then
             Call WriteConsoleMsg(sendIndex, "Menor Golpe/Mayor Golpe: " & .Stats.MinHit & "/" & .Stats.MaxHit & " (" & ObjData(.Invent.WeaponEqpObjIndex).MinHit & "/" & ObjData(.Invent.WeaponEqpObjIndex).MaxHit & ")", FontTypeNames.FONTTYPE_INFO)
@@ -1116,7 +1123,7 @@ Public Sub SendUserStatsTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integ
         End If
         
         If .Invent.ArmourEqpObjIndex > 0 Then
-            If .Invent.FactionArmourEqpObjIndex > 0 Then ModificadorDefensa = MOD_DEF_SEG_JERARQUIA Else ModificadorDefensa = 1
+            If .Invent.FactionArmourEqpObjIndex > 0 Then ModificadorDefensa = ConstantesBalance.ModDefSegJerarquia Else ModificadorDefensa = 1
             If .Invent.EscudoEqpObjIndex > 0 Then
                 Call WriteConsoleMsg(sendIndex, "(CUERPO) Mín Def/Máx Def: " & CInt(ObjData(.Invent.ArmourEqpObjIndex).MinDef * ModificadorDefensa) + ObjData(.Invent.EscudoEqpObjIndex).MinDef & "/" & CInt(ObjData(.Invent.ArmourEqpObjIndex).MaxDef * ModificadorDefensa) + ObjData(.Invent.EscudoEqpObjIndex).MaxDef, FontTypeNames.FONTTYPE_INFO)
             Else
@@ -1146,9 +1153,9 @@ Public Sub SendUserStatsTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integ
         Dim TempSecs As Long
         Dim TempStr As String
         TempDate = Now - .LogOnTime
-        TempSecs = (.UpTime + (Abs(Day(TempDate) - 30) * 24 * 3600) + (Hour(TempDate) * 3600) + (Minute(TempDate) * 60) + Second(TempDate))
+        TempSecs = (.UpTime + (Abs(Day(TempDate) - 30) * 24 * 3600) + (Hour(TempDate) * 3600) + (minute(TempDate) * 60) + second(TempDate))
         TempStr = (TempSecs \ 86400) & " Dias, " & ((TempSecs Mod 86400) \ 3600) & " Horas, " & ((TempSecs Mod 86400) Mod 3600) \ 60 & " Minutos, " & (((TempSecs Mod 86400) Mod 3600) Mod 60) & " Segundos."
-        Call WriteConsoleMsg(sendIndex, "Logeado hace: " & Hour(TempDate) & ":" & Minute(TempDate) & ":" & Second(TempDate), FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Logeado hace: " & Hour(TempDate) & ":" & minute(TempDate) & ":" & second(TempDate), FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Total: " & TempStr, FontTypeNames.FONTTYPE_INFO)
 #End If
         If .flags.Traveling = 1 Then
@@ -1205,7 +1212,7 @@ Sub SendUserMiniStatsTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
     End With
 End Sub
 
-Sub SendUserMiniStatsTxtFromChar(ByVal sendIndex As Integer, ByVal CharName As String)
+Sub SendUserMiniStatsTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
 '*************************************************
 'Author: Unknown
 'Last modified: 23/01/2007
@@ -1217,10 +1224,10 @@ Sub SendUserMiniStatsTxtFromChar(ByVal sendIndex As Integer, ByVal CharName As S
     Dim BanDetailPath As String
     
     BanDetailPath = App.Path & "\logs\" & "BanDetail.dat"
-    CharFile = CharPath & CharName & ".chr"
+    CharFile = CharPath & charName & ".chr"
     
     If FileExist(CharFile) Then
-        Call WriteConsoleMsg(sendIndex, "Pj: " & CharName, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Pj: " & charName, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Ciudadanos matados: " & GetVar(CharFile, "FACCIONES", "CiudMatados") & " CriminalesMatados: " & GetVar(CharFile, "FACCIONES", "CrimMatados") & " usuarios matados: " & GetVar(CharFile, "MUERTES", "UserMuertes"), FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "NPCs muertos: " & GetVar(CharFile, "MUERTES", "NpcsMuertes"), FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Clase: " & ListaClases(GetVar(CharFile, "INIT", "Clase")), FontTypeNames.FONTTYPE_INFO)
@@ -1259,10 +1266,10 @@ Sub SendUserMiniStatsTxtFromChar(ByVal sendIndex As Integer, ByVal CharName As S
         Call WriteConsoleMsg(sendIndex, "Ban: " & Ban, FontTypeNames.FONTTYPE_INFO)
         
         If Ban = "1" Then
-            Call WriteConsoleMsg(sendIndex, "Ban por: " & GetVar(CharFile, CharName, "BannedBy") & " Motivo: " & GetVar(BanDetailPath, CharName, "Reason"), FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(sendIndex, "Ban por: " & GetVar(CharFile, charName, "BannedBy") & " Motivo: " & GetVar(BanDetailPath, charName, "Reason"), FontTypeNames.FONTTYPE_INFO)
         End If
     Else
-        Call WriteConsoleMsg(sendIndex, "El pj no existe: " & CharName, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "El pj no existe: " & charName, FontTypeNames.FONTTYPE_INFO)
     End If
 End Sub
 
@@ -1294,7 +1301,7 @@ Sub SendUserInvTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
     End With
 End Sub
 
-Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal CharName As String)
+Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -1308,17 +1315,17 @@ Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal CharName As String)
     
 #If USE_DB = 1 Then
     Dim userID As Long
-    userID = GetUserID(CharName)
+    userID = GetUserID(charName)
     
     If userID <> 0 Then
-        Call SendUserInvTxtFromDB(sendIndex, userID, CharName)
+        Call SendUserInvTxtFromDB(sendIndex, userID, charName)
 #Else
     Dim CharFile As String
-    CharFile = CharPath & CharName & ".chr"
+    CharFile = CharPath & charName & ".chr"
     
     If FileExist(CharFile, vbNormal) Then
 
-        Call WriteConsoleMsg(sendIndex, "Items en inventario de " & CharName, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Items en inventario de " & charName, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Tiene " & GetVar(CharFile, "Inventory", "CantidadItems") & " objetos.", FontTypeNames.FONTTYPE_INFO)
         
         For j = 1 To MAX_INVENTORY_SLOTS
@@ -1331,7 +1338,7 @@ Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal CharName As String)
         Next j
 #End If
     Else
-        Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & CharName, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & charName, FontTypeNames.FONTTYPE_INFO)
     End If
 End Sub
 
@@ -1466,9 +1473,9 @@ Sub NPCAtacado(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
            End If
         
         ElseIf Npclist(NpcIndex).Stats.Alineacion = 1 Then
-           UserList(UserIndex).Reputacion.PlebeRep = UserList(UserIndex).Reputacion.PlebeRep + vlCAZADOR / 2
-           If UserList(UserIndex).Reputacion.PlebeRep > MAXREP Then _
-            UserList(UserIndex).Reputacion.PlebeRep = MAXREP
+           UserList(UserIndex).Reputacion.PlebeRep = UserList(UserIndex).Reputacion.PlebeRep + ConstantesReputacion.AtacoNPCMalo
+           If UserList(UserIndex).Reputacion.PlebeRep > ConstantesBalance.MaxRep Then _
+            UserList(UserIndex).Reputacion.PlebeRep = ConstantesBalance.MaxRep
         End If
         
         If Npclist(NpcIndex).MaestroUser <> UserIndex Then
@@ -1539,9 +1546,9 @@ Sub SubirSkill(ByVal UserIndex As Integer, ByVal skill As Integer, ByVal Acerto 
                 If Not NaturalSkillsAvailable(UserIndex, skill) Then Exit Sub
                 
                 If Acerto Then
-                    .ExpSkills(skill) = .ExpSkills(skill) + EXP_ACIERTO_SKILL
+                    .ExpSkills(skill) = .ExpSkills(skill) + ConstantesBalance.ExpAciertoSkill
                 Else
-                    .ExpSkills(skill) = .ExpSkills(skill) + EXP_FALLO_SKILL
+                    .ExpSkills(skill) = .ExpSkills(skill) + ConstantesBalance.ExpFalloSkill
                 End If
                 
                 If .ExpSkills(skill) >= .EluSkills(skill) Then
@@ -1700,6 +1707,13 @@ On Error GoTo ErrorHandler
             Else
                 Call TirarTodosLosItemsNoNewbies(UserIndex)
             End If
+        Else
+            If EnMapaDuelos(UserIndex) Then
+                If UserList(UserIndex).flags.DueloIndex > 0 Then
+                    DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Team(GetUserTeam(UserList(UserIndex).flags.DueloIndex, UserIndex)).Muerto(GetTeamSlot(UserList(UserIndex).flags.DueloIndex, GetUserTeam(UserList(UserIndex).flags.DueloIndex, UserIndex), UserIndex)) = True
+                    Call CheckDueloPlayersState(UserList(UserIndex).flags.DueloIndex)
+                End If
+            End If
         End If
         
         ' DESEQUIPA TODOS LOS OBJETOS
@@ -1757,16 +1771,16 @@ On Error GoTo ErrorHandler
         
         '<< Cambiamos la apariencia del char >>
         If .flags.Navegando = 0 Then
-            .Char.body = iCuerpoMuerto
-            .Char.head = iCabezaMuerto
-            .Char.ShieldAnim = NingunEscudo
-            .Char.WeaponAnim = NingunArma
-            .Char.CascoAnim = NingunCasco
+            .Char.body = ConstantesGRH.CuerpoMuerto
+            .Char.head = ConstantesGRH.CabezaMuerto
+            .Char.ShieldAnim = ConstantesGRH.NingunEscudo
+            .Char.WeaponAnim = ConstantesGRH.NingunArma
+            .Char.CascoAnim = ConstantesGRH.NingunCasco
         Else
-            .Char.body = iFragataFantasmal
+            .Char.body = ConstantesGRH.FragataFantasmal
         End If
         
-        For i = 1 To MAXMASCOTAS
+        For i = 1 To ConstantesBalance.MaxMascotas
             If .MascotasIndex(i) > 0 Then
                 Call MuereNpc(.MascotasIndex(i), 0)
             ' Si estan en agua o zona segura
@@ -1779,7 +1793,7 @@ On Error GoTo ErrorHandler
         .NroMascotas = 0
         
         '<< Actualizamos clientes >>
-        Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, NingunArma, NingunEscudo, NingunCasco)
+        Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, ConstantesGRH.NingunArma, ConstantesGRH.NingunEscudo, ConstantesGRH.NingunCasco)
         Call WriteUpdateUserStats(UserIndex)
         Call WriteUpdateStrenghtAndDexterity(UserIndex)
         '<<Castigos por party>>
@@ -1834,7 +1848,7 @@ On Error GoTo Errhandler:
             If .flags.LastCrimMatado <> UserList(VictimIndex).Name Then
                 ValidDeath = True
                 .flags.LastCrimMatado = UserList(VictimIndex).Name
-                If .Faccion.CriminalesMatados < MAXUSERMATADOS Then
+                If .Faccion.CriminalesMatados < ConstantesBalance.MaxUsersMatados Then
                     .Faccion.CriminalesMatados = .Faccion.CriminalesMatados + 1
                     Call UpdateCharData("USER_FACTION", "CRI_KILLED", GetUserID(.Name), _
                                         CStr(.Faccion.CriminalesMatados), False)
@@ -1861,7 +1875,7 @@ On Error GoTo Errhandler:
                 
                 .flags.LastCiudMatado = UserList(VictimIndex).Name
                 
-                If .Faccion.CiudadanosMatados < MAXUSERMATADOS Then
+                If .Faccion.CiudadanosMatados < ConstantesBalance.MaxUsersMatados Then
                     .Faccion.CiudadanosMatados = .Faccion.CiudadanosMatados + 1
                     Call UpdateCharData("USER_FACTION", "CITY_KILLED", GetUserID(.Name), _
                                         CStr(.Faccion.CiudadanosMatados), False)
@@ -1879,7 +1893,7 @@ On Error GoTo Errhandler:
             End If
         End If
 
-        If .Stats.UsuariosMatados < MAXUSERMATADOS Then _
+        If .Stats.UsuariosMatados < ConstantesBalance.MaxUsersMatados Then _
             .Stats.UsuariosMatados = .Stats.UsuariosMatados + 1
 
         ' Valid death => Calculate UserPoints + GuildPoints
@@ -2115,8 +2129,8 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
         End If
         
         If FX And .flags.AdminInvisible = 0 Then 'FX
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_WARP, X, Y))
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, FXIDs.FXWARP, 0))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Warp, X, Y))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, ConstantesFX.FxWarp, 0))
         End If
         
         If .NroMascotas Then Call WarpMascotas(UserIndex)
@@ -2171,7 +2185,7 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
     NroPets = UserList(UserIndex).NroMascotas
     canWarp = (MapInfo(UserList(UserIndex).Pos.Map).Pk = True)
     
-    For i = 1 To MAXMASCOTAS
+    For i = 1 To ConstantesBalance.MaxMascotas
         index = UserList(UserIndex).MascotasIndex(i)
         
         If index > 0 Then
@@ -2261,12 +2275,12 @@ Public Function RevivePet(ByVal UserIndex As Integer) As Boolean
             Exit Function
         End If
         
-        If (.Invent.AnilloEqpObjIndex <> FLAUTAELFICA) Then
+        If (.Invent.AnilloEqpObjIndex <> FlautaElfica) Then
             Call WriteConsoleMsg(UserIndex, "Necesitas una flauta élfica para lanzar este hechizo.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
 
-        If .NroMascotas >= MAXMASCOTAS Then
+        If .NroMascotas >= ConstantesBalance.MaxMascotas Then
             Call WriteConsoleMsg(UserIndex, "Has alcanzado el máximo de mascotas disponibles", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
@@ -2280,7 +2294,7 @@ Public Function RevivePet(ByVal UserIndex As Integer) As Boolean
         If .NroMascotas > 0 Then
             Dim PetIndex As Integer
             Dim PetCounter As Integer
-            For PetCounter = 1 To MAXMASCOTAS
+            For PetCounter = 1 To ConstantesBalance.MaxMascotas
             
                 PetIndex = .MascotasIndex(PetCounter)
                 
@@ -2428,8 +2442,8 @@ Sub Cerrar_Usuario(ByVal UserIndex As Integer, Optional ByVal bShowAccountForm A
                             ' Pierde la apariencia de fragata fantasmal
                             Call ToggleBoatBody(UserIndex)
                             Call WriteConsoleMsg(UserIndex, "¡Has recuperado tu apariencia normal!", FontTypeNames.FONTTYPE_INFO)
-                            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, NingunArma, _
-                                                NingunEscudo, NingunCasco)
+                            Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, ConstantesGRH.NingunArma, _
+                                                ConstantesGRH.NingunEscudo, ConstantesGRH.NingunCasco)
                             HiddenPirat = True
                         End If
                     End If
@@ -2516,7 +2530,7 @@ Sub SendUserStatsTxtOFF(ByVal sendIndex As Integer, ByVal Nombre As String)
     End If
 End Sub
 
-Sub SendUserOROTxtFromChar(ByVal sendIndex As Integer, ByVal CharName As String)
+Sub SendUserOROTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -2528,23 +2542,23 @@ Sub SendUserOROTxtFromChar(ByVal sendIndex As Integer, ByVal CharName As String)
 #If USE_DB = 1 Then
     
     Dim userID As Long
-    userID = GetUserID(CharName)
+    userID = GetUserID(charName)
     
     If userID <> 0 Then
         dOro = Val(GetCharData("USER_STATS", "ORO_BANCO", userID))
     
 #Else
     Dim CharFile As String
-    CharFile = CharPath & CharName & ".chr"
+    CharFile = CharPath & charName & ".chr"
     
     If FileExist(CharFile, vbNormal) Then
         dOro = Val(GetVar(CharFile, "STATS", "BANCO"))
 #End If
 
-        Call WriteConsoleMsg(sendIndex, CharName, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, charName, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Tiene " & dOro & " en el banco.", FontTypeNames.FONTTYPE_INFO)
     Else
-        Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & CharName, FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & charName, FontTypeNames.FONTTYPE_INFO)
     End If
 End Sub
 
@@ -2562,8 +2576,8 @@ Sub VolverCriminal(ByVal UserIndex As Integer)
             .Reputacion.BurguesRep = 0
             .Reputacion.NobleRep = 0
             .Reputacion.PlebeRep = 0
-            .Reputacion.BandidoRep = .Reputacion.BandidoRep + vlASALTO
-            If .Reputacion.BandidoRep > MAXREP Then .Reputacion.BandidoRep = MAXREP
+            .Reputacion.BandidoRep = .Reputacion.BandidoRep + ConstantesReputacion.Asalto
+            If .Reputacion.BandidoRep > ConstantesBalance.MaxRep Then .Reputacion.BandidoRep = ConstantesBalance.MaxRep
             If .Faccion.ArmadaReal = 1 Then Call ExpulsarFaccionReal(UserIndex)
             
             If .flags.AtacablePor > 0 Then .flags.AtacablePor = 0
@@ -2586,8 +2600,8 @@ Sub VolverCiudadano(ByVal UserIndex As Integer)
         .Reputacion.LadronesRep = 0
         .Reputacion.BandidoRep = 0
         .Reputacion.AsesinoRep = 0
-        .Reputacion.PlebeRep = .Reputacion.PlebeRep + vlASALTO
-        If .Reputacion.PlebeRep > MAXREP Then .Reputacion.PlebeRep = MAXREP
+        .Reputacion.PlebeRep = .Reputacion.PlebeRep + ConstantesReputacion.Asalto
+        If .Reputacion.PlebeRep > ConstantesBalance.MaxRep Then .Reputacion.PlebeRep = ConstantesBalance.MaxRep
     End With
     
     Call RefreshCharStatus(UserIndex, True)
@@ -2606,15 +2620,15 @@ Public Function BodyIsBoat(ByVal body As Integer) As Boolean
 'Checks if a given body index is a boat
 '**************************************************************
 'TODO : This should be checked somehow else. This is nasty....
-    BodyIsBoat = body = iFragataReal Or body = iFragataCaos Or body = iBarcaPk Or _
-                 body = iGaleraPk Or body = iGaleonPk Or body = iBarcaCiuda Or _
-                 body = iGaleraCiuda Or body = iGaleonCiuda Or body = iFragataFantasmal Or _
-                 body = iBarca Or body = iGalera Or body = iGaleon Or _
-                 body = iBarcaCiudaAtacable Or body = iGaleraCiudaAtacable Or _
-                 body = iGaleonCiudaAtacable Or body = iBarcaReal Or _
-                 body = iBarcaRealAtacable Or body = iGaleraReal Or _
-                 body = iGaleraReal Or body = iGaleraRealAtacable Or _
-                 body = iGaleonReal Or body = iGaleonRealAtacable
+    BodyIsBoat = body = ConstantesGRH.FragataReal Or body = ConstantesGRH.FragataCaos Or body = ConstantesGRH.BarcaPk Or _
+                 body = ConstantesGRH.GaleraPk Or body = ConstantesGRH.GaleonPk Or body = ConstantesGRH.BarcaCiuda Or _
+                 body = ConstantesGRH.GaleraCiuda Or body = ConstantesGRH.GaleonCiuda Or body = ConstantesGRH.FragataFantasmal Or _
+                 body = ConstantesGRH.Barca Or body = ConstantesGRH.Galera Or body = ConstantesGRH.Galeon Or _
+                 body = ConstantesGRH.BarcaCiudaAtacable Or body = ConstantesGRH.GaleraCiudaAtacable Or _
+                 body = ConstantesGRH.GaleonCiudaAtacable Or body = ConstantesGRH.BarcaReal Or _
+                 body = ConstantesGRH.BarcaRealAtacable Or body = ConstantesGRH.GaleraReal Or _
+                 body = ConstantesGRH.GaleraReal Or body = ConstantesGRH.GaleraRealAtacable Or _
+                 body = ConstantesGRH.GaleonReal Or body = ConstantesGRH.GaleonRealAtacable
 End Function
 
 Public Sub SetInvisible(ByVal UserIndex As Integer, ByVal userCharIndex As Integer, ByVal invisible As Boolean)
@@ -2698,7 +2712,7 @@ Public Sub PerdioNpc(ByVal UserIndex As Integer, Optional ByVal CheckPets As Boo
             If CheckPets Then
                 ' Dejan de atacar las mascotas
                 If .NroMascotas > 0 Then
-                    For PetCounter = 1 To MAXMASCOTAS
+                    For PetCounter = 1 To ConstantesBalance.MaxMascotas
                     
                         PetIndex = .MascotasIndex(PetCounter)
                         
@@ -2816,7 +2830,7 @@ On Error GoTo Errhandler
     With UserList(UserIndex)
         If .NroMascotas = 0 Then Exit Function
     
-        For PetIndex = 1 To MAXMASCOTAS
+        For PetIndex = 1 To ConstantesBalance.MaxMascotas
             ' Solo pos invocar criaturas que exitan!
             If .MascotasIndex(PetIndex) > 0 Then
                 ' Solo aplica a mascota, nada de elementales..
@@ -2869,7 +2883,7 @@ With UserList(UserIndex).Stats
             .ExpSkills(skill) = .ExpSkills(skill) - .EluSkills(skill)
         End If
         
-        .EluSkills(skill) = ELU_SKILL_INICIAL * 1.05 ^ GetSkills(UserIndex, skill)
+        .EluSkills(skill) = ConstantesBalance.EluSkillInicial * 1.05 ^ GetSkills(UserIndex, skill)
     Else
         .ExpSkills(skill) = 0
         .EluSkills(skill) = 0
@@ -2948,7 +2962,7 @@ Public Sub goHome(ByVal UserIndex As Integer)
             If .flags.lastMap = 0 Then
                 Distance = distanceToCities(.Pos.Map).distanceToCity(.Hogar)
             Else
-                Distance = distanceToCities(.flags.lastMap).distanceToCity(.Hogar) + GOHOME_PENALTY
+                Distance = distanceToCities(.flags.lastMap).distanceToCity(.Hogar) + Constantes.GoHomePenalty
             End If
             
             Tiempo = (Distance + 1) * MaximoInt((.Stats.ELV - 25), 0) * 1.5 ' [TEMPORAL]  30 'seg
@@ -3073,11 +3087,11 @@ Public Sub HomeArrival(ByVal UserIndex As Integer)
 
         'Antes de que el pj llegue a la ciudad, lo hacemos dejar de navegar para que no se buguee.
         If .flags.Navegando = 1 Then
-            .Char.body = iCuerpoMuerto
-            .Char.head = iCabezaMuerto
-            .Char.ShieldAnim = NingunEscudo
-            .Char.WeaponAnim = NingunArma
-            .Char.CascoAnim = NingunCasco
+            .Char.body = ConstantesGRH.CuerpoMuerto
+            .Char.head = ConstantesGRH.CabezaMuerto
+            .Char.ShieldAnim = ConstantesGRH.NingunEscudo
+            .Char.WeaponAnim = ConstantesGRH.NingunArma
+            .Char.CascoAnim = ConstantesGRH.NingunCasco
             
             .flags.Navegando = 0
             
@@ -3142,8 +3156,8 @@ Public Sub EndMimic(ByVal UserIndex As Integer, ByVal ValidateSaling As Boolean,
         .flags.Ignorado = False
         
         ' Restore nickname.
-        If Not .showName Then
-            .showName = True
+        If Not .ShowName Then
+            .ShowName = True
             Call RefreshCharStatus(UserIndex, False)
         End If
     End With
@@ -3255,8 +3269,8 @@ Public Sub EarnNobility(ByVal nUserIndex As Integer, ByVal nPoints As Integer)
         ' Add points.
         .Reputacion.NobleRep = .Reputacion.NobleRep + nPoints
         ' Set the maximum if reached the limit.
-        If .Reputacion.NobleRep > MAXREP Then
-            .Reputacion.NobleRep = MAXREP
+        If .Reputacion.NobleRep > ConstantesBalance.MaxRep Then
+            .Reputacion.NobleRep = ConstantesBalance.MaxRep
         End If
     End With
 End Sub
