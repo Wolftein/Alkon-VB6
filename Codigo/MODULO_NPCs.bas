@@ -51,7 +51,7 @@ Sub QuitarMascota(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '
 '***************************************************
 
-    Dim I As Integer
+    Dim i As Integer
     
     For i = 1 To ConstantesBalance.MaxMascotas
       If UserList(UserIndex).MascotasIndex(i) = NpcIndex Then
@@ -62,7 +62,7 @@ Sub QuitarMascota(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
          UserList(UserIndex).NroMascotas = UserList(UserIndex).NroMascotas - 1
          Exit For
       End If
-    Next I
+    Next i
 End Sub
 
 Sub QuitarMascotaNpc(ByVal Maestro As Integer)
@@ -94,12 +94,40 @@ On Error GoTo ErrHandler
     MiNPC = Npclist(NpcIndex)
     Dim EraCriminal As Boolean
     Dim nExperience As Long
+    Dim i As Byte
    
    ' Es pretoriano?
     If MiNPC.NPCtype = eNPCType.Pretoriano Then
         Call ClanPretoriano(MiNPC.ClanIndex).MuerePretoriano(NpcIndex)
     End If
       
+    'Invocacion e invocador
+    With Npclist(NpcIndex)
+        If .flags.Invocador > 0 Then
+            For i = 1 To Npclist(.flags.Invocador).flags.MaxInvocaciones
+                If Npclist(.flags.Invocador).flags.Invocacion(i) = NpcIndex Then
+                    Npclist(.flags.Invocador).flags.Invocacion(i) = 0
+                    Exit For
+                End If
+            Next i
+        End If
+        
+        If .flags.MaxInvocaciones > 0 Then
+            For i = 1 To .flags.MaxInvocaciones
+                If .flags.Invocacion(i) > 0 Then
+                    Call QuitarNPC(.flags.Invocacion(i))
+                End If
+            Next i
+        End If
+    End With
+    
+    'Boss spawn y respawn
+    If Npclist(NpcIndex).flags.Boss > 0 Then
+        Call RestartBossSpawn(Npclist(NpcIndex).flags.Boss)
+    Else
+        Call CheckBossSpawn(NpcIndex)
+    End If
+    
     'Quitamos el npc
     Call QuitarNPC(NpcIndex)
     
@@ -246,8 +274,16 @@ Private Sub ResetNpcFlags(ByVal NpcIndex As Integer)
 '***************************************************
 
     'Clear the npc's flags
+    Dim i As Byte
     
     With Npclist(NpcIndex).flags
+        .Boss = 0
+        If .MaxInvocaciones > 0 Then
+            For i = 1 To .MaxInvocaciones
+                .Invocacion(i) = 0
+            Next i
+        End If
+        .MaxInvocaciones = 0
         .AfectaParalisis = 0
         .AguaValida = 0
         .AttackedBy = vbNullString
@@ -368,11 +404,11 @@ Private Sub ResetNpcMainInfo(ByVal NpcIndex As Integer)
         .Hostile = 0
         .InvReSpawn = 0
         
-        Dim I As Long
+        Dim i As Long
        
-        For I = 1 To 4
-            .TengoFlechas(I) = 0
-        Next I
+        For i = 1 To 4
+            .TengoFlechas(i) = 0
+        Next i
         
         If .MaestroUser > 0 Then Call QuitarMascota(.MaestroUser, NpcIndex)
         If .MaestroNpc > 0 Then Call QuitarMascotaNpc(.MaestroNpc)
@@ -470,7 +506,7 @@ Public Sub QuitarPet(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
 
-    Dim I As Integer
+    Dim i As Integer
     Dim PetIndex As Integer
 
     With UserList(UserIndex)
@@ -1000,6 +1036,19 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, By
     End If
     
     With Npclist(NpcIndex)
+        .NumInvocaciones = NpcData(NpcNumber).NumInvocaciones
+        If .NumInvocaciones > 0 Then
+            ReDim .NpcsInvocables(1 To .NumInvocaciones) As Integer
+            For LoopC = 1 To .NumInvocaciones
+                .NpcsInvocables(LoopC) = NpcData(NpcNumber).NpcsInvocables(LoopC)
+            Next LoopC
+        End If
+        
+        .flags.MaxInvocaciones = NpcData(NpcNumber).flags.MaxInvocaciones
+        If .flags.MaxInvocaciones > 0 Then
+            ReDim .flags.Invocacion(1 To .flags.MaxInvocaciones) As Integer
+        End If
+        
         .Numero = NpcNumber
         .Name = NpcData(NpcNumber).Name
         .desc = NpcData(NpcNumber).desc
@@ -1235,3 +1284,52 @@ Public Function ApplyExperienceModifier(ByVal nUserIndex As Integer, ByVal nNPCI
         End If
     End With
 End Function
+
+Public Sub DoNpcInvocacion(ByVal NpcIndex As Integer, ByRef NpcPos As WorldPos)
+'---------------------------------------------------------------------------------------
+' Module    : AI
+' Author    : Anagrama
+' Date      : 16/07/2016
+' Purpose   : Invoca un npc al azar de su lista si no invocó el máximo y si lo tiene permitido.
+'---------------------------------------------------------------------------------------
+    Dim i As Byte
+
+    With Npclist(NpcIndex)
+        If .flags.MaxInvocaciones = 0 Then Exit Sub
+        
+        i = 1
+        Do While i <= .flags.MaxInvocaciones
+            If .flags.Invocacion(i) = 0 Then
+                .flags.Invocacion(i) = SpawnNpc(Int(.NpcsInvocables(RandomNumber(1, UBound(.NpcsInvocables)))), NpcPos, True, False)
+                Npclist(.flags.Invocacion(i)).flags.Invocador = NpcIndex
+                Exit Do
+            End If
+            i = i + 1
+        Loop
+    End With
+End Sub
+
+Public Sub CheckNpcInvocaciones(ByVal NpcIndex As Integer)
+'---------------------------------------------------------------------------------------
+' Procedure : AI
+' Author    : Anagrama
+' Date      : 16/07/2016
+' Purpose   : Revisa si hay que matar invocaciones.
+'---------------------------------------------------------------------------------------
+    Dim i As Integer
+
+        With Npclist(NpcIndex)
+            If .Contadores.TiempoExistencia >= 100 Then
+                For i = 1 To Npclist(.flags.Invocador).flags.MaxInvocaciones
+                    If Npclist(.flags.Invocador).flags.Invocacion(i) = NpcIndex Then
+                        Npclist(.flags.Invocador).flags.Invocacion(i) = 0
+                        Exit For
+                    End If
+                Next i
+                
+                Call QuitarNPC(NpcIndex)
+            Else
+                .Contadores.TiempoExistencia = .Contadores.TiempoExistencia + 1
+            End If
+        End With
+End Sub

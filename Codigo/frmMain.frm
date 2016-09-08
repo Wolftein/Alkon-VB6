@@ -873,6 +873,7 @@ On Error GoTo hayerror
                     
                     If .flags.Paralizado = 1 Then Call EfectoParalisisUser(iUserIndex)
                     If .flags.Ceguera = 1 Or .flags.Estupidez Then Call EfectoCegueEstu(iUserIndex)
+                    If .flags.Petrificado = 1 Then Call EfectoPetrificado(iUserIndex)
                     
                     If .flags.Muerto = 0 Then
                         
@@ -882,6 +883,8 @@ On Error GoTo hayerror
                         If .flags.Desnudo <> 0 And (.flags.Privilegios And PlayerType.User) <> 0 Then Call EfectoFrio(iUserIndex)
                         
                         If .flags.Meditando Then Call DoMeditar(iUserIndex)
+                        
+                        If .flags.Putrefaccion <> 0 And (.flags.Privilegios And PlayerType.User) <> 0 Then Call EfectoPutrefaccion(iUserIndex)
                         
                         If .flags.Envenenado <> 0 And (.flags.Privilegios And PlayerType.User) <> 0 Then Call EfectoVeneno(iUserIndex)
                         
@@ -1096,6 +1099,8 @@ On Error GoTo ErrorHandler
                             End If
                         End If
                     End If
+                    
+                    If .flags.Invocador > 0 Then Call CheckNpcInvocaciones(NpcIndex)
                 End If
             End With
         Next NpcIndex
@@ -1111,40 +1116,40 @@ End Sub
 
 Private Sub TimerDuelos_Timer()
 On Error GoTo ErrHandler
-    Dim i As Byte
+    Dim I As Byte
 
-    For i = 1 To UBound(DuelData.Duelo)
-        If Not DuelData.Duelo(i).estado = eDuelState.Vacio Then
-            If DuelData.Duelo(i).estado = eDuelState.Esperando_Inicio Then
-                If DuelData.Duelo(i).Counter > 0 Then
-                    Call SendData(SendTarget.ToDuelo, i, PrepareMessageConsoleMsg("El duelo iniciará en: " & DuelData.Duelo(i).Counter & " segundos.", FontTypeNames.FONTTYPE_INFO))
-                    DuelData.Duelo(i).Counter = DuelData.Duelo(i).Counter - 1
-                    If DuelData.Duelo(i).Counter <= 0 Then
-                        DuelData.Duelo(i).Counter = 0
-                        Call IniciarDuelo(i)
+    For I = 1 To UBound(DuelData.Duelo)
+        If Not DuelData.Duelo(I).estado = eDuelState.Vacio Then
+            If DuelData.Duelo(I).estado = eDuelState.Esperando_Inicio Then
+                If DuelData.Duelo(I).Counter > 0 Then
+                    Call SendData(SendTarget.ToDuelo, I, PrepareMessageConsoleMsg("El duelo iniciará en: " & DuelData.Duelo(I).Counter & " segundos.", FontTypeNames.FONTTYPE_INFO))
+                    DuelData.Duelo(I).Counter = DuelData.Duelo(I).Counter - 1
+                    If DuelData.Duelo(I).Counter <= 0 Then
+                        DuelData.Duelo(I).Counter = 0
+                        Call IniciarDuelo(I)
                     End If
                 End If
             End If
-            If DuelData.Duelo(i).estado = eDuelState.Esperando_Final Then
-                If DuelData.Duelo(i).Counter > 0 Then
-                    DuelData.Duelo(i).Counter = DuelData.Duelo(i).Counter - 1
-                    If DuelData.Duelo(i).Counter <= 0 Then
-                        DuelData.Duelo(i).Counter = 0
-                        Call CerrarDuelo(i)
+            If DuelData.Duelo(I).estado = eDuelState.Esperando_Final Then
+                If DuelData.Duelo(I).Counter > 0 Then
+                    DuelData.Duelo(I).Counter = DuelData.Duelo(I).Counter - 1
+                    If DuelData.Duelo(I).Counter <= 0 Then
+                        DuelData.Duelo(I).Counter = 0
+                        Call CerrarDuelo(I)
                     End If
                 End If
             End If
-            If DuelData.Duelo(i).estado = eDuelState.Esperando_Jugadores Then
-                If DuelData.Duelo(i).Counter > 0 Then
-                    DuelData.Duelo(i).Counter = DuelData.Duelo(i).Counter - 1
-                    If DuelData.Duelo(i).Counter <= 0 Then
-                        DuelData.Duelo(i).Counter = 0
-                        Call CancelarDuelo(i, False)
+            If DuelData.Duelo(I).estado = eDuelState.Esperando_Jugadores Then
+                If DuelData.Duelo(I).Counter > 0 Then
+                    DuelData.Duelo(I).Counter = DuelData.Duelo(I).Counter - 1
+                    If DuelData.Duelo(I).Counter <= 0 Then
+                        DuelData.Duelo(I).Counter = 0
+                        Call CancelarDuelo(I, False)
                     End If
                 End If
             End If
         End If
-    Next i
+    Next I
     
     Exit Sub
 ErrHandler:
@@ -1215,9 +1220,9 @@ Private Sub tPiqueteC_Timer()
     Dim I As Long
     
 On Error GoTo ErrHandler
-    For i = 1 To LastUser
-        With UserList(i)
-            If .flags.UserLogged And Not EsGm(i) Then
+    For I = 1 To LastUser
+        With UserList(I)
+            If .flags.UserLogged And Not EsGm(I) Then
                 If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ANTIPIQUETE Then
                     If .flags.Muerto = 0 Then
                         .Counters.PiqueteC = .Counters.PiqueteC + 1
@@ -1225,7 +1230,7 @@ On Error GoTo ErrHandler
                         
                         If .Counters.PiqueteC > 23 Then
                             .Counters.PiqueteC = 0
-                            Call Encarcelar(i, Constantes.TiempoCarcelPiquete)
+                            Call Encarcelar(I, Constantes.TiempoCarcelPiquete)
                         End If
                     Else
                         .Counters.PiqueteC = 0

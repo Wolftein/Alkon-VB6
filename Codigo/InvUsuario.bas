@@ -41,11 +41,11 @@ Public Function TieneObjetosRobables(ByVal UserIndex As Integer) As Boolean
 
 On Error GoTo ErrHandler
 
-    Dim i As Integer
+    Dim I As Integer
     Dim ObjIndex As Integer
     
-    For i = 1 To UserList(UserIndex).CurrentInventorySlots
-        ObjIndex = UserList(UserIndex).Invent.Object(i).ObjIndex
+    For I = 1 To UserList(UserIndex).CurrentInventorySlots
+        ObjIndex = UserList(UserIndex).Invent.Object(I).ObjIndex
         If ObjIndex > 0 Then
             If (ObjData(ObjIndex).OBJType <> eOBJType.otLlaves And _
                 ObjData(ObjIndex).OBJType <> eOBJType.otBarcos And _
@@ -54,7 +54,7 @@ On Error GoTo ErrHandler
                   Exit Function
             End If
         End If
-    Next i
+    Next I
     
     Exit Function
 
@@ -75,14 +75,14 @@ On Error GoTo manejador
     'Admins can use ANYTHING!
     If UserList(UserIndex).flags.Privilegios And PlayerType.User Then
         If ObjData(ObjIndex).ClaseProhibida(1) <> 0 Then
-            Dim i As Integer
-            For i = 1 To NUMCLASES
-                If ObjData(ObjIndex).ClaseProhibida(i) = UserList(UserIndex).clase Then
+            Dim I As Integer
+            For I = 1 To NUMCLASES
+                If ObjData(ObjIndex).ClaseProhibida(I) = UserList(UserIndex).clase Then
                     ClasePuedeUsarItem = False
                     sMotivo = "Tu clase no puede usar este objeto."
                     Exit Function
                 End If
-            Next i
+            Next I
         End If
     End If
     
@@ -1325,6 +1325,11 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
         
         Obj = ObjData(.Invent.Object(Slot).ObjIndex)
         
+        If .flags.Petrificado Then
+            Call WriteConsoleMsg(UserIndex, "¡Estás petrificado!.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+        
         If Obj.Newbie = 1 Then
             If Not EsNewbie(UserIndex) Then
                 Call WriteConsoleMsg(UserIndex, "Sólo los newbies pueden usar estos objetos.", FontTypeNames.FONTTYPE_INFO)
@@ -1886,7 +1891,7 @@ Private Function SurpriseObj(ByVal ObjIndex As Integer) As Obj
 '***************************************************
 Dim Obj As Obj
 Dim num As Long
-Dim i As Long
+Dim I As Long
 
 'num = RandomNumber(1, MAX_DIGIT_SB_RND)
 
@@ -1997,7 +2002,7 @@ Sub TirarTodosLosItems(ByVal UserIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
 
-    Dim i As Byte
+    Dim I As Byte
     Dim NuevaPos As WorldPos
     Dim MiObj As Obj
     Dim ItemIndex As Integer
@@ -2005,16 +2010,16 @@ On Error GoTo ErrHandler
     Dim canDrop As Boolean
     canDrop = True
     With UserList(UserIndex)
-        For i = 1 To .CurrentInventorySlots
+        For I = 1 To .CurrentInventorySlots
             canDrop = True
-            ItemIndex = .Invent.Object(i).ObjIndex
+            ItemIndex = .Invent.Object(I).ObjIndex
             If ItemIndex > 0 Then
                  If ItemSeCae(ItemIndex) Then
                     NuevaPos.X = 0
                     NuevaPos.Y = 0
                     
                     'Creo el Obj
-                    MiObj.Amount = .Invent.Object(i).Amount
+                    MiObj.Amount = .Invent.Object(I).Amount
                     MiObj.ObjIndex = ItemIndex
 
                     DropAgua = True
@@ -2031,7 +2036,7 @@ On Error GoTo ErrHandler
                             End If
                         
                         Case eClass.Worker
-                            If .flags.Navegando And .Invent.Object(i).Equipped And ItemIndex = RED_PESCA Then
+                            If .flags.Navegando And .Invent.Object(I).Equipped And ItemIndex = RED_PESCA Then
                                 canDrop = False
                             End If
                     End Select
@@ -2040,11 +2045,11 @@ On Error GoTo ErrHandler
                     Call Tilelibre(.Pos, NuevaPos, MiObj, DropAgua, True)
                     
                     If canDrop And NuevaPos.X <> 0 And NuevaPos.Y <> 0 Then
-                        Call DropObj(UserIndex, i, MAX_INVENTORY_OBJS, NuevaPos.Map, NuevaPos.X, NuevaPos.Y)
+                        Call DropObj(UserIndex, I, MAX_INVENTORY_OBJS, NuevaPos.Map, NuevaPos.X, NuevaPos.Y)
                     End If
                  End If
             End If
-        Next i
+        Next I
     End With
     
     Exit Sub
@@ -2072,7 +2077,7 @@ Sub TirarTodosLosItemsNoNewbies(ByVal UserIndex As Integer)
 '07/11/09: Pato - Fix bug #2819911
 '23/11/2009: ZaMa - Optimizacion de codigo.
 '***************************************************
-    Dim i As Byte
+    Dim I As Byte
     Dim NuevaPos As WorldPos
     Dim MiObj As Obj
     Dim ItemIndex As Integer
@@ -2086,25 +2091,25 @@ Sub TirarTodosLosItemsNoNewbies(ByVal UserIndex As Integer)
         If Cantidad > 0 Then _
             Call TirarOro(Cantidad, UserIndex)
             
-        For i = 1 To UserList(UserIndex).CurrentInventorySlots
-            ItemIndex = .Invent.Object(i).ObjIndex
+        For I = 1 To UserList(UserIndex).CurrentInventorySlots
+            ItemIndex = .Invent.Object(I).ObjIndex
             If ItemIndex > 0 Then
                 If ItemSeCae(ItemIndex) And Not ItemNewbie(ItemIndex) Then
                     NuevaPos.X = 0
                     NuevaPos.Y = 0
                     
                     'Creo MiObj
-                    MiObj.Amount = .Invent.Object(i).Amount
+                    MiObj.Amount = .Invent.Object(I).Amount
                     MiObj.ObjIndex = ItemIndex
                     'Pablo (ToxicWaste) 24/01/2007
                     'Tira los Items no newbies en todos lados.
                     Tilelibre .Pos, NuevaPos, MiObj, True, True
                     If NuevaPos.X <> 0 And NuevaPos.Y <> 0 Then
-                        Call DropObj(UserIndex, i, MAX_INVENTORY_OBJS, NuevaPos.Map, NuevaPos.X, NuevaPos.Y)
+                        Call DropObj(UserIndex, I, MAX_INVENTORY_OBJS, NuevaPos.Map, NuevaPos.X, NuevaPos.Y)
                     End If
                 End If
             End If
-        Next i
+        Next I
     End With
 
 End Sub
@@ -2114,7 +2119,7 @@ Sub TirarTodosLosItemsEnMochila(ByVal UserIndex As Integer)
 'Author: Unknown
 'Last Modification: 12/01/09 (Budi)
 '***************************************************
-    Dim i As Byte
+    Dim I As Byte
     Dim NuevaPos As WorldPos
     Dim MiObj As Obj
     Dim ItemIndex As Integer
@@ -2122,23 +2127,23 @@ Sub TirarTodosLosItemsEnMochila(ByVal UserIndex As Integer)
     With UserList(UserIndex)
         If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
         
-        For i = MAX_NORMAL_INVENTORY_SLOTS + 1 To .CurrentInventorySlots
-            ItemIndex = .Invent.Object(i).ObjIndex
+        For I = MAX_NORMAL_INVENTORY_SLOTS + 1 To .CurrentInventorySlots
+            ItemIndex = .Invent.Object(I).ObjIndex
             If ItemIndex > 0 Then
                 If ItemSeCae(ItemIndex) Then
                     NuevaPos.X = 0
                     NuevaPos.Y = 0
                     
                     'Creo MiObj
-                    MiObj.Amount = .Invent.Object(i).Amount
+                    MiObj.Amount = .Invent.Object(I).Amount
                     MiObj.ObjIndex = ItemIndex
                     Tilelibre .Pos, NuevaPos, MiObj, True, True
                     If NuevaPos.X <> 0 And NuevaPos.Y <> 0 Then
-                        Call DropObj(UserIndex, i, MAX_INVENTORY_OBJS, NuevaPos.Map, NuevaPos.X, NuevaPos.Y)
+                        Call DropObj(UserIndex, I, MAX_INVENTORY_OBJS, NuevaPos.Map, NuevaPos.X, NuevaPos.Y)
                     End If
                 End If
             End If
-        Next i
+        Next I
     End With
 
 End Sub

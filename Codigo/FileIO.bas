@@ -133,7 +133,7 @@ Public Sub loadAdministrativeUsers()
 
     'Si esta mierda tuviese array asociativos el código sería tan lindo.
     Dim buf As Integer
-    Dim i As Long
+    Dim I As Long
     Dim Name As String
        
     ' Public container
@@ -149,79 +149,79 @@ Public Sub loadAdministrativeUsers()
     ' Admines
     buf = Val(ServerIni.GetValue("INIT", "Admines"))
     
-    For i = 1 To buf
-        Name = UCase$(ServerIni.GetValue("Admines", "Admin" & i))
+    For I = 1 To buf
+        Name = UCase$(ServerIni.GetValue("Admines", "Admin" & I))
         
         If Left$(Name, 1) = "*" Or Left$(Name, 1) = "+" Then Name = Right$(Name, Len(Name) - 1)
         
         ' Add key
         Call Administradores.ChangeValue("Admin", Name, "1")
 
-    Next i
+    Next I
     
     ' Dioses
     buf = Val(ServerIni.GetValue("INIT", "Dioses"))
     
-    For i = 1 To buf
-        Name = UCase$(ServerIni.GetValue("Dioses", "Dios" & i))
+    For I = 1 To buf
+        Name = UCase$(ServerIni.GetValue("Dioses", "Dios" & I))
         
         If Left$(Name, 1) = "*" Or Left$(Name, 1) = "+" Then Name = Right$(Name, Len(Name) - 1)
         
         ' Add key
         Call Administradores.ChangeValue("Dios", Name, "1")
         
-    Next i
+    Next I
     
     ' Especiales
     buf = Val(ServerIni.GetValue("INIT", "Especiales"))
     
-    For i = 1 To buf
-        Name = UCase$(ServerIni.GetValue("Especiales", "Especial" & i))
+    For I = 1 To buf
+        Name = UCase$(ServerIni.GetValue("Especiales", "Especial" & I))
         
         If Left$(Name, 1) = "*" Or Left$(Name, 1) = "+" Then Name = Right$(Name, Len(Name) - 1)
         
         ' Add key
         Call Administradores.ChangeValue("Especial", Name, "1")
         
-    Next i
+    Next I
     
     ' SemiDioses
     buf = Val(ServerIni.GetValue("INIT", "SemiDioses"))
     
-    For i = 1 To buf
-        Name = UCase$(ServerIni.GetValue("SemiDioses", "SemiDios" & i))
+    For I = 1 To buf
+        Name = UCase$(ServerIni.GetValue("SemiDioses", "SemiDios" & I))
         
         If Left$(Name, 1) = "*" Or Left$(Name, 1) = "+" Then Name = Right$(Name, Len(Name) - 1)
         
         ' Add key
         Call Administradores.ChangeValue("SemiDios", Name, "1")
         
-    Next i
+    Next I
     
     ' Consejeros
     buf = Val(ServerIni.GetValue("INIT", "Consejeros"))
         
-    For i = 1 To buf
-        Name = UCase$(ServerIni.GetValue("Consejeros", "Consejero" & i))
+    For I = 1 To buf
+        Name = UCase$(ServerIni.GetValue("Consejeros", "Consejero" & I))
         
         If Left$(Name, 1) = "*" Or Left$(Name, 1) = "+" Then Name = Right$(Name, Len(Name) - 1)
         
         ' Add key
         Call Administradores.ChangeValue("Consejero", Name, "1")
         
-    Next i
+    Next I
     
     ' RolesMasters
     buf = Val(ServerIni.GetValue("INIT", "RolesMasters"))
         
-    For i = 1 To buf
-        Name = UCase$(ServerIni.GetValue("RolesMasters", "RM" & i))
+    For I = 1 To buf
+        Name = UCase$(ServerIni.GetValue("RolesMasters", "RM" & I))
         
         If Left$(Name, 1) = "*" Or Left$(Name, 1) = "+" Then Name = Right$(Name, Len(Name) - 1)
         
         ' Add key
         Call Administradores.ChangeValue("RM", Name, "1")
-    Next i
+    Next I
     
     Set ServerIni = Nothing
     
@@ -283,13 +283,13 @@ Public Sub CargarForbidenWords()
 '***************************************************
 
     ReDim ForbidenNames(1 To TxtDimension(DatPath & "NombresInvalidos.txt"))
-    Dim N As Integer, i As Integer
+    Dim N As Integer, I As Integer
     N = FreeFile(1)
     Open DatPath & "NombresInvalidos.txt" For Input As #N
     
-    For i = 1 To UBound(ForbidenNames)
-        Line Input #N, ForbidenNames(i)
-    Next i
+    For I = 1 To UBound(ForbidenNames)
+        Line Input #N, ForbidenNames(I)
+    Next I
     
     Close N
 
@@ -316,7 +316,7 @@ Public Sub CargarHechizos()
 '
 '###################################################
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando Hechizos."
     
@@ -359,8 +359,8 @@ On Error GoTo Errhandler
             .MaxHp = Val(Leer.GetValue("Hechizo" & Hechizo, "MaxHP"))
             
             .SubeMana = Val(Leer.GetValue("Hechizo" & Hechizo, "SubeMana"))
-            .MiMana = Val(Leer.GetValue("Hechizo" & Hechizo, "MinMana"))
-            .MaMana = Val(Leer.GetValue("Hechizo" & Hechizo, "MaxMana"))
+            .MinMana = Val(Leer.GetValue("Hechizo" & Hechizo, "MinMana"))
+            .MaxMana = Val(Leer.GetValue("Hechizo" & Hechizo, "MaxMana"))
             
             .SubeSta = Val(Leer.GetValue("Hechizo" & Hechizo, "SubeSta"))
             .MinSta = Val(Leer.GetValue("Hechizo" & Hechizo, "MinSta"))
@@ -394,6 +394,13 @@ On Error GoTo Errhandler
             .RemoverEstupidez = Val(Leer.GetValue("Hechizo" & Hechizo, "RemoverEstupidez"))
             .RemueveInvisibilidadParcial = Val(Leer.GetValue("Hechizo" & Hechizo, "RemueveInvisibilidadParcial"))
             
+            .Putrefaccion = Val(Leer.GetValue("Hechizo" & Hechizo, "Putrefaccion"))
+            .Teletransportacion = Val(Leer.GetValue("Hechizo" & Hechizo, "Teletransportacion"))
+            .Salta = Val(Leer.GetValue("Hechizo" & Hechizo, "Salta"))
+            .DistanciaSalto = Val(Leer.GetValue("Hechizo" & Hechizo, "DistanciaSalto"))
+            .Petrificar = Val(Leer.GetValue("Hechizo" & Hechizo, "Petrificar"))
+            .Area = Val(Leer.GetValue("Hechizo" & Hechizo, "Area"))
+            .Atraer = Val(Leer.GetValue("Hechizo" & Hechizo, "Atraer"))
             
             .CuraVeneno = Val(Leer.GetValue("Hechizo" & Hechizo, "CuraVeneno"))
             .Envenena = Val(Leer.GetValue("Hechizo" & Hechizo, "Envenena"))
@@ -436,7 +443,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     MsgBox "Error cargando hechizos.dat " & Err.Number & ": " & Err.Description
  
 End Sub
@@ -448,15 +455,15 @@ Sub LoadMotd()
 '
 '***************************************************
 
-    Dim i As Integer
+    Dim I As Integer
     
     MaxLines = Val(GetVar(App.Path & "\Dat\Motd.ini", "INIT", "NumLines"))
     
     ReDim MOTD(1 To MaxLines)
-    For i = 1 To MaxLines
-        MOTD(i).texto = GetVar(App.Path & "\Dat\Motd.ini", "Motd", "Line" & i)
-        MOTD(i).Formato = vbNullString
-    Next i
+    For I = 1 To MaxLines
+        MOTD(I).texto = GetVar(App.Path & "\Dat\Motd.ini", "Motd", "Line" & I)
+        MOTD(I).Formato = vbNullString
+    Next I
 
 End Sub
 
@@ -644,7 +651,7 @@ On Error Resume Next
     Set MapWriter = Nothing
     Set InfWriter = Nothing
     
-    Dim i As Byte
+    Dim I As Byte
     
     With MapInfo(Map)
         'write .dat file
@@ -652,9 +659,9 @@ On Error Resume Next
         
         Call IniManager.ChangeValue("Mapa" & Map, "NumMusic", .NumMusic)
         
-        For i = 1 To .NumMusic
-            Call IniManager.ChangeValue("Mapa" & Map, "MusicNum" & i, .Music(i))
-        Next i
+        For I = 1 To .NumMusic
+            Call IniManager.ChangeValue("Mapa" & Map, "MusicNum" & I, .Music(I))
+        Next I
         
         Call IniManager.ChangeValue("Mapa" & Map, "MagiaSinefecto", .MagiaSinEfecto)
         Call IniManager.ChangeValue("Mapa" & Map, "InviSinEfecto", .InviSinEfecto)
@@ -733,7 +740,7 @@ Sub LoadBalance()
 '22/07/2016: Anagrama - Agregadas constantes generales.
 '***************************************************
 
-    Dim i As Long
+    Dim I As Long
     
     'Valores Generales
     With ConstantesBalance
@@ -759,47 +766,47 @@ Sub LoadBalance()
     End With
     
     'Modificadores de Clase
-    For i = 1 To NUMCLASES
-        With ModClase(i)
-            .Evasion = Val(GetVar(DatPath & "Balance.dat", "MODEVASION", ListaClases(i)))
-            .AtaqueArmas = Val(GetVar(DatPath & "Balance.dat", "MODATAQUEARMAS", ListaClases(i)))
-            .AtaqueProyectiles = Val(GetVar(DatPath & "Balance.dat", "MODATAQUEPROYECTILES", ListaClases(i)))
-            .AtaqueWrestling = Val(GetVar(DatPath & "Balance.dat", "MODATAQUEWRESTLING", ListaClases(i)))
-            .DañoArmas = Val(GetVar(DatPath & "Balance.dat", "MODDAÑOARMAS", ListaClases(i)))
-            .DañoProyectiles = Val(GetVar(DatPath & "Balance.dat", "MODDAÑOPROYECTILES", ListaClases(i)))
-            .DañoWrestling = Val(GetVar(DatPath & "Balance.dat", "MODDAÑOWRESTLING", ListaClases(i)))
-            .Escudo = Val(GetVar(DatPath & "Balance.dat", "MODESCUDO", ListaClases(i)))
+    For I = 1 To NUMCLASES
+        With ModClase(I)
+            .Evasion = Val(GetVar(DatPath & "Balance.dat", "MODEVASION", ListaClases(I)))
+            .AtaqueArmas = Val(GetVar(DatPath & "Balance.dat", "MODATAQUEARMAS", ListaClases(I)))
+            .AtaqueProyectiles = Val(GetVar(DatPath & "Balance.dat", "MODATAQUEPROYECTILES", ListaClases(I)))
+            .AtaqueWrestling = Val(GetVar(DatPath & "Balance.dat", "MODATAQUEWRESTLING", ListaClases(I)))
+            .DañoArmas = Val(GetVar(DatPath & "Balance.dat", "MODDAÑOARMAS", ListaClases(I)))
+            .DañoProyectiles = Val(GetVar(DatPath & "Balance.dat", "MODDAÑOPROYECTILES", ListaClases(I)))
+            .DañoWrestling = Val(GetVar(DatPath & "Balance.dat", "MODDAÑOWRESTLING", ListaClases(I)))
+            .Escudo = Val(GetVar(DatPath & "Balance.dat", "MODESCUDO", ListaClases(I)))
         End With
-    Next i
+    Next I
     
     'Modificadores de Raza
-    For i = 1 To NUMRAZAS
-        With ModRaza(i)
-            .Fuerza = Val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(i) + "Fuerza"))
-            .Agilidad = Val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(i) + "Agilidad"))
-            .Inteligencia = Val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(i) + "Inteligencia"))
-            .Carisma = Val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(i) + "Carisma"))
-            .Constitucion = Val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(i) + "Constitucion"))
+    For I = 1 To NUMRAZAS
+        With ModRaza(I)
+            .Fuerza = Val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(I) + "Fuerza"))
+            .Agilidad = Val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(I) + "Agilidad"))
+            .Inteligencia = Val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(I) + "Inteligencia"))
+            .Carisma = Val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(I) + "Carisma"))
+            .Constitucion = Val(GetVar(DatPath & "Balance.dat", "MODRAZA", ListaRazas(I) + "Constitucion"))
         End With
-    Next i
+    Next I
     
     'Modificadores de Vida
-    For i = 1 To NUMCLASES
-        ModVida(i) = Val(GetVar(DatPath & "Balance.dat", "MODVIDA", ListaClases(i)))
-    Next i
+    For I = 1 To NUMCLASES
+        ModVida(I) = Val(GetVar(DatPath & "Balance.dat", "MODVIDA", ListaClases(I)))
+    Next I
     
     'Distribución de Vida
-    For i = 1 To 5
-        DistribucionEnteraVida(i) = Val(GetVar(DatPath & "Balance.dat", "DISTRIBUCION", "E" + CStr(i)))
-    Next i
-    For i = 1 To 4
-        DistribucionSemienteraVida(i) = Val(GetVar(DatPath & "Balance.dat", "DISTRIBUCION", "S" + CStr(i)))
-    Next i
+    For I = 1 To 5
+        DistribucionEnteraVida(I) = Val(GetVar(DatPath & "Balance.dat", "DISTRIBUCION", "E" + CStr(I)))
+    Next I
+    For I = 1 To 4
+        DistribucionSemienteraVida(I) = Val(GetVar(DatPath & "Balance.dat", "DISTRIBUCION", "S" + CStr(I)))
+    Next I
     
      'Modificadores de Doma
-    For i = 1 To NUMCLASES
-        ModDoma(i) = Val(GetVar(DatPath & "Balance.dat", "MODDOMA", ListaClases(i)))
-    Next i
+    For I = 1 To NUMCLASES
+        ModDoma(I) = Val(GetVar(DatPath & "Balance.dat", "MODDOMA", ListaClases(I)))
+    Next I
     
     'Extra
     PorcentajeRecuperoMana = Val(GetVar(DatPath & "Balance.dat", "EXTRA", "PorcentajeRecuperoMana"))
@@ -808,14 +815,14 @@ Sub LoadBalance()
     ExponenteNivelParty = Val(GetVar(DatPath & "Balance.dat", "PARTY", "ExponenteNivelParty"))
     
     ' Recompensas faccionarias
-    For i = 1 To NUM_RANGOS_FACCION
-        RecompensaFacciones(i - 1) = Val(GetVar(DatPath & "Balance.dat", "RECOMPENSAFACCION", "Rango" & i))
-    Next i
+    For I = 1 To NUM_RANGOS_FACCION
+        RecompensaFacciones(I - 1) = Val(GetVar(DatPath & "Balance.dat", "RECOMPENSAFACCION", "Rango" & I))
+    Next I
     
     ' Experiencia p/Nivel
-    For i = 1 To 50
-        TablaExperiencia(i) = CLng(Val(GetVar(DatPath & "Balance.dat", "EXPERIENCIA", "Nivel" & i)))
-    Next i
+    For I = 1 To 50
+        TablaExperiencia(I) = CLng(Val(GetVar(DatPath & "Balance.dat", "EXPERIENCIA", "Nivel" & I)))
+    Next I
 End Sub
 
 Sub LoadObjCarpintero()
@@ -862,14 +869,14 @@ Sub LoadOBJData()
 
 'Call LogTarea("Sub LoadOBJData")
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando base de datos de los objetos."
     
     '*****************************************************************
     'Carga la lista de objetos
     '*****************************************************************
-    Dim i As Integer
+    Dim I As Integer
     Dim N As Integer
     Dim S As String
     
@@ -1062,7 +1069,7 @@ On Error GoTo Errhandler
                                     .Loops = CByte(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellLoops" & Counter)))
                                     If .Loops = 0 Then .Loops = Hechizos(.index).Loops
                                     
-                                    .interval = CLng(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellInterval" & Counter)))
+                                    .Interval = CLng(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellInterval" & Counter)))
                                     
                                     .MinHit = CInt(Val(Leer.GetValue("OBJ" & Object, "TriggerSpellMinHit" & Counter)))
                                     If .MinHit = 0 Then .MinHit = Hechizos(.index).MinHp
@@ -1088,16 +1095,16 @@ On Error GoTo Errhandler
                             
                             prob = 0
                             
-                            For i = 1 To .NroItems
+                            For I = 1 To .NroItems
                                 Dim str As String
-                                .Drop(i).ObjIndex = CInt(Val(ReadField(1, Leer.GetValue("OBJ" & Object, "Item" & i), Asc("-"))))
-                                .Drop(i).Amount = CLng(Val(ReadField(2, Leer.GetValue("OBJ" & Object, "Item" & i), Asc("-"))))
+                                .Drop(I).ObjIndex = CInt(Val(ReadField(1, Leer.GetValue("OBJ" & Object, "Item" & I), Asc("-"))))
+                                .Drop(I).Amount = CLng(Val(ReadField(2, Leer.GetValue("OBJ" & Object, "Item" & I), Asc("-"))))
                                 
                                 'prob = PROB_MULTIPLIER
                                 'prob = prob + Val(ReadField(3, Leer.GetValue("OBJ" & Object, "Item" & i), Asc("-"))) * PROB_MULTIPLIER
                                 
                                 '.Drop(i).prob = Val(ReadField(3, Leer.GetValue("OBJ" & Object, "Item" & i), Asc("-"))) * PROB_MULTIPLIER
-                            Next i
+                            Next I
                         End If
                     End With
             End Select
@@ -1163,14 +1170,14 @@ On Error GoTo Errhandler
             .ItemQuest = Val(Leer.GetValue("OBJ" & Object, "ItemQuest"))
             
             'CHECK: !!! Esto es provisorio hasta que los de Dateo cambien los valores de string a numerico
-            For i = 1 To NUMCLASES
-                S = UCase$(Leer.GetValue("OBJ" & Object, "CP" & i))
+            For I = 1 To NUMCLASES
+                S = UCase$(Leer.GetValue("OBJ" & Object, "CP" & I))
                 N = 1
                 Do While LenB(S) > 0 And UCase$(ListaClases(N)) <> S
                     N = N + 1
                 Loop
-                .ClaseProhibida(i) = IIf(LenB(S) > 0, N, 0)
-            Next i
+                .ClaseProhibida(I) = IIf(LenB(S) > 0, N, 0)
+            Next I
             
             .DefensaMagicaMax = Val(Leer.GetValue("OBJ" & Object, "DefensaMagicaMax"))
             .DefensaMagicaMin = Val(Leer.GetValue("OBJ" & Object, "DefensaMagicaMin"))
@@ -1211,7 +1218,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     MsgBox "error cargando objetos " & Err.Number & ": " & Err.Description
 
 
@@ -1741,7 +1748,7 @@ On Error GoTo errh
     
     Call Leer.Initialize(MAPFl & ".dat")
     
-    Dim i As Byte
+    Dim I As Byte
     
     With MapInfo(Map)
         .Name = Leer.GetValue("Mapa" & Map, "Name")
@@ -1751,9 +1758,9 @@ On Error GoTo errh
         
             ReDim .Music(1 To .NumMusic) As String
         
-            For i = 1 To .NumMusic
-                .Music(i) = Leer.GetValue("Mapa" & Map, "MusicNum" & i)
-            Next i
+            For I = 1 To .NumMusic
+                .Music(I) = Leer.GetValue("Mapa" & Map, "MusicNum" & I)
+            Next I
         End If
 
         .StartPos.Map = Val(ReadField(1, Leer.GetValue("Mapa" & Map, "StartPos"), Asc("-")))
@@ -1925,11 +1932,11 @@ Sub LoadSini()
     IntervaloUserPuedeCastear = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloLanzaHechizo"))
     FrmInterv.txtIntervaloLanzaHechizo.Text = IntervaloUserPuedeCastear
     
-    frmMain.TIMER_AI.interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcAI"))
-    FrmInterv.txtAI.Text = frmMain.TIMER_AI.interval
+    frmMain.TIMER_AI.Interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcAI"))
+    FrmInterv.txtAI.Text = frmMain.TIMER_AI.Interval
     
-    frmMain.npcataca.interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcPuedeAtacar"))
-    FrmInterv.txtNPCPuedeAtacar.Text = frmMain.npcataca.interval
+    frmMain.npcataca.Interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcPuedeAtacar"))
+    FrmInterv.txtNPCPuedeAtacar.Text = frmMain.npcataca.Interval
     
     IntervaloUserPuedeTrabajar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloTrabajo"))
     FrmInterv.txtTrabajo.Text = IntervaloUserPuedeTrabajar
@@ -1942,8 +1949,8 @@ Sub LoadSini()
     IntervaloGolpeMagia = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloGolpeMagia"))
     IntervaloGolpeUsar = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloGolpeUsar"))
     
-    frmMain.tLluvia.interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloPerdidaStaminaLluvia"))
-    FrmInterv.txtIntervaloPerdidaStaminaLluvia.Text = frmMain.tLluvia.interval
+    frmMain.tLluvia.Interval = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloPerdidaStaminaLluvia"))
+    FrmInterv.txtIntervaloPerdidaStaminaLluvia.Text = frmMain.tLluvia.Interval
     
     MinutosWs = Val(GetVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloWS"))
     If MinutosWs < 60 Then MinutosWs = 180
@@ -2557,30 +2564,30 @@ Public Sub generateMatrix()
 '
 '***************************************************
 
-    Dim i As Integer
+    Dim I As Integer
     Dim j As Integer
     
     ReDim distanceToCities(1 To NumMaps) As HomeDistance
     
     For j = 1 To NUMCIUDADES
-        For i = 1 To NumMaps
-            distanceToCities(i).distanceToCity(j) = -1
-        Next i
+        For I = 1 To NumMaps
+            distanceToCities(I).distanceToCity(j) = -1
+        Next I
     Next j
     
     For j = 1 To NUMCIUDADES
-        For i = 1 To 4
-            Select Case i
+        For I = 1 To 4
+            Select Case I
                 Case eHeading.NORTH
-                    Call setDistance(getLimit(Ciudades(j).Map, eHeading.NORTH), j, i, 0, 1)
+                    Call setDistance(getLimit(Ciudades(j).Map, eHeading.NORTH), j, I, 0, 1)
                 Case eHeading.EAST
-                    Call setDistance(getLimit(Ciudades(j).Map, eHeading.EAST), j, i, 1, 0)
+                    Call setDistance(getLimit(Ciudades(j).Map, eHeading.EAST), j, I, 1, 0)
                 Case eHeading.SOUTH
-                    Call setDistance(getLimit(Ciudades(j).Map, eHeading.SOUTH), j, i, 0, 1)
+                    Call setDistance(getLimit(Ciudades(j).Map, eHeading.SOUTH), j, I, 0, 1)
                 Case eHeading.WEST
-                    Call setDistance(getLimit(Ciudades(j).Map, eHeading.WEST), j, i, -1, 0)
+                    Call setDistance(getLimit(Ciudades(j).Map, eHeading.WEST), j, I, -1, 0)
             End Select
-        Next i
+        Next I
     Next j
 
 End Sub
@@ -2592,7 +2599,7 @@ Public Sub setDistance(ByVal mapa As Integer, ByVal city As Byte, ByVal side As 
 '
 '***************************************************
 
-Dim i As Integer
+Dim I As Integer
 Dim lim As Integer
 
 If mapa <= 0 Or mapa > NumMaps Then Exit Sub
@@ -2605,21 +2612,21 @@ Else
     distanceToCities(mapa).distanceToCity(city) = Abs(X) + Abs(Y)
 End If
 
-For i = 1 To 4
-    lim = getLimit(mapa, i)
+For I = 1 To 4
+    lim = getLimit(mapa, I)
     If lim > 0 Then
-        Select Case i
+        Select Case I
             Case eHeading.NORTH
-                Call setDistance(lim, city, i, X, Y + 1)
+                Call setDistance(lim, city, I, X, Y + 1)
             Case eHeading.EAST
-                Call setDistance(lim, city, i, X + 1, Y)
+                Call setDistance(lim, city, I, X + 1, Y)
             Case eHeading.SOUTH
-                Call setDistance(lim, city, i, X, Y - 1)
+                Call setDistance(lim, city, I, X, Y - 1)
             Case eHeading.WEST
-                Call setDistance(lim, city, i, X - 1, Y)
+                Call setDistance(lim, city, I, X - 1, Y)
         End Select
     End If
-Next i
+Next I
 End Sub
 
 Public Function getLimit(ByVal mapa As Integer, ByVal side As Byte) As Integer
