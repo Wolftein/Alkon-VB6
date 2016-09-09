@@ -901,7 +901,7 @@ Public Type Position
 End Type
 
 Public Type WorldPos
-    map As Integer
+    Map As Integer
     X As Integer
     Y As Integer
 End Type
@@ -1808,7 +1808,7 @@ Public Type User
     StringPacketBuffer As String
     
     AccountName As String
-    AccountID As Long
+    accountId As Long
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
     nSessionId As Integer
     ClientTempCode As String
@@ -2123,6 +2123,7 @@ Type MapInfo
     Pk As Boolean
     MagiaSinEfecto As Byte
     NoEncriptarMP As Byte
+    MismoBando As Byte
     
     ' Anti Magias/Habilidades
     InviSinEfecto As Byte
@@ -2473,6 +2474,8 @@ Public Enum eGMCommands
     HigherAdminsMessage
     GetPunishmentTypeList   ' Get the list of punishment type enabled in the server.
     AdminChangeGuildAlign
+    ChangeMapInfoNoInmo
+    ChangeMapInfoMismoBando
 End Enum
 
 Public Const GOHOME_PENALTY As Integer = 5

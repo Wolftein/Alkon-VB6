@@ -316,7 +316,7 @@ Public Sub CargarHechizos()
 '
 '###################################################
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando Hechizos."
     
@@ -436,7 +436,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     MsgBox "Error cargando hechizos.dat " & Err.Number & ": " & Err.Description
  
 End Sub
@@ -661,7 +661,7 @@ On Error Resume Next
         Call IniManager.ChangeValue("Mapa" & Map, "ResuSinEfecto", .ResuSinEfecto)
         Call IniManager.ChangeValue("Mapa" & Map, "StartPos", .StartPos.Map & "-" & .StartPos.X & "-" & .StartPos.Y)
         Call IniManager.ChangeValue("Mapa" & Map, "OnDeathGoTo", .OnDeathGoTo.Map & "-" & .OnDeathGoTo.X & "-" & .OnDeathGoTo.Y)
-
+        Call IniManager.ChangeValue("Mapa" & Map, "MismoBando", .MismoBando)
     
         Call IniManager.ChangeValue("Mapa" & Map, "Terreno", TerrainZoneByteToString(.Terreno))
         Call IniManager.ChangeValue("Mapa" & Map, "Zona", TerrainZoneByteToString(.Zona))
@@ -862,7 +862,7 @@ Sub LoadOBJData()
 
 'Call LogTarea("Sub LoadOBJData")
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando base de datos de los objetos."
     
@@ -1211,7 +1211,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     MsgBox "error cargando objetos " & Err.Number & ": " & Err.Description
 
 
@@ -1770,6 +1770,7 @@ On Error GoTo errh
         .OcultarSinEfecto = Val(Leer.GetValue("Mapa" & Map, "OcultarSinEfecto"))
         .InvocarSinEfecto = Val(Leer.GetValue("Mapa" & Map, "InvocarSinEfecto"))
         .InmovilizarSinEfecto = Val(Leer.GetValue("Mapa" & Map, "InmovilizarSinEfecto"))
+        .MismoBando = Val(Leer.GetValue("Mapa" & Map, "MismoBando"))
         
         .NoEncriptarMP = Val(Leer.GetValue("Mapa" & Map, "NoEncriptarMP"))
 
