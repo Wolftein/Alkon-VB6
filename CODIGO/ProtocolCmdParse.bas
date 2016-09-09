@@ -1593,6 +1593,12 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
             Case "/MODMAPINFO" ' PK, BACKUP
                 If CantidadArgumentos > 1 Then
                     Select Case UCase$(ArgumentosAll(0))
+                        Case "INMOSINEFECTO"
+                            Call WriteChangeMapInfoNoInmo(ArgumentosAll(1) = "1")
+                            
+                        Case "MISMOBANDO"
+                            Call WriteChangeMapInfoMismoBando(ArgumentosAll(1) = "1")
+                            
                         Case "PK" ' "/MODMAPINFO PK"
                             Call WriteChangeMapInfoPK(ArgumentosAll(1) = "1")
                         
