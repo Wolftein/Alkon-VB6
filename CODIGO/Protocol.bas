@@ -1508,7 +1508,7 @@ Private Sub HandleBankInit()
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.Target, InvBanco(1))
-    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For I = 1 To Inventario.MaxObjs
@@ -12907,4 +12907,32 @@ Private Sub HandleAccBankRequestPass()
     Call incomingData.ReadByte
     
     frmBancoAccPass.Show , frmMain
+End Sub
+
+Public Sub WriteChangeMapInfoNoInmo(ByVal NoInmo As Boolean)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 09/09/2016
+'Envia un cambio a la posibilidad de usar inmovilizar en el mapa.
+'***************************************************
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.ChangeMapInfoNoInmo)
+        
+        Call .WriteBoolean(NoInmo)
+    End With
+End Sub
+
+Public Sub WriteChangeMapInfoMismoBando(ByVal MismoBando As Boolean)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 09/09/2016
+'Envia un cambio a la posibilidad de que ciudadanos no ataquen armadas y criminales no ataquen caos en el mapa.
+'***************************************************
+    With outgoingData
+        Call .WriteByte(ClientPacketID.GMCommands)
+        Call .WriteByte(eGMCommands.ChangeMapInfoMismoBando)
+        
+        Call .WriteBoolean(MismoBando)
+    End With
 End Sub

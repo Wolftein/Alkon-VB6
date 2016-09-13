@@ -584,6 +584,8 @@ Public Enum eGMCommands
     HigherAdminsMessage
     GetPunishmentTypeList
     AdminChangeGuildAlign
+    ChangeMapInfoNoInmo
+    ChangeMapInfoMismoBando
 End Enum
 
 '
@@ -1107,10 +1109,10 @@ Public picMouseIcon As Picture
 
 Public Enum eMoveType
     Inventory = 1
-    target
+    Target
     InventoryToTarget
     TargetToInventory
-    NONE
+    None
 End Enum
 
 Public Const MP3_INITIAL_INDEX As Integer = 1000
