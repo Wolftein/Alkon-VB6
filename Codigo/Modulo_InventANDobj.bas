@@ -85,13 +85,13 @@ Public Sub NPCDropArrows(ByRef npc As npc, ByVal nUserIndex As Integer)
                 If MiObj.Amount <> 0 Then
                     Select Case i
                         Case 1
-                            MiObj.ObjIndex = NUM_FLECHA      ' Flecha
+                            MiObj.ObjIndex = ConstantesItems.Flecha      ' Flecha
                         Case 2
-                            MiObj.ObjIndex = NUM_FLECHA_UNO  ' Fecha + 1
+                            MiObj.ObjIndex = ConstantesItems.Flecha1  ' Fecha + 1
                         Case 3
-                            MiObj.ObjIndex = NUM_FLECHA_DOS  ' Flecha +2
+                            MiObj.ObjIndex = ConstantesItems.Flecha2  ' Flecha +2
                         Case 4
-                            MiObj.ObjIndex = NUM_FLECHA_TRES ' Flecha +3
+                            MiObj.ObjIndex = ConstantesItems.Flecha3 ' Flecha +3
                     End Select
                     
                     Call TirarItemAlPiso(.Pos, MiObj)
@@ -165,11 +165,11 @@ On Error Resume Next
             If ObjIndex > 0 Then
             
                 'Exit if we can't drop guild items.
-                If ObjIndex = REQUIRED_GUILD_ITEM And Not canDropGuildItem Then
+                If ObjIndex = ConstantesItems.RequiredGuildItem And Not canDropGuildItem Then
                     Exit Sub
                 End If
             
-                If ObjIndex = iORO Then
+                If ObjIndex = ConstantesItems.Oro Then
                     Call TirarOroNpc(.Drop(NroDrop).Amount, npc.Pos)
                 Else
                     MiObj.Amount = .Drop(NroDrop).Amount
@@ -378,7 +378,7 @@ On Error GoTo Errhandler
                 RemainingGold = 0
             End If
 
-            MiObj.ObjIndex = iORO
+            MiObj.ObjIndex = ConstantesItems.Oro
             
             Call TirarItemAlPiso(Pos, MiObj)
         Wend

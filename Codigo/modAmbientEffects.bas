@@ -1,0 +1,155 @@
+Attribute VB_Name = "modAmbientEffects"
+Option Explicit
+
+
+Public Sub LoadLightTransitions()
+On Error GoTo ErrHandler:
+
+    Dim strFileName As String
+    Dim tmpColor() As String
+    Dim i As Integer
+    Dim Leer As clsIniManager
+    Set Leer = New clsIniManager
+    Call Leer.Initialize(DatPath & "LightTransitions.dat")
+    
+    ' Load default transition
+    tmpColor = Split(Leer.GetValue("INIT", "DefaultTransitionRGB"), ",")
+    
+    With CurrentLightTransition
+        .TransitionRGB.Red = tmpColor(0)
+        .TransitionRGB.Green = tmpColor(1)
+        .TransitionRGB.Blue = tmpColor(2)
+        .transitionStarted = True
+        .duration = 100
+    End With
+    
+    ' Load the list of defined transitions
+    LightTransitionsCount = Val(Leer.GetValue("INIT", "Transitions"))
+    If LightTransitionsCount > 0 Then
+        ReDim LightTransitions(1 To LightTransitionsCount)
+        
+        For i = 1 To LightTransitionsCount
+            With LightTransitions(i)
+                tmpColor = Split(Leer.GetValue("Transition" & i, "TransitionRGB"), ",")
+                .TransitionRGB.Red = tmpColor(0)
+                .TransitionRGB.Green = tmpColor(1)
+                .TransitionRGB.Blue = tmpColor(2)
+                
+                .StartHour = Val(Leer.GetValue("Transition" & i, "StartHour"))
+                .duration = Val(Leer.GetValue("Transition" & i, "Duration"))
+            End With
+        Next i
+    
+    End If
+    
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error en LoadLightTransitions: " & Err.Number & ": " & Err.Description)
+End Sub
+
+Public Sub DoLightTransitions()
+On Error GoTo ErrHandler:
+
+    Dim i As Integer
+    Dim currentHour As Integer
+    Dim transitionFound As Boolean
+    transitionFound = False
+    Dim selectedIntermediateTransition As Integer
+    
+    For i = 1 To LightTransitionsCount
+        currentHour = Hour(Now)
+        
+        With LightTransitions(i)
+            If currentHour >= .StartHour Then
+                selectedIntermediateTransition = i
+            End If
+        
+            ' If we reached the time and the transition hasn't started yet
+            If currentHour = .StartHour Then
+                If Not .transitionStarted Then
+                    Call CleanStartedLights
+                    .transitionStarted = True
+                    CurrentLightTransition = LightTransitions(i)
+                    transitionFound = True
+                    Call SendTransitionToUsers(LightTransitions(i))
+                    Exit For
+                End If
+            End If
+        End With
+    Next i
+    
+    If Not transitionFound Then
+        If Not LightTransitions(selectedIntermediateTransition).transitionStarted Then
+            Call CleanStartedLights
+            CurrentLightTransition = LightTransitions(selectedIntermediateTransition)
+            LightTransitions(selectedIntermediateTransition).transitionStarted = True
+            Call SendTransitionToUsers(LightTransitions(selectedIntermediateTransition))
+        End If
+    End If
+
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error en DoLightTransitions: " & Err.Number & ": " & Err.Description)
+End Sub
+
+Public Sub CleanStartedLights()
+    Dim i As Integer
+    For i = 1 To LightTransitionsCount
+        LightTransitions(i).transitionStarted = False
+    Next i
+End Sub
+
+
+Public Sub SendDefaultLightToUser(ByRef transition As tLightTransition, ByVal UserIndex As Integer)
+   ' Only send the daylight effect if the user is not in a dungeon.
+    ' Dungeons will have a different illumination not controlled by the ambient system.
+    
+    
+    'TODO: Get the correct way to retrieve the CURRENT (login transition) transition
+    If MapInfo(UserList(UserIndex).Pos.Map).Zona <> zone_dungeon Then
+        Call WriteStartLightTransition(UserIndex, transition, transition.duration)
+        Call WriteConsoleMsg(UserIndex, "Cambio de luz", FONTTYPE_CONSE)
+        Call FlushBuffer(UserIndex)
+    End If
+End Sub
+
+Public Sub SendTransitionToUsers(ByRef transition As tLightTransition)
+
+On Error GoTo ErrHandler:
+    
+    Dim i As Integer
+    
+    Dim startFromTick As Long
+    Dim currMs As Long
+    currMs = GetMillisecondsFromCurrentHour()
+
+    ' We should start the transition based on the amount of time elapsed from the start hour
+    ' Otherwhise, set the transition to start from the end.
+    If currMs < transition.duration Then
+        startFromTick = currMs
+    Else
+        startFromTick = transition.duration
+    End If
+    
+    For i = 1 To LastUser
+        ' Only send the daylight effect if the user is not in a dungeon.
+        ' Dungeons will have a different illumination not controlled by the ambient system.
+        If UserList(i).flags.UserLogged Then
+            If MapInfo(UserList(i).Pos.Map).Zona <> zone_dungeon Then
+
+                Call WriteStartLightTransition(i, transition, startFromTick)
+                Call WriteConsoleMsg(i, "Cambio de luz", FONTTYPE_CONSE)
+                Call FlushBuffer(i)
+
+            End If
+        End If
+
+    Next i
+
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error en SendTransitionToUsers: " & Err.Number & ": " & Err.Description)
+End Sub
