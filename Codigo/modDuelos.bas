@@ -9,6 +9,8 @@ Attribute VB_Name = "modDuelos"
 
 Option Explicit
 
+Public MapArenas() As Integer
+
 Public Type tDuelTeams
     Player(1 To 4) As Integer
     Muerto(1 To 4) As Boolean
@@ -73,6 +75,7 @@ On Error GoTo ErrHandler
 
     Dim i As Byte
     Dim NumArenas As Byte
+    Dim tmpArenas() As String
     
     DuelData.On = CBool(GetVar(DatPath & "Duelos.dat", "INIT", "Activados"))
     DuelData.MinLevel = Val(GetVar(DatPath & "Duelos.dat", "INIT", "MinLevel"))
@@ -125,6 +128,13 @@ On Error GoTo ErrHandler
     
     ReDim PublicDuel(1 To 1) As Integer
     ReDim DuelData.Duelo(1 To UBound(Arena1v1) + UBound(Arena2v2) + UBound(Arena3v3) + UBound(Arena4v4)) As tDuel
+    
+    tmpArenas = Split(GetVar(DatPath & "Duelos.dat", "INIT", "MapArenas"), "-")
+    ReDim MapArenas(LBound(tmpArenas) To UBound(tmpArenas)) As Integer
+    
+    For i = LBound(tmpArenas) To UBound(tmpArenas)
+        MapArenas(i) = Val(tmpArenas(i))
+    Next i
     
     Exit Sub
     
@@ -1275,10 +1285,14 @@ ErrHandler:
 End Sub
 
 Public Function EnMapaDuelos(ByVal UserIndex As Integer) As Boolean
-    If UserList(UserIndex).Pos.Map = 171 Then
-        EnMapaDuelos = True
-        Exit Function
-    End If
+    Dim i As Byte
+    
+    For i = LBound(MapArenas) To UBound(MapArenas)
+        If UserList(UserIndex).Pos.Map = MapArenas(i) Then
+            EnMapaDuelos = True
+            Exit Function
+        End If
+    Next i
     
     EnMapaDuelos = False
 End Function
