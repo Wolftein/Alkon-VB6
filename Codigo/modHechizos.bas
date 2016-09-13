@@ -52,8 +52,6 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
 '11/11/2010: ZaMa - No se envian los efectos del hechizo si no lo castea.
 '***************************************************
 
-    If Npclist(NpcIndex).CanAttack = 0 Then Exit Sub
-    
     With UserList(UserIndex)
     
         ' Doesn't consider if the user is hidden/invisible or not.
@@ -63,8 +61,7 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
         
         ' Si no se peude usar magia en el mapa, no le deja hacerlo.
         If MapInfo(UserList(UserIndex).Pos.map).MagiaSinEfecto > 0 Then Exit Sub
-        
-        Npclist(NpcIndex).CanAttack = 0
+
         Dim daño As Integer
         Dim AnilloObjIndex As Integer
         AnilloObjIndex = .Invent.AnilloEqpObjIndex
@@ -292,9 +289,6 @@ Public Sub NpcLanzaSpellSobreNpc(ByVal NpcIndex As Integer, ByVal TargetNPC As I
 '21/09/2010: ZaMa - Now npcs can cast a wider range of spells.
 '***************************************************
 
-    If Npclist(NpcIndex).CanAttack = 0 Then Exit Sub
-    Npclist(NpcIndex).CanAttack = 0
-    
     Dim Danio As Integer
     
     With Npclist(TargetNPC)
@@ -383,7 +377,7 @@ Function TieneHechizo(ByVal I As Integer, ByVal UserIndex As Integer) As Boolean
 '
 '***************************************************
 
-On Error GoTo errhandler
+On Error GoTo ErrHandler
     
     Dim j As Integer
     For j = 1 To MAXUSERHECHIZOS
@@ -394,7 +388,7 @@ On Error GoTo errhandler
     Next
 
 Exit Function
-errhandler:
+ErrHandler:
 
 End Function
 
@@ -472,7 +466,7 @@ Sub DecirPalabrasMagicas(ByVal SpellWords As String, ByVal UserIndex As Integer)
 '17/11/2009: ZaMa - Now the user become visible when casting a spell, if it is hidden
 '11/06/2011: CHOTS - Color de dialogos customizables
 '***************************************************
-On Error GoTo errhandler
+On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         If .flags.AdminInvisible <> 1 Then
@@ -493,7 +487,7 @@ On Error GoTo errhandler
     
     Exit Sub
     
-errhandler:
+ErrHandler:
     Call LogError("Error en DecirPalabrasMagicas. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -1106,7 +1100,7 @@ Sub LanzarHechizo(ByVal SpellIndex As Integer, ByVal UserIndex As Integer, ByVal
 '14/11/2015: D'Artagnan - Pet-revival spell only applicable to myself.
 '08/07/2016: Anagrama - Resucitar mascota ahora pide flauta elfica.
 '***************************************************
-On Error GoTo errhandler
+On Error GoTo ErrHandler
 
 With UserList(UserIndex)
     Dim I As Integer
@@ -1200,7 +1194,7 @@ End With
 
 Exit Sub
 
-errhandler:
+ErrHandler:
     Call LogError("Error en LanzarHechizo. Error " & Err.Number & " : " & Err.Description & _
         " Hechizo: " & Hechizos(SpellIndex).Nombre & "(" & SpellIndex & _
         "). Casteado por: " & UserList(UserIndex).Name & "(" & UserIndex & "). TargetType: " & Hechizos(SpellIndex).Target & ". Line: " & I & ".")
@@ -1827,7 +1821,7 @@ With Npclist(NpcIndex)
                     HechizoCasteado = False
                     Exit Sub
                 Else
-                    If .NPCtype = eNPCType.Guardiascaos Then
+                    If .NPCtype = eNPCType.GuardiasCaos Then
                         If esCaos(UserIndex) Then
                             Call InfoHechizo(UserIndex)
                             .flags.Paralizado = 0
@@ -2513,7 +2507,7 @@ Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex A
 'Checks if caster can cast support magic on target user.
 '***************************************************
      
- On Error GoTo errhandler
+ On Error GoTo ErrHandler
  
     With UserList(CasterIndex)
         
@@ -2601,7 +2595,7 @@ Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex A
 
     Exit Function
     
-errhandler:
+ErrHandler:
     Call LogError("Error en CanSupportUser, Error: " & Err.Number & " - " & Err.Description & _
                   " CasterIndex: " & CasterIndex & ", TargetIndex: " & TargetIndex)
 
@@ -2647,7 +2641,7 @@ Public Function CanSupportNpc(ByVal CasterIndex As Integer, ByVal TargetIndex As
 'Checks if caster can cast support magic on target Npc.
 '***************************************************
      
- On Error GoTo errhandler
+ On Error GoTo ErrHandler
  
     Dim OwnerIndex As Integer
  
@@ -2735,7 +2729,7 @@ Public Function CanSupportNpc(ByVal CasterIndex As Integer, ByVal TargetIndex As
 
     Exit Function
     
-errhandler:
+ErrHandler:
     Call LogError("Error en CanSupportNpc, Error: " & Err.Number & " - " & Err.Description & _
                   " CasterIndex: " & CasterIndex & ", OwnerIndex: " & OwnerIndex)
 

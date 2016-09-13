@@ -93,6 +93,7 @@ Form=Codigo\frmSessionsManagement.frm
 Module=modAmbientEffects; Codigo\modAmbientEffects.bas
 Module=modDuelos; Codigo\modDuelos.bas
 Module=modAccountBank; Codigo\modAccountBank.bas
+Class=clsTimers; Codigo\clsTimers.cls
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""

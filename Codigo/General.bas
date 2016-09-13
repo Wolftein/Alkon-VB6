@@ -152,16 +152,16 @@ Sub LimpiarMundo()
 '***************************************************
 On Error GoTo errhandler
 
-    Dim i As Integer
+    Dim I As Integer
     Dim d As cGarbage
     Set d = New cGarbage
     
-    For i = TrashCollector.Count To 1 Step -1
-        Set d = TrashCollector(i)
+    For I = TrashCollector.Count To 1 Step -1
+        Set d = TrashCollector(I)
         Call EraseObj(1, d.Map, d.X, d.Y)
-        Call TrashCollector.Remove(i)
+        Call TrashCollector.Remove(I)
         Set d = Nothing
-    Next i
+    Next I
     
     Call SecurityIp.IpSecurityMantenimientoLista
     
@@ -264,7 +264,7 @@ On Error Resume Next
     ' LightTransitions.dat
     frmCargando.Label1(2).Caption = "Cargando efectos ambientales"
     Call LoadLightTransitions
-            
+        
     ' Objetos de Herreria
     frmCargando.Label1(2).Caption = "Cargando Objetos de Herrería"
     Call LoadArmasHerreria
@@ -367,7 +367,7 @@ Private Sub LoadConstants()
 On Error Resume Next
     Dim Leer As clsIniManager
     Set Leer = New clsIniManager
-    
+   
     LastBackup = Format(Now, "Short Time")
     Minutos = Format(Now, "Short Time")
     
@@ -775,7 +775,7 @@ On Error Resume Next
         .Auditoria.Enabled = True
         .KillLog.Enabled = True
         .TIMER_AI.Enabled = True
-        .npcataca.Enabled = True
+        '.npcataca.Enabled = True
         
 #If SeguridadAlkon Then
         .securityTimer.Enabled = True
@@ -829,17 +829,17 @@ Function ReadField(ByVal Pos As Integer, ByRef Text As String, ByVal SepASCII As
 'Gets a field from a delimited string
 '*****************************************************************
 
-    Dim i As Long
+    Dim I As Long
     Dim lastPos As Long
     Dim CurrentPos As Long
     Dim delimiter As String * 1
     
     delimiter = Chr$(SepASCII)
     
-    For i = 1 To Pos
+    For I = 1 To Pos
         lastPos = CurrentPos
         CurrentPos = InStr(lastPos + 1, Text, delimiter, vbBinaryCompare)
-    Next i
+    Next I
     
     If CurrentPos = 0 Then
         ReadField = mid$(Text, lastPos + 1, Len(Text) - lastPos)
@@ -1258,16 +1258,16 @@ Function ValidInputNP(ByVal cad As String) As Boolean
 '***************************************************
 
     Dim Arg As String
-    Dim i As Integer
+    Dim I As Integer
     
     
-    For i = 1 To 33
+    For I = 1 To 33
     
-    Arg = ReadField(i, cad, 44)
+    Arg = ReadField(I, cad, 44)
     
     If LenB(Arg) = 0 Then Exit Function
     
-    Next i
+    Next I
     
     ValidInputNP = True
 
@@ -1401,15 +1401,15 @@ Public Sub TiempoInvocacion(ByVal UserIndex As Integer)
     Dim i As Integer
     For i = 1 To ConstantesBalance.MaxMascotas
         With UserList(UserIndex)
-            If .MascotasIndex(i) > 0 Then
-                If Npclist(.MascotasIndex(i)).Contadores.TiempoExistencia > 0 Then
-                   Npclist(.MascotasIndex(i)).Contadores.TiempoExistencia = _
-                   Npclist(.MascotasIndex(i)).Contadores.TiempoExistencia - 1
-                   If Npclist(.MascotasIndex(i)).Contadores.TiempoExistencia = 0 Then Call MuereNpc(.MascotasIndex(i), 0)
+            If .MascotasIndex(I) > 0 Then
+                If Npclist(.MascotasIndex(I)).Contadores.TiempoExistencia > 0 Then
+                   Npclist(.MascotasIndex(I)).Contadores.TiempoExistencia = _
+                   Npclist(.MascotasIndex(I)).Contadores.TiempoExistencia - 1
+                   If Npclist(.MascotasIndex(I)).Contadores.TiempoExistencia = 0 Then Call MuereNpc(.MascotasIndex(I), 0)
                 End If
             End If
         End With
-    Next i
+    Next I
 End Sub
 
 Public Sub EfectoFrio(ByVal UserIndex As Integer)
@@ -2071,6 +2071,10 @@ Public Sub CargaNpcsDat()
                     .Drop(LoopC).Amount = Val(ReadField(2, ln, 45))
                 Next LoopC
         
+                With .Intervalos
+                    .Walk = Val(Leer.GetValue("NPC" & NpcNumber, "IntWalk"))
+                    .Hit = Val(Leer.GetValue("NPC" & NpcNumber, "IntHit"))
+                End With
                 
                 .flags.LanzaSpells = Val(Leer.GetValue("NPC" & NpcNumber, "LanzaSpells"))
                 If .flags.LanzaSpells > 0 Then ReDim .Spells(1 To .flags.LanzaSpells)
@@ -2165,35 +2169,35 @@ Sub PasarSegundo()
 On Error GoTo errhandler
     Dim i As Long
     
-    For i = 1 To LastUser
-        With UserList(i)
+    For I = 1 To LastUser
+        With UserList(I)
             If .flags.UserLogged Then
                 'Cerrar usuario
                 If .Counters.Saliendo Then
                     .Counters.Salir = .Counters.Salir - 1
                     If .Counters.Salir <= 0 Then
-                        Call WriteConsoleMsg(i, "Gracias por jugar Argentum Online", FontTypeNames.FONTTYPE_INFO)
-                        Call WriteDisconnect(i)
+                        Call WriteConsoleMsg(I, "Gracias por jugar Argentum Online", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteDisconnect(I)
                         
                     #If ACCOUNTS = 1 Then
                         If .bShowAccountForm Then
                             ' Save user first to update data.
-                            If .PartyIndex > 0 Then Call mdParty.SalirDeParty(i)
-                            Call SaveUserDB(i, True, False, vbNullString)
+                            If .PartyIndex > 0 Then Call mdParty.SalirDeParty(I)
+                            Call SaveUserDB(I, True, False, vbNullString)
                             ' Show the account form when logged out.
-                            Call modAccount.connect(i, .AccountName, vbNullString, vbNullString, False, .ClientTempCode)
+                            Call modAccount.connect(I, .AccountName, vbNullString, vbNullString, False, .ClientTempCode)
                         ElseIf .bForceCloseAccount Then
-                            Call WriteLoginScreenShow(i)
+                            Call WriteLoginScreenShow(I)
                         End If
                     #End If
                         
-                        Call FlushBuffer(i)
-                        Call CloseSocket(i, Not .bShowAccountForm)
+                        Call FlushBuffer(I)
+                        Call CloseSocket(I, Not .bShowAccountForm)
                     End If
                 End If
             End If
         End With
-    Next i
+    Next I
     
 Exit Sub
 
@@ -2247,16 +2251,16 @@ Sub GuardarUsuarios()
     Call SendData(SendTarget.ToAll, 0, PrepareMessagePauseToggle())
     Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> Grabando Personajes", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
     
-    Dim i As Integer
-    For i = 1 To LastUser
-        If UserList(i).flags.UserLogged Then
+    Dim I As Integer
+    For I = 1 To LastUser
+        If UserList(I).flags.UserLogged Then
 #If USE_DB = 1 Then
-            Call SaveUserDB(i, False, False, "")
+            Call SaveUserDB(I, False, False, "")
 #Else
-            Call SaveUser(i, CharPath & UCase$(UserList(i).Name) & ".chr", False)
+            Call SaveUser(I, CharPath & UCase$(UserList(I).Name) & ".chr", False)
 #End If
         End If
-    Next i
+    Next I
     
     'se guardan los seguimientos
     Call SaveRecords
@@ -2378,24 +2382,24 @@ Function complexNameToSimple(ByVal str As String, ByVal isGuild As Boolean) As S
 'Last Modification: 06/12/2011
 '
 '***************************************************
-Dim i As Long
+Dim I As Long
 Dim aux As String
 
-    For i = 1 To Len(CAR_ESPECIALES)
-    aux = mid$(CAR_ESPECIALES, i, 1)
+    For I = 1 To Len(CAR_ESPECIALES)
+    aux = mid$(CAR_ESPECIALES, I, 1)
         If InStr(1, str, aux) Then
-            str = Replace(str, aux, mid$(CAR_COMUNES, i, 1))
+            str = Replace(str, aux, mid$(CAR_COMUNES, I, 1))
         End If
-    Next i
+    Next I
     
     If isGuild Then
     
-        For i = 1 To Len(CAR_ESPECIALES_CLANES)
-        aux = mid$(CAR_ESPECIALES_CLANES, i, 1)
+        For I = 1 To Len(CAR_ESPECIALES_CLANES)
+        aux = mid$(CAR_ESPECIALES_CLANES, I, 1)
             If InStr(1, str, aux) Then
-                str = Replace(str, aux, mid$(CAR_COMUNES_CLANES, i, 1))
+                str = Replace(str, aux, mid$(CAR_COMUNES_CLANES, I, 1))
             End If
-        Next i
+        Next I
     End If
     
     complexNameToSimple = str
@@ -2422,8 +2426,8 @@ Public Function GenerateRandomCode(ByVal lenght As Byte) As String
     rgch = "abcdefghijklmnopqrstuvwxyz"
     rgch = rgch & UCase(rgch) & "0123456789"
 
-    Dim i As Long
-    For i = 1 To lenght
+    Dim I As Long
+    For I = 1 To lenght
         returnData = returnData & mid$(rgch, Int(rnd() * Len(rgch) + 1), 1)
     Next
     
@@ -2465,21 +2469,21 @@ On Error GoTo errhandler
     Dim oFile As Integer
     
     Do
-        i = i + 1
-        FileName = App.Path & "\Paquetes\" & UserList(UserIndex).Name & i & ".log"
+        I = I + 1
+        FileName = App.Path & "\Paquetes\" & UserList(UserIndex).Name & I & ".log"
         If FileExist(FileName) Then FileName = vbNullString
     Loop While FileName = vbNullString
     
-    i = 0
+    I = 0
     oFile = FreeFile
     
     Open FileName For Output As #oFile
         With UserList(UserIndex)
-            For i = 1 To UBound(.SavedPackets) - 1
-                If .SavedPackets(i).data <> vbNullString Then
-                    Print #oFile, "Hora: " & .SavedPackets(i).Time & " - Bytes: " & .SavedPackets(i).data
+            For I = 1 To UBound(.SavedPackets) - 1
+                If .SavedPackets(I).data <> vbNullString Then
+                    Print #oFile, "Hora: " & .SavedPackets(I).Time & " - Bytes: " & .SavedPackets(I).data
                 End If
-            Next i
+            Next I
         End With
     Close #oFile
     

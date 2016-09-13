@@ -487,7 +487,7 @@ Public Enum eNPCType
     Noble = 5
     DRAGON = 6
     Timbero = 7
-    Guardiascaos = 8
+    GuardiasCaos = 8
     ResucitadorNewbie = 9
     Pretoriano = 10
     Gobernador = 11
@@ -934,7 +934,7 @@ Private Type tTriggerSpell
     WAV As Integer      ' Overrides spell-wav
     FXgrh As Integer    ' Overrides spell-fx
     Loops As Byte       ' Overrides spell-Loops
-    interval As Long    ' Overrides spell-interval
+    Interval As Long    ' Overrides spell-interval
     MinHit As Integer   ' Overrides spell-MinHit
     MaxHit As Integer   ' Overrides spell-MaxHit
     
@@ -1911,6 +1911,11 @@ End Type
 '*********************************************************
 '*********************************************************
 
+Public Type tIntervalos
+    Walk As Integer
+    Hit As Integer
+End Type
+
 Public Type NPCStats
     Alineacion As Integer
     MaxHp As Long
@@ -2031,6 +2036,9 @@ Public Type npc
     SkillDomar As Integer
 
     PathFinding As Byte 'Tipo de PathFinding que usa
+    
+    Intervalos As tIntervalos
+    Timers As clsTimers
     
     Movement As TipoAI
     Attackable As Byte

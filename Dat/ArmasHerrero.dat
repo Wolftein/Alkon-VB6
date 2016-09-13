@@ -1,5 +1,5 @@
 [INIT]
-NumArmas=24
+NumArmas=23
 
 [Arma1] ' Daga
 Index=15
@@ -69,6 +69,3 @@ Index=198
 
 [Arma23] ' Hacha de Leñador
 Index=127
-
-[Arma24] ' Alfanje
-Index=1159

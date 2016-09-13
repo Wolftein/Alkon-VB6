@@ -1,5 +1,5 @@
 [INIT]
-NumArmaduras=63
+NumArmaduras=61
 
 
 [Armadura1] ' Casco de hierro
@@ -184,9 +184,3 @@ Index=695
 
 [Armadura61] ' Armadura Infame
 Index=701
-
-[Armadura62] ' Suprema Armadura Dorada (E/G)
-Index=1165
-
-[Armadura63] ' Armadura Legendaria (E-G)
-Index=1166

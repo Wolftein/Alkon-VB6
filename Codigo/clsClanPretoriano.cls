@@ -150,7 +150,7 @@ Public Function SpawnClan(ByVal mapa As Integer, ByVal X As Integer, ByVal Y As 
 '22/06/2006: (Nacho) - Seteamos cuantos NPCs creamos
 '21/09/2010: ZaMa - Reescribi la funcion, ahora se le pasa las coordenadas de respawn
 '********************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim nPos As WorldPos
     Dim PretoIndex As Integer
@@ -237,7 +237,7 @@ On Error GoTo Errhandler
 
     Exit Function
 
-Errhandler:
+ErrHandler:
     LogError ("Error en CrearClanPretoriano. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
@@ -492,7 +492,7 @@ Public Sub AI_King(ByVal NpcIndex As Integer)
 'Author: ZaMa
 'Last Modification: 19/09/2010
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim BestTarget As Integer
     Dim Action As Byte
@@ -503,7 +503,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     LogError ("Error en AI_King. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -517,33 +517,30 @@ Private Function KingBestTarget(ByVal NpcIndex As Integer, ByRef Accion As Byte)
 '3) If a user tries to run, then blind and make him stupid
 '4) if no one is near, then heal himself.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     
     Dim BestTarget As Integer
 
     ' There should be more than one in order to support
     If ClanMembersAlive <> 1 Then
 
-        ' Chooses target only if can attack
-        If Npclist(NpcIndex).CanAttack = 1 Then
-            ' First checks if any ally is paralized in order to remove its paralizis
-            BestTarget = AllyParalyzed(NpcIndex, False)
+        ' First checks if any ally is paralized in order to remove its paralizis
+        BestTarget = AllyParalyzed(NpcIndex, False)
+        If BestTarget <> 0 Then
+            ' 20% of probability of doing it
+            If RandomNumber(1, 100) < 21 Then
+                Accion = eKingAction.HealAllyParalisis
+            End If
+        Else
+            ' Now checks if any ally is poisoned in order to remove its poison
+            BestTarget = AllyPoisoned(NpcIndex)
             If BestTarget <> 0 Then
-                ' 20% of probability of doing it
-                If RandomNumber(1, 100) < 21 Then
-                    Accion = eKingAction.HealAllyParalisis
-                End If
+                Accion = eKingAction.HealAllyPoison
             Else
-                ' Now checks if any ally is poisoned in order to remove its poison
-                BestTarget = AllyPoisoned(NpcIndex)
+                ' If no target found, then try to heal injured allies
+                BestTarget = AllyInjured(NpcIndex)
                 If BestTarget <> 0 Then
-                    Accion = eKingAction.HealAllyPoison
-                Else
-                    ' If no target found, then try to heal injured allies
-                    BestTarget = AllyInjured(NpcIndex)
-                    If BestTarget <> 0 Then
-                        Accion = eKingAction.HealAlly
-                    End If
+                    Accion = eKingAction.HealAlly
                 End If
             End If
         End If
@@ -631,7 +628,7 @@ On Error GoTo Errhandler
 
     Exit Function
 
-Errhandler:
+ErrHandler:
     LogError ("Error en KingBestTarget. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
@@ -641,7 +638,7 @@ Private Sub KingPerformAction(ByVal NpcIndex As Integer, ByVal BestTarget As Int
 'Last Modification: 05/07/2010
 'Performs the required action.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim IdleTime As Long
 
@@ -668,7 +665,6 @@ On Error GoTo Errhandler
                                       UserList(BestTarget).Pos.X, UserList(BestTarget).Pos.Y)
                 Else
                     Call NpcLanzaSpellSobreUser(NpcIndex, BestTarget, .Spells(eKingSpells.StupidityAttack), True, True)
-                    .CanAttack = 1 ' So it can make double attack
                     Call NpcLanzaSpellSobreUser(NpcIndex, BestTarget, .Spells(eKingSpells.BlindAttack), True, True)
                     
                     ' King Message
@@ -698,7 +694,7 @@ On Error GoTo Errhandler
     'Debug.Print KingIdleTime
     Exit Sub
 
-Errhandler:
+ErrHandler:
     LogError ("Error en KingPerformAction. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -708,7 +704,7 @@ Private Sub KingMeleeAttack(NpcIndex)
 'Last Modification: 19/09/2010
 'King performes a melee attack ignoring attack intervals
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim headingloop As Byte
     Dim nPos As WorldPos
@@ -733,9 +729,6 @@ On Error GoTo Errhandler
                         If NpcAtacaUser(NpcIndex, UserIndex) Then
                             Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
                         End If
-                    
-                        ''special speed ability for praetorian king (Ignores intervals)
-                        .CanAttack = 1
                     End If
                 End If
             End If
@@ -745,7 +738,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     LogError ("Error en KingMeleeAttack. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -789,31 +782,28 @@ Public Sub AI_Healer(ByVal NpcIndex As Integer)
 'Author: Unkown
 'Last Modification: -
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     
     Dim BestTarget As Integer
     Dim Accion As Byte
     
-    ' Chooses target only if can attack
-    If Npclist(NpcIndex).CanAttack = 1 Then
-        ' First checks if any ally is paralized in order to remove its paralizis
-        BestTarget = AllyParalyzed(NpcIndex, False)
-        If BestTarget <> 0 Then
-            Accion = eHealerAction.HealAllyParalisis
-        Else
-            ' Now picks the best target to attack, either user or pet
-            BestTarget = HealerBestTarget(NpcIndex, Accion)
+    ' First checks if any ally is paralized in order to remove its paralizis
+    BestTarget = AllyParalyzed(NpcIndex, False)
+    If BestTarget <> 0 Then
+        Accion = eHealerAction.HealAllyParalisis
+    Else
+        ' Now picks the best target to attack, either user or pet
+        BestTarget = HealerBestTarget(NpcIndex, Accion)
+        
+        ' If no target found, then try to heal injured allies
+        If BestTarget = 0 Then
+            BestTarget = AllyInjured(NpcIndex)
             
-            ' If no target found, then try to heal injured allies
-            If BestTarget = 0 Then
-                BestTarget = AllyInjured(NpcIndex)
-                
-                ' Found an injured Ally
-                If BestTarget <> 0 Then
-                    Accion = eHealerAction.HealAlly
-                End If
-                
+            ' Found an injured Ally
+            If BestTarget <> 0 Then
+                Accion = eHealerAction.HealAlly
             End If
+            
         End If
     End If
     
@@ -842,7 +832,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     LogError ("Error en AI_Healer. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -856,7 +846,7 @@ Private Function HealerBestTarget(ByVal NpcIndex As Integer, ByRef Accion As Byt
 '3) party healing if no threats
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim UserIndex As Integer
     Dim Counter As Long
@@ -937,7 +927,7 @@ On Error GoTo Errhandler
         
     Exit Function
 
-Errhandler:
+ErrHandler:
     LogError ("Error en HealerBestTarget. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
@@ -1018,7 +1008,7 @@ Public Sub AI_SpellCaster(ByVal NpcIndex As Integer)
 'Author: ZaMa
 'Last Modification: -
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     
     Dim BestTarget As Integer
     Dim Accion As Byte
@@ -1039,7 +1029,7 @@ On Error GoTo Errhandler
     
 Exit Sub
     
-Errhandler:
+ErrHandler:
     LogError ("Error en AI_SpellCaster. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -1055,19 +1045,13 @@ Private Function SpellCasterSacrifice(ByVal NpcIndex As Integer) As Boolean
     
         If .Stats.MinHp <= START_COUNTDOWN_MIN_HP Then
             Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCreateFX(.Char.CharIndex, ConstantesFX.FxMeditarGrande, INFINITE_LOOPS))
-        
-            If .CanAttack = 1 Then
+
+            WandBreakCounter = WandBreakCounter - 1
+            Call SpellCasterDestroyWand(NpcIndex, eSpellCasterSpells.Apocalipsis)
             
-                .CanAttack = 0
-                
-                WandBreakCounter = WandBreakCounter - 1
-                Call SpellCasterDestroyWand(NpcIndex, eSpellCasterSpells.Apocalipsis)
-                
-                '  Wand broken => dies
-                If WandBreakCounter = 0 Then Call MuereNpc(NpcIndex, 0)
-                
-            End If
-            
+            '  Wand broken => dies
+            If WandBreakCounter = 0 Then Call MuereNpc(NpcIndex, 0)
+
             SpellCasterSacrifice = True
             
         Else
@@ -1090,7 +1074,7 @@ Private Function SpellCasterBestTarget(ByVal NpcIndex As Integer, ByRef Accion A
 '2) A wizard's mission is background spellcasting attack
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim UserIndex As Integer
     Dim Counter As Long
@@ -1177,7 +1161,7 @@ On Error GoTo Errhandler
     
     Exit Function
 
-Errhandler:
+ErrHandler:
     LogError ("Error en SpellCasterBestTarget. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
@@ -1218,7 +1202,7 @@ Private Sub SpellCasterMove(ByVal NpcIndex As Integer, ByVal BestTarget As Integ
         If .Pos.Map <> CenterPos.Map Then Exit Sub
         
         ' if nobody's near or it's idle then returns near the king
-        If (BestTarget = 0) And (.CanAttack = 1) Then Call ReturnToCenter(NpcIndex)
+        If (BestTarget = 0) Then Call ReturnToCenter(NpcIndex)
         
         ' Runs away from close users
         If TargetClose(.Pos) Then
@@ -1234,7 +1218,7 @@ Private Sub SpellCasterDestroyWand(ByVal NpcIndex As Integer, ByVal SpellIndex A
 'Author: Unkown
 'Last Modification: -
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     ''sonidos: 30 y 32, y no los cambien sino termina siendo muy chistoso...
     ''Para el FX utiliza el del hechizos(SpellIndex)
     
@@ -1266,7 +1250,7 @@ On Error GoTo Errhandler
     
 Exit Sub
 
-Errhandler:
+ErrHandler:
     LogError ("Error en SpellCasterDestroyWand. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -1277,7 +1261,7 @@ Private Sub DealWandDamage(ByVal NpcIndex As Integer, ByVal SpellIndex As Intege
 'Description: Deals massive wand damage.
 '17/06/2011: Amraphen - User's hp is updated once he gets hit by wand damage.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim UserIndex As Integer
     Dim Counter As Long
@@ -1336,7 +1320,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     LogError ("Error en DealWandDamage. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -1346,7 +1330,7 @@ Private Sub DealWandDamageToPets(ByVal NpcIndex As Integer, ByVal UserIndex As I
 'Last Modification: 26/09/2010
 'Deals massive wand damage to user pets.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim PetIndex As Integer
     Dim PetCounter As Long
@@ -1386,7 +1370,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     LogError ("Error en DealWandDamageToPets. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -1395,7 +1379,7 @@ Public Sub AI_SwordMaster(ByVal NpcIndex As Integer)
 'Author: ZaMa
 'Last Modification: -
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim BestTarget As Integer
     
@@ -1410,7 +1394,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     LogError ("Error en AI_SwordMaster. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -1422,7 +1406,7 @@ Private Function SwordMasterBestTarget(ByVal NpcIndex As Integer) As Integer
 '1) The nearest enemy will be attacked.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim UserIndex As Integer
     Dim Counter As Long
@@ -1492,7 +1476,7 @@ On Error GoTo Errhandler
     
     Exit Function
 
-Errhandler:
+ErrHandler:
     LogError ("Error en SwordMasterBestTarget. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
@@ -1505,7 +1489,7 @@ Private Sub SwordMasterMove(ByVal NpcIndex As Integer, ByVal BestTarget As Integ
 'sale del area de combate (tipica forma de separar un clan)
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     With Npclist(NpcIndex)
     
@@ -1537,7 +1521,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     LogError ("Error en SwordMasterMove. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -1548,7 +1532,7 @@ Private Sub SwordMasterAttack(ByVal NpcIndex As Integer)
 'Searchs and Attacks the sorrounding target
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim headingloop As Byte
     Dim NpcPos As WorldPos
@@ -1579,7 +1563,7 @@ On Error GoTo Errhandler
 
     Exit Sub
     
-Errhandler:
+ErrHandler:
     LogError ("Error en SwordMasterAttack. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -1604,7 +1588,7 @@ Public Sub AI_Shooter(ByVal NpcIndex As Integer)
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     LogError ("Error en AI_Shooter. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -1618,7 +1602,7 @@ Private Function ShooterBestTarget(ByVal NpcIndex As Integer) As Integer
 '2) in any other case, our nearest enemy will be attacked
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim UserIndex As Integer
     Dim Counter As Long
@@ -1691,7 +1675,7 @@ On Error GoTo Errhandler
         
     Exit Function
 
-Errhandler:
+ErrHandler:
     LogError ("Error en ShooterBestTarget. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
@@ -1705,7 +1689,7 @@ Private Sub ShooterMove(ByVal NpcIndex As Integer, ByVal BestTarget As Integer)
 'clerigos o rey. A menos q este paralizado, claro
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     With Npclist(NpcIndex)
     
@@ -1762,13 +1746,13 @@ On Error GoTo Errhandler
         End If
         
         'Returns to center if no target found
-        If .CanAttack = 1 Then Call ReturnToCenter(NpcIndex)
+        Call ReturnToCenter(NpcIndex)
          
     End With
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     LogError ("Error en ShooterMove. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -1777,7 +1761,7 @@ Private Sub AI_Thief(ByVal NpcIndex As Integer)
 'Author: ZaMa
 'Last Modification: -
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim BestTarget As Integer
     Dim Action As Byte
@@ -1790,7 +1774,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     LogError ("Error en AI_Thief. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -1803,7 +1787,7 @@ Private Function ThiefBestTarget(ByVal NpcIndex As Integer, ByRef Action As Byte
 '2) Targets the nearer user.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim UserIndex As Integer
     Dim Counter As Long
@@ -1894,7 +1878,7 @@ On Error GoTo Errhandler
     
     Exit Function
 
-Errhandler:
+ErrHandler:
     LogError ("Error en ThiefBestTarget. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
@@ -1904,7 +1888,7 @@ Private Sub ThiefPerfomAction(ByVal NpcIndex As Integer, ByVal BestTarget As Int
 'Last Modification: 28/10/2010
 '28/10/2010: ZaMa - Now thief doesn't steal/snatch admins.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     
     Dim WeaponEqpSlot As Byte
     Dim MunicionEqpSlot As Byte
@@ -1914,9 +1898,6 @@ On Error GoTo Errhandler
         Select Case Action
             
             Case eThiefAction.Attack, eThiefAction.Steal
-                
-                ' Can't do anything
-                If .CanAttack = 1 Then
                 
                     ' Attack with arrow
                     If Action = eThiefAction.Attack Then
@@ -1971,8 +1952,6 @@ On Error GoTo Errhandler
                             
                         End If
                     End If
-                    
-                End If
                 
                 ' Has chances of becoming invisible (if visible)
                 If .flags.invisible = 0 Then
@@ -2000,7 +1979,7 @@ On Error GoTo Errhandler
 
     Exit Sub
 
-Errhandler:
+ErrHandler:
     LogError ("Error en ThiefPerfomAction. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -2010,7 +1989,7 @@ Private Function SnatchItem(ByVal TargetIndex As Integer, ByVal Slot As Byte) As
 'Last Modification: 25/09/2010
 'Snatchs slot items from user. No validations are made bacause it's either weapon or munition.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim DropObj As Obj
     Dim nPos As WorldPos
@@ -2035,7 +2014,7 @@ On Error GoTo Errhandler
     
     Exit Function
     
-Errhandler:
+ErrHandler:
     LogError ("Error en SnatchItem. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
@@ -2178,7 +2157,7 @@ Private Function EsClaseMagica(ByVal UserIndex As Integer) As Boolean
 'Author: Unkown
 'Last Modification: -
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         EsClaseMagica = .clase = eClass.Mage Or _
@@ -2189,7 +2168,7 @@ On Error GoTo Errhandler
     
     Exit Function
 
-Errhandler:
+ErrHandler:
     LogError ("Error en EsClaseMagica. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
@@ -2208,7 +2187,7 @@ Private Sub GreedyWalkTo(ByVal NpcIndex As Integer, ByVal TargetMap As Integer, 
 'Rapsodius - Changed Mod by And for speed
 '26/09/2010: ZaMa - Now make movements as normal npcs, which allows to kick caspers and invisible admins.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim NpcX As Integer
     Dim NpcY As Integer
@@ -2418,7 +2397,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     LogError ("Error en GreedyWalkTo. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -2430,12 +2409,9 @@ Private Sub MoveFailed(ByVal NpcIndex As Integer)
 '***************************************************
 
     With Npclist(NpcIndex)
-        If .CanAttack = 1 Then
-            If (RandomNumber(1, 100) > 95) Then
-                Call SendData(SendTarget.ToNPCArea, NpcIndex, _
-                    PrepareMessageChatOverHead("Maldito bastardo, ¡Ven aquí!", .Char.CharIndex, vbYellow))
-                .CanAttack = 0
-            End If
+        If (RandomNumber(1, 100) > 95) Then
+            Call SendData(SendTarget.ToNPCArea, NpcIndex, _
+                PrepareMessageChatOverHead("Maldito bastardo, ¡Ven aquí!", .Char.CharIndex, vbYellow))
         End If
     End With
 
@@ -2466,7 +2442,7 @@ Private Function FarFromTeam(ByVal NpcIndex) As Boolean
     
     Exit Function
 
-Errhandler:
+ErrHandler:
     LogError ("Error en FarFromTeam. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
@@ -2476,7 +2452,7 @@ Private Function UserReachable(ByVal NpcIndex As Integer, ByVal UserIndex As Int
 'Last Modification: 19/09/2010
 'Ignores users who are too far in order to avoid being separated from the rest of the team.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
         
     If Npclist(NpcIndex).Pos.Map <> CenterPos.Map Then Exit Function
 
@@ -2486,7 +2462,7 @@ On Error GoTo Errhandler
     
     Exit Function
     
-Errhandler:
+ErrHandler:
     LogError ("Error en UserReachable. Error: " & Err.Number & " - " & Err.Description)
 End Function
 

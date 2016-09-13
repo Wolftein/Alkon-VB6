@@ -51,7 +51,7 @@ Sub QuitarMascota(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '
 '***************************************************
 
-    Dim i As Integer
+    Dim I As Integer
     
     For i = 1 To ConstantesBalance.MaxMascotas
       If UserList(UserIndex).MascotasIndex(i) = NpcIndex Then
@@ -62,7 +62,7 @@ Sub QuitarMascota(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
          UserList(UserIndex).NroMascotas = UserList(UserIndex).NroMascotas - 1
          Exit For
       End If
-    Next i
+    Next I
 End Sub
 
 Sub QuitarMascotaNpc(ByVal Maestro As Integer)
@@ -275,6 +275,13 @@ Private Sub ResetNpcFlags(ByVal NpcIndex As Integer)
     End With
 End Sub
 
+Private Sub ResetNpcIntervalos(ByVal NpcIndex As Integer)
+    With Npclist(NpcIndex).Intervalos
+        .Walk = 0
+        .Hit = 0
+    End With
+End Sub
+
 Private Sub ResetNpcCounters(ByVal NpcIndex As Integer)
 '***************************************************
 'Author: Unknown
@@ -361,11 +368,11 @@ Private Sub ResetNpcMainInfo(ByVal NpcIndex As Integer)
         .Hostile = 0
         .InvReSpawn = 0
         
-        Dim i As Long
+        Dim I As Long
        
-        For i = 1 To 4
-            .TengoFlechas(i) = 0
-        Next i
+        For I = 1 To 4
+            .TengoFlechas(I) = 0
+        Next I
         
         If .MaestroUser > 0 Then Call QuitarMascota(.MaestroUser, NpcIndex)
         If .MaestroNpc > 0 Then Call QuitarMascotaNpc(.MaestroNpc)
@@ -463,7 +470,7 @@ Public Sub QuitarPet(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
 
-    Dim i As Integer
+    Dim I As Integer
     Dim PetIndex As Integer
 
     With UserList(UserIndex)
@@ -1113,6 +1120,14 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, By
             .Snd2 = NpcData(NpcNumber).flags.Snd2
             .Snd3 = NpcData(NpcNumber).flags.Snd3
         End With
+        
+        With .Intervalos
+            .Walk = NpcData(NpcNumber).Intervalos.Walk
+            .Hit = NpcData(NpcNumber).Intervalos.Hit
+        End With
+
+        Set .Timers = New clsTimers
+        Call .Timers.Initialize(NpcIndex)
         
         '<<<<<<<<<<<<<< Expresiones >>>>>>>>>>>>>>>>
         .NroExpresiones = NpcData(NpcNumber).NroExpresiones
