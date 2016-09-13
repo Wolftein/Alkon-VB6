@@ -82,9 +82,9 @@ Public Sub CheckTriggerActivation(ByVal UserIndex As Integer, ByVal NpcIndex As 
                     
                     ' Chars effects
                     If UserIndex <> 0 Then
-                        Call CastSpellUser(UserIndex, .index, .interval, .MaxHit, .MinHit, Died)
+                        Call CastSpellUser(UserIndex, .index, .Interval, .MaxHit, .MinHit, Died)
                     Else
-                        Call CastSpellNpc(NpcIndex, .index, .interval, .MaxHit, .MinHit, Died)
+                        Call CastSpellNpc(NpcIndex, .index, .Interval, .MaxHit, .MinHit, Died)
                     End If
                 End If
                 
@@ -393,7 +393,7 @@ Public Sub CastSpellUser(ByVal UserIndex As Integer, _
             ' Mana
             If Hechizos(SpellIndex).SubeMana <> 0 Then
                 
-                Danio = RandomNumber(Hechizos(SpellIndex).MiMana, Hechizos(SpellIndex).MaMana)
+                Danio = RandomNumber(Hechizos(SpellIndex).MinMana, Hechizos(SpellIndex).MaxMana)
                 
                 ' Mana (+)
                 If Hechizos(SpellIndex).SubeMana = 1 Then

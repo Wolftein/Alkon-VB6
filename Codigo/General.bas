@@ -150,24 +150,24 @@ Sub LimpiarMundo()
 '01/14/2008: Marcos Martinez (ByVal) - La funcion FOR estaba mal. En ves de i habia un 1.
 '04/15/2008: (NicoNZ) - La funcion FOR estaba mal, de la forma que se hacia tiraba error.
 '***************************************************
-On Error GoTo errhandler
+On Error GoTo ErrHandler
 
-    Dim I As Integer
+    Dim i As Integer
     Dim d As cGarbage
     Set d = New cGarbage
     
-    For I = TrashCollector.Count To 1 Step -1
-        Set d = TrashCollector(I)
+    For i = TrashCollector.Count To 1 Step -1
+        Set d = TrashCollector(i)
         Call EraseObj(1, d.Map, d.X, d.Y)
-        Call TrashCollector.Remove(I)
+        Call TrashCollector.Remove(i)
         Set d = Nothing
-    Next I
+    Next i
     
     Call SecurityIp.IpSecurityMantenimientoLista
     
     Exit Sub
 
-errhandler:
+ErrHandler:
     Call LogError("Error producido en el sub LimpiarMundo: " & Err.Description)
 End Sub
 
@@ -252,6 +252,10 @@ On Error Resume Next
     ' Npcs.dat
     frmCargando.Label1(2).Caption = "Cargando NPCs.Dat"
     Call CargaNpcsDat
+    
+    ' Bosses.dat
+    frmCargando.Label1(2).Caption = "Cargando Bosses.Dat"
+    Call LoadBossData
     
     ' Quests
     frmCargando.Label1(2).Caption = "Iniciando lista de quests..."
@@ -365,6 +369,7 @@ Private Sub LoadConstants()
 'Loads all constants and general parameters.
 '*****************************************************************
 On Error Resume Next
+    Dim i As Byte
     Dim Leer As clsIniManager
     Set Leer = New clsIniManager
    
@@ -677,6 +682,35 @@ On Error Resume Next
         .Tomar = Val(Leer.GetValue("Sonidos", "Tomar"))
     End With
     
+    With ConstantesBosses
+        .BossDMCastPutrefaccion = Val(Leer.GetValue("Bosses", "BossDMCastPutrefaccion"))
+        .BossDMCastAparicion = Val(Leer.GetValue("Bosses", "BossDMCastTeleport"))
+        .BossDMSpellAparicion = Val(Leer.GetValue("Bosses", "BossDMSpellAparicion"))
+        .BossDMSpellPutrefaccion = Val(Leer.GetValue("Bosses", "BossDMSpellPutrefaccion"))
+        .BossDVDistance = Val(Leer.GetValue("Bosses", "BossDVDistance"))
+        .BossDVChangeTarget = Val(Leer.GetValue("Bosses", "BossDVChangeTarget"))
+        .BossDVCastPetrificar = Val(Leer.GetValue("Bosses", "BossDVCastPetrificar"))
+        .BossDVCastTormenta = Val(Leer.GetValue("Bosses", "BossDVCastTormenta"))
+        .BossDVCastDescarga = Val(Leer.GetValue("Bosses", "BossDVCastDescarga"))
+        .BossDVSpellPetrificar = Val(Leer.GetValue("Bosses", "BossDVSpellPetrificar"))
+        .BossDVSpellTormenta = Val(Leer.GetValue("Bosses", "BossDVSpellTormenta"))
+        .BossDVSpellDescarga = Val(Leer.GetValue("Bosses", "BossDVSpellDescarga"))
+        .BossDINumDebuff = Val(Leer.GetValue("Bosses", "BossDINumDebuff"))
+        ReDim .BossDISpellDebuff(1 To .BossDINumDebuff) As Integer
+        For i = 1 To .BossDINumDebuff
+            .BossDISpellDebuff(i) = Val(Leer.GetValue("Bosses", "BossDISpellDebuff" & i))
+        Next i
+        .BossDISpellBola = Val(Leer.GetValue("Bosses", "BossDISpellBola"))
+        .BossDACastTorrente = Val(Leer.GetValue("Bosses", "BossDACastTorrente"))
+        .BossDACastTentaculo = Val(Leer.GetValue("Bosses", "BossDACastTentaculo"))
+        .BossDACastAtraer = Val(Leer.GetValue("Bosses", "BossDACastAtraer"))
+        .BossDACastAplastar = Val(Leer.GetValue("Bosses", "BossDACastAplastar"))
+        .BossDAAplastarArea = Val(Leer.GetValue("Bosses", "BossDAAplastarArea"))
+        .BossDASpellTorrente = Val(Leer.GetValue("Bosses", "BossDASpellTorrente"))
+        .BossDASpellTentaculo = Val(Leer.GetValue("Bosses", "BossDASpellTentaculo"))
+        .BossDASpellAtraer = Val(Leer.GetValue("Bosses", "BossDASpellAtraer"))
+    End With
+    
     Set Leer = Nothing
     
     ReDim ListaPeces(1 To ConstantesItems.NumPescados) As Integer
@@ -829,17 +863,17 @@ Function ReadField(ByVal Pos As Integer, ByRef Text As String, ByVal SepASCII As
 'Gets a field from a delimited string
 '*****************************************************************
 
-    Dim I As Long
+    Dim i As Long
     Dim lastPos As Long
     Dim CurrentPos As Long
     Dim delimiter As String * 1
     
     delimiter = Chr$(SepASCII)
     
-    For I = 1 To Pos
+    For i = 1 To Pos
         lastPos = CurrentPos
         CurrentPos = InStr(lastPos + 1, Text, delimiter, vbBinaryCompare)
-    Next I
+    Next i
     
     If CurrentPos = 0 Then
         ReadField = mid$(Text, lastPos + 1, Len(Text) - lastPos)
@@ -876,7 +910,7 @@ Public Sub LogCriticEvent(desc As String)
 '
 '***************************************************
 
-On Error GoTo errhandler
+On Error GoTo ErrHandler
 
 #If USE_DB = 1 Then
     Call SaveCriticEventDB(desc)
@@ -890,7 +924,7 @@ On Error GoTo errhandler
 
     Exit Sub
 
-errhandler:
+ErrHandler:
 
 End Sub
 
@@ -901,7 +935,7 @@ Public Sub LogEjercitoReal(desc As String)
 '
 '***************************************************
 
-On Error GoTo errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -911,7 +945,7 @@ On Error GoTo errhandler
     
     Exit Sub
 
-errhandler:
+ErrHandler:
 
 End Sub
 
@@ -922,7 +956,7 @@ Public Sub LogEjercitoCaos(desc As String)
 '
 '***************************************************
 
-On Error GoTo errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -932,7 +966,7 @@ On Error GoTo errhandler
 
 Exit Sub
 
-errhandler:
+ErrHandler:
 
 End Sub
 
@@ -943,7 +977,7 @@ Public Sub LogIndex(ByVal index As Integer, ByVal desc As String)
 '
 '***************************************************
 
-On Error GoTo errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -953,7 +987,7 @@ On Error GoTo errhandler
     
     Exit Sub
 
-errhandler:
+ErrHandler:
 
 End Sub
 
@@ -964,7 +998,7 @@ Public Sub LogError(desc As String)
 '
 '***************************************************
 
-On Error GoTo errhandler
+On Error GoTo ErrHandler
 
 #If USE_DB = 1 Then
     desc = "AO: " & desc
@@ -980,7 +1014,7 @@ On Error GoTo errhandler
 
     Exit Sub
 
-errhandler:
+ErrHandler:
 
 End Sub
 
@@ -991,7 +1025,7 @@ Public Sub LogStatic(desc As String)
 '
 '***************************************************
 
-On Error GoTo errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -1001,7 +1035,7 @@ On Error GoTo errhandler
 
 Exit Sub
 
-errhandler:
+ErrHandler:
 
 End Sub
 
@@ -1012,7 +1046,7 @@ Public Sub LogErrorDB(desc As String, Sql As String)
 '
 '***************************************************
 
-On Error GoTo errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -1022,7 +1056,7 @@ On Error GoTo errhandler
 
     Exit Sub
 
-errhandler:
+ErrHandler:
 
 End Sub
 
@@ -1033,7 +1067,7 @@ Public Sub LogTarea(desc As String)
 '
 '***************************************************
 
-On Error GoTo errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile(1) ' obtenemos un canal
@@ -1043,7 +1077,7 @@ On Error GoTo errhandler
 
 Exit Sub
 
-errhandler:
+ErrHandler:
 
 
 End Sub
@@ -1100,7 +1134,7 @@ Public Sub LogGM(Nombre As String, texto As String)
 '
 '***************************************************
 
-On Error GoTo errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -1111,7 +1145,7 @@ On Error GoTo errhandler
     
     Exit Sub
 
-errhandler:
+ErrHandler:
 
 End Sub
 
@@ -1122,7 +1156,7 @@ Public Sub LogAsesinato(texto As String)
 '
 '***************************************************
 
-On Error GoTo errhandler
+On Error GoTo ErrHandler
     Dim nfile As Integer
     
     nfile = FreeFile ' obtenemos un canal
@@ -1133,7 +1167,7 @@ On Error GoTo errhandler
     
     Exit Sub
 
-errhandler:
+ErrHandler:
 
 End Sub
 
@@ -1144,7 +1178,7 @@ Public Sub logVentaCasa(ByVal texto As String)
 '
 '***************************************************
 
-On Error GoTo errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -1157,7 +1191,7 @@ On Error GoTo errhandler
     
     Exit Sub
 
-errhandler:
+ErrHandler:
 
 End Sub
 Public Sub LogHackAttemp(texto As String)
@@ -1167,7 +1201,7 @@ Public Sub LogHackAttemp(texto As String)
 '
 '***************************************************
 
-On Error GoTo errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -1179,7 +1213,7 @@ On Error GoTo errhandler
     
     Exit Sub
 
-errhandler:
+ErrHandler:
 
 End Sub
 
@@ -1190,7 +1224,7 @@ Public Sub LogCheating(texto As String)
 '
 '***************************************************
 
-On Error GoTo errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -1200,7 +1234,7 @@ On Error GoTo errhandler
     
     Exit Sub
 
-errhandler:
+ErrHandler:
 
 End Sub
 
@@ -1212,7 +1246,7 @@ Public Sub LogCriticalHackAttemp(texto As String)
 '
 '***************************************************
 
-On Error GoTo errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -1224,7 +1258,7 @@ On Error GoTo errhandler
     
     Exit Sub
 
-errhandler:
+ErrHandler:
 
 End Sub
 
@@ -1235,7 +1269,7 @@ Public Sub LogAntiCheat(texto As String)
 '
 '***************************************************
 
-On Error GoTo errhandler
+On Error GoTo ErrHandler
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -1246,7 +1280,7 @@ On Error GoTo errhandler
     
     Exit Sub
 
-errhandler:
+ErrHandler:
 
 End Sub
 
@@ -1258,16 +1292,16 @@ Function ValidInputNP(ByVal cad As String) As Boolean
 '***************************************************
 
     Dim Arg As String
-    Dim I As Integer
+    Dim i As Integer
     
     
-    For I = 1 To 33
+    For i = 1 To 33
     
-    Arg = ReadField(I, cad, 44)
+    Arg = ReadField(i, cad, 44)
     
     If LenB(Arg) = 0 Then Exit Function
     
-    Next I
+    Next i
     
     ValidInputNP = True
 
@@ -1375,7 +1409,7 @@ Public Sub EfectoLluvia(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo errhandler
+On Error GoTo ErrHandler
 
     If UserList(UserIndex).flags.UserLogged Then
         If Intemperie(UserIndex) Then
@@ -1387,7 +1421,7 @@ On Error GoTo errhandler
     End If
     
     Exit Sub
-errhandler:
+ErrHandler:
     LogError ("Error en EfectoLluvia")
 End Sub
 
@@ -1401,15 +1435,15 @@ Public Sub TiempoInvocacion(ByVal UserIndex As Integer)
     Dim i As Integer
     For i = 1 To ConstantesBalance.MaxMascotas
         With UserList(UserIndex)
-            If .MascotasIndex(I) > 0 Then
-                If Npclist(.MascotasIndex(I)).Contadores.TiempoExistencia > 0 Then
-                   Npclist(.MascotasIndex(I)).Contadores.TiempoExistencia = _
-                   Npclist(.MascotasIndex(I)).Contadores.TiempoExistencia - 1
-                   If Npclist(.MascotasIndex(I)).Contadores.TiempoExistencia = 0 Then Call MuereNpc(.MascotasIndex(I), 0)
+            If .MascotasIndex(i) > 0 Then
+                If Npclist(.MascotasIndex(i)).Contadores.TiempoExistencia > 0 Then
+                   Npclist(.MascotasIndex(i)).Contadores.TiempoExistencia = _
+                   Npclist(.MascotasIndex(i)).Contadores.TiempoExistencia - 1
+                   If Npclist(.MascotasIndex(i)).Contadores.TiempoExistencia = 0 Then Call MuereNpc(.MascotasIndex(i), 0)
                 End If
             End If
         End With
-    Next I
+    Next i
 End Sub
 
 Public Sub EfectoFrio(ByVal UserIndex As Integer)
@@ -1634,9 +1668,11 @@ Public Sub EfectoParalisisUser(ByVal UserIndex As Integer)
 '***************************************************
 
     With UserList(UserIndex)
-    
-        If .Counters.Paralisis > 0 Then
+        If .flags.Putrefaccion Then Exit Sub
+        If .flags.Petrificado Then Exit Sub
         
+        If .Counters.Paralisis > 0 Then
+            
             Dim CasterIndex As Integer
             CasterIndex = .flags.ParalizedByIndex
         
@@ -1705,7 +1741,10 @@ Public Sub RemoveParalisis(ByVal UserIndex As Integer)
         .flags.ParalizedBy = vbNullString
         .flags.ParalizedByIndex = 0
         .flags.ParalizedByNpcIndex = 0
+        .flags.Putrefaccion = 0
+        .flags.Petrificado = 0
         .Counters.Paralisis = 0
+        .Counters.Putrefaccion = 0
         Call WriteParalizeOK(UserIndex)
     End With
 End Sub
@@ -1741,6 +1780,59 @@ Public Sub RecStamina(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, 
         End If
     End With
     
+End Sub
+
+Public Sub EfectoPetrificado(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 03/09/2016
+'
+'***************************************************
+
+    Dim daño As Integer
+    
+    With UserList(UserIndex)
+        If .Counters.Petrificado > 0 Then
+            .Counters.Petrificado = .Counters.Petrificado - 1
+        Else
+            .flags.Petrificado = 0
+            .flags.Paralizado = 0
+            Call WriteParalizeOK(UserIndex)
+        End If
+    End With
+
+End Sub
+
+Public Sub EfectoPutrefaccion(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 03/09/2016
+'
+'***************************************************
+
+    Dim daño As Integer
+    
+    With UserList(UserIndex)
+        If .Counters.Putrefaccion > 0 Then
+            .Counters.Putrefaccion = .Counters.Putrefaccion - 1
+            
+            If .Counters.Putrefaccion Mod 25 = 0 Then
+              daño = RandomNumber(Hechizos(.flags.Putrefaccion).MinHp, Hechizos(.flags.Putrefaccion).MaxHp)
+              .Stats.MinHp = .Stats.MinHp - daño
+            
+              Call WriteConsoleMsg(UserIndex, "La putrefacción te ha quitado " & daño & " de vida.", FontTypeNames.FONTTYPE_FIGHT, _
+                                  eMessageType.Combate)
+                                 
+              If .Stats.MinHp < 1 Then Call UserDie(UserIndex)
+              Call WriteUpdateHP(UserIndex)
+            End If
+        Else
+            .flags.Putrefaccion = 0
+            .flags.Paralizado = 0
+            Call WriteParalizeOK(UserIndex)
+        End If
+    End With
+
 End Sub
 
 Public Sub EfectoVeneno(ByVal UserIndex As Integer)
@@ -1986,6 +2078,15 @@ Public Sub CargaNpcsDat()
                 .Movement = Val(Leer.GetValue("NPC" & NpcNumber, "Movement"))
                 .PathFinding = Val(Leer.GetValue("NPC" & NpcNumber, "PathFinding"))
                 
+                .NumInvocaciones = Val(Leer.GetValue("NPC" & NpcNumber, "NumInvocaciones"))
+                If .NumInvocaciones > 0 Then
+                    ReDim .NpcsInvocables(1 To .NumInvocaciones) As Integer
+                    For LoopC = 1 To .NumInvocaciones
+                        .NpcsInvocables(LoopC) = Val(Leer.GetValue("NPC" & NpcNumber, "Invocacion" & LoopC))
+                    Next LoopC
+                End If
+                .flags.MaxInvocaciones = Val(Leer.GetValue("NPC" & NpcNumber, "MaxInvocaciones"))
+                
                 .flags.AguaValida = Val(Leer.GetValue("NPC" & NpcNumber, "AguaValida"))
                 .flags.TierraInvalida = Val(Leer.GetValue("NPC" & NpcNumber, "TierraInValida"))
                 .flags.Faccion = Val(Leer.GetValue("NPC" & NpcNumber, "Faccion"))
@@ -2168,42 +2269,42 @@ Sub PasarSegundo()
 '18/06/2014: D'Artagnan - Show the account form when logged out.
 '***************************************************
 
-On Error GoTo errhandler
+On Error GoTo ErrHandler
     Dim i As Long
     
-    For I = 1 To LastUser
-        With UserList(I)
+    For i = 1 To LastUser
+        With UserList(i)
             If .flags.UserLogged Then
                 'Cerrar usuario
                 If .Counters.Saliendo Then
                     .Counters.Salir = .Counters.Salir - 1
                     If .Counters.Salir <= 0 Then
-                        Call WriteConsoleMsg(I, "Gracias por jugar Argentum Online", FontTypeNames.FONTTYPE_INFO)
-                        Call WriteDisconnect(I)
+                        Call WriteConsoleMsg(i, "Gracias por jugar Argentum Online", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteDisconnect(i)
                         
                     #If ACCOUNTS = 1 Then
                         If .bShowAccountForm Then
                             ' Save user first to update data.
-                            If .PartyIndex > 0 Then Call mdParty.SalirDeParty(I)
-                            Call SaveUserDB(I, True, False, vbNullString)
+                            If .PartyIndex > 0 Then Call mdParty.SalirDeParty(i)
+                            Call SaveUserDB(i, True, False, vbNullString)
                             ' Show the account form when logged out.
-                            Call modAccount.connect(I, .AccountName, vbNullString, vbNullString, False, .ClientTempCode)
+                            Call modAccount.connect(i, .AccountName, vbNullString, vbNullString, False, .ClientTempCode)
                         ElseIf .bForceCloseAccount Then
-                            Call WriteLoginScreenShow(I)
+                            Call WriteLoginScreenShow(i)
                         End If
                     #End If
                         
-                        Call FlushBuffer(I)
-                        Call CloseSocket(I, Not .bShowAccountForm)
+                        Call FlushBuffer(i)
+                        Call CloseSocket(i, Not .bShowAccountForm)
                     End If
                 End If
             End If
         End With
-    Next I
+    Next i
     
 Exit Sub
 
-errhandler:
+ErrHandler:
     Call LogError("Error en PasarSegundo. Err: " & Err.Description & " - " & Err.Number & " - UserIndex: " & i)
     Resume Next
 End Sub
@@ -2253,16 +2354,16 @@ Sub GuardarUsuarios()
     Call SendData(SendTarget.ToAll, 0, PrepareMessagePauseToggle())
     Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> Grabando Personajes", FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
     
-    Dim I As Integer
-    For I = 1 To LastUser
-        If UserList(I).flags.UserLogged Then
+    Dim i As Integer
+    For i = 1 To LastUser
+        If UserList(i).flags.UserLogged Then
 #If USE_DB = 1 Then
-            Call SaveUserDB(I, False, False, "")
+            Call SaveUserDB(i, False, False, "")
 #Else
-            Call SaveUser(I, CharPath & UCase$(UserList(I).Name) & ".chr", False)
+            Call SaveUser(i, CharPath & UCase$(UserList(i).Name) & ".chr", False)
 #End If
         End If
-    Next I
+    Next i
     
     'se guardan los seguimientos
     Call SaveRecords
@@ -2384,24 +2485,24 @@ Function complexNameToSimple(ByVal str As String, ByVal isGuild As Boolean) As S
 'Last Modification: 06/12/2011
 '
 '***************************************************
-Dim I As Long
+Dim i As Long
 Dim aux As String
 
-    For I = 1 To Len(CAR_ESPECIALES)
-    aux = mid$(CAR_ESPECIALES, I, 1)
+    For i = 1 To Len(CAR_ESPECIALES)
+    aux = mid$(CAR_ESPECIALES, i, 1)
         If InStr(1, str, aux) Then
-            str = Replace(str, aux, mid$(CAR_COMUNES, I, 1))
+            str = Replace(str, aux, mid$(CAR_COMUNES, i, 1))
         End If
-    Next I
+    Next i
     
     If isGuild Then
     
-        For I = 1 To Len(CAR_ESPECIALES_CLANES)
-        aux = mid$(CAR_ESPECIALES_CLANES, I, 1)
+        For i = 1 To Len(CAR_ESPECIALES_CLANES)
+        aux = mid$(CAR_ESPECIALES_CLANES, i, 1)
             If InStr(1, str, aux) Then
-                str = Replace(str, aux, mid$(CAR_COMUNES_CLANES, I, 1))
+                str = Replace(str, aux, mid$(CAR_COMUNES_CLANES, i, 1))
             End If
-        Next I
+        Next i
     End If
     
     complexNameToSimple = str
@@ -2428,8 +2529,8 @@ Public Function GenerateRandomCode(ByVal lenght As Byte) As String
     rgch = "abcdefghijklmnopqrstuvwxyz"
     rgch = rgch & UCase(rgch) & "0123456789"
 
-    Dim I As Long
-    For I = 1 To lenght
+    Dim i As Long
+    For i = 1 To lenght
         returnData = returnData & mid$(rgch, Int(rnd() * Len(rgch) + 1), 1)
     Next
     
@@ -2442,7 +2543,7 @@ Public Sub ReconnectStateServer()
 End Sub
 
 Public Sub RemoveSavedPacket(ByVal UserIndex As Integer, ByVal Slot As Integer)
-On Error GoTo errhandler
+On Error GoTo ErrHandler
     Dim i As Integer
     
     With UserList(UserIndex)
@@ -2459,39 +2560,39 @@ On Error GoTo errhandler
     
     Exit Sub
     
-errhandler:
+ErrHandler:
     UserList(UserIndex).flags.SavingPackets = 0
     ReDim UserList(UserIndex).SavedPackets(1 To 1) As tSavedPackets
 End Sub
 
 Public Sub LogPackets(ByVal UserIndex As Integer)
-On Error GoTo errhandler
+On Error GoTo ErrHandler
     Dim i As Integer
     Dim FileName As String
     Dim oFile As Integer
     
     Do
-        I = I + 1
-        FileName = App.Path & "\Paquetes\" & UserList(UserIndex).Name & I & ".log"
+        i = i + 1
+        FileName = App.Path & "\Paquetes\" & UserList(UserIndex).Name & i & ".log"
         If FileExist(FileName) Then FileName = vbNullString
     Loop While FileName = vbNullString
     
-    I = 0
+    i = 0
     oFile = FreeFile
     
     Open FileName For Output As #oFile
         With UserList(UserIndex)
-            For I = 1 To UBound(.SavedPackets) - 1
-                If .SavedPackets(I).data <> vbNullString Then
-                    Print #oFile, "Hora: " & .SavedPackets(I).Time & " - Bytes: " & .SavedPackets(I).data
+            For i = 1 To UBound(.SavedPackets) - 1
+                If .SavedPackets(i).data <> vbNullString Then
+                    Print #oFile, "Hora: " & .SavedPackets(i).Time & " - Bytes: " & .SavedPackets(i).data
                 End If
-            Next I
+            Next i
         End With
     Close #oFile
     
     Exit Sub
     
-errhandler:
+ErrHandler:
     UserList(UserIndex).flags.SavingPackets = 0
     ReDim UserList(UserIndex).SavedPackets(1 To 1) As tSavedPackets
 End Sub

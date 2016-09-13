@@ -46,6 +46,13 @@ Public Enum TipoAI
     MagoPretorianoAi = 22
     CazadorPretorianoAi = 23
     ReyPretoriano = 24
+    
+    'MiniBosses
+    BossDM = 30
+    BossDV = 31
+    BossDI = 32
+    BossDA = 33
+    BossDATentaculo = 34
 End Enum
 
 Public Const ELEMENTALFUEGO As Integer = 93
@@ -71,6 +78,623 @@ Public Const RANGO_VISION_Y As Byte = 6
 '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 '''''''''''''''''''''''''''Nuevas IAs''''''''''''''''''''''''''''''''''
 '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+
+Private Sub BossDATentaculoAttack(ByVal NpcIndex As Integer)
+
+    Dim nPos As WorldPos
+    Dim headingloop As Byte
+    Dim FirstHeading As Byte
+    Dim I As Long
+    Dim UI As Integer
+    Dim NPCI As Integer
+    Dim UserTarget(1 To 4) As Integer
+    Dim NpcTarget(1 To 4) As Integer
+    Dim CurrentUser As Byte
+    Dim CurrentNpc As Byte
+    Dim UserProtected As Boolean
+
+    With Npclist(NpcIndex)
+        
+        If Not .Timers.Check(TimersIndex.Hit, False) Then Exit Sub
+        
+        For headingloop = eHeading.NORTH To eHeading.WEST
+            nPos = .Pos
+            If .flags.Inmovilizado = 0 Or .Char.heading = headingloop Then
+                Call HeadtoPos(headingloop, nPos)
+                If InMapBounds(nPos.Map, nPos.X, nPos.Y) Then
+                    UI = MapData(nPos.Map, nPos.X, nPos.Y).UserIndex
+                    NPCI = MapData(nPos.Map, nPos.X, nPos.Y).NpcIndex
+                    If UI > 0 Then
+                        UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
+                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+                        
+                        If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And (Not UserProtected) Then
+                            If CurrentUser = 0 Then FirstHeading = headingloop
+                            CurrentUser = CurrentUser + 1
+                            UserTarget(CurrentUser) = UI
+                        End If
+                    ElseIf NPCI > 0 Then
+                        If Npclist(NPCI).MaestroUser > 0 And Npclist(NPCI).flags.Paralizado = 0 Then
+                            CurrentNpc = CurrentNpc + 1
+                            NpcTarget(CurrentNpc) = NPCI
+                        End If
+                    End If
+                End If
+            End If  'inmo
+        Next headingloop
+        
+        If CurrentUser Then
+            Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, FirstHeading)
+            For I = 1 To CurrentUser
+                Call NpcLanzaSpellSobreUser(NpcIndex, UserTarget(CurrentUser), ConstantesBosses.BossDASpellTentaculo, , True)
+                Call NpcAtacaUser(NpcIndex, UserTarget(I))
+            Next I
+            Call .Timers.Restart(TimersIndex.Hit)
+        End If
+        
+        If CurrentNpc Then
+            For I = 1 To CurrentNpc
+                Call SistemaCombate.NpcAtacaNpc(NpcIndex, NpcTarget(I), False)
+            Next I
+            Call .Timers.Restart(TimersIndex.Hit)
+        End If
+    End With
+End Sub
+
+Private Sub BossDAAttack(ByVal NpcIndex As Integer)
+
+    Dim nPos As WorldPos
+    Dim headingloop As Byte
+    Dim FirstHeading As Byte
+    Dim I As Long
+    Dim UI As Integer
+    Dim NPCI As Integer
+    Dim AtraerTarget() As Integer
+    Dim TargetsAtraidos As Byte
+    Dim TentaculoTarget As Integer
+    Dim AplastarTarget As Integer
+    Dim UserProtected As Boolean
+    Dim X As Byte
+    Dim Y As Byte
+    
+    With Npclist(NpcIndex)
+        
+        If Not .Timers.Check(TimersIndex.Hit) Then Exit Sub
+        
+        ReDim AtraerTarget(1 To 1) As Integer
+        
+        For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+            UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
+            If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X Then
+                If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
+                    UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
+                    UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+                    
+                    If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
+                        If Distancia(.Pos, UserList(UI).Pos) > 1 Then
+                        TargetsAtraidos = TargetsAtraidos + 1
+                        ReDim Preserve AtraerTarget(1 To TargetsAtraidos) As Integer
+                        AtraerTarget(TargetsAtraidos) = UI
+                        End If
+                        
+                        If (RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)) = 1 Or _
+                            I = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)) And TentaculoTarget = 0 Then
+                            
+                            TentaculoTarget = UI
+                        End If
+                        
+                        If UserList(UI).flags.Paralizado Then
+                            If RandomNumber(1, 100) <= ConstantesBosses.BossDACastTorrente Then
+                                Call NpcLanzaSpellSobreUser(NpcIndex, UI, ConstantesBosses.BossDASpellTorrente, , True)
+                            End If
+                        End If
+                    End If
+                End If
+            End If
+        Next I
+
+        If RandomNumber(1, 100) <= ConstantesBosses.BossDACastAtraer Then
+            If TargetsAtraidos > 0 Then
+                For I = 1 To UBound(AtraerTarget)
+                    Call NpcLanzaSpellSobreUser(NpcIndex, AtraerTarget(I), ConstantesBosses.BossDASpellAtraer, , True)
+                Next I
+            End If
+        End If
+        
+        If RandomNumber(1, 100) <= ConstantesBosses.BossDACastTentaculo Then
+            If TentaculoTarget > 0 Then
+                Call DoNpcInvocacion(NpcIndex, UserList(TentaculoTarget).Pos)
+            End If
+        End If
+        
+        For headingloop = eHeading.NORTH To eHeading.WEST
+            nPos = .Pos
+            If .flags.Inmovilizado = 0 Or .Char.heading = headingloop Then
+                Call HeadtoPos(headingloop, nPos)
+                If InMapBounds(nPos.Map, nPos.X, nPos.Y) Then
+                    UI = MapData(nPos.Map, nPos.X, nPos.Y).UserIndex
+                    NPCI = MapData(nPos.Map, nPos.X, nPos.Y).NpcIndex
+                    If UI > 0 Then
+                        UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
+                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+                        
+                        If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And (Not UserProtected) And _
+                            AplastarTarget = 0 Then
+                            FirstHeading = headingloop
+                            Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, FirstHeading)
+                            AplastarTarget = UI
+                        End If
+                    ElseIf NPCI > 0 Then
+                        If Npclist(NPCI).MaestroUser > 0 And Npclist(NPCI).flags.Paralizado = 0 Then
+                            Call SistemaCombate.NpcAtacaNpc(NpcIndex, NPCI, False)
+                        End If
+                    End If
+                End If
+            End If  'inmo
+        Next headingloop
+
+        If RandomNumber(1, 100) <= ConstantesBosses.BossDACastAplastar Then
+            If AplastarTarget > 0 Then
+                For X = UserList(AplastarTarget).Pos.X - ConstantesBosses.BossDAAplastarArea _
+                        To UserList(AplastarTarget).Pos.X + ConstantesBosses.BossDAAplastarArea
+                    For Y = UserList(AplastarTarget).Pos.Y - ConstantesBosses.BossDAAplastarArea _
+                        To UserList(AplastarTarget).Pos.Y + ConstantesBosses.BossDAAplastarArea
+                        
+                        UI = MapData(.Pos.Map, X, Y).UserIndex
+                        
+                        If UI > 0 Then
+                            UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
+                            UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+                        
+                            If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And (Not UserProtected) Then
+                                Call NpcAtacaUser(NpcIndex, UI)
+                            End If
+                        End If
+                    Next Y
+                Next X
+            End If
+        End If
+
+    End With
+End Sub
+
+Private Sub BossDIAttack(ByVal NpcIndex As Integer)
+
+    Dim nPos As WorldPos
+    Dim headingloop As Byte
+    Dim NewHeading As Byte
+    Dim I As Long
+    Dim UI As Integer
+    Dim NPCI As Integer
+    Dim DebuffTarget As Integer
+    Dim SpellTarget As Integer
+    Dim UserProtected As Boolean
+    Dim Spell As Byte
+    
+    With Npclist(NpcIndex)
+        
+        If Not .Timers.Check(TimersIndex.Hit) Then Exit Sub
+
+        For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+            UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
+            If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X Then
+                If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
+                    UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
+                    UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+                    
+                    If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
+                        If RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)) = 1 Or _
+                            I = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I) And DebuffTarget = 0 Then
+                                
+                            DebuffTarget = UI
+                        End If
+                        If RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)) = 1 Or _
+                            I = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I) And SpellTarget = 0 Then
+                                
+                            SpellTarget = UI
+                        End If
+                        If DebuffTarget > 0 And SpellTarget > 0 Then Exit For
+                    End If
+                End If
+            End If
+        Next I
+        
+        If .Stats.MinHp >= (.Stats.MaxHp - .Stats.MaxHp / 3) Then
+            If DebuffTarget > 0 Then
+                Spell = RandomNumber(1, ConstantesBosses.BossDINumDebuff)
+                Call NpcLanzaSpellSobreUser(NpcIndex, DebuffTarget, ConstantesBosses.BossDISpellDebuff(Spell), , True)
+            End If
+        End If
+        
+        If .Stats.MinHp >= (.Stats.MaxHp - (.Stats.MaxHp / 3 * 2)) Then
+            If SpellTarget > 0 Then
+                Call NpcLanzaSpellSobreUser(NpcIndex, SpellTarget, ConstantesBosses.BossDISpellBola, , True)
+            End If
+        End If
+        
+        For headingloop = eHeading.NORTH To eHeading.WEST
+            nPos = .Pos
+            If .flags.Inmovilizado = 0 Or .Char.heading = headingloop Then
+                Call HeadtoPos(headingloop, nPos)
+                If InMapBounds(nPos.Map, nPos.X, nPos.Y) Then
+                    UI = MapData(nPos.Map, nPos.X, nPos.Y).UserIndex
+                    NPCI = MapData(nPos.Map, nPos.X, nPos.Y).NpcIndex
+                    If UI > 0 Then
+                        UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
+                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+                        
+                        If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And (Not UserProtected) Then
+                            Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
+                            Call NpcAtacaUser(NpcIndex, UI)
+                        End If
+                    ElseIf NPCI > 0 Then
+                        If Npclist(NPCI).MaestroUser > 0 And Npclist(NPCI).flags.Paralizado = 0 Then
+                            Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
+                            Call SistemaCombate.NpcAtacaNpc(NpcIndex, NPCI, False)
+                        End If
+                    End If
+                End If
+            End If  'inmo
+        Next headingloop
+    End With
+End Sub
+
+Private Sub BossDIMovement(ByVal NpcIndex As Integer)
+
+    Dim tHeading As Byte
+    Dim UserIndex As Integer
+    Dim I As Long
+    Dim UserProtected As Boolean
+    Dim ClosestUser As Integer
+    Dim tmpDistance As Byte
+    Dim ClosestDistance As Byte
+    
+    With Npclist(NpcIndex)
+
+        For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+            UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
+            If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then
+                If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
+                    UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado
+                    UserProtected = UserProtected Or UserList(UserIndex).flags.Ignorado Or UserList(UserIndex).flags.EnConsulta
+                    
+                    If UserList(UserIndex).flags.Muerto = 0 And UserList(UserIndex).flags.AdminPerseguible And Not UserProtected Then
+                        
+                        tmpDistance = Distance(UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, .Pos.X, .Pos.Y)
+                        If ClosestDistance = 0 Or tmpDistance < ClosestDistance Then
+                            ClosestDistance = tmpDistance
+                            ClosestUser = UserIndex
+                        End If
+                    End If
+                End If
+            End If
+        Next I
+        
+        If ClosestUser Then
+            Call GeneralPathFinder(NpcIndex, ClosestUser)
+            Exit Sub
+        End If
+        
+        'Si llega aca es que no hab�a ning�n usuario cercano vivo.
+        'A bailar. Pablo (ToxicWaste)
+        If RandomNumber(0, 10) = 0 Then
+            Call MoveNPCChar(NpcIndex, CByte(RandomNumber(eHeading.NORTH, eHeading.WEST)))
+        End If
+    End With
+
+End Sub
+
+Private Sub BossDVAttack(ByVal NpcIndex As Integer)
+
+    Dim nPos As WorldPos
+    Dim headingloop As Byte
+    Dim NewHeading As Byte
+    Dim I As Long
+    Dim UI As Integer
+    Dim NPCI As Integer
+    Dim UserTarget(1 To 4) As Integer
+    Dim NpcTarget(1 To 4) As Integer
+    Dim CurrentUser As Byte
+    Dim CurrentNpc As Byte
+    Dim UserProtected As Boolean
+    
+    With Npclist(NpcIndex)
+        
+        If Not .Timers.Check(TimersIndex.Hit) Then Exit Sub
+        
+        If .Target = 0 Then Exit Sub
+        
+        If .Pos.X < UserList(.Target).Pos.X Then
+            NewHeading = eHeading.EAST
+        ElseIf .Pos.X > UserList(.Target).Pos.X Then
+            NewHeading = eHeading.WEST
+        ElseIf .Pos.Y < UserList(.Target).Pos.Y Then
+            NewHeading = eHeading.NORTH
+        ElseIf .Pos.Y > UserList(.Target).Pos.Y Then
+            NewHeading = eHeading.SOUTH
+        End If
+        
+        Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, NewHeading)
+        
+        If RandomNumber(1, 100) <= ConstantesBosses.BossDVCastDescarga Then
+            Call NpcLanzaSpellSobreUser(NpcIndex, .Target, ConstantesBosses.BossDVSpellDescarga, , True)
+        End If
+
+        If RandomNumber(1, 100) <= ConstantesBosses.BossDVCastTormenta Then
+            Call NpcLanzaSpellSobreUser(NpcIndex, .Target, ConstantesBosses.BossDVSpellTormenta, , True)
+        End If
+        
+        If RandomNumber(1, 100) <= ConstantesBosses.BossDVCastPetrificar Then
+            For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+                UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
+                If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X Then
+                    If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
+                        UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
+                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+                        
+                        If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
+                            If (.Char.heading = eHeading.EAST And UserList(UI).Pos.X > .Pos.X) Or _
+                                (.Char.heading = eHeading.WEST And UserList(UI).Pos.X < .Pos.X) Or _
+                                (.Char.heading = eHeading.SOUTH And UserList(UI).Pos.Y > .Pos.Y) Or _
+                                (.Char.heading = eHeading.NORTH And UserList(UI).Pos.Y < .Pos.Y) Then
+                                
+                                Call NpcLanzaSpellSobreUser(NpcIndex, UI, ConstantesBosses.BossDVSpellPetrificar, , True)
+                            End If
+                        End If
+                    End If
+                End If
+            Next I
+        End If
+        
+        For headingloop = eHeading.NORTH To eHeading.WEST
+            nPos = .Pos
+            If .flags.Inmovilizado = 0 Or .Char.heading = headingloop Then
+                Call HeadtoPos(headingloop, nPos)
+                If InMapBounds(nPos.Map, nPos.X, nPos.Y) Then
+                    UI = MapData(nPos.Map, nPos.X, nPos.Y).UserIndex
+                    NPCI = MapData(nPos.Map, nPos.X, nPos.Y).NpcIndex
+                    If UI > 0 Then
+                        UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
+                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+                        
+                        If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And (Not UserProtected) Then
+                            CurrentUser = CurrentUser + 1
+                            UserTarget(CurrentUser) = UI
+                        End If
+                    ElseIf NPCI > 0 Then
+                        If Npclist(NPCI).MaestroUser > 0 And Npclist(NPCI).flags.Paralizado = 0 Then
+                            CurrentNpc = CurrentNpc + 1
+                            NpcTarget(CurrentNpc) = NPCI
+                        End If
+                    End If
+                End If
+            End If  'inmo
+        Next headingloop
+        
+        If CurrentUser Then
+            For I = 1 To CurrentUser
+                Call NpcAtacaUser(NpcIndex, UserTarget(I))
+            Next I
+        End If
+        
+        If CurrentNpc Then
+            For I = 1 To CurrentNpc
+                Call SistemaCombate.NpcAtacaNpc(NpcIndex, NpcTarget(I), False)
+            Next I
+        End If
+    End With
+End Sub
+
+Private Sub BossDVMovement(ByVal NpcIndex As Integer)
+
+    Dim tHeading As Byte
+    Dim UserIndex As Integer
+    Dim I As Long
+    Dim UserProtected As Boolean
+    
+    With Npclist(NpcIndex)
+        
+        If .Target > 0 Then 'Me fijo si el target sigue siendo valido
+            If (UserList(.Target).flags.UserLogged = False) Or (.Pos.Map <> UserList(.Target).Pos.Map) Or _
+                (Abs(UserList(.Target).Pos.X - .Pos.X) > RANGO_VISION_X) Or _
+                (Abs(UserList(.Target).Pos.Y - .Pos.Y) > RANGO_VISION_Y) Then
+                    
+                .Target = 0
+            Else 'Es valido pero me fijo si esta de espaldas asi veo si cambio por otro
+                If .Char.heading = eHeading.EAST And UserList(.Target).Char.heading <> eHeading.WEST Then
+                    If RandomNumber(1, 100) <= ConstantesBosses.BossDVChangeTarget Then .Target = 0
+                ElseIf .Char.heading = eHeading.WEST And UserList(.Target).Char.heading <> eHeading.EAST Then
+                    If RandomNumber(1, 100) <= ConstantesBosses.BossDVChangeTarget Then .Target = 0
+                ElseIf .Char.heading = eHeading.NORTH And UserList(.Target).Char.heading <> eHeading.SOUTH Then
+                    If RandomNumber(1, 100) <= ConstantesBosses.BossDVChangeTarget Then .Target = 0
+                ElseIf .Char.heading = eHeading.SOUTH And UserList(.Target).Char.heading <> eHeading.NORTH Then
+                    If RandomNumber(1, 100) <= ConstantesBosses.BossDVChangeTarget Then .Target = 0
+                End If
+            End If
+        End If
+        
+        If .Target = 0 Then 'Si no tengo target busco uno
+            For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+                UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
+                If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then
+                    If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
+                        UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado
+                        UserProtected = UserProtected Or UserList(UserIndex).flags.Ignorado Or UserList(UserIndex).flags.EnConsulta
+                        
+                        If UserList(UserIndex).flags.Muerto = 0 And UserList(UserIndex).flags.AdminPerseguible And Not UserProtected Then
+                            
+                            If RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).CountEntrys) = 1 Or _
+                                I = ModAreas.ConnGroups(.Pos.Map).CountEntrys Then
+                                
+                                .Target = UserIndex
+                                Exit For
+                            End If
+                        End If
+                    End If
+                End If
+            Next I
+        End If
+        
+        If .Target > 0 Then 'Si tengo target actuo si estoy a menos de la distancia maxima
+            If Distance(.Pos.X, .Pos.Y, UserList(.Target).Pos.X, UserList(.Target).Pos.Y) > ConstantesBosses.BossDVDistance Then
+                Call GeneralPathFinder(NpcIndex, .Target)
+            End If
+            Exit Sub
+        End If
+        
+        'Si llega aca es que no hab�a ning�n usuario cercano vivo.
+        'A bailar. Pablo (ToxicWaste)
+        If RandomNumber(0, 10) = 0 Then
+            Call MoveNPCChar(NpcIndex, CByte(RandomNumber(eHeading.NORTH, eHeading.WEST)))
+        End If
+    End With
+
+End Sub
+
+Private Sub BossDMAttack(ByVal NpcIndex As Integer)
+
+    Dim nPos As WorldPos
+    Dim headingloop As Byte
+    Dim FirstHeading As Byte
+    Dim I As Long
+    Dim UI As Integer
+    Dim NPCI As Integer
+    Dim UserTarget(1 To 4) As Integer
+    Dim NpcTarget(1 To 4) As Integer
+    Dim CurrentUser As Byte
+    Dim CurrentNpc As Byte
+    Dim UserProtected As Boolean
+    Dim FurthestUser As Integer
+    Dim FurthestDistance As Byte
+    Dim tmpDistance As Byte
+    Dim PutreTarget As Integer
+    
+    With Npclist(NpcIndex)
+        
+        If Not .Timers.Check(TimersIndex.Hit) Then Exit Sub
+        
+        'Esto es multifuncion, encuentra el usuario mas lejano y seleccion el target para putrefaccion.
+        For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+            UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
+            If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X Then
+                If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
+                    UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
+                    UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+                    
+                    If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
+                        
+                        tmpDistance = Distance(UserList(UI).Pos.X, UserList(UI).Pos.Y, .Pos.X, .Pos.Y)
+                        If FurthestDistance = 0 Or tmpDistance > FurthestDistance And tmpDistance > 1 Then
+                            FurthestDistance = tmpDistance
+                            FurthestUser = UI
+                        End If
+                        If (RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).CountEntrys) = 1) Or _
+                            (I = ModAreas.ConnGroups(.Pos.Map).CountEntrys) Then
+                            
+                            If PutreTarget = 0 Then PutreTarget = UI
+                        End If
+                    End If
+                End If
+            End If
+        Next I
+        
+        If PutreTarget Then
+            If RandomNumber(1, 100) <= ConstantesBosses.BossDMCastPutrefaccion Then
+                Call NpcLanzaSpellSobreUser(NpcIndex, PutreTarget, ConstantesBosses.BossDMSpellPutrefaccion, , True)
+            End If
+        End If
+        
+        If FurthestUser Then
+            If RandomNumber(1, 100) <= ConstantesBosses.BossDMCastAparicion Then
+                Call NpcLanzaSpellSobreUser(NpcIndex, FurthestUser, ConstantesBosses.BossDMSpellAparicion, , True)
+            End If
+        End If
+        
+        For headingloop = eHeading.NORTH To eHeading.WEST
+            nPos = .Pos
+            If .flags.Inmovilizado = 0 Or .Char.heading = headingloop Then
+                Call HeadtoPos(headingloop, nPos)
+                If InMapBounds(nPos.Map, nPos.X, nPos.Y) Then
+                    UI = MapData(nPos.Map, nPos.X, nPos.Y).UserIndex
+                    NPCI = MapData(nPos.Map, nPos.X, nPos.Y).NpcIndex
+                    If UI > 0 Then
+                        UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
+                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+                        
+                        If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And (Not UserProtected) Then
+                            If CurrentUser = 0 Then FirstHeading = headingloop
+                            CurrentUser = CurrentUser + 1
+                            UserTarget(CurrentUser) = UI
+                        End If
+                    ElseIf NPCI > 0 Then
+                        If Npclist(NPCI).MaestroUser > 0 And Npclist(NPCI).flags.Paralizado = 0 Then
+                            CurrentNpc = CurrentNpc + 1
+                            NpcTarget(CurrentNpc) = NPCI
+                        End If
+                    End If
+                End If
+            End If  'inmo
+        Next headingloop
+        
+        If CurrentUser Then
+            Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, FirstHeading)
+            For I = 1 To CurrentUser
+                Call NpcAtacaUser(NpcIndex, UserTarget(I))
+            Next I
+        End If
+        
+        If CurrentNpc Then
+            For I = 1 To CurrentNpc
+                Call SistemaCombate.NpcAtacaNpc(NpcIndex, NpcTarget(I), False)
+            Next I
+        End If
+    End With
+End Sub
+
+Private Sub BossDMMovement(ByVal NpcIndex As Integer)
+
+    Dim tHeading As Byte
+    Dim UserIndex As Integer
+    Dim I As Long
+    Dim UserProtected As Boolean
+    Dim ClosestUser As Integer
+    Dim tmpDistance As Byte
+    Dim ClosestDistance As Byte
+    
+    With Npclist(NpcIndex)
+
+        For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+            UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
+            If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then
+                If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
+                    UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado
+                    UserProtected = UserProtected Or UserList(UserIndex).flags.Ignorado Or UserList(UserIndex).flags.EnConsulta
+                    
+                    If UserList(UserIndex).flags.Muerto = 0 And UserList(UserIndex).flags.AdminPerseguible And Not UserProtected Then
+                        
+                        tmpDistance = Distance(UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y, .Pos.X, .Pos.Y)
+                        If ClosestDistance = 0 Or tmpDistance < ClosestDistance Then
+                            ClosestDistance = tmpDistance
+                            ClosestUser = UserIndex
+                        End If
+                    End If
+                End If
+            End If
+        Next I
+        
+        If ClosestUser Then
+            Call GeneralPathFinder(NpcIndex, ClosestUser)
+            Exit Sub
+        End If
+        
+        'Si llega aca es que no hab�a ning�n usuario cercano vivo.
+        'A bailar. Pablo (ToxicWaste)
+        If RandomNumber(0, 10) = 0 Then
+            Call MoveNPCChar(NpcIndex, CByte(RandomNumber(eHeading.NORTH, eHeading.WEST)))
+        End If
+    End With
+
+End Sub
 
 Private Sub GeneralPathFinder(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
 '---------------------------------------------------------------------------------------
@@ -1330,6 +1954,18 @@ On Error GoTo ErrorHandler
             'Busca a alguien para atacar
             '�Es un guardia?
             
+            If .Movement = TipoAI.BossDM Then
+                Call BossDMAttack(NpcIndex)
+            ElseIf .Movement = TipoAI.BossDV Then
+                Call BossDVAttack(NpcIndex)
+            ElseIf .Movement = TipoAI.BossDI Then
+                Call BossDIAttack(NpcIndex)
+            ElseIf .Movement = TipoAI.BossDA Then
+                Call BossDAAttack(NpcIndex)
+            ElseIf .Movement = TipoAI.BossDATentaculo Then
+                Call BossDATentaculoAttack(NpcIndex)
+            End If
+            
             If .NPCtype = eNPCType.GuardiaReal Then
                 Call GuardiasAI(NpcIndex, False)
             ElseIf .NPCtype = eNPCType.GuardiasCaos Then
@@ -1440,6 +2076,15 @@ On Error GoTo ErrorHandler
                         .PFINFO.PathLenght = 0
                     End If
                 End If
+            
+            Case TipoAI.BossDM
+                Call BossDMMovement(NpcIndex)
+                
+            Case TipoAI.BossDV
+                Call BossDVMovement(NpcIndex)
+            
+            Case TipoAI.BossDI
+                Call BossDIMovement(NpcIndex)
         End Select
     End With
 Exit Sub

@@ -778,6 +778,14 @@ Public Type tHechizo
     
 '    Resis As Byte
     
+    Putrefaccion As Byte
+    Teletransportacion As Byte
+    Salta As Byte
+    DistanciaSalto As Byte
+    Petrificar As Byte
+    Area As Byte
+    Atraer As Byte
+    
     Tipo As TipoHechizo
     
     WAV As Integer
@@ -789,8 +797,8 @@ Public Type tHechizo
     MaxHp As Integer
     
     SubeMana As Byte
-    MiMana As Integer
-    MaMana As Integer
+    MinMana As Integer
+    MaxMana As Integer
     
     SubeSta As Byte
     MinSta As Integer
@@ -901,7 +909,7 @@ Public Type Position
 End Type
 
 Public Type WorldPos
-    map As Integer
+    Map As Integer
     X As Integer
     Y As Integer
 End Type
@@ -1599,6 +1607,8 @@ Public Type UserFlags
     Hechizo As Integer
     TomoPocion As Boolean
     TipoPocion As Byte
+    Putrefaccion As Integer
+    Petrificado As Byte
     
     AccountBank As Integer
     
@@ -1719,6 +1729,8 @@ Public Type UserCounters
     Paralisis As Integer
     Ceguera As Integer
     Estupidez As Integer
+    Putrefaccion As Integer
+    Petrificado As Integer
     
     Invisibilidad As Integer
     TiempoOculto As Integer
@@ -1808,7 +1820,7 @@ Public Type User
     StringPacketBuffer As String
     
     AccountName As String
-    AccountID As Long
+    accountId As Long
     AccountCharNames(1 To MAX_ACCOUNT_CHARS) As String
     nSessionId As Integer
     ClientTempCode As String
@@ -1944,6 +1956,12 @@ Public Type NPCFlags
     
     ShowName As Byte
     
+    Boss As Byte
+    
+    Invocador As Integer
+    Invocacion() As Integer
+    MaxInvocaciones As Byte
+    
     ExpCount As Long
     
     OldMovement As TipoAI
@@ -2022,6 +2040,9 @@ Public Type npc
     desc As String
     
     Tag As String
+    
+    NumInvocaciones As Byte
+    NpcsInvocables() As Integer
     
     NPCtype As eNPCType
     Numero As Integer
@@ -2859,3 +2880,31 @@ Public Type tConstantesSonidos
 End Type
 
 Public ConstantesSonidos As tConstantesSonidos
+
+Public Type tConstantesBosses
+    BossDMCastPutrefaccion As Byte
+    BossDMCastAparicion As Byte
+    BossDMSpellPutrefaccion As Integer
+    BossDMSpellAparicion As Integer
+    BossDVDistance As Byte
+    BossDVChangeTarget As Byte
+    BossDVCastDescarga As Byte
+    BossDVCastTormenta As Byte
+    BossDVCastPetrificar As Byte
+    BossDVSpellDescarga As Integer
+    BossDVSpellTormenta As Integer
+    BossDVSpellPetrificar As Integer
+    BossDINumDebuff As Byte
+    BossDISpellDebuff() As Integer
+    BossDISpellBola As Integer
+    BossDACastTorrente As Byte
+    BossDACastTentaculo As Byte
+    BossDACastAtraer As Byte
+    BossDACastAplastar As Byte
+    BossDAAplastarArea As Byte
+    BossDASpellTorrente As Integer
+    BossDASpellTentaculo As Integer
+    BossDASpellAtraer As Integer
+End Type
+
+Public ConstantesBosses As tConstantesBosses

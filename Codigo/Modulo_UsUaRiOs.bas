@@ -272,14 +272,14 @@ Public Function GetWeaponAnim(ByVal UserIndex As Integer, ByVal ObjIndex As Inte
 'Last Modification: 03/29/10
 '
 '***************************************************
-    Dim Tmp As Integer
+    Dim tmp As Integer
 
     With UserList(UserIndex)
-        Tmp = ObjData(ObjIndex).WeaponRazaEnanaAnim
+        tmp = ObjData(ObjIndex).WeaponRazaEnanaAnim
             
-        If Tmp > 0 Then
+        If tmp > 0 Then
             If .raza = eRaza.Enano Or .raza = eRaza.Gnomo Then
-                GetWeaponAnim = Tmp
+                GetWeaponAnim = tmp
                 Exit Function
             End If
         End If
@@ -440,7 +440,7 @@ Public Function MakeUserChar(ByVal toMap As Boolean, ByVal sndIndex As Integer, 
 '15/01/2010: ZaMa - Ahora se envia el color del nick.
 '*************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim CharIndex As Integer
     Dim ClanTag As String
@@ -507,7 +507,7 @@ On Error GoTo Errhandler
     
     Exit Function
 
-Errhandler:
+ErrHandler:
     Dim UserErrName As String
     Dim UserMap As Integer
     If UserIndex > 0 Then
@@ -581,7 +581,7 @@ Public Sub CheckUserLevel(ByVal UserIndex As Integer)
     Dim GI As Integer 'Guild Index
     Dim SubioNivel As Boolean
     
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     
     WasNewbie = EsNewbie(UserIndex)
     
@@ -833,7 +833,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Dim UserName As String
     Dim UserMap As Integer
 
@@ -1309,7 +1309,7 @@ Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
 '***************************************************
 
     Dim j As Long
-    Dim Tmp As String
+    Dim tmp As String
     Dim ObjInd As Long
     Dim ObjCant As Long
     
@@ -1329,9 +1329,9 @@ Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
         Call WriteConsoleMsg(sendIndex, "Tiene " & GetVar(CharFile, "Inventory", "CantidadItems") & " objetos.", FontTypeNames.FONTTYPE_INFO)
         
         For j = 1 To MAX_INVENTORY_SLOTS
-            Tmp = GetVar(CharFile, "Inventory", "Obj" & j)
-            ObjInd = ReadField(1, Tmp, Asc("-"))
-            ObjCant = ReadField(2, Tmp, Asc("-"))
+            tmp = GetVar(CharFile, "Inventory", "Obj" & j)
+            ObjInd = ReadField(1, tmp, Asc("-"))
+            ObjCant = ReadField(2, tmp, Asc("-"))
             If ObjInd > 0 Then
                 Call WriteConsoleMsg(sendIndex, "Objeto " & j & " " & ObjData(ObjInd).Name & " Cantidad:" & ObjCant, FontTypeNames.FONTTYPE_INFO)
             End If
@@ -1590,7 +1590,7 @@ Public Sub UserDie(ByVal UserIndex As Integer)
 '12/01/2010: ZaMa - Los druidas pierden la inmunidad de ser atacados cuando mueren.
 '************************************************
 On Error GoTo ErrorHandler
-    Dim i As Long
+    Dim I As Long
     Dim aN As Integer
     
     Dim iSoundDeath As Integer
@@ -1660,6 +1660,8 @@ On Error GoTo ErrorHandler
         '<<<< Paralisis >>>>
         If .flags.Paralizado = 1 Then
             .flags.Paralizado = 0
+            .flags.Putrefaccion = 0
+            .flags.Petrificado = 0
             Call WriteParalizeOK(UserIndex)
         End If
         
@@ -1764,9 +1766,9 @@ On Error GoTo ErrorHandler
         
         ' << Restauramos los atributos >>
         If .flags.TomoPocion = True Then
-            For i = 1 To 5
-                .Stats.UserAtributos(i) = .Stats.UserAtributosBackUP(i)
-            Next i
+            For I = 1 To 5
+                .Stats.UserAtributos(I) = .Stats.UserAtributosBackUP(I)
+            Next I
         End If
         
         '<< Cambiamos la apariencia del char >>
@@ -1780,15 +1782,15 @@ On Error GoTo ErrorHandler
             .Char.body = ConstantesGRH.FragataFantasmal
         End If
         
-        For i = 1 To ConstantesBalance.MaxMascotas
-            If .MascotasIndex(i) > 0 Then
-                Call MuereNpc(.MascotasIndex(i), 0)
+        For I = 1 To ConstantesBalance.MaxMascotas
+            If .MascotasIndex(I) > 0 Then
+                Call MuereNpc(.MascotasIndex(I), 0)
             ' Si estan en agua o zona segura
             Else
-                .MascotasType(i) = 0
+                .MascotasType(I) = 0
             End If
-            .MascotasLife(i) = 0
-        Next i
+            .MascotasLife(I) = 0
+        Next I
         
         .NroMascotas = 0
         
@@ -1835,7 +1837,7 @@ Public Sub ContarMuerte(ByVal VictimIndex As Integer, ByVal AttackerIndex As Int
 '***************************************************
 
 
-On Error GoTo Errhandler:
+On Error GoTo ErrHandler:
     If EsNewbie(VictimIndex) Then Exit Sub
     
     With UserList(AttackerIndex)
@@ -1938,7 +1940,7 @@ On Error GoTo Errhandler:
     End With
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en ContarMuerte. Error: " & Err.Number & " - " & Err.Description & " - Atacante: " & UserList(AttackerIndex).Name & " - Victima: " & UserList(VictimIndex).Name)
 End Sub
 
@@ -1950,7 +1952,7 @@ Sub Tilelibre(ByRef Pos As WorldPos, ByRef nPos As WorldPos, ByRef Obj As Obj, _
 '23/01/2007 -> Pablo (ToxicWaste): El agua es ahora un TileLibre agregando las condiciones necesarias.
 '18/09/2010: ZaMa - Aplico optimizacion de busqueda de tile libre en forma de rombo.
 '**************************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Found As Boolean
     Dim LoopC As Integer
@@ -1993,7 +1995,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en Tilelibre. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -2172,7 +2174,7 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
 '11/05/2009: ZaMa - Chequeo si la mascota pueden spwnear para asiganrle los stats.
 '26/10/2010: ZaMa - Ahora las mascotas rapswnean de forma aleatoria.
 '************************************************
-    Dim i As Integer
+    Dim I As Integer
     Dim petType As Integer
     Dim PetRespawn As Boolean
     Dim PetTiempoDeVida As Integer
@@ -2185,14 +2187,14 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
     NroPets = UserList(UserIndex).NroMascotas
     canWarp = (MapInfo(UserList(UserIndex).Pos.Map).Pk = True)
     
-    For i = 1 To ConstantesBalance.MaxMascotas
-        index = UserList(UserIndex).MascotasIndex(i)
+    For I = 1 To ConstantesBalance.MaxMascotas
+        index = UserList(UserIndex).MascotasIndex(I)
         
         If index > 0 Then
             ' si la mascota tiene tiempo de vida > 0 significa q fue invocada => we kill it
             If Npclist(index).Contadores.TiempoExistencia > 0 Then
                 Call QuitarNPC(index)
-                UserList(UserIndex).MascotasIndex(i) = 0
+                UserList(UserIndex).MascotasIndex(I) = 0
                 InvocadosMatados = InvocadosMatados + 1
                 NroPets = NroPets - 1
                 
@@ -2200,24 +2202,24 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
             Else
                 'Store data and remove NPC to recreate it after warp
                 'PetRespawn = Npclist(index).flags.Respawn = 0
-                petType = UserList(UserIndex).MascotasType(i)
+                petType = UserList(UserIndex).MascotasType(I)
                 'PetTiempoDeVida = Npclist(index).Contadores.TiempoExistencia
                 
                 ' Guardamos el hp, para restaurarlo uando se cree el npc
                 iMinHP = Npclist(index).Stats.MinHp
-                UserList(UserIndex).MascotasLife(i) = iMinHP
+                UserList(UserIndex).MascotasLife(I) = iMinHP
                 
                 Call QuitarNPC(index)
                 
                 ' Restauramos el valor de la variable
-                UserList(UserIndex).MascotasType(i) = petType
-                UserList(UserIndex).MascotasLife(i) = iMinHP
+                UserList(UserIndex).MascotasType(I) = petType
+                UserList(UserIndex).MascotasLife(I) = iMinHP
 
             End If
-        ElseIf UserList(UserIndex).MascotasType(i) > 0 Then
+        ElseIf UserList(UserIndex).MascotasType(I) > 0 Then
             'Store data and remove NPC to recreate it after warp
             PetRespawn = True
-            petType = UserList(UserIndex).MascotasType(i)
+            petType = UserList(UserIndex).MascotasType(I)
             PetTiempoDeVida = 0
         Else
             petType = 0
@@ -2238,11 +2240,11 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
             If index = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Tus mascotas no pueden transitar este mapa.", FontTypeNames.FONTTYPE_INFO)
             Else
-                UserList(UserIndex).MascotasIndex(i) = index
+                UserList(UserIndex).MascotasIndex(I) = index
 
                 ' Nos aseguramos de que conserve el hp, si estaba dañado
-                If (UserList(UserIndex).MascotasLife(i) <> 0) Then
-                    Npclist(index).Stats.MinHp = UserList(UserIndex).MascotasLife(i)
+                If (UserList(UserIndex).MascotasLife(I) <> 0) Then
+                    Npclist(index).Stats.MinHp = UserList(UserIndex).MascotasLife(I)
                 End If
                 Npclist(index).MenuIndex = eMenues.ieMascota
                 Npclist(index).MaestroUser = UserIndex
@@ -2250,7 +2252,7 @@ Private Sub WarpMascotas(ByVal UserIndex As Integer)
                 Call FollowAmo(index)
             End If
         End If
-    Next i
+    Next I
     
     If InvocadosMatados > 0 Then
         Call WriteConsoleMsg(UserIndex, "Pierdes el control de tus mascotas invocadas.", FontTypeNames.FONTTYPE_INFO)
@@ -2821,7 +2823,7 @@ Public Function FarthestPet(ByVal UserIndex As Integer) As Integer
 'Last Modify Date: 18/11/2009
 'Devuelve el indice de la mascota mas lejana.
 '**************************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     
     Dim PetIndex As Integer
     Dim Distancia As Integer
@@ -2857,7 +2859,7 @@ On Error GoTo Errhandler
 
     Exit Function
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en FarthestPet")
 End Function
 
@@ -3066,7 +3068,7 @@ Public Function GetHomeArrivalTime(ByVal UserIndex As Integer) As Long
     TActual = GetTickCount() And &H7FFFFFFF
     
     With UserList(UserIndex)
-        GetHomeArrivalTime = getInterval(.Counters.goHome, TActual) * 0.001
+        GetHomeArrivalTime = GetInterval(.Counters.goHome, TActual) * 0.001
     End With
 
 End Function
@@ -3295,15 +3297,15 @@ Public Function GetUsersCount(Optional ByVal bIncludePremium As Boolean = True) 
 'Last Modification: 29/04/2015
 'Included bIncludePremium parameter.
 '***************************************************
-    Dim i As Long
+    Dim I As Long
     
     GetUsersCount = 0
     
-    For i = 1 To LastUser
-        If LenB(UserList(i).Name) <> 0 Then
-            If IIf(bIncludePremium, True, Not UserList(i).bIsPremium) And UserList(i).flags.Privilegios And _
+    For I = 1 To LastUser
+        If LenB(UserList(I).Name) <> 0 Then
+            If IIf(bIncludePremium, True, Not UserList(I).bIsPremium) And UserList(I).flags.Privilegios And _
                 (PlayerType.User Or PlayerType.Consejero) Then _
                 GetUsersCount = GetUsersCount + 1
         End If
-    Next i
+    Next I
 End Function

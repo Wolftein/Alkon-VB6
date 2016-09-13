@@ -50,8 +50,13 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
 '21/09/2010: ZaMa - Amplio los tipos de hechizos que pueden lanzar los npcs.
 '21/09/2010: ZaMa - Permito que se ignore el chequeo de visibilidad (pueden atacar a invis u ocultos).
 '11/11/2010: ZaMa - No se envian los efectos del hechizo si no lo castea.
+'05/09/2016: Anagrama - Agregados muchos tipos de hechizos diseñados para los mini-bosses.
 '***************************************************
-
+    Dim nPos As WorldPos
+    Dim UI As Integer
+    Dim UserProtected As Boolean
+    Dim tmpByte As Integer
+    
     With UserList(UserIndex)
     
         ' Doesn't consider if the user is hidden/invisible or not.
@@ -60,11 +65,319 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
         End If
         
         ' Si no se peude usar magia en el mapa, no le deja hacerlo.
-        If MapInfo(UserList(UserIndex).Pos.map).MagiaSinEfecto > 0 Then Exit Sub
+        If MapInfo(UserList(UserIndex).Pos.Map).MagiaSinEfecto > 0 Then Exit Sub
 
         Dim daño As Integer
         Dim AnilloObjIndex As Integer
         AnilloObjIndex = .Invent.AnilloEqpObjIndex
+        
+        'Atrae al usuario
+        If Hechizos(Spell).Atraer = 1 Then
+            Dim NpcPos As WorldPos
+            NpcPos = Npclist(NpcIndex).Pos
+            
+            Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
+            Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha atraido hacia el.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            
+            If Npclist(NpcIndex).Pos.X < .Pos.X Then
+                NpcPos.X = NpcPos.X + 1
+            ElseIf Npclist(NpcIndex).Pos.X > .Pos.X Then
+                NpcPos.X = NpcPos.X - 1
+            ElseIf Npclist(NpcIndex).Pos.Y < .Pos.Y Then
+                NpcPos.Y = NpcPos.Y + 1
+            ElseIf Npclist(NpcIndex).Pos.Y > .Pos.Y Then
+                NpcPos.Y = NpcPos.Y - 1
+            End If
+            
+            Call ClosestLegalPos(NpcPos, nPos)
+            
+            If nPos.X <> 0 And nPos.Y <> 0 Then _
+                Call WarpUserChar(UserIndex, NpcPos.Map, NpcPos.X, NpcPos.Y, False)
+        End If
+        
+        'Baja fuerza
+        If Hechizos(Spell).SubeFuerza = 2 Then
+            daño = RandomNumber(Hechizos(Spell).MinFuerza, Hechizos(Spell).MaxFuerza)
+            tmpByte = .Stats.UserAtributos(eAtributos.Fuerza)
+            tmpByte = tmpByte - daño
+            If tmpByte < ConstantesBalance.MinAtributos Then tmpByte = ConstantesBalance.MinAtributos
+            .Stats.UserAtributos(eAtributos.Fuerza) = tmpByte
+
+            .flags.TomoPocion = True
+            .flags.DuracionEfecto = 700
+           
+            Call WriteUpdateStrenght(UserIndex)
+            
+            ' Disable the Berserk
+            If HasPassiveAssigned(UserIndex, Berserk) Then
+                If HasPassiveEnabled(UserIndex, Berserk) Then
+                    Call EnablePassive(UserIndex, Berserk, False)
+                    Call SendBerserkEffect(UserIndex, Berserk, False)
+                End If
+            End If
+
+            Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
+
+            Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha quitado " & daño & " puntos de fuerza.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+        End If
+        
+        'Baja agilidad
+        If Hechizos(Spell).SubeAgilidad = 2 Then
+            daño = RandomNumber(Hechizos(Spell).MinAgilidad, Hechizos(Spell).MaxAgilidad)
+            tmpByte = .Stats.UserAtributos(eAtributos.Agilidad)
+            tmpByte = tmpByte - daño
+            If tmpByte < ConstantesBalance.MinAtributos Then tmpByte = ConstantesBalance.MinAtributos
+            .Stats.UserAtributos(eAtributos.Agilidad) = tmpByte
+            
+            .flags.TomoPocion = True
+            .flags.DuracionEfecto = 700
+            
+            Call WriteUpdateDexterity(UserIndex)
+            
+            ' Disable the Berserk
+            If HasPassiveAssigned(UserIndex, Berserk) Then
+                If HasPassiveEnabled(UserIndex, Berserk) Then
+                    Call EnablePassive(UserIndex, Berserk, False)
+                    Call SendBerserkEffect(UserIndex, Berserk, False)
+                End If
+            End If
+            
+            Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
+
+            Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha quitado " & daño & " puntos de agilidad.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+        End If
+        
+        'Baja mana
+        If Hechizos(Spell).SubeMana = 2 Then
+            daño = RandomNumber(Hechizos(Spell).MinMana, Hechizos(Spell).MaxMana)
+            .Stats.MinMAN = .Stats.MinMAN - daño
+            
+            Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
+            
+            If .Stats.MinMAN < 0 Then .Stats.MinMAN = 0
+            
+            Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha quitado " & daño & " puntos de mana.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteUpdateUserStats(UserIndex)
+        End If
+        
+        'Daño en area
+        If Hechizos(Spell).Area > 0 Then
+            Dim X As Byte
+            Dim Y As Byte
+    
+            For X = .Pos.X - Hechizos(Spell).Area To .Pos.X + Hechizos(Spell).Area
+                For Y = .Pos.Y - Hechizos(Spell).Area To .Pos.Y + Hechizos(Spell).Area
+                    UI = MapData(.Pos.Map, X, Y).UserIndex
+                    If UI > 0 Then
+                        UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
+                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+                            
+                        If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
+                            If .flags.Privilegios And PlayerType.User Then
+                                Call SendSpellEffects(UI, NpcIndex, Spell, DecirPalabras)
+                                
+                                daño = RandomNumber(Hechizos(Spell).MinHp, Hechizos(Spell).MaxHp)
+                                
+                                If UserList(UI).Invent.CascoEqpObjIndex > 0 Then
+                                    daño = daño - RandomNumber(ObjData(UserList(UI).Invent.CascoEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UI).Invent.CascoEqpObjIndex).DefensaMagicaMax)
+                                End If
+                                
+                                If UserList(UI).Invent.AnilloEqpObjIndex > 0 Then
+                                    daño = daño - RandomNumber(ObjData(UserList(UI).Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UI).Invent.AnilloEqpObjIndex).DefensaMagicaMax)
+                                End If
+                                
+                                If daño < 0 Then daño = 0
+                            
+                                UserList(UI).Stats.MinHp = UserList(UI).Stats.MinHp - daño
+                                
+                                If UserList(UI).Stats.MinHp < 0 Then UserList(UI).Stats.MinHp = 0
+                                
+                                Call WriteConsoleMsg(UI, Npclist(NpcIndex).Name & " te ha quitado " & daño & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                                Call WriteUpdateUserStats(UI)
+                                
+                                'Muere
+                                If UserList(UI).Stats.MinHp < 1 Then
+                                    UserList(UI).Stats.MinHp = 0
+                                    If Npclist(NpcIndex).NPCtype = eNPCType.GuardiaReal Then
+                                        RestarCriminalidad (UI)
+                                    End If
+                                    
+                                    Dim MasterIndex As Integer
+                                    MasterIndex = Npclist(NpcIndex).MaestroUser
+                                    
+                                    '[Barrin 1-12-03]
+                                    If MasterIndex > 0 Then
+                                        
+                                        ' No son frags los muertos atacables
+                                        If UserList(UI).flags.AtacablePor <> MasterIndex Then
+                                            'Store it!
+                                            Call Statistics.StoreFrag(MasterIndex, UI)
+                                            
+                                            Call ContarMuerte(UI, MasterIndex)
+                                        End If
+                                        
+                                        Call ActStats(UI, MasterIndex)
+                                    End If
+                                    '[/Barrin]
+                                    
+                                    Call UserDie(UI)
+                                    
+                                End If
+                            End If
+                        End If
+                    End If
+                Next Y
+            Next X
+        End If
+        
+        'Salta de user a user
+        If Hechizos(Spell).Salta > 0 Then
+            Dim I As Integer
+            Dim c As Integer
+            Dim Saltos As Byte
+            Dim SaltoActual As Integer
+            Dim Saltando As Byte
+            Dim UserTarget() As Integer
+            Dim Tmp As Integer
+            Dim tmpTarget() As Integer
+            Dim tmpSalto As Integer
+            
+            ReDim UserTarget(1 To 1) As Integer
+            ReDim tmpTarget(1 To 1) As Integer
+
+            Saltando = 1
+            
+            For I = 1 To ModAreas.ConnGroups(Npclist(NpcIndex).Pos.Map).CountEntrys
+                UI = ModAreas.ConnGroups(Npclist(NpcIndex).Pos.Map).UserEntrys(I)
+                If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X Then
+                    If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
+                        UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
+                        UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
+                        
+                        If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
+                            Tmp = Tmp + 1
+                            ReDim Preserve tmpTarget(1 To Tmp) As Integer
+                            tmpTarget(Tmp) = UI
+                            
+                            If SaltoActual = 0 Then
+                                If RandomNumber(1, ModAreas.ConnGroups(Npclist(NpcIndex).Pos.Map).UserEntrys(I)) = 1 Or _
+                                    I = ModAreas.ConnGroups(Npclist(NpcIndex).Pos.Map).UserEntrys(I) Then
+                                    
+                                    SaltoActual = Tmp
+                                    UserTarget(Tmp) = UI
+                                    Saltos = 1
+                                End If
+                            End If
+                        End If
+                    End If
+                End If
+            Next I
+                
+            If tmpTarget(1) = 0 Then Exit Sub
+            
+            Do While Saltando = 1
+                tmpSalto = SaltoActual
+                For I = 1 To UBound(tmpTarget)
+                    UI = tmpTarget(I)
+                    For c = 1 To Saltos
+                        If UI = tmpTarget(c) Then
+                            Exit For
+                        End If
+                        If Distancia(UserList(UI).Pos, UserList(tmpTarget(SaltoActual)).Pos) <= Hechizos(Spell).DistanciaSalto Then
+                            Saltos = Saltos + 1
+                            SaltoActual = I
+                            ReDim Preserve UserTarget(1 To Saltos) As Integer
+                            UserTarget(UBound(UserTarget)) = UI
+                            Exit For
+                        End If
+                    Next c
+                    
+                    If Saltos = Hechizos(Spell).Salta Then
+                        Saltando = 0
+                        Exit For
+                    End If
+                Next I
+                If tmpSalto = SaltoActual Then Saltando = 0
+            Loop
+            
+            If Saltos > 0 Then
+                daño = RandomNumber(Hechizos(Spell).MinHp, Hechizos(Spell).MaxHp)
+                daño = daño / Saltos
+                
+                For I = 1 To Saltos
+                    If .flags.Privilegios And PlayerType.User Then
+                        Call SendSpellEffects(UserTarget(I), NpcIndex, Spell, DecirPalabras)
+                        
+                        If UserList(UserTarget(I)).Invent.CascoEqpObjIndex > 0 Then
+                            daño = daño - RandomNumber(ObjData(UserList(UserTarget(I)).Invent.CascoEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UserTarget(I)).Invent.CascoEqpObjIndex).DefensaMagicaMax)
+                        End If
+                        
+                        If UserList(UserTarget(I)).Invent.AnilloEqpObjIndex > 0 Then
+                            daño = daño - RandomNumber(ObjData(UserList(UserTarget(I)).Invent.AnilloEqpObjIndex).DefensaMagicaMin, ObjData(UserList(UserTarget(I)).Invent.AnilloEqpObjIndex).DefensaMagicaMax)
+                        End If
+                        
+                        If daño < 0 Then daño = 0
+                    
+                        UserList(UserTarget(I)).Stats.MinHp = UserList(UserTarget(I)).Stats.MinHp - daño
+                        
+                        If UserList(UserTarget(I)).Stats.MinHp < 0 Then UserList(UserTarget(I)).Stats.MinHp = 0
+                        
+                        Call WriteConsoleMsg(UserTarget(I), Npclist(NpcIndex).Name & " te ha quitado " & daño & " puntos de vida.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                        Call WriteUpdateUserStats(UserTarget(I))
+                        
+                        'Muere
+                        If UserList(UserTarget(I)).Stats.MinHp < 1 Then
+                            UserList(UserTarget(I)).Stats.MinHp = 0
+                            If Npclist(NpcIndex).NPCtype = eNPCType.GuardiaReal Then
+                                RestarCriminalidad (UserTarget(I))
+                            End If
+
+                            Call UserDie(UserTarget(I))
+                        End If
+                    End If
+                Next I
+            End If
+        End If
+        
+        'Petrificar
+        If Hechizos(Spell).Petrificar = 1 Then
+            If .flags.Petrificado = 0 Then
+                
+                Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
+
+                If .flags.Paralizado = 0 And .flags.Inmovilizado = 0 Then Call WriteParalizeOK(UserIndex)
+                
+                .flags.Petrificado = 1
+                .flags.Paralizado = 1
+                .Counters.Petrificado = IntervaloParalizado / 5
+            End If
+        End If
+        
+        'Teletransportacion
+        If Hechizos(Spell).Teletransportacion = 1 Then
+            Call ClosestLegalPos(.Pos, nPos)
+            
+            MapData(Npclist(NpcIndex).Pos.Map, Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y).NpcIndex = 0
+            MapData(nPos.Map, nPos.X, nPos.Y).NpcIndex = NpcIndex
+            Npclist(NpcIndex).Pos = nPos
+            
+            Call SendData(ToNPCArea, NpcIndex, PrepareMessageCharacterRemove(Npclist(NpcIndex).Char.CharIndex))
+            Call MakeNPCChar(True, UserIndex, NpcIndex, nPos.Map, nPos.X, nPos.Y)
+        End If
+        
+        'Putrefaccion
+        If Hechizos(Spell).Putrefaccion = 1 Then
+            If .flags.Putrefaccion = 0 Then
+                
+                Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
+
+                If .flags.Paralizado = 0 And .flags.Inmovilizado = 0 Then Call WriteParalizeOK(UserIndex)
+                
+                .flags.Putrefaccion = Spell
+                .flags.Paralizado = 1
+                .Counters.Putrefaccion = IntervaloParalizado
+            End If
+        End If
 
         ' Heal HP
         If Hechizos(Spell).SubeHP = 1 Then
@@ -108,34 +421,9 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
                 'Muere
                 If .Stats.MinHp < 1 Then
                     .Stats.MinHp = 0
-                    If Npclist(NpcIndex).NPCtype = eNPCType.GuardiaReal Then
-                        RestarCriminalidad (UserIndex)
-                    End If
-                    
-                    Dim MasterIndex As Integer
-                    MasterIndex = Npclist(NpcIndex).MaestroUser
-                    
-                    '[Barrin 1-12-03]
-                    If MasterIndex > 0 Then
-                        
-                        ' No son frags los muertos atacables
-                        If .flags.AtacablePor <> MasterIndex Then
-                            'Store it!
-                            Call Statistics.StoreFrag(MasterIndex, UserIndex)
-                            
-                            Call ContarMuerte(UserIndex, MasterIndex)
-                        End If
-                        
-                        Call ActStats(UserIndex, MasterIndex)
-                    End If
-                    '[/Barrin]
-                    
                     Call UserDie(UserIndex)
-                    
                 End If
-            
             End If
-            
         End If
         
         ' Paralisis/Inmobilize
@@ -623,7 +911,7 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
             Exit Function
         End If
         
-        If Hechizos(HechizoIndex).RequireFullMana = 1 And (.Stats.MinMAN < .Stats.MaxMAN) Then
+        If Hechizos(HechizoIndex).RequireFullMana = 1 And (.Stats.MinMAN < .Stats.MaxMan) Then
             Call WriteConsoleMsg(UserIndex, "Este hechizo requiere tu barra de maná completa.", FontTypeNames.FONTTYPE_INFO)
             Exit Function
         End If
@@ -697,7 +985,7 @@ On Error GoTo error
 With UserList(UserIndex)
 
     Dim mapa As Integer
-    mapa = .Pos.map
+    mapa = .Pos.Map
     
     'No permitimos se invoquen criaturas en zonas seguras
     If MapInfo(mapa).Pk = False Or MapData(mapa, .Pos.X, .Pos.Y).Trigger = eTrigger.ZONASEGURA Then
@@ -724,7 +1012,7 @@ With UserList(UserIndex)
     Dim TargetPos As WorldPos
     
     
-    TargetPos.map = .flags.TargetMap
+    TargetPos.Map = .flags.TargetMap
     TargetPos.X = .flags.TargetX
     TargetPos.Y = .flags.TargetY
     
@@ -790,7 +1078,7 @@ Exit Sub
 error:
     With UserList(UserIndex)
         LogError ("[" & Err.Number & "] " & Err.Description & " por el usuario " & .Name & "(" & UserIndex & _
-                ") en (" & .Pos.map & ", " & .Pos.X & ", " & .Pos.Y & "). Tratando de tirar el hechizo " & _
+                ") en (" & .Pos.Map & ", " & .Pos.X & ", " & .Pos.Y & "). Tratando de tirar el hechizo " & _
                 Hechizos(SpellIndex).Nombre & "(" & SpellIndex & ") en la posicion ( " & .flags.TargetX & ", " & .flags.TargetY & ")")
     End With
 
@@ -942,7 +1230,7 @@ On Error GoTo Err:
             End If
             
             If Hechizos(SpellIndex).RequireFullMana = 1 Then
-                ManaRequerida = .Stats.MaxMAN
+                ManaRequerida = .Stats.MaxMan
             End If
             line = 12
             ' Quito la mana requerida
@@ -1252,7 +1540,7 @@ With UserList(UserIndex)
         End If
         
         'No usar invi mapas InviSinEfecto
-        If MapInfo(UserList(TargetIndex).Pos.map).InviSinEfecto > 0 Then
+        If MapInfo(UserList(TargetIndex).Pos.Map).InviSinEfecto > 0 Then
             Call WriteConsoleMsg(UserIndex, "¡La invisibilidad no funciona aquí!", FontTypeNames.FONTTYPE_INFO)
             HechizoCasteado = False
             Exit Sub
@@ -1260,7 +1548,7 @@ With UserList(UserIndex)
         
         'No usar invi desafios si no lo permite
         If .Challenge.InSand > 0 Then
-            If .Pos.map = SandsChallenge(.Challenge.InSand).Event_map And SandsChallenge(.Challenge.InSand).Invisibility > 0 Then
+            If .Pos.Map = SandsChallenge(.Challenge.InSand).Event_map And SandsChallenge(.Challenge.InSand).Invisibility > 0 Then
                 Call WriteConsoleMsg(UserIndex, "¡La invisibilidad no funciona aquí!", FontTypeNames.FONTTYPE_INFO)
                 HechizoCasteado = False
                 Exit Sub
@@ -1411,7 +1699,7 @@ With UserList(UserIndex)
                     Exit Sub
                 End If
                 
-                If MapInfo(UserList(UserIndex).Pos.map).InmovilizarSinEfecto = 1 Then
+                If MapInfo(UserList(UserIndex).Pos.Map).InmovilizarSinEfecto = 1 Then
                     HechizoCasteado = False
                     Call WriteConsoleMsg(UserIndex, "No puedes lanzar este hechizo en el mapa.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                     Call FlushBuffer(UserIndex)
@@ -1512,7 +1800,7 @@ With UserList(UserIndex)
             End If
         
             'No usar resu en mapas con ResuSinEfecto
-            If MapInfo(UserList(TargetIndex).Pos.map).ResuSinEfecto > 0 Then
+            If MapInfo(UserList(TargetIndex).Pos.Map).ResuSinEfecto > 0 Then
                 Call WriteConsoleMsg(UserIndex, "¡Revivir no está permitido aquí! Retirate de la Zona si deseas utilizar el Hechizo.", FontTypeNames.FONTTYPE_INFO)
                 HechizoCasteado = False
                 Exit Sub
@@ -1845,7 +2133,7 @@ With Npclist(NpcIndex)
      
     If Hechizos(SpellIndex).Inmoviliza = 1 Then
     
-        If MapInfo(UserList(UserIndex).Pos.map).InmovilizarSinEfecto = 1 Then
+        If MapInfo(UserList(UserIndex).Pos.Map).InmovilizarSinEfecto = 1 Then
             Call WriteConsoleMsg(UserIndex, "No puedes lanzar este hechizo en el mapa.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             Call FlushBuffer(UserIndex)
             Exit Sub
@@ -2801,7 +3089,7 @@ Public Sub DisNobAuBan(ByVal UserIndex As Integer, NoblePts As Long, BandidoPts 
     
     With UserList(UserIndex)
         'Si estamos en la arena no hacemos nada
-        If MapData(.Pos.map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
+        If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero) Then
             'pierdo nobleza...
