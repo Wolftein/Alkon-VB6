@@ -668,7 +668,7 @@ On Error Resume Next
         Call IniManager.ChangeValue("Mapa" & Map, "ResuSinEfecto", .ResuSinEfecto)
         Call IniManager.ChangeValue("Mapa" & Map, "StartPos", .StartPos.Map & "-" & .StartPos.X & "-" & .StartPos.Y)
         Call IniManager.ChangeValue("Mapa" & Map, "OnDeathGoTo", .OnDeathGoTo.Map & "-" & .OnDeathGoTo.X & "-" & .OnDeathGoTo.Y)
-
+        Call IniManager.ChangeValue("Mapa" & Map, "MismoBando", .MismoBando)
     
         Call IniManager.ChangeValue("Mapa" & Map, "Terreno", TerrainZoneByteToString(.Terreno))
         Call IniManager.ChangeValue("Mapa" & Map, "Zona", TerrainZoneByteToString(.Zona))
@@ -1774,6 +1774,7 @@ On Error GoTo errh
         .OcultarSinEfecto = Val(Leer.GetValue("Mapa" & Map, "OcultarSinEfecto"))
         .InvocarSinEfecto = Val(Leer.GetValue("Mapa" & Map, "InvocarSinEfecto"))
         .InmovilizarSinEfecto = Val(Leer.GetValue("Mapa" & Map, "InmovilizarSinEfecto"))
+        .MismoBando = Val(Leer.GetValue("Mapa" & Map, "MismoBando"))
         
         .NoEncriptarMP = Val(Leer.GetValue("Mapa" & Map, "NoEncriptarMP"))
 

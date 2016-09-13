@@ -2156,6 +2156,7 @@ Type MapInfo
     Pk As Boolean
     MagiaSinEfecto As Byte
     NoEncriptarMP As Byte
+    MismoBando As Byte
     
     ' Anti Magias/Habilidades
     InviSinEfecto As Byte
@@ -2506,6 +2507,8 @@ Public Enum eGMCommands
     HigherAdminsMessage
     GetPunishmentTypeList   ' Get the list of punishment type enabled in the server.
     AdminChangeGuildAlign
+    ChangeMapInfoNoInmo
+    ChangeMapInfoMismoBando
 End Enum
 
 Public Const GOHOME_PENALTY As Integer = 5

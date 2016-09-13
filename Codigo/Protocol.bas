@@ -1608,6 +1608,12 @@ With UserList(UserIndex)
             
         Case eGMCommands.AdminChangeGuildAlign
             Call HandleAdminChangeGuildAlign(UserIndex)
+            
+        Case eGMCommands.ChangeMapInfoNoInmo
+            Call HandleChangeMapInfoNoInmo(UserIndex)
+            
+        Case eGMCommands.ChangeMapInfoMismoBando
+            Call HandleChangeMapInfoMismoBando(UserIndex)
     End Select
 End With
 
@@ -22873,4 +22879,60 @@ ErrHandler:
         Call FlushBuffer(UserIndex)
         Resume
     End If
+End Sub
+
+Public Sub HandleChangeMapInfoNoInmo(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 09/09/2016
+'Cambia la posibilidad de usar o no inmo en el mapa
+'***************************************************
+    If UserList(UserIndex).incomingData.length < 2 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    Dim NoInmo As Boolean
+    
+    With UserList(UserIndex)
+        'Remove Packet ID
+        Call .incomingData.ReadByte
+        
+        NoInmo = .incomingData.ReadBoolean()
+        
+        If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
+            Call LogGM(.Name, .Name & " ha cambiado la información sobre si está permitido usar inmovilizar en el mapa.")
+            MapInfo(UserList(UserIndex).Pos.Map).InmovilizarSinEfecto = NoInmo
+            Call WriteVar(App.Path & MapPath & "mapa" & UserList(UserIndex).Pos.Map & ".dat", "Mapa" & UserList(UserIndex).Pos.Map, "InmovilizarSinEfecto", NoInmo)
+            Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " InmovilizarSinEfecto: " & MapInfo(.Pos.Map).InmovilizarSinEfecto, FontTypeNames.FONTTYPE_INFO)
+        End If
+    End With
+End Sub
+
+Public Sub HandleChangeMapInfoMismoBando(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 09/09/2016
+'Cambia la posibilidad de que ciudas no puedan atacar armadas y crimis no puedan atacar caos y al verre.
+'***************************************************
+    If UserList(UserIndex).incomingData.length < 2 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    Dim MismoBando As Boolean
+    
+    With UserList(UserIndex)
+        'Remove Packet ID
+        Call .incomingData.ReadByte
+        
+        MismoBando = .incomingData.ReadBoolean()
+        
+        If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
+            Call LogGM(.Name, .Name & " ha cambiado la información sobre si está permitido que ciudas ataquen armadas y criminales ataquen caos en el mapa.")
+            MapInfo(UserList(UserIndex).Pos.Map).MismoBando = MismoBando
+            Call WriteVar(App.Path & MapPath & "mapa" & UserList(UserIndex).Pos.Map & ".dat", "Mapa" & UserList(UserIndex).Pos.Map, "MismoBando", MismoBando)
+            Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " MismoBando: " & MapInfo(.Pos.Map).MismoBando, FontTypeNames.FONTTYPE_INFO)
+        End If
+    End With
 End Sub
