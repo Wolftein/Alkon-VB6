@@ -23,6 +23,8 @@ On Error GoTo ErrHandler:
         .duration = 100
     End With
     
+    DefaultLight = CurrentLightTransition
+    
     ' Load the list of defined transitions
     LightTransitionsCount = Val(Leer.GetValue("INIT", "Transitions"))
     If LightTransitionsCount > 0 Then
@@ -102,18 +104,23 @@ Public Sub CleanStartedLights()
 End Sub
 
 
-Public Sub SendDefaultLightToUser(ByRef transition As tLightTransition, ByVal UserIndex As Integer)
+Public Sub SendCurrentLightToUser(ByRef transition As tLightTransition, ByVal UserIndex As Integer)
    ' Only send the daylight effect if the user is not in a dungeon.
     ' Dungeons will have a different illumination not controlled by the ambient system.
-    
     
     'TODO: Get the correct way to retrieve the CURRENT (login transition) transition
     If MapInfo(UserList(UserIndex).Pos.Map).Zona <> zone_dungeon Then
         Call WriteStartLightTransition(UserIndex, transition, transition.duration)
         Call WriteConsoleMsg(UserIndex, "Cambio de luz", FONTTYPE_CONSE)
         Call FlushBuffer(UserIndex)
+    Else
+        Call WriteStartLightTransition(UserIndex, transition, transition.duration)
+        Call WriteConsoleMsg(UserIndex, "Cambio de luz", FONTTYPE_CONSE)
+        Call FlushBuffer(UserIndex)
     End If
 End Sub
+
+
 
 Public Sub SendTransitionToUsers(ByRef transition As tLightTransition)
 
