@@ -1195,7 +1195,7 @@ Private Sub AiNpcAtacaNpc(ByVal NpcIndex As Integer)
                         If NI > 0 Then
                             If .TargetNPC = NI Then
                                 bNoEsta = True
-                                If .Numero = ELEMENTALFUEGO Then
+                                If .Numero = ConstantesNPCs.EleFuego Then
                                     Call NpcLanzaUnSpellSobreNpc(NpcIndex, NI)
                                     If Npclist(NI).NPCtype = DRAGON Then
                                         Call NpcLanzaUnSpellSobreNpc(NI, NpcIndex)
@@ -1220,7 +1220,7 @@ Private Sub AiNpcAtacaNpc(ByVal NpcIndex As Integer)
                        If NI > 0 Then
                             If .TargetNPC = NI Then
                                  bNoEsta = True
-                                 If .Numero = ELEMENTALFUEGO Then
+                                 If .Numero = ConstantesNPCs.EleFuego Then
                                      Call NpcLanzaUnSpellSobreNpc(NpcIndex, NI)
                                      If Npclist(NI).NPCtype = DRAGON Then
                                         Call NpcLanzaUnSpellSobreNpc(NI, NpcIndex)

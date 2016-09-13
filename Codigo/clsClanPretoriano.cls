@@ -371,13 +371,13 @@ Private Function RandomTallHead()
         
         ' Human
         If raza = 1 Then
-            RandomTallHead = RandomNumber(HUMANO_H_PRIMER_CABEZA, HUMANO_H_ULTIMA_CABEZA)
+            RandomTallHead = RandomNumber(ConstantesGRH.HumanoHPrimerCabeza, ConstantesGRH.HumanoHUltimaCabeza)
         ' Elf
         ElseIf raza = 2 Then
-            RandomTallHead = RandomNumber(ELFO_H_PRIMER_CABEZA, ELFO_H_ULTIMA_CABEZA)
+            RandomTallHead = RandomNumber(ConstantesGRH.ElfoHPrimerCabeza, ConstantesGRH.ElfoHUltimaCabeza)
         ' Drow
         Else
-            RandomTallHead = RandomNumber(DROW_H_PRIMER_CABEZA, DROW_H_ULTIMA_CABEZA)
+            RandomTallHead = RandomNumber(ConstantesGRH.DrowHPrimerCabeza, ConstantesGRH.DrowHUltimaCabeza)
         End If
         
     ' Female
@@ -385,13 +385,13 @@ Private Function RandomTallHead()
         
         ' Human
         If raza = 1 Then
-            RandomTallHead = RandomNumber(HUMANO_M_PRIMER_CABEZA, HUMANO_M_ULTIMA_CABEZA)
+            RandomTallHead = RandomNumber(ConstantesGRH.HumanoMPrimerCabeza, ConstantesGRH.HumanoMUltimaCabeza)
         ' Elf
         ElseIf raza = 2 Then
-            RandomTallHead = RandomNumber(ELFO_M_PRIMER_CABEZA, ELFO_M_ULTIMA_CABEZA)
+            RandomTallHead = RandomNumber(ConstantesGRH.ElfoMPrimerCabeza, ConstantesGRH.ElfoMUltimaCabeza)
         ' Drow
         Else
-            RandomTallHead = RandomNumber(DROW_M_PRIMER_CABEZA, DROW_M_ULTIMA_CABEZA)
+            RandomTallHead = RandomNumber(ConstantesGRH.DrowMPrimerCabeza, ConstantesGRH.DrowMUltimaCabeza)
         End If
         
     End If
@@ -414,10 +414,10 @@ Private Function RandomShortHead()
         
         ' Dwarf
         If raza = 1 Then
-            RandomShortHead = RandomNumber(ENANO_H_PRIMER_CABEZA, ENANO_H_ULTIMA_CABEZA)
+            RandomShortHead = RandomNumber(ConstantesGRH.EnanoHPrimerCabeza, ConstantesGRH.EnanoHUltimaCabeza)
         ' Gnome
         Else
-            RandomShortHead = RandomNumber(GNOMO_H_PRIMER_CABEZA, GNOMO_H_ULTIMA_CABEZA)
+            RandomShortHead = RandomNumber(ConstantesGRH.GnomoHPrimerCabeza, ConstantesGRH.GnomoHUltimaCabeza)
         End If
         
     ' Female
@@ -425,10 +425,10 @@ Private Function RandomShortHead()
         
         ' Dwarf
         If raza = 1 Then
-            RandomShortHead = RandomNumber(ENANO_M_PRIMER_CABEZA, ENANO_M_ULTIMA_CABEZA)
+            RandomShortHead = RandomNumber(ConstantesGRH.EnanoMPrimerCabeza, ConstantesGRH.EnanoMUltimaCabeza)
         ' Gnome
         Else
-            RandomShortHead = RandomNumber(GNOMO_M_PRIMER_CABEZA, GNOMO_M_ULTIMA_CABEZA)
+            RandomShortHead = RandomNumber(ConstantesGRH.GnomoMPrimerCabeza, ConstantesGRH.GnomoMUltimaCabeza)
         End If
         
     End If
@@ -1044,7 +1044,7 @@ Private Function SpellCasterSacrifice(ByVal NpcIndex As Integer) As Boolean
     With Npclist(NpcIndex)
     
         If .Stats.MinHp <= START_COUNTDOWN_MIN_HP Then
-            Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCreateFX(.Char.CharIndex, FXIDs.FXMEDITARGRANDE, INFINITE_LOOPS))
+            Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCreateFX(.Char.CharIndex, ConstantesFX.FxMeditarGrande, INFINITE_LOOPS))
 
             WandBreakCounter = WandBreakCounter - 1
             Call SpellCasterDestroyWand(NpcIndex, eSpellCasterSpells.Apocalipsis)
@@ -1344,7 +1344,7 @@ On Error GoTo ErrHandler
     NpcX = Npclist(NpcIndex).Pos.X
     NpcY = Npclist(NpcIndex).Pos.Y
     
-    For PetCounter = 1 To MAXMASCOTAS
+    For PetCounter = 1 To ConstantesBalance.MaxMascotas
                                     
         PetIndex = UserList(UserIndex).MascotasIndex(PetCounter)
         If PetIndex > 0 Then
@@ -2124,7 +2124,7 @@ Private Function CheckNearUserPets(ByVal NpcIndex As Integer, ByVal UserIndex As
         
         If .NroMascotas = 0 Then Exit Function
         
-        For PetCounter = 1 To MAXMASCOTAS
+        For PetCounter = 1 To ConstantesBalance.MaxMascotas
         
             PetIndex = .MascotasIndex(PetCounter)
             If PetIndex > 0 Then

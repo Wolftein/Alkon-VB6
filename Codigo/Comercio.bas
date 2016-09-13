@@ -124,7 +124,7 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
                ObjData(Objeto.ObjIndex).NoComerciable = 1 Then
             Call WriteConsoleMsg(UserIndex, "No puedes vender este tipo de objeto.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
-        ElseIf (Npclist(NpcIndex).TipoItems <> ObjData(Objeto.ObjIndex).OBJType And Npclist(NpcIndex).TipoItems <> eOBJType.otCualquiera) Or Objeto.ObjIndex = iORO Then
+        ElseIf (Npclist(NpcIndex).TipoItems <> ObjData(Objeto.ObjIndex).OBJType And Npclist(NpcIndex).TipoItems <> eOBJType.otCualquiera) Or Objeto.ObjIndex = ConstantesItems.Oro Then
             If ObjData(Objeto.ObjIndex).Real = 0 And ObjData(Objeto.ObjIndex).Caos = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Lo siento, no estoy interesado en este tipo de objetos.", FontTypeNames.FONTTYPE_INFO)
                 'Call WriteTradeOK(UserIndex)
@@ -152,6 +152,11 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
             Call WriteConsoleMsg(UserIndex, "No puedes vender ítems.", FontTypeNames.FONTTYPE_WARNING)
             'Call WriteTradeOK(UserIndex)
             Exit Sub
+        ElseIf UserList(UserIndex).flags.DueloIndex > 0 Then
+            If DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Drop Then
+                Call WriteConsoleMsg(UserIndex, "No puedes vender objetos mientras tienes una petición de duelo por drop.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
         End If
         
         Call QuitarUserInvItem(UserIndex, Slot, Cantidad)
@@ -160,8 +165,8 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
         Precio = Fix(SalePrice(Objeto.ObjIndex) * Cantidad)
         UserList(UserIndex).Stats.GLD = UserList(UserIndex).Stats.GLD + Precio
         
-        If UserList(UserIndex).Stats.GLD > MAXORO Then _
-            UserList(UserIndex).Stats.GLD = MAXORO
+        If UserList(UserIndex).Stats.GLD > ConstantesBalance.MaxOro Then _
+            UserList(UserIndex).Stats.GLD = ConstantesBalance.MaxOro
         
         Dim NpcSlot As Integer
         NpcSlot = SlotEnNPCInv(NpcIndex, Objeto.ObjIndex, Objeto.Amount)
@@ -276,18 +281,18 @@ Private Sub UpdateNpcInv(ByVal NpcIndex As Integer, ByVal NpcSlot As Byte)
 
     Dim Price As Single
     Dim ObjIndex As Integer
-    Dim i As Long
-    Dim Map As Integer
+    Dim I As Long
+    Dim map As Integer
     Dim tempIndex As Integer
     
-    Map = Npclist(NpcIndex).Pos.Map
+    map = Npclist(NpcIndex).Pos.map
     
-    If Not MapaValido(Map) Then Exit Sub
+    If Not MapaValido(map) Then Exit Sub
     
     ObjIndex = Npclist(NpcIndex).Invent.Object(NpcSlot).ObjIndex
     
-    For i = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(i)
+    For I = 1 To ConnGroups(map).CountEntrys
+        tempIndex = ConnGroups(map).UserEntrys(I)
         
         If getTradingNPC(tempIndex) = NpcIndex Then
             If UserList(tempIndex).ConnIDValida Then
@@ -303,7 +308,7 @@ Private Sub UpdateNpcInv(ByVal NpcIndex As Integer, ByVal NpcSlot As Byte)
                 Call FlushBuffer(tempIndex)
             End If
         End If
-    Next i
+    Next I
 End Sub
 
 ''
