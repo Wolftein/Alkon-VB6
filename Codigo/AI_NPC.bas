@@ -709,6 +709,12 @@ Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
         ' No esta inmobilizado
         Else
             
+            If .flags.VolviendoOrig Then
+                tHeading = FindDirection(Npclist(NpcIndex).Pos, Npclist(NpcIndex).Orig)
+                Call MoveNPCChar(NpcIndex, tHeading)
+                Exit Sub
+            End If
+            
             ' Tiene prioridad de seguir al usuario al que le pertenece si esta en el rango de vision
             Dim OwnerIndex As Integer
             
@@ -870,8 +876,14 @@ Private Sub SeguirAgresor(ByVal NpcIndex As Integer)
                 
             Next I
         Else
-            For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-                UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
+            If .flags.VolviendoOrig Then
+                tHeading = FindDirection(Npclist(NpcIndex).Pos, Npclist(NpcIndex).Orig)
+                Call MoveNPCChar(NpcIndex, tHeading)
+                Exit Sub
+            End If
+            
+            For i = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+                UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(i)
                 
                 'Is it in it's range of vision??
                 If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X Then
@@ -940,8 +952,13 @@ Private Sub PersigueCiudadano(ByVal NpcIndex As Integer)
     Dim UserProtected As Boolean
     
     With Npclist(NpcIndex)
-        For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-            UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
+        If .flags.VolviendoOrig Then
+            tHeading = FindDirection(Npclist(NpcIndex).Pos, Npclist(NpcIndex).Orig)
+            Call MoveNPCChar(NpcIndex, tHeading)
+            Exit Sub
+        End If
+        For i = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+            UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(i)
                 
             'Is it in it's range of vision??
             If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then
@@ -1035,8 +1052,13 @@ Private Sub PersigueCriminal(ByVal NpcIndex As Integer)
                 End If
             Next I
         Else
-            For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-                UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
+            If .flags.VolviendoOrig Then
+                tHeading = FindDirection(Npclist(NpcIndex).Pos, Npclist(NpcIndex).Orig)
+                Call MoveNPCChar(NpcIndex, tHeading)
+                Exit Sub
+            End If
+            For i = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+                UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(i)
                 
                 'Is it in it's range of vision??
                 If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then

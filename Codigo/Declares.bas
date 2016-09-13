@@ -1949,6 +1949,10 @@ Public Type NPCFlags
     OldMovement As TipoAI
     OldHostil As Byte
     
+    DistanciaMaxima As Byte
+    VolviendoOrig As Byte
+    VolviendoInt As Byte
+    
     AguaValida As Byte
     TierraInvalida As Byte
     

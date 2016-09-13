@@ -268,6 +268,9 @@ Private Sub ResetNpcFlags(ByVal NpcIndex As Integer)
         .Inmovilizado = 0
         .Respawn = 0
         .RespawnOrigPos = 0
+        .DistanciaMaxima = 0
+        .VolviendoOrig = 0
+        .VolviendoInt = 0
         .Snd1 = 0
         .Snd2 = 0
         .Snd3 = 0
@@ -826,10 +829,30 @@ On Error GoTo errh
             ' Step into trap?
             Call CheckTriggerActivation(0, NpcIndex, .Pos.Map, .Pos.X, .Pos.Y, False)
             
+            If .flags.DistanciaMaxima Then
+                If .flags.VolviendoOrig = 0 Then
+                    If Distance(.Pos.X, .Pos.Y, .Orig.X, .Orig.Y) > .flags.DistanciaMaxima Then
+                        .flags.VolviendoOrig = 1
+                    End If
+                Else
+                    If Distance(.Pos.X, .Pos.Y, .Orig.X, .Orig.Y) = 0 Then
+                        .flags.VolviendoOrig = 0
+                        .flags.VolviendoInt = 0
+                    End If
+                End If
+            End If
+            
             ' Npc has moved
             MoveNPCChar = True
         
         ElseIf .MaestroUser = 0 Then
+            If .flags.VolviendoOrig Then
+                .flags.VolviendoInt = .flags.VolviendoInt + 1
+                If .flags.VolviendoInt > 10 Then
+                    .flags.VolviendoOrig = 0
+                    .flags.VolviendoInt = 0
+                End If
+            End If
             If .Movement = TipoAI.NpcPathfinding Then
                 'Someone has blocked the npc's way, we must to seek a new path!
                 .PFINFO.PathLenght = 0
@@ -941,6 +964,12 @@ If Not PosicionValida Then
     Call QuitarNPC(nIndex)
     SpawnNpc = 0
     Exit Function
+End If
+
+If Npclist(nIndex).flags.RespawnOrigPos Then
+    Npclist(nIndex).Orig.Map = Npclist(nIndex).Pos.Map
+    Npclist(nIndex).Orig.X = Npclist(nIndex).Pos.X
+    Npclist(nIndex).Orig.Y = Npclist(nIndex).Pos.Y
 End If
 
 'asignamos las nuevas coordenas
@@ -1115,6 +1144,8 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, By
             .BackUp = NpcData(NpcNumber).flags.BackUp
             .RespawnOrigPos = NpcData(NpcNumber).flags.RespawnOrigPos
             .AfectaParalisis = NpcData(NpcNumber).flags.AfectaParalisis
+            
+            .DistanciaMaxima = NpcData(NpcNumber).flags.DistanciaMaxima
             
             .Snd1 = NpcData(NpcNumber).flags.Snd1
             .Snd2 = NpcData(NpcNumber).flags.Snd2

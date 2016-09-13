@@ -2100,6 +2100,8 @@ Public Sub CargaNpcsDat()
                     .RespawnOrigPos = Val(Leer.GetValue("NPC" & NpcNumber, "OrigPos"))
                     .AfectaParalisis = Val(Leer.GetValue("NPC" & NpcNumber, "AfectaParalisis"))
                     
+                    .DistanciaMaxima = Val(Leer.GetValue("NPC" & NpcNumber, "DistanciaMaxima"))
+                    
                     .Snd1 = Val(Leer.GetValue("NPC" & NpcNumber, "Snd1"))
                     .Snd2 = Val(Leer.GetValue("NPC" & NpcNumber, "Snd2"))
                     .Snd3 = Val(Leer.GetValue("NPC" & NpcNumber, "Snd3"))
