@@ -1167,6 +1167,13 @@ Public Enum eAutorun
     arEste '6
 End Enum
 
+Public Enum eMapBannerState
+    Inactive
+    Showing
+    FadeIn
+    FadeOut
+End Enum
+
 Public Autorun As eAutorun
 Public Autorun_Activado As Boolean
 
@@ -1191,3 +1198,13 @@ Public rightClickActivated As Boolean
 
 'Current light schema
 Public currentLight As tDDEXRGBA
+
+Public Type tMapBanner
+    Animation As Cls_DDEXColorAnimation
+    Font As tFuente
+    Y As Integer
+    Text As String
+    State As eMapBannerState
+End Type
+
+Public MapBanner As tMapBanner

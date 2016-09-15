@@ -82,6 +82,8 @@ Public Type tFuentesJuego
     
     Inventarios As tFuente
     
+    MapBanner As tFuente
+    
     'GM As tFuente
     'Ciudadano as
     
@@ -249,6 +251,54 @@ Public Sub DDEXLoad(hwnd As Long)
     
     Call LoadFontDescription
     
+    Call InitMapBanner
+    
+End Sub
+Public Sub InitMapBanner()
+    MapBanner.font = FuentesJuego.MapBanner
+    Set MapBanner.Animation = New Cls_DDEXColorAnimation
+    Call MapBanner.Animation.Init(DDEXRGBA(255, 255, 255, 255), DDEXRGBA(0, 255, 255, 255), 500, False)
+    MapBanner.State = Inactive
+    MapBanner.Y = 100
+End Sub
+Public Sub MapBannerShow(Text As String)
+    MapBanner.Text = Text
+    Call MapBanner.Animation.Configure(DDEXRGBA(0, 0, 0, 0), DDEXRGBA(255, 255, 255, 255), 500, False)
+    Call MapBanner.Animation.Start
+    MapBanner.State = FadeIn
+End Sub
+Public Sub MapBannerHide()
+    MapBanner.State = Inactive
+End Sub
+Public Sub MapBannerDraw()
+    Dim c As tDDEXRGBA
+    
+    If MapBanner.State <> Inactive Then
+    
+        Call MapBanner.Animation.Tick
+    
+        If MapBanner.Animation.GetColorAndIsComplete(c) Then
+            Select Case MapBanner.State
+                 Case Showing
+                    Call MapBanner.Animation.Configure(DDEXRGBA(255, 255, 255, 255), DDEXRGBA(0, 0, 0, 0), 500, False)
+                    Call MapBanner.Animation.Start
+                    MapBanner.State = FadeOut
+                 Case FadeIn
+                    Call MapBanner.Animation.Configure(DDEXRGBA(255, 255, 255, 255), DDEXRGBA(255, 255, 255, 255), 500, False)
+                    Call MapBanner.Animation.Start
+                    MapBanner.State = Showing
+                 Case FadeOut
+                    MapBanner.State = Inactive
+            End Select
+        End If
+        
+        c.a = c.r
+        c.r = 255
+        c.g = 255
+        c.b = 255
+        
+        Call MainDDEX.DBTexto(MapBanner.Text, 200, MapBanner.Y, c, MapBanner.font)
+    End If
 End Sub
 
 Public Function MakeDefaultDDEx(hwnd As Long) As Cls_DDEx
@@ -292,6 +342,8 @@ Public Sub LoadFontDescription()
     FuentesJuego.GMSG = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, True, 255, 255, 255, 255)
     
     FuentesJuego.Inventarios = CreateFontInDDEX(MainDDEX, "Verdana", 7, True, False, 255, 255, 255, 255)
+    
+    FuentesJuego.MapBanner = CreateFontInDDEX(MainDDEX, "Verdana", 32, True, False, 255, 255, 255, 255)
     
 End Sub
 
