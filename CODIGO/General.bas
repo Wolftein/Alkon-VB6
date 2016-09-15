@@ -753,6 +753,9 @@ Sub SwitchMap(ByVal Map As Integer)
     CurMap = Map
     
     GenerarMiniMapa
+    
+    Call MapBannerShow("Mapa: " & Map)
+    
 End Sub
 
 Function ReadField(ByVal Pos As Integer, ByRef Text As String, ByVal SepASCII As Byte) As String
@@ -1170,9 +1173,9 @@ Private Sub LoadInitialConfig()
     
     'Inicializamos el inventario gráfico
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, False, "Extras")
-    Call Inventario.Initialize(ClientSetup.ddexConfig, frmMain.picInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
+    Call Inventario.Initialize(ClientSetup.ddexConfig, frmMain.PicInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
     Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3", 1)
-    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.picInv)
+    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.PicInv)
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, True, "Extras")
     Call modQuests.LoadQuestData
     
@@ -1372,7 +1375,7 @@ Private Sub AoUpdate(ByVal UpToDate As Boolean, ByVal NoRes As Boolean, ByVal Te
 'Last modified: 25/11/2008
 '
 '*************************************************
-On Error GoTo Error
+On Error GoTo error
     Dim extraArgs As String
     If Not UpToDate Then
         'No recibe update, ejecutar AU
@@ -1399,7 +1402,7 @@ On Error GoTo Error
     End If
 Exit Sub
 
-Error:
+error:
     If Err.Number = 75 Then 'Si el archivo AoUpdateTMP.exe está en uso, entonces esperamos 5 ms y volvemos a intentarlo hasta que nos deje.
         Sleep 5
         Resume
