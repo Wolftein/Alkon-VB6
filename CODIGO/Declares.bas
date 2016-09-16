@@ -1112,7 +1112,7 @@ Public Enum eMoveType
     Target
     InventoryToTarget
     TargetToInventory
-    None
+    NONE
 End Enum
 
 Public Const MP3_INITIAL_INDEX As Integer = 1000
@@ -1201,9 +1201,11 @@ Public currentLight As tDDEXRGBA
 
 Public Type tMapBanner
     Animation As Cls_DDEXColorAnimation
-    Font As tFuente
+    font As tFuente
     Y As Integer
-    Text As String
+    X As Integer
+    text As String
+    Opacity As Byte
     State As eMapBannerState
 End Type
 

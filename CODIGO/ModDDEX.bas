@@ -259,13 +259,15 @@ Public Sub InitMapBanner()
     Set MapBanner.Animation = New Cls_DDEXColorAnimation
     Call MapBanner.Animation.Init(DDEXRGBA(255, 255, 255, 255), DDEXRGBA(0, 255, 255, 255), 500, False)
     MapBanner.State = Inactive
-    MapBanner.Y = 100
 End Sub
-Public Sub MapBannerShow(Text As String)
-    MapBanner.Text = Text
-    Call MapBanner.Animation.Configure(DDEXRGBA(0, 0, 0, 0), DDEXRGBA(255, 255, 255, 255), 500, False)
-    Call MapBanner.Animation.Start
+Public Sub MapBannerShow(text As String)
+    MapBanner.text = text
     MapBanner.State = FadeIn
+    MapBanner.X = (MainViewWidth / 2) - (GetTextSize(MapBanner.font, text) / 2)
+    MapBanner.Y = 50
+    MapBanner.Opacity = 150
+    Call MapBanner.Animation.Configure(DDEXRGBA(0, 0, 0, 0), DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), 500, False)
+    Call MapBanner.Animation.Start
 End Sub
 Public Sub MapBannerHide()
     MapBanner.State = Inactive
@@ -280,11 +282,11 @@ Public Sub MapBannerDraw()
         If MapBanner.Animation.GetColorAndIsComplete(c) Then
             Select Case MapBanner.State
                  Case Showing
-                    Call MapBanner.Animation.Configure(DDEXRGBA(255, 255, 255, 255), DDEXRGBA(0, 0, 0, 0), 500, False)
+                    Call MapBanner.Animation.Configure(DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), DDEXRGBA(0, 0, 0, 0), 500, False)
                     Call MapBanner.Animation.Start
                     MapBanner.State = FadeOut
                  Case FadeIn
-                    Call MapBanner.Animation.Configure(DDEXRGBA(255, 255, 255, 255), DDEXRGBA(255, 255, 255, 255), 500, False)
+                    Call MapBanner.Animation.Configure(DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), 500, False)
                     Call MapBanner.Animation.Start
                     MapBanner.State = Showing
                  Case FadeOut
@@ -297,7 +299,7 @@ Public Sub MapBannerDraw()
         c.g = 255
         c.b = 255
         
-        Call MainDDEX.DBTexto(MapBanner.Text, 200, MapBanner.Y, c, MapBanner.font)
+        Call MainDDEX.DBTexto(MapBanner.text, MapBanner.X, MapBanner.Y, c, MapBanner.font)
     End If
 End Sub
 

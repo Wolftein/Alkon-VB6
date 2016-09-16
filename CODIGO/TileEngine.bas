@@ -304,8 +304,8 @@ Private MainDestRect   As RECT
 Private MainViewRect   As RECT
 Private BackBufferRect As RECT
 
-Private MainViewWidth As Integer
-Private MainViewHeight As Integer
+Public MainViewWidth As Integer
+Public MainViewHeight As Integer
 
 Private MouseTileX As Byte
 Private MouseTileY As Byte
@@ -2192,6 +2192,14 @@ Public Sub RenderText(ByVal lngXPos As Integer, ByVal lngYPos As Integer, ByRef 
         MainDDEX.DBTextoSombreado strText, lngXPos, lngYPos, color, ddexfont.IDFuente, -1, -1, DDEXColors.Black
     End If
 End Sub
+Public Function GetTextSize(ByRef ddexfont As tFuente, text As String) As Long
+    Dim ret As size
+    If text <> "" Then
+        Call GetTextExtentPoint32(ddexfont.hdc, text, Len(text), ret)
+    End If
+    
+    GetTextSize = ret.cx
+End Function
 
 Public Sub RenderTextCenteredDDex(ByVal lngXPos As Integer, ByVal lngYPos As Integer, ByRef strText As String, ByRef color As tDDEXRGBA, ByRef ddexfont As tFuente)
     Dim hdc As Long
@@ -2501,9 +2509,9 @@ With BackBufferSurface
     
      Call .BltFast(X, Y, SurfaceDB.Surface(file_Index), N_Rect, DDBLTFAST_SRCCOLORKEY Or DDBLTFAST_WAIT)
      
-     Call .BltToDC(frmAccount.picPJ(c_Slot - 1).hdc, AUX_Rect, AUX_Rect)
+     Call .BltToDC(frmAccount.picPj(c_Slot - 1).hdc, AUX_Rect, AUX_Rect)
      
-     Call frmAccount.picPJ(c_Slot - 1).Refresh
+     Call frmAccount.picPj(c_Slot - 1).Refresh
  
 End With
  
