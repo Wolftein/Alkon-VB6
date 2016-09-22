@@ -110,7 +110,7 @@ End Type
 
 Public FuentesJuego As tFuentesJuego
 
-
+Public imageBytes() As Byte
 
 Public DDEXColors As tDDEXCONSTCOLORS
 
@@ -250,6 +250,54 @@ Public Sub DDEXLoad(hwnd As Long)
     Call LoadFontDescription
     
 End Sub
+Public Sub InitMapBanner()
+    MapBanner.font = FuentesJuego.MapBanner
+    Set MapBanner.Animation = New Cls_DDEXColorAnimation
+    Call MapBanner.Animation.Init(DDEXRGBA(255, 255, 255, 255), DDEXRGBA(0, 255, 255, 255), 500, False)
+    MapBanner.State = Inactive
+End Sub
+Public Sub MapBannerShow(Text As String)
+    MapBanner.Text = Text
+    MapBanner.State = FadeIn
+    MapBanner.X = (MainViewWidth / 2) - (GetTextSize(MapBanner.font, Text) / 2)
+    MapBanner.Y = 10
+    MapBanner.Opacity = 150
+    Call MapBanner.Animation.Configure(DDEXRGBA(0, 0, 0, 0), DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), 500, False)
+    Call MapBanner.Animation.Start
+End Sub
+Public Sub MapBannerHide()
+    MapBanner.State = Inactive
+End Sub
+Public Sub MapBannerDraw()
+    Dim c As tDDEXRGBA
+    
+    If MapBanner.State <> Inactive Then
+    
+        Call MapBanner.Animation.Tick
+    
+        If MapBanner.Animation.GetColorAndIsComplete(c) Then
+            Select Case MapBanner.State
+                 Case Showing
+                    Call MapBanner.Animation.Configure(DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), DDEXRGBA(0, 0, 0, 0), 500, False)
+                    Call MapBanner.Animation.Start
+                    MapBanner.State = FadeOut
+                 Case FadeIn
+                    Call MapBanner.Animation.Configure(DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), 500, False)
+                    Call MapBanner.Animation.Start
+                    MapBanner.State = Showing
+                 Case FadeOut
+                    MapBanner.State = Inactive
+            End Select
+        End If
+        
+        c.a = c.r
+        c.r = 255
+        c.g = 255
+        c.b = 255
+        
+        Call MainDDEX.DBTexto(MapBanner.Text, MapBanner.X, MapBanner.Y, c, MapBanner.font)
+    End If
+End Sub
 
 Public Function MakeDefaultDDEx(hwnd As Long) As Cls_DDEx
    Dim ddex_ As Cls_DDEx
@@ -292,6 +340,8 @@ Public Sub LoadFontDescription()
     FuentesJuego.GMSG = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, True, 255, 255, 255, 255)
     
     FuentesJuego.Inventarios = CreateFontInDDEX(MainDDEX, "Verdana", 7, True, False, 255, 255, 255, 255)
+    
+    FuentesJuego.MapBanner = CreateFontInDDEX(MainDDEX, "Tahoma", 20, False, False, 255, 255, 255, 255)
     
 End Sub
 
@@ -376,4 +426,43 @@ Public Function GetLightValue(ByVal value As Integer) As Integer
     r = CInt(m - 50)
     
     GetLightValue = IIf(r < -50, 0, r)
+End Function
+
+
+Public Sub DDEXProxyGetBytes(ByRef data As DDEXFILEARR)
+    DDEXProxyFreeBytes
+    If GetImageFromNum(data.fileNum, imageBytes) Then
+        data.FileType = 1
+        data.pointer = VarPtr(imageBytes(0))
+        data.size = UBound(imageBytes)
+    Else
+        data.FileType = 0
+    End If
+    
+End Sub
+
+Public Sub DDEXProxyFreeBytes()
+    Erase imageBytes
+End Sub
+
+
+Public Function GetImageFromNum(ByVal fileNum As Long, ByRef data() As Byte) As Boolean
+'*****************************************************************
+'Author: Loopzer
+'Last Modify Date: 19/01/2015
+'Retrieves a byte array from image num
+'*****************************************************************
+    Dim InfoHead As INFOHEADER
+    
+    If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", fileNum & ".BMP", InfoHead) Then
+        'Extract!
+        GetImageFromNum = Extract_File(App.path & "\" & Config_Inicio.DirGraficos & "\", InfoHead, data)
+    Else
+        If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", fileNum & ".PNG", InfoHead) Then
+            'Extract!
+            GetImageFromNum = Extract_File(App.path & "\" & Config_Inicio.DirGraficos & "\", InfoHead, data)
+        Else
+            GetImageFromNum = False
+        End If
+    End If
 End Function

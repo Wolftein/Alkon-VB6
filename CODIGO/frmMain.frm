@@ -61,6 +61,35 @@ Begin VB.Form frmMain
       Type            =   1
       Urgent          =   0   'False
    End
+   Begin VB.TextBox Text3 
+      Height          =   285
+      Left            =   8520
+      TabIndex        =   43
+      Top             =   1080
+      Width           =   735
+   End
+   Begin VB.TextBox Text2 
+      Height          =   285
+      Left            =   8520
+      TabIndex        =   42
+      Top             =   720
+      Width           =   735
+   End
+   Begin VB.TextBox Text1 
+      Height          =   285
+      Left            =   8520
+      TabIndex        =   41
+      Top             =   360
+      Width           =   735
+   End
+   Begin VB.CommandButton Command1 
+      Caption         =   "Command1"
+      Height          =   315
+      Left            =   8520
+      TabIndex        =   40
+      Top             =   1440
+      Width           =   615
+   End
    Begin VB.Timer CheckSavedPackets 
       Interval        =   1000
       Left            =   10080
@@ -250,6 +279,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -313,6 +343,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -341,6 +372,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -369,6 +401,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1186,6 +1219,11 @@ Attribute UserMenu.VB_VarHelpID = -1
 'Usado para controlar que no se dispare el binding de la tecla CTRL cuando se usa CTRL+Tecla.
 Dim CtrlMaskOn As Boolean
 
+Private Sub Command1_Click()
+    Call DayLightAnimation.Configure(DDEXRGBA(255, Text1.Text, Text2.Text, Text3.Text), DDEXRGBA(255, Text1.Text, Text2.Text, Text3.Text), 1, False)
+    Call DayLightAnimation.Start
+End Sub
+
 Private Sub Coord_DblClick()
     miniMapOpened = Not miniMapOpened
     
@@ -1323,7 +1361,7 @@ Private Sub LoadButtons()
     lblCerrar.MouseIcon = picMouseIcon
     lblMinimizar.MouseIcon = picMouseIcon
     CmdLanzar.MouseIcon = picMouseIcon
-    cmdINFO.MouseIcon = picMouseIcon
+    cmdInfo.MouseIcon = picMouseIcon
     Label7.MouseIcon = picMouseIcon
     Label4.MouseIcon = picMouseIcon
     
@@ -1338,7 +1376,7 @@ Private Sub LoadTabs()
     Dim GrhPath As String
     GrhPath = DirInterfaces & SELECTED_UI
     
-    ReDim MainTabs(eConsoleType.Last - 1)
+    ReDim MainTabs(eConsoleType.last - 1)
     
     With MainTabs(eConsoleType.General)
         Set .picNormal = LoadPicture(GrhPath & "PestaniaGeneralApagado.jpg")
@@ -1565,7 +1603,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
         'Cambio de pestañas (D'Artagnan)
         If KeyCode = vbKeyTab Then
             If GetAsyncKeyState(vbKeyControl) Then
-                If eeCurrentSelectedTab < eConsoleType.Last - 1 Then
+                If eeCurrentSelectedTab < eConsoleType.last - 1 Then
                     Call imgPestania_Click(eeCurrentSelectedTab + 1)
                 Else
                     Call imgPestania_Click(0)
@@ -2067,8 +2105,8 @@ ElseIf (Not Comerciando) And (Not MirandoAsignarSkills) And _
     (Not frmMSG.Visible) And (Not MirandoForo) And _
     (Not MirandoEstadisticas) And (Not frmCantidad.Visible) And (Not MirandoParty) Then
              
-    If PicInv.Visible Then
-        PicInv.SetFocus
+    If picInv.Visible Then
+        picInv.SetFocus
     ElseIf hlst.Visible Then
         hlst.SetFocus
     End If
@@ -2078,8 +2116,8 @@ End If
 End Sub
 
 Private Sub RecTxt_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer)
-If PicInv.Visible Then
-    PicInv.SetFocus
+If picInv.Visible Then
+    picInv.SetFocus
 Else
     hlst.SetFocus
 End If
@@ -2154,12 +2192,16 @@ Private Sub SendTxt_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         SendTxt.Visible = False
         
-        If PicInv.Visible Then
-            PicInv.SetFocus
+        If picInv.Visible Then
+            picInv.SetFocus
         Else
             hlst.SetFocus
         End If
     End If
+End Sub
+
+Private Sub Slider1_Click()
+    
 End Sub
 
 Private Sub SpoofCheck_Timer()
@@ -2491,7 +2533,7 @@ End Sub
 
 Private Sub RestoreTabs()
     ' Restore Tab
-    If eeCurrentRolloverTab <> eConsoleType.Last Then
+    If eeCurrentRolloverTab <> eConsoleType.last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -2500,7 +2542,7 @@ Private Sub RestoreTabs()
             End If
         End With
         
-        eeCurrentRolloverTab = eConsoleType.Last
+        eeCurrentRolloverTab = eConsoleType.last
     End If
 End Sub
 
@@ -2531,13 +2573,13 @@ Private Sub Label4_Click()
     InvEqu.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "CentroInventario.jpg")
 
     ' Activo controles de inventario
-    PicInv.Visible = True
+    picInv.Visible = True
     imgInvScrollUp.Visible = True
     imgInvScrollDown.Visible = True
 
     ' Desactivo controles de hechizo
     hlst.Visible = False
-    cmdINFO.Visible = False
+    cmdInfo.Visible = False
     CmdLanzar.Visible = False
     
     imgMoveMagicUp.Visible = False
@@ -2556,14 +2598,14 @@ Private Sub Label7_Click()
     
     ' Activo controles de hechizos
     hlst.Visible = True
-    cmdINFO.Visible = True
+    cmdInfo.Visible = True
     CmdLanzar.Visible = True
     
     imgMoveMagicUp.Visible = True
     imgMoveMagicDown.Visible = True
     
     ' Desactivo controles de inventario
-    PicInv.Visible = False
+    picInv.Visible = False
     imgInvScrollUp.Visible = False
     imgInvScrollDown.Visible = False
 
@@ -2634,8 +2676,8 @@ Private Sub SendCMSTXT_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         Me.SendCMSTXT.Visible = False
         
-        If PicInv.Visible Then
-            PicInv.SetFocus
+        If picInv.Visible Then
+            picInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -3051,7 +3093,7 @@ Private Sub imgPestania_Click(Index As Integer)
     imgPestania(eeCurrentSelectedTab).ZOrder 0
     
     If Index = eeCurrentRolloverTab Then _
-        eeCurrentRolloverTab = eConsoleType.Last
+        eeCurrentRolloverTab = eConsoleType.last
         
     Call Audio.PlayWave(SND_CLICK)
 End Sub
@@ -3062,7 +3104,7 @@ Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As 
     If Index = eeCurrentRolloverTab Then Exit Sub
     
     ' Last=None
-    If eeCurrentRolloverTab <> eConsoleType.Last Then
+    If eeCurrentRolloverTab <> eConsoleType.last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -3081,7 +3123,7 @@ Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As 
             .Rollover = True
         End With
     Else
-        eeCurrentRolloverTab = eConsoleType.Last
+        eeCurrentRolloverTab = eConsoleType.last
     End If
 End Sub
 

@@ -753,6 +753,10 @@ Sub SwitchMap(ByVal Map As Integer)
     CurMap = Map
     
     GenerarMiniMapa
+    
+    Call MapBannerShow("Mazmorra putrefacta")
+    'Call MapBannerShow("Mapa: " & Map)
+    
 End Sub
 
 Function ReadField(ByVal Pos As Integer, ByRef Text As String, ByVal SepASCII As Byte) As String
