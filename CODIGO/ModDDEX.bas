@@ -82,6 +82,8 @@ Public Type tFuentesJuego
     
     Inventarios As tFuente
     
+    MapBanner As tFuente
+    
     'GM As tFuente
     'Ciudadano as
     

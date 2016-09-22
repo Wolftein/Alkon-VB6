@@ -1189,3 +1189,22 @@ Public rightClickActivated As Boolean
 
 'Current light schema
 Public currentLight As tDDEXRGBA
+
+Public Enum eMapBannerState
+    Inactive
+    Showing
+    FadeIn
+    FadeOut
+End Enum
+
+Public Type tMapBanner
+    Animation As Cls_DDEXColorAnimation
+    font As tFuente
+    Y As Integer
+    X As Integer
+    Text As String
+    Opacity As Byte
+    State As eMapBannerState
+End Type
+
+Public MapBanner As tMapBanner
