@@ -30,7 +30,9 @@ Begin VB.Form frmBancoAccPass
    End
    Begin VB.TextBox txtPass 
       Height          =   285
+      IMEMode         =   3  'DISABLE
       Left            =   1440
+      PasswordChar    =   "*"
       TabIndex        =   1
       Top             =   240
       Width           =   2055

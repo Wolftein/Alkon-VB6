@@ -2192,10 +2192,10 @@ Public Sub RenderText(ByVal lngXPos As Integer, ByVal lngYPos As Integer, ByRef 
         MainDDEX.DBTextoSombreado strText, lngXPos, lngYPos, color, ddexfont.IDFuente, -1, -1, DDEXColors.Black
     End If
 End Sub
-Public Function GetTextSize(ByRef ddexfont As tFuente, Text As String) As Long
+Public Function GetTextSize(ByRef ddexfont As tFuente, text As String) As Long
     Dim ret As size
-    If Text <> "" Then
-        Call GetTextExtentPoint32(ddexfont.hdc, Text, Len(Text), ret)
+    If text <> "" Then
+        Call GetTextExtentPoint32(ddexfont.hdc, text, Len(text), ret)
     End If
     
     GetTextSize = ret.cx

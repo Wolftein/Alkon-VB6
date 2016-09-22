@@ -33,6 +33,8 @@ Private Declare Sub ColorAnimation_GetColorRef Lib "DDEX.dll" (ByVal pointer As 
 
 Private Declare Function ColorAnimation_GetColorAndIsComplete Lib "DDEX.dll" (ByVal pointer As Long, ByRef c As tDDEXRGBA) As Long
 
+Private Declare Function ColorAnimation_IsComplete Lib "DDEX.dll" (ByVal pointer As Long) As Long
+
 Private Declare Function ColorAnimation_Tick Lib "DDEX.dll" (ByVal pointer As Long) As Long
 
 Private Declare Function ColorAnimation_TickWithTicks Lib "DDEX.dll" (ByVal pointer As Long, ByVal ticks As Long) As Long

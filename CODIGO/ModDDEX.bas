@@ -251,6 +251,8 @@ Public Sub DDEXLoad(hwnd As Long)
     
     Call LoadFontDescription
     
+    Call InitMapBanner
+    
 End Sub
 Public Sub InitMapBanner()
     MapBanner.font = FuentesJuego.MapBanner
@@ -258,11 +260,11 @@ Public Sub InitMapBanner()
     Call MapBanner.Animation.Init(DDEXRGBA(255, 255, 255, 255), DDEXRGBA(0, 255, 255, 255), 500, False)
     MapBanner.State = Inactive
 End Sub
-Public Sub MapBannerShow(Text As String)
-    MapBanner.Text = Text
+Public Sub MapBannerShow(text As String)
+    MapBanner.text = text
     MapBanner.State = FadeIn
-    MapBanner.X = (MainViewWidth / 2) - (GetTextSize(MapBanner.font, Text) / 2)
-    MapBanner.Y = 10
+    MapBanner.X = (MainViewWidth / 2) - (GetTextSize(MapBanner.font, text) / 2)
+    MapBanner.Y = 50
     MapBanner.Opacity = 150
     Call MapBanner.Animation.Configure(DDEXRGBA(0, 0, 0, 0), DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), 500, False)
     Call MapBanner.Animation.Start
@@ -297,7 +299,7 @@ Public Sub MapBannerDraw()
         c.g = 255
         c.b = 255
         
-        Call MainDDEX.DBTexto(MapBanner.Text, MapBanner.X, MapBanner.Y, c, MapBanner.font)
+        Call MainDDEX.DBTexto(MapBanner.text, MapBanner.X, MapBanner.Y, c, MapBanner.font)
     End If
 End Sub
 

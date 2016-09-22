@@ -584,6 +584,8 @@ Public Enum eGMCommands
     HigherAdminsMessage
     GetPunishmentTypeList
     AdminChangeGuildAlign
+    ChangeMapInfoNoInmo
+    ChangeMapInfoMismoBando
 End Enum
 
 '
@@ -1107,7 +1109,7 @@ Public picMouseIcon As Picture
 
 Public Enum eMoveType
     Inventory = 1
-    target
+    Target
     InventoryToTarget
     TargetToInventory
     NONE
@@ -1165,6 +1167,13 @@ Public Enum eAutorun
     arEste '6
 End Enum
 
+Public Enum eMapBannerState
+    Inactive
+    Showing
+    FadeIn
+    FadeOut
+End Enum
+
 Public Autorun As eAutorun
 Public Autorun_Activado As Boolean
 
@@ -1190,19 +1199,12 @@ Public rightClickActivated As Boolean
 'Current light schema
 Public currentLight As tDDEXRGBA
 
-Public Enum eMapBannerState
-    Inactive
-    Showing
-    FadeIn
-    FadeOut
-End Enum
-
 Public Type tMapBanner
     Animation As Cls_DDEXColorAnimation
     font As tFuente
     Y As Integer
     X As Integer
-    Text As String
+    text As String
     Opacity As Byte
     State As eMapBannerState
 End Type
