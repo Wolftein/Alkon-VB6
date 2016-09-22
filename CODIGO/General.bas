@@ -754,7 +754,8 @@ Sub SwitchMap(ByVal Map As Integer)
     
     GenerarMiniMapa
     
-    Call MapBannerShow("Mapa: " & Map)
+    'Call MapBannerShow("Mazmorra putrefacta")
+    'Call MapBannerShow("Mapa: " & Map)
     
 End Sub
 
