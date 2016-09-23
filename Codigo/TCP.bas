@@ -645,16 +645,16 @@ Public Function EnviarDatosASlot(ByVal UserIndex As Integer, ByRef Datos As Stri
     With UserList(UserIndex)
         If .flags.SavingPackets Then
             Dim data() As Byte
-            Dim tmp As String
+            Dim Tmp As String
             Dim I As Integer
     
             data = StrConv(Datos, vbFromUnicode)
             
             If UBound(.SavedPackets) < 30000 Then
                 For I = 0 To UBound(data)
-                    tmp = tmp & data(I) & " "
+                    Tmp = Tmp & data(I) & " "
                 Next I
-                .SavedPackets(UBound(.SavedPackets)).data = tmp
+                .SavedPackets(UBound(.SavedPackets)).data = Tmp
             .SavedPackets(UBound(.SavedPackets)).Time = Time
                 ReDim Preserve .SavedPackets(1 To UBound(.SavedPackets) + 1) As tSavedPackets
             Else
@@ -1230,7 +1230,7 @@ With UserList(UserIndex)
     
     Call CheckIsBeingFollowed(UserIndex)
     
-    Call SendDefaultLightToUser(CurrentLightTransition, UserIndex)
+    Call SendCurrentLightToUser(CurrentLightTransition, UserIndex)
     
     ' Esta protegido del ataque de npcs por 5 segundos, si no realiza ninguna accion
     Call IntervaloPermiteSerAtacado(UserIndex, True)
