@@ -545,6 +545,7 @@ On Error GoTo ErrHandler
     End If
     
     Set rs = Nothing
+    
     Exit Function
     
 ErrHandler:
