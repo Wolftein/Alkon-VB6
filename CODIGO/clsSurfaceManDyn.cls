@@ -103,20 +103,20 @@ Private Sub Class_Terminate()
 'Last Modify Date: 3/06/2006
 'Clean up
 '**************************************************************
-    Dim i As Long
-    Dim j As Long
+    Dim I As Long
+    Dim J As Long
     
     'Destroy every surface in memory
-    For i = 0 To HASH_TABLE_SIZE - 1
-        With surfaceList(i)
-            For j = 1 To .surfaceCount
-                Set .SurfaceEntry(j).Surface = Nothing
-            Next j
+    For I = 0 To HASH_TABLE_SIZE - 1
+        With surfaceList(I)
+            For J = 1 To .surfaceCount
+                Set .SurfaceEntry(J).Surface = Nothing
+            Next J
             
             'Destroy the arrays
             Erase .SurfaceEntry
         End With
-    Next i
+    Next I
 End Sub
 
 Private Sub clsSurfaceManager_Initialize(ByRef DD As DirectDraw7, ByVal videoMemory As Boolean, ByVal graphicPath As String, Optional ByVal maxMemoryUsageInMb As Long = -1)
@@ -146,17 +146,17 @@ Private Property Get clsSurfaceManager_Surface(ByVal fileIndex As Long) As Direc
 'Last Modify Date: 3/06/2006
 'Retrieves the requested texture
 '**************************************************************
-    Dim i As Long
+    Dim I As Long
     
     ' Search the index on the list
     With surfaceList(fileIndex Mod HASH_TABLE_SIZE)
-        For i = 1 To .surfaceCount
-            If .SurfaceEntry(i).fileIndex = fileIndex Then
-                .SurfaceEntry(i).lastAccess = GetTickCount
-                Set clsSurfaceManager_Surface = .SurfaceEntry(i).Surface
+        For I = 1 To .surfaceCount
+            If .SurfaceEntry(I).fileIndex = fileIndex Then
+                .SurfaceEntry(I).lastAccess = GetTickCount
+                Set clsSurfaceManager_Surface = .SurfaceEntry(I).Surface
                 Exit Function
             End If
-        Next i
+        Next I
     End With
     
     'Not in memory, load it!
@@ -180,6 +180,8 @@ On Error GoTo ErrHandler
     Dim sDC As Long
     
     'get Bitmap
+    Dim fileName As String
+    
     Call Get_Bitmap(ResourcePath, CStr(fileIndex) & ".BMP", bmpInfo, data)
 
     'Set up the surface desc
@@ -265,24 +267,24 @@ Private Function RemoveLRU() As Boolean
     Dim LRUi As Long
     Dim LRUj As Long
     Dim LRUtime As Long
-    Dim i As Long
-    Dim j As Long
+    Dim I As Long
+    Dim J As Long
     Dim ddsd As DDSURFACEDESC2
     
     LRUtime = GetTickCount
     
     'Check out through the whole list for the least recently used
-    For i = 0 To HASH_TABLE_SIZE - 1
-        With surfaceList(i)
-            For j = 1 To .surfaceCount
-                If LRUtime > .SurfaceEntry(j).lastAccess Then
-                    LRUi = i
-                    LRUj = j
-                    LRUtime = .SurfaceEntry(j).lastAccess
+    For I = 0 To HASH_TABLE_SIZE - 1
+        With surfaceList(I)
+            For J = 1 To .surfaceCount
+                If LRUtime > .SurfaceEntry(J).lastAccess Then
+                    LRUi = I
+                    LRUj = J
+                    LRUtime = .SurfaceEntry(J).lastAccess
                 End If
-            Next j
+            Next J
         End With
-    Next i
+    Next I
     
     If LRUj Then
         RemoveLRU = True
@@ -295,9 +297,9 @@ Private Function RemoveLRU() As Boolean
         
         'Move back the list (if necessary)
         With surfaceList(LRUi)
-            For j = LRUj To .surfaceCount - 1
-                .SurfaceEntry(j) = .SurfaceEntry(j + 1)
-            Next j
+            For J = LRUj To .surfaceCount - 1
+                .SurfaceEntry(J) = .SurfaceEntry(J + 1)
+            Next J
             
             .surfaceCount = .surfaceCount - 1
             If .surfaceCount Then

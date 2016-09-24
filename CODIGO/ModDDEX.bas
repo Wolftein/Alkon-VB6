@@ -112,7 +112,7 @@ End Type
 
 Public FuentesJuego As tFuentesJuego
 
-
+Public imageBytes() As Byte
 
 Public DDEXColors As tDDEXCONSTCOLORS
 
@@ -345,7 +345,7 @@ Public Sub LoadFontDescription()
     
     FuentesJuego.Inventarios = CreateFontInDDEX(MainDDEX, "Verdana", 7, True, False, 255, 255, 255, 255)
     
-    FuentesJuego.MapBanner = CreateFontInDDEX(MainDDEX, "Verdana", 32, True, False, 255, 255, 255, 255)
+    FuentesJuego.MapBanner = CreateFontInDDEX(MainDDEX, "Tahoma", 20, False, False, 255, 255, 255, 255)
     
 End Sub
 
@@ -430,4 +430,43 @@ Public Function GetLightValue(ByVal value As Integer) As Integer
     r = CInt(m - 50)
     
     GetLightValue = IIf(r < -50, 0, r)
+End Function
+
+
+Public Sub DDEXProxyGetBytes(ByRef data As DDEXFILEARR)
+    DDEXProxyFreeBytes
+    If GetImageFromNum(data.fileNum, imageBytes) Then
+        data.FileType = 1
+        data.pointer = VarPtr(imageBytes(0))
+        data.size = UBound(imageBytes)
+    Else
+        data.FileType = 0
+    End If
+    
+End Sub
+
+Public Sub DDEXProxyFreeBytes()
+    Erase imageBytes
+End Sub
+
+
+Public Function GetImageFromNum(ByVal fileNum As Long, ByRef data() As Byte) As Boolean
+'*****************************************************************
+'Author: Loopzer
+'Last Modify Date: 19/01/2015
+'Retrieves a byte array from image num
+'*****************************************************************
+    Dim InfoHead As INFOHEADER
+    
+    If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", fileNum & ".BMP", InfoHead) Then
+        'Extract!
+        GetImageFromNum = Extract_File(App.path & "\" & Config_Inicio.DirGraficos & "\", InfoHead, data)
+    Else
+        If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", fileNum & ".PNG", InfoHead) Then
+            'Extract!
+            GetImageFromNum = Extract_File(App.path & "\" & Config_Inicio.DirGraficos & "\", InfoHead, data)
+        Else
+            GetImageFromNum = False
+        End If
+    End If
 End Function

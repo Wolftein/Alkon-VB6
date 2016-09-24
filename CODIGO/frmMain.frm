@@ -61,11 +61,41 @@ Begin VB.Form frmMain
       Type            =   1
       Urgent          =   0   'False
    End
+   Begin VB.TextBox Text3 
+      Height          =   285
+      Left            =   8520
+      TabIndex        =   43
+      Top             =   1080
+      Width           =   735
+   End
+   Begin VB.TextBox Text2 
+      Height          =   285
+      Left            =   8520
+      TabIndex        =   42
+      Top             =   720
+      Width           =   735
+   End
+   Begin VB.TextBox Text1 
+      Height          =   285
+      Left            =   8520
+      TabIndex        =   41
+      Top             =   360
+      Width           =   735
+   End
    Begin VB.CommandButton Command1 
       Caption         =   "Amigos"
+      BeginProperty Font 
+         Name            =   "Tahoma"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
       Height          =   255
       Left            =   10560
-      TabIndex        =   40
+      TabIndex        =   44
       Top             =   6480
       Width           =   1095
    End
@@ -258,7 +288,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -322,7 +351,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -351,7 +379,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -380,7 +407,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -2091,8 +2117,8 @@ ElseIf (Not Comerciando) And (Not MirandoAsignarSkills) And _
     (Not frmMSG.Visible) And (Not MirandoForo) And _
     (Not MirandoEstadisticas) And (Not frmCantidad.Visible) And (Not MirandoParty) Then
              
-    If picInv.Visible Then
-        picInv.SetFocus
+    If PicInv.Visible Then
+        PicInv.SetFocus
     ElseIf hlst.Visible Then
         hlst.SetFocus
     End If
@@ -2102,8 +2128,8 @@ End If
 End Sub
 
 Private Sub RecTxt_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer)
-If picInv.Visible Then
-    picInv.SetFocus
+If PicInv.Visible Then
+    PicInv.SetFocus
 Else
     hlst.SetFocus
 End If
@@ -2142,14 +2168,14 @@ Private Sub SendTxt_KeyDown(KeyCode As Integer, Shift As Integer)
             
             'Como es KeyDown, si mantenes _
              apretado el mensaje llena la consola
-            If CustomMessages.Message(NroMsg) = SendTxt.text Then
+            If CustomMessages.Message(NroMsg) = SendTxt.Text Then
                 Exit Sub
             End If
             
-            CustomMessages.Message(NroMsg) = SendTxt.text
+            CustomMessages.Message(NroMsg) = SendTxt.Text
             
             With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                Call ShowConsoleMsg("¡¡""" & SendTxt.text & """ fue guardado como mensaje personalizado " & NroMsg + 1 & "!!", .red, .green, .blue, .bold, .italic)
+                Call ShowConsoleMsg("¡¡""" & SendTxt.Text & """ fue guardado como mensaje personalizado " & NroMsg + 1 & "!!", .red, .green, .blue, .bold, .italic)
             End With
             
         End If
@@ -2174,16 +2200,20 @@ Private Sub SendTxt_KeyUp(KeyCode As Integer, Shift As Integer)
         If LenB(stxtbuffer) <> 0 Then Call ParseUserCommand(stxtbuffer)
         
         stxtbuffer = ""
-        SendTxt.text = ""
+        SendTxt.Text = ""
         KeyCode = 0
         SendTxt.Visible = False
         
-        If picInv.Visible Then
-            picInv.SetFocus
+        If PicInv.Visible Then
+            PicInv.SetFocus
         Else
             hlst.SetFocus
         End If
     End If
+End Sub
+
+Private Sub Slider1_Click()
+    
 End Sub
 
 Private Sub SpoofCheck_Timer()
@@ -2555,7 +2585,7 @@ Private Sub Label4_Click()
     InvEqu.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "CentroInventario.jpg")
 
     ' Activo controles de inventario
-    picInv.Visible = True
+    PicInv.Visible = True
     imgInvScrollUp.Visible = True
     imgInvScrollDown.Visible = True
 
@@ -2587,7 +2617,7 @@ Private Sub Label7_Click()
     imgMoveMagicDown.Visible = True
     
     ' Desactivo controles de inventario
-    picInv.Visible = False
+    PicInv.Visible = False
     imgInvScrollUp.Visible = False
     imgInvScrollDown.Visible = False
 
@@ -2614,7 +2644,7 @@ Private Sub SendTxt_Change()
 'Last Modify Date: 3/06/2006
 '3/06/2006: Maraxus - impedí se inserten caractéres no imprimibles
 '**************************************************************
-    If Len(SendTxt.text) > 160 Then
+    If Len(SendTxt.Text) > 160 Then
         stxtbuffer = "Soy un cheater, avisenle a un gm"
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
@@ -2622,20 +2652,20 @@ Private Sub SendTxt_Change()
         Dim tempstr As String
         Dim CharAscii As Integer
         
-        For I = 1 To Len(SendTxt.text)
-            CharAscii = Asc(mid$(SendTxt.text, I, 1))
+        For I = 1 To Len(SendTxt.Text)
+            CharAscii = Asc(mid$(SendTxt.Text, I, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
                 tempstr = tempstr & Chr$(CharAscii)
             End If
         Next I
         
-        If tempstr <> SendTxt.text Then
+        If tempstr <> SendTxt.Text Then
             'We only set it if it's different, otherwise the event will be raised
             'constantly and the client will crush
-            SendTxt.text = tempstr
+            SendTxt.Text = tempstr
         End If
         
-        stxtbuffer = SendTxt.text
+        stxtbuffer = SendTxt.Text
     End If
 End Sub
 
@@ -2654,12 +2684,12 @@ Private Sub SendCMSTXT_KeyUp(KeyCode As Integer, Shift As Integer)
         End If
 
         stxtbuffercmsg = ""
-        SendCMSTXT.text = ""
+        SendCMSTXT.Text = ""
         KeyCode = 0
         Me.SendCMSTXT.Visible = False
         
-        If picInv.Visible Then
-            picInv.SetFocus
+        If PicInv.Visible Then
+            PicInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2673,7 +2703,7 @@ Private Sub SendCMSTXT_KeyPress(KeyAscii As Integer)
 End Sub
 
 Private Sub SendCMSTXT_Change()
-    If Len(SendCMSTXT.text) > 160 Then
+    If Len(SendCMSTXT.Text) > 160 Then
         stxtbuffercmsg = "Soy un cheater, avisenle a un GM"
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
@@ -2681,20 +2711,20 @@ Private Sub SendCMSTXT_Change()
         Dim tempstr As String
         Dim CharAscii As Integer
         
-        For I = 1 To Len(SendCMSTXT.text)
-            CharAscii = Asc(mid$(SendCMSTXT.text, I, 1))
+        For I = 1 To Len(SendCMSTXT.Text)
+            CharAscii = Asc(mid$(SendCMSTXT.Text, I, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
                 tempstr = tempstr & Chr$(CharAscii)
             End If
         Next I
         
-        If tempstr <> SendCMSTXT.text Then
+        If tempstr <> SendCMSTXT.Text Then
             'We only set it if it's different, otherwise the event will be raised
             'constantly and the client will crush
-            SendCMSTXT.text = tempstr
+            SendCMSTXT.Text = tempstr
         End If
         
-        stxtbuffercmsg = SendCMSTXT.text
+        stxtbuffercmsg = SendCMSTXT.Text
     End If
 End Sub
 
