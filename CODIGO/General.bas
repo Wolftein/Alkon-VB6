@@ -220,7 +220,7 @@ On Error Resume Next
     Next loopc
 End Sub
 
-Sub AddtoRichTextBox(ByRef RichTextBox As RichTextBox, ByVal Text As String, _
+Sub AddtoRichTextBox(ByRef RichTextBox As RichTextBox, ByVal text As String, _
     Optional ByVal red As Integer = -1, Optional ByVal green As Integer, _
     Optional ByVal blue As Integer, Optional ByVal bold As Boolean = False, _
     Optional ByVal italic As Boolean = False, Optional ByVal bCrLf As Boolean = True, _
@@ -240,27 +240,27 @@ On Error Resume Next
     With RichTextBox
     
         If .Name <> frmMain.RecTxt(0).Name Then
-            If Len(.Text) > 1000 Then
+            If Len(.text) > 1000 Then
                 'Get rid of first line
-                .SelStart = InStr(1, .Text, vbCrLf) + 1
-                .SelLength = Len(.Text) - .SelStart + 2
+                .SelStart = InStr(1, .text, vbCrLf) + 1
+                .SelLength = Len(.text) - .SelStart + 2
                 .TextRTF = .SelRTF
             End If
                     
-            .SelStart = Len(.Text)
+            .SelStart = Len(.text)
             .SelLength = 0
             .SelBold = bold
             .SelItalic = italic
                     
             If Not red = -1 Then .SelColor = RGB(red, green, blue)
                     
-            If bCrLf And Len(.Text) > 0 Then Text = vbCrLf & Text
-            .SelText = Text
+            If bCrLf And Len(.text) > 0 Then text = vbCrLf & text
+            .SelText = text
             .Refresh
         Else
             
             ' Always to General
-            Call AddtoConsole(frmMain.RecTxt(eConsoleType.General), Text, red, green, blue, bold, italic, bCrLf)
+            Call AddtoConsole(frmMain.RecTxt(eConsoleType.General), text, red, green, blue, bold, italic, bCrLf)
             Call frmMain.NewMessageMainTab(eConsoleType.General)
             
             ' Determine which console to write in
@@ -296,7 +296,7 @@ On Error Resume Next
             Dim Index As Long
             For Index = 1 To eConsoleType.Last - 1 ' Ignore general
                 If vbConsoles(Index) Then
-                    Call AddtoConsole(frmMain.RecTxt(Index), Text, red, green, blue, bold, italic, bCrLf)
+                    Call AddtoConsole(frmMain.RecTxt(Index), text, red, green, blue, bold, italic, bCrLf)
                     Call frmMain.NewMessageMainTab(Index)
              '       frmMain.RecTxt(Index).Refresh
                 End If
@@ -305,28 +305,28 @@ On Error Resume Next
     End With
 End Sub
 
-Sub AddtoConsole(ByRef RichTextBox As RichTextBox, ByVal Text As String, Optional ByVal red As Integer = -1, Optional ByVal green As Integer, Optional ByVal blue As Integer, Optional ByVal bold As Boolean = False, Optional ByVal italic As Boolean = False, Optional ByVal bCrLf As Boolean = True)
+Sub AddtoConsole(ByRef RichTextBox As RichTextBox, ByVal text As String, Optional ByVal red As Integer = -1, Optional ByVal green As Integer, Optional ByVal blue As Integer, Optional ByVal bold As Boolean = False, Optional ByVal italic As Boolean = False, Optional ByVal bCrLf As Boolean = True)
 '******************************************
 'Author: D'Artagnan
 'Auxiliar sub for adding console messages
 '******************************************
     With RichTextBox
-        If Len(.Text) > 1000 Then
+        If Len(.text) > 1000 Then
             'Get rid of first line
-            .SelStart = InStr(1, .Text, vbCrLf) + 1
-            .SelLength = Len(.Text) - .SelStart + 2
+            .SelStart = InStr(1, .text, vbCrLf) + 1
+            .SelLength = Len(.text) - .SelStart + 2
             .TextRTF = .SelRTF
         End If
         
-        .SelStart = Len(.Text)
+        .SelStart = Len(.text)
         .SelLength = 0
         .SelBold = bold
         .SelItalic = italic
         
         If Not red = -1 Then .SelColor = RGB(red, green, blue)
         
-        If bCrLf And Len(.Text) > 0 Then Text = vbCrLf & Text
-        .SelText = Text
+        If bCrLf And Len(.text) > 0 Then text = vbCrLf & text
+        .SelText = text
         
         RichTextBox.Refresh
     End With
@@ -758,7 +758,7 @@ Sub SwitchMap(ByVal Map As Integer)
     
 End Sub
 
-Function ReadField(ByVal Pos As Integer, ByRef Text As String, ByVal SepASCII As Byte) As String
+Function ReadField(ByVal Pos As Integer, ByRef text As String, ByVal SepASCII As Byte) As String
 '*****************************************************************
 'Gets a field from a delimited string
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
@@ -773,17 +773,17 @@ Function ReadField(ByVal Pos As Integer, ByRef Text As String, ByVal SepASCII As
     
     For I = 1 To Pos
         lastPos = CurrentPos
-        CurrentPos = InStr(lastPos + 1, Text, delimiter, vbBinaryCompare)
+        CurrentPos = InStr(lastPos + 1, text, delimiter, vbBinaryCompare)
     Next I
     
     If CurrentPos = 0 Then
-        ReadField = mid$(Text, lastPos + 1, Len(Text) - lastPos)
+        ReadField = mid$(text, lastPos + 1, Len(text) - lastPos)
     Else
-        ReadField = mid$(Text, lastPos + 1, CurrentPos - lastPos - 1)
+        ReadField = mid$(text, lastPos + 1, CurrentPos - lastPos - 1)
     End If
 End Function
 
-Function FieldCount(ByRef Text As String, ByVal SepASCII As Byte) As Long
+Function FieldCount(ByRef text As String, ByVal SepASCII As Byte) As Long
 '*****************************************************************
 'Gets the number of fields in a delimited string
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
@@ -793,14 +793,14 @@ Function FieldCount(ByRef Text As String, ByVal SepASCII As Byte) As Long
     Dim curPos As Long
     Dim delimiter As String * 1
     
-    If LenB(Text) = 0 Then Exit Function
+    If LenB(text) = 0 Then Exit Function
     
     delimiter = Chr$(SepASCII)
     
     curPos = 0
     
     Do
-        curPos = InStr(curPos + 1, Text, delimiter)
+        curPos = InStr(curPos + 1, text, delimiter)
         Count = Count + 1
     Loop While curPos <> 0
     
@@ -846,19 +846,19 @@ Public Sub CargarServidores()
 'Added Instruction "CloseClient" before End so the mutex is cleared
 '********************************
 On Error GoTo errorH
-    Dim f As String
+    Dim F As String
     Dim c As Integer
     Dim I As Long
     
-    f = App.path & "\init\sinfo.dat"
-    c = Val(GetVar(f, "INIT", "Cant"))
+    F = App.path & "\init\sinfo.dat"
+    c = Val(GetVar(F, "INIT", "Cant"))
     
     ReDim ServersLst(1 To c) As tServerInfo
     For I = 1 To c
-        ServersLst(I).Desc = GetVar(f, "S" & I, "Desc")
-        ServersLst(I).Ip = Trim$(GetVar(f, "S" & I, "Ip"))
-        ServersLst(I).PassRecPort = CInt(GetVar(f, "S" & I, "P2"))
-        ServersLst(I).Puerto = CInt(GetVar(f, "S" & I, "PJ"))
+        ServersLst(I).Desc = GetVar(F, "S" & I, "Desc")
+        ServersLst(I).Ip = Trim$(GetVar(F, "S" & I, "Ip"))
+        ServersLst(I).PassRecPort = CInt(GetVar(F, "S" & I, "P2"))
+        ServersLst(I).Puerto = CInt(GetVar(F, "S" & I, "PJ"))
     Next I
     CurServer = 1
 Exit Sub
@@ -907,7 +907,7 @@ Public Function CurServerIp() As String
     If CurServer <> 0 Then
         CurServerIp = ServersLst(CurServer).Ip
     Else
-        CurServerIp = frmConnect.IPTxt.Text
+        CurServerIp = frmConnect.IPTxt.text
     End If
 End Function
 
@@ -915,7 +915,7 @@ Public Function CurServerPort() As Integer
     If CurServer <> 0 Then
         CurServerPort = ServersLst(CurServer).Puerto
     Else
-        CurServerPort = CInt(frmConnect.PortTxt.Text)
+        CurServerPort = CInt(frmConnect.PortTxt.text)
     End If
 End Function
 
@@ -936,6 +936,11 @@ Sub Main()
     
     'Load ao.dat config file
     Call LoadClientSetup
+    
+    'Set the initial friends arrays to avoid errors.
+    ReDim Amigos(1 To 1) As tAmigos
+    ReDim AmigosPendientes(1 To 1) As tAmigos
+    ReDim AmigosSolicitados(1 To 1) As tAmigos
     
     If ClientSetup.bDinamic Then
         Set SurfaceDB = New clsSurfaceManDyn
@@ -1588,7 +1593,7 @@ Public Sub CleanDialogs()
     'Clean console and dialogs
     Dim Index As Long
     For Index = 0 To eConsoleType.Last - 1
-        frmMain.RecTxt(Index).Text = vbNullString
+        frmMain.RecTxt(Index).text = vbNullString
     Next Index
     
     Call DialogosClanes.RemoveDialogs
@@ -1662,18 +1667,18 @@ End If
 getTagPosition = Len(Nick) + 2
 End Function
 
-Public Sub checkText(ByVal Text As String)
-    If Right$(Text, Len(MENSAJE_FRAGSHOOTER_TE_HA_MATADO)) = MENSAJE_FRAGSHOOTER_TE_HA_MATADO Then
+Public Sub checkText(ByVal text As String)
+    If Right$(text, Len(MENSAJE_FRAGSHOOTER_TE_HA_MATADO)) = MENSAJE_FRAGSHOOTER_TE_HA_MATADO Then
         Call ScreenCapture(True)
         Exit Sub
     End If
-    If Left$(Text, Len(MENSAJE_FRAGSHOOTER_HAS_MATADO)) = MENSAJE_FRAGSHOOTER_HAS_MATADO Then
+    If Left$(text, Len(MENSAJE_FRAGSHOOTER_HAS_MATADO)) = MENSAJE_FRAGSHOOTER_HAS_MATADO Then
         EsperandoLevel = True
         Exit Sub
     End If
     If EsperandoLevel Then
-        If Right$(Text, Len(MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA)) = MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA Then
-            If CInt(mid(Text, Len(MENSAJE_FRAGSHOOTER_HAS_GANADO), (Len(Text) - (Len(MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA) + Len(MENSAJE_FRAGSHOOTER_HAS_GANADO))))) / 2 > ClientSetup.byMurderedLevel Then
+        If Right$(text, Len(MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA)) = MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA Then
+            If CInt(mid(text, Len(MENSAJE_FRAGSHOOTER_HAS_GANADO), (Len(text) - (Len(MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA) + Len(MENSAJE_FRAGSHOOTER_HAS_GANADO))))) / 2 > ClientSetup.byMurderedLevel Then
                 Call ScreenCapture(True)
             End If
         End If
@@ -1869,6 +1874,11 @@ Public Sub ResetAllInfo()
     For I = 1 To NUMATRIBUTOS
         UserAtributos(I) = 0
     Next I
+    
+    ' Resize the friends arrays
+    ReDim Amigos(1 To 1) As tAmigos
+    ReDim AmigosPendientes(1 To 1) As tAmigos
+    ReDim AmigosSolicitados(1 To 1) As tAmigos
     
     ' Clear inventory slots
     Inventario.ClearAllSlots
