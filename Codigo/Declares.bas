@@ -942,7 +942,7 @@ Private Type tTriggerSpell
     WAV As Integer      ' Overrides spell-wav
     FXgrh As Integer    ' Overrides spell-fx
     Loops As Byte       ' Overrides spell-Loops
-    Interval As Long    ' Overrides spell-interval
+    interval As Long    ' Overrides spell-interval
     MinHit As Integer   ' Overrides spell-MinHit
     MaxHit As Integer   ' Overrides spell-MaxHit
     
@@ -1582,6 +1582,7 @@ End Type
 
 'Flags
 Public Type UserFlags
+    ForeverAlone As Byte 'Si ya hay un perosnaje de la cuenta conectado, no puede hablar con amigos :(.
     Muerto As Byte '¿Esta muerto?
     Escondido As Byte '¿Esta escondido?
     Comerciando As Integer   ' 4 Ops. 1) MAXNPCS +1 = Bank, 1) > 0 trading with npc, 3) < 0 trading with user, 4) = 0 no trading.
@@ -1818,6 +1819,9 @@ Public Type User
     
     LastCompletedPacket As Integer
     StringPacketBuffer As String
+    
+    Amigo() As tFriend
+    ProfileName As String
     
     AccountName As String
     accountId As Long
@@ -2648,6 +2652,7 @@ Public Type tConstantes
     MaxAnunciosForo As Byte
     GuildLevelMax As Byte
     MaxGuildMembers As Byte
+    MaxFriends As Byte
 End Type
 
 Public Constantes As tConstantes

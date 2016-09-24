@@ -94,6 +94,12 @@ On Error GoTo ErrHandler
         Call SaveUserAttributesDB(UserIndex, NewChar)
         ' Account Bank
         Call SaveAccountBankDB(UserIndex, NewChar)
+        ' Friends
+        If .flags.ForeverAlone = 0 Then 'No se guarda nada si no estoy usando el sistema de chat
+            Call SaveAccountFriendsDB(UserIndex)
+            ' Profile Name
+            Call SaveProfileNameDB(.accountId, .ProfileName)
+        End If
         
         If Not NewChar Then
             ' Private Messages
@@ -555,7 +561,7 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
             Dim TempDate As Date
             TempDate = Now - .LogOnTime
             .LogOnTime = Now
-            .UpTime = .UpTime + (Abs(Day(TempDate) - 30) * 24 * 3600) + Hour(TempDate) * 3600 + Minute(TempDate) * 60 + Second(TempDate)
+            .UpTime = .UpTime + (Abs(Day(TempDate) - 30) * 24 * 3600) + Hour(TempDate) * 3600 + minute(TempDate) * 60 + second(TempDate)
         End If
 #End If
 
@@ -606,7 +612,7 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
                     "NULL,'" & _
                     "1" & "', '" & _
                     "0" & "', '" & _
-                    CStr(.AccountID) & "', " & _
+                    CStr(.accountId) & "', " & _
                     "0" & _
                 ")"
         Else
@@ -2589,7 +2595,7 @@ Public Sub GetUserPollInfo(ByVal userID As Long, ByVal PollID As Integer, _
     
 End Sub
 
-Public Function SaveAccountInfoDB(ByRef AccountID As Long, ByRef sName As String, ByRef sEmail As String, _
+Public Function SaveAccountInfoDB(ByRef accountId As Long, ByRef sName As String, ByRef sEmail As String, _
     ByRef sPassword As String, ByRef sSecretQuestion As String, ByRef sAnswer As String, _
     ByVal dActivationCode As Double) As Boolean
 '***************************************************
@@ -2608,7 +2614,6 @@ On Error GoTo ErrHandler
     sSecretQuestion = Left(sSecretQuestion, 50)
     sAnswer = Left(sAnswer, 50)
     
-    
     Sql = _
         "INSERT INTO ACCOUNT_INFO VALUES ('" & _
             "0" & "','" & _
@@ -2621,7 +2626,8 @@ On Error GoTo ErrHandler
             CStr(eAccountStatus.ActivationPending) & "','" & _
             CStr(dActivationCode) & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "' " & _
+            CStr(Time) & "',' " & _
+            vbNullString & "' " & _
         ")"
     
     Call ExecuteSql(Sql)
@@ -2633,7 +2639,7 @@ On Error GoTo ErrHandler
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
     
-    AccountID = CLng(rs.Fields(0))
+    accountId = CLng(rs.Fields(0))
     
     SaveAccountInfoDB = True
     
@@ -2714,7 +2720,7 @@ Public Function GetAccountID(ByRef sAccountName As String, Optional ByRef sPassw
 End Function
 
 Public Function GetAccountData(ByRef sField As String, _
-    ByVal AccountID As Long) As String
+    ByVal accountId As Long) As String
 '***************************************************
 'Author: ZaMa
 'Creation Date: 24/01/2014
@@ -2728,7 +2734,7 @@ Public Function GetAccountData(ByRef sField As String, _
             sField & " " & _
         "FROM " & _
             "ACCOUNT_INFO " & _
-        "WHERE ID_ACCOUNT ='" & CStr(AccountID) & "' "
+        "WHERE ID_ACCOUNT ='" & CStr(accountId) & "' "
 
     Dim rs As Recordset
     Set rs = ExecuteSql(Sql)
@@ -2797,7 +2803,7 @@ Public Sub UpdateCharPassword(ByRef UserName As String, ByRef sNewPassword As St
     
 End Sub
 
-Public Sub UpdateAccountPassword(ByVal AccountID As Long, ByRef sNewPassword As String, ByVal fromMd5Password As Boolean)
+Public Sub UpdateAccountPassword(ByVal accountId As Long, ByRef sNewPassword As String, ByVal fromMd5Password As Boolean)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 25/01/2014
@@ -2814,7 +2820,7 @@ Public Sub UpdateAccountPassword(ByVal AccountID As Long, ByRef sNewPassword As 
             "UPDATE " & _
                 "ACCOUNT_INFO " & _
             "SET PASSWORD = UPPER(MD5('" & sNewPassword & "')) " & _
-            "WHERE ID_ACCOUNT ='" & CStr(AccountID) & "' "
+            "WHERE ID_ACCOUNT ='" & CStr(accountId) & "' "
     Else
         sNewPassword = Left(sNewPassword, 32)
         
@@ -2822,7 +2828,7 @@ Public Sub UpdateAccountPassword(ByVal AccountID As Long, ByRef sNewPassword As 
         "UPDATE " & _
             "ACCOUNT_INFO " & _
         "SET PASSWORD = '" & sNewPassword & "' " & _
-        "WHERE ID_ACCOUNT ='" & CStr(AccountID) & "' "
+        "WHERE ID_ACCOUNT ='" & CStr(accountId) & "' "
     End If
     
         
@@ -2970,5 +2976,4 @@ Public Sub SaveUserPassiveDB(ByVal UserIndex As Integer, ByVal Passive As ePassi
 End Sub
 
 #End If ' USE_DB
-
 

@@ -123,14 +123,14 @@ Function AsciiValidos(ByVal cad As String, ByVal cEspec As Boolean, _
                       Optional ByVal bIncludeNumbers As Boolean = False, _
                       Optional ByVal bIncludeSpaces As Boolean = True) As Boolean
     Dim car As Byte
-    Dim I As Long
+    Dim i As Long
     Dim j As Long
     
     cad = LCase$(cad)
     
-    For I = 1 To Len(cad)
+    For i = 1 To Len(cad)
         AsciiValidos = False
-        car = Asc(mid$(cad, I, 1))
+        car = Asc(mid$(cad, i, 1))
         If ((car >= 97 And car <= 122)) Or (bIncludeSpaces And car = 32) Or _
            (bIncludeNumbers And car >= 48 And car <= 57) Then
             AsciiValidos = True
@@ -147,7 +147,7 @@ Function AsciiValidos(ByVal cad As String, ByVal cEspec As Boolean, _
                 Exit Function
             End If
         End If
-    Next I
+    Next i
     
 End Function
 
@@ -159,19 +159,19 @@ Function Numeric(ByVal cad As String) As Boolean
 '***************************************************
 
 Dim car As Byte
-Dim I As Integer
+Dim i As Integer
 
 cad = LCase$(cad)
 
-For I = 1 To Len(cad)
-    car = Asc(mid$(cad, I, 1))
+For i = 1 To Len(cad)
+    car = Asc(mid$(cad, i, 1))
     
     If (car < 48 Or car > 57) Then
         Numeric = False
         Exit Function
     End If
     
-Next I
+Next i
 
 Numeric = True
 
@@ -185,14 +185,14 @@ Function NombrePermitido(ByVal Nombre As String) As Boolean
 '
 '***************************************************
 
-Dim I As Integer
+Dim i As Integer
 
-For I = 1 To UBound(ForbidenNames)
-    If InStr(Nombre, ForbidenNames(I)) Then
+For i = 1 To UBound(ForbidenNames)
+    If InStr(Nombre, ForbidenNames(i)) Then
         NombrePermitido = False
         Exit Function
     End If
-Next I
+Next i
 
 NombrePermitido = True
 
@@ -284,7 +284,7 @@ Public Sub CreateCharacter(ByVal UserIndex As Integer, ByRef Name As String, ByR
 '14/04/2015: D'Artagnan - Free skills for each class.
 '*************************************************
 
-Dim I As Long
+Dim i As Long
 
 With UserList(UserIndex)
     .flags.Muerto = 0
@@ -315,10 +315,10 @@ With UserList(UserIndex)
     .Stats.UserAtributos(eAtributos.Constitucion) = 18 + ModRaza(UserRaza).Constitucion
     '[/Pablo (Toxic Waste)]
     
-    For I = 1 To NUMSKILLS
-        Call ZeroSkills(UserIndex, I)
-        Call CheckEluSkill(UserIndex, I, True)
-    Next I
+    For i = 1 To NUMSKILLS
+        Call ZeroSkills(UserIndex, i)
+        Call CheckEluSkill(UserIndex, i, True)
+    Next i
     
     ' Initial skills for each class.
     .Stats.SkillPts = InitialSkillsByClass(.clase)
@@ -486,6 +486,9 @@ With UserList(UserIndex)
     If .flags.AccountBank = 0 Then
         Call LoadAccountBankDB(UserIndex)
     End If
+    
+    Call LoadAccountFriendsDB(UserIndex)
+    Call RearrangeFriendList(UserIndex)
 End With
     
     'Valores Default de facciones al Activar nuevo usuario
@@ -645,16 +648,16 @@ Public Function EnviarDatosASlot(ByVal UserIndex As Integer, ByRef Datos As Stri
     With UserList(UserIndex)
         If .flags.SavingPackets Then
             Dim data() As Byte
-            Dim tmp As String
-            Dim I As Integer
+            Dim Tmp As String
+            Dim i As Integer
     
             data = StrConv(Datos, vbFromUnicode)
             
             If UBound(.SavedPackets) < 30000 Then
-                For I = 0 To UBound(data)
-                    tmp = tmp & data(I) & " "
-                Next I
-                .SavedPackets(UBound(.SavedPackets)).data = tmp
+                For i = 0 To UBound(data)
+                    Tmp = Tmp & data(i) & " "
+                Next i
+                .SavedPackets(UBound(.SavedPackets)).data = Tmp
             .SavedPackets(UBound(.SavedPackets)).Time = Time
                 ReDim Preserve .SavedPackets(1 To UBound(.SavedPackets) + 1) As tSavedPackets
             Else
@@ -768,6 +771,7 @@ Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, By
 '***************************************************
 Dim N As Integer
 Dim tStr As String
+Dim i As Integer
 
 With UserList(UserIndex)
     If .flags.UserLogged Then
@@ -930,6 +934,34 @@ With UserList(UserIndex)
         Call LoadAccountBankDB(UserIndex)
     End If
     
+    If IsAccountOn(UserIndex) = False Then
+        'Profile Name de la cuenta
+        .ProfileName = GetProfileName(.accountId)
+        
+        'Envia el nombre de perfil
+        Call WriteUpdateProfileName(UserIndex, .ProfileName, 0, UserIndex)
+        
+        'Carga los amigos de la cuenta
+        Call LoadAccountFriendsDB(UserIndex)
+        
+        'Limpia los slots que se vaciaron al estar offline
+        Call RearrangeFriendList(UserIndex)
+        
+        'Envia los amigos de la cuenta
+        For i = 1 To UBound(.Amigo)
+            If .Amigo(i).State <> eFriendState.NotFriends Then
+                Call WriteSendFriend(UserIndex, i, .Amigo(i).Name, .Amigo(i).State)
+            End If
+        Next i
+        
+        'Avisa a los amigos que esta online
+        Call SetOnlineFriends(UserIndex)
+    Else
+        .flags.ForeverAlone = 1
+        'Envia el nombre de perfil
+        Call WriteUpdateProfileName(UserIndex, "NO", 0, UserIndex)
+    End If
+
     If Not Validatechr(UserIndex) Then
         Call WriteErrorMsg(UserIndex, "Error en el personaje.")
         Call CloseSocket(UserIndex)
@@ -1185,26 +1217,25 @@ With UserList(UserIndex)
     End If
     
     If .NroMascotas > 0 And MapInfo(.Pos.Map).Pk Then
-        Dim I As Integer
         Dim MascotasIndex As Integer
         
-        For I = 1 To ConstantesBalance.MaxMascotas
-            If .MascotasType(I) > 0 Then
-                MascotasIndex = SpawnNpc(.MascotasType(I), .Pos, True, True)
-                .MascotasIndex(I) = MascotasIndex
+        For i = 1 To ConstantesBalance.MaxMascotas
+            If .MascotasType(i) > 0 Then
+                MascotasIndex = SpawnNpc(.MascotasType(i), .Pos, True, True)
+                .MascotasIndex(i) = MascotasIndex
                 
                 If MascotasIndex > 0 Then
                     Npclist(MascotasIndex).MaestroUser = UserIndex
                     Npclist(MascotasIndex).MenuIndex = eMenues.ieMascota
-                    If (.MascotasLife(I) <> 0) Then
-                        Npclist(MascotasIndex).Stats.MinHp = .MascotasLife(I)
+                    If (.MascotasLife(i) <> 0) Then
+                        Npclist(MascotasIndex).Stats.MinHp = .MascotasLife(i)
                     End If
                     Call FollowAmo(MascotasIndex)
                 Else
-                    .MascotasIndex(I) = 0
+                    .MascotasIndex(i) = 0
                 End If
             End If
-        Next I
+        Next i
     End If
     
     If .flags.Navegando = 1 Then
@@ -1559,6 +1590,7 @@ Sub ResetUserFlags(ByVal UserIndex As Integer)
 '06/28/2008 NicoNZ - Agrego el flag Inmovilizado
 '*************************************************
     With UserList(UserIndex).flags
+        .ForeverAlone = 0
         .Petrificado = 0
         .Putrefaccion = 0
         .DueloIndex = 0
@@ -1707,7 +1739,7 @@ Sub ResetUserSlot(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-Dim I As Long
+Dim i As Long
 
 UserList(UserIndex).ConnIDValida = False
 UserList(UserIndex).ConnID = -1
@@ -1733,10 +1765,10 @@ Call UserList(UserIndex).incomingData.ReadASCIIStringFixed(UserList(UserIndex).i
 With UserList(UserIndex).ComUsu
     .Acepto = False
     
-    For I = 1 To MAX_OFFER_SLOTS
-        .cant(I) = 0
-        .Objeto(I) = 0
-    Next I
+    For i = 1 To MAX_OFFER_SLOTS
+        .cant(i) = 0
+        .Objeto(i) = 0
+    Next i
     
     .GoldAmount = 0
     .DestNick = vbNullString
@@ -1760,7 +1792,7 @@ On Error GoTo ErrHandler
 Dim N As Integer
 Dim Map As Integer
 Dim Name As String
-Dim I As Integer
+Dim i As Integer
 
 Dim aN As Integer
 
@@ -1832,6 +1864,12 @@ With UserList(UserIndex)
     
     Call CloseAccBank(UserList(UserIndex).flags.AccountBank)
     
+    'Envia un mensaje a los amigos de que se desconecto.
+    Call SetOfflineFriends(UserIndex)
+    
+    'Si hay otro personaje de la cuenta logeado le activamos el sistema.
+    Call SwitchFriendOwner(UserIndex)
+    
     'Quitar el dialogo
     'If MapInfo(Map).NumUsers > 0 Then
     '    Call SendToUserArea(UserIndex, "QDL" & .Char.charindex)
@@ -1856,12 +1894,12 @@ With UserList(UserIndex)
     End If
     
     'Borrar mascotas
-    For I = 1 To ConstantesBalance.MaxMascotas
-        If .MascotasIndex(I) > 0 Then
-            If Npclist(.MascotasIndex(I)).flags.NPCActive Then _
-                Call QuitarNPC(.MascotasIndex(I))
+    For i = 1 To ConstantesBalance.MaxMascotas
+        If .MascotasIndex(i) > 0 Then
+            If Npclist(.MascotasIndex(i)).flags.NPCActive Then _
+                Call QuitarNPC(.MascotasIndex(i))
         End If
-    Next I
+    Next i
     
     ' Si el usuario habia dejado un msg en la gm's queue lo borramos
     If Ayuda.Existe(.Name) Then Call Ayuda.Quitar(.Name)

@@ -492,6 +492,7 @@ On Error Resume Next
         .MaxAnunciosForo = Val(Leer.GetValue("Misc", "MaxAnunciosForo"))
         .GuildLevelMax = Val(Leer.GetValue("Misc", "GuildLevelMax"))
         .MaxGuildMembers = Val(Leer.GetValue("Misc", "MaxGuildMembers"))
+        .MaxFriends = Val(Leer.GetValue("Misc", "MaxFriends"))
     End With
     
     With ConstantesFX
@@ -684,7 +685,7 @@ On Error Resume Next
     
     With ConstantesBosses
         .BossDMCastPutrefaccion = Val(Leer.GetValue("Bosses", "BossDMCastPutrefaccion"))
-        .BossDMCastAparicion = Val(Leer.GetValue("Bosses", "BossDMCastTeleport"))
+        .BossDMCastAparicion = Val(Leer.GetValue("Bosses", "BossDMCastAparicion"))
         .BossDMSpellAparicion = Val(Leer.GetValue("Bosses", "BossDMSpellAparicion"))
         .BossDMSpellPutrefaccion = Val(Leer.GetValue("Bosses", "BossDMSpellPutrefaccion"))
         .BossDVDistance = Val(Leer.GetValue("Bosses", "BossDVDistance"))

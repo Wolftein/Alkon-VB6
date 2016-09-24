@@ -1350,7 +1350,7 @@ Public Sub CheckNpcInvocaciones(ByVal NpcIndex As Integer)
     Dim i As Integer
 
         With Npclist(NpcIndex)
-            If .Contadores.TiempoExistencia >= 100 Then
+            If .Contadores.TiempoExistencia >= 3000 Then
                 For i = 1 To Npclist(.flags.Invocador).flags.MaxInvocaciones
                     If Npclist(.flags.Invocador).flags.Invocacion(i) = NpcIndex Then
                         Npclist(.flags.Invocador).flags.Invocacion(i) = 0
