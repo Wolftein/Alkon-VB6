@@ -1109,7 +1109,7 @@ Public picMouseIcon As Picture
 
 Public Enum eMoveType
     Inventory = 1
-    target
+    Target
     InventoryToTarget
     TargetToInventory
     NONE
@@ -1210,5 +1210,3 @@ Public Type tMapBanner
 End Type
 
 Public MapBanner As tMapBanner
-
-Public ProfileName As String
