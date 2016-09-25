@@ -35,6 +35,8 @@ Attribute VB_Name = "GameIni"
 
 Option Explicit
 
+Public ChatRoom() As clsChatRoom
+
 Public Type tCabecera 'Cabecera de los con
     Desc As String * 255
     CRC As Long

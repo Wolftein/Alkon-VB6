@@ -83,12 +83,21 @@ Begin VB.Form frmMain
       Width           =   735
    End
    Begin VB.CommandButton Command1 
-      Caption         =   "Command1"
-      Height          =   315
-      Left            =   8520
-      TabIndex        =   40
-      Top             =   1440
-      Width           =   615
+      Caption         =   "Amigos"
+      BeginProperty Font 
+         Name            =   "Tahoma"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      Height          =   255
+      Left            =   10560
+      TabIndex        =   44
+      Top             =   6480
+      Width           =   1095
    End
    Begin VB.Timer CheckSavedPackets 
       Interval        =   1000
@@ -279,7 +288,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -343,7 +351,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -372,7 +379,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -401,7 +407,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1220,8 +1225,15 @@ Attribute UserMenu.VB_VarHelpID = -1
 Dim CtrlMaskOn As Boolean
 
 Private Sub Command1_Click()
-    Call DayLightAnimation.Configure(DDEXRGBA(255, Text1.Text, Text2.Text, Text3.Text), DDEXRGBA(255, Text1.Text, Text2.Text, Text3.Text), 1, False)
-    Call DayLightAnimation.Start
+    If ProfileName = "NO" Then
+        Call AddtoRichTextBox(RecTxt(0), "El sistema de amigos ya está siendo utilizado por otro usuario de la cuenta.")
+        Exit Sub
+    End If
+    
+    Call frmAmigos.Show(, Me)
+    If ProfileName = vbNullString Then
+        Unload frmAmigos
+    End If
 End Sub
 
 Private Sub Coord_DblClick()
@@ -1376,7 +1388,7 @@ Private Sub LoadTabs()
     Dim GrhPath As String
     GrhPath = DirInterfaces & SELECTED_UI
     
-    ReDim MainTabs(eConsoleType.last - 1)
+    ReDim MainTabs(eConsoleType.Last - 1)
     
     With MainTabs(eConsoleType.General)
         Set .picNormal = LoadPicture(GrhPath & "PestaniaGeneralApagado.jpg")
@@ -1603,7 +1615,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
         'Cambio de pestañas (D'Artagnan)
         If KeyCode = vbKeyTab Then
             If GetAsyncKeyState(vbKeyControl) Then
-                If eeCurrentSelectedTab < eConsoleType.last - 1 Then
+                If eeCurrentSelectedTab < eConsoleType.Last - 1 Then
                     Call imgPestania_Click(eeCurrentSelectedTab + 1)
                 Else
                     Call imgPestania_Click(0)
@@ -2105,8 +2117,8 @@ ElseIf (Not Comerciando) And (Not MirandoAsignarSkills) And _
     (Not frmMSG.Visible) And (Not MirandoForo) And _
     (Not MirandoEstadisticas) And (Not frmCantidad.Visible) And (Not MirandoParty) Then
              
-    If picInv.Visible Then
-        picInv.SetFocus
+    If PicInv.Visible Then
+        PicInv.SetFocus
     ElseIf hlst.Visible Then
         hlst.SetFocus
     End If
@@ -2116,8 +2128,8 @@ End If
 End Sub
 
 Private Sub RecTxt_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer)
-If picInv.Visible Then
-    picInv.SetFocus
+If PicInv.Visible Then
+    PicInv.SetFocus
 Else
     hlst.SetFocus
 End If
@@ -2192,8 +2204,8 @@ Private Sub SendTxt_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         SendTxt.Visible = False
         
-        If picInv.Visible Then
-            picInv.SetFocus
+        If PicInv.Visible Then
+            PicInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2533,7 +2545,7 @@ End Sub
 
 Private Sub RestoreTabs()
     ' Restore Tab
-    If eeCurrentRolloverTab <> eConsoleType.last Then
+    If eeCurrentRolloverTab <> eConsoleType.Last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -2542,7 +2554,7 @@ Private Sub RestoreTabs()
             End If
         End With
         
-        eeCurrentRolloverTab = eConsoleType.last
+        eeCurrentRolloverTab = eConsoleType.Last
     End If
 End Sub
 
@@ -2573,7 +2585,7 @@ Private Sub Label4_Click()
     InvEqu.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "CentroInventario.jpg")
 
     ' Activo controles de inventario
-    picInv.Visible = True
+    PicInv.Visible = True
     imgInvScrollUp.Visible = True
     imgInvScrollDown.Visible = True
 
@@ -2605,7 +2617,7 @@ Private Sub Label7_Click()
     imgMoveMagicDown.Visible = True
     
     ' Desactivo controles de inventario
-    picInv.Visible = False
+    PicInv.Visible = False
     imgInvScrollUp.Visible = False
     imgInvScrollDown.Visible = False
 
@@ -2676,8 +2688,8 @@ Private Sub SendCMSTXT_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         Me.SendCMSTXT.Visible = False
         
-        If picInv.Visible Then
-            picInv.SetFocus
+        If PicInv.Visible Then
+            PicInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -3093,7 +3105,7 @@ Private Sub imgPestania_Click(Index As Integer)
     imgPestania(eeCurrentSelectedTab).ZOrder 0
     
     If Index = eeCurrentRolloverTab Then _
-        eeCurrentRolloverTab = eConsoleType.last
+        eeCurrentRolloverTab = eConsoleType.Last
         
     Call Audio.PlayWave(SND_CLICK)
 End Sub
@@ -3104,7 +3116,7 @@ Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As 
     If Index = eeCurrentRolloverTab Then Exit Sub
     
     ' Last=None
-    If eeCurrentRolloverTab <> eConsoleType.last Then
+    If eeCurrentRolloverTab <> eConsoleType.Last Then
         With MainTabs(eeCurrentRolloverTab)
             If .NewMessages Then
                 Set imgPestania(eeCurrentRolloverTab) = .picNewMessages
@@ -3123,7 +3135,7 @@ Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As 
             .Rollover = True
         End With
     Else
-        eeCurrentRolloverTab = eConsoleType.last
+        eeCurrentRolloverTab = eConsoleType.Last
     End If
 End Sub
 
