@@ -107,7 +107,7 @@ Public Sub LoadAccountFriendsDB(ByVal UserIndex As Long)
 On Error GoTo ErrHandler
     Dim rs As Recordset
     Dim Sql As String
-    Dim i As Byte
+    Dim I As Byte
     
     With UserList(UserIndex)
         If .flags.ForeverAlone = 1 Then Exit Sub
@@ -128,13 +128,13 @@ On Error GoTo ErrHandler
                     "WHERE ID_ACCOUNT = '" & .accountId & "'"
             Set rs = ExecuteSql(Sql)
             
-            i = 1
+            I = 1
             
             Do While Not rs.EOF
-                .Amigo(i).ID = Val(rs.Fields("FRIEND_ID"))
-                .Amigo(i).Name = rs.Fields("FRIEND_NAME")
-                .Amigo(i).State = Val(rs.Fields("FRIEND_STATE"))
-                i = i + 1
+                .Amigo(I).ID = Val(rs.Fields("FRIEND_ID"))
+                .Amigo(I).Name = rs.Fields("FRIEND_NAME")
+                .Amigo(I).State = Val(rs.Fields("FRIEND_STATE"))
+                I = I + 1
                 rs.MoveNext
             Loop
         Else
@@ -164,23 +164,23 @@ On Error GoTo ErrHandler
         If .flags.ForeverAlone = 1 Then Exit Sub
         
         Dim Sql As String
-        Dim i As Byte
+        Dim I As Byte
 
         Sql = "DELETE FROM ACCOUNT_FRIENDS " & _
                 "WHERE ID_ACCOUNT = '" & .accountId & "'"
         Call ExecuteSql(Sql)
         
-        For i = 1 To UBound(.Amigo)
+        For I = 1 To UBound(.Amigo)
             Sql = _
                 "INSERT INTO ACCOUNT_FRIENDS VALUES ('" & _
                     CStr(.accountId) & "','" & _
                     CStr(UBound(.Amigo)) & "','" & _
-                    CStr(.Amigo(i).ID) & "','" & _
-                    CStr(.Amigo(i).Name) & "','" & _
-                    CStr(.Amigo(i).State) & "'" & _
+                    CStr(.Amigo(I).ID) & "','" & _
+                    CStr(.Amigo(I).Name) & "','" & _
+                    CStr(.Amigo(I).State) & "'" & _
                 ")"
             Call ExecuteSql(Sql)
-        Next i
+        Next I
     End With
     
     Exit Sub
@@ -496,16 +496,16 @@ Public Sub CheckUpdateProfileName(ByVal UserIndex As Integer)
 ' Purpose   : Envia la actualizacion de nombre de perfil a todos los amigos conectados.
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
-    Dim i As Byte
+    Dim I As Byte
     
     With UserList(UserIndex)
-        For i = 1 To UBound(.Amigo)
-            If .Amigo(i).Online = True Then
-                If UserList(.Amigo(i).UserIndex).flags.ForeverAlone = 0 Then
-                    Call WriteUpdateProfileName(.Amigo(i).UserIndex, .ProfileName, GetFriendIndex(.Amigo(i).UserIndex, UserIndex), .Amigo(i).UserIndex)
+        For I = 1 To UBound(.Amigo)
+            If .Amigo(I).Online = True Then
+                If UserList(.Amigo(I).UserIndex).flags.ForeverAlone = 0 Then
+                    Call WriteUpdateProfileName(.Amigo(I).UserIndex, .ProfileName, GetFriendIndex(.Amigo(I).UserIndex, UserIndex), .Amigo(I).UserIndex)
                 End If
             End If
-        Next i
+        Next I
     End With
     
     Exit Sub
@@ -522,20 +522,20 @@ Public Function UsedProfileName(ByVal Name As String) As Boolean
 ' Purpose   : Devuelve true si el nombre de perfil ya esta siendo utilizado.
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
-    Dim i As Byte
+    Dim I As Byte
     Dim Sql As String
     Dim rs As Recordset
     
-    For i = 1 To LastUser
-        If UserList(i).flags.UserLogged Then
-            If UserList(i).flags.ForeverAlone = 0 Then
-                If UserList(i).ProfileName = Name Then
+    For I = 1 To LastUser
+        If UserList(I).flags.UserLogged Then
+            If UserList(I).flags.ForeverAlone = 0 Then
+                If UserList(I).ProfileName = Name Then
                     UsedProfileName = True
                     Exit Function
                 End If
             End If
         End If
-    Next i
+    Next I
     
     Sql = "SELECT TOP 1 PROFILE_NAME FROM ACCOUNT_INFO"
     Set rs = ExecuteSql(Sql)
@@ -560,15 +560,15 @@ Public Function NextOpenFriend(ByVal UserIndex As Integer) As Byte
 ' Purpose   : Siguiente slot abierto para amigo.
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
-    Dim i As Byte
+    Dim I As Byte
     
     With UserList(UserIndex)
-        For i = 1 To UBound(.Amigo)
-            If .Amigo(i).State = eFriendState.NotFriends Then
-                NextOpenFriend = i
+        For I = 1 To UBound(.Amigo)
+            If .Amigo(I).State = eFriendState.NotFriends Then
+                NextOpenFriend = I
                 Exit Function
             End If
-        Next i
+        Next I
         
         ReDim Preserve .Amigo(1 To UBound(.Amigo) + 1) As tFriend
         NextOpenFriend = UBound(.Amigo)
@@ -588,15 +588,15 @@ Public Function GetFriendIndex(ByVal UserIndex As Integer, ByVal FriendIndex As 
 ' Purpose   : Devuelve el slot del amigo comparando AccountID.
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
-    Dim i As Byte
+    Dim I As Byte
     
     With UserList(UserIndex)
-        For i = 1 To UBound(.Amigo)
-            If .Amigo(i).ID = UserList(FriendIndex).accountId Then
-                GetFriendIndex = i
+        For I = 1 To UBound(.Amigo)
+            If .Amigo(I).ID = UserList(FriendIndex).accountId Then
+                GetFriendIndex = I
                 Exit Function
             End If
-        Next i
+        Next I
     End With
     
     Exit Function
@@ -613,15 +613,15 @@ Public Sub PushFriendList(ByVal UserIndex As Integer, ByVal Slot As Byte)
 ' Purpose   : Empuja la lista de amigos para reducir espacio.
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
-    Dim i As Byte
+    Dim I As Byte
     
         With UserList(UserIndex)
             If Slot < UBound(.Amigo) Then
-                For i = Slot To UBound(.Amigo) - 1
-                    .Amigo(i).ID = .Amigo(i + 1).ID
-                    .Amigo(i).Name = .Amigo(i + 1).Name
-                    .Amigo(i).State = .Amigo(i + 1).State
-                Next i
+                For I = Slot To UBound(.Amigo) - 1
+                    .Amigo(I).ID = .Amigo(I + 1).ID
+                    .Amigo(I).Name = .Amigo(I + 1).Name
+                    .Amigo(I).State = .Amigo(I + 1).State
+                Next I
             End If
             If UBound(.Amigo) > 1 Then
                 ReDim Preserve .Amigo(1 To UBound(.Amigo) - 1) As tFriend
@@ -642,20 +642,20 @@ Public Sub RearrangeFriendList(ByVal UserIndex As Integer)
 ' Purpose   : Reordena la lista de amigos sacando los slots vacios.
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
-    Dim i As Byte
+    Dim I As Byte
     Dim done As Boolean
     
     With UserList(UserIndex)
         If UBound(.Amigo) <= 1 Then Exit Sub
         
         Do While done = False
-            For i = 1 To UBound(.Amigo)
-                If .Amigo(i).State = eFriendState.NotFriends Then
-                    Call PushFriendList(UserIndex, i)
+            For I = 1 To UBound(.Amigo)
+                If .Amigo(I).State = eFriendState.NotFriends Then
+                    Call PushFriendList(UserIndex, I)
                     Exit For
                 End If
-                If i = UBound(.Amigo) Then done = True
-            Next i
+                If I = UBound(.Amigo) Then done = True
+            Next I
         Loop
     End With
     
@@ -673,23 +673,23 @@ Public Sub SetOnlineFriends(ByVal UserIndex As Integer)
 ' Purpose   : Envia el mensaje de que el amigo se conecto.
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
-    Dim i As Byte
+    Dim I As Byte
     Dim FriendIndex As Integer
     Dim HisFIndex As Byte
     
     With UserList(UserIndex)
-        For i = 1 To UBound(.Amigo)
-            FriendIndex = GetUserIndexFromAccountID(.Amigo(i).ID)
+        For I = 1 To UBound(.Amigo)
+            FriendIndex = GetUserIndexFromAccountID(.Amigo(I).ID)
             If FriendIndex > 0 Then
-                If UserList(FriendIndex).accountId = .Amigo(i).ID Then
+                If UserList(FriendIndex).accountId = .Amigo(I).ID Then
                     If UserList(FriendIndex).flags.ForeverAlone = 0 Then
                         HisFIndex = GetFriendIndex(FriendIndex, UserIndex)
-                        .Amigo(i).UserIndex = FriendIndex
-                        .Amigo(i).Online = 1
+                        .Amigo(I).UserIndex = FriendIndex
+                        .Amigo(I).Online = 1
                         UserList(FriendIndex).Amigo(HisFIndex).UserIndex = UserIndex
                         UserList(FriendIndex).Amigo(HisFIndex).Online = 1
-                        If .Amigo(i).State = eFriendState.Accepted Then
-                            Call WriteSetOnlineFriend(UserIndex, i, True)
+                        If .Amigo(I).State = eFriendState.Accepted Then
+                            Call WriteSetOnlineFriend(UserIndex, I, True)
                             Call WriteSetOnlineFriend(FriendIndex, HisFIndex, True)
                             Call WriteConsoleMsg(FriendIndex, .ProfileName & " se ha conectado.", FontTypeNames.FONTTYPE_INFO)
                             Exit For
@@ -697,7 +697,7 @@ On Error GoTo ErrHandler
                     End If
                 End If
             End If
-        Next i
+        Next I
     End With
     
     Exit Sub
@@ -714,16 +714,16 @@ Public Sub SetOfflineFriends(ByVal UserIndex As Integer)
 ' Purpose   : Envia el mensaje de que el amigo se desconecto y lo retira de las salas de chat.
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
-    Dim i As Byte
+    Dim I As Byte
     Dim HisFIndex As Byte
     Dim FriendIndex As Integer
     
     With UserList(UserIndex)
-        For i = 1 To UBound(.Amigo)
-            If .Amigo(i).Online = 1 Then
-                If .Amigo(i).State = eFriendState.Accepted Then
-                    If UserList(.Amigo(i).UserIndex).flags.ForeverAlone = 0 Then
-                        FriendIndex = .Amigo(i).UserIndex
+        For I = 1 To UBound(.Amigo)
+            If .Amigo(I).Online = 1 Then
+                If .Amigo(I).State = eFriendState.Accepted Then
+                    If UserList(.Amigo(I).UserIndex).flags.ForeverAlone = 0 Then
+                        FriendIndex = .Amigo(I).UserIndex
                         HisFIndex = GetFriendIndex(FriendIndex, UserIndex)
                         UserList(FriendIndex).Amigo(HisFIndex).Online = 0
                         Call WriteSetOnlineFriend(FriendIndex, HisFIndex, False)
@@ -732,7 +732,7 @@ On Error GoTo ErrHandler
                     End If
                 End If
             End If
-        Next i
+        Next I
     End With
     
     Exit Sub
@@ -749,30 +749,30 @@ Public Sub SwitchFriendOwner(ByVal UserIndex As Integer)
 ' Purpose   : Si hay otro usuario de la cuenta online que no tiene el chat activo, se lo damos.
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
-    Dim i As Integer
+    Dim I As Integer
     Dim NewIndex As Integer
     
     With UserList(UserIndex)
         If .flags.ForeverAlone = 1 Then Exit Sub
         
-        For i = 1 To LastUser
-            If UserList(i).flags.UserLogged = True Then
-                If UserList(i).accountId = .accountId Then
-                    If UserList(i).flags.ForeverAlone = 1 Then
-                        NewIndex = i
+        For I = 1 To LastUser
+            If UserList(I).flags.UserLogged = True Then
+                If UserList(I).accountId = .accountId Then
+                    If UserList(I).flags.ForeverAlone = 1 Then
+                        NewIndex = I
                         Exit For
                     End If
                 End If
             End If
-        Next i
+        Next I
         
         If NewIndex = 0 Then Exit Sub
         
-        For i = 1 To UBound(.Amigo)
-            If .Amigo(i).State <> eFriendState.NotFriends Then
-                Call WriteSendFriend(NewIndex, i, .Amigo(i).Name, .Amigo(i).State)
+        For I = 1 To UBound(.Amigo)
+            If .Amigo(I).State <> eFriendState.NotFriends Then
+                Call WriteSendFriend(NewIndex, I, .Amigo(I).Name, .Amigo(I).State)
             End If
-        Next i
+        Next I
         
         UserList(NewIndex).flags.ForeverAlone = 0
         
@@ -794,16 +794,16 @@ Public Function GetUserIndexFromProfile(ByVal ProfileName As String) As Integer
 ' Purpose   : Devuelve el UserIndex desde el ProfileName.
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
-    Dim i As Integer
+    Dim I As Integer
     
-    For i = 1 To LastUser
-        If UserList(i).flags.ForeverAlone = 0 Then
-            If UserList(i).ProfileName = ProfileName Then
-                GetUserIndexFromProfile = i
+    For I = 1 To LastUser
+        If UserList(I).flags.ForeverAlone = 0 Then
+            If UserList(I).ProfileName = ProfileName Then
+                GetUserIndexFromProfile = I
                 Exit Function
             End If
         End If
-    Next i
+    Next I
     
     Exit Function
     
@@ -819,16 +819,16 @@ Public Function GetUserIndexFromAccountID(ByVal accountId As Long) As Integer
 ' Purpose   : Devuelve el UserIndex desde el AccountID (no tendria que estar aca pero bueno).
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
-    Dim i As Integer
+    Dim I As Integer
     
-    For i = 1 To LastUser
-        If UserList(i).flags.ForeverAlone = 0 Then
-            If UserList(i).accountId = accountId Then
-                GetUserIndexFromAccountID = i
+    For I = 1 To LastUser
+        If UserList(I).flags.ForeverAlone = 0 Then
+            If UserList(I).accountId = accountId Then
+                GetUserIndexFromAccountID = I
                 Exit Function
             End If
         End If
-    Next i
+    Next I
     
     Exit Function
     
@@ -844,15 +844,15 @@ Public Function IsFriendAcc(ByVal UserIndex As Integer, ByVal FriendAcc As Long)
 ' Purpose   : Devuelve True si la cuenta es amiga de mi cuenta.
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
-    Dim i As Integer
+    Dim I As Integer
     
     With UserList(UserIndex)
-        For i = 1 To UBound(.Amigo)
-            If .Amigo(i).ID = FriendAcc Then
+        For I = 1 To UBound(.Amigo)
+            If .Amigo(I).ID = FriendAcc Then
                 IsFriendAcc = True
                 Exit Function
             End If
-        Next i
+        Next I
     End With
     
     Exit Function
@@ -869,12 +869,12 @@ Public Function IsAccountOn(ByVal UserIndex As Integer) As Boolean
 ' Purpose   : Devuelve True si la cuenta esta conectada.
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
-    Dim i As Integer
+    Dim I As Integer
     
-    For i = 1 To LastUser
-        With UserList(i)
+    For I = 1 To LastUser
+        With UserList(I)
             If .flags.UserLogged = True Then
-                If i <> UserIndex Then
+                If I <> UserIndex Then
                     If .accountId = UserList(UserIndex).accountId Then
                         IsAccountOn = True
                         Exit Function
@@ -882,7 +882,7 @@ On Error GoTo ErrHandler
                 End If
             End If
         End With
-    Next i
+    Next I
     
     Exit Function
     

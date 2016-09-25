@@ -33,16 +33,16 @@ Public Function GetAccBankIndex(ByVal ID As Long) As Integer
 ' Date      : 21/08/2016
 ' Purpose   : Devuelve el indice de la AccountID en el array BovedaCuenta.
 '---------------------------------------------------------------------------------------
-    Dim i As Integer
+    Dim I As Integer
     
     If ID = 0 Then Exit Function
     
-    For i = 1 To UBound(BovedaCuenta)
-        If BovedaCuenta(i).ID = ID Then
-            GetAccBankIndex = i
+    For I = 1 To UBound(BovedaCuenta)
+        If BovedaCuenta(I).ID = ID Then
+            GetAccBankIndex = I
             Exit Function
         End If
-    Next i
+    Next I
     
 End Function
 
@@ -53,15 +53,15 @@ Private Function CanCloseAccBank(ByVal BovAccIndex As Integer) As Boolean
 ' Date      : 21/08/2016
 ' Purpose   : Revisa si algun otro personaje esta vinculado a esa cuenta y no puede cerrarla.
 '---------------------------------------------------------------------------------------
-    Dim i As Integer
+    Dim I As Integer
 
-    For i = 1 To LastUser
-        If UserList(i).flags.UserLogged Then
-            If UserList(i).flags.AccountBank = BovAccIndex Then
+    For I = 1 To LastUser
+        If UserList(I).flags.UserLogged Then
+            If UserList(I).flags.AccountBank = BovAccIndex Then
                 Exit Function
             End If
         End If
-    Next i
+    Next I
     
     CanCloseAccBank = True
     
@@ -97,6 +97,9 @@ Public Sub SaveAccountBankDB(ByVal UserIndex As Integer, ByVal NewChar As Boolea
 ' Date      : 21/08/2016
 ' Purpose   : Guarda la informacion de la boveda en la BD.
 '---------------------------------------------------------------------------------------
+
+On Error GoTo ErrHandler:
+
     Dim query As String
     Dim Slot As Long
     Dim accountId As Long
@@ -135,6 +138,11 @@ Public Sub SaveAccountBankDB(ByVal UserIndex As Integer, ByVal NewChar As Boolea
             End With
         Next Slot
     End With
+    
+    Exit Sub
+    
+ErrHandler:
+    LogError ("Error en SaveAccountBankDB: " & Err.Description)
 End Sub
 
 Public Sub LoadAccountBankDB(ByVal UserIndex As Integer)
@@ -203,16 +211,16 @@ Private Function NextOpenAccBank(ByVal accountId As Long) As Integer
 ' Purpose   : Devuelve el siguiente slot abierto en el array BovedaCuenta, si no hay suma uno.
 '---------------------------------------------------------------------------------------
 On Error GoTo ErrHandler
-    Dim i As Integer
+    Dim I As Integer
     
     If accountId = 0 Then Exit Function
     
-    For i = 1 To UBound(BovedaCuenta)
-        If BovedaCuenta(i).ID = 0 Then
-            NextOpenAccBank = i
+    For I = 1 To UBound(BovedaCuenta)
+        If BovedaCuenta(I).ID = 0 Then
+            NextOpenAccBank = I
             Exit Function
         End If
-    Next i
+    Next I
 
     ReDim Preserve BovedaCuenta(1 To UBound(BovedaCuenta) + 1) As tAccBank
     NextOpenAccBank = UBound(BovedaCuenta)
