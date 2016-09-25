@@ -21312,6 +21312,9 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
         sToken = buffer.ReadASCIIString()
         .ClientTempCode = buffer.ReadASCIIString()
         
+        ' Copy the buffer back to the user.
+        Call .incomingData.CopyBuffer(buffer)
+        
         If Not VersionOK(sVersion) Then
             Call WriteErrorMsg(UserIndex, OUTDATED_VERSION)
             Call WriteCloseForm(UserIndex, "frmAccount")
@@ -21342,9 +21345,7 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
             Call TCP.CloseSocket(UserIndex)
             GoTo Disconnect
         End If
-        
-        Call .incomingData.CopyBuffer(buffer)
-        
+
         If .incomingData.length > 0 Then
             Call OutputDebugString("AO: Error en HandleAccountLogin - El buffer quedó con información dentro después de haber terminado")
         End If
@@ -21356,7 +21357,6 @@ Disconnect:
     If UserList(UserIndex).incomingData.length > 0 Then
         Call OutputDebugString("AO: Error en HandleAccountLogin - El buffer quedó con información dentro después de haber terminado")
     End If
-    Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
     'Call WriteCloseForm(UserIndex, "frmAccount")
     'Call FlushBuffer(UserIndex)
     'Call TCP.CloseSocket(UserIndex)
