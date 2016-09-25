@@ -37,11 +37,11 @@ Public Sub UpdateDBCode(ByRef Descrip As String, ByVal NumUpdate As Integer)
 End Sub
 
 Public Sub ImportStruct(ByVal actualVersion As Integer, ByVal newVersion As Integer)
-    Dim i As Integer
+    Dim I As Integer
     
-    For i = actualVersion To newVersion
+    For I = actualVersion To newVersion
     
-    Next i
+    Next I
     
     
 End Sub
@@ -125,6 +125,7 @@ Private Sub SaveUserFlagsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal 
 'Last Modification: -
 'Saves user flags into DB
 '***************************************************
+On Error GoTo ErrHandler:
 
     With UserList(UserIndex).flags
                 
@@ -165,6 +166,11 @@ Private Sub SaveUserFlagsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal 
         
         Call ExecuteSql(Sql)
     End With
+    
+    Exit Sub
+    
+ErrHandler:
+    LogError ("Error en SaveUserInfoDB: " & Err.Description)
 End Sub
 
 Private Sub SaveUserStatsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal NewChar As Boolean)
@@ -174,6 +180,7 @@ Private Sub SaveUserStatsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal 
 'Last Modification: -
 'Saves user stats into DB
 '***************************************************
+On Error GoTo ErrHandler:
 
     With UserList(UserIndex).Stats
                 
@@ -226,6 +233,10 @@ Private Sub SaveUserStatsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal 
         
         Call ExecuteSql(Sql)
     End With
+    
+    Exit Sub
+ErrHandler:
+    LogError ("Error en SaveUserStatsDB: " & Err.Description)
 End Sub
 
 Private Sub SaveUserFactionsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal NewChar As Boolean)
@@ -235,6 +246,7 @@ Private Sub SaveUserFactionsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByV
 'Last Modification: -
 'Saves user factions into DB
 '***************************************************
+On Error GoTo ErrHandler:
 
     With UserList(UserIndex).Faccion
                 
@@ -288,6 +300,10 @@ Private Sub SaveUserFactionsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByV
         
         Call ExecuteSql(Sql)
     End With
+    
+    Exit Sub
+ErrHandler:
+    LogError ("Error en SaveUserFactionsDB: " & Err.Description)
 End Sub
 
 Private Sub SaveUserInventoryDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal NewChar As Boolean)
@@ -297,6 +313,7 @@ Private Sub SaveUserInventoryDB(ByVal UserIndex As Integer, ByVal ID As Long, By
 'Last Modification: -
 'Saves user inventory into DB
 '***************************************************
+On Error GoTo ErrHandler:
 
     With UserList(UserIndex).Invent
         
@@ -331,6 +348,10 @@ Private Sub SaveUserInventoryDB(ByVal UserIndex As Integer, ByVal ID As Long, By
             End With
         Next Slot
     End With
+    
+    Exit Sub
+ErrHandler:
+    LogError ("Error en SaveUserInventoryDB: " & Err.Description)
 End Sub
 
 Private Sub SaveUserBankDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal NewChar As Boolean)
@@ -340,6 +361,7 @@ Private Sub SaveUserBankDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal N
 'Last Modification: -
 'Saves user bank inventory into DB
 '***************************************************
+On Error GoTo ErrHandler:
 
     With UserList(UserIndex).BancoInvent
         
@@ -373,6 +395,10 @@ Private Sub SaveUserBankDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal N
             End With
         Next Slot
     End With
+    
+    Exit Sub
+ErrHandler:
+    LogError ("Error en SaveUserBankDB: " & Err.Description)
 End Sub
 
 Private Sub SaveUserSpellsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal NewChar As Boolean)
@@ -382,6 +408,7 @@ Private Sub SaveUserSpellsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal
 'Last Modification: -
 'Saves user spells into DB
 '***************************************************
+On Error GoTo ErrHandler:
 
     With UserList(UserIndex).Stats
         
@@ -411,6 +438,10 @@ Private Sub SaveUserSpellsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal
             End If
         Next Slot
     End With
+    
+    Exit Sub
+ErrHandler:
+    LogError ("Error en SaveUserSpellsDB: " & Err.Description)
 End Sub
 
 Private Sub SaveUserSkillsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal NewChar As Boolean)
@@ -420,6 +451,7 @@ Private Sub SaveUserSkillsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal
 'Last Modification: -
 'Saves user skills into DB
 '***************************************************
+On Error GoTo ErrHandler:
 
     With UserList(UserIndex).Stats
         
@@ -453,6 +485,10 @@ Private Sub SaveUserSkillsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal
             End If
         Next skill
     End With
+    Exit Sub
+    
+ErrHandler:
+    LogError ("Error en SaveUserSkillsDB: " & Err.Description)
 End Sub
 
 Private Sub SaveUserPetsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal NewChar As Boolean)
@@ -462,6 +498,7 @@ Private Sub SaveUserPetsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal N
 'Last Modification: -
 'Saves user pets into DB
 '***************************************************
+On Error GoTo ErrHandler:
 
     With UserList(UserIndex)
         
@@ -474,36 +511,42 @@ Private Sub SaveUserPetsDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal N
                 "WHERE ID_USER = '" & CStr(ID) & "' "
                 
             Call ExecuteSql(Sql)
-        End If
         
-        ' Store actual
-        Dim index As Long
-        Dim StorePet As Boolean
-        For index = 1 To ConstantesBalance.MaxMascotas
+        
+            ' Store actual
+            Dim index As Long
+            Dim StorePet As Boolean
+            For index = 1 To ConstantesBalance.MaxMascotas
+                
+                StorePet = False
+                If (.MascotasIndex(index) <> 0) Then
+                    ' Don't save summons
+                    StorePet = (Npclist(.MascotasIndex(index)).Contadores.TiempoExistencia = 0)
+                ElseIf (.MascotasType(index) <> 0) Then
+                    StorePet = True
+                End If
+                
+                ' TODO: Eliminar NpcIndex de la db, no tiene sentido la columna
+                If StorePet Then
+                    Sql = _
+                        "INSERT INTO USER_PETS VALUES ('" & _
+                            CStr(ID) & "','" & _
+                            CStr(index) & "','" & _
+                            "0','" & _
+                            CStr(.MascotasType(index)) & "','" & _
+                            CStr(.MascotasLife(index)) & "' " & _
+                        ")"
+                        
+                    Call ExecuteSql(Sql)
+                End If
+            Next index
             
-            StorePet = False
-            If (.MascotasIndex(index) <> 0) Then
-                ' Don't save summons
-                StorePet = (Npclist(.MascotasIndex(index)).Contadores.TiempoExistencia = 0)
-            ElseIf (.MascotasType(index) <> 0) Then
-                StorePet = True
-            End If
-            
-            ' TODO: Eliminar NpcIndex de la db, no tiene sentido la columna
-            If StorePet Then
-                Sql = _
-                    "INSERT INTO USER_PETS VALUES ('" & _
-                        CStr(ID) & "','" & _
-                        CStr(index) & "','" & _
-                        "0','" & _
-                        CStr(.MascotasType(index)) & "','" & _
-                        CStr(.MascotasLife(index)) & "' " & _
-                    ")"
-                    
-                Call ExecuteSql(Sql)
-            End If
-        Next index
+        End If
     End With
+    
+    Exit Sub
+ErrHandler:
+    LogError ("Error en SaveUserPetsDB: " & Err.Description)
 End Sub
 
 Private Sub SaveUserReputationDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal NewChar As Boolean)
@@ -513,6 +556,8 @@ Private Sub SaveUserReputationDB(ByVal UserIndex As Integer, ByVal ID As Long, B
 'Last Modification: -
 'Saves user reputation into DB
 '***************************************************
+
+On Error GoTo ErrHandler:
 
     With UserList(UserIndex).Reputacion
                 
@@ -543,6 +588,11 @@ Private Sub SaveUserReputationDB(ByVal UserIndex As Integer, ByVal ID As Long, B
         
         Call ExecuteSql(Sql)
     End With
+    
+    Exit Sub
+    
+ErrHandler:
+    LogError ("Error en SaveUserReputationDB: " & Err.Description)
 End Sub
 
 Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean, _
@@ -553,7 +603,8 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
 'Last Modification: -
 'Saves user info into DB
 '***************************************************
-    
+On Error GoTo ErrHandler:
+
     With UserList(UserIndex)
     
 #If ConUpTime Then
@@ -671,6 +722,10 @@ Private Sub SaveUserInfoDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean,
             .ID = CLng(rs.Fields(0))
         End If
     End With
+    Exit Sub
+    
+ErrHandler:
+    LogError ("Error en SaveUserInfoDB: " & Err.Description)
 End Sub
 
 Private Sub SaveUserAttributesDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean)
@@ -680,6 +735,9 @@ Private Sub SaveUserAttributesDB(ByVal UserIndex As Integer, ByVal NewChar As Bo
 'Last Modification: -
 'Saves user Attributes into DB
 '***************************************************
+
+On Error GoTo ErrHandler:
+
     With UserList(UserIndex)
                 
         Dim Sql As String
@@ -719,6 +777,11 @@ Private Sub SaveUserAttributesDB(ByVal UserIndex As Integer, ByVal NewChar As Bo
         
         Call ExecuteSql(Sql)
     End With
+    
+    Exit Sub
+ErrHandler:
+    LogError ("Error en SaveUserAttributesDB: " & Err.Description)
+    
 End Sub
 
 Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal userID As Long)
@@ -728,6 +791,7 @@ Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal userID As Lon
 'Last Modification: -
 'Saves user private messaje into DB
 '***************************************************
+On Error GoTo ErrHandler:
 
     With UserList(UserIndex)
         
@@ -761,6 +825,10 @@ Private Sub SaveUserPrivateMsjDB(ByVal UserIndex As Integer, ByVal userID As Lon
             End With
         Next Slot
     End With
+    Exit Sub
+    
+ErrHandler:
+    LogError ("Error en SaveUserPrivateMsjDB: " & Err.Description)
 End Sub
 
 Public Sub DeleteUserPrivateMsjDB(ByVal userID As Long, ByVal MpIndex As Byte)
@@ -2318,6 +2386,7 @@ Private Sub SaveUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal ID As Lon
 'Last Modification: -
 'Saves user quest inventory into DB
 '***************************************************
+On Error GoTo ErrHandler:
 
     With UserList(UserIndex).QuestStats
         
@@ -2347,6 +2416,10 @@ Private Sub SaveUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal ID As Lon
             End With
         Next Slot
     End With
+    
+    Exit Sub
+ErrHandler:
+    LogError ("Error en SaveUserQuestInventoryDB: " & Err.Description)
 End Sub
 
 Private Sub SaveUserQuestInfoDB(ByVal UserIndex As Integer, ByVal ID As Long, ByVal NewChar As Boolean)
@@ -2879,8 +2952,8 @@ Public Sub GetPunishmentTypeCount()
 '***************************************************
     Dim JailCount As Integer
     Dim BanCount As Integer
-    Dim i As Integer, j As Integer
-    i = 0
+    Dim I As Integer, j As Integer
+    I = 0
     j = 0
     
     Dim rsQuery As Recordset
@@ -2912,43 +2985,43 @@ End Sub
 'Get a a list of punishments by type
 '***************************************************
 Public Sub GetPunishmentListByType(ByVal punishmentType As Integer, ByRef PunishmentList() As tPunishmentType)
-    Dim i As Integer, j As Integer
-    i = 0
+    Dim I As Integer, j As Integer
+    I = 0
     j = 0
     Dim rsQuery As Recordset
     Set rsQuery = ExecuteSql("SELECT * FROM PUNISHMENT_TYPE WHERE ENABLED = 1 AND BASE_TYPE = " & CStr(punishmentType))
                             
     While Not rsQuery.EOF
-        With PunishmentList(i)
+        With PunishmentList(I)
             .ID = rsQuery.Fields("ID")
             
             .Name = rsQuery.Fields("DESCRIPTION")
             .BaseType = PUNISHMENT_SUBTYPE_BAN
             ReDim .Rules(0)
         End With
-        i = i + 1
+        I = I + 1
         rsQuery.MoveNext
     Wend
     
-    i = 0
+    I = 0
     j = 0
 
     Set rsQuery = ExecuteSql("SELECT * FROM PUNISHMENT_TYPE_RULES WHERE PUNISHMENT_TYPE_RULES.ID_PUNISHMENT_TYPE IN (SELECT ID FROM PUNISHMENT_TYPE WHERE BASE_TYPE = " & CStr(punishmentType) & ")")
                     
     While Not rsQuery.EOF
-        For i = 0 To UBound(PunishmentList) - 1
+        For I = 0 To UBound(PunishmentList) - 1
 
-            If PunishmentList(i).ID = rsQuery.Fields("ID_PUNISHMENT_TYPE") Then
+            If PunishmentList(I).ID = rsQuery.Fields("ID_PUNISHMENT_TYPE") Then
                 On Error Resume Next
-                j = UBound(PunishmentList(i).Rules) + 1
+                j = UBound(PunishmentList(I).Rules) + 1
                 On Error GoTo Err:
 
-                ReDim Preserve PunishmentList(i).Rules(j)
-                PunishmentList(i).Rules(j).Count = rsQuery.Fields("PUNISHMENT_COUNT")
-                PunishmentList(i).Rules(j).severity = rsQuery.Fields("PUNISHMENT_SEVERITY")
+                ReDim Preserve PunishmentList(I).Rules(j)
+                PunishmentList(I).Rules(j).Count = rsQuery.Fields("PUNISHMENT_COUNT")
+                PunishmentList(I).Rules(j).severity = rsQuery.Fields("PUNISHMENT_SEVERITY")
 
             End If
-        Next i
+        Next I
         rsQuery.MoveNext
     Wend
 
