@@ -233,9 +233,9 @@ On Error GoTo ErrHandler
             .Amigo(Slot).State = eFriendState.Accepted
             UserList(FriendIndex).Amigo(HisFIndex).State = eFriendState.Accepted
             
-            Call WriteConsoleMsg(UserIndex, "Hás aceptado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Hás aceptado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Call WriteSendFriend(UserIndex, Slot, UserList(FriendIndex).Name, eFriendState.Accepted)
-            Call WriteConsoleMsg(FriendIndex, .Name & " ha aceptado tu solicitud de amistad.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(FriendIndex, .Name & " ha aceptado tu solicitud de amistad.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Call WriteSendFriend(FriendIndex, HisFIndex, .Name, eFriendState.Accepted)
             Call WriteRemoveFriend(UserIndex, Slot, eFriendState.Pending)
             Call WriteRemoveFriend(FriendIndex, HisFIndex, eFriendState.Requesting)
@@ -246,7 +246,7 @@ On Error GoTo ErrHandler
             
             Call SaveFriendStateDB(.Amigo(Slot).ID, .accountId, eFriendState.Accepted)
             
-            Call WriteConsoleMsg(UserIndex, "Hás aceptado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Hás aceptado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Call WriteSendFriend(UserIndex, Slot, UserList(FriendIndex).Name, eFriendState.Accepted)
             Call WriteRemoveFriend(UserIndex, Slot, eFriendState.Pending)
         End If
@@ -279,8 +279,8 @@ On Error GoTo ErrHandler
             HisFIndex = GetFriendIndex(FriendIndex, UserIndex)
             If HisFIndex = 0 Then Exit Sub
             
-            Call WriteConsoleMsg(UserIndex, "Hás rechazado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(FriendIndex, .Name & " ha rechazado la solicitud de amistad.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Hás rechazado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+            Call WriteConsoleMsg(FriendIndex, .Name & " ha rechazado la solicitud de amistad.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
 
             .Amigo(Slot).State = eFriendState.NotFriends
             .Amigo(Slot).ID = 0
@@ -302,7 +302,7 @@ On Error GoTo ErrHandler
             Call PushFriendList(UserIndex, Slot)
             Call PushFriendList(FriendIndex, HisFIndex)
         Else
-            Call WriteConsoleMsg(UserIndex, "Hás rechazado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Hás rechazado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
 
             .Amigo(Slot).State = eFriendState.NotFriends
             .Amigo(Slot).ID = 0
@@ -343,9 +343,9 @@ On Error GoTo ErrHandler
             HisFIndex = GetFriendIndex(FriendIndex, UserIndex)
             If HisFIndex = 0 Then Exit Sub
             
-            Call WriteConsoleMsg(UserIndex, "Hás eliminado de tu lista de amigos a " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Hás eliminado de tu lista de amigos a " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Call WriteRemoveFriend(UserIndex, Slot, eFriendState.Accepted)
-            Call WriteConsoleMsg(FriendIndex, .ProfileName & " te ha eliminado de su lista de amigos.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(FriendIndex, .ProfileName & " te ha eliminado de su lista de amigos.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Call WriteRemoveFriend(FriendIndex, HisFIndex, eFriendState.Accepted)
             
             .Amigo(Slot).State = eFriendState.NotFriends
@@ -361,7 +361,7 @@ On Error GoTo ErrHandler
             Call PushFriendList(UserIndex, Slot)
             Call PushFriendList(FriendIndex, HisFIndex)
         Else
-            Call WriteConsoleMsg(UserIndex, "Hás eliminado de tu lista de amigos a " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Hás eliminado de tu lista de amigos a " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
 
             .Amigo(Slot).State = eFriendState.NotFriends
             .Amigo(Slot).ID = 0
@@ -400,14 +400,14 @@ On Error GoTo ErrHandler
         FriendOnlineIndex = NameIndex(FriendName)
         
         If FriendOnlineIndex = 0 Then
-            Call WriteConsoleMsg(UserIndex, "El usuario " & FriendName & " no se encuentra.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "El usuario " & FriendName & " no se encuentra.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Exit Sub
         End If
         
         ProfileName = UserList(FriendOnlineIndex).ProfileName
         
         If ProfileName = vbNullString Then
-            Call WriteConsoleMsg(UserIndex, "El usuario " & FriendName & " no ha configurado su nombre de perfil.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "El usuario " & FriendName & " no ha configurado su nombre de perfil.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Exit Sub
         End If
         
@@ -424,7 +424,7 @@ On Error GoTo ErrHandler
         ProfileName = FriendName
         
     If UCase(ProfileName) = UCase(UserList(UserIndex).ProfileName) Then
-        Call WriteConsoleMsg(UserIndex, "No puedes agregar a tu propia cuenta como amigo.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "No puedes agregar a tu propia cuenta como amigo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
         Exit Sub
     End If
         
@@ -432,12 +432,12 @@ On Error GoTo ErrHandler
         FriendAccID = GetAccountIDFromProfile(ProfileName)
     
     If FriendAccID = 0 Then
-        Call WriteConsoleMsg(UserIndex, "El perfil " & ProfileName & " no existe.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "El perfil " & ProfileName & " no existe.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
         Exit Sub
     End If
     
     If IsFriendAcc(UserIndex, FriendAccID) Then
-        Call WriteConsoleMsg(UserIndex, "El usuario " & ProfileName & " ya está en tu lista de amigos.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "El usuario " & ProfileName & " ya está en tu lista de amigos.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
         Exit Sub
     End If
     
@@ -449,12 +449,12 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
         If UBound(.Amigo) >= Constantes.MaxFriends Then
-            Call WriteConsoleMsg(UserIndex, "No puedes tener más de " & Constantes.MaxFriends & " amigos.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes tener más de " & Constantes.MaxFriends & " amigos.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Exit Sub
         End If
         If FriendIndex > 0 Then
             If UBound(UserList(FriendIndex).Amigo) >= Constantes.MaxFriends Then
-                Call WriteConsoleMsg(UserIndex, ProfileName & " no puede tener más amigos.", FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(UserIndex, ProfileName & " no puede tener más amigos.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
                 Exit Sub
             End If
             
@@ -472,12 +472,12 @@ On Error GoTo ErrHandler
             UserList(FriendIndex).Amigo(HisFIndex).UserIndex = UserIndex
             UserList(FriendIndex).Amigo(HisFIndex).State = eFriendState.Pending
             
-            Call WriteConsoleMsg(UserIndex, "Le hás enviado una solicitud de amistad a " & ProfileName & ".", FontTypeNames.FONTTYPE_INFO)
-            Call WriteConsoleMsg(FriendIndex, .ProfileName & " te ha enviado una solicitud de amistad.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "Le hás enviado una solicitud de amistad a " & ProfileName & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+            Call WriteConsoleMsg(FriendIndex, .ProfileName & " te ha enviado una solicitud de amistad.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Call WriteSendFriend(UserIndex, MyFIndex, UserList(FriendIndex).ProfileName, eFriendState.Requesting)
             Call WriteSendFriend(FriendIndex, HisFIndex, .ProfileName, eFriendState.Pending)
         Else
-            Call WriteConsoleMsg(UserIndex, ProfileName & " se encuentra desconectado.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, ProfileName & " se encuentra desconectado.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Exit Sub
         End If
     End With
@@ -691,7 +691,7 @@ On Error GoTo ErrHandler
                         If .Amigo(I).State = eFriendState.Accepted Then
                             Call WriteSetOnlineFriend(UserIndex, I, True)
                             Call WriteSetOnlineFriend(FriendIndex, HisFIndex, True)
-                            Call WriteConsoleMsg(FriendIndex, .ProfileName & " se ha conectado.", FontTypeNames.FONTTYPE_INFO)
+                            Call WriteConsoleMsg(FriendIndex, .ProfileName & " se ha conectado.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
                             Exit For
                         End If
                     End If
@@ -728,7 +728,7 @@ On Error GoTo ErrHandler
                         UserList(FriendIndex).Amigo(HisFIndex).Online = 0
                         Call WriteSetOnlineFriend(FriendIndex, HisFIndex, False)
                         Call WriteFriendRetires(FriendIndex, UserIndex, 0)
-                        Call WriteConsoleMsg(FriendIndex, .ProfileName & " se ha desconectado.", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(FriendIndex, .ProfileName & " se ha desconectado.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
                     End If
                 End If
             End If
