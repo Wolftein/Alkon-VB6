@@ -120,8 +120,8 @@ Private Function RandomString(cb As Integer) As String
     rgch = "abcdefghijklmnopqrstuvwxyz"
     rgch = rgch & UCase(rgch) & "0123456789"
 
-    Dim i As Long
-    For i = 1 To cb
+    Dim I As Long
+    For I = 1 To cb
         RandomString = RandomString & mid$(rgch, Int(rnd() * Len(rgch) + 1), 1)
     Next
 
@@ -172,27 +172,32 @@ Private Function SessionGetAvailableSlot() As Integer
 'Date: 18/06/2014
 '
 '******************************************
-    Dim i As Integer
+    Dim I As Integer
     
     SessionGetAvailableSlot = -1
     
     ' Look for an empty slot.
-    For i = 0 To ACTIVE_SESSIONS_LIMIT
-        If aActiveSessions(i).sToken = vbNullString Then
-            SessionGetAvailableSlot = i
+    For I = 0 To ACTIVE_SESSIONS_LIMIT
+        If aActiveSessions(I).sToken = vbNullString Then
+            SessionGetAvailableSlot = I
             Exit Function
         End If
-    Next i
+    Next I
 End Function
 
 Private Function SessionGetIDByToken(ByRef sToken As String) As Integer
+On Error GoTo haveError:
+
 '******************************************
 'Author: D'Artagnan
 'Date: 18/06/2014
 'Given a token, return the associated session ID.
 '******************************************
-    'SessionGetIDByToken = Asc(mid(sToken, 1, 2))
     SessionGetIDByToken = Split(sToken, "-")(0)
+    Exit Function
+haveError:
+    SessionGetIDByToken = -1
+    Call LogError("Error on ""SessionGetIDByToken"" with desc:" & Err.Description & " and Token:" & sToken)
 End Function
 
 Public Function SessionGetToken(ByVal nSessionId As Integer) As String
@@ -214,16 +219,17 @@ Public Function SessionIsValidToken(ByRef sToken As String, ByRef pnSessionID As
     Dim nSessionId As Integer
     
     nSessionId = SessionGetIDByToken(sToken)
-        
-    ' Must not be expired.
-    If Not SessionExpired(nSessionId) Then
-        Dim strIpInToken As String
-        strIpInToken = Split(sToken, "-")(1)
-        
-        ' Return if the token stored is the same as the received token, and if the clientIP is the same as the received IP
-        SessionIsValidToken = (sToken = aActiveSessions(nSessionId).sToken) And (aActiveSessions(nSessionId).ClientIP = sIp) And (aActiveSessions(nSessionId).ClientTempCode = sClientTempCode) And strIpInToken = sIp
+    If nSessionId <> -1 Then
+        ' Must not be expired.
+        If Not SessionExpired(nSessionId) Then
+            Dim strIpInToken As String
+            strIpInToken = Split(sToken, "-")(1)
 
-        If SessionIsValidToken Then pnSessionID = nSessionId
+            ' Return if the token stored is the same as the received token, and if the clientIP is the same as the received IP
+            SessionIsValidToken = (sToken = aActiveSessions(nSessionId).sToken) And (aActiveSessions(nSessionId).ClientIP = sIp) And (aActiveSessions(nSessionId).ClientTempCode = sClientTempCode) And strIpInToken = sIp
+    
+            If SessionIsValidToken Then pnSessionID = nSessionId
+        End If
     End If
 End Function
 
@@ -233,21 +239,21 @@ Private Function SessionPreviousID(ByRef sToken As String) As Integer
 'Date: 18/06/2014
 'Return a not-used session ID. Otherwise, the return value is -1.
 '******************************************
-    Dim i As Integer
+    Dim I As Integer
     
     SessionPreviousID = -1
     
-    For i = 0 To ACTIVE_SESSIONS_LIMIT
-        With aActiveSessions(i)
+    For I = 0 To ACTIVE_SESSIONS_LIMIT
+        With aActiveSessions(I)
             ' Must be still alive.
             If .sToken <> vbNullString Then
                 If .sToken = sToken Then
-                    SessionPreviousID = i
+                    SessionPreviousID = I
                     Exit Function
                 End If
             End If
         End With
-    Next i
+    Next I
 End Function
 
 Public Sub SessionRemove(ByVal nSessionId As Integer, Optional ByVal bExpired As Boolean = False)
@@ -285,7 +291,7 @@ Public Sub SessionRemoveAccountCharName(ByVal nSessionId, ByVal nCharSlot As Int
 'Remove the character data at the specified slot.
 'Remaining charaters will be reordered to fill the free slot.
 '******************************************
-    Dim i As Integer
+    Dim I As Integer
     Dim sTempCharName As String
     
     ' Erase data at specified slot.
@@ -293,17 +299,17 @@ Public Sub SessionRemoveAccountCharName(ByVal nSessionId, ByVal nCharSlot As Int
     
     ' Reorder array if necessary.
     If nCharSlot < aActiveSessions(nSessionId).nCharCount Then
-        For i = nCharSlot + 1 To aActiveSessions(nSessionId).nCharCount
+        For I = nCharSlot + 1 To aActiveSessions(nSessionId).nCharCount
             ' Get character data at the current slot.
-            sTempCharName = SessionGetAccountCharName(nSessionId, i)
+            sTempCharName = SessionGetAccountCharName(nSessionId, I)
             
             If sTempCharName <> vbNullString Then
                 ' Store it in the previous slot.
-                Call SessionSetAccountCharName(nSessionId, i - 1, sTempCharName)
+                Call SessionSetAccountCharName(nSessionId, I - 1, sTempCharName)
                 ' Delete remaining slot.
-                Call SessionSetAccountCharName(nSessionId, i, vbNullString)
+                Call SessionSetAccountCharName(nSessionId, I, vbNullString)
             End If
-        Next i
+        Next I
     End If
     
     aActiveSessions(nSessionId).nCharCount = aActiveSessions(nSessionId).nCharCount - 1
@@ -315,16 +321,16 @@ Public Sub SessionRemoveExpiredSessions()
 'Date: 18/06/2014
 'Remove the expired sessions from the list.
 '******************************************
-    Dim i As Integer
+    Dim I As Integer
     
-    For i = 0 To ACTIVE_SESSIONS_LIMIT
+    For I = 0 To ACTIVE_SESSIONS_LIMIT
         ' Must be still alive.
-        If aActiveSessions(i).sToken <> vbNullString Then
-            If SessionExpired(i) Then
-                Call SessionRemove(i, True)
+        If aActiveSessions(I).sToken <> vbNullString Then
+            If SessionExpired(I) Then
+                Call SessionRemove(I, True)
             End If
         End If
-    Next i
+    Next I
 End Sub
 
 Public Sub SessionSetAccountCharName(ByVal nSessionId As Integer, ByVal nCharSlot As Integer, _
