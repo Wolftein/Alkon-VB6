@@ -19,6 +19,8 @@ Public AmigosSolicitados() As tAmigos
 
 Public ProfileName As String
 
+Public ActiveRoom As Byte
+
 Public Function NewChatRoom() As Byte
 '---------------------------------------------------------------------------------------
 ' Module    : modAmigos
@@ -248,6 +250,42 @@ Public Sub FriendLeavesChat(ByVal FriendIndex As Integer)
     Next i
 End Sub
 
+Public Sub SendActiveChat(ByVal Chat As String)
+'---------------------------------------------------------------------------------------
+' Module    : modAmigos
+' Author    : Anagrama
+' Date      : 26/09/2016
+' Purpose   : Envia un mensaje a la sala activa.
+'---------------------------------------------------------------------------------------
+    Dim i As Byte
+    Dim FriendAmount As Byte
+    Dim FriendIndex() As Integer
+    Dim FriendRoom() As Byte
+    
+    If ActiveRoom <= 0 Or ActiveRoom > UBound(ChatRoom) Then
+        Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "No tienes ninguna sala de chat activa.", 255, 255, 255, , , , eMessageType.Friends)
+        Exit Sub
+    End If
+    
+    If ChatRoom(ActiveRoom).UsedRoom = False Or ChatRoom(ActiveRoom).Ready = False Then
+        Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "No tienes ninguna sala de chat activa.", 255, 255, 255, , , , eMessageType.Friends)
+        Exit Sub
+    End If
+    
+    FriendAmount = ChatRoom(ActiveRoom).FriendAmount
+    If FriendAmount = 0 Then Exit Sub
+    
+    ReDim FriendIndex(1 To FriendAmount) As Integer
+    ReDim FriendRoom(1 To FriendAmount) As Byte
+    
+    For i = 1 To FriendAmount
+        FriendIndex(i) = ChatRoom(ActiveRoom).FriendIndex(i)
+        FriendRoom(i) = ChatRoom(ActiveRoom).FriendRoom(i)
+    Next i
+    
+    Call ChatRoom(ActiveRoom).AddOwnChat(Chat)
+    Call WriteFriendChat(Chat, FriendAmount, FriendIndex, FriendRoom)
+End Sub
 Private Function NewFriendSlot() As Byte
 '---------------------------------------------------------------------------------------
 ' Module    : modAmigos
