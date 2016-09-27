@@ -232,11 +232,11 @@ On Error GoTo ErrHandler
             
             .Amigo(Slot).State = eFriendState.Accepted
             UserList(FriendIndex).Amigo(HisFIndex).State = eFriendState.Accepted
-            
+
             Call WriteConsoleMsg(UserIndex, "Hás aceptado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
-            Call WriteSendFriend(UserIndex, Slot, UserList(FriendIndex).Name, eFriendState.Accepted)
+            Call WriteSendFriend(UserIndex, Slot, UserList(FriendIndex).ProfileName, eFriendState.Accepted)
             Call WriteConsoleMsg(FriendIndex, .Name & " ha aceptado tu solicitud de amistad.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
-            Call WriteSendFriend(FriendIndex, HisFIndex, .Name, eFriendState.Accepted)
+            Call WriteSendFriend(FriendIndex, HisFIndex, .ProfileName, eFriendState.Accepted)
             Call WriteRemoveFriend(UserIndex, Slot, eFriendState.Pending)
             Call WriteRemoveFriend(FriendIndex, HisFIndex, eFriendState.Requesting)
             Call WriteSetOnlineFriend(UserIndex, Slot, True)
@@ -247,7 +247,7 @@ On Error GoTo ErrHandler
             Call SaveFriendStateDB(.Amigo(Slot).ID, .accountId, eFriendState.Accepted)
             
             Call WriteConsoleMsg(UserIndex, "Hás aceptado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
-            Call WriteSendFriend(UserIndex, Slot, UserList(FriendIndex).Name, eFriendState.Accepted)
+            Call WriteSendFriend(UserIndex, Slot, UserList(FriendIndex).ProfileName, eFriendState.Accepted)
             Call WriteRemoveFriend(UserIndex, Slot, eFriendState.Pending)
         End If
     End With
@@ -686,8 +686,10 @@ On Error GoTo ErrHandler
                         HisFIndex = GetFriendIndex(FriendIndex, UserIndex)
                         .Amigo(I).UserIndex = FriendIndex
                         .Amigo(I).Online = 1
+                        .Amigo(I).Name = UserList(FriendIndex).ProfileName
                         UserList(FriendIndex).Amigo(HisFIndex).UserIndex = UserIndex
                         UserList(FriendIndex).Amigo(HisFIndex).Online = 1
+                        UserList(FriendIndex).Amigo(HisFIndex).Name = .ProfileName
                         If .Amigo(I).State = eFriendState.Accepted Then
                             Call WriteSetOnlineFriend(UserIndex, I, True)
                             Call WriteSetOnlineFriend(FriendIndex, HisFIndex, True)
