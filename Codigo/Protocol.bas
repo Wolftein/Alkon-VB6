@@ -23553,7 +23553,7 @@ On Error GoTo ErrHandler
         
         Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
         
-        If Len(Name) > 30 Then Exit Sub
+        If Len(Name) < 6 Or Len(Name) > 30 Then Exit Sub
         
         If UCase(Name) = UCase(UserList(UserIndex).AccountName) Then
             Call WriteConsoleMsg(UserIndex, "No puedes utilizar el nombre de tu cuenta como nombre de perfil.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
@@ -23572,6 +23572,7 @@ On Error GoTo ErrHandler
 
         UserList(UserIndex).ProfileName = Name
         
+        Call WriteConsoleMsg(UserIndex, "Hás cambiado tu nombre de perfil a " & Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
         Call WriteUpdateProfileName(UserIndex, Name, 0, UserIndex)
         Call CheckUpdateProfileName(UserIndex)
     End With
