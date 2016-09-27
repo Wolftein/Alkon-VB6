@@ -19,7 +19,7 @@ Attribute VB_Exposed = False
 '---------------------------------------------------------------------------------------
 Option Explicit
 
-Private Declare Function SendMessage Lib "user32.dll" Alias "SendMessageA" (ByVal hwnd As Long, ByVal wMsg As Long, ByVal wParam As Long, ByRef lparam As Any) As Long
+Private Declare Function SendMessage Lib "user32.dll" Alias "SendMessageA" (ByVal hwnd As Long, ByVal wMsg As Long, ByVal wParam As Long, ByRef lParam As Any) As Long
 Private Const EM_GETLINECOUNT As Long = &HBA
 
 Private Type tFriendList
@@ -44,6 +44,7 @@ Private LastHistory As Byte
 
 Public UsedRoom As Boolean
 Public Ready As Boolean
+Public ActiveRoom As Boolean
 
 Public Sub InitializeOwner(ByVal FriendName As String)
 '---------------------------------------------------------------------------------------
@@ -86,7 +87,7 @@ Public Sub Initialize(ByVal OwnerIndex As Integer, ByVal OwnerRoom As Byte, ByVa
     
 End Sub
 
-Public Sub AddOwnChat(ByVal chat As String)
+Public Sub AddOwnChat(ByVal Chat As String)
 '---------------------------------------------------------------------------------------
 ' Module    : clsChatRoom
 ' Author    : Anagrama
@@ -95,7 +96,7 @@ Public Sub AddOwnChat(ByVal chat As String)
 '---------------------------------------------------------------------------------------
     Dim text As String
     
-    text = ProfileName & "> " & chat
+    text = ProfileName & "> " & Chat
     
     If LastHistory <= 200 Then
         LastHistory = LastHistory + 1
@@ -117,9 +118,12 @@ Public Sub AddOwnChat(ByVal chat As String)
     End If
     
     Call AddtoRichTextBox(frmAmigos.rtbChat, text, 0, 0, 0)
+    If ActiveRoom = True Then
+        Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), text, 255, 255, 255, , , , eMessageType.Friends)
+    End If
     Call UpdateChat
 End Sub
-Public Sub AddChat(ByVal FriendIndex As Integer, ByVal chat As String)
+Public Sub AddChat(ByVal FriendIndex As Integer, ByVal Chat As String)
 '---------------------------------------------------------------------------------------
 ' Module    : clsChatRoom
 ' Author    : Anagrama
@@ -133,7 +137,7 @@ Public Sub AddChat(ByVal FriendIndex As Integer, ByVal chat As String)
         Exit Sub
     End If
     
-    text = FriendList(GetFriendListIndex(FriendIndex)).FriendName & "> " & chat
+    text = FriendList(GetFriendListIndex(FriendIndex)).FriendName & "> " & Chat
     
     If LastHistory <= 200 Then
         LastHistory = LastHistory + 1
@@ -155,6 +159,9 @@ Public Sub AddChat(ByVal FriendIndex As Integer, ByVal chat As String)
     End If
     
     Call AddtoRichTextBox(frmAmigos.rtbChat, text, 0, 0, 0)
+    If ActiveRoom = True Then
+        Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), text, 255, 255, 255, , , , eMessageType.Friends)
+    End If
     Call UpdateChat
 End Sub
 
@@ -194,6 +201,9 @@ Public Sub AddMessage(ByVal MessageType As Byte, ByVal FriendName As String)
     End If
     
     Call AddtoRichTextBox(frmAmigos.rtbChat, text, 0, 200, 100, True, True)
+    If ActiveRoom = True Then
+        Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), text, 0, 0, 0, , , , eMessageType.Friends)
+    End If
     Call UpdateChat
 End Sub
 

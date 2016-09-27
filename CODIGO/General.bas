@@ -291,6 +291,11 @@ On Error Resume Next
                 Case eMessageType.Trabajo
                     vbConsoles(eConsoleType.Acciones) = True
                     vbConsoles(eConsoleType.Custom) = (TrabajoMsg = 1)
+                    
+                Case eMessageType.Friends
+                    vbConsoles(eConsoleType.Acciones) = True
+                    vbConsoles(eConsoleType.Custom) = (AmigosMsg = 1)
+                    vbConsoles(eConsoleType.Friends) = True
             End Select
             
             Dim Index As Long
@@ -847,19 +852,19 @@ Public Sub CargarServidores()
 'Added Instruction "CloseClient" before End so the mutex is cleared
 '********************************
 On Error GoTo errorH
-    Dim F As String
+    Dim f As String
     Dim c As Integer
     Dim I As Long
     
-    F = App.path & "\init\sinfo.dat"
-    c = Val(GetVar(F, "INIT", "Cant"))
+    f = App.path & "\init\sinfo.dat"
+    c = Val(GetVar(f, "INIT", "Cant"))
     
     ReDim ServersLst(1 To c) As tServerInfo
     For I = 1 To c
-        ServersLst(I).Desc = GetVar(F, "S" & I, "Desc")
-        ServersLst(I).Ip = Trim$(GetVar(F, "S" & I, "Ip"))
-        ServersLst(I).PassRecPort = CInt(GetVar(F, "S" & I, "P2"))
-        ServersLst(I).Puerto = CInt(GetVar(F, "S" & I, "PJ"))
+        ServersLst(I).Desc = GetVar(f, "S" & I, "Desc")
+        ServersLst(I).Ip = Trim$(GetVar(f, "S" & I, "Ip"))
+        ServersLst(I).PassRecPort = CInt(GetVar(f, "S" & I, "P2"))
+        ServersLst(I).Puerto = CInt(GetVar(f, "S" & I, "PJ"))
     Next I
     CurServer = 1
 Exit Sub
@@ -2024,6 +2029,7 @@ Public Sub LoadCustomConsole()
     CombateMsg = GetVar(App.path & CustomPath, "CONFIG", "Combate")
     TrabajoMsg = GetVar(App.path & CustomPath, "CONFIG", "Trabajo")
     InfoMsg = GetVar(App.path & CustomPath, "CONFIG", "Info")
+    AmigosMsg = GetVar(App.path & CustomPath, "CONFIG", "Amigos")
 End Sub
 
 Public Function UpdateUserClass(ByVal sClase As String) As eClass

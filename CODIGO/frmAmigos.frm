@@ -79,6 +79,7 @@ Begin VB.Form frmAmigos
       _ExtentX        =   8916
       _ExtentY        =   8493
       _Version        =   393217
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       TextRTF         =   $"frmAmigos.frx":0000
    End
@@ -280,6 +281,10 @@ Begin VB.Form frmAmigos
       Visible         =   0   'False
       Begin VB.Menu mnuRetirare 
          Caption         =   "Retirarse"
+      End
+      Begin VB.Menu mnuActiva 
+         Caption         =   "Sala Activa"
+         Checked         =   -1  'True
       End
    End
 End
@@ -654,9 +659,28 @@ End Sub
 
 Private Sub mnuRetirare_Click()
     If SelectedRoom = 0 Then Exit Sub
-    If UBound(ChatRoom) < SelectedRoom Then Exit Sub
+    
+    If UBound(ChatRoom) < ChatList(SelectedRoom).Room Then Exit Sub
     
     Call ChatRoom(ChatList(SelectedRoom).Room).LeaveChat(ChatList(SelectedRoom).Room)
+End Sub
+
+Private Sub mnuActiva_Click()
+    If SelectedRoom = 0 Then Exit Sub
+    If UBound(ChatRoom) < ChatList(SelectedRoom).Room Then Exit Sub
+    
+    If ActiveRoom < 1 Or ActiveRoom > UBound(ChatRoom) Then
+        ActiveRoom = 0
+    Else
+        ChatRoom(ActiveRoom).ActiveRoom = False
+        
+    End If
+    ActiveRoom = ChatList(SelectedRoom).Room
+    ChatRoom(ActiveRoom).ActiveRoom = True
+    
+    Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "La sala de chat ", 0, 200, 100, False, True)
+    Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), ChatList(SelectedRoom).Name, 0, 200, 100, False, True, False)
+    Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), " ha sido marcada como activa.", 0, 200, 100, False, True, False)
 End Sub
 
 Private Sub scrAmigos_Change()
