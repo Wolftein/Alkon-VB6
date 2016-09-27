@@ -46,6 +46,7 @@ Public Enum eMessageType
     Combate = 4
     Trabajo = 5
     m_MOTD = 6
+    Amigos = 7
 End Enum
 
 ''
@@ -2304,12 +2305,12 @@ On Error GoTo ErrHandler
         'Prevent SpeedHack
         If .flags.TimesWalk >= 30 Then
             TempTick = GetTickCount And &H7FFFFFFF
-            dummy = GetInterval(TempTick, .flags.StartWalk)
+            dummy = getInterval(TempTick, .flags.StartWalk)
             
             ' 5800 is actually less than what would be needed in perfect conditions to take 30 steps
             '(it's about 193 ms per step against the over 200 needed in perfect conditions)
             If dummy < 5800 Then
-                If GetInterval(TempTick, .flags.CountSH) > 30000 Then
+                If getInterval(TempTick, .flags.CountSH) > 30000 Then
                     .flags.CountSH = 0
                 End If
                 
@@ -6486,7 +6487,7 @@ Private Sub HandleUpTime(ByVal UserIndex As Integer)
     Dim UpTimeStr As String
     
     'Get total time in seconds
-    Time = GetInterval((GetTickCount() And &H7FFFFFFF), tInicioServer) \ 1000
+    Time = getInterval((GetTickCount() And &H7FFFFFFF), tInicioServer) \ 1000
     
     'Get times in dd:hh:mm:ss format
     UpTimeStr = (Time Mod 60) & " segundos."
@@ -23555,17 +23556,17 @@ On Error GoTo ErrHandler
         If Len(Name) > 30 Then Exit Sub
         
         If UCase(Name) = UCase(UserList(UserIndex).AccountName) Then
-            Call WriteConsoleMsg(UserIndex, "No puedes utilizar el nombre de tu cuenta como nombre de perfil.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes utilizar el nombre de tu cuenta como nombre de perfil.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Exit Sub
         End If
         
         If Name = GetAccountAnswer(UserList(UserIndex).AccountName, UserList(UserIndex).accountId) Then
-            Call WriteConsoleMsg(UserIndex, "No puedes el token como nombre de perfil.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "No puedes el token como nombre de perfil.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Exit Sub
         End If
         
         If UsedProfileName(Name) Then
-            Call WriteConsoleMsg(UserIndex, "El nombre de perfil ya esta en uso.", FontTypeNames.FONTTYPE_INFO)
+            Call WriteConsoleMsg(UserIndex, "El nombre de perfil ya está en uso.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Exit Sub
         End If
 
