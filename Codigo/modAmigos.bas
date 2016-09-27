@@ -537,7 +537,7 @@ On Error GoTo ErrHandler
         End If
     Next I
     
-    Sql = "SELECT TOP 1 PROFILE_NAME FROM ACCOUNT_INFO"
+    Sql = "SELECT ID_ACCOUNT FROM ACCOUNT_INFO WHERE PROFILE_NAME = '" & Name & "' LIMIT 1"
     Set rs = ExecuteSql(Sql)
     
     If Not rs.EOF Then
