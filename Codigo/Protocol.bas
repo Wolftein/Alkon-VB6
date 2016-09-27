@@ -1178,11 +1178,11 @@ Private Sub HandleGMCommands(ByVal UserIndex As Integer)
 
 
 Dim Command As Byte
-
+Dim bytes(2) As Byte
 With UserList(UserIndex)
-    Call .incomingData.ReadByte
+    Call .incomingData.PeekBlock(bytes, 2)
     
-    Command = .incomingData.PeekByte
+    Command = bytes(1)
     
     Select Case Command
         Case eGMCommands.GMMessage                '/GMSG
@@ -7951,7 +7951,7 @@ Private Sub HandleGuildMemberList(ByVal UserIndex As Integer)
 'Last Modification: 30/05/2015
 '30/05/2015: D'Artagnan - Compatibility with database.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -7962,8 +7962,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim guild As String
         Dim memberCount As Integer
@@ -8029,8 +8029,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GM Command
+        Call buffer.ReadInteger
         
         Dim message As String
         
@@ -8074,8 +8074,8 @@ Private Sub HandleShowName(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GM Command
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.Dios Or PlayerType.Admin Or PlayerType.RoleMaster) Then
             .ShowName = Not .ShowName 'Show / Hide the name
@@ -8097,8 +8097,8 @@ Private Sub HandleOnlineRoyalArmy(ByVal UserIndex As Integer)
 '28/05/2010: ZaMa - Ahora solo dioses pueden ver otros dioses online.
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        .incomingData.ReadByte
+        'Remove packet ID and GM command
+        .incomingData.ReadInteger
         
         If .flags.Privilegios And PlayerType.User Then Exit Sub
     
@@ -8143,8 +8143,8 @@ Private Sub HandleOnlineChaosLegion(ByVal UserIndex As Integer)
 '28/05/2010: ZaMa - Ahora solo dioses pueden ver otros dioses online.
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        .incomingData.ReadByte
+        'Remove packet ID and GmCommand
+        .incomingData.ReadInteger
         
         If .flags.Privilegios And PlayerType.User Then Exit Sub
     
@@ -8199,8 +8199,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GM command
+        Call buffer.ReadInteger
         
         Dim UserName As String
         
@@ -8286,8 +8286,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GM Command
+        Call buffer.ReadInteger
         
         Dim comment As String
         comment = buffer.ReadASCIIString()
@@ -8325,8 +8325,8 @@ Private Sub HandleServerTime(ByVal UserIndex As Integer)
 'Last Modification by: (liquid)
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and gmCommand
+        Call .incomingData.ReadInteger
     
         If .flags.Privilegios And PlayerType.User Then Exit Sub
     
@@ -8359,8 +8359,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommmand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -8439,14 +8439,14 @@ Private Sub HandleCreaturesInMap(ByVal UserIndex As Integer)
 'Last Modification: 30/07/06
 'Pablo (ToxicWaste): modificaciones generales para simplificar la visualización.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         Dim Map As Integer
         Dim I, j As Long
@@ -8548,8 +8548,8 @@ Private Sub HandleWarpMeToTarget(ByVal UserIndex As Integer)
 '26/03/06: ZaMa - Chequeo que no se teletransporte donde haya un char o npc
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCOmmandd
+        Call .incomingData.ReadInteger
         
         Dim X As Integer
         Dim Y As Integer
@@ -8587,8 +8587,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCOmmand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim Map As Integer
@@ -8672,8 +8672,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -8730,8 +8730,8 @@ Private Sub HandleSOSShowList(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GM Command
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster) Then Exit Sub
         Call WriteShowSOSForm(UserIndex)
@@ -8815,17 +8815,16 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GM Command
+        Call buffer.ReadInteger
         
         Dim UserName As String
         UserName = buffer.ReadASCIIString()
         
+        Call .incomingData.CopyBuffer(buffer)
+        
         If Not .flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster) Then _
             Call Ayuda.Quitar(UserName)
-        
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
     End With
     
 ErrHandler:
@@ -8851,7 +8850,7 @@ Private Sub HandleGoToChar(ByVal UserIndex As Integer)
 'Last Modification: 26/03/2009
 '26/03/2009: ZaMa -  Chequeo que no se teletransporte a un tile donde haya un char o npc.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -8862,8 +8861,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -8923,8 +8922,8 @@ Private Sub HandleInvisible(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And PlayerType.User Then Exit Sub
         
@@ -8945,8 +8944,8 @@ Private Sub HandleGMPanel(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GM Command
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And PlayerType.User Then Exit Sub
         
@@ -8971,8 +8970,8 @@ Private Sub HandleRequestUserList(ByVal UserIndex As Integer)
     Dim Count As Long
     
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCOmmand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster) Then Exit Sub
         
@@ -9007,8 +9006,8 @@ Private Sub HandleWorking(ByVal UserIndex As Integer)
     Dim users As String
     
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster) Then Exit Sub
         
@@ -9046,8 +9045,8 @@ Private Sub HandleHiding(ByVal UserIndex As Integer)
     Dim users As String
     
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCOmmand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster) Then Exit Sub
         
@@ -9088,8 +9087,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCOmmand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim Reason As String
@@ -9214,8 +9213,8 @@ Private Sub HandleKillNPC(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And PlayerType.User Then Exit Sub
         
@@ -9268,8 +9267,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim Reason As String
@@ -9349,8 +9348,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -9914,7 +9913,7 @@ Private Sub HandleRequestCharInfo(ByVal UserIndex As Integer)
 'Last Modification: 01/08/07
 'Last Modification by: (liquid).. alto bug zapallo..
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -9925,8 +9924,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
                 
         Dim TargetName As String
         Dim TargetIndex As Integer
@@ -9990,8 +9989,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -10063,8 +10062,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -10130,7 +10129,7 @@ Private Sub HandleRequestCharInventory(ByVal UserIndex As Integer)
 'Last Modification: 07/06/2010
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -10141,8 +10140,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -10151,6 +10150,8 @@ On Error GoTo ErrHandler
         Dim OtherUserIsAdmin As Boolean
         
         UserName = buffer.ReadASCIIString()
+        
+        Call .incomingData.CopyBuffer(buffer)
         
         UserIsAdmin = (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0
         
@@ -10179,9 +10180,6 @@ On Error GoTo ErrHandler
                 End If
             End If
         End If
-        
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
     End With
 
 ErrHandler:
@@ -10207,7 +10205,7 @@ Private Sub HandleRequestCharBank(ByVal UserIndex As Integer)
 'Last Modification: 07/06/2010
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -10218,8 +10216,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GmCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -10284,7 +10282,7 @@ Private Sub HandleRequestCharSkills(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -10295,8 +10293,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -10362,8 +10360,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GmCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -10447,7 +10445,7 @@ Private Sub HandleOnlineGM(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-    If UserList(UserIndex).incomingData.length < 1 Then
+    If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -10458,8 +10456,8 @@ Private Sub HandleOnlineGM(ByVal UserIndex As Integer)
     Dim isRM As Boolean
     
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero) Then Exit Sub
 
@@ -10498,9 +10496,14 @@ Private Sub HandleOnlineMap(ByVal UserIndex As Integer)
 'Last Modification: 23/03/2009
 '23/03/2009: ZaMa - Ahora no requiere estar en el mapa, sino que por defecto se toma en el que esta, pero se puede especificar otro
 '***************************************************
+    If UserList(UserIndex).incomingData.length < 4 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         Dim Map As Integer
         Map = .incomingData.ReadInteger
@@ -10539,7 +10542,7 @@ Private Sub HandleForgive(ByVal UserIndex As Integer)
 'Last Modification: 07/06/2010
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 43 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -10550,8 +10553,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GmCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -10601,7 +10604,7 @@ Private Sub HandleKick(ByVal UserIndex As Integer)
 'Last Modification: 07/06/2010
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -10612,8 +10615,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -10671,7 +10674,7 @@ Private Sub HandleExecute(ByVal UserIndex As Integer)
 'Last Modification: 07/06/2010
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -10682,8 +10685,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -10737,7 +10740,7 @@ Private Sub HandleBanChar(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 9 Then
+    If UserList(UserIndex).incomingData.length < 10 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -10748,8 +10751,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim Reason As String
@@ -10792,7 +10795,7 @@ Private Sub HandleUnbanChar(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -10803,8 +10806,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim cantPenas As Byte
@@ -10886,8 +10889,8 @@ Private Sub HandleNPCFollow(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero) Then Exit Sub
         
@@ -10911,7 +10914,7 @@ Private Sub HandleSummonChar(ByVal UserIndex As Integer)
 'Last Modification: 26/03/2009
 '26/03/2009: ZaMa - Chequeo que no se teletransporte donde haya un char o npc
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -10922,8 +10925,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -10989,8 +10992,8 @@ Private Sub HandleSpawnListRequest(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero) Then Exit Sub
         
@@ -11009,14 +11012,14 @@ Private Sub HandleSpawnCreature(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         Dim npc As Integer
         npc = .incomingData.ReadInteger()
@@ -11042,8 +11045,8 @@ Private Sub HandleResetNPCInventory(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then Exit Sub
         If .flags.TargetNPC = 0 Then Exit Sub
@@ -11065,8 +11068,8 @@ Private Sub HandleCleanWorld(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
 
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then Exit Sub
         
@@ -11085,7 +11088,7 @@ Private Sub HandleServerMessage(ByVal UserIndex As Integer)
 'Last Modification: 28/05/2010
 '28/05/2010: ZaMa - Ahora no dice el nombre del gm que lo dice.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -11096,8 +11099,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim message As String
         message = buffer.ReadASCIIString()
@@ -11135,7 +11138,7 @@ Private Sub HandleMapMessage(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Modification: 14/11/2010
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -11146,8 +11149,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim message As String
         message = buffer.ReadASCIIString()
@@ -11191,7 +11194,7 @@ Private Sub HandleNickToIP(ByVal UserIndex As Integer)
 'Pablo (ToxicWaste): Agrego para que el /nick2ip tambien diga los nicks en esa ip por pedido de la DGM.
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -11202,8 +11205,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -11276,14 +11279,14 @@ Private Sub HandleIPToNick(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 5 Then
+    If UserList(UserIndex).incomingData.length < 6 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         Dim ip As String
         Dim LoopC As Long
@@ -11331,7 +11334,7 @@ Private Sub HandleGuildOnlineMembers(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -11342,8 +11345,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim GuildName As String
         Dim tGuild As Integer
@@ -11397,8 +11400,8 @@ Private Sub HandleAdminChangeGuildAlign(ByVal UserIndex As Integer)
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-                'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommnad
+        Call buffer.ReadInteger
         
         Dim strGuildName As String
         Dim strNewAlign As Integer
@@ -11473,14 +11476,14 @@ Private Sub HandleTeleportCreate(ByVal UserIndex As Integer)
 '15/11/2009: ZaMa - Ahora se crea un teleport con un radio especificado.
 '22/03/2010: ZaMa - Harcodeo los teleps y radios en el dat, para evitar mapas bugueados.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 6 Then
+    If UserList(UserIndex).incomingData.length < 7 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         Dim mapa As Integer
         Dim X As Byte
@@ -11548,8 +11551,8 @@ Private Sub HandleTeleportDestroy(ByVal UserIndex As Integer)
         Dim X As Byte
         Dim Y As Byte
         
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         '/dt
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
@@ -11592,8 +11595,8 @@ Private Sub HandleRainToggle(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GM Command
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero) Then Exit Sub
         
@@ -11618,8 +11621,8 @@ Private Sub HandleEnableDenounces(ByVal UserIndex As Integer)
 
     With UserList(UserIndex)
     
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         ' Gm?
         If Not EsGm(UserIndex) Then Exit Sub
@@ -11653,8 +11656,8 @@ Private Sub HandleShowDenouncesList(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If (.flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster)) <> 0 Then Exit Sub
         Call WriteShowDenounces(UserIndex)
@@ -11672,7 +11675,7 @@ Private Sub HandleSetCharDescription(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -11683,8 +11686,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim tUser As Integer
         Dim desc As String
@@ -11727,14 +11730,14 @@ Private Sub HanldeForceMIDIToMap(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 4 Then
+    If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         Dim midiID As Byte
         Dim mapa As Integer
@@ -11771,14 +11774,14 @@ Private Sub HandleForceWAVEToMap(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 6 Then
+    If UserList(UserIndex).incomingData.length < 7 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         Dim waveID As Byte
         Dim mapa As Integer
@@ -11816,7 +11819,7 @@ Private Sub HandleRoyalArmyMessage(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -11827,8 +11830,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim message As String
         message = buffer.ReadASCIIString()
@@ -11865,7 +11868,7 @@ Private Sub HandleChaosLegionMessage(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -11876,8 +11879,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim message As String
         message = buffer.ReadASCIIString()
@@ -11914,7 +11917,7 @@ Private Sub HandleCitizenMessage(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -11925,8 +11928,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim message As String
         message = buffer.ReadASCIIString()
@@ -11963,7 +11966,7 @@ Private Sub HandleCriminalMessage(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -11974,8 +11977,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GM Command
+        Call buffer.ReadInteger
         
         Dim message As String
         message = buffer.ReadASCIIString()
@@ -12012,7 +12015,7 @@ Private Sub HandleTalkAsNPC(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -12023,8 +12026,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim message As String
         message = buffer.ReadASCIIString()
@@ -12067,8 +12070,8 @@ Private Sub HandleDestroyAllItemsInArea(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
         
@@ -12104,7 +12107,7 @@ Private Sub HandleAcceptRoyalCouncilMember(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -12115,8 +12118,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -12165,7 +12168,7 @@ Private Sub HandleAcceptChaosCouncilMember(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -12176,8 +12179,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -12228,8 +12231,8 @@ Private Sub HandleItemsInTheFloor(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
         
@@ -12261,7 +12264,7 @@ Private Sub HandleMakeDumb(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -12272,8 +12275,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -12317,7 +12320,7 @@ Private Sub HandleMakeDumbNoMore(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -12328,8 +12331,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -12375,8 +12378,8 @@ Private Sub HandleDumpIPTables(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
         
@@ -12395,7 +12398,7 @@ Private Sub HandleCouncilKick(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -12406,8 +12409,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -12484,14 +12487,14 @@ Private Sub HandleSetTrigger(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 2 Then
+    If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         Dim tTrigger As Byte
         Dim tLog As String
@@ -12549,8 +12552,8 @@ Private Sub HandleAskTrigger(ByVal UserIndex As Integer)
     Dim tTrigger As Byte
     
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
@@ -12576,8 +12579,8 @@ Private Sub HandleBannedIPList(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
@@ -12608,8 +12611,8 @@ Private Sub HandleBannedIPReload(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
@@ -12629,7 +12632,7 @@ Private Sub HandleGuildBan(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -12640,8 +12643,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim GuildName As String
         Dim cantMembers As Integer
@@ -12701,7 +12704,7 @@ Private Sub HandleBanIP(ByVal UserIndex As Integer)
 'inifito al intentar banear una ip ya baneada. (NicoNZ)
 '07/02/09 Pato - Ahora no es posible saber si un gm está o no online.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 6 Then
+    If UserList(UserIndex).incomingData.length < 7 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -12712,8 +12715,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim bannedIP As String
         Dim tUser As Integer
@@ -12787,14 +12790,14 @@ Private Sub HandleUnbanIP(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 5 Then
+    If UserList(UserIndex).incomingData.length < 6 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         Dim bannedIP As String
         
@@ -12824,14 +12827,14 @@ Private Sub HandleCreateItem(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
 
         Dim tObj As Integer
         tObj = .incomingData.ReadInteger()
@@ -12888,8 +12891,8 @@ Private Sub HandleDestroyItems(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
         
@@ -12931,7 +12934,7 @@ Private Sub HandleChaosLegionKick(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -12942,8 +12945,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim Reason As String
@@ -13035,7 +13038,7 @@ Private Sub HandleRoyalArmyKick(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 5 Then
+    If UserList(UserIndex).incomingData.length < 6 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -13046,8 +13049,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim Reason As String
@@ -13140,14 +13143,14 @@ Private Sub HandleForceMIDIAll(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 2 Then
+    If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
 
         Dim midiID As Byte
         midiID = .incomingData.ReadByte()
@@ -13171,14 +13174,14 @@ Private Sub HandleForceWAVEAll(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 2 Then
+    If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
 
         Dim waveID As Byte
         waveID = .incomingData.ReadByte()
@@ -13200,7 +13203,7 @@ Private Sub HandleRemovePunishment(ByVal UserIndex As Integer)
 'Last Modification: 1/05/07
 'Pablo (ToxicWaste): 1/05/07, You can now edit the punishment.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 6 Then
+    If UserList(UserIndex).incomingData.length < 7 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -13211,8 +13214,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim punishment As Byte
@@ -13294,8 +13297,8 @@ Private Sub HandleTileBlockedToggle(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
 
@@ -13323,8 +13326,8 @@ Private Sub HandleKillNPCNoRespawn(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
         
@@ -13347,8 +13350,8 @@ Private Sub HandleKillAllNearbyNPCs(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
         
@@ -13377,7 +13380,7 @@ Private Sub HandleLastIP(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -13388,8 +13391,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim Lista As String
@@ -13475,14 +13478,14 @@ Public Sub HandleChatColor(ByVal UserIndex As Integer)
 'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
 'Change the user`s chat color
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 4 Then
+    If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         Dim color As Long
         
@@ -13506,8 +13509,8 @@ Public Sub HandleIgnored(ByVal UserIndex As Integer)
 'Ignore the user
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero) Then
             .flags.AdminPerseguible = Not .flags.AdminPerseguible
@@ -13527,7 +13530,7 @@ Public Sub HandleCheckSlot(ByVal UserIndex As Integer)
 'Check one Users Slot in Particular from Inventory
 '07/06/2010: ZaMa - Ahora no se puede usar para saber si hay dioses/admins online.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 4 Then
+    If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -13538,8 +13541,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         'Reads the UserName and Slot Packets
         Dim UserName As String
@@ -13551,6 +13554,8 @@ On Error GoTo ErrHandler
                 
         UserName = buffer.ReadASCIIString() 'Que UserName?
         Slot = buffer.ReadByte() 'Que Slot?
+        
+        Call .incomingData.CopyBuffer(buffer)
         
         UserIsAdmin = (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0
 
@@ -13583,9 +13588,6 @@ On Error GoTo ErrHandler
                 End If
             End If
         End If
-        
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
     End With
     
 ErrHandler:
@@ -13612,8 +13614,8 @@ Public Sub HandleResetAutoUpdate(ByVal UserIndex As Integer)
 'Reset the AutoUpdate
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
         If UCase$(.Name) <> "MARAXUS" Then Exit Sub
@@ -13634,8 +13636,8 @@ Public Sub HandleRestart(ByVal UserIndex As Integer)
 'Restart the game
 '***************************************************
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
     
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
         If UCase$(.Name) <> "MARAXUS" Then Exit Sub
@@ -13659,8 +13661,8 @@ Public Sub HandleReloadObjects(ByVal UserIndex As Integer)
 'Reload the objects
 '***************************************************
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
@@ -13682,8 +13684,8 @@ Public Sub HandleReloadSpells(ByVal UserIndex As Integer)
 'Reload the spells
 '***************************************************
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
@@ -13705,8 +13707,8 @@ Public Sub HandleReloadServerIni(ByVal UserIndex As Integer)
 'Reload the Server`s INI
 '***************************************************
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
@@ -13730,8 +13732,8 @@ Public Sub HandleReloadNPCs(ByVal UserIndex As Integer)
 'Reload the Server`s NPC
 '***************************************************
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
          
@@ -13755,8 +13757,8 @@ Public Sub HandleKickAllChars(ByVal UserIndex As Integer)
 'Kick all the chars that are online
 '***************************************************
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
@@ -13779,8 +13781,8 @@ Public Sub HandleNight(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
         If UCase$(.Name) <> "GAMEMASTER" Then Exit Sub
@@ -13809,8 +13811,8 @@ Public Sub HandleShowServerForm(ByVal UserIndex As Integer)
 'Show the server form
 '***************************************************
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCOmmand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
@@ -13831,8 +13833,8 @@ Public Sub HandleCleanSOS(ByVal UserIndex As Integer)
 'Clean the SOS
 '***************************************************
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
@@ -13854,8 +13856,8 @@ Public Sub HandleSaveChars(ByVal UserIndex As Integer)
 'Save the characters
 '***************************************************
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
@@ -13878,14 +13880,14 @@ Public Sub HandleChangeMapInfoBackup(ByVal UserIndex As Integer)
 'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
 'Change the backup`s info of the map
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 2 Then
+    If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         Dim doTheBackUp As Boolean
         
@@ -13921,14 +13923,14 @@ Public Sub HandleChangeMapInfoPK(ByVal UserIndex As Integer)
 'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
 'Change the pk`s info of the  map
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 2 Then
+    If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         Dim isMapPk As Boolean
         
@@ -13958,7 +13960,7 @@ Public Sub HandleChangeMapInfoRestricted(ByVal UserIndex As Integer)
 'Last Modification: 26/01/2007
 'Restringido -> Options: "NEWBIE", "NO", "ARMADA", "CAOS", "FACCION".
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -13971,8 +13973,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove Packet ID
-        Call buffer.ReadByte
+        'Remove Packet ID and GMCommand
+        Call buffer.ReadInteger
         
         tStr = buffer.ReadASCIIString()
         
@@ -14016,7 +14018,7 @@ Public Sub HandleChangeMapInfoNoMagic(ByVal UserIndex As Integer)
 'Last Modification: 26/01/2007
 'MagiaSinEfecto -> Options: "1" , "0".
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 2 Then
+    If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14024,8 +14026,8 @@ Public Sub HandleChangeMapInfoNoMagic(ByVal UserIndex As Integer)
     Dim nomagic As Boolean
     
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         nomagic = .incomingData.ReadBoolean
         
@@ -14049,7 +14051,7 @@ Public Sub HandleChangeMapInfoNoInvi(ByVal UserIndex As Integer)
 'Last Modification: 26/01/2007
 'InviSinEfecto -> Options: "1", "0"
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 2 Then
+    If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14057,8 +14059,8 @@ Public Sub HandleChangeMapInfoNoInvi(ByVal UserIndex As Integer)
     Dim noinvi As Boolean
     
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         noinvi = .incomingData.ReadBoolean()
         
@@ -14082,7 +14084,7 @@ Public Sub HandleChangeMapInfoNoResu(ByVal UserIndex As Integer)
 'Last Modification: 26/01/2007
 'ResuSinEfecto -> Options: "1", "0"
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 2 Then
+    If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14090,8 +14092,8 @@ Public Sub HandleChangeMapInfoNoResu(ByVal UserIndex As Integer)
     Dim noresu As Boolean
     
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         noresu = .incomingData.ReadBoolean()
         
@@ -14115,7 +14117,7 @@ Public Sub HandleChangeMapInfoLand(ByVal UserIndex As Integer)
 'Last Modification: 26/01/2007
 'Terreno -> Opciones: "BOSQUE", "NIEVE", "DESIERTO", "CIUDAD", "CAMPO", "DUNGEON".
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14128,10 +14130,12 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove Packet ID
-        Call buffer.ReadByte
+        'Remove Packet ID and GMCommand
+        Call buffer.ReadInteger
         
         tStr = buffer.ReadASCIIString()
+        
+        Call .incomingData.CopyBuffer(buffer)
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             If tStr = "BOSQUE" Or tStr = "NIEVE" Or tStr = "DESIERTO" Or tStr = "CIUDAD" Or tStr = "CAMPO" Or tStr = "DUNGEON" Then
@@ -14146,9 +14150,6 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "Igualmente, el único útil es 'NIEVE' ya que al ingresarlo, la gente muere de frío en el mapa.", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
-        
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
     End With
 
 ErrHandler:
@@ -14174,7 +14175,7 @@ Public Sub HandleChangeMapInfoZone(ByVal UserIndex As Integer)
 'Last Modification: 26/01/2007
 'Zona -> Opciones: "BOSQUE", "NIEVE", "DESIERTO", "CIUDAD", "CAMPO", "DUNGEON".
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14187,10 +14188,12 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove Packet ID
-        Call buffer.ReadByte
+        'Remove Packet ID and GMCommand
+        Call buffer.ReadInteger
         
         tStr = buffer.ReadASCIIString()
+        
+        Call .incomingData.CopyBuffer(buffer)
         
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
             If tStr = "BOSQUE" Or tStr = "NIEVE" Or tStr = "DESIERTO" Or tStr = "CIUDAD" Or tStr = "CAMPO" Or tStr = "DUNGEON" Then
@@ -14203,9 +14206,6 @@ On Error GoTo ErrHandler
                 Call WriteConsoleMsg(UserIndex, "Igualmente, el único útil es 'DUNGEON' ya que al ingresarlo, NO se sentirá el efecto de la lluvia en este mapa.", FontTypeNames.FONTTYPE_INFO)
             End If
         End If
-        
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
     End With
 
 ErrHandler:
@@ -14231,7 +14231,7 @@ Public Sub HandleChangeMapInfoStealNpc(ByVal UserIndex As Integer)
 'Last Modification: 25/07/2010
 'RoboNpcsPermitido -> Options: "1", "0"
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 2 Then
+    If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14239,8 +14239,8 @@ Public Sub HandleChangeMapInfoStealNpc(ByVal UserIndex As Integer)
     Dim RoboNpc As Byte
     
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         RoboNpc = Val(IIf(.incomingData.ReadBoolean(), 1, 0))
         
@@ -14266,7 +14266,7 @@ Public Sub HandleChangeMapInfoNoOcultar(ByVal UserIndex As Integer)
 'Last Modification: 18/09/2010
 'OcultarSinEfecto -> Options: "1", "0"
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 2 Then
+    If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14276,8 +14276,8 @@ Public Sub HandleChangeMapInfoNoOcultar(ByVal UserIndex As Integer)
     
     With UserList(UserIndex)
     
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         NoOcultar = Val(IIf(.incomingData.ReadBoolean(), 1, 0))
         
@@ -14308,7 +14308,7 @@ Public Sub HandleChangeMapInfoNoInvocar(ByVal UserIndex As Integer)
 'Last Modification: 18/09/2010
 'InvocarSinEfecto -> Options: "1", "0"
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 2 Then
+    If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14318,8 +14318,8 @@ Public Sub HandleChangeMapInfoNoInvocar(ByVal UserIndex As Integer)
     
     With UserList(UserIndex)
     
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         NoInvocar = Val(IIf(.incomingData.ReadBoolean(), 1, 0))
         
@@ -14351,8 +14351,8 @@ Public Sub HandleSaveMap(ByVal UserIndex As Integer)
 'Saves the map
 '***************************************************
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
@@ -14376,7 +14376,7 @@ Public Sub HandleShowGuildMessages(ByVal UserIndex As Integer)
 'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
 'Allows admins to read guild messages
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14387,19 +14387,21 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim guild As String
         
         guild = buffer.ReadASCIIString()
+        
+        Call .incomingData.CopyBuffer(buffer)
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             Call modGuilds.AddAdminToGuild(UserIndex, guild)
         End If
         
         'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
+        
     End With
 
 ErrHandler:
@@ -14426,8 +14428,8 @@ Public Sub HandleDoBackUp(ByVal UserIndex As Integer)
 'Show guilds messages
 '***************************************************
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
@@ -14450,8 +14452,8 @@ Public Sub HandleToggleCentinelActivated(ByVal UserIndex As Integer)
 'Activate or desactivate the Centinel
 '***************************************************
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios) Then Exit Sub
         
@@ -14478,7 +14480,7 @@ Public Sub HandleAlterName(ByVal UserIndex As Integer)
 'Last Modification: 12/26/06
 'Change user name
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 5 Then
+    If UserList(UserIndex).incomingData.length < 6 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14489,8 +14491,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         'Reads the userName and newUser Packets
         Dim UserName As String
@@ -14572,7 +14574,7 @@ Public Sub HandleAlterMail(ByVal UserIndex As Integer)
 'Change user password
 '05/01/2015: D'Artagnan - Migrated to accounts.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 5 Then
+    If UserList(UserIndex).incomingData.length < 6 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14583,8 +14585,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim newMail As String
@@ -14647,9 +14649,9 @@ Public Sub HandleAlterPassword(ByVal UserIndex As Integer)
 'Change user password
 '***************************************************
 #If SeguridadAlkon Then
-    If UserList(UserIndex).incomingData.length < 35 Then
+    If UserList(UserIndex).incomingData.length < 36 Then
 #Else
-    If UserList(UserIndex).incomingData.length < 5 Then
+    If UserList(UserIndex).incomingData.length < 6 Then
 #End If
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -14661,8 +14663,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim newPassword As String
@@ -14714,7 +14716,7 @@ Public Sub HandleAlterGuildName(ByVal UserIndex As Integer)
 'Last Modification: 14/05/12
 'Change guild name
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 5 Then
+    If UserList(UserIndex).incomingData.length < 6 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -14725,8 +14727,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         'Reads the userName and newUser Packets
         Dim GuildSpecialName As String
@@ -14737,6 +14739,8 @@ On Error GoTo ErrHandler
         
         GuildSpecialName = Trim$(buffer.ReadASCIIString())
         newGuildSpecialName = Trim$(buffer.ReadASCIIString())
+        
+        Call .incomingData.CopyBuffer(buffer)
         
         If (Not .flags.Privilegios And PlayerType.RoleMaster) <> 0 And (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) Then
             
@@ -14821,9 +14825,6 @@ On Error GoTo ErrHandler
                 End If
             End If
         End If
-        
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
     End With
 
 ErrHandler:
@@ -14849,14 +14850,14 @@ Public Sub HandleCreateNPC(ByVal UserIndex As Integer)
 'Last Modification: 26/09/2010
 '26/09/2010: ZaMa - Ya no se pueden crear npcs pretorianos.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         Dim NpcIndex As Integer
         
@@ -14889,14 +14890,14 @@ Public Sub HandleCreateNPCWithRespawn(ByVal UserIndex As Integer)
 'Last Modification: 26/09/2010
 '26/09/2010: ZaMa - Ya no se pueden crear npcs pretorianos.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         Dim NpcIndex As Integer
         
@@ -14928,14 +14929,14 @@ Public Sub HandleImperialArmour(ByVal UserIndex As Integer)
 'Last Modification: 12/24/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 4 Then
+    If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommmand
+        Call .incomingData.ReadInteger
         
         Dim index As Byte
         Dim ObjIndex As Integer
@@ -14972,14 +14973,14 @@ Public Sub HandleChaosArmour(ByVal UserIndex As Integer)
 'Last Modification: 12/24/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 4 Then
+    If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
     
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         Dim index As Byte
         Dim ObjIndex As Integer
@@ -15017,8 +15018,8 @@ Public Sub HandleNavigateToggle(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero) Then Exit Sub
         
@@ -15045,8 +15046,8 @@ Public Sub HandleServerOpenToUsersToggle(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
@@ -15076,8 +15077,8 @@ Public Sub HandleTurnOffServer(ByVal UserIndex As Integer)
     Dim handle As Integer
     
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios Or PlayerType.RoleMaster) Then Exit Sub
         
@@ -15107,7 +15108,7 @@ Public Sub HandleTurnCriminal(ByVal UserIndex As Integer)
 'Last Modification: 12/26/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15118,8 +15119,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -15161,7 +15162,7 @@ Public Sub HandleResetFactions(ByVal UserIndex As Integer)
 'Last Modification: 04/03/2015
 '04/03/2015: D'Artagnan - Minor changes and code optimization.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15172,8 +15173,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim tUser As Integer
@@ -15234,7 +15235,7 @@ Public Sub HandleRemoveCharFromGuild(ByVal UserIndex As Integer)
 'Last Modification: 12/26/06
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15245,8 +15246,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim GuildIndex As Integer
@@ -15294,7 +15295,7 @@ Public Sub HandleRequestCharMail(ByVal UserIndex As Integer)
 'Request user mail
 '01/01/2015: D'Artagnan - Retrieve email from the accounts table.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15305,8 +15306,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim mail As String
@@ -15352,7 +15353,7 @@ Public Sub HandleSystemMessage(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 'Send a message to all the users
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15363,8 +15364,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim message As String
         message = buffer.ReadASCIIString()
@@ -15405,7 +15406,7 @@ Public Sub HandleSetMOTD(ByVal UserIndex As Integer)
 '   - Fixed a bug that prevented from properly setting the new number of lines.
 '   - Fixed a bug that caused the player to be kicked.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15416,8 +15417,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim newMOTD As String
         Dim auxiliaryString() As String
@@ -15475,8 +15476,8 @@ Public Sub HandleChangeMOTD(ByVal UserIndex As Integer)
 'Change the MOTD
 '***************************************************
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         If (.flags.Privilegios And (PlayerType.RoleMaster Or PlayerType.User Or PlayerType.Consejero Or PlayerType.SemiDios)) Then
             Exit Sub
@@ -15529,7 +15530,7 @@ Public Sub HandleSetIniVar(ByVal UserIndex As Integer)
 'Last Modification: 01/23/10 (Marco)
 'Modify server.ini
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 7 Then
+    If UserList(UserIndex).incomingData.length < 8 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15542,8 +15543,8 @@ On Error GoTo ErrHandler
         
         Call buffer.CopyBuffer(.incomingData)
 
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
 
         Dim sLlave As String
         Dim sClave As String
@@ -15553,7 +15554,9 @@ On Error GoTo ErrHandler
         sLlave = buffer.ReadASCIIString()
         sClave = buffer.ReadASCIIString()
         sValor = buffer.ReadASCIIString()
-
+    
+        Call .incomingData.CopyBuffer(buffer)
+        
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios) Then
             Dim sTmp As String
 
@@ -15574,9 +15577,6 @@ On Error GoTo ErrHandler
                 End If
             End If
         End If
-
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
     End With
 
 ErrHandler:
@@ -15603,7 +15603,7 @@ Public Sub HandleCreatePretorianClan(ByVal UserIndex As Integer)
 'Last Modification: 29/10/2010
 '***************************************************
 
-    If UserList(UserIndex).incomingData.length < 5 Then
+    If UserList(UserIndex).incomingData.length < 6 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15617,8 +15617,8 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
         
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         Map = .incomingData.ReadInteger()
         X = .incomingData.ReadByte()
@@ -15672,7 +15672,7 @@ Public Sub HandleDeletePretorianClan(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Modification: 29/10/2010
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -15684,8 +15684,8 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
         
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         Map = .incomingData.ReadInteger()
         
@@ -19858,7 +19858,7 @@ Public Sub HandleSetDialog(ByVal UserIndex As Integer)
 'Last Modification: 18/11/2010
 '20/11/2010: ZaMa - Arreglo privilegios.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -19870,8 +19870,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet id
-        Call buffer.ReadByte
+        'Remove packet id and GMCommand
+        Call buffer.ReadInteger
         
         Dim NewDialog As String
         NewDialog = buffer.ReadASCIIString
@@ -19912,8 +19912,8 @@ Private Sub HandleImpersonate(ByVal UserIndex As Integer)
 '***************************************************
     With UserList(UserIndex)
     
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         ' Dsgm/Dsrm/Rm
         If (.flags.Privilegios And PlayerType.Dios) = 0 And _
@@ -19955,8 +19955,8 @@ Private Sub HandleImitate(ByVal UserIndex As Integer)
 '***************************************************
     With UserList(UserIndex)
     
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         ' Dsgm/Dsrm/Rm/ConseRm
         If (.flags.Privilegios And PlayerType.Dios) = 0 And _
@@ -19987,7 +19987,7 @@ Public Sub HandleRecordAdd(ByVal UserIndex As Integer)
 'Last Modify Date: 29/11/2010
 '
 '**************************************************************
-    If UserList(UserIndex).incomingData.length < 5 Then
+    If UserList(UserIndex).incomingData.length < 6 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -19999,15 +19999,17 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet id
-        Call buffer.ReadByte
+        'Remove packet id and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim Reason As String
         
         UserName = buffer.ReadASCIIString
         Reason = buffer.ReadASCIIString
-    
+        
+        Call .incomingData.CopyBuffer(buffer)
+        
         If (.flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster)) = 0 Then
             
             
@@ -20030,7 +20032,6 @@ On Error GoTo ErrHandler
             End If
         End If
 
-        Call .incomingData.CopyBuffer(buffer)
     End With
         
 ErrHandler:
@@ -20056,7 +20057,7 @@ Public Sub HandleRecordAddObs(ByVal UserIndex As Integer)
 'Last Modify Date: 29/11/2010
 '
 '**************************************************************
-    If UserList(UserIndex).incomingData.length < 4 Then
+    If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -20068,14 +20069,16 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet id
-        Call buffer.ReadByte
+        'Remove packet id and GMCommand
+        Call buffer.ReadInteger
         
         Dim RecordIndex As Byte
         Dim Obs As String
         
         RecordIndex = buffer.ReadByte
         Obs = buffer.ReadASCIIString
+        
+        Call .incomingData.CopyBuffer(buffer)
         
         If (.flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster)) = 0 Then
             'Agregamos la observación
@@ -20084,8 +20087,6 @@ On Error GoTo ErrHandler
             'Actualizamos la información
             Call WriteRecordDetails(UserIndex, RecordIndex)
         End If
-
-        Call .incomingData.CopyBuffer(buffer)
     End With
         
 ErrHandler:
@@ -20111,7 +20112,7 @@ Public Sub HandleRecordRemove(ByVal UserIndex As Integer)
 'Last Modification: 29/11/2010
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 2 Then
+    If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -20119,8 +20120,8 @@ Public Sub HandleRecordRemove(ByVal UserIndex As Integer)
     Dim RecordIndex As Integer
 
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
     
         RecordIndex = .incomingData.ReadByte
         
@@ -20149,8 +20150,8 @@ Public Sub HandleRecordListRequest(ByVal UserIndex As Integer)
 '
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
 
         If .flags.Privilegios And (PlayerType.User Or PlayerType.Consejero Or PlayerType.RoleMaster) Then Exit Sub
 
@@ -20303,7 +20304,7 @@ Public Sub HandleRecordDetailsRequest(ByVal UserIndex As Integer)
 'Handles the "RecordListRequest" message
 '***************************************************
 
-    If UserList(UserIndex).incomingData.length < 2 Then
+    If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -20311,8 +20312,8 @@ Public Sub HandleRecordDetailsRequest(ByVal UserIndex As Integer)
 Dim RecordIndex As Byte
 
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         RecordIndex = .incomingData.ReadByte
         
@@ -20399,7 +20400,7 @@ Private Sub HandlePMSend(ByVal UserIndex As Integer)
 'Last Modification: 04/08/2011
 'Handles the "PMSend" message.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 5 Then
+    If UserList(UserIndex).incomingData.length < 6 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -20411,8 +20412,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim message As String
@@ -20422,6 +20423,8 @@ On Error GoTo ErrHandler
         message = buffer.ReadASCIIString
         
         TargetIndex = NameIndex(UserName)
+        
+        Call .incomingData.CopyBuffer(buffer)
         
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios) Then
             If TargetIndex = 0 Then 'Offline
@@ -20446,9 +20449,6 @@ On Error GoTo ErrHandler
             
             Call LogGM(.Name, "/ENVIARMP " & UserName & " Mensaje: " & message)
         End If
-
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
     End With
     
 ErrHandler:
@@ -20526,7 +20526,7 @@ Public Sub HandlePMDeleteUser(ByVal UserIndex As Integer)
 'Last Modification: 04/08/2011
 'Handles the "PMDeleteUser" message.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 4 Then
+    If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -20538,8 +20538,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim MpIndex As Byte
@@ -20547,6 +20547,8 @@ On Error GoTo ErrHandler
         
         UserName = buffer.ReadASCIIString
         MpIndex = buffer.ReadByte
+        
+        Call .incomingData.CopyBuffer(buffer)
         
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios) Then
             TargetIndex = NameIndex(UserName)
@@ -20586,9 +20588,6 @@ On Error GoTo ErrHandler
                 End If
             End If
         End If
-        
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
     End With
     
 ErrHandler:
@@ -20609,7 +20608,7 @@ Public Sub HandlePMListUser(ByVal UserIndex As Integer)
 'Last Modification: 04/08/2011
 'Handles the "PMListUser" message.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 4 Then
+    If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -20621,8 +20620,8 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim UserName As String
         Dim MpIndex As Byte
@@ -20631,6 +20630,7 @@ On Error GoTo ErrHandler
         
         UserName = buffer.ReadASCIIString
         MpIndex = buffer.ReadByte
+        Call .incomingData.CopyBuffer(buffer)
         
         If .flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios) Then
             TargetIndex = NameIndex(UserName)
@@ -20691,9 +20691,6 @@ On Error GoTo ErrHandler
                 End With
             End If
         End If
-        
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
     End With
     
 ErrHandler:
@@ -20719,7 +20716,7 @@ Private Sub HandleHigherAdminsMessage(ByVal UserIndex As Integer)
 'Last Modification: 03/30/12
 '
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -20730,12 +20727,14 @@ On Error GoTo ErrHandler
         Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
         
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
         
         Dim message As String
         
         message = buffer.ReadASCIIString()
+        
+        Call .incomingData.CopyBuffer(buffer)
         
         If ((.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0) And ((.flags.Privilegios And PlayerType.RoleMaster) = 0) Then
             Call LogGM(.Name, "Mensaje a Dioses:" & message)
@@ -20747,9 +20746,6 @@ On Error GoTo ErrHandler
                 Call SendData(SendTarget.ToHigherAdminsButRMs, 0, PrepareMessageConsoleMsg(.Name & "(Sólo Dioses)> " & message, FontTypeNames.FONTTYPE_GMMSG))
             End If
         End If
-        
-        'If we got here then packet is complete, copy data back to original queue
-        Call .incomingData.CopyBuffer(buffer)
     End With
     
 ErrHandler:
@@ -20814,8 +20810,8 @@ Public Sub HandleRequestTournamentCompetitors(ByVal UserIndex As Integer)
 '***************************************************
     
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
     
         ' Gms, Dioses, Admins (No Rms)
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 And _
@@ -20831,7 +20827,7 @@ Public Sub HandleTournamentDisqualify(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Modification: 31/05/2012
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 3 Then
+    If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -20844,11 +20840,12 @@ Public Sub HandleTournamentDisqualify(ByVal UserIndex As Integer)
         Dim buffer As New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
     
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
          
         ' Competitor Name
         CompetitorName = buffer.ReadASCIIString
+        Call .incomingData.CopyBuffer(buffer)
         
         ' Gms, Dioses, Admins (No Rms)
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 And _
@@ -20870,8 +20867,6 @@ Public Sub HandleTournamentDisqualify(ByVal UserIndex As Integer)
                 Call WriteConsoleMsg(UserIndex, "El usuario no está participando en el torneo.", FontTypeNames.FONTTYPE_SERVER)
             End If
         End If
-        
-        Call .incomingData.CopyBuffer(buffer)
     End With
     
     Set buffer = Nothing
@@ -20883,7 +20878,7 @@ Public Sub HandleTournamentFight(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Modification: 31/05/2012
 '**************************************************
-    If UserList(UserIndex).incomingData.length < 7 Then
+    If UserList(UserIndex).incomingData.length < 8 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -20893,8 +20888,8 @@ Public Sub HandleTournamentFight(ByVal UserIndex As Integer)
         Dim buffer As New clsByteQueue
         Call buffer.CopyBuffer(.incomingData)
        
-        'Remove packet ID
-        Call buffer.ReadByte
+        'Remove packet ID and GMCommand
+        Call buffer.ReadInteger
  
         Dim Competitor1 As String
         Competitor1 = buffer.ReadASCIIString
@@ -20927,8 +20922,8 @@ Public Sub HandleTorunamentCancel(ByVal UserIndex As Integer)
 
     With UserList(UserIndex)
     
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         ' Gms, Dioses, Admins (No Rms)
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 And _
@@ -20967,7 +20962,7 @@ Public Sub HandleTournamentEdit(ByVal UserIndex As Integer)
 
     With UserList(UserIndex)
         'Remove packet ID
-        Call .incomingData.ReadByte
+        Call .incomingData.ReadInteger
         
         Dim EditOption As Byte
         EditOption = .incomingData.ReadByte
@@ -21130,8 +21125,8 @@ Public Sub HandleTorunamentBegin(ByVal UserIndex As Integer)
 'Begins tournament by sending its configuration info to users and opening registration
 '***************************************************
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         ' Gms, Dioses, Admins (No Rms)
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 And _
@@ -21213,8 +21208,8 @@ Public Sub HandleRequestTournamentConfig(ByVal UserIndex As Integer)
 '***************************************************
     
     With UserList(UserIndex)
-        'Remove packet ID
-        Call .incomingData.ReadByte
+        'Remove packet ID and GMCommand
+        Call .incomingData.ReadInteger
     'TODO_TORNEO:
         ' Gms, Dioses, Admins (No Rms)
         If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios)) <> 0 And _
@@ -21417,7 +21412,9 @@ Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
     sToken = buffer.ReadASCIIString()
     sClientTempCode = buffer.ReadASCIIString()
     
-    UserList(UserIndex).ClientTempCode = sClientTempCode
+        Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+    
+        UserList(UserIndex).ClientTempCode = sClientTempCode
     
     If Not VersionOK(sVersion) Then
         Call DisconnectWithMessage(UserIndex, OUTDATED_VERSION)
@@ -21426,8 +21423,8 @@ Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
 
     If AccountUpdateFromSession(UserIndex, sToken) Then
         Call modAccount.ConectarNuevoPersonaje(UserIndex, s_name, s_Genero, s_Raza, s_Clase, s_Head, s_Home)
-        Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
     End If
+        
 End Sub
  
 Private Sub HandleAccountLogin(ByVal UserIndex As Integer)
@@ -22172,7 +22169,7 @@ Public Sub WriteGetPunishmentTypeList(ByVal UserIndex As Integer)
 'Last Modification:
 'Write the list of punishment types
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 4 Then
+    If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -22187,11 +22184,13 @@ Public Sub WriteGetPunishmentTypeList(ByVal UserIndex As Integer)
     Call buffer.CopyBuffer(UserList(UserIndex).incomingData)
 
     With buffer
-        'Remove packet ID
-        .ReadByte
+        'Remove packet ID and GMCommand
+        .ReadInteger
         PunishmentSubtype = .ReadByte()
         UserName = .ReadASCIIString()
     End With
+    
+    Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
 
     If (Not UserList(UserIndex).flags.Privilegios And PlayerType.RoleMaster) <> 0 And (Not UserList(UserIndex).flags.Privilegios And PlayerType.User) <> 0 Then
         With UserList(UserIndex).outgoingData
@@ -22221,9 +22220,6 @@ Public Sub WriteGetPunishmentTypeList(ByVal UserIndex As Integer)
             End If
         End With
     End If
-    'If we got here then packet is complete, copy data back to original queue
-    Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
- 
     Exit Sub
     
 ErrHandler:
@@ -22943,7 +22939,7 @@ Public Sub HandleChangeMapInfoNoInmo(ByVal UserIndex As Integer)
 'Last Modification: 09/09/2016
 'Cambia la posibilidad de usar o no inmo en el mapa
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 2 Then
+    If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -22951,8 +22947,8 @@ Public Sub HandleChangeMapInfoNoInmo(ByVal UserIndex As Integer)
     Dim NoInmo As Boolean
     
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         NoInmo = .incomingData.ReadBoolean()
         
@@ -22971,7 +22967,7 @@ Public Sub HandleChangeMapInfoMismoBando(ByVal UserIndex As Integer)
 'Last Modification: 09/09/2016
 'Cambia la posibilidad de que ciudas no puedan atacar armadas y crimis no puedan atacar caos y al verre.
 '***************************************************
-    If UserList(UserIndex).incomingData.length < 2 Then
+    If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -22979,8 +22975,8 @@ Public Sub HandleChangeMapInfoMismoBando(ByVal UserIndex As Integer)
     Dim MismoBando As Boolean
     
     With UserList(UserIndex)
-        'Remove Packet ID
-        Call .incomingData.ReadByte
+        'Remove Packet ID and GMCommand
+        Call .incomingData.ReadInteger
         
         MismoBando = .incomingData.ReadBoolean()
         
