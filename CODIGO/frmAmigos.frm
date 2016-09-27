@@ -79,7 +79,6 @@ Begin VB.Form frmAmigos
       _ExtentX        =   8916
       _ExtentY        =   8493
       _Version        =   393217
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       TextRTF         =   $"frmAmigos.frx":0000
    End
@@ -348,6 +347,11 @@ Private Sub cmdProfile_Click()
     
     Name = InputBox(text)
     
+    If Len(Name) < 6 Or Len(Name) > 30 Then
+        Call MsgBox("El nombre de perfil debe tener entre 6 y 30 caracteres.")
+        Exit Sub
+    End If
+    
     If Name <> vbNullString Then
         Call WriteChangeProfileName(Name)
     End If
@@ -598,6 +602,11 @@ Private Sub lblSala_MouseUp(Index As Integer, Button As Integer, Shift As Intege
     SelectedRoom = Index + 1
     
     If Button = 2 Then
+        If ActiveRoom = ChatList(SelectedRoom).Room Then
+            mnuActiva.checked = True
+        Else
+            mnuActiva.checked = False
+        End If
         Call Me.PopUpMenu(mnuSalas)
         Exit Sub
     End If
@@ -673,8 +682,16 @@ Private Sub mnuActiva_Click()
         ActiveRoom = 0
     Else
         ChatRoom(ActiveRoom).ActiveRoom = False
-        
     End If
+    
+    If ActiveRoom = ChatList(SelectedRoom).Room Then
+        Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "La sala de chat ", 0, 200, 100, False, True)
+        Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), ChatList(SelectedRoom).Name, 0, 200, 100, False, True, False)
+        Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), " ha sido desmarcada como activa.", 0, 200, 100, False, True, False)
+        ActiveRoom = 0
+        Exit Sub
+    End If
+    
     ActiveRoom = ChatList(SelectedRoom).Room
     ChatRoom(ActiveRoom).ActiveRoom = True
     
