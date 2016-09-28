@@ -118,6 +118,8 @@ On Error GoTo ErrHandler:
                 "WHERE ID_ACCOUNT = '" & CStr(accountId) & "' "
                 
             Call ExecuteSql(query)
+        Else
+            Exit Sub
         End If
         
         For Slot = 1 To MAX_BANCOINVENTORY_SLOTS
