@@ -79,7 +79,6 @@ Begin VB.Form frmAmigos
       _ExtentX        =   8916
       _ExtentY        =   8493
       _Version        =   393217
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       TextRTF         =   $"frmAmigos.frx":0000
    End
@@ -735,26 +734,23 @@ Private Sub txtSend_KeyUp(KeyCode As Integer, Shift As Integer)
     Dim I As Byte
     
     If ActualRoom = 0 Then Exit Sub
-    If ChatList(ActualRoom).Room = 0 Then Exit Sub
     
     If KeyCode = vbKeyReturn Then
-        Room = ChatList(ActualRoom).Room
+        If ChatRoom(ActualRoom).UsedRoom = False Then Exit Sub
+        If ChatRoom(ActualRoom).Ready = False Then Exit Sub
         
-        If ChatRoom(Room).UsedRoom = False Then Exit Sub
-        If ChatRoom(Room).Ready = False Then Exit Sub
-        
-        FriendAmount = ChatRoom(Room).FriendAmount
+        FriendAmount = ChatRoom(ActualRoom).FriendAmount
         If FriendAmount = 0 Then Exit Sub
         
         ReDim FriendIndex(1 To FriendAmount) As Integer
         ReDim FriendRoom(1 To FriendAmount) As Byte
         
         For I = 1 To FriendAmount
-            FriendIndex(I) = ChatRoom(Room).FriendIndex(I)
-            FriendRoom(I) = ChatRoom(Room).FriendRoom(I)
+            FriendIndex(I) = ChatRoom(ActualRoom).FriendIndex(I)
+            FriendRoom(I) = ChatRoom(ActualRoom).FriendRoom(I)
         Next I
         
-        Call ChatRoom(Room).AddOwnChat(txtSend.text)
+        Call ChatRoom(ActualRoom).AddOwnChat(txtSend.text)
         Call WriteFriendChat(txtSend.text, FriendAmount, FriendIndex, FriendRoom)
         txtSend.text = ""
         KeyCode = 0
