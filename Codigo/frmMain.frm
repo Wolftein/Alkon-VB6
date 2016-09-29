@@ -260,6 +260,7 @@ Begin VB.Form frmMain
          Top             =   2880
       End
       Begin VB.Timer TimerDuelos 
+         Enabled         =   0   'False
          Interval        =   1000
          Left            =   3840
          Top             =   2880
