@@ -23072,7 +23072,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub HandleFriendMessage del Módulo Protocol")
 End Sub
 
 Public Sub HandleFriendChat(ByVal UserIndex As Integer)
@@ -23129,7 +23129,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub HandleFriendChat del Módulo Protocol")
 End Sub
 
 Public Sub WriteSendFriendChat(ByVal UserIndex As Integer, ByVal FriendIndex As Integer, ByVal Chat As String, ByVal Room As Byte)
@@ -23152,6 +23152,8 @@ ErrHandler:
     If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
+    Else
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendFriendChat del Módulo Protocol")
     End If
 End Sub
 
@@ -23174,6 +23176,8 @@ ErrHandler:
     If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
+    Else
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteFriendRetires del Módulo Protocol")
     End If
 End Sub
 
@@ -23246,7 +23250,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub HandleAddToRoom del Módulo Protocol")
 End Sub
 
 Public Sub WriteSendRoom(ByVal UserIndex As Integer, ByVal OwnerIndex As Integer, _
@@ -23282,6 +23286,8 @@ ErrHandler:
     If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
+    Else
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendRoom del Módulo Protocol")
     End If
 End Sub
 
@@ -23339,7 +23345,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub HandleSendOwnRoom del Módulo Protocol")
 End Sub
 
 Public Sub WriteFriendEnters(ByVal UserIndex As Integer, ByVal Room As Byte, ByVal FriendIndex As Integer, _
@@ -23364,6 +23370,8 @@ ErrHandler:
     If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
+    Else
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteFriendEnters del Módulo Protocol")
     End If
 End Sub
 
@@ -23387,6 +23395,8 @@ ErrHandler:
     If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
+    Else
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteSendFriend del Módulo Protocol")
     End If
 End Sub
 
@@ -23409,6 +23419,8 @@ ErrHandler:
     If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
+    Else
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteRemoveFriend del Módulo Protocol")
     End If
 End Sub
 
@@ -23489,7 +23501,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub HandleLeaveChat del Módulo Protocol")
 End Sub
 
 Public Sub HandleWrongChat(ByVal UserIndex As Integer)
@@ -23514,15 +23526,15 @@ On Error GoTo ErrHandler
 
         FriendIndex = .ReadInteger()
         
+        Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
+        
         Call WriteFriendRetires(FriendIndex, UserIndex, 0)
     End With
-    
-    Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
     
     Exit Sub
     
 ErrHandler:
-
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub HandleWrongChat del Módulo Protocol")
 End Sub
 
 Public Sub HandleChangeProfileName(ByVal UserIndex As Integer)
@@ -23576,7 +23588,7 @@ On Error GoTo ErrHandler
     Exit Sub
     
 ErrHandler:
-
+    Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub HandleChangeProfileName del Módulo Protocol")
 End Sub
 
 Public Sub WriteUpdateProfileName(ByVal UserIndex As Integer, ByVal Name As String, _
@@ -23600,5 +23612,7 @@ ErrHandler:
     If Err.Number = UserList(UserIndex).outgoingData.NotEnoughSpaceErrCode Then
         Call FlushBuffer(UserIndex)
         Resume
+    Else
+        Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteUpdateProfileName del Módulo Protocol")
     End If
 End Sub

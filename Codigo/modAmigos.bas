@@ -199,10 +199,10 @@ Public Sub SaveFriendStateDB(ByVal accountId As Long, ByVal FriendID As Long, By
 On Error GoTo ErrHandler
     Dim Sql As String
     
-    Sql = "UPDATE ACCOUNT_FRIEND " & _
+    Sql = "UPDATE ACCOUNT_FRIENDS " & _
             "SET FRIEND_STATE = " & State & _
-            "WHERE FRIEND_ID = " & FriendID & _
-            "AND ID_ACCOUNT = " & accountId
+            " WHERE FRIEND_ID = " & FriendID & _
+            " AND ID_ACCOUNT = " & accountId
     Call ExecuteSql(Sql)
     
     Exit Sub
@@ -280,8 +280,16 @@ On Error GoTo ErrHandler
             If HisFIndex = 0 Then Exit Sub
             
             Call WriteConsoleMsg(UserIndex, "Hás rechazado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
-            Call WriteConsoleMsg(FriendIndex, .Name & " ha rechazado la solicitud de amistad.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+            Call WriteConsoleMsg(FriendIndex, .ProfileName & " ha rechazado la solicitud de amistad.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
 
+            If .Amigo(Slot).State = eFriendState.Pending Then
+                Call WriteRemoveFriend(UserIndex, Slot, eFriendState.Pending)
+                Call WriteRemoveFriend(FriendIndex, HisFIndex, eFriendState.Requesting)
+            Else
+                Call WriteRemoveFriend(UserIndex, Slot, eFriendState.Requesting)
+                Call WriteRemoveFriend(FriendIndex, HisFIndex, eFriendState.Pending)
+            End If
+            
             .Amigo(Slot).State = eFriendState.NotFriends
             .Amigo(Slot).ID = 0
             .Amigo(Slot).UserIndex = 0
@@ -292,26 +300,19 @@ On Error GoTo ErrHandler
             UserList(FriendIndex).Amigo(HisFIndex).UserIndex = 0
             UserList(FriendIndex).Amigo(HisFIndex).Name = vbNullString
             
-            If .Amigo(Slot).State = eFriendState.Pending Then
-                Call WriteRemoveFriend(UserIndex, Slot, eFriendState.Pending)
-                Call WriteRemoveFriend(FriendIndex, HisFIndex, eFriendState.Requesting)
-            Else
-                Call WriteRemoveFriend(UserIndex, Slot, eFriendState.Requesting)
-                Call WriteRemoveFriend(FriendIndex, HisFIndex, eFriendState.Pending)
-            End If
             Call PushFriendList(UserIndex, Slot)
             Call PushFriendList(FriendIndex, HisFIndex)
         Else
             Call WriteConsoleMsg(UserIndex, "Hás rechazado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
 
+            Call WriteRemoveFriend(UserIndex, Slot, eFriendState.NotFriends)
+            
             .Amigo(Slot).State = eFriendState.NotFriends
             .Amigo(Slot).ID = 0
             .Amigo(Slot).UserIndex = 0
             .Amigo(Slot).Name = vbNullString
             
             Call SaveFriendStateDB(.Amigo(Slot).ID, .accountId, eFriendState.NotFriends)
-            
-            Call WriteRemoveFriend(UserIndex, Slot, eFriendState.NotFriends)
             
             Call PushFriendList(UserIndex, Slot)
         End If
@@ -362,14 +363,14 @@ On Error GoTo ErrHandler
             Call PushFriendList(FriendIndex, HisFIndex)
         Else
             Call WriteConsoleMsg(UserIndex, "Hás eliminado de tu lista de amigos a " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
-
+            
+            Call WriteRemoveFriend(UserIndex, Slot, eFriendState.NotFriends)
+            Call SaveFriendStateDB(.Amigo(Slot).ID, .accountId, eFriendState.NotFriends)
+            
             .Amigo(Slot).State = eFriendState.NotFriends
             .Amigo(Slot).ID = 0
             .Amigo(Slot).UserIndex = 0
             .Amigo(Slot).Name = vbNullString
-            
-            Call WriteRemoveFriend(UserIndex, Slot, eFriendState.NotFriends)
-            Call SaveFriendStateDB(.Amigo(Slot).ID, .accountId, eFriendState.NotFriends)
             
             Call PushFriendList(UserIndex, Slot)
         End If
