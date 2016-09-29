@@ -79,6 +79,7 @@ Begin VB.Form frmAmigos
       _ExtentX        =   8916
       _ExtentY        =   8493
       _Version        =   393217
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       TextRTF         =   $"frmAmigos.frx":0000
    End
@@ -347,6 +348,8 @@ Private Sub cmdProfile_Click()
     
     Name = InputBox(text)
     
+    If Name = vbNullString Then Exit Sub
+    
     If Len(Name) < 6 Or Len(Name) > 30 Then
         Call MsgBox("El nombre de perfil debe tener entre 6 y 30 caracteres.")
         Exit Sub
@@ -385,7 +388,7 @@ Private Sub Form_Load()
         Name = InputBox("Ingrese un nombre de perfil.")
         
         If Name <> vbNullString Then
-            If Len(Name) > 30 Or Len(Name) < 6 Then
+            If Len(Name) > 30 Or Len(Name) < 6 And Name <> vbNullString Then
                 Call MsgBox("El nombre debe tener entre 6 y 30 caracteres.")
                 Name = vbNullString
             End If
