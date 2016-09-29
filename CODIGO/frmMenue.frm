@@ -354,7 +354,7 @@ Private Sub imgMenue1_Click()
                 Exit Sub
             End If
             
-            Call frmAmigos.Show(, Me)
+            Call frmAmigos.Show(, frmMain)
             If ProfileName = vbNullString Then
                 Unload frmAmigos
             End If
@@ -392,7 +392,7 @@ Private Sub imgMenue3_Click()
                 Exit Sub
             End If
             
-            Call frmAmigos.Show(, Me)
+            Call frmAmigos.Show(, frmMain)
             If ProfileName = vbNullString Then
                 Unload frmAmigos
             End If
@@ -411,7 +411,7 @@ Private Sub imgMenue4_Click()
                 Exit Sub
             End If
             
-            Call frmAmigos.Show(, Me)
+            Call frmAmigos.Show(, frmMain)
             If ProfileName = vbNullString Then
                 Unload frmAmigos
             End If
@@ -430,7 +430,7 @@ Private Sub imgMenue5_Click()
                 Exit Sub
             End If
             
-            Call frmAmigos.Show(, Me)
+            Call frmAmigos.Show(, frmMain)
             If ProfileName = vbNullString Then
                 Unload frmAmigos
             End If
@@ -449,7 +449,7 @@ Private Sub imgMenue6_Click()
                 Exit Sub
             End If
             
-            Call frmAmigos.Show(, Me)
+            Call frmAmigos.Show(, frmMain)
             If ProfileName = vbNullString Then
                 Unload frmAmigos
             End If
@@ -468,7 +468,7 @@ Private Sub imgMenue7_Click()
                 Exit Sub
             End If
             
-            Call frmAmigos.Show(, Me)
+            Call frmAmigos.Show(, frmMain)
             If ProfileName = vbNullString Then
                 Unload frmAmigos
             End If
@@ -487,7 +487,7 @@ Private Sub imgMenue8_Click()
                 Exit Sub
             End If
             
-            Call frmAmigos.Show(, Me)
+            Call frmAmigos.Show(, frmMain)
             If ProfileName = vbNullString Then
                 Unload frmAmigos
             End If
@@ -506,7 +506,7 @@ Private Sub imgMenue9_Click()
                 Exit Sub
             End If
             
-            Call frmAmigos.Show(, Me)
+            Call frmAmigos.Show(, frmMain)
             If ProfileName = vbNullString Then
                 Unload frmAmigos
             End If
@@ -525,7 +525,7 @@ Private Sub imgMenue10_Click()
                 Exit Sub
             End If
             
-            Call frmAmigos.Show(, Me)
+            Call frmAmigos.Show(, frmMain)
             If ProfileName = vbNullString Then
                 Unload frmAmigos
             End If
