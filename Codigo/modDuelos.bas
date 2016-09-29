@@ -73,7 +73,7 @@ Public PublicDuel() As Integer
 Public Sub LoadDuelData()
 On Error GoTo ErrHandler
 
-    Dim i As Byte
+    Dim I As Byte
     Dim NumArenas As Byte
     Dim tmpArenas() As String
     
@@ -85,46 +85,46 @@ On Error GoTo ErrHandler
     NumArenas = Val(GetVar(DatPath & "Duelos.dat", "INIT", "NumArenas1v1"))
     ReDim Arena1v1(1 To NumArenas) As tArena
     
-    For i = 1 To NumArenas
-        Arena1v1(i).Map = Val(GetVar(DatPath & "Duelos.dat", "Arena1v1-" & i, "Mapa"))
-        Arena1v1(i).X1 = Val(GetVar(DatPath & "Duelos.dat", "Arena1v1-" & i, "X1"))
-        Arena1v1(i).X2 = Val(GetVar(DatPath & "Duelos.dat", "Arena1v1-" & i, "X2"))
-        Arena1v1(i).Y1 = Val(GetVar(DatPath & "Duelos.dat", "Arena1v1-" & i, "Y1"))
-        Arena1v1(i).Y2 = Val(GetVar(DatPath & "Duelos.dat", "Arena1v1-" & i, "Y2"))
-    Next i
+    For I = 1 To NumArenas
+        Arena1v1(I).Map = Val(GetVar(DatPath & "Duelos.dat", "Arena1v1-" & I, "Mapa"))
+        Arena1v1(I).X1 = Val(GetVar(DatPath & "Duelos.dat", "Arena1v1-" & I, "X1"))
+        Arena1v1(I).X2 = Val(GetVar(DatPath & "Duelos.dat", "Arena1v1-" & I, "X2"))
+        Arena1v1(I).Y1 = Val(GetVar(DatPath & "Duelos.dat", "Arena1v1-" & I, "Y1"))
+        Arena1v1(I).Y2 = Val(GetVar(DatPath & "Duelos.dat", "Arena1v1-" & I, "Y2"))
+    Next I
     
     NumArenas = Val(GetVar(DatPath & "Duelos.dat", "INIT", "NumArenas2v2"))
     ReDim Arena2v2(1 To NumArenas) As tArena
     
-    For i = 1 To NumArenas
-        Arena2v2(i).Map = Val(GetVar(DatPath & "Duelos.dat", "Arena2v2-" & i, "Mapa"))
-        Arena2v2(i).X1 = Val(GetVar(DatPath & "Duelos.dat", "Arena2v2-" & i, "X1"))
-        Arena2v2(i).X2 = Val(GetVar(DatPath & "Duelos.dat", "Arena2v2-" & i, "X2"))
-        Arena2v2(i).Y1 = Val(GetVar(DatPath & "Duelos.dat", "Arena2v2-" & i, "Y1"))
-        Arena2v2(i).Y2 = Val(GetVar(DatPath & "Duelos.dat", "Arena2v2-" & i, "Y2"))
-    Next i
+    For I = 1 To NumArenas
+        Arena2v2(I).Map = Val(GetVar(DatPath & "Duelos.dat", "Arena2v2-" & I, "Mapa"))
+        Arena2v2(I).X1 = Val(GetVar(DatPath & "Duelos.dat", "Arena2v2-" & I, "X1"))
+        Arena2v2(I).X2 = Val(GetVar(DatPath & "Duelos.dat", "Arena2v2-" & I, "X2"))
+        Arena2v2(I).Y1 = Val(GetVar(DatPath & "Duelos.dat", "Arena2v2-" & I, "Y1"))
+        Arena2v2(I).Y2 = Val(GetVar(DatPath & "Duelos.dat", "Arena2v2-" & I, "Y2"))
+    Next I
     
     NumArenas = Val(GetVar(DatPath & "Duelos.dat", "INIT", "NumArenas3v3"))
     ReDim Arena3v3(1 To NumArenas) As tArena
     
-    For i = 1 To NumArenas
-        Arena3v3(i).Map = Val(GetVar(DatPath & "Duelos.dat", "Arena3v3-" & i, "Mapa"))
-        Arena3v3(i).X1 = Val(GetVar(DatPath & "Duelos.dat", "Arena3v3-" & i, "X1"))
-        Arena3v3(i).X2 = Val(GetVar(DatPath & "Duelos.dat", "Arena3v3-" & i, "X2"))
-        Arena3v3(i).Y1 = Val(GetVar(DatPath & "Duelos.dat", "Arena3v3-" & i, "Y1"))
-        Arena3v3(i).Y2 = Val(GetVar(DatPath & "Duelos.dat", "Arena3v3-" & i, "Y2"))
-    Next i
+    For I = 1 To NumArenas
+        Arena3v3(I).Map = Val(GetVar(DatPath & "Duelos.dat", "Arena3v3-" & I, "Mapa"))
+        Arena3v3(I).X1 = Val(GetVar(DatPath & "Duelos.dat", "Arena3v3-" & I, "X1"))
+        Arena3v3(I).X2 = Val(GetVar(DatPath & "Duelos.dat", "Arena3v3-" & I, "X2"))
+        Arena3v3(I).Y1 = Val(GetVar(DatPath & "Duelos.dat", "Arena3v3-" & I, "Y1"))
+        Arena3v3(I).Y2 = Val(GetVar(DatPath & "Duelos.dat", "Arena3v3-" & I, "Y2"))
+    Next I
     
     NumArenas = Val(GetVar(DatPath & "Duelos.dat", "INIT", "NumArenas4v4"))
     ReDim Arena4v4(1 To NumArenas) As tArena
     
-    For i = 1 To NumArenas
-        Arena4v4(i).Map = Val(GetVar(DatPath & "Duelos.dat", "Arena4v4-" & i, "Mapa"))
-        Arena4v4(i).X1 = Val(GetVar(DatPath & "Duelos.dat", "Arena4v4-" & i, "X1"))
-        Arena4v4(i).X2 = Val(GetVar(DatPath & "Duelos.dat", "Arena4v4-" & i, "X2"))
-        Arena4v4(i).Y1 = Val(GetVar(DatPath & "Duelos.dat", "Arena4v4-" & i, "Y1"))
-        Arena4v4(i).Y2 = Val(GetVar(DatPath & "Duelos.dat", "Arena4v4-" & i, "Y2"))
-    Next i
+    For I = 1 To NumArenas
+        Arena4v4(I).Map = Val(GetVar(DatPath & "Duelos.dat", "Arena4v4-" & I, "Mapa"))
+        Arena4v4(I).X1 = Val(GetVar(DatPath & "Duelos.dat", "Arena4v4-" & I, "X1"))
+        Arena4v4(I).X2 = Val(GetVar(DatPath & "Duelos.dat", "Arena4v4-" & I, "X2"))
+        Arena4v4(I).Y1 = Val(GetVar(DatPath & "Duelos.dat", "Arena4v4-" & I, "Y1"))
+        Arena4v4(I).Y2 = Val(GetVar(DatPath & "Duelos.dat", "Arena4v4-" & I, "Y2"))
+    Next I
     
     ReDim PublicDuel(1 To 1) As Integer
     ReDim DuelData.Duelo(1 To UBound(Arena1v1) + UBound(Arena2v2) + UBound(Arena3v3) + UBound(Arena4v4)) As tDuel
@@ -132,14 +132,17 @@ On Error GoTo ErrHandler
     tmpArenas = Split(GetVar(DatPath & "Duelos.dat", "INIT", "MapArenas"), "-")
     ReDim MapArenas(LBound(tmpArenas) To UBound(tmpArenas)) As Integer
     
-    For i = LBound(tmpArenas) To UBound(tmpArenas)
-        MapArenas(i) = Val(tmpArenas(i))
-    Next i
+    For I = LBound(tmpArenas) To UBound(tmpArenas)
+        MapArenas(I) = Val(tmpArenas(I))
+    Next I
+    
+    frmMain.TimerDuelos.Enabled = True
     
     Exit Sub
     
 ErrHandler:
     DuelData.On = False
+    frmMain.TimerDuelos.Enabled = False
     Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub LoadDuelData del Módulo modDuelos")
 End Sub
 
@@ -184,35 +187,35 @@ Public Sub EmpezarDueloPublico(ByVal Duelo1 As Byte, ByVal Duelo2 As Byte)
 End Sub
 
 Public Sub BuscarContrincante(ByVal DuelIndex As Byte)
-    Dim i As Byte
+    Dim I As Byte
     Dim a As Integer
     Dim b As Integer
     
     If DuelIndex < 1 Or DuelIndex > UBound(PublicDuel) Then Exit Sub
     
-    For i = 1 To UBound(PublicDuel)
-        If PublicDuel(i) > 0 Then
-            If i <> DuelIndex Then
-                If (UserList(PublicDuel(DuelIndex)).Stats.MaxMan = 0 And UserList(PublicDuel(i)).Stats.MaxMan = 0) _
-                    Or (UserList(PublicDuel(DuelIndex)).Stats.MaxMan > 0 And UserList(PublicDuel(i)).Stats.MaxMan > 0) Then
+    For I = 1 To UBound(PublicDuel)
+        If PublicDuel(I) > 0 Then
+            If I <> DuelIndex Then
+                If (UserList(PublicDuel(DuelIndex)).Stats.MaxMan = 0 And UserList(PublicDuel(I)).Stats.MaxMan = 0) _
+                    Or (UserList(PublicDuel(DuelIndex)).Stats.MaxMan > 0 And UserList(PublicDuel(I)).Stats.MaxMan > 0) Then
                     a = UserList(PublicDuel(DuelIndex)).Stats.ELV
-                    b = UserList(PublicDuel(i)).Stats.ELV
+                    b = UserList(PublicDuel(I)).Stats.ELV
                     If Abs(a - b) <= 3 Then
                         UserList(PublicDuel(DuelIndex)).flags.DueloPublico = 0
-                        UserList(PublicDuel(i)).flags.DueloPublico = 0
+                        UserList(PublicDuel(I)).flags.DueloPublico = 0
                         If PuedeDuelo(PublicDuel(DuelIndex), DuelData.MinGoldPublic) Then
-                            If PuedeParticiparDuelo(PublicDuel(DuelIndex), PublicDuel(i), DuelData.MinGoldPublic) Then
-                                Call EmpezarDueloPublico(DuelIndex, i)
+                            If PuedeParticiparDuelo(PublicDuel(DuelIndex), PublicDuel(I), DuelData.MinGoldPublic) Then
+                                Call EmpezarDueloPublico(DuelIndex, I)
                                 Exit Sub
                             End If
                             UserList(PublicDuel(DuelIndex)).flags.DueloPublico = 1
                         End If
-                        UserList(PublicDuel(i)).flags.DueloPublico = 1
+                        UserList(PublicDuel(I)).flags.DueloPublico = 1
                     End If
                 End If
             End If
         End If
-    Next i
+    Next I
 End Sub
 
 Public Sub IngresarDueloPublico(ByVal UserIndex As Integer)
@@ -225,15 +228,15 @@ Public Sub IngresarDueloPublico(ByVal UserIndex As Integer)
 End Sub
 
 Public Function NextOpenDuel(ByVal UserIndex As Integer) As Integer
-    Dim i As Byte
+    Dim I As Byte
 
-    For i = 1 To UBound(PublicDuel)
-        If PublicDuel(i) = 0 Then
-            PublicDuel(i) = UserIndex
-            NextOpenDuel = i
+    For I = 1 To UBound(PublicDuel)
+        If PublicDuel(I) = 0 Then
+            PublicDuel(I) = UserIndex
+            NextOpenDuel = I
             Exit Function
         End If
-    Next i
+    Next I
     
     ReDim Preserve PublicDuel(1 To UBound(PublicDuel) + 1) As Integer
     PublicDuel(UBound(PublicDuel)) = UserIndex
@@ -394,35 +397,35 @@ Function TieneOro(ByVal UserIndex As Integer, ByVal Oro As Long) As Boolean
 End Function
 
 Function GetNewDueloSlot(ByVal TipoDuelo As eDuelType) As Byte
-    Dim i As Byte
+    Dim I As Byte
     If TipoDuelo = eDuelType.vs1 Then
-        For i = 1 To UBound(Arena1v1)
-            If DuelData.Duelo(i).estado = eDuelState.Vacio Then
-                GetNewDueloSlot = i
+        For I = 1 To UBound(Arena1v1)
+            If DuelData.Duelo(I).estado = eDuelState.Vacio Then
+                GetNewDueloSlot = I
                 Exit Function
             End If
-        Next i
+        Next I
     ElseIf TipoDuelo = eDuelType.vs2 Then
-        For i = UBound(Arena1v1) + 1 To UBound(Arena1v1) + UBound(Arena2v2)
-            If DuelData.Duelo(i).estado = eDuelState.Vacio Then
-                GetNewDueloSlot = i
+        For I = UBound(Arena1v1) + 1 To UBound(Arena1v1) + UBound(Arena2v2)
+            If DuelData.Duelo(I).estado = eDuelState.Vacio Then
+                GetNewDueloSlot = I
                 Exit Function
             End If
-        Next i
+        Next I
     ElseIf TipoDuelo = eDuelType.vs3 Then
-        For i = UBound(Arena1v1) + UBound(Arena2v2) + 1 To UBound(Arena1v1) + UBound(Arena2v2) + UBound(Arena3v3)
-            If DuelData.Duelo(i).estado = eDuelState.Vacio Then
-                GetNewDueloSlot = i
+        For I = UBound(Arena1v1) + UBound(Arena2v2) + 1 To UBound(Arena1v1) + UBound(Arena2v2) + UBound(Arena3v3)
+            If DuelData.Duelo(I).estado = eDuelState.Vacio Then
+                GetNewDueloSlot = I
                 Exit Function
             End If
-        Next i
+        Next I
     ElseIf TipoDuelo = eDuelType.vs4 Then
-        For i = UBound(Arena1v1) + UBound(Arena2v2) + UBound(Arena3v3) + 1 To UBound(Arena1v1) + UBound(Arena2v2) + UBound(Arena3v3) + UBound(Arena4v4)
-            If DuelData.Duelo(i).estado = eDuelState.Vacio Then
-                GetNewDueloSlot = i
+        For I = UBound(Arena1v1) + UBound(Arena2v2) + UBound(Arena3v3) + 1 To UBound(Arena1v1) + UBound(Arena2v2) + UBound(Arena3v3) + UBound(Arena4v4)
+            If DuelData.Duelo(I).estado = eDuelState.Vacio Then
+                GetNewDueloSlot = I
                 Exit Function
             End If
-        Next i
+        Next I
     End If
     
     GetNewDueloSlot = 0
@@ -599,53 +602,53 @@ On Error GoTo ErrHandler
 
     If Not Slot > 0 Then Exit Function
     
-    Dim i As Byte
+    Dim I As Byte
     If GetTipoDuelo(Slot) = eDuelType.vs1 Then
-        For i = 1 To 2
-            If DuelData.Duelo(Slot).Team(i).Player(1) = UserIndex Then
-                GetUserTeam = i
+        For I = 1 To 2
+            If DuelData.Duelo(Slot).Team(I).Player(1) = UserIndex Then
+                GetUserTeam = I
                 Exit Function
             End If
-        Next i
+        Next I
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs2 Then
-        For i = 1 To 2
-            If DuelData.Duelo(Slot).Team(i).Player(1) = UserIndex Then
-                GetUserTeam = i
+        For I = 1 To 2
+            If DuelData.Duelo(Slot).Team(I).Player(1) = UserIndex Then
+                GetUserTeam = I
                 Exit Function
-            ElseIf DuelData.Duelo(Slot).Team(i).Player(2) = UserIndex Then
-                GetUserTeam = i
+            ElseIf DuelData.Duelo(Slot).Team(I).Player(2) = UserIndex Then
+                GetUserTeam = I
                 Exit Function
             End If
-        Next i
+        Next I
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs3 Then
-        For i = 1 To 2
-            If DuelData.Duelo(Slot).Team(i).Player(1) = UserIndex Then
-                GetUserTeam = i
+        For I = 1 To 2
+            If DuelData.Duelo(Slot).Team(I).Player(1) = UserIndex Then
+                GetUserTeam = I
                 Exit Function
-            ElseIf DuelData.Duelo(Slot).Team(i).Player(2) = UserIndex Then
-                GetUserTeam = i
+            ElseIf DuelData.Duelo(Slot).Team(I).Player(2) = UserIndex Then
+                GetUserTeam = I
                 Exit Function
-            ElseIf DuelData.Duelo(Slot).Team(i).Player(3) = UserIndex Then
-                GetUserTeam = i
+            ElseIf DuelData.Duelo(Slot).Team(I).Player(3) = UserIndex Then
+                GetUserTeam = I
                 Exit Function
             End If
-        Next i
+        Next I
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs4 Then
-        For i = 1 To 2
-            If DuelData.Duelo(Slot).Team(i).Player(1) = UserIndex Then
-                GetUserTeam = i
+        For I = 1 To 2
+            If DuelData.Duelo(Slot).Team(I).Player(1) = UserIndex Then
+                GetUserTeam = I
                 Exit Function
-            ElseIf DuelData.Duelo(Slot).Team(i).Player(2) = UserIndex Then
-                GetUserTeam = i
+            ElseIf DuelData.Duelo(Slot).Team(I).Player(2) = UserIndex Then
+                GetUserTeam = I
                 Exit Function
-            ElseIf DuelData.Duelo(Slot).Team(i).Player(3) = UserIndex Then
-                GetUserTeam = i
+            ElseIf DuelData.Duelo(Slot).Team(I).Player(3) = UserIndex Then
+                GetUserTeam = I
                 Exit Function
-            ElseIf DuelData.Duelo(Slot).Team(i).Player(4) = UserIndex Then
-                GetUserTeam = i
+            ElseIf DuelData.Duelo(Slot).Team(I).Player(4) = UserIndex Then
+                GetUserTeam = I
                 Exit Function
             End If
-        Next i
+        Next I
     End If
     
     GetUserTeam = 0
@@ -1285,14 +1288,14 @@ ErrHandler:
 End Sub
 
 Public Function EnMapaDuelos(ByVal UserIndex As Integer) As Boolean
-    Dim i As Byte
+    Dim I As Byte
     
-    For i = LBound(MapArenas) To UBound(MapArenas)
-        If UserList(UserIndex).Pos.Map = MapArenas(i) Then
+    For I = LBound(MapArenas) To UBound(MapArenas)
+        If UserList(UserIndex).Pos.Map = MapArenas(I) Then
             EnMapaDuelos = True
             Exit Function
         End If
-    Next i
+    Next I
     
     EnMapaDuelos = False
 End Function
@@ -1300,47 +1303,47 @@ End Function
 Sub CheckDueloPlayersState(ByVal Slot As Byte)
     If Not Slot > 0 Then Exit Sub
     
-    Dim i As Byte
+    Dim I As Byte
     If GetTipoDuelo(Slot) = eDuelType.vs1 Then
-        For i = 1 To 2
-            If DuelData.Duelo(Slot).Team(i).Muerto(1) = True Then
-                Call TerminoDuelo(Slot, i)
+        For I = 1 To 2
+            If DuelData.Duelo(Slot).Team(I).Muerto(1) = True Then
+                Call TerminoDuelo(Slot, I)
                 Exit Sub
             End If
-        Next i
+        Next I
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs2 Then
-        For i = 1 To 2
-            If DuelData.Duelo(Slot).Team(i).Muerto(1) = True Then
-                If DuelData.Duelo(Slot).Team(i).Muerto(2) = True Then
-                    Call TerminoDuelo(Slot, i)
+        For I = 1 To 2
+            If DuelData.Duelo(Slot).Team(I).Muerto(1) = True Then
+                If DuelData.Duelo(Slot).Team(I).Muerto(2) = True Then
+                    Call TerminoDuelo(Slot, I)
                     Exit Sub
                 End If
             End If
-        Next i
+        Next I
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs3 Then
-        For i = 1 To 2
-            If DuelData.Duelo(Slot).Team(i).Muerto(1) = True Then
-                If DuelData.Duelo(Slot).Team(i).Muerto(2) = True Then
-                    If DuelData.Duelo(Slot).Team(i).Muerto(3) = True Then
-                        Call TerminoDuelo(Slot, i)
+        For I = 1 To 2
+            If DuelData.Duelo(Slot).Team(I).Muerto(1) = True Then
+                If DuelData.Duelo(Slot).Team(I).Muerto(2) = True Then
+                    If DuelData.Duelo(Slot).Team(I).Muerto(3) = True Then
+                        Call TerminoDuelo(Slot, I)
                         Exit Sub
                     End If
                 End If
             End If
-        Next i
+        Next I
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs4 Then
-        For i = 1 To 2
-            If DuelData.Duelo(Slot).Team(i).Muerto(1) = True Then
-                If DuelData.Duelo(Slot).Team(i).Muerto(2) = True Then
-                    If DuelData.Duelo(Slot).Team(i).Muerto(3) = True Then
-                        If DuelData.Duelo(Slot).Team(i).Muerto(4) = True Then
-                            Call TerminoDuelo(Slot, i)
+        For I = 1 To 2
+            If DuelData.Duelo(Slot).Team(I).Muerto(1) = True Then
+                If DuelData.Duelo(Slot).Team(I).Muerto(2) = True Then
+                    If DuelData.Duelo(Slot).Team(I).Muerto(3) = True Then
+                        If DuelData.Duelo(Slot).Team(I).Muerto(4) = True Then
+                            Call TerminoDuelo(Slot, I)
                             Exit Sub
                         End If
                     End If
                 End If
             End If
-        Next i
+        Next I
     End If
 End Sub
 
@@ -1418,21 +1421,21 @@ Sub IniciarDuelo(ByVal Slot As Byte)
 End Sub
 
 Sub CancelarDuelo(ByVal Slot As Byte, Optional ByVal Normal As Boolean = True)
-    Dim i As Integer
+    Dim I As Integer
 
-    For i = 1 To LastUser
-        If UserList(i).flags.UserLogged Then
-            If UserList(i).flags.DueloIndex = Slot Then
-                UserList(i).flags.DueloIndex = 0
-                UserList(i).flags.DueloTeam = 0
+    For I = 1 To LastUser
+        If UserList(I).flags.UserLogged Then
+            If UserList(I).flags.DueloIndex = Slot Then
+                UserList(I).flags.DueloIndex = 0
+                UserList(I).flags.DueloTeam = 0
                 If Normal Then
-                    Call WriteConsoleMsg(i, "El duelo ha sido rechazado.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(I, "El duelo ha sido rechazado.", FontTypeNames.FONTTYPE_INFO)
                 Else
-                    Call WriteConsoleMsg(i, "El duelo no ha sido aceptado a tiempo.", FontTypeNames.FONTTYPE_INFO)
+                    Call WriteConsoleMsg(I, "El duelo no ha sido aceptado a tiempo.", FontTypeNames.FONTTYPE_INFO)
                 End If
             End If
         End If
-    Next i
+    Next I
     
     Call ClearDueloSlot(Slot)
 End Sub
@@ -1964,15 +1967,15 @@ End Function
 Sub CerrarTodosLosDuelos()
 On Error GoTo ErrHandler
 
-    Dim i As Byte
-    For i = LBound(DuelData.Duelo) To UBound(DuelData.Duelo)
-        Select Case DuelData.Duelo(i).estado
+    Dim I As Byte
+    For I = LBound(DuelData.Duelo) To UBound(DuelData.Duelo)
+        Select Case DuelData.Duelo(I).estado
             Case eDuelState.Esperando_Inicio, eDuelState.Iniciado, eDuelState.Esperando_Final
-                Call CerrarDuelo(i)
+                Call CerrarDuelo(I)
             Case eDuelState.Esperando_Jugadores
-                Call CancelarDuelo(i)
+                Call CancelarDuelo(I)
         End Select
-    Next i
+    Next I
     
     Exit Sub
 
@@ -1990,37 +1993,37 @@ End Sub
 
 Public Function NextOpenArena(ByVal TipoDuelo As Byte) As Byte
 On Error GoTo ErrHandler
-    Dim i As Byte
+    Dim I As Byte
     
     Select Case TipoDuelo
         Case eDuelType.vs1
-            For i = 1 To UBound(Arena1v1)
-                If Arena1v1(i).EnUso = 0 Then
-                    NextOpenArena = i
+            For I = 1 To UBound(Arena1v1)
+                If Arena1v1(I).EnUso = 0 Then
+                    NextOpenArena = I
                     Exit Function
                 End If
-            Next i
+            Next I
         Case eDuelType.vs2
-            For i = 1 To UBound(Arena2v2)
-                If Arena2v2(i).EnUso = 0 Then
-                    NextOpenArena = i
+            For I = 1 To UBound(Arena2v2)
+                If Arena2v2(I).EnUso = 0 Then
+                    NextOpenArena = I
                     Exit Function
                 End If
-            Next i
+            Next I
         Case eDuelType.vs3
-            For i = 1 To UBound(Arena3v3)
-                If Arena3v3(i).EnUso = 0 Then
-                    NextOpenArena = i
+            For I = 1 To UBound(Arena3v3)
+                If Arena3v3(I).EnUso = 0 Then
+                    NextOpenArena = I
                     Exit Function
                 End If
-            Next i
+            Next I
         Case eDuelType.vs4
-            For i = 1 To UBound(Arena4v4)
-                If Arena4v4(i).EnUso = 0 Then
-                    NextOpenArena = i
+            For I = 1 To UBound(Arena4v4)
+                If Arena4v4(I).EnUso = 0 Then
+                    NextOpenArena = I
                     Exit Function
                 End If
-            Next i
+            Next I
     End Select
     
     Exit Function
