@@ -79,7 +79,6 @@ Begin VB.Form frmAmigos
       _ExtentX        =   8916
       _ExtentY        =   8493
       _Version        =   393217
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       TextRTF         =   $"frmAmigos.frx":0000
    End
@@ -741,6 +740,8 @@ Private Sub txtSend_KeyUp(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyReturn Then
         If ChatRoom(ActualRoom).UsedRoom = False Then Exit Sub
         If ChatRoom(ActualRoom).Ready = False Then Exit Sub
+        
+        If LenB(txtSend.text) < 1 Then Exit Sub
         
         FriendAmount = ChatRoom(ActualRoom).FriendAmount
         If FriendAmount = 0 Then Exit Sub
