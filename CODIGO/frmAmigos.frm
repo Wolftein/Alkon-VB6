@@ -79,6 +79,7 @@ Begin VB.Form frmAmigos
       _ExtentX        =   8916
       _ExtentY        =   8493
       _Version        =   393217
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       TextRTF         =   $"frmAmigos.frx":0000
    End
@@ -448,38 +449,36 @@ Private Sub ShowFriends(ByVal Index As Byte)
     Dim I As Byte
     
     offset = Index * 9
-    
-    If Amigos(1).FriendIndex > 0 Then
-        For I = 1 To 9
-            If offset + I > UBound(Amigos) Then
+
+    For I = 1 To 9
+        If offset + I > UBound(Amigos) Then
+            FriendList(I).FriendName = vbNullString
+            FriendList(I).FriendIndex = 0
+            FriendList(I).Online = False
+            lblAmigo(I - 1).Caption = vbNullString
+            lblAmigo(I - 1).BackColor = &H8000000F
+        Else
+            If Amigos(offset + I).FriendIndex > 0 Then
+                FriendList(I).FriendName = Amigos(offset + I).FriendName
+                FriendList(I).FriendIndex = offset + I
+                FriendList(I).Online = Amigos(offset + I).Online
+                lblAmigo(I - 1).Caption = FriendList(I).FriendName
+                If FriendList(I).Online Then
+                    lblAmigo(I - 1).ForeColor = vbGreen
+                    lblAmigo(I - 1).BackColor = &H8000000A
+                Else
+                    lblAmigo(I - 1).ForeColor = vbRed
+                    lblAmigo(I - 1).BackColor = &H8000000C
+                End If
+            Else
                 FriendList(I).FriendName = vbNullString
                 FriendList(I).FriendIndex = 0
                 FriendList(I).Online = False
                 lblAmigo(I - 1).Caption = vbNullString
                 lblAmigo(I - 1).BackColor = &H8000000F
-            Else
-                If Amigos(offset + I).FriendIndex > 0 Then
-                    FriendList(I).FriendName = Amigos(offset + I).FriendName
-                    FriendList(I).FriendIndex = offset + I
-                    FriendList(I).Online = Amigos(offset + I).Online
-                    lblAmigo(I - 1).Caption = FriendList(I).FriendName
-                    If FriendList(I).Online Then
-                        lblAmigo(I - 1).ForeColor = vbGreen
-                        lblAmigo(I - 1).BackColor = &H8000000A
-                    Else
-                        lblAmigo(I - 1).ForeColor = vbRed
-                        lblAmigo(I - 1).BackColor = &H8000000C
-                    End If
-                Else
-                    FriendList(I).FriendName = vbNullString
-                    FriendList(I).FriendIndex = 0
-                    FriendList(I).Online = False
-                    lblAmigo(I - 1).Caption = vbNullString
-                    lblAmigo(I - 1).BackColor = &H8000000F
-                End If
             End If
-        Next I
-    End If
+        End If
+    Next I
 End Sub
 
 Public Sub LoadChatList()
