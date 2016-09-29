@@ -373,7 +373,7 @@ Private Sub imgMenue2_Click()
                 Exit Sub
             End If
             
-            Call frmAmigos.Show(, Me)
+            Call frmAmigos.Show(, frmMain)
             If ProfileName = vbNullString Then
                 Unload frmAmigos
             End If
