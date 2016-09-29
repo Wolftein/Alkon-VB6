@@ -132,13 +132,13 @@ Dim archivoC As String
         Exit Sub
     End If
     
-    Dim I As Byte
+    Dim i As Byte
     
-    For I = 1 To MAXCOLORESDIALOGOS
-        ColoresDialogos(I).r = CByte(GetVar(archivoC, CStr(I), "R"))
-        ColoresDialogos(I).g = CByte(GetVar(archivoC, CStr(I), "G"))
-        ColoresDialogos(I).b = CByte(GetVar(archivoC, CStr(I), "B"))
-    Next I
+    For i = 1 To MAXCOLORESDIALOGOS
+        ColoresDialogos(i).r = CByte(GetVar(archivoC, CStr(i), "R"))
+        ColoresDialogos(i).g = CByte(GetVar(archivoC, CStr(i), "G"))
+        ColoresDialogos(i).b = CByte(GetVar(archivoC, CStr(i), "B"))
+    Next i
     
 
 End Sub
@@ -154,13 +154,13 @@ On Error Resume Next
         Exit Sub
     End If
     
-    Dim I As Long
+    Dim i As Long
     
-    For I = 0 To 48 '49 y 50 reservados para ciudadano y criminal
-        ColoresPJ(I).r = CByte(GetVar(archivoC, CStr(I), "R"))
-        ColoresPJ(I).g = CByte(GetVar(archivoC, CStr(I), "G"))
-        ColoresPJ(I).b = CByte(GetVar(archivoC, CStr(I), "B"))
-    Next I
+    For i = 0 To 48 '49 y 50 reservados para ciudadano y criminal
+        ColoresPJ(i).r = CByte(GetVar(archivoC, CStr(i), "R"))
+        ColoresPJ(i).g = CByte(GetVar(archivoC, CStr(i), "G"))
+        ColoresPJ(i).b = CByte(GetVar(archivoC, CStr(i), "B"))
+    Next i
     
     ' Crimi
     ColoresPJ(50).r = CByte(GetVar(archivoC, "CR", "R"))
@@ -364,15 +364,15 @@ End Sub
 
 Function AsciiValidos(ByRef cad As String) As Boolean
     Dim car As Byte
-    Dim I As Long
+    Dim i As Long
     Dim J As Long
     
     cad = LCase$(cad)
     
     
-    For I = 1 To Len(cad)
+    For i = 1 To Len(cad)
         AsciiValidos = False
-        car = Asc(mid$(cad, I, 1))
+        car = Asc(mid$(cad, i, 1))
         If ((car >= 97 And car <= 122)) Or (car = 32) Or (car = 46) Or (car = 44) Or (car = 59) Then
             AsciiValidos = True
         Else
@@ -384,7 +384,7 @@ Function AsciiValidos(ByRef cad As String) As Boolean
             Next J
         End If
         If Not AsciiValidos Then Exit Function
-    Next I
+    Next i
     
 End Function
 
@@ -445,7 +445,7 @@ Function LegalCharacter(ByVal KeyAscii As Integer, ByVal inLogin As Boolean) As 
 '*****************************************************************
 'Only allow characters that are Win 95 filename compatible
 '*****************************************************************
-Dim I As Long
+Dim i As Long
 
     'if backspace allow
     If KeyAscii = 8 Then
@@ -460,12 +460,12 @@ Dim I As Long
     
     If KeyAscii > 126 Then
         If inLogin Then 'Está chequeando un logueo
-            For I = 1 To Len(CAR_ESPECIALES)
-                If KeyAscii = Asc(mid$(CAR_ESPECIALES, I, 1)) Then
+            For i = 1 To Len(CAR_ESPECIALES)
+                If KeyAscii = Asc(mid$(CAR_ESPECIALES, i, 1)) Then
                     LegalCharacter = True
                     Exit Function
                 End If
-            Next I
+            Next i
             Exit Function
         Else
             Exit Function
@@ -770,17 +770,17 @@ Function ReadField(ByVal Pos As Integer, ByRef text As String, ByVal SepASCII As
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 11/15/2004
 '*****************************************************************
-    Dim I As Long
+    Dim i As Long
     Dim lastPos As Long
     Dim CurrentPos As Long
     Dim delimiter As String * 1
     
     delimiter = Chr$(SepASCII)
     
-    For I = 1 To Pos
+    For i = 1 To Pos
         lastPos = CurrentPos
         CurrentPos = InStr(lastPos + 1, text, delimiter, vbBinaryCompare)
-    Next I
+    Next i
     
     If CurrentPos = 0 Then
         ReadField = mid$(text, lastPos + 1, Len(text) - lastPos)
@@ -834,14 +834,14 @@ Sub WriteClientVer()
 End Sub
 
 Public Function IsIp(ByVal Ip As String) As Boolean
-    Dim I As Long
+    Dim i As Long
     
-    For I = 1 To UBound(ServersLst)
-        If ServersLst(I).Ip = Ip Then
+    For i = 1 To UBound(ServersLst)
+        If ServersLst(i).Ip = Ip Then
             IsIp = True
             Exit Function
         End If
-    Next I
+    Next i
 End Function
 
 Public Sub CargarServidores()
@@ -854,18 +854,18 @@ Public Sub CargarServidores()
 On Error GoTo errorH
     Dim f As String
     Dim c As Integer
-    Dim I As Long
+    Dim i As Long
     
     f = App.path & "\init\sinfo.dat"
     c = Val(GetVar(f, "INIT", "Cant"))
     
     ReDim ServersLst(1 To c) As tServerInfo
-    For I = 1 To c
-        ServersLst(I).Desc = GetVar(f, "S" & I, "Desc")
-        ServersLst(I).Ip = Trim$(GetVar(f, "S" & I, "Ip"))
-        ServersLst(I).PassRecPort = CInt(GetVar(f, "S" & I, "P2"))
-        ServersLst(I).Puerto = CInt(GetVar(f, "S" & I, "PJ"))
-    Next I
+    For i = 1 To c
+        ServersLst(i).Desc = GetVar(f, "S" & i, "Desc")
+        ServersLst(i).Ip = Trim$(GetVar(f, "S" & i, "Ip"))
+        ServersLst(i).PassRecPort = CInt(GetVar(f, "S" & i, "P2"))
+        ServersLst(i).Puerto = CInt(GetVar(f, "S" & i, "PJ"))
+    Next i
     CurServer = 1
 Exit Sub
 
@@ -877,26 +877,26 @@ End Sub
 
 Public Sub InitServersList()
 On Error Resume Next
-    Dim I As Integer
+    Dim i As Integer
     Dim Cont As Integer
     
-    I = 1
+    i = 1
     
-    Do While (ReadField(I, RawServersList, Asc(";")) <> "")
-        I = I + 1
+    Do While (ReadField(i, RawServersList, Asc(";")) <> "")
+        i = i + 1
         Cont = Cont + 1
     Loop
     
     ReDim ServersLst(1 To Cont) As tServerInfo
     
-    For I = 1 To Cont
+    For i = 1 To Cont
         Dim cur$
-        cur$ = ReadField(I, RawServersList, Asc(";"))
-        ServersLst(I).Ip = ReadField(1, cur$, Asc(":"))
-        ServersLst(I).Puerto = ReadField(2, cur$, Asc(":"))
-        ServersLst(I).Desc = ReadField(4, cur$, Asc(":"))
-        ServersLst(I).PassRecPort = ReadField(3, cur$, Asc(":"))
-    Next I
+        cur$ = ReadField(i, RawServersList, Asc(";"))
+        ServersLst(i).Ip = ReadField(1, cur$, Asc(":"))
+        ServersLst(i).Puerto = ReadField(2, cur$, Asc(":"))
+        ServersLst(i).Desc = ReadField(4, cur$, Asc(":"))
+        ServersLst(i).PassRecPort = ReadField(3, cur$, Asc(":"))
+    Next i
     
     CurServer = 1
 End Sub
@@ -1184,11 +1184,12 @@ Private Sub LoadInitialConfig()
     
     'Inicializamos el inventario gráfico
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, False, "Extras")
-    Call Inventario.Initialize(ClientSetup.ddexConfig, frmMain.PicInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
+    Call Inventario.Initialize(ClientSetup.ddexConfig, frmMain.picInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
     Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3", 1)
-    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.PicInv)
+    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.picInv)
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, True, "Extras")
     Call modQuests.LoadQuestData
+    Call InitializeMenues
     
     ' Inicializo aca para que se asigne bien el inventario
     Call frmMain.Inicializar
@@ -1346,15 +1347,15 @@ Public Sub LeerLineaComandos()
 '
 '*************************************************
     Dim T() As String
-    Dim I As Long
+    Dim i As Long
     
     Dim UpToDate As Boolean
     Dim TestEnvironment As Boolean
     
     'Parseo los comandos
     T = Split(Command, " ")
-    For I = LBound(T) To UBound(T)
-        Select Case UCase$(T(I))
+    For i = LBound(T) To UBound(T)
+        Select Case UCase$(T(i))
             Case "/NORES" 'no cambiar la resolucion
                 NoRes = True
             Case "/UPTODATE"
@@ -1362,7 +1363,7 @@ Public Sub LeerLineaComandos()
             Case "/TEST" 'Use the test environment with the autoupdate.
                 TestEnvironment = True
         End Select
-    Next I
+    Next i
     
 #If Testeo = 0 Then
     Call AoUpdate(UpToDate, NoRes, TestEnvironment)
@@ -1723,13 +1724,13 @@ Public Function getDexterityColor(ByVal iAgilidad As Integer) As Long
 End Function
 
 Public Function getCharIndexByName(ByVal Name As String) As Integer
-Dim I As Long
-For I = 1 To LastChar
-    If charlist(I).Nombre = Name Then
-        getCharIndexByName = I
+Dim i As Long
+For i = 1 To LastChar
+    If charlist(i).Nombre = Name Then
+        getCharIndexByName = i
         Exit Function
     End If
-Next I
+Next i
 End Function
 
 Public Function EsAnuncio(ByVal ForumType As Byte) As Boolean
@@ -1852,14 +1853,14 @@ Public Sub ResetAllInfo()
 #End If
 
     'Reset some char variables...
-    Dim I As Long
-    For I = 1 To LastChar
+    Dim i As Long
+    For i = 1 To LastChar
 #If SeguridadAlkon Then
-        Call MI(CualMI).ResetInvisible(I)
+        Call MI(CualMI).ResetInvisible(i)
 #Else
-        charlist(I).invisible = False
+        charlist(i).invisible = False
 #End If
-    Next I
+    Next i
 
     ' Reset stats
     UserClase = 0
@@ -1871,15 +1872,15 @@ Public Sub ResetAllInfo()
     Alocados = 0
     
     ' Reset skills
-    For I = 1 To NUMSKILLS
-        Set UserSkills(I) = New clsSkill
-        Call UserSkills(I).Initialize
-    Next I
+    For i = 1 To NUMSKILLS
+        Set UserSkills(i) = New clsSkill
+        Call UserSkills(i).Initialize
+    Next i
 
     ' Reset attributes
-    For I = 1 To NUMATRIBUTOS
-        UserAtributos(I) = 0
-    Next I
+    For i = 1 To NUMATRIBUTOS
+        UserAtributos(i) = 0
+    Next i
     
     ' Resize the friends arrays
     ReDim Amigos(1 To 1) As tAmigos
@@ -1994,24 +1995,24 @@ Function complexNameToSimple(ByVal str As String, ByVal isGuild As Boolean) As S
 'Last Modification: 06/12/2011
 '
 '***************************************************
-Dim I As Long
+Dim i As Long
 Dim aux As String
 
-    For I = 1 To Len(CAR_ESPECIALES)
-    aux = mid$(CAR_ESPECIALES, I, 1)
+    For i = 1 To Len(CAR_ESPECIALES)
+    aux = mid$(CAR_ESPECIALES, i, 1)
         If InStr(1, str, aux) Then
-            str = Replace(str, aux, mid$(CAR_COMUNES, I, 1))
+            str = Replace(str, aux, mid$(CAR_COMUNES, i, 1))
         End If
-    Next I
+    Next i
     
     If isGuild Then
     
-        For I = 1 To Len(CAR_ESPECIALES_CLANES)
-        aux = mid$(CAR_ESPECIALES_CLANES, I, 1)
+        For i = 1 To Len(CAR_ESPECIALES_CLANES)
+        aux = mid$(CAR_ESPECIALES_CLANES, i, 1)
             If InStr(1, str, aux) Then
-                str = Replace(str, aux, mid$(CAR_COMUNES_CLANES, I, 1))
+                str = Replace(str, aux, mid$(CAR_COMUNES_CLANES, i, 1))
             End If
-        Next I
+        Next i
     End If
     
     complexNameToSimple = str
@@ -2069,13 +2070,13 @@ Public Function ValidInput(ParamArray args() As Variant) As Boolean
 'False otherwise.
 'Use ValidInput(arg1, arg2, ...).
 '***************************************************
-    Dim I As Long
+    Dim i As Long
     
-    For I = 0 To UBound(args)
-        If LenB(args(I)) = 0 Then
+    For i = 0 To UBound(args)
+        If LenB(args(i)) = 0 Then
             Exit Function
         End If
-    Next I
+    Next i
     
     ValidInput = True
 End Function
@@ -2119,8 +2120,8 @@ Public Function RandomString(cb As Integer) As String
     rgch = "abcdefghijklmnopqrstuvwxyz"
     rgch = rgch & UCase(rgch) & "0123456789"
 
-    Dim I As Long
-    For I = 1 To cb
+    Dim i As Long
+    For i = 1 To cb
         RandomString = RandomString & mid$(rgch, Int(Rnd() * Len(rgch) + 1), 1)
     Next
 End Function
@@ -2160,39 +2161,39 @@ Err:
 End Sub
 
 Public Sub RemoveSavedPacket(ByVal slot As Integer)
-    Dim I As Integer
+    Dim i As Integer
 
     If slot = UBound(SavedPackets) Then
         SavedPackets(slot).data = vbNullString
         Exit Sub
     End If
-    For I = slot To UBound(SavedPackets) - 1
-        SavedPackets(I).data = SavedPackets(I + 1).data
-        SavedPackets(I).Time = SavedPackets(I + 1).Time
-    Next I
+    For i = slot To UBound(SavedPackets) - 1
+        SavedPackets(i).data = SavedPackets(i + 1).data
+        SavedPackets(i).Time = SavedPackets(i + 1).Time
+    Next i
     ReDim Preserve SavedPackets(1 To UBound(SavedPackets) - 1) As tSavedPackets
 End Sub
 
 Public Sub LogPackets()
-    Dim I As Integer
+    Dim i As Integer
     Dim FileName As String
     Dim oFile As Integer
     
     Do
-        I = I + 1
-        FileName = App.path & "\" & UserName & I & ".log"
+        i = i + 1
+        FileName = App.path & "\" & UserName & i & ".log"
         If FileExist(FileName, vbArchive) Then FileName = vbNullString
     Loop While FileName = vbNullString
     
-    I = 0
+    i = 0
     oFile = FreeFile
     
     Open FileName For Output As #oFile
-        For I = 1 To UBound(SavedPackets)
-            If SavedPackets(I).data <> vbNullString Then
-                Print #oFile, "Hora: " & SavedPackets(I).Time & " - Bytes: " & SavedPackets(I).data
+        For i = 1 To UBound(SavedPackets)
+            If SavedPackets(i).data <> vbNullString Then
+                Print #oFile, "Hora: " & SavedPackets(i).Time & " - Bytes: " & SavedPackets(i).data
             End If
-        Next I
+        Next i
     Close #oFile
 
 End Sub

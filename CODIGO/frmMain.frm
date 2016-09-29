@@ -64,31 +64,23 @@ Begin VB.Form frmMain
    Begin VB.TextBox Text3 
       Height          =   285
       Left            =   8520
-      TabIndex        =   43
+      TabIndex        =   42
       Top             =   1080
       Width           =   735
    End
    Begin VB.TextBox Text2 
       Height          =   285
       Left            =   8520
-      TabIndex        =   42
+      TabIndex        =   41
       Top             =   720
       Width           =   735
    End
    Begin VB.TextBox Text1 
       Height          =   285
       Left            =   8520
-      TabIndex        =   41
+      TabIndex        =   40
       Top             =   360
       Width           =   735
-   End
-   Begin VB.CommandButton Command1 
-      Caption         =   "Amigos"
-      Height          =   255
-      Left            =   10560
-      TabIndex        =   40
-      Top             =   6480
-      Width           =   1095
    End
    Begin VB.Timer CheckSavedPackets 
       Interval        =   1000
@@ -393,7 +385,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   4
       Left            =   135
-      TabIndex        =   44
+      TabIndex        =   43
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   130
@@ -1252,18 +1244,6 @@ Attribute UserMenu.VB_VarHelpID = -1
 'Usado para controlar que no se dispare el binding de la tecla CTRL cuando se usa CTRL+Tecla.
 Dim CtrlMaskOn As Boolean
 
-Private Sub Command1_Click()
-    If ProfileName = "NO" Then
-        Call AddtoRichTextBox(RecTxt(0), "El sistema de amigos ya está siendo utilizado por otro usuario de la cuenta.")
-        Exit Sub
-    End If
-    
-    Call frmAmigos.Show(, Me)
-    If ProfileName = vbNullString Then
-        Unload frmAmigos
-    End If
-End Sub
-
 Private Sub Coord_DblClick()
     miniMapOpened = Not miniMapOpened
     
@@ -1891,11 +1871,11 @@ Private Sub lblLvl_Click()
     End If
 End Sub
 
-Private Sub picMain_DragDrop(source As Control, X As Single, Y As Single)
+Private Sub picMain_DragDrop(source As Control, x As Single, y As Single)
     Inventario.DragFinish
     Dim tx As Byte
     Dim tY As Byte
-    Call ConvertCPtoTP(X, Y, tx, tY)
+    Call ConvertCPtoTP(x, y, tx, tY)
 
     If ShiftKey Then
         Debug.Print "Drop con shift"
@@ -1931,7 +1911,7 @@ Private Sub picMain_KeyUp(KeyCode As Integer, Shift As Integer)
 'End If
 End Sub
 
-Private Sub picMain_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picMain_MouseDown(Button As Integer, Shift As Integer, x As Single, y As Single)
 If SendCMSTXT.Visible Then
 SendCMSTXT.SetFocus
 End If
@@ -1943,15 +1923,15 @@ MouseBoton = Button
     MouseShift = Shift
 End Sub
 
-Private Sub picMain_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picMain_MouseUp(Button As Integer, Shift As Integer, x As Single, y As Single)
 If SendCMSTXT.Visible Then
 SendCMSTXT.SetFocus
 End If
 If SendTxt.Visible Then
     SendTxt.SetFocus
 End If
-    clicX = X
-    clicY = Y
+    clicX = x
+    clicY = y
 End Sub
 
 Private Sub Form_QueryUnload(Cancel As Integer, UnloadMode As Integer)
@@ -1986,7 +1966,10 @@ Private Sub imgEstadisticas_Click()
 End Sub
 
 Private Sub imgGrupo_Click()
-    Call WriteRequestPartyForm
+    frmMenue.Left = imgGrupo.Left * Screen.TwipsPerPixelX + frmMain.Left
+    frmMenue.Top = imgGrupo.Top * Screen.TwipsPerPixelY + imgGrupo.Height * Screen.TwipsPerPixelY + frmMain.Top
+    Call frmMenue.Show(, frmMain)
+    Call frmMenue.SetMenue(eMenueList.Groups)
 End Sub
 
 Private Sub imgInvScrollDown_Click()
@@ -2005,7 +1988,7 @@ Private Sub imgOpciones_Click()
     Call frmOpciones.Show(vbModeless, frmMain)
 End Sub
 
-Private Sub InvEqu_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub InvEqu_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -2173,7 +2156,7 @@ Else
 End If
 End Sub
 
-Private Sub RecTxt_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub RecTxt_MouseMove(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
     StartCheckingLinks
     RestoreTabs
 End Sub
@@ -2397,7 +2380,7 @@ Private Sub cmdLanzar_Click()
     End If
 End Sub
 
-Private Sub CmdLanzar_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub CmdLanzar_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
     UsaMacro = False
     CnTd = 0
 End Sub
@@ -2442,7 +2425,7 @@ End If
                 If UsingSkill = 0 Then
                     If Autorun_Activado Then
                         Dim destino As eAutorun
-                        destino = ObtenerDireccion(tx, tY, UserPos.X, UserPos.Y)
+                        destino = ObtenerDireccion(tx, tY, UserPos.x, UserPos.y)
                         SetAutorun (destino)
                     End If
                     
@@ -2553,10 +2536,10 @@ Private Sub picMain_DblClick()
     End If
 End Sub
 
-Private Sub picMain_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picMain_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
 
-    MouseX = X
-    MouseY = Y
+    MouseX = x
+    MouseY = y
     
     'Trim to fit screen
     If MouseX < 0 Then
@@ -2672,7 +2655,7 @@ Private Sub picInv_DblClick()
     Call UsarItem
 End Sub
 
-Private Sub picInv_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub picInv_MouseUp(Button As Integer, Shift As Integer, x As Single, y As Single)
     Call Audio.PlayWave(SND_CLICK)
 End Sub
 
@@ -3148,7 +3131,7 @@ Private Sub imgPestania_Click(Index As Integer)
     Call Audio.PlayWave(SND_CLICK)
 End Sub
 
-Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
     
     ' No updates
     If Index = eeCurrentRolloverTab Then Exit Sub
