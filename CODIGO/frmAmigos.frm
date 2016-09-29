@@ -448,38 +448,36 @@ Private Sub ShowFriends(ByVal Index As Byte)
     Dim I As Byte
     
     offset = Index * 9
-    
-    If Amigos(1).FriendIndex > 0 Then
-        For I = 1 To 9
-            If offset + I > UBound(Amigos) Then
+
+    For I = 1 To 9
+        If offset + I > UBound(Amigos) Then
+            FriendList(I).FriendName = vbNullString
+            FriendList(I).FriendIndex = 0
+            FriendList(I).Online = False
+            lblAmigo(I - 1).Caption = vbNullString
+            lblAmigo(I - 1).BackColor = &H8000000F
+        Else
+            If Amigos(offset + I).FriendIndex > 0 Then
+                FriendList(I).FriendName = Amigos(offset + I).FriendName
+                FriendList(I).FriendIndex = offset + I
+                FriendList(I).Online = Amigos(offset + I).Online
+                lblAmigo(I - 1).Caption = FriendList(I).FriendName
+                If FriendList(I).Online Then
+                    lblAmigo(I - 1).ForeColor = vbGreen
+                    lblAmigo(I - 1).BackColor = &H8000000A
+                Else
+                    lblAmigo(I - 1).ForeColor = vbRed
+                    lblAmigo(I - 1).BackColor = &H8000000C
+                End If
+            Else
                 FriendList(I).FriendName = vbNullString
                 FriendList(I).FriendIndex = 0
                 FriendList(I).Online = False
                 lblAmigo(I - 1).Caption = vbNullString
                 lblAmigo(I - 1).BackColor = &H8000000F
-            Else
-                If Amigos(offset + I).FriendIndex > 0 Then
-                    FriendList(I).FriendName = Amigos(offset + I).FriendName
-                    FriendList(I).FriendIndex = offset + I
-                    FriendList(I).Online = Amigos(offset + I).Online
-                    lblAmigo(I - 1).Caption = FriendList(I).FriendName
-                    If FriendList(I).Online Then
-                        lblAmigo(I - 1).ForeColor = vbGreen
-                        lblAmigo(I - 1).BackColor = &H8000000A
-                    Else
-                        lblAmigo(I - 1).ForeColor = vbRed
-                        lblAmigo(I - 1).BackColor = &H8000000C
-                    End If
-                Else
-                    FriendList(I).FriendName = vbNullString
-                    FriendList(I).FriendIndex = 0
-                    FriendList(I).Online = False
-                    lblAmigo(I - 1).Caption = vbNullString
-                    lblAmigo(I - 1).BackColor = &H8000000F
-                End If
             End If
-        Next I
-    End If
+        End If
+    Next I
 End Sub
 
 Public Sub LoadChatList()
@@ -736,26 +734,23 @@ Private Sub txtSend_KeyUp(KeyCode As Integer, Shift As Integer)
     Dim I As Byte
     
     If ActualRoom = 0 Then Exit Sub
-    If ChatList(ActualRoom).Room = 0 Then Exit Sub
     
     If KeyCode = vbKeyReturn Then
-        Room = ChatList(ActualRoom).Room
+        If ChatRoom(ActualRoom).UsedRoom = False Then Exit Sub
+        If ChatRoom(ActualRoom).Ready = False Then Exit Sub
         
-        If ChatRoom(Room).UsedRoom = False Then Exit Sub
-        If ChatRoom(Room).Ready = False Then Exit Sub
-        
-        FriendAmount = ChatRoom(Room).FriendAmount
+        FriendAmount = ChatRoom(ActualRoom).FriendAmount
         If FriendAmount = 0 Then Exit Sub
         
         ReDim FriendIndex(1 To FriendAmount) As Integer
         ReDim FriendRoom(1 To FriendAmount) As Byte
         
         For I = 1 To FriendAmount
-            FriendIndex(I) = ChatRoom(Room).FriendIndex(I)
-            FriendRoom(I) = ChatRoom(Room).FriendRoom(I)
+            FriendIndex(I) = ChatRoom(ActualRoom).FriendIndex(I)
+            FriendRoom(I) = ChatRoom(ActualRoom).FriendRoom(I)
         Next I
         
-        Call ChatRoom(Room).AddOwnChat(txtSend.text)
+        Call ChatRoom(ActualRoom).AddOwnChat(txtSend.text)
         Call WriteFriendChat(txtSend.text, FriendAmount, FriendIndex, FriendRoom)
         txtSend.text = ""
         KeyCode = 0

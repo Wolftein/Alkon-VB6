@@ -28,14 +28,14 @@ Public Function NewChatRoom() As Byte
 ' Date      : 18/09/2016
 ' Purpose   : Crea una nueva sala de chat.
 '---------------------------------------------------------------------------------------
-    Dim i As Byte
+    Dim I As Byte
     
-    For i = 1 To UBound(ChatRoom)
-        If ChatRoom(i).UsedRoom = False Then
-            NewChatRoom = i
+    For I = 1 To UBound(ChatRoom)
+        If ChatRoom(I).UsedRoom = False Then
+            NewChatRoom = I
             Exit Function
         End If
-    Next i
+    Next I
     
     ReDim Preserve ChatRoom(1 To UBound(ChatRoom) + 1) As clsChatRoom
     NewChatRoom = UBound(ChatRoom)
@@ -103,43 +103,41 @@ Public Sub RemoverAmigo(ByVal FriendIndex As Byte, ByVal FriendState As Byte)
 ' Date      : 18/09/2016
 ' Purpose   : Remueve al amigo de la lista correspondiente segun su eFriendState.
 '---------------------------------------------------------------------------------------
-    Dim i As Byte
+    Dim I As Byte
     
     Select Case FriendState
         Case 1
-            For i = 1 To UBound(Amigos)
-                If Amigos(i).FriendIndex = FriendIndex Then
-                    Amigos(i).FriendIndex = 0
-                    Amigos(i).FriendName = vbNullString
-                    Amigos(i).Online = False
-                    If frmAmigos.Visible = True Then
-                        Call frmAmigos.LoadFriendList
-                    End If
+            For I = 1 To UBound(Amigos)
+                If Amigos(I).FriendIndex = FriendIndex Then
+                    Amigos(I).FriendIndex = 0
+                    Amigos(I).FriendName = vbNullString
+                    Amigos(I).Online = False
+                    Call frmAmigos.LoadFriendList
                     Exit Sub
                 End If
-            Next i
+            Next I
         Case 2
-            For i = 1 To UBound(AmigosPendientes)
-                If AmigosPendientes(i).FriendIndex = FriendIndex Then
-                    AmigosPendientes(i).FriendIndex = 0
-                    AmigosPendientes(i).FriendName = vbNullString
+            For I = 1 To UBound(AmigosPendientes)
+                If AmigosPendientes(I).FriendIndex = FriendIndex Then
+                    AmigosPendientes(I).FriendIndex = 0
+                    AmigosPendientes(I).FriendName = vbNullString
                     If frmAmigosSolicitudes.Visible = True Then
                         Call frmAmigosSolicitudes.UpdateLists
                     End If
                     Exit Sub
                 End If
-            Next i
+            Next I
         Case 3
-            For i = 1 To UBound(AmigosSolicitados)
-                If AmigosSolicitados(i).FriendIndex = FriendIndex Then
-                    AmigosSolicitados(i).FriendIndex = 0
-                    AmigosSolicitados(i).FriendName = vbNullString
+            For I = 1 To UBound(AmigosSolicitados)
+                If AmigosSolicitados(I).FriendIndex = FriendIndex Then
+                    AmigosSolicitados(I).FriendIndex = 0
+                    AmigosSolicitados(I).FriendName = vbNullString
                     If frmAmigosSolicitudes.Visible = True Then
                         Call frmAmigosSolicitudes.UpdateLists
                     End If
                     Exit Sub
                 End If
-            Next i
+            Next I
     End Select
     
 End Sub
@@ -151,15 +149,15 @@ Public Sub SetOnlineStateFriend(ByVal FriendIndex As Byte, ByVal Online As Boole
 ' Date      : 18/09/2016
 ' Purpose   : Setea el estado de online u offline del amigo.
 '---------------------------------------------------------------------------------------
-    Dim i As Byte
+    Dim I As Byte
     Dim FriendListIndex As Byte
     
-    For i = 1 To UBound(Amigos)
-        If Amigos(i).FriendIndex = FriendIndex Then
-            FriendListIndex = i
+    For I = 1 To UBound(Amigos)
+        If Amigos(I).FriendIndex = FriendIndex Then
+            FriendListIndex = I
             Exit For
         End If
-    Next i
+    Next I
     
     Amigos(FriendListIndex).Online = Online
     
@@ -178,28 +176,28 @@ Public Sub UpdateFriendProfile(ByVal FriendIndex As Byte, ByVal Name As String, 
 ' Date      : 18/09/2016
 ' Purpose   : El amigo se retira de todas las salas de chat.
 '---------------------------------------------------------------------------------------
-    Dim i As Byte
+    Dim I As Byte
     Dim FSlot As Byte
     Dim FIndex As Byte
     
-    For i = 1 To UBound(Amigos)
-        If Amigos(i).FriendIndex = FriendIndex Then
-            FIndex = i
-            Amigos(i).FriendName = Name
+    For I = 1 To UBound(Amigos)
+        If Amigos(I).FriendIndex = FriendIndex Then
+            FIndex = I
+            Amigos(I).FriendName = Name
             Exit For
         End If
-    Next i
+    Next I
     
-    For i = 1 To UBound(ChatRoom)
-        If ChatRoom(i).UsedRoom = True Then
-            For FSlot = 1 To ChatRoom(i).FriendAmount
-                If ChatRoom(i).FriendIndex(FSlot) = FriendUserIndex Then
-                    ChatRoom(i).SetFriendName(FSlot) = Name
+    For I = 1 To UBound(ChatRoom)
+        If ChatRoom(I).UsedRoom = True Then
+            For FSlot = 1 To ChatRoom(I).FriendAmount
+                If ChatRoom(I).FriendIndex(FSlot) = FriendUserIndex Then
+                    ChatRoom(I).SetFriendName(FSlot) = Name
                     Exit For
                 End If
             Next FSlot
         End If
-    Next i
+    Next I
     
     Call frmAmigos.UpdateFriendProfile(FIndex, Name)
 End Sub
@@ -211,20 +209,20 @@ Public Sub FriendNameLeavesChat(ByVal FriendName As String)
 ' Date      : 18/09/2016
 ' Purpose   : El amigo se retira de todas las salas de chat usando el nombre como identificador.
 '---------------------------------------------------------------------------------------
-    Dim i As Byte
+    Dim I As Byte
     Dim FIndex As Byte
     Dim FAmount As Byte
     
-    For i = 1 To UBound(ChatRoom)
-        If ChatRoom(i).UsedRoom = True Then
-            FAmount = ChatRoom(i).FriendAmount
+    For I = 1 To UBound(ChatRoom)
+        If ChatRoom(I).UsedRoom = True Then
+            FAmount = ChatRoom(I).FriendAmount
             For FIndex = 1 To FAmount
-                If FriendName = ChatRoom(i).FriendName(FIndex) Then
-                    Call ChatRoom(i).FriendRetires(ChatRoom(i).FriendIndex(FIndex))
+                If FriendName = ChatRoom(I).FriendName(FIndex) Then
+                    Call ChatRoom(I).FriendRetires(ChatRoom(I).FriendIndex(FIndex))
                 End If
             Next FIndex
         End If
-    Next i
+    Next I
 End Sub
 
 Public Sub FriendLeavesChat(ByVal FriendIndex As Integer)
@@ -234,30 +232,30 @@ Public Sub FriendLeavesChat(ByVal FriendIndex As Integer)
 ' Date      : 18/09/2016
 ' Purpose   : El amigo se retira de todas las salas de chat.
 '---------------------------------------------------------------------------------------
-    Dim i As Byte
+    Dim I As Byte
     Dim FIndex As Byte
     Dim FAmount As Byte
     
-    For i = 1 To UBound(ChatRoom)
-        If ChatRoom(i).UsedRoom = True Then
-            FAmount = ChatRoom(i).FriendAmount
+    For I = 1 To UBound(ChatRoom)
+        If ChatRoom(I).UsedRoom = True Then
+            FAmount = ChatRoom(I).FriendAmount
             For FIndex = 1 To FAmount
-                If FIndex = ChatRoom(i).FriendIndex(FIndex) Then
-                    Call ChatRoom(i).FriendRetires(FriendIndex)
+                If FIndex = ChatRoom(I).FriendIndex(FIndex) Then
+                    Call ChatRoom(I).FriendRetires(FriendIndex)
                 End If
             Next FIndex
         End If
-    Next i
+    Next I
 End Sub
 
-Public Sub SendActiveChat(ByVal Chat As String)
+Public Sub SendActiveChat(ByVal chat As String)
 '---------------------------------------------------------------------------------------
 ' Module    : modAmigos
 ' Author    : Anagrama
 ' Date      : 26/09/2016
 ' Purpose   : Envia un mensaje a la sala activa.
 '---------------------------------------------------------------------------------------
-    Dim i As Byte
+    Dim I As Byte
     Dim FriendAmount As Byte
     Dim FriendIndex() As Integer
     Dim FriendRoom() As Byte
@@ -278,13 +276,13 @@ Public Sub SendActiveChat(ByVal Chat As String)
     ReDim FriendIndex(1 To FriendAmount) As Integer
     ReDim FriendRoom(1 To FriendAmount) As Byte
     
-    For i = 1 To FriendAmount
-        FriendIndex(i) = ChatRoom(ActiveRoom).FriendIndex(i)
-        FriendRoom(i) = ChatRoom(ActiveRoom).FriendRoom(i)
-    Next i
+    For I = 1 To FriendAmount
+        FriendIndex(I) = ChatRoom(ActiveRoom).FriendIndex(I)
+        FriendRoom(I) = ChatRoom(ActiveRoom).FriendRoom(I)
+    Next I
     
-    Call ChatRoom(ActiveRoom).AddOwnChat(Chat)
-    Call WriteFriendChat(Chat, FriendAmount, FriendIndex, FriendRoom)
+    Call ChatRoom(ActiveRoom).AddOwnChat(chat)
+    Call WriteFriendChat(chat, FriendAmount, FriendIndex, FriendRoom)
 End Sub
 Private Function NewFriendSlot() As Byte
 '---------------------------------------------------------------------------------------
@@ -293,14 +291,14 @@ Private Function NewFriendSlot() As Byte
 ' Date      : 18/09/2016
 ' Purpose   : Devuelve un slot vacio en la lista de amigos.
 '---------------------------------------------------------------------------------------
-    Dim i As Byte
+    Dim I As Byte
     
-    For i = 1 To UBound(Amigos)
-        If Amigos(i).FriendIndex = 0 Then
-            NewFriendSlot = i
+    For I = 1 To UBound(Amigos)
+        If Amigos(I).FriendIndex = 0 Then
+            NewFriendSlot = I
             Exit Function
         End If
-    Next i
+    Next I
     
     ReDim Preserve Amigos(1 To UBound(Amigos) + 1) As tAmigos
     NewFriendSlot = UBound(Amigos)
@@ -313,14 +311,14 @@ Private Function NewPendingSlot() As Byte
 ' Date      : 18/09/2016
 ' Purpose   : Devuelve un slot vacio en la lista de amigos pendientes.
 '---------------------------------------------------------------------------------------
-    Dim i As Byte
+    Dim I As Byte
     
-    For i = 1 To UBound(Amigos)
-        If AmigosPendientes(i).FriendIndex = 0 Then
-            NewPendingSlot = i
+    For I = 1 To UBound(Amigos)
+        If AmigosPendientes(I).FriendIndex = 0 Then
+            NewPendingSlot = I
             Exit Function
         End If
-    Next i
+    Next I
     
     ReDim Preserve AmigosPendientes(1 To UBound(AmigosPendientes) + 1) As tAmigos
     NewPendingSlot = UBound(AmigosPendientes)
@@ -333,14 +331,14 @@ Private Function NewRequestingSlot() As Byte
 ' Date      : 18/09/2016
 ' Purpose   : Devuelve un slot vacio en la lista de amigos solicitados.
 '---------------------------------------------------------------------------------------
-    Dim i As Byte
+    Dim I As Byte
     
-    For i = 1 To UBound(Amigos)
-        If AmigosSolicitados(i).FriendIndex = 0 Then
-            NewRequestingSlot = i
+    For I = 1 To UBound(Amigos)
+        If AmigosSolicitados(I).FriendIndex = 0 Then
+            NewRequestingSlot = I
             Exit Function
         End If
-    Next i
+    Next I
     
     ReDim Preserve AmigosSolicitados(1 To UBound(AmigosSolicitados) + 1) As tAmigos
     NewRequestingSlot = UBound(AmigosSolicitados)
@@ -353,18 +351,18 @@ Public Function SingleChatIndex(ByVal FriendName As String) As Byte
 ' Date      : 18/09/2016
 ' Purpose   : Devuelve el room de chat 1 a 1 si es que existe.
 '---------------------------------------------------------------------------------------
-    Dim i As Byte
+    Dim I As Byte
     
-    For i = 1 To UBound(ChatRoom)
-        If ChatRoom(i).UsedRoom = True Then
-            If ChatRoom(i).FriendAmount = 1 Then
-                If ChatRoom(i).FriendName(1) = FriendName Then
-                    SingleChatIndex = i
+    For I = 1 To UBound(ChatRoom)
+        If ChatRoom(I).UsedRoom = True Then
+            If ChatRoom(I).FriendAmount = 1 Then
+                If ChatRoom(I).FriendName(1) = FriendName Then
+                    SingleChatIndex = I
                     Exit Function
                 End If
             End If
         End If
-    Next i
+    Next I
     
 End Function
 
@@ -375,13 +373,13 @@ Public Function GetFriendSlot(ByVal FriendIndex As Byte) As Byte
 ' Date      : 18/09/2016
 ' Purpose   : Devuelve el slot que corresponda al indice de amigo indicado.
 '---------------------------------------------------------------------------------------
-    Dim i As Byte
+    Dim I As Byte
     
-    For i = 1 To UBound(Amigos)
-        If Amigos(i).FriendIndex = FriendIndex Then
-            GetFriendSlot = i
+    For I = 1 To UBound(Amigos)
+        If Amigos(I).FriendIndex = FriendIndex Then
+            GetFriendSlot = I
             Exit Function
         End If
-    Next i
+    Next I
 End Function
 
