@@ -346,194 +346,64 @@ Private Sub Form_LostFocus()
     Unload Me
 End Sub
 
-Private Sub imgMenue1_Click()
-    Select Case Menue(ActualMenue).Button(1)
+Private Sub MenueClick(ByVal Index As Byte)
+    Select Case Menue(ActualMenue).Button(Index)
         Case eMenueType.Friends
             If ProfileName = "NO" Then
                 Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "El sistema de amigos ya está siendo utilizado por otro usuario de la cuenta.", 0, 200, 100)
                 Exit Sub
             End If
             
-            Call frmAmigos.Show(, frmMain)
-            If ProfileName = vbNullString Then
-                Unload frmAmigos
+            If ProfileName <> vbNullString Then
+                Call frmAmigos.Show(, frmMain)
+            Else
+                Call frmAmigosPerfil.Show(, frmMain)
             End If
         Case eMenueType.Party
             Call WriteRequestPartyForm
     End Select
     
     Unload Me
+End Sub
+
+Private Sub imgMenue1_Click()
+    Call MenueClick(1)
 End Sub
 
 Private Sub imgMenue2_Click()
-    Select Case Menue(ActualMenue).Button(2)
-        Case eMenueType.Friends
-            If ProfileName = "NO" Then
-                Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "El sistema de amigos ya está siendo utilizado por otro usuario de la cuenta.", 0, 200, 100)
-                Exit Sub
-            End If
-            
-            Call frmAmigos.Show(, frmMain)
-            If ProfileName = vbNullString Then
-                Unload frmAmigos
-            End If
-        Case eMenueType.Party
-            Call WriteRequestPartyForm
-    End Select
-    
-    Unload Me
+    Call MenueClick(2)
 End Sub
 
 Private Sub imgMenue3_Click()
-    Select Case Menue(ActualMenue).Button(3)
-        Case eMenueType.Friends
-            If ProfileName = "NO" Then
-                Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "El sistema de amigos ya está siendo utilizado por otro usuario de la cuenta.", 0, 200, 100)
-                Exit Sub
-            End If
-            
-            Call frmAmigos.Show(, frmMain)
-            If ProfileName = vbNullString Then
-                Unload frmAmigos
-            End If
-        Case eMenueType.Party
-            Call WriteRequestPartyForm
-    End Select
-    
-    Unload Me
+    Call MenueClick(3)
 End Sub
 
 Private Sub imgMenue4_Click()
-    Select Case Menue(ActualMenue).Button(4)
-        Case eMenueType.Friends
-            If ProfileName = "NO" Then
-                Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "El sistema de amigos ya está siendo utilizado por otro usuario de la cuenta.", 0, 200, 100)
-                Exit Sub
-            End If
-            
-            Call frmAmigos.Show(, frmMain)
-            If ProfileName = vbNullString Then
-                Unload frmAmigos
-            End If
-        Case eMenueType.Party
-            Call WriteRequestPartyForm
-    End Select
-    
-    Unload Me
+    Call MenueClick(4)
 End Sub
 
 Private Sub imgMenue5_Click()
-    Select Case Menue(ActualMenue).Button(5)
-        Case eMenueType.Friends
-            If ProfileName = "NO" Then
-                Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "El sistema de amigos ya está siendo utilizado por otro usuario de la cuenta.", 0, 200, 100)
-                Exit Sub
-            End If
-            
-            Call frmAmigos.Show(, frmMain)
-            If ProfileName = vbNullString Then
-                Unload frmAmigos
-            End If
-        Case eMenueType.Party
-            Call WriteRequestPartyForm
-    End Select
-    
-    Unload Me
+    Call MenueClick(5)
 End Sub
 
 Private Sub imgMenue6_Click()
-    Select Case Menue(ActualMenue).Button(6)
-        Case eMenueType.Friends
-            If ProfileName = "NO" Then
-                Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "El sistema de amigos ya está siendo utilizado por otro usuario de la cuenta.", 0, 200, 100)
-                Exit Sub
-            End If
-            
-            Call frmAmigos.Show(, frmMain)
-            If ProfileName = vbNullString Then
-                Unload frmAmigos
-            End If
-        Case eMenueType.Party
-            Call WriteRequestPartyForm
-    End Select
-    
-    Unload Me
+    Call MenueClick(6)
 End Sub
 
 Private Sub imgMenue7_Click()
-    Select Case Menue(ActualMenue).Button(7)
-        Case eMenueType.Friends
-            If ProfileName = "NO" Then
-                Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "El sistema de amigos ya está siendo utilizado por otro usuario de la cuenta.", 0, 200, 100)
-                Exit Sub
-            End If
-            
-            Call frmAmigos.Show(, frmMain)
-            If ProfileName = vbNullString Then
-                Unload frmAmigos
-            End If
-        Case eMenueType.Party
-            Call WriteRequestPartyForm
-    End Select
-    
-    Unload Me
+    Call MenueClick(7)
 End Sub
 
 Private Sub imgMenue8_Click()
-    Select Case Menue(ActualMenue).Button(8)
-        Case eMenueType.Friends
-            If ProfileName = "NO" Then
-                Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "El sistema de amigos ya está siendo utilizado por otro usuario de la cuenta.", 0, 200, 100)
-                Exit Sub
-            End If
-            
-            Call frmAmigos.Show(, frmMain)
-            If ProfileName = vbNullString Then
-                Unload frmAmigos
-            End If
-        Case eMenueType.Party
-            Call WriteRequestPartyForm
-    End Select
-    
-    Unload Me
+    Call MenueClick(8)
 End Sub
 
 Private Sub imgMenue9_Click()
-    Select Case Menue(ActualMenue).Button(9)
-        Case eMenueType.Friends
-            If ProfileName = "NO" Then
-                Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "El sistema de amigos ya está siendo utilizado por otro usuario de la cuenta.", 0, 200, 100)
-                Exit Sub
-            End If
-            
-            Call frmAmigos.Show(, frmMain)
-            If ProfileName = vbNullString Then
-                Unload frmAmigos
-            End If
-        Case eMenueType.Party
-            Call WriteRequestPartyForm
-    End Select
-    
-    Unload Me
+    Call MenueClick(9)
 End Sub
 
 Private Sub imgMenue10_Click()
-    Select Case Menue(ActualMenue).Button(10)
-        Case eMenueType.Friends
-            If ProfileName = "NO" Then
-                Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "El sistema de amigos ya está siendo utilizado por otro usuario de la cuenta.", 0, 200, 100)
-                Exit Sub
-            End If
-            
-            Call frmAmigos.Show(, frmMain)
-            If ProfileName = vbNullString Then
-                Unload frmAmigos
-            End If
-        Case eMenueType.Party
-            Call WriteRequestPartyForm
-    End Select
-    
-    Unload Me
+    Call MenueClick(10)
 End Sub
 Private Sub TimerMenue_Timer()
     If Me.Visible = False Then

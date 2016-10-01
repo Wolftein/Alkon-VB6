@@ -79,7 +79,6 @@ Begin VB.Form frmAmigos
       _ExtentX        =   8916
       _ExtentY        =   8493
       _Version        =   393217
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       TextRTF         =   $"frmAmigos.frx":0000
@@ -338,27 +337,7 @@ Private Sub cmdAmigos_Click()
 End Sub
 
 Private Sub cmdProfile_Click()
-    Dim Name As String
-    Dim text As String
-    
-    If ProfileName <> vbNullString Then
-        text = "Su nombre actual es: " & ProfileName & ", ingrese un nuevo nombre de perfil."
-    Else
-        text = "Ingrese un nombre de perfil."
-    End If
-    
-    Name = InputBox(text)
-    
-    If Name = vbNullString Then Exit Sub
-    
-    If Len(Name) < 6 Or Len(Name) > 30 Then
-        Call MsgBox("El nombre de perfil debe tener entre 6 y 30 caracteres.")
-        Exit Sub
-    End If
-    
-    If Name <> vbNullString Then
-        Call WriteChangeProfileName(Name)
-    End If
+    Call frmAmigosPerfil.Show(, Me)
 End Sub
 
 Private Sub cmdSalas_Click()
@@ -379,25 +358,14 @@ Private Sub Command1_Click()
 End Sub
 
 Private Sub Form_Load()
-    Dim Name As String
-    
+
     Call LoadFriendList
 
     scrSalas.max = 0
     
     If ProfileName = vbNullString Then
-        Name = InputBox("Ingrese un nombre de perfil.")
-        
-        If Name <> vbNullString Then
-            If Len(Name) > 30 Or Len(Name) < 6 And Name <> vbNullString Then
-                Call MsgBox("El nombre debe tener entre 6 y 30 caracteres.")
-                Name = vbNullString
-            End If
-            
-            If Name <> vbNullString Then
-                Call WriteChangeProfileName(Name)
-            End If
-        End If
+        Call frmAmigosPerfil.Show(, Me)
+
         Me.Visible = False
     End If
 End Sub

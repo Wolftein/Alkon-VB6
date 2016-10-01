@@ -13358,6 +13358,13 @@ Private Sub HandleUpdateProfileName()
     FriendUserIndex = incomingData.ReadInteger
     
     If FriendIndex = 0 Then
+        If frmAmigosPerfil.Visible = True Then
+            Unload frmAmigosPerfil
+        End If
+        If ProfileName = vbNullString Then
+            Call frmAmigos.Show(, frmMain)
+        End If
+        
         ProfileName = Name
     Else
         MyFriendIndex = GetFriendSlot(FriendIndex)

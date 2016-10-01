@@ -129,6 +129,7 @@ Class=clsChatRoom; CODIGO\clsChatRoom.cls
 Module=modAmigos; CODIGO\modAmigos.bas
 Form=CODIGO\frmMenue.frm
 Module=modGraphicalMenues; CODIGO\modGraphicalMenues.bas
+Form=CODIGO\frmAmigosPerfil.frm
 IconForm="frmMain"
 Startup="Sub Main"
 HelpFile=""
