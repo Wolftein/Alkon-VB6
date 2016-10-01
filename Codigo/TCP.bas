@@ -959,6 +959,7 @@ With UserList(UserIndex)
     Else
         .flags.ForeverAlone = 1
         'Envia el nombre de perfil
+        .ProfileName = "NO"
         Call WriteUpdateProfileName(UserIndex, "NO", 0, UserIndex)
     End If
 
