@@ -487,6 +487,7 @@ With UserList(UserIndex)
         Call LoadAccountBankDB(UserIndex)
     End If
     
+    .ProfileName = GetProfileName(.accountId)
     Call LoadAccountFriendsDB(UserIndex)
     Call RearrangeFriendList(UserIndex)
 End With
