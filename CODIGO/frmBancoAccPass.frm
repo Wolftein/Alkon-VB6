@@ -1,49 +1,46 @@
 VERSION 5.00
 Begin VB.Form frmBancoAccPass 
-   BorderStyle     =   1  'Fixed Single
+   BorderStyle     =   0  'None
    Caption         =   "Boveda"
-   ClientHeight    =   1755
-   ClientLeft      =   45
-   ClientTop       =   345
-   ClientWidth     =   3855
+   ClientHeight    =   2100
+   ClientLeft      =   0
+   ClientTop       =   0
+   ClientWidth     =   4155
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   1755
-   ScaleWidth      =   3855
+   ScaleHeight     =   2100
+   ScaleWidth      =   4155
+   ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
-   Begin VB.CommandButton cmdCambiar 
-      Caption         =   "Cambiar contraseña"
-      Height          =   375
-      Left            =   360
-      TabIndex        =   3
-      Top             =   1200
-      Width           =   3255
-   End
-   Begin VB.CommandButton cmdIngresar 
-      Caption         =   "Ingresar"
-      Height          =   375
-      Left            =   360
-      TabIndex        =   2
-      Top             =   720
-      Width           =   3255
-   End
    Begin VB.TextBox txtPass 
+      BackColor       =   &H80000001&
+      BorderStyle     =   0  'None
       Height          =   285
       IMEMode         =   3  'DISABLE
       Left            =   1440
       PasswordChar    =   "*"
-      TabIndex        =   1
-      Top             =   240
-      Width           =   2055
-   End
-   Begin VB.Label Label1 
-      Caption         =   "Contraseña:"
-      Height          =   255
-      Left            =   360
       TabIndex        =   0
-      Top             =   240
-      Width           =   975
+      Top             =   460
+      Width           =   2415
+   End
+   Begin VB.Image imgCerrar 
+      Height          =   195
+      Left            =   3840
+      Top             =   150
+      Width           =   195
+   End
+   Begin VB.Image imgCambiar 
+      Height          =   345
+      Left            =   500
+      Top             =   1440
+      Width           =   3195
+   End
+   Begin VB.Image imgIngresar 
+      Height          =   345
+      Left            =   500
+      Top             =   1080
+      Width           =   3195
    End
 End
 Attribute VB_Name = "frmBancoAccPass"
@@ -53,10 +50,49 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Option Explicit
 
+Private clsFormulario As clsFormMovementManager
+Private cBotonCerrar As clsGraphicalButton
+Private cBotonCambiar As clsGraphicalButton
+Private cBotonIngresar As clsGraphicalButton
+
+Public LastButtonPressed As clsGraphicalButton
+
+Private Sub Form_Load()
+    Set clsFormulario = New clsFormMovementManager
+    clsFormulario.Initialize Me
+    
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "BovedaCuentaPass.jpg")
+    Call LoadButtons
+End Sub
+
+Sub LoadButtons()
+    Dim GrhPath As String
+    
+    GrhPath = DirInterfaces & SELECTED_UI
+
+    
+    Set cBotonCerrar = New clsGraphicalButton
+    Set cBotonCambiar = New clsGraphicalButton
+    
+    Set LastButtonPressed = New clsGraphicalButton
+
+    Call cBotonCambiar.Initialize(imgCambiar, GrhPath & "BovedaCuentaCambiar.jpg", _
+                                    GrhPath & "BovedaCuentaCambiar_hover.jpg", _
+                                    GrhPath & "BovedaCuentaCambiar_click.jpg", Me)
+
+    Call cBotonIngresar.Initialize(imgIngresar, GrhPath & "BovedaCuentaIngresar.jpg", _
+                                    GrhPath & "BovedaCuentaIngresar_hover.jpg", _
+                                    GrhPath & "BovedaCuentaIngresar_click.jpg", Me)
+                                    
+    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
+                                    GrhPath & "BotonCruzSalirRollover.jpg", _
+                                    GrhPath & "BotonCruzSalirClick.jpg", Me)
+End Sub
+
 Private Sub cmdCambiar_Click()
     frmBancoAccChangePass.Show , frmMain
 End Sub
 
 Private Sub cmdIngresar_Click()
-    Call WriteAccBankStart(txtPass.Text)
+    Call WriteAccBankStart(txtPass.text)
 End Sub

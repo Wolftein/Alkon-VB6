@@ -1,69 +1,56 @@
 VERSION 5.00
 Begin VB.Form frmBancoAccChangePass 
-   BorderStyle     =   1  'Fixed Single
+   BorderStyle     =   0  'None
    Caption         =   "Boveda"
-   ClientHeight    =   2940
-   ClientLeft      =   45
-   ClientTop       =   345
-   ClientWidth     =   3285
+   ClientHeight    =   3225
+   ClientLeft      =   0
+   ClientTop       =   0
+   ClientWidth     =   3585
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   2940
-   ScaleWidth      =   3285
+   ScaleHeight     =   3225
+   ScaleWidth      =   3585
+   ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
-   Begin VB.CommandButton cmdCambiar 
-      Caption         =   "Aceptar"
-      Height          =   375
-      Left            =   360
-      TabIndex        =   6
-      Top             =   2280
-      Width           =   2535
-   End
    Begin VB.TextBox txtPass2 
+      BackColor       =   &H80000001&
+      BorderStyle     =   0  'None
       Height          =   285
-      Left            =   1440
-      TabIndex        =   5
-      Top             =   1680
-      Width           =   1455
+      Left            =   1400
+      TabIndex        =   2
+      Top             =   1750
+      Width           =   1815
    End
    Begin VB.TextBox txtPass1 
+      BackColor       =   &H80000001&
+      BorderStyle     =   0  'None
       Height          =   285
-      Left            =   1440
-      TabIndex        =   3
-      Top             =   960
-      Width           =   1455
+      Left            =   1400
+      TabIndex        =   1
+      Top             =   1200
+      Width           =   1815
    End
    Begin VB.TextBox txtToken 
+      BackColor       =   &H80000001&
+      BorderStyle     =   0  'None
       Height          =   285
-      Left            =   1440
-      TabIndex        =   1
-      Top             =   360
-      Width           =   1455
-   End
-   Begin VB.Label Label3 
-      Caption         =   "Confirmar contraseña:"
-      Height          =   375
-      Left            =   360
-      TabIndex        =   4
-      Top             =   1560
-      Width           =   975
-   End
-   Begin VB.Label Label2 
-      Caption         =   "Nueva contraseña:"
-      Height          =   495
-      Left            =   360
-      TabIndex        =   2
-      Top             =   840
-      Width           =   975
-   End
-   Begin VB.Label Label1 
-      Caption         =   "Token:"
-      Height          =   255
-      Left            =   360
+      Left            =   1400
       TabIndex        =   0
-      Top             =   360
-      Width           =   615
+      Top             =   660
+      Width           =   1815
+   End
+   Begin VB.Image imgCerrar 
+      Height          =   195
+      Left            =   3280
+      Top             =   150
+      Width           =   195
+   End
+   Begin VB.Image imgCambiar 
+      Height          =   345
+      Left            =   210
+      Top             =   2520
+      Width           =   3195
    End
 End
 Attribute VB_Name = "frmBancoAccChangePass"
@@ -73,22 +60,56 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Option Explicit
 
-Private Sub cmdCambiar_Click()
-    If txtToken.Text = vbNullString Then
+Private clsFormulario As clsFormMovementManager
+Private cBotonCerrar As clsGraphicalButton
+Private cBotonCambiar As clsGraphicalButton
+
+Public LastButtonPressed As clsGraphicalButton
+
+Private Sub Form_Load()
+    Set clsFormulario = New clsFormMovementManager
+    clsFormulario.Initialize Me
+    
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "BovedaCuentaCambiarContraseña.jpg")
+    Call LoadButtons
+End Sub
+
+Sub LoadButtons()
+    Dim GrhPath As String
+    
+    GrhPath = DirInterfaces & SELECTED_UI
+
+    
+    Set cBotonCerrar = New clsGraphicalButton
+    Set cBotonCambiar = New clsGraphicalButton
+    
+    Set LastButtonPressed = New clsGraphicalButton
+
+    Call cBotonCambiar.Initialize(imgCambiar, GrhPath & "BovedaCuentaCambiar.jpg", _
+                                    GrhPath & "BovedaCuentaCambiar_hover.jpg", _
+                                    GrhPath & "BovedaCuentaCambiar_click.jpg", Me)
+
+    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
+                                    GrhPath & "BotonCruzSalirRollover.jpg", _
+                                    GrhPath & "BotonCruzSalirClick.jpg", Me)
+End Sub
+
+Private Sub imgCambiar_Click()
+    If txtToken.text = vbNullString Then
         Call MsgBox("Debe ingresar el Token.")
         Exit Sub
     End If
     
-    If LenB(txtPass1.Text) > 16 Then
+    If LenB(txtPass1.text) > 16 Then
         Call MsgBox("La contraseña no puede tener más de 16 caracteres de largo.")
         Exit Sub
     End If
     
-    If txtPass1.Text <> txtPass2.Text Then
+    If txtPass1.text <> txtPass2.text Then
         Call MsgBox("La confirmación es diferente a la contraseña.")
         Exit Sub
     End If
     
-    Call WriteAccBankChangePass(txtToken.Text, txtPass1.Text)
+    Call WriteAccBankChangePass(txtToken.text, txtPass1.text)
     Unload Me
 End Sub

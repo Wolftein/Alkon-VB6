@@ -1,55 +1,50 @@
 VERSION 5.00
 Begin VB.Form frmAmigosAgregar 
-   BorderStyle     =   1  'Fixed Single
+   BorderStyle     =   0  'None
    Caption         =   "Amigos"
-   ClientHeight    =   1785
-   ClientLeft      =   45
-   ClientTop       =   345
-   ClientWidth     =   3855
+   ClientHeight    =   2250
+   ClientLeft      =   0
+   ClientTop       =   0
+   ClientWidth     =   4800
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   1785
-   ScaleWidth      =   3855
+   ScaleHeight     =   2250
+   ScaleWidth      =   4800
+   ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
-   Begin VB.OptionButton optProfileName 
-      Caption         =   "Nombre de Perfil"
-      Height          =   255
-      Left            =   2040
-      TabIndex        =   4
-      Top             =   720
-      Width           =   1575
-   End
-   Begin VB.OptionButton optUserName 
-      Caption         =   "Nombre de Usuario"
-      Height          =   255
-      Left            =   240
-      TabIndex        =   3
-      Top             =   720
-      Width           =   1695
-   End
-   Begin VB.CommandButton cmdAgregar 
-      Caption         =   "Agregar"
-      Height          =   375
-      Left            =   240
-      TabIndex        =   2
-      Top             =   1200
-      Width           =   3375
-   End
    Begin VB.TextBox txtNombre 
-      Height          =   285
-      Left            =   960
-      TabIndex        =   1
-      Top             =   240
-      Width           =   2655
-   End
-   Begin VB.Label Label1 
-      Caption         =   "Nombre:"
-      Height          =   255
-      Left            =   240
+      BackColor       =   &H80000001&
+      BorderStyle     =   0  'None
+      Height          =   250
+      Left            =   1380
       TabIndex        =   0
-      Top             =   240
-      Width           =   615
+      Top             =   520
+      Width           =   2600
+   End
+   Begin VB.Image imgSalir 
+      Height          =   195
+      Left            =   4500
+      Top             =   150
+      Width           =   195
+   End
+   Begin VB.Image imgPerfil 
+      Height          =   420
+      Left            =   4080
+      Top             =   960
+      Width           =   420
+   End
+   Begin VB.Image imgUser 
+      Height          =   420
+      Left            =   2130
+      Top             =   960
+      Width           =   420
+   End
+   Begin VB.Image imgAgregar 
+      Height          =   285
+      Left            =   1320
+      Top             =   1560
+      Width           =   2505
    End
 End
 Attribute VB_Name = "frmAmigosAgregar"
@@ -61,7 +56,51 @@ Option Explicit
 
 Private AddType As Byte
 
-Private Sub cmdAgregar_Click()
+Private clsFormulario As clsFormMovementManager
+Private cBotonCerrar As clsGraphicalButton
+Private cBotonAgregar As clsGraphicalButton
+
+Private Tic As Picture
+Private Tac As Picture
+
+Public LastButtonPressed As clsGraphicalButton
+
+Private Sub Form_Load()
+    Set clsFormulario = New clsFormMovementManager
+    clsFormulario.Initialize Me
+    
+    Set Tic = LoadPicture(DirInterfaces & SELECTED_UI & "BotonTic.jpg")
+    Set Tac = LoadPicture(DirInterfaces & SELECTED_UI & "BotonTac.jpg")
+    
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "AmigosAgregar.jpg")
+    Call LoadButtons
+    
+    AddType = 0
+    imgUser.Picture = Tac
+    imgPerfil.Picture = Tic
+    
+End Sub
+
+Sub LoadButtons()
+    Dim GrhPath As String
+    
+    GrhPath = DirInterfaces & SELECTED_UI
+
+    Set cBotonCerrar = New clsGraphicalButton
+    Set cBotonAgregar = New clsGraphicalButton
+    
+    Set LastButtonPressed = New clsGraphicalButton
+
+    Call cBotonAgregar.Initialize(imgAgregar, GrhPath & "BotonAceptar.jpg", _
+                                    GrhPath & "BotonAceptarRollover.jpg", _
+                                    GrhPath & "BotonAceptarClick.jpg", Me)
+
+    Call cBotonCerrar.Initialize(imgSalir, GrhPath & "BotonCruzSalir.jpg", _
+                                    GrhPath & "BotonCruzSalirRollover.jpg", _
+                                    GrhPath & "BotonCruzSalirClick.jpg", Me)
+End Sub
+
+Private Sub imgAgregar_Click()
     If txtNombre.text = vbNullString Then
         Call MsgBox("Debes ingresar el nombre de usuario o de perfil de tu amigo.")
         Exit Sub
@@ -69,19 +108,23 @@ Private Sub cmdAgregar_Click()
     Call WriteFriendMessage(0, Left(txtNombre.text, 30), AddType, 0)
 End Sub
 
-Private Sub Form_Load()
-    optUserName.value = True
-    optProfileName.value = False
-    AddType = 0
-End Sub
-
-Private Sub optProfileName_Click()
-    optUserName.value = False
+Private Sub imgPerfil_Click()
+    If AddType = 1 Then Exit Sub
+    
+    imgPerfil.Picture = Tac
+    imgUser.Picture = Tic
     AddType = 1
 End Sub
 
-Private Sub optUserName_Click()
-    optProfileName.value = False
+Private Sub imgSalir_Click()
+    Unload Me
+End Sub
+
+Private Sub imgUser_Click()
+    If AddType = 0 Then Exit Sub
+    
+    imgPerfil.Picture = Tic
+    imgUser.Picture = Tac
     AddType = 0
 End Sub
 

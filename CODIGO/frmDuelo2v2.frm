@@ -1,17 +1,17 @@
 VERSION 5.00
 Begin VB.Form frmDuelo2v2 
    BorderStyle     =   0  'None
-   ClientHeight    =   5970
+   ClientHeight    =   6240
    ClientLeft      =   0
    ClientTop       =   0
-   ClientWidth     =   4515
+   ClientWidth     =   4830
    ClipControls    =   0   'False
    ControlBox      =   0   'False
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   5970
-   ScaleWidth      =   4515
+   ScaleHeight     =   6240
+   ScaleWidth      =   4830
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
    Begin VB.TextBox Nick3 
@@ -28,11 +28,11 @@ Begin VB.Form frmDuelo2v2
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   285
-      Left            =   1535
+      Left            =   1440
       MaxLength       =   35
       TabIndex        =   3
-      Top             =   4160
-      Width           =   2655
+      Top             =   3880
+      Width           =   2775
    End
    Begin VB.TextBox Nick2 
       BackColor       =   &H00000000&
@@ -48,11 +48,11 @@ Begin VB.Form frmDuelo2v2
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   285
-      Left            =   1535
+      Left            =   1440
       MaxLength       =   35
       TabIndex        =   2
-      Top             =   3700
-      Width           =   2655
+      Top             =   3340
+      Width           =   2775
    End
    Begin VB.TextBox Nick1 
       BackColor       =   &H00000000&
@@ -68,11 +68,11 @@ Begin VB.Form frmDuelo2v2
       EndProperty
       ForeColor       =   &H00FFFFFF&
       Height          =   285
-      Left            =   1535
+      Left            =   1440
       MaxLength       =   35
       TabIndex        =   1
-      Top             =   2500
-      Width           =   2655
+      Top             =   2470
+      Width           =   2775
    End
    Begin VB.TextBox Oro 
       Alignment       =   2  'Center
@@ -89,105 +89,36 @@ Begin VB.Form frmDuelo2v2
       EndProperty
       ForeColor       =   &H0000FFFF&
       Height          =   285
-      Left            =   1310
+      Left            =   1440
       MaxLength       =   7
       TabIndex        =   0
       Text            =   "0"
-      Top             =   850
-      Width           =   2895
-   End
-   Begin VB.Label Label5 
-      AutoSize        =   -1  'True
-      Caption         =   "Oro"
-      Height          =   195
-      Left            =   720
-      TabIndex        =   8
-      Top             =   960
-      Width           =   255
-   End
-   Begin VB.Label Label4 
-      AutoSize        =   -1  'True
-      Caption         =   "Mis no amigos"
-      Height          =   195
-      Left            =   240
-      TabIndex        =   7
-      Top             =   4080
-      Width           =   1005
-   End
-   Begin VB.Label Label3 
-      AutoSize        =   -1  'True
-      Caption         =   "Mi amigo"
-      Height          =   195
-      Left            =   480
-      TabIndex        =   6
-      Top             =   2520
-      Width           =   630
-   End
-   Begin VB.Label Label2 
-      AutoSize        =   -1  'True
-      Caption         =   "Con Resu"
-      Height          =   195
-      Left            =   2640
-      TabIndex        =   5
-      Top             =   1920
-      Width           =   705
-   End
-   Begin VB.Label Label1 
-      AutoSize        =   -1  'True
-      Caption         =   "Con Drop"
-      Height          =   195
-      Left            =   600
-      TabIndex        =   4
-      Top             =   1920
-      Width           =   675
+      Top             =   900
+      Width           =   2775
    End
    Begin VB.Image Resu 
-      Height          =   465
-      Left            =   3480
-      Top             =   1800
-      Width           =   450
+      Height          =   420
+      Left            =   3600
+      Top             =   1600
+      Width           =   420
    End
    Begin VB.Image Drop 
-      Height          =   465
-      Left            =   1560
-      Top             =   1800
-      Width           =   450
+      Height          =   420
+      Left            =   1440
+      Top             =   1600
+      Width           =   420
    End
    Begin VB.Image imgRetar 
-      Height          =   600
-      Left            =   900
+      Height          =   885
+      Left            =   550
       Top             =   4920
-      Width           =   2745
+      Width           =   3795
    End
    Begin VB.Image imgCerrar 
-      Height          =   360
-      Left            =   4120
-      Top             =   0
-      Width           =   360
-   End
-   Begin VB.Shape Shape1 
-      Height          =   495
-      Left            =   1560
-      Top             =   1800
-      Width           =   495
-   End
-   Begin VB.Shape Shape2 
-      Height          =   495
-      Left            =   3480
-      Top             =   1800
-      Width           =   495
-   End
-   Begin VB.Shape Shape3 
-      Height          =   375
-      Left            =   4080
-      Top             =   0
-      Width           =   495
-   End
-   Begin VB.Shape Shape4 
-      Height          =   615
-      Left            =   960
-      Top             =   4920
-      Width           =   2655
+      Height          =   195
+      Left            =   4500
+      Top             =   150
+      Width           =   195
    End
 End
 Attribute VB_Name = "frmDuelo2v2"
@@ -215,19 +146,19 @@ End Sub
 
 Private Sub Oro_Change()
 On Error GoTo ErrHandler
-    If Val(Oro.Text) < 0 Then
-        Oro.Text = "1"
+    If Val(Oro.text) < 0 Then
+        Oro.text = "1"
     End If
     
-    If Val(Oro.Text) > 9000000 Then
-        Oro.Text = "9000000"
+    If Val(Oro.text) > 9000000 Then
+        Oro.text = "9000000"
     End If
     
     Exit Sub
     
 ErrHandler:
     'If we got here the user may have pasted (Shift + Insert) a REALLY large number, causing an overflow, so we set amount back to 1
-    Oro.Text = "1"
+    Oro.text = "1"
 End Sub
 
 Private Sub Resu_Click()
@@ -240,12 +171,12 @@ End If
 End Sub
 
 Private Sub Form_Load()
-Set clsFormulario = New clsFormMovementManager
+    Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     Call ActivarBotones
-    'Me.Picture = LoadPicture(DirGraficos & "retos_2vs2.jpg")
-    'Set Tic = LoadPicture(DirGraficos & "Tic.jpg")
-    'Set Tac = LoadPicture(DirGraficos & "Tac.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "Duelo2v2.jpg")
+    Set Tic = LoadPicture(DirInterfaces & SELECTED_UI & "BotonTic.jpg")
+    Set Tac = LoadPicture(DirInterfaces & SELECTED_UI & "BotonTac.jpg")
     Drop.Picture = Tac
     Dropi = False
     Resu.Picture = Tic
@@ -253,22 +184,22 @@ Set clsFormulario = New clsFormMovementManager
 End Sub
 
 Sub ActivarBotones()
-        Dim GrhPath As String
+    Dim GrhPath As String
     
-    GrhPath = DirGraficos
+    GrhPath = DirInterfaces & SELECTED_UI
 
-    
     Set cBotonCerrar = New clsGraphicalButton
     Set cBotonRetar = New clsGraphicalButton
     
     Set LastButtonPressed = New clsGraphicalButton
 
-    'Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "cerrar.jpg", _
-                                    GrhPath & "cerrar_hover.jpg", _
-                                    GrhPath & "cerrar_click.jpg", Me)
-    'Call cBotonRetar.Initialize(imgRetar, GrhPath & "retar.jpg", _
-                                    GrhPath & "retar_hover.jpg", _
-                                    GrhPath & "retar_click.jpg", Me)
+    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
+                                    GrhPath & "BotonCruzSalirRollover.jpg", _
+                                    GrhPath & "BotonCruzSalirClick.jpg", Me)
+                                    
+    Call cBotonRetar.Initialize(imgRetar, GrhPath & "BotonEnviarDuelo.jpg", _
+                                    GrhPath & "BotonEnviarDueloRollover.jpg", _
+                                    GrhPath & "BotonEnviarDueloClick.jpg", Me)
 End Sub
 
 
@@ -281,10 +212,10 @@ Me.Visible = False
 End Sub
 
 Private Sub imgRetar_Click()
-    Nick1.Text = RTrim$(LTrim$(Nick1.Text))
-    Nick2.Text = RTrim$(LTrim$(Nick2.Text))
-    Nick3.Text = RTrim$(LTrim$(Nick3.Text))
-    If Not Len(Nick1.Text) >= 1 Or Not Len(Nick2.Text) >= 1 Or Not Len(Nick3.Text) >= 1 Then Exit Sub
-    Call WriteRetar(2, Val(Oro.Text), Dropi, Nick1.Text, Nick2.Text, Nick3.Text, Resui)
+    Nick1.text = RTrim$(LTrim$(Nick1.text))
+    Nick2.text = RTrim$(LTrim$(Nick2.text))
+    Nick3.text = RTrim$(LTrim$(Nick3.text))
+    If Not Len(Nick1.text) >= 1 Or Not Len(Nick2.text) >= 1 Or Not Len(Nick3.text) >= 1 Then Exit Sub
+    Call WriteRetar(2, Val(Oro.text), Dropi, Nick1.text, Nick2.text, Nick3.text, Resui)
     Me.Visible = False
 End Sub

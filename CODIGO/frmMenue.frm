@@ -2,8 +2,8 @@ VERSION 5.00
 Begin VB.Form frmMenue 
    BorderStyle     =   0  'None
    ClientHeight    =   2340
-   ClientLeft      =   0
-   ClientTop       =   0
+   ClientLeft      =   1245
+   ClientTop       =   315
    ClientWidth     =   1035
    LinkTopic       =   "Form1"
    ScaleHeight     =   2340
@@ -137,13 +137,13 @@ Private Sub LoadButtons()
 
         Select Case Menue(ActualMenue).Button(1)
             Case eMenueType.Friends
-                Call cBotonMenue1.Initialize(imgMenue1, GrhPath & "BotonGrupo.jpg", _
-                                                    GrhPath & "BotonGrupoRollover.jpg", _
-                                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                Call cBotonMenue1.Initialize(imgMenue1, GrhPath & "AmigosMenue.jpg", _
+                                                    GrhPath & "AmigosRollover.jpg", _
+                                                    GrhPath & "AmigosClick.jpg", Me)
             Case eMenueType.Party
-                Call cBotonMenue1.Initialize(imgMenue1, GrhPath & "BotonGrupo.jpg", _
-                                                    GrhPath & "BotonGrupoRollover.jpg", _
-                                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                Call cBotonMenue1.Initialize(imgMenue1, GrhPath & "PartyMenue.jpg", _
+                                                    GrhPath & "PartyRollover.jpg", _
+                                                    GrhPath & "PartyClick.jpg", Me)
         End Select
         
         imgMenue1.MouseIcon = picMouseIcon
@@ -158,13 +158,13 @@ Private Sub LoadButtons()
 
         Select Case Menue(ActualMenue).Button(2)
             Case eMenueType.Friends
-                Call cBotonMenue2.Initialize(imgMenue2, GrhPath & "BotonGrupo.jpg", _
-                                                    GrhPath & "BotonGrupoRollover.jpg", _
-                                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                Call cBotonMenue2.Initialize(imgMenue2, GrhPath & "AmigosMenue.jpg", _
+                                                    GrhPath & "AmigosRollover.jpg", _
+                                                    GrhPath & "AmigosClick.jpg", Me)
             Case eMenueType.Party
-                Call cBotonMenue2.Initialize(imgMenue2, GrhPath & "BotonGrupo.jpg", _
-                                                    GrhPath & "BotonGrupoRollover.jpg", _
-                                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                Call cBotonMenue2.Initialize(imgMenue2, GrhPath & "PartyMenue.jpg", _
+                                                    GrhPath & "PartyRollover.jpg", _
+                                                    GrhPath & "PartyClick.jpg", Me)
         End Select
         
         imgMenue2.MouseIcon = picMouseIcon
@@ -179,13 +179,13 @@ Private Sub LoadButtons()
 
         Select Case Menue(ActualMenue).Button(3)
             Case eMenueType.Friends
-                Call cBotonMenue3.Initialize(imgMenue3, GrhPath & "BotonGrupo.jpg", _
-                                                    GrhPath & "BotonGrupoRollover.jpg", _
-                                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                Call cBotonMenue3.Initialize(imgMenue3, GrhPath & "AmigosMenue.jpg", _
+                                                    GrhPath & "AmigosRollover.jpg", _
+                                                    GrhPath & "AmigosClick.jpg", Me)
             Case eMenueType.Party
-                Call cBotonMenue3.Initialize(imgMenue3, GrhPath & "BotonGrupo.jpg", _
-                                                    GrhPath & "BotonGrupoRollover.jpg", _
-                                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                Call cBotonMenue3.Initialize(imgMenue3, GrhPath & "PartyMenue.jpg", _
+                                                    GrhPath & "PartyRollover.jpg", _
+                                                    GrhPath & "PartyClick.jpg", Me)
         End Select
         
         imgMenue3.MouseIcon = picMouseIcon
@@ -200,13 +200,13 @@ Private Sub LoadButtons()
 
         Select Case Menue(ActualMenue).Button(4)
             Case eMenueType.Friends
-                Call cBotonMenue4.Initialize(imgMenue4, GrhPath & "BotonGrupo.jpg", _
-                                                    GrhPath & "BotonGrupoRollover.jpg", _
-                                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                Call cBotonMenue4.Initialize(imgMenue4, GrhPath & "AmigosMenue.jpg", _
+                                                    GrhPath & "AmigosRollover.jpg", _
+                                                    GrhPath & "AmigosClick.jpg", Me)
             Case eMenueType.Party
-                Call cBotonMenue4.Initialize(imgMenue4, GrhPath & "BotonGrupo.jpg", _
-                                                    GrhPath & "BotonGrupoRollover.jpg", _
-                                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                Call cBotonMenue4.Initialize(imgMenue4, GrhPath & "PartyMenue.jpg", _
+                                                    GrhPath & "PartyRollover.jpg", _
+                                                    GrhPath & "PartyClick.jpg", Me)
         End Select
         
         imgMenue4.MouseIcon = picMouseIcon
@@ -221,13 +221,13 @@ Private Sub LoadButtons()
 
         Select Case Menue(ActualMenue).Button(5)
             Case eMenueType.Friends
-                Call cBotonMenue5.Initialize(imgMenue5, GrhPath & "BotonGrupo.jpg", _
-                                                    GrhPath & "BotonGrupoRollover.jpg", _
-                                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                Call cBotonMenue5.Initialize(imgMenue5, GrhPath & "AmigosMenue.jpg", _
+                                                    GrhPath & "AmigosRollover.jpg", _
+                                                    GrhPath & "AmigosClick.jpg", Me)
             Case eMenueType.Party
-                Call cBotonMenue5.Initialize(imgMenue5, GrhPath & "BotonGrupo.jpg", _
-                                                    GrhPath & "BotonGrupoRollover.jpg", _
-                                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                Call cBotonMenue5.Initialize(imgMenue5, GrhPath & "PartyMenue.jpg", _
+                                                    GrhPath & "PartyRollover.jpg", _
+                                                    GrhPath & "PartyClick.jpg", Me)
         End Select
         
         imgMenue5.MouseIcon = picMouseIcon
@@ -242,13 +242,13 @@ Private Sub LoadButtons()
 
         Select Case Menue(ActualMenue).Button(6)
             Case eMenueType.Friends
-                Call cBotonMenue6.Initialize(imgMenue6, GrhPath & "BotonGrupo.jpg", _
-                                                    GrhPath & "BotonGrupoRollover.jpg", _
-                                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                Call cBotonMenue6.Initialize(imgMenue6, GrhPath & "AmigosMenue.jpg", _
+                                                    GrhPath & "AmigosRollover.jpg", _
+                                                    GrhPath & "AmigosClick.jpg", Me)
             Case eMenueType.Party
-                Call cBotonMenue6.Initialize(imgMenue6, GrhPath & "BotonGrupo.jpg", _
-                                                    GrhPath & "BotonGrupoRollover.jpg", _
-                                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                Call cBotonMenue6.Initialize(imgMenue6, GrhPath & "PartyMenue.jpg", _
+                                                    GrhPath & "PartyRollover.jpg", _
+                                                    GrhPath & "PartyClick.jpg", Me)
         End Select
         
         imgMenue6.MouseIcon = picMouseIcon
@@ -263,13 +263,13 @@ Private Sub LoadButtons()
 
         Select Case Menue(ActualMenue).Button(7)
             Case eMenueType.Friends
-                Call cBotonMenue7.Initialize(imgMenue7, GrhPath & "BotonGrupo.jpg", _
-                                                    GrhPath & "BotonGrupoRollover.jpg", _
-                                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                Call cBotonMenue7.Initialize(imgMenue7, GrhPath & "AmigosMenue.jpg", _
+                                                    GrhPath & "AmigosRollover.jpg", _
+                                                    GrhPath & "AmigosClick.jpg", Me)
             Case eMenueType.Party
-                Call cBotonMenue7.Initialize(imgMenue7, GrhPath & "BotonGrupo.jpg", _
-                                                    GrhPath & "BotonGrupoRollover.jpg", _
-                                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                Call cBotonMenue7.Initialize(imgMenue7, GrhPath & "PartyMenue.jpg", _
+                                                    GrhPath & "PartyRollover.jpg", _
+                                                    GrhPath & "PartyClick.jpg", Me)
         End Select
         
         imgMenue7.MouseIcon = picMouseIcon
@@ -284,13 +284,13 @@ Private Sub LoadButtons()
 
         Select Case Menue(ActualMenue).Button(8)
             Case eMenueType.Friends
-                Call cBotonMenue8.Initialize(imgMenue8, GrhPath & "BotonGrupo.jpg", _
-                                                    GrhPath & "BotonGrupoRollover.jpg", _
-                                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                Call cBotonMenue8.Initialize(imgMenue8, GrhPath & "AmigosMenue.jpg", _
+                                                    GrhPath & "AmigosRollover.jpg", _
+                                                    GrhPath & "AmigosClick.jpg", Me)
             Case eMenueType.Party
-                Call cBotonMenue8.Initialize(imgMenue8, GrhPath & "BotonGrupo.jpg", _
-                                                    GrhPath & "BotonGrupoRollover.jpg", _
-                                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                Call cBotonMenue8.Initialize(imgMenue8, GrhPath & "PartyMenue.jpg", _
+                                                    GrhPath & "PartyRollover.jpg", _
+                                                    GrhPath & "PartyClick.jpg", Me)
         End Select
         
         imgMenue8.MouseIcon = picMouseIcon
@@ -305,13 +305,13 @@ Private Sub LoadButtons()
 
         Select Case Menue(ActualMenue).Button(9)
             Case eMenueType.Friends
-                Call cBotonMenue9.Initialize(imgMenue9, GrhPath & "BotonGrupo.jpg", _
-                                                    GrhPath & "BotonGrupoRollover.jpg", _
-                                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                Call cBotonMenue9.Initialize(imgMenue9, GrhPath & "AmigosMenue.jpg", _
+                                                    GrhPath & "AmigosRollover.jpg", _
+                                                    GrhPath & "AmigosClick.jpg", Me)
             Case eMenueType.Party
-                Call cBotonMenue9.Initialize(imgMenue9, GrhPath & "BotonGrupo.jpg", _
-                                                    GrhPath & "BotonGrupoRollover.jpg", _
-                                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                Call cBotonMenue9.Initialize(imgMenue9, GrhPath & "PartyMenue.jpg", _
+                                                    GrhPath & "PartyRollover.jpg", _
+                                                    GrhPath & "PartyClick.jpg", Me)
         End Select
         
         imgMenue9.MouseIcon = picMouseIcon
@@ -326,13 +326,13 @@ Private Sub LoadButtons()
 
         Select Case Menue(ActualMenue).Button(10)
             Case eMenueType.Friends
-                Call cBotonMenue10.Initialize(imgMenue10, GrhPath & "BotonGrupo.jpg", _
-                                                    GrhPath & "BotonGrupoRollover.jpg", _
-                                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                Call cBotonMenue10.Initialize(imgMenue10, GrhPath & "AmigosMenue.jpg", _
+                                                    GrhPath & "AmigosRollover.jpg", _
+                                                    GrhPath & "AmigosClick.jpg", Me)
             Case eMenueType.Party
-                Call cBotonMenue10.Initialize(imgMenue10, GrhPath & "BotonGrupo.jpg", _
-                                                    GrhPath & "BotonGrupoRollover.jpg", _
-                                                    GrhPath & "BotonGrupoClick.jpg", Me)
+                Call cBotonMenue10.Initialize(imgMenue10, GrhPath & "PartyMenue.jpg", _
+                                                    GrhPath & "PartyRollover.jpg", _
+                                                    GrhPath & "PartyClick.jpg", Me)
         End Select
         
         imgMenue10.MouseIcon = picMouseIcon
