@@ -487,6 +487,7 @@ With UserList(UserIndex)
         Call LoadAccountBankDB(UserIndex)
     End If
     
+    .ProfileName = GetProfileName(.accountId)
     Call LoadAccountFriendsDB(UserIndex)
     Call RearrangeFriendList(UserIndex)
 End With
@@ -959,6 +960,7 @@ With UserList(UserIndex)
     Else
         .flags.ForeverAlone = 1
         'Envia el nombre de perfil
+        .ProfileName = "NO"
         Call WriteUpdateProfileName(UserIndex, "NO", 0, UserIndex)
     End If
 
