@@ -157,3 +157,7 @@ End Sub
 Private Sub lstSolicitudesRecibidas_Click()
     SelectedList = 0
 End Sub
+
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    Call LastButtonPressed.ToggleToNormal
+End Sub

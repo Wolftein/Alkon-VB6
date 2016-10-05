@@ -13,14 +13,6 @@ Begin VB.Form frmBancoAcc
    ScaleWidth      =   6915
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
-   Begin VB.CommandButton cmdChangePass 
-      Caption         =   "Cambiar Contraseña"
-      Height          =   495
-      Left            =   120
-      TabIndex        =   8
-      Top             =   240
-      Width           =   1335
-   End
    Begin VB.PictureBox PicInv 
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
@@ -95,6 +87,12 @@ Begin VB.Form frmBancoAcc
       Interval        =   12
       Left            =   6420
       Top             =   7440
+   End
+   Begin VB.Image imgCambiarContraseña 
+      Height          =   255
+      Left            =   240
+      Top             =   360
+      Width           =   1455
    End
    Begin VB.Label Label1 
       AutoSize        =   -1  'True
@@ -258,10 +256,6 @@ Public LastIndex1 As Integer
 Public LastIndex2 As Integer
 Public NoPuedeMover As Boolean
 
-Private Sub cmdChangePass_Click()
-    frmBancoAccChangePass.Show
-End Sub
-
 Private Sub dragBankInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                                        ByVal moveType As eMoveType)
     Select Case moveType
@@ -296,12 +290,12 @@ End Sub
 
 Private Sub cantidad_Change()
 
-    If Val(cantidad.Text) < 1 Then
-        cantidad.Text = 1
+    If Val(cantidad.text) < 1 Then
+        cantidad.text = 1
     End If
     
-    If Val(cantidad.Text) > MAX_INVENTORY_OBJS Then
-        cantidad.Text = MAX_INVENTORY_OBJS
+    If Val(cantidad.text) > MAX_INVENTORY_OBJS Then
+        cantidad.text = MAX_INVENTORY_OBJS
     End If
 
 End Sub
@@ -315,8 +309,8 @@ Private Sub cantidad_KeyPress(KeyAscii As Integer)
 End Sub
 
 Private Sub CantidadOro_Change()
-    If Val(CantidadOro.Text) < 1 Then
-        cantidad.Text = 1
+    If Val(CantidadOro.text) < 1 Then
+        cantidad.text = 1
     End If
 End Sub
 
@@ -380,35 +374,38 @@ Private Sub Form_Unload(Cancel As Integer)
     Set dragUserInventory = Nothing
 End Sub
 
+Private Sub imgCambiarContraseña_Click()
+    frmBancoAccChangePass.Show , Me
+End Sub
+
 Private Sub imgFlecha_Click(Index As Integer)
     
     Call Audio.PlayWave(SND_CLICK)
     
     If AccBank(Index).SelectedItem = 0 Then Exit Sub
     
-    If Not IsNumeric(cantidad.Text) Then Exit Sub
+    If Not IsNumeric(cantidad.text) Then Exit Sub
     
     Select Case Index
         Case 0
             LastIndex1 = AccBank(0).SelectedItem
             LasActionBuy = True
-            Call WriteAccBankExtractItem(AccBank(0).SelectedItem, cantidad.Text)
+            Call WriteAccBankExtractItem(AccBank(0).SelectedItem, cantidad.text)
             
        Case 1
             LastIndex2 = AccBank(1).SelectedItem
             LasActionBuy = False
-            Call WriteAccBankDeposit(AccBank(1).SelectedItem, cantidad.Text)
+            Call WriteAccBankDeposit(AccBank(1).SelectedItem, cantidad.text)
     End Select
 
 End Sub
 
-
 Private Sub imgDepositarOro_Click()
-    Call WriteAccBankDepositGold(Val(CantidadOro.Text))
+    Call WriteAccBankDepositGold(Val(CantidadOro.text))
 End Sub
 
 Private Sub imgRetirarOro_Click()
-    Call WriteAccBankExtractGold(Val(CantidadOro.Text))
+    Call WriteAccBankExtractGold(Val(CantidadOro.text))
 End Sub
 
 Private Sub PicBancoInv_Click()

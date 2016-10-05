@@ -13357,13 +13357,15 @@ Private Sub HandleUpdateProfileName()
     Name = incomingData.ReadASCIIString
     FriendUserIndex = incomingData.ReadInteger
     
-    If FriendIndex = 0 Then
+    If FriendIndex = 0 Then 'Es mi nombre de perfil
         ProfileName = Name
         
         If frmAmigosPerfil.Visible = True Then
             Unload frmAmigosPerfil
             Call frmAmigos.Show(, frmMain)
         End If
+        
+        frmAmigos.lblProfile = ProfileName
     Else
         MyFriendIndex = GetFriendSlot(FriendIndex)
         

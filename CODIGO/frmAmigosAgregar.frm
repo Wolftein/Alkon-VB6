@@ -131,3 +131,7 @@ End Sub
 Private Sub txtNombre_Change()
     If Len(txtNombre.text) > 30 Then Exit Sub
 End Sub
+
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    Call LastButtonPressed.ToggleToNormal
+End Sub
