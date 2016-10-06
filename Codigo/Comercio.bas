@@ -75,7 +75,7 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
         
         'El precio, cuando nos venden algo, lo tenemos que redondear para arriba.
         'Es decir, 1.1 = 2, por lo cual se hace de la siguiente forma Precio = Clng(PrecioFinal + 0.5) Siempre va a darte el proximo numero. O el "Techo" (MarKoxX)
-        Precio = CLng((ObjData(Npclist(NpcIndex).Invent.Object(Slot).ObjIndex).Valor / 2 * Cantidad) + 0.5)
+        Precio = CLng((ObjData(Npclist(NpcIndex).Invent.Object(Slot).ObjIndex).Valor * Cantidad) + 0.5)
 
         If UserList(UserIndex).Stats.GLD < Precio Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficiente dinero.", FontTypeNames.FONTTYPE_INFO)
@@ -263,7 +263,7 @@ Private Sub EnviarNpcInv(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
         ObjIndex = Npclist(NpcIndex).Invent.Object(Slot).ObjIndex
         
         If ObjIndex > 0 Then
-            Price = ObjData(ObjIndex).Valor / 2
+            Price = ObjData(ObjIndex).Valor
             
             Call WriteChangeNPCInventorySlot(UserIndex, CByte(Slot), Npclist(NpcIndex).Invent.Object(Slot).Amount, _
                 Price, ObjIndex)
@@ -282,23 +282,23 @@ Private Sub UpdateNpcInv(ByVal NpcIndex As Integer, ByVal NpcSlot As Byte)
     Dim Price As Single
     Dim ObjIndex As Integer
     Dim I As Long
-    Dim map As Integer
+    Dim Map As Integer
     Dim tempIndex As Integer
     
-    map = Npclist(NpcIndex).Pos.map
+    Map = Npclist(NpcIndex).Pos.Map
     
-    If Not MapaValido(map) Then Exit Sub
+    If Not MapaValido(Map) Then Exit Sub
     
     ObjIndex = Npclist(NpcIndex).Invent.Object(NpcSlot).ObjIndex
     
-    For I = 1 To ConnGroups(map).CountEntrys
-        tempIndex = ConnGroups(map).UserEntrys(I)
+    For I = 1 To ConnGroups(Map).CountEntrys
+        tempIndex = ConnGroups(Map).UserEntrys(I)
         
         If getTradingNPC(tempIndex) = NpcIndex Then
             If UserList(tempIndex).ConnIDValida Then
                 
                 If ObjIndex > 0 Then
-                    Price = ObjData(ObjIndex).Valor / 2
+                    Price = ObjData(ObjIndex).Valor
                 End If
                 
                 Call WriteChangeNPCInventorySlot(tempIndex, NpcSlot, Npclist(NpcIndex).Invent.Object(NpcSlot).Amount, _
