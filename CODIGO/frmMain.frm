@@ -271,6 +271,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -311,6 +312,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -339,6 +341,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -367,6 +370,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -395,6 +399,7 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -461,7 +466,7 @@ Begin VB.Form frmMain
       Index           =   4
       Left            =   4920
       MousePointer    =   99  'Custom
-      Top             =   1680
+      Top             =   1638
       Width           =   1260
    End
    Begin VB.Label lblPorcLvl 
@@ -1381,7 +1386,7 @@ Private Sub LoadButtons()
     lblCerrar.MouseIcon = picMouseIcon
     lblMinimizar.MouseIcon = picMouseIcon
     CmdLanzar.MouseIcon = picMouseIcon
-    cmdInfo.MouseIcon = picMouseIcon
+    cmdINFO.MouseIcon = picMouseIcon
     Label7.MouseIcon = picMouseIcon
     Label4.MouseIcon = picMouseIcon
     
@@ -1441,10 +1446,10 @@ Private Sub LoadTabs()
     End With
     
     With MainTabs(eConsoleType.Friends)
-        Set .picNormal = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaPersonalizadaApagado.jpg")
-        Set .picSelected = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaPersonalizadaSeleccionado.jpg")
-        Set .picNewMessages = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaPersonalizadaMensajesNuevos.jpg")
-        Set .picRollover = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaPersonalizadaRollover.jpg")
+        Set .picNormal = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaAmigosApagado.jpg")
+        Set .picSelected = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaAmigosSeleccionado.jpg")
+        Set .picNewMessages = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaAmigosMensajesNuevos.jpg")
+        Set .picRollover = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaAmigosRollover.jpg")
         
         Set imgPestania(eConsoleType.Friends) = .picNormal
         imgPestania(eConsoleType.Friends).MouseIcon = picMouseIcon
@@ -1871,11 +1876,11 @@ Private Sub lblLvl_Click()
     End If
 End Sub
 
-Private Sub picMain_DragDrop(source As Control, x As Single, y As Single)
+Private Sub picMain_DragDrop(source As Control, X As Single, Y As Single)
     Inventario.DragFinish
     Dim tx As Byte
     Dim tY As Byte
-    Call ConvertCPtoTP(x, y, tx, tY)
+    Call ConvertCPtoTP(X, Y, tx, tY)
 
     If ShiftKey Then
         Debug.Print "Drop con shift"
@@ -1911,7 +1916,7 @@ Private Sub picMain_KeyUp(KeyCode As Integer, Shift As Integer)
 'End If
 End Sub
 
-Private Sub picMain_MouseDown(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picMain_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
 If SendCMSTXT.Visible Then
 SendCMSTXT.SetFocus
 End If
@@ -1923,15 +1928,15 @@ MouseBoton = Button
     MouseShift = Shift
 End Sub
 
-Private Sub picMain_MouseUp(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picMain_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
 If SendCMSTXT.Visible Then
 SendCMSTXT.SetFocus
 End If
 If SendTxt.Visible Then
     SendTxt.SetFocus
 End If
-    clicX = x
-    clicY = y
+    clicX = X
+    clicY = Y
 End Sub
 
 Private Sub Form_QueryUnload(Cancel As Integer, UnloadMode As Integer)
@@ -1988,7 +1993,7 @@ Private Sub imgOpciones_Click()
     Call frmOpciones.Show(vbModeless, frmMain)
 End Sub
 
-Private Sub InvEqu_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub InvEqu_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
 End Sub
 
@@ -2138,8 +2143,8 @@ ElseIf (Not Comerciando) And (Not MirandoAsignarSkills) And _
     (Not frmMSG.Visible) And (Not MirandoForo) And _
     (Not MirandoEstadisticas) And (Not frmCantidad.Visible) And (Not MirandoParty) Then
              
-    If picInv.Visible Then
-        picInv.SetFocus
+    If PicInv.Visible Then
+        PicInv.SetFocus
     ElseIf hlst.Visible Then
         hlst.SetFocus
     End If
@@ -2149,14 +2154,14 @@ End If
 End Sub
 
 Private Sub RecTxt_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer)
-If picInv.Visible Then
-    picInv.SetFocus
+If PicInv.Visible Then
+    PicInv.SetFocus
 Else
     hlst.SetFocus
 End If
 End Sub
 
-Private Sub RecTxt_MouseMove(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub RecTxt_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     StartCheckingLinks
     RestoreTabs
 End Sub
@@ -2225,8 +2230,8 @@ Private Sub SendTxt_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         SendTxt.Visible = False
         
-        If picInv.Visible Then
-            picInv.SetFocus
+        If PicInv.Visible Then
+            PicInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2380,7 +2385,7 @@ Private Sub cmdLanzar_Click()
     End If
 End Sub
 
-Private Sub CmdLanzar_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub CmdLanzar_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     UsaMacro = False
     CnTd = 0
 End Sub
@@ -2425,7 +2430,7 @@ End If
                 If UsingSkill = 0 Then
                     If Autorun_Activado Then
                         Dim destino As eAutorun
-                        destino = ObtenerDireccion(tx, tY, UserPos.x, UserPos.y)
+                        destino = ObtenerDireccion(tx, tY, UserPos.X, UserPos.Y)
                         SetAutorun (destino)
                     End If
                     
@@ -2536,10 +2541,10 @@ Private Sub picMain_DblClick()
     End If
 End Sub
 
-Private Sub picMain_MouseMove(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picMain_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
 
-    MouseX = x
-    MouseY = y
+    MouseX = X
+    MouseY = Y
     
     'Trim to fit screen
     If MouseX < 0 Then
@@ -2606,13 +2611,13 @@ Private Sub Label4_Click()
     InvEqu.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "CentroInventario.jpg")
 
     ' Activo controles de inventario
-    picInv.Visible = True
+    PicInv.Visible = True
     imgInvScrollUp.Visible = True
     imgInvScrollDown.Visible = True
 
     ' Desactivo controles de hechizo
     hlst.Visible = False
-    cmdInfo.Visible = False
+    cmdINFO.Visible = False
     CmdLanzar.Visible = False
     
     imgMoveMagicUp.Visible = False
@@ -2631,14 +2636,14 @@ Private Sub Label7_Click()
     
     ' Activo controles de hechizos
     hlst.Visible = True
-    cmdInfo.Visible = True
+    cmdINFO.Visible = True
     CmdLanzar.Visible = True
     
     imgMoveMagicUp.Visible = True
     imgMoveMagicDown.Visible = True
     
     ' Desactivo controles de inventario
-    picInv.Visible = False
+    PicInv.Visible = False
     imgInvScrollUp.Visible = False
     imgInvScrollDown.Visible = False
 
@@ -2655,7 +2660,7 @@ Private Sub picInv_DblClick()
     Call UsarItem
 End Sub
 
-Private Sub picInv_MouseUp(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub picInv_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
     Call Audio.PlayWave(SND_CLICK)
 End Sub
 
@@ -2709,8 +2714,8 @@ Private Sub SendCMSTXT_KeyUp(KeyCode As Integer, Shift As Integer)
         KeyCode = 0
         Me.SendCMSTXT.Visible = False
         
-        If picInv.Visible Then
-            picInv.SetFocus
+        If PicInv.Visible Then
+            PicInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -3131,7 +3136,7 @@ Private Sub imgPestania_Click(Index As Integer)
     Call Audio.PlayWave(SND_CLICK)
 End Sub
 
-Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub imgPestania_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     
     ' No updates
     If Index = eeCurrentRolloverTab Then Exit Sub

@@ -2,269 +2,394 @@ VERSION 5.00
 Object = "{3B7C8863-D78F-101B-B9B5-04021C009402}#1.2#0"; "RICHTX32.ocx"
 Begin VB.Form frmAmigos 
    BorderStyle     =   0  'None
-   ClientHeight    =   6000
+   ClientHeight    =   6900
    ClientLeft      =   15
    ClientTop       =   15
-   ClientWidth     =   8895
+   ClientWidth     =   9600
    ControlBox      =   0   'False
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
-   ScaleHeight     =   400
+   ScaleHeight     =   460
    ScaleMode       =   3  'Pixel
-   ScaleWidth      =   593
+   ScaleWidth      =   640
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
-   Begin VB.CommandButton cmdProfile 
-      Caption         =   "Nombre de perfil"
-      Height          =   375
-      Left            =   2160
-      TabIndex        =   30
-      Top             =   5520
-      Width           =   1335
-   End
-   Begin VB.CommandButton Command1 
-      Caption         =   "X"
-      Height          =   375
-      Left            =   8400
-      TabIndex        =   29
-      Top             =   120
-      Width           =   375
-   End
-   Begin VB.CommandButton cmdSolicitudes 
-      Caption         =   "Solicitudes"
-      Height          =   375
-      Left            =   1080
-      TabIndex        =   28
-      Top             =   5520
-      Width           =   975
-   End
-   Begin VB.CommandButton cmdAgregar 
-      Caption         =   "Agregar"
-      Height          =   375
-      Left            =   120
-      TabIndex        =   27
-      Top             =   5520
-      Width           =   855
-   End
-   Begin VB.CommandButton cmdSalas 
-      Caption         =   "Salas"
-      Height          =   375
-      Left            =   1920
-      TabIndex        =   4
-      Top             =   240
-      Width           =   1575
-   End
-   Begin VB.CommandButton cmdAmigos 
-      Caption         =   "Amigos"
-      Height          =   375
-      Left            =   120
+   Begin VB.VScrollBar scrBar 
+      Height          =   4335
+      Left            =   3495
       TabIndex        =   3
-      Top             =   240
-      Width           =   1695
+      Top             =   1815
+      Width           =   255
    End
    Begin VB.TextBox txtSend 
+      BackColor       =   &H80000001&
+      BorderStyle     =   0  'None
+      ForeColor       =   &H8000000F&
       Height          =   375
-      Left            =   3600
+      Left            =   4440
       TabIndex        =   2
-      Top             =   5520
-      Width           =   5055
+      Top             =   6480
+      Width           =   4695
    End
    Begin RichTextLib.RichTextBox rtbChat 
-      Height          =   4815
-      Left            =   3600
+      Height          =   5355
+      Left            =   4470
       TabIndex        =   0
-      Top             =   600
-      Width           =   5055
-      _ExtentX        =   8916
-      _ExtentY        =   8493
+      Top             =   870
+      Width           =   4575
+      _ExtentX        =   8070
+      _ExtentY        =   9446
       _Version        =   393217
-      Enabled         =   -1  'True
+      BackColor       =   -2147483647
+      BorderStyle     =   0
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       TextRTF         =   $"frmAmigos.frx":0000
    End
-   Begin VB.Frame frameAmigos 
-      Caption         =   "Amigos"
-      Height          =   4695
-      Left            =   120
-      TabIndex        =   5
-      Top             =   720
-      Width           =   3375
-      Begin VB.VScrollBar scrAmigos 
-         Height          =   4455
-         Left            =   3000
-         TabIndex        =   6
-         Top             =   120
-         Width           =   255
-      End
-      Begin VB.Label lblAmigo 
-         Height          =   375
-         Index           =   8
-         Left            =   120
-         TabIndex        =   15
-         Top             =   4200
-         Width           =   2775
-      End
-      Begin VB.Label lblAmigo 
-         Height          =   375
-         Index           =   7
-         Left            =   120
-         TabIndex        =   14
-         Top             =   3720
-         Width           =   2775
-      End
-      Begin VB.Label lblAmigo 
-         Height          =   375
-         Index           =   6
-         Left            =   120
-         TabIndex        =   13
-         Top             =   3240
-         Width           =   2775
-      End
-      Begin VB.Label lblAmigo 
-         Height          =   375
-         Index           =   5
-         Left            =   120
-         TabIndex        =   12
-         Top             =   2760
-         Width           =   2775
-      End
-      Begin VB.Label lblAmigo 
-         Height          =   375
-         Index           =   4
-         Left            =   120
-         TabIndex        =   11
-         Top             =   2280
-         Width           =   2775
-      End
-      Begin VB.Label lblAmigo 
-         Height          =   375
-         Index           =   3
-         Left            =   120
-         TabIndex        =   10
-         Top             =   1800
-         Width           =   2775
-      End
-      Begin VB.Label lblAmigo 
-         Height          =   375
-         Index           =   2
-         Left            =   120
-         TabIndex        =   9
-         Top             =   1320
-         Width           =   2775
-      End
-      Begin VB.Label lblAmigo 
-         Height          =   375
-         Index           =   1
-         Left            =   120
-         TabIndex        =   8
-         Top             =   840
-         Width           =   2775
-      End
-      Begin VB.Label lblAmigo 
-         Height          =   375
-         Index           =   0
-         Left            =   120
-         TabIndex        =   7
-         Top             =   360
-         Width           =   2775
-      End
-   End
-   Begin VB.Frame frameSalas 
-      Caption         =   "Salas"
-      Height          =   4695
-      Left            =   120
-      TabIndex        =   16
-      Top             =   720
+   Begin VB.Label lblSala 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      ForeColor       =   &H8000000F&
+      Height          =   465
+      Index           =   6
+      Left            =   720
+      TabIndex        =   18
+      Top             =   5610
       Visible         =   0   'False
-      Width           =   3375
-      Begin VB.VScrollBar scrSalas 
-         Height          =   4455
-         Left            =   3000
-         TabIndex        =   17
-         Top             =   120
-         Width           =   255
-      End
-      Begin VB.Label lblSala 
-         Height          =   375
-         Index           =   8
-         Left            =   120
-         TabIndex        =   26
-         Top             =   4200
-         Width           =   2775
-      End
-      Begin VB.Label lblSala 
-         Height          =   375
-         Index           =   7
-         Left            =   120
-         TabIndex        =   25
-         Top             =   3720
-         Width           =   2775
-      End
-      Begin VB.Label lblSala 
-         Height          =   375
-         Index           =   6
-         Left            =   120
-         TabIndex        =   24
-         Top             =   3240
-         Width           =   2775
-      End
-      Begin VB.Label lblSala 
-         Height          =   375
-         Index           =   5
-         Left            =   120
-         TabIndex        =   23
-         Top             =   2760
-         Width           =   2775
-      End
-      Begin VB.Label lblSala 
-         Height          =   375
-         Index           =   4
-         Left            =   120
-         TabIndex        =   22
-         Top             =   2280
-         Width           =   2775
-      End
-      Begin VB.Label lblSala 
-         Height          =   375
-         Index           =   3
-         Left            =   120
-         TabIndex        =   21
-         Top             =   1800
-         Width           =   2775
-      End
-      Begin VB.Label lblSala 
-         Height          =   375
-         Index           =   2
-         Left            =   120
-         TabIndex        =   20
-         Top             =   1320
-         Width           =   2775
-      End
-      Begin VB.Label lblSala 
-         Height          =   375
-         Index           =   1
-         Left            =   120
-         TabIndex        =   19
-         Top             =   840
-         Width           =   2775
-      End
-      Begin VB.Label lblSala 
-         Height          =   375
-         Index           =   0
-         Left            =   120
-         TabIndex        =   18
-         Top             =   360
-         Width           =   2775
-      End
+      Width           =   2625
+   End
+   Begin VB.Image imgSala 
+      Height          =   630
+      Index           =   6
+      Left            =   630
+      Top             =   5520
+      Visible         =   0   'False
+      Width           =   2760
+   End
+   Begin VB.Label lblSala 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      ForeColor       =   &H8000000F&
+      Height          =   465
+      Index           =   5
+      Left            =   720
+      TabIndex        =   17
+      Top             =   5010
+      Visible         =   0   'False
+      Width           =   2625
+   End
+   Begin VB.Image imgSala 
+      Height          =   630
+      Index           =   5
+      Left            =   630
+      Top             =   4920
+      Visible         =   0   'False
+      Width           =   2760
+   End
+   Begin VB.Label lblSala 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      ForeColor       =   &H8000000F&
+      Height          =   465
+      Index           =   4
+      Left            =   720
+      TabIndex        =   16
+      Top             =   4410
+      Visible         =   0   'False
+      Width           =   2625
+   End
+   Begin VB.Image imgSala 
+      Height          =   630
+      Index           =   4
+      Left            =   630
+      Top             =   4320
+      Visible         =   0   'False
+      Width           =   2760
+   End
+   Begin VB.Label lblSala 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      ForeColor       =   &H8000000F&
+      Height          =   465
+      Index           =   3
+      Left            =   720
+      TabIndex        =   15
+      Top             =   3795
+      Visible         =   0   'False
+      Width           =   2625
+   End
+   Begin VB.Image imgSala 
+      Height          =   630
+      Index           =   3
+      Left            =   630
+      Top             =   3705
+      Visible         =   0   'False
+      Width           =   2760
+   End
+   Begin VB.Label lblSala 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      ForeColor       =   &H8000000F&
+      Height          =   465
+      Index           =   2
+      Left            =   720
+      TabIndex        =   14
+      Top             =   3180
+      Visible         =   0   'False
+      Width           =   2625
+   End
+   Begin VB.Image imgSala 
+      Height          =   630
+      Index           =   2
+      Left            =   630
+      Top             =   3090
+      Visible         =   0   'False
+      Width           =   2760
+   End
+   Begin VB.Label lblSala 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      ForeColor       =   &H8000000F&
+      Height          =   465
+      Index           =   1
+      Left            =   720
+      TabIndex        =   13
+      Top             =   2565
+      Visible         =   0   'False
+      Width           =   2625
+   End
+   Begin VB.Image imgSala 
+      Height          =   630
+      Index           =   1
+      Left            =   630
+      Top             =   2475
+      Visible         =   0   'False
+      Width           =   2760
+   End
+   Begin VB.Label lblSala 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      ForeColor       =   &H8000000F&
+      Height          =   465
+      Index           =   0
+      Left            =   720
+      TabIndex        =   12
+      Top             =   1935
+      Visible         =   0   'False
+      Width           =   2625
+   End
+   Begin VB.Image imgSala 
+      Height          =   630
+      Index           =   0
+      Left            =   630
+      Top             =   1845
+      Visible         =   0   'False
+      Width           =   2760
+   End
+   Begin VB.Label lblAmigo 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      ForeColor       =   &H8000000F&
+      Height          =   255
+      Index           =   6
+      Left            =   1005
+      TabIndex        =   11
+      Top             =   5715
+      Visible         =   0   'False
+      Width           =   2295
+   End
+   Begin VB.Image imgAmigo 
+      Height          =   630
+      Index           =   6
+      Left            =   630
+      Top             =   5520
+      Visible         =   0   'False
+      Width           =   2760
+   End
+   Begin VB.Label lblAmigo 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      ForeColor       =   &H8000000F&
+      Height          =   255
+      Index           =   5
+      Left            =   1005
+      TabIndex        =   10
+      Top             =   5115
+      Visible         =   0   'False
+      Width           =   2295
+   End
+   Begin VB.Image imgAmigo 
+      Height          =   630
+      Index           =   5
+      Left            =   630
+      Top             =   4920
+      Visible         =   0   'False
+      Width           =   2760
+   End
+   Begin VB.Label lblAmigo 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      ForeColor       =   &H8000000F&
+      Height          =   255
+      Index           =   4
+      Left            =   1005
+      TabIndex        =   9
+      Top             =   4515
+      Visible         =   0   'False
+      Width           =   2295
+   End
+   Begin VB.Image imgAmigo 
+      Height          =   630
+      Index           =   4
+      Left            =   630
+      Top             =   4320
+      Visible         =   0   'False
+      Width           =   2760
+   End
+   Begin VB.Label lblAmigo 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      ForeColor       =   &H8000000F&
+      Height          =   255
+      Index           =   3
+      Left            =   1005
+      TabIndex        =   8
+      Top             =   3915
+      Visible         =   0   'False
+      Width           =   2295
+   End
+   Begin VB.Image imgAmigo 
+      Height          =   630
+      Index           =   3
+      Left            =   630
+      Top             =   3705
+      Visible         =   0   'False
+      Width           =   2760
+   End
+   Begin VB.Label lblAmigo 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      ForeColor       =   &H8000000F&
+      Height          =   255
+      Index           =   2
+      Left            =   1005
+      TabIndex        =   7
+      Top             =   3315
+      Visible         =   0   'False
+      Width           =   2295
+   End
+   Begin VB.Image imgAmigo 
+      Height          =   630
+      Index           =   2
+      Left            =   630
+      Top             =   3090
+      Visible         =   0   'False
+      Width           =   2760
+   End
+   Begin VB.Label lblAmigo 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      ForeColor       =   &H8000000F&
+      Height          =   255
+      Index           =   1
+      Left            =   1005
+      TabIndex        =   6
+      Top             =   2715
+      Visible         =   0   'False
+      Width           =   2295
+   End
+   Begin VB.Image imgAmigo 
+      Height          =   630
+      Index           =   1
+      Left            =   630
+      Top             =   2475
+      Visible         =   0   'False
+      Width           =   2760
+   End
+   Begin VB.Label lblProfile 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H8000000F&
+      Height          =   255
+      Left            =   1200
+      TabIndex        =   5
+      Top             =   285
+      Width           =   2655
+   End
+   Begin VB.Label lblAmigo 
+      Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      ForeColor       =   &H8000000F&
+      Height          =   255
+      Index           =   0
+      Left            =   1005
+      TabIndex        =   4
+      Top             =   2040
+      Visible         =   0   'False
+      Width           =   2295
+   End
+   Begin VB.Image imgAmigo 
+      Height          =   630
+      Index           =   0
+      Left            =   630
+      Top             =   1845
+      Visible         =   0   'False
+      Width           =   2760
+   End
+   Begin VB.Image imgSalas 
+      Height          =   450
+      Left            =   2220
+      Top             =   1125
+      Width           =   1290
+   End
+   Begin VB.Image imgAmigos 
+      Height          =   450
+      Left            =   900
+      Top             =   1125
+      Width           =   1290
+   End
+   Begin VB.Image imgProfile 
+      Height          =   315
+      Left            =   2880
+      Top             =   6525
+      Width           =   1305
+   End
+   Begin VB.Image imgSolicitudes 
+      Height          =   315
+      Left            =   1560
+      Top             =   6525
+      Width           =   1305
+   End
+   Begin VB.Image imgAgregar 
+      Height          =   315
+      Left            =   240
+      Top             =   6525
+      Width           =   1305
+   End
+   Begin VB.Image imgSalir 
+      Height          =   195
+      Left            =   9255
+      Top             =   150
+      Width           =   195
    End
    Begin VB.Label lblName 
       Alignment       =   2  'Center
+      BackStyle       =   0  'Transparent
+      ForeColor       =   &H8000000F&
       Height          =   255
-      Left            =   3600
+      Left            =   4440
       TabIndex        =   1
-      Top             =   120
+      Top             =   330
       Width           =   4695
    End
    Begin VB.Menu mnuAmigos 
@@ -320,105 +445,143 @@ Private SelectedRoom As Byte
 Private ActualRoom As Byte
 Private SelectedFriend As Byte
 
-Private FriendList(1 To 9) As tFriendList
-Private ChatList(1 To 9) As tChatList
+Private FriendList(1 To 7) As tFriendList
+Private ChatList(1 To 7) As tChatList
 
-Private Sub cmdAgregar_Click()
+Private picSala As Picture
+Private picSalaSelect As Picture
+Private picAmigoOn As Picture
+Private picAmigoOff As Picture
+
+Private clsFormulario As clsFormMovementManager
+Private cBotonCerrar As clsGraphicalButton
+Private cBotonAgregar As clsGraphicalButton
+Private cBotonSolicitudes As clsGraphicalButton
+Private cBotonPerfil As clsGraphicalButton
+Private cBotonAmigos As clsGraphicalButton
+Private cBotonSalas As clsGraphicalButton
+
+Public LastButtonPressed As clsGraphicalButton
+
+Private Sub imgAgregar_Click()
     frmAmigosAgregar.Show , frmAmigos
 End Sub
 
-Private Sub cmdAmigos_Click()
+Private Sub imgAmigos_Click()
     If Showing = 1 Then
-        frameSalas.Visible = False
-        frameAmigos.Visible = True
         Showing = 0
-        scrAmigos.value = 0
-        Call ShowFriends(0)
+        scrBar.value = 0
+        Call cBotonAmigos.EnableButton(False)
+        Call cBotonSalas.EnableButton(True)
+        Call LoadFriendList
     End If
 End Sub
 
-Private Sub cmdProfile_Click()
-    Dim Name As String
-    Dim text As String
-    
-    If ProfileName <> vbNullString Then
-        text = "Su nombre actual es: " & ProfileName & ", ingrese un nuevo nombre de perfil."
-    Else
-        text = "Ingrese un nombre de perfil."
-    End If
-    
-    Name = InputBox(text)
-    
-    If Name = vbNullString Then Exit Sub
-    
-    If Len(Name) < 6 Or Len(Name) > 30 Then
-        Call MsgBox("El nombre de perfil debe tener entre 6 y 30 caracteres.")
-        Exit Sub
-    End If
-    
-    If Name <> vbNullString Then
-        Call WriteChangeProfileName(Name)
-    End If
+Private Sub imgProfile_Click()
+    Call frmAmigosPerfil.Show(, Me)
 End Sub
 
-Private Sub cmdSalas_Click()
+Private Sub imgSalas_Click()
     If Showing = 0 Then
-        frameAmigos.Visible = False
-        frameSalas.Visible = True
+        scrBar.value = 0
         Showing = 1
+        Call cBotonAmigos.EnableButton(True)
+        Call cBotonSalas.EnableButton(False)
         Call LoadChatList
     End If
 End Sub
 
-Private Sub cmdSolicitudes_Click()
-    frmAmigosSolicitudes.Show , frmAmigos
-End Sub
-
-Private Sub Command1_Click()
+Private Sub imgSalir_Click()
     Me.Visible = False
 End Sub
 
+Private Sub imgSolicitudes_Click()
+    frmAmigosSolicitudes.Show , frmAmigos
+End Sub
+
 Private Sub Form_Load()
-    Dim Name As String
+
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "Amigos.jpg")
+    
+    Call LoadButtons
     
     Call LoadFriendList
 
-    scrSalas.max = 0
+    Call cBotonAmigos.EnableButton(False)
+    Call cBotonSalas.EnableButton(True)
+        
+    scrBar.max = 0
     
     If ProfileName = vbNullString Then
-        Name = InputBox("Ingrese un nombre de perfil.")
-        
-        If Name <> vbNullString Then
-            If Len(Name) > 30 Or Len(Name) < 6 And Name <> vbNullString Then
-                Call MsgBox("El nombre debe tener entre 6 y 30 caracteres.")
-                Name = vbNullString
-            End If
-            
-            If Name <> vbNullString Then
-                Call WriteChangeProfileName(Name)
-            End If
-        End If
+        Call frmAmigosPerfil.Show(, Me)
+
         Me.Visible = False
     End If
+    
+    lblProfile.Caption = ProfileName
+End Sub
+
+Private Sub LoadButtons()
+    Dim GrhPath As String
+    
+    GrhPath = DirInterfaces & SELECTED_UI
+
+    Set cBotonCerrar = New clsGraphicalButton
+    Set cBotonAgregar = New clsGraphicalButton
+    Set cBotonSolicitudes = New clsGraphicalButton
+    Set cBotonPerfil = New clsGraphicalButton
+    Set cBotonAmigos = New clsGraphicalButton
+    Set cBotonSalas = New clsGraphicalButton
+    
+    Set LastButtonPressed = New clsGraphicalButton
+
+    Set picSala = LoadPicture(GrhPath & "MarcoAmigoSala.jpg")
+    Set picSalaSelect = LoadPicture(GrhPath & "MarcoAmigoSalaSeleccionada.jpg")
+    Set picAmigoOn = LoadPicture(GrhPath & "MarcoAmigoOnline.jpg")
+    Set picAmigoOff = LoadPicture(GrhPath & "MarcoAmigoOffline.jpg")
+    
+    Call cBotonAgregar.Initialize(imgAgregar, GrhPath & "BotonAmigosAgregar.jpg", _
+                                    GrhPath & "BotonAmigosAgregarRollover.jpg", _
+                                    GrhPath & "BotonAmigosAgregarClick.jpg", Me)
+
+    Call cBotonSolicitudes.Initialize(imgSolicitudes, GrhPath & "BotonAmigosSolicitudes.jpg", _
+                                    GrhPath & "BotonAmigosSolicitudesRollover.jpg", _
+                                    GrhPath & "BotonAmigosSolicitudesClick.jpg", Me)
+                                    
+    Call cBotonPerfil.Initialize(imgProfile, GrhPath & "BotonAmigosNombre.jpg", _
+                                    GrhPath & "BotonAmigosNombreRollover.jpg", _
+                                    GrhPath & "BotonAmigosNombreClick.jpg", Me)
+                                    
+    Call cBotonAmigos.Initialize(imgAmigos, GrhPath & "BotonAmigos.jpg", _
+                                    GrhPath & "BotonAmigosRollover.jpg", _
+                                    GrhPath & "BotonAmigosClick.jpg", Me, GrhPath & "BotonAmigosClick.jpg")
+                                    
+    Call cBotonSalas.Initialize(imgSalas, GrhPath & "BotonSalas.jpg", _
+                                    GrhPath & "BotonSalasRollover.jpg", _
+                                    GrhPath & "BotonSalasClick.jpg", Me, GrhPath & "BotonSalasClick.jpg")
+                                    
+    Call cBotonCerrar.Initialize(imgSalir, GrhPath & "BotonCruzSalir.jpg", _
+                                    GrhPath & "BotonCruzSalirRollover.jpg", _
+                                    GrhPath & "BotonCruzSalirClick.jpg", Me)
 End Sub
 
 Public Sub LoadFriendList()
 
-    If UBound(Amigos) Mod 9 = 0 Then
-        scrAmigos.max = UBound(Amigos) / 9 - 1
+    If UBound(Amigos) Mod 7 = 0 Then
+        scrBar.max = UBound(Amigos) / 7 - 1
     Else
-        scrAmigos.max = Int(UBound(Amigos) / 9)
+        scrBar.max = Int(UBound(Amigos) / 7)
     End If
     
-    If scrAmigos.value > scrAmigos.max Then scrAmigos.value = scrAmigos.value - 1
+    If scrBar.value > scrBar.max Then scrBar.value = scrBar.value - 1
     
-    Call ShowFriends(scrAmigos.value)
+    Call ShowFriends(scrBar.value)
 End Sub
 
 Public Sub UpdateFriendProfile(ByVal FriendIndex As Byte, ByVal Name As String)
     Dim I As Byte
     
-    For I = 1 To 9
+    For I = 1 To 7
         If FriendList(I).FriendIndex = FriendIndex Then
             FriendList(I).FriendName = Name
             Exit For
@@ -426,9 +589,9 @@ Public Sub UpdateFriendProfile(ByVal FriendIndex As Byte, ByVal Name As String)
     Next I
     
     If Showing = 0 Then
-        Call ShowFriends(scrAmigos.value)
+        Call ShowFriends(scrBar.value)
     Else
-        Call ShowRooms(scrSalas.value)
+        Call ShowRooms(scrBar.value)
     End If
 End Sub
 
@@ -443,7 +606,7 @@ Public Sub UpdateOnlineState(ByVal FriendIndex As Byte, ByVal Online As Boolean)
     Next I
     
     If Showing = 0 Then
-        Call ShowFriends(scrAmigos.value)
+        Call ShowFriends(scrBar.value)
     End If
     
 End Sub
@@ -451,15 +614,17 @@ End Sub
 Private Sub ShowFriends(ByVal Index As Byte)
     Dim I As Byte
     
-    offset = Index * 9
+    offset = Index * 7
 
-    For I = 1 To 9
+    For I = 1 To 7
+        lblSala(I - 1).Visible = False
+        imgSala(I - 1).Visible = False
         If offset + I > UBound(Amigos) Then
             FriendList(I).FriendName = vbNullString
             FriendList(I).FriendIndex = 0
             FriendList(I).Online = False
-            lblAmigo(I - 1).Caption = vbNullString
-            lblAmigo(I - 1).BackColor = &H8000000F
+            lblAmigo(I - 1).Visible = False
+            imgAmigo(I - 1).Visible = False
         Else
             If Amigos(offset + I).FriendIndex > 0 Then
                 FriendList(I).FriendName = Amigos(offset + I).FriendName
@@ -467,18 +632,18 @@ Private Sub ShowFriends(ByVal Index As Byte)
                 FriendList(I).Online = Amigos(offset + I).Online
                 lblAmigo(I - 1).Caption = FriendList(I).FriendName
                 If FriendList(I).Online Then
-                    lblAmigo(I - 1).ForeColor = vbGreen
-                    lblAmigo(I - 1).BackColor = &H8000000A
+                    imgAmigo(I - 1).Picture = picAmigoOn
                 Else
-                    lblAmigo(I - 1).ForeColor = vbRed
-                    lblAmigo(I - 1).BackColor = &H8000000C
+                    imgAmigo(I - 1).Picture = picAmigoOff
                 End If
+                lblAmigo(I - 1).Visible = True
+                imgAmigo(I - 1).Visible = True
             Else
                 FriendList(I).FriendName = vbNullString
                 FriendList(I).FriendIndex = 0
                 FriendList(I).Online = False
-                lblAmigo(I - 1).Caption = vbNullString
-                lblAmigo(I - 1).BackColor = &H8000000F
+                lblAmigo(I - 1).Visible = False
+                imgAmigo(I - 1).Visible = False
             End If
         End If
     Next I
@@ -486,15 +651,15 @@ End Sub
 
 Public Sub LoadChatList()
     
-    If UBound(ChatRoom) Mod 9 = 0 Then
-        scrSalas.max = UBound(ChatRoom) / 9 - 1
+    If UBound(ChatRoom) Mod 7 = 0 Then
+        scrBar.max = UBound(ChatRoom) / 7 - 1
     Else
-        scrSalas.max = Int(UBound(ChatRoom) / 9)
+        scrBar.max = Int(UBound(ChatRoom) / 7)
     End If
     
-    If scrSalas.value > scrSalas.max Then scrSalas.value = scrSalas.value - 1
+    If scrBar.value > scrBar.max Then scrBar.value = scrBar.value - 1
 
-    Call ShowRooms(scrSalas.value)
+    Call ShowRooms(scrBar.value)
 
 End Sub
 
@@ -503,13 +668,16 @@ Private Sub ShowRooms(ByVal Index As Byte)
     Dim f As Byte
     Dim RoomName As String
     
-    offset = Index * 9
+    offset = Index * 7
     
-    For I = 1 To 9
+    For I = 1 To 7
+        lblAmigo(I - 1).Visible = False
+        imgAmigo(I - 1).Visible = False
         If offset + I > UBound(ChatRoom) Then
             lblSala(I - 1).Caption = vbNullString
             lblSala(I - 1).ToolTipText = vbNullString
-            lblSala(I - 1).BackColor = &H8000000F
+            lblSala(I - 1).Visible = False
+            imgSala(I - 1).Visible = False
             ChatList(I).Room = 0
             ChatList(I).Name = vbNullString
         Else
@@ -537,12 +705,19 @@ Private Sub ShowRooms(ByVal Index As Byte)
                     End If
                     lblSala(I - 1).Caption = RoomName
                     lblSala(I - 1).ToolTipText = ChatList(I).Name
-                    lblSala(I - 1).BackColor = &H8000000A
+                    lblSala(I - 1).Visible = True
+                    imgSala(I - 1).Visible = True
+                    If ChatList(I).Room = ActualRoom Then
+                        imgSala(I - 1).Picture = picSalaSelect
+                    Else
+                        imgSala(I - 1).Picture = picSala
+                    End If
                 End If
             Else
             lblSala(I - 1).Caption = vbNullString
             lblSala(I - 1).ToolTipText = vbNullString
-            lblSala(I - 1).BackColor = &H8000000F
+            lblSala(I - 1).Visible = False
+            imgSala(I - 1).Visible = False
             ChatList(I).Room = 0
             ChatList(I).Name = vbNullString
             End If
@@ -686,6 +861,8 @@ Private Sub mnuActiva_Click()
         ChatRoom(ActiveRoom).ActiveRoom = False
     End If
     
+    Call ShowRooms(scrBar.value)
+    
     If ActiveRoom = ChatList(SelectedRoom).Room Then
         Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "La sala de chat ", 0, 200, 100, False, True)
         Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), ChatList(SelectedRoom).Name, 0, 200, 100, False, True, False)
@@ -702,12 +879,12 @@ Private Sub mnuActiva_Click()
     Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), " ha sido marcada como activa.", 0, 200, 100, False, True, False)
 End Sub
 
-Private Sub scrAmigos_Change()
-    Call ShowFriends(scrAmigos.value)
-End Sub
-
-Private Sub scrSalas_Change()
-    Call ShowRooms(scrSalas.value)
+Private Sub scrBar_Change()
+    If Showing = 0 Then
+        Call ShowFriends(scrBar.value)
+    Else
+        Call ShowRooms(scrBar.value)
+    End If
 End Sub
 
 Private Sub txtSend_Change()
@@ -761,4 +938,8 @@ Private Sub txtSend_KeyUp(KeyCode As Integer, Shift As Integer)
         txtSend.text = ""
         KeyCode = 0
     End If
+End Sub
+
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    Call LastButtonPressed.ToggleToNormal
 End Sub

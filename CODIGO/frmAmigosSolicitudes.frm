@@ -1,64 +1,53 @@
 VERSION 5.00
 Begin VB.Form frmAmigosSolicitudes 
-   BorderStyle     =   1  'Fixed Single
+   BorderStyle     =   0  'None
    Caption         =   "Amigos"
-   ClientHeight    =   3810
-   ClientLeft      =   45
-   ClientTop       =   345
-   ClientWidth     =   5295
+   ClientHeight    =   5340
+   ClientLeft      =   0
+   ClientTop       =   0
+   ClientWidth     =   4830
    LinkTopic       =   "Form1"
-   MaxButton       =   0   'False
-   MinButton       =   0   'False
-   ScaleHeight     =   3810
-   ScaleWidth      =   5295
+   ScaleHeight     =   5340
+   ScaleWidth      =   4830
+   ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
-   Begin VB.CommandButton cmdRechazar 
-      Caption         =   "Rechazar"
-      Height          =   375
-      Left            =   2760
-      TabIndex        =   3
-      Top             =   3240
-      Width           =   2295
-   End
-   Begin VB.CommandButton cmdAceptar 
-      Caption         =   "Aceptar"
-      Height          =   375
-      Left            =   360
-      TabIndex        =   2
-      Top             =   3240
-      Width           =   2295
-   End
    Begin VB.ListBox lstSolicitudesRecibidas 
-      Height          =   2595
-      Left            =   360
+      Appearance      =   0  'Flat
+      BackColor       =   &H80000001&
+      ForeColor       =   &H80000000&
+      Height          =   2955
+      Left            =   340
       TabIndex        =   1
-      Top             =   480
-      Width           =   2175
+      Top             =   1120
+      Width           =   1935
    End
    Begin VB.ListBox lstSolicitudesEnviadas 
-      Height          =   2595
-      Left            =   2760
+      Appearance      =   0  'Flat
+      BackColor       =   &H80000001&
+      ForeColor       =   &H80000000&
+      Height          =   2955
+      Left            =   2550
       TabIndex        =   0
-      Top             =   480
-      Width           =   2175
+      Top             =   1120
+      Width           =   1935
    End
-   Begin VB.Label Label2 
-      Alignment       =   2  'Center
-      Caption         =   "Enviadas"
-      Height          =   255
-      Left            =   2760
-      TabIndex        =   5
-      Top             =   240
-      Width           =   2175
+   Begin VB.Image imgCerrar 
+      Height          =   195
+      Left            =   4480
+      Top             =   150
+      Width           =   195
    End
-   Begin VB.Label Label1 
-      Alignment       =   2  'Center
-      Caption         =   "Recibidas"
-      Height          =   255
-      Left            =   360
-      TabIndex        =   4
-      Top             =   240
-      Width           =   2175
+   Begin VB.Image imgRechazar 
+      Height          =   435
+      Left            =   2520
+      Top             =   4440
+      Width           =   2010
+   End
+   Begin VB.Image imgAceptar 
+      Height          =   435
+      Left            =   300
+      Top             =   4440
+      Width           =   2010
    End
 End
 Attribute VB_Name = "frmAmigosSolicitudes"
@@ -68,9 +57,51 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Option Explicit
 
+Private clsFormulario As clsFormMovementManager
+Private cBotonCerrar As clsGraphicalButton
+Private cBotonAceptar As clsGraphicalButton
+Private cBotonRechazar As clsGraphicalButton
+
+Public LastButtonPressed As clsGraphicalButton
+
 Dim SelectedList As Byte
 
-Private Sub cmdAceptar_Click()
+Private Sub Form_Load()
+    Set clsFormulario = New clsFormMovementManager
+    clsFormulario.Initialize Me
+    
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "AmigosSolicitudes.jpg")
+    Call LoadButtons
+    
+    Call UpdateLists
+End Sub
+
+Sub LoadButtons()
+    Dim GrhPath As String
+    
+    GrhPath = DirInterfaces & SELECTED_UI
+
+    
+    Set cBotonCerrar = New clsGraphicalButton
+    Set cBotonAceptar = New clsGraphicalButton
+    Set cBotonRechazar = New clsGraphicalButton
+    
+    Set LastButtonPressed = New clsGraphicalButton
+
+    Call cBotonAceptar.Initialize(imgAceptar, GrhPath & "BotonAceptarSolicitud.jpg", _
+                                    GrhPath & "BotonAceptarSolicitudRollover.jpg", _
+                                    GrhPath & "BotonAceptarSolicitudClick.jpg", Me)
+
+    Call cBotonRechazar.Initialize(imgRechazar, GrhPath & "BotonRechazarSolicitud.jpg", _
+                                    GrhPath & "BotonRechazarSolicitudRollover.jpg", _
+                                    GrhPath & "BotonRechazarSolicitudClick.jpg", Me)
+                                    
+    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
+                                    GrhPath & "BotonCruzSalirRollover.jpg", _
+                                    GrhPath & "BotonCruzSalirClick.jpg", Me)
+End Sub
+
+Private Sub imgAceptar_Click()
     If SelectedList = 0 Then
         If lstSolicitudesRecibidas.ListIndex >= 0 Then
             Call WriteFriendMessage(1, AmigosPendientes(lstSolicitudesRecibidas.ListIndex + 1).FriendName, 0, AmigosPendientes(lstSolicitudesRecibidas.ListIndex + 1).FriendIndex)
@@ -82,7 +113,11 @@ Private Sub cmdAceptar_Click()
     End If
 End Sub
 
-Private Sub cmdRechazar_Click()
+Private Sub imgCerrar_Click()
+    Unload Me
+End Sub
+
+Private Sub imgRechazar_Click()
     If SelectedList = 0 Then
         If lstSolicitudesRecibidas.ListIndex >= 0 Then
             Call WriteFriendMessage(2, AmigosPendientes(lstSolicitudesRecibidas.ListIndex + 1).FriendName, 0, AmigosPendientes(lstSolicitudesRecibidas.ListIndex + 1).FriendIndex)
@@ -92,10 +127,6 @@ Private Sub cmdRechazar_Click()
             Call WriteFriendMessage(2, AmigosSolicitados(lstSolicitudesEnviadas.ListIndex + 1).FriendName, 0, AmigosSolicitados(lstSolicitudesEnviadas.ListIndex + 1).FriendIndex)
         End If
     End If
-End Sub
-
-Private Sub Form_Load()
-    Call UpdateLists
 End Sub
 
 Public Sub UpdateLists()
@@ -125,4 +156,8 @@ End Sub
 
 Private Sub lstSolicitudesRecibidas_Click()
     SelectedList = 0
+End Sub
+
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    Call LastButtonPressed.ToggleToNormal
 End Sub
