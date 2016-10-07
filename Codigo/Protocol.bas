@@ -18483,7 +18483,7 @@ End Sub
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
 Public Sub WriteGuildDetails(ByVal UserIndex As Integer, ByVal GuildName As String, ByVal Founder As String, ByVal FoundationDate As String, _
-                            ByVal leader As String, ByVal URL As String, ByVal memberCount As Integer, ByVal electionsOpen As Boolean, _
+                            ByVal leader As String, ByVal URL As String, ByVal memberCount As String, ByVal electionsOpen As Boolean, _
                             ByVal alignment As String, ByVal enemiesCount As Integer, ByVal AlliesCount As Integer, _
                             ByVal antifactionPoints As String, ByRef codex As String, ByVal guildDesc As String)
 '***************************************************
@@ -18502,7 +18502,7 @@ On Error GoTo ErrHandler
         Call .WriteASCIIString(leader)
         Call .WriteASCIIString(URL)
         
-        Call .WriteInteger(memberCount)
+        Call .WriteASCIIString(memberCount)
         Call .WriteBoolean(electionsOpen)
         
         Call .WriteASCIIString(alignment)

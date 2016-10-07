@@ -89,6 +89,7 @@ Private GuildURL As String
 Private GuildAntifactions As Integer
 Private guildMembers As Integer
 Private GuildFoundationDate As String
+Private GuildSize As Integer
 
 'FALTA_CLANES: Falta usar esto
 Private GuildPoints As Long
@@ -161,6 +162,7 @@ Private Sub Class_Initialize()
     guildMembers = 0
     TotalMembers = 0
     TotalApplicants = 0
+    GuildSize = 0
     
     sMemberList = vbNullString
     sApplicantList = vbNullString
@@ -766,10 +768,10 @@ Public Function GetMemberListString() As String
 '***************************************************
     Dim MemberList As String
     MemberList = vbNullString
-    Dim i As Integer
-    For i = 1 To UBound(Members)
-        MemberList = MemberList & Members(i).UserName & IIf(i < UBound(Members), SEPARATOR & " ", "")
-    Next i
+    Dim I As Integer
+    For I = 1 To UBound(Members)
+        MemberList = MemberList & Members(I).UserName & IIf(I < UBound(Members), SEPARATOR & " ", "")
+    Next I
     
     GetMemberListString = MemberList
     
@@ -944,7 +946,7 @@ Public Sub RemoveOnlineMember(ByVal UserIndex As Integer)
 '***************************************************
 
     Dim index As Long
-    Dim i As Long
+    Dim I As Long
     
     ' Search for userindex in array
     For index = 1 To UBound(OnlineMembers)
@@ -952,9 +954,9 @@ Public Sub RemoveOnlineMember(ByVal UserIndex As Integer)
         If OnlineMembers(index) = UserIndex Then
 
             If index < UBound(OnlineMembers) Then
-                For i = index To UBound(OnlineMembers) - 1
-                    OnlineMembers(i) = OnlineMembers(i + 1)
-                Next i
+                For I = index To UBound(OnlineMembers) - 1
+                    OnlineMembers(I) = OnlineMembers(I + 1)
+                Next I
             Else
                 ' Remove it
                 OnlineMembers(index) = 0
@@ -2162,4 +2164,23 @@ Public Sub Give_range(ByRef Nombre As String, ByVal Range As Byte)
     If NameIndex(Nombre) > 0 Then
         UserList(NameIndex(Nombre)).GuildRange = Range
     End If
+End Sub
+
+Public Property Let SetGuildSize(ByVal Size As Integer)
+    GuildSize = Size
+End Property
+
+Public Property Get GetGuildSize() As Integer
+    GetGuildSize = GuildSize
+End Property
+
+Public Sub AugmentGuildSize(ByVal Size As Byte)
+    GuildSize = GuildSize + Size
+    
+    If GuildSize > Constantes.MaxGuildMembers Then
+        GuildSize = Constantes.MaxGuildMembers
+    End If
+    
+    If Not Loading Then _
+            Call UpdateGuildInfoFieldDB(GuildIndex, "GUILD_SIZE", CStr(GuildSize))
 End Sub

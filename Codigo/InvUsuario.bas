@@ -1877,6 +1877,34 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 End If
                 
                 Call QuitarUserInvItem(UserIndex, Slot, 1)
+                
+            Case eOBJType.otGuildBook
+                ' Dead?
+                If .flags.Muerto = 1 Then
+                     Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
+                     Exit Sub
+                End If
+                
+                If .GuildIndex = 0 Then
+                    Call WriteConsoleMsg(UserIndex, "No perteneces a ningún clan.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+                
+                If Not IsLeader(UserIndex, .GuildIndex) Then
+                    Call WriteConsoleMsg(UserIndex, "Solo el lider del clan puede utilizar este item.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+                
+                If Guilds(.GuildIndex).GetGuildSize >= Constantes.MaxGuildMembers Then
+                    Call WriteConsoleMsg(UserIndex, "Tu clan alcanzó el cupo máximo de miembros.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+                
+                Call Guilds(.GuildIndex).AugmentGuildSize(ObjData(ObjIndex).Cupos)
+                
+                Call WriteConsoleMsg(UserIndex, "¡Hás aumentado el cupo máximo de miembros de tu clan en " & ObjData(ObjIndex).Cupos & "!.", FontTypeNames.FONTTYPE_INFO)
+                
+                Call QuitarUserInvItem(UserIndex, Slot, 1)
         End Select
     
     End With

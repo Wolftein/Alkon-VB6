@@ -124,13 +124,13 @@ Public Sub LoadGuilds(Optional ByVal ReloadOnlineMembers As Boolean = False)
     Call LoadGuildsDB
     
     If ReloadOnlineMembers Then
-        Dim i As Integer
-            For i = 1 To UBound(UserList)
-                If UserList(i).ID > 0 And UserList(i).GuildIndex > 0 Then
-                    Call Guilds(UserList(i).GuildIndex).AddOnlineMember(i, True)
+        Dim I As Integer
+            For I = 1 To UBound(UserList)
+                If UserList(I).ID > 0 And UserList(I).GuildIndex > 0 Then
+                    Call Guilds(UserList(I).GuildIndex).AddOnlineMember(I, True)
                 End If
                 
-            Next i
+            Next I
     End If
     
 #Else
@@ -197,7 +197,8 @@ Public Sub LoadGuildsDB()
             "ELECTIONS_END_DATE, " & _
             "POINTS, " & _
             "LEVEL, " & _
-            "APROVAL_POINTS " & _
+            "APROVAL_POINTS, " & _
+            "GUILD_SIZE " & _
         "FROM " & _
             "GUILD_INFO " & _
         "ORDER BY " & _
@@ -233,6 +234,7 @@ Public Sub LoadGuildsDB()
             .Points = CLng(rs.Fields("POINTS"))
             .level = CByte(rs.Fields("LEVEL"))
             .AprovalPoints = CLng(rs.Fields("APROVAL_POINTS"))
+            .SetGuildSize = CLng(rs.Fields("GUILD_SIZE"))
             
             .LoadingGuild = False
         End With
@@ -613,9 +615,10 @@ Public Function FundateNewGuild(ByVal FounderIndex As Integer, ByRef Description
             
             UserList(FounderIndex).GuildIndex = NroClanes
             
+            .SetGuildSize = Constantes.MinGuildMembers
 #If USE_DB = 1 Then
             Call SaveGuildInfoDB(GuildIndex, UserList(FounderIndex).ID, Description, GuildName, _
-                URL, alignment, .News, GuildSpecialName, 0, 1, DEFAULT_APROVAL_POINTS)
+                URL, alignment, .News, GuildSpecialName, 0, 1, DEFAULT_APROVAL_POINTS, Constantes.MinGuildMembers)
 #End If
 
             ' Add and connect the founder to the guild
@@ -835,7 +838,7 @@ Public Function IsLeaderName(ByRef UserName As String, ByVal GuildIndex As Integ
     IsLeaderName = (UCase$(Guilds(GuildIndex).leader) = UCase$(UserName))
 End Function
 
-Public Function UserHasFoundedAlready(ByVal UserID As Long) As Boolean
+Public Function UserHasFoundedAlready(ByVal userID As Long) As Boolean
 '***************************************************
 'Author: Nightw
 'Last Modification: 16/05/2015
@@ -843,7 +846,7 @@ Public Function UserHasFoundedAlready(ByVal UserID As Long) As Boolean
 '***************************************************
      Dim rsQuery As Recordset
     
-    Set rsQuery = ExecuteSql("SELECT 1 FROM GUILD_INFO  WHERE FOUNDER_ID = " & str(UserID))
+    Set rsQuery = ExecuteSql("SELECT 1 FROM GUILD_INFO  WHERE FOUNDER_ID = " & str(userID))
     
     UserHasFoundedAlready = Not rsQuery.EOF
 
@@ -900,17 +903,17 @@ Public Function PreviousGuildPetition(ByVal nUserIndex As Integer, ByVal nGuildI
 '***************************************************
     Dim asCurrentPetitions() As String
     Dim sGuildName As String
-    Dim i As Long
+    Dim I As Long
     
     asCurrentPetitions = Split(GetCurrentPetitionsListDB(UserList(nUserIndex).ID), ", ")
     sGuildName = GuildName(nGuildID)
     
-    For i = 0 To UBound(asCurrentPetitions)
-        If sGuildName = asCurrentPetitions(i) Then
+    For I = 0 To UBound(asCurrentPetitions)
+        If sGuildName = asCurrentPetitions(I) Then
             PreviousGuildPetition = True
             Exit Function
         End If
-    Next i
+    Next I
 End Function
 
 
@@ -1184,13 +1187,13 @@ Public Function GuildIndexByName(ByVal GuildName As String) As Integer
 '***************************************************
     GuildName = UCase(GuildName)
     
-    Dim i As Integer
-    For i = 1 To modGuilds.NroClanes
-        If UCase(modGuilds.Guilds(i).Name) = GuildName Then
-            GuildIndexByName = i
+    Dim I As Integer
+    For I = 1 To modGuilds.NroClanes
+        If UCase(modGuilds.Guilds(I).Name) = GuildName Then
+            GuildIndexByName = I
             Exit Function
         End If
-    Next i
+    Next I
 
 End Function
 
@@ -1843,7 +1846,7 @@ Public Function AcceptApplicant(ByVal UserIndex As Integer, ByRef ApplicantName 
     End If
     
     'Check if there's more than 10 members.
-    If Guilds(GuildIndex).GetTotalMembers() >= Constantes.MaxGuildMembers Then
+    If Guilds(GuildIndex).GetTotalMembers() >= Guilds(GuildIndex).GetGuildSize Then
         refError = "Tu clan no puede aceptar más miembros."
         Exit Function
     End If
@@ -2437,11 +2440,11 @@ On Error GoTo Err:
                 Else
                     ' Expell him from faction. Doen't count as a renlist.
 #If USE_DB = 1 Then
-                    Dim UserID As Long
-                    UserID = GetUserID(MemberName)
+                    Dim userID As Long
+                    userID = GetUserID(MemberName)
                     
-                    If UserID <> 0 Then
-                        Call ExpellUserFromFactionDB(UserID, _
+                    If userID <> 0 Then
+                        Call ExpellUserFromFactionDB(userID, _
                             CStr(IIf(ExpellArmies, "ARMY", "CHAOS")), "GuildLeader", _
                             "IF(NUM_SIGNS>0, NUM_SIGNS-1, '0')")
 #Else
@@ -2598,7 +2601,7 @@ On Error GoTo ErrHandler
     
 ErrHandler:
 
-    If UserID = 0 Then
+    If userID = 0 Then
         Call LogError("El usuario " & UserList(UserIndex).Name & " (" & UserIndex & _
                     " ) ha pedido los detalles del personaje " & charName & " que no se encuentra." & _
                     "Solicitud eliminada.")
@@ -2728,7 +2731,7 @@ Public Sub SendGuildDetails(ByVal UserIndex As Integer, ByRef GuildName As Strin
     With Guilds(GuildIndex)
         
         Call Protocol.WriteGuildDetails(UserIndex, GuildName, .Founder, .FoundationDate, .leader, _
-            .URL, .NumMembers, .ElectionsOpened, Alineacion2String(.alignment), _
+            .URL, CStr(.NumMembers) & "/" & CStr(.GetGuildSize), .ElectionsOpened, Alineacion2String(.alignment), _
             .Enemies, .Allies, .Antifactions & "/" & CStr(MAXANTIFACCION), _
             .GetCodexListString, .Description)
     End With
@@ -2838,14 +2841,14 @@ Public Sub RemoveApplicantFromEverywhere(ByRef ApplicantName As String)
 'Removes an user from every guild application
 '***************************************************
 Dim NumApplicant As Integer
-Dim i As Integer
+Dim I As Integer
 
  ' Is applicant?
-    Dim UserID As Long
-    UserID = GetUserID(ApplicantName)
+    Dim userID As Long
+    userID = GetUserID(ApplicantName)
     'If IsGuildApplicantDB(Name, GuildIndex, UserID) Then
         ' Remove request
-    Call RemoveGuildRequestDB(0, UserID, True)
+    Call RemoveGuildRequestDB(0, userID, True)
         ' Remove class info
         'Call RemoveApplicantData(UserID)
         ' Save story
@@ -2854,11 +2857,11 @@ Dim i As Integer
         'Me.Applications = Me.Applications - 1
     'End If
 
-    For i = 1 To NroClanes
-        NumApplicant = Guilds(i).GetApplicantIndex(ApplicantName)
+    For I = 1 To NroClanes
+        NumApplicant = Guilds(I).GetApplicantIndex(ApplicantName)
         If NumApplicant <> 0 Then
-            Call Guilds(i).RemoveApplicantData(UserID)
-            Guilds(i).Applications = Guilds(i).Applications - 1
+            Call Guilds(I).RemoveApplicantData(userID)
+            Guilds(I).Applications = Guilds(I).Applications - 1
         End If
     Next
 End Sub
@@ -3250,7 +3253,7 @@ Public Sub BanGuild(ByVal GuildIndex As Integer, ByVal punisherID As Long)
     Dim strQuery As String
     Dim rs As Recordset
     Dim MemberName As String
-    Dim UserID As Long
+    Dim userID As Long
     Dim tIndex As Integer
     Dim EndDate As Date
     
@@ -3265,7 +3268,7 @@ Public Sub BanGuild(ByVal GuildIndex As Integer, ByVal punisherID As Long)
     EndDate = DateAdd("yyyy", 500, Now)
     
     While Not rs.EOF
-        UserID = CInt(rs.Fields("ID_USER"))
+        userID = CInt(rs.Fields("ID_USER"))
         MemberName = CStr(rs.Fields("NAME"))
         
         tIndex = NameIndex(MemberName)
@@ -3273,10 +3276,10 @@ Public Sub BanGuild(ByVal GuildIndex As Integer, ByVal punisherID As Long)
         ' Modify this function to use the right one
         'Call AddPunishmentDB2(userId, LCase$(.Name), "BAN AL CLAN: " & GuildName)
         
-        Call AddPunishmentDB(UserID, punisherID, PunishmentStaticIds.PermanentBan, EndDate, "BAN CLAN", "Personaje baneado automáticamente por el comando /BANCLAN.")
+        Call AddPunishmentDB(userID, punisherID, PunishmentStaticIds.PermanentBan, EndDate, "BAN CLAN", "Personaje baneado automáticamente por el comando /BANCLAN.")
         
         ' Set the ID of the punishment that correspond to the ban applied to the user.
-        Call UpdateCharInfo("ID_BAN_PUNISHMENT", MemberName, GetLastPunishmentApplied(UserID))
+        Call UpdateCharInfo("ID_BAN_PUNISHMENT", MemberName, GetLastPunishmentApplied(userID))
     
         ' Save a log for the action
         Call LogBan(MemberName, "Adm. del servidor", "Clan Banned")
@@ -3284,7 +3287,7 @@ Public Sub BanGuild(ByVal GuildIndex As Integer, ByVal punisherID As Long)
         ' Is the user online?
         If tIndex > 0 Then
             
-            UserID = UserList(tIndex).ID
+            userID = UserList(tIndex).ID
             UserList(tIndex).flags.Ban = 1
             
             ' Close the connection. This operation will also save the Ban flag in the database
