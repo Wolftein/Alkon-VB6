@@ -51,18 +51,18 @@ Sub QuitarMascota(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '
 '***************************************************
 
-    Dim i As Integer
+    Dim I As Integer
     
-    For i = 1 To ConstantesBalance.MaxMascotas
-      If UserList(UserIndex).MascotasIndex(i) = NpcIndex Then
-         UserList(UserIndex).MascotasIndex(i) = 0
-         UserList(UserIndex).MascotasType(i) = 0
-         UserList(UserIndex).MascotasLife(i) = 0
+    For I = 1 To ConstantesBalance.MaxMascotas
+      If UserList(UserIndex).MascotasIndex(I) = NpcIndex Then
+         UserList(UserIndex).MascotasIndex(I) = 0
+         UserList(UserIndex).MascotasType(I) = 0
+         UserList(UserIndex).MascotasLife(I) = 0
          
          UserList(UserIndex).NroMascotas = UserList(UserIndex).NroMascotas - 1
          Exit For
       End If
-    Next i
+    Next I
 End Sub
 
 Sub QuitarMascotaNpc(ByVal Maestro As Integer)
@@ -94,7 +94,7 @@ On Error GoTo ErrHandler
     MiNPC = Npclist(NpcIndex)
     Dim EraCriminal As Boolean
     Dim nExperience As Long
-    Dim i As Byte
+    Dim I As Byte
    
    ' Es pretoriano?
     If MiNPC.NPCtype = eNPCType.Pretoriano Then
@@ -104,20 +104,20 @@ On Error GoTo ErrHandler
     'Invocacion e invocador
     With Npclist(NpcIndex)
         If .flags.Invocador > 0 Then
-            For i = 1 To Npclist(.flags.Invocador).flags.MaxInvocaciones
-                If Npclist(.flags.Invocador).flags.Invocacion(i) = NpcIndex Then
-                    Npclist(.flags.Invocador).flags.Invocacion(i) = 0
+            For I = 1 To Npclist(.flags.Invocador).flags.MaxInvocaciones
+                If Npclist(.flags.Invocador).flags.Invocacion(I) = NpcIndex Then
+                    Npclist(.flags.Invocador).flags.Invocacion(I) = 0
                     Exit For
                 End If
-            Next i
+            Next I
         End If
         
         If .flags.MaxInvocaciones > 0 Then
-            For i = 1 To .flags.MaxInvocaciones
-                If .flags.Invocacion(i) > 0 Then
-                    Call QuitarNPC(.flags.Invocacion(i))
+            For I = 1 To .flags.MaxInvocaciones
+                If .flags.Invocacion(I) > 0 Then
+                    Call QuitarNPC(.flags.Invocacion(I))
                 End If
-            Next i
+            Next I
         End If
     End With
     
@@ -274,16 +274,17 @@ Private Sub ResetNpcFlags(ByVal NpcIndex As Integer)
 '***************************************************
 
     'Clear the npc's flags
-    Dim i As Byte
+    Dim I As Byte
     
     With Npclist(NpcIndex).flags
         .Boss = 0
         If .MaxInvocaciones > 0 Then
-            For i = 1 To .MaxInvocaciones
-                .Invocacion(i) = 0
-            Next i
+            For I = 1 To .MaxInvocaciones
+                .Invocacion(I) = 0
+            Next I
         End If
         .MaxInvocaciones = 0
+        .KeepHeading = 0
         .AfectaParalisis = 0
         .AguaValida = 0
         .AttackedBy = vbNullString
@@ -407,11 +408,11 @@ Private Sub ResetNpcMainInfo(ByVal NpcIndex As Integer)
         .Hostile = 0
         .InvReSpawn = 0
         
-        Dim i As Long
+        Dim I As Long
        
-        For i = 1 To 4
-            .TengoFlechas(i) = 0
-        Next i
+        For I = 1 To 4
+            .TengoFlechas(I) = 0
+        Next I
         
         If .MaestroUser > 0 Then Call QuitarMascota(.MaestroUser, NpcIndex)
         If .MaestroNpc > 0 Then Call QuitarMascotaNpc(.MaestroNpc)
@@ -509,15 +510,15 @@ Public Sub QuitarPet(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '***************************************************
 On Error GoTo ErrHandler
 
-    Dim i As Integer
+    Dim I As Integer
     Dim PetIndex As Integer
 
     With UserList(UserIndex)
         
         ' Busco el indice de la mascota
-        For i = 1 To ConstantesBalance.MaxMascotas
-            If .MascotasIndex(i) = NpcIndex Then PetIndex = i
-        Next i
+        For I = 1 To ConstantesBalance.MaxMascotas
+            If .MascotasIndex(I) = NpcIndex Then PetIndex = I
+        Next I
         
         ' Poco probable que pase, pero por las dudas..
         If PetIndex = 0 Then Exit Sub
@@ -1323,19 +1324,19 @@ Public Sub DoNpcInvocacion(ByVal NpcIndex As Integer, ByRef NpcPos As WorldPos)
 ' Date      : 16/07/2016
 ' Purpose   : Invoca un npc al azar de su lista si no invocó el máximo y si lo tiene permitido.
 '---------------------------------------------------------------------------------------
-    Dim i As Byte
+    Dim I As Byte
 
     With Npclist(NpcIndex)
         If .flags.MaxInvocaciones = 0 Then Exit Sub
         
-        i = 1
-        Do While i <= .flags.MaxInvocaciones
-            If .flags.Invocacion(i) = 0 Then
-                .flags.Invocacion(i) = SpawnNpc(Int(.NpcsInvocables(RandomNumber(1, UBound(.NpcsInvocables)))), NpcPos, True, False)
-                Npclist(.flags.Invocacion(i)).flags.Invocador = NpcIndex
+        I = 1
+        Do While I <= .flags.MaxInvocaciones
+            If .flags.Invocacion(I) = 0 Then
+                .flags.Invocacion(I) = SpawnNpc(Int(.NpcsInvocables(RandomNumber(1, UBound(.NpcsInvocables)))), NpcPos, True, False)
+                Npclist(.flags.Invocacion(I)).flags.Invocador = NpcIndex
                 Exit Do
             End If
-            i = i + 1
+            I = I + 1
         Loop
     End With
 End Sub
@@ -1347,16 +1348,16 @@ Public Sub CheckNpcInvocaciones(ByVal NpcIndex As Integer)
 ' Date      : 16/07/2016
 ' Purpose   : Revisa si hay que matar invocaciones.
 '---------------------------------------------------------------------------------------
-    Dim i As Integer
+    Dim I As Integer
 
         With Npclist(NpcIndex)
             If .Contadores.TiempoExistencia >= 3000 Then
-                For i = 1 To Npclist(.flags.Invocador).flags.MaxInvocaciones
-                    If Npclist(.flags.Invocador).flags.Invocacion(i) = NpcIndex Then
-                        Npclist(.flags.Invocador).flags.Invocacion(i) = 0
+                For I = 1 To Npclist(.flags.Invocador).flags.MaxInvocaciones
+                    If Npclist(.flags.Invocador).flags.Invocacion(I) = NpcIndex Then
+                        Npclist(.flags.Invocador).flags.Invocacion(I) = 0
                         Exit For
                     End If
-                Next i
+                Next I
                 
                 Call QuitarNPC(NpcIndex)
             Else

@@ -943,7 +943,7 @@ Private Type tTriggerSpell
     WAV As Integer      ' Overrides spell-wav
     FXgrh As Integer    ' Overrides spell-fx
     Loops As Byte       ' Overrides spell-Loops
-    interval As Long    ' Overrides spell-interval
+    Interval As Long    ' Overrides spell-interval
     MinHit As Integer   ' Overrides spell-MinHit
     MaxHit As Integer   ' Overrides spell-MaxHit
     
@@ -1964,6 +1964,8 @@ Public Type NPCFlags
     ShowName As Byte
     
     Boss As Byte
+    
+    KeepHeading As Byte
     
     Invocador As Integer
     Invocacion() As Integer
