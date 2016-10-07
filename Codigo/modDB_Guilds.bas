@@ -29,7 +29,8 @@ Public Sub SaveGuildInfoDB(ByRef GuildIndex As Long, _
     ByRef GuildSpecialName As String, _
     ByVal GuildPoints As Long, _
     ByVal level As Byte, _
-    ByVal AprovalPoints As Long)
+    ByVal AprovalPoints As Long, _
+    ByVal GuildSize As Integer)
 '***************************************************
 'Author: ZaMa
 'Creation Date: 29/09/2012
@@ -55,7 +56,8 @@ Public Sub SaveGuildInfoDB(ByRef GuildIndex As Long, _
             Format$(Date, "yyyy-mm-dd") & "','" & _
             CStr(GuildPoints) & "','" & _
             CStr(level) & "','" & _
-            CStr(AprovalPoints) & "' " & _
+            CStr(AprovalPoints) & "','" & _
+            CStr(GuildSize) & "' " & _
         ")"
     
     Call ExecuteSql(Sql)
@@ -509,7 +511,7 @@ Public Sub SaveUserGuildRecordDB(ByVal ID As Long, ByVal GuildID As Long)
 'Last Modification: -
 'Saves user guild history into DB
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
@@ -518,7 +520,7 @@ On Error GoTo Errhandler
             CStr(GuildID) & "','" & _
             CStr(CStr(Date) & " " & Time$) & "' " & _
         ")"
-Errhandler:
+ErrHandler:
 ' Por si ya había estado en el clan (?)
 End Sub
 
@@ -530,7 +532,7 @@ Public Sub SaveUserGuildPetitionRecordDB(ByVal ID As Long, ByVal GuildID As Long
 'Saves user guild petitions history into DB
 ' TODO: Fix this, that is not calling anything
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim Sql As String
     Sql = _
@@ -539,7 +541,7 @@ On Error GoTo Errhandler
             CStr(GuildID) & "','" & _
             CStr(CStr(Date) & " " & Time$) & "' " & _
         ")"
-Errhandler:
+ErrHandler:
 ' Por si ya había estado en el clan (?)
 End Sub
 

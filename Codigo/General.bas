@@ -494,6 +494,7 @@ On Error Resume Next
         .MaxMensajesForo = Val(Leer.GetValue("Misc", "MaxMensajesForo"))
         .MaxAnunciosForo = Val(Leer.GetValue("Misc", "MaxAnunciosForo"))
         .GuildLevelMax = Val(Leer.GetValue("Misc", "GuildLevelMax"))
+        .MinGuildMembers = Val(Leer.GetValue("Misc", "MinGuildMembers"))
         .MaxGuildMembers = Val(Leer.GetValue("Misc", "MaxGuildMembers"))
         .MaxFriends = Val(Leer.GetValue("Misc", "MaxFriends"))
     End With

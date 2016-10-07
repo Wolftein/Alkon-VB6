@@ -710,6 +710,7 @@ Public Enum eOBJType
     otYacimientoPez = 38
     otTrigger = 39
     otSurpriseBox = 40
+    otGuildBook = 42
     otCualquiera = 1000
 End Enum
 
@@ -995,6 +996,8 @@ Public Type ObjData
     Conte As Inventario
     Apuñala As Byte
     Acuchilla As Byte
+    
+    Cupos As Byte 'Cupos que le da al clan al usarlo
     
     ReduccionApu As Byte
     
@@ -2651,7 +2654,8 @@ Public Type tConstantes
     MaxMensajesForo As Byte
     MaxAnunciosForo As Byte
     GuildLevelMax As Byte
-    MaxGuildMembers As Byte
+    MinGuildMembers As Integer
+    MaxGuildMembers As Integer
     MaxFriends As Byte
 End Type
 
