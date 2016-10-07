@@ -696,7 +696,7 @@ Private Sub BossDMMovement(ByVal NpcIndex As Integer)
 
 End Sub
 
-Private Sub GeneralPathFinder(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
+Private Sub GeneralPathFinder(ByVal NpcIndex As Integer, ByVal TargetIndex As Integer, Optional ByVal TargetType As Byte = 0)
 '---------------------------------------------------------------------------------------
 ' Module    : AI
 ' Author    : Anagrama
@@ -705,34 +705,75 @@ Private Sub GeneralPathFinder(ByVal NpcIndex As Integer, ByVal UserIndex As Inte
 ' Aclaro que la lectura de esto es una tortura porque son puros if con el
 ' fin de ahorrar la mayor cantidad de recursos posibles.
 ' Todavia se puede mejorar muchisimo esto para optimizarlo mas.
+' 07/10/2016: Anagrama - Ahora funciona contra NPCs.
 '---------------------------------------------------------------------------------------
     Dim AxisX As Byte
     Dim AxisY As Byte
+    Dim MyHeading As Byte
     
-    If Distancia(Npclist(NpcIndex).Pos, UserList(UserIndex).Pos) = 1 Then Exit Sub
+    If TargetType = 0 Then
+        If Distancia(Npclist(NpcIndex).Pos, UserList(TargetIndex).Pos) = 1 Then Exit Sub
+    Else
+        If Distancia(Npclist(NpcIndex).Pos, Npclist(TargetIndex).Pos) = 1 Then Exit Sub
+    End If
     
     With Npclist(NpcIndex)
-        'Aca se encuentra la posicion relativa en los ejes X e Y
-        If .Pos.Y < UserList(UserIndex).Pos.Y Then
-            AxisY = 0 'Npc arriba
-        ElseIf .Pos.Y > UserList(UserIndex).Pos.Y Then
-            AxisY = 1 'Npc abajo
-        Else
-            AxisY = 2 'Npc vertical
+        If TargetType = 0 Then 'El target es un user.
+            'Aca se encuentra la posicion relativa en los ejes X e Y
+            If .Pos.Y < UserList(TargetIndex).Pos.Y Then
+                AxisY = 0 'Npc arriba
+            ElseIf .Pos.Y > UserList(TargetIndex).Pos.Y Then
+                AxisY = 1 'Npc abajo
+            Else
+                AxisY = 2 'Npc vertical
+            End If
+            
+            If .Pos.X > UserList(TargetIndex).Pos.X Then
+                AxisX = 0 'Npc derecha
+            ElseIf .Pos.X < UserList(TargetIndex).Pos.X Then
+                AxisX = 1 'Npc izquierda
+            Else
+                AxisX = 2 'Npc horizontal
+            End If
+        Else 'El target es un npc.
+            'Aca se encuentra la posicion relativa en los ejes X e Y
+            If .Pos.Y < Npclist(TargetIndex).Pos.Y Then
+                AxisY = 0 'Npc arriba
+            ElseIf .Pos.Y > Npclist(TargetIndex).Pos.Y Then
+                AxisY = 1 'Npc abajo
+            Else
+                AxisY = 2 'Npc vertical
+            End If
+            
+            If .Pos.X > Npclist(TargetIndex).Pos.X Then
+                AxisX = 0 'Npc derecha
+            ElseIf .Pos.X < Npclist(TargetIndex).Pos.X Then
+                AxisX = 1 'Npc izquierda
+            Else
+                AxisX = 2 'Npc horizontal
+            End If
         End If
         
-        If .Pos.X > UserList(UserIndex).Pos.X Then
-            AxisX = 0 'Npc derecha
-        ElseIf .Pos.X < UserList(UserIndex).Pos.X Then
-            AxisX = 1 'Npc izquierda
+        'Asigna la direccion a la que revisar basandose en si es la primera vez que intenta buscar o no.
+        If .flags.KeepHeading = 1 Then
+            MyHeading = .Char.heading
         Else
-            AxisX = 2 'Npc horizontal
+            If AxisY = 0 And AxisX <> 1 Then
+                MyHeading = eHeading.SOUTH
+            ElseIf AxisY <> 0 And AxisX = 0 Then
+                MyHeading = eHeading.WEST
+            ElseIf AxisY <> 1 And AxisX = 1 Then
+                MyHeading = eHeading.EAST
+            ElseIf AxisY = 1 And AxisX <> 0 Then
+                MyHeading = eHeading.NORTH
+            End If
+            .flags.KeepHeading = 1
         End If
         
         'Segun la direccion de npc revisa su posicion en relacion a la pos del target,
         'seguido a eso intenta moverse eliminando la diferencia en el eje contrario
         'al que esta apuntando.
-        Select Case .Char.heading
+        Select Case MyHeading
             Case eHeading.NORTH
                 If AxisX = 1 Then
                     If LegalPos(.Pos.Map, .Pos.X + 1, .Pos.Y, .flags.AguaValida, Not .flags.TierraInvalida) Then
@@ -1506,8 +1547,8 @@ Private Sub SeguirAgresor(ByVal NpcIndex As Integer)
                 Exit Sub
             End If
             
-            For i = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-                UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(i)
+            For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+                UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
                 
                 'Is it in it's range of vision??
                 If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X Then
@@ -1536,10 +1577,14 @@ Private Sub SeguirAgresor(ByVal NpcIndex As Integer)
                                     End If
                                  End If
                                  
-                                 tHeading = FindDirection(.Pos, UserList(UI).Pos)
-                                 Call MoveNPCChar(NpcIndex, tHeading)
-                                 
-                                 Exit Sub
+                                If Npclist(NpcIndex).PathFinding = 1 Then
+                                    Call GeneralPathFinder(NpcIndex, UI)
+                                    Exit Sub
+                                Else
+                                    tHeading = FindDirection(Npclist(NpcIndex).Pos, UserList(UI).Pos)
+                                    Call MoveNPCChar(NpcIndex, tHeading)
+                                    Exit Sub
+                                End If
                             End If
                         End If
                         
@@ -1559,6 +1604,7 @@ Private Sub RestoreOldMovement(ByVal NpcIndex As Integer)
             .Movement = .flags.OldMovement
             .Hostile = .flags.OldHostil
             .flags.AttackedBy = vbNullString
+            .flags.KeepHeading = 0
         End If
     End With
 End Sub
@@ -1581,8 +1627,8 @@ Private Sub PersigueCiudadano(ByVal NpcIndex As Integer)
             Call MoveNPCChar(NpcIndex, tHeading)
             Exit Sub
         End If
-        For i = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-            UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(i)
+        For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+            UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
                 
             'Is it in it's range of vision??
             If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then
@@ -1599,8 +1645,14 @@ Private Sub PersigueCiudadano(ByVal NpcIndex As Integer)
                             If .flags.LanzaSpells > 0 Then
                                 If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcLanzaUnSpell(NpcIndex, UserIndex)
                             End If
-                            tHeading = FindDirection(.Pos, UserList(UserIndex).Pos)
-                            Call MoveNPCChar(NpcIndex, tHeading)
+                            If Npclist(NpcIndex).PathFinding = 1 Then
+                                Call GeneralPathFinder(NpcIndex, UserIndex)
+                                Exit Sub
+                            Else
+                                tHeading = FindDirection(Npclist(NpcIndex).Pos, UserList(UserIndex).Pos)
+                                Call MoveNPCChar(NpcIndex, tHeading)
+                                Exit Sub
+                            End If
                             Exit Sub
                         End If
                     End If
@@ -1681,8 +1733,8 @@ Private Sub PersigueCriminal(ByVal NpcIndex As Integer)
                 Call MoveNPCChar(NpcIndex, tHeading)
                 Exit Sub
             End If
-            For i = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
-                UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(i)
+            For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
+                UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
                 
                 'Is it in it's range of vision??
                 If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then
@@ -1699,8 +1751,14 @@ Private Sub PersigueCriminal(ByVal NpcIndex As Integer)
                                     If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcLanzaUnSpell(NpcIndex, UserIndex)
                                 End If
                                 If .flags.Inmovilizado = 1 Then Exit Sub
-                                tHeading = FindDirection(.Pos, UserList(UserIndex).Pos)
-                                Call MoveNPCChar(NpcIndex, tHeading)
+                                If Npclist(NpcIndex).PathFinding = 1 Then
+                                    Call GeneralPathFinder(NpcIndex, UserIndex)
+                                    Exit Sub
+                                Else
+                                    tHeading = FindDirection(Npclist(NpcIndex).Pos, UserList(UserIndex).Pos)
+                                    Call MoveNPCChar(NpcIndex, tHeading)
+                                    Exit Sub
+                                End If
                                 Exit Sub
                            End If
                         End If
@@ -1737,9 +1795,14 @@ Private Sub SeguirAmo(ByVal NpcIndex As Integer)
                                 And UserList(UI).flags.invisible = 0 _
                                 And UserList(UI).flags.Oculto = 0 _
                                 And Distancia(.Pos, UserList(UI).Pos) > 3 Then
-                            tHeading = FindDirection(.Pos, UserList(UI).Pos)
-                            Call MoveNPCChar(NpcIndex, tHeading)
-                            Exit Sub
+                            If Npclist(NpcIndex).PathFinding = 1 Then
+                                Call GeneralPathFinder(NpcIndex, UI)
+                                Exit Sub
+                            Else
+                                tHeading = FindDirection(Npclist(NpcIndex).Pos, UserList(UI).Pos)
+                                Call MoveNPCChar(NpcIndex, tHeading)
+                                Exit Sub
+                            End If
                         End If
                     End If
                 End If
@@ -1775,9 +1838,15 @@ Private Sub MovimientoNpcAtacaNpc(ByVal NpcIndex As Integer)
                        If NI > 0 Then
                             If .TargetNPC = NI Then
                                  bNoEsta = True
-                                 tHeading = FindDirection(.Pos, Npclist(MapData(.Pos.Map, X, Y).NpcIndex).Pos)
-                                 Call MoveNPCChar(NpcIndex, tHeading)
-                                 Exit Sub
+                                If Npclist(NpcIndex).PathFinding = 1 Then
+                                    Call GeneralPathFinder(NpcIndex, NI, 1)
+                                    Exit Sub
+                                Else
+                                    tHeading = FindDirection(Npclist(NpcIndex).Pos, Npclist(NI).Pos)
+                                    Call MoveNPCChar(NpcIndex, tHeading)
+                                    Exit Sub
+                                End If
+                                Exit Sub
                             End If
                        End If
                     End If
