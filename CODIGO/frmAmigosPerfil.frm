@@ -1,0 +1,98 @@
+VERSION 5.00
+Begin VB.Form frmAmigosPerfil 
+   BorderStyle     =   0  'None
+   Caption         =   "Form1"
+   ClientHeight    =   1740
+   ClientLeft      =   0
+   ClientTop       =   0
+   ClientWidth     =   4815
+   LinkTopic       =   "Form1"
+   ScaleHeight     =   1740
+   ScaleWidth      =   4815
+   ShowInTaskbar   =   0   'False
+   StartUpPosition =   1  'CenterOwner
+   Begin VB.TextBox txtProfileName 
+      BackColor       =   &H80000001&
+      BorderStyle     =   0  'None
+      Height          =   255
+      Left            =   1920
+      TabIndex        =   0
+      Top             =   520
+      Width           =   2535
+   End
+   Begin VB.Image imgAceptar 
+      Height          =   285
+      Left            =   1200
+      Top             =   1080
+      Width           =   2505
+   End
+   Begin VB.Image imgCerrar 
+      Height          =   195
+      Left            =   4500
+      Top             =   150
+      Width           =   195
+   End
+End
+Attribute VB_Name = "frmAmigosPerfil"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = True
+Attribute VB_Exposed = False
+Option Explicit
+
+Private clsFormulario As clsFormMovementManager
+Private cBotonCerrar As clsGraphicalButton
+Private cBotonAceptar As clsGraphicalButton
+
+Public LastButtonPressed As clsGraphicalButton
+
+Private Sub Form_Load()
+    Set clsFormulario = New clsFormMovementManager
+    clsFormulario.Initialize Me
+    
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "AmigosCambiarPerfil.jpg")
+    Call LoadButtons
+End Sub
+
+Sub LoadButtons()
+    Dim GrhPath As String
+    
+    GrhPath = DirInterfaces & SELECTED_UI
+
+    
+    Set cBotonCerrar = New clsGraphicalButton
+    Set cBotonAceptar = New clsGraphicalButton
+    
+    Set LastButtonPressed = New clsGraphicalButton
+
+    Call cBotonAceptar.Initialize(imgAceptar, GrhPath & "BotonAceptar.jpg", _
+                                    GrhPath & "BotonAceptarRollover.jpg", _
+                                    GrhPath & "BotonAceptarClick.jpg", Me)
+
+    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
+                                    GrhPath & "BotonCruzSalirRollover.jpg", _
+                                    GrhPath & "BotonCruzSalirClick.jpg", Me)
+End Sub
+
+Private Sub imgAceptar_Click()
+    Dim Name As String
+
+    Name = txtProfileName.text
+
+    If Len(Name) < 6 Or Len(Name) > 30 Then
+        Call MsgBox("El nombre de perfil debe tener entre 6 y 30 caracteres.")
+        Exit Sub
+    End If
+    
+    If Name <> vbNullString Then
+        Call WriteChangeProfileName(Name)
+    End If
+End Sub
+
+Private Sub imgCerrar_Click()
+    Unload Me
+End Sub
+
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    Call LastButtonPressed.ToggleToNormal
+End Sub
