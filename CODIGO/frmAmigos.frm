@@ -15,6 +15,7 @@ Begin VB.Form frmAmigos
    ScaleWidth      =   640
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
+   Visible         =   0   'False
    Begin VB.VScrollBar scrBar 
       Height          =   4335
       Left            =   3495
@@ -43,6 +44,7 @@ Begin VB.Form frmAmigos
       _Version        =   393217
       BackColor       =   -2147483647
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       TextRTF         =   $"frmAmigos.frx":0000
@@ -513,8 +515,6 @@ Private Sub Form_Load()
     scrBar.max = 0
     
     If ProfileName = vbNullString Then
-        Call frmAmigosPerfil.Show(, Me)
-
         Me.Visible = False
     End If
     
