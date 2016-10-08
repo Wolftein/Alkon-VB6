@@ -220,6 +220,9 @@ Private Enum ServerPacketID
     FriendEnters
     SendRoom
     UpdateProfileName
+    
+    StartPresentEffect
+    
 End Enum
 
 Private Enum ClientPacketID
@@ -2305,12 +2308,12 @@ On Error GoTo ErrHandler
         'Prevent SpeedHack
         If .flags.TimesWalk >= 30 Then
             TempTick = GetTickCount And &H7FFFFFFF
-            dummy = getInterval(TempTick, .flags.StartWalk)
+            dummy = GetInterval(TempTick, .flags.StartWalk)
             
             ' 5800 is actually less than what would be needed in perfect conditions to take 30 steps
             '(it's about 193 ms per step against the over 200 needed in perfect conditions)
             If dummy < 5800 Then
-                If getInterval(TempTick, .flags.CountSH) > 30000 Then
+                If GetInterval(TempTick, .flags.CountSH) > 30000 Then
                     .flags.CountSH = 0
                 End If
                 
@@ -6487,7 +6490,7 @@ Private Sub HandleUpTime(ByVal UserIndex As Integer)
     Dim UpTimeStr As String
     
     'Get total time in seconds
-    Time = getInterval((GetTickCount() And &H7FFFFFFF), tInicioServer) \ 1000
+    Time = GetInterval((GetTickCount() And &H7FFFFFFF), tInicioServer) \ 1000
     
     'Get times in dd:hh:mm:ss format
     UpTimeStr = (Time Mod 60) & " segundos."
@@ -23616,3 +23619,28 @@ ErrHandler:
         Call LogError("Error " & Err.Number & " (" & Err.Description & ") en Sub WriteUpdateProfileName del Módulo Protocol")
     End If
 End Sub
+
+
+''
+' Prepares the "StartEffect" message and returns it.
+'
+' @param    the effect id to start.
+' @return   The formated message ready to be writen as is on outgoing buffers.
+' @remarks  The data is not actually sent until the buffer is properly flushed.
+
+Public Function PrepareStartEffect(ByVal effect As Byte) As String
+'***************************************************
+'Author: Juan Martín Sotuyo Dodero (Maraxus)
+'Last Modification: 05/17/06
+'Prepares the "GuildChat" message and returns it
+'14/07/2016: Anagrama - Ahora envia una lista de los posibles midi/mp3 del mapa.
+'***************************************************
+    Dim I As Byte
+    
+    With auxiliarBuffer
+        Call .WriteByte(ServerPacketID.PlayMIDI)
+        Call .WriteByte(effect)
+        
+        PrepareStartEffect = .ReadASCIIStringFixed(.length)
+    End With
+End Function

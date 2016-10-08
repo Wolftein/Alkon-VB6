@@ -87,6 +87,9 @@ On Error GoTo ErrHandler
                 If .CurAmount >= .Amount Then
                     .Alive = True
                     BossNpcIndex = SpawnNpc(.NpcIndex, .SpawnPos, False, False)
+                    
+                    Call SendData(toMap, Npclist(NpcIndex).Pos.Map, PrepareStartEffect(1))
+                    
                     Npclist(BossNpcIndex).flags.Boss = BossIndex
                     .CurAmount = 0
                     Exit Sub
