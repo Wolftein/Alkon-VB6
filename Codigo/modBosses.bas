@@ -88,8 +88,16 @@ On Error GoTo ErrHandler
                     .Alive = True
                     BossNpcIndex = SpawnNpc(.NpcIndex, .SpawnPos, False, False)
                     
-                    Call SendData(toMap, Npclist(NpcIndex).Pos.Map, PrepareStartEffect(1))
+                    ' Send the Shake effect to the users located in the map where the boss should spawn.
+                    Call SendData(toMap, .SpawnPos.Map, PrepareStartEffect(0))
                     
+                    ' Send the Shake effect to the users in the maps where the NPCs should be killed
+                    For j = 0 To UBound(.Maps)
+                        If .SpawnPos.Map <> .Maps(j) Then
+                            Call SendData(toMap, .Maps(j), PrepareStartEffect(0))
+                        End If
+                    Next j
+
                     Npclist(BossNpcIndex).flags.Boss = BossIndex
                     .CurAmount = 0
                     Exit Sub

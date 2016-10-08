@@ -23638,7 +23638,7 @@ Public Function PrepareStartEffect(ByVal effect As Byte) As String
     Dim I As Byte
     
     With auxiliarBuffer
-        Call .WriteByte(ServerPacketID.PlayMIDI)
+        Call .WriteByte(ServerPacketID.StartPresentEffect)
         Call .WriteByte(effect)
         
         PrepareStartEffect = .ReadASCIIStringFixed(.length)
