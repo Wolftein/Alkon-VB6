@@ -376,13 +376,13 @@ Public Sub InitMapBanner()
     Call MapBanner.animation.Init(DDEXRGBA(255, 255, 255, 255), DDEXRGBA(0, 255, 255, 255), 500, False)
     MapBanner.State = Inactive
 End Sub
-Public Sub MapBannerShow(text As String)
+Public Sub MapBannerShow(text As String, Optional ByVal duration As Long = 500)
     MapBanner.text = text
     MapBanner.State = FadeIn
     MapBanner.X = (MainViewWidth / 2) - (GetTextSize(MapBanner.font, text) / 2)
     MapBanner.Y = 50
     MapBanner.Opacity = 150
-    Call MapBanner.animation.Configure(DDEXRGBA(0, 0, 0, 0), DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), 500, False)
+    Call MapBanner.animation.Configure(DDEXRGBA(0, 0, 0, 0), DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), duration, False)
     Call MapBanner.animation.Start
 End Sub
 Public Sub MapBannerHide()

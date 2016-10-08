@@ -1615,8 +1615,18 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
                 
                 'Char layer ************************************
                 If .CharIndex <> 0 Then
-            
+                    If UserParalizado And .CharIndex = UserCharIndex Then
+                        Dim T As tDDEXEFFECTVALUES
+                        T.r = 0
+                        T.g = 1
+                        Call MainDDEX.SetDrawEffectWithValues(RENDER_EFFECTS.GREYSCALE, T)
+                    End If
+
                     Call CharRender(.CharIndex, PixelOffsetXTemp, PixelOffsetYTemp)
+                    
+                    If UserParalizado And .CharIndex = UserCharIndex Then
+                        Call MainDDEX.SetDrawEffect(RENDER_EFFECTS.None)
+                    End If
                 
                     If charlist(.CharIndex).bHostile Then
                          Call MiniMapDrawPoint(X, Y, 255, 0, 0)
@@ -2106,7 +2116,7 @@ Sub ShowNextFrame(ByVal DisplayFormTop As Integer, ByVal DisplayFormLeft As Inte
         Call DialogosClanes.Draw(FuentesJuego.Guild)
         Call DibujarCartel
                 
-        'Call MapBannerDraw
+        Call MapBannerDraw
                 
         Call ShowDeathEffect
         Call DrawPresenterEffects
