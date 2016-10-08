@@ -69,10 +69,10 @@ Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Set Tic = LoadPicture(DirInterfaces & SELECTED_UI & "BotonTic.jpg")
-    Set Tac = LoadPicture(DirInterfaces & SELECTED_UI & "BotonTac.jpg")
+    Set Tic = LoadPicture(DirInterfaces & SELECTED_UI & "BotonAmigosTic.jpg")
+    Set Tac = LoadPicture(DirInterfaces & SELECTED_UI & "BotonAmigosTac.jpg")
     
-    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "AmigosAgregar.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaAmigosAgregar.jpg")
     Call LoadButtons
     
     AddType = 0
@@ -91,9 +91,9 @@ Sub LoadButtons()
     
     Set LastButtonPressed = New clsGraphicalButton
 
-    Call cBotonAgregar.Initialize(imgAgregar, GrhPath & "BotonAceptar.jpg", _
-                                    GrhPath & "BotonAceptarRollover.jpg", _
-                                    GrhPath & "BotonAceptarClick.jpg", Me)
+    Call cBotonAgregar.Initialize(imgAgregar, GrhPath & "BotonAmigosAceptar.jpg", _
+                                    GrhPath & "BotonAmigosAceptarRollover.jpg", _
+                                    GrhPath & "BotonAmigosAceptarClick.jpg", Me)
 
     Call cBotonCerrar.Initialize(imgSalir, GrhPath & "BotonCruzSalir.jpg", _
                                     GrhPath & "BotonCruzSalirRollover.jpg", _
