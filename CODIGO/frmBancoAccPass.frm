@@ -78,12 +78,12 @@ Sub LoadButtons()
     Set LastButtonPressed = New clsGraphicalButton
 
     Call cBotonCambiar.Initialize(imgCambiar, GrhPath & "BotonBovedaCuentaCambiar.jpg", _
-                                    GrhPath & "BotonBovedaCuentaCambiar_hover.jpg", _
-                                    GrhPath & "BotonBovedaCuentaCambiar_click.jpg", Me)
+                                    GrhPath & "BotonBovedaCuentaCambiarRollover.jpg", _
+                                    GrhPath & "BotonBovedaCuentaCambiarClick.jpg", Me)
 
     Call cBotonIngresar.Initialize(imgIngresar, GrhPath & "BotonBovedaCuentaIngresar.jpg", _
-                                    GrhPath & "BotonBovedaCuentaIngresar_hover.jpg", _
-                                    GrhPath & "BotonBovedaCuentaIngresar_click.jpg", Me)
+                                    GrhPath & "BotonBovedaCuentaIngresarRollover.jpg", _
+                                    GrhPath & "BotonBovedaCuentaIngresarClick.jpg", Me)
                                     
     Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
                                     GrhPath & "BotonCruzSalirRollover.jpg", _
