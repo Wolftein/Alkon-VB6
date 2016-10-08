@@ -182,7 +182,7 @@ End Enum
 Public Type tDeathEffect
     State As DeathEffectStates
     animation As Cls_DDEXColorAnimation
-    time As Long
+    Time As Long
 End Type
 
 Public DeathEffect As tDeathEffect
@@ -198,18 +198,18 @@ Public Declare Function CrearParticulas Lib "DDEX.dll" (ByRef c As Any) As Long
 Public Declare Function DibujarParticulas Lib "DDEX.dll" (ByVal p As Long, ByVal X As Long, ByVal Y As Long) As Long
 
 Public Sub InitPresenterEffects()
-    Dim i As Integer
+    Dim I As Integer
     Set PresenterEffects(PresenterEffectsEnum.BossAppears) = New BossAppearsPresenterEffect
  
-    For i = 0 To PresenterEffectsEnum.ENUMSIZE - 1
-        PresenterEffects(i).Init
-    Next i
+    For I = 0 To PresenterEffectsEnum.ENUMSIZE - 1
+        PresenterEffects(I).Init
+    Next I
 End Sub
 Public Sub DrawPresenterEffects()
-    Dim i As Integer
-    For i = 0 To PresenterEffectsEnum.ENUMSIZE - 1
-        PresenterEffects(i).Render
-    Next i
+    Dim I As Integer
+    For I = 0 To PresenterEffectsEnum.ENUMSIZE - 1
+        PresenterEffects(I).Render
+    Next I
 End Sub
 Public Sub DisablePresenterEffects(effect As PresenterEffectsEnum)
     If effect < PresenterEffectsEnum.ENUMSIZE Then
@@ -218,10 +218,10 @@ Public Sub DisablePresenterEffects(effect As PresenterEffectsEnum)
 End Sub
 
 Public Sub DisableAllPresenterEffects()
-    Dim i As Integer
-    For i = 0 To PresenterEffectsEnum.ENUMSIZE - 1
-        PresenterEffects(i).Disable
-    Next i
+    Dim I As Integer
+    For I = 0 To PresenterEffectsEnum.ENUMSIZE - 1
+        PresenterEffects(I).Disable
+    Next I
 End Sub
 
 Public Sub EnablePresenterEffect(effect As PresenterEffectsEnum)
@@ -233,18 +233,18 @@ End Sub
 Public Sub InitDeathEffect()
     Set DeathEffect.animation = New Cls_DDEXColorAnimation
     DeathEffect.State = Inactive
-    DeathEffect.time = 3000
+    DeathEffect.Time = 1500
     Call DeathEffect.animation.Init(DDEXRGBA(1, 1, 1, 1), DDEXRGBA(1, 1, 1, 1), 1000, False)
 End Sub
 
 Public Sub GoAlive()
-    Call DeathEffect.animation.Configure(DDEXRGBA(1, 0, 100, 1), DDEXRGBA(1, 100, 0, 1), DeathEffect.time, False)
+    Call DeathEffect.animation.Configure(DDEXRGBA(1, 0, 100, 1), DDEXRGBA(1, 100, 0, 1), DeathEffect.Time, False)
     DeathEffect.animation.Start
     DeathEffect.State = ToAlive
 End Sub
 
 Public Sub GoGhost()
-    Call DeathEffect.animation.Configure(DDEXRGBA(1, 100, 0, 1), DDEXRGBA(1, 0, 100, 1), DeathEffect.time, False)
+    Call DeathEffect.animation.Configure(DDEXRGBA(1, 100, 0, 1), DDEXRGBA(1, 0, 100, 1), DeathEffect.Time, False)
     DeathEffect.animation.Start
     DeathEffect.State = ToGhost
 End Sub
@@ -252,7 +252,7 @@ End Sub
 Public Sub ShowDeathEffect()
     
     Dim c As tDDEXRGBA
-    Dim t As tDDEXEFFECTVALUES
+    Dim T As tDDEXEFFECTVALUES
     
     Select Case DeathEffect.State
     
@@ -264,19 +264,19 @@ Public Sub ShowDeathEffect()
             DeathEffect.State = Inactive
             MainDDEX.SetScreenEffect
         Else
-            t.r = c.r / 100
-            t.g = c.g / 100
-            MainDDEX.SetScreenEffectWithValues GREY, t
+            T.r = c.r / 100
+            T.g = c.g / 100
+            MainDDEX.SetScreenEffectWithValues GREY, T
         End If
         
             DeathEffect.animation.Tick
         Case DeathEffectStates.ToGhost
                     
             c = DeathEffect.animation.GetColor
-            t.r = c.r / 100
-            t.g = c.g / 100
+            T.r = c.r / 100
+            T.g = c.g / 100
             
-            MainDDEX.SetScreenEffectWithValues GREY, t
+            MainDDEX.SetScreenEffectWithValues GREY, T
             
             DeathEffect.animation.Tick
     End Select
