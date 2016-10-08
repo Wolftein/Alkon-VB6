@@ -1851,9 +1851,21 @@ Private Sub HandleUpdateHP()
     'Is the user alive??
     If UserMinHP = 0 Then
         UserEstado = 1
+        
+        ' Start the grayscale transition
+        If DeathEffect.State = DeathEffectStates.Inactive Then
+            Call GoGhost
+        End If
+        
         If frmMain.TrainingMacro Then Call frmMain.DesactivarMacroHechizos
         If frmMain.macrotrabajo Then Call frmMain.DesactivarMacroTrabajo
     Else
+        
+        ' Disable the grayscale
+        If DeathEffect.State = DeathEffectStates.ToGhost Then
+            Call GoAlive
+        End If
+    
         UserEstado = 0
     End If
 End Sub
@@ -3361,9 +3373,21 @@ Private Sub HandleUpdateUserStats()
     
     If UserMinHP = 0 Then
         UserEstado = 1
+        
+         ' Disable the grayscale
+        If DeathEffect.State = DeathEffectStates.Inactive Then
+            Call GoGhost
+        End If
+        
         If frmMain.TrainingMacro Then Call frmMain.DesactivarMacroHechizos
         If frmMain.macrotrabajo Then Call frmMain.DesactivarMacroTrabajo
     Else
+    
+         ' Disable the grayscale
+        If DeathEffect.State = DeathEffectStates.ToGhost Then
+            Call GoAlive
+        End If
+    
         UserEstado = 0
     End If
     
