@@ -103,9 +103,9 @@ Private Sub Form_Load()
 Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     Call ActivarBotones
-    Set Tic = LoadPicture(DirInterfaces & SELECTED_UI & "BotonTic.jpg")
-    Set Tac = LoadPicture(DirInterfaces & SELECTED_UI & "BotonTac.jpg")
-    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "Duelo1v1.jpg")
+    Set Tic = LoadPicture(DirInterfaces & SELECTED_UI & "BotonDueloAmigosTic.jpg")
+    Set Tac = LoadPicture(DirInterfaces & SELECTED_UI & "BotonDueloAmigosTac.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaDuelo1v1.jpg")
     Drop.Picture = Tac
     Dropi = False
 End Sub

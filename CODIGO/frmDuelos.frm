@@ -72,7 +72,7 @@ Private Sub Form_Load()
 Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "Duelos.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaDuelos.jpg")
     Call ActivarBotones
 End Sub
 
@@ -91,25 +91,25 @@ Sub ActivarBotones()
     
     Set LastButtonPressed = New clsGraphicalButton
 
-    Call cBotonPublico1v1.Initialize(imgPublico1vs1, GrhPath & "1v1.jpg", _
-                                    GrhPath & "1v1Rollover.jpg", _
-                                    GrhPath & "1v1Click.jpg", Me)
+    Call cBotonPublico1v1.Initialize(imgPublico1vs1, GrhPath & "BotonDuelo1v1.jpg", _
+                                    GrhPath & "BotonDuelo1v1Rollover.jpg", _
+                                    GrhPath & "BotonDuelo1v1Click.jpg", Me)
                                
-    Call cBotonPrivado1v1.Initialize(img1vs1, GrhPath & "1v1.jpg", _
-                                    GrhPath & "1v1Rollover.jpg", _
-                                    GrhPath & "1v1Click.jpg", Me)
+    Call cBotonPrivado1v1.Initialize(img1vs1, GrhPath & "BotonDuelo1v1.jpg", _
+                                    GrhPath & "BotonDuelo1v1Rollover.jpg", _
+                                    GrhPath & "BotonDuelo1v1Click.jpg", Me)
                                     
-    Call cBotonPrivado2v2.Initialize(img2vs2, GrhPath & "2v2.jpg", _
-                                    GrhPath & "2v2Rollover.jpg", _
-                                    GrhPath & "2v2Click.jpg", Me)
+    Call cBotonPrivado2v2.Initialize(img2vs2, GrhPath & "BotonDuelo2v2.jpg", _
+                                    GrhPath & "BotonDuelo2v2Rollover.jpg", _
+                                    GrhPath & "BotonDuelo2v2Click.jpg", Me)
                                     
-    Call cBotonPrivado3v3.Initialize(img3vs3, GrhPath & "3v3.jpg", _
-                                    GrhPath & "3v3Rollover.jpg", _
-                                    GrhPath & "3v3Click.jpg", Me)
+    Call cBotonPrivado3v3.Initialize(img3vs3, GrhPath & "BotonDuelo3v3.jpg", _
+                                    GrhPath & "BotonDuelo3v3Rollover.jpg", _
+                                    GrhPath & "BotonDuelo3v3Click.jpg", Me)
                                     
-    Call cBotonPrivado4v4.Initialize(img4vs4, GrhPath & "4v4.jpg", _
-                                    GrhPath & "4v4Rollover.jpg", _
-                                    GrhPath & "4v4Click.jpg", Me)
+    Call cBotonPrivado4v4.Initialize(img4vs4, GrhPath & "BotonDuelo4v4.jpg", _
+                                    GrhPath & "BotonDuelo4v4Rollover.jpg", _
+                                    GrhPath & "BotonDuelo4v4Click.jpg", Me)
                                     
     Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
                                     GrhPath & "BotonCruzSalirRollover.jpg", _

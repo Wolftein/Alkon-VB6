@@ -1101,8 +1101,18 @@ Public Sub HandleMultiMessage()
 '***************************************************
     Dim BodyPart As Byte
     Dim Daño As Integer
+    If incomingData.length < 2 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
     
-With incomingData
+    Dim buffer As New clsByteQueue
+ 
+'Copia el buffer.
+Call buffer.CopyBuffer(incomingData)
+  
+  
+With buffer
     Call .ReadByte
     
     Select Case .ReadByte
@@ -1143,7 +1153,7 @@ With incomingData
             Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_USAR_MEDITANDO, 255, 0, 0, False, False, True, eMessageType.Info)
         
         Case eMessages.NPCHitUser
-            Select Case incomingData.ReadByte()
+            Select Case .ReadByte()
                 Case bCabeza
                     Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_CABEZA & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
                 
@@ -1172,9 +1182,9 @@ With incomingData
         Case eMessages.UserHittedByUser
             Dim AttackerName As String
             
-            AttackerName = GetRawName(charlist(incomingData.ReadInteger()).Nombre)
-            BodyPart = incomingData.ReadByte()
-            Daño = incomingData.ReadInteger()
+            AttackerName = GetRawName(charlist(.ReadInteger()).Nombre)
+            BodyPart = .ReadByte()
+            Daño = .ReadInteger()
             
             Select Case BodyPart
                 Case bCabeza
@@ -1200,9 +1210,9 @@ With incomingData
 
             Dim VictimName As String
             
-            VictimName = GetRawName(charlist(incomingData.ReadInteger()).Nombre)
-            BodyPart = incomingData.ReadByte()
-            Daño = incomingData.ReadInteger()
+            VictimName = GetRawName(charlist(.ReadInteger()).Nombre)
+            BodyPart = .ReadByte()
+            Daño = .ReadInteger()
             
             Select Case BodyPart
                 Case bCabeza
@@ -1225,7 +1235,7 @@ With incomingData
             End Select
         
         Case eMessages.WorkRequestTarget
-            UsingSkill = incomingData.ReadByte()
+            UsingSkill = .ReadByte()
             
             frmMain.MousePointer = 2
             
@@ -1324,6 +1334,7 @@ With incomingData
             Call ShowConsoleMsg(MENSAJE_HOGAR_CANCEL, 255, 0, 0, True)
             Traveling = False
     End Select
+        Call incomingData.CopyBuffer(buffer)
 End With
 End Sub
 
@@ -1338,6 +1349,13 @@ Private Sub HandleLogged()
 'Last Modification: 20/06/2014 (D'Artagnan)
 '20/06/2014: D'Artagnan - Clean account session token.
 '***************************************************
+    
+    'Check if the packet is complete
+    If incomingData.length < 2 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
     'Remove packet ID
     Call incomingData.ReadByte
     
@@ -1558,7 +1576,7 @@ Private Sub HandleBankInit()
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.Target, InvBanco(1))
-    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For I = 1 To Inventario.MaxObjs
@@ -1597,11 +1615,18 @@ Private Sub HandleUserCommerceInit()
 '
 '***************************************************
     Dim I As Long
+    Dim buffer As New clsByteQueue
+ 
+    'Copia el buffer.
+    Call buffer.CopyBuffer(incomingData)
     
+  
     'Remove packet ID
-    Call incomingData.ReadByte
+    Call buffer.ReadByte
     
-    TradingUserName = incomingData.ReadASCIIString
+    TradingUserName = buffer.ReadASCIIString
+    
+    Call incomingData.CopyBuffer(buffer)
     
     Set InvComUsu = New clsGraphicalInventory
     Set InvOfferComUsu(0) = New clsGraphicalInventory
@@ -1818,7 +1843,7 @@ Private Sub HandleUpdateChallenge()
 '
 '***************************************************
     'Check packet is complete
-    If incomingData.length < 3 Then
+    If incomingData.length < 12 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2198,6 +2223,8 @@ On Error GoTo ErrHandler
     g = buffer.ReadByte()
     b = buffer.ReadByte()
     
+    Call incomingData.CopyBuffer(buffer)
+    
     Dim color As tDDEXRGBA
     With color
         .r = r
@@ -2209,10 +2236,7 @@ On Error GoTo ErrHandler
     'Only add the chat if the character exists (a CharacterRemove may have been sent to the PC / NPC area before the buffer was flushed)
     If charlist(CharIndex).Active Then _
         Call Dialogos.CreateDialog(Trim$(chat), CharIndex, color)
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
-
+        
 ErrHandler:
     Dim error As Long
     error = Err.Number
@@ -2256,14 +2280,12 @@ On Error GoTo ErrHandler
     
     TIPO = buffer.ReadByte()
 
+    Call incomingData.CopyBuffer(buffer)
     
     'Only add the chat if the character exists (a CharacterRemove may have been sent to the PC / NPC area before the buffer was flushed)
     If charlist(CharIndex).Active Then _
         Call Dialogos.CreateDialog(Trim$(chat), CharIndex, Color_to_RGBA(RGB(ColoresDialogos(TIPO).r, ColoresDialogos(TIPO).g, ColoresDialogos(TIPO).b)))
     
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
-
 ErrHandler:
     Dim error As Long
     error = Err.Number
@@ -2305,7 +2327,9 @@ On Error GoTo ErrHandler
     chat = buffer.ReadASCIIString()
     FontIndex = buffer.ReadByte()
     MessageType = buffer.ReadByte()
-
+    
+    Call incomingData.CopyBuffer(buffer)
+    
     If InStr(1, chat, "~") Then
         str = ReadField(2, chat, 126)
             If Val(str) > 255 Then
@@ -2344,8 +2368,6 @@ On Error GoTo ErrHandler
         End If
     End If
 '    Call checkText(chat)
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
     Dim error As Long
@@ -2391,6 +2413,8 @@ On Error GoTo ErrHandler
     chat = buffer.ReadASCIIString()
     IsMOTD = buffer.ReadBoolean()
     
+    Call incomingData.CopyBuffer(buffer)
+    
     If Not DialogosClanes.Activo Then
         If InStr(1, chat, "~") Then
             str = ReadField(2, chat, 126)
@@ -2431,9 +2455,6 @@ On Error GoTo ErrHandler
     Else
         Call DialogosClanes.PushBackText(ReadField(1, chat, 126))
     End If
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
     Dim error As Long
@@ -2479,6 +2500,8 @@ On Error GoTo ErrHandler
     chat = buffer.ReadASCIIString()
     FontIndex = buffer.ReadByte()
     
+    Call incomingData.CopyBuffer(buffer)
+    
     If InStr(1, chat, "~") Then
         str = ReadField(2, chat, 126)
             If Val(str) > 255 Then
@@ -2507,9 +2530,6 @@ On Error GoTo ErrHandler
             Call AddtoRichTextBox(frmComerciarUsu.CommerceConsole, chat, .red, .green, .blue, .bold, .italic)
         End With
     End If
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
     Dim error As Long
@@ -2544,13 +2564,12 @@ On Error GoTo ErrHandler
     
     'Remove packet ID
     Call buffer.ReadByte
-    
-    frmMensaje.msg.Caption = buffer.ReadASCIIString()
-    frmMensaje.Show
-    
-    'If we got here then packet is complete, copy data back to original queue
+    Dim tmpString As String
+    tmpString = buffer.ReadASCIIString()
     Call incomingData.CopyBuffer(buffer)
-    
+    frmMensaje.msg.Caption = tmpString
+    frmMensaje.Show
+   
 ErrHandler:
     Dim error As Long
     error = Err.Number
@@ -2700,13 +2719,11 @@ On Error GoTo ErrHandler
         .NpcNumber = buffer.ReadInteger()
         
     End With
+    Call incomingData.CopyBuffer(buffer)
     
     Call MakeChar(CharIndex, Body, Head, Heading, X, Y, weapon, shield, helmet)
     
     Call RefreshAllChars
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
     Dim error As Long
@@ -2731,11 +2748,21 @@ Private Sub HandleCharacterChangeNick()
         Exit Sub
     End If
     
+    Dim buffer As New clsByteQueue
+ 
+    'Copia el buffer.
+    Call buffer.CopyBuffer(incomingData)
     'Remove packet id
-    Call incomingData.ReadByte
+    
+    Call buffer.ReadByte
+    
     Dim CharIndex As Integer
-    CharIndex = incomingData.ReadInteger
-    charlist(CharIndex).Nombre = incomingData.ReadASCIIString
+    Dim tmpString As String
+    CharIndex = buffer.ReadInteger
+    tmpString = buffer.ReadASCIIString()
+    Call incomingData.CopyBuffer(buffer)
+    
+    charlist(CharIndex).Nombre = tmpString
     
 End Sub
 
@@ -2837,6 +2864,7 @@ Private Sub HandleCharacterChange()
 'Last Modification: 21/09/2010 - C4b3z0n
 '25/08/2009: ZaMa - Changed a variable used incorrectly.
 '21/09/2010: C4b3z0n - Added code for FragShooter. If its waiting for the death of certain UserIndex, and it dies, then the capture of the screen will occur.
+'28/09/2016: Loopzer - Try to read all data then execute
 '***************************************************
     If incomingData.length < 18 Then
         Err.Raise incomingData.NotEnoughDataErrCode
@@ -2905,7 +2933,7 @@ Private Sub HandleObjectCreate()
 'Last Modification: 05/17/06
 '
 '***************************************************
-    If incomingData.length < 5 Then
+    If incomingData.length < 12 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3009,29 +3037,34 @@ Private Sub HandlePlayMIDI()
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
-    
+    Dim buffer As New clsByteQueue
+ 
+    'Copia el buffer.
+    Call buffer.CopyBuffer(incomingData)
+
     Dim currentMidi As Integer
     Dim Loops As Integer
     Dim NumMusic As Byte
     Dim I As Byte
     
     'Remove packet ID
-    Call incomingData.ReadByte
+    Call buffer.ReadByte
     
-    NumMusic = incomingData.ReadByte
+    NumMusic = buffer.ReadByte
     
     If NumMusic > 0 Then
     ReDim MusicFile(1 To NumMusic) As Integer
         For I = 1 To NumMusic
-            MusicFile(I) = incomingData.ReadInteger()
+            MusicFile(I) = buffer.ReadInteger()
         Next I
             
         currentMidi = MusicFile(RandomNumber(1, UBound(MusicFile)))
         
     End If
-    Loops = incomingData.ReadInteger()
+    Loops = buffer.ReadInteger()
 
-    
+    Call incomingData.CopyBuffer(buffer)
+      
     If currentMidi Then
         'If currentMidi > MP3_INITIAL_INDEX Then
         
@@ -3056,7 +3089,7 @@ Private Sub HandlePlayWave()
 'Last Modified by: Rapsodius
 'Added support for 3D Sounds.
 '***************************************************
-    If incomingData.length < 3 Then
+    If incomingData.length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -3525,7 +3558,11 @@ Private Sub HandleAddSlots()
 'Last Modification: 12/01/09
 '
 '***************************************************
-
+'Check if the packet is complete
+    If incomingData.length < 2 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
     Call incomingData.ReadByte
     
     MaxInventorySlots = incomingData.ReadByte
@@ -3556,6 +3593,11 @@ Private Sub HandleCancelOfferItem()
 'Last Modification: 05/03/10
 '
 '***************************************************
+'Check if the packet is complete
+    If incomingData.length < 2 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
     Dim slot As Byte
     Dim Amount As Long
     
@@ -3731,18 +3773,21 @@ On Error GoTo ErrHandler
     Call buffer.ReadByte
     
     Dim slot As Byte
+    Dim tmpString As String
+    
     slot = buffer.ReadByte()
     
     UserHechizos(slot) = buffer.ReadInteger()
     
-    If slot <= frmMain.hlst.ListCount Then
-        frmMain.hlst.List(slot - 1) = buffer.ReadASCIIString()
-    Else
-        Call frmMain.hlst.AddItem(buffer.ReadASCIIString())
-    End If
+    tmpString = buffer.ReadASCIIString()
     
-    'If we got here then packet is complete, copy data back to original queue
     Call incomingData.CopyBuffer(buffer)
+    
+    If slot <= frmMain.hlst.ListCount Then
+        frmMain.hlst.List(slot - 1) = tmpString
+    Else
+        Call frmMain.hlst.AddItem(tmpString)
+    End If
     
 ErrHandler:
     Dim error As Long
@@ -4121,6 +4166,8 @@ On Error GoTo ErrHandler
     Call MsgBox(buffer.ReadASCIIString())
     bCloseConnection = buffer.ReadBoolean()
     
+    Call incomingData.CopyBuffer(buffer)
+    
     If bCloseConnection And frmConnect.Visible And (Not frmCrearPersonaje.Visible) Then
 #If UsarWrench = 1 Then
         frmMain.Socket1.Disconnect
@@ -4130,9 +4177,6 @@ On Error GoTo ErrHandler
             frmMain.Winsock1.Close
 #End If
     End If
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
     Dim error As Long
@@ -4436,15 +4480,14 @@ On Error GoTo ErrHandler
     Author = buffer.ReadASCIIString()
     Message = buffer.ReadASCIIString()
     
+    Call incomingData.CopyBuffer(buffer)
+    
     If Not frmForo.ForoLimpio Then
         clsForos.ClearForums
         frmForo.ForoLimpio = True
     End If
 
     Call clsForos.AddPost(ForumAlignment(ForumType), Title, Author, Message, EsAnuncio(ForumType))
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
     Dim error As Long
@@ -4467,6 +4510,11 @@ Private Sub HandleShowForumForm()
 'Last Modification: 05/17/06
 '
 '***************************************************
+    If incomingData.length < 3 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
     'Remove packet ID
     Call incomingData.ReadByte
     
@@ -4566,7 +4614,7 @@ Private Sub HandleSendSkills()
 '11/19/09: Pato - Now the server send the percentage of progress of the skills.
 '28/04/2015: D'Artagnan - Read both natural and assigned skills.
 '***************************************************
-    If incomingData.length < 1 + NUMSKILLS * 2 Then
+    If incomingData.length < 1 + NUMSKILLS * 3 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -4618,13 +4666,12 @@ On Error GoTo ErrHandler
     
     creatures = Split(buffer.ReadASCIIString(), SEPARATOR)
     
+    Call incomingData.CopyBuffer(buffer)
+    
     For I = 0 To UBound(creatures())
         Call frmEntrenador.lstCriaturas.AddItem(creatures(I))
     Next I
     frmEntrenador.Show , frmMain
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
     Dim error As Long
@@ -4678,6 +4725,8 @@ On Error GoTo ErrHandler
     'Get Allied guilds list
     guildList = Split(buffer.ReadASCIIString(), SEPARATOR)
     
+    Call incomingData.CopyBuffer(buffer)
+    
     For I = 0 To UBound(guildList)
         sTemp = frmGuildNews.txtClanesAliados.text
         frmGuildNews.txtClanesAliados.text = sTemp & guildList(I) & vbCrLf
@@ -4685,8 +4734,6 @@ On Error GoTo ErrHandler
     
     If ClientSetup.bGuildNews Or bShowGuildNews Then frmGuildNews.Show vbModeless, frmMain
     
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
     Dim error As Long
@@ -4816,6 +4863,8 @@ On Error GoTo ErrHandler
     
     guildList = Split(buffer.ReadASCIIString(), SEPARATOR)
     
+    Call incomingData.CopyBuffer(buffer)
+    
     Call frmPeaceProp.lista.Clear
     For I = 0 To UBound(guildList())
         Call frmPeaceProp.lista.AddItem(guildList(I))
@@ -4824,8 +4873,6 @@ On Error GoTo ErrHandler
     frmPeaceProp.ProposalType = TIPO_PROPUESTA.PAZ
     Call frmPeaceProp.Show(vbModeless, frmMain)
     
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
     Dim error As Long
@@ -4916,21 +4963,20 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(buffer.ReadLong())
         
         If reputation > 0 Then
-            .status.Caption = " Ciudadano"
-            .status.ForeColor = vbBlue
+            .Status.Caption = " Ciudadano"
+            .Status.ForeColor = vbBlue
         Else
-            .status.Caption = " Criminal"
-            .status.ForeColor = vbRed
+            .Status.Caption = " Criminal"
+            .Status.ForeColor = vbRed
         End If
         
         ' Player Points
         .lblPuntosJugador.Caption = CStr(buffer.ReadLong())
         
+        Call incomingData.CopyBuffer(buffer)
+        
         Call .Show(vbModeless, frmMain)
     End With
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
     Dim error As Long
@@ -4996,6 +5042,8 @@ On Error GoTo ErrHandler
         'Get list of join requests
         List = Split(buffer.ReadASCIIString(), SEPARATOR)
         
+        Call incomingData.CopyBuffer(buffer)
+        
         'Empty the list
         Call .solicitudes.Clear
         
@@ -5006,8 +5054,6 @@ On Error GoTo ErrHandler
         .Show , frmMain
     End With
 
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
     Dim error As Long
@@ -5053,7 +5099,7 @@ On Error GoTo ErrHandler
         .creacion.Caption = buffer.ReadASCIIString()
         .lider.Caption = buffer.ReadASCIIString()
         .web.Caption = buffer.ReadASCIIString()
-        .Miembros.Caption = buffer.ReadInteger()
+        .Miembros.Caption = buffer.ReadASCIIString()
         
         If buffer.ReadBoolean() Then
             .eleccion.Caption = "ABIERTAS"
@@ -5463,14 +5509,13 @@ On Error GoTo ErrHandler
     
     DenounceList = Split(buffer.ReadASCIIString(), SEPARATOR)
     
+    Call incomingData.CopyBuffer(buffer)
+    
     With FontTypes(FontTypeNames.FONTTYPE_GUILDMSG)
         For DenounceIndex = 0 To UBound(DenounceList())
             Call AddtoRichTextBox(frmMain.RecTxt(0), DenounceList(DenounceIndex), .red, .green, .blue, .bold, .italic, True, eMessageType.Info)
         Next DenounceIndex
     End With
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
     Dim error As Long
@@ -5749,6 +5794,8 @@ On Error GoTo ErrHandler
     NickColor = buffer.ReadByte()
     UserTag = buffer.ReadASCIIString()
     
+    Call incomingData.CopyBuffer(buffer)
+    
     'Update char status adn tag!
     With charlist(CharIndex)
         If (NickColor And eNickColor.ieCriminal) <> 0 Then
@@ -5761,10 +5808,7 @@ On Error GoTo ErrHandler
         
         .Nombre = UserTag
     End With
-    
-    'If we got here then packet is complete, copy data back to original queue
-    Call incomingData.CopyBuffer(buffer)
-    
+
 ErrHandler:
     Dim error As Long
     error = Err.Number
@@ -5841,7 +5885,7 @@ Public Sub HandleChangeQuestSlotInfo()
 '20/05/2012: ZaMa - Rewritten so tha client handles all dat's info
 '***************************************************
 
-    If incomingData.length < 2 Then
+    If incomingData.length < 4 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -11525,6 +11569,11 @@ Private Sub HandleShowMenu()
 'Last Modification: 15/05/2010
 '
 '***************************************************
+'Check if the packet is complete
+    If incomingData.length < 2 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
     'Remove packet ID
     Call incomingData.ReadByte
     
@@ -11556,6 +11605,11 @@ Private Sub HandleCharacterAttackMovement()
 'Last Modification: 24/05/2010
 '
 '***************************************************
+'Check if the packet is complete
+    If incomingData.length < 3 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
 Dim CharIndex As Integer
 
     With incomingData
@@ -11971,55 +12025,61 @@ Private Sub HandleTournamentConfig()
 'Last Modification: 07/06/2012
 '
 '***************************************************
+    Dim buffer As New clsByteQueue
+ 
+    'Copia el buffer.
+    Call buffer.CopyBuffer(incomingData)
+    
     'Remove packet ID
-    Call incomingData.ReadByte
+    Call buffer.ReadByte
     
     Dim lTemp As Long
     With Tournament
         ' General
-        .MinLevel = incomingData.ReadByte
-        .MaxLevel = incomingData.ReadByte
-        .MaxCompetitors = incomingData.ReadByte
-        .NumRoundsToWin = incomingData.ReadByte
-        .RequiredGold = incomingData.ReadLong
-        .KillAfterLoose = incomingData.ReadByte
+        .MinLevel = buffer.ReadByte
+        .MaxLevel = buffer.ReadByte
+        .MaxCompetitors = buffer.ReadByte
+        .NumRoundsToWin = buffer.ReadByte
+        .RequiredGold = buffer.ReadLong
+        .KillAfterLoose = buffer.ReadByte
         
         ' Classes
-        .NumPermitedClass = incomingData.ReadByte
+        .NumPermitedClass = buffer.ReadByte
         
         If .NumPermitedClass <> 0 Then ReDim .PermitedClass(1 To .NumPermitedClass)
         For lTemp = 1 To .NumPermitedClass
-            .PermitedClass(lTemp) = incomingData.ReadByte
+            .PermitedClass(lTemp) = buffer.ReadByte
         Next lTemp
         
         ' Items
-        .NumForbiddenItems = incomingData.ReadByte
+        .NumForbiddenItems = buffer.ReadByte
         
         If .NumForbiddenItems <> 0 Then ReDim .ForbiddenItem(1 To .NumForbiddenItems)
         For lTemp = 1 To .NumForbiddenItems
-            .ForbiddenItem(lTemp) = incomingData.ReadInteger
+            .ForbiddenItem(lTemp) = buffer.ReadInteger
         Next lTemp
     
         ' Maps
-        .WaitingMap.Map = incomingData.ReadInteger
-        .WaitingMap.X = incomingData.ReadByte
-        .WaitingMap.Y = incomingData.ReadByte
+        .WaitingMap.Map = buffer.ReadInteger
+        .WaitingMap.X = buffer.ReadByte
+        .WaitingMap.Y = buffer.ReadByte
         
-        .FinalMap.Map = incomingData.ReadInteger
-        .FinalMap.X = incomingData.ReadByte
-        .FinalMap.Y = incomingData.ReadByte
+        .FinalMap.Map = buffer.ReadInteger
+        .FinalMap.X = buffer.ReadByte
+        .FinalMap.Y = buffer.ReadByte
         
         For lTemp = 1 To MAX_ARENAS
-            .Arenas(lTemp).Map = incomingData.ReadInteger
+            .Arenas(lTemp).Map = buffer.ReadInteger
             
-            .Arenas(lTemp).UserPos1.X = incomingData.ReadByte
-            .Arenas(lTemp).UserPos1.X = incomingData.ReadByte
+            .Arenas(lTemp).UserPos1.X = buffer.ReadByte
+            .Arenas(lTemp).UserPos1.X = buffer.ReadByte
             
-            .Arenas(lTemp).UserPos2.X = incomingData.ReadByte
-            .Arenas(lTemp).UserPos2.X = incomingData.ReadByte
+            .Arenas(lTemp).UserPos2.X = buffer.ReadByte
+            .Arenas(lTemp).UserPos2.X = buffer.ReadByte
         Next lTemp
     End With
     
+    Call incomingData.CopyBuffer(buffer)
     ' Update screen
     frmTournament.UpdateConfig
     
@@ -12271,6 +12331,11 @@ Private Sub HandleAccountRemoveChar()
 'Last Modification: 20/06/2014
 'Remove a character from the account form.
 '***************************************************
+'Check if the packet is complete
+    If incomingData.length < 2 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
     With incomingData
         ' Remove packet ID.
         Call .ReadByte
@@ -12285,10 +12350,17 @@ Private Sub HandleAccountShow()
 '
 ' @ Muestra la cuenta.
 '
-    With incomingData
+Dim buffer As New clsByteQueue
+ 
+'Copia el buffer.
+Call buffer.CopyBuffer(incomingData)
+
+    With buffer
         Call .ReadByte
         Acc_Data.Acc_Token = .ReadASCIIString()
     End With
+    
+    Call incomingData.CopyBuffer(buffer)
     
     ' Logging in account.
     If frmAccountCreate.Visible Then
@@ -12395,10 +12467,16 @@ Public Sub HandleGetPunishmentTypeList()
     Dim amountOfRules As Integer
     
     Dim I As Integer, J As Integer
-    With incomingData
+    Dim buffer As New clsByteQueue
+ 
+    'Copia el buffer.
+    Call buffer.CopyBuffer(incomingData)
+  
+    
+    With buffer
         'Remove the packet id
-        Call incomingData.ReadByte
-        frmPunishmentAdm.punishmentType = incomingData.ReadByte()
+        Call .ReadByte
+        frmPunishmentAdm.punishmentType = .ReadByte()
         frmPunishmentAdm.userToPunish = .ReadASCIIString()
         
         'Get the amount of punishment types
@@ -12411,6 +12489,8 @@ Public Sub HandleGetPunishmentTypeList()
             ModPunishments.punishmentList(I).Name = .ReadASCIIString()
             ModPunishments.punishmentList(I).BaseType = frmPunishmentAdm.punishmentType
         Next I
+        
+        Call incomingData.CopyBuffer(buffer)
         
         frmPunishmentAdm.Show
         
@@ -12433,12 +12513,18 @@ Private Sub HandleCloseForm()
 '***************************************************
     Dim sFormName As String
     Dim frmForm As Form
-    
-    With incomingData
+    Dim buffer As New clsByteQueue
+ 
+'Copia el buffer.
+Call buffer.CopyBuffer(incomingData)
+  
+    With buffer
         ' Remove packet ID.
         Call .ReadByte
         
         sFormName = .ReadASCIIString()
+        
+        Call incomingData.CopyBuffer(buffer)
         
         ' Find target.
         For Each frmForm In Forms
@@ -12796,7 +12882,7 @@ Private Sub HandleAccBankInit()
     AccBankGold = incomingData.ReadLong
     Call AccBank(0).Initialize(ClientSetup.ddexConfig, frmBancoAcc.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
                                 eMoveType.Target, AccBank(1))
-    Call AccBank(1).Initialize(ClientSetup.ddexConfig, frmBancoAcc.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
+    Call AccBank(1).Initialize(ClientSetup.ddexConfig, frmBancoAcc.picInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, AccBank(0))
     
     For I = 1 To Inventario.MaxObjs
@@ -13036,16 +13122,22 @@ Private Sub HandleSendFriendChat()
 'Recibe un mensaje de chat de amigos
 'PD: Yo no tengo amigos :(
 '***************************************************
+
     Dim Room As Byte
     Dim FriendIndex As Integer
     Dim chat As String
-    
+    Dim buffer As New clsByteQueue
+ 
+    'Copia el buffer.
+    Call buffer.CopyBuffer(incomingData)
     'Remove packet ID
-    Call incomingData.ReadByte
+    Call buffer.ReadByte
     
-    Room = incomingData.ReadByte
-    FriendIndex = incomingData.ReadInteger
-    chat = incomingData.ReadASCIIString
+    Room = buffer.ReadByte
+    FriendIndex = buffer.ReadInteger
+    chat = buffer.ReadASCIIString
+    
+    Call incomingData.CopyBuffer(buffer)
     
     If Room > UBound(ChatRoom) Then
         Call WriteWrongChat(FriendIndex)
@@ -13066,6 +13158,13 @@ Private Sub HandleFriendRetires()
 'Last Modification: 18/09/2016
 'El amigo se retira de la sala
 '***************************************************
+    
+    'Check if the packet is complete
+    If incomingData.length < 4 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
     Dim Room As Byte
     Dim FriendIndex As Integer
     
@@ -13130,14 +13229,18 @@ Private Sub HandleSendRoom()
     Dim FriendRoom() As Byte
     Dim FriendName() As String
     Dim I As Byte
+    Dim buffer As New clsByteQueue
+ 
+    'Copia el buffer.
+    Call buffer.CopyBuffer(incomingData)
     
     'Remove packet ID
-    Call incomingData.ReadByte
+    Call buffer.ReadByte
     
-    OwnerIndex = incomingData.ReadInteger
-    OwnerRoom = incomingData.ReadByte
-    OwnerName = incomingData.ReadASCIIString
-    FriendAmount = incomingData.ReadByte
+    OwnerIndex = buffer.ReadInteger
+    OwnerRoom = buffer.ReadByte
+    OwnerName = buffer.ReadASCIIString
+    FriendAmount = buffer.ReadByte
     
     If FriendAmount > 0 Then
         ReDim FriendIndex(1 To FriendAmount) As Integer
@@ -13145,12 +13248,13 @@ Private Sub HandleSendRoom()
         ReDim FriendName(1 To FriendAmount) As String
         
         For I = 1 To FriendAmount
-            FriendIndex(I) = incomingData.ReadInteger
-            FriendRoom(I) = incomingData.ReadByte
-            FriendName(I) = incomingData.ReadASCIIString
+            FriendIndex(I) = buffer.ReadInteger
+            FriendRoom(I) = buffer.ReadByte
+            FriendName(I) = buffer.ReadASCIIString
         Next I
     End If
     
+    Call incomingData.CopyBuffer(buffer)
     
     Room = NewChatRoom
     
@@ -13200,18 +13304,30 @@ Private Sub HandleFriendEnters()
 'Last Modification: 18/09/2016
 'Un usuario ingresa a la sala de chat.
 '***************************************************
+    If incomingData.length < 6 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
     Dim Room As Byte
     Dim FriendIndex As Integer
     Dim FriendRoom As Byte
     Dim FriendName As String
 
-    'Remove packet ID
-    Call incomingData.ReadByte
+    Dim buffer As New clsByteQueue
+ 
+    'Copia el buffer.
+    Call buffer.CopyBuffer(incomingData)
     
-    Room = incomingData.ReadByte
-    FriendIndex = incomingData.ReadInteger
-    FriendRoom = incomingData.ReadByte
-    FriendName = incomingData.ReadASCIIString
+    'Remove packet ID
+    Call buffer.ReadByte
+    
+    Room = buffer.ReadByte
+    FriendIndex = buffer.ReadInteger
+    FriendRoom = buffer.ReadByte
+    FriendName = buffer.ReadASCIIString
+    
+    Call incomingData.CopyBuffer(buffer)
     
     If Room > UBound(ChatRoom) Then
         Call WriteWrongChat(FriendIndex)
@@ -13232,17 +13348,25 @@ Private Sub HandleSendFriend()
 'Last Modification: 18/09/2016
 'Recibe el amigo para agregar a la lista.
 '***************************************************
+Dim buffer As New clsByteQueue
+ 
+'Copia el buffer.
+Call buffer.CopyBuffer(incomingData)
+  
+  
     Dim FriendIndex As Byte
     Dim FriendName As String
     Dim FriendState As Byte
     
     'Remove packet ID
-    Call incomingData.ReadByte
+    Call buffer.ReadByte
     
-    FriendIndex = incomingData.ReadByte
-    FriendName = incomingData.ReadASCIIString
-    FriendState = incomingData.ReadByte
-
+    FriendIndex = buffer.ReadByte
+    FriendName = buffer.ReadASCIIString
+    FriendState = buffer.ReadByte
+    
+    Call incomingData.CopyBuffer(buffer)
+    
     If FriendIndex > 0 Then
         Call AgregarAmigo(FriendIndex, FriendName, FriendState)
     End If
@@ -13257,6 +13381,10 @@ Private Sub HandleSetOnlineFriend()
     Dim FriendIndex As Byte
     Dim Online As Boolean
     
+    If incomingData.length < 3 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
     'Remove packet ID
     Call incomingData.ReadByte
     
@@ -13310,6 +13438,11 @@ Private Sub HandleRemoveFriend()
 'Last Modification: 18/09/2016
 'Remueve al amigo de la lista.
 '***************************************************
+    If incomingData.length < 3 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
     Dim FriendIndex As Byte
     Dim FriendState As Byte
     
@@ -13350,12 +13483,19 @@ Private Sub HandleUpdateProfileName()
     Dim MyFriendIndex As Byte
     Dim FriendUserIndex As Integer
     
+    Dim buffer As New clsByteQueue
+ 
+    'Copia el buffer.
+    Call buffer.CopyBuffer(incomingData)
+  
     'Remove packet ID
-    Call incomingData.ReadByte
+    Call buffer.ReadByte
     
-    FriendIndex = incomingData.ReadByte
-    Name = incomingData.ReadASCIIString
-    FriendUserIndex = incomingData.ReadInteger
+    FriendIndex = buffer.ReadByte
+    Name = buffer.ReadASCIIString
+    FriendUserIndex = buffer.ReadInteger
+    
+    Call incomingData.CopyBuffer(buffer)
     
     If FriendIndex = 0 Then 'Es mi nombre de perfil
         ProfileName = Name

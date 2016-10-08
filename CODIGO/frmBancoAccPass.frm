@@ -61,7 +61,7 @@ Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "BovedaCuentaPass.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaBovedaCuentaPass.jpg")
     Call LoadButtons
 End Sub
 
@@ -73,16 +73,17 @@ Sub LoadButtons()
     
     Set cBotonCerrar = New clsGraphicalButton
     Set cBotonCambiar = New clsGraphicalButton
+    Set cBotonIngresar = New clsGraphicalButton
     
     Set LastButtonPressed = New clsGraphicalButton
 
-    Call cBotonCambiar.Initialize(imgCambiar, GrhPath & "BovedaCuentaCambiar.jpg", _
-                                    GrhPath & "BovedaCuentaCambiar_hover.jpg", _
-                                    GrhPath & "BovedaCuentaCambiar_click.jpg", Me)
+    Call cBotonCambiar.Initialize(imgCambiar, GrhPath & "BotonBovedaCuentaCambiar.jpg", _
+                                    GrhPath & "BotonBovedaCuentaCambiarRollover.jpg", _
+                                    GrhPath & "BotonBovedaCuentaCambiarClick.jpg", Me)
 
-    Call cBotonIngresar.Initialize(imgIngresar, GrhPath & "BovedaCuentaIngresar.jpg", _
-                                    GrhPath & "BovedaCuentaIngresar_hover.jpg", _
-                                    GrhPath & "BovedaCuentaIngresar_click.jpg", Me)
+    Call cBotonIngresar.Initialize(imgIngresar, GrhPath & "BotonBovedaCuentaIngresar.jpg", _
+                                    GrhPath & "BotonBovedaCuentaIngresarRollover.jpg", _
+                                    GrhPath & "BotonBovedaCuentaIngresarClick.jpg", Me)
                                     
     Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
                                     GrhPath & "BotonCruzSalirRollover.jpg", _

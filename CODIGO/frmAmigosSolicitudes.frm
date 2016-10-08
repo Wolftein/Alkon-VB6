@@ -70,7 +70,7 @@ Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "AmigosSolicitudes.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaAmigosSolicitudes.jpg")
     Call LoadButtons
     
     Call UpdateLists
@@ -88,13 +88,13 @@ Sub LoadButtons()
     
     Set LastButtonPressed = New clsGraphicalButton
 
-    Call cBotonAceptar.Initialize(imgAceptar, GrhPath & "BotonAceptarSolicitud.jpg", _
-                                    GrhPath & "BotonAceptarSolicitudRollover.jpg", _
-                                    GrhPath & "BotonAceptarSolicitudClick.jpg", Me)
+    Call cBotonAceptar.Initialize(imgAceptar, GrhPath & "BotonAmigosAceptarSolicitud.jpg", _
+                                    GrhPath & "BotonAmigosAceptarSolicitudRollover.jpg", _
+                                    GrhPath & "BotonAmigosAceptarSolicitudClick.jpg", Me)
 
-    Call cBotonRechazar.Initialize(imgRechazar, GrhPath & "BotonRechazarSolicitud.jpg", _
-                                    GrhPath & "BotonRechazarSolicitudRollover.jpg", _
-                                    GrhPath & "BotonRechazarSolicitudClick.jpg", Me)
+    Call cBotonRechazar.Initialize(imgRechazar, GrhPath & "BotonAmigosRechazarSolicitud.jpg", _
+                                    GrhPath & "BotonAmigosRechazarSolicitudRollover.jpg", _
+                                    GrhPath & "BotonAmigosRechazarSolicitudClick.jpg", Me)
                                     
     Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
                                     GrhPath & "BotonCruzSalirRollover.jpg", _
