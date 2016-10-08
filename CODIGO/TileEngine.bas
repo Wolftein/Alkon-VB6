@@ -145,7 +145,7 @@ End Type
 
 'Apariencia del personaje
 Public Type Char
-    Active As Byte
+    active As Byte
     Heading As E_Heading
     Pos As Position
     
@@ -579,7 +579,7 @@ On Error Resume Next
     
     With charlist(CharIndex)
         'If the char wasn't allready active (we are rewritting it) don't increase char count
-        If .Active = 0 Then _
+        If .active = 0 Then _
             NumChars = NumChars + 1
         
         If Arma = 0 Then Arma = 2
@@ -615,7 +615,7 @@ On Error Resume Next
         .Pos.Y = Y
         
         'Make active
-        .Active = 1
+        .active = 1
     End With
     
     'Plot on map
@@ -624,7 +624,7 @@ End Sub
 
 Sub ResetCharInfo(ByVal CharIndex As Integer)
     With charlist(CharIndex)
-        .Active = 0
+        .active = 0
         .Criminal = 0
         .Atacable = False
         .FxIndex = 0
@@ -652,11 +652,11 @@ Sub EraseChar(ByVal CharIndex As Integer)
 'Erases a character from CharList and map
 '*****************************************************************
 On Error Resume Next
-    charlist(CharIndex).Active = 0
+    charlist(CharIndex).active = 0
     
     'Update lastchar
     If CharIndex = LastChar Then
-        Do Until charlist(LastChar).Active = 1
+        Do Until charlist(LastChar).active = 1
             LastChar = LastChar - 1
             If LastChar = 0 Then Exit Do
         Loop
@@ -772,7 +772,7 @@ Public Sub DoFogataFx()
         End If
     Else
         bFogata = HayFogata(location)
-        If bFogata And FogataBufferIndex = 0 Then FogataBufferIndex = Audio.PlayWave("fuego.wav", location.X, location.Y, LoopStyle.enabled)
+        If bFogata And FogataBufferIndex = 0 Then FogataBufferIndex = Audio.PlayWave("fuego.wav", location.X, location.Y, LoopStyle.Enabled)
     End If
 End Sub
 
@@ -906,14 +906,14 @@ Sub MoveScreen(ByVal nHeading As E_Heading)
 End Sub
 
 Private Function HayFogata(ByRef location As Position) As Boolean
-    Dim j As Long
+    Dim J As Long
     Dim k As Long
     
-    For j = UserPos.X - 8 To UserPos.X + 8
+    For J = UserPos.X - 8 To UserPos.X + 8
         For k = UserPos.Y - 6 To UserPos.Y + 6
-            If InMapBounds(j, k) Then
-                If MapData(j, k).ObjGrh.GrhIndex = GrhFogata Then
-                    location.X = j
+            If InMapBounds(J, k) Then
+                If MapData(J, k).ObjGrh.GrhIndex = GrhFogata Then
+                    location.X = J
                     location.Y = k
                     
                     HayFogata = True
@@ -921,7 +921,7 @@ Private Function HayFogata(ByRef location As Position) As Boolean
                 End If
             End If
         Next k
-    Next j
+    Next J
 End Function
 
 Function NextOpenChar() As Integer
@@ -932,7 +932,7 @@ Function NextOpenChar() As Integer
     Dim Dale As Boolean
     
     loopc = 1
-    Do While charlist(loopc).Active And Dale
+    Do While charlist(loopc).active And Dale
         loopc = loopc + 1
         Dale = (loopc <= UBound(charlist))
     Loop
@@ -1141,7 +1141,7 @@ End Function
 Private Sub DDrawGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByVal Center As Byte, ByVal Animate As Byte)
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
-On Error GoTo error
+On Error GoTo Error
         
     If Animate Then
         If Grh.Started = 1 Then
@@ -1187,7 +1187,7 @@ On Error GoTo error
     End With
 Exit Sub
 
-error:
+Error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1230,7 +1230,7 @@ Sub DDrawTransGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Inte
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
     
-On Error GoTo error
+On Error GoTo Error
     
     If Animate Then
         If Grh.Started = 1 Then
@@ -1286,7 +1286,7 @@ On Error GoTo error
     End With
 Exit Sub
 
-error:
+Error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1306,7 +1306,7 @@ Sub DDrawTransGrhtoSurfaceAlpha(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
     
-On Error GoTo error
+On Error GoTo Error
     
     If Animate Then
         If Grh.Started = 1 Then
@@ -1361,7 +1361,7 @@ On Error GoTo error
     End With
 Exit Sub
 
-error:
+Error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1726,14 +1726,14 @@ Public Function RenderSounds()
                 If frmMain.IsPlaying <> PlayLoop.plLluviain Then
                     If RainBufferIndex Then _
                         Call Audio.StopWave(RainBufferIndex)
-                    RainBufferIndex = Audio.PlayWave("lluviain.wav", 0, 0, LoopStyle.enabled)
+                    RainBufferIndex = Audio.PlayWave("lluviain.wav", 0, 0, LoopStyle.Enabled)
                     frmMain.IsPlaying = PlayLoop.plLluviain
                 End If
             Else
                 If frmMain.IsPlaying <> PlayLoop.plLluviaout Then
                     If RainBufferIndex Then _
                         Call Audio.StopWave(RainBufferIndex)
-                    RainBufferIndex = Audio.PlayWave("lluviaout.wav", 0, 0, LoopStyle.enabled)
+                    RainBufferIndex = Audio.PlayWave("lluviaout.wav", 0, 0, LoopStyle.Enabled)
                     frmMain.IsPlaying = PlayLoop.plLluviaout
                 End If
             End If
@@ -1751,7 +1751,7 @@ Sub DrawNegativeLight(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, 
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
     
-On Error GoTo error
+On Error GoTo Error
     
     If Animate Then
         If Grh.Started = 1 Then
@@ -1810,7 +1810,7 @@ On Error GoTo error
     End With
 Exit Sub
 
-error:
+Error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -2109,7 +2109,7 @@ Sub ShowNextFrame(ByVal DisplayFormTop As Integer, ByVal DisplayFormLeft As Inte
         'Call MapBannerDraw
                 
         Call ShowDeathEffect
-                
+        Call DrawPresenterEffects
         Call MainDDEX.MostrarScreen
         
         'Limit FPS to 100 (an easy number higher than monitor's vertical refresh rates)
@@ -2511,9 +2511,9 @@ With BackBufferSurface
     
      Call .BltFast(X, Y, SurfaceDB.Surface(file_Index), N_Rect, DDBLTFAST_SRCCOLORKEY Or DDBLTFAST_WAIT)
      
-     Call .BltToDC(frmAccount.picPJ(c_Slot - 1).hdc, AUX_Rect, AUX_Rect)
+     Call .BltToDC(frmAccount.picPj(c_Slot - 1).hdc, AUX_Rect, AUX_Rect)
      
-     Call frmAccount.picPJ(c_Slot - 1).Refresh
+     Call frmAccount.picPj(c_Slot - 1).Refresh
  
 End With
  

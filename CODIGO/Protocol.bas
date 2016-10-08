@@ -53,7 +53,7 @@ Public TrabajoMsg As Byte
 Public AmigosMsg As Byte
 
 Public Enum eMessageType
-    NONE = -1
+    None = -1
     Info = 0
     Admin = 1
     Guild = 2
@@ -246,6 +246,8 @@ Private Enum ServerPacketID
     FriendEnters
     SendRoom
     UpdateProfileName
+    
+    StartPresentEffect
 End Enum
 
 Private Enum ClientPacketID
@@ -1068,6 +1070,9 @@ On Error Resume Next
             
         Case ServerPacketID.UpdateProfileName
             Call HandleUpdateProfileName
+        
+        Case ServerPacketID.StartPresentEffect
+            Call HandleStartPresentEffect
 
 #If SeguridadAlkon Then
         Case Else
@@ -1090,7 +1095,24 @@ On Error Resume Next
         Call HandleIncomingData
     End If
 End Sub
-
+Public Sub HandleStartPresentEffect()
+    If incomingData.length < 2 Then
+        Err.Raise incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    Dim effectByte As Byte
+    Dim effect As PresenterEffectsEnum
+    'Remove packet ID
+    Call incomingData.ReadByte
+    
+    effectByte = incomingData.ReadByte
+    
+    If effectByte < PresenterEffectsEnum.ENUMSIZE Then
+        effect = effectByte
+        EnablePresenterEffect effect
+    End If
+End Sub
 Public Sub HandleMultiMessage()
 '***************************************************
 'Author: Unknown
@@ -1155,29 +1177,29 @@ With buffer
         Case eMessages.NPCHitUser
             Select Case .ReadByte()
                 Case bCabeza
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_CABEZA & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_CABEZA & CStr(.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bBrazoIzquierdo
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_BRAZO_IZQ & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_BRAZO_IZQ & CStr(.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bBrazoDerecho
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_BRAZO_DER & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_BRAZO_DER & CStr(.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bPiernaIzquierda
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_PIERNA_IZQ & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_PIERNA_IZQ & CStr(.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bPiernaDerecha
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_PIERNA_DER & CStr(incomingData.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_PIERNA_DER & CStr(.ReadInteger()) & "!!", 255, 0, 0, True, False, True, eMessageType.combate)
                 
                 Case bTorso
-                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_TORSO & CStr(incomingData.ReadInteger() & "!!"), 255, 0, 0, True, False, True, eMessageType.combate)
+                    Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_TORSO & CStr(.ReadInteger() & "!!"), 255, 0, 0, True, False, True, eMessageType.combate)
             End Select
         
         Case eMessages.UserHitNPC
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_CRIATURA_1 & CStr(incomingData.ReadLong()) & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_GOLPE_CRIATURA_1 & CStr(.ReadLong()) & MENSAJE_2, 255, 0, 0, True, False, True, eMessageType.combate)
         
         Case eMessages.UserAttackedSwing
-            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & charlist(incomingData.ReadInteger()).Nombre & MENSAJE_ATAQUE_FALLO, 255, 0, 0, True, False, True, eMessageType.combate)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_1 & charlist(.ReadInteger()).Nombre & MENSAJE_ATAQUE_FALLO, 255, 0, 0, True, False, True, eMessageType.combate)
         
         Case eMessages.UserHittedByUser
             Dim AttackerName As String
@@ -1272,7 +1294,7 @@ With buffer
             KilledUser = .ReadInteger
             ELV = .ReadLong
             
-6            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_HAS_MATADO_A & charlist(KilledUser).Nombre & MENSAJE_22, 255, 0, 0, True, False, True, eMessageType.combate)
+            Call AddtoRichTextBox(frmMain.RecTxt(0), MENSAJE_HAS_MATADO_A & charlist(KilledUser).Nombre & MENSAJE_22, 255, 0, 0, True, False, True, eMessageType.combate)
             Call AddtoRichTextBox(frmMain.RecTxt(0), charlist(KilledUser).Nombre & MENSAJE_ERA_NIVEL & ELV & ".", 255, 0, 0, True, False, True, eMessageType.combate)
  
             'Sacamos un screenshot si está activado el FragShooter:
@@ -1522,7 +1544,7 @@ Private Sub HandleCommerceInit()
     Call InvComUsu.Initialize(ClientSetup.ddexConfig, frmComerciar.picInvUser, Inventario.MaxObjs, , , , , , , , , True, _
                               eMoveType.Inventory, InvComNpc)
     Call InvComNpc.Initialize(ClientSetup.ddexConfig, frmComerciar.picInvNpc, MAX_NPC_INVENTORY_SLOTS, , , , , , , , , True, _
-                              eMoveType.Target, InvComUsu)
+                              eMoveType.target, InvComUsu)
 Set InvComUsu.dropInventory = InvComNpc
 Set InvComNpc.dropInventory = InvComUsu
 
@@ -1575,8 +1597,8 @@ Private Sub HandleBankInit()
     
     BankGold = incomingData.ReadLong
     Call InvBanco(0).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.Target, InvBanco(1))
-    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.picInv, Inventario.MaxObjs, , , , , , , , , True, _
+                                eMoveType.target, InvBanco(1))
+    Call InvBanco(1).Initialize(ClientSetup.ddexConfig, frmBancoObj.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, InvBanco(0))
     
     For I = 1 To Inventario.MaxObjs
@@ -1724,7 +1746,7 @@ Private Sub HandleShowBlacksmithForm()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    If frmMain.macrotrabajo.enabled And (MacroBltIndex > 0) Then
+    If frmMain.macrotrabajo.Enabled And (MacroBltIndex > 0) Then
         Call WriteCraftBlacksmith(MacroBltIndex)
     Else
         frmHerrero.Show , frmMain
@@ -1744,7 +1766,7 @@ Private Sub HandleShowCarpenterForm()
     'Remove packet ID
     Call incomingData.ReadByte
     
-    If frmMain.macrotrabajo.enabled And (MacroBltIndex > 0) Then
+    If frmMain.macrotrabajo.Enabled And (MacroBltIndex > 0) Then
         Call WriteCraftCarpenter(MacroBltIndex)
     Else
         frmCarp.Show , frmMain
@@ -2044,7 +2066,7 @@ Private Sub HandleUpdateStrenghtAndDexterity()
     frmMain.lblStrg.Caption = UserFuerza
     frmMain.lblDext.Caption = UserAgilidad
     
-    frmMain.tmrBlink.enabled = False
+    frmMain.tmrBlink.Enabled = False
     
     frmMain.lblStrg.ForeColor = getStrenghtColor(UserFuerza)
     frmMain.lblDext.ForeColor = getDexterityColor(UserAgilidad)
@@ -2071,11 +2093,11 @@ Private Sub HandleUpdateStrenght()
     frmMain.lblStrg.Caption = UserFuerza
     frmMain.lblStrg.ForeColor = getStrenghtColor(UserFuerza)
     
-    If frmMain.tmrBlink.enabled Then
+    If frmMain.tmrBlink.Enabled Then
         frmMain.lblDext.ForeColor = getDexterityColor(UserAgilidad)
     End If
     
-    frmMain.tmrBlink.enabled = False
+    frmMain.tmrBlink.Enabled = False
 End Sub
 
 ' Handles the UpdateStrenghtAndDexterity message.
@@ -2099,11 +2121,11 @@ Private Sub HandleUpdateDexterity()
     frmMain.lblDext.Caption = UserAgilidad
     frmMain.lblDext.ForeColor = getDexterityColor(UserAgilidad)
     
-    If frmMain.tmrBlink.enabled Then
+    If frmMain.tmrBlink.Enabled Then
         frmMain.lblStrg.ForeColor = getStrenghtColor(UserFuerza)
     End If
     
-    frmMain.tmrBlink.enabled = False
+    frmMain.tmrBlink.Enabled = False
 End Sub
 
 ''
@@ -2234,19 +2256,19 @@ On Error GoTo ErrHandler
     End With
     
     'Only add the chat if the character exists (a CharacterRemove may have been sent to the PC / NPC area before the buffer was flushed)
-    If charlist(CharIndex).Active Then _
+    If charlist(CharIndex).active Then _
         Call Dialogos.CreateDialog(Trim$(chat), CharIndex, color)
         
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -2283,19 +2305,19 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
     'Only add the chat if the character exists (a CharacterRemove may have been sent to the PC / NPC area before the buffer was flushed)
-    If charlist(CharIndex).Active Then _
+    If charlist(CharIndex).active Then _
         Call Dialogos.CreateDialog(Trim$(chat), CharIndex, Color_to_RGBA(RGB(ColoresDialogos(TIPO).r, ColoresDialogos(TIPO).g, ColoresDialogos(TIPO).b)))
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 Private Sub HandleConsoleMessage()
 '***************************************************
@@ -2303,7 +2325,7 @@ Private Sub HandleConsoleMessage()
 'Last Modification: 12/05/11
 'D'Artagnan: Agrego la división de consolas
 '***************************************************
-    If incomingData.length < 4 Then
+    If incomingData.length < 5 Then
         Err.Raise incomingData.NotEnoughDataErrCode
         Exit Sub
     End If
@@ -2370,15 +2392,15 @@ On Error GoTo ErrHandler
 '    Call checkText(chat)
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -2457,15 +2479,15 @@ On Error GoTo ErrHandler
     End If
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -2532,15 +2554,15 @@ On Error GoTo ErrHandler
     End If
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -2571,15 +2593,15 @@ On Error GoTo ErrHandler
     frmMensaje.Show
    
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -2708,7 +2730,7 @@ On Error GoTo ErrHandler
             End If
             
             'Log2 of the bit flags sent by the server gives our numbers ^^
-            .priv = Log(privs) / Log(2)
+            .priv = log(privs) / log(2)
         Else
             .priv = 0
         End If
@@ -2726,15 +2748,15 @@ On Error GoTo ErrHandler
     Call RefreshAllChars
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 Private Sub HandleCharacterChangeNick()
@@ -3148,15 +3170,15 @@ On Error GoTo ErrHandler
     End With
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -3582,7 +3604,7 @@ Private Sub HandleStopWorking()
         Call ShowConsoleMsg("¡Has terminado de trabajar!", .red, .green, .blue, .bold, .italic)
     End With
     
-    If frmMain.macrotrabajo.enabled Then Call frmMain.DesactivarMacroTrabajo
+    If frmMain.macrotrabajo.Enabled Then Call frmMain.DesactivarMacroTrabajo
 End Sub
 
 ' Handles the CancelOfferItem message.
@@ -3739,15 +3761,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -3790,15 +3812,15 @@ On Error GoTo ErrHandler
     End If
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -3920,15 +3942,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -4006,15 +4028,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -4113,15 +4135,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -4179,15 +4201,15 @@ On Error GoTo ErrHandler
     End If
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -4252,15 +4274,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -4490,15 +4512,15 @@ On Error GoTo ErrHandler
     Call clsForos.AddPost(ForumAlignment(ForumType), Title, Author, Message, EsAnuncio(ForumType))
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -4674,15 +4696,15 @@ On Error GoTo ErrHandler
     frmEntrenador.Show , frmMain
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -4736,15 +4758,15 @@ On Error GoTo ErrHandler
     
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -4775,15 +4797,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -4825,15 +4847,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -4875,15 +4897,15 @@ On Error GoTo ErrHandler
     
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -4963,11 +4985,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(buffer.ReadLong())
         
         If reputation > 0 Then
-            .Status.Caption = " Ciudadano"
-            .Status.ForeColor = vbBlue
+            .status.Caption = " Ciudadano"
+            .status.ForeColor = vbBlue
         Else
-            .Status.Caption = " Criminal"
-            .Status.ForeColor = vbRed
+            .status.Caption = " Criminal"
+            .status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -4979,15 +5001,15 @@ On Error GoTo ErrHandler
     End With
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -5056,15 +5078,15 @@ On Error GoTo ErrHandler
 
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -5130,15 +5152,15 @@ On Error GoTo ErrHandler
     frmGuildBrief.Show vbModeless, frmMain
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -5216,15 +5238,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -5423,15 +5445,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -5471,15 +5493,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -5518,15 +5540,15 @@ On Error GoTo ErrHandler
     End With
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -5568,15 +5590,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 
@@ -5610,15 +5632,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -5675,15 +5697,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -5753,15 +5775,15 @@ On Error GoTo ErrHandler
     End With
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -5810,15 +5832,15 @@ On Error GoTo ErrHandler
     End With
 
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 Private Sub HandleShowQuestProgress()
@@ -11455,15 +11477,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 ''
@@ -11531,15 +11553,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 
@@ -11593,7 +11615,7 @@ Private Sub HandleStrDextRunningOut()
     'Remove packet ID
     Call incomingData.ReadByte
     Call ShowConsoleMsg("¡Tus atributos están próximos a regresar a su estado original!", 255, 130, 170, True)
-    frmMain.tmrBlink.enabled = True
+    frmMain.tmrBlink.Enabled = True
 End Sub
 
 ''
@@ -12004,15 +12026,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
     
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
 
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 
@@ -12715,15 +12737,15 @@ On Error GoTo ErrHandler
     Call incomingData.CopyBuffer(buffer)
 
 ErrHandler:
-    Dim error As Long
-    error = Err.Number
+    Dim Error As Long
+    Error = Err.Number
 On Error GoTo 0
     
     'Destroy auxiliar buffer
     Set buffer = Nothing
     
-    If error <> 0 Then _
-        Err.Raise error
+    If Error <> 0 Then _
+        Err.Raise Error
 End Sub
 
 Public Sub WriteCancelarDuelo()
@@ -12881,8 +12903,8 @@ Private Sub HandleAccBankInit()
     
     AccBankGold = incomingData.ReadLong
     Call AccBank(0).Initialize(ClientSetup.ddexConfig, frmBancoAcc.PicBancoInv, MAX_BANCOINVENTORY_SLOTS, , , , , , , , , True, _
-                                eMoveType.Target, AccBank(1))
-    Call AccBank(1).Initialize(ClientSetup.ddexConfig, frmBancoAcc.picInv, Inventario.MaxObjs, , , , , , , , , True, _
+                                eMoveType.target, AccBank(1))
+    Call AccBank(1).Initialize(ClientSetup.ddexConfig, frmBancoAcc.PicInv, Inventario.MaxObjs, , , , , , , , , True, _
                                 eMoveType.Inventory, AccBank(0))
     
     For I = 1 To Inventario.MaxObjs

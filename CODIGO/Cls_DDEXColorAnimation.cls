@@ -72,7 +72,8 @@ ColorAnimation_TickWithTicks pointer, ticks
 End Sub
 
 Public Function IsComplete() As Boolean
-    IsComplete = True
+    Dim c As tDDEXRGBA
+    IsComplete = GetColorAndIsComplete(c)
 End Function
 Friend Function GetColorAndIsComplete(ByRef c As tDDEXRGBA) As Boolean
     GetColorAndIsComplete = ColorAnimation_GetColorAndIsComplete(pointer, c)
