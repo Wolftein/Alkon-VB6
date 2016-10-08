@@ -45,6 +45,9 @@ Public Sub IPresenterEffect_Render()
 End Sub
 
 Public Sub IPresenterEffect_Enabled()
+
+    Call MapBannerShow("Un NPC jefe ha aparecido", 1000)
+    
     animation.Configure DDEXRGBA(1, 1, 1, 1), DDEXRGBA(1, 1, 1, 1), duration, False
     animation.Start
     
