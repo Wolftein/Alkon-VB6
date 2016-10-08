@@ -50,7 +50,7 @@ Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "AmigosCambiarPerfil.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaAmigosCambiarPerfil.jpg")
     Call LoadButtons
 End Sub
 
@@ -65,9 +65,9 @@ Sub LoadButtons()
     
     Set LastButtonPressed = New clsGraphicalButton
 
-    Call cBotonAceptar.Initialize(imgAceptar, GrhPath & "BotonAceptar.jpg", _
-                                    GrhPath & "BotonAceptarRollover.jpg", _
-                                    GrhPath & "BotonAceptarClick.jpg", Me)
+    Call cBotonAceptar.Initialize(imgAceptar, GrhPath & "BotonAmigosAceptar.jpg", _
+                                    GrhPath & "BotonAmigosAceptarRollover.jpg", _
+                                    GrhPath & "BotonAmigosAceptarClick.jpg", Me)
 
     Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
                                     GrhPath & "BotonCruzSalirRollover.jpg", _
