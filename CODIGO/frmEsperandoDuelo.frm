@@ -52,12 +52,12 @@ Private Sub LoadButtons()
     
     Set LastButtonPressed = New clsGraphicalButton
 
-    Call BotonCancelar.Initialize(imgCancelar, GrhPath & "BotonCancelarEspera.jpg", _
-                                    GrhPath & "BotonCancelarEsperaRollover.jpg", _
-                                    GrhPath & "BotonCancelarEsperaClick.jpg", Me)
+    Call BotonCancelar.Initialize(imgCancelar, GrhPath & "BotonDueloCancelarEspera.jpg", _
+                                    GrhPath & "BotonDueloCancelarEsperaRollover.jpg", _
+                                    GrhPath & "BotonDueloCancelarEsperaClick.jpg", Me)
     
 
-    Me.Picture = LoadPicture(GrhPath & "EsperandoDuelo.jpg")
+    Me.Picture = LoadPicture(GrhPath & "VentanaEsperandoDuelo.jpg")
     Me.Icon = frmMain.Icon
 End Sub
 
