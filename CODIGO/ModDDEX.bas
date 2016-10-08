@@ -4,6 +4,13 @@ Option Explicit
 
 Public ddexConfig As DDEXCFG
 
+Public Type tDDEXEFFECTVALUES
+    r As Single
+    g As Single
+    b As Single
+    a As Single
+End Type
+
 Public Type tDDEXRGBA
     a As Byte
     r As Byte
@@ -20,7 +27,7 @@ End Type
 
 
 Public Type DDEXFILEARR
-     fileNum As Long
+     FileNum As Long
      pointer As Long
      size As Long
      FileType As Byte
@@ -166,8 +173,76 @@ End Type
 
 Public DDEXBlack As tDDEXRGBA
 
+Public Enum DeathEffectStates
+    Inactive
+    ToGhost
+    ToAlive
+End Enum
+
+Public Type tDeathEffect
+    State As DeathEffectStates
+    Animation As Cls_DDEXColorAnimation
+    Time As Long
+End Type
+
+Public DeathEffect As tDeathEffect
+
 Public Declare Function CrearParticulas Lib "DDEX.dll" (ByRef c As Any) As Long
 Public Declare Function DibujarParticulas Lib "DDEX.dll" (ByVal p As Long, ByVal X As Long, ByVal Y As Long) As Long
+
+Public Sub InitDeathEffect()
+    Set DeathEffect.Animation = New Cls_DDEXColorAnimation
+    DeathEffect.State = Inactive
+    DeathEffect.Time = 3000
+    Call DeathEffect.Animation.Init(DDEXRGBA(1, 1, 1, 1), DDEXRGBA(1, 1, 1, 1), 1000, False)
+End Sub
+
+Public Sub GoAlive()
+    Call DeathEffect.Animation.Configure(DDEXRGBA(1, 0, 100, 1), DDEXRGBA(1, 100, 0, 1), DeathEffect.Time, False)
+    DeathEffect.Animation.Start
+    DeathEffect.State = ToAlive
+End Sub
+
+Public Sub GoGhost()
+    Call DeathEffect.Animation.Configure(DDEXRGBA(1, 100, 0, 1), DDEXRGBA(1, 0, 100, 1), DeathEffect.Time, False)
+    DeathEffect.Animation.Start
+    DeathEffect.State = ToGhost
+End Sub
+
+Public Sub ShowDeathEffect()
+    
+    Dim c As tDDEXRGBA
+    Dim t As tDDEXEFFECTVALUES
+    
+    Select Case DeathEffect.State
+    
+        Case DeathEffectStates.Inactive
+        
+        Case DeathEffectStates.ToAlive
+        
+        If DeathEffect.Animation.GetColorAndIsComplete(c) Then
+            DeathEffect.State = Inactive
+            MainDDEX.SetScreenEffect
+        Else
+            t.r = c.r / 100
+            t.g = c.g / 100
+            MainDDEX.SetScreenEffectWithValues GREY, t
+        End If
+        
+            DeathEffect.Animation.Tick
+        Case DeathEffectStates.ToGhost
+                    
+            c = DeathEffect.Animation.GetColor
+            t.r = c.r / 100
+            t.g = c.g / 100
+            
+            MainDDEX.SetScreenEffectWithValues GREY, t
+            
+            DeathEffect.Animation.Tick
+    End Select
+
+End Sub
+
 Public Function IniciarParticulas()
     Dim c As CParticula
     c.color.a = 180
@@ -252,6 +327,7 @@ Public Sub DDEXLoad(hwnd As Long)
     Call LoadFontDescription
     
     Call InitMapBanner
+    Call InitDeathEffect
     
 End Sub
 Public Sub InitMapBanner()
@@ -435,7 +511,7 @@ End Function
 
 Public Sub DDEXProxyGetBytes(ByRef data As DDEXFILEARR)
     DDEXProxyFreeBytes
-    If GetImageFromNum(data.fileNum, imageBytes) Then
+    If GetImageFromNum(data.FileNum, imageBytes) Then
         data.FileType = 1
         data.pointer = VarPtr(imageBytes(0))
         data.size = UBound(imageBytes)
@@ -450,7 +526,7 @@ Public Sub DDEXProxyFreeBytes()
 End Sub
 
 
-Public Function GetImageFromNum(ByVal fileNum As Long, ByRef data() As Byte) As Boolean
+Public Function GetImageFromNum(ByVal FileNum As Long, ByRef data() As Byte) As Boolean
 '*****************************************************************
 'Author: Loopzer
 'Last Modify Date: 19/01/2015
@@ -458,11 +534,11 @@ Public Function GetImageFromNum(ByVal fileNum As Long, ByRef data() As Byte) As 
 '*****************************************************************
     Dim InfoHead As INFOHEADER
     
-    If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", fileNum & ".BMP", InfoHead) Then
+    If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", FileNum & ".BMP", InfoHead) Then
         'Extract!
         GetImageFromNum = Extract_File(App.path & "\" & Config_Inicio.DirGraficos & "\", InfoHead, data)
     Else
-        If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", fileNum & ".PNG", InfoHead) Then
+        If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", FileNum & ".PNG", InfoHead) Then
             'Extract!
             GetImageFromNum = Extract_File(App.path & "\" & Config_Inicio.DirGraficos & "\", InfoHead, data)
         Else
