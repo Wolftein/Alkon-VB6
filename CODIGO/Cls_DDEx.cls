@@ -30,6 +30,8 @@ Private Declare Function SetPresentEffect Lib "DDEX.dll" (ByRef puntero As Any, 
 
 Private Declare Function SetRenderEffect Lib "DDEX.dll" (ByRef puntero As Any, ByVal effect As Long, ByRef data As Any) As Long
 
+Private Declare Function ClearPresentEffect Lib "DDEX.dll" (ByRef puntero As Any, ByVal effect As Long) As Long
+
 Private Declare Function CleanSolidObject Lib "DDEX.dll" (ByRef puntero As Any) As Long
 
 Private Declare Function CleanLight Lib "DDEX.dll" (ByRef puntero As Any) As Long
@@ -110,20 +112,26 @@ Public Enum Modo
     OGL_ = 2 'solo es una guia
 End Enum
 
-
 Public Enum PRESENT_EFFECTS
-    NONE = 0
-    SHAKE = 1
-    GREYSCALE = 2
-    VIBRATION_FULL = 4
-    VIBRATION_SIMPLE = 8
-    DRUNK = 16
-    FLASH = 32
-    RELIEF = 64
+    Default = 0
+    INVERTCOLOR
+    GREY
+    red
+    green
+    blue
+    INVERTTEXTURE
+    RELIEF
+    VIBRATIONFULL
+    VIBRATIONSIMPLE
+    SHAKE
+    DRUNK
+    FLASH
+    RELIEFCOLOR
+    BLUR
+    ENUMSIZE
 End Enum
-
 Public Enum RENDER_EFFECTS
-    NONE = 0
+    None = 0
     INVERTCOLORS = 1
     GREYSCALE = 2
     REDSCALE = 3
@@ -131,7 +139,9 @@ Public Enum RENDER_EFFECTS
     BLUESCALE = 5
     INVERTTEXTURE = 6
     RELIEF = 7
-    Custom = 100
+    SWINGING = 8
+    wave = 9
+    Custom = 10
 End Enum
 
 Private Declare Function VB6_ArrayPointer Lib "msvbvm60" Alias "VarPtr" (arr As Any) As Long
@@ -312,9 +322,19 @@ End Sub
 Public Sub SetDrawEffect(Optional effect As Long = 0)
     SetRenderEffect puntero, effect, 0
 End Sub
-
+Friend Sub SetDrawEffectWithValues(effect As RENDER_EFFECTS, values As tDDEXEFFECTVALUES)
+    SetRenderEffect puntero, effect, values
+End Sub
+Friend Sub SetScreenEffectWithValues(effect As PRESENT_EFFECTS, values As tDDEXEFFECTVALUES)
+    SetPresentEffect puntero, effect, values
+End Sub
 Public Sub SetScreenEffect(Optional effect As Long = 0)
-    SetPresentEffect puntero, effect, 0
+    If effect = 0 Then
+        ClearPresentEffect puntero, -1
+    Else
+        SetPresentEffect puntero, effect, 0
+    End If
+    
 End Sub
 
 
