@@ -145,7 +145,7 @@ End Type
 
 'Apariencia del personaje
 Public Type Char
-    Active As Byte
+    active As Byte
     Heading As E_Heading
     Pos As Position
     
@@ -386,7 +386,7 @@ Private midY As Integer
 
 Sub CargarCabezas()
     Dim N As Integer
-    Dim I As Long
+    Dim i As Long
     Dim Numheads As Integer
     Dim Miscabezas() As tIndiceCabeza
     
@@ -403,23 +403,23 @@ Sub CargarCabezas()
     ReDim HeadData(0 To Numheads) As HeadData
     ReDim Miscabezas(0 To Numheads) As tIndiceCabeza
     
-    For I = 1 To Numheads
-        Get #N, , Miscabezas(I)
+    For i = 1 To Numheads
+        Get #N, , Miscabezas(i)
         
-        If Miscabezas(I).Head(1) Then
-            Call InitGrh(HeadData(I).Head(1), Miscabezas(I).Head(1), 0)
-            Call InitGrh(HeadData(I).Head(2), Miscabezas(I).Head(2), 0)
-            Call InitGrh(HeadData(I).Head(3), Miscabezas(I).Head(3), 0)
-            Call InitGrh(HeadData(I).Head(4), Miscabezas(I).Head(4), 0)
+        If Miscabezas(i).Head(1) Then
+            Call InitGrh(HeadData(i).Head(1), Miscabezas(i).Head(1), 0)
+            Call InitGrh(HeadData(i).Head(2), Miscabezas(i).Head(2), 0)
+            Call InitGrh(HeadData(i).Head(3), Miscabezas(i).Head(3), 0)
+            Call InitGrh(HeadData(i).Head(4), Miscabezas(i).Head(4), 0)
         End If
-    Next I
+    Next i
     
     Close #N
 End Sub
 
 Sub CargarCascos()
     Dim N As Integer
-    Dim I As Long
+    Dim i As Long
     Dim NumCascos As Integer
 
     Dim Miscabezas() As tIndiceCabeza
@@ -437,23 +437,23 @@ Sub CargarCascos()
     ReDim CascoAnimData(0 To NumCascos) As HeadData
     ReDim Miscabezas(0 To NumCascos) As tIndiceCabeza
     
-    For I = 1 To NumCascos
-        Get #N, , Miscabezas(I)
+    For i = 1 To NumCascos
+        Get #N, , Miscabezas(i)
         
-        If Miscabezas(I).Head(1) Then
-            Call InitGrh(CascoAnimData(I).Head(1), Miscabezas(I).Head(1), 0)
-            Call InitGrh(CascoAnimData(I).Head(2), Miscabezas(I).Head(2), 0)
-            Call InitGrh(CascoAnimData(I).Head(3), Miscabezas(I).Head(3), 0)
-            Call InitGrh(CascoAnimData(I).Head(4), Miscabezas(I).Head(4), 0)
+        If Miscabezas(i).Head(1) Then
+            Call InitGrh(CascoAnimData(i).Head(1), Miscabezas(i).Head(1), 0)
+            Call InitGrh(CascoAnimData(i).Head(2), Miscabezas(i).Head(2), 0)
+            Call InitGrh(CascoAnimData(i).Head(3), Miscabezas(i).Head(3), 0)
+            Call InitGrh(CascoAnimData(i).Head(4), Miscabezas(i).Head(4), 0)
         End If
-    Next I
+    Next i
     
     Close #N
 End Sub
 
 Sub CargarCuerpos()
     Dim N As Integer
-    Dim I As Long
+    Dim i As Long
     Dim NumCuerpos As Integer
     Dim MisCuerpos() As tIndiceCuerpo
     
@@ -470,26 +470,26 @@ Sub CargarCuerpos()
     ReDim BodyData(0 To NumCuerpos) As BodyData
     ReDim MisCuerpos(0 To NumCuerpos) As tIndiceCuerpo
     
-    For I = 1 To NumCuerpos
-        Get #N, , MisCuerpos(I)
+    For i = 1 To NumCuerpos
+        Get #N, , MisCuerpos(i)
         
-        If MisCuerpos(I).Body(1) Then
-            InitGrh BodyData(I).Walk(1), MisCuerpos(I).Body(1), 0
-            InitGrh BodyData(I).Walk(2), MisCuerpos(I).Body(2), 0
-            InitGrh BodyData(I).Walk(3), MisCuerpos(I).Body(3), 0
-            InitGrh BodyData(I).Walk(4), MisCuerpos(I).Body(4), 0
+        If MisCuerpos(i).Body(1) Then
+            InitGrh BodyData(i).Walk(1), MisCuerpos(i).Body(1), 0
+            InitGrh BodyData(i).Walk(2), MisCuerpos(i).Body(2), 0
+            InitGrh BodyData(i).Walk(3), MisCuerpos(i).Body(3), 0
+            InitGrh BodyData(i).Walk(4), MisCuerpos(i).Body(4), 0
             
-            BodyData(I).HeadOffset.X = MisCuerpos(I).HeadOffsetX
-            BodyData(I).HeadOffset.Y = MisCuerpos(I).HeadOffsetY
+            BodyData(i).HeadOffset.X = MisCuerpos(i).HeadOffsetX
+            BodyData(i).HeadOffset.Y = MisCuerpos(i).HeadOffsetY
         End If
-    Next I
+    Next i
     
     Close #N
 End Sub
 
 Sub CargarFxs()
     Dim N As Integer
-    Dim I As Long
+    Dim i As Long
     Dim NumFxs As Integer
     
     N = FreeFile()
@@ -504,16 +504,16 @@ Sub CargarFxs()
     'Resize array
     ReDim FxData(1 To NumFxs) As tIndiceFx
     
-    For I = 1 To NumFxs
-        Get #N, , FxData(I)
-    Next I
+    For i = 1 To NumFxs
+        Get #N, , FxData(i)
+    Next i
     
     Close #N
 End Sub
 
 Sub CargarTips()
     Dim N As Integer
-    Dim I As Long
+    Dim i As Long
     Dim NumTips As Integer
     
     N = FreeFile
@@ -528,16 +528,16 @@ Sub CargarTips()
     'Resize array
     ReDim Tips(1 To NumTips) As String * 255
     
-    For I = 1 To NumTips
-        Get #N, , Tips(I)
-    Next I
+    For i = 1 To NumTips
+        Get #N, , Tips(i)
+    Next i
     
     Close #N
 End Sub
 
 Sub CargarArrayLluvia()
     Dim N As Integer
-    Dim I As Long
+    Dim i As Long
     Dim Nu As Integer
     
     N = FreeFile()
@@ -552,9 +552,9 @@ Sub CargarArrayLluvia()
     'Resize array
     ReDim bLluvia(1 To Nu) As Byte
     
-    For I = 1 To Nu
-        Get #N, , bLluvia(I)
-    Next I
+    For i = 1 To Nu
+        Get #N, , bLluvia(i)
+    Next i
     
     Close #N
 End Sub
@@ -579,7 +579,7 @@ On Error Resume Next
     
     With charlist(CharIndex)
         'If the char wasn't allready active (we are rewritting it) don't increase char count
-        If .Active = 0 Then _
+        If .active = 0 Then _
             NumChars = NumChars + 1
         
         If Arma = 0 Then Arma = 2
@@ -615,7 +615,7 @@ On Error Resume Next
         .Pos.Y = Y
         
         'Make active
-        .Active = 1
+        .active = 1
     End With
     
     'Plot on map
@@ -624,7 +624,7 @@ End Sub
 
 Sub ResetCharInfo(ByVal CharIndex As Integer)
     With charlist(CharIndex)
-        .Active = 0
+        .active = 0
         .Criminal = 0
         .Atacable = False
         .FxIndex = 0
@@ -652,11 +652,11 @@ Sub EraseChar(ByVal CharIndex As Integer)
 'Erases a character from CharList and map
 '*****************************************************************
 On Error Resume Next
-    charlist(CharIndex).Active = 0
+    charlist(CharIndex).active = 0
     
     'Update lastchar
     If CharIndex = LastChar Then
-        Do Until charlist(LastChar).Active = 1
+        Do Until charlist(LastChar).active = 1
             LastChar = LastChar - 1
             If LastChar = 0 Then Exit Do
         Loop
@@ -772,7 +772,7 @@ Public Sub DoFogataFx()
         End If
     Else
         bFogata = HayFogata(location)
-        If bFogata And FogataBufferIndex = 0 Then FogataBufferIndex = Audio.PlayWave("fuego.wav", location.X, location.Y, LoopStyle.enabled)
+        If bFogata And FogataBufferIndex = 0 Then FogataBufferIndex = Audio.PlayWave("fuego.wav", location.X, location.Y, LoopStyle.Enabled)
     End If
 End Sub
 
@@ -906,14 +906,14 @@ Sub MoveScreen(ByVal nHeading As E_Heading)
 End Sub
 
 Private Function HayFogata(ByRef location As Position) As Boolean
-    Dim j As Long
+    Dim J As Long
     Dim k As Long
     
-    For j = UserPos.X - 8 To UserPos.X + 8
+    For J = UserPos.X - 8 To UserPos.X + 8
         For k = UserPos.Y - 6 To UserPos.Y + 6
-            If InMapBounds(j, k) Then
-                If MapData(j, k).ObjGrh.GrhIndex = GrhFogata Then
-                    location.X = j
+            If InMapBounds(J, k) Then
+                If MapData(J, k).ObjGrh.GrhIndex = GrhFogata Then
+                    location.X = J
                     location.Y = k
                     
                     HayFogata = True
@@ -921,7 +921,7 @@ Private Function HayFogata(ByRef location As Position) As Boolean
                 End If
             End If
         Next k
-    Next j
+    Next J
 End Function
 
 Function NextOpenChar() As Integer
@@ -932,7 +932,7 @@ Function NextOpenChar() As Integer
     Dim Dale As Boolean
     
     loopc = 1
-    Do While charlist(loopc).Active And Dale
+    Do While charlist(loopc).active And Dale
         loopc = loopc + 1
         Dale = (loopc <= UBound(charlist))
     Loop
@@ -1726,14 +1726,14 @@ Public Function RenderSounds()
                 If frmMain.IsPlaying <> PlayLoop.plLluviain Then
                     If RainBufferIndex Then _
                         Call Audio.StopWave(RainBufferIndex)
-                    RainBufferIndex = Audio.PlayWave("lluviain.wav", 0, 0, LoopStyle.enabled)
+                    RainBufferIndex = Audio.PlayWave("lluviain.wav", 0, 0, LoopStyle.Enabled)
                     frmMain.IsPlaying = PlayLoop.plLluviain
                 End If
             Else
                 If frmMain.IsPlaying <> PlayLoop.plLluviaout Then
                     If RainBufferIndex Then _
                         Call Audio.StopWave(RainBufferIndex)
-                    RainBufferIndex = Audio.PlayWave("lluviaout.wav", 0, 0, LoopStyle.enabled)
+                    RainBufferIndex = Audio.PlayWave("lluviaout.wav", 0, 0, LoopStyle.Enabled)
                     frmMain.IsPlaying = PlayLoop.plLluviaout
                 End If
             End If
@@ -2109,7 +2109,7 @@ Sub ShowNextFrame(ByVal DisplayFormTop As Integer, ByVal DisplayFormLeft As Inte
         'Call MapBannerDraw
                 
         Call ShowDeathEffect
-                
+        Call DrawPresenterEffects
         Call MainDDEX.MostrarScreen
         
         'Limit FPS to 100 (an easy number higher than monitor's vertical refresh rates)

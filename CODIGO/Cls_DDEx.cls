@@ -328,13 +328,17 @@ End Sub
 Friend Sub SetScreenEffectWithValues(effect As PRESENT_EFFECTS, values As tDDEXEFFECTVALUES)
     SetPresentEffect puntero, effect, values
 End Sub
-Public Sub SetScreenEffect(Optional effect As Long = 0)
-    If effect = 0 Then
+Public Sub SetScreenEffect(Optional effect As PRESENT_EFFECTS = PRESENT_EFFECTS.Default)
+    If effect = PRESENT_EFFECTS.Default Then
         ClearPresentEffect puntero, -1
     Else
         SetPresentEffect puntero, effect, 0
     End If
     
+End Sub
+
+Public Sub RemoveScreenEffect(effect As PRESENT_EFFECTS)
+        ClearPresentEffect puntero, effect
 End Sub
 
 

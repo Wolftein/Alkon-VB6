@@ -181,31 +181,71 @@ End Enum
 
 Public Type tDeathEffect
     State As DeathEffectStates
-    Animation As Cls_DDEXColorAnimation
-    Time As Long
+    animation As Cls_DDEXColorAnimation
+    time As Long
 End Type
 
 Public DeathEffect As tDeathEffect
 
+Public Enum PresenterEffectsEnum
+    BossAppears = 0
+    ENUMSIZE
+End Enum
+
+Public PresenterEffects(PresenterEffectsEnum.ENUMSIZE - 1) As IPresenterEffect
+
 Public Declare Function CrearParticulas Lib "DDEX.dll" (ByRef c As Any) As Long
 Public Declare Function DibujarParticulas Lib "DDEX.dll" (ByVal p As Long, ByVal X As Long, ByVal Y As Long) As Long
 
+Public Sub InitPresenterEffects()
+    Dim i As Integer
+    Set PresenterEffects(PresenterEffectsEnum.BossAppears) = New BossAppearsPresenterEffect
+ 
+    For i = 0 To PresenterEffectsEnum.ENUMSIZE - 1
+        PresenterEffects(i).Init
+    Next i
+End Sub
+Public Sub DrawPresenterEffects()
+    Dim i As Integer
+    For i = 0 To PresenterEffectsEnum.ENUMSIZE - 1
+        PresenterEffects(i).Render
+    Next i
+End Sub
+Public Sub DisablePresenterEffects(effect As PresenterEffectsEnum)
+    If effect < PresenterEffectsEnum.ENUMSIZE Then
+        PresenterEffects(effect).Disable
+    End If
+End Sub
+
+Public Sub DisableAllPresenterEffects()
+    Dim i As Integer
+    For i = 0 To PresenterEffectsEnum.ENUMSIZE - 1
+        PresenterEffects(i).Disable
+    Next i
+End Sub
+
+Public Sub EnablePresenterEffect(effect As PresenterEffectsEnum)
+    If effect < PresenterEffectsEnum.ENUMSIZE Then
+        PresenterEffects(effect).Enabled
+    End If
+End Sub
+
 Public Sub InitDeathEffect()
-    Set DeathEffect.Animation = New Cls_DDEXColorAnimation
+    Set DeathEffect.animation = New Cls_DDEXColorAnimation
     DeathEffect.State = Inactive
-    DeathEffect.Time = 3000
-    Call DeathEffect.Animation.Init(DDEXRGBA(1, 1, 1, 1), DDEXRGBA(1, 1, 1, 1), 1000, False)
+    DeathEffect.time = 3000
+    Call DeathEffect.animation.Init(DDEXRGBA(1, 1, 1, 1), DDEXRGBA(1, 1, 1, 1), 1000, False)
 End Sub
 
 Public Sub GoAlive()
-    Call DeathEffect.Animation.Configure(DDEXRGBA(1, 0, 100, 1), DDEXRGBA(1, 100, 0, 1), DeathEffect.Time, False)
-    DeathEffect.Animation.Start
+    Call DeathEffect.animation.Configure(DDEXRGBA(1, 0, 100, 1), DDEXRGBA(1, 100, 0, 1), DeathEffect.time, False)
+    DeathEffect.animation.Start
     DeathEffect.State = ToAlive
 End Sub
 
 Public Sub GoGhost()
-    Call DeathEffect.Animation.Configure(DDEXRGBA(1, 100, 0, 1), DDEXRGBA(1, 0, 100, 1), DeathEffect.Time, False)
-    DeathEffect.Animation.Start
+    Call DeathEffect.animation.Configure(DDEXRGBA(1, 100, 0, 1), DDEXRGBA(1, 0, 100, 1), DeathEffect.time, False)
+    DeathEffect.animation.Start
     DeathEffect.State = ToGhost
 End Sub
 
@@ -220,7 +260,7 @@ Public Sub ShowDeathEffect()
         
         Case DeathEffectStates.ToAlive
         
-        If DeathEffect.Animation.GetColorAndIsComplete(c) Then
+        If DeathEffect.animation.GetColorAndIsComplete(c) Then
             DeathEffect.State = Inactive
             MainDDEX.SetScreenEffect
         Else
@@ -229,16 +269,16 @@ Public Sub ShowDeathEffect()
             MainDDEX.SetScreenEffectWithValues GREY, t
         End If
         
-            DeathEffect.Animation.Tick
+            DeathEffect.animation.Tick
         Case DeathEffectStates.ToGhost
                     
-            c = DeathEffect.Animation.GetColor
+            c = DeathEffect.animation.GetColor
             t.r = c.r / 100
             t.g = c.g / 100
             
             MainDDEX.SetScreenEffectWithValues GREY, t
             
-            DeathEffect.Animation.Tick
+            DeathEffect.animation.Tick
     End Select
 
 End Sub
@@ -328,12 +368,12 @@ Public Sub DDEXLoad(hwnd As Long)
     
     Call InitMapBanner
     Call InitDeathEffect
-    
+    Call InitPresenterEffects
 End Sub
 Public Sub InitMapBanner()
     MapBanner.font = FuentesJuego.MapBanner
-    Set MapBanner.Animation = New Cls_DDEXColorAnimation
-    Call MapBanner.Animation.Init(DDEXRGBA(255, 255, 255, 255), DDEXRGBA(0, 255, 255, 255), 500, False)
+    Set MapBanner.animation = New Cls_DDEXColorAnimation
+    Call MapBanner.animation.Init(DDEXRGBA(255, 255, 255, 255), DDEXRGBA(0, 255, 255, 255), 500, False)
     MapBanner.State = Inactive
 End Sub
 Public Sub MapBannerShow(text As String)
@@ -342,8 +382,8 @@ Public Sub MapBannerShow(text As String)
     MapBanner.X = (MainViewWidth / 2) - (GetTextSize(MapBanner.font, text) / 2)
     MapBanner.Y = 50
     MapBanner.Opacity = 150
-    Call MapBanner.Animation.Configure(DDEXRGBA(0, 0, 0, 0), DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), 500, False)
-    Call MapBanner.Animation.Start
+    Call MapBanner.animation.Configure(DDEXRGBA(0, 0, 0, 0), DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), 500, False)
+    Call MapBanner.animation.Start
 End Sub
 Public Sub MapBannerHide()
     MapBanner.State = Inactive
@@ -353,17 +393,17 @@ Public Sub MapBannerDraw()
     
     If MapBanner.State <> Inactive Then
     
-        Call MapBanner.Animation.Tick
+        Call MapBanner.animation.Tick
     
-        If MapBanner.Animation.GetColorAndIsComplete(c) Then
+        If MapBanner.animation.GetColorAndIsComplete(c) Then
             Select Case MapBanner.State
                  Case Showing
-                    Call MapBanner.Animation.Configure(DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), DDEXRGBA(0, 0, 0, 0), 500, False)
-                    Call MapBanner.Animation.Start
+                    Call MapBanner.animation.Configure(DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), DDEXRGBA(0, 0, 0, 0), 500, False)
+                    Call MapBanner.animation.Start
                     MapBanner.State = FadeOut
                  Case FadeIn
-                    Call MapBanner.Animation.Configure(DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), 500, False)
-                    Call MapBanner.Animation.Start
+                    Call MapBanner.animation.Configure(DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), 500, False)
+                    Call MapBanner.animation.Start
                     MapBanner.State = Showing
                  Case FadeOut
                     MapBanner.State = Inactive
