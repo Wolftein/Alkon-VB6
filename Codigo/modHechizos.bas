@@ -473,6 +473,8 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
                 .flags.Paralizado = 1
                 .Counters.Paralisis = IntervaloParalizado
                   
+                Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha paralizado.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                
                 Call WriteParalizeOK(UserIndex)
                 
             End If
@@ -498,6 +500,8 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
                     End If
                 End If
                   
+                Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha lanzado turbación.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                
                 .flags.Estupidez = 1
                 .Counters.Ceguera = IntervaloInvisible
                           
