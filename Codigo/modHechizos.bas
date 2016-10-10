@@ -347,6 +347,8 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
 
                 If .flags.Paralizado = 0 And .flags.Inmovilizado = 0 Then Call WriteParalizeOK(UserIndex)
                 
+                Call WriteConsoleMsg(UserTarget(I), "¡¡" & Npclist(NpcIndex).Name & " te ha petrificado!!.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                
                 .flags.Petrificado = 1
                 .flags.Paralizado = 1
                 .Counters.Petrificado = IntervaloParalizado / 5
@@ -361,6 +363,8 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
             MapData(nPos.Map, nPos.X, nPos.Y).NpcIndex = NpcIndex
             Npclist(NpcIndex).Pos = nPos
             
+            Call WriteConsoleMsg(UserTarget(I), "¡¡" & Npclist(NpcIndex).Name & " ha aparecido sobre ti!!.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            
             Call SendData(ToNPCArea, NpcIndex, PrepareMessageCharacterRemove(Npclist(NpcIndex).Char.CharIndex))
             Call MakeNPCChar(True, UserIndex, NpcIndex, nPos.Map, nPos.X, nPos.Y)
         End If
@@ -372,6 +376,8 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
                 Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
 
                 If .flags.Paralizado = 0 And .flags.Inmovilizado = 0 Then Call WriteParalizeOK(UserIndex)
+                
+                Call WriteConsoleMsg(UserTarget(I), Npclist(NpcIndex).Name & " te ha lanzado Putrefacción.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 
                 .flags.Putrefaccion = Spell
                 .flags.Paralizado = 1
@@ -467,6 +473,8 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
                 .flags.Paralizado = 1
                 .Counters.Paralisis = IntervaloParalizado
                   
+                Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha paralizado.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                
                 Call WriteParalizeOK(UserIndex)
                 
             End If
@@ -492,6 +500,8 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
                     End If
                 End If
                   
+                Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha lanzado turbación.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                
                 .flags.Estupidez = 1
                 .Counters.Ceguera = IntervaloInvisible
                           
