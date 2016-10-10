@@ -80,7 +80,12 @@ Public Const RANGO_VISION_Y As Byte = 6
 '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 
 Private Sub BossDATentaculoAttack(ByVal NpcIndex As Integer)
-
+'---------------------------------------------------------------------------------------
+' Module    : AI
+' Author    : Anagrama
+' Date      : 03/09/2016
+' Purpose   : Ataque del tentaculo invocado del boss de DA (Este no se mueve).
+'---------------------------------------------------------------------------------------
     Dim nPos As WorldPos
     Dim headingloop As Byte
     Dim FirstHeading As Byte
@@ -142,7 +147,12 @@ Private Sub BossDATentaculoAttack(ByVal NpcIndex As Integer)
 End Sub
 
 Private Sub BossDAAttack(ByVal NpcIndex As Integer)
-
+'---------------------------------------------------------------------------------------
+' Module    : AI
+' Author    : Anagrama
+' Date      : 03/09/2016
+' Purpose   : Ataque del boss de DA (Este no se mueve).
+'---------------------------------------------------------------------------------------
     Dim nPos As WorldPos
     Dim headingloop As Byte
     Dim FirstHeading As Byte
@@ -259,7 +269,12 @@ Private Sub BossDAAttack(ByVal NpcIndex As Integer)
 End Sub
 
 Private Sub BossDIAttack(ByVal NpcIndex As Integer)
-
+'---------------------------------------------------------------------------------------
+' Module    : AI
+' Author    : Anagrama
+' Date      : 03/09/2016
+' Purpose   : Ataque del boss de DI.
+'---------------------------------------------------------------------------------------
     Dim nPos As WorldPos
     Dim headingloop As Byte
     Dim NewHeading As Byte
@@ -301,7 +316,21 @@ Private Sub BossDIAttack(ByVal NpcIndex As Integer)
         
         If .Stats.MinHp >= (.Stats.MaxHp - .Stats.MaxHp / 3) Then
             If DebuffTarget > 0 Then
-                Spell = RandomNumber(1, ConstantesBosses.BossDINumDebuff)
+                Do While Spell = 0 ' Si el hechizo de estado que se quiere aplicar ya fue aplicado se busca otro.
+                    Spell = RandomNumber(1, ConstantesBosses.BossDINumDebuff)
+                    
+                    If Hechizos(Spell).Paraliza = 1 Then
+                        If UserList(DebuffTarget).flags.Paralizado = 1 Or UserList(DebuffTarget).flags.Inmovilizado = 1 Then
+                            Spell = 0
+                        End If
+                    End If
+                    
+                    If Hechizos(Spell).Estupidez = 1 Then
+                        If UserList(DebuffTarget).flags.Estupidez = 1 Then
+                            Spell = 0
+                        End If
+                    End If
+                Loop
                 Call NpcLanzaSpellSobreUser(NpcIndex, DebuffTarget, ConstantesBosses.BossDISpellDebuff(Spell), , True)
             End If
         End If
@@ -340,7 +369,12 @@ Private Sub BossDIAttack(ByVal NpcIndex As Integer)
 End Sub
 
 Private Sub BossDIMovement(ByVal NpcIndex As Integer)
-
+'---------------------------------------------------------------------------------------
+' Module    : AI
+' Author    : Anagrama
+' Date      : 03/09/2016
+' Purpose   : Movimiento del boss de DI.
+'---------------------------------------------------------------------------------------
     Dim tHeading As Byte
     Dim UserIndex As Integer
     Dim I As Long
@@ -385,7 +419,12 @@ Private Sub BossDIMovement(ByVal NpcIndex As Integer)
 End Sub
 
 Private Sub BossDVAttack(ByVal NpcIndex As Integer)
-
+'---------------------------------------------------------------------------------------
+' Module    : AI
+' Author    : Anagrama
+' Date      : 03/09/2016
+' Purpose   : Ataque del boss de DV.
+'---------------------------------------------------------------------------------------
     Dim nPos As WorldPos
     Dim headingloop As Byte
     Dim NewHeading As Byte
@@ -486,7 +525,12 @@ Private Sub BossDVAttack(ByVal NpcIndex As Integer)
 End Sub
 
 Private Sub BossDVMovement(ByVal NpcIndex As Integer)
-
+'---------------------------------------------------------------------------------------
+' Module    : AI
+' Author    : Anagrama
+' Date      : 03/09/2016
+' Purpose   : Movimiento del boss de DV.
+'---------------------------------------------------------------------------------------
     Dim tHeading As Byte
     Dim UserIndex As Integer
     Dim I As Long
@@ -552,7 +596,12 @@ Private Sub BossDVMovement(ByVal NpcIndex As Integer)
 End Sub
 
 Private Sub BossDMAttack(ByVal NpcIndex As Integer)
-
+'---------------------------------------------------------------------------------------
+' Module    : AI
+' Author    : Anagrama
+' Date      : 03/09/2016
+' Purpose   : Ataque del boss de DM.
+'---------------------------------------------------------------------------------------
     Dim nPos As WorldPos
     Dim headingloop As Byte
     Dim FirstHeading As Byte
@@ -652,7 +701,12 @@ Private Sub BossDMAttack(ByVal NpcIndex As Integer)
 End Sub
 
 Private Sub BossDMMovement(ByVal NpcIndex As Integer)
-
+'---------------------------------------------------------------------------------------
+' Module    : AI
+' Author    : Anagrama
+' Date      : 03/09/2016
+' Purpose   : Movimiento del boss de DM.
+'---------------------------------------------------------------------------------------
     Dim tHeading As Byte
     Dim UserIndex As Integer
     Dim I As Long
