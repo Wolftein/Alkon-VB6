@@ -394,7 +394,7 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
     Dim MembersOnline() As Integer
     ReDim MembersOnline(1 To Constantes.MaxPartyMembers) As Integer
     Dim Text As String
-    Dim i As Integer
+    Dim I As Integer
     
     Dim BoatIndex As Integer
     
@@ -470,11 +470,11 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
                         Call Parties(PI).ObtenerMiembrosOnline(MembersOnline())
                         Text = Text & " estando en party "
                         
-                        For i = 1 To Constantes.MaxPartyMembers
-                            If MembersOnline(i) > 0 Then
-                                Text = Text & UserList(MembersOnline(i)).Name & ", "
+                        For I = 1 To Constantes.MaxPartyMembers
+                            If MembersOnline(I) > 0 Then
+                                Text = Text & UserList(MembersOnline(I)).Name & ", "
                             End If
-                        Next i
+                        Next I
                         
                         Text = Left$(Text, Len(Text) - 2) & ")"
                     End If
@@ -485,14 +485,14 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
             
             ' Para que las mascotas no sigan intentando luchar y
             ' comiencen a seguir al amo
-            For i = 1 To ConstantesBalance.MaxMascotas
-                If UserList(UserIndex).MascotasIndex(i) > 0 Then
-                    If Npclist(UserList(UserIndex).MascotasIndex(i)).TargetNPC = NpcIndex Then
-                        Npclist(UserList(UserIndex).MascotasIndex(i)).TargetNPC = 0
-                        Npclist(UserList(UserIndex).MascotasIndex(i)).Movement = TipoAI.SigueAmo
+            For I = 1 To ConstantesBalance.MaxMascotas
+                If UserList(UserIndex).MascotasIndex(I) > 0 Then
+                    If Npclist(UserList(UserIndex).MascotasIndex(I)).TargetNPC = NpcIndex Then
+                        Npclist(UserList(UserIndex).MascotasIndex(I)).TargetNPC = 0
+                        Npclist(UserList(UserIndex).MascotasIndex(I)).Movement = TipoAI.SigueAmo
                     End If
                 End If
-            Next i
+            Next I
             
             Call MuereNpc(NpcIndex, UserIndex)
         End If
@@ -593,7 +593,7 @@ Public Sub NpcDaño(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
                 Call WriteConsoleMsg(UserIndex, "Dejas de meditar.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
                 .Char.FX = 0
                 .Char.Loops = 0
-                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0))
+                Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0, , 0))
             End If
         End If
         
@@ -664,7 +664,7 @@ Public Sub CheckPets(ByVal NpcIndex As Integer, ByVal UserIndex As Integer, Opti
 '15/04/2010: ZaMa - Las mascotas no se apropian de npcs.
 '***************************************************
 
-    Dim j As Integer
+    Dim J As Integer
     
     ' Si no tengo mascotas, para que cheaquear lo demas?
     If UserList(UserIndex).NroMascotas = 0 Then Exit Sub
@@ -672,17 +672,17 @@ Public Sub CheckPets(ByVal NpcIndex As Integer, ByVal UserIndex As Integer, Opti
     If Not PuedeAtacarNPC(UserIndex, NpcIndex, , True) Then Exit Sub
     
     With UserList(UserIndex)
-        For j = 1 To ConstantesBalance.MaxMascotas
-            If .MascotasIndex(j) > 0 Then
-               If .MascotasIndex(j) <> NpcIndex Then
-                If CheckElementales Or (Npclist(.MascotasIndex(j)).Numero <> ConstantesNPCs.EleFuego And Npclist(.MascotasIndex(j)).Numero <> ConstantesNPCs.EleTierra) Then
+        For J = 1 To ConstantesBalance.MaxMascotas
+            If .MascotasIndex(J) > 0 Then
+               If .MascotasIndex(J) <> NpcIndex Then
+                If CheckElementales Or (Npclist(.MascotasIndex(J)).Numero <> ConstantesNPCs.EleFuego And Npclist(.MascotasIndex(J)).Numero <> ConstantesNPCs.EleTierra) Then
                     
-                    If Npclist(.MascotasIndex(j)).TargetNPC = 0 Then Npclist(.MascotasIndex(j)).TargetNPC = NpcIndex
-                    Npclist(.MascotasIndex(j)).Movement = TipoAI.NpcAtacaNpc
+                    If Npclist(.MascotasIndex(J)).TargetNPC = 0 Then Npclist(.MascotasIndex(J)).TargetNPC = NpcIndex
+                    Npclist(.MascotasIndex(J)).Movement = TipoAI.NpcAtacaNpc
                 End If
                End If
             End If
-        Next j
+        Next J
     End With
 End Sub
 
@@ -693,13 +693,13 @@ Public Sub AllFollowAmo(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-    Dim j As Integer
+    Dim J As Integer
     
-    For j = 1 To ConstantesBalance.MaxMascotas
-        If UserList(UserIndex).MascotasIndex(j) > 0 Then
-            Call FollowAmo(UserList(UserIndex).MascotasIndex(j))
+    For J = 1 To ConstantesBalance.MaxMascotas
+        If UserList(UserIndex).MascotasIndex(J) > 0 Then
+            Call FollowAmo(UserList(UserIndex).MascotasIndex(J))
         End If
-    Next j
+    Next J
 End Sub
 
 Public Function NpcAtacaUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer) As Boolean
@@ -1381,15 +1381,15 @@ On Error GoTo ErrHandler
             
             ' Para que las mascotas no sigan intentando luchar y
             ' comiencen a seguir al amo
-            Dim j As Integer
-            For j = 1 To ConstantesBalance.MaxMascotas
-                If .MascotasIndex(j) > 0 Then
-                    If Npclist(.MascotasIndex(j)).Target = VictimaIndex Then
-                        Npclist(.MascotasIndex(j)).Target = 0
-                        Call FollowAmo(.MascotasIndex(j))
+            Dim J As Integer
+            For J = 1 To ConstantesBalance.MaxMascotas
+                If .MascotasIndex(J) > 0 Then
+                    If Npclist(.MascotasIndex(J)).Target = VictimaIndex Then
+                        Npclist(.MascotasIndex(J)).Target = 0
+                        Call FollowAmo(.MascotasIndex(J))
                     End If
                 End If
-            Next j
+            Next J
             
             Call ActStats(VictimaIndex, AtacanteIndex)
             Call UserDie(VictimaIndex)
@@ -1443,7 +1443,7 @@ Sub UsuarioAtacadoPorUsuario(ByVal AttackerIndex As Integer, ByVal VictimIndex A
             Call WriteConsoleMsg(VictimIndex, "Dejas de meditar.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
             .Char.FX = 0
             .Char.Loops = 0
-            Call SendData(SendTarget.ToPCArea, VictimIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0))
+            Call SendData(SendTarget.ToPCArea, VictimIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0, , 0))
         End If
     End With
     

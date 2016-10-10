@@ -366,13 +366,13 @@ Function TieneObjetos(ByVal ItemIndex As Integer, ByVal cant As Long, ByVal User
 '10/07/2010: ZaMa - Ahora cant es long para evitar un overflow.
 '***************************************************
 
-    Dim i As Integer
+    Dim I As Integer
     Dim Total As Long
-    For i = 1 To UserList(UserIndex).CurrentInventorySlots
-        If UserList(UserIndex).Invent.Object(i).ObjIndex = ItemIndex Then
-            Total = Total + UserList(UserIndex).Invent.Object(i).Amount
+    For I = 1 To UserList(UserIndex).CurrentInventorySlots
+        If UserList(UserIndex).Invent.Object(I).ObjIndex = ItemIndex Then
+            Total = Total + UserList(UserIndex).Invent.Object(I).Amount
         End If
-    Next i
+    Next I
     
     If cant <= Total Then
         TieneObjetos = True
@@ -388,11 +388,11 @@ Public Sub QuitarObjetos(ByVal ItemIndex As Integer, ByVal cant As Long, ByVal U
 '05/08/09: Pato - Cambie la funcion a procedimiento ya que se usa como procedimiento siempre, y fixie el bug 2788199
 '***************************************************
 
-    Dim i As Integer
-    For i = 1 To UserList(UserIndex).CurrentInventorySlots
-        With UserList(UserIndex).Invent.Object(i)
+    Dim I As Integer
+    For I = 1 To UserList(UserIndex).CurrentInventorySlots
+        With UserList(UserIndex).Invent.Object(I)
             If .ObjIndex = ItemIndex Then
-                If .Amount <= cant And .Equipped = 1 Then Call Desequipar(UserIndex, i, True)
+                If .Amount <= cant And .Equipped = 1 Then Call Desequipar(UserIndex, I, True)
                 
                 .Amount = .Amount - cant
                 If .Amount <= 0 Then
@@ -404,12 +404,12 @@ Public Sub QuitarObjetos(ByVal ItemIndex As Integer, ByVal cant As Long, ByVal U
                     cant = 0
                 End If
                 
-                Call UpdateUserInv(False, UserIndex, i)
+                Call UpdateUserInv(False, UserIndex, I)
                 
                 If cant = 0 Then Exit Sub
             End If
         End With
-    Next i
+    Next I
 
 End Sub
 
@@ -594,20 +594,20 @@ Public Function PuedeConstruirHerreria(ByVal ItemIndex As Integer) As Boolean
 'Last Modification: -
 '
 '***************************************************
-Dim i As Long
+Dim I As Long
 
-For i = 1 To UBound(ArmasHerrero)
-    If ArmasHerrero(i) = ItemIndex Then
+For I = 1 To UBound(ArmasHerrero)
+    If ArmasHerrero(I) = ItemIndex Then
         PuedeConstruirHerreria = True
         Exit Function
     End If
-Next i
-For i = 1 To UBound(ArmadurasHerrero)
-    If ArmadurasHerrero(i) = ItemIndex Then
+Next I
+For I = 1 To UBound(ArmadurasHerrero)
+    If ArmadurasHerrero(I) = ItemIndex Then
         PuedeConstruirHerreria = True
         Exit Function
     End If
-Next i
+Next I
 PuedeConstruirHerreria = False
 End Function
 
@@ -737,14 +737,14 @@ Public Function PuedeConstruirCarpintero(ByVal ItemIndex As Integer) As Boolean
 'Last Modification: -
 '
 '***************************************************
-Dim i As Long
+Dim I As Long
 
-For i = 1 To UBound(ObjCarpintero)
-    If ObjCarpintero(i) = ItemIndex Then
+For I = 1 To UBound(ObjCarpintero)
+    If ObjCarpintero(I) = ItemIndex Then
         PuedeConstruirCarpintero = True
         Exit Function
     End If
-Next i
+Next I
 PuedeConstruirCarpintero = False
 
 End Function
@@ -966,7 +966,7 @@ Public Sub DoFundir(ByVal UserIndex As Integer)
 '03/06/2010 - Pato: Si es el último ítem a fundir y está equipado lo desequipamos.
 '11/03/2010 - ZaMa: Reemplazo división por producto para uan mejor performanse.
 '***************************************************
-Dim i As Integer
+Dim I As Integer
 Dim num As Integer
 Dim Slot As Byte
 Dim Lingotes(2) As Integer
@@ -1001,16 +1001,16 @@ Dim ItemIndex As Integer
     
         Dim MiObj(2) As Obj
         
-        For i = 0 To 2
-            MiObj(i).Amount = Lingotes(i)
-            MiObj(i).ObjIndex = ConstantesItems.LingoteHierro + i 'Una gran negrada pero práctica
+        For I = 0 To 2
+            MiObj(I).Amount = Lingotes(I)
+            MiObj(I).ObjIndex = ConstantesItems.LingoteHierro + I 'Una gran negrada pero práctica
             
-            If MiObj(i).Amount > 0 Then
-                If Not MeterItemEnInventario(UserIndex, MiObj(i)) Then
-                    Call TirarItemAlPiso(.Pos, MiObj(i))
+            If MiObj(I).Amount > 0 Then
+                If Not MeterItemEnInventario(UserIndex, MiObj(I)) Then
+                    Call TirarItemAlPiso(.Pos, MiObj(I))
                 End If
             End If
-        Next i
+        Next I
         
         Call WriteConsoleMsg(UserIndex, "¡Has obtenido el " & num & "% de los lingotes utilizados para la construcción del objeto!", FontTypeNames.FONTTYPE_INFO)
         
@@ -1231,13 +1231,13 @@ Function FreeMascotaIndex(ByVal UserIndex As Integer) As Integer
 'Last Modification: 02/03/09
 '02/03/09: ZaMa - Busca un indice libre de mascotas, revisando los types y no los indices de los npcs
 '***************************************************
-    Dim j As Integer
-    For j = 1 To ConstantesBalance.MaxMascotas
-        If UserList(UserIndex).MascotasType(j) = 0 Then
-            FreeMascotaIndex = j
+    Dim J As Integer
+    For J = 1 To ConstantesBalance.MaxMascotas
+        If UserList(UserIndex).MascotasType(J) = 0 Then
+            FreeMascotaIndex = J
             Exit Function
         End If
-    Next j
+    Next J
 End Function
 
 Sub DoDomar(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
@@ -1383,14 +1383,14 @@ Private Function PuedeDomarMascota(ByVal UserIndex As Integer, ByVal NpcIndex As
 'been tamed by the user.
 'Returns True if that amount is less than two.
 '***************************************************
-    Dim i As Long
+    Dim I As Long
     Dim numMascotas As Long
     
-    For i = 1 To ConstantesBalance.MaxMascotas
-        If UserList(UserIndex).MascotasType(i) = Npclist(NpcIndex).Numero Then
+    For I = 1 To ConstantesBalance.MaxMascotas
+        If UserList(UserIndex).MascotasType(I) = Npclist(NpcIndex).Numero Then
             numMascotas = numMascotas + 1
         End If
-    Next i
+    Next I
     
     If numMascotas < 1 Then PuedeDomarMascota = True
     
@@ -1966,32 +1966,32 @@ Public Sub RobarObjeto(ByVal LadrOnIndex As Integer, ByVal VictimaIndex As Integ
 '***************************************************
 
 Dim flag As Boolean
-Dim i As Integer
+Dim I As Integer
 
 flag = False
 
 With UserList(VictimaIndex)
     If RandomNumber(1, 12) < 6 Then 'Comenzamos por el principio o el final?
-        i = 1
-        Do While Not flag And i <= .CurrentInventorySlots
+        I = 1
+        Do While Not flag And I <= .CurrentInventorySlots
             'Hay objeto en este slot?
-            If .Invent.Object(i).ObjIndex > 0 Then
-               If ObjEsRobable(VictimaIndex, i) Then
+            If .Invent.Object(I).ObjIndex > 0 Then
+               If ObjEsRobable(VictimaIndex, I) Then
                      If RandomNumber(1, 10) < 4 Then flag = True
                End If
             End If
-            If Not flag Then i = i + 1
+            If Not flag Then I = I + 1
         Loop
     Else
-        i = .CurrentInventorySlots
-        Do While Not flag And i > 0
+        I = .CurrentInventorySlots
+        Do While Not flag And I > 0
           'Hay objeto en este slot?
-          If .Invent.Object(i).ObjIndex > 0 Then
-             If ObjEsRobable(VictimaIndex, i) Then
+          If .Invent.Object(I).ObjIndex > 0 Then
+             If ObjEsRobable(VictimaIndex, I) Then
                    If RandomNumber(1, 10) < 4 Then flag = True
              End If
           End If
-          If Not flag Then i = i - 1
+          If Not flag Then I = I - 1
         Loop
     End If
     
@@ -2000,15 +2000,15 @@ With UserList(VictimaIndex)
         Dim num As Integer
         Dim ObjAmount As Integer
         
-        ObjAmount = .Invent.Object(i).Amount
+        ObjAmount = .Invent.Object(I).Amount
         
         'Cantidad al azar entre el 5% y el 10% del total, con minimo 1.
         num = MaximoInt(1, RandomNumber(ObjAmount * 0.05, ObjAmount * 0.1))
                                     
         MiObj.Amount = num
-        MiObj.ObjIndex = .Invent.Object(i).ObjIndex
+        MiObj.ObjIndex = .Invent.Object(I).ObjIndex
         
-        Call QuitarUserInvItem(VictimaIndex, i, num)
+        Call QuitarUserInvItem(VictimaIndex, I, num)
                     
         If Not MeterItemEnInventario(LadrOnIndex, MiObj) Then
             Call TirarItemAlPiso(UserList(LadrOnIndex).Pos, MiObj)
@@ -2391,7 +2391,7 @@ Public Sub DoMeditar(ByVal UserIndex As Integer)
             iInterval = 1000
         End If
         
-        If getInterval(TActual, .Counters.tInicioMeditar) < iInterval Then  ' [TEMPORAL] TIEMPO_INICIOMEDITAR Then
+        If GetInterval(TActual, .Counters.tInicioMeditar) < iInterval Then  ' [TEMPORAL] TIEMPO_INICIOMEDITAR Then
             Exit Sub
         End If
         
@@ -2405,7 +2405,7 @@ Public Sub DoMeditar(ByVal UserIndex As Integer)
             .flags.Meditando = False
             .Char.FX = 0
             .Char.Loops = 0
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0, , 0))
             Exit Sub
         End If
         
