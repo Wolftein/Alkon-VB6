@@ -1746,6 +1746,7 @@ Dim I As Long
 UserList(UserIndex).ConnIDValida = False
 UserList(UserIndex).ConnID = -1
 UserList(UserIndex).StringPacketBuffer = vbNullString
+UserList(UserIndex).accountId = 0
 
 Call LimpiarComercioSeguro(UserIndex)
 Call ResetFacciones(UserIndex)
