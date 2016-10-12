@@ -272,14 +272,14 @@ Public Function GetWeaponAnim(ByVal UserIndex As Integer, ByVal ObjIndex As Inte
 'Last Modification: 03/29/10
 '
 '***************************************************
-    Dim tmp As Integer
+    Dim Tmp As Integer
 
     With UserList(UserIndex)
-        tmp = ObjData(ObjIndex).WeaponRazaEnanaAnim
+        Tmp = ObjData(ObjIndex).WeaponRazaEnanaAnim
             
-        If tmp > 0 Then
+        If Tmp > 0 Then
             If .raza = eRaza.Enano Or .raza = eRaza.Gnomo Then
-                GetWeaponAnim = tmp
+                GetWeaponAnim = Tmp
                 Exit Function
             End If
         End If
@@ -494,7 +494,7 @@ On Error GoTo ErrHandler
                 
                 Call WriteCharacterCreate(sndIndex, .Char.body, .Char.head, .Char.heading, _
                                           .Char.CharIndex, X, Y, .Char.WeaponAnim, .Char.ShieldAnim, _
-                                          .Char.FX, 999, .Char.CascoAnim, UserName, NickColor, Privileges, _
+                                          0, 999, .Char.CascoAnim, UserName, NickColor, Privileges, _
                                           False, False)
             Else
                 'Hide the name and clan - set privs as normal user
@@ -1280,24 +1280,24 @@ Sub SendUserInvTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
 '
 '***************************************************
 
-    Dim j As Long
+    Dim J As Long
     
     With UserList(UserIndex)
         Call WriteConsoleMsg(sendIndex, "Items en inventario de " & .Name, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Tiene " & .Invent.NroItems & " objetos.", FontTypeNames.FONTTYPE_INFO)
                 
         Dim sMensaje As String
-        For j = 1 To .CurrentInventorySlots
-            If .Invent.Object(j).ObjIndex > 0 Then
+        For J = 1 To .CurrentInventorySlots
+            If .Invent.Object(J).ObjIndex > 0 Then
                 
-                sMensaje = "Objeto " & j & " " & ObjData(.Invent.Object(j).ObjIndex).Name & " Cantidad:" & .Invent.Object(j).Amount
-                If .Invent.Object(j).Equipped = 1 Then
+                sMensaje = "Objeto " & J & " " & ObjData(.Invent.Object(J).ObjIndex).Name & " Cantidad:" & .Invent.Object(J).Amount
+                If .Invent.Object(J).Equipped = 1 Then
                     sMensaje = sMensaje & " (E)"
                 End If
                 
                 Call WriteConsoleMsg(sendIndex, sMensaje, FontTypeNames.FONTTYPE_INFO)
             End If
-        Next j
+        Next J
     End With
 End Sub
 
@@ -1308,8 +1308,8 @@ Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
 '
 '***************************************************
 
-    Dim j As Long
-    Dim tmp As String
+    Dim J As Long
+    Dim Tmp As String
     Dim ObjInd As Long
     Dim ObjCant As Long
     
@@ -1328,14 +1328,14 @@ Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
         Call WriteConsoleMsg(sendIndex, "Items en inventario de " & charName, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Tiene " & GetVar(CharFile, "Inventory", "CantidadItems") & " objetos.", FontTypeNames.FONTTYPE_INFO)
         
-        For j = 1 To MAX_INVENTORY_SLOTS
-            tmp = GetVar(CharFile, "Inventory", "Obj" & j)
-            ObjInd = ReadField(1, tmp, Asc("-"))
-            ObjCant = ReadField(2, tmp, Asc("-"))
+        For J = 1 To MAX_INVENTORY_SLOTS
+            Tmp = GetVar(CharFile, "Inventory", "Obj" & J)
+            ObjInd = ReadField(1, Tmp, Asc("-"))
+            ObjCant = ReadField(2, Tmp, Asc("-"))
             If ObjInd > 0 Then
-                Call WriteConsoleMsg(sendIndex, "Objeto " & j & " " & ObjData(ObjInd).Name & " Cantidad:" & ObjCant, FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(sendIndex, "Objeto " & J & " " & ObjData(ObjInd).Name & " Cantidad:" & ObjCant, FontTypeNames.FONTTYPE_INFO)
             End If
-        Next j
+        Next J
 #End If
     Else
         Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & charName, FontTypeNames.FONTTYPE_INFO)
@@ -1350,14 +1350,14 @@ Sub SendUserSkillsTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
 '***************************************************
 
 On Error Resume Next
-    Dim j As Integer
+    Dim J As Integer
     
     Call WriteConsoleMsg(sendIndex, UserList(UserIndex).Name, FontTypeNames.FONTTYPE_INFO)
     
-    For j = 1 To NUMSKILLS
-        Call WriteConsoleMsg(sendIndex, SkillsNames(j) & " = " & GetSkills(UserIndex, j), _
+    For J = 1 To NUMSKILLS
+        Call WriteConsoleMsg(sendIndex, SkillsNames(J) & " = " & GetSkills(UserIndex, J), _
                              FontTypeNames.FONTTYPE_INFO)
-    Next j
+    Next J
     
     Call WriteConsoleMsg(sendIndex, "SkillLibres:" & UserList(UserIndex).Stats.SkillPts, FontTypeNames.FONTTYPE_INFO)
 End Sub
@@ -1796,6 +1796,7 @@ On Error GoTo ErrorHandler
         
         '<< Actualizamos clientes >>
         Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, ConstantesGRH.NingunArma, ConstantesGRH.NingunEscudo, ConstantesGRH.NingunCasco)
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0, , 0))
         Call WriteUpdateUserStats(UserIndex)
         Call WriteUpdateStrenghtAndDexterity(UserIndex)
         '<<Castigos por party>>
@@ -2977,7 +2978,7 @@ Public Sub goHome(ByVal UserIndex As Integer)
             End If
                 
             .Char.Loops = INFINITE_LOOPS
-            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, .Char.FX, INFINITE_LOOPS))
+            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, .Char.FX, INFINITE_LOOPS, , 0))
                 
             Call WriteMultiMessage(UserIndex, eMessages.Home, Distance, Tiempo, , MapInfo(Ciudades(.Hogar).Map).Name)
         Else
@@ -3128,7 +3129,7 @@ Public Sub EndTravel(ByVal UserIndex As Integer, ByVal Cancelado As Boolean)
         If Cancelado Then Call WriteMultiMessage(UserIndex, eMessages.CancelHome)
         .Char.FX = 0
         .Char.Loops = 0
-        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0))
+        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0, , 0))
     End With
 End Sub
 
