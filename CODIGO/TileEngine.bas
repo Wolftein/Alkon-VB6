@@ -163,7 +163,7 @@ Public Type Char
     Escudo As ShieldAnimData
     UsandoArma As Boolean
     
-    Fx(0 To 10) As CharFx
+    fX(0 To 10) As CharFx
     LastFx As Byte
     
     glowfX As Grh
@@ -391,7 +391,7 @@ Private midY As Integer
 
 Sub CargarCabezas()
     Dim N As Integer
-    Dim i As Long
+    Dim I As Long
     Dim Numheads As Integer
     Dim Miscabezas() As tIndiceCabeza
     
@@ -408,23 +408,23 @@ Sub CargarCabezas()
     ReDim HeadData(0 To Numheads) As HeadData
     ReDim Miscabezas(0 To Numheads) As tIndiceCabeza
     
-    For i = 1 To Numheads
-        Get #N, , Miscabezas(i)
+    For I = 1 To Numheads
+        Get #N, , Miscabezas(I)
         
-        If Miscabezas(i).Head(1) Then
-            Call InitGrh(HeadData(i).Head(1), Miscabezas(i).Head(1), 0)
-            Call InitGrh(HeadData(i).Head(2), Miscabezas(i).Head(2), 0)
-            Call InitGrh(HeadData(i).Head(3), Miscabezas(i).Head(3), 0)
-            Call InitGrh(HeadData(i).Head(4), Miscabezas(i).Head(4), 0)
+        If Miscabezas(I).Head(1) Then
+            Call InitGrh(HeadData(I).Head(1), Miscabezas(I).Head(1), 0)
+            Call InitGrh(HeadData(I).Head(2), Miscabezas(I).Head(2), 0)
+            Call InitGrh(HeadData(I).Head(3), Miscabezas(I).Head(3), 0)
+            Call InitGrh(HeadData(I).Head(4), Miscabezas(I).Head(4), 0)
         End If
-    Next i
+    Next I
     
     Close #N
 End Sub
 
 Sub CargarCascos()
     Dim N As Integer
-    Dim i As Long
+    Dim I As Long
     Dim NumCascos As Integer
 
     Dim Miscabezas() As tIndiceCabeza
@@ -442,23 +442,23 @@ Sub CargarCascos()
     ReDim CascoAnimData(0 To NumCascos) As HeadData
     ReDim Miscabezas(0 To NumCascos) As tIndiceCabeza
     
-    For i = 1 To NumCascos
-        Get #N, , Miscabezas(i)
+    For I = 1 To NumCascos
+        Get #N, , Miscabezas(I)
         
-        If Miscabezas(i).Head(1) Then
-            Call InitGrh(CascoAnimData(i).Head(1), Miscabezas(i).Head(1), 0)
-            Call InitGrh(CascoAnimData(i).Head(2), Miscabezas(i).Head(2), 0)
-            Call InitGrh(CascoAnimData(i).Head(3), Miscabezas(i).Head(3), 0)
-            Call InitGrh(CascoAnimData(i).Head(4), Miscabezas(i).Head(4), 0)
+        If Miscabezas(I).Head(1) Then
+            Call InitGrh(CascoAnimData(I).Head(1), Miscabezas(I).Head(1), 0)
+            Call InitGrh(CascoAnimData(I).Head(2), Miscabezas(I).Head(2), 0)
+            Call InitGrh(CascoAnimData(I).Head(3), Miscabezas(I).Head(3), 0)
+            Call InitGrh(CascoAnimData(I).Head(4), Miscabezas(I).Head(4), 0)
         End If
-    Next i
+    Next I
     
     Close #N
 End Sub
 
 Sub CargarCuerpos()
     Dim N As Integer
-    Dim i As Long
+    Dim I As Long
     Dim NumCuerpos As Integer
     Dim MisCuerpos() As tIndiceCuerpo
     
@@ -475,26 +475,26 @@ Sub CargarCuerpos()
     ReDim BodyData(0 To NumCuerpos) As BodyData
     ReDim MisCuerpos(0 To NumCuerpos) As tIndiceCuerpo
     
-    For i = 1 To NumCuerpos
-        Get #N, , MisCuerpos(i)
+    For I = 1 To NumCuerpos
+        Get #N, , MisCuerpos(I)
         
-        If MisCuerpos(i).Body(1) Then
-            InitGrh BodyData(i).Walk(1), MisCuerpos(i).Body(1), 0
-            InitGrh BodyData(i).Walk(2), MisCuerpos(i).Body(2), 0
-            InitGrh BodyData(i).Walk(3), MisCuerpos(i).Body(3), 0
-            InitGrh BodyData(i).Walk(4), MisCuerpos(i).Body(4), 0
+        If MisCuerpos(I).Body(1) Then
+            InitGrh BodyData(I).Walk(1), MisCuerpos(I).Body(1), 0
+            InitGrh BodyData(I).Walk(2), MisCuerpos(I).Body(2), 0
+            InitGrh BodyData(I).Walk(3), MisCuerpos(I).Body(3), 0
+            InitGrh BodyData(I).Walk(4), MisCuerpos(I).Body(4), 0
             
-            BodyData(i).HeadOffset.X = MisCuerpos(i).HeadOffsetX
-            BodyData(i).HeadOffset.Y = MisCuerpos(i).HeadOffsetY
+            BodyData(I).HeadOffset.X = MisCuerpos(I).HeadOffsetX
+            BodyData(I).HeadOffset.Y = MisCuerpos(I).HeadOffsetY
         End If
-    Next i
+    Next I
     
     Close #N
 End Sub
 
 Sub CargarFxs()
     Dim N As Integer
-    Dim i As Long
+    Dim I As Long
     Dim NumFxs As Integer
     
     N = FreeFile()
@@ -509,16 +509,16 @@ Sub CargarFxs()
     'Resize array
     ReDim FxData(1 To NumFxs) As tIndiceFx
     
-    For i = 1 To NumFxs
-        Get #N, , FxData(i)
-    Next i
+    For I = 1 To NumFxs
+        Get #N, , FxData(I)
+    Next I
     
     Close #N
 End Sub
 
 Sub CargarTips()
     Dim N As Integer
-    Dim i As Long
+    Dim I As Long
     Dim NumTips As Integer
     
     N = FreeFile
@@ -533,16 +533,16 @@ Sub CargarTips()
     'Resize array
     ReDim Tips(1 To NumTips) As String * 255
     
-    For i = 1 To NumTips
-        Get #N, , Tips(i)
-    Next i
+    For I = 1 To NumTips
+        Get #N, , Tips(I)
+    Next I
     
     Close #N
 End Sub
 
 Sub CargarArrayLluvia()
     Dim N As Integer
-    Dim i As Long
+    Dim I As Long
     Dim Nu As Integer
     
     N = FreeFile()
@@ -557,9 +557,9 @@ Sub CargarArrayLluvia()
     'Resize array
     ReDim bLluvia(1 To Nu) As Byte
     
-    For i = 1 To Nu
-        Get #N, , bLluvia(i)
-    Next i
+    For I = 1 To Nu
+        Get #N, , bLluvia(I)
+    Next I
     
     Close #N
 End Sub
@@ -628,16 +628,16 @@ On Error Resume Next
 End Sub
 
 Sub ResetCharInfo(ByVal CharIndex As Integer)
-    Dim i As Byte
+    Dim I As Byte
     
     With charlist(CharIndex)
         .active = 0
         .Criminal = 0
         .Atacable = False
         
-        For i = 0 To .LastFx
-            .Fx(i).FxIndex = 0
-        Next i
+        For I = 0 To .LastFx
+            .fX(I).FxIndex = 0
+        Next I
         
         .glowFxIndex = 0
         .invisible = False
@@ -859,8 +859,8 @@ On Error Resume Next
         .scrollDirectionY = Sgn(addY)
         
         'parche para que no medite cuando camina
-        If .Fx(0).FxIndex = FxMeditar.CHICO Or .Fx(0).FxIndex = FxMeditar.GRANDE Or .Fx(0).FxIndex = FxMeditar.MEDIANO Or .Fx(0).FxIndex = FxMeditar.XGRANDE Or .Fx(0).FxIndex = FxMeditar.XXGRANDE Then
-            .Fx(0).FxIndex = 0
+        If .fX(0).FxIndex = FxMeditar.CHICO Or .fX(0).FxIndex = FxMeditar.GRANDE Or .fX(0).FxIndex = FxMeditar.MEDIANO Or .fX(0).FxIndex = FxMeditar.XGRANDE Or .fX(0).FxIndex = FxMeditar.XXGRANDE Then
+            .fX(0).FxIndex = 0
         End If
     End With
     
@@ -2302,7 +2302,7 @@ Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, B
     Dim Pos As Integer
     Dim line As String
     Dim color As Long
-    Dim i As Byte
+    Dim I As Byte
     Dim LastIndex As Byte
     
     With charlist(CharIndex)
@@ -2453,20 +2453,20 @@ Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, B
         Call Dialogos.UpdateDialogPos(PixelOffsetX + TilePixelWidth \ 2, PixelOffsetY + .Body.HeadOffset.Y + OFFSET_HEAD, CharIndex) '34 son los pixeles del grh de la cabeza que quedan superpuestos al cuerpo
         
         'Draw FX
-        For i = 0 To .LastFx
-            If .Fx(i).FxIndex <> 0 Then
-                LastIndex = i
+        For I = 0 To .LastFx
+            If .fX(I).FxIndex <> 0 Then
+                LastIndex = I
 #If (ConAlfaB = 1) Then
-                Call DDrawTransGrhtoSurfaceAlpha(.Fx(i).FxGrh, PixelOffsetX + FxData(.Fx(i).FxIndex).OffsetX, PixelOffsetY + FxData(.Fx(i).FxIndex).OffsetY, 1, 1)
+                Call DDrawTransGrhtoSurfaceAlpha(.fX(I).FxGrh, PixelOffsetX + FxData(.fX(I).FxIndex).OffsetX, PixelOffsetY + FxData(.fX(I).FxIndex).OffsetY, 1, 1)
 #Else
-                Call DDrawTransGrhtoSurface(.Fx(i).FxGrh, PixelOffsetX + FxData(.Fx(i).FxIndex).OffsetX, PixelOffsetY + FxData(.Fx(i).FxIndex).OffsetY, 1, 1)
+                Call DDrawTransGrhtoSurface(.fX(I).FxGrh, PixelOffsetX + FxData(.fX(I).FxIndex).OffsetX, PixelOffsetY + FxData(.fX(I).FxIndex).OffsetY, 1, 1)
 #End If
                 
                 'Check if animation is over
-                If .Fx(i).FxGrh.Started = 0 Then _
-                    .Fx(i).FxIndex = 0
+                If .fX(I).FxGrh.Started = 0 Then _
+                    .fX(I).FxIndex = 0
             End If
-        Next i
+        Next I
         
         If .LastFx > LastIndex Then
             .LastFx = LastIndex
@@ -2487,23 +2487,26 @@ Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, B
     End With
 End Sub
 
-Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal Fx As Integer, ByVal Loops As Integer, Optional ByVal Slot As Byte = 255)
+Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal Loops As Integer, Optional ByVal slot As Byte = 255)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/03/04
 'Sets an FX to the character.
+'11/10/2016: Anagrama - It now has layers.
 '***************************************************
-    Dim i As Byte
+    Dim I As Byte
     Dim MyIndex As Byte
     
     With charlist(CharIndex)
-        If Slot = 255 Then
-            For i = 1 To .LastFx
-                If .Fx(i).FxIndex = 0 Then
-                    MyIndex = i
+        If slot = 255 Then
+            If fX = 0 Then Exit Sub
+            
+            For I = 1 To .LastFx
+                If .fX(I).FxIndex = 0 Then
+                    MyIndex = I
                     Exit For
                 End If
-            Next i
+            Next I
             
             If MyIndex = 0 Then
                 If .LastFx < 10 Then
@@ -2514,30 +2517,30 @@ Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal Fx As Integer, ByVal
                 End If
             End If
         Else
-            MyIndex = Slot
+            MyIndex = slot
         End If
         
-        .Fx(MyIndex).FxIndex = Fx
+        .fX(MyIndex).FxIndex = fX
         
-        If .Fx(MyIndex).FxIndex > 0 Then
-            Call InitGrh(.Fx(MyIndex).FxGrh, FxData(Fx).Animacion)
+        If .fX(MyIndex).FxIndex > 0 Then
+            Call InitGrh(.fX(MyIndex).FxGrh, FxData(fX).Animacion)
         
-            .Fx(MyIndex).FxGrh.Loops = Loops
+            .fX(MyIndex).FxGrh.Loops = Loops
         End If
     End With
 End Sub
 
-Public Sub SetCharacterGlowFx(ByVal CharIndex As Integer, ByVal Fx As Integer, ByVal Loops As Integer)
+Public Sub SetCharacterGlowFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal Loops As Integer)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/03/04
 'Sets an FX to the character.
 '***************************************************
     With charlist(CharIndex)
-        .glowFxIndex = Fx
+        .glowFxIndex = fX
         
         If .glowFxIndex > 0 Then
-            Call InitGrh(.glowfX, FxData(Fx).Animacion)
+            Call InitGrh(.glowfX, FxData(fX).Animacion)
         
             .glowfX.Loops = Loops
         End If
