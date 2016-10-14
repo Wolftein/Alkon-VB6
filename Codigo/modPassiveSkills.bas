@@ -7,12 +7,12 @@ Public Function HasParalysisImmunity(ByVal UserIndex As Integer) As Boolean
 '************************************************************************
 
     With UserList(UserIndex).Stats
-        Dim i As Integer
-         For i = 1 To MAXUSERPASSIVES
-            If .UserPassives(i).ID = ePassiveSpells.ParalysisImmunity Then
+        Dim I As Integer
+         For I = 1 To MAXUSERPASSIVES
+            If .UserPassives(I).ID = ePassiveSpells.ParalysisImmunity Then
                 HasPassive = True
             End If
-         Next i
+         Next I
          
         'For Each Item In .UserPassives
         '
@@ -178,12 +178,12 @@ Dim HasPassive As Boolean
         '    End If
         '
         'Next
-        Dim i As Integer
-         For i = 1 To MAXUSERPASSIVES
-            If .UserPassives(i).ID = ePassiveSpells.ParalysisImmunity Then
+        Dim I As Integer
+         For I = 1 To MAXUSERPASSIVES
+            If .UserPassives(I).ID = ePassiveSpells.ParalysisImmunity Then
                 HasPassive = True
             End If
-         Next i
+         Next I
     
         If HasPassive = False Then
             HasIndomitableWill = False
@@ -246,12 +246,12 @@ Private Function CheckPassiveAssigned(ByVal UserIndex As Integer, ByVal Passive 
 
     CheckPassiveAssigned = False
     With UserList(UserIndex).Stats
-        Dim i As Integer
-         For i = 1 To MAXUSERPASSIVES
-            If .UserPassives(i).ID = Passive Then
+        Dim I As Integer
+         For I = 1 To MAXUSERPASSIVES
+            If .UserPassives(I).ID = Passive Then
                 CheckPassiveAssigned = True
             End If
-         Next i
+         Next I
     End With
     
 End Function
@@ -267,11 +267,11 @@ End Sub
 
 Public Sub SendBerserkEffect(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells, ByVal Enabled As Boolean)
     If Enabled Then
-        Call WriteConsoleMsg(UserIndex, "Tu habilidad pasiva se activó automáticamente.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "La habilidad pasiva Berserk se activó automáticamente.", FontTypeNames.FONTTYPE_INFO)
         'TODO: Nightw - Change the FX to the corresponding glow effect.
         'Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(UserList(UserIndex).Char.CharIndex, FXIDs.FXMEDITARCHICO, INFINITE_LOOPS, True))
     Else
-        Call WriteConsoleMsg(UserIndex, "Tu habilidad pasiva se desactivó.", FontTypeNames.FONTTYPE_INFO)
+        Call WriteConsoleMsg(UserIndex, "La habilidad pasiva Berserk se desactivó.", FontTypeNames.FONTTYPE_INFO)
         'Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(UserList(UserIndex).Char.CharIndex, 0, INFINITE_LOOPS, True))
     End If
     
@@ -308,8 +308,18 @@ Private Sub LearnPassive(ByVal UserIndex As Integer, ByVal Passive As ePassiveSp
         UserList(UserIndex).Stats.UserPassives(Passive).ID = Passive
         UserList(UserIndex).Stats.UserPassives(Passive).Enabled = PassiveConditionMet(UserIndex, Passive)
         
-        Call WriteConsoleMsg(UserIndex, "¡Ahora tienes una nueva habilidad pasiva!", FontTypeNames.FONTTYPE_INFO)
-        
+        Select Case Passive
+            Case ePassiveSpells.Berserk
+                Call WriteConsoleMsg(UserIndex, "¡Hás ganado la habilidad pasiva Berserk!", FontTypeNames.FONTTYPE_INFO)
+            Case ePassiveSpells.IndomitableWill
+                Call WriteConsoleMsg(UserIndex, "¡Hás ganado la habilidad pasiva Voluntad Inquebrantable!", FontTypeNames.FONTTYPE_INFO)
+            Case ePassiveSpells.ParalysisImmunity
+                Call WriteConsoleMsg(UserIndex, "¡Hás ganado la habilidad pasiva Protección!", FontTypeNames.FONTTYPE_INFO)
+            Case ePassiveSpells.Regeneration
+                Call WriteConsoleMsg(UserIndex, "¡Hás ganado la habilidad pasiva Regeneración!", FontTypeNames.FONTTYPE_INFO)
+            Case ePassiveSpells.VitalRestoration
+                Call WriteConsoleMsg(UserIndex, "¡Hás ganado la habilidad pasiva Restauración Vital!", FontTypeNames.FONTTYPE_INFO)
+        End Select
     End If
 End Sub
 
