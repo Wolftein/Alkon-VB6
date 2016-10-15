@@ -276,13 +276,7 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
                     Call UsUaRiOs.SetInvisible(UserIndex, .Char.CharIndex, True)
                 End If
                 
-                ' Enable Berserk
-                If HasPassiveAssigned(UserIndex, Berserk) Then
-                    If BerzerkConditionMet(UserIndex) Then
-                        Call EnablePassive(UserIndex, Berserk)
-                    End If
-                End If
-                
+
             ' Esta muerto
             Else
                 .Char.body = ConstantesGRH.CuerpoMuerto
@@ -294,6 +288,14 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
             
             ' Termina de navegar
             .flags.Navegando = 0
+            
+            ' Enable Berserk
+            If HasPassiveAssigned(UserIndex, Berserk) Then
+                If BerzerkConditionMet(UserIndex) Then
+                    Call EnablePassive(UserIndex, Berserk)
+                    Call SendBerserkEffect(UserIndex, Berserk, True)
+                End If
+            End If
         End If
         
         ' Actualizo clientes
