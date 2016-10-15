@@ -2922,3 +2922,8 @@ Public Type tConstantesBosses
 End Type
 
 Public ConstantesBosses As tConstantesBosses
+
+Public Enum ClientPresentEffects
+    BossAppears = 0
+    ENUMSIZE
+End Enum

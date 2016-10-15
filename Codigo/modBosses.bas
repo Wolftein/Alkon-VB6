@@ -75,7 +75,7 @@ End Sub
 Public Sub CheckBossSpawn(ByVal NpcIndex As Integer)
 On Error GoTo ErrHandler
     Dim I As Byte
-    Dim J As Byte
+    Dim j As Byte
     Dim BossIndex As Byte
     Dim BossNpcIndex As Integer
     
@@ -90,14 +90,14 @@ On Error GoTo ErrHandler
                     BossNpcIndex = SpawnNpc(.NpcIndex, .SpawnPos, False, False)
                     
                     ' Send the Shake effect to the users located in the map where the boss should spawn.
-                    Call SendData(toMap, .SpawnPos.Map, PrepareStartEffect(0))
+                    Call SendData(toMap, .SpawnPos.Map, PrepareStartEffect(ClientPresentEffects.BossAppears))
                     
                     ' Send the Shake effect to the users in the maps where the NPCs should be killed
-                    For J = 0 To UBound(.Maps)
-                        If .SpawnPos.Map <> .Maps(J) Then
-                            Call SendData(toMap, .Maps(J), PrepareStartEffect(0))
+                    For j = 0 To UBound(.Maps)
+                        If .SpawnPos.Map <> .Maps(j) Then
+                            Call SendData(toMap, .Maps(j), PrepareStartEffect(0))
                         End If
-                    Next J
+                    Next j
 
                     Npclist(BossNpcIndex).flags.Boss = BossIndex
                     .CurAmount = 0
