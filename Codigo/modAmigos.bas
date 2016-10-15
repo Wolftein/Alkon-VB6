@@ -778,6 +778,7 @@ On Error GoTo ErrHandler
         Next I
         
         UserList(NewIndex).flags.ForeverAlone = 0
+        UserList(NewIndex).ProfileName = .ProfileName
         
         Call SetOnlineFriends(NewIndex)
         Call WriteUpdateProfileName(NewIndex, .ProfileName, 0, NewIndex)
