@@ -44,6 +44,7 @@ Begin VB.Form frmAmigos
       _Version        =   393217
       BackColor       =   -2147483647
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       TextRTF         =   $"frmAmigos.frx":0000
@@ -560,8 +561,8 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonAmigosClick.jpg", Me, GrhPath & "BotonAmigosClick.jpg")
                                     
     Call cBotonSalas.Initialize(imgSalas, GrhPath & "BotonAmigosSalas.jpg", _
-                                    GrhPath & "BotonAmigosRollover.jpg", _
-                                    GrhPath & "BotonAmigosClick.jpg", Me, GrhPath & "BotonAmigosClick.jpg")
+                                    GrhPath & "BotonAmigosSalasRollover.jpg", _
+                                    GrhPath & "BotonAmigosSalasClick.jpg", Me, GrhPath & "BotonAmigosSalasClick.jpg")
                                     
     Call cBotonCerrar.Initialize(imgSalir, GrhPath & "BotonCruzSalir.jpg", _
                                     GrhPath & "BotonCruzSalirRollover.jpg", _

@@ -16,6 +16,7 @@ Begin VB.Form frmBancoAccPass
    Begin VB.TextBox txtPass 
       BackColor       =   &H80000001&
       BorderStyle     =   0  'None
+      ForeColor       =   &H80000000&
       Height          =   285
       IMEMode         =   3  'DISABLE
       Left            =   1440
@@ -89,11 +90,14 @@ Sub LoadButtons()
                                     GrhPath & "BotonCruzSalirRollover.jpg", _
                                     GrhPath & "BotonCruzSalirClick.jpg", Me)
 End Sub
-
-Private Sub cmdCambiar_Click()
+Private Sub imgCambiar_Click()
     frmBancoAccChangePass.Show , frmMain
 End Sub
 
-Private Sub cmdIngresar_Click()
+Private Sub imgCerrar_Click()
+    Unload Me
+End Sub
+
+Private Sub imgIngresar_Click()
     Call WriteAccBankStart(txtPass.text)
 End Sub
