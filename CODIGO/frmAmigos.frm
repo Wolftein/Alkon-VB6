@@ -44,7 +44,6 @@ Begin VB.Form frmAmigos
       _Version        =   393217
       BackColor       =   -2147483647
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       TextRTF         =   $"frmAmigos.frx":0000
@@ -464,6 +463,10 @@ Private cBotonAmigos As clsGraphicalButton
 Private cBotonSalas As clsGraphicalButton
 
 Public LastButtonPressed As clsGraphicalButton
+
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then Me.Visible = False
+End Sub
 
 Private Sub imgAgregar_Click()
     frmAmigosAgregar.Show , frmAmigos
