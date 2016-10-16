@@ -465,6 +465,10 @@ Private cBotonSalas As clsGraphicalButton
 
 Public LastButtonPressed As clsGraphicalButton
 
+Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+    If KeyCode = vbKeyEscape Then Me.Visible = False
+End Sub
+
 Private Sub imgAgregar_Click()
     frmAmigosAgregar.Show , frmAmigos
 End Sub
@@ -557,8 +561,8 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonAmigosClick.jpg", Me, GrhPath & "BotonAmigosClick.jpg")
                                     
     Call cBotonSalas.Initialize(imgSalas, GrhPath & "BotonAmigosSalas.jpg", _
-                                    GrhPath & "BotonAmigosRollover.jpg", _
-                                    GrhPath & "BotonAmigosClick.jpg", Me, GrhPath & "BotonAmigosClick.jpg")
+                                    GrhPath & "BotonAmigosSalasRollover.jpg", _
+                                    GrhPath & "BotonAmigosSalasClick.jpg", Me, GrhPath & "BotonAmigosSalasClick.jpg")
                                     
     Call cBotonCerrar.Initialize(imgSalir, GrhPath & "BotonCruzSalir.jpg", _
                                     GrhPath & "BotonCruzSalirRollover.jpg", _

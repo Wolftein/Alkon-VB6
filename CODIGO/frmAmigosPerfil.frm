@@ -14,10 +14,11 @@ Begin VB.Form frmAmigosPerfil
    Begin VB.TextBox txtProfileName 
       BackColor       =   &H80000001&
       BorderStyle     =   0  'None
+      ForeColor       =   &H80000000&
       Height          =   255
-      Left            =   1920
+      Left            =   1900
       TabIndex        =   0
-      Top             =   520
+      Top             =   325
       Width           =   2535
    End
    Begin VB.Image imgAceptar 

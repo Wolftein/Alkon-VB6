@@ -16,6 +16,7 @@ Begin VB.Form frmBancoAccChangePass
    Begin VB.TextBox txtPass2 
       BackColor       =   &H80000001&
       BorderStyle     =   0  'None
+      ForeColor       =   &H80000000&
       Height          =   285
       Left            =   1400
       TabIndex        =   2
@@ -25,6 +26,7 @@ Begin VB.Form frmBancoAccChangePass
    Begin VB.TextBox txtPass1 
       BackColor       =   &H80000001&
       BorderStyle     =   0  'None
+      ForeColor       =   &H80000000&
       Height          =   285
       Left            =   1400
       TabIndex        =   1
@@ -34,6 +36,7 @@ Begin VB.Form frmBancoAccChangePass
    Begin VB.TextBox txtToken 
       BackColor       =   &H80000001&
       BorderStyle     =   0  'None
+      ForeColor       =   &H80000000&
       Height          =   285
       Left            =   1400
       TabIndex        =   0
@@ -85,13 +88,17 @@ Sub LoadButtons()
     
     Set LastButtonPressed = New clsGraphicalButton
 
-    Call cBotonCambiar.Initialize(imgCambiar, GrhPath & "BovedaCuentaCambiar.jpg", _
-                                    GrhPath & "BovedaCuentaCambiar_hover.jpg", _
-                                    GrhPath & "BovedaCuentaCambiar_click.jpg", Me)
+    Call cBotonCambiar.Initialize(imgCambiar, GrhPath & "BotonBovedaCuentaCambiar.jpg", _
+                                    GrhPath & "BotonBovedaCuentaCambiarRollover.jpg", _
+                                    GrhPath & "BotonBovedaCuentaCambiarClick.jpg", Me)
 
     Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
                                     GrhPath & "BotonCruzSalirRollover.jpg", _
                                     GrhPath & "BotonCruzSalirClick.jpg", Me)
+End Sub
+
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+LastButtonPressed.ToggleToNormal
 End Sub
 
 Private Sub imgCambiar_Click()
@@ -111,5 +118,9 @@ Private Sub imgCambiar_Click()
     End If
     
     Call WriteAccBankChangePass(txtToken.text, txtPass1.text)
+    Unload Me
+End Sub
+
+Private Sub imgCerrar_Click()
     Unload Me
 End Sub
