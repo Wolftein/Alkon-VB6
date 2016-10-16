@@ -88,10 +88,10 @@ Begin VB.Form frmBancoAcc
       Left            =   6420
       Top             =   7440
    End
-   Begin VB.Image imgCambiarContraseña 
+   Begin VB.Image imgCambiar 
       Height          =   255
-      Left            =   240
-      Top             =   360
+      Left            =   2040
+      Top             =   400
       Width           =   1455
    End
    Begin VB.Label Label1 
@@ -242,6 +242,7 @@ Private clsFormulario As clsFormMovementManager
 Private cBotonRetirarOro As clsGraphicalButton
 Private cBotonDepositarOro As clsGraphicalButton
 Private cBotonCerrar As clsGraphicalButton
+Private cBotonCambiar As clsGraphicalButton
 
 ' WithEvents not allowed in arrays.
 Private WithEvents dragBankInventory As clsGraphicalInventory
@@ -338,7 +339,7 @@ Private Sub Form_Load()
     Me.Picture = LoadPicture(App.path & "\Graficos\Boveda.jpg")
     
     Call LoadButtons
-    tmInv.enabled = True
+    tmInv.Enabled = True
 End Sub
 
 Private Sub LoadButtons()
@@ -352,6 +353,7 @@ Private Sub LoadButtons()
     Set cBotonRetirarOro = New clsGraphicalButton
     Set cBotonDepositarOro = New clsGraphicalButton
     Set cBotonCerrar = New clsGraphicalButton
+    Set cBotonCambiar = New clsGraphicalButton
     
     Set LastButtonPressed = New clsGraphicalButton
 
@@ -359,7 +361,10 @@ Private Sub LoadButtons()
     Call cBotonDepositarOro.Initialize(imgDepositarOro, "", GrhPath & "BotonDepositaOroApretado.jpg", GrhPath & "BotonDepositaOroApretado.jpg", Me)
     Call cBotonRetirarOro.Initialize(imgRetirarOro, "", GrhPath & "BotonRetirarOroApretado.jpg", GrhPath & "BotonRetirarOroApretado.jpg", Me)
     Call cBotonCerrar.Initialize(imgCerrar, "", GrhPath & "xPrendida.bmp", GrhPath & "xPrendida.bmp", Me)
-    
+    Call cBotonCambiar.Initialize(imgCambiar, DirInterfaces & SELECTED_UI & "BotonBovedaCuentaCambiar.jpg", _
+                                    DirInterfaces & SELECTED_UI & "BotonBovedaCuentaCambiarRollover.jpg", _
+                                    DirInterfaces & SELECTED_UI & "BotonBovedaCuentaCambiarClick.jpg", Me)
+                                    
     imgFlecha(0).MouseIcon = picMouseIcon
     imgFlecha(1).MouseIcon = picMouseIcon
     
@@ -375,6 +380,10 @@ Private Sub Form_Unload(Cancel As Integer)
 End Sub
 
 Private Sub imgCambiarContraseña_Click()
+    frmBancoAccChangePass.Show , Me
+End Sub
+
+Private Sub imgCambiar_Click()
     frmBancoAccChangePass.Show , Me
 End Sub
 

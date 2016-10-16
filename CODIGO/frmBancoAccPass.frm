@@ -94,6 +94,10 @@ Private Sub imgCambiar_Click()
     frmBancoAccChangePass.Show , frmMain
 End Sub
 
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+LastButtonPressed.ToggleToNormal
+End Sub
+
 Private Sub imgCerrar_Click()
     Unload Me
 End Sub
