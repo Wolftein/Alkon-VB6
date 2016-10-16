@@ -73,7 +73,7 @@ Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
-    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "BovedaCuentaCambiarContraseña.jpg")
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaBovedaCuentaCambiarContrasenia.jpg")
     Call LoadButtons
 End Sub
 

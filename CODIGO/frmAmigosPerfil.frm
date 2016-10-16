@@ -1,7 +1,7 @@
 VERSION 5.00
 Begin VB.Form frmAmigosPerfil 
    BorderStyle     =   0  'None
-   Caption         =   "Form1"
+   Caption         =   "Elegir nombre de perfil"
    ClientHeight    =   1740
    ClientLeft      =   0
    ClientTop       =   0
@@ -12,19 +12,20 @@ Begin VB.Form frmAmigosPerfil
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
    Begin VB.TextBox txtProfileName 
-      BackColor       =   &H80000001&
+      Alignment       =   2  'Center
+      BackColor       =   &H00000000&
       BorderStyle     =   0  'None
       ForeColor       =   &H80000000&
-      Height          =   255
-      Left            =   1900
+      Height          =   210
+      Left            =   1960
       TabIndex        =   0
-      Top             =   325
-      Width           =   2535
+      Top             =   700
+      Width           =   2430
    End
    Begin VB.Image imgAceptar 
       Height          =   285
       Left            =   1200
-      Top             =   1080
+      Top             =   1200
       Width           =   2505
    End
    Begin VB.Image imgCerrar 

@@ -61,27 +61,6 @@ Begin VB.Form frmMain
       Type            =   1
       Urgent          =   0   'False
    End
-   Begin VB.TextBox Text3 
-      Height          =   285
-      Left            =   8520
-      TabIndex        =   42
-      Top             =   1080
-      Width           =   735
-   End
-   Begin VB.TextBox Text2 
-      Height          =   285
-      Left            =   8520
-      TabIndex        =   41
-      Top             =   720
-      Width           =   735
-   End
-   Begin VB.TextBox Text1 
-      Height          =   285
-      Left            =   8520
-      TabIndex        =   40
-      Top             =   360
-      Width           =   735
-   End
    Begin VB.Timer CheckSavedPackets 
       Interval        =   1000
       Left            =   10080
@@ -271,7 +250,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -312,7 +290,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -341,7 +318,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -370,7 +346,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2619
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -389,7 +364,7 @@ Begin VB.Form frmMain
       Height          =   1485
       Index           =   4
       Left            =   135
-      TabIndex        =   43
+      TabIndex        =   40
       TabStop         =   0   'False
       ToolTipText     =   "Mensajes del servidor"
       Top             =   130
@@ -399,7 +374,6 @@ Begin VB.Form frmMain
       _ExtentY        =   2593
       _Version        =   393217
       BackColor       =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       DisableNoScroll =   -1  'True
@@ -1299,7 +1273,7 @@ Public Sub Inicializar()
 
     CtrlMaskOn = False
     DDEXLoad picMain.hwnd
-    tmInv.enabled = True
+    tmInv.Enabled = True
     
     Dialogos.font = FuentesJuego.FuenteBase
     
@@ -1503,13 +1477,13 @@ Public Sub ActivarMacroHechizos()
     End If
     
     TrainingMacro.Interval = INT_MACRO_HECHIS
-    TrainingMacro.enabled = True
+    TrainingMacro.Enabled = True
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Auto lanzar hechizos activado", 0, 200, 200, False, True, True, eMessageType.combate)
     Call ControlSM(eSMType.mSpells, True)
 End Sub
 
 Public Sub DesactivarMacroHechizos()
-    TrainingMacro.enabled = False
+    TrainingMacro.Enabled = False
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Auto lanzar hechizos desactivado", 0, 150, 150, False, True, True, eMessageType.combate)
     Call ControlSM(eSMType.mSpells, False)
 End Sub
@@ -1709,7 +1683,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
                     Call TirarItem
                 
                 Case CustomKeys.BindedKey(eKeyType.mKeyUseObject)
-                    If macrotrabajo.enabled Then Call DesactivarMacroTrabajo
+                    If macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
                         
                     If MainTimer.Check(TimersIndex.UseItemWithU) Then
                         Call UsarItem
@@ -1791,7 +1765,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
                 Exit Sub
             End If
             
-            If TrainingMacro.enabled Then
+            If TrainingMacro.Enabled Then
                 DesactivarMacroHechizos
             Else
                 ActivarMacroHechizos
@@ -1805,14 +1779,14 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
                 Exit Sub
             End If
             
-            If macrotrabajo.enabled Then
+            If macrotrabajo.Enabled Then
                 Call DesactivarMacroTrabajo
             Else
                 Call ActivarMacroTrabajo
             End If
         
         Case CustomKeys.BindedKey(eKeyType.mKeyExitGame)
-            If frmMain.macrotrabajo.enabled Then Call DesactivarMacroTrabajo
+            If frmMain.macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
             Call WriteQuit
             
         Case CustomKeys.BindedKey(eKeyType.mKeyAttack)
@@ -1825,8 +1799,8 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
                 If Not MainTimer.Check(TimersIndex.Attack) Or UserDescansar Or UserMeditar Then Exit Sub
             End If
             
-            If TrainingMacro.enabled Then Call DesactivarMacroHechizos
-            If macrotrabajo.enabled Then Call DesactivarMacroTrabajo
+            If TrainingMacro.Enabled Then Call DesactivarMacroHechizos
+            If macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
 
             CancelAutorun
             
@@ -2039,13 +2013,13 @@ End Sub
 
 Public Sub ActivarMacroTrabajo()
     macrotrabajo.Interval = INT_MACRO_TRABAJO
-    macrotrabajo.enabled = True
+    macrotrabajo.Enabled = True
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Macro Trabajo ACTIVADO", 0, 200, 200, False, True, True, eMessageType.Trabajo)
     Call ControlSM(eSMType.mWork, True)
 End Sub
 
 Public Sub DesactivarMacroTrabajo()
-    macrotrabajo.enabled = False
+    macrotrabajo.Enabled = False
     MacroBltIndex = 0
     UsingSkill = 0
     MousePointer = vbDefault
@@ -2107,7 +2081,7 @@ Select Case Index
             Exit Sub
         End If
         
-        If TrainingMacro.enabled Then
+        If TrainingMacro.Enabled Then
             Call DesactivarMacroHechizos
         Else
             Call ActivarMacroHechizos
@@ -2121,7 +2095,7 @@ Select Case Index
             Exit Sub
         End If
         
-        If macrotrabajo.enabled Then
+        If macrotrabajo.Enabled Then
             Call DesactivarMacroTrabajo
         Else
             Call ActivarMacroTrabajo
@@ -2302,7 +2276,7 @@ Private Sub UsarItem()
     
     If Comerciando Then Exit Sub
     
-    If TrainingMacro.enabled Then DesactivarMacroHechizos
+    If TrainingMacro.Enabled Then DesactivarMacroHechizos
     
     If (Inventario.SelectedItem > 0) And (Inventario.SelectedItem < MAX_INVENTORY_SLOTS + 1) Then _
         Call WriteUseItem(Inventario.SelectedItem)
@@ -2437,8 +2411,8 @@ End If
                     Call WriteLeftClick(tx, tY)
                 Else
                 
-                    If TrainingMacro.enabled Then Call DesactivarMacroHechizos
-                    If macrotrabajo.enabled Then Call DesactivarMacroTrabajo
+                    If TrainingMacro.Enabled Then Call DesactivarMacroHechizos
+                    If macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
                     
                     If Not MainTimer.Check(TimersIndex.Arrows, False) Then 'Check if arrows interval has finished.
                         frmMain.MousePointer = vbDefault
@@ -2655,7 +2629,7 @@ Private Sub picInv_DblClick()
     
     If Not MainTimer.Check(TimersIndex.UseItemWithDblClick) Then Exit Sub
     
-    If macrotrabajo.enabled Then Call DesactivarMacroTrabajo
+    If macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
     
     Call UsarItem
 End Sub
@@ -2769,7 +2743,7 @@ Private Sub Socket1_Connect()
     Call ConnectionStablished(Socket1.PeerAddress)
 #End If
     
-    Second.enabled = True
+    Second.Enabled = True
 
     Call SetFirstAttempt
 
@@ -2938,7 +2912,7 @@ End Sub
 Private Sub Winsock1_Close()
     Dim I As Long
     
-    Second.enabled = False
+    Second.Enabled = False
     Connected = False
     
     If Winsock1.State <> sckClosed Then _
@@ -2994,7 +2968,7 @@ Private Sub Winsock1_Connect()
     Call ConnectionStablished(Winsock1.RemoteHostIP)
 #End If
     
-    Second.enabled = True
+    Second.Enabled = True
     
     Select Case EstadoLogin
         Case E_MODO.CrearNuevoPj
@@ -3050,7 +3024,7 @@ Private Sub Winsock1_Error(ByVal Number As Integer, Description As String, ByVal
     
     Call MsgBox(Description, vbApplicationModal + vbInformation + vbOKOnly + vbDefaultButton1, "Error")
     frmConnect.MousePointer = 1
-    Second.enabled = False
+    Second.Enabled = False
 
     If Winsock1.State <> sckClosed Then _
         Winsock1.Close
