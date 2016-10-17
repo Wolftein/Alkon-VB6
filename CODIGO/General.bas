@@ -1190,6 +1190,7 @@ Private Sub LoadInitialConfig()
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, True, "Extras")
     Call modQuests.LoadQuestData
     Call InitializeMenues
+    Call LoadIntMapInfo
     
     ' Inicializo aca para que se asigne bien el inventario
     Call frmMain.Inicializar
@@ -1387,7 +1388,7 @@ Private Sub AoUpdate(ByVal UpToDate As Boolean, ByVal NoRes As Boolean, ByVal Te
 'Last modified: 25/11/2008
 '
 '*************************************************
-On Error GoTo Error
+On Error GoTo error
     Dim extraArgs As String
     If Not UpToDate Then
         'No recibe update, ejecutar AU
@@ -1414,7 +1415,7 @@ On Error GoTo Error
     End If
 Exit Sub
 
-Error:
+error:
     If Err.Number = 75 Then 'Si el archivo AoUpdateTMP.exe está en uso, entonces esperamos 5 ms y volvemos a intentarlo hasta que nos deje.
         Sleep 5
         Resume
