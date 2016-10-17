@@ -14,12 +14,14 @@ Begin VB.Form frmAmigosAgregar
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
    Begin VB.TextBox txtNombre 
-      BackColor       =   &H80000001&
+      Alignment       =   2  'Center
+      BackColor       =   &H00000000&
       BorderStyle     =   0  'None
-      Height          =   250
+      ForeColor       =   &H00FFFFFF&
+      Height          =   210
       Left            =   1380
       TabIndex        =   0
-      Top             =   520
+      Top             =   550
       Width           =   2600
    End
    Begin VB.Image imgSalir 
