@@ -50,8 +50,8 @@ Public Property Get GetMapType() As Byte
     GetMapType = MapType
 End Property
 
-Public Property Let SetMapType(ByVal Tipo As Byte)
-    MapType = Tipo
+Public Property Let SetMapType(ByVal TIPO As Byte)
+    MapType = TIPO
     Call RenderMap
 End Property
 
@@ -96,14 +96,14 @@ Private Function CanScroll(ByVal Direccion As Byte)
     
 End Function
 
-Private Function ClickMap(ByVal x As Long, ByVal y As Long) As Long
+Private Function ClickMap(ByVal X As Long, ByVal Y As Long) As Long
 
-    Dim Temp As Long
+    Dim temp As Long
     Dim temp_x As Long
     Dim temp_y As Long
     
-    temp_x = x \ ownTilePixelWidth + 1
-    temp_y = y \ ownTilePixelHeight + 1
+    temp_x = X \ ownTilePixelWidth + 1
+    temp_y = Y \ ownTilePixelHeight + 1
     
     If temp_x > 9 Or temp_y > 9 Or temp_x < 1 Or temp_y < 1 Then Exit Function
 
@@ -116,16 +116,16 @@ Private Function ClickMap(ByVal x As Long, ByVal y As Long) As Long
 End Function
 
 Public Sub RenderMap()
-    Dim x As Long
-    Dim y As Long
+    Dim X As Long
+    Dim Y As Long
     Dim TempRect As RECT
-    Dim DestRect As RECT
+    Dim destRect As RECT
     Dim SrcRect As RECT
     Dim AtqRect As RECT
     
     DDex.LimpiarPantalla
     
-    With DestRect
+    With destRect
         .Bottom = .Top + ownTilePixelHeight
         .Right = .Left + ownTilePixelWidth
     End With
@@ -135,12 +135,12 @@ Public Sub RenderMap()
         .Right = MapWindow.ScaleWidth
     End With
 
-    For x = 1 To 9
-        For y = 1 To 9
-            If GraphicMap(x + MapOffsetX, y + MapOffsetY) > 0 Then
+    For X = 1 To 9
+        For Y = 1 To 9
+            If GraphicMap(X + MapOffsetX, Y + MapOffsetY) > 0 Then
                 With SrcRect
-                    .Left = GrhData(IntMapInfo(GraphicMap(x + MapOffsetX, y + MapOffsetY)).Grh).sX
-                    .Top = GrhData(IntMapInfo(GraphicMap(x + MapOffsetX, y + MapOffsetY)).Grh).sY
+                    .Left = GrhData(IntMapInfo(GraphicMap(X + MapOffsetX, Y + MapOffsetY)).Grh).sX
+                    .Top = GrhData(IntMapInfo(GraphicMap(X + MapOffsetX, Y + MapOffsetY)).Grh).sY
                     .Right = .Left + ownTilePixelWidth
                     .Bottom = .Top + ownTilePixelHeight
                 End With
@@ -148,32 +148,32 @@ Public Sub RenderMap()
                     .Right = .Left + 32
                     .Bottom = .Top + 32
                 End With
-                DDex.DBGrafico GrhData(IntMapInfo(GraphicMap(x + MapOffsetX, y + MapOffsetY)).Grh).FileNum, (x - 1) * ownTilePixelWidth, (y - 1) * ownTilePixelHeight, SrcRect
+                DDex.DBGrafico GrhData(IntMapInfo(GraphicMap(X + MapOffsetX, Y + MapOffsetY)).Grh).FileNum, (X - 1) * ownTilePixelWidth, (Y - 1) * ownTilePixelHeight, SrcRect
                 With AtqRect
                     .Left = 96
                     .Top = 0
                     .Right = .Left + 32
                     .Bottom = .Top + 32
                 End With
-                If GraphicMap(x + MapOffsetX, y + MapOffsetY) = UserMap Then
+                If GraphicMap(X + MapOffsetX, Y + MapOffsetY) = UserMap Then
                     With SrcRect
                         .Left = GrhData(4).sX
                         .Top = GrhData(4).sY
                         .Right = .Left + 32
                         .Bottom = .Top + 32
                     End With
-                    DDex.DBGrafico GrhData(4).FileNum, (x - 1) * ownTilePixelWidth + 16, (y - 1) * ownTilePixelHeight + 16, SrcRect
+                    DDex.DBGrafico GrhData(4).FileNum, (X - 1) * ownTilePixelWidth + 16, (Y - 1) * ownTilePixelHeight + 16, SrcRect
                 End If
                 If VerNumeros Then
-                    If GraphicMap(x + MapOffsetX, y + MapOffsetY) <> SelectedMap Then
-                        DDex.DBTexto GraphicMap(x + MapOffsetX, y + MapOffsetY), (x - 1) * ownTilePixelWidth + 20, (y - 1) * ownTilePixelHeight + 20, DDEXRGBA(255, 255, 125, 0), MapFont
+                    If GraphicMap(X + MapOffsetX, Y + MapOffsetY) <> SelectedMap Then
+                        DDex.DBTexto GraphicMap(X + MapOffsetX, Y + MapOffsetY), (X - 1) * ownTilePixelWidth + 20, (Y - 1) * ownTilePixelHeight + 20, DDEXRGBA(255, 255, 125, 0), MapFont
                     Else
-                        DDex.DBTexto GraphicMap(x + MapOffsetX, y + MapOffsetY), (x - 1) * ownTilePixelWidth + 20, (y - 1) * ownTilePixelHeight + 20, DDEXRGBA(255, 255, 255, 255), MapSelFont
+                        DDex.DBTexto GraphicMap(X + MapOffsetX, Y + MapOffsetY), (X - 1) * ownTilePixelWidth + 20, (Y - 1) * ownTilePixelHeight + 20, DDEXRGBA(255, 255, 255, 255), MapSelFont
                     End If
                 End If
             End If
-        Next y
-    Next x
+        Next Y
+    Next X
 
     DDex.MostrarPantalla
 End Sub
@@ -201,6 +201,9 @@ Friend Sub Initialize(ByRef ddexConfig As DDEXCFG, ByRef MapPic As PictureBox, B
     ownTilePixelHeight = TileHeight
     ownTilePixelWidth = TileWidth
     
+    MapOffsetX = 0
+    MapOffsetY = 0
+    
     MapFont = ModDDEX.CreateFontInDDEX(DDex, "Verdana", 7, True, False, 255, 125, 0, 255)
     MapSelFont = ModDDEX.CreateFontInDDEX(DDex, "Verdana", 7, True, False, 255, 255, 255, 255)
     
@@ -209,42 +212,42 @@ End Sub
 
 Private Sub CenterMap()
     
-    Dim x As Byte
-    Dim y As Byte
+    Dim X As Byte
+    Dim Y As Byte
     
-    For x = 1 To MapWidth
-        For y = 1 To MapHeight
-            If GraphicMap(x, y) = UserMap Then
-                If x > 5 Then
-                    If x < MapWidth - 5 Then
-                        MapOffsetX = x - 5
+    For X = 1 To MapWidth
+        For Y = 1 To MapHeight
+            If GraphicMap(X, Y) = UserMap Then
+                If X > 5 Then
+                    If X < MapWidth - 5 Then
+                        MapOffsetX = X - 5
                     Else
                         MapOffsetX = MapWidth - 9
                     End If
                 End If
-                If y > 5 Then
-                    If y < MapHeight - 5 Then
-                        MapOffsetY = y - 5
+                If Y > 5 Then
+                    If Y < MapHeight - 5 Then
+                        MapOffsetY = Y - 5
                     Else
                         MapOffsetY = MapHeight - 9
                     End If
                 End If
                 Exit For
             End If
-        Next y
-    Next x
+        Next Y
+    Next X
     
 End Sub
 
-Private Sub MapWindow_MouseUp(Button As Integer, Shift As Integer, x As Single, y As Single)
+Private Sub MapWindow_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
     Dim temp_x As Long
     Dim temp_y As Long
 
-    If x < 0 Or y < 0 Or x > MapWindow.Width Or y > MapWindow.Height Then
+    If X < 0 Or Y < 0 Or X > MapWindow.Width Or Y > MapWindow.Height Then
         Exit Sub
     End If
 
-    SelectedMap = ClickMap(x, y)
+    SelectedMap = ClickMap(X, Y)
 
     Call RenderMap
 End Sub
