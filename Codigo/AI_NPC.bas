@@ -1362,7 +1362,11 @@ Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
                         
                         If UserList(UserIndex).flags.Muerto = 0 Then
                             If Not UserProtected Then
-                                If .flags.LanzaSpells <> 0 Then Call NpcLanzaUnSpell(NpcIndex, UserIndex)
+                                If .flags.LanzaSpells <> 0 Then
+                                    If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then
+                                        Call NpcLanzaUnSpell(NpcIndex, UserIndex)
+                                    End If
+                                End If
                                 Exit Sub
                             End If
                         End If
@@ -1395,7 +1399,11 @@ Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
                             
                             ' va hacia el si o esta invi ni oculto
                             If UserList(OwnerIndex).flags.invisible = 0 And UserList(OwnerIndex).flags.Oculto = 0 And Not UserList(OwnerIndex).flags.EnConsulta And Not UserList(OwnerIndex).flags.Ignorado Then
-                                If .flags.LanzaSpells <> 0 Then Call NpcLanzaUnSpell(NpcIndex, OwnerIndex)
+                                If .flags.LanzaSpells <> 0 Then
+                                    If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then
+                                        Call NpcLanzaUnSpell(NpcIndex, OwnerIndex)
+                                    End If
+                                End If
                                     
                                 If Npclist(NpcIndex).PathFinding = 1 Then
                                     Call GeneralPathFinder(NpcIndex, OwnerIndex)
@@ -1435,7 +1443,11 @@ Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
                             If .flags.Muerto = 0 And .flags.invisible = 0 And .flags.Oculto = 0 And _
                                 .flags.AdminPerseguible And Not UserProtected Then
                                 
-                                If Npclist(NpcIndex).flags.LanzaSpells <> 0 Then Call NpcLanzaUnSpell(NpcIndex, UserIndex)
+                                If Npclist(NpcIndex).flags.LanzaSpells <> 0 Then
+                                    If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then
+                                        Call NpcLanzaUnSpell(NpcIndex, UserIndex)
+                                    End If
+                                End If
                                 
                                 If Npclist(NpcIndex).PathFinding = 1 Then
                                     Call GeneralPathFinder(NpcIndex, UserIndex)
@@ -1717,7 +1729,7 @@ Private Sub PersigueCriminal(ByVal NpcIndex As Integer)
                                     .flags.Oculto = 0 And .flags.AdminPerseguible And Not UserProtected Then
                                      
                                      If Npclist(NpcIndex).flags.LanzaSpells > 0 Then
-                                            If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcLanzaUnSpell(NpcIndex, UserIndex)
+                                        If Npclist(NpcIndex).Timers.Check(TimersIndex.Hit) Then Call NpcLanzaUnSpell(NpcIndex, UserIndex)
                                      End If
                                      Exit Sub
                                 End If
