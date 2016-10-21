@@ -1,4 +1,11 @@
 Attribute VB_Name = "modBosses"
+'---------------------------------------------------------------------------------------
+' Module    : modAmigos
+' Author    : Anagrama
+' Date      : No me acuerdo ponele que septiembre del 2016 yo que se no jodan.
+' Purpose   : Metodos y propiedades del sistema de bosses, maneja el bosses.dat y el spawn.
+'---------------------------------------------------------------------------------------
+
 Option Explicit
 
 Public Type tBossData
