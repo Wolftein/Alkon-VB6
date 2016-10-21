@@ -92,7 +92,7 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
             Call ClosestLegalPos(NpcPos, nPos)
             
             If nPos.X <> 0 And nPos.Y <> 0 Then _
-                Call WarpUserChar(UserIndex, NpcPos.Map, NpcPos.X, NpcPos.Y, False)
+                Call WarpUserChar(UserIndex, nPos.Map, nPos.X, nPos.Y, False)
         End If
         
         'Baja fuerza
