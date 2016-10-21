@@ -347,7 +347,7 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
 
                 If .flags.Paralizado = 0 And .flags.Inmovilizado = 0 Then Call WriteParalizeOK(UserIndex)
                 
-                Call WriteConsoleMsg(UserTarget(I), "¡¡" & Npclist(NpcIndex).Name & " te ha petrificado!!.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, "¡¡" & Npclist(NpcIndex).Name & " te ha petrificado!!.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 
                 .flags.Petrificado = 1
                 .flags.Paralizado = 1

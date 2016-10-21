@@ -1280,24 +1280,24 @@ Sub SendUserInvTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
 '
 '***************************************************
 
-    Dim J As Long
+    Dim j As Long
     
     With UserList(UserIndex)
         Call WriteConsoleMsg(sendIndex, "Items en inventario de " & .Name, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Tiene " & .Invent.NroItems & " objetos.", FontTypeNames.FONTTYPE_INFO)
                 
         Dim sMensaje As String
-        For J = 1 To .CurrentInventorySlots
-            If .Invent.Object(J).ObjIndex > 0 Then
+        For j = 1 To .CurrentInventorySlots
+            If .Invent.Object(j).ObjIndex > 0 Then
                 
-                sMensaje = "Objeto " & J & " " & ObjData(.Invent.Object(J).ObjIndex).Name & " Cantidad:" & .Invent.Object(J).Amount
-                If .Invent.Object(J).Equipped = 1 Then
+                sMensaje = "Objeto " & j & " " & ObjData(.Invent.Object(j).ObjIndex).Name & " Cantidad:" & .Invent.Object(j).Amount
+                If .Invent.Object(j).Equipped = 1 Then
                     sMensaje = sMensaje & " (E)"
                 End If
                 
                 Call WriteConsoleMsg(sendIndex, sMensaje, FontTypeNames.FONTTYPE_INFO)
             End If
-        Next J
+        Next j
     End With
 End Sub
 
@@ -1308,7 +1308,7 @@ Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
 '
 '***************************************************
 
-    Dim J As Long
+    Dim j As Long
     Dim Tmp As String
     Dim ObjInd As Long
     Dim ObjCant As Long
@@ -1328,14 +1328,14 @@ Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
         Call WriteConsoleMsg(sendIndex, "Items en inventario de " & charName, FontTypeNames.FONTTYPE_INFO)
         Call WriteConsoleMsg(sendIndex, "Tiene " & GetVar(CharFile, "Inventory", "CantidadItems") & " objetos.", FontTypeNames.FONTTYPE_INFO)
         
-        For J = 1 To MAX_INVENTORY_SLOTS
-            Tmp = GetVar(CharFile, "Inventory", "Obj" & J)
+        For j = 1 To MAX_INVENTORY_SLOTS
+            Tmp = GetVar(CharFile, "Inventory", "Obj" & j)
             ObjInd = ReadField(1, Tmp, Asc("-"))
             ObjCant = ReadField(2, Tmp, Asc("-"))
             If ObjInd > 0 Then
-                Call WriteConsoleMsg(sendIndex, "Objeto " & J & " " & ObjData(ObjInd).Name & " Cantidad:" & ObjCant, FontTypeNames.FONTTYPE_INFO)
+                Call WriteConsoleMsg(sendIndex, "Objeto " & j & " " & ObjData(ObjInd).Name & " Cantidad:" & ObjCant, FontTypeNames.FONTTYPE_INFO)
             End If
-        Next J
+        Next j
 #End If
     Else
         Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & charName, FontTypeNames.FONTTYPE_INFO)
@@ -1350,14 +1350,14 @@ Sub SendUserSkillsTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
 '***************************************************
 
 On Error Resume Next
-    Dim J As Integer
+    Dim j As Integer
     
     Call WriteConsoleMsg(sendIndex, UserList(UserIndex).Name, FontTypeNames.FONTTYPE_INFO)
     
-    For J = 1 To NUMSKILLS
-        Call WriteConsoleMsg(sendIndex, SkillsNames(J) & " = " & GetSkills(UserIndex, J), _
+    For j = 1 To NUMSKILLS
+        Call WriteConsoleMsg(sendIndex, SkillsNames(j) & " = " & GetSkills(UserIndex, j), _
                              FontTypeNames.FONTTYPE_INFO)
-    Next J
+    Next j
     
     Call WriteConsoleMsg(sendIndex, "SkillLibres:" & UserList(UserIndex).Stats.SkillPts, FontTypeNames.FONTTYPE_INFO)
 End Sub
@@ -2763,6 +2763,9 @@ Public Sub ApropioNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
         
         ' No aplica a algunos mapas que permiten el robo de npcs
         If MapInfo(mapa).RoboNpcsPermitido = 1 Then Exit Sub
+        
+        ' No se puede apropiar a bosses
+        If Npclist(NpcIndex).flags.Boss > 0 Then Exit Sub
         
         ' Pierde el npc anterior
         If .flags.OwnedNpc > 0 Then Npclist(.flags.OwnedNpc).Owner = 0

@@ -584,7 +584,7 @@ Private Sub BossDMAttack(ByVal NpcIndex As Integer)
                     If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
                         
                         tmpDistance = Distance(UserList(UI).Pos.X, UserList(UI).Pos.Y, .Pos.X, .Pos.Y)
-                        If FurthestDistance = 0 Or tmpDistance > FurthestDistance And tmpDistance > 1 Then
+                        If (FurthestDistance = 0 Or tmpDistance > FurthestDistance) And tmpDistance > 1 Then
                             FurthestDistance = tmpDistance
                             FurthestUser = UI
                         End If
