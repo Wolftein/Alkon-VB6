@@ -69,7 +69,7 @@ Public Sub Initialize(ByVal OwnerIndex As Integer, ByVal OwnerRoom As Byte, ByVa
 ' Date      : 18/09/2016
 ' Purpose   : Inicializa la sala de chat con sus participantes.
 '---------------------------------------------------------------------------------------
-    Dim i As Byte
+    Dim I As Byte
     
     ReDim FriendList(1 To FriendAmount + 1) As tFriendList
     UsedRoom = True
@@ -79,15 +79,15 @@ Public Sub Initialize(ByVal OwnerIndex As Integer, ByVal OwnerRoom As Byte, ByVa
     FriendList(1).FriendRoom = OwnerRoom
     FriendList(1).FriendName = OwnerName
     
-    For i = 1 To FriendAmount
-        FriendList(i + 1).FriendIndex = FriendIndex(i)
-        FriendList(i + 1).FriendRoom = FriendRoom(i)
-        FriendList(i + 1).FriendName = FriendName(i)
-    Next i
+    For I = 1 To FriendAmount
+        FriendList(I + 1).FriendIndex = FriendIndex(I)
+        FriendList(I + 1).FriendRoom = FriendRoom(I)
+        FriendList(I + 1).FriendName = FriendName(I)
+    Next I
     
 End Sub
 
-Public Sub AddOwnChat(ByVal Chat As String)
+Public Sub AddOwnChat(ByVal chat As String)
 '---------------------------------------------------------------------------------------
 ' Module    : clsChatRoom
 ' Author    : Anagrama
@@ -96,34 +96,34 @@ Public Sub AddOwnChat(ByVal Chat As String)
 '---------------------------------------------------------------------------------------
     Dim text As String
     
-    text = ProfileName & "> " & Chat
+    text = ProfileName & "> " & chat
     
     If LastHistory <= 200 Then
         LastHistory = LastHistory + 1
         ChatHistory(LastHistory).text = text
-        ChatHistory(LastHistory).red = 0
-        ChatHistory(LastHistory).green = 0
-        ChatHistory(LastHistory).blue = 0
+        ChatHistory(LastHistory).red = 255
+        ChatHistory(LastHistory).green = 255
+        ChatHistory(LastHistory).blue = 255
         ChatHistory(LastHistory).bold = 0
         ChatHistory(LastHistory).italic = 0
     Else
         LastHistory = 1
         ChatHistory(1).text = text
-        ChatHistory(1).red = 0
-        ChatHistory(1).green = 0
-        ChatHistory(1).blue = 0
+        ChatHistory(1).red = 255
+        ChatHistory(1).green = 255
+        ChatHistory(1).blue = 255
         ChatHistory(1).bold = 0
         ChatHistory(1).italic = 0
         LastHistory = LastHistory + 1
     End If
     
-    Call AddtoRichTextBox(frmAmigos.rtbChat, text, 0, 0, 0)
+    Call AddtoRichTextBox(frmAmigos.rtbChat, text, 255, 255, 255)
     If ActiveRoom = True Then
         Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), text, 255, 255, 255, , , , eMessageType.Friends)
     End If
     Call UpdateChat
 End Sub
-Public Sub AddChat(ByVal FriendIndex As Integer, ByVal Chat As String)
+Public Sub AddChat(ByVal FriendIndex As Integer, ByVal chat As String)
 '---------------------------------------------------------------------------------------
 ' Module    : clsChatRoom
 ' Author    : Anagrama
@@ -137,28 +137,28 @@ Public Sub AddChat(ByVal FriendIndex As Integer, ByVal Chat As String)
         Exit Sub
     End If
     
-    text = FriendList(GetFriendListIndex(FriendIndex)).FriendName & "> " & Chat
+    text = FriendList(GetFriendListIndex(FriendIndex)).FriendName & "> " & chat
     
     If LastHistory <= 200 Then
         LastHistory = LastHistory + 1
         ChatHistory(LastHistory).text = text
-        ChatHistory(LastHistory).red = 0
-        ChatHistory(LastHistory).green = 0
-        ChatHistory(LastHistory).blue = 0
+        ChatHistory(LastHistory).red = 255
+        ChatHistory(LastHistory).green = 255
+        ChatHistory(LastHistory).blue = 255
         ChatHistory(LastHistory).bold = 0
         ChatHistory(LastHistory).italic = 0
     Else
         LastHistory = 1
         ChatHistory(1).text = text
-        ChatHistory(1).red = 0
-        ChatHistory(1).green = 0
-        ChatHistory(1).blue = 0
+        ChatHistory(1).red = 255
+        ChatHistory(1).green = 255
+        ChatHistory(1).blue = 255
         ChatHistory(1).bold = 0
         ChatHistory(1).italic = 0
         LastHistory = LastHistory + 1
     End If
     
-    Call AddtoRichTextBox(frmAmigos.rtbChat, text, 0, 0, 0)
+    Call AddtoRichTextBox(frmAmigos.rtbChat, text, 255, 255, 255)
     If ActiveRoom = True Then
         Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), text, 255, 255, 255, , , , eMessageType.Friends)
     End If
@@ -202,7 +202,7 @@ Public Sub AddMessage(ByVal MessageType As Byte, ByVal FriendName As String)
     
     Call AddtoRichTextBox(frmAmigos.rtbChat, text, 0, 200, 100, True, True)
     If ActiveRoom = True Then
-        Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), text, 0, 0, 0, , , , eMessageType.Friends)
+        Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), text, 0, 200, 100, , , , eMessageType.Friends)
     End If
     Call UpdateChat
 End Sub
@@ -237,7 +237,7 @@ Public Sub FriendRetires(ByVal FriendIndex As Integer)
 ' Purpose   : Un amigo se retira de la sala.
 '---------------------------------------------------------------------------------------
     Dim FriendListIndex As Byte
-    Dim i As Byte
+    Dim I As Byte
     
     FriendListIndex = GetFriendListIndex(FriendIndex)
     
@@ -249,17 +249,17 @@ Public Sub FriendRetires(ByVal FriendIndex As Integer)
     FriendList(FriendListIndex).FriendName = vbNullString
     FriendList(FriendListIndex).FriendRoom = 0
     
-    For i = 1 To UBound(FriendList)
-        If FriendList(i).FriendIndex > 0 Then
+    For I = 1 To UBound(FriendList)
+        If FriendList(I).FriendIndex > 0 Then
             Exit For
-        ElseIf i = UBound(FriendList) Then
+        ElseIf I = UBound(FriendList) Then
             UsedRoom = False
             Ready = False
             Erase ChatHistory
             Erase FriendList
             LastHistory = 0
         End If
-    Next i
+    Next I
     
     Call frmAmigos.LoadChatList
 End Sub
@@ -273,15 +273,15 @@ Public Sub LeaveChat(ByVal Room As Byte)
 '---------------------------------------------------------------------------------------
     Dim FriendIndex() As Integer
     Dim FriendRoom() As Byte
-    Dim i As Byte
+    Dim I As Byte
     
     ReDim FriendIndex(1 To UBound(FriendList)) As Integer
     ReDim FriendRoom(1 To UBound(FriendList)) As Byte
     
-    For i = 1 To UBound(FriendList)
-        FriendIndex(i) = FriendList(i).FriendIndex
-        FriendRoom(i) = FriendList(i).FriendRoom
-    Next i
+    For I = 1 To UBound(FriendList)
+        FriendIndex(I) = FriendList(I).FriendIndex
+        FriendRoom(I) = FriendList(I).FriendRoom
+    Next I
 
     Call WriteLeaveChat(Room, UBound(FriendList), FriendIndex, FriendRoom)
     
@@ -318,18 +318,18 @@ Public Sub ShowChat()
 ' Date      : 18/09/2016
 ' Purpose   : Vuelco el historial en el RichTextBox.
 '---------------------------------------------------------------------------------------
-    Dim i As Byte
+    Dim I As Byte
     
     frmAmigos.rtbChat.text = vbNullString
-    For i = 1 To 200
-        If ChatHistory(i).text <> vbNullString Then
-            With ChatHistory(i)
+    For I = 1 To 200
+        If ChatHistory(I).text <> vbNullString Then
+            With ChatHistory(I)
                 Call AddtoRichTextBox(frmAmigos.rtbChat, .text, .red, .green, .blue, .bold, .italic)
             End With
         Else
             Exit For
         End If
-    Next i
+    Next I
 End Sub
 
 Private Function NewFriendIndex(ByVal FriendIndex As Integer) As Byte
@@ -339,14 +339,14 @@ Private Function NewFriendIndex(ByVal FriendIndex As Integer) As Byte
 ' Date      : 18/09/2016
 ' Purpose   : Devuelve un nuevo slot en la lista de participantes de la sala.
 '---------------------------------------------------------------------------------------
-    Dim i As Byte
+    Dim I As Byte
     
-    For i = 1 To UBound(FriendList)
-        If FriendList(i).FriendIndex = 0 Then
-            NewFriendIndex = i
+    For I = 1 To UBound(FriendList)
+        If FriendList(I).FriendIndex = 0 Then
+            NewFriendIndex = I
             Exit Function
         End If
-    Next i
+    Next I
     
     ReDim Preserve FriendList(1 To UBound(FriendList) + 1)
     NewFriendIndex = UBound(FriendList)
@@ -359,16 +359,16 @@ Private Function GetFriendListIndex(ByVal FriendIndex As Integer) As Byte
 ' Date      : 18/09/2016
 ' Purpose   : Devuelve el slot usando el UserIndex.
 '---------------------------------------------------------------------------------------
-    Dim i As Byte
+    Dim I As Byte
     
     If FriendIndex = 0 Then Exit Function
     
-    For i = 1 To UBound(FriendList)
-        If FriendList(i).FriendIndex = FriendIndex Then
-            GetFriendListIndex = i
+    For I = 1 To UBound(FriendList)
+        If FriendList(I).FriendIndex = FriendIndex Then
+            GetFriendListIndex = I
             Exit Function
         End If
-    Next i
+    Next I
 End Function
 
 Public Property Get FriendIndex(ByVal Index As Byte)
