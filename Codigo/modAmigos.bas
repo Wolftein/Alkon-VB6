@@ -722,6 +722,8 @@ On Error GoTo ErrHandler
     Dim FriendIndex As Integer
     
     With UserList(UserIndex)
+        If .flags.ForeverAlone = 1 Then Exit Sub
+        
         For I = 1 To UBound(.Amigo)
             If .Amigo(I).Online = 1 Then
                 If .Amigo(I).State = eFriendState.Accepted Then
@@ -771,8 +773,15 @@ On Error GoTo ErrHandler
         
         If NewIndex = 0 Then Exit Sub
         
+        ReDim UserList(NewIndex).Amigo(1 To UBound(.Amigo)) As tFriend
+        
         For I = 1 To UBound(.Amigo)
             If .Amigo(I).State <> eFriendState.NotFriends Then
+                UserList(NewIndex).Amigo(I).ID = .Amigo(I).ID
+                UserList(NewIndex).Amigo(I).Name = .Amigo(I).Name
+                UserList(NewIndex).Amigo(I).Online = .Amigo(I).Online
+                UserList(NewIndex).Amigo(I).State = .Amigo(I).State
+                UserList(NewIndex).Amigo(I).UserIndex = .Amigo(I).UserIndex
                 Call WriteSendFriend(NewIndex, I, .Amigo(I).Name, .Amigo(I).State)
             End If
         Next I
