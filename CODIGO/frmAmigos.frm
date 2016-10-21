@@ -44,7 +44,6 @@ Begin VB.Form frmAmigos
       _Version        =   393217
       BackColor       =   -2147483647
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       TextRTF         =   $"frmAmigos.frx":0000
@@ -864,9 +863,7 @@ Private Sub mnuActiva_Click()
     Else
         ChatRoom(ActiveRoom).ActiveRoom = False
     End If
-    
-    Call ShowRooms(scrBar.value)
-    
+
     If ActiveRoom = ChatList(SelectedRoom).Room Then
         Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "La sala de chat ", 0, 200, 100, False, True)
         Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), ChatList(SelectedRoom).Name, 0, 200, 100, False, True, False)
@@ -877,6 +874,8 @@ Private Sub mnuActiva_Click()
     
     ActiveRoom = ChatList(SelectedRoom).Room
     ChatRoom(ActiveRoom).ActiveRoom = True
+    
+    Call ShowRooms(scrBar.value)
     
     Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), "La sala de chat ", 0, 200, 100, False, True)
     Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), ChatList(SelectedRoom).Name, 0, 200, 100, False, True, False)
