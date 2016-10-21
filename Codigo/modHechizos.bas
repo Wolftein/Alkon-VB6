@@ -363,7 +363,7 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
             MapData(nPos.Map, nPos.X, nPos.Y).NpcIndex = NpcIndex
             Npclist(NpcIndex).Pos = nPos
             
-            Call WriteConsoleMsg(UserTarget(I), "¡¡" & Npclist(NpcIndex).Name & " ha aparecido sobre ti!!.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+            Call WriteConsoleMsg(UserIndex, "¡¡" & Npclist(NpcIndex).Name & " ha aparecido sobre ti!!.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
             
             Call SendData(ToNPCArea, NpcIndex, PrepareMessageCharacterRemove(Npclist(NpcIndex).Char.CharIndex))
             Call MakeNPCChar(True, UserIndex, NpcIndex, nPos.Map, nPos.X, nPos.Y)
@@ -377,7 +377,7 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
 
                 If .flags.Paralizado = 0 And .flags.Inmovilizado = 0 Then Call WriteParalizeOK(UserIndex)
                 
-                Call WriteConsoleMsg(UserTarget(I), Npclist(NpcIndex).Name & " te ha lanzado Putrefacción.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                Call WriteConsoleMsg(UserIndex, Npclist(NpcIndex).Name & " te ha lanzado Putrefacción.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                 
                 .flags.Putrefaccion = Spell
                 .flags.Paralizado = 1
