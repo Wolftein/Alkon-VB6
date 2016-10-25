@@ -314,7 +314,7 @@ Function PuedeParticiparDuelo(ByVal Retador As Integer, ByVal Retado As Integer,
         Call WriteConsoleMsg(Retador, "No puedes retar a alguien a duelo que esta mimetizado.", FontTypeNames.FONTTYPE_INFO)
         Exit Function
     End If
-    If UserList(Retado).Pos.Map <> 1 And 171 Then
+    If UserList(Retado).Pos.Map <> 1 And UserList(Retado).Pos.Map <> 171 Then
         PuedeParticiparDuelo = False
         Call WriteConsoleMsg(Retador, "No puedes retar a alguien a duelo fuera de Ullathorpe o Arena.", FontTypeNames.FONTTYPE_INFO)
         Exit Function
@@ -363,7 +363,7 @@ Function PuedeAceptarDuelo(ByVal Retado As Integer, ByVal Slot As Byte) As Boole
         Call WriteConsoleMsg(Retado, "No puedes aceptar un duelo mientras estas en consulta.", FontTypeNames.FONTTYPE_INFO)
         Exit Function
     End If
-    If UserList(Retado).Pos.Map <> 1 And 171 Then
+    If UserList(Retado).Pos.Map <> 1 And UserList(Retado).Pos.Map <> 171 Then
         PuedeAceptarDuelo = False
         Call WriteConsoleMsg(Retado, "No puedes aceptar un duelo fuera de Ullathorpe o Arena.", FontTypeNames.FONTTYPE_INFO)
         Exit Function
@@ -802,7 +802,7 @@ On Error GoTo ErrHandler
                 DuelData.Duelo(Slot).Team(Team).Muerto(3) = True
             ElseIf TeamSlot = 4 Then
                 DuelData.Duelo(Slot).Team(Team).Player(4) = 0
-                DuelData.Duelo(Slot).Team(Team).Muerto(4) = 0
+                DuelData.Duelo(Slot).Team(Team).Muerto(4) = True
             End If
         Else
             Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg(UserList(UserIndex).Name & " ha abandonado el duelo.", FontTypeNames.FONTTYPE_INFO))
@@ -842,6 +842,19 @@ Function GetTeamPlayers(ByVal Slot As Byte, ByVal Team As Byte) As Byte
             GetTeamPlayers = GetTeamPlayers + 1
         End If
         If DuelData.Duelo(Slot).Team(Team).Player(3) > 0 Then
+            GetTeamPlayers = GetTeamPlayers + 1
+        End If
+    ElseIf GetTipoDuelo(Slot) = eDuelType.vs4 Then
+        If DuelData.Duelo(Slot).Team(Team).Player(1) > 0 Then
+            GetTeamPlayers = GetTeamPlayers + 1
+        End If
+        If DuelData.Duelo(Slot).Team(Team).Player(2) > 0 Then
+            GetTeamPlayers = GetTeamPlayers + 1
+        End If
+        If DuelData.Duelo(Slot).Team(Team).Player(3) > 0 Then
+            GetTeamPlayers = GetTeamPlayers + 1
+        End If
+        If DuelData.Duelo(Slot).Team(Team).Player(4) > 0 Then
             GetTeamPlayers = GetTeamPlayers + 1
         End If
     End If
@@ -1351,22 +1364,38 @@ Function CondicionPlayerOK(ByVal Slot As Byte) As Boolean
     If Not Slot > 0 Then Exit Function
     
     If GetTipoDuelo(Slot) = eDuelType.vs1 Then
-        If Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(1).Player(1), Slot) Or Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(2).Player(1), Slot) Then
+        If Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(1).Player(1), Slot) Or _
+            Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(2).Player(1), Slot) Then
             CondicionPlayerOK = False
             Exit Function
         End If
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs2 Then
-        If Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(1).Player(1), Slot) Or Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(1).Player(2), Slot) Or Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(2).Player(1), Slot) Or Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(2).Player(2), Slot) Then
+        If Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(1).Player(1), Slot) Or _
+            Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(1).Player(2), Slot) Or _
+            Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(2).Player(1), Slot) Or _
+            Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(2).Player(2), Slot) Then
             CondicionPlayerOK = False
             Exit Function
         End If
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs3 Then
-        If Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(1).Player(1), Slot) Or Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(1).Player(2), Slot) Or Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(1).Player(3), Slot) Or Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(2).Player(1), Slot) Or Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(2).Player(2), Slot) Or Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(2).Player(3), Slot) Then
+        If Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(1).Player(1), Slot) Or _
+            Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(1).Player(2), Slot) Or _
+            Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(1).Player(3), Slot) Or _
+            Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(2).Player(1), Slot) Or _
+            Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(2).Player(2), Slot) Or _
+            Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(2).Player(3), Slot) Then
             CondicionPlayerOK = False
             Exit Function
         End If
     ElseIf GetTipoDuelo(Slot) = eDuelType.vs4 Then
-        If Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(1).Player(1), Slot) Or Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(1).Player(2), Slot) Or Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(1).Player(3), Slot) Or Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(2).Player(1), Slot) Or Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(2).Player(2), Slot) Or Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(2).Player(3), Slot) Or Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(2).Player(4), Slot) Then
+        If Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(1).Player(1), Slot) Or _
+            Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(1).Player(2), Slot) Or _
+            Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(1).Player(3), Slot) Or _
+            Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(1).Player(4), Slot) Or _
+            Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(2).Player(1), Slot) Or _
+            Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(2).Player(2), Slot) Or _
+            Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(2).Player(3), Slot) Or _
+            Not PuedeAceptarDuelo(DuelData.Duelo(Slot).Team(2).Player(4), Slot) Then
             CondicionPlayerOK = False
             Exit Function
         End If
@@ -1377,7 +1406,7 @@ End Function
 
 Sub InvocarDueloPlayers(ByVal Slot As Byte)
     If Not CondicionPlayerOK(Slot) Then
-        Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("El Duelo ha sido cancelado, pues no todos los jugadores cumplian los requisitos necesarios.", FontTypeNames.FONTTYPE_INFO))
+        Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("El duelo ha sido cancelado, pues no todos los jugadores cumplían los requisitos necesarios.", FontTypeNames.FONTTYPE_INFO))
         Call ClearDueloSlot(Slot)
         Exit Sub
     End If
@@ -1596,7 +1625,7 @@ On Error GoTo ErrHandler
         Call WriteParalizeOK(DuelData.Duelo(Slot).Team(2).Player(2), False)
         Call WriteParalizeOK(DuelData.Duelo(Slot).Team(1).Player(3), False)
         Call WriteParalizeOK(DuelData.Duelo(Slot).Team(2).Player(3), False)
-    ElseIf GetTipoDuelo(Slot) = eDuelType.vs3 Then
+    ElseIf GetTipoDuelo(Slot) = eDuelType.vs4 Then
         Pos1.Map = Arena2v2(DuelData.Duelo(Slot).Arena).Map
         Pos1.X = Arena2v2(DuelData.Duelo(Slot).Arena).X1
         Pos1.Y = Arena2v2(DuelData.Duelo(Slot).Arena).Y1
