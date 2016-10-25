@@ -314,7 +314,7 @@ Function PuedeParticiparDuelo(ByVal Retador As Integer, ByVal Retado As Integer,
         Call WriteConsoleMsg(Retador, "No puedes retar a alguien a duelo que esta mimetizado.", FontTypeNames.FONTTYPE_INFO)
         Exit Function
     End If
-    If UserList(Retado).Pos.Map <> 1 And 171 Then
+    If UserList(Retado).Pos.Map <> 1 And UserList(Retado).Pos.Map <> 171 Then
         PuedeParticiparDuelo = False
         Call WriteConsoleMsg(Retador, "No puedes retar a alguien a duelo fuera de Ullathorpe o Arena.", FontTypeNames.FONTTYPE_INFO)
         Exit Function
@@ -363,7 +363,7 @@ Function PuedeAceptarDuelo(ByVal Retado As Integer, ByVal Slot As Byte) As Boole
         Call WriteConsoleMsg(Retado, "No puedes aceptar un duelo mientras estas en consulta.", FontTypeNames.FONTTYPE_INFO)
         Exit Function
     End If
-    If UserList(Retado).Pos.Map <> 1 And 171 Then
+    If UserList(Retado).Pos.Map <> 1 And UserList(Retado).Pos.Map <> 171 Then
         PuedeAceptarDuelo = False
         Call WriteConsoleMsg(Retado, "No puedes aceptar un duelo fuera de Ullathorpe o Arena.", FontTypeNames.FONTTYPE_INFO)
         Exit Function
