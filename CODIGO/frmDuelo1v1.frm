@@ -93,9 +93,9 @@ Private Tac As Picture
 Private Sub Drop_Click()
 Dropi = Not Dropi
 If Dropi Then
-    Drop.Picture = Tic
-Else
     Drop.Picture = Tac
+Else
+    Drop.Picture = Tic
 End If
 End Sub
 
@@ -106,7 +106,7 @@ Set clsFormulario = New clsFormMovementManager
     Set Tic = LoadPicture(DirInterfaces & SELECTED_UI & "BotonDueloAmigosTic.jpg")
     Set Tac = LoadPicture(DirInterfaces & SELECTED_UI & "BotonDueloAmigosTac.jpg")
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaDuelo1v1.jpg")
-    Drop.Picture = Tac
+    Drop.Picture = Tic
     Dropi = False
 End Sub
 

@@ -215,9 +215,9 @@ Public LastButtonPressed As clsGraphicalButton
 Private Sub Drop_Click()
 Dropi = Not Dropi
 If Dropi Then
-    Drop.Picture = Tic
-Else
     Drop.Picture = Tac
+Else
+    Drop.Picture = Tic
 End If
 End Sub
 
@@ -241,9 +241,9 @@ End Sub
 Private Sub Resu_Click()
 Resui = Not Resui
 If Resui Then
-    Resu.Picture = Tic
-Else
     Resu.Picture = Tac
+Else
+    Resu.Picture = Tic
 End If
 End Sub
 
@@ -254,9 +254,9 @@ Private Sub Form_Load()
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaDuelo4v4.jpg")
     Set Tic = LoadPicture(DirInterfaces & SELECTED_UI & "BotonDueloAmigosTic.jpg")
     Set Tac = LoadPicture(DirInterfaces & SELECTED_UI & "BotonDueloAmigosTac.jpg")
-    Drop.Picture = Tac
+    Drop.Picture = Tic
     Dropi = False
-    Resu.Picture = Tic
+    Resu.Picture = Tac
     Resui = True
 End Sub
 
