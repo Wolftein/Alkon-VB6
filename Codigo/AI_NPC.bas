@@ -314,7 +314,7 @@ Private Sub BossDIAttack(ByVal NpcIndex As Integer)
             End If
         Next I
         
-        If .Stats.MinHp >= (.Stats.MaxHp - .Stats.MaxHp / 3) Then
+        If .Stats.MinHp >= (.Stats.MaxHp - (.Stats.MaxHp / 3 * 2)) Then
             If DebuffTarget > 0 Then
                 Do While Spell = 0 ' Si el hechizo de estado que se quiere aplicar ya fue aplicado se busca otro.
                     Spell = RandomNumber(1, ConstantesBosses.BossDINumDebuff)
@@ -335,7 +335,7 @@ Private Sub BossDIAttack(ByVal NpcIndex As Integer)
             End If
         End If
         
-        If .Stats.MinHp >= (.Stats.MaxHp - (.Stats.MaxHp / 3 * 2)) Then
+        If .Stats.MinHp >= (.Stats.MaxHp - .Stats.MaxHp / 3) Then
             If SpellTarget > 0 Then
                 Call NpcLanzaSpellSobreUser(NpcIndex, SpellTarget, ConstantesBosses.BossDISpellBola, , True)
             End If

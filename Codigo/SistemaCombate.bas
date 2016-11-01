@@ -522,6 +522,16 @@ Public Sub NpcDaño(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
     
     daño = RandomNumber(Npclist(NpcIndex).Stats.MinHit, Npclist(NpcIndex).Stats.MaxHit)
     
+    With Npclist(NpcIndex)
+        If .Movement = TipoAI.BossDI Then
+            If .Stats.MinHp >= (.Stats.MaxHp - (.Stats.MaxHp / 3 * 2)) Then 'Si tiene un tercio de vida
+                daño = daño * 3
+            ElseIf .Stats.MinHp >= (.Stats.MaxHp - .Stats.MaxHp / 3) Then 'Si tiene dos tercios de vida
+                daño = daño * 2
+            End If
+        End If
+    End With
+    
     With UserList(UserIndex)
         ' Navega?
         If .flags.Navegando = 1 Then
@@ -664,7 +674,7 @@ Public Sub CheckPets(ByVal NpcIndex As Integer, ByVal UserIndex As Integer, Opti
 '15/04/2010: ZaMa - Las mascotas no se apropian de npcs.
 '***************************************************
 
-    Dim J As Integer
+    Dim j As Integer
     
     ' Si no tengo mascotas, para que cheaquear lo demas?
     If UserList(UserIndex).NroMascotas = 0 Then Exit Sub
@@ -672,17 +682,17 @@ Public Sub CheckPets(ByVal NpcIndex As Integer, ByVal UserIndex As Integer, Opti
     If Not PuedeAtacarNPC(UserIndex, NpcIndex, , True) Then Exit Sub
     
     With UserList(UserIndex)
-        For J = 1 To ConstantesBalance.MaxMascotas
-            If .MascotasIndex(J) > 0 Then
-               If .MascotasIndex(J) <> NpcIndex Then
-                If CheckElementales Or (Npclist(.MascotasIndex(J)).Numero <> ConstantesNPCs.EleFuego And Npclist(.MascotasIndex(J)).Numero <> ConstantesNPCs.EleTierra) Then
+        For j = 1 To ConstantesBalance.MaxMascotas
+            If .MascotasIndex(j) > 0 Then
+               If .MascotasIndex(j) <> NpcIndex Then
+                If CheckElementales Or (Npclist(.MascotasIndex(j)).Numero <> ConstantesNPCs.EleFuego And Npclist(.MascotasIndex(j)).Numero <> ConstantesNPCs.EleTierra) Then
                     
-                    If Npclist(.MascotasIndex(J)).TargetNPC = 0 Then Npclist(.MascotasIndex(J)).TargetNPC = NpcIndex
-                    Npclist(.MascotasIndex(J)).Movement = TipoAI.NpcAtacaNpc
+                    If Npclist(.MascotasIndex(j)).TargetNPC = 0 Then Npclist(.MascotasIndex(j)).TargetNPC = NpcIndex
+                    Npclist(.MascotasIndex(j)).Movement = TipoAI.NpcAtacaNpc
                 End If
                End If
             End If
-        Next J
+        Next j
     End With
 End Sub
 
@@ -693,13 +703,13 @@ Public Sub AllFollowAmo(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-    Dim J As Integer
+    Dim j As Integer
     
-    For J = 1 To ConstantesBalance.MaxMascotas
-        If UserList(UserIndex).MascotasIndex(J) > 0 Then
-            Call FollowAmo(UserList(UserIndex).MascotasIndex(J))
+    For j = 1 To ConstantesBalance.MaxMascotas
+        If UserList(UserIndex).MascotasIndex(j) > 0 Then
+            Call FollowAmo(UserList(UserIndex).MascotasIndex(j))
         End If
-    Next J
+    Next j
 End Sub
 
 Public Function NpcAtacaUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer) As Boolean
@@ -1381,15 +1391,15 @@ On Error GoTo ErrHandler
             
             ' Para que las mascotas no sigan intentando luchar y
             ' comiencen a seguir al amo
-            Dim J As Integer
-            For J = 1 To ConstantesBalance.MaxMascotas
-                If .MascotasIndex(J) > 0 Then
-                    If Npclist(.MascotasIndex(J)).Target = VictimaIndex Then
-                        Npclist(.MascotasIndex(J)).Target = 0
-                        Call FollowAmo(.MascotasIndex(J))
+            Dim j As Integer
+            For j = 1 To ConstantesBalance.MaxMascotas
+                If .MascotasIndex(j) > 0 Then
+                    If Npclist(.MascotasIndex(j)).Target = VictimaIndex Then
+                        Npclist(.MascotasIndex(j)).Target = 0
+                        Call FollowAmo(.MascotasIndex(j))
                     End If
                 End If
-            Next J
+            Next j
             
             Call ActStats(VictimaIndex, AtacanteIndex)
             Call UserDie(VictimaIndex)
