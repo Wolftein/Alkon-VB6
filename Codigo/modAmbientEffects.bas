@@ -23,6 +23,8 @@ On Error GoTo ErrHandler:
         .duration = 100
     End With
     
+    DefaultLight = CurrentLightTransition
+    
     'DefaultLight = CurrentLightTransition
     
     ' Load the list of defined transitions
@@ -111,11 +113,11 @@ Public Sub SendCurrentLightToUser(ByRef transition As tLightTransition, ByVal Us
     'TODO: Get the correct way to retrieve the CURRENT (login transition) transition
     If MapInfo(UserList(UserIndex).Pos.Map).Zona <> zone_dungeon Then
         Call WriteStartLightTransition(UserIndex, transition, transition.duration)
-        Call WriteConsoleMsg(UserIndex, "Cambio de luz", FONTTYPE_CONSE)
+        'Call WriteConsoleMsg(UserIndex, "Cambio de luz", FONTTYPE_CONSE)
         Call FlushBuffer(UserIndex)
     Else
-        Call WriteStartLightTransition(UserIndex, transition, transition.duration)
-        Call WriteConsoleMsg(UserIndex, "Cambio de luz", FONTTYPE_CONSE)
+        Call WriteStartLightTransition(UserIndex, DefaultLight, DefaultLight.duration)
+       'Call WriteConsoleMsg(UserIndex, "Cambio de luz", FONTTYPE_CONSE)
         Call FlushBuffer(UserIndex)
     End If
 End Sub
@@ -147,9 +149,8 @@ On Error GoTo ErrHandler:
             If MapInfo(UserList(I).Pos.Map).Zona <> zone_dungeon Then
 
                 Call WriteStartLightTransition(I, transition, startFromTick)
-                Call WriteConsoleMsg(I, "Cambio de luz", FONTTYPE_CONSE)
+                'Call WriteConsoleMsg(I, "Cambio de luz", FONTTYPE_CONSE)
                 Call FlushBuffer(I)
-
             End If
         End If
 

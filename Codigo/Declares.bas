@@ -58,7 +58,9 @@ End Type
 
 Public LightTransitionsCount As Integer
 Public LightTransitions() As tLightTransition
+Public PreviousLightTransition As tLightTransition
 Public CurrentLightTransition As tLightTransition
+Public DefaultLight As tLightTransition
 
 #If SeguridadAlkon Then
 Public aDos As clsAntiDoS
