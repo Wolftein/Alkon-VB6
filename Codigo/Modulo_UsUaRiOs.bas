@@ -2029,7 +2029,7 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
         
         If OldMap <> Map Then
             Call WriteChangeMap(UserIndex, Map, MapInfo(.Pos.Map).MapVersion)
-            
+
             If .flags.Privilegios And PlayerType.User Then 'El chequeo de invi/ocultar solo afecta a Usuarios (C4b3z0n)
                 Dim AhoraVisible As Boolean 'Para enviar el mensaje de invi y hacer visible (C4b3z0n)
                 Dim WasInvi As Boolean
@@ -2093,6 +2093,10 @@ ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
         .Pos.X = X
         .Pos.Y = Y
         .Pos.Map = Map
+        
+        If MapInfo(OldMap).Zona <> MapInfo(Map).Zona Then
+            Call SendCurrentLightToUser(CurrentLightTransition, UserIndex)
+        End If
         
         If Not MakeUserChar(True, Map, UserIndex, Map, X, Y) Then _
             Exit Sub
