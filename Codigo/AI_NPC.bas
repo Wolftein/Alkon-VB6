@@ -441,7 +441,18 @@ Private Sub BossDVAttack(ByVal NpcIndex As Integer)
         
         If Not .Timers.Check(TimersIndex.Hit) Then Exit Sub
         
-        If .Target = 0 Then Exit Sub
+        If .Target = 0 Then
+            Exit Sub
+        Else
+            If (UserList(.Target).flags.UserLogged = False) Or _
+                (UserList(.Target).flags.Muerto = 1) Or _
+                (.Pos.Map <> UserList(.Target).Pos.Map) Or _
+                (Abs(UserList(.Target).Pos.X - .Pos.X) > RANGO_VISION_X) Or _
+                (Abs(UserList(.Target).Pos.Y - .Pos.Y) > RANGO_VISION_Y) Then
+                    .Target = 0
+                    Exit Sub
+            End If
+        End If
         
         If .Pos.X < UserList(.Target).Pos.X Then
             NewHeading = eHeading.EAST
@@ -539,7 +550,9 @@ Private Sub BossDVMovement(ByVal NpcIndex As Integer)
     With Npclist(NpcIndex)
         
         If .Target > 0 Then 'Me fijo si el target sigue siendo valido
-            If (UserList(.Target).flags.UserLogged = False) Or (.Pos.Map <> UserList(.Target).Pos.Map) Or _
+            If (UserList(.Target).flags.UserLogged = False) Or _
+                (UserList(.Target).flags.Muerto = 1) Or _
+                (.Pos.Map <> UserList(.Target).Pos.Map) Or _
                 (Abs(UserList(.Target).Pos.X - .Pos.X) > RANGO_VISION_X) Or _
                 (Abs(UserList(.Target).Pos.Y - .Pos.Y) > RANGO_VISION_Y) Then
                     
