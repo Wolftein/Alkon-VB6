@@ -524,9 +524,9 @@ Public Sub NpcDaño(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
     
     With Npclist(NpcIndex)
         If .Movement = TipoAI.BossDI Then
-            If .Stats.MinHp >= (.Stats.MaxHp - (.Stats.MaxHp / 3 * 2)) Then 'Si tiene un tercio de vida
+            If .Stats.MinHp < (.Stats.MaxHp - (.Stats.MaxHp / 3 * 2)) Then 'Si tiene dos tercio de vida
                 daño = daño * 3
-            ElseIf .Stats.MinHp >= (.Stats.MaxHp - .Stats.MaxHp / 3) Then 'Si tiene dos tercios de vida
+            ElseIf .Stats.MinHp < (.Stats.MaxHp - (.Stats.MaxHp / 3)) Then  'Si tiene un tercios de vida
                 daño = daño * 2
             End If
         End If

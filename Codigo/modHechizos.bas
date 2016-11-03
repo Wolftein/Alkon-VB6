@@ -241,6 +241,7 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
             Dim Tmp As Integer
             Dim tmpTarget() As Integer
             Dim tmpSalto As Integer
+            Dim FoundSalto As Byte
             
             ReDim UserTarget(1 To 1) As Integer
             ReDim tmpTarget(1 To 1) As Integer
@@ -258,15 +259,13 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
                             Tmp = Tmp + 1
                             ReDim Preserve tmpTarget(1 To Tmp) As Integer
                             tmpTarget(Tmp) = UI
-                            
-                            If SaltoActual = 0 Then
-                                If RandomNumber(1, ModAreas.ConnGroups(Npclist(NpcIndex).Pos.Map).UserEntrys(I)) = 1 Or _
-                                    I = ModAreas.ConnGroups(Npclist(NpcIndex).Pos.Map).UserEntrys(I) Then
-                                    
-                                    SaltoActual = Tmp
-                                    UserTarget(Tmp) = UI
-                                    Saltos = 1
-                                End If
+
+                            If RandomNumber(1, ModAreas.ConnGroups(Npclist(NpcIndex).Pos.Map).CountEntrys) = 1 Or _
+                                (I = ModAreas.ConnGroups(Npclist(NpcIndex).Pos.Map).CountEntrys And SaltoActual = 0) Or SaltoActual = 0 Then
+                                
+                                SaltoActual = Tmp
+                                UserTarget(1) = UI
+                                Saltos = 1
                             End If
                         End If
                     End If
@@ -279,19 +278,21 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
                 tmpSalto = SaltoActual
                 For I = 1 To UBound(tmpTarget)
                     UI = tmpTarget(I)
+                    FoundSalto = 0
                     For c = 1 To Saltos
-                        If UI = tmpTarget(c) Then
+                        If UI = UserTarget(c) Then
+                            FoundSalto = 1
                             Exit For
                         End If
+                    Next c
+                    If FoundSalto = 0 Then
                         If Distancia(UserList(UI).Pos, UserList(tmpTarget(SaltoActual)).Pos) <= Hechizos(Spell).DistanciaSalto Then
                             Saltos = Saltos + 1
                             SaltoActual = I
                             ReDim Preserve UserTarget(1 To Saltos) As Integer
                             UserTarget(UBound(UserTarget)) = UI
-                            Exit For
                         End If
-                    Next c
-                    
+                    End If
                     If Saltos = Hechizos(Spell).Salta Then
                         Saltando = 0
                         Exit For
