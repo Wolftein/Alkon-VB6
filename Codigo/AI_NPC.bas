@@ -1247,7 +1247,7 @@ Private Sub GuardiasAI(ByVal NpcIndex As Integer, ByVal DelCaos As Boolean)
         Next headingloop
     End With
     
-    Call RestoreOldMovement(NpcIndex)
+    'Call RestoreOldMovement(NpcIndex)
 End Sub
 
 ''
@@ -1330,7 +1330,7 @@ Private Sub HostilMalvadoAI(ByVal NpcIndex As Integer)
         Next headingloop
     End With
     
-    Call RestoreOldMovement(NpcIndex)
+    'Call RestoreOldMovement(NpcIndex)
 End Sub
 
 Private Sub HostilBuenoAI(ByVal NpcIndex As Integer)
@@ -1379,7 +1379,7 @@ Private Sub HostilBuenoAI(ByVal NpcIndex As Integer)
         Next headingloop
     End With
     
-    Call RestoreOldMovement(NpcIndex)
+    'Call RestoreOldMovement(NpcIndex)
 End Sub
 
 Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
