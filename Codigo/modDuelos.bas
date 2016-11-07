@@ -1892,8 +1892,8 @@ On Error GoTo ErrHandler
             Call WriteConsoleMsg(UserIndex, "No se ha podido enviar las invitación, todas las arenas para duelos 4vs4 están ocupadas.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
         End If
-        Call GiveDueloSlot(eDuelType.vs3, MySlot, UserIndex)
-        Call SetDueloConfig(MySlot, eDuelType.vs3, Drop, Resucitar, Oro)
+        Call GiveDueloSlot(eDuelType.vs4, MySlot, UserIndex)
+        Call SetDueloConfig(MySlot, eDuelType.vs4, Drop, Resucitar, Oro)
     End If
     
 
