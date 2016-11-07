@@ -23,6 +23,7 @@ Option Explicit
 'Handles all the messages from RabbitMQ.
 '***************************************************
 Public Sub HandleMQMessage(ByRef message As String, ByVal socketIndex As Integer)
+On Error GoTo ErrHandler
     Dim msgSpltd() As String
     msgSpltd = Split(message, "@")
     Select Case msgSpltd(0)
@@ -37,6 +38,10 @@ Public Sub HandleMQMessage(ByRef message As String, ByVal socketIndex As Integer
         Case "RC" ' Remove Campfire
             Call RemoveCampfire(CInt(msgSpltd(1)), CInt(msgSpltd(2)), CInt(msgSpltd(3)))
     End Select
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error en HandleMQMessage. Message: " & message & " -> Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Private Sub CloseConnection(ByVal socketIndex As Integer)
@@ -54,17 +59,17 @@ Private Sub HandleKick(ByVal charId As Long)
 'If user is invisible, it automatically becomes
 'visible before doing the countdown to exit
 '***************************************************
-    Dim i As Integer
+    Dim I As Integer
     Dim UserIndex As Integer
     Dim userOnline As Boolean
     userOnline = False
-    For i = 1 To UBound(UserList)
-        If UserList(i).ID = charId Then
-            UserIndex = i
+    For I = 1 To UBound(UserList)
+        If UserList(I).ID = charId Then
+            UserIndex = I
             userOnline = True
             Exit For
         End If
-    Next i
+    Next I
     
     If UserIndex = 0 Then
         Exit Sub
@@ -100,17 +105,17 @@ Private Sub HandleChangeHead(ByRef charId As String, ByRef headNum As String)
     Dim head As String
     Dim UserIndex As Integer
     Dim userOnline As Boolean
-    Dim i As Integer
+    Dim I As Integer
     
     userOnline = False
     
-    For i = 1 To UBound(UserList)
-        If UserList(i).ID = charId Then
-            UserIndex = i
+    For I = 1 To UBound(UserList)
+        If UserList(I).ID = charId Then
+            UserIndex = I
             userOnline = True
             Exit For
         End If
-    Next i
+    Next I
     
     userID = charId
     head = headNum
@@ -137,7 +142,7 @@ Private Sub HandleChangeGender(ByRef charId As String, ByRef genderNum As String
     Dim gender As String
     Dim UserIndex As Integer
     Dim userOnline As Boolean
-    Dim i As Integer
+    Dim I As Integer
     Dim defaultHead As String
     Dim defaultBody As String
     
@@ -145,13 +150,13 @@ Private Sub HandleChangeGender(ByRef charId As String, ByRef genderNum As String
     defaultHead = "70"
     userOnline = False
     
-    For i = 1 To UBound(UserList)
-        If UserList(i).ID = charId Then
-            UserIndex = i
+    For I = 1 To UBound(UserList)
+        If UserList(I).ID = charId Then
+            UserIndex = I
             userOnline = True
             Exit For
         End If
-    Next i
+    Next I
     
     userID = charId
     gender = genderNum

@@ -1259,6 +1259,9 @@ Private Sub sckMQListener_ConnectionRequest(ByVal requestID As Long)
 End Sub
 
 Private Sub sckMQReceiver_DataArrival(index As Integer, ByVal bytesTotal As Long)
+
+    On Error GoTo ErrHandler:
+    
     Dim strData As String
     
     sckMQReceiver(index).GetData strData
@@ -1266,6 +1269,10 @@ Private Sub sckMQReceiver_DataArrival(index As Integer, ByVal bytesTotal As Long
     Call modMQ.HandleMQMessage(strData, index)
     
     Debug.Print "Received data:" & strData
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error en sckMQReceiver_DataArrival. Err: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Private Sub sckStateServer_DataArrival(ByVal bytesTotal As Long)
