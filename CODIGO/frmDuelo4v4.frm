@@ -67,7 +67,7 @@ Begin VB.Form frmDuelo4v4
       Height          =   285
       Left            =   1440
       MaxLength       =   35
-      TabIndex        =   5
+      TabIndex        =   3
       Top             =   3270
       Width           =   2775
    End
@@ -87,7 +87,7 @@ Begin VB.Form frmDuelo4v4
       Height          =   285
       Left            =   1440
       MaxLength       =   35
-      TabIndex        =   4
+      TabIndex        =   2
       Top             =   2750
       Width           =   2775
    End
@@ -107,7 +107,7 @@ Begin VB.Form frmDuelo4v4
       Height          =   285
       Left            =   1440
       MaxLength       =   35
-      TabIndex        =   3
+      TabIndex        =   1
       Top             =   2200
       Width           =   2775
    End
@@ -128,7 +128,7 @@ Begin VB.Form frmDuelo4v4
       Height          =   285
       Left            =   1440
       MaxLength       =   7
-      TabIndex        =   2
+      TabIndex        =   0
       Text            =   "0"
       Top             =   900
       Width           =   2775
@@ -149,7 +149,7 @@ Begin VB.Form frmDuelo4v4
       Height          =   285
       Left            =   1440
       MaxLength       =   35
-      TabIndex        =   1
+      TabIndex        =   4
       Top             =   3960
       Width           =   2775
    End
@@ -169,7 +169,7 @@ Begin VB.Form frmDuelo4v4
       Height          =   285
       Left            =   1440
       MaxLength       =   35
-      TabIndex        =   0
+      TabIndex        =   5
       Top             =   4520
       Width           =   2775
    End
