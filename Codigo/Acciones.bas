@@ -328,7 +328,7 @@ With UserList(UserIndex)
                 ' Set an elfic campfire as the spawn object
                 Obj.ObjIndex = ConstantesItems.FogataElfica
                 
-                ' TODO: Nightw - Make this campfire to dissapear after X minutes from creation depending on the survival skills of the user.
+                ' TODO: Nightw - Make this campfire to dissapear after N seconds from creation depending on the survival skills of the user.
                 ' Control this in a separate process to prevent
                 If IsStateServerOnline Then
                     Call SendCampfireState(Map, X, Y, 15)
