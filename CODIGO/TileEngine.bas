@@ -917,14 +917,14 @@ Sub MoveScreen(ByVal nHeading As E_Heading)
 End Sub
 
 Private Function HayFogata(ByRef location As Position) As Boolean
-    Dim J As Long
+    Dim j As Long
     Dim k As Long
     
-    For J = UserPos.X - 8 To UserPos.X + 8
+    For j = UserPos.X - 8 To UserPos.X + 8
         For k = UserPos.Y - 6 To UserPos.Y + 6
-            If InMapBounds(J, k) Then
-                If MapData(J, k).ObjGrh.GrhIndex = GrhFogata Then
-                    location.X = J
+            If InMapBounds(j, k) Then
+                If MapData(j, k).ObjGrh.GrhIndex = GrhFogata Then
+                    location.X = j
                     location.Y = k
                     
                     HayFogata = True
@@ -932,7 +932,7 @@ Private Function HayFogata(ByRef location As Position) As Boolean
                 End If
             End If
         Next k
-    Next J
+    Next j
 End Function
 
 Function NextOpenChar() As Integer
@@ -1152,7 +1152,7 @@ End Function
 Private Sub DDrawGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByVal Center As Byte, ByVal Animate As Byte)
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
-On Error GoTo error
+On Error GoTo Error
         
     If Animate Then
         If Grh.Started = 1 Then
@@ -1198,7 +1198,7 @@ On Error GoTo error
     End With
 Exit Sub
 
-error:
+Error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1241,7 +1241,7 @@ Sub DDrawTransGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Inte
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
     
-On Error GoTo error
+On Error GoTo Error
     
     If Animate Then
         If Grh.Started = 1 Then
@@ -1297,7 +1297,7 @@ On Error GoTo error
     End With
 Exit Sub
 
-error:
+Error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1317,7 +1317,7 @@ Sub DDrawTransGrhtoSurfaceAlpha(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
     
-On Error GoTo error
+On Error GoTo Error
     
     If Animate Then
         If Grh.Started = 1 Then
@@ -1372,7 +1372,7 @@ On Error GoTo error
     End With
 Exit Sub
 
-error:
+Error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -1626,18 +1626,19 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
                 
                 'Char layer ************************************
                 If .CharIndex <> 0 Then
-                    If UserParalizado And .CharIndex = UserCharIndex Then
-                        Dim T As tDDEXEFFECTVALUES
-                        T.r = 0
-                        T.g = 1
-                        Call MainDDEX.SetDrawEffectWithValues(RENDER_EFFECTS.GREYSCALE, T)
-                    End If
+                    ' I will leave this here for future references
+                    'If UserParalizado And .CharIndex = UserCharIndex Then
+                    '    Dim T As tDDEXEFFECTVALUES
+                    '    T.r = 0
+                    '    T.g = 1
+                    '    Call MainDDEX.SetDrawEffectWithValues(RENDER_EFFECTS.GREYSCALE, T)
+                    'End If
 
                     Call CharRender(.CharIndex, PixelOffsetXTemp, PixelOffsetYTemp)
                     
-                    If UserParalizado And .CharIndex = UserCharIndex Then
-                        Call MainDDEX.SetDrawEffect(RENDER_EFFECTS.None)
-                    End If
+                    'If UserParalizado And .CharIndex = UserCharIndex Then
+                    '    Call MainDDEX.SetDrawEffect(RENDER_EFFECTS.None)
+                    'End If
                 
                     If charlist(.CharIndex).bHostile Then
                          Call MiniMapDrawPoint(X, Y, 255, 0, 0)
@@ -1772,7 +1773,7 @@ Sub DrawNegativeLight(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, 
     Dim CurrentGrhIndex As Integer
     Dim SourceRect As RECT
     
-On Error GoTo error
+On Error GoTo Error
     
     If Animate Then
         If Grh.Started = 1 Then
@@ -1831,7 +1832,7 @@ On Error GoTo error
     End With
 Exit Sub
 
-error:
+Error:
     If Err.Number = 9 And Grh.FrameCounter < 1 Then
         Grh.FrameCounter = 1
         Resume
@@ -2487,7 +2488,7 @@ Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, B
     End With
 End Sub
 
-Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal Loops As Integer, Optional ByVal slot As Byte = 255)
+Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal Loops As Integer, Optional ByVal Slot As Byte = 255)
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 12/03/04
@@ -2498,7 +2499,7 @@ Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal
     Dim MyIndex As Byte
     
     With charlist(CharIndex)
-        If slot = 255 Then
+        If Slot = 255 Then
             If fX = 0 Then Exit Sub
             
             For I = 1 To .LastFx
@@ -2517,7 +2518,7 @@ Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal
                 End If
             End If
         Else
-            MyIndex = slot
+            MyIndex = Slot
         End If
         
         .fX(MyIndex).FxIndex = fX
