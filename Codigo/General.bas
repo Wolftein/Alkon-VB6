@@ -2312,8 +2312,8 @@ On Error GoTo ErrHandler
                     #If ACCOUNTS = 1 Then
                         If .bShowAccountForm Then
                             ' Save user first to update data.
-                            If .PartyIndex > 0 Then Call mdParty.SalirDeParty(I)
-                            Call SaveUserDB(I, True, False, vbNullString)
+                            'If .PartyIndex > 0 Then Call mdParty.SalirDeParty(I)
+                            'Call SaveUserDB(I, True, False, vbNullString)
                             ' Show the account form when logged out.
                             Call modAccount.connect(I, .AccountName, vbNullString, vbNullString, False, .ClientTempCode)
                         ElseIf .bForceCloseAccount Then
@@ -2322,7 +2322,7 @@ On Error GoTo ErrHandler
                     #End If
                         
                         Call FlushBuffer(I)
-                        Call CloseSocket(I, Not .bShowAccountForm)
+                        Call CloseSocket(I, True)
                     End If
                 End If
             End If
