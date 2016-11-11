@@ -17,15 +17,15 @@ Begin VB.Form frmAmigosPerfil
       BorderStyle     =   0  'None
       ForeColor       =   &H00FFFFFF&
       Height          =   210
-      Left            =   1960
+      Left            =   1930
       TabIndex        =   0
-      Top             =   700
-      Width           =   2430
+      Top             =   345
+      Width           =   2460
    End
    Begin VB.Image imgAceptar 
       Height          =   285
       Left            =   1200
-      Top             =   1200
+      Top             =   1110
       Width           =   2505
    End
    Begin VB.Image imgCerrar 
