@@ -23,9 +23,9 @@ Begin VB.Form frmMapa
       Top             =   8280
    End
    Begin VB.TextBox txtNpcs 
-      BackColor       =   &H80000006&
+      BackColor       =   &H00000000&
       BorderStyle     =   0  'None
-      ForeColor       =   &H80000005&
+      ForeColor       =   &H00FFFFFF&
       Height          =   1165
       Left            =   9060
       MultiLine       =   -1  'True
@@ -34,9 +34,9 @@ Begin VB.Form frmMapa
       Width           =   2635
    End
    Begin VB.TextBox txtEntradas 
-      BackColor       =   &H80000006&
+      BackColor       =   &H00000000&
       BorderStyle     =   0  'None
-      ForeColor       =   &H80000005&
+      ForeColor       =   &H00FFFFFF&
       Height          =   1165
       Left            =   9060
       TabIndex        =   1
