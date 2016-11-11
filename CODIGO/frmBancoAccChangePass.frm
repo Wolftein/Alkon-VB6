@@ -18,7 +18,9 @@ Begin VB.Form frmBancoAccChangePass
       BorderStyle     =   0  'None
       ForeColor       =   &H80000000&
       Height          =   285
+      IMEMode         =   3  'DISABLE
       Left            =   1400
+      PasswordChar    =   "*"
       TabIndex        =   2
       Top             =   1750
       Width           =   1815
@@ -28,7 +30,9 @@ Begin VB.Form frmBancoAccChangePass
       BorderStyle     =   0  'None
       ForeColor       =   &H80000000&
       Height          =   285
+      IMEMode         =   3  'DISABLE
       Left            =   1400
+      PasswordChar    =   "*"
       TabIndex        =   1
       Top             =   1200
       Width           =   1815
@@ -38,7 +42,9 @@ Begin VB.Form frmBancoAccChangePass
       BorderStyle     =   0  'None
       ForeColor       =   &H80000000&
       Height          =   285
+      IMEMode         =   3  'DISABLE
       Left            =   1400
+      PasswordChar    =   "*"
       TabIndex        =   0
       Top             =   660
       Width           =   1815
@@ -107,7 +113,7 @@ Private Sub imgCambiar_Click()
         Exit Sub
     End If
     
-    If LenB(txtPass1.text) > 16 Then
+    If Len(txtPass1.text) > 16 Then
         Call MsgBox("La contraseña no puede tener más de 16 caracteres de largo.")
         Exit Sub
     End If
