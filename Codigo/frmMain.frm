@@ -1266,7 +1266,15 @@ Private Sub sckMQReceiver_DataArrival(index As Integer, ByVal bytesTotal As Long
     
     sckMQReceiver(index).GetData strData
     
-    Call modMQ.HandleMQMessage(strData, index)
+    ' If the socket sent more than one message at the same time
+    ' then read the list of received messages.
+    Dim msgSpltd() As String
+    msgSpltd = Split(strData, "<EOF>")
+    
+    Dim I As Integer
+    For I = 1 To UBound(msgSpltd) - 1
+        Call modMQ.HandleMQMessage(msgSpltd, index)
+    Next I
     
     Debug.Print "Received data:" & strData
     Exit Sub
@@ -1280,7 +1288,15 @@ Private Sub sckStateServer_DataArrival(ByVal bytesTotal As Long)
     
     sckStateServer.GetData strData
     
-    Call modMQ.HandleMQMessage(strData, 0)
+    Dim msgSpltd() As String
+    msgSpltd = Split(strData, "<EOF>")
+    
+    Dim I As Integer
+    For I = 0 To UBound(msgSpltd) - 1
+        Call modMQ.HandleMQMessage(msgSpltd(I), 0)
+    Next I
+    
+    'Call modMQ.HandleMQMessage(strData, 0)
 End Sub
 
 Private Sub sckMQReceiver_Close(index As Integer)
