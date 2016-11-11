@@ -120,6 +120,7 @@ End Sub
 
 Private Sub imgSalir_Click()
     Unload Me
+    frmMain.SetFocus
 End Sub
 
 Private Sub imgUser_Click()

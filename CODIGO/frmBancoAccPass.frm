@@ -100,6 +100,7 @@ End Sub
 
 Private Sub imgCerrar_Click()
     Unload Me
+    frmMain.SetFocus
 End Sub
 
 Private Sub imgIngresar_Click()
