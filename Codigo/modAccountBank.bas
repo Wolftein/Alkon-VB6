@@ -245,7 +245,7 @@ Public Sub ChangeAccBankPass(ByVal UserIndex As Integer, ByVal Token As String, 
         Exit Sub
     End If
     
-    If LenB(Pass) > 16 Then
+    If Len(Pass) > 16 Then
         Call WriteConsoleMsg(UserIndex, "La contraseña no puede tener mas de 16 caracteres.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
     End If
