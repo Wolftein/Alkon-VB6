@@ -1272,8 +1272,8 @@ Private Sub sckMQReceiver_DataArrival(index As Integer, ByVal bytesTotal As Long
     msgSpltd = Split(strData, "<EOF>")
     
     Dim I As Integer
-    For I = 1 To UBound(msgSpltd) - 1
-        Call modMQ.HandleMQMessage(msgSpltd, index)
+    For I = 0 To UBound(msgSpltd) - 1
+        Call modMQ.HandleMQMessage(msgSpltd(I), index)
     Next I
     
     Debug.Print "Received data:" & strData
