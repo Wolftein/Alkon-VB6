@@ -16,7 +16,7 @@ Begin VB.Form frmBancoAccChangePass
    Begin VB.TextBox txtPass2 
       BackColor       =   &H80000001&
       BorderStyle     =   0  'None
-      ForeColor       =   &H80000000&
+      ForeColor       =   &H00FFFFFF&
       Height          =   285
       IMEMode         =   3  'DISABLE
       Left            =   1400
@@ -28,7 +28,7 @@ Begin VB.Form frmBancoAccChangePass
    Begin VB.TextBox txtPass1 
       BackColor       =   &H80000001&
       BorderStyle     =   0  'None
-      ForeColor       =   &H80000000&
+      ForeColor       =   &H00FFFFFF&
       Height          =   285
       IMEMode         =   3  'DISABLE
       Left            =   1400
@@ -40,7 +40,7 @@ Begin VB.Form frmBancoAccChangePass
    Begin VB.TextBox txtToken 
       BackColor       =   &H80000001&
       BorderStyle     =   0  'None
-      ForeColor       =   &H80000000&
+      ForeColor       =   &H00FFFFFF&
       Height          =   285
       IMEMode         =   3  'DISABLE
       Left            =   1400

@@ -16,7 +16,7 @@ Begin VB.Form frmBancoAccPass
    Begin VB.TextBox txtPass 
       BackColor       =   &H80000001&
       BorderStyle     =   0  'None
-      ForeColor       =   &H80000000&
+      ForeColor       =   &H00FFFFFF&
       Height          =   285
       IMEMode         =   3  'DISABLE
       Left            =   1440
