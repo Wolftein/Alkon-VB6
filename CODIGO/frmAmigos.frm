@@ -44,6 +44,7 @@ Begin VB.Form frmAmigos
       _Version        =   393217
       BackColor       =   -2147483647
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       TextRTF         =   $"frmAmigos.frx":0000
@@ -498,6 +499,7 @@ End Sub
 
 Private Sub imgSalir_Click()
     Me.Visible = False
+    frmMain.SetFocus
 End Sub
 
 Private Sub imgSolicitudes_Click()

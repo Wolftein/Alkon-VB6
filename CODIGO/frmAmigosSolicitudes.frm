@@ -14,7 +14,7 @@ Begin VB.Form frmAmigosSolicitudes
    Begin VB.ListBox lstSolicitudesRecibidas 
       Appearance      =   0  'Flat
       BackColor       =   &H80000001&
-      ForeColor       =   &H80000000&
+      ForeColor       =   &H00FFFFFF&
       Height          =   2955
       Left            =   340
       TabIndex        =   1
@@ -24,7 +24,7 @@ Begin VB.Form frmAmigosSolicitudes
    Begin VB.ListBox lstSolicitudesEnviadas 
       Appearance      =   0  'Flat
       BackColor       =   &H80000001&
-      ForeColor       =   &H80000000&
+      ForeColor       =   &H00FFFFFF&
       Height          =   2955
       Left            =   2550
       TabIndex        =   0
@@ -115,6 +115,7 @@ End Sub
 
 Private Sub imgCerrar_Click()
     Unload Me
+    frmMain.SetFocus
 End Sub
 
 Private Sub imgRechazar_Click()

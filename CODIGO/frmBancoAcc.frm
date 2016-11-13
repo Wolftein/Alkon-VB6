@@ -496,6 +496,7 @@ End Sub
 
 Private Sub imgCerrar_Click()
     Call CerrarVentana
+    frmMain.SetFocus
 End Sub
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)

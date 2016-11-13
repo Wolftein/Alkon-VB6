@@ -15,7 +15,7 @@ Begin VB.Form frmAmigosPerfil
       Alignment       =   2  'Center
       BackColor       =   &H00000000&
       BorderStyle     =   0  'None
-      ForeColor       =   &H80000000&
+      ForeColor       =   &H00FFFFFF&
       Height          =   210
       Left            =   1960
       TabIndex        =   0
@@ -93,6 +93,7 @@ End Sub
 
 Private Sub imgCerrar_Click()
     Unload Me
+    frmMain.SetFocus
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
