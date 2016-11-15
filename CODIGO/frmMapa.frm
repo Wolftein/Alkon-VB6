@@ -58,7 +58,7 @@ Begin VB.Form frmMapa
    End
    Begin VB.Label lblNombre 
       BackStyle       =   0  'Transparent
-      ForeColor       =   &H80000009&
+      ForeColor       =   &H00FFFFFF&
       Height          =   495
       Left            =   9960
       TabIndex        =   7
@@ -67,7 +67,7 @@ Begin VB.Form frmMapa
    End
    Begin VB.Label lblRegion 
       BackStyle       =   0  'Transparent
-      ForeColor       =   &H80000009&
+      ForeColor       =   &H00FFFFFF&
       Height          =   495
       Left            =   9960
       TabIndex        =   6
@@ -101,7 +101,7 @@ Begin VB.Form frmMapa
    End
    Begin VB.Label lblNivel 
       BackStyle       =   0  'Transparent
-      ForeColor       =   &H80000009&
+      ForeColor       =   &H00FFFFFF&
       Height          =   255
       Left            =   10950
       TabIndex        =   5
@@ -110,7 +110,7 @@ Begin VB.Form frmMapa
    End
    Begin VB.Label lblMapa 
       BackStyle       =   0  'Transparent
-      ForeColor       =   &H80000009&
+      ForeColor       =   &H00FFFFFF&
       Height          =   255
       Left            =   9960
       TabIndex        =   4
@@ -119,7 +119,7 @@ Begin VB.Form frmMapa
    End
    Begin VB.Label lblZona 
       BackStyle       =   0  'Transparent
-      ForeColor       =   &H80000009&
+      ForeColor       =   &H00FFFFFF&
       Height          =   255
       Left            =   9960
       TabIndex        =   3
