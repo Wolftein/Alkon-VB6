@@ -19,8 +19,8 @@ Begin VB.Form frmAmigosPerfil
       Height          =   210
       Left            =   1930
       TabIndex        =   0
-      Top             =   345
-      Width           =   2460
+      Top             =   705
+      Width           =   2490
    End
    Begin VB.Image imgAceptar 
       Height          =   285
