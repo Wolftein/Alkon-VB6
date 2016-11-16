@@ -438,7 +438,7 @@ Public Sub LoadFontDescription()
     FuentesJuego.NickAdmins = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 180, 180, 180, 255)
     FuentesJuego.NickConcilio = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 255, 50, 0, 255)
     FuentesJuego.NickConsejo = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 0, 195, 255, 255)
-    FuentesJuego.NickNpcs = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 0, 255, 0, 255)
+    FuentesJuego.NickNpcs = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 182, 169, 81, 255)
     
     FuentesJuego.Talk = CreateFontInDDEX(MainDDEX, "Tahoma", 8, False, False, 255, 255, 255, 255)
     FuentesJuego.Fight = CreateFontInDDEX(MainDDEX, "Tahoma", 8, False, False, 255, 0, 0, 255)
