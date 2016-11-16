@@ -609,7 +609,7 @@ Private Sub CheckKeys()
     
     'Don't allow any these keys during movement..
     If UserMoving = 0 Then
-        If frmMapa.Visible = True Then Exit Sub
+        If frmMapa.OnFocus = 1 Then Exit Sub
         
         If Autorun_Activado Then
             If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or _
