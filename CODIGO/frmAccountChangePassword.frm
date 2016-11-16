@@ -1,11 +1,12 @@
 VERSION 5.00
 Begin VB.Form frmAccountChangePassword 
    BorderStyle     =   1  'Fixed Single
-   Caption         =   "Cambiar contraseña"
+   Caption         =   "Cambiar Contraseña"
    ClientHeight    =   3570
    ClientLeft      =   45
    ClientTop       =   375
    ClientWidth     =   4770
+   Icon            =   "frmAccountChangePassword.frx":0000
    MaxButton       =   0   'False
    MinButton       =   0   'False
    ScaleHeight     =   3570
@@ -15,39 +16,45 @@ Begin VB.Form frmAccountChangePassword
       Alignment       =   2  'Center
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
-      Height          =   285
+      BorderStyle     =   0  'None
+      ForeColor       =   &H00FFFFFF&
+      Height          =   280
       IMEMode         =   3  'DISABLE
       Index           =   1
-      Left            =   400
+      Left            =   380
       PasswordChar    =   "*"
       TabIndex        =   2
       Top             =   2430
-      Width           =   3950
+      Width           =   4000
    End
    Begin VB.TextBox txtNewPassword 
       Alignment       =   2  'Center
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
-      Height          =   285
+      BorderStyle     =   0  'None
+      ForeColor       =   &H00FFFFFF&
+      Height          =   280
       IMEMode         =   3  'DISABLE
       Index           =   0
-      Left            =   400
+      Left            =   380
       PasswordChar    =   "*"
       TabIndex        =   1
       Top             =   1720
-      Width           =   3950
+      Width           =   4000
    End
    Begin VB.TextBox txtPassword 
       Alignment       =   2  'Center
       Appearance      =   0  'Flat
       BackColor       =   &H00000000&
-      Height          =   285
+      BorderStyle     =   0  'None
+      ForeColor       =   &H00FFFFFF&
+      Height          =   280
       IMEMode         =   3  'DISABLE
-      Left            =   400
+      Left            =   380
       PasswordChar    =   "*"
       TabIndex        =   0
-      Top             =   990
-      Width           =   3950
+      Top             =   980
+      Width           =   4000
    End
    Begin VB.Image imgAceptar 
       Height          =   375
@@ -91,15 +98,15 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Public Sub imgAceptar_Click()
-    If ValidInput(txtPassword.Text, txtNewPassword(0).Text, txtNewPassword(1).Text) Then
-        If txtNewPassword(0).Text = txtNewPassword(1).Text Then
+    If ValidInput(txtPassword.text, txtNewPassword(0).text, txtNewPassword(1).text) Then
+        If txtNewPassword(0).text = txtNewPassword(1).text Then
             ' Inverval per connection.
             If Not IntervalAllowConnection(Me, "imgAceptar_Click") Then Exit Sub
             
             With Acc_Data
                 ' Prepare data.
-                .Acc_Password = txtPassword.Text
-                .Acc_New_Password = txtNewPassword(0).Text
+                .Acc_Password = txtPassword.text
+                .Acc_New_Password = txtNewPassword(0).text
 #If SeguridadAlkon Then
                 .Acc_Password = MD5.GetMD5String(.Acc_Password)
                 Call MD5.MD5Reset
