@@ -341,15 +341,15 @@ Private Function RhombLegalPos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef vY
 ' which starts at Pos.x - Distance and Pos.y
 '***************************************************
 
-    Dim i As Long
+    Dim I As Long
     
     vX = Pos.X - Distance
     vY = Pos.Y
     
-    For i = 0 To Distance - 1
-        If (LegalPos(Pos.Map, vX + i, vY - i, PuedeAgua, PuedeTierra, CheckExitTile)) Then
-            vX = vX + i
-            vY = vY - i
+    For I = 0 To Distance - 1
+        If (LegalPos(Pos.Map, vX + I, vY - I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
+            vX = vX + I
+            vY = vY - I
             RhombLegalPos = True
             Exit Function
         End If
@@ -358,10 +358,10 @@ Private Function RhombLegalPos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef vY
     vX = Pos.X
     vY = Pos.Y - Distance
     
-    For i = 0 To Distance - 1
-        If (LegalPos(Pos.Map, vX + i, vY + i, PuedeAgua, PuedeTierra, CheckExitTile)) Then
-            vX = vX + i
-            vY = vY + i
+    For I = 0 To Distance - 1
+        If (LegalPos(Pos.Map, vX + I, vY + I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
+            vX = vX + I
+            vY = vY + I
             RhombLegalPos = True
             Exit Function
         End If
@@ -370,10 +370,10 @@ Private Function RhombLegalPos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef vY
     vX = Pos.X + Distance
     vY = Pos.Y
     
-    For i = 0 To Distance - 1
-        If (LegalPos(Pos.Map, vX - i, vY + i, PuedeAgua, PuedeTierra, CheckExitTile)) Then
-            vX = vX - i
-            vY = vY + i
+    For I = 0 To Distance - 1
+        If (LegalPos(Pos.Map, vX - I, vY + I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
+            vX = vX - I
+            vY = vY + I
             RhombLegalPos = True
             Exit Function
         End If
@@ -382,10 +382,10 @@ Private Function RhombLegalPos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef vY
     vX = Pos.X
     vY = Pos.Y + Distance
     
-    For i = 0 To Distance - 1
-        If (LegalPos(Pos.Map, vX - i, vY - i, PuedeAgua, PuedeTierra, CheckExitTile)) Then
-            vX = vX - i
-            vY = vY - i
+    For I = 0 To Distance - 1
+        If (LegalPos(Pos.Map, vX - I, vY - I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
+            vX = vX - I
+            vY = vY - I
             RhombLegalPos = True
             Exit Function
         End If
@@ -407,7 +407,7 @@ Public Function RhombLegalTilePos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef
 '***************************************************
 On Error GoTo ErrHandler
 
-    Dim i As Long
+    Dim I As Long
     
     Dim X As Integer
     Dim Y As Integer
@@ -415,10 +415,10 @@ On Error GoTo ErrHandler
     vX = Pos.X - Distance
     vY = Pos.Y
     
-    For i = 0 To Distance - 1
+    For I = 0 To Distance - 1
         
-        X = vX + i
-        Y = vY - i
+        X = vX + I
+        Y = vY - I
         
         If (LegalPos(Pos.Map, X, Y, PuedeAgua, PuedeTierra, True)) Then
             
@@ -437,10 +437,10 @@ On Error GoTo ErrHandler
     vX = Pos.X
     vY = Pos.Y - Distance
     
-    For i = 0 To Distance - 1
+    For I = 0 To Distance - 1
         
-        X = vX + i
-        Y = vY + i
+        X = vX + I
+        Y = vY + I
         
         If (LegalPos(Pos.Map, X, Y, PuedeAgua, PuedeTierra, True)) Then
             
@@ -458,10 +458,10 @@ On Error GoTo ErrHandler
     vX = Pos.X + Distance
     vY = Pos.Y
     
-    For i = 0 To Distance - 1
+    For I = 0 To Distance - 1
         
-        X = vX - i
-        Y = vY + i
+        X = vX - I
+        Y = vY + I
     
         If (LegalPos(Pos.Map, X, Y, PuedeAgua, PuedeTierra, True)) Then
         
@@ -479,10 +479,10 @@ On Error GoTo ErrHandler
     vX = Pos.X
     vY = Pos.Y + Distance
     
-    For i = 0 To Distance - 1
+    For I = 0 To Distance - 1
         
-        X = vX - i
-        Y = vY - i
+        X = vX - I
+        Y = vY - I
     
         If (LegalPos(Pos.Map, X, Y, PuedeAgua, PuedeTierra, True)) Then
             ' No hay obj tirado o la suma de lo que hay + lo nuevo <= 10k
@@ -897,7 +897,7 @@ Function LegalPosNPC(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
             LegalPosNPC = (.Blocked <> 1) And _
             (.UserIndex = 0 Or IsDeadChar Or IsAdminInvisible) And _
             (.NpcIndex = 0) And _
-            (.Trigger <> eTrigger.POSINVALIDA Or IsPet)
+            (.Trigger <> eTrigger.POSINVALIDA And HayAgua(Map, X, Y) Or IsPet)
         End If
     End With
 End Function
