@@ -231,8 +231,10 @@ On Error GoTo ErrHandler
             If HisFIndex = 0 Then Exit Sub
             
             .Amigo(Slot).State = eFriendState.Accepted
+            .Amigo(Slot).UserIndex = FriendIndex
             UserList(FriendIndex).Amigo(HisFIndex).State = eFriendState.Accepted
-
+            UserList(FriendIndex).Amigo(HisFIndex).UserIndex = UserIndex
+            
             Call WriteConsoleMsg(UserIndex, "Hás aceptado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Call WriteSendFriend(UserIndex, Slot, UserList(FriendIndex).ProfileName, eFriendState.Accepted)
             Call WriteConsoleMsg(FriendIndex, .Name & " ha aceptado tu solicitud de amistad.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
@@ -682,20 +684,22 @@ On Error GoTo ErrHandler
         For I = 1 To UBound(.Amigo)
             FriendIndex = GetUserIndexFromAccountID(.Amigo(I).ID)
             If FriendIndex > 0 Then
-                If UserList(FriendIndex).accountId = .Amigo(I).ID Then
-                    If UserList(FriendIndex).flags.ForeverAlone = 0 Then
-                        HisFIndex = GetFriendIndex(FriendIndex, UserIndex)
-                        .Amigo(I).UserIndex = FriendIndex
-                        .Amigo(I).Online = 1
-                        .Amigo(I).Name = UserList(FriendIndex).ProfileName
-                        UserList(FriendIndex).Amigo(HisFIndex).UserIndex = UserIndex
-                        UserList(FriendIndex).Amigo(HisFIndex).Online = 1
-                        UserList(FriendIndex).Amigo(HisFIndex).Name = .ProfileName
-                        If .Amigo(I).State = eFriendState.Accepted Then
-                            Call WriteSetOnlineFriend(UserIndex, I, True)
-                            Call WriteSetOnlineFriend(FriendIndex, HisFIndex, True)
-                            Call WriteConsoleMsg(FriendIndex, .ProfileName & " se ha conectado.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
-                            Exit For
+                If UserList(FriendIndex).flags.UserLogged = True Then
+                    If UserList(FriendIndex).accountId = .Amigo(I).ID Then
+                        If UserList(FriendIndex).flags.ForeverAlone = 0 Then
+                            HisFIndex = GetFriendIndex(FriendIndex, UserIndex)
+                            .Amigo(I).UserIndex = FriendIndex
+                            .Amigo(I).Online = 1
+                            .Amigo(I).Name = UserList(FriendIndex).ProfileName
+                            UserList(FriendIndex).Amigo(HisFIndex).UserIndex = UserIndex
+                            UserList(FriendIndex).Amigo(HisFIndex).Online = 1
+                            UserList(FriendIndex).Amigo(HisFIndex).Name = .ProfileName
+                            If .Amigo(I).State = eFriendState.Accepted Then
+                                Call WriteSetOnlineFriend(UserIndex, I, True)
+                                Call WriteSetOnlineFriend(FriendIndex, HisFIndex, True)
+                                Call WriteConsoleMsg(FriendIndex, .ProfileName & " se ha conectado.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+                                Exit For
+                            End If
                         End If
                     End If
                 End If
@@ -731,6 +735,7 @@ On Error GoTo ErrHandler
                         FriendIndex = .Amigo(I).UserIndex
                         HisFIndex = GetFriendIndex(FriendIndex, UserIndex)
                         UserList(FriendIndex).Amigo(HisFIndex).Online = 0
+                        UserList(FriendIndex).Amigo(HisFIndex).UserIndex = 0
                         Call WriteSetOnlineFriend(FriendIndex, HisFIndex, False)
                         Call WriteFriendRetires(FriendIndex, UserIndex, 0)
                         Call WriteConsoleMsg(FriendIndex, .ProfileName & " se ha desconectado.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
