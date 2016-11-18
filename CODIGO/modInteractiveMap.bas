@@ -74,7 +74,7 @@ Public Sub ShowIntMapInfo(ByVal Mapa As Integer)
     With frmMapa
         .lblMapa = Mapa
         .lblNivel = IntMapInfo(Mapa).Nivel
-        .lblZona = IIf(IntMapInfo(Mapa).Zona = eZoneType.Segura, "Segura", "Insegura")
+        .lblZona = IIf(IntMapInfo(Mapa).Zona = eZoneType.Segura, "Insegura", "Segura")
         .lblNombre = IntMapInfo(Mapa).Name
         .txtEntradas = IntMapInfo(Mapa).Entradas
         .txtNpcs = IntMapInfo(Mapa).Npcs
