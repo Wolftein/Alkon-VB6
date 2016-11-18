@@ -141,7 +141,17 @@ Private BotonCerrar As clsGraphicalButton
 Private BotonTic As Picture
 Private BotonTac As Picture
 
+Public OnFocus As Byte
+
 Public LastButtonPressed As clsGraphicalButton
+
+Private Sub Form_GotFocus()
+    OnFocus = 1
+End Sub
+
+Private Sub Form_LostFocus()
+    OnFocus = 0
+End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     LastButtonPressed.ToggleToNormal
@@ -156,6 +166,8 @@ Set clsFormulario = New clsFormMovementManager
     
     Call InicializarMapa(0)
     MapaGrafico.SetVerNumeros = 1
+    
+    OnFocus = 1
     
     timerDrawMap.Enabled = True
     
@@ -256,6 +268,7 @@ End Sub
 Private Sub Form_Unload(Cancel As Integer)
     timerDrawMap.Enabled = False
     Set MapaGrafico = Nothing
+    OnFocus = 0
 End Sub
 
 Private Sub imgCerrar_Click()
