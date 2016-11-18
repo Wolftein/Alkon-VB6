@@ -5012,11 +5012,11 @@ On Error GoTo ErrHandler
         .criminales.Caption = CStr(buffer.ReadLong())
         
         If reputation > 0 Then
-            .Status.Caption = " Ciudadano"
-            .Status.ForeColor = vbBlue
+            .status.Caption = " Ciudadano"
+            .status.ForeColor = vbBlue
         Else
-            .Status.Caption = " Criminal"
-            .Status.ForeColor = vbRed
+            .status.Caption = " Criminal"
+            .status.ForeColor = vbRed
         End If
         
         ' Player Points
@@ -13301,9 +13301,17 @@ Private Sub HandleSendRoom()
             FriendRoom(I) = buffer.ReadByte
             FriendName(I) = buffer.ReadASCIIString
         Next I
+        
+        Call incomingData.CopyBuffer(buffer)
+        
+        If FriendAmount = 1 Then
+            Room = SingleChatIndex(OwnerName)
+            
+            If Room > 0 Then
+                Exit Sub
+            End If
+        End If
     End If
-    
-    Call incomingData.CopyBuffer(buffer)
     
     Room = NewChatRoom
     

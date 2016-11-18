@@ -44,7 +44,6 @@ Begin VB.Form frmAmigos
       _Version        =   393217
       BackColor       =   -2147483647
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       TextRTF         =   $"frmAmigos.frx":0000
@@ -743,6 +742,41 @@ Public Sub UpdateFriendOnline(ByVal FriendIndex As Byte, ByVal Online As Boolean
     Next I
 End Sub
 
+Private Sub imgAmigo_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+    Dim Room As Byte
+    Dim OldFriend As Byte
+    
+    OldFriend = SelectedFriend
+    SelectedFriend = Index + 1
+    
+    If FriendList(SelectedFriend).FriendIndex = 0 Then Exit Sub
+    
+    If Button = 2 Then
+        Call Me.PopUpMenu(mnuAmigos)
+        Exit Sub
+    End If
+
+    If FriendList(SelectedFriend).Online = True Then
+        lblName.Caption = FriendList(SelectedFriend).FriendName
+        
+        Room = SingleChatIndex(FriendList(SelectedFriend).FriendName)
+        
+        If Room > 0 Then
+            If ActualRoom <> Room Then
+                ActualRoom = Room
+                Call ChatRoom(ActualRoom).ShowChat
+            End If
+        Else
+            Room = NewChatRoom
+            ActualRoom = Room
+            Set ChatRoom(Room) = New clsChatRoom
+            Call ChatRoom(Room).InitializeOwner(FriendList(SelectedFriend).FriendName)
+            Call AddToRoomOwner(Room, Amigos(FriendList(SelectedFriend).FriendIndex).FriendIndex)
+            Call ChatRoom(Room).ShowChat
+        End If
+    End If
+End Sub
+
 Private Sub lblAmigo_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
     Dim Room As Byte
     Dim OldFriend As Byte
@@ -775,6 +809,34 @@ Private Sub lblAmigo_MouseUp(Index As Integer, Button As Integer, Shift As Integ
             Call AddToRoomOwner(Room, Amigos(FriendList(SelectedFriend).FriendIndex).FriendIndex)
             Call ChatRoom(Room).ShowChat
         End If
+    End If
+End Sub
+
+Private Sub imgSala_MouseUp(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
+    If ChatList(Index + 1).Room = 0 Then Exit Sub
+    
+    SelectedRoom = Index + 1
+    
+    If Button = 2 Then
+        If ActiveRoom = ChatList(SelectedRoom).Room Then
+            mnuActiva.checked = True
+        Else
+            mnuActiva.checked = False
+        End If
+        Call Me.PopUpMenu(mnuSalas)
+        Exit Sub
+    End If
+
+    If ActualRoom <> ChatList(Index + 1).Room Then
+        ActualRoom = ChatList(Index + 1).Room
+        
+        If ActualRoom > UBound(ChatRoom) Then Exit Sub
+        
+        If ChatRoom(ActualRoom).UsedRoom = False Or _
+            ChatRoom(ActualRoom).Ready = False Then Exit Sub
+        
+        Call ChatRoom(ChatList(ActualRoom).Room).ShowChat
+        lblName.Caption = ChatList(Index + 1).Name
     End If
 End Sub
 
@@ -836,6 +898,14 @@ Private Sub mnuAgregar_Click()
             FriendRoom(I) = ChatRoom(ActualRoom).FriendRoom(I)
             FriendName(I) = ChatRoom(ActualRoom).FriendName(I)
         Next I
+        
+        If FriendAmount = 1 Then
+            Room = SingleChatIndex(FriendList(SelectedFriend).FriendName)
+            
+            If Room > 0 Then
+                Exit Sub
+            End If
+        End If
     End If
     
     Call WriteAddToRoom(ActualRoom, Amigos(FriendList(SelectedFriend).FriendIndex).FriendIndex, _
