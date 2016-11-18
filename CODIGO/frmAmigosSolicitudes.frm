@@ -2,12 +2,12 @@ VERSION 5.00
 Begin VB.Form frmAmigosSolicitudes 
    BorderStyle     =   0  'None
    Caption         =   "Amigos"
-   ClientHeight    =   5340
+   ClientHeight    =   5280
    ClientLeft      =   0
    ClientTop       =   0
    ClientWidth     =   4830
    LinkTopic       =   "Form1"
-   ScaleHeight     =   5340
+   ScaleHeight     =   5280
    ScaleWidth      =   4830
    ShowInTaskbar   =   0   'False
    StartUpPosition =   1  'CenterOwner
