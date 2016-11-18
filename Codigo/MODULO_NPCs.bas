@@ -590,7 +590,7 @@ Public Function CrearNPC(NroNPC As Integer, mapa As Integer, OrigPos As WorldPos
     PuedeTierra = IIf(Npclist(nIndex).flags.TierraInvalida = 1, False, True)
     
     'Necesita ser respawned en un lugar especifico
-    If InMapBounds(OrigPos.Map, OrigPos.X, OrigPos.Y) Then
+    If Npclist(nIndex).flags.RespawnOrigPos And InMapBounds(OrigPos.Map, OrigPos.X, OrigPos.Y) Then
         
         Map = OrigPos.Map
         X = OrigPos.X
@@ -1003,11 +1003,11 @@ If Not PosicionValida Then
     Exit Function
 End If
 
-If Npclist(nIndex).flags.RespawnOrigPos Then
+'If Npclist(nIndex).flags.RespawnOrigPos Then
     Npclist(nIndex).Orig.Map = Npclist(nIndex).Pos.Map
     Npclist(nIndex).Orig.X = Npclist(nIndex).Pos.X
     Npclist(nIndex).Orig.Y = Npclist(nIndex).Pos.Y
-End If
+'End If
 
 'asignamos las nuevas coordenas
 Map = newpos.Map
