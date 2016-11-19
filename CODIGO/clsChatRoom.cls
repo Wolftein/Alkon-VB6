@@ -255,6 +255,7 @@ Public Sub FriendRetires(ByVal FriendIndex As Integer)
         ElseIf I = UBound(FriendList) Then
             UsedRoom = False
             Ready = False
+            ActiveRoom = False
             Erase ChatHistory
             Erase FriendList
             LastHistory = 0
@@ -286,6 +287,8 @@ Public Sub LeaveChat(ByVal Room As Byte)
     Call WriteLeaveChat(Room, UBound(FriendList), FriendIndex, FriendRoom)
     
     UsedRoom = False
+    ActiveRoom = False
+    Ready = False
     Erase FriendList
     Erase ChatHistory
     LastHistory = 0
