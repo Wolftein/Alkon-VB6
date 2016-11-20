@@ -618,6 +618,8 @@ End Sub
 Private Sub ShowFriends(ByVal Index As Byte)
     Dim I As Byte
     
+    If Showing = 1 Then Exit Sub
+    
     offset = Index * 7
 
     For I = 1 To 7
@@ -671,6 +673,8 @@ Private Sub ShowRooms(ByVal Index As Byte)
     Dim I As Byte
     Dim f As Byte
     Dim RoomName As String
+    
+    If Showing = 0 Then Exit Sub
     
     offset = Index * 7
     
@@ -856,13 +860,13 @@ Private Sub lblSala_MouseUp(Index As Integer, Button As Integer, Shift As Intege
     End If
 
     If ActualRoom <> ChatList(Index + 1).Room Then
+        If ChatList(Index + 1).Room > UBound(ChatRoom) Then Exit Sub
+        
+        If ChatRoom(ChatList(Index + 1).Room).UsedRoom = False Or _
+            ChatRoom(ChatList(Index + 1).Room).Ready = False Then Exit Sub
+        
         ActualRoom = ChatList(Index + 1).Room
-        
-        If ActualRoom > UBound(ChatRoom) Then Exit Sub
-        
-        If ChatRoom(ActualRoom).UsedRoom = False Or _
-            ChatRoom(ActualRoom).Ready = False Then Exit Sub
-        
+        Call ShowRooms(scrBar.value)
         Call ChatRoom(ChatList(ActualRoom).Room).ShowChat
         lblName.Caption = ChatList(Index + 1).Name
     End If
@@ -879,6 +883,8 @@ Private Sub mnuAgregar_Click()
     
     If ActualRoom = 0 Then Exit Sub
     If ActualRoom > UBound(ChatRoom) Then Exit Sub
+    If ChatRoom(ActualRoom).Ready = False Then Exit Sub
+    If ChatRoom(ActualRoom).UsedRoom = False Then Exit Sub
     If SelectedFriend = 0 Then Exit Sub
     If FriendList(SelectedFriend).Online = False Then Exit Sub
     
@@ -923,7 +929,11 @@ Private Sub mnuRetirare_Click()
     
     If UBound(ChatRoom) < ChatList(SelectedRoom).Room Then Exit Sub
     
+    If ActiveRoom = ChatList(SelectedRoom).Room Then ActiveRoom = 0
+    If ActualRoom = ChatList(SelectedRoom).Room Then ActualRoom = 0
+    
     Call ChatRoom(ChatList(SelectedRoom).Room).LeaveChat(ChatList(SelectedRoom).Room)
+
 End Sub
 
 Private Sub mnuActiva_Click()
