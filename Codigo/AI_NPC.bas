@@ -193,7 +193,7 @@ Private Sub BossDAAttack(ByVal NpcIndex As Integer)
                             TentaculoTarget = UI
                         End If
                         
-                        If UserList(UI).flags.Paralizado Then
+                        If UserList(UI).flags.Paralizado Or UserList(UI).flags.Inmovilizado Then
                             If RandomNumber(1, 100) <= ConstantesBosses.BossDACastTorrente Then
                                 Call NpcLanzaSpellSobreUser(NpcIndex, UI, ConstantesBosses.BossDASpellTorrente, , True)
                             End If
