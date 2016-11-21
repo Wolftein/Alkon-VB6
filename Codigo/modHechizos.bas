@@ -1135,14 +1135,14 @@ Sub HandleHechizoTerreno(ByVal UserIndex As Integer, ByVal SpellIndex As Integer
                 ' Solo con flauta equipada
                 If .Invent.AnilloEqpObjIndex = ConstantesItems.FlautaElfica Then
                     ' 30% menos de mana para invocaciones
-                    ManaRequerida = ManaRequerida * 0.7
+                    ManaRequerida = ManaRequerida * 0.74
                 End If
             ElseIf .clase = eClass.Bard Then
                 ' Solo con laud elfico
                 If .Invent.AnilloEqpObjIndex = ConstantesItems.LaudElfico Then
                     If SpellIndex = ConstantesHechizos.EleFuego Or SpellIndex = ConstantesHechizos.EleTierra Or SpellIndex = ConstantesHechizos.EleAgua Then
                         ' 30% menos de mana para elementales
-                        ManaRequerida = ManaRequerida * 0.7
+                        ManaRequerida = ManaRequerida * 0.74
                     End If
                 End If
             ElseIf .clase = eClass.Mage Then
@@ -1150,7 +1150,7 @@ Sub HandleHechizoTerreno(ByVal UserIndex As Integer, ByVal SpellIndex As Integer
                 If .Invent.WeaponEqpObjIndex = ConstantesItems.Engarzado Then
                     If SpellIndex = ConstantesHechizos.EleFuego Or SpellIndex = ConstantesHechizos.EleTierra Or SpellIndex = ConstantesHechizos.EleAgua Then
                         ' 10% menos de mana para elementales
-                        ManaRequerida = ManaRequerida * 0.9
+                        ManaRequerida = ManaRequerida * 0.74
                     End If
                 End If
             End If
