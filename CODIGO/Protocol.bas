@@ -13301,17 +13301,18 @@ Private Sub HandleSendRoom()
             FriendRoom(I) = buffer.ReadByte
             FriendName(I) = buffer.ReadASCIIString
         Next I
-        
-        Call incomingData.CopyBuffer(buffer)
-        
+
         If FriendAmount = 1 Then
             Room = SingleChatIndex(OwnerName)
             
             If Room > 0 Then
+                Call incomingData.CopyBuffer(buffer)
                 Exit Sub
             End If
         End If
     End If
+    
+    Call incomingData.CopyBuffer(buffer)
     
     Room = NewChatRoom
     
