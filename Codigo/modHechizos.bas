@@ -875,7 +875,7 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
                     
                 ' 30% menos de mana requerido para invocaciones
                 ElseIf Hechizos(HechizoIndex).Tipo = uInvocacion Then
-                    ManaBonus = 0.7
+                    ManaBonus = 0.9
                 
                 ' 10% menos de mana requerido para las demas magias, excepto apoca
                 ElseIf HechizoIndex <> ConstantesHechizos.Apocalipsis Then
