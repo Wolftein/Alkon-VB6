@@ -58,6 +58,8 @@ End Enum
 '*************************************************
 
 Private Function BuscaVentana(Wnd As Long, str As String) As Long
+On Error GoTo ErrHandler
+  
 Dim W As Long
 Dim L As Long
 Dim T As String
@@ -83,31 +85,64 @@ Wend
 
 BuscaVentana = 0
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function BuscaVentana de clsEstadisticasIPC.cls")
 End Function
 
 Public Function Informar(ByVal QueCosa As EstaNotificaciones, ByVal Parametro As Long) As Long
+On Error GoTo ErrHandler
+  
 Call BuscaWndEstadisticas
 If hVentana <> 0 Then
     Informar = SendMessageLong(hVentana, sMensaje, QueCosa, Parametro)
 End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Informar de clsEstadisticasIPC.cls")
 End Function
 
 Public Function EstadisticasAndando() As Boolean
+On Error GoTo ErrHandler
+  
 
 Call BuscaWndEstadisticas
 'Ret = SendNotifyMessage(hVentana, sMensaje, 0, 0)
 EstadisticasAndando = (hVentana <> 0)
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EstadisticasAndando de clsEstadisticasIPC.cls")
 End Function
 
 Public Sub Inicializa(ByVal hWnd As Long)
+On Error GoTo ErrHandler
+  
 hVentanaMia = hWnd
 sMensaje = RegisterWindowMessage("EstadisticasAO")
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Inicializa de clsEstadisticasIPC.cls")
 End Sub
 
 Private Sub BuscaWndEstadisticas()
+On Error GoTo ErrHandler
+  
 hVentana = BuscaVentana(hVentanaMia, "Servidor de estadisticas AO")
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BuscaWndEstadisticas de clsEstadisticasIPC.cls")
 End Sub

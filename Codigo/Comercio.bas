@@ -48,6 +48,8 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
 '10/04/2012: ZaMa - Muevo una conidición para que los sastres reales compren cualquier objeto real.
 '10/04/2015: D'Artagnan - The "commerce" skill affects no longer the item price.
 '*************************************************
+On Error GoTo ErrHandler
+  
     Dim Precio As Long
     Dim Objeto As Obj
     
@@ -196,6 +198,11 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
     
     Call WriteUpdateUserStats(UserIndex)
     'Call WriteTradeOK(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Comercio de Comercio.bas")
 End Sub
 
 Public Sub IniciarComercioNPC(ByVal UserIndex As Integer)
@@ -203,9 +210,16 @@ Public Sub IniciarComercioNPC(ByVal UserIndex As Integer)
 'Author: Nacho (Integer)
 'Last modified: 2/8/06
 '*************************************************
+On Error GoTo ErrHandler
+  
     Call EnviarNpcInv(UserIndex, UserList(UserIndex).flags.TargetNPC)
     UserList(UserIndex).flags.Comerciando = UserList(UserIndex).flags.TargetNPC
     Call WriteCommerceInit(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub IniciarComercioNPC de Comercio.bas")
 End Sub
 
 Private Function SlotEnNPCInv(ByVal NpcIndex As Integer, ByVal Objeto As Integer, ByVal Cantidad As Integer) As Integer
@@ -213,6 +227,8 @@ Private Function SlotEnNPCInv(ByVal NpcIndex As Integer, ByVal Objeto As Integer
 'Author: Nacho (Integer)
 'Last modified: 2/8/06
 '*************************************************
+On Error GoTo ErrHandler
+  
     SlotEnNPCInv = 1
     Do Until Npclist(NpcIndex).Invent.Object(SlotEnNPCInv).ObjIndex = Objeto _
       And Npclist(NpcIndex).Invent.Object(SlotEnNPCInv).Amount + Cantidad <= MAX_INVENTORY_OBJS
@@ -234,6 +250,11 @@ Private Function SlotEnNPCInv(ByVal NpcIndex As Integer, ByVal Objeto As Integer
         If SlotEnNPCInv <= MAX_INVENTORY_SLOTS Then Npclist(NpcIndex).Invent.NroItems = Npclist(NpcIndex).Invent.NroItems + 1
     End If
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SlotEnNPCInv de Comercio.bas")
 End Function
 
 ''
@@ -250,6 +271,8 @@ Private Sub EnviarNpcInv(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '03/05/2012: ZaMa - Solo envío los slots con items
 '10/04/2015: D'Artagnan - Take off removed.
 '*************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Slot As Long
     Dim Price As Single
@@ -270,6 +293,11 @@ Private Sub EnviarNpcInv(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
         End If
     Next Slot
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnviarNpcInv de Comercio.bas")
 End Sub
 
 Private Sub UpdateNpcInv(ByVal NpcIndex As Integer, ByVal NpcSlot As Byte)
@@ -278,6 +306,8 @@ Private Sub UpdateNpcInv(ByVal NpcIndex As Integer, ByVal NpcSlot As Byte)
 'Last Modified: 10/04/2015
 '10/04/2015: D'Artagnan - Take off removed.
 '*************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Price As Single
     Dim ObjIndex As Integer
@@ -309,6 +339,11 @@ Private Sub UpdateNpcInv(ByVal NpcIndex As Integer, ByVal NpcSlot As Byte)
             End If
         End If
     Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateNpcInv de Comercio.bas")
 End Sub
 
 ''
@@ -321,8 +356,15 @@ Public Function SalePrice(ByVal ObjIndex As Integer) As Single
 'Author: Nicolás (NicoNZ)
 '
 '*************************************************
+On Error GoTo ErrHandler
+  
     If ObjIndex < 1 Or ObjIndex > UBound(ObjData) Then Exit Function
     If ItemNewbie(ObjIndex) Then Exit Function
     
     SalePrice = ObjData(ObjIndex).Valor / REDUCTOR_PRECIOVENTA
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SalePrice de Comercio.bas")
 End Function

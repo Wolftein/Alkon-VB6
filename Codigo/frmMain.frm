@@ -458,6 +458,8 @@ Private Declare Function GetWindowThreadProcessId Lib "user32" (ByVal hWnd As Lo
 Private Declare Function Shell_NotifyIconA Lib "SHELL32" (ByVal dwMessage As Long, lpData As NOTIFYICONDATA) As Integer
 
 Private Function setNOTIFYICONDATA(hWnd As Long, ID As Long, flags As Long, CallbackMessage As Long, Icon As Long, Tip As String) As NOTIFYICONDATA
+On Error GoTo ErrHandler
+  
     Dim nidTemp As NOTIFYICONDATA
 
     nidTemp.cbSize = Len(nidTemp)
@@ -469,9 +471,16 @@ Private Function setNOTIFYICONDATA(hWnd As Long, ID As Long, flags As Long, Call
     nidTemp.szTip = Tip & Chr$(0)
 
     setNOTIFYICONDATA = nidTemp
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function setNOTIFYICONDATA de frmMain.frm")
 End Function
 
 Sub CheckIdleUser()
+On Error GoTo ErrHandler
+  
     Dim iUserIndex As Long
     
     For iUserIndex = 1 To LastUser
@@ -508,10 +517,16 @@ Sub CheckIdleUser()
             End If
         End With
     Next iUserIndex
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckIdleUser de frmMain.frm")
 End Sub
 
 Private Sub AmbientEffects_Timer()
     Call modAmbientEffects.DoLightTransitions
+  
 End Sub
 
 Private Sub Auditoria_Timer()
@@ -549,6 +564,8 @@ errhand:
 End Sub
 
 Public Sub UpdateNpcsExp(ByVal Multiplicador As Single)
+On Error GoTo ErrHandler
+  
 
     Dim NpcIndex As Long
     For NpcIndex = 1 To LastNPC
@@ -557,6 +574,11 @@ Public Sub UpdateNpcsExp(ByVal Multiplicador As Single)
             .flags.ExpCount = .flags.ExpCount * Multiplicador
         End With
     Next NpcIndex
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateNpcsExp de frmMain.frm")
 End Sub
 
 Private Sub AutoSave_Timer()
@@ -669,6 +691,8 @@ ErrHandler:
 End Sub
 
 Private Function isHappyDay(ByVal iDay As Integer) As Boolean
+On Error GoTo ErrHandler
+  
 
     Dim lDay As Long
     For lDay = 1 To lNumHappyDays
@@ -677,15 +701,23 @@ Private Function isHappyDay(ByVal iDay As Integer) As Boolean
             Exit Function
         End If
     Next lDay
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function isHappyDay de frmMain.frm")
 End Function
 
 Private Sub chkServerHabilitado_Click()
     ServerSoloGMs = chkServerHabilitado.value
+  
 End Sub
 
 Private Sub cmdCerrarServer_Click()
     If MsgBox("¡¡Atencion!! Si cierra el servidor puede provocar la perdida de datos. " & _
         "¿Desea hacerlo de todas maneras?", vbYesNo) = vbYes Then
+On Error GoTo ErrHandler
+  
         
         Dim N As Integer
         
@@ -700,14 +732,22 @@ Private Sub cmdCerrarServer_Click()
             Unload f
         Next
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdCerrarServer_Click de frmMain.frm")
 End Sub
 
 Private Sub cmdConfiguracion_Click()
     frmServidor.Visible = True
+  
 End Sub
 
 Private Sub CMDDUMP_Click()
 On Error Resume Next
+On Error GoTo ErrHandler
+  
 
     Dim I As Integer
     For I = 1 To MaxUsers
@@ -718,24 +758,40 @@ On Error Resume Next
     
     Call LogCriticEvent("Lastuser: " & LastUser & " NextOpenUser: " & NextOpenUser)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CMDDUMP_Click de frmMain.frm")
 End Sub
 
 Private Sub cmdSessions_Click()
     'Call frmSessionsManagement.Show
+  
 End Sub
 
 Private Sub cmdSystray_Click()
     SetSystray
+  
 End Sub
 
 Private Sub Command1_Click()
 Call SendData(SendTarget.ToAll, 0, PrepareMessageShowMessageBox(BroadMsg.Text))
 ''''''''''''''''SOLO PARA EL TESTEO'''''''
 ''''''''''SE USA PARA COMUNICARSE CON EL SERVER'''''''''''
+On Error GoTo ErrHandler
+  
 txtChat.Text = txtChat.Text & vbNewLine & "Servidor> " & BroadMsg.Text
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command1_Click de frmMain.frm")
 End Sub
 
 Public Sub InitMain(ByVal f As Byte)
+On Error GoTo ErrHandler
+  
 
 If f = 1 Then
     Call SetSystray
@@ -743,13 +799,25 @@ Else
     frmMain.Show
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitMain de frmMain.frm")
 End Sub
 
 Private Sub Command2_Click()
 Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> " & BroadMsg.Text, FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
 ''''''''''''''''SOLO PARA EL TESTEO'''''''
 ''''''''''SE USA PARA COMUNICARSE CON EL SERVER'''''''''''
+On Error GoTo ErrHandler
+  
 txtChat.Text = txtChat.Text & vbNewLine & "Servidor> " & BroadMsg.Text
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command2_Click de frmMain.frm")
 End Sub
 
 
@@ -776,6 +844,8 @@ End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
 On Error Resume Next
+On Error GoTo ErrHandler
+  
    
    If Not Visible Then
         Select Case X \ Screen.TwipsPerPixelX
@@ -793,9 +863,16 @@ On Error Resume Next
         End Select
    End If
    
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_MouseMove de frmMain.frm")
 End Sub
 
 Private Sub QuitarIconoSystray()
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 
 'Borramos el icono del systray
@@ -807,10 +884,17 @@ nid = setNOTIFYICONDATA(frmMain.hWnd, vbNull, NIF_MESSAGE Or NIF_ICON Or NIF_TIP
 I = Shell_NotifyIconA(NIM_DELETE, nid)
     
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub QuitarIconoSystray de frmMain.frm")
 End Sub
 
 Private Sub Form_Unload(Cancel As Integer)
 On Error Resume Next
+On Error GoTo ErrHandler
+  
 
 'Save stats!!!
 Call Statistics.DumpStatistics
@@ -836,6 +920,11 @@ End
 
 Set SonidosMapas = Nothing
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Unload de frmMain.frm")
 End Sub
 
 Private Sub FX_Timer()
@@ -979,23 +1068,39 @@ Exit Sub
 hayerror:
     LogError ("Error en GameTimer: " & Err.Description & " UserIndex = " & iUserIndex)
 End Sub
-
+  
 Private Sub mnusalir_Click()
+On Error GoTo ErrHandler
     Call cmdCerrarServer_Click
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub mnusalir_Click de frmMain.frm")
 End Sub
 
 Private Sub mnuCerrarBackup_Click()
     Call frmServidor.ApagarConBackup
+  
 End Sub
 
 Public Sub mnuMostrar_Click()
 On Error Resume Next
+On Error GoTo ErrHandler
+  
     WindowState = vbNormal
     Form_MouseMove 0, 0, 7725, 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub mnuMostrar_Click de frmMain.frm")
 End Sub
 
 Private Sub KillLog_Timer()
 On Error Resume Next
+On Error GoTo ErrHandler
+  
 If FileExist(App.Path & "\logs\connect.log", vbNormal) Then Kill App.Path & "\logs\connect.log"
 If FileExist(App.Path & "\logs\haciendo.log", vbNormal) Then Kill App.Path & "\logs\haciendo.log"
 If FileExist(App.Path & "\logs\stats.log", vbNormal) Then Kill App.Path & "\logs\stats.log"
@@ -1005,9 +1110,16 @@ If Not FileExist(App.Path & "\logs\nokillwsapi.txt") Then
     If FileExist(App.Path & "\logs\wsapi.log", vbNormal) Then Kill App.Path & "\logs\wsapi.log"
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub KillLog_Timer de frmMain.frm")
 End Sub
 
 Private Sub SetSystray()
+On Error GoTo ErrHandler
+  
 
     Dim I As Integer
     Dim S As String
@@ -1020,6 +1132,11 @@ Private Sub SetSystray()
     If WindowState <> vbMinimized Then WindowState = vbMinimized
     Visible = False
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetSystray de frmMain.frm")
 End Sub
 
 'Private Sub npcataca_Timer()
@@ -1035,6 +1152,8 @@ End Sub
 
 Private Sub PacketSaving_Timer()
     Dim UserIndex As Integer
+On Error GoTo ErrHandler
+  
     
     For UserIndex = 1 To LastUser
         With UserList(UserIndex)
@@ -1047,14 +1166,26 @@ Private Sub PacketSaving_Timer()
             End If
         End With
     Next UserIndex
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PacketSaving_Timer de frmMain.frm")
 End Sub
 
 Private Sub securityTimer_Timer()
 
+On Error GoTo ErrHandler
+  
 #If SeguridadAlkon Then
     Call Security.SecurityCheck
 #End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub securityTimer_Timer de frmMain.frm")
 End Sub
 
 Private Sub TIMER_AI_Timer()
@@ -1214,6 +1345,7 @@ End Sub
 
 Private Sub tMySQL_Timer()
     Call ExecuteSql("SELECT 1")
+  
 End Sub
 
 Private Sub tPiqueteC_Timer()
@@ -1250,12 +1382,19 @@ End Sub
 
 Private Sub sckMQListener_ConnectionRequest(ByVal requestID As Long)
     Dim I As Integer
+On Error GoTo ErrHandler
+  
     I = getFreeSocket()
         
     If I <> -1 Then
         Call sckMQReceiver.Item(I).accept(requestID)
         Debug.Print "Connection accepted: " & requestID & "(" & CStr(I) & ")"
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sckMQListener_ConnectionRequest de frmMain.frm")
 End Sub
 
 Private Sub sckMQReceiver_DataArrival(index As Integer, ByVal bytesTotal As Long)
@@ -1285,6 +1424,8 @@ End Sub
 
 Private Sub sckStateServer_DataArrival(ByVal bytesTotal As Long)
     Dim strData As String
+On Error GoTo ErrHandler
+  
     
     sckStateServer.GetData strData
     
@@ -1297,14 +1438,28 @@ Private Sub sckStateServer_DataArrival(ByVal bytesTotal As Long)
     Next I
     
     'Call modMQ.HandleMQMessage(strData, 0)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sckStateServer_DataArrival de frmMain.frm")
 End Sub
 
 Private Sub sckMQReceiver_Close(index As Integer)
     sckMQReceiver(index).Close
+On Error GoTo ErrHandler
+  
     Debug.Print "Closed " & CStr(index)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sckMQReceiver_Close de frmMain.frm")
 End Sub
 
 Private Function getFreeSocket() As Integer
+On Error GoTo ErrHandler
+  
     Dim I As Integer
     I = 0
     
@@ -1317,13 +1472,25 @@ Private Function getFreeSocket() As Integer
         End If
     Next I
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function getFreeSocket de frmMain.frm")
 End Function
 
 Public Sub ListenMQ()
+On Error GoTo ErrHandler
+  
     sckMQListener.LocalPort = 9999
     sckMQListener.listen
     
     Load sckMQReceiver(1)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ListenMQ de frmMain.frm")
 End Sub
 
 Public Sub ListenProxySender()
@@ -1345,6 +1512,8 @@ Err:
 End Sub
 
 Public Sub SetSocketStatusLabels()
+On Error GoTo ErrHandler
+  
     Dim I As Integer
     Dim mqConnected As Boolean
     mqConnected = False
@@ -1373,4 +1542,9 @@ Public Sub SetSocketStatusLabels()
     End If
 
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetSocketStatusLabels de frmMain.frm")
 End Sub

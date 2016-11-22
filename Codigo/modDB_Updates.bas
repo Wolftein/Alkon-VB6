@@ -25,6 +25,8 @@ Public Sub CheckDbUpdates()
 'Last Modification: -
 'Verifies if there's any update to apply
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     'Load last UpdateCode
     Dim UpdateCode As Integer
@@ -38,6 +40,11 @@ Public Sub CheckDbUpdates()
     If LastUpdateCode > UpdateCode Then
         Call UpdateDBCode("UPDATE_CODE", LastUpdateCode)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckDbUpdates de modDB_Updates.bas")
 End Sub
 
 Private Function ApplyUpdate(ByVal NumUpdate As Integer) As Integer
@@ -235,6 +242,8 @@ Private Sub CreateInitialTables()
 'Initial tables/values
 '04/06/2014: D'Artagnan - Increased 'DESCRIP' field size in the errors table.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim sql As String
     
@@ -670,6 +679,11 @@ Private Sub CreateInitialTables()
         
     Call ExecuteSql(sql)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CreateInitialTables de modDB_Updates.bas")
 End Sub
 
 Public Sub RunStartupSQL()

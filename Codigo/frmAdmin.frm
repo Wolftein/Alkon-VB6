@@ -136,14 +136,18 @@ Option Explicit
 
 Private Sub cboPjs_Change()
     Call ActualizaPjInfo
+
 End Sub
 
 Private Sub cboPjs_Click()
     Call ActualizaPjInfo
+
 End Sub
 
 Private Sub Command1_Click()
     Dim tIndex As Long
+On Error GoTo ErrHandler
+  
     
     tIndex = NameIndex(cboPjs.Text)
     If tIndex > 0 Then
@@ -151,9 +155,16 @@ Private Sub Command1_Click()
         Call CloseSocket(tIndex)
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command1_Click de frmAdmin.frm")
 End Sub
 
 Public Sub ActualizaListaPjs()
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     
     With cboPjs
@@ -169,13 +180,21 @@ Public Sub ActualizaListaPjs()
         Next LoopC
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ActualizaListaPjs de frmAdmin.frm")
 End Sub
 
 Private Sub Command3_Click()
     Call EcharPjsNoPrivilegiados
+
 End Sub
 
 Private Sub ActualizaPjInfo()
+On Error GoTo ErrHandler
+  
     Dim tIndex As Long
     
     tIndex = NameIndex(cboPjs.Text)
@@ -185,4 +204,9 @@ Private Sub ActualizaPjInfo()
         End With
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ActualizaPjInfo de frmAdmin.frm")
 End Sub

@@ -42,14 +42,30 @@ Private m_firstelem As Integer
 Private m_size As Integer
 
 Public Function IsEmpty() As Boolean
+On Error GoTo ErrHandler
+  
 IsEmpty = m_size = 0
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsEmpty de Queue.bas")
 End Function
 
 Public Function IsFull() As Boolean
+On Error GoTo ErrHandler
+  
 IsFull = m_lastelem = MAXELEM
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsFull de Queue.bas")
 End Function
 
 Public Function Push(ByRef Vertice As tVertice) As Boolean
+On Error GoTo ErrHandler
+  
 
 If Not IsFull Then
     
@@ -64,9 +80,16 @@ Else
     Push = False
 End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Push de Queue.bas")
 End Function
 
 Public Function Pop() As tVertice
+On Error GoTo ErrHandler
+  
 
 If Not IsEmpty Then
     
@@ -82,12 +105,24 @@ If Not IsEmpty Then
    
 End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Pop de Queue.bas")
 End Function
 
 Public Sub InitQueue()
+On Error GoTo ErrHandler
+  
 ReDim m_array(MAXELEM) As tVertice
 m_lastelem = 0
 m_firstelem = 0
 m_size = 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitQueue de Queue.bas")
 End Sub
 

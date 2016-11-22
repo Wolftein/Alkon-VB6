@@ -121,5 +121,12 @@ Option Explicit
 
 Private Sub Form_Load()
 'Label1(1).Caption = Label1(1).Caption & " V." & App.Major & "." & App.Minor & "." & App.Revision
+On Error GoTo ErrHandler
+  
 Picture1.Picture = LoadPicture(App.Path & "\logo.jpg")
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmCargando.frm")
 End Sub

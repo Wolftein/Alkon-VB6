@@ -72,6 +72,8 @@ Public Sub CallUserAttention()
 'Makes noise and FX to call the user's attention.
 '03/10/2010: ZaMa - Adaptado para que funcione mas de un centinela en paralelo.
 '*************************************************
+On Error GoTo ErrHandler
+  
 
     'Esta el sistema habilitado?
     If Not centinelaActivado Then Exit Sub
@@ -112,6 +114,11 @@ Public Sub CallUserAttention()
         End With
         
     Next index
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CallUserAttention de modCentinela.bas")
 End Sub
 
 Private Sub GoToNextWorkingChar()
@@ -122,6 +129,8 @@ Private Sub GoToNextWorkingChar()
 '09/27/2010: C4b3z0n - Ahora una vez que termina la lista de usuarios, si se cumplio el tiempo de reset, resetea la info y asigna un nuevo tiempo.
 '03/10/2010: ZaMa - Adaptado para que funcione mas de un centinela en paralelo.
 '*************************************************
+On Error GoTo ErrHandler
+  
 
     Dim LoopC As Long
     Dim CentinelaIndex As Integer
@@ -176,6 +185,11 @@ Private Sub GoToNextWorkingChar()
         
     Next LoopC
         
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GoToNextWorkingChar de modCentinela.bas")
 End Sub
 
 Private Function GetIdleCentinela(ByVal StartCheckIndex As Integer) As Integer
@@ -184,6 +198,8 @@ Private Function GetIdleCentinela(ByVal StartCheckIndex As Integer) As Integer
 'Last modified: 07/10/2010
 'Returns the index of the first idle centinela found, starting from a given index.
 '*************************************************
+On Error GoTo ErrHandler
+  
     Dim index As Long
     
     For index = StartCheckIndex To NRO_CENTINELA
@@ -195,6 +211,11 @@ Private Function GetIdleCentinela(ByVal StartCheckIndex As Integer) As Integer
         
     Next index
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetIdleCentinela de modCentinela.bas")
 End Function
 
 Private Sub CentinelaFinalCheck(ByVal CentiIndex As Integer)
@@ -272,6 +293,8 @@ Public Sub CentinelaCheckClave(ByVal UserIndex As Integer, ByVal clave As Intege
 '02/10/2010: ZaMa - Adaptado para que funcione mas de un centinela en paralelo.
 '08/10/2010: ZaMa - Agrego algunos logueos mas coherentes.
 '*************************************************
+On Error GoTo ErrHandler
+  
 
     Dim CentinelaIndex As Byte
 
@@ -324,6 +347,11 @@ Public Sub CentinelaCheckClave(ByVal UserIndex As Integer, ByVal clave As Intege
         End If
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CentinelaCheckClave de modCentinela.bas")
 End Sub
 
 Public Sub ResetCentinelaInfo()
@@ -333,6 +361,8 @@ Public Sub ResetCentinelaInfo()
 'Cada determinada cantidad de tiempo, volvemos a revisar
 '07/10/2010: ZaMa - Adaptado para que funcione mas de un centinela en paralelo.
 '*************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     
     For LoopC = 1 To LastUser
@@ -342,6 +372,11 @@ Public Sub ResetCentinelaInfo()
         
     Next LoopC
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetCentinelaInfo de modCentinela.bas")
 End Sub
 
 Public Sub CentinelaSendClave(ByVal UserIndex As Integer, ByVal CentinelaIndex As Byte)
@@ -351,6 +386,8 @@ Public Sub CentinelaSendClave(ByVal UserIndex As Integer, ByVal CentinelaIndex A
 'Enviamos al usuario la clave vía el personaje centinela
 '02/10/2010: ZaMa - Adaptado para que funcione mas de un centinela en paralelo.
 '*************************************************
+On Error GoTo ErrHandler
+  
 
     With Centinela(CentinelaIndex)
 
@@ -372,6 +409,11 @@ Public Sub CentinelaSendClave(ByVal UserIndex As Integer, ByVal CentinelaIndex A
         
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CentinelaSendClave de modCentinela.bas")
 End Sub
 
 Public Sub PasarMinutoCentinela()
@@ -474,6 +516,8 @@ Private Sub WarpCentinela(ByVal UserIndex As Integer, ByVal CentinelaIndex As By
 'Inciamos la revisión del usuario UserIndex
 '02/10/2010: ZaMa - Adaptado para que funcione mas de un centinela en paralelo.
 '*************************************************
+On Error GoTo ErrHandler
+  
 
     With Centinela(CentinelaIndex)
 
@@ -494,6 +538,11 @@ Private Sub WarpCentinela(ByVal UserIndex As Integer, ByVal CentinelaIndex As By
         
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WarpCentinela de modCentinela.bas")
 End Sub
 
 Public Sub CentinelaUserLogout(ByVal CentinelaIndex As Byte)
@@ -504,6 +553,8 @@ Public Sub CentinelaUserLogout(ByVal CentinelaIndex As Byte)
 '02/10/2010: ZaMa - Adaptado para que funcione mas de un centinela en paralelo.
 '02/11/2010: ZaMa - Ahora no loguea que el usuario cerro si puso bien la clave.
 '*************************************************
+On Error GoTo ErrHandler
+  
     
     With Centinela(CentinelaIndex)
     
@@ -528,6 +579,11 @@ Public Sub CentinelaUserLogout(ByVal CentinelaIndex As Byte)
         
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CentinelaUserLogout de modCentinela.bas")
 End Sub
 
 Private Sub LogCentinela(ByVal texto As String)
@@ -555,6 +611,8 @@ Public Sub ResetCentinelas()
 'Last modified: 02/10/2010
 'Resetea todos los centinelas
 '*************************************************
+On Error GoTo ErrHandler
+  
     Dim index As Long
     Dim UserIndex As Integer
     
@@ -592,6 +650,11 @@ Public Sub ResetCentinelas()
     DetenerAsignacion = False
     RenovarResetTimer
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetCentinelas de modCentinela.bas")
 End Sub
 
 Public Function EsCentinela(ByVal NpcIndex As Integer) As Integer
@@ -600,6 +663,8 @@ Public Function EsCentinela(ByVal NpcIndex As Integer) As Integer
 'Last modified: 07/10/2010
 'Devuelve True si el indice pertenece a un centinela.
 '*************************************************
+On Error GoTo ErrHandler
+  
 
     Dim index As Long
     
@@ -614,6 +679,11 @@ Public Function EsCentinela(ByVal NpcIndex As Integer) As Integer
         
     Next index
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsCentinela de modCentinela.bas")
 End Function
 
 Private Sub RenovarResetTimer()
@@ -622,9 +692,16 @@ Private Sub RenovarResetTimer()
 'Last modified: 07/10/2010
 'Renueva el timer que resetea el flag "CentinelaOk" de todos los usuarios.
 '*************************************************
+On Error GoTo ErrHandler
+  
 
     Dim TActual As Long
     TActual = GetTickCount() And &H7FFFFFFF
     
     centinelaInterval = (RandomNumber(0, TIEMPO_PASAR_RANDOM) + TIEMPO_PASAR_BASE) * 60 * 1000
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RenovarResetTimer de modCentinela.bas")
 End Sub

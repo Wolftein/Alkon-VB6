@@ -25,6 +25,8 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
 'Last Modification: 25/08/2012
 'Loads general char info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim sql As String
     sql = _
         "SELECT " & _
@@ -383,6 +385,11 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
         End If
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserInfoDB de modDB_CharLoad.bas")
 End Sub
 
 Private Sub LoadUserInventoryDB(ByVal UserIndex As Integer, ByVal UserID As Long)
@@ -391,6 +398,8 @@ Private Sub LoadUserInventoryDB(ByVal UserIndex As Integer, ByVal UserID As Long
 'Last Modification: 25/08/2012
 'Loads user inventory info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim sql As String
     sql = _
@@ -421,6 +430,11 @@ Private Sub LoadUserInventoryDB(ByVal UserIndex As Integer, ByVal UserID As Long
             rs.MoveNext
         Wend
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserInventoryDB de modDB_CharLoad.bas")
 End Sub
 
 Public Sub LoadUserBankDB(ByVal UserIndex As Integer, ByVal UserID As Long)
@@ -429,6 +443,8 @@ Public Sub LoadUserBankDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 'Last Modification: 25/08/2012
 'Loads user bank inventory info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim sql As String
     sql = _
@@ -457,6 +473,11 @@ Public Sub LoadUserBankDB(ByVal UserIndex As Integer, ByVal UserID As Long)
             rs.MoveNext
         Wend
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserBankDB de modDB_CharLoad.bas")
 End Sub
 
 Public Sub LoadUserSpellsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
@@ -465,6 +486,8 @@ Public Sub LoadUserSpellsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 'Last Modification: 25/08/2012
 'Loads user spells info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim sql As String
     sql = _
@@ -489,6 +512,11 @@ Public Sub LoadUserSpellsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
             rs.MoveNext
         Wend
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserSpellsDB de modDB_CharLoad.bas")
 End Sub
 
 Public Sub LoadUserSkillsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
@@ -497,6 +525,8 @@ Public Sub LoadUserSkillsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 'Last Modification: 25/08/2012
 'Loads user skills info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim sql As String
     sql = _
@@ -530,6 +560,11 @@ Public Sub LoadUserSkillsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
             rs.MoveNext
         Wend
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserSkillsDB de modDB_CharLoad.bas")
 End Sub
 
 Public Sub LoadUserPetsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
@@ -538,6 +573,8 @@ Public Sub LoadUserPetsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 'Last Modification: 25/08/2012
 'Loads user pets info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim sql As String
     sql = _
@@ -568,6 +605,11 @@ Public Sub LoadUserPetsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
             rs.MoveNext
         Wend
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserPetsDB de modDB_CharLoad.bas")
 End Sub
 
 Public Sub LoadUserMessagesDB(ByVal UserIndex As Integer, ByVal UserID As Long)
@@ -576,6 +618,8 @@ Public Sub LoadUserMessagesDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 'Last Modification: 12/09/2012
 'Loads user private messages from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim sql As String
     sql = _
@@ -605,6 +649,11 @@ Public Sub LoadUserMessagesDB(ByVal UserIndex As Integer, ByVal UserID As Long)
             rs.MoveNext
         Wend
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserMessagesDB de modDB_CharLoad.bas")
 End Sub
 
 Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal UserID As Long)
@@ -613,6 +662,8 @@ Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 'Last Modification: 18/01/2014
 'Loads user quest info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim sql As String
     sql = _
@@ -747,6 +798,11 @@ Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal UserID As Long)
         rs.MoveNext
     Wend
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserQuestInfoDB de modDB_CharLoad.bas")
 End Sub
 Public Sub LoadUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
@@ -754,6 +810,8 @@ Public Sub LoadUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal UserID As 
 'Last Modification: 18/01/2014
 'Loads user quest inventory info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim sql As String
     sql = _
@@ -782,6 +840,11 @@ Public Sub LoadUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal UserID As 
             rs.MoveNext
         Wend
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserQuestInventoryDB de modDB_CharLoad.bas")
 End Sub
 
 Public Sub LoadUserQuestRecordDB(ByVal UserIndex As Integer, ByVal UserID As Long)
@@ -790,6 +853,8 @@ Public Sub LoadUserQuestRecordDB(ByVal UserIndex As Integer, ByVal UserID As Lon
 'Last Modification: 18/01/2014
 'Loads user quest history info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim sql As String
     sql = _
@@ -815,6 +880,11 @@ Public Sub LoadUserQuestRecordDB(ByVal UserIndex As Integer, ByVal UserID As Lon
     End With
     UserList(UserIndex).QuestStats.NumQuestsDone = NumQuestsDone
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserQuestRecordDB de modDB_CharLoad.bas")
 End Sub
 
 Public Sub LoadUserPassivesDB(ByVal UserIndex As Integer, ByVal UserID As Long)
@@ -823,6 +893,8 @@ Public Sub LoadUserPassivesDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 'Last Modification: 21/04/2015
 'Loads user passive skills info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim sql As String
     sql = _
@@ -847,6 +919,11 @@ Public Sub LoadUserPassivesDB(ByVal UserIndex As Integer, ByVal UserID As Long)
             rs.MoveNext
         Wend
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserPassivesDB de modDB_CharLoad.bas")
 End Sub
 
 #End If ' USE_DB

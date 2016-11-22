@@ -86,6 +86,8 @@ Private Sub BossDATentaculoAttack(ByVal NpcIndex As Integer)
 ' Date      : 03/09/2016
 ' Purpose   : Ataque del tentaculo invocado del boss de DA (Este no se mueve).
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim nPos As WorldPos
     Dim headingloop As Byte
     Dim FirstHeading As Byte
@@ -144,6 +146,11 @@ Private Sub BossDATentaculoAttack(ByVal NpcIndex As Integer)
             Call .Timers.Restart(TimersIndex.Hit)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BossDATentaculoAttack de AI_NPC.bas")
 End Sub
 
 Private Sub BossDAAttack(ByVal NpcIndex As Integer)
@@ -153,6 +160,8 @@ Private Sub BossDAAttack(ByVal NpcIndex As Integer)
 ' Date      : 03/09/2016
 ' Purpose   : Ataque del boss de DA (Este no se mueve).
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim nPos As WorldPos
     Dim headingloop As Byte
     Dim FirstHeading As Byte
@@ -266,6 +275,11 @@ Private Sub BossDAAttack(ByVal NpcIndex As Integer)
         End If
 
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BossDAAttack de AI_NPC.bas")
 End Sub
 
 Private Sub BossDIAttack(ByVal NpcIndex As Integer)
@@ -275,6 +289,8 @@ Private Sub BossDIAttack(ByVal NpcIndex As Integer)
 ' Date      : 03/09/2016
 ' Purpose   : Ataque del boss de DI.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim nPos As WorldPos
     Dim headingloop As Byte
     Dim NewHeading As Byte
@@ -366,6 +382,11 @@ Private Sub BossDIAttack(ByVal NpcIndex As Integer)
             End If  'inmo
         Next headingloop
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BossDIAttack de AI_NPC.bas")
 End Sub
 
 Private Sub BossDIMovement(ByVal NpcIndex As Integer)
@@ -375,6 +396,8 @@ Private Sub BossDIMovement(ByVal NpcIndex As Integer)
 ' Date      : 03/09/2016
 ' Purpose   : Movimiento del boss de DI.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim tHeading As Byte
     Dim UserIndex As Integer
     Dim I As Long
@@ -416,6 +439,11 @@ Private Sub BossDIMovement(ByVal NpcIndex As Integer)
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BossDIMovement de AI_NPC.bas")
 End Sub
 
 Private Sub BossDVAttack(ByVal NpcIndex As Integer)
@@ -425,6 +453,8 @@ Private Sub BossDVAttack(ByVal NpcIndex As Integer)
 ' Date      : 03/09/2016
 ' Purpose   : Ataque del boss de DV.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim nPos As WorldPos
     Dim headingloop As Byte
     Dim NewHeading As Byte
@@ -533,6 +563,11 @@ Private Sub BossDVAttack(ByVal NpcIndex As Integer)
             Next I
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BossDVAttack de AI_NPC.bas")
 End Sub
 
 Private Sub BossDVMovement(ByVal NpcIndex As Integer)
@@ -542,6 +577,8 @@ Private Sub BossDVMovement(ByVal NpcIndex As Integer)
 ' Date      : 03/09/2016
 ' Purpose   : Movimiento del boss de DV.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim tHeading As Byte
     Dim UserIndex As Integer
     Dim I As Long
@@ -606,6 +643,11 @@ Private Sub BossDVMovement(ByVal NpcIndex As Integer)
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BossDVMovement de AI_NPC.bas")
 End Sub
 
 Private Sub BossDMAttack(ByVal NpcIndex As Integer)
@@ -615,6 +657,8 @@ Private Sub BossDMAttack(ByVal NpcIndex As Integer)
 ' Date      : 03/09/2016
 ' Purpose   : Ataque del boss de DM.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim nPos As WorldPos
     Dim headingloop As Byte
     Dim FirstHeading As Byte
@@ -711,6 +755,11 @@ Private Sub BossDMAttack(ByVal NpcIndex As Integer)
             Next I
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BossDMAttack de AI_NPC.bas")
 End Sub
 
 Private Sub BossDMMovement(ByVal NpcIndex As Integer)
@@ -720,6 +769,8 @@ Private Sub BossDMMovement(ByVal NpcIndex As Integer)
 ' Date      : 03/09/2016
 ' Purpose   : Movimiento del boss de DM.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim tHeading As Byte
     Dim UserIndex As Integer
     Dim I As Long
@@ -761,6 +812,11 @@ Private Sub BossDMMovement(ByVal NpcIndex As Integer)
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BossDMMovement de AI_NPC.bas")
 End Sub
 
 Private Sub GeneralPathFinder(ByVal NpcIndex As Integer, ByVal TargetIndex As Integer, _
@@ -776,6 +832,8 @@ Private Sub GeneralPathFinder(ByVal NpcIndex As Integer, ByVal TargetIndex As In
 ' 07/10/2016: Anagrama - Ahora funciona contra NPCs.
 ' 17/11/2016: Anagrama - Modificado para funcionar bien con npcs de agua y tomar como valor si es una mascota o no.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim AxisX As Byte
     Dim AxisY As Byte
     Dim MyHeading As Byte
@@ -1178,6 +1236,11 @@ Private Sub GeneralPathFinder(ByVal NpcIndex As Integer, ByVal TargetIndex As In
                 End If
         End Select
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GeneralPathFinder de AI_NPC.bas")
 End Sub
 
 '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
@@ -1191,6 +1254,8 @@ Private Sub GuardiasAI(ByVal NpcIndex As Integer, ByVal DelCaos As Boolean)
 '14/09/2009: ZaMa - Now npcs don't atack protected users.
 '12/01/2010: ZaMa - Los npcs no atacan druidas mimetizados con npcs
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim nPos As WorldPos
     Dim headingloop As Byte
     Dim UI As Integer
@@ -1250,6 +1315,11 @@ Private Sub GuardiasAI(ByVal NpcIndex As Integer, ByVal DelCaos As Boolean)
     End With
     
     'Call RestoreOldMovement(NpcIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GuardiasAI de AI_NPC.bas")
 End Sub
 
 ''
@@ -1264,6 +1334,8 @@ Private Sub HostilMalvadoAI(ByVal NpcIndex As Integer)
 '14/09/200*: ZaMa - Now npcs don't atack protected users.
 '12/01/2010: ZaMa - Los npcs no atacan druidas mimetizados con npcs
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim nPos As WorldPos
     Dim headingloop As Byte
     Dim UI As Integer
@@ -1333,6 +1405,11 @@ Private Sub HostilMalvadoAI(ByVal NpcIndex As Integer)
     End With
     
     'Call RestoreOldMovement(NpcIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HostilMalvadoAI de AI_NPC.bas")
 End Sub
 
 Private Sub HostilBuenoAI(ByVal NpcIndex As Integer)
@@ -1342,6 +1419,8 @@ Private Sub HostilBuenoAI(ByVal NpcIndex As Integer)
 '14/09/2009: ZaMa - Now npcs don't atack protected users.
 '12/01/2010: ZaMa - Los npcs no atacan druidas mimetizados con npcs
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim nPos As WorldPos
     Dim headingloop As eHeading
     Dim UI As Integer
@@ -1382,6 +1461,11 @@ Private Sub HostilBuenoAI(ByVal NpcIndex As Integer)
     End With
     
     'Call RestoreOldMovement(NpcIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HostilBuenoAI de AI_NPC.bas")
 End Sub
 
 Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
@@ -1392,6 +1476,8 @@ Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
 '12/01/2010: ZaMa - Los npcs no atacan druidas mimetizados con npcs
 '25/07/2010: ZaMa - Agrego una validacion temporal para evitar que los npcs ataquen a usuarios de mapas difernetes.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim tHeading As Byte
     Dim UserIndex As Integer
     Dim SignoNS As Integer
@@ -1544,6 +1630,11 @@ Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
     End With
     
     Call RestoreOldMovement(NpcIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub IrUsuarioCercano de AI_NPC.bas")
 End Sub
 
 ''
@@ -1557,6 +1648,8 @@ Private Sub SeguirAgresor(ByVal NpcIndex As Integer)
 'Last Modify Date: 08/16/2008
 '08/16/2008: MarKoxX - Now pets that do mel� attacks have to be near the enemy to attack.
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim tHeading As Byte
     Dim UI As Integer
     
@@ -1677,9 +1770,16 @@ Private Sub SeguirAgresor(ByVal NpcIndex As Integer)
     End With
     
     Call RestoreOldMovement(NpcIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SeguirAgresor de AI_NPC.bas")
 End Sub
 
 Private Sub RestoreOldMovement(ByVal NpcIndex As Integer)
+On Error GoTo ErrHandler
+  
     With Npclist(NpcIndex)
         If .MaestroUser = 0 Then
             .Movement = .flags.OldMovement
@@ -1688,6 +1788,11 @@ Private Sub RestoreOldMovement(ByVal NpcIndex As Integer)
             .flags.KeepHeading = 0
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RestoreOldMovement de AI_NPC.bas")
 End Sub
 
 Private Sub PersigueCiudadano(ByVal NpcIndex As Integer)
@@ -1697,6 +1802,8 @@ Private Sub PersigueCiudadano(ByVal NpcIndex As Integer)
 '14/09/2009: ZaMa - Now npcs don't follow protected users.
 '12/01/2010: ZaMa - Los npcs no atacan druidas mimetizados con npcs.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim UserIndex As Integer
     Dim tHeading As Byte
     Dim I As Long
@@ -1745,6 +1852,11 @@ Private Sub PersigueCiudadano(ByVal NpcIndex As Integer)
     End With
     
     Call RestoreOldMovement(NpcIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub PersigueCiudadano de AI_NPC.bas")
 End Sub
 
 Private Sub PersigueCriminal(ByVal NpcIndex As Integer)
@@ -1754,6 +1866,8 @@ Private Sub PersigueCriminal(ByVal NpcIndex As Integer)
 '14/09/2009: ZaMa - Now npcs don't follow protected users.
 '12/01/2010: ZaMa - Los npcs no atacan druidas mimetizados con npcs.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim UserIndex As Integer
     Dim tHeading As Byte
     Dim I As Long
@@ -1852,6 +1966,11 @@ Private Sub PersigueCriminal(ByVal NpcIndex As Integer)
     End With
     
     Call RestoreOldMovement(NpcIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub PersigueCriminal de AI_NPC.bas")
 End Sub
 
 Private Sub SeguirAmo(ByVal NpcIndex As Integer)
@@ -1860,6 +1979,8 @@ Private Sub SeguirAmo(ByVal NpcIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim tHeading As Byte
     Dim UI As Integer
@@ -1892,9 +2013,16 @@ Private Sub SeguirAmo(ByVal NpcIndex As Integer)
     End With
     
     Call RestoreOldMovement(NpcIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SeguirAmo de AI_NPC.bas")
 End Sub
 
 Private Sub MovimientoNpcAtacaNpc(ByVal NpcIndex As Integer)
+On Error GoTo ErrHandler
+  
 
 '***************************************************
 'Author: Anagrama
@@ -1944,6 +2072,11 @@ Private Sub MovimientoNpcAtacaNpc(ByVal NpcIndex As Integer)
             End If
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MovimientoNpcAtacaNpc de AI_NPC.bas")
 End Sub
 
 Private Sub AiNpcAtacaNpc(ByVal NpcIndex As Integer)
@@ -1952,6 +2085,8 @@ Private Sub AiNpcAtacaNpc(ByVal NpcIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim tHeading As Byte
     Dim X As Long
@@ -2044,6 +2179,11 @@ Private Sub AiNpcAtacaNpc(ByVal NpcIndex As Integer)
             End If
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AiNpcAtacaNpc de AI_NPC.bas")
 End Sub
 
 Public Sub AiNpcObjeto(ByVal NpcIndex As Integer)
@@ -2052,6 +2192,8 @@ Public Sub AiNpcObjeto(ByVal NpcIndex As Integer)
 'Last Modification: 14/09/2009 (ZaMa)
 '14/09/2009: ZaMa - Now npcs don't follow protected users.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim UserIndex As Integer
     Dim I As Long
     Dim UserProtected As Boolean
@@ -2088,6 +2230,11 @@ Public Sub AiNpcObjeto(ByVal NpcIndex As Integer)
         Next I
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AiNpcObjeto de AI_NPC.bas")
 End Sub
 
 Sub AIAtaque(ByVal NpcIndex As Integer)
@@ -2373,11 +2520,18 @@ Function UserNear(ByVal NpcIndex As Integer) As Boolean
 'Last Modification: -
 'Returns True if there is an user adjacent to the npc position.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With Npclist(NpcIndex)
         UserNear = Not Int(Distance(.Pos.X, .Pos.Y, UserList(.PFINFO.TargetUser).Pos.X, _
                     UserList(.PFINFO.TargetUser).Pos.Y)) > 1
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function UserNear de AI_NPC.bas")
 End Function
 
 Function ReCalculatePath(ByVal NpcIndex As Integer) As Boolean
@@ -2386,12 +2540,19 @@ Function ReCalculatePath(ByVal NpcIndex As Integer) As Boolean
 'Last Modification: -
 'Returns true if we have to seek a new path
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If Npclist(NpcIndex).PFINFO.PathLenght = 0 Then
         ReCalculatePath = True
     ElseIf Not UserNear(NpcIndex) And Npclist(NpcIndex).PFINFO.PathLenght = Npclist(NpcIndex).PFINFO.CurPos - 1 Then
         ReCalculatePath = True
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReCalculatePath de AI_NPC.bas")
 End Function
 
 Function PathEnd(ByVal NpcIndex As Integer) As Boolean
@@ -2400,7 +2561,14 @@ Function PathEnd(ByVal NpcIndex As Integer) As Boolean
 'Last Modification: -
 'Returns if the npc has arrived to the end of its path
 '***************************************************
+On Error GoTo ErrHandler
+  
     PathEnd = Npclist(NpcIndex).PFINFO.CurPos = Npclist(NpcIndex).PFINFO.PathLenght
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PathEnd de AI_NPC.bas")
 End Function
 
 Function FollowPath(ByVal NpcIndex As Integer) As Boolean
@@ -2409,6 +2577,8 @@ Function FollowPath(ByVal NpcIndex As Integer) As Boolean
 'Last Modification: -
 'Moves the npc.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim tmpPos As WorldPos
     Dim tHeading As Byte
     
@@ -2425,6 +2595,11 @@ Function FollowPath(ByVal NpcIndex As Integer) As Boolean
         
         .PFINFO.CurPos = .PFINFO.CurPos + 1
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FollowPath de AI_NPC.bas")
 End Function
 
 Function PathFindingAI(ByVal NpcIndex As Integer) As Boolean
@@ -2434,6 +2609,8 @@ Function PathFindingAI(ByVal NpcIndex As Integer) As Boolean
 'This function seeks the shortest path from the Npc
 'to the user's location.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim Y As Long
     Dim X As Long
     
@@ -2466,6 +2643,11 @@ Function PathFindingAI(ByVal NpcIndex As Integer) As Boolean
             Next X
         Next Y
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PathFindingAI de AI_NPC.bas")
 End Function
 
 Sub NpcLanzaUnSpell(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
@@ -2474,6 +2656,8 @@ Sub NpcLanzaUnSpell(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
 'Last Modify by: -
 'Last Modify Date: -
 '**************************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         If .flags.invisible = 1 Or .flags.Oculto = 1 Then Exit Sub
     End With
@@ -2481,6 +2665,11 @@ Sub NpcLanzaUnSpell(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
     Dim k As Integer
     k = RandomNumber(1, Npclist(NpcIndex).flags.LanzaSpells)
     Call NpcLanzaSpellSobreUser(NpcIndex, UserIndex, Npclist(NpcIndex).Spells(k))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NpcLanzaUnSpell de AI_NPC.bas")
 End Sub
 
 Sub NpcLanzaUnSpellSobreNpc(ByVal NpcIndex As Integer, ByVal TargetNPC As Integer)
@@ -2489,8 +2678,15 @@ Sub NpcLanzaUnSpellSobreNpc(ByVal NpcIndex As Integer, ByVal TargetNPC As Intege
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim k As Integer
     k = RandomNumber(1, Npclist(NpcIndex).flags.LanzaSpells)
     Call NpcLanzaSpellSobreNpc(NpcIndex, TargetNPC, Npclist(NpcIndex).Spells(k))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NpcLanzaUnSpellSobreNpc de AI_NPC.bas")
 End Sub

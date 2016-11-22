@@ -36,6 +36,8 @@ Sub DarCuerpoDesnudo(ByVal UserIndex As Integer, Optional ByVal Mimetizado As Bo
 'Da cuerpo desnudo a un usuario
 '23/11/2009: ZaMa - Optimizacion de codigo.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim CuerpoDesnudo As Integer
     
@@ -78,6 +80,11 @@ Sub DarCuerpoDesnudo(ByVal UserIndex As Integer, Optional ByVal Mimetizado As Bo
         .flags.Desnudo = 1
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DarCuerpoDesnudo de General.bas")
 End Sub
 
 Sub Bloquear(ByVal toMap As Boolean, ByVal sndIndex As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal b As Boolean)
@@ -92,6 +99,8 @@ Sub Bloquear(ByVal toMap As Boolean, ByVal sndIndex As Integer, ByVal X As Integ
 'Unifique los tres parametros (sndIndex,sndMap y map) en sndIndex... pero de todas formas, el mapa jamas se indica.. eso esta bien asi?
 'Puede llegar a ser, que se quiera mandar el mapa, habria que agregar un nuevo parametro y modificar.. lo quite porque no se usaba ni aca ni en el cliente :s
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If toMap Then
         Call SendData(SendTarget.toMap, sndIndex, PrepareMessageBlockPosition(X, Y, b))
@@ -99,6 +108,11 @@ Sub Bloquear(ByVal toMap As Boolean, ByVal sndIndex As Integer, ByVal X As Integ
         Call WriteBlockPosition(sndIndex, X, Y, b)
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Bloquear de General.bas")
 End Sub
 
 Function HayAgua(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer) As Boolean
@@ -107,6 +121,8 @@ Function HayAgua(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer) A
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If Map > 0 And Map < NumMaps + 1 And X > 0 And X < 101 And Y > 0 And Y < 101 Then
         With MapData(Map, X, Y)
@@ -123,6 +139,11 @@ Function HayAgua(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer) A
       HayAgua = False
     End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HayAgua de General.bas")
 End Function
 
 Private Function HayLava(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer) As Boolean
@@ -130,6 +151,8 @@ Private Function HayLava(ByVal Map As Integer, ByVal X As Integer, ByVal Y As In
 'Autor: Nacho (Integer)
 'Last Modification: 03/12/07
 '***************************************************
+On Error GoTo ErrHandler
+  
     If Map > 0 And Map < NumMaps + 1 And X > 0 And X < 101 And Y > 0 And Y < 101 Then
         If MapData(Map, X, Y).Graphic(1) >= 5837 And MapData(Map, X, Y).Graphic(1) <= 5852 Then
             HayLava = True
@@ -140,6 +163,11 @@ Private Function HayLava(ByVal Map As Integer, ByVal X As Integer, ByVal Y As In
       HayLava = False
     End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HayLava de General.bas")
 End Function
 
 
@@ -177,6 +205,8 @@ Sub EnviarSpawnList(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim k As Long
     Dim npcNames() As String
@@ -189,6 +219,11 @@ Sub EnviarSpawnList(ByVal UserIndex As Integer)
     
     Call WriteSpawnList(UserIndex, npcNames())
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnviarSpawnList de General.bas")
 End Sub
 
 Sub Main()
@@ -197,6 +232,8 @@ Sub Main()
 'Last Modification: 15/03/2011
 '15/03/2011: ZaMa - Modularice todo, para que quede mas claro.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 On Error Resume Next
     
@@ -363,6 +400,11 @@ On Error Resume Next
         Call ClanPretoriano(1).SpawnClan(163, 35, 25, 1)
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Main de General.bas")
 End Sub
 
 Private Sub LoadConstants()
@@ -371,6 +413,8 @@ Private Sub LoadConstants()
 'Last Modify Date: 15/03/2011
 'Loads all constants and general parameters.
 '*****************************************************************
+On Error GoTo ErrHandler
+  
 On Error Resume Next
     Dim I As Byte
     Dim Leer As clsIniManager
@@ -759,6 +803,11 @@ On Error Resume Next
     Set aClon = New clsAntiMassClon
     Set TrashCollector = New Collection
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadConstants de General.bas")
 End Sub
 
 Private Sub LoadArrays()
@@ -767,6 +816,8 @@ Private Sub LoadArrays()
 'Last Modify Date: 15/03/2011
 'Loads all arrays
 '*****************************************************************
+On Error GoTo ErrHandler
+  
 On Error Resume Next
     ' Load Records
     Call LoadRecords
@@ -776,6 +827,11 @@ On Error Resume Next
     Call CargarSpawnList
     ' Load forbidden words
     Call CargarForbidenWords
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadArrays de General.bas")
 End Sub
 
 Private Sub ResetUsersConnections()
@@ -784,6 +840,8 @@ Private Sub ResetUsersConnections()
 'Last Modify Date: 15/03/2011
 'Resets Users Connections.
 '*****************************************************************
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 
     Dim LoopC As Long
@@ -794,6 +852,11 @@ On Error Resume Next
         Set UserList(LoopC).outgoingData = New clsByteQueue
     Next LoopC
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetUsersConnections de General.bas")
 End Sub
 
 
@@ -824,6 +887,8 @@ Private Sub InitMainTimers()
 'Last Modify Date: 15/03/2011
 'Initializes Main Timers.
 '*****************************************************************
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 
     With frmMain
@@ -843,6 +908,11 @@ On Error Resume Next
 #End If
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitMainTimers de General.bas")
 End Sub
 
 Private Sub SocketConfig()
@@ -851,6 +921,8 @@ Private Sub SocketConfig()
 'Last Modify Date: 15/03/2011
 'Sets socket config.
 '*****************************************************************
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 
     Call SecurityIp.InitIpTables(1000)
@@ -859,6 +931,11 @@ On Error Resume Next
     SockListen = ListenForConnect(Puerto, hWndMsg, "")
     
     If frmMain.Visible Then frmMain.txStatus.Caption = "Escuchando conexiones entrantes ..."
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SocketConfig de General.bas")
 End Sub
 
 Private Sub LogServerStartTime()
@@ -867,20 +944,34 @@ Private Sub LogServerStartTime()
 'Last Modify Date: 15/03/2011
 'Logs Server Start Time.
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     Dim N As Integer
     N = FreeFile
     Open App.Path & "\logs\Main.log" For Append Shared As #N
     Print #N, Date & " " & Time & " server iniciado " & App.Major & "."; App.Minor & "." & App.Revision
     Close #N
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LogServerStartTime de General.bas")
 End Sub
 
 Function FileExist(ByVal File As String, Optional FileType As VbFileAttribute = vbNormal) As Boolean
 '*****************************************************************
 'Se fija si existe el archivo
 '*****************************************************************
+On Error GoTo ErrHandler
+  
 
     FileExist = LenB(dir$(File, FileType)) <> 0
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FileExist de General.bas")
 End Function
 
 Function ReadField(ByVal Pos As Integer, ByRef Text As String, ByVal SepASCII As Byte) As String
@@ -889,6 +980,8 @@ Function ReadField(ByVal Pos As Integer, ByRef Text As String, ByVal SepASCII As
 'Last Modify Date: 11/15/2004
 'Gets a field from a delimited string
 '*****************************************************************
+On Error GoTo ErrHandler
+  
 
     Dim I As Long
     Dim lastPos As Long
@@ -907,6 +1000,11 @@ Function ReadField(ByVal Pos As Integer, ByRef Text As String, ByVal SepASCII As
     Else
         ReadField = mid$(Text, lastPos + 1, CurrentPos - lastPos - 1)
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadField de General.bas")
 End Function
 
 Function MapaValido(ByVal Map As Integer) As Boolean
@@ -915,8 +1013,15 @@ Function MapaValido(ByVal Map As Integer) As Boolean
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     MapaValido = Map >= 1 And Map <= NumMaps
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MapaValido de General.bas")
 End Function
 
 Sub MostrarNumUsers()
@@ -925,9 +1030,16 @@ Sub MostrarNumUsers()
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     frmMain.txtNumUsers.Text = NumUsers
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MostrarNumUsers de General.bas")
 End Sub
 
 Public Sub LogCriticEvent(desc As String)
@@ -1115,6 +1227,8 @@ Public Sub LogClanes(ByVal str As String)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -1122,6 +1236,11 @@ Public Sub LogClanes(ByVal str As String)
     Print #nfile, Date & " " & Time & " " & str
     Close #nfile
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LogClanes de General.bas")
 End Sub
 
 Public Sub LogIP(ByVal str As String)
@@ -1130,6 +1249,8 @@ Public Sub LogIP(ByVal str As String)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -1137,6 +1258,11 @@ Public Sub LogIP(ByVal str As String)
     Print #nfile, Date & " " & Time & " " & str
     Close #nfile
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LogIP de General.bas")
 End Sub
 
 Public Sub LogDesarrollo(ByVal str As String)
@@ -1145,6 +1271,8 @@ Public Sub LogDesarrollo(ByVal str As String)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim nfile As Integer
     nfile = FreeFile ' obtenemos un canal
@@ -1152,6 +1280,11 @@ Public Sub LogDesarrollo(ByVal str As String)
     Print #nfile, Date & " " & Time & " " & str
     Close #nfile
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LogDesarrollo de General.bas")
 End Sub
 
 Public Sub LogGM(Nombre As String, texto As String)
@@ -1317,6 +1450,8 @@ Function ValidInputNP(ByVal cad As String) As Boolean
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Arg As String
     Dim I As Integer
@@ -1332,6 +1467,11 @@ Function ValidInputNP(ByVal cad As String) As Boolean
     
     ValidInputNP = True
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ValidInputNP de General.bas")
 End Function
 
 
@@ -1341,6 +1481,8 @@ Sub Restart()
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 'Se asegura de que los sockets estan cerrados e ignora cualquier err
 On Error Resume Next
@@ -1404,6 +1546,11 @@ On Error Resume Next
     Else
         Call frmMain.InitMain(0)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Restart de General.bas")
 End Sub
 
 
@@ -1414,6 +1561,8 @@ Public Function Intemperie(ByVal UserIndex As Integer) As Boolean
 '15/11/2009: ZaMa - La lluvia no quita stamina en las arenas.
 '23/11/2009: ZaMa - Optimizacion de codigo.
 '**************************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex)
         If MapInfo(.Pos.Map).Zona <> eTerrainZone.zone_dungeon Then
@@ -1427,6 +1576,11 @@ Public Function Intemperie(ByVal UserIndex As Integer) As Boolean
     
     'En las arenas no te afecta la lluvia
     If IsArena(UserIndex) Then Intemperie = False
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Intemperie de General.bas")
 End Function
 
 Public Sub EfectoLluvia(ByVal UserIndex As Integer)
@@ -1458,6 +1612,8 @@ Public Sub TiempoInvocacion(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim I As Integer
     For I = 1 To ConstantesBalance.MaxMascotas
@@ -1471,6 +1627,11 @@ Public Sub TiempoInvocacion(ByVal UserIndex As Integer)
             End If
         End With
     Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TiempoInvocacion de General.bas")
 End Sub
 
 Public Sub EfectoFrio(ByVal UserIndex As Integer)
@@ -1480,6 +1641,8 @@ Public Sub EfectoFrio(ByVal UserIndex As Integer)
 'If user is naked and it's in a cold map, take health points from him
 '23/11/2009: ZaMa - Optimizacion de codigo.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim modifi As Integer
     
     With UserList(UserIndex)
@@ -1507,6 +1670,11 @@ Public Sub EfectoFrio(ByVal UserIndex As Integer)
             .Counters.Frio = 0
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoFrio de General.bas")
 End Sub
 
 Public Sub EfectoLava(ByVal UserIndex As Integer)
@@ -1516,6 +1684,8 @@ Public Sub EfectoLava(ByVal UserIndex As Integer)
 'If user is standing on lava, take health points from him
 '23/11/2009: ZaMa - Optimizacion de codigo.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         If .Counters.Lava < IntervaloFrio Then 'Usamos el mismo intervalo que el del frio
             .Counters.Lava = .Counters.Lava + 1
@@ -1537,6 +1707,11 @@ Public Sub EfectoLava(ByVal UserIndex As Integer)
             .Counters.Lava = 0
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoLava de General.bas")
 End Sub
 
 ''
@@ -1551,6 +1726,8 @@ Public Sub EfectoEstadoAtacable(ByVal UserIndex As Integer)
 'Last Update: 18/09/2010 (ZaMa)
 '18/09/2010: ZaMa - Ahora se activa el seguro cuando dejas de ser atacable.
 '******************************************************
+On Error GoTo ErrHandler
+  
 
     ' Si ya paso el tiempo de penalizacion
     If Not IntervaloEstadoAtacable(UserIndex) Then
@@ -1566,6 +1743,11 @@ Public Sub EfectoEstadoAtacable(ByVal UserIndex As Integer)
         Call RefreshCharStatus(UserIndex, False)
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoEstadoAtacable de General.bas")
 End Sub
 
 ''
@@ -1579,12 +1761,19 @@ Public Sub TravelingEffect(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Update: 01/06/2010 (ZaMa)
 '******************************************************
+On Error GoTo ErrHandler
+  
 
     ' Si ya paso el tiempo de penalizacion
     If IntervaloGoHome(UserIndex) Then
         Call HomeArrival(UserIndex)
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TravelingEffect de General.bas")
 End Sub
 
 ''
@@ -1600,6 +1789,8 @@ Public Sub EfectoMimetismo(ByVal UserIndex As Integer)
 '12/01/2010: ZaMa - Los druidas pierden la inmunidad de ser atacados cuando pierden el efecto del mimetismo.
 '16/09/2010: ZaMa - Se recupera la apariencia de la barca correspondiente despues de terminado el mimetismo.
 '******************************************************
+On Error GoTo ErrHandler
+  
     
     With UserList(UserIndex)
         If .Counters.Mimetismo < IntervaloInvisible Then
@@ -1612,6 +1803,11 @@ Public Sub EfectoMimetismo(ByVal UserIndex As Integer)
             End With
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoMimetismo de General.bas")
 End Sub
 
 Public Sub EfectoInvisibilidad(ByVal UserIndex As Integer)
@@ -1620,6 +1816,8 @@ Public Sub EfectoInvisibilidad(ByVal UserIndex As Integer)
 'Last Modification: 16/09/2010 (ZaMa)
 '16/09/2010: ZaMa - Al perder el invi cuando navegas, no se manda el mensaje de sacar invi (ya estas visible).
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex)
         If .Counters.Invisibilidad < IntervaloInvisible Then
@@ -1642,6 +1840,11 @@ Public Sub EfectoInvisibilidad(ByVal UserIndex As Integer)
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoInvisibilidad de General.bas")
 End Sub
 
 Public Sub EfectoParalisisNpc(ByVal NpcIndex As Integer)
@@ -1650,6 +1853,8 @@ Public Sub EfectoParalisisNpc(ByVal NpcIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With Npclist(NpcIndex)
         If .Contadores.Paralisis > 0 Then
@@ -1660,6 +1865,11 @@ Public Sub EfectoParalisisNpc(ByVal NpcIndex As Integer)
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoParalisisNpc de General.bas")
 End Sub
 
 Public Sub EfectoCegueEstu(ByVal UserIndex As Integer)
@@ -1668,6 +1878,8 @@ Public Sub EfectoCegueEstu(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex)
         If .Counters.Ceguera > 0 Then
@@ -1685,6 +1897,11 @@ Public Sub EfectoCegueEstu(ByVal UserIndex As Integer)
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoCegueEstu de General.bas")
 End Sub
 
 Public Sub EfectoParalisisUser(ByVal UserIndex As Integer)
@@ -1693,6 +1910,8 @@ Public Sub EfectoParalisisUser(ByVal UserIndex As Integer)
 'Last Modification: 02/12/2010
 '02/12/2010: ZaMa - Now non-magic clases lose paralisis effect under certain circunstances.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex)
         If .flags.Putrefaccion Then Exit Sub
@@ -1754,6 +1973,11 @@ Public Sub EfectoParalisisUser(ByVal UserIndex As Integer)
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoParalisisUser de General.bas")
 End Sub
 
 Public Sub RemoveParalisis(ByVal UserIndex As Integer)
@@ -1762,6 +1986,8 @@ Public Sub RemoveParalisis(ByVal UserIndex As Integer)
 'Last Modification: 20/11/2010
 'Removes paralisis effect from user.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         .flags.Paralizado = 0
         .flags.Inmovilizado = 0
@@ -1774,6 +2000,11 @@ Public Sub RemoveParalisis(ByVal UserIndex As Integer)
         .Counters.Putrefaccion = 0
         Call WriteParalizeOK(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RemoveParalisis de General.bas")
 End Sub
 
 Public Sub RecStamina(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, ByVal Intervalo As Integer)
@@ -1782,6 +2013,8 @@ Public Sub RecStamina(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, 
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex)
         If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 1 And _
@@ -1807,6 +2040,11 @@ Public Sub RecStamina(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, 
         End If
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RecStamina de General.bas")
 End Sub
 
 Public Sub EfectoPetrificado(ByVal UserIndex As Integer)
@@ -1815,6 +2053,8 @@ Public Sub EfectoPetrificado(ByVal UserIndex As Integer)
 'Last Modification: 03/09/2016
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim daño As Integer
     
@@ -1828,6 +2068,11 @@ Public Sub EfectoPetrificado(ByVal UserIndex As Integer)
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoPetrificado de General.bas")
 End Sub
 
 Public Sub EfectoPutrefaccion(ByVal UserIndex As Integer)
@@ -1836,6 +2081,8 @@ Public Sub EfectoPutrefaccion(ByVal UserIndex As Integer)
 'Last Modification: 03/09/2016
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim daño As Integer
     
@@ -1860,6 +2107,11 @@ Public Sub EfectoPutrefaccion(ByVal UserIndex As Integer)
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoPutrefaccion de General.bas")
 End Sub
 
 Public Sub EfectoVeneno(ByVal UserIndex As Integer)
@@ -1868,6 +2120,8 @@ Public Sub EfectoVeneno(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim N As Integer
     
@@ -1885,6 +2139,11 @@ Public Sub EfectoVeneno(ByVal UserIndex As Integer)
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoVeneno de General.bas")
 End Sub
 
 Public Sub DuracionPociones(ByVal UserIndex As Integer)
@@ -1895,6 +2154,8 @@ Public Sub DuracionPociones(ByVal UserIndex As Integer)
 '
 'Cuando se pierde el efecto de la poción updatea fz y agi (No me gusta que ambos atributos aunque se haya modificado solo uno, pero bueno :p)
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Const SEGUNDOS_AVISO As Byte = 5
 'CHOTS | Los segundos antes que se te acabe que te avisa
@@ -1937,6 +2198,11 @@ Const SEGUNDOS_AVISO As Byte = 5
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DuracionPociones de General.bas")
 End Sub
 
 Public Sub HambreYSed(ByVal UserIndex As Integer, ByRef fenviarAyS As Boolean)
@@ -1945,6 +2211,8 @@ Public Sub HambreYSed(ByVal UserIndex As Integer, ByRef fenviarAyS As Boolean)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex)
         If Not .flags.Privilegios And PlayerType.User Then Exit Sub
@@ -1982,6 +2250,11 @@ Public Sub HambreYSed(ByVal UserIndex As Integer, ByRef fenviarAyS As Boolean)
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HambreYSed de General.bas")
 End Sub
 
 Public Sub Sanar(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, ByVal Intervalo As Integer)
@@ -1990,6 +2263,8 @@ Public Sub Sanar(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, ByVal
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex)
         If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 1 And _
@@ -2016,6 +2291,11 @@ Public Sub Sanar(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, ByVal
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Sanar de General.bas")
 End Sub
 
 Public Sub DoRegeneration(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, ByVal Intervalo As Integer)
@@ -2024,6 +2304,8 @@ Public Sub DoRegeneration(ByVal UserIndex As Integer, ByRef EnviarStats As Boole
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex)
         If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 1 And _
@@ -2071,6 +2353,11 @@ Public Sub DoRegeneration(ByVal UserIndex As Integer, ByRef EnviarStats As Boole
 
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoRegeneration de General.bas")
 End Sub
 
 Public Sub CargaNpcsDat()
@@ -2079,6 +2366,8 @@ Public Sub CargaNpcsDat()
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim LoopC As Long
     Dim ln As String
@@ -2287,6 +2576,11 @@ Public Sub CargaNpcsDat()
             End With
         End If
     Next NpcNumber
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargaNpcsDat de General.bas")
 End Sub
 
 Sub PasarSegundo()
@@ -2342,7 +2636,14 @@ Public Function ReiniciarAutoUpdate() As Double
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     ReiniciarAutoUpdate = Shell(App.Path & "\autoupdater\aoau.exe", vbMinimizedNoFocus)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReiniciarAutoUpdate de General.bas")
 End Function
  
 Public Sub ReiniciarServidor(Optional ByVal EjecutarLauncher As Boolean = True)
@@ -2351,6 +2652,8 @@ Public Sub ReiniciarServidor(Optional ByVal EjecutarLauncher As Boolean = True)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     'WorldSave
     Call ES.DoBackUp
@@ -2366,6 +2669,11 @@ Public Sub ReiniciarServidor(Optional ByVal EjecutarLauncher As Boolean = True)
     'Chauuu
     Unload frmMain
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ReiniciarServidor de General.bas")
 End Sub
 
  
@@ -2375,6 +2683,8 @@ Sub GuardarUsuarios()
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     haciendoBK = True
     
@@ -2399,6 +2709,11 @@ Sub GuardarUsuarios()
     Call SendData(SendTarget.ToAll, 0, PrepareMessagePauseToggle())
 
     haciendoBK = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GuardarUsuarios de General.bas")
 End Sub
 
 
@@ -2408,6 +2723,8 @@ Sub InicializaEstadisticas()
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Ta As Long
     Ta = GetTickCount() And &H7FFFFFFF
@@ -2419,6 +2736,11 @@ Sub InicializaEstadisticas()
     Call EstadisticasWeb.Informar(UPTIME_SERVER, (Ta - tInicioServer) / 1000)
     Call EstadisticasWeb.Informar(RECORD_USUARIOS, RECORDusuarios)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InicializaEstadisticas de General.bas")
 End Sub
 
 Public Sub FreeNPCs()
@@ -2427,12 +2749,19 @@ Public Sub FreeNPCs()
 'Last Modification: 05/17/06
 'Releases all NPC Indexes
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     
     ' Free all NPC indexes
     For LoopC = 1 To MAXNPCS
         Npclist(LoopC).flags.NPCActive = False
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub FreeNPCs de General.bas")
 End Sub
 
 Public Sub FreeCharIndexes()
@@ -2442,7 +2771,14 @@ Public Sub FreeCharIndexes()
 'Releases all char indexes
 '***************************************************
     ' Free all char indexes (set them all to 0)
+On Error GoTo ErrHandler
+  
     Call ZeroMemory(charList(1), MAXCHARS * Len(charList(1)))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub FreeCharIndexes de General.bas")
 End Sub
 
 Public Function isTrading(ByVal UserIndex As Integer) As Boolean
@@ -2451,8 +2787,15 @@ Public Function isTrading(ByVal UserIndex As Integer) As Boolean
 'Last Modification: 05/04/12
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     isTrading = (UserList(UserIndex).flags.Comerciando <> 0)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function isTrading de General.bas")
 End Function
 
 
@@ -2462,8 +2805,15 @@ Public Function isTradingWithUser(ByVal UserIndex As Integer) As Boolean
 'Last Modification: 05/04/12
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     isTradingWithUser = (UserList(UserIndex).flags.Comerciando < 0)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function isTradingWithUser de General.bas")
 End Function
 
 Public Function isTradingWithNPC(ByVal UserIndex As Integer) As Boolean
@@ -2472,8 +2822,15 @@ Public Function isTradingWithNPC(ByVal UserIndex As Integer) As Boolean
 'Last Modification: 05/04/12
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     isTradingWithNPC = (UserList(UserIndex).flags.Comerciando > 0)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function isTradingWithNPC de General.bas")
 End Function
 
 Public Function isTradingWithBank(ByVal UserIndex As Integer) As Boolean
@@ -2482,8 +2839,15 @@ Public Function isTradingWithBank(ByVal UserIndex As Integer) As Boolean
 'Last Modification: 05/04/12
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     isTradingWithBank = (UserList(UserIndex).flags.Comerciando = (MAXNPCS + 1))
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function isTradingWithBank de General.bas")
 End Function
 
 Public Function getTradingUser(ByVal UserIndex As Integer) As Integer
@@ -2492,8 +2856,15 @@ Public Function getTradingUser(ByVal UserIndex As Integer) As Integer
 'Last Modification: 05/04/12
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     getTradingUser = (Not UserList(UserIndex).flags.Comerciando)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function getTradingUser de General.bas")
 End Function
 
 Public Function getTradingNPC(ByVal UserIndex As Integer) As Integer
@@ -2502,8 +2873,15 @@ Public Function getTradingNPC(ByVal UserIndex As Integer) As Integer
 'Last Modification: 05/04/12
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     getTradingNPC = UserList(UserIndex).flags.Comerciando
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function getTradingNPC de General.bas")
 End Function
 
 Function complexNameToSimple(ByVal str As String, ByVal isGuild As Boolean) As String
@@ -2512,6 +2890,8 @@ Function complexNameToSimple(ByVal str As String, ByVal isGuild As Boolean) As S
 'Last Modification: 06/12/2011
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim I As Long
 Dim aux As String
 
@@ -2533,6 +2913,11 @@ Dim aux As String
     End If
     
     complexNameToSimple = str
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function complexNameToSimple de General.bas")
 End Function
 
 Public Function GetUnixTime() As Long
@@ -2541,7 +2926,14 @@ Public Function GetUnixTime() As Long
 'Last Modification: 31/03/2015
 'Time elapsed (in seconds) since 01/01/1970.
 '***************************************************
+On Error GoTo ErrHandler
+  
     GetUnixTime = (Now() - #1/1/1970#) * 86400
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetUnixTime de General.bas")
 End Function
 
 Public Function GenerateRandomCode(ByVal lenght As Byte) As String
@@ -2550,6 +2942,8 @@ Public Function GenerateRandomCode(ByVal lenght As Byte) As String
 ' Date: 01/04/2015
 ' Mejorar.
 '******************************************
+On Error GoTo ErrHandler
+  
     Randomize
     Dim rgch As String
     Dim returnData As String
@@ -2562,11 +2956,23 @@ Public Function GenerateRandomCode(ByVal lenght As Byte) As String
     Next
     
     GenerateRandomCode = returnData
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GenerateRandomCode de General.bas")
 End Function
 
 Public Sub ReconnectStateServer()
+On Error GoTo ErrHandler
+  
     Call frmMain.sckStateServer.Close
     Call frmMain.sckStateServer.connect
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ReconnectStateServer de General.bas")
 End Sub
 
 Public Sub RemoveSavedPacket(ByVal UserIndex As Integer, ByVal Slot As Integer)
@@ -2625,6 +3031,8 @@ ErrHandler:
 End Sub
 
 Public Function GetMillisecondsFromCurrentHour() As Long
+On Error GoTo ErrHandler
+  
     Dim minute As Byte
     Dim second As Byte
     
@@ -2634,6 +3042,11 @@ Public Function GetMillisecondsFromCurrentHour() As Long
     
     GetMillisecondsFromCurrentHour = CLng((CLng((minute * 60)) + second) * 1000)
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetMillisecondsFromCurrentHour de General.bas")
 End Function
 
 

@@ -48,6 +48,8 @@ Public Function SessionAppend(ByRef sPreviousToken As String, ByVal nAccountID A
 'Create a new session. Return the ID and store
 'the generated token in psToken.
 '******************************************
+On Error GoTo ErrHandler
+  
     Dim sToken As String
     Dim nSlot As Integer
     Dim nPreviousID As Integer
@@ -97,6 +99,11 @@ Public Function SessionAppend(ByRef sPreviousToken As String, ByVal nAccountID A
     
     psToken = sToken
     SessionAppend = nSlot
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SessionAppend de modSession.bas")
 End Function
 
 Private Function SessionExpired(ByVal nSessionId As Integer) As Boolean
@@ -106,7 +113,14 @@ Private Function SessionExpired(ByVal nSessionId As Integer) As Boolean
 'Return True if the specified session has expired.
 'False otherwise.
 '******************************************
+On Error GoTo ErrHandler
+  
     SessionExpired = (GetTickCount() - aActiveSessions(nSessionId).dwTicks) > SESSION_LIFE_TIME
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SessionExpired de modSession.bas")
 End Function
 
 Private Function RandomString(cb As Integer) As String
@@ -115,6 +129,8 @@ Private Function RandomString(cb As Integer) As String
 'Date: 24/01/2016
 'Generates a random string of the given length.
 '******************************************
+On Error GoTo ErrHandler
+  
     Randomize
     Dim rgch As String
     rgch = "abcdefghijklmnopqrstuvwxyz"
@@ -125,6 +141,11 @@ Private Function RandomString(cb As Integer) As String
         RandomString = RandomString & mid$(rgch, Int(rnd() * Len(rgch) + 1), 1)
     Next
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RandomString de modSession.bas")
 End Function
 
 
@@ -135,6 +156,8 @@ Private Function SessionGenerateRandomCode() As String
 '
 '******************************************
     'Dim i As Integer
+On Error GoTo ErrHandler
+  
     
     'For i = 0 To TOKEN_CODE_SIZE - 1
     '    SessionGenerateRandomCode = SessionGenerateRandomCode & Chr(RandomNumber(0, 255))
@@ -142,6 +165,11 @@ Private Function SessionGenerateRandomCode() As String
     
     SessionGenerateRandomCode = RandomString(TOKEN_CODE_SIZE)
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SessionGenerateRandomCode de modSession.bas")
 End Function
 
 Public Function SessionGetAccountCharName(ByVal nSessionId As Integer, ByVal nCharSlot As Integer) As String
@@ -150,7 +178,14 @@ Public Function SessionGetAccountCharName(ByVal nSessionId As Integer, ByVal nCh
 'Date: 18/06/2014
 'Given a token, return the associated account char name.
 '******************************************
+On Error GoTo ErrHandler
+  
     SessionGetAccountCharName = aActiveSessions(nSessionId).asAccountCharNames(nCharSlot)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SessionGetAccountCharName de modSession.bas")
 End Function
 
 Public Function SessionGetAccountName(ByVal nSessionId As Integer) As String
@@ -159,11 +194,25 @@ Public Function SessionGetAccountName(ByVal nSessionId As Integer) As String
 'Date: 18/06/2014
 'Given a token, return the associated account name.
 '******************************************
+On Error GoTo ErrHandler
+  
     SessionGetAccountName = aActiveSessions(nSessionId).sAccountName
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SessionGetAccountName de modSession.bas")
 End Function
 
 Public Function SessionGetAccountId(ByVal nSessionId) As Integer
+On Error GoTo ErrHandler
+  
     SessionGetAccountId = aActiveSessions(nSessionId).nAccountID
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SessionGetAccountId de modSession.bas")
 End Function
 
 Private Function SessionGetAvailableSlot() As Integer
@@ -172,6 +221,8 @@ Private Function SessionGetAvailableSlot() As Integer
 'Date: 18/06/2014
 '
 '******************************************
+On Error GoTo ErrHandler
+  
     Dim I As Integer
     
     SessionGetAvailableSlot = -1
@@ -183,6 +234,11 @@ Private Function SessionGetAvailableSlot() As Integer
             Exit Function
         End If
     Next I
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SessionGetAvailableSlot de modSession.bas")
 End Function
 
 Private Function SessionGetIDByToken(ByRef sToken As String) As Integer
@@ -206,7 +262,14 @@ Public Function SessionGetToken(ByVal nSessionId As Integer) As String
 'Date: 18/06/2014
 'Return the Token associated with the specified ID.
 '******************************************
+On Error GoTo ErrHandler
+  
     SessionGetToken = aActiveSessions(nSessionId).sToken
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SessionGetToken de modSession.bas")
 End Function
 
 Public Function SessionIsValidToken(ByRef sToken As String, ByRef pnSessionID As Integer, ByRef sIp As String, ByRef sClientTempCode) As Boolean
@@ -216,6 +279,8 @@ Public Function SessionIsValidToken(ByRef sToken As String, ByRef pnSessionID As
 'Return True if the specified token is valid.
 'False othrwise.
 '******************************************
+On Error GoTo ErrHandler
+  
     Dim nSessionId As Integer
     
     nSessionId = SessionGetIDByToken(sToken)
@@ -231,6 +296,11 @@ Public Function SessionIsValidToken(ByRef sToken As String, ByRef pnSessionID As
             If SessionIsValidToken Then pnSessionID = nSessionId
         End If
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SessionIsValidToken de modSession.bas")
 End Function
 
 Private Function SessionPreviousID(ByRef sToken As String) As Integer
@@ -239,6 +309,8 @@ Private Function SessionPreviousID(ByRef sToken As String) As Integer
 'Date: 18/06/2014
 'Return a not-used session ID. Otherwise, the return value is -1.
 '******************************************
+On Error GoTo ErrHandler
+  
     Dim I As Integer
     
     SessionPreviousID = -1
@@ -254,6 +326,11 @@ Private Function SessionPreviousID(ByRef sToken As String) As Integer
             End If
         End With
     Next I
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SessionPreviousID de modSession.bas")
 End Function
 
 Public Sub SessionRemove(ByVal nSessionId As Integer, Optional ByVal bExpired As Boolean = False)
@@ -262,6 +339,8 @@ Public Sub SessionRemove(ByVal nSessionId As Integer, Optional ByVal bExpired As
 'Date: 18/06/2014
 'Remove the session and free the specified slot.
 '******************************************
+On Error GoTo ErrHandler
+  
     Dim emptySession As Session
     Dim sToken As String
     
@@ -282,6 +361,11 @@ Public Sub SessionRemove(ByVal nSessionId As Integer, Optional ByVal bExpired As
     If Not bExpired Then
         aActiveSessions(nSessionId).sToken = sToken
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SessionRemove de modSession.bas")
 End Sub
 
 Public Sub SessionRemoveAccountCharName(ByVal nSessionId, ByVal nCharSlot As Integer)
@@ -291,6 +375,8 @@ Public Sub SessionRemoveAccountCharName(ByVal nSessionId, ByVal nCharSlot As Int
 'Remove the character data at the specified slot.
 'Remaining charaters will be reordered to fill the free slot.
 '******************************************
+On Error GoTo ErrHandler
+  
     Dim I As Integer
     Dim sTempCharName As String
     
@@ -313,6 +399,11 @@ Public Sub SessionRemoveAccountCharName(ByVal nSessionId, ByVal nCharSlot As Int
     End If
     
     aActiveSessions(nSessionId).nCharCount = aActiveSessions(nSessionId).nCharCount - 1
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SessionRemoveAccountCharName de modSession.bas")
 End Sub
 
 Public Sub SessionRemoveExpiredSessions()
@@ -321,6 +412,8 @@ Public Sub SessionRemoveExpiredSessions()
 'Date: 18/06/2014
 'Remove the expired sessions from the list.
 '******************************************
+On Error GoTo ErrHandler
+  
     Dim I As Integer
     
     For I = 0 To ACTIVE_SESSIONS_LIMIT
@@ -331,6 +424,11 @@ Public Sub SessionRemoveExpiredSessions()
             End If
         End If
     Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SessionRemoveExpiredSessions de modSession.bas")
 End Sub
 
 Public Sub SessionSetAccountCharName(ByVal nSessionId As Integer, ByVal nCharSlot As Integer, _
@@ -340,10 +438,17 @@ Public Sub SessionSetAccountCharName(ByVal nSessionId As Integer, ByVal nCharSlo
 'Date: 18/06/2014
 'Set (or replace) a character name at the specified slot.
 '******************************************
+On Error GoTo ErrHandler
+  
     With aActiveSessions(nSessionId)
         If LenB(sCharName) > 0 And nCharSlot > .nCharCount Then
             .nCharCount = nCharSlot
         End If
         .asAccountCharNames(nCharSlot) = sCharName
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SessionSetAccountCharName de modSession.bas")
 End Sub

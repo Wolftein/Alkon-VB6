@@ -96,8 +96,15 @@ Private Function Limites(ByVal vfila As Integer, ByVal vcolu As Integer) As Bool
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Limites = ((vcolu >= 1) And (vcolu <= COLUMS) And (vfila >= 1) And (vfila <= ROWS))
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Limites de PathFinding.bas")
 End Function
 
 Private Function IsWalkable(ByVal Map As Integer, ByVal row As Integer, ByVal Col As Integer, ByVal NpcIndex As Integer) As Boolean
@@ -106,6 +113,8 @@ Private Function IsWalkable(ByVal Map As Integer, ByVal row As Integer, ByVal Co
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 With MapData(Map, row, Col)
     IsWalkable = ((.Blocked Or .NpcIndex) = 0)
@@ -115,6 +124,11 @@ With MapData(Map, row, Col)
     End If
 End With
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsWalkable de PathFinding.bas")
 End Function
 
 Private Sub ProcessAdjacents(ByVal MapIndex As Integer, ByRef T() As tIntermidiateWork, ByRef vfila As Integer, ByRef vcolu As Integer, ByVal NpcIndex As Integer)
@@ -123,6 +137,8 @@ Private Sub ProcessAdjacents(ByVal MapIndex As Integer, ByRef T() As tIntermidia
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim V As tVertice
     Dim j As Integer
@@ -207,6 +223,11 @@ Private Sub ProcessAdjacents(ByVal MapIndex As Integer, ByRef T() As tIntermidia
         End If
     End If
    
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ProcessAdjacents de PathFinding.bas")
 End Sub
 
 Public Sub SeekPath(ByVal NpcIndex As Integer, Optional ByVal MaxSteps As Integer = 30)
@@ -218,6 +239,8 @@ Public Sub SeekPath(ByVal NpcIndex As Integer, Optional ByVal MaxSteps As Intege
 'The optional parameter MaxSteps is the maximum of steps
 'allowed for the path.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim cur_npc_pos As tVertice
     Dim tar_npc_pos As tVertice
@@ -249,6 +272,11 @@ Public Sub SeekPath(ByVal NpcIndex As Integer, Optional ByVal MaxSteps As Intege
         
         Call MakePath(NpcIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SeekPath de PathFinding.bas")
 End Sub
 
 Private Sub MakePath(ByVal NpcIndex As Integer)
@@ -257,6 +285,8 @@ Private Sub MakePath(ByVal NpcIndex As Integer)
 'Last Modification: -
 'Builds the path previously calculated
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Pasos As Integer
     Dim miV As tVertice
@@ -287,6 +317,11 @@ Private Sub MakePath(ByVal NpcIndex As Integer)
         .PFINFO.NoPath = False
     End With
    
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MakePath de PathFinding.bas")
 End Sub
 
 Private Sub InitializeTable(ByRef T() As tIntermidiateWork, ByRef S As tVertice, Optional ByVal MaxSteps As Integer = 30)
@@ -295,6 +330,8 @@ Private Sub InitializeTable(ByRef T() As tIntermidiateWork, ByRef S As tVertice,
 'Last Modification: -
 'Initialize the array where we calculate the path
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim j As Integer, k As Integer
 Const anymap = 1
@@ -313,4 +350,9 @@ Next j
 
 T(S.Y, S.X).DistV = 0
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitializeTable de PathFinding.bas")
 End Sub

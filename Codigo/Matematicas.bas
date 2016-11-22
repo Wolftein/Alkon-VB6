@@ -35,8 +35,15 @@ Public Function Porcentaje(ByVal Total As Long, ByVal Porc As Long) As Long
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Porcentaje = (Total * Porc) / 100
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Porcentaje de Matematicas.bas")
 End Function
 
 Function Distancia(ByRef wp1 As WorldPos, ByRef wp2 As WorldPos) As Long
@@ -45,9 +52,16 @@ Function Distancia(ByRef wp1 As WorldPos, ByRef wp2 As WorldPos) As Long
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     'Encuentra la distancia entre dos WorldPos
     Distancia = Abs(wp1.X - wp2.X) + Abs(wp1.Y - wp2.Y) + (Abs(wp1.Map - wp2.Map) * 100)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Distancia de Matematicas.bas")
 End Function
 
 Function Distance(ByVal X1 As Integer, ByVal Y1 As Integer, ByVal X2 As Integer, ByVal Y2 As Integer) As Double
@@ -56,11 +70,18 @@ Function Distance(ByVal X1 As Integer, ByVal Y1 As Integer, ByVal X2 As Integer,
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 'Encuentra la distancia entre dos puntos
 
 Distance = Sqr(((Y1 - Y2) ^ 2 + (X1 - X2) ^ 2))
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Distance de Matematicas.bas")
 End Function
 
 Public Function RandomNumber(ByVal LowerBound As Long, ByVal UpperBound As Long) As Long
@@ -69,7 +90,14 @@ Public Function RandomNumber(ByVal LowerBound As Long, ByVal UpperBound As Long)
 'Last Modify Date: 3/06/2006
 'Generates a random number in the range given - recoded to use longs and work properly with ranges
 '**************************************************************
+On Error GoTo ErrHandler
+  
     RandomNumber = Fix(Rnd * (UpperBound - LowerBound + 1)) + LowerBound
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RandomNumber de Matematicas.bas")
 End Function
 
 Function RandomDecimalNumber(ByVal LowerBound As Long, ByVal UpperBound As Variant) As Double
@@ -78,8 +106,15 @@ Function RandomDecimalNumber(ByVal LowerBound As Long, ByVal UpperBound As Varia
 'Last Modify Date: 23/06/2015
 'Generates a random decimal number in the range given
 '**************************************************************
+On Error GoTo ErrHandler
+  
 
     RandomDecimalNumber = Rnd * (UpperBound - LowerBound + 1) + LowerBound
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RandomDecimalNumber de Matematicas.bas")
 End Function
 

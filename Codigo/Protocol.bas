@@ -476,7 +476,14 @@ Public Sub InitAuxiliarBuffer()
 'Last Modification: 15/03/2011
 'Initializaes Auxiliar Buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Set auxiliarBuffer = New clsByteQueue
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitAuxiliarBuffer de Protocol.bas")
 End Sub
 
 ''
@@ -490,6 +497,8 @@ Public Function HandleIncomingData(ByVal UserIndex As Integer) As Integer
 'Last Modification: 01/09/07
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 On Error Resume Next
     Dim PacketID As Byte
     
@@ -1101,6 +1110,11 @@ On Error Resume Next
     
     UserList(UserIndex).LastCompletedPacket = PacketID
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HandleIncomingData de Protocol.bas")
 End Function
 
 Public Sub WriteMultiMessage(ByVal UserIndex As Integer, ByVal MessageIndex As Integer, Optional ByVal Arg1 As Long, Optional ByVal Arg2 As Long, Optional ByVal Arg3 As Long, Optional ByVal StringArg1 As String)
@@ -1177,6 +1191,8 @@ Private Sub HandleGMCommands(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 
 
@@ -1679,6 +1695,11 @@ Exit Sub
     Call LogError("Error en GmCommands. Error: " & Err.Number & " - " & Err.Description & _
                   ". Paquete: " & Command)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGMCommands de Protocol.bas")
 End Sub
 
 ''
@@ -1692,6 +1713,8 @@ Private Sub HandleHome(ByVal UserIndex As Integer)
 'Last Modification: 05/06/10
 'Pato - 05/06/10: Add the Ucase$ to prevent problems.
 '***************************************************
+On Error GoTo ErrHandler
+  
 With UserList(UserIndex)
     Call .incomingData.ReadByte
     If .flags.TargetNpcTipo = eNPCType.Gobernador Then
@@ -1717,6 +1740,11 @@ With UserList(UserIndex)
         End If
     End If
 End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleHome de Protocol.bas")
 End Sub
 
 ''
@@ -2420,9 +2448,16 @@ Private Sub HandleRequestPositionUpdate(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     UserList(UserIndex).incomingData.ReadByte
     
     Call WritePosUpdate(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestPositionUpdate de Protocol.bas")
 End Sub
 
 ''
@@ -2439,6 +2474,8 @@ Private Sub HandleAttack(ByVal UserIndex As Integer)
 '13/11/2009: ZaMa - Se cancela el estado no atacable al atcar.
 '13/01/2010: ZaMa - Now hidden on boat pirats recover the proper boat body.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -2485,6 +2522,11 @@ Private Sub HandleAttack(ByVal UserIndex As Integer)
             End If
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAttack de Protocol.bas")
 End Sub
 
 ''
@@ -2498,6 +2540,8 @@ Private Sub HandlePickUp(ByVal UserIndex As Integer)
 'Last Modification: 07/25/09
 '02/26/2006: Marco - Agregué un checkeo por si el usuario trata de agarrar un item mientras comercia.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -2515,6 +2559,11 @@ Private Sub HandlePickUp(ByVal UserIndex As Integer)
         
         Call GetObj(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePickUp de Protocol.bas")
 End Sub
 
 ''
@@ -2528,6 +2577,8 @@ Private Sub HandleSafeToggle(ByVal UserIndex As Integer)
 'Last Modification: 27/12/2014
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -2540,6 +2591,11 @@ Private Sub HandleSafeToggle(ByVal UserIndex As Integer)
         
         .flags.Seguro = Not .flags.Seguro
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleSafeToggle de Protocol.bas")
 End Sub
 
 ''
@@ -2552,6 +2608,8 @@ Private Sub HandleResuscitationToggle(ByVal UserIndex As Integer)
 'Author: Rapsodius
 'Creation Date: 10/10/07
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         Call .incomingData.ReadByte
         
@@ -2563,6 +2621,11 @@ Private Sub HandleResuscitationToggle(ByVal UserIndex As Integer)
             Call WriteMultiMessage(UserIndex, eMessages.ResuscitationSafeOff) 'Call WriteResuscitationSafeOff(UserIndex)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleResuscitationToggle de Protocol.bas")
 End Sub
 
 ''
@@ -2577,9 +2640,16 @@ Private Sub HandleRequestGuildLeaderInfo(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     UserList(UserIndex).incomingData.ReadByte
     
     Call modGuilds.SendGuildLeaderInfo(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestGuildLeaderInfo de Protocol.bas")
 End Sub
 
 ''
@@ -2594,9 +2664,16 @@ Private Sub HandleRequestSkills(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call UserList(UserIndex).incomingData.ReadByte
     
     Call WriteSendSkills(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestSkills de Protocol.bas")
 End Sub
 
 ''
@@ -2611,12 +2688,19 @@ Private Sub HandleRequestStadictics(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call UserList(UserIndex).incomingData.ReadByte
     
     Call WriteMiniStats(UserIndex)
     Call EnviarFama(UserIndex)
     Call WriteAttributes(UserIndex)
     Call WriteSendSkills(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestStadictics de Protocol.bas")
 End Sub
 
 ''
@@ -2631,11 +2715,18 @@ Private Sub HandleCommerceEnd(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call UserList(UserIndex).incomingData.ReadByte
     
     'User quits commerce mode
     UserList(UserIndex).flags.Comerciando = 0
     Call WriteCommerceEnd(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCommerceEnd de Protocol.bas")
 End Sub
 
 ''
@@ -2649,6 +2740,8 @@ Private Sub HandleUserCommerceEnd(ByVal UserIndex As Integer)
 'Last Modification: 11/03/2010
 '11/03/2010: ZaMa - Le avisa por consola al que cencela que dejo de comerciar.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         Dim tempUsu As Integer
         
@@ -2671,6 +2764,11 @@ Private Sub HandleUserCommerceEnd(ByVal UserIndex As Integer)
         Call FinComerciarUsu(UserIndex)
         Call WriteConsoleMsg(UserIndex, "Has dejado de comerciar.", FontTypeNames.FONTTYPE_TALK)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleUserCommerceEnd de Protocol.bas")
 End Sub
 
 ''
@@ -2683,6 +2781,8 @@ Private Sub HandleUserCommerceConfirm(ByVal UserIndex As Integer)
 'Last Modification: 14/12/2009
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     'Remove packet ID
     Call UserList(UserIndex).incomingData.ReadByte
@@ -2694,6 +2794,11 @@ Private Sub HandleUserCommerceConfirm(ByVal UserIndex As Integer)
         UserList(UserIndex).ComUsu.Confirmo = True
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleUserCommerceConfirm de Protocol.bas")
 End Sub
 
 Private Sub HandleCommerceChat(ByVal UserIndex As Integer)
@@ -2760,6 +2865,8 @@ Private Sub HandleBankEnd(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -2768,6 +2875,11 @@ Private Sub HandleBankEnd(ByVal UserIndex As Integer)
         .flags.Comerciando = 0
         Call WriteBankEnd(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleBankEnd de Protocol.bas")
 End Sub
 
 ''
@@ -2782,10 +2894,17 @@ Private Sub HandleUserCommerceOk(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call UserList(UserIndex).incomingData.ReadByte
     
     'Trade accepted
     Call AceptarComercioUsu(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleUserCommerceOk de Protocol.bas")
 End Sub
 
 ''
@@ -2799,6 +2918,8 @@ Private Sub HandleUserCommerceReject(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim OtherUser As Integer
     
     With UserList(UserIndex)
@@ -2821,6 +2942,11 @@ Private Sub HandleUserCommerceReject(ByVal UserIndex As Integer)
         Call WriteConsoleMsg(UserIndex, "Has rechazado la oferta del otro usuario.", FontTypeNames.FONTTYPE_TALK)
         Call FinComerciarUsu(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleUserCommerceReject de Protocol.bas")
 End Sub
 
 ''
@@ -2834,6 +2960,8 @@ Private Sub HandleDrop(ByVal UserIndex As Integer)
 'Last Modification: 07/25/09
 '07/25/09: Marco - Agregué un checkeo para patear a los usuarios que tiran items mientras comercian.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -2876,6 +3004,11 @@ Private Sub HandleDrop(ByVal UserIndex As Integer)
             End If
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleDrop de Protocol.bas")
 End Sub
 
 Private Sub HandleDropXY(ByVal UserIndex As Integer)
@@ -2884,6 +3017,8 @@ Private Sub HandleDropXY(ByVal UserIndex As Integer)
 'Last Modification: 07/25/09
 '07/25/09: Marco - Agregué un checkeo para patear a los usuarios que tiran items mientras comercian.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 6 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -2933,6 +3068,11 @@ Private Sub HandleDropXY(ByVal UserIndex As Integer)
             End If
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleDropXY de Protocol.bas")
 End Sub
 
 ''
@@ -2946,6 +3086,8 @@ Private Sub HandleCastSpell(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '13/11/2009: ZaMa - Ahora los npcs pueden atacar al usuario si quizo castear un hechizo
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -2977,6 +3119,11 @@ Private Sub HandleCastSpell(ByVal UserIndex As Integer)
         
         .flags.Hechizo = .Stats.UserHechizos(Spell)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCastSpell de Protocol.bas")
 End Sub
 
 ''
@@ -2990,6 +3137,8 @@ Private Sub HandleLeftClick(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3007,6 +3156,11 @@ Private Sub HandleLeftClick(ByVal UserIndex As Integer)
         
         Call LookatTile(UserIndex, UserList(UserIndex).Pos.Map, X, Y)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleLeftClick de Protocol.bas")
 End Sub
 
 ''
@@ -3020,6 +3174,8 @@ Private Sub HandleDoubleClick(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3037,6 +3193,11 @@ Private Sub HandleDoubleClick(ByVal UserIndex As Integer)
         
         Call Accion(UserIndex, UserList(UserIndex).Pos.Map, X, Y)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleDoubleClick de Protocol.bas")
 End Sub
 
 ''
@@ -3050,6 +3211,8 @@ Private Sub HandleRightClick(ByVal UserIndex As Integer)
 'Last Modification: 10/05/2011
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3067,6 +3230,11 @@ Private Sub HandleRightClick(ByVal UserIndex As Integer)
         
         Call Extra.ShowMenu(UserIndex, UserList(UserIndex).Pos.Map, X, Y)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRightClick de Protocol.bas")
 End Sub
 
 ''
@@ -3081,6 +3249,8 @@ Private Sub HandleWork(ByVal UserIndex As Integer)
 '13/01/2010: ZaMa - El pirata se puede ocultar en barca
 '13/04/2014: D'Artagnan - Interval checking
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3157,6 +3327,11 @@ Private Sub HandleWork(ByVal UserIndex As Integer)
         End Select
         
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleWork de Protocol.bas")
 End Sub
 
 ''
@@ -3170,6 +3345,8 @@ Private Sub HandleInitCrafting(ByVal UserIndex As Integer)
 'Last Modification: 29/01/2010
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If UserList(UserIndex).incomingData.length < 7 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
@@ -3192,6 +3369,11 @@ Private Sub HandleInitCrafting(ByVal UserIndex As Integer)
             .Construir.PorCiclo = MinimoInt(MaxItemsConstruibles(UserIndex), ItemsPorCiclo)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleInitCrafting de Protocol.bas")
 End Sub
 
 ''
@@ -3205,6 +3387,8 @@ Private Sub HandleUseSpellMacro(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -3214,6 +3398,11 @@ Private Sub HandleUseSpellMacro(ByVal UserIndex As Integer)
         Call FlushBuffer(UserIndex)
         Call CloseSocket(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleUseSpellMacro de Protocol.bas")
 End Sub
 
 ''
@@ -3227,6 +3416,8 @@ Private Sub HandleUseItem(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3254,6 +3445,11 @@ Private Sub HandleUseItem(ByVal UserIndex As Integer)
 
         Call UseInvItem(UserIndex, Slot)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleUseItem de Protocol.bas")
 End Sub
 
 ''
@@ -3267,6 +3463,8 @@ Private Sub HandleCraftBlacksmith(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3287,6 +3485,11 @@ Private Sub HandleCraftBlacksmith(ByVal UserIndex As Integer)
         If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
         Call HerreroConstruirItem(UserIndex, Item)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCraftBlacksmith de Protocol.bas")
 End Sub
 
 ''
@@ -3300,6 +3503,8 @@ Private Sub HandleCraftCarpenter(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3320,6 +3525,11 @@ Private Sub HandleCraftCarpenter(ByVal UserIndex As Integer)
         If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
         Call CarpinteroConstruirItem(UserIndex, Item)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCraftCarpenter de Protocol.bas")
 End Sub
 
 ''
@@ -3335,6 +3545,8 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
 '12/01/2010: ZaMa - Ahora se admiten armas arrojadizas (proyectiles sin municiones).
 '14/01/2010: ZaMa - Ya no se pierden municiones al atacar npcs con dueño.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3646,6 +3858,11 @@ Private Sub HandleWorkLeftClick(ByVal UserIndex As Integer)
                 End If
         End Select
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleWorkLeftClick de Protocol.bas")
 End Sub
 
 ''
@@ -3734,6 +3951,8 @@ Private Sub HandleSpellInfo(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3770,6 +3989,11 @@ Private Sub HandleSpellInfo(ByVal UserIndex As Integer)
             End With
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleSpellInfo de Protocol.bas")
 End Sub
 
 ''
@@ -3783,6 +4007,8 @@ Private Sub HandleEquipItem(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3806,6 +4032,11 @@ Private Sub HandleEquipItem(ByVal UserIndex As Integer)
         
         Call EquiparInvItem(UserIndex, itemSlot)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleEquipItem de Protocol.bas")
 End Sub
 
 ''
@@ -3821,6 +4052,8 @@ Private Sub HandleChangeHeading(ByVal UserIndex As Integer)
 ' 10/01/2008: Tavo - Se cancela la salida del juego si el user esta saliendo
 ' 06/28/2008: NicoNZ - Sólo se puede cambiar si está inmovilizado.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3863,6 +4096,11 @@ Private Sub HandleChangeHeading(ByVal UserIndex As Integer)
             Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeHeading de Protocol.bas")
 End Sub
 
 ''
@@ -3876,6 +4114,8 @@ Private Sub HandleModifySkills(ByVal UserIndex As Integer)
 'Last Modification: 11/19/09
 '11/19/09: Pato - Adapting to new skills system.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 1 + NUMSKILLS Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3934,6 +4174,11 @@ Private Sub HandleModifySkills(ByVal UserIndex As Integer)
             Next I
         End With
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleModifySkills de Protocol.bas")
 End Sub
 
 ''
@@ -3947,6 +4192,8 @@ Private Sub HandleTrain(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -3981,6 +4228,11 @@ Private Sub HandleTrain(ByVal UserIndex As Integer)
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No puedo traer más criaturas, mata las existentes.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTrain de Protocol.bas")
 End Sub
 
 ''
@@ -3994,6 +4246,8 @@ Private Sub HandleCommerceBuy(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -4033,6 +4287,11 @@ Private Sub HandleCommerceBuy(ByVal UserIndex As Integer)
         'User compra el item
         Call Comercio(eModoComercio.Compra, UserIndex, .flags.TargetNPC, Slot, Amount)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCommerceBuy de Protocol.bas")
 End Sub
 
 ''
@@ -4046,6 +4305,8 @@ Private Sub HandleBankExtractItem(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -4078,6 +4339,11 @@ Private Sub HandleBankExtractItem(ByVal UserIndex As Integer)
         'User retira el item del slot
         Call UserRetiraItem(UserIndex, Slot, Amount)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleBankExtractItem de Protocol.bas")
 End Sub
 
 ''
@@ -4091,6 +4357,8 @@ Private Sub HandleCommerceSell(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -4124,6 +4392,11 @@ Private Sub HandleCommerceSell(ByVal UserIndex As Integer)
         'User compra el item del slot
         Call Comercio(eModoComercio.Venta, UserIndex, .flags.TargetNPC, Slot, Amount)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCommerceSell de Protocol.bas")
 End Sub
 
 ''
@@ -4137,6 +4410,8 @@ Private Sub HandleBankDeposit(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -4169,6 +4444,11 @@ Private Sub HandleBankDeposit(ByVal UserIndex As Integer)
         'User deposita el item del slot rdata
         Call UserDepositaItem(UserIndex, Slot, Amount)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleBankDeposit de Protocol.bas")
 End Sub
 
 ''
@@ -4254,6 +4534,8 @@ Private Sub HandleMoveSpell(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -4273,6 +4555,11 @@ Private Sub HandleMoveSpell(ByVal UserIndex As Integer)
         
         Call DesplazarHechizo(UserIndex, dir, .ReadByte())
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleMoveSpell de Protocol.bas")
 End Sub
 
 ''
@@ -4286,6 +4573,8 @@ Private Sub HandleMoveBank(ByVal UserIndex As Integer)
 'Last Modification: 06/14/09
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -4328,6 +4617,11 @@ Private Sub HandleMoveBank(ByVal UserIndex As Integer)
     
     'Call UpdateVentanaBanco(UserIndex)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleMoveBank de Protocol.bas")
 End Sub
 
 ''
@@ -5029,9 +5323,16 @@ Private Sub HandleGuildAlliancePropList(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call UserList(UserIndex).incomingData.ReadByte
     
     Call WriteAlianceProposalsList(UserIndex, GetProposalsList(UserIndex, RELACIONES_GUILD.ALIADOS))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGuildAlliancePropList de Protocol.bas")
 End Sub
 
 ''
@@ -5046,9 +5347,16 @@ Private Sub HandleGuildPeacePropList(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call UserList(UserIndex).incomingData.ReadByte
     
     Call WritePeaceProposalsList(UserIndex, GetProposalsList(UserIndex, RELACIONES_GUILD.PAZ))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGuildPeacePropList de Protocol.bas")
 End Sub
 
 ''
@@ -5432,6 +5740,8 @@ Private Sub HandleGuildOpenElections(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -5445,6 +5755,11 @@ Private Sub HandleGuildOpenElections(ByVal UserIndex As Integer)
                 PrepareMessageConsoleMsg("¡Han comenzado las elecciones del clan! Puedes votar escribiendo /VOTO seguido del nombre del personaje, por ejemplo: /VOTO " & .Name, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild))
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGuildOpenElections de Protocol.bas")
 End Sub
 
 ''
@@ -5555,6 +5870,8 @@ Private Sub HandleOnline(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim Count As Long
     
     With UserList(UserIndex)
@@ -5565,6 +5882,11 @@ Private Sub HandleOnline(ByVal UserIndex As Integer)
         
         Call WriteConsoleMsg(UserIndex, "Número de usuarios: " & CStr(Count), FontTypeNames.FONTTYPE_INFO)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleOnline de Protocol.bas")
 End Sub
 
 ''
@@ -5580,6 +5902,8 @@ Private Sub HandleQuit(ByVal UserIndex As Integer)
 'visible before doing the countdown to exit
 '04/15/2008 - No se reseteaban lso contadores de invi ni de ocultar. (NicoNZ)
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -5592,6 +5916,11 @@ Private Sub HandleQuit(ByVal UserIndex As Integer)
         Call ExitSecureCommerce(UserIndex)
         Call Cerrar_Usuario(UserIndex, True)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleQuit de Protocol.bas")
 End Sub
 
 ''
@@ -5605,6 +5934,8 @@ Private Sub HandleGuildLeave(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim GuildIndex As Integer
     
     With UserList(UserIndex)
@@ -5621,6 +5952,11 @@ Private Sub HandleGuildLeave(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "Tú no puedes salir de este clan.", FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGuildLeave de Protocol.bas")
 End Sub
 
 ''
@@ -5634,6 +5970,8 @@ Private Sub HandleRequestAccountState(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim earnings As Integer
     Dim Percentage As Integer
     
@@ -5678,6 +6016,11 @@ Private Sub HandleRequestAccountState(ByVal UserIndex As Integer)
                 End If
         End Select
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestAccountState de Protocol.bas")
 End Sub
 
 ''
@@ -5691,6 +6034,8 @@ Private Sub HandlePetStand(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -5725,6 +6070,11 @@ Private Sub HandlePetStand(ByVal UserIndex As Integer)
         
         Call Expresar(NpcIndex, UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePetStand de Protocol.bas")
 End Sub
 
 ''
@@ -5738,6 +6088,8 @@ Private Sub HandlePetFollow(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -5772,6 +6124,11 @@ Private Sub HandlePetFollow(ByVal UserIndex As Integer)
         
         Call Expresar(NpcIndex, UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePetFollow de Protocol.bas")
 End Sub
 
 
@@ -5786,6 +6143,8 @@ Private Sub HandleReleasePet(ByVal UserIndex As Integer)
 'Last Modification: 18/11/2009
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -5815,6 +6174,11 @@ Private Sub HandleReleasePet(ByVal UserIndex As Integer)
         Call QuitarPet(UserIndex, .flags.TargetNPC)
             
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleReleasePet de Protocol.bas")
 End Sub
 
 ''
@@ -5828,6 +6192,8 @@ Private Sub HandleTrainList(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -5855,6 +6221,11 @@ Private Sub HandleTrainList(ByVal UserIndex As Integer)
         
         Call WriteTrainerCreatureList(UserIndex, .flags.TargetNPC)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTrainList de Protocol.bas")
 End Sub
 
 ''
@@ -5868,6 +6239,8 @@ Private Sub HandleRest(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -5900,6 +6273,11 @@ Private Sub HandleRest(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "No hay ninguna fogata junto a la cual descansar.", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRest de Protocol.bas")
 End Sub
 
 ''
@@ -5914,6 +6292,8 @@ Private Sub HandleMeditate(ByVal UserIndex As Integer)
 'Arreglé un bug que mandaba un index de la meditacion diferente
 'al que decia el server.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -5980,6 +6360,11 @@ Private Sub HandleMeditate(ByVal UserIndex As Integer)
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCreateFX(.Char.CharIndex, 0, 0, , 0))
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleMeditate de Protocol.bas")
 End Sub
 
 ''
@@ -6042,6 +6427,8 @@ Private Sub HandleConsultation(ByVal UserIndex As String)
 '01/05/2010: ZaMa - Agrego validaciones.
 '16/09/2010: ZaMa - No se hace visible en los clientes si estaba navegando (porque ya lo estaba).
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim UserConsulta As Integer
     
@@ -6106,6 +6493,11 @@ Private Sub HandleConsultation(ByVal UserIndex As String)
         Call UsUaRiOs.SetConsulatMode(UserConsulta)
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleConsultation de Protocol.bas")
 End Sub
 
 ''
@@ -6119,6 +6511,8 @@ Private Sub HandleHeal(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -6144,6 +6538,11 @@ Private Sub HandleHeal(ByVal UserIndex As Integer)
         
         Call WriteConsoleMsg(UserIndex, "¡¡Has sido curado!!", FontTypeNames.FONTTYPE_INFO)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleHeal de Protocol.bas")
 End Sub
 
 ''
@@ -6158,9 +6557,16 @@ Private Sub HandleRequestStats(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call UserList(UserIndex).incomingData.ReadByte
 
     Call SendUserStatsTxt(UserIndex, UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestStats de Protocol.bas")
 End Sub
 
 ''
@@ -6175,9 +6581,16 @@ Private Sub HandleHelp(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call UserList(UserIndex).incomingData.ReadByte
     
     Call SendHelp(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleHelp de Protocol.bas")
 End Sub
 
 ''
@@ -6191,6 +6604,8 @@ Private Sub HandleCommerceStart(ByVal UserIndex As Integer)
 'Last Modification: 28/10/2014
 '28/10/2014: D'Artagnan - Can't commerce while sailing.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim I As Integer
     With UserList(UserIndex)
         'Remove packet ID
@@ -6269,6 +6684,11 @@ Private Sub HandleCommerceStart(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "Primero haz click izquierdo sobre el personaje.", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCommerceStart de Protocol.bas")
 End Sub
 
 ''
@@ -6282,6 +6702,8 @@ Private Sub HandleBankStart(ByVal UserIndex As Integer)
 'Last Modification: 28/10/2014
 '28/10/2014: D'Artagnan - Can't commerce while sailing.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -6303,6 +6725,11 @@ Private Sub HandleBankStart(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "Primero haz click izquierdo sobre el personaje.", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleBankStart de Protocol.bas")
 End Sub
 
 ''
@@ -6316,6 +6743,8 @@ Private Sub HandleEnlist(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -6340,6 +6769,11 @@ Private Sub HandleEnlist(ByVal UserIndex As Integer)
             Call EnlistarCaos(UserIndex)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleEnlist de Protocol.bas")
 End Sub
 
 ''
@@ -6353,6 +6787,8 @@ Private Sub HandleInformation(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim Matados As Integer
     Dim NextRecom As Integer
     Dim Diferencia As Integer
@@ -6408,6 +6844,11 @@ Private Sub HandleInformation(ByVal UserIndex As Integer)
             End If
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleInformation de Protocol.bas")
 End Sub
 
 ''
@@ -6421,6 +6862,8 @@ Private Sub HandleReward(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -6453,6 +6896,11 @@ Private Sub HandleReward(ByVal UserIndex As Integer)
              Call RecompensaCaos(UserIndex)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleReward de Protocol.bas")
 End Sub
 
 ''
@@ -6467,9 +6915,16 @@ Private Sub HandleRequestMOTD(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call UserList(UserIndex).incomingData.ReadByte
     
     Call SendMOTD(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestMOTD de Protocol.bas")
 End Sub
 
 ''
@@ -6484,6 +6939,8 @@ Private Sub HandleUpTime(ByVal UserIndex As Integer)
 '01/10/2008 - Marcos Martinez (ByVal) - Automatic restart removed from the server along with all their assignments and varibles
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call UserList(UserIndex).incomingData.ReadByte
     
     Dim Time As Long
@@ -6509,6 +6966,11 @@ Private Sub HandleUpTime(ByVal UserIndex As Integer)
     End If
     
     Call WriteConsoleMsg(UserIndex, "Server Online: " & UpTimeStr, FontTypeNames.FONTTYPE_INFO)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleUpTime de Protocol.bas")
 End Sub
 
 ''
@@ -6523,9 +6985,16 @@ Private Sub HandlePartyLeave(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call UserList(UserIndex).incomingData.ReadByte
     
     Call mdParty.SalirDeParty(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePartyLeave de Protocol.bas")
 End Sub
 
 ''
@@ -6540,11 +7009,18 @@ Private Sub HandlePartyCreate(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call UserList(UserIndex).incomingData.ReadByte
     
     If Not mdParty.PuedeCrearParty(UserIndex) Then Exit Sub
     
     Call mdParty.CrearParty(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePartyCreate de Protocol.bas")
 End Sub
 
 ''
@@ -6559,9 +7035,16 @@ Private Sub HandlePartyJoin(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call UserList(UserIndex).incomingData.ReadByte
     
     Call mdParty.SolicitarIngresoAParty(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePartyJoin de Protocol.bas")
 End Sub
 
 ''
@@ -6575,6 +7058,8 @@ Private Sub HandleShareNpc(ByVal UserIndex As Integer)
 'Last Modification: 15/04/2010
 'Shares owned npcs with other user
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim TargetUserIndex As Integer
     Dim SharingUserIndex As Integer
@@ -6633,6 +7118,11 @@ Private Sub HandleShareNpc(ByVal UserIndex As Integer)
         
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleShareNpc de Protocol.bas")
 End Sub
 
 ''
@@ -6646,6 +7136,8 @@ Private Sub HandleStopSharingNpc(ByVal UserIndex As Integer)
 'Last Modification: 15/04/2010
 'Stop Sharing owned npcs with other user
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim SharingUserIndex As Integer
     
@@ -6665,6 +7157,11 @@ Private Sub HandleStopSharingNpc(ByVal UserIndex As Integer)
         
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleStopSharingNpc de Protocol.bas")
 End Sub
 
 ''
@@ -6679,9 +7176,16 @@ Private Sub HandleInquiry(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call UserList(UserIndex).incomingData.ReadByte
     
     ConsultaPopular.SendInfoEncuesta (UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleInquiry de Protocol.bas")
 End Sub
 
 ''
@@ -6807,6 +7311,8 @@ Private Sub HandleCentinelReport(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -6818,6 +7324,11 @@ Private Sub HandleCentinelReport(ByVal UserIndex As Integer)
         
         Call CentinelaCheckClave(UserIndex, .incomingData.ReadInteger())
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCentinelReport de Protocol.bas")
 End Sub
 
 ''
@@ -6831,6 +7342,8 @@ Private Sub HandleGuildOnline(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -6845,6 +7358,11 @@ Private Sub HandleGuildOnline(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "No pertences a ningún clan.", FontTypeNames.FONTTYPE_GUILDMSG, eMessageType.guild)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGuildOnline de Protocol.bas")
 End Sub
 
 ''
@@ -6859,9 +7377,16 @@ Private Sub HandlePartyOnline(ByVal UserIndex As Integer)
 '
 '***************************************************
     'Remove packet ID
+On Error GoTo ErrHandler
+  
     Call UserList(UserIndex).incomingData.ReadByte
     
     Call mdParty.OnlineParty(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePartyOnline de Protocol.bas")
 End Sub
 
 ''
@@ -6981,6 +7506,8 @@ Private Sub HandleGMRequest(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -6995,6 +7522,11 @@ Private Sub HandleGMRequest(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "Ya habías mandado un mensaje, tu mensaje ha sido movido al final de la cola de mensajes.", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGMRequest de Protocol.bas")
 End Sub
 
 ''
@@ -7172,6 +7704,8 @@ Private Sub HandleShowGuildNews(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     With UserList(UserIndex)
         
@@ -7180,6 +7714,11 @@ Private Sub HandleShowGuildNews(ByVal UserIndex As Integer)
         
         Call modGuilds.SendGuildNews(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleShowGuildNews de Protocol.bas")
 End Sub
 
 ''
@@ -7280,6 +7819,8 @@ Private Sub HandleGamble(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '10/07/2010: ZaMa - Now normal npcs don't answer if asked to gamble.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -7351,6 +7892,11 @@ Private Sub HandleGamble(ByVal UserIndex As Integer)
             Call WriteUpdateGold(UserIndex)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGamble de Protocol.bas")
 End Sub
 
 ''
@@ -7364,6 +7910,8 @@ Private Sub HandleInquiryVote(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -7379,6 +7927,11 @@ Private Sub HandleInquiryVote(ByVal UserIndex As Integer)
         
         Call WriteConsoleMsg(UserIndex, ConsultaPopular.doVotar(UserIndex, opt), FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleInquiryVote de Protocol.bas")
 End Sub
 
 ''
@@ -7392,6 +7945,8 @@ Private Sub HandleBankExtractGold(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -7435,6 +7990,11 @@ Private Sub HandleBankExtractGold(ByVal UserIndex As Integer)
         Call WriteUpdateGold(UserIndex)
         Call WriteUpdateBankGold(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleBankExtractGold de Protocol.bas")
 End Sub
 
 ''
@@ -7449,6 +8009,8 @@ Private Sub HandleLeaveFaction(ByVal UserIndex As Integer)
 ' 09/28/2010 C4b3z0n - Ahora la respuesta de los NPCs sino perteneces a ninguna facción solo la hacen el Rey o el Demonio
 ' 05/17/06 - Maraxus
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim TalkToKing As Boolean
     Dim TalkToDemon As Boolean
@@ -7533,6 +8095,11 @@ Private Sub HandleLeaveFaction(ByVal UserIndex As Integer)
         
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleLeaveFaction de Protocol.bas")
 End Sub
 
 ''
@@ -7546,6 +8113,8 @@ Private Sub HandleBankDepositGold(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -7589,6 +8158,11 @@ Private Sub HandleBankDepositGold(ByVal UserIndex As Integer)
             Call WriteChatOverHead(UserIndex, "No tenés esa cantidad.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleBankDepositGold de Protocol.bas")
 End Sub
 
 ''
@@ -7662,6 +8236,8 @@ Private Sub HandleGuildFundate(ByVal UserIndex As Integer)
 'Last Modification: 14/12/2009
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 1 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -7677,6 +8253,11 @@ Private Sub HandleGuildFundate(ByVal UserIndex As Integer)
         
         Call WriteShowGuildAlign(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGuildFundate de Protocol.bas")
 End Sub
     
 ''
@@ -7690,6 +8271,8 @@ Private Sub HandleGuildFundation(ByVal UserIndex As Integer)
 'Last Modification: 14/12/2009
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -7735,6 +8318,11 @@ Private Sub HandleGuildFundation(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, error, FontTypeNames.FONTTYPE_GUILD, eMessageType.guild)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGuildFundation de Protocol.bas")
 End Sub
 
 ''
@@ -8076,6 +8664,8 @@ Private Sub HandleShowName(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GM Command
         Call .incomingData.ReadInteger
@@ -8086,6 +8676,11 @@ Private Sub HandleShowName(ByVal UserIndex As Integer)
             Call RefreshCharStatus(UserIndex, False)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleShowName de Protocol.bas")
 End Sub
 
 ''
@@ -8099,6 +8694,8 @@ Private Sub HandleOnlineRoyalArmy(ByVal UserIndex As Integer)
 'Last Modification: 28/05/2010
 '28/05/2010: ZaMa - Ahora solo dioses pueden ver otros dioses online.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GM command
         .incomingData.ReadInteger
@@ -8132,6 +8729,11 @@ Private Sub HandleOnlineRoyalArmy(ByVal UserIndex As Integer)
     Else
         Call WriteConsoleMsg(UserIndex, "No hay reales conectados.", FontTypeNames.FONTTYPE_INFO)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleOnlineRoyalArmy de Protocol.bas")
 End Sub
 
 ''
@@ -8145,6 +8747,8 @@ Private Sub HandleOnlineChaosLegion(ByVal UserIndex As Integer)
 'Last Modification: 28/05/2010
 '28/05/2010: ZaMa - Ahora solo dioses pueden ver otros dioses online.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GmCommand
         .incomingData.ReadInteger
@@ -8178,6 +8782,11 @@ Private Sub HandleOnlineChaosLegion(ByVal UserIndex As Integer)
     Else
         Call WriteConsoleMsg(UserIndex, "No hay Caos conectados.", FontTypeNames.FONTTYPE_INFO)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleOnlineChaosLegion de Protocol.bas")
 End Sub
 
 ''
@@ -8327,6 +8936,8 @@ Private Sub HandleServerTime(ByVal UserIndex As Integer)
 'Last Modification: 01/08/07
 'Last Modification by: (liquid)
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and gmCommand
         Call .incomingData.ReadInteger
@@ -8337,6 +8948,11 @@ Private Sub HandleServerTime(ByVal UserIndex As Integer)
     End With
     
     Call modSendData.SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Hora: " & Time & " " & Date, FontTypeNames.FONTTYPE_INFO))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleServerTime de Protocol.bas")
 End Sub
 
 ''
@@ -8442,6 +9058,8 @@ Private Sub HandleCreaturesInMap(ByVal UserIndex As Integer)
 'Last Modification: 30/07/06
 'Pablo (ToxicWaste): modificaciones generales para simplificar la visualización.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -8537,6 +9155,11 @@ Private Sub HandleCreaturesInMap(ByVal UserIndex As Integer)
             Call LogGM(.Name, "Numero enemigos en mapa " & Map)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCreaturesInMap de Protocol.bas")
 End Sub
 
 ''
@@ -8550,6 +9173,8 @@ Private Sub HandleWarpMeToTarget(ByVal UserIndex As Integer)
 'Last Modification: 26/03/09
 '26/03/06: ZaMa - Chequeo que no se teletransporte donde haya un char o npc
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCOmmandd
         Call .incomingData.ReadInteger
@@ -8566,6 +9191,11 @@ Private Sub HandleWarpMeToTarget(ByVal UserIndex As Integer)
         Call WarpUserChar(UserIndex, .flags.TargetMap, X, Y, True)
         Call LogGM(.Name, "/TELEPLOC a x:" & .flags.TargetX & " Y:" & .flags.TargetY & " Map:" & .Pos.Map)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleWarpMeToTarget de Protocol.bas")
 End Sub
 
 ''
@@ -8732,6 +9362,8 @@ Private Sub HandleSOSShowList(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GM Command
         Call .incomingData.ReadInteger
@@ -8739,6 +9371,11 @@ Private Sub HandleSOSShowList(ByVal UserIndex As Integer)
         If .flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster) Then Exit Sub
         Call WriteShowSOSForm(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleSOSShowList de Protocol.bas")
 End Sub
 
 ''
@@ -8752,6 +9389,8 @@ Private Sub HandlePartyForm(ByVal UserIndex As Integer)
 'Last Modification: 11/26/09
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -8762,6 +9401,11 @@ Private Sub HandlePartyForm(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "No perteneces a ningún grupo!", FontTypeNames.FONTTYPE_INFOBOLD)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePartyForm de Protocol.bas")
 End Sub
 
 ''
@@ -8775,6 +9419,8 @@ Private Sub HandleItemUpgrade(ByVal UserIndex As Integer)
 'Last Modification: 12/09/09
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -8794,6 +9440,11 @@ Private Sub HandleItemUpgrade(ByVal UserIndex As Integer)
         If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Sub
         Call DoUpgrade(UserIndex, ItemIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleItemUpgrade de Protocol.bas")
 End Sub
 
 ''
@@ -8924,6 +9575,8 @@ Private Sub HandleInvisible(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -8933,6 +9586,11 @@ Private Sub HandleInvisible(ByVal UserIndex As Integer)
         Call DoAdminInvisible(UserIndex)
         Call LogGM(.Name, "/INVISIBLE")
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleInvisible de Protocol.bas")
 End Sub
 
 ''
@@ -8946,6 +9604,8 @@ Private Sub HandleGMPanel(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GM Command
         Call .incomingData.ReadInteger
@@ -8954,6 +9614,11 @@ Private Sub HandleGMPanel(ByVal UserIndex As Integer)
         
         Call WriteShowGMPanelForm(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGMPanel de Protocol.bas")
 End Sub
 
 ''
@@ -8968,6 +9633,8 @@ Private Sub HandleRequestUserList(ByVal UserIndex As Integer)
 'Last modified by: Lucas Tavolaro Ortiz (Tavo)
 'I haven`t found a solution to split, so i make an array of names
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim I As Long
     Dim names() As String
     Dim Count As Long
@@ -8992,6 +9659,11 @@ Private Sub HandleRequestUserList(ByVal UserIndex As Integer)
         
         If Count > 1 Then Call WriteUserNameList(UserIndex, names(), Count - 1)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestUserList de Protocol.bas")
 End Sub
 
 ''
@@ -9005,6 +9677,8 @@ Private Sub HandleWorking(ByVal UserIndex As Integer)
 'Last Modification: 07/10/2010
 '07/10/2010: ZaMa - Adaptado para que funcione mas de un centinela en paralelo.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim I As Long
     Dim users As String
     
@@ -9031,6 +9705,11 @@ Private Sub HandleWorking(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "No hay usuarios trabajando.", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleWorking de Protocol.bas")
 End Sub
 
 ''
@@ -9044,6 +9723,8 @@ Private Sub HandleHiding(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim I As Long
     Dim users As String
     
@@ -9066,6 +9747,11 @@ Private Sub HandleHiding(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "No hay usuarios ocultandose.", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleHiding de Protocol.bas")
 End Sub
 
 ''
@@ -9215,6 +9901,8 @@ Private Sub HandleKillNPC(ByVal UserIndex As Integer)
 'Last Modification: 04/22/08 (NicoNZ)
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -9246,6 +9934,11 @@ Private Sub HandleKillNPC(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "Antes debes hacer click sobre el NPC.", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleKillNPC de Protocol.bas")
 End Sub
 
 ''
@@ -10447,6 +11140,8 @@ Private Sub HandleOnlineGM(ByVal UserIndex As Integer)
 'Last Modification: 12/28/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
@@ -10486,6 +11181,11 @@ Private Sub HandleOnlineGM(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "No hay GMs Online.", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleOnlineGM de Protocol.bas")
 End Sub
 
 ''
@@ -10499,6 +11199,8 @@ Private Sub HandleOnlineMap(ByVal UserIndex As Integer)
 'Last Modification: 23/03/2009
 '23/03/2009: ZaMa - Ahora no requiere estar en el mapa, sino que por defecto se toma en el que esta, pero se puede especificar otro
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -10532,6 +11234,11 @@ Private Sub HandleOnlineMap(ByVal UserIndex As Integer)
         Call WriteConsoleMsg(UserIndex, "Usuarios en el mapa: " & list, FontTypeNames.FONTTYPE_INFO)
         Call LogGM(.Name, "/ONLINEMAP " & Map)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleOnlineMap de Protocol.bas")
 End Sub
 
 ''
@@ -10891,6 +11598,8 @@ Private Sub HandleNPCFollow(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -10904,6 +11613,11 @@ Private Sub HandleNPCFollow(ByVal UserIndex As Integer)
             Npclist(.flags.TargetNPC).Contadores.Paralisis = 0
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleNPCFollow de Protocol.bas")
 End Sub
 
 ''
@@ -10994,6 +11708,8 @@ Private Sub HandleSpawnListRequest(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -11002,6 +11718,11 @@ Private Sub HandleSpawnListRequest(ByVal UserIndex As Integer)
         
         Call EnviarSpawnList(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleSpawnListRequest de Protocol.bas")
 End Sub
 
 ''
@@ -11015,6 +11736,8 @@ Private Sub HandleSpawnCreature(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -11034,6 +11757,11 @@ Private Sub HandleSpawnCreature(ByVal UserIndex As Integer)
             Call LogGM(.Name, "Sumoneo " & Declaraciones.SpawnList(npc).NpcName)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleSpawnCreature de Protocol.bas")
 End Sub
 
 ''
@@ -11047,6 +11775,8 @@ Private Sub HandleResetNPCInventory(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -11057,6 +11787,11 @@ Private Sub HandleResetNPCInventory(ByVal UserIndex As Integer)
         Call ResetNpcInv(.flags.TargetNPC)
         Call LogGM(.Name, "/RESETINV " & Npclist(.flags.TargetNPC).Name)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleResetNPCInventory de Protocol.bas")
 End Sub
 
 ''
@@ -11070,6 +11805,8 @@ Private Sub HandleCleanWorld(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -11078,6 +11815,11 @@ Private Sub HandleCleanWorld(ByVal UserIndex As Integer)
         
         Call LimpiarMundo
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCleanWorld de Protocol.bas")
 End Sub
 
 ''
@@ -11282,6 +12024,8 @@ Private Sub HandleIPToNick(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 6 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -11324,6 +12068,11 @@ Private Sub HandleIPToNick(ByVal UserIndex As Integer)
         If LenB(Lista) <> 0 Then Lista = Left$(Lista, Len(Lista) - 2)
         Call WriteConsoleMsg(UserIndex, "Los personajes con ip " & ip & " son: " & Lista, FontTypeNames.FONTTYPE_INFO)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleIPToNick de Protocol.bas")
 End Sub
 
 ''
@@ -11479,6 +12228,8 @@ Private Sub HandleTeleportCreate(ByVal UserIndex As Integer)
 '15/11/2009: ZaMa - Ahora se crea un teleport con un radio especificado.
 '22/03/2010: ZaMa - Harcodeo los teleps y radios en el dat, para evitar mapas bugueados.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 7 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -11536,6 +12287,11 @@ Private Sub HandleTeleportCreate(ByVal UserIndex As Integer)
         
         Call MakeObj(ET, .Pos.Map, .Pos.X, .Pos.Y - 1)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTeleportCreate de Protocol.bas")
 End Sub
 
 ''
@@ -11549,6 +12305,8 @@ Private Sub HandleTeleportDestroy(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         Dim mapa As Integer
         Dim X As Byte
@@ -11584,6 +12342,11 @@ Private Sub HandleTeleportDestroy(ByVal UserIndex As Integer)
             End If
         End With
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTeleportDestroy de Protocol.bas")
 End Sub
 
 ''
@@ -11597,6 +12360,8 @@ Private Sub HandleRainToggle(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GM Command
         Call .incomingData.ReadInteger
@@ -11608,6 +12373,11 @@ Private Sub HandleRainToggle(ByVal UserIndex As Integer)
         
         Call SendData(SendTarget.ToAll, 0, PrepareMessageRainToggle())
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRainToggle de Protocol.bas")
 End Sub
 
 ''
@@ -11621,6 +12391,8 @@ Private Sub HandleEnableDenounces(ByVal UserIndex As Integer)
 'Last Modification: 14/11/2010
 'Enables/Disables
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex)
     
@@ -11645,6 +12417,11 @@ Private Sub HandleEnableDenounces(ByVal UserIndex As Integer)
         Call WriteConsoleMsg(UserIndex, msg, FontTypeNames.FONTTYPE_INFO)
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleEnableDenounces de Protocol.bas")
 End Sub
 
 ''
@@ -11658,6 +12435,8 @@ Private Sub HandleShowDenouncesList(ByVal UserIndex As Integer)
 'Last Modification: 14/11/2010
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -11665,6 +12444,11 @@ Private Sub HandleShowDenouncesList(ByVal UserIndex As Integer)
         If (.flags.Privilegios And (PlayerType.User Or PlayerType.RoleMaster)) <> 0 Then Exit Sub
         Call WriteShowDenounces(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleShowDenouncesList de Protocol.bas")
 End Sub
 
 ''
@@ -11733,6 +12517,8 @@ Private Sub HanldeForceMIDIToMap(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -11764,6 +12550,11 @@ Private Sub HanldeForceMIDIToMap(ByVal UserIndex As Integer)
             End If
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HanldeForceMIDIToMap de Protocol.bas")
 End Sub
 
 ''
@@ -11777,6 +12568,8 @@ Private Sub HandleForceWAVEToMap(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 7 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -11809,6 +12602,11 @@ Private Sub HandleForceWAVEToMap(ByVal UserIndex As Integer)
             Call SendData(SendTarget.toMap, mapa, PrepareMessagePlayWave(waveID, X, Y))
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleForceWAVEToMap de Protocol.bas")
 End Sub
 
 ''
@@ -12072,6 +12870,8 @@ Private Sub HandleDestroyAllItemsInArea(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -12097,6 +12897,11 @@ Private Sub HandleDestroyAllItemsInArea(ByVal UserIndex As Integer)
         
         Call LogGM(UserList(UserIndex).Name, "/MASSDEST")
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleDestroyAllItemsInArea de Protocol.bas")
 End Sub
 
 ''
@@ -12233,6 +13038,8 @@ Private Sub HandleItemsInTheFloor(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -12254,6 +13061,11 @@ Private Sub HandleItemsInTheFloor(ByVal UserIndex As Integer)
             Next Y
         Next X
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleItemsInTheFloor de Protocol.bas")
 End Sub
 
 ''
@@ -12380,6 +13192,8 @@ Private Sub HandleDumpIPTables(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -12388,6 +13202,11 @@ Private Sub HandleDumpIPTables(ByVal UserIndex As Integer)
         
         Call SecurityIp.DumpTables
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleDumpIPTables de Protocol.bas")
 End Sub
 
 ''
@@ -12490,6 +13309,8 @@ Private Sub HandleSetTrigger(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -12539,6 +13360,11 @@ Private Sub HandleSetTrigger(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, tLog, FontTypeNames.FONTTYPE_INFO)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleSetTrigger de Protocol.bas")
 End Sub
 
 ''
@@ -12552,6 +13378,8 @@ Private Sub HandleAskTrigger(ByVal UserIndex As Integer)
 'Last Modification: 04/13/07
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim tTrigger As Byte
     
     With UserList(UserIndex)
@@ -12568,6 +13396,11 @@ Private Sub HandleAskTrigger(ByVal UserIndex As Integer)
             "Trigger " & tTrigger & " en mapa " & .Pos.Map & " " & .Pos.X & ", " & .Pos.Y _
             , FontTypeNames.FONTTYPE_INFO)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAskTrigger de Protocol.bas")
 End Sub
 
 ''
@@ -12581,6 +13414,8 @@ Private Sub HandleBannedIPList(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -12600,6 +13435,11 @@ Private Sub HandleBannedIPList(ByVal UserIndex As Integer)
         
         Call WriteConsoleMsg(UserIndex, Lista, FontTypeNames.FONTTYPE_INFO)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleBannedIPList de Protocol.bas")
 End Sub
 
 ''
@@ -12613,6 +13453,8 @@ Private Sub HandleBannedIPReload(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -12622,6 +13464,11 @@ Private Sub HandleBannedIPReload(ByVal UserIndex As Integer)
         Call BanIpGuardar
         Call BanIpCargar
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleBannedIPReload de Protocol.bas")
 End Sub
 
 ''
@@ -12793,6 +13640,8 @@ Private Sub HandleUnbanIP(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 6 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -12817,6 +13666,11 @@ Private Sub HandleUnbanIP(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "La IP """ & bannedIP & """ NO se encuentra en la lista de bans.", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleUnbanIP de Protocol.bas")
 End Sub
 
 ''
@@ -12830,6 +13684,8 @@ Private Sub HandleCreateItem(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -12880,6 +13736,11 @@ Private Sub HandleCreateItem(ByVal UserIndex As Integer)
         End If
         
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCreateItem de Protocol.bas")
 End Sub
 
 ''
@@ -12893,6 +13754,8 @@ Private Sub HandleDestroyItems(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -12924,6 +13787,11 @@ Private Sub HandleDestroyItems(ByVal UserIndex As Integer)
         
         Call EraseObj(10000, mapa, X, Y)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleDestroyItems de Protocol.bas")
 End Sub
 
 ''
@@ -13146,6 +14014,8 @@ Private Sub HandleForceMIDIAll(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -13164,6 +14034,11 @@ Private Sub HandleForceMIDIAll(ByVal UserIndex As Integer)
         
         Call SendData(SendTarget.ToAll, 0, PrepareMessagePlayMidi(midiID))
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleForceMIDIAll de Protocol.bas")
 End Sub
 
 ''
@@ -13177,6 +14052,8 @@ Private Sub HandleForceWAVEAll(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -13193,6 +14070,11 @@ Private Sub HandleForceWAVEAll(ByVal UserIndex As Integer)
         
         Call SendData(SendTarget.ToAll, 0, PrepareMessagePlayWave(waveID, NO_3D_SOUND, NO_3D_SOUND))
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleForceWAVEAll de Protocol.bas")
 End Sub
 
 ''
@@ -13299,6 +14181,8 @@ Private Sub HandleTileBlockedToggle(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -13315,6 +14199,11 @@ Private Sub HandleTileBlockedToggle(ByVal UserIndex As Integer)
         
         Call Bloquear(True, .Pos.Map, .Pos.X, .Pos.Y, MapData(.Pos.Map, .Pos.X, .Pos.Y).Blocked)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTileBlockedToggle de Protocol.bas")
 End Sub
 
 ''
@@ -13328,6 +14217,8 @@ Private Sub HandleKillNPCNoRespawn(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -13339,6 +14230,11 @@ Private Sub HandleKillNPCNoRespawn(ByVal UserIndex As Integer)
         Call QuitarNPC(.flags.TargetNPC)
         Call LogGM(.Name, "/MATA " & Npclist(.flags.TargetNPC).Name)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleKillNPCNoRespawn de Protocol.bas")
 End Sub
 
 ''
@@ -13352,6 +14248,8 @@ Private Sub HandleKillAllNearbyNPCs(ByVal UserIndex As Integer)
 'Last Modification: 12/30/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -13370,6 +14268,11 @@ Private Sub HandleKillAllNearbyNPCs(ByVal UserIndex As Integer)
         Next Y
         Call LogGM(.Name, "/MASSKILL")
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleKillAllNearbyNPCs de Protocol.bas")
 End Sub
 
 ''
@@ -13481,6 +14384,8 @@ Public Sub HandleChatColor(ByVal UserIndex As Integer)
 'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
 'Change the user`s chat color
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -13498,6 +14403,11 @@ Public Sub HandleChatColor(ByVal UserIndex As Integer)
             .flags.ChatColor = color
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChatColor de Protocol.bas")
 End Sub
 
 ''
@@ -13511,6 +14421,8 @@ Public Sub HandleIgnored(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Ignore the user
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -13519,6 +14431,11 @@ Public Sub HandleIgnored(ByVal UserIndex As Integer)
             .flags.AdminPerseguible = Not .flags.AdminPerseguible
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleIgnored de Protocol.bas")
 End Sub
 
 ''
@@ -13616,6 +14533,8 @@ Public Sub HandleResetAutoUpdate(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Reset the AutoUpdate
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -13625,6 +14544,11 @@ Public Sub HandleResetAutoUpdate(ByVal UserIndex As Integer)
         
         Call WriteConsoleMsg(UserIndex, "TID: " & CStr(ReiniciarAutoUpdate()), FontTypeNames.FONTTYPE_INFO)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleResetAutoUpdate de Protocol.bas")
 End Sub
 
 ''
@@ -13638,6 +14562,8 @@ Public Sub HandleRestart(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Restart the game
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove Packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -13650,6 +14576,11 @@ Public Sub HandleRestart(ByVal UserIndex As Integer)
         
         Call ReiniciarServidor(True)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRestart de Protocol.bas")
 End Sub
 
 ''
@@ -13663,6 +14594,8 @@ Public Sub HandleReloadObjects(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Reload the objects
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove Packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -13673,6 +14606,11 @@ Public Sub HandleReloadObjects(ByVal UserIndex As Integer)
         
         Call LoadOBJData
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleReloadObjects de Protocol.bas")
 End Sub
 
 ''
@@ -13686,6 +14624,8 @@ Public Sub HandleReloadSpells(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Reload the spells
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove Packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -13696,6 +14636,11 @@ Public Sub HandleReloadSpells(ByVal UserIndex As Integer)
         
         Call CargarHechizos
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleReloadSpells de Protocol.bas")
 End Sub
 
 ''
@@ -13709,6 +14654,8 @@ Public Sub HandleReloadServerIni(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Reload the Server`s INI
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove Packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -13721,6 +14668,11 @@ Public Sub HandleReloadServerIni(ByVal UserIndex As Integer)
         
         Call WriteConsoleMsg(UserIndex, "Server.ini actualizado correctamente", FontTypeNames.FONTTYPE_INFO)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleReloadServerIni de Protocol.bas")
 End Sub
 
 ''
@@ -13734,6 +14686,8 @@ Public Sub HandleReloadNPCs(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Reload the Server`s NPC
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove Packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -13746,6 +14700,11 @@ Public Sub HandleReloadNPCs(ByVal UserIndex As Integer)
     
         Call WriteConsoleMsg(UserIndex, "Npcs.dat recargado.", FontTypeNames.FONTTYPE_INFO)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleReloadNPCs de Protocol.bas")
 End Sub
 
 ''
@@ -13759,6 +14718,8 @@ Public Sub HandleKickAllChars(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Kick all the chars that are online
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove Packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -13769,6 +14730,11 @@ Public Sub HandleKickAllChars(ByVal UserIndex As Integer)
         
         Call EcharPjsNoPrivilegiados
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleKickAllChars de Protocol.bas")
 End Sub
 
 ''
@@ -13783,6 +14749,8 @@ Public Sub HandleNight(ByVal UserIndex As Integer)
 'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove Packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -13800,6 +14768,11 @@ Public Sub HandleNight(ByVal UserIndex As Integer)
             End If
         Next I
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleNight de Protocol.bas")
 End Sub
 
 ''
@@ -13813,6 +14786,8 @@ Public Sub HandleShowServerForm(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Show the server form
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove Packet ID and GMCOmmand
         Call .incomingData.ReadInteger
@@ -13822,6 +14797,11 @@ Public Sub HandleShowServerForm(ByVal UserIndex As Integer)
         Call LogGM(.Name, .Name & " ha solicitado mostrar el formulario del servidor.")
         Call frmMain.mnuMostrar_Click
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleShowServerForm de Protocol.bas")
 End Sub
 
 ''
@@ -13835,6 +14815,8 @@ Public Sub HandleCleanSOS(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Clean the SOS
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove Packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -13845,6 +14827,11 @@ Public Sub HandleCleanSOS(ByVal UserIndex As Integer)
         
         Call Ayuda.Reset
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCleanSOS de Protocol.bas")
 End Sub
 
 ''
@@ -13858,6 +14845,8 @@ Public Sub HandleSaveChars(ByVal UserIndex As Integer)
 'Last Modification: 12/23/06
 'Save the characters
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove Packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -13869,6 +14858,11 @@ Public Sub HandleSaveChars(ByVal UserIndex As Integer)
         Call mdParty.ActualizaExperiencias
         Call GuardarUsuarios
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleSaveChars de Protocol.bas")
 End Sub
 
 ''
@@ -13883,6 +14877,8 @@ Public Sub HandleChangeMapInfoBackup(ByVal UserIndex As Integer)
 'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
 'Change the backup`s info of the map
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -13912,6 +14908,11 @@ Public Sub HandleChangeMapInfoBackup(ByVal UserIndex As Integer)
         
         Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " Backup: " & MapInfo(.Pos.Map).BackUp, FontTypeNames.FONTTYPE_INFO)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoBackup de Protocol.bas")
 End Sub
 
 ''
@@ -13926,6 +14927,8 @@ Public Sub HandleChangeMapInfoPK(ByVal UserIndex As Integer)
 'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
 'Change the pk`s info of the  map
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -13950,6 +14953,11 @@ Public Sub HandleChangeMapInfoPK(ByVal UserIndex As Integer)
 
         Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " PK: " & MapInfo(.Pos.Map).Pk, FontTypeNames.FONTTYPE_INFO)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoPK de Protocol.bas")
 End Sub
 
 ''
@@ -14021,6 +15029,8 @@ Public Sub HandleChangeMapInfoNoMagic(ByVal UserIndex As Integer)
 'Last Modification: 26/01/2007
 'MagiaSinEfecto -> Options: "1" , "0".
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -14041,6 +15051,11 @@ Public Sub HandleChangeMapInfoNoMagic(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " MagiaSinEfecto: " & MapInfo(.Pos.Map).MagiaSinEfecto, FontTypeNames.FONTTYPE_INFO)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoMagic de Protocol.bas")
 End Sub
 
 ''
@@ -14054,6 +15069,8 @@ Public Sub HandleChangeMapInfoNoInvi(ByVal UserIndex As Integer)
 'Last Modification: 26/01/2007
 'InviSinEfecto -> Options: "1", "0"
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -14074,6 +15091,11 @@ Public Sub HandleChangeMapInfoNoInvi(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " InviSinEfecto: " & MapInfo(.Pos.Map).InviSinEfecto, FontTypeNames.FONTTYPE_INFO)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoInvi de Protocol.bas")
 End Sub
             
 ''
@@ -14087,6 +15109,8 @@ Public Sub HandleChangeMapInfoNoResu(ByVal UserIndex As Integer)
 'Last Modification: 26/01/2007
 'ResuSinEfecto -> Options: "1", "0"
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -14107,6 +15131,11 @@ Public Sub HandleChangeMapInfoNoResu(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " ResuSinEfecto: " & MapInfo(.Pos.Map).ResuSinEfecto, FontTypeNames.FONTTYPE_INFO)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoResu de Protocol.bas")
 End Sub
 
 ''
@@ -14234,6 +15263,8 @@ Public Sub HandleChangeMapInfoStealNpc(ByVal UserIndex As Integer)
 'Last Modification: 25/07/2010
 'RoboNpcsPermitido -> Options: "1", "0"
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -14256,6 +15287,11 @@ Public Sub HandleChangeMapInfoStealNpc(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " RoboNpcsPermitido: " & MapInfo(.Pos.Map).RoboNpcsPermitido, FontTypeNames.FONTTYPE_INFO)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoStealNpc de Protocol.bas")
 End Sub
             
 ''
@@ -14269,6 +15305,8 @@ Public Sub HandleChangeMapInfoNoOcultar(ByVal UserIndex As Integer)
 'Last Modification: 18/09/2010
 'OcultarSinEfecto -> Options: "1", "0"
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -14298,6 +15336,11 @@ Public Sub HandleChangeMapInfoNoOcultar(ByVal UserIndex As Integer)
         
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoOcultar de Protocol.bas")
 End Sub
            
 ''
@@ -14311,6 +15354,8 @@ Public Sub HandleChangeMapInfoNoInvocar(ByVal UserIndex As Integer)
 'Last Modification: 18/09/2010
 'InvocarSinEfecto -> Options: "1", "0"
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -14340,6 +15385,11 @@ Public Sub HandleChangeMapInfoNoInvocar(ByVal UserIndex As Integer)
         
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoInvocar de Protocol.bas")
 End Sub
 
 ''
@@ -14353,6 +15403,8 @@ Public Sub HandleSaveMap(ByVal UserIndex As Integer)
 'Last Modification: 12/24/06
 'Saves the map
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove Packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -14365,6 +15417,11 @@ Public Sub HandleSaveMap(ByVal UserIndex As Integer)
         
         Call WriteConsoleMsg(UserIndex, "Mapa Guardado.", FontTypeNames.FONTTYPE_INFO)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleSaveMap de Protocol.bas")
 End Sub
 
 ''
@@ -14430,6 +15487,8 @@ Public Sub HandleDoBackUp(ByVal UserIndex As Integer)
 'Last Modification: 12/24/06
 'Show guilds messages
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove Packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -14440,6 +15499,11 @@ Public Sub HandleDoBackUp(ByVal UserIndex As Integer)
         
         Call ES.DoBackUp 'Sino lo confunde con la id del paquete
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleDoBackUp de Protocol.bas")
 End Sub
 
 ''
@@ -14454,6 +15518,8 @@ Public Sub HandleToggleCentinelActivated(ByVal UserIndex As Integer)
 'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
 'Activate or desactivate the Centinel
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove Packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -14470,6 +15536,11 @@ Public Sub HandleToggleCentinelActivated(ByVal UserIndex As Integer)
             Call SendData(SendTarget.ToAdmins, 0, PrepareMessageConsoleMsg("El centinela ha sido desactivado.", FontTypeNames.FONTTYPE_SERVER))
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleToggleCentinelActivated de Protocol.bas")
 End Sub
 
 ''
@@ -14853,6 +15924,8 @@ Public Sub HandleCreateNPC(ByVal UserIndex As Integer)
 'Last Modification: 26/09/2010
 '26/09/2010: ZaMa - Ya no se pueden crear npcs pretorianos.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -14879,6 +15952,11 @@ Public Sub HandleCreateNPC(ByVal UserIndex As Integer)
             Call LogGM(.Name, "Sumoneó a " & Npclist(NpcIndex).Name & " en mapa " & .Pos.Map)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCreateNPC de Protocol.bas")
 End Sub
 
 
@@ -14893,6 +15971,8 @@ Public Sub HandleCreateNPCWithRespawn(ByVal UserIndex As Integer)
 'Last Modification: 26/09/2010
 '26/09/2010: ZaMa - Ya no se pueden crear npcs pretorianos.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -14919,6 +15999,11 @@ Public Sub HandleCreateNPCWithRespawn(ByVal UserIndex As Integer)
             Call LogGM(.Name, "Sumoneó con respawn " & Npclist(NpcIndex).Name & " en mapa " & .Pos.Map)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCreateNPCWithRespawn de Protocol.bas")
 End Sub
 
 ''
@@ -14932,6 +16017,8 @@ Public Sub HandleImperialArmour(ByVal UserIndex As Integer)
 'Last Modification: 12/24/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -14963,6 +16050,11 @@ Public Sub HandleImperialArmour(ByVal UserIndex As Integer)
                 TunicaMagoImperial = ObjIndex
         End Select
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleImperialArmour de Protocol.bas")
 End Sub
 
 ''
@@ -14976,6 +16068,8 @@ Public Sub HandleChaosArmour(ByVal UserIndex As Integer)
 'Last Modification: 12/24/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -15007,6 +16101,11 @@ Public Sub HandleChaosArmour(ByVal UserIndex As Integer)
                 TunicaMagoCaos = ObjIndex
         End Select
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChaosArmour de Protocol.bas")
 End Sub
 
 ''
@@ -15020,6 +16119,8 @@ Public Sub HandleNavigateToggle(ByVal UserIndex As Integer)
 'Last Modification: 01/12/07
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove Packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -15035,6 +16136,11 @@ Public Sub HandleNavigateToggle(ByVal UserIndex As Integer)
         'Tell the client that we are navigating.
         Call WriteNavigateToggle(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleNavigateToggle de Protocol.bas")
 End Sub
 
 ''
@@ -15048,6 +16154,8 @@ Public Sub HandleServerOpenToUsersToggle(ByVal UserIndex As Integer)
 'Last Modification: 12/24/06
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove Packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -15064,6 +16172,11 @@ Public Sub HandleServerOpenToUsersToggle(ByVal UserIndex As Integer)
             frmMain.chkServerHabilitado.value = vbChecked
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleServerOpenToUsersToggle de Protocol.bas")
 End Sub
 
 ''
@@ -15077,6 +16190,8 @@ Public Sub HandleTurnOffServer(ByVal UserIndex As Integer)
 'Last Modification: 12/24/06
 'Turns off the server
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim handle As Integer
     
     With UserList(UserIndex)
@@ -15098,6 +16213,11 @@ Public Sub HandleTurnOffServer(ByVal UserIndex As Integer)
         
         Unload frmMain
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTurnOffServer de Protocol.bas")
 End Sub
 
 ''
@@ -15478,6 +16598,8 @@ Public Sub HandleChangeMOTD(ByVal UserIndex As Integer)
 'Last Modification: 12/29/06
 'Change the MOTD
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove Packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -15501,6 +16623,11 @@ Public Sub HandleChangeMOTD(ByVal UserIndex As Integer)
         
         Call WriteShowMOTDEditionForm(UserIndex, auxiliaryString)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMOTD de Protocol.bas")
 End Sub
 
 ''
@@ -15514,12 +16641,19 @@ Public Sub HandlePing(ByVal UserIndex As Integer)
 'Last Modification: 12/24/06
 'Show guilds messages
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove Packet ID
         Call .incomingData.ReadByte
         
         Call WritePong(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePing de Protocol.bas")
 End Sub
 
 ''
@@ -15728,6 +16862,8 @@ Public Sub HandleQuestAccept(ByVal UserIndex As Integer)
 'Maneja el evento de aceptar una quest.
 '16/11/2010: ZaMa - Si no hay un slot disponible aviso al usuario y salgo de la rutina (evita rt9).
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim NpcIndex As Integer
     Dim QuestSlot As Byte
     Dim QuestTimeLimit As Long
@@ -15798,6 +16934,11 @@ Public Sub HandleQuestAccept(ByVal UserIndex As Integer)
         ' Timed quest?
         .flags.CountQuestTime = (QuestTimeLimit <> 0)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleQuestAccept de Protocol.bas")
 End Sub
 
 Public Sub HandleQuest(ByVal UserIndex As Integer)
@@ -15807,6 +16948,8 @@ Public Sub HandleQuest(ByVal UserIndex As Integer)
 'Maneja el paquete Quest.
 '20/11/2010: ZaMa - Now considers npcdest as a posible target for /quest.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim NpcIndex As Integer
     Dim QuestNumber As Integer
@@ -15865,6 +17008,11 @@ Public Sub HandleQuest(ByVal UserIndex As Integer)
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleQuest de Protocol.bas")
 End Sub
 
 Public Sub HandleQuestAbandon(ByVal UserIndex As Integer)
@@ -15874,6 +17022,8 @@ Public Sub HandleQuestAbandon(ByVal UserIndex As Integer)
 'Maneja el paquete QuestAbandon.
 '16/11/2010: ZaMa - Agrego validacion de nro de slot de quest.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim QuestSlot As Byte
     Dim CheckTimedQuest As Boolean
@@ -15904,6 +17054,11 @@ Public Sub HandleQuestAbandon(ByVal UserIndex As Integer)
         ' Do it after reseting quest slot to avoid considering it
         If CheckTimedQuest Then .flags.CountQuestTime = HasQuestTimeLimit(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleQuestAbandon de Protocol.bas")
 End Sub
 
 Public Sub HandleOpenQuestPanel(ByVal UserIndex As Integer)
@@ -15912,12 +17067,19 @@ Public Sub HandleOpenQuestPanel(ByVal UserIndex As Integer)
 'Last modified: 29/01/2011
 'Maneja el paquete OpenQuestPanel.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     ' Leemos el paquete.
     Call UserList(UserIndex).incomingData.ReadByte
     
     ' Open form with given data
     Call WriteOpenQuestPanel(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleOpenQuestPanel de Protocol.bas")
 End Sub
 
 Public Sub HandleRequestQuestReward(ByVal UserIndex As Integer)
@@ -15926,6 +17088,8 @@ Public Sub HandleRequestQuestReward(ByVal UserIndex As Integer)
 'Last modified: 29/01/2011
 'Maneja el paquete RequestQuestReward.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 2 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -15943,6 +17107,11 @@ Public Sub HandleRequestQuestReward(ByVal UserIndex As Integer)
         Call CheckStageProgress(UserIndex, QuestSlot)
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestQuestReward de Protocol.bas")
 End Sub
 
 ''
@@ -17310,6 +18479,8 @@ End Sub
 
 Public Sub WriteChangeInventorySlot(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal ObjIndex As Integer, _
     ByVal Amount As Integer, ByVal Equipped As Byte)
+On Error GoTo ErrHandler
+  
     
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
@@ -17326,6 +18497,11 @@ Public Sub WriteChangeInventorySlot(ByVal UserIndex As Integer, ByVal Slot As By
         Call .WriteInteger(Amount)
         Call .WriteBoolean(Equipped)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteChangeInventorySlot de Protocol.bas")
 End Sub
 
 Public Sub WriteAddSlots(ByVal UserIndex As Integer, ByVal Mochila As eMochilas)
@@ -17334,10 +18510,17 @@ Public Sub WriteAddSlots(ByVal UserIndex As Integer, ByVal Mochila As eMochilas)
 'Last Modification: 01/12/09
 'Writes the "AddSlots" message to the given user's outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.AddSlots)
         Call .WriteByte(Mochila)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteAddSlots de Protocol.bas")
 End Sub
 
 
@@ -18691,6 +19874,8 @@ Public Sub WriteChangeUserTradeSlot(ByVal UserIndex As Integer, ByVal OfferSlot 
 '12/03/09: Budi - Ahora se envia MaxDef y MinDef en lugar de sólo Def
 '08/05/2012: ZaMa - Reduzco el tamaño del paquete (lo maneja todo el cliente ahora).
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.ChangeUserTradeSlot)
         
@@ -18698,6 +19883,11 @@ Public Sub WriteChangeUserTradeSlot(ByVal UserIndex As Integer, ByVal OfferSlot 
         Call .WriteInteger(ObjIndex)
         Call .WriteLong(Amount)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteChangeUserTradeSlot de Protocol.bas")
 End Sub
 
 ''
@@ -19182,6 +20372,8 @@ Public Sub FlushBuffer(ByVal UserIndex As Integer)
 'Last Modification: 05/17/06
 'Sends all data existing in the buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim sndData As String
     
     With UserList(UserIndex).outgoingData
@@ -19192,6 +20384,11 @@ Public Sub FlushBuffer(ByVal UserIndex As Integer)
         
         Call EnviarDatosASlot(UserIndex, sndData)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub FlushBuffer de Protocol.bas")
 End Sub
 
 ''
@@ -19208,6 +20405,8 @@ Public Function PrepareMessageSetInvisible(ByVal CharIndex As Integer, ByVal inv
 'Last Modification: 05/17/06
 'Prepares the "SetInvisible" message and returns it.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.SetInvisible)
         
@@ -19216,6 +20415,11 @@ Public Function PrepareMessageSetInvisible(ByVal CharIndex As Integer, ByVal inv
         
         PrepareMessageSetInvisible = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageSetInvisible de Protocol.bas")
 End Function
 
 Public Function PrepareMessageCharacterChangeNick(ByVal CharIndex As Integer, ByVal newNick As String) As String
@@ -19224,6 +20428,8 @@ Public Function PrepareMessageCharacterChangeNick(ByVal CharIndex As Integer, By
 'Last Modification: 07/23/09
 'Prepares the "Change Nick" message and returns it.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.CharacterChangeNick)
         
@@ -19232,6 +20438,11 @@ Public Function PrepareMessageCharacterChangeNick(ByVal CharIndex As Integer, By
         
         PrepareMessageCharacterChangeNick = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterChangeNick de Protocol.bas")
 End Function
 
 ''
@@ -19249,6 +20460,8 @@ Public Function PrepareMessageChatOverHead(ByVal Chat As String, ByVal CharIndex
 'Last Modification: 05/17/06
 'Prepares the "ChatOverHead" message and returns it.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.ChatOverHead)
         Call .WriteASCIIString(Chat)
@@ -19261,6 +20474,11 @@ Public Function PrepareMessageChatOverHead(ByVal Chat As String, ByVal CharIndex
         
         PrepareMessageChatOverHead = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageChatOverHead de Protocol.bas")
 End Function
 
 Public Function PrepareMessageChatPersonalizado(ByVal Chat As String, ByVal CharIndex As Integer, ByVal Tipo As Byte) As String
@@ -19269,6 +20487,8 @@ Public Function PrepareMessageChatPersonalizado(ByVal Chat As String, ByVal Char
 'Last Modification: 11/06/2011
 'Prepares the "ChatPersonalizado" message and returns it.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.ChatPersonalizado)
         Call .WriteASCIIString(Chat)
@@ -19285,6 +20505,11 @@ Public Function PrepareMessageChatPersonalizado(ByVal Chat As String, ByVal Char
         
         PrepareMessageChatPersonalizado = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageChatPersonalizado de Protocol.bas")
 End Function
 
 ''
@@ -19302,6 +20527,8 @@ Public Function PrepareMessageConsoleMsg(ByVal Chat As String, ByVal FontIndex A
 'Last Modification: 12/05/11 (D'Artagnan)
 'Prepares the "MessageType" message and returns it.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.ConsoleMsg)
         Call .WriteASCIIString(Chat)
@@ -19310,6 +20537,11 @@ Public Function PrepareMessageConsoleMsg(ByVal Chat As String, ByVal FontIndex A
         
         PrepareMessageConsoleMsg = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageConsoleMsg de Protocol.bas")
 End Function
 
 Public Function PrepareCommerceConsoleMsg(ByRef Chat As String, ByVal FontIndex As FontTypeNames) As String
@@ -19318,6 +20550,8 @@ Public Function PrepareCommerceConsoleMsg(ByRef Chat As String, ByVal FontIndex 
 'Last Modification: 03/12/2009
 'Prepares the "CommerceConsoleMsg" message and returns it.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.CommerceChat)
         Call .WriteASCIIString(Chat)
@@ -19325,6 +20559,11 @@ Public Function PrepareCommerceConsoleMsg(ByRef Chat As String, ByVal FontIndex 
         
         PrepareCommerceConsoleMsg = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareCommerceConsoleMsg de Protocol.bas")
 End Function
 
 ''
@@ -19345,6 +20584,8 @@ Public Function PrepareMessageCreateFX(ByVal CharIndex As Integer, ByVal FX As I
 'Last Modification: 05/17/06
 'Prepares the "CreateFX" message and returns it
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.CreateFX)
         Call .WriteInteger(CharIndex)
@@ -19355,6 +20596,11 @@ Public Function PrepareMessageCreateFX(ByVal CharIndex As Integer, ByVal FX As I
         
         PrepareMessageCreateFX = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCreateFX de Protocol.bas")
 End Function
 
 ''
@@ -19373,6 +20619,8 @@ Public Function PrepareMessagePlayWave(ByVal wave As Byte, ByVal X As Byte, ByVa
 'Last Modified by: Rapsodius
 'Added X and Y positions for 3D Sounds
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.PlayWave)
         Call .WriteByte(wave)
@@ -19381,6 +20629,11 @@ Public Function PrepareMessagePlayWave(ByVal wave As Byte, ByVal X As Byte, ByVa
         
         PrepareMessagePlayWave = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessagePlayWave de Protocol.bas")
 End Function
 
 ''
@@ -19397,6 +20650,8 @@ Public Function PrepareMessageGuildChat(ByVal Chat As String, Optional ByVal IsM
 'Prepares the "GuildChat" message and returns it
 'D'Artagnan - New optional param for MOTD messages
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.GuildChat)
         Call .WriteASCIIString(Chat)
@@ -19404,6 +20659,11 @@ Public Function PrepareMessageGuildChat(ByVal Chat As String, Optional ByVal IsM
         
         PrepareMessageGuildChat = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageGuildChat de Protocol.bas")
 End Function
 
 ''
@@ -19419,12 +20679,19 @@ Public Function PrepareMessageShowMessageBox(ByVal Chat As String) As String
 'Last Modification: 01/08/07
 'Prepares the "ShowMessageBox" message and returns it
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.ShowMessageBox)
         Call .WriteASCIIString(Chat)
         
         PrepareMessageShowMessageBox = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageShowMessageBox de Protocol.bas")
 End Function
 
 
@@ -19443,6 +20710,8 @@ Public Function PrepareMessagePlayMidi(ByVal Map As Integer, Optional ByVal Loop
 'Prepares the "GuildChat" message and returns it
 '14/07/2016: Anagrama - Ahora envia una lista de los posibles midi/mp3 del mapa.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     
     With auxiliarBuffer
@@ -19455,6 +20724,11 @@ Public Function PrepareMessagePlayMidi(ByVal Map As Integer, Optional ByVal Loop
         
         PrepareMessagePlayMidi = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessagePlayMidi de Protocol.bas")
 End Function
 
 ''
@@ -19469,10 +20743,17 @@ Public Function PrepareMessagePauseToggle() As String
 'Last Modification: 05/17/06
 'Prepares the "PauseToggle" message and returns it
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.PauseToggle)
         PrepareMessagePauseToggle = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessagePauseToggle de Protocol.bas")
 End Function
 
 ''
@@ -19487,11 +20768,18 @@ Public Function PrepareMessageRainToggle() As String
 'Last Modification: 05/17/06
 'Prepares the "RainToggle" message and returns it
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.RainToggle)
         
         PrepareMessageRainToggle = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageRainToggle de Protocol.bas")
 End Function
 
 ''
@@ -19508,6 +20796,8 @@ Public Function PrepareMessageObjectDelete(ByVal X As Byte, ByVal Y As Byte) As 
 'Last Modification: 05/17/06
 'Prepares the "ObjectDelete" message and returns it
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.ObjectDelete)
         Call .WriteByte(X)
@@ -19515,6 +20805,11 @@ Public Function PrepareMessageObjectDelete(ByVal X As Byte, ByVal Y As Byte) As 
         
         PrepareMessageObjectDelete = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageObjectDelete de Protocol.bas")
 End Function
 
 ''
@@ -19532,6 +20827,8 @@ Public Function PrepareMessageBlockPosition(ByVal X As Byte, ByVal Y As Byte, By
 'Last Modification: 01/08/07
 'Prepares the "BlockPosition" message and returns it
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.BlockPosition)
         Call .WriteByte(X)
@@ -19541,6 +20838,11 @@ Public Function PrepareMessageBlockPosition(ByVal X As Byte, ByVal Y As Byte, By
         PrepareMessageBlockPosition = .ReadASCIIStringFixed(.length)
     End With
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageBlockPosition de Protocol.bas")
 End Function
 
 ''
@@ -19559,6 +20861,8 @@ Public Function PrepareMessageObjectCreate(ByVal GrhIndex As Integer, ByVal X As
 'Last Modification: 05/17/06
 'prepares the "ObjectCreate" message and returns it
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.ObjectCreate)
         Call .WriteByte(X)
@@ -19571,6 +20875,11 @@ Public Function PrepareMessageObjectCreate(ByVal GrhIndex As Integer, ByVal X As
         
         PrepareMessageObjectCreate = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageObjectCreate de Protocol.bas")
 End Function
 
 ''
@@ -19586,12 +20895,19 @@ Public Function PrepareMessageCharacterRemove(ByVal CharIndex As Integer) As Str
 'Last Modification: 05/17/06
 'Prepares the "CharacterRemove" message and returns it
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.CharacterRemove)
         Call .WriteInteger(CharIndex)
         
         PrepareMessageCharacterRemove = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterRemove de Protocol.bas")
 End Function
 
 ''
@@ -19607,12 +20923,19 @@ Public Function PrepareMessageRemoveCharDialog(ByVal CharIndex As Integer) As St
 'Last Modification: 05/17/06
 'Writes the "RemoveCharDialog" message to the given user's outgoing data buffer
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.RemoveCharDialog)
         Call .WriteInteger(CharIndex)
         
         PrepareMessageRemoveCharDialog = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageRemoveCharDialog de Protocol.bas")
 End Function
 
 ''
@@ -19647,6 +20970,8 @@ Public Function PrepareMessageCharacterCreate(ByVal body As Integer, ByVal head 
 'Prepares the "CharacterCreate" message and returns it
 '17/09/14: D'Artagnan - bHostile and bMerchant parameters.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.CharacterCreate)
         
@@ -19670,6 +20995,11 @@ Public Function PrepareMessageCharacterCreate(ByVal body As Integer, ByVal head 
         
         PrepareMessageCharacterCreate = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterCreate de Protocol.bas")
 End Function
 
 ''
@@ -19695,6 +21025,8 @@ Public Function PrepareMessageCharacterChange(ByVal body As Integer, ByVal head 
 'Last Modification: 05/17/06
 'Prepares the "CharacterChange" message and returns it
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.CharacterChange)
         
@@ -19710,6 +21042,11 @@ Public Function PrepareMessageCharacterChange(ByVal body As Integer, ByVal head 
         
         PrepareMessageCharacterChange = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterChange de Protocol.bas")
 End Function
 
 ''
@@ -19727,6 +21064,8 @@ Public Function PrepareMessageCharacterMove(ByVal CharIndex As Integer, ByVal X 
 'Last Modification: 05/17/06
 'Prepares the "CharacterMove" message and returns it
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.CharacterMove)
         Call .WriteInteger(CharIndex)
@@ -19735,6 +21074,11 @@ Public Function PrepareMessageCharacterMove(ByVal CharIndex As Integer, ByVal X 
         
         PrepareMessageCharacterMove = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterMove de Protocol.bas")
 End Function
 
 Public Function PrepareMessageForceCharMove(ByVal Direccion As eHeading) As String
@@ -19743,12 +21087,19 @@ Public Function PrepareMessageForceCharMove(ByVal Direccion As eHeading) As Stri
 'Last Modification: 26/03/2009
 'Prepares the "ForceCharMove" message and returns it
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.ForceCharMove)
         Call .WriteByte(Direccion)
         
         PrepareMessageForceCharMove = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageForceCharMove de Protocol.bas")
 End Function
 
 ''
@@ -19769,6 +21120,8 @@ Public Function PrepareMessageUpdateTagAndStatus(ByVal UserIndex As Integer, ByV
 'Prepares the "UpdateTagAndStatus" message and returns it
 '15/01/2010: ZaMa - Now sends the nick color instead of the status.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.UpdateTagAndStatus)
         
@@ -19778,6 +21131,11 @@ Public Function PrepareMessageUpdateTagAndStatus(ByVal UserIndex As Integer, ByV
         
         PrepareMessageUpdateTagAndStatus = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageUpdateTagAndStatus de Protocol.bas")
 End Function
 
 ''
@@ -19792,12 +21150,19 @@ Public Function PrepareMessageErrorMsg(ByVal message As String) As String
 'Last Modification: 05/17/06
 'Prepares the "ErrorMsg" message and returns it
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.ErrorMsg)
         Call .WriteASCIIString(message)
         
         PrepareMessageErrorMsg = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageErrorMsg de Protocol.bas")
 End Function
 
 ''
@@ -19914,6 +21279,8 @@ Private Sub HandleImpersonate(ByVal UserIndex As Integer)
 'Last Modification: 20/11/2010
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
     
         'Remove packet ID and GMCommand
@@ -19944,6 +21311,11 @@ Private Sub HandleImpersonate(ByVal UserIndex As Integer)
         
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleImpersonate de Protocol.bas")
 End Sub
 
 ''
@@ -19957,6 +21329,8 @@ Private Sub HandleImitate(ByVal UserIndex As Integer)
 'Last Modification: 20/11/2010
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
     
         'Remove packet ID and GMCommand
@@ -19978,6 +21352,11 @@ Private Sub HandleImitate(ByVal UserIndex As Integer)
         
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleImitate de Protocol.bas")
 End Sub
 
 ''
@@ -20116,6 +21495,8 @@ Public Sub HandleRecordRemove(ByVal UserIndex As Integer)
 'Last Modification: 29/11/2010
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -20140,6 +21521,11 @@ Public Sub HandleRecordRemove(ByVal UserIndex As Integer)
             Call WriteShowMessageBox(UserIndex, "Sólo los dioses pueden eliminar seguimientos.")
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRecordRemove de Protocol.bas")
 End Sub
 
 ''
@@ -20153,6 +21539,8 @@ Public Sub HandleRecordListRequest(ByVal UserIndex As Integer)
 'Last Modification: 29/11/2010
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -20161,6 +21549,11 @@ Public Sub HandleRecordListRequest(ByVal UserIndex As Integer)
 
         Call WriteRecordList(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRecordListRequest de Protocol.bas")
 End Sub
 
 ''
@@ -20307,6 +21700,8 @@ Public Sub HandleRecordDetailsRequest(ByVal UserIndex As Integer)
 'Last Modification: 07/04/2011
 'Handles the "RecordListRequest" message
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
@@ -20325,6 +21720,11 @@ Dim RecordIndex As Byte
         
         Call WriteRecordDetails(UserIndex, RecordIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRecordDetailsRequest de Protocol.bas")
 End Sub
 
 Public Sub HandleMoveItem(ByVal UserIndex As Integer)
@@ -20333,6 +21733,8 @@ Public Sub HandleMoveItem(ByVal UserIndex As Integer)
 'Last Modification: 07/08/2014 (D'Artagnan)
 '07/08/2014: D'Artagnan - Bank item support.
 '***************************************************
+On Error GoTo ErrHandler
+  
 With UserList(UserIndex)
 
     Dim originalSlot As Byte
@@ -20360,6 +21762,11 @@ With UserList(UserIndex)
     
 End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleMoveItem de Protocol.bas")
 End Sub
 
 Public Function PrepareMessageCharacterAttackMovement(ByVal CharIndex As Integer) As String
@@ -20368,12 +21775,19 @@ Public Function PrepareMessageCharacterAttackMovement(ByVal CharIndex As Integer
 'Last Modification: 24/05/2011
 'Prepares the "CharacterAttackMovement" message and returns it.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.CharacterAttackMovement)
         Call .WriteInteger(CharIndex)
         
         PrepareMessageCharacterAttackMovement = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterAttackMovement de Protocol.bas")
 End Function
 
 ''
@@ -20388,9 +21802,16 @@ Public Sub WriteStrDextRunningOut(ByVal UserIndex As Integer)
 'Last Modification: 08/06/2011
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.StrDextRunningOut)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteStrDextRunningOut de Protocol.bas")
 End Sub
 
 ''
@@ -20478,6 +21899,8 @@ Public Sub HandlePMList(ByVal UserIndex As Integer)
 'Last Modification: 04/08/2011
 'Handles the "PMList" message.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim LoopC As Long
     
     With UserList(UserIndex)
@@ -20506,6 +21929,11 @@ Dim LoopC As Long
             Next LoopC
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePMList de Protocol.bas")
 End Sub
 
 Public Sub HandlePMDeleteList(ByVal UserIndex As Integer)
@@ -20514,6 +21942,8 @@ Public Sub HandlePMDeleteList(ByVal UserIndex As Integer)
 'Last Modification: 04/08/2011
 'Handles the "PMDeleteList" message.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex)
         'Remove packet ID
@@ -20522,6 +21952,11 @@ Public Sub HandlePMDeleteList(ByVal UserIndex As Integer)
         Call LimpiarMensajes(UserIndex)
         Call WriteConsoleMsg(UserIndex, "Se han borrado tus mensajes privados.", FontTypeNames.FONTTYPE_INFO)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePMDeleteList de Protocol.bas")
 End Sub
 
 Public Sub HandlePMDeleteUser(ByVal UserIndex As Integer)
@@ -20770,6 +22205,8 @@ Public Sub HandleMenuAction(ByVal UserIndex As Integer)
 'Last Modification: 22/03/2012
 'Handles the "MenuAction" message.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex)
         If .incomingData.length < 4 Then
@@ -20789,6 +22226,11 @@ Public Sub HandleMenuAction(ByVal UserIndex As Integer)
         
         Call PerformMenuAction(UserIndex, iAction, Slot)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleMenuAction de Protocol.bas")
 End Sub
 
 Public Sub HandleTournamentParticipate(ByVal UserIndex As Integer)
@@ -20796,6 +22238,8 @@ Public Sub HandleTournamentParticipate(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Modification: 31/05/2012
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     'Remove packet ID
     Call UserList(UserIndex).incomingData.ReadByte
@@ -20805,6 +22249,11 @@ Public Sub HandleTournamentParticipate(ByVal UserIndex As Integer)
         ' Registrate
         Call RegisterUserToTournament(UserIndex)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTournamentParticipate de Protocol.bas")
 End Sub
  
 Public Sub HandleRequestTournamentCompetitors(ByVal UserIndex As Integer)
@@ -20812,6 +22261,8 @@ Public Sub HandleRequestTournamentCompetitors(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Modification: 31/05/2012
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
@@ -20824,6 +22275,11 @@ Public Sub HandleRequestTournamentCompetitors(ByVal UserIndex As Integer)
            Call SendCompetitorsList(UserIndex)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestTournamentCompetitors de Protocol.bas")
 End Sub
  
 Public Sub HandleTournamentDisqualify(ByVal UserIndex As Integer)
@@ -20831,6 +22287,8 @@ Public Sub HandleTournamentDisqualify(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Modification: 31/05/2012
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -20875,6 +22333,11 @@ Public Sub HandleTournamentDisqualify(ByVal UserIndex As Integer)
     
     Set buffer = Nothing
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTournamentDisqualify de Protocol.bas")
 End Sub
  
 Public Sub HandleTournamentFight(ByVal UserIndex As Integer)
@@ -20882,6 +22345,8 @@ Public Sub HandleTournamentFight(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Modification: 31/05/2012
 '**************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 8 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -20916,6 +22381,11 @@ Public Sub HandleTournamentFight(ByVal UserIndex As Integer)
     
     Set buffer = Nothing
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTournamentFight de Protocol.bas")
 End Sub
  
 Public Sub HandleTorunamentCancel(ByVal UserIndex As Integer)
@@ -20923,6 +22393,8 @@ Public Sub HandleTorunamentCancel(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Modification: 31/05/2012
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex)
     
@@ -20955,6 +22427,11 @@ Public Sub HandleTorunamentCancel(ByVal UserIndex As Integer)
             End With
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTorunamentCancel de Protocol.bas")
 End Sub
 
 Public Sub HandleTournamentEdit(ByVal UserIndex As Integer)
@@ -20963,6 +22440,8 @@ Public Sub HandleTournamentEdit(ByVal UserIndex As Integer)
 'Last Modification: 31/05/2012
 'Allow admins to edit or save the tournament configuration.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex)
         'Remove packet ID
@@ -21120,6 +22599,11 @@ Public Sub HandleTournamentEdit(ByVal UserIndex As Integer)
                 End If
         End Select
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTournamentEdit de Protocol.bas")
 End Sub
 
 Public Sub HandleTorunamentBegin(ByVal UserIndex As Integer)
@@ -21128,6 +22612,8 @@ Public Sub HandleTorunamentBegin(ByVal UserIndex As Integer)
 'Last Modification: 31/05/2012
 'Begins tournament by sending its configuration info to users and opening registration
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
         Call .incomingData.ReadInteger
@@ -21162,6 +22648,11 @@ Public Sub HandleTorunamentBegin(ByVal UserIndex As Integer)
             End With
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTorunamentBegin de Protocol.bas")
 End Sub
 
 ''
@@ -21210,6 +22701,8 @@ Public Sub HandleRequestTournamentConfig(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Modification: 06/07/2012
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     With UserList(UserIndex)
         'Remove packet ID and GMCommand
@@ -21222,6 +22715,11 @@ Public Sub HandleRequestTournamentConfig(ByVal UserIndex As Integer)
            'Call SendCompetitorsList(UserIndex)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestTournamentConfig de Protocol.bas")
 End Sub
 
 Public Sub WriteTournamentConfig(ByVal UserIndex As Integer)
@@ -21229,6 +22727,8 @@ Public Sub WriteTournamentConfig(ByVal UserIndex As Integer)
 'Author: ZaMa
 'Last Modification: 06/07/2012
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim lTemp As Long
     
@@ -21275,6 +22775,11 @@ Public Sub WriteTournamentConfig(ByVal UserIndex As Integer)
         Next lTemp
 
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteTournamentConfig de Protocol.bas")
 End Sub
 
 #If ACCOUNTS = 1 Then
@@ -21382,6 +22887,8 @@ Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
 'Last Modification: 02/06/2014 (D'Artagnan)
 'Crea y conecta un personaje de la cuenta.
 '***************************************************
+On Error GoTo ErrHandler
+  
  
     If UserList(UserIndex).incomingData.length < 14 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
@@ -21429,6 +22936,11 @@ Private Sub HandleAccountCreateChar(ByVal UserIndex As Integer)
         Call modAccount.ConectarNuevoPersonaje(UserIndex, s_name, s_Genero, s_Raza, s_Clase, s_Head, s_Home)
     End If
         
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAccountCreateChar de Protocol.bas")
 End Sub
  
 Private Sub HandleAccountLogin(ByVal UserIndex As Integer)
@@ -21628,6 +23140,8 @@ Private Sub HandleAccountDeleteChar(ByVal UserIndex As Integer)
 'Last Modification: 19/07/2014 (D'Artagnan)
 'Deletes char slot.
 '***************************************************
+On Error GoTo ErrHandler
+  
      
     If UserList(UserIndex).incomingData.length < 9 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
@@ -21663,6 +23177,11 @@ Private Sub HandleAccountDeleteChar(ByVal UserIndex As Integer)
         End If
     End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAccountDeleteChar de Protocol.bas")
 End Sub
  
 Private Sub HandleAccountRecover(ByVal UserIndex As Integer)
@@ -21859,6 +23378,8 @@ Public Sub WriteAccountPersonaje(ByVal UserIndex As Integer, ByVal CharSlot As B
 'Last Modification: 23/01/2014
 'Sends account char detail.
 '***************************************************
+On Error GoTo ErrHandler
+  
  
     With UserList(UserIndex).outgoingData
          Call .WriteByte(ServerPacketID.AccountPersonaje)
@@ -21877,6 +23398,11 @@ Public Sub WriteAccountPersonaje(ByVal UserIndex As Integer, ByVal CharSlot As B
          Call .WriteInteger(CharDetail.Character.CascoAnim)
     End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteAccountPersonaje de Protocol.bas")
 End Sub
 
 
@@ -21887,10 +23413,17 @@ Public Sub WriteAccountRemoveChar(ByVal UserIndex As Integer, ByVal nCharSlot As
 'Last Modification: 20/06/2014
 'Remove the character at the specified slot from the account form.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.AccountRemoveChar)
         Call .WriteByte(nCharSlot)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteAccountRemoveChar de Protocol.bas")
 End Sub
 
 Public Sub WriteAccountShow(ByVal UserIndex As Integer, ByRef sToken As String)
@@ -21901,12 +23434,19 @@ Public Sub WriteAccountShow(ByVal UserIndex As Integer, ByRef sToken As String)
 'Shows Account form.
 '20/06/2014: D'Artagnan - Send account session token.
 '***************************************************
+On Error GoTo ErrHandler
+  
  
     With UserList(UserIndex).outgoingData
          Call .WriteByte(ServerPacketID.AccountShow)
          Call .WriteASCIIString(sToken)
     End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteAccountShow de Protocol.bas")
 End Sub
 
 Public Sub WriteLoginScreenShow(ByVal UserIndex As Integer)
@@ -21915,11 +23455,18 @@ Public Sub WriteLoginScreenShow(ByVal UserIndex As Integer)
 'Creation Date: 13/10/2014
 'Shows Login form.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex).outgoingData
          Call .WriteByte(ServerPacketID.LoginScreenShow)
     End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteLoginScreenShow de Protocol.bas")
 End Sub
 
 Public Sub WriteCloseForm(ByVal UserIndex As Integer, ByRef sFormName As String)
@@ -21929,10 +23476,17 @@ Public Sub WriteCloseForm(ByVal UserIndex As Integer, ByRef sFormName As String)
 'Last Modification: 07/11/2014
 'Close the specified form.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex).outgoingData
         Call .WriteByte(ServerPacketID.CloseForm)
         Call .WriteASCIIString(sFormName)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteCloseForm de Protocol.bas")
 End Sub
  
 Public Sub WriteAccountQuestion(ByVal UserIndex As Integer, ByRef sQuestion As String)
@@ -21942,12 +23496,19 @@ Public Sub WriteAccountQuestion(ByVal UserIndex As Integer, ByRef sQuestion As S
 'Last Modification: 23/01/2014
 'Sends secret question
 '***************************************************
+On Error GoTo ErrHandler
+  
  
     With UserList(UserIndex).outgoingData
          Call .WriteByte(ServerPacketID.AccountQuestion)
          Call .WriteASCIIString(sQuestion)
     End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteAccountQuestion de Protocol.bas")
 End Sub
 #End If ' ACCOUNTS
 
@@ -22061,6 +23622,8 @@ On Error GoTo 0
 End Sub
 
 Private Sub HandleAceptDesafio(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+  
     Dim OtherUser As Integer
     
     With UserList(UserIndex)
@@ -22082,9 +23645,16 @@ Private Sub HandleAceptDesafio(ByVal UserIndex As Integer)
             End If
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAceptDesafio de Protocol.bas")
 End Sub
 
 Private Sub HandleCancelDesafio(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+  
     Dim OtherUser As Integer
     
     With UserList(UserIndex)
@@ -22096,9 +23666,16 @@ Private Sub HandleCancelDesafio(ByVal UserIndex As Integer)
         Call Cancel_challenge(UserIndex)
         Call Cancel_challenge(OtherUser)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCancelDesafio de Protocol.bas")
 End Sub
 
 Private Sub HandleDatosDesafio(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 12 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -22160,10 +23737,22 @@ Private Sub HandleDatosDesafio(ByVal UserIndex As Integer)
         Call WriteConsoleMsg(UserIndex, "WriteGuildWar() no existe.", FontTypeNames.FONTTYPE_INFO)
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleDatosDesafio de Protocol.bas")
 End Sub
 
 Private Sub HandleGetPunishmentList(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+  
     Call WriteGetPunishmentTypeList(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGetPunishmentList de Protocol.bas")
 End Sub
 
 Public Sub WriteGetPunishmentTypeList(ByVal UserIndex As Integer)
@@ -22275,6 +23864,8 @@ End Sub
 
 
 Private Sub HandleRequestPacketSaving(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex)
         'Remove packet ID
@@ -22291,6 +23882,11 @@ Private Sub HandleRequestPacketSaving(ByVal UserIndex As Integer)
         End If
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestPacketSaving de Protocol.bas")
 End Sub
 
 Private Sub HandleDueloPublico(ByVal UserIndex As Integer)
@@ -22300,11 +23896,18 @@ Private Sub HandleDueloPublico(ByVal UserIndex As Integer)
 ' Date      : 19/08/2016
 ' Purpose   : Ingresa a la lista de espera de duelos.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         Call .incomingData.ReadByte
 
         Call IngresarDueloPublico(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleDueloPublico de Protocol.bas")
 End Sub
 
 Public Sub WriteOkDueloPublico(ByVal UserIndex As Integer)
@@ -22334,11 +23937,18 @@ Private Sub HandleCancelarEspera(ByVal UserIndex As Integer)
 ' Date      : 19/08/2016
 ' Purpose   : Sale de la lista de espera de duelos.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         Call .incomingData.ReadByte
 
         Call CancelarEsperaDuelo(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCancelarEspera de Protocol.bas")
 End Sub
 
 Private Sub HandleDuelos(ByVal UserIndex As Integer)
@@ -22348,10 +23958,17 @@ Private Sub HandleDuelos(ByVal UserIndex As Integer)
 ' Date      : 19/08/2016
 ' Purpose   : Recibe la peticion para enviar un duelo.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Call UserList(UserIndex).incomingData.ReadByte
     If PuedeDuelo(UserIndex, 0) Then
         Call WriteDuelos(UserIndex)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleDuelos de Protocol.bas")
 End Sub
 
 Private Sub HandleAceptarDuelo(ByVal UserIndex As Integer)
@@ -22361,6 +23978,8 @@ Private Sub HandleAceptarDuelo(ByVal UserIndex As Integer)
 ' Date      : 19/08/2016
 ' Purpose   : Acepta el duelo.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Call UserList(UserIndex).incomingData.ReadByte
     If UserList(UserIndex).flags.DueloIndex > 0 Then
         If Not DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).estado = eDuelState.Esperando_Jugadores Then Exit Sub
@@ -22369,6 +23988,11 @@ Private Sub HandleAceptarDuelo(ByVal UserIndex As Integer)
             Call AssignTeamMember(UserList(UserIndex).flags.DueloIndex, UserList(UserIndex).flags.DueloTeam, UserIndex)
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAceptarDuelo de Protocol.bas")
 End Sub
 
 Private Sub HandleRechazarDuelo(ByVal UserIndex As Integer)
@@ -22378,6 +24002,8 @@ Private Sub HandleRechazarDuelo(ByVal UserIndex As Integer)
 ' Date      : 19/08/2016
 ' Purpose   : Rechaza el duelo.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Call UserList(UserIndex).incomingData.ReadByte
     
     If UserList(UserIndex).flags.DueloIndex > 0 Then
@@ -22392,6 +24018,11 @@ Private Sub HandleRechazarDuelo(ByVal UserIndex As Integer)
         Call CancelarDuelo(DIndex)
         Call WriteConsoleMsg(UserIndex, "Has rechazado la invitación al Duelo.", FontTypeNames.FONTTYPE_INFO)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRechazarDuelo de Protocol.bas")
 End Sub
 
 Private Sub HandleRetar(ByVal UserIndex As Integer)
@@ -22539,6 +24170,8 @@ Private Sub HandleCancelarElDuelo(ByVal UserIndex As Integer)
 ' Date      : 19/08/2016
 ' Purpose   : Cancela el duelo actual.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Call UserList(UserIndex).incomingData.ReadByte
     
     If UserList(UserIndex).flags.DueloIndex > 0 Then
@@ -22555,6 +24188,11 @@ Private Sub HandleCancelarElDuelo(ByVal UserIndex As Integer)
         Call CancelarDuelo(DIndex)
         Call WriteConsoleMsg(UserIndex, "Has cancelado el duelo.", FontTypeNames.FONTTYPE_INFO)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCancelarElDuelo de Protocol.bas")
 End Sub
 
 
@@ -22606,6 +24244,8 @@ Private Sub HandleAccBankExtractItem(ByVal UserIndex As Integer)
 'Last Modification: 22/08/2016
 'Usuario retira objeto de la boveda
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -22638,6 +24278,11 @@ Private Sub HandleAccBankExtractItem(ByVal UserIndex As Integer)
         'User retira el item del slot
         Call AccBankRetirarItem(UserIndex, Slot, Amount)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankExtractItem de Protocol.bas")
 End Sub
 
 Private Sub HandleAccBankDepositItem(ByVal UserIndex As Integer)
@@ -22646,6 +24291,8 @@ Private Sub HandleAccBankDepositItem(ByVal UserIndex As Integer)
 'Last Modification: 22/08/2016
 'Usuario deposita objeto en al boveda
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 4 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -22678,6 +24325,11 @@ Private Sub HandleAccBankDepositItem(ByVal UserIndex As Integer)
         'User deposita el item del slot rdata
         Call UserDepositaAccBankItem(UserIndex, Slot, Amount)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankDepositItem de Protocol.bas")
 End Sub
 
 Private Sub HandleAccBankExtractGold(ByVal UserIndex As Integer)
@@ -22686,6 +24338,8 @@ Private Sub HandleAccBankExtractGold(ByVal UserIndex As Integer)
 'Last Modification: 22/08/2016
 'Usuario retira oro
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -22731,6 +24385,11 @@ Private Sub HandleAccBankExtractGold(ByVal UserIndex As Integer)
         Call WriteUpdateGold(UserIndex)
         Call WriteUpdateAccBankGold(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankExtractGold de Protocol.bas")
 End Sub
 
 Private Sub HandleAccBankDepositGold(ByVal UserIndex As Integer)
@@ -22739,6 +24398,8 @@ Private Sub HandleAccBankDepositGold(ByVal UserIndex As Integer)
 'Last Modification: 22/08/2016
 'Usuario deposita oro
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -22784,6 +24445,11 @@ Private Sub HandleAccBankDepositGold(ByVal UserIndex As Integer)
             Call WriteChatOverHead(UserIndex, "No tenés esa cantidad.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankDepositGold de Protocol.bas")
 End Sub
 
 Public Sub WriteUpdateAccBankGold(ByVal UserIndex As Integer)
@@ -22812,6 +24478,8 @@ Private Sub HandleAccBankStart(ByVal UserIndex As Integer)
 'Last Modification: 22/08/2016
 'Recibe la solicitud para iniciar la boveda de cuenta
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -22853,6 +24521,11 @@ Private Sub HandleAccBankStart(ByVal UserIndex As Integer)
     
     Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankStart de Protocol.bas")
 End Sub
 
 Private Sub HandleAccBankEnd(ByVal UserIndex As Integer)
@@ -22861,6 +24534,8 @@ Private Sub HandleAccBankEnd(ByVal UserIndex As Integer)
 'Last Modification: 22/08/2016
 'Cierra al boveda en el servidor
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         'Remove packet ID
         Call .incomingData.ReadByte
@@ -22869,6 +24544,11 @@ Private Sub HandleAccBankEnd(ByVal UserIndex As Integer)
         .flags.Comerciando = 0
         Call WriteAccBankEnd(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankEnd de Protocol.bas")
 End Sub
 
 Public Sub WriteAccBankEnd(ByVal UserIndex As Integer)
@@ -22894,6 +24574,8 @@ Private Sub HandleAccBankChangePass(ByVal UserIndex As Integer)
 'Last Modification: 22/08/2016
 'Cambia la contraseña de la boveda de cuenta
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 5 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -22918,6 +24600,11 @@ Private Sub HandleAccBankChangePass(ByVal UserIndex As Integer)
     
     Call UserList(UserIndex).incomingData.CopyBuffer(buffer)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankChangePass de Protocol.bas")
 End Sub
 
 Public Sub WriteAccBankRequestPass(ByVal UserIndex As Integer)
@@ -22943,6 +24630,8 @@ Public Sub HandleChangeMapInfoNoInmo(ByVal UserIndex As Integer)
 'Last Modification: 09/09/2016
 'Cambia la posibilidad de usar o no inmo en el mapa
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -22963,6 +24652,11 @@ Public Sub HandleChangeMapInfoNoInmo(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " InmovilizarSinEfecto: " & MapInfo(.Pos.Map).InmovilizarSinEfecto, FontTypeNames.FONTTYPE_INFO)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoInmo de Protocol.bas")
 End Sub
 
 Public Sub HandleChangeMapInfoMismoBando(ByVal UserIndex As Integer)
@@ -22971,6 +24665,8 @@ Public Sub HandleChangeMapInfoMismoBando(ByVal UserIndex As Integer)
 'Last Modification: 09/09/2016
 'Cambia la posibilidad de que ciudas no puedan atacar armadas y crimis no puedan atacar caos y al verre.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).incomingData.length < 3 Then
         Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
         Exit Sub
@@ -22991,6 +24687,11 @@ Public Sub HandleChangeMapInfoMismoBando(ByVal UserIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "Mapa " & .Pos.Map & " MismoBando: " & MapInfo(.Pos.Map).MismoBando, FontTypeNames.FONTTYPE_INFO)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoMismoBando de Protocol.bas")
 End Sub
 
 Public Sub HandleFriendMessage(ByVal UserIndex As Integer)
@@ -23636,6 +25337,8 @@ Public Function PrepareStartEffect(ByVal effect As Byte) As String
 'Prepares the "GuildChat" message and returns it
 '14/07/2016: Anagrama - Ahora envia una lista de los posibles midi/mp3 del mapa.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     
     With auxiliarBuffer
@@ -23644,4 +25347,9 @@ Public Function PrepareStartEffect(ByVal effect As Byte) As String
         
         PrepareStartEffect = .ReadASCIIStringFixed(.length)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareStartEffect de Protocol.bas")
 End Function

@@ -50,6 +50,8 @@ Sub QuitarMascota(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim I As Integer
     
@@ -63,6 +65,11 @@ Sub QuitarMascota(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
          Exit For
       End If
     Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub QuitarMascota de MODULO_NPCs.bas")
 End Sub
 
 Sub QuitarMascotaNpc(ByVal Maestro As Integer)
@@ -71,8 +78,15 @@ Sub QuitarMascotaNpc(ByVal Maestro As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Npclist(Maestro).Mascotas = Npclist(Maestro).Mascotas - 1
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub QuitarMascotaNpc de MODULO_NPCs.bas")
 End Sub
 
 Public Sub MuereNpc(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
@@ -272,6 +286,8 @@ Private Sub ResetNpcFlags(ByVal NpcIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     'Clear the npc's flags
     Dim I As Byte
@@ -313,13 +329,25 @@ Private Sub ResetNpcFlags(ByVal NpcIndex As Integer)
         .Snd3 = 0
         .TierraInvalida = 0
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetNpcFlags de MODULO_NPCs.bas")
 End Sub
 
 Private Sub ResetNpcIntervalos(ByVal NpcIndex As Integer)
+On Error GoTo ErrHandler
+  
     With Npclist(NpcIndex).Intervalos
         .Walk = 0
         .Hit = 0
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetNpcIntervalos de MODULO_NPCs.bas")
 End Sub
 
 Private Sub ResetNpcCounters(ByVal NpcIndex As Integer)
@@ -328,11 +356,18 @@ Private Sub ResetNpcCounters(ByVal NpcIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With Npclist(NpcIndex).Contadores
         .Paralisis = 0
         .TiempoExistencia = 0
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetNpcCounters de MODULO_NPCs.bas")
 End Sub
 
 Private Sub ResetNpcCharInfo(ByVal NpcIndex As Integer)
@@ -341,6 +376,8 @@ Private Sub ResetNpcCharInfo(ByVal NpcIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With Npclist(NpcIndex).Char
         .body = 0
@@ -353,6 +390,11 @@ Private Sub ResetNpcCharInfo(ByVal NpcIndex As Integer)
         .ShieldAnim = 0
         .WeaponAnim = 0
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetNpcCharInfo de MODULO_NPCs.bas")
 End Sub
 
 Private Sub ResetNpcCriatures(ByVal NpcIndex As Integer)
@@ -361,6 +403,8 @@ Private Sub ResetNpcCriatures(ByVal NpcIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim j As Long
     
@@ -372,6 +416,11 @@ Private Sub ResetNpcCriatures(ByVal NpcIndex As Integer)
         
         .NroCriaturas = 0
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetNpcCriatures de MODULO_NPCs.bas")
 End Sub
 
 Sub ResetExpresiones(ByVal NpcIndex As Integer)
@@ -380,6 +429,8 @@ Sub ResetExpresiones(ByVal NpcIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim j As Long
     
@@ -390,6 +441,11 @@ Sub ResetExpresiones(ByVal NpcIndex As Integer)
         
         .NroExpresiones = 0
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetExpresiones de MODULO_NPCs.bas")
 End Sub
 
 Private Sub ResetNpcMainInfo(ByVal NpcIndex As Integer)
@@ -398,6 +454,8 @@ Private Sub ResetNpcMainInfo(ByVal NpcIndex As Integer)
 'Last Modification: -
 '22/05/2010: ZaMa - Ahora se resetea el dueño del npc también.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With Npclist(NpcIndex)
         .Attackable = 0
@@ -459,6 +517,11 @@ Private Sub ResetNpcMainInfo(ByVal NpcIndex As Integer)
     Call ResetNpcCharInfo(NpcIndex)
     Call ResetNpcCriatures(NpcIndex)
     Call ResetExpresiones(NpcIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetNpcMainInfo de MODULO_NPCs.bas")
 End Sub
 
 Public Sub QuitarNPC(ByVal NpcIndex As Integer)
@@ -545,6 +608,8 @@ Private Function TestSpawnTrigger(Pos As WorldPos, Optional PuedeAgua As Boolean
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     If LegalPos(Pos.Map, Pos.X, Pos.Y, PuedeAgua) Then
         TestSpawnTrigger = _
@@ -553,6 +618,11 @@ Private Function TestSpawnTrigger(Pos As WorldPos, Optional PuedeAgua As Boolean
         MapData(Pos.Map, Pos.X, Pos.Y).Trigger <> 1
     End If
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TestSpawnTrigger de MODULO_NPCs.bas")
 End Function
 
 Public Function CrearNPC(NroNPC As Integer, mapa As Integer, OrigPos As WorldPos, _
@@ -562,6 +632,8 @@ Public Function CrearNPC(NroNPC As Integer, mapa As Integer, OrigPos As WorldPos
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 'Crea un NPC del tipo NRONPC
 
@@ -676,6 +748,11 @@ Public Function CrearNPC(NroNPC As Integer, mapa As Integer, OrigPos As WorldPos
     
     CrearNPC = nIndex
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CrearNPC de MODULO_NPCs.bas")
 End Function
 
 Public Sub MakeNPCChar(ByVal toMap As Boolean, sndIndex As Integer, NpcIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
@@ -687,6 +764,8 @@ Public Sub MakeNPCChar(ByVal toMap As Boolean, sndIndex As Integer, NpcIndex As 
 '13/07/2016: Anagrama - Ahora se crea con su escudo, casco y arma.
 '27/07/2016: Anagrama - Envia nombre si se debe ver el nombre en pantalla.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim CharIndex As Integer
     Dim Name As String
@@ -716,6 +795,11 @@ Public Sub MakeNPCChar(ByVal toMap As Boolean, sndIndex As Integer, NpcIndex As 
     Else
         Call AgregarNpc(NpcIndex)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MakeNPCChar de MODULO_NPCs.bas")
 End Sub
 
 Public Sub ChangeNPCChar(ByVal NpcIndex As Integer, ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading)
@@ -724,6 +808,8 @@ Public Sub ChangeNPCChar(ByVal NpcIndex As Integer, ByVal body As Integer, ByVal
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If NpcIndex > 0 Then
         With Npclist(NpcIndex).Char
@@ -734,6 +820,11 @@ Public Sub ChangeNPCChar(ByVal NpcIndex As Integer, ByVal body As Integer, ByVal
             Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCharacterChange(body, head, heading, .CharIndex, 0, 0, 0, 0, 0))
         End With
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ChangeNPCChar de MODULO_NPCs.bas")
 End Sub
 
 Private Sub EraseNPCChar(ByVal NpcIndex As Integer)
@@ -742,6 +833,8 @@ Private Sub EraseNPCChar(ByVal NpcIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 If Npclist(NpcIndex).Char.CharIndex <> 0 Then charList(Npclist(NpcIndex).Char.CharIndex) = 0
 
@@ -766,6 +859,11 @@ Npclist(NpcIndex).Char.CharIndex = 0
 NumChars = NumChars - 1
 
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EraseNPCChar de MODULO_NPCs.bas")
 End Sub
 
 Public Function MoveNPCChar(ByVal NpcIndex As Integer, ByVal nHeading As Byte) As Boolean
@@ -931,6 +1029,8 @@ Sub NpcEnvenenarUser(ByVal UserIndex As Integer)
 'Last Modification: 10/07/2010
 '10/07/2010: ZaMa - Now npcs can't poison dead users.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim N As Integer
     
@@ -945,6 +1045,11 @@ Sub NpcEnvenenarUser(ByVal UserIndex As Integer)
         End If
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NpcEnvenenarUser de MODULO_NPCs.bas")
 End Sub
 
 Function SpawnNpc(ByVal NpcIndex As Integer, Pos As WorldPos, ByVal FX As Boolean, ByVal Respawn As Boolean) As Integer
@@ -954,6 +1059,8 @@ Function SpawnNpc(ByVal NpcIndex As Integer, Pos As WorldPos, ByVal FX As Boolea
 '23/01/2007 -> Pablo (ToxicWaste): Creates an NPC of the type Npcindex
 '06/15/2008 -> Optimizé el codigo. (NicoNZ)
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim newpos As WorldPos
 Dim altpos As WorldPos
 Dim nIndex As Integer
@@ -1024,6 +1131,11 @@ End If
 
 SpawnNpc = nIndex
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SpawnNpc de MODULO_NPCs.bas")
 End Function
 
 Sub ReSpawnNpc(MiNPC As npc)
@@ -1032,9 +1144,16 @@ Sub ReSpawnNpc(MiNPC As npc)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If (MiNPC.flags.Respawn = 0) Then Call CrearNPC(MiNPC.Numero, MiNPC.Pos.Map, MiNPC.Orig)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ReSpawnNpc de MODULO_NPCs.bas")
 End Sub
 
 Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, ByVal Map As Integer) As Integer
@@ -1043,6 +1162,8 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, By
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim NpcIndex As Integer
     Dim LoopC As Long
@@ -1235,6 +1356,11 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, By
     
     'Devuelve el nuevo Indice
     OpenNPC = NpcIndex
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function OpenNPC de MODULO_NPCs.bas")
 End Function
 
 Public Sub DoFollow(ByVal NpcIndex As Integer, ByVal UserName As String)
@@ -1243,6 +1369,8 @@ Public Sub DoFollow(ByVal NpcIndex As Integer, ByVal UserName As String)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With Npclist(NpcIndex)
         If .flags.Follow Then
@@ -1257,6 +1385,11 @@ Public Sub DoFollow(ByVal NpcIndex As Integer, ByVal UserName As String)
             .Hostile = 0
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoFollow de MODULO_NPCs.bas")
 End Sub
 
 Public Sub FollowAmo(ByVal NpcIndex As Integer)
@@ -1265,6 +1398,8 @@ Public Sub FollowAmo(ByVal NpcIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With Npclist(NpcIndex)
         .flags.Follow = True
@@ -1273,6 +1408,11 @@ Public Sub FollowAmo(ByVal NpcIndex As Integer)
         .Target = 0
         .TargetNPC = 0
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub FollowAmo de MODULO_NPCs.bas")
 End Sub
 
 Public Sub ValidarPermanenciaNpc(ByVal NpcIndex As Integer)
@@ -1281,10 +1421,17 @@ Public Sub ValidarPermanenciaNpc(ByVal NpcIndex As Integer)
 'Last Modification: -
 'Chequea si el npc continua perteneciendo a algún usuario
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With Npclist(NpcIndex)
         If IntervaloPerdioNpc(.Owner) Then Call PerdioNpc(.Owner)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ValidarPermanenciaNpc de MODULO_NPCs.bas")
 End Sub
 
 Public Function ShouldApplyExpMod(ByVal nUserIndex As Integer, ByVal nNPCIndex As Integer) As Boolean
@@ -1293,6 +1440,8 @@ Public Function ShouldApplyExpMod(ByVal nUserIndex As Integer, ByVal nNPCIndex A
 'Last Modification: 29/03/2015
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If nUserIndex > 0 Then
         With Npclist(nNPCIndex)
             ShouldApplyExpMod = .level > 0 And (CInt(UserList(nUserIndex).Stats.ELV) - CInt(.level) >= .OffsetReducedExp)
@@ -1300,6 +1449,11 @@ Public Function ShouldApplyExpMod(ByVal nUserIndex As Integer, ByVal nNPCIndex A
     Else
         ShouldApplyExpMod = False
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ShouldApplyExpMod de MODULO_NPCs.bas")
 End Function
 
 Public Function ApplyExperienceModifier(ByVal nUserIndex As Integer, ByVal nNPCIndex As Integer, _
@@ -1309,12 +1463,19 @@ Public Function ApplyExperienceModifier(ByVal nUserIndex As Integer, ByVal nNPCI
 'Last Modification: 29/03/2015
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     ApplyExperienceModifier = nExperience
     With Npclist(nNPCIndex)
         If ShouldApplyExpMod(nUserIndex, nNPCIndex) Then
             ApplyExperienceModifier = ApplyExperienceModifier * .OffsetModificator
         End If
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ApplyExperienceModifier de MODULO_NPCs.bas")
 End Function
 
 Public Sub DoNpcInvocacion(ByVal NpcIndex As Integer, ByRef NpcPos As WorldPos)
@@ -1324,6 +1485,8 @@ Public Sub DoNpcInvocacion(ByVal NpcIndex As Integer, ByRef NpcPos As WorldPos)
 ' Date      : 16/07/2016
 ' Purpose   : Invoca un npc al azar de su lista si no invocó el máximo y si lo tiene permitido.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim I As Byte
 
     With Npclist(NpcIndex)
@@ -1339,6 +1502,11 @@ Public Sub DoNpcInvocacion(ByVal NpcIndex As Integer, ByRef NpcPos As WorldPos)
             I = I + 1
         Loop
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoNpcInvocacion de MODULO_NPCs.bas")
 End Sub
 
 Public Sub CheckNpcInvocaciones(ByVal NpcIndex As Integer)
@@ -1348,6 +1516,8 @@ Public Sub CheckNpcInvocaciones(ByVal NpcIndex As Integer)
 ' Date      : 16/07/2016
 ' Purpose   : Revisa si hay que matar invocaciones.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim I As Integer
 
         With Npclist(NpcIndex)
@@ -1364,4 +1534,9 @@ Public Sub CheckNpcInvocaciones(ByVal NpcIndex As Integer)
                 .Contadores.TiempoExistencia = .Contadores.TiempoExistencia + 1
             End If
         End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckNpcInvocaciones de MODULO_NPCs.bas")
 End Sub

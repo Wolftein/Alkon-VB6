@@ -66,6 +66,8 @@ Public Sub InitIpTables(ByVal OptCountersValue As Long)
 'Last Modify Date: EL OSO 21/01/06. Soporte para MaxConTables
 '
 '*************************************************  *************
+On Error GoTo ErrHandler
+  
     EntrysCounter = OptCountersValue
     Multiplicado = 1
 
@@ -75,6 +77,11 @@ Public Sub InitIpTables(ByVal OptCountersValue As Long)
     ReDim MaxConTables(Declaraciones.MaxUsers * 2 - 1) As Long
     MaxConTablesEntry = 0
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitIpTables de SecurityIp.bas")
 End Sub
 
 ''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
@@ -90,10 +97,17 @@ Public Sub IpSecurityMantenimientoLista()
 '
 '*************************************************  *************
     'Las borro todas cada 1 hora, asi se "renuevan"
+On Error GoTo ErrHandler
+  
     EntrysCounter = EntrysCounter \ Multiplicado
     Multiplicado = 1
     ReDim IpTables(EntrysCounter * 2 - 1) As Long
     MaxValue = 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub IpSecurityMantenimientoLista de SecurityIp.bas")
 End Sub
 
 Public Function IpSecurityAceptarNuevaConexion(ByVal ip As Long) As Boolean
@@ -102,6 +116,8 @@ Public Function IpSecurityAceptarNuevaConexion(ByVal ip As Long) As Boolean
 'Last Modify Date: Unknow
 '
 '*************************************************  *************
+On Error GoTo ErrHandler
+  
     Dim IpTableIndex As Long
     Dim tmpTime As Long
 
@@ -130,6 +146,11 @@ Public Function IpSecurityAceptarNuevaConexion(ByVal ip As Long) As Boolean
         Exit Function
     End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IpSecurityAceptarNuevaConexion de SecurityIp.bas")
 End Function
 
 
@@ -140,6 +161,8 @@ Private Sub AddNewIpIntervalo(ByVal ip As Long, ByVal index As Long)
 '
 '*************************************************  *************
     '2) Pruebo si hay espacio, sino agrando la lista
+On Error GoTo ErrHandler
+  
     If MaxValue + 1 > EntrysCounter Then
         EntrysCounter = EntrysCounter \ Multiplicado
         Multiplicado = Multiplicado + 1
@@ -154,6 +177,11 @@ Private Sub AddNewIpIntervalo(ByVal ip As Long, ByVal index As Long)
     
     '3) Subo el indicador de el maximo valor almacenado y listo :)
     MaxValue = MaxValue + 1
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddNewIpIntervalo de SecurityIp.bas")
 End Sub
 
 ' '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
@@ -163,6 +191,8 @@ End Sub
 ' '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 
 Public Function IPSecuritySuperaLimiteConexiones(ByVal ip As Long) As Boolean
+On Error GoTo ErrHandler
+  
 Dim IpTableIndex As Long
 
     IpTableIndex = FindTableIp(ip, IP_LIMITECONEXIONES)
@@ -194,6 +224,11 @@ Dim IpTableIndex As Long
         End If
     End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IPSecuritySuperaLimiteConexiones de SecurityIp.bas")
 End Function
 
 Private Sub AddNewIpLimiteConexiones(ByVal ip As Long, ByVal index As Long)
@@ -206,10 +241,17 @@ Private Sub AddNewIpLimiteConexiones(ByVal ip As Long, ByVal index As Long)
     'Debug.Print "(Declaraciones.MaxUsers - index) = " & (Declaraciones.MaxUsers - Index)
     '4) Corro todo el array para arriba
     Call CopyMemory(MaxConTables(index + 2), MaxConTables(index), (MaxConTablesEntry - index \ 2) * 8)    '*4 (peso del long) * 2(cantidad de elementos por c/u)
+On Error GoTo ErrHandler
+  
     MaxConTables(index) = ip
 
     '3) Subo el indicador de el maximo valor almacenado y listo :)
     MaxConTablesEntry = MaxConTablesEntry + 1
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddNewIpLimiteConexiones de SecurityIp.bas")
 End Sub
 
 Public Sub IpRestarConexion(ByVal ip As Long)
@@ -267,6 +309,8 @@ Private Function FindTableIp(ByVal ip As Long, ByVal Tabla As e_SecurityIpTabla)
 'Last Modify Date: Unknow
 'Modified by Juan Martín Sotuyo Dodero (Maraxus) to use Binary Insertion
 '*************************************************  *************
+On Error GoTo ErrHandler
+  
 Dim First As Long
 Dim Last As Long
 Dim Middle As Long
@@ -308,6 +352,11 @@ Dim Middle As Long
             Loop
             FindTableIp = Not (First * 2)
     End Select
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FindTableIp de SecurityIp.bas")
 End Function
 
 Public Function DumpTables()
@@ -316,6 +365,8 @@ Public Function DumpTables()
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim i As Integer
 
@@ -323,4 +374,9 @@ Dim i As Integer
         Call LogCriticEvent(GetAscIP(MaxConTables(i)) & " > " & MaxConTables(i + 1))
     Next i
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function DumpTables de SecurityIp.bas")
 End Function

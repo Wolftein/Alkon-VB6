@@ -42,6 +42,8 @@ Public Function IntervaloPermiteLanzarSpell(ByVal UserIndex As Integer, Optional
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim TActual As Long
 
@@ -56,6 +58,11 @@ Else
     IntervaloPermiteLanzarSpell = False
 End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteLanzarSpell de modNuevoTimer.bas")
 End Function
 
 Public Function IntervaloPermiteAtacar(ByVal UserIndex As Integer, Optional ByVal Actualizar As Boolean = True) As Boolean
@@ -64,6 +71,8 @@ Public Function IntervaloPermiteAtacar(ByVal UserIndex As Integer, Optional ByVa
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim TActual As Long
 
@@ -78,6 +87,11 @@ If TActual - UserList(UserIndex).Counters.TimerPuedeAtacar >= IntervaloUserPuede
 Else
     IntervaloPermiteAtacar = False
 End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteAtacar de modNuevoTimer.bas")
 End Function
 
 Public Function IntervaloPermiteGolpeUsar(ByVal UserIndex As Integer, Optional ByVal Actualizar As Boolean = True) As Boolean
@@ -86,6 +100,8 @@ Public Function IntervaloPermiteGolpeUsar(ByVal UserIndex As Integer, Optional B
 'Checks if the time that passed from the last hit is enough for the user to use a potion.
 'Last Modification: 06/04/2009
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim TActual As Long
 
@@ -99,6 +115,11 @@ If TActual - UserList(UserIndex).Counters.TimerGolpeUsar >= IntervaloGolpeUsar T
 Else
     IntervaloPermiteGolpeUsar = False
 End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteGolpeUsar de modNuevoTimer.bas")
 End Function
 
 Public Function IntervaloPermiteMagiaGolpe(ByVal UserIndex As Integer, Optional ByVal Actualizar As Boolean = True) As Boolean
@@ -107,6 +128,8 @@ Public Function IntervaloPermiteMagiaGolpe(ByVal UserIndex As Integer, Optional 
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim TActual As Long
     
     With UserList(UserIndex)
@@ -127,6 +150,11 @@ Public Function IntervaloPermiteMagiaGolpe(ByVal UserIndex As Integer, Optional 
             IntervaloPermiteMagiaGolpe = False
         End If
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteMagiaGolpe de modNuevoTimer.bas")
 End Function
 
 Public Function IntervaloPermiteGolpeMagia(ByVal UserIndex As Integer, Optional ByVal Actualizar As Boolean = True) As Boolean
@@ -135,6 +163,8 @@ Public Function IntervaloPermiteGolpeMagia(ByVal UserIndex As Integer, Optional 
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim TActual As Long
     
@@ -153,6 +183,11 @@ Public Function IntervaloPermiteGolpeMagia(ByVal UserIndex As Integer, Optional 
     Else
         IntervaloPermiteGolpeMagia = False
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteGolpeMagia de modNuevoTimer.bas")
 End Function
 
 ' ATAQUE CUERPO A CUERPO
@@ -176,6 +211,8 @@ Public Function IntervaloPermiteTrabajar(ByVal UserIndex As Integer, Optional By
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim TActual As Long
     
@@ -187,6 +224,11 @@ Public Function IntervaloPermiteTrabajar(ByVal UserIndex As Integer, Optional By
     Else
         IntervaloPermiteTrabajar = False
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteTrabajar de modNuevoTimer.bas")
 End Function
 
 ' USAR OBJETOS
@@ -196,6 +238,8 @@ Public Function IntervaloPermiteUsar(ByVal UserIndex As Integer, Optional ByVal 
 'Last Modification: 25/01/2010 (ZaMa)
 '25/01/2010: ZaMa - General adjustments.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim TActual As Long
     
@@ -219,6 +263,11 @@ Public Function IntervaloPermiteUsar(ByVal UserIndex As Integer, Optional ByVal 
         'End If
     End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteUsar de modNuevoTimer.bas")
 End Function
 
 Public Function IntervaloPermiteUsarArcos(ByVal UserIndex As Integer, Optional ByVal Actualizar As Boolean = True) As Boolean
@@ -227,6 +276,8 @@ Public Function IntervaloPermiteUsarArcos(ByVal UserIndex As Integer, Optional B
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim TActual As Long
     
@@ -239,6 +290,11 @@ Public Function IntervaloPermiteUsarArcos(ByVal UserIndex As Integer, Optional B
         IntervaloPermiteUsarArcos = False
     End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteUsarArcos de modNuevoTimer.bas")
 End Function
 
 Public Function IntervaloPermiteSerAtacado(ByVal UserIndex As Integer, Optional ByVal Actualizar As Boolean = False) As Boolean
@@ -248,6 +304,8 @@ Public Function IntervaloPermiteSerAtacado(ByVal UserIndex As Integer, Optional 
 'Last Modify Date: 13/11/2009
 '13/11/2009: ZaMa - Add the Timer which determines wether the user can be atacked by a NPc or not
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim TActual As Long
     
     TActual = GetTickCount() And &H7FFFFFFF
@@ -268,6 +326,11 @@ Public Function IntervaloPermiteSerAtacado(ByVal UserIndex As Integer, Optional 
         End If
     End With
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloPermiteSerAtacado de modNuevoTimer.bas")
 End Function
 
 Public Function IntervaloPerdioNpc(ByVal UserIndex As Integer, Optional ByVal Actualizar As Boolean = False) As Boolean
@@ -277,6 +340,8 @@ Public Function IntervaloPerdioNpc(ByVal UserIndex As Integer, Optional ByVal Ac
 'Last Modify Date: 13/11/2009
 '13/11/2009: ZaMa - Add the Timer which determines wether the user still owns a Npc or not
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim TActual As Long
     
     TActual = GetTickCount() And &H7FFFFFFF
@@ -295,6 +360,11 @@ Public Function IntervaloPerdioNpc(ByVal UserIndex As Integer, Optional ByVal Ac
         End If
     End With
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloPerdioNpc de modNuevoTimer.bas")
 End Function
 
 Public Function IntervaloEstadoAtacable(ByVal UserIndex As Integer, Optional ByVal Actualizar As Boolean = False) As Boolean
@@ -304,6 +374,8 @@ Public Function IntervaloEstadoAtacable(ByVal UserIndex As Integer, Optional ByV
 'Last Modify Date: 13/01/2010
 '13/01/2010: ZaMa - Add the Timer which determines wether the user can be atacked by an user or not
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim TActual As Long
     
     TActual = GetTickCount() And &H7FFFFFFF
@@ -322,6 +394,11 @@ Public Function IntervaloEstadoAtacable(ByVal UserIndex As Integer, Optional ByV
         End If
     End With
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloEstadoAtacable de modNuevoTimer.bas")
 End Function
 
 Public Function IntervaloGoHome(ByVal UserIndex As Integer, Optional ByVal TimeInterval As Long, Optional ByVal Actualizar As Boolean = False) As Boolean
@@ -331,6 +408,8 @@ Public Function IntervaloGoHome(ByVal UserIndex As Integer, Optional ByVal TimeI
 'Last Modify Date: 01/06/2010
 '01/06/2010: ZaMa - Add the Timer which determines wether the user can be teleported to its home or not
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim TActual As Long
     
     TActual = GetTickCount() And &H7FFFFFFF
@@ -347,9 +426,16 @@ Public Function IntervaloGoHome(ByVal UserIndex As Integer, Optional ByVal TimeI
         End If
     End With
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IntervaloGoHome de modNuevoTimer.bas")
 End Function
 
 Public Function checkInterval(ByRef startTime As Long, ByVal timeNow As Long, ByVal interval As Long) As Boolean
+On Error GoTo ErrHandler
+  
 Dim lInterval As Long
 
 If timeNow < startTime Then
@@ -364,13 +450,25 @@ If lInterval >= interval Then
 Else
     checkInterval = False
 End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function checkInterval de modNuevoTimer.bas")
 End Function
 
 Public Function getInterval(ByVal timeNow As Long, ByVal startTime As Long) As Long
+On Error GoTo ErrHandler
+  
 If timeNow < startTime Then
     getInterval = &H7FFFFFFF - startTime + timeNow + 1
 Else
     getInterval = timeNow - startTime
 End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function getInterval de modNuevoTimer.bas")
 End Function
 

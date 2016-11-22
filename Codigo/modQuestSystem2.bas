@@ -15,6 +15,8 @@ Option Explicit
 
 
 Public Sub LoadQuestData()
+On Error GoTo ErrHandler
+  
     Dim i As Integer
     Dim CantQuests As Integer
     Dim sMain As String
@@ -184,6 +186,11 @@ Public Sub LoadQuestData()
 
     Next i
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadQuestData de modQuestSystem2.bas")
 End Sub
 
 Public Function IsQuestNpcDestination(ByVal UserIndex As Integer, ByVal NpcIndex As Integer) As Boolean
@@ -192,6 +199,8 @@ Public Function IsQuestNpcDestination(ByVal UserIndex As Integer, ByVal NpcIndex
 'Last Modify Date: 20/01/2011
 'Returns quest inventory slot if found given npcs index in any current quest stage.
 '**************************************************************
+On Error GoTo ErrHandler
+  
 
     Dim QuestSlot As Long
     Dim QuestIndex As Integer
@@ -218,6 +227,11 @@ Public Function IsQuestNpcDestination(ByVal UserIndex As Integer, ByVal NpcIndex
         
     End With
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsQuestNpcDestination de modQuestSystem2.bas")
 End Function
 
 #End If

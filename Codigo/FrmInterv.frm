@@ -1100,6 +1100,8 @@ Attribute VB_Exposed = False
 Option Explicit
 
 Public Sub AplicarIntervalos()
+On Error GoTo ErrHandler
+  
 
 '¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿ Intervalos del main loop ¿?¿?¿?¿?¿?¿?¿?¿?¿
 SanaIntervaloSinDescansar = Val(txtSanaIntervaloSinDescansar.Text)
@@ -1128,12 +1130,24 @@ frmMain.tLluvia.Interval = Val(txtIntervaloPerdidaStaminaLluvia.Text)
 
 
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AplicarIntervalos de FrmInterv.frm")
 End Sub
 
 Private Sub Command1_Click()
 On Error Resume Next
+On Error GoTo ErrHandler
+  
 Call AplicarIntervalos
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command1_Click de FrmInterv.frm")
 End Sub
 
 Private Sub Command2_Click()
@@ -1175,5 +1189,6 @@ End Sub
 
 Private Sub ok_Click()
     Me.Visible = False
+
 End Sub
 

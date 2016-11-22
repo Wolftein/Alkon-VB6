@@ -44,16 +44,18 @@ Private Const MaximoPersonajesPorIP = 15
 Private m_coleccion As Collection
 
 Public Function MaxPersonajes(sIp As String) As Boolean
-    Dim i As Long
+On Error GoTo ErrHandler
+  
+    Dim I As Long
 
-    For i = 1 To m_coleccion.Count
-        If m_coleccion.Item(i).ip = sIp Then
-            m_coleccion.Item(i).PersonajesCreados = m_coleccion.Item(i).PersonajesCreados + 1
-            MaxPersonajes = (m_coleccion.Item(i).PersonajesCreados > MaximoPersonajesPorIP)
-            If MaxPersonajes Then m_coleccion.Item(i).PersonajesCreados = 16
+    For I = 1 To m_coleccion.Count
+        If m_coleccion.Item(I).ip = sIp Then
+            m_coleccion.Item(I).PersonajesCreados = m_coleccion.Item(I).PersonajesCreados + 1
+            MaxPersonajes = (m_coleccion.Item(I).PersonajesCreados > MaximoPersonajesPorIP)
+            If MaxPersonajes Then m_coleccion.Item(I).PersonajesCreados = 16
             Exit Function
         End If
-    Next i
+    Next I
 
 #If SeguridadAlkon Then
     Dim oIp As UserIpAdress
@@ -65,15 +67,20 @@ Public Function MaxPersonajes(sIp As String) As Boolean
 
     MaxPersonajes = False
     Exit Function
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MaxPersonajes de clsAntiMassClon.cls")
 End Function
 
 Public Function VaciarColeccion()
 
 On Error GoTo ErrHandler
 
-Dim i As Integer
+Dim I As Integer
 
-For i = 1 To m_coleccion.Count
+For I = 1 To m_coleccion.Count
    Call m_coleccion.Remove(1)
 Next
 
@@ -83,7 +90,12 @@ ErrHandler:
     Call LogError("Error en RestarConexion " & Err.Description)
 End Function
 
-
 Private Sub Class_Initialize()
+On Error GoTo ErrHandler
     Set m_coleccion = New Collection
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsAntiMassClon.cls")
 End Sub

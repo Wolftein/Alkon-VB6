@@ -49,7 +49,14 @@ Private Sub CloseConnection(ByVal socketIndex As Integer)
 'Author: Sergio Alejandro Masolini (Nightw)
 'Last Modification: -
 '***************************************************
+On Error GoTo ErrHandler
+  
     frmMain.sckMQReceiver(socketIndex).Close
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CloseConnection de modMQ.bas")
 End Sub
 
 Private Sub HandleKick(ByVal charId As Long)
@@ -59,6 +66,8 @@ Private Sub HandleKick(ByVal charId As Long)
 'If user is invisible, it automatically becomes
 'visible before doing the countdown to exit
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim I As Integer
     Dim UserIndex As Integer
     Dim userOnline As Boolean
@@ -93,6 +102,11 @@ Private Sub HandleKick(ByVal charId As Long)
         
         Call Cerrar_Usuario(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleKick de modMQ.bas")
 End Sub
 
 Private Sub HandleChangeHead(ByRef charId As String, ByRef headNum As String)
@@ -101,6 +115,8 @@ Private Sub HandleChangeHead(ByRef charId As String, ByRef headNum As String)
 'Last Modification: -
 'Changes user head from Web Request
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim userID As String
     Dim head As String
     Dim UserIndex As Integer
@@ -130,6 +146,11 @@ Private Sub HandleChangeHead(ByRef charId As String, ByRef headNum As String)
     End If
     Call UpdateCharData("USER_INFO", "HEAD", userID, head)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeHead de modMQ.bas")
 End Sub
 
 Private Sub HandleChangeGender(ByRef charId As String, ByRef genderNum As String)
@@ -138,6 +159,8 @@ Private Sub HandleChangeGender(ByRef charId As String, ByRef genderNum As String
 'Last Modification: -
 'Changes user gender from Web Request
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim userID As String
     Dim gender As String
     Dim UserIndex As Integer
@@ -176,4 +199,9 @@ Private Sub HandleChangeGender(ByRef charId As String, ByRef genderNum As String
     Call UpdateCharData("USER_INFO", "BODY", userID, defaultBody)
     
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeGender de modMQ.bas")
 End Sub

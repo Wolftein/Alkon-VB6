@@ -41,35 +41,63 @@ Public Const MAXDISTANCIAARCO As Byte = 18
 Public Const MAXDISTANCIAMAGIA As Byte = 18
 
 Public Function MinimoInt(ByVal a As Integer, ByVal b As Integer) As Integer
+On Error GoTo ErrHandler
+  
     If a > b Then
         MinimoInt = b
     Else
         MinimoInt = a
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MinimoInt de SistemaCombate.bas")
 End Function
 
 Public Function MaximoInt(ByVal a As Integer, ByVal b As Integer) As Integer
+On Error GoTo ErrHandler
+  
     If a > b Then
         MaximoInt = a
     Else
         MaximoInt = b
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MaximoInt de SistemaCombate.bas")
 End Function
 
 Public Function MinimoLong(ByVal a As Long, ByVal b As Long) As Long
+On Error GoTo ErrHandler
+  
     If a > b Then
         MinimoLong = b
     Else
         MinimoLong = a
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MinimoLong de SistemaCombate.bas")
 End Function
 
 Public Function MaximoLong(ByVal a As Long, ByVal b As Long) As Long
+On Error GoTo ErrHandler
+  
     If a > b Then
         MaximoLong = a
     Else
         MaximoLong = b
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MaximoLong de SistemaCombate.bas")
 End Function
 
 Private Function PoderEvasionEscudo(ByVal UserIndex As Integer) As Long
@@ -78,7 +106,14 @@ Private Function PoderEvasionEscudo(ByVal UserIndex As Integer) As Long
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     PoderEvasionEscudo = (GetSkills(UserIndex, eSkill.Defensa) * ModClase(UserList(UserIndex).clase).Escudo) / 2
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PoderEvasionEscudo de SistemaCombate.bas")
 End Function
 
 Private Function PoderEvasion(ByVal UserIndex As Integer) As Long
@@ -87,6 +122,8 @@ Private Function PoderEvasion(ByVal UserIndex As Integer) As Long
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim lTemp As Long
     With UserList(UserIndex)
         lTemp = (GetSkills(UserIndex, eSkill.Tacticas) + _
@@ -94,6 +131,11 @@ Private Function PoderEvasion(ByVal UserIndex As Integer) As Long
        
         PoderEvasion = (lTemp + (2.5 * MaximoInt(.Stats.ELV - 12, 0)))
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PoderEvasion de SistemaCombate.bas")
 End Function
 
 Private Function PoderAtaqueArma(ByVal UserIndex As Integer) As Long
@@ -102,6 +144,8 @@ Private Function PoderAtaqueArma(ByVal UserIndex As Integer) As Long
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim PoderAtaqueTemp As Long
     
@@ -118,6 +162,11 @@ Private Function PoderAtaqueArma(ByVal UserIndex As Integer) As Long
         
         PoderAtaqueArma = (PoderAtaqueTemp + (2.5 * MaximoInt(.Stats.ELV - 12, 0)))
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PoderAtaqueArma de SistemaCombate.bas")
 End Function
 
 Private Function PoderAtaqueProyectil(ByVal UserIndex As Integer) As Long
@@ -126,6 +175,8 @@ Private Function PoderAtaqueProyectil(ByVal UserIndex As Integer) As Long
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim PoderAtaqueTemp As Long
     Dim SkillProyectiles As Integer
@@ -145,6 +196,11 @@ Private Function PoderAtaqueProyectil(ByVal UserIndex As Integer) As Long
         
         PoderAtaqueProyectil = (PoderAtaqueTemp + (2.5 * MaximoInt(.Stats.ELV - 12, 0)))
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PoderAtaqueProyectil de SistemaCombate.bas")
 End Function
 
 Private Function PoderAtaqueWrestling(ByVal UserIndex As Integer) As Long
@@ -153,6 +209,8 @@ Private Function PoderAtaqueWrestling(ByVal UserIndex As Integer) As Long
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim PoderAtaqueTemp As Long
     Dim WrestlingSkill As Integer
@@ -172,6 +230,11 @@ Private Function PoderAtaqueWrestling(ByVal UserIndex As Integer) As Long
         
         PoderAtaqueWrestling = (PoderAtaqueTemp + (2.5 * MaximoInt(.Stats.ELV - 12, 0)))
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PoderAtaqueWrestling de SistemaCombate.bas")
 End Function
 
 Public Function UserImpactoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer) As Boolean
@@ -180,6 +243,8 @@ Public Function UserImpactoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Int
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim PoderAtaque As Long
     Dim Arma As Integer
@@ -211,6 +276,11 @@ Public Function UserImpactoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Int
     Else
         Call SubirSkill(UserIndex, skill, False)
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function UserImpactoNpc de SistemaCombate.bas")
 End Function
 
 Public Function NpcImpacto(ByVal NpcIndex As Integer, ByVal UserIndex As Integer) As Boolean
@@ -220,6 +290,8 @@ Public Function NpcImpacto(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
 'Revisa si un NPC logra impactar a un user o no
 '03/15/2006 Maraxus - Evité una división por cero que eliminaba NPCs
 '*************************************************
+On Error GoTo ErrHandler
+  
     Dim Rechazo As Boolean
     Dim ProbRechazo As Long
     Dim ProbExito As Long
@@ -266,6 +338,11 @@ Public Function NpcImpacto(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
             End If
         End If
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NpcImpacto de SistemaCombate.bas")
 End Function
 
 Public Function CalcularDaño(ByVal UserIndex As Integer, Optional ByVal NpcIndex As Integer = 0) As Long
@@ -275,6 +352,8 @@ Public Function CalcularDaño(ByVal UserIndex As Integer, Optional ByVal NpcIndex
 '01/04/2010: ZaMa - Modifico el daño de wrestling.
 '01/04/2010: ZaMa - Agrego bonificadores de wrestling para los guantes.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim DañoArma As Long
     Dim DañoUsuario As Long
     Dim Arma As ObjData
@@ -376,6 +455,11 @@ Public Function CalcularDaño(ByVal UserIndex As Integer, Optional ByVal NpcIndex
             CalcularDaño = (3 * DañoArma + ((DañoMaxArma / 5) * MaximoInt(0, .Stats.UserAtributos(eAtributos.Fuerza) - 15)) + DañoUsuario) * ModifClase
         End If
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CalcularDaño de SistemaCombate.bas")
 End Function
 
 Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
@@ -387,6 +471,8 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '07/04/2010: Pato - Si se mata al dragón en party se loguean los miembros de la misma.
 '11/07/2010: ZaMa - Ahora la defensa es solo ignorada para asesinos.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim daño As Long
     Dim DañoBase As Long
@@ -497,6 +583,11 @@ Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
             Call MuereNpc(NpcIndex, UserIndex)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UserDañoNpc de SistemaCombate.bas")
 End Sub
 
 Public Sub NpcDaño(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
@@ -506,6 +597,8 @@ Public Sub NpcDaño(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
 '18/09/2010: ZaMa - Ahora se considera siempre la defensa del barco y el escudo.
 '03/06/2011: Amraphen - Agrego defensa adicional de armadura de segunda jerarquía.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim daño As Integer
     Dim Lugar As Integer
@@ -635,6 +728,11 @@ Public Sub NpcDaño(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
             Call UserDie(UserIndex)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NpcDaño de SistemaCombate.bas")
 End Sub
 
 Public Sub RestarCriminalidad(ByVal UserIndex As Integer)
@@ -643,6 +741,8 @@ Public Sub RestarCriminalidad(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim EraCriminal As Boolean
     EraCriminal = criminal(UserIndex)
@@ -665,6 +765,11 @@ Public Sub RestarCriminalidad(ByVal UserIndex As Integer)
         End If
     
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RestarCriminalidad de SistemaCombate.bas")
 End Sub
 
 Public Sub CheckPets(ByVal NpcIndex As Integer, ByVal UserIndex As Integer, Optional ByVal CheckElementales As Boolean = True)
@@ -673,6 +778,8 @@ Public Sub CheckPets(ByVal NpcIndex As Integer, ByVal UserIndex As Integer, Opti
 'Last Modification: 15/04/2010
 '15/04/2010: ZaMa - Las mascotas no se apropian de npcs.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim j As Integer
     
@@ -694,6 +801,11 @@ Public Sub CheckPets(ByVal NpcIndex As Integer, ByVal UserIndex As Integer, Opti
             End If
         Next j
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckPets de SistemaCombate.bas")
 End Sub
 
 Public Sub AllFollowAmo(ByVal UserIndex As Integer)
@@ -702,6 +814,8 @@ Public Sub AllFollowAmo(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim j As Integer
     
@@ -710,6 +824,11 @@ Public Sub AllFollowAmo(ByVal UserIndex As Integer)
             Call FollowAmo(UserList(UserIndex).MascotasIndex(j))
         End If
     Next j
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AllFollowAmo de SistemaCombate.bas")
 End Sub
 
 Public Function NpcAtacaUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer) As Boolean
@@ -718,6 +837,8 @@ Public Function NpcAtacaUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integ
 'Last modified: -
 '
 '*************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex)
         If .flags.AdminInvisible = 1 Then Exit Function
@@ -769,6 +890,11 @@ Public Function NpcAtacaUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integ
         
     End If
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NpcAtacaUser de SistemaCombate.bas")
 End Function
 
 Private Function NpcImpactoNpc(ByVal Atacante As Integer, ByVal Victima As Integer) As Boolean
@@ -777,6 +903,8 @@ Private Function NpcImpactoNpc(ByVal Atacante As Integer, ByVal Victima As Integ
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim PoderAtt As Long
     Dim PoderEva As Long
@@ -788,6 +916,11 @@ Private Function NpcImpactoNpc(ByVal Atacante As Integer, ByVal Victima As Integ
     ' Chances are rounded
     ProbExito = MaximoInt(10, MinimoInt(90, 50 + (PoderAtt - PoderEva) * 0.4))
     NpcImpactoNpc = (RandomNumber(1, 100) <= ProbExito)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NpcImpactoNpc de SistemaCombate.bas")
 End Function
 
 Public Sub NpcDañoNpc(ByVal Atacante As Integer, ByVal Victima As Integer)
@@ -796,6 +929,8 @@ Public Sub NpcDañoNpc(ByVal Atacante As Integer, ByVal Victima As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim daño As Integer
     Dim MasterIndex As Integer
@@ -819,6 +954,11 @@ Public Sub NpcDañoNpc(ByVal Atacante As Integer, ByVal Victima As Integer)
             Call MuereNpc(Victima, MasterIndex)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NpcDañoNpc de SistemaCombate.bas")
 End Sub
 
 Public Sub NpcAtacaNpc(ByVal Atacante As Integer, ByVal Victima As Integer, Optional ByVal cambiarMOvimiento As Boolean = True)
@@ -828,6 +968,8 @@ Public Sub NpcAtacaNpc(ByVal Atacante As Integer, ByVal Victima As Integer, Opti
 '01/03/2009: ZaMa - Las mascotas no pueden atacar al rey si quedan pretorianos vivos.
 '23/05/2010: ZaMa - Ahora los elementales renuevan el tiempo de pertencia del npc que atacan si pertenece a su amo.
 '*************************************************
+On Error GoTo ErrHandler
+  
     
     Dim MasterIndex As Integer
     
@@ -887,6 +1029,11 @@ Public Sub NpcAtacaNpc(ByVal Atacante As Integer, ByVal Victima As Integer, Opti
             End If
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NpcAtacaNpc de SistemaCombate.bas")
 End Sub
 
 Public Function UsuarioAtacaNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer) As Boolean
@@ -963,6 +1110,8 @@ Public Sub UsuarioAtaca(ByVal UserIndex As Integer)
 '13/02/2011: Amraphen - Ahora se quita la stamina en el sub UsuarioAtacaNPC.
 '24/05/2011: Amraphen - Ahora se envía la animación del pj al golpear.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim index As Integer
     Dim AttackPos As WorldPos
@@ -1043,6 +1192,11 @@ Public Sub UsuarioAtaca(ByVal UserIndex As Integer)
             
         If .Counters.Ocultando Then .Counters.Ocultando = .Counters.Ocultando - 1
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UsuarioAtaca de SistemaCombate.bas")
 End Sub
 
 Public Function UsuarioImpacto(ByVal AtacanteIndex As Integer, ByVal VictimaIndex As Integer) As Boolean
@@ -1432,6 +1586,8 @@ Sub UsuarioAtacadoPorUsuario(ByVal AttackerIndex As Integer, ByVal VictimIndex A
 '10/01/2008: Tavo - Se cancela la salida del juego si el user esta saliendo
 '05/05/2010: ZaMa - Ahora no suma puntos de bandido al atacar a alguien en estado atacable.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If TriggerZonaPelea(AttackerIndex, VictimIndex) = TRIGGER6_PERMITE Then Exit Sub
     
@@ -1490,6 +1646,11 @@ Sub UsuarioAtacadoPorUsuario(ByVal AttackerIndex As Integer, ByVal VictimIndex A
     'Si la victima esta saliendo se cancela la salida
     Call CancelExit(VictimIndex)
     Call FlushBuffer(VictimIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UsuarioAtacadoPorUsuario de SistemaCombate.bas")
 End Sub
 
 Sub AllMascotasAtacanUser(ByVal victim As Integer, ByVal Maestro As Integer)
@@ -1499,6 +1660,8 @@ Sub AllMascotasAtacanUser(ByVal victim As Integer, ByVal Maestro As Integer)
 '
 '***************************************************
     'Reaccion de las mascotas
+On Error GoTo ErrHandler
+  
     Dim iCount As Integer
     
     For iCount = 1 To ConstantesBalance.MaxMascotas
@@ -1508,6 +1671,11 @@ Sub AllMascotasAtacanUser(ByVal victim As Integer, ByVal Maestro As Integer)
             Npclist(UserList(Maestro).MascotasIndex(iCount)).Hostile = 1
         End If
     Next iCount
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AllMascotasAtacanUser de SistemaCombate.bas")
 End Sub
 
 Public Function PuedeAtacar(ByVal AttackerIndex As Integer, ByVal VictimIndex As Integer) As Boolean
@@ -2113,8 +2281,15 @@ Private Function SameClan(ByVal UserIndex As Integer, ByVal OtherUserIndex As In
 'Returns True if both players belong to the same clan.
 'Last Modification: 16/11/2009
 '***************************************************
+On Error GoTo ErrHandler
+  
     SameClan = (UserList(UserIndex).GuildIndex = UserList(OtherUserIndex).GuildIndex) And _
                 UserList(UserIndex).GuildIndex <> 0
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SameClan de SistemaCombate.bas")
 End Function
 
 Private Function SameParty(ByVal UserIndex As Integer, ByVal OtherUserIndex As Integer) As Boolean
@@ -2123,8 +2298,15 @@ Private Function SameParty(ByVal UserIndex As Integer, ByVal OtherUserIndex As I
 'Returns True if both players belong to the same party.
 'Last Modification: 16/11/2009
 '***************************************************
+On Error GoTo ErrHandler
+  
     SameParty = UserList(UserIndex).PartyIndex = UserList(OtherUserIndex).PartyIndex And _
                 UserList(UserIndex).PartyIndex <> 0
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SameParty de SistemaCombate.bas")
 End Function
 
 Sub CalcularDarExp(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal ElDaño As Long)
@@ -2134,6 +2316,8 @@ Sub CalcularDarExp(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal 
 'Reescribi gran parte del Sub
 'Ahora, da toda la experiencia del npc mientras este vivo.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim ExpaDar As Long
     Dim nExperience As Long
     
@@ -2173,6 +2357,11 @@ Sub CalcularDarExp(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal 
         
         Call CheckUserLevel(UserIndex)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CalcularDarExp de SistemaCombate.bas")
 End Sub
 
 Public Function TriggerZonaPelea(ByVal Origen As Integer, ByVal Destino As Integer) As eTrigger6
@@ -2213,6 +2402,8 @@ Sub UserEnvenena(ByVal AtacanteIndex As Integer, ByVal VictimaIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim ObjInd As Integer
     
@@ -2238,6 +2429,11 @@ Sub UserEnvenena(ByVal AtacanteIndex As Integer, ByVal VictimaIndex As Integer)
     End If
     
     Call FlushBuffer(VictimaIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UserEnvenena de SistemaCombate.bas")
 End Sub
 
 Public Sub LanzarProyectil(ByVal UserIndex As Integer, ByVal X As Byte, ByVal Y As Byte)
@@ -2425,8 +2621,15 @@ Public Sub SendCharacterSwing(ByVal UserIndex As Integer)
 'Last Modification: 24/05/2011
 'Sends the CharacterAttackMovement message to the PC Area
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         If Not (.flags.Navegando Or .flags.invisible Or .flags.AdminInvisible) Then _
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageCharacterAttackMovement(UserList(UserIndex).Char.CharIndex))
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendCharacterSwing de SistemaCombate.bas")
 End Sub

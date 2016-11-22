@@ -35,6 +35,8 @@ Public Sub CheckTriggerActivation(ByVal UserIndex As Integer, ByVal NpcIndex As 
 'Last Modification: 20/10/2012
 'Cheks and activate triggers.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     If UserIndex <> 0 Then
         ' Doesn't affect dead users
@@ -112,6 +114,11 @@ Public Sub CheckTriggerActivation(ByVal UserIndex As Integer, ByVal NpcIndex As 
     If FlushAfterCheck Then
         If UserIndex <> 0 Then Call FlushBuffer(UserIndex)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckTriggerActivation de modTriggers.bas")
 End Sub
 
 Private Sub CastSpellNpc(ByVal NpcIndex As Integer, _
@@ -122,6 +129,8 @@ Private Sub CastSpellNpc(ByVal NpcIndex As Integer, _
 'Last Modification: 20/10/2012
 'Casts spell on npc.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Danio As Integer
     
@@ -201,6 +210,11 @@ Private Sub CastSpellNpc(ByVal NpcIndex As Integer, _
     
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CastSpellNpc de modTriggers.bas")
 End Sub
 
 Public Sub CastSpellUser(ByVal UserIndex As Integer, _
@@ -212,6 +226,8 @@ Public Sub CastSpellUser(ByVal UserIndex As Integer, _
 'Last Modification: 20/10/2012
 'Casts spell on user.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Danio As Integer
     Dim Accion As String
@@ -576,6 +592,11 @@ Public Sub CastSpellUser(ByVal UserIndex As Integer, _
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CastSpellUser de modTriggers.bas")
 End Sub
 
 Private Sub SendSpellEffects(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, _
@@ -585,6 +606,8 @@ Private Sub SendSpellEffects(ByVal UserIndex As Integer, ByVal NpcIndex As Integ
 'Last Modification: 20/10/2012
 'Sends spell's wav and fx to users.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim FinalTarget As SendTarget
     Dim TargetIndex As Integer
@@ -611,4 +634,9 @@ Private Sub SendSpellEffects(ByVal UserIndex As Integer, ByVal NpcIndex As Integ
         Call SendData(FinalTarget, TargetIndex, _
             PrepareMessageCreateFX(CharIndex, iFX, Loops))
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendSpellEffects de modTriggers.bas")
 End Sub

@@ -147,6 +147,8 @@ ErrHandler:
 End Sub
 
 Public Sub CancelarEsperaDuelo(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).flags.DueloPublico = 0 Then Exit Sub
     
     PublicDuel(UserList(UserIndex).flags.DueloPublico) = 0
@@ -154,9 +156,16 @@ Public Sub CancelarEsperaDuelo(ByVal UserIndex As Integer)
     
     Call WriteOkDueloPublico(UserIndex)
     Call WriteParalizeOK(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CancelarEsperaDuelo de modDuelos.bas")
 End Sub
 
 Public Sub EmpezarDueloPublico(ByVal Duelo1 As Byte, ByVal Duelo2 As Byte)
+On Error GoTo ErrHandler
+  
     Dim MySlot As Byte
     
     MySlot = GetNewDueloSlot(eDuelType.vs1)
@@ -184,9 +193,16 @@ Public Sub EmpezarDueloPublico(ByVal Duelo1 As Byte, ByVal Duelo2 As Byte)
     PublicDuel(Duelo1) = 0
     PublicDuel(Duelo2) = 0
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EmpezarDueloPublico de modDuelos.bas")
 End Sub
 
 Public Sub BuscarContrincante(ByVal DuelIndex As Byte)
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     Dim a As Integer
     Dim b As Integer
@@ -216,18 +232,32 @@ Public Sub BuscarContrincante(ByVal DuelIndex As Byte)
             End If
         End If
     Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BuscarContrincante de modDuelos.bas")
 End Sub
 
 Public Sub IngresarDueloPublico(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+  
     If PuedeDuelo(UserIndex, DuelData.MinGoldPublic) Then
         Call WriteOkDueloPublico(UserIndex)
         Call WriteParalizeOK(UserIndex)
         UserList(UserIndex).flags.DueloPublico = NextOpenDuel(UserIndex)
         Call BuscarContrincante(UserList(UserIndex).flags.DueloPublico)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub IngresarDueloPublico de modDuelos.bas")
 End Sub
 
 Public Function NextOpenDuel(ByVal UserIndex As Integer) As Integer
+On Error GoTo ErrHandler
+  
     Dim I As Byte
 
     For I = 1 To UBound(PublicDuel)
@@ -241,9 +271,16 @@ Public Function NextOpenDuel(ByVal UserIndex As Integer) As Integer
     ReDim Preserve PublicDuel(1 To UBound(PublicDuel) + 1) As Integer
     PublicDuel(UBound(PublicDuel)) = UserIndex
     NextOpenDuel = UBound(PublicDuel)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NextOpenDuel de modDuelos.bas")
 End Function
 
 Function PuedeDuelo(ByVal Retador As Integer, ByVal Oro As Long) As Boolean
+On Error GoTo ErrHandler
+  
     If Not DuelData.On Then
         PuedeDuelo = False
         Call WriteConsoleMsg(Retador, "El sistema de duelos se encuentra desactivado.", FontTypeNames.FONTTYPE_INFO)
@@ -290,10 +327,17 @@ Function PuedeDuelo(ByVal Retador As Integer, ByVal Oro As Long) As Boolean
         Exit Function
     End If
     PuedeDuelo = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PuedeDuelo de modDuelos.bas")
 End Function
 
 
 Function PuedeParticiparDuelo(ByVal Retador As Integer, ByVal Retado As Integer, ByVal Oro As Long) As Boolean
+On Error GoTo ErrHandler
+  
     If Not TieneOro(Retado, Oro) Then
         PuedeParticiparDuelo = False
         Call WriteConsoleMsg(Retador, "Tu oponente no tiene el oro que deseas apostar.", FontTypeNames.FONTTYPE_INFO)
@@ -335,9 +379,16 @@ Function PuedeParticiparDuelo(ByVal Retador As Integer, ByVal Retado As Integer,
         Exit Function
     End If
     PuedeParticiparDuelo = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PuedeParticiparDuelo de modDuelos.bas")
 End Function
 
 Function PuedeAceptarDuelo(ByVal Retado As Integer, ByVal Slot As Byte) As Boolean
+On Error GoTo ErrHandler
+  
     If Not TieneOro(Retado, DuelData.Duelo(Slot).Oro) Then
         PuedeAceptarDuelo = False
         Call WriteConsoleMsg(Retado, "No tienes el oro que deseas apostar.", FontTypeNames.FONTTYPE_INFO)
@@ -385,18 +436,32 @@ Function PuedeAceptarDuelo(ByVal Retado As Integer, ByVal Slot As Byte) As Boole
     End If
     
     PuedeAceptarDuelo = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PuedeAceptarDuelo de modDuelos.bas")
 End Function
 
 Function TieneOro(ByVal UserIndex As Integer, ByVal Oro As Long) As Boolean
+On Error GoTo ErrHandler
+  
     If Not UserList(UserIndex).Stats.GLD >= Oro Then
         TieneOro = False
         Exit Function
     End If
     
     TieneOro = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TieneOro de modDuelos.bas")
 End Function
 
 Function GetNewDueloSlot(ByVal TipoDuelo As eDuelType) As Byte
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     If TipoDuelo = eDuelType.vs1 Then
         For I = 1 To UBound(Arena1v1)
@@ -429,9 +494,16 @@ Function GetNewDueloSlot(ByVal TipoDuelo As eDuelType) As Byte
     End If
     
     GetNewDueloSlot = 0
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetNewDueloSlot de modDuelos.bas")
 End Function
 
 Sub GiveDueloSlot(ByVal TipoDuelo As eDuelType, ByVal Slot As Byte, ByVal Retador As Integer)
+On Error GoTo ErrHandler
+  
     If Not Slot > 0 Then Exit Sub
     DuelData.Duelo(Slot).TipoDuelo = TipoDuelo
     DuelData.Duelo(Slot).Counter = 300
@@ -449,15 +521,27 @@ Sub GiveDueloSlot(ByVal TipoDuelo As eDuelType, ByVal Slot As Byte, ByVal Retado
     UserList(Retador).flags.DueloIndex = Slot
     UserList(Retador).flags.DueloTeam = 1
     Call AssignTeamMember(Slot, UserList(Retador).flags.DueloTeam, Retador)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GiveDueloSlot de modDuelos.bas")
 End Sub
 
 Sub SetDueloConfig(ByVal Slot As Byte, ByVal TipoDuelo As eDuelType, ByVal Drop As Boolean, ByVal Resucitar As Boolean, ByVal Oro As Long)
+On Error GoTo ErrHandler
+  
     If Not Slot > 0 Then Exit Sub
     
     DuelData.Duelo(Slot).Drop = Drop
     DuelData.Duelo(Slot).Oro = Oro
     DuelData.Duelo(Slot).Resucitar = Resucitar
     DuelData.Duelo(Slot).TipoDuelo = TipoDuelo
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetDueloConfig de modDuelos.bas")
 End Sub
 
 Function GetTipoDuelo(ByVal Slot As Byte) As eDuelType
@@ -473,6 +557,8 @@ ErrHandler:
 End Function
 
 Sub AssignTeamMember(ByVal Slot As Byte, ByVal Team As Byte, ByVal Player As Integer)
+On Error GoTo ErrHandler
+  
     If Not Slot > 0 Then Exit Sub
     
     If GetTipoDuelo(Slot) = eDuelType.vs1 Then
@@ -537,9 +623,16 @@ Sub AssignTeamMember(ByVal Slot As Byte, ByVal Team As Byte, ByVal Player As Int
         End If
     End If
     Call CheckDueloPlayers(Slot)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AssignTeamMember de modDuelos.bas")
 End Sub
 
 Sub CheckDueloPlayers(ByVal Slot As Byte)
+On Error GoTo ErrHandler
+  
     If Not Slot > 0 Then Exit Sub
     
     If GetTipoDuelo(Slot) = eDuelType.vs1 Then
@@ -595,6 +688,11 @@ Sub CheckDueloPlayers(ByVal Slot As Byte)
             End If
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckDueloPlayers de modDuelos.bas")
 End Sub
 
 Function GetUserTeam(ByVal Slot As Byte, ByVal UserIndex As Integer) As Byte
@@ -659,6 +757,8 @@ ErrHandler:
 End Function
 
 Sub TerminoDuelo(ByVal Slot As Byte, ByVal LoserTeam As Byte)
+On Error GoTo ErrHandler
+  
     If Not Slot > 0 Then Exit Sub
     
     If DuelData.Duelo(Slot).estado = eDuelState.Esperando_Inicio Then
@@ -703,6 +803,11 @@ Sub TerminoDuelo(ByVal Slot As Byte, ByVal LoserTeam As Byte)
     End If
     
     DuelData.Duelo(Slot).estado = eDuelState.Esperando_Final
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TerminoDuelo de modDuelos.bas")
 End Sub
 
 Sub AbandonarDuelo(ByVal Slot As Byte, ByVal UserIndex As Integer)
@@ -820,6 +925,8 @@ ErrHandler:
 End Sub
 
 Function GetTeamPlayers(ByVal Slot As Byte, ByVal Team As Byte) As Byte
+On Error GoTo ErrHandler
+  
     If Not Slot > 0 Then Exit Function
     GetTeamPlayers = 0
     
@@ -858,6 +965,11 @@ Function GetTeamPlayers(ByVal Slot As Byte, ByVal Team As Byte) As Byte
             GetTeamPlayers = GetTeamPlayers + 1
         End If
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetTeamPlayers de modDuelos.bas")
 End Function
 
 Function GetTeamSlot(ByVal Slot As Byte, ByVal Team As Byte, ByVal UserIndex As Integer) As Byte
@@ -1301,6 +1413,8 @@ ErrHandler:
 End Sub
 
 Public Function EnMapaDuelos(ByVal UserIndex As Integer) As Boolean
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     
     For I = LBound(MapArenas) To UBound(MapArenas)
@@ -1311,9 +1425,16 @@ Public Function EnMapaDuelos(ByVal UserIndex As Integer) As Boolean
     Next I
     
     EnMapaDuelos = False
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EnMapaDuelos de modDuelos.bas")
 End Function
 
 Sub CheckDueloPlayersState(ByVal Slot As Byte)
+On Error GoTo ErrHandler
+  
     If Not Slot > 0 Then Exit Sub
     
     Dim I As Byte
@@ -1358,9 +1479,16 @@ Sub CheckDueloPlayersState(ByVal Slot As Byte)
             End If
         Next I
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckDueloPlayersState de modDuelos.bas")
 End Sub
 
 Function CondicionPlayerOK(ByVal Slot As Byte) As Boolean
+On Error GoTo ErrHandler
+  
     If Not Slot > 0 Then Exit Function
     
     If GetTipoDuelo(Slot) = eDuelType.vs1 Then
@@ -1402,9 +1530,16 @@ Function CondicionPlayerOK(ByVal Slot As Byte) As Boolean
     End If
     
     CondicionPlayerOK = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CondicionPlayerOK de modDuelos.bas")
 End Function
 
 Sub InvocarDueloPlayers(ByVal Slot As Byte)
+On Error GoTo ErrHandler
+  
     If Not CondicionPlayerOK(Slot) Then
         Call SendData(SendTarget.ToDuelo, Slot, PrepareMessageConsoleMsg("El duelo ha sido cancelado, pues no todos los jugadores cumplían los requisitos necesarios.", FontTypeNames.FONTTYPE_INFO))
         Call ClearDueloSlot(Slot)
@@ -1414,9 +1549,16 @@ Sub InvocarDueloPlayers(ByVal Slot As Byte)
     Call WarpArena(Slot)
     DuelData.Duelo(Slot).Counter = 5
     DuelData.Duelo(Slot).estado = eDuelState.Esperando_Inicio
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InvocarDueloPlayers de modDuelos.bas")
 End Sub
 
 Sub IniciarDuelo(ByVal Slot As Byte)
+On Error GoTo ErrHandler
+  
     If Not Slot > 0 Then Exit Sub
     
     DuelData.Duelo(Slot).Counter = 0
@@ -1447,9 +1589,16 @@ Sub IniciarDuelo(ByVal Slot As Byte)
         If DuelData.Duelo(Slot).Team(1).Player(4) > 0 Then Call WriteParalizeOK(DuelData.Duelo(Slot).Team(1).Player(4), False)
         If DuelData.Duelo(Slot).Team(2).Player(4) > 0 Then Call WriteParalizeOK(DuelData.Duelo(Slot).Team(2).Player(4), False)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub IniciarDuelo de modDuelos.bas")
 End Sub
 
 Sub CancelarDuelo(ByVal Slot As Byte, Optional ByVal Normal As Boolean = True)
+On Error GoTo ErrHandler
+  
     Dim I As Integer
 
     For I = 1 To LastUser
@@ -1467,6 +1616,11 @@ Sub CancelarDuelo(ByVal Slot As Byte, Optional ByVal Normal As Boolean = True)
     Next I
     
     Call ClearDueloSlot(Slot)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CancelarDuelo de modDuelos.bas")
 End Sub
 
 Sub CerrarDuelo(ByVal Slot As Byte)
@@ -1965,21 +2119,37 @@ ErrHandler:
 End Sub
 
 Sub ApresurarFinalDuelo(ByVal Slot As Byte)
+On Error GoTo ErrHandler
+  
     If Not Slot > 0 Then Exit Sub
     DuelData.Duelo(Slot).Counter = 0
     Call CerrarDuelo(Slot)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ApresurarFinalDuelo de modDuelos.bas")
 End Sub
 
 Public Function DueloIniciado(ByVal Slot As Byte) As Boolean
+On Error GoTo ErrHandler
+  
     If Not Slot > 0 Then
         DueloIniciado = False
         Exit Function
     End If
     
     DueloIniciado = (DuelData.Duelo(Slot).estado = eDuelState.Iniciado) Or (DuelData.Duelo(Slot).estado = eDuelState.Esperando_Final) Or (DuelData.Duelo(Slot).estado = eDuelState.Esperando_Inicio)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function DueloIniciado de modDuelos.bas")
 End Function
 
 Public Function GetDueloFontColor(ByVal UserIndex As Integer) As FontTypeNames
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).flags.DueloIndex > 0 Then
         If UserList(UserIndex).flags.DueloTeam = 1 Then
             GetDueloFontColor = FontTypeNames.FONTTYPE_INFO
@@ -1991,6 +2161,11 @@ Public Function GetDueloFontColor(ByVal UserIndex As Integer) As FontTypeNames
     End If
     
     GetDueloFontColor = FontTypeNames.FONTTYPE_INFO
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetDueloFontColor de modDuelos.bas")
 End Function
 
 Sub CerrarTodosLosDuelos()
@@ -2013,11 +2188,18 @@ ErrHandler:
 End Sub
 
 Public Sub WarpReturnDuelo(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+  
     Dim MiPos As WorldPos
     
     MiPos = UserList(UserIndex).VolverDueloPos
     
     Call WarpUserChar(UserIndex, MiPos.Map, MiPos.X, MiPos.Y, True)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WarpReturnDuelo de modDuelos.bas")
 End Sub
 
 Public Function NextOpenArena(ByVal TipoDuelo As Byte) As Byte

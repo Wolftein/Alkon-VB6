@@ -26,6 +26,8 @@ Public Sub UpdateDBCode(ByRef Descrip As String, ByVal NumUpdate As Integer)
 'Last Modification: -
 'Updates DB codes
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Sql = _
@@ -34,9 +36,16 @@ Public Sub UpdateDBCode(ByRef Descrip As String, ByVal NumUpdate As Integer)
         "WHERE DESCRIP ='" & Descrip & "' "
         
     Call ExecuteSql(Sql)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateDBCode de modDB_Functions.bas")
 End Sub
 
 Public Sub ImportStruct(ByVal actualVersion As Integer, ByVal newVersion As Integer)
+On Error GoTo ErrHandler
+  
     Dim I As Integer
     
     For I = actualVersion To newVersion
@@ -44,6 +53,11 @@ Public Sub ImportStruct(ByVal actualVersion As Integer, ByVal newVersion As Inte
     Next I
     
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ImportStruct de modDB_Functions.bas")
 End Sub
 
 Public Sub SaveUserDB(ByVal UserIndex As Integer, ByVal SaveTimeOnline As Boolean, _
@@ -838,6 +852,8 @@ Public Sub DeleteUserPrivateMsjDB(ByVal userID As Long, ByVal MpIndex As Byte)
 'Last Modification: -
 'Deletes user private messaje from DB and reorder index.
 '***************************************************
+On Error GoTo ErrHandler
+  
         
     Dim Sql As String
     
@@ -865,6 +881,11 @@ Public Sub DeleteUserPrivateMsjDB(ByVal userID As Long, ByVal MpIndex As Byte)
                 
         Call ExecuteSql(Sql)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DeleteUserPrivateMsjDB de modDB_Functions.bas")
 End Sub
 
 Public Sub SaveCriticEventDB(ByRef sEvent As String)
@@ -933,6 +954,8 @@ Public Function GetCharInfo(ByRef UserName As String, ByRef userID As Long, _
 'Last Modification: -
 'Get main user info from DB. Returns false if no user name matches.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim Sql As String
     Sql = _
         "SELECT " & _
@@ -955,6 +978,11 @@ Public Function GetCharInfo(ByRef UserName As String, ByRef userID As Long, _
             GetCharInfo = True
         End If
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetCharInfo de modDB_Functions.bas")
 End Function
 
 Public Sub SetUserLoggedStateDB(ByVal userID As Long, ByVal State As Byte)
@@ -964,6 +992,8 @@ Public Sub SetUserLoggedStateDB(ByVal userID As Long, ByVal State As Byte)
 'Last Modification: -
 'Sets user logged state.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim Sql As String
     Sql = _
         "UPDATE USER_INFO SET " & _
@@ -972,6 +1002,11 @@ Public Sub SetUserLoggedStateDB(ByVal userID As Long, ByVal State As Byte)
         
     Call ExecuteSql(Sql)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetUserLoggedStateDB de modDB_Functions.bas")
 End Sub
 
 Public Function GetUserID(ByRef sUserName As String) As Long
@@ -981,6 +1016,8 @@ Public Function GetUserID(ByRef sUserName As String) As Long
 'Last Modification: -
 'Returns user DB ID
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Sql = _
@@ -996,6 +1033,11 @@ Public Function GetUserID(ByRef sUserName As String) As Long
     If Not rs.EOF Then
         GetUserID = CLng(rs.Fields("ID_USER"))
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetUserID de modDB_Functions.bas")
 End Function
 
 Public Function GetUserPass(ByRef sUserName As String) As String
@@ -1005,6 +1047,8 @@ Public Function GetUserPass(ByRef sUserName As String) As String
 'Last Modification: -
 'Returns user DB Pass
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Sql = _
@@ -1020,6 +1064,11 @@ Public Function GetUserPass(ByRef sUserName As String) As String
     If Not rs.EOF Then
         GetUserPass = rs.Fields("PASSWORD")
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetUserPass de modDB_Functions.bas")
 End Function
 
 Public Function GetCharData(ByRef sTable As String, ByRef sField As String, _
@@ -1030,6 +1079,8 @@ Public Function GetCharData(ByRef sTable As String, ByRef sField As String, _
 'Last Modification: -
 'Returns a char field
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Sql = _
@@ -1045,6 +1096,11 @@ Public Function GetCharData(ByRef sTable As String, ByRef sField As String, _
     If Not rs.EOF Then
         GetCharData = CStr(rs.Fields(sField))
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetCharData de modDB_Functions.bas")
 End Function
 
 Public Function GetUserNameDataByID(ByRef sTable As String, ByRef sField As String, _
@@ -1055,6 +1111,8 @@ Public Function GetUserNameDataByID(ByRef sTable As String, ByRef sField As Stri
 'Last Modification: -
 'Returns a char field by userID
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Sql = _
@@ -1070,6 +1128,11 @@ Public Function GetUserNameDataByID(ByRef sTable As String, ByRef sField As Stri
     If Not rs.EOF Then
         GetUserNameDataByID = CStr(rs.Fields(sField))
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetUserNameDataByID de modDB_Functions.bas")
 End Function
 
 Public Function GetUserNameData(ByRef sTable As String, ByRef sField As String, _
@@ -1080,6 +1143,8 @@ Public Function GetUserNameData(ByRef sTable As String, ByRef sField As String, 
 'Last Modification: -
 'Returns a char field with user name.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Sql = _
@@ -1095,6 +1160,11 @@ Public Function GetUserNameData(ByRef sTable As String, ByRef sField As String, 
     If Not rs.EOF Then
         GetUserNameData = CStr(rs.Fields(sField))
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetUserNameData de modDB_Functions.bas")
 End Function
 
 
@@ -1107,6 +1177,8 @@ Public Function GetCharDataWithName(ByRef sTable As String, ByRef sField As Stri
 'Last Modification: -
 'Returns a char field
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Sql = _
@@ -1124,6 +1196,11 @@ Public Function GetCharDataWithName(ByRef sTable As String, ByRef sField As Stri
     If Not rs.EOF Then
         GetCharDataWithName = CStr(rs.Fields(sField))
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetCharDataWithName de modDB_Functions.bas")
 End Function
 
 Public Sub UpdateCharData(ByRef sTable As String, ByRef sField As String, _
@@ -1134,6 +1211,8 @@ Public Sub UpdateCharData(ByRef sTable As String, ByRef sField As String, _
 'Last Modification: -
 'Updates a char field
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim sValue As String
     If UseQuotes Then
@@ -1149,6 +1228,11 @@ Public Sub UpdateCharData(ByRef sTable As String, ByRef sField As String, _
         "WHERE ID_USER ='" & CStr(userID) & "' "
         
     Call ExecuteSql(Sql)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateCharData de modDB_Functions.bas")
 End Sub
 
 Public Sub UpdateCharInfo(ByRef sField As String, _
@@ -1159,6 +1243,8 @@ Public Sub UpdateCharInfo(ByRef sField As String, _
 'Last Modification: -
 'Updates a char field of user_info table
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Sql = _
@@ -1167,6 +1253,11 @@ Public Sub UpdateCharInfo(ByRef sField As String, _
         "WHERE UPPER(NAME) ='" & UCase$(sUserName) & "' "
         
     Call ExecuteSql(Sql)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateCharInfo de modDB_Functions.bas")
 End Sub
 
 Public Sub UpdateCharSkills(ByVal userID As Long, ByVal skill As Byte, _
@@ -1177,6 +1268,8 @@ Public Sub UpdateCharSkills(ByVal userID As Long, ByVal skill As Byte, _
 'Last Modification: -
 'Updates a char given skill
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Sql = _
@@ -1190,6 +1283,11 @@ Public Sub UpdateCharSkills(ByVal userID As Long, ByVal skill As Byte, _
         
     Call ExecuteSql(Sql)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateCharSkills de modDB_Functions.bas")
 End Sub
 
 Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType As Long) As tPunishmentType
@@ -1200,6 +1298,8 @@ Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType 
 'Get the amount of time that applies to a specific punishment
 '04/04/2015: D'Artagnan - Allow unlimited jail time.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim EndDate As Date
     Dim pAmount As Integer
     Dim Sql As String
@@ -1274,6 +1374,11 @@ Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType 
     
     GetPunishmentEndDate = retPunishment 'Return
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetPunishmentEndDate de modDB_Functions.bas")
 End Function
 
 Public Sub AddPunishmentDB2(ByVal userID As Long, ByRef PunisherName As String, ByRef Description As String)
@@ -1283,6 +1388,8 @@ Public Sub AddPunishmentDB2(ByVal userID As Long, ByRef PunisherName As String, 
 'Last Modification: -
 'Saves user punishment into DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     Exit Sub
     Dim Sql As String
     Sql = _
@@ -1296,10 +1403,22 @@ Public Sub AddPunishmentDB2(ByVal userID As Long, ByRef PunisherName As String, 
         ")"
     
     Call ExecuteSql(Sql)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddPunishmentDB2 de modDB_Functions.bas")
 End Sub
 
 Public Function GetPunishmentTypes(ByVal BaseType As Byte)
+On Error GoTo ErrHandler
+  
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetPunishmentTypes de modDB_Functions.bas")
 End Function
 
 Public Sub AddPunishmentDB(ByVal userID As Long, ByVal punisherID As Long, ByVal punishmentType As Integer, ByRef EndDate As Date, ByRef Reason As String, ByRef AdminNotes As String)
@@ -1309,6 +1428,8 @@ Public Sub AddPunishmentDB(ByVal userID As Long, ByVal punisherID As Long, ByVal
 'Last Modification: Added some missing values because schema was changed
 'Saves user punishment into DB and returns the ID of the
 '***************************************************
+On Error GoTo ErrHandler
+  
                 
     Dim Sql As String
         
@@ -1325,6 +1446,11 @@ Public Sub AddPunishmentDB(ByVal userID As Long, ByVal punisherID As Long, ByVal
             
     
     Call ExecuteSql(Sql)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddPunishmentDB de modDB_Functions.bas")
 End Sub
 
 Public Sub AdjustPunishmentEndDate(ByVal punishmentID As Long, ByRef EndDate As Date)
@@ -1333,6 +1459,8 @@ Public Sub AdjustPunishmentEndDate(ByVal punishmentID As Long, ByRef EndDate As 
 'Creation Date: 04/01/2015
 'Adjust the end date for a given punishmentID
 '***************************************************
+On Error GoTo ErrHandler
+  
                 
     Dim Sql As String
         
@@ -1342,11 +1470,18 @@ Public Sub AdjustPunishmentEndDate(ByVal punishmentID As Long, ByRef EndDate As 
     "WHERE ID_PUNISHMENT = " & punishmentID
     
     Call ExecuteSql(Sql)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AdjustPunishmentEndDate de modDB_Functions.bas")
 End Sub
 
 
 
 Public Function GetLastPunishmentApplied(ByVal userID As Long)
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Dim rsQuery As ADODB.Recordset
@@ -1365,6 +1500,11 @@ Public Function GetLastPunishmentApplied(ByVal userID As Long)
         GetLastPunishmentApplied = CInt(rsQuery.Fields("ID_PUNISHMENT").value)
     End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetLastPunishmentApplied de modDB_Functions.bas")
 End Function
 
 
@@ -1375,6 +1515,8 @@ Public Sub ExpellFromCouncilDB(ByVal userID As Long)
 'Last Modification: -
 'Expells user from royal and chaos council
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Sql = _
@@ -1385,6 +1527,11 @@ Public Sub ExpellFromCouncilDB(ByVal userID As Long)
         
     Call ExecuteSql(Sql)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ExpellFromCouncilDB de modDB_Functions.bas")
 End Sub
 
 Public Sub SendUserPunishments(ByVal UserIndex As Integer, ByVal userID As Long)
@@ -1395,6 +1542,8 @@ Public Sub SendUserPunishments(ByVal UserIndex As Integer, ByVal userID As Long)
 'Sends user punishments list
 ' 8/12/2014 - Nightw: Some changes to the way we retreive the punishment list.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Sql As String
     
@@ -1433,6 +1582,11 @@ Public Sub SendUserPunishments(ByVal UserIndex As Integer, ByVal userID As Long)
     If NumPunishment = 0 Then
         Call WriteConsoleMsg(UserIndex, "Sin prontuario..", FontTypeNames.FONTTYPE_INFO)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserPunishments de modDB_Functions.bas")
 End Sub
 
 Public Function GetUserPunishmentDB(ByVal userID As Long, ByVal PunishmentIndex As Byte, ByRef PunishmentDescrip As String) As Long
@@ -1442,6 +1596,8 @@ Public Function GetUserPunishmentDB(ByVal userID As Long, ByVal PunishmentIndex 
 'Last Modification: -
 'Returns user punishment ID and descrip
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     ' Invalid Index
     If PunishmentIndex <= 0 Then Exit Function
@@ -1468,6 +1624,11 @@ Public Function GetUserPunishmentDB(ByVal userID As Long, ByVal PunishmentIndex 
         GetUserPunishmentDB = CLng(rs.Fields("ID_PUNISHMENT"))
     End If
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetUserPunishmentDB de modDB_Functions.bas")
 End Function
 
 Public Sub UpdateUserPunishmentDB(ByVal userID As Long, ByVal punishmentID As Long, ByRef NewPunishmentDescrip As String)
@@ -1477,6 +1638,8 @@ Public Sub UpdateUserPunishmentDB(ByVal userID As Long, ByVal punishmentID As Lo
 'Last Modification: -
 'Updates user punishment index descrip.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Exit Sub
     Dim Sql As String
     Sql = _
@@ -1489,6 +1652,11 @@ Public Sub UpdateUserPunishmentDB(ByVal userID As Long, ByVal punishmentID As Lo
             "AND ID_PUNISHMENT ='" & CStr(punishmentID) & "' "
 
     Call ExecuteSql(Sql)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateUserPunishmentDB de modDB_Functions.bas")
 End Sub
 
 Public Sub UpdateUserNameDB(ByVal userID As Long, ByRef newName As String)
@@ -1498,6 +1666,8 @@ Public Sub UpdateUserNameDB(ByVal userID As Long, ByRef newName As String)
 'Last Modification: -
 'Updates user's name.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Sql As String
     Sql = _
@@ -1510,6 +1680,11 @@ Public Sub UpdateUserNameDB(ByVal userID As Long, ByRef newName As String)
 
     Call ExecuteSql(Sql)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateUserNameDB de modDB_Functions.bas")
 End Sub
 
 Public Sub ExpellUserFromFactionDB(ByVal userID As Long, ByRef FactionField As String, ByRef Expeller As String, _
@@ -1520,6 +1695,8 @@ Public Sub ExpellUserFromFactionDB(ByVal userID As Long, ByRef FactionField As S
 'Last Modification: -
 'Expells user from given faction.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Sql As String
     Sql = _
@@ -1534,6 +1711,11 @@ Public Sub ExpellUserFromFactionDB(ByVal userID As Long, ByRef FactionField As S
 
     Call ExecuteSql(Sql)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ExpellUserFromFactionDB de modDB_Functions.bas")
 End Sub
 
 Public Sub SendUserMessagesDB(ByVal UserIndex As Integer, ByVal userID As Long, _
@@ -1544,6 +1726,8 @@ Public Sub SendUserMessagesDB(ByVal UserIndex As Integer, ByVal userID As Long, 
 'Last Modification: -
 'Sends given user private messages
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     ' Invalid Index
     If MpIndex < 0 Or MpIndex > Constantes.MaxPrivateMessages Then Exit Sub
@@ -1590,6 +1774,11 @@ Public Sub SendUserMessagesDB(ByVal UserIndex As Integer, ByVal userID As Long, 
             Wend
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserMessagesDB de modDB_Functions.bas")
 End Sub
 
 Public Sub AddUserPrivateMsjDB(ByVal userID As Long, ByRef message As String)
@@ -1599,6 +1788,8 @@ Public Sub AddUserPrivateMsjDB(ByVal userID As Long, ByRef message As String)
 'Last Modification: -
 'Adds private messages to given user, If exceeds limit, deletes first one and reorders.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     ' Last index
     Dim Sql As String
@@ -1635,6 +1826,11 @@ Public Sub AddUserPrivateMsjDB(ByVal userID As Long, ByRef message As String)
         
     Call ExecuteSql(Sql)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddUserPrivateMsjDB de modDB_Functions.bas")
 End Sub
 
 Public Sub SaveErrorDB(ByRef sError As String)
@@ -1699,6 +1895,8 @@ Public Sub UpdateCharGuildRequest(ByRef sUserName As String, ByRef sRejectDetail
 'Last Modification: -
 'Updates a char guild request info.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Sql = _
@@ -1708,6 +1906,11 @@ Public Sub UpdateCharGuildRequest(ByRef sUserName As String, ByRef sRejectDetail
         "WHERE UPPER(NAME) ='" & UCase$(sUserName) & "' "
         
     Call ExecuteSql(Sql)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateCharGuildRequest de modDB_Functions.bas")
 End Sub
 
 Public Sub SaveUserBanDetailDB(ByVal userID As Long, ByRef sBanedBy As String, ByRef sDetail As String)
@@ -1745,6 +1948,8 @@ Public Sub SendUserIps(ByVal UserIndex As Integer, ByVal userID As Long, ByRef U
 'Last Modification: -
 'Sends user top 5 ips
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Sql As String
     Sql = _
@@ -1789,6 +1994,11 @@ Public Sub SendUserIps(ByVal UserIndex As Integer, ByVal userID As Long, ByRef U
     
     Call WriteConsoleMsg(UserIndex, sLista, FontTypeNames.FONTTYPE_INFO)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserIps de modDB_Functions.bas")
 End Sub
 
 Public Sub SendUserStatsDB(ByVal UserIndex As Integer, ByRef UserName As String)
@@ -1797,6 +2007,8 @@ Public Sub SendUserStatsDB(ByVal UserIndex As Integer, ByRef UserName As String)
 'Last Modification: 15/10/2014
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim userID As Long
     userID = GetUserID(UserName)
@@ -1875,6 +2087,11 @@ Public Sub SendUserStatsDB(ByVal UserIndex As Integer, ByRef UserName As String)
             CStr(rs.Fields("CHARISM")) & ", " & _
             CStr(rs.Fields("HEALTH")), FontTypeNames.FONTTYPE_INFO)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserStatsDB de modDB_Functions.bas")
 End Sub
 
 Public Sub SendUserSkillsDB(ByVal UserIndex As Integer, ByRef UserName As String)
@@ -1883,6 +2100,8 @@ Public Sub SendUserSkillsDB(ByVal UserIndex As Integer, ByRef UserName As String
 'Last Modification: 15/10/2014
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim userID As Long
     userID = GetUserID(UserName)
@@ -1934,6 +2153,11 @@ Public Sub SendUserSkillsDB(ByVal UserIndex As Integer, ByRef UserName As String
     
     Call WriteConsoleMsg(UserIndex, sMensaje, FontTypeNames.FONTTYPE_INFO)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserSkillsDB de modDB_Functions.bas")
 End Sub
 
 Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As String)
@@ -1942,6 +2166,8 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
 'Last Modification: 15/10/2014
 'Shows the users Stats when the user is offline.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim userID As Long
     userID = GetUserID(UserName)
@@ -2075,6 +2301,11 @@ Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As Str
             End If
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserMiniStatsDB de modDB_Functions.bas")
 End Sub
 
 Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal userID As Long, ByRef UserName As String)
@@ -2084,6 +2315,8 @@ Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal userID As Long, 
 '05/08/2014 thesword: send current guild requests after previous requests
 'Sends given user id char data to requesting userindex.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     ' Exists?
     If userID = 0 Then
@@ -2186,6 +2419,11 @@ Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal userID As Long, 
                 CLng(.Fields("PLAYER_POINTS")))
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendCharsDetailsDB de modDB_Functions.bas")
 End Sub
 
 Public Function GetApplicantInfoDB(ByRef UserName As String, ByVal GuildIndex As Integer, _
@@ -2195,6 +2433,8 @@ Public Function GetApplicantInfoDB(ByRef UserName As String, ByVal GuildIndex As
 'Last Modification: 17/01/2011
 'Return needed info byref to determine wether a char can stay or not in a clan from db.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Sql = _
@@ -2242,6 +2482,11 @@ Public Function GetApplicantInfoDB(ByRef UserName As String, ByVal GuildIndex As
     
     GetApplicantInfoDB = True
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetApplicantInfoDB de modDB_Functions.bas")
 End Function
 
 Public Sub SendUserInvTxtFromDB(ByVal UserIndex As Integer, ByVal userID As Long, ByRef UserName As String)
@@ -2250,6 +2495,8 @@ Public Sub SendUserInvTxtFromDB(ByVal UserIndex As Integer, ByVal userID As Long
 'Last Modification: 17/10/2014
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Sql = _
@@ -2295,6 +2542,11 @@ Public Sub SendUserInvTxtFromDB(ByVal UserIndex As Integer, ByVal userID As Long
     
     Call WriteConsoleMsg(UserIndex, "Tiene " & CStr(lNumItems) & " objetos.", FontTypeNames.FONTTYPE_INFO)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserInvTxtFromDB de modDB_Functions.bas")
 End Sub
 
 Public Sub SendUserBovedaTxtFromDB(ByVal UserIndex As Integer, ByVal userID As Long, ByRef UserName As String)
@@ -2303,6 +2555,8 @@ Public Sub SendUserBovedaTxtFromDB(ByVal UserIndex As Integer, ByVal userID As L
 'Last Modification: 17/10/2014
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Sql = _
@@ -2343,6 +2597,11 @@ Public Sub SendUserBovedaTxtFromDB(ByVal UserIndex As Integer, ByVal userID As L
     
     Call WriteConsoleMsg(UserIndex, "Tiene " & CStr(lNumItems) & " objetos.", FontTypeNames.FONTTYPE_INFO)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserBovedaTxtFromDB de modDB_Functions.bas")
 End Sub
 
 
@@ -2352,6 +2611,8 @@ Public Sub ResetUserFactionDB(ByVal userID As Long)
 'Last Modification: 18/10/2014
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Sql As String
     Sql = _
@@ -2377,6 +2638,11 @@ Public Sub ResetUserFactionDB(ByVal userID As Long)
         
     Call ExecuteSql(Sql)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetUserFactionDB de modDB_Functions.bas")
 End Sub
 
 Private Sub SaveUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal ID As Long)
@@ -2429,6 +2695,8 @@ Private Sub SaveUserQuestInfoDB(ByVal UserIndex As Integer, ByVal ID As Long, By
 'Last Modification: -
 'Saves user reputation into DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     ' Delete previous
     Dim Sql As String
@@ -2480,6 +2748,11 @@ Private Sub SaveUserQuestInfoDB(ByVal UserIndex As Integer, ByVal ID As Long, By
          
      End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveUserQuestInfoDB de modDB_Functions.bas")
 End Sub
 
 Public Sub SaveUserQuestRecordDB(ByVal ID As Long, ByVal QuestID As Long)
@@ -2489,6 +2762,8 @@ Public Sub SaveUserQuestRecordDB(ByVal ID As Long, ByVal QuestID As Long)
 'Last Modification: -
 'Saves user quest history into DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Sql = _
@@ -2497,6 +2772,11 @@ Public Sub SaveUserQuestRecordDB(ByVal ID As Long, ByVal QuestID As Long)
             CStr(QuestID) & "','" & _
             CStr(CStr(Date) & " " & Time$) & "' " & _
         ")"
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveUserQuestRecordDB de modDB_Functions.bas")
 End Sub
 
 Public Function GetPrevGuildsListDB(ByVal userID As Long) As String
@@ -2505,6 +2785,8 @@ Public Function GetPrevGuildsListDB(ByVal userID As Long) As String
 'Last Modification: 18/01/2014
 'REturns user previous guild history info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Sql = _
@@ -2534,6 +2816,11 @@ Public Function GetPrevGuildsListDB(ByVal userID As Long) As String
     
     GetPrevGuildsListDB = GuildList
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetPrevGuildsListDB de modDB_Functions.bas")
 End Function
 
 Public Function GetPrevPetitionsListDB(ByVal userID As Long) As String
@@ -2542,6 +2829,8 @@ Public Function GetPrevPetitionsListDB(ByVal userID As Long) As String
 'Last Modification: 18/01/2014
 'REturns user previous guild history info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Sql = _
@@ -2571,6 +2860,11 @@ Public Function GetPrevPetitionsListDB(ByVal userID As Long) As String
     
     GetPrevPetitionsListDB = GuildList
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetPrevPetitionsListDB de modDB_Functions.bas")
 End Function
 
 Public Function GetCurrentPetitionsListDB(ByVal userID As Long) As String
@@ -2579,6 +2873,8 @@ Public Function GetCurrentPetitionsListDB(ByVal userID As Long) As String
 'Last Modification: 05/08/2014
 'Returns user current active guild requests
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Sql = _
@@ -2608,6 +2904,11 @@ Public Function GetCurrentPetitionsListDB(ByVal userID As Long) As String
     
     GetCurrentPetitionsListDB = GuildList
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetCurrentPetitionsListDB de modDB_Functions.bas")
 End Function
 
 Public Sub SaveUserVoteDB(ByVal ID As Long, ByVal PollID As Long, ByVal PollOption As Integer, _
@@ -2618,6 +2919,8 @@ Public Sub SaveUserVoteDB(ByVal ID As Long, ByVal PollID As Long, ByVal PollOpti
 'Last Modification: -
 'Saves user poll vote into DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     Email = Left(Email, 50)
     
     Dim Sql As String
@@ -2629,10 +2932,17 @@ Public Sub SaveUserVoteDB(ByVal ID As Long, ByVal PollID As Long, ByVal PollOpti
             EscapeString(Left$(Email, 50)) & "','" & _
             CStr(CStr(Date) & " " & Time$) & "' " & _
         ")"
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveUserVoteDB de modDB_Functions.bas")
 End Sub
 
 Public Sub GetUserPollInfo(ByVal userID As Long, ByVal PollID As Integer, _
     ByRef UserEmail As String, ByRef YaVoto As Boolean, ByRef YaVotoMail As Boolean)
+On Error GoTo ErrHandler
+  
     
 '***************************************************
 'Author: ZaMa
@@ -2666,6 +2976,11 @@ Public Sub GetUserPollInfo(ByVal userID As Long, ByVal PollID As Integer, _
         Wend
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GetUserPollInfo de modDB_Functions.bas")
 End Sub
 
 Public Function SaveAccountInfoDB(ByRef accountId As Long, ByRef sName As String, ByRef sEmail As String, _
@@ -2758,6 +3073,8 @@ Public Function GetAccountID(ByRef sAccountName As String, Optional ByRef sPassw
 'Last Modification: -
 'Returns account DB ID. Optionally, returns byref other info.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Sql = _
@@ -2790,6 +3107,11 @@ Public Function GetAccountID(ByRef sAccountName As String, Optional ByRef sPassw
             GetAccountID = CLng(.Fields("ID_ACCOUNT"))
         End If
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetAccountID de modDB_Functions.bas")
 End Function
 
 Public Function GetAccountData(ByRef sField As String, _
@@ -2800,6 +3122,8 @@ Public Function GetAccountData(ByRef sField As String, _
 'Last Modification: -
 'Returns an account field
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Sql As String
     Sql = _
@@ -2815,6 +3139,11 @@ Public Function GetAccountData(ByRef sField As String, _
     If Not rs.EOF Then
         GetAccountData = CStr(rs.Fields(sField))
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetAccountData de modDB_Functions.bas")
 End Function
 
 Public Function AccountEmailExists(ByRef sEmail As String) As Boolean
@@ -2824,6 +3153,8 @@ Public Function AccountEmailExists(ByRef sEmail As String) As Boolean
 'Last Modification: -
 'Returns True if account email exists
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
     Sql = _
@@ -2840,6 +3171,11 @@ Public Function AccountEmailExists(ByRef sEmail As String) As Boolean
        
     AccountEmailExists = True
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AccountEmailExists de modDB_Functions.bas")
 End Function
 
 Public Sub UpdateAccountMail(ByVal nAccountID As Long, ByRef sMail As String)
@@ -2848,11 +3184,18 @@ Public Sub UpdateAccountMail(ByVal nAccountID As Long, ByRef sMail As String)
 'Date: 05/01/2015
 'Update the account email.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     sMail = Left(sMail, 50)
 
     Call ExecuteSql("UPDATE ACCOUNT_INFO SET EMAIL = '" & sMail & _
                     "' WHERE ID_ACCOUNT = '" & CStr(nAccountID) & "'")
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateAccountMail de modDB_Functions.bas")
 End Sub
 
 Public Sub UpdateCharPassword(ByRef UserName As String, ByRef sNewPassword As String)
@@ -2862,6 +3205,8 @@ Public Sub UpdateCharPassword(ByRef UserName As String, ByRef sNewPassword As St
 'Last Modification: -
 'Updates account password.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     sNewPassword = Left(sNewPassword, 32)
     
@@ -2874,6 +3219,11 @@ Public Sub UpdateCharPassword(ByRef UserName As String, ByRef sNewPassword As St
 
     Call ExecuteSql(Sql)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateCharPassword de modDB_Functions.bas")
 End Sub
 
 Public Sub UpdateAccountPassword(ByVal accountId As Long, ByRef sNewPassword As String, ByVal fromMd5Password As Boolean)
@@ -2883,6 +3233,8 @@ Public Sub UpdateAccountPassword(ByVal accountId As Long, ByRef sNewPassword As 
 'Last Modification: -
 'Updates account password.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Sql As String
 
@@ -2907,6 +3259,11 @@ Public Sub UpdateAccountPassword(ByVal accountId As Long, ByRef sNewPassword As 
         
     Call ExecuteSql(Sql)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateAccountPassword de modDB_Functions.bas")
 End Sub
 
 Public Sub GetBanDetails(ByVal nUserID As Long, ByRef sAdminName As String, ByRef sDesc As String, ByRef dEndDate As Date)
@@ -2917,6 +3274,8 @@ Public Sub GetBanDetails(ByVal nUserID As Long, ByRef sAdminName As String, ByRe
 'Retrieve punisher name and description.
 '07/12/2014: Changed the rsQuery.RecordCount to use the rsQuery.EOF and removed some garbage code.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim rsQuery As Recordset
 
     Dim str As String
@@ -2942,6 +3301,11 @@ Public Sub GetBanDetails(ByVal nUserID As Long, ByRef sAdminName As String, ByRe
             sDesc = "desconocido."
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GetBanDetails de modDB_Functions.bas")
 End Sub
 
 Public Sub GetPunishmentTypeCount()
@@ -2950,6 +3314,8 @@ Public Sub GetPunishmentTypeCount()
 'Last Modification: 01/09/2014
 'Retrieve punishment types
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim JailCount As Integer
     Dim BanCount As Integer
     Dim I As Integer, j As Integer
@@ -2977,6 +3343,11 @@ Public Sub GetPunishmentTypeCount()
     Call GetPunishmentListByType(PUNISHMENT_SUBTYPE_BAN, listBanTypes)
     Call GetPunishmentListByType(PUNISHMENT_SUBTYPE_JAIL, listJailTypes)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GetPunishmentTypeCount de modDB_Functions.bas")
 End Sub
 
 '***************************************************
@@ -3035,10 +3406,19 @@ Public Function FormatDateDB(ByVal value As Date) As String
 'Last Modification: 05/02/2015
 'Just for dates consistency.
 '***************************************************
+On Error GoTo ErrHandler
+  
     FormatDateDB = Format(value, "yyyy-mm-dd hh:mm:ss")
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FormatDateDB de modDB_Functions.bas")
 End Function
 
 Public Sub SaveUserPassiveDB(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells)
+On Error GoTo ErrHandler
+  
     Dim strQuery As String
     Dim rsQuery As Recordset
     strQuery = "INSERT INTO USER_PASSIVE_SPELLS (ID_USER, ID_PASSIVE, SLOT) VALUES (" & UserList(UserIndex).ID & _
@@ -3046,6 +3426,11 @@ Public Sub SaveUserPassiveDB(ByVal UserIndex As Integer, ByVal Passive As ePassi
     
     Set rsQuery = ExecuteSql(strQuery)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveUserPassiveDB de modDB_Functions.bas")
 End Sub
 
 #End If ' USE_DB

@@ -47,6 +47,8 @@ Sub Accion(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Integer,
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim tempIndex As Integer
     
@@ -169,6 +171,11 @@ On Error Resume Next
             End If
         End With
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Accion de Acciones.bas")
 End Sub
 
 Public Sub AccionParaForo(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
@@ -177,6 +184,8 @@ Public Sub AccionParaForo(ByVal Map As Integer, ByVal X As Integer, ByVal Y As I
 'Last Modification: 02/01/2010
 '02/01/2010: ZaMa - Agrego foros faccionarios
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 On Error Resume Next
 
@@ -195,6 +204,11 @@ On Error Resume Next
         Call WriteShowForumForm(UserIndex)
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccionParaForo de Acciones.bas")
 End Sub
 
 Sub AccionParaPuerta(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
@@ -203,6 +217,8 @@ Sub AccionParaPuerta(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 On Error Resume Next
 
@@ -255,6 +271,11 @@ Else
     Call WriteConsoleMsg(UserIndex, "Estás demasiado lejos.", FontTypeNames.FONTTYPE_INFO)
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccionParaPuerta de Acciones.bas")
 End Sub
 
 Sub AccionParaCartel(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
@@ -263,6 +284,8 @@ Sub AccionParaCartel(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 On Error Resume Next
 
@@ -274,6 +297,11 @@ If ObjData(MapData(Map, X, Y).ObjInfo.ObjIndex).OBJType = 8 Then
   
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccionParaCartel de Acciones.bas")
 End Sub
 
 Sub AccionParaRamita(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
@@ -282,6 +310,8 @@ Sub AccionParaRamita(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 On Error Resume Next
 
@@ -368,6 +398,11 @@ With UserList(UserIndex)
 
 End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccionParaRamita de Acciones.bas")
 End Sub
 
 Private Sub AccionParaFogata(ByVal UserIndex As Integer)
@@ -376,6 +411,8 @@ Private Sub AccionParaFogata(ByVal UserIndex As Integer)
 'Last Modification: 05/04/12
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         
         'Dead users can't use pets
@@ -394,6 +431,11 @@ Private Sub AccionParaFogata(ByVal UserIndex As Integer)
             
         .flags.Descansar = Not .flags.Descansar
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AccionParaFogata de Acciones.bas")
 End Sub
 
 Private Sub SumLastNpcInvocked(ByVal UserIndex As Integer)
@@ -402,6 +444,8 @@ Private Sub SumLastNpcInvocked(ByVal UserIndex As Integer)
 'Last Modification: 06/04/12
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         
         Dim SpawnedNpc As Integer
@@ -428,4 +472,9 @@ Private Sub SumLastNpcInvocked(ByVal UserIndex As Integer)
             Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead("No puedo traer más criaturas, mata las existentes.", Npclist(.flags.TargetNPC).Char.CharIndex, vbWhite))
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SumLastNpcInvocked de Acciones.bas")
 End Sub

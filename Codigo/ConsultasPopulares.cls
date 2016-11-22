@@ -69,6 +69,8 @@ End Property
 
 
 Public Sub LoadData()
+On Error GoTo ErrHandler
+  
 Dim CantOpciones As Integer
 Dim i As Integer
 
@@ -84,6 +86,11 @@ Dim i As Integer
             pOpciones(i) = Val(GetVar(App.Path & ARCHIVOCONFIG, "ENCUESTA" & pEncuestaActualNum, "OPCION" & i))
         Next i
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadData de ConsultasPopulares.cls")
 End Sub
 
 Public Function doVotar(ByVal UserIndex As Integer, ByVal opcion As Integer) As String
@@ -163,6 +170,8 @@ End Function
 
 
 Public Function SendInfoEncuesta(ByVal UserIndex As Integer) As String
+On Error GoTo ErrHandler
+  
 Dim i As Integer
     Call WriteConsoleMsg(UserIndex, "CONSULTA POPULAR NUMERO " & pEncuestaActualNum, FontTypeNames.FONTTYPE_GUILD)
     Call WriteConsoleMsg(UserIndex, pEncuestaActualTex, FontTypeNames.FONTTYPE_GUILD)
@@ -171,15 +180,29 @@ Dim i As Integer
         Call WriteConsoleMsg(UserIndex, "(Opcion " & i & "): " & GetVar(App.Path & ARCHIVOCONFIG, "ENCUESTA" & pEncuestaActualNum, "OPCION" & i), FontTypeNames.FONTTYPE_GUILDMSG)
     Next i
     Call WriteConsoleMsg(UserIndex, " Para votar una opcion, escribe /encuesta NUMERODEOPCION, por ejemplo para votar la opcion 1, escribe /encuesta 1. Tu voto no podra ser cambiado.", FontTypeNames.FONTTYPE_VENENO)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SendInfoEncuesta de ConsultasPopulares.cls")
 End Function
 
 Private Sub MarcarPjComoQueYaVoto(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+  
     Call WriteVar(CharPath & UserList(UserIndex).Name & ".chr", "CONSULTAS", "Voto", str(pEncuestaActualNum))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MarcarPjComoQueYaVoto de ConsultasPopulares.cls")
 End Sub
 
 
 Private Function MailYaVoto(ByVal Email As String) As Boolean
 'abro el archivo, while not eof levnato 1 linea y comparo. Si da true, cierro
+On Error GoTo ErrHandler
+  
 Dim ArchN As Integer
 Dim Tmp As String
 
@@ -199,10 +222,17 @@ Do While Not EOF(ArchN)
 Loop
 
 Close #ArchN
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MailYaVoto de ConsultasPopulares.cls")
 End Function
 
 
 Private Sub MarcarMailComoQueYaVoto(ByVal Email As String)
+On Error GoTo ErrHandler
+  
 Dim ArchN As Integer
 
 ArchN = FreeFile()
@@ -212,8 +242,20 @@ Print #ArchN, Email
 
 Close #ArchN
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MarcarMailComoQueYaVoto de ConsultasPopulares.cls")
 End Sub
 
 Private Function OpcionValida(ByVal opcion As Integer) As Boolean
+On Error GoTo ErrHandler
+  
     OpcionValida = opcion > 0 And opcion <= UBound(pOpciones)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function OpcionValida de ConsultasPopulares.cls")
 End Function

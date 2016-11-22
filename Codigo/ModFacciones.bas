@@ -84,6 +84,8 @@ Private Function GetArmourAmount(ByVal Rango As Integer, ByVal TipoDef As eTipoD
 'Last Modification: 15/04/2010
 'Returns the amount of armours to give, depending on the specified rank
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Select Case TipoDef
         
@@ -98,6 +100,11 @@ Private Function GetArmourAmount(ByVal Rango As Integer, ByVal TipoDef As eTipoD
             
     End Select
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetArmourAmount de ModFacciones.bas")
 End Function
 
 Private Sub GiveFactionArmours(ByVal UserIndex As Integer, ByVal IsCaos As Boolean)
@@ -106,6 +113,8 @@ Private Sub GiveFactionArmours(ByVal UserIndex As Integer, ByVal IsCaos As Boole
 'Last Modification: 15/04/2010
 'Gives faction armours to user
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim ObjArmour As Obj
     Dim Rango As Integer
@@ -158,6 +167,11 @@ Private Sub GiveFactionArmours(ByVal UserIndex As Integer, ByVal IsCaos As Boole
 
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GiveFactionArmours de ModFacciones.bas")
 End Sub
 
 Public Sub GiveExpReward(ByVal UserIndex As Integer, ByVal Rango As Long)
@@ -166,6 +180,8 @@ Public Sub GiveExpReward(ByVal UserIndex As Integer, ByVal Rango As Long)
 'Last Modification: 15/04/2010
 'Gives reward exp to user
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim GivenExp As Long
     
@@ -181,6 +197,11 @@ Public Sub GiveExpReward(ByVal UserIndex As Integer, ByVal Rango As Long)
         
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GiveExpReward de ModFacciones.bas")
 End Sub
 
 Public Sub EnlistarArmadaReal(ByVal UserIndex As Integer)
@@ -194,6 +215,8 @@ Public Sub EnlistarArmadaReal(ByVal UserIndex As Integer)
 '08/07/2016: Anagrama - Reducido el costo de nobleza para ingresar a 500.000 y eliminado requisito de frags para trabajadores.
 '                       Reducida la cantidad de criminales matados necesarios a 15 y el siguiente rango a 50.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 With UserList(UserIndex)
     If .Faccion.ArmadaReal = 1 Then
@@ -273,6 +296,11 @@ With UserList(UserIndex)
     Call LogEjercitoReal(.Name & " ingresó el " & Date & " cuando era nivel " & .Stats.ELV)
 End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnlistarArmadaReal de ModFacciones.bas")
 End Sub
 
 Public Sub RecompensaArmadaReal(ByVal UserIndex As Integer)
@@ -283,6 +311,8 @@ Public Sub RecompensaArmadaReal(ByVal UserIndex As Integer)
 '15/04/2010: ZaMa - Agrego recompensas de oro y armaduras
 '08/07/2016: Anagrama - Modificados los requisitos para cada rango.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim Crimis As Long
 Dim Lvl As Byte
 Dim NextRecom As Long
@@ -428,6 +458,11 @@ With UserList(UserIndex)
 
 End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RecompensaArmadaReal de ModFacciones.bas")
 End Sub
 
 Public Sub ExpulsarFaccionReal(ByVal UserIndex As Integer, Optional Expulsado As Boolean = True)
@@ -436,6 +471,8 @@ Public Sub ExpulsarFaccionReal(ByVal UserIndex As Integer, Optional Expulsado As
 'Last Modification: -
 ' 09/28/2010 C4b3z0n - Arreglado RT6 Overflow, el Desequipar() del escudo, ponía de parametro el ObjIndex del escudo en vez del EqpSlot.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 With UserList(UserIndex)
     .Faccion.ArmadaReal = 0
@@ -470,6 +507,11 @@ With UserList(UserIndex)
     If .flags.Navegando Then Call RefreshCharStatus(UserIndex, False) 'Actualizamos la barca si esta navegando (NicoNZ)
 End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ExpulsarFaccionReal de ModFacciones.bas")
 End Sub
 
 Public Sub ExpulsarFaccionCaos(ByVal UserIndex As Integer, Optional Expulsado As Boolean = True)
@@ -478,6 +520,8 @@ Public Sub ExpulsarFaccionCaos(ByVal UserIndex As Integer, Optional Expulsado As
 'Last Modification: -
 ' 09/28/2010 C4b3z0n - Arreglado RT6 Overflow, el Desequipar() del escudo, ponía de parametro el ObjIndex del escudo en vez del EqpSlot.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 With UserList(UserIndex)
     .Faccion.FuerzasCaos = 0
@@ -512,6 +556,11 @@ With UserList(UserIndex)
     If .flags.Navegando Then Call RefreshCharStatus(UserIndex, False) 'Actualizamos la barca si esta navegando (NicoNZ)
 End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ExpulsarFaccionCaos de ModFacciones.bas")
 End Sub
 
 Public Function TituloReal(ByVal UserIndex As Integer) As String
@@ -522,6 +571,8 @@ Public Function TituloReal(ByVal UserIndex As Integer) As String
 '                       Modificados nombres de los rangos y otorgada distinción por género.
 'Handles the titles of the members of the "Armada Real"
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 If UserList(UserIndex).clase = eClass.Worker Then
     If UserList(UserIndex).Genero = eGenero.Hombre Then
@@ -603,6 +654,11 @@ Select Case UserList(UserIndex).Faccion.RecompensasReal
 End Select
 
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TituloReal de ModFacciones.bas")
 End Function
 
 Public Sub EnlistarCaos(ByVal UserIndex As Integer)
@@ -615,6 +671,8 @@ Public Sub EnlistarCaos(ByVal UserIndex As Integer)
 '                       Reducidos los frags requeridos a 35 y el siguiente rango a 100.
 'Handles the entrance of users to the "Legión Oscura"
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 With UserList(UserIndex)
     If Not criminal(UserIndex) Then
@@ -697,6 +755,11 @@ With UserList(UserIndex)
     Call LogEjercitoCaos(.Name & " ingresó el " & Date & " cuando era nivel " & .Stats.ELV)
 End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnlistarCaos de ModFacciones.bas")
 End Sub
 
 Public Sub RecompensaCaos(ByVal UserIndex As Integer)
@@ -707,6 +770,8 @@ Public Sub RecompensaCaos(ByVal UserIndex As Integer)
 '15/04/2010: ZaMa - Agrego recompensas de oro y armaduras
 '08/07/2016: Anagrama - Modificados los requisitos de cada rango.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim Ciudas As Long
 Dim Lvl As Byte
 Dim NextRecom As Long
@@ -835,6 +900,11 @@ With UserList(UserIndex)
     
 End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RecompensaCaos de ModFacciones.bas")
 End Sub
 
 Public Function TituloCaos(ByVal UserIndex As Integer) As String
@@ -860,6 +930,8 @@ Public Function TituloCaos(ByVal UserIndex As Integer) As String
 'Rango 13: Avatar de la Destrucción (8100 + lvl 35)
 'Rango 14: Guardián del Mal (9300 + lvl 36)
 'Rango 15: Campeón de la Oscuridad (11500 + lvl 37)
+On Error GoTo ErrHandler
+  
 
 If UserList(UserIndex).clase = eClass.Worker Then
     If UserList(UserIndex).Genero = eGenero.Hombre Then
@@ -935,5 +1007,10 @@ Select Case UserList(UserIndex).Faccion.RecompensasCaos
         End If
 End Select
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TituloCaos de ModFacciones.bas")
 End Function
 
