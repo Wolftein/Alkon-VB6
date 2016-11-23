@@ -58,14 +58,27 @@ Public Sub Class_Initialize()
 ' - 09/29/07 p_SumaNiveles added (Tavo)
 ' - 07/04/08 p_SumaNiveles changed to p_SumaNivelesElevados (MarKoxX)
 '***************************************************
+On Error GoTo ErrHandler
+  
     ReDim p_members(1 To Constantes.MaxPartyMembers) As tPartyMember
     p_expTotal = 0
     p_CantMiembros = 0
     p_SumaNivelesElevados = 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsParty.cls")
 End Sub
 
 'Destructor de clase
+
 Public Sub Class_Terminate()
+On Error GoTo ErrHandler
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsParty.cls")
 End Sub
 
 ''
@@ -79,7 +92,14 @@ Public Sub UpdateSumaNivelesElevados(ByVal Lvl As Integer)
 'Last modified: 11/24/09
 '11/24/09: Pato - Change the exponent to a variable with the exponent
 '*************************************************
+On Error GoTo ErrHandler
+  
     p_SumaNivelesElevados = p_SumaNivelesElevados - ((Lvl - 1) ^ ExponenteNivelParty) + Lvl ^ ExponenteNivelParty
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateSumaNivelesElevados de clsParty.cls")
 End Sub
 
 Public Function MiExperiencia(ByVal UserIndex As Integer) As Long
@@ -92,19 +112,26 @@ Public Function MiExperiencia(ByVal UserIndex As Integer) As Long
 ' - 11/27/09 Arreglé el Out of Range.
 '***************************************************
 'Me dice cuanta experiencia tengo colectada ya en la party
-Dim i As Integer
-i = 1
+On Error GoTo ErrHandler
+  
+Dim I As Integer
+I = 1
 
-While i <= Constantes.MaxPartyMembers And p_members(i).UserIndex <> UserIndex
-    i = i + 1
+While I <= Constantes.MaxPartyMembers And p_members(I).UserIndex <> UserIndex
+    I = I + 1
 Wend
 
-If i <= Constantes.MaxPartyMembers Then
-    MiExperiencia = Fix(p_members(i).Experiencia)
+If I <= Constantes.MaxPartyMembers Then
+    MiExperiencia = Fix(p_members(I).Experiencia)
 Else        'esto no deberia pasar :p
     MiExperiencia = -1
 End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MiExperiencia de clsParty.cls")
 End Function
 
 Public Sub ObtenerExito(ByVal ExpGanada As Long, ByVal mapa As Integer, X As Integer, Y As Integer)
@@ -119,23 +146,25 @@ Public Sub ObtenerExito(ByVal ExpGanada As Long, ByVal mapa As Integer, X As Int
 ' - 07/04/08 New formula to calculate Experience for each user. (MarKoxX)
 '***************************************************
 'Se produjo un evento que da experiencia en la wp referenciada
-Dim i As Integer
+On Error GoTo ErrHandler
+  
+Dim I As Integer
 Dim UI As Integer
 Dim expThisUser As Double
 
 p_expTotal = p_expTotal + ExpGanada
 
-For i = 1 To Constantes.MaxPartyMembers
-    UI = p_members(i).UserIndex
+For I = 1 To Constantes.MaxPartyMembers
+    UI = p_members(I).UserIndex
     If UI > 0 Then
         ' Formula: Exp* (Nivel ^ ExponenteNivelParty) / sumadeNivelesElevados
-        expThisUser = CDbl(ExpGanada * (UserList(p_members(i).UserIndex).Stats.ELV ^ ExponenteNivelParty) / p_SumaNivelesElevados)
+        expThisUser = CDbl(ExpGanada * (UserList(p_members(I).UserIndex).Stats.ELV ^ ExponenteNivelParty) / p_SumaNivelesElevados)
         
         If mapa = UserList(UI).Pos.Map And UserList(UI).flags.Muerto = 0 Then
             If Distance(UserList(UI).Pos.X, UserList(UI).Pos.Y, X, Y) <= PARTY_MAXDISTANCIA Then
-                p_members(i).Experiencia = p_members(i).Experiencia + expThisUser
-                If p_members(i).Experiencia < 0 Then
-                    p_members(i).Experiencia = 0
+                p_members(I).Experiencia = p_members(I).Experiencia + expThisUser
+                If p_members(I).Experiencia < 0 Then
+                    p_members(I).Experiencia = 0
                 End If
                 If PARTY_EXPERIENCIAPORGOLPE Then
                     UserList(UI).Stats.Exp = UserList(UI).Stats.Exp + Fix(expThisUser)
@@ -144,26 +173,45 @@ For i = 1 To Constantes.MaxPartyMembers
             End If
         End If
     End If
-Next i
+Next I
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ObtenerExito de clsParty.cls")
 End Sub
 
 Public Sub MandarMensajeAConsola(ByVal texto As String, ByVal Sender As String)
 'feo feo, muy feo acceder a senddata desde aca, pero BUEEEEEEEEEEE...
 'CHOTS: Más que "FEO" diría "DESAGRADABLEMENTE FEO"
+On Error GoTo ErrHandler
+  
 
-Dim i As Integer
+Dim I As Integer
 
-For i = 1 To Constantes.MaxPartyMembers
-    If p_members(i).UserIndex > 0 Then
-        Call WriteConsoleMsg(p_members(i).UserIndex, " [" & Sender & "] " & texto, FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+For I = 1 To Constantes.MaxPartyMembers
+    If p_members(I).UserIndex > 0 Then
+        Call WriteConsoleMsg(p_members(I).UserIndex, " [" & Sender & "] " & texto, FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
     End If
-Next i
+Next I
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MandarMensajeAConsola de clsParty.cls")
 End Sub
 
 Public Function EsPartyLeader(ByVal UserIndex As Integer) As Boolean
+On Error GoTo ErrHandler
+  
     EsPartyLeader = (UserIndex = p_Fundador)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsPartyLeader de clsParty.cls")
 End Function
 
 Public Function NuevoMiembro(ByVal UserIndex As Integer) As Boolean
@@ -174,16 +222,18 @@ Public Function NuevoMiembro(ByVal UserIndex As Integer) As Boolean
 ' - 09/29/07 There is no level prohibition (Tavo)
 ' - 07/04/08 Added const ExponenteNivelParty. (MarKoxX)
 '***************************************************
+On Error GoTo ErrHandler
+  
 
-Dim i As Integer
-i = 1
-While i <= Constantes.MaxPartyMembers And p_members(i).UserIndex > 0
-    i = i + 1
+Dim I As Integer
+I = 1
+While I <= Constantes.MaxPartyMembers And p_members(I).UserIndex > 0
+    I = I + 1
 Wend
 
-If i <= Constantes.MaxPartyMembers Then
-    p_members(i).Experiencia = 0
-    p_members(i).UserIndex = UserIndex
+If I <= Constantes.MaxPartyMembers Then
+    p_members(I).Experiencia = 0
+    p_members(I).UserIndex = UserIndex
     NuevoMiembro = True
     p_CantMiembros = p_CantMiembros + 1
     p_SumaNivelesElevados = p_SumaNivelesElevados + (UserList(UserIndex).Stats.ELV ^ ExponenteNivelParty)
@@ -191,6 +241,11 @@ Else
     NuevoMiembro = False
 End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NuevoMiembro de clsParty.cls")
 End Function
 
 Public Function SaleMiembro(ByVal UserIndex As Integer) As Boolean
@@ -204,17 +259,19 @@ Public Function SaleMiembro(ByVal UserIndex As Integer) As Boolean
 '11/03/2010: ZaMa - Ahora no le dice al lider que salio de su propia party, y optimice con with.
 '***************************************************
 'el valor de retorno representa si se disuelve la party
-    Dim i As Integer
+On Error GoTo ErrHandler
+  
+    Dim I As Integer
     Dim j As Integer
     Dim MemberIndex As Integer
     
-    i = 1
+    I = 1
     SaleMiembro = False
-    While i <= Constantes.MaxPartyMembers And p_members(i).UserIndex <> UserIndex
-        i = i + 1
+    While I <= Constantes.MaxPartyMembers And p_members(I).UserIndex <> UserIndex
+        I = I + 1
     Wend
     
-    If i = 1 Then
+    If I = 1 Then
         'sale el founder, la party se disuelve
         SaleMiembro = True
         Call MandarMensajeAConsola("El líder disuelve la party.", "Servidor")
@@ -252,31 +309,36 @@ Public Function SaleMiembro(ByVal UserIndex As Integer) As Boolean
             
         Next j
     Else
-        If i <= Constantes.MaxPartyMembers Then
+        If I <= Constantes.MaxPartyMembers Then
             
-            MemberIndex = p_members(i).UserIndex
+            MemberIndex = p_members(I).UserIndex
             
             With UserList(MemberIndex)
                 If Not PARTY_EXPERIENCIAPORGOLPE Then
-                    .Stats.Exp = .Stats.Exp + Fix(p_members(i).Experiencia)
+                    .Stats.Exp = .Stats.Exp + Fix(p_members(I).Experiencia)
                     Call CheckUserLevel(MemberIndex)
                 End If
                 
                 Call MandarMensajeAConsola(.Name & " abandona la party.", "Servidor")
                 'TODO: Revisar que esto este bien, y no este faltando/sobrando un mensaje, ahora solo los estoy corrigiendo
                 Call WriteConsoleMsg(MemberIndex, "Durante la misma has conseguido " & _
-                    CStr(Fix(p_members(i).Experiencia)) & " puntos de experiencia.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
+                    CStr(Fix(p_members(I).Experiencia)) & " puntos de experiencia.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
                 
                 p_CantMiembros = p_CantMiembros - 1
                 p_SumaNivelesElevados = p_SumaNivelesElevados - (UserList(UserIndex).Stats.ELV ^ ExponenteNivelParty)
                 MemberIndex = 0
-                p_members(i).Experiencia = 0
-                p_members(i).UserIndex = 0
+                p_members(I).Experiencia = 0
+                p_members(I).UserIndex = 0
                 CompactMemberList
             End With
         End If
     End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SaleMiembro de clsParty.cls")
 End Function
 
 Public Function HacerLeader(ByVal UserIndex As Integer) As Boolean
@@ -286,7 +348,9 @@ Public Function HacerLeader(ByVal UserIndex As Integer) As Boolean
 'Last Modification By: Lucas Tavolaro Ortiz (Tavo)
 ' - 09/29/07 There is no level prohibition
 '***************************************************
-Dim i As Integer
+On Error GoTo ErrHandler
+  
+Dim I As Integer
 Dim OldLeader As Integer
 Dim oldExp As Double
 Dim UserIndexIndex As Integer
@@ -294,13 +358,13 @@ Dim UserIndexIndex As Integer
 UserIndexIndex = 0
 HacerLeader = True
 
-For i = 1 To Constantes.MaxPartyMembers
-    If p_members(i).UserIndex > 0 Then
-        If p_members(i).UserIndex = UserIndex Then
-            UserIndexIndex = i
+For I = 1 To Constantes.MaxPartyMembers
+    If p_members(I).UserIndex > 0 Then
+        If p_members(I).UserIndex = UserIndex Then
+            UserIndexIndex = I
         End If
     End If
-Next i
+Next I
 
 If Not HacerLeader Then Exit Function
 
@@ -326,6 +390,11 @@ p_members(UserIndexIndex).Experiencia = oldExp
 p_Fundador = p_members(1).UserIndex
 
 'no need to compact
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HacerLeader de clsParty.cls")
 End Function
 
 
@@ -339,15 +408,22 @@ Public Sub ObtenerMiembrosOnline(ByRef MemberList() As Integer)
 ' - 08/18/08 Now TotalExperience is fixed (MarKoxX)
 ' - 11/27/09 Rehice la función, ahora devuelve el array con los UI online (Budi)
 '***************************************************
+On Error GoTo ErrHandler
+  
 
-Dim i As Integer
+Dim I As Integer
 
-For i = 1 To Constantes.MaxPartyMembers
-    If p_members(i).UserIndex > 0 Then
-        MemberList(i) = p_members(i).UserIndex
+For I = 1 To Constantes.MaxPartyMembers
+    If p_members(I).UserIndex > 0 Then
+        MemberList(I) = p_members(I).UserIndex
     End If
-Next i
+Next I
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ObtenerMiembrosOnline de clsParty.cls")
 End Sub
 
 Public Function ObtenerExperienciaTotal() As Long
@@ -356,7 +432,14 @@ Public Function ObtenerExperienciaTotal() As Long
 'Last Modification: 11/27/09
 'Retrieves the total experience acumulated in the party
 '***************************************************
+On Error GoTo ErrHandler
+  
 ObtenerExperienciaTotal = p_expTotal
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ObtenerExperienciaTotal de clsParty.cls")
 End Function
 
 Public Function PuedeEntrar(ByVal UserIndex As Integer, ByRef razon As String) As Boolean
@@ -367,10 +450,12 @@ Public Function PuedeEntrar(ByVal UserIndex As Integer, ByRef razon As String) A
 ' - 09/29/07 There is no level prohibition
 '***************************************************
 'DEFINE LAS REGLAS DEL JUEGO PARA DEJAR ENTRAR A MIEMBROS
+On Error GoTo ErrHandler
+  
 Dim esArmada As Boolean
 Dim esCaos As Boolean
 Dim MyLevel As Integer
-Dim i As Integer
+Dim I As Integer
 Dim rv As Boolean
 Dim UI As Integer
 
@@ -383,8 +468,8 @@ rv = Distancia(UserList(p_members(1).UserIndex).Pos, UserList(UserIndex).Pos) <=
 If rv Then
     rv = (p_members(Constantes.MaxPartyMembers).UserIndex = 0)
     If rv Then
-        For i = 1 To Constantes.MaxPartyMembers
-            UI = p_members(i).UserIndex
+        For I = 1 To Constantes.MaxPartyMembers
+            UI = p_members(I).UserIndex
             'pongo los casos que evitarian que pueda entrar
             'aspirante armada en party crimi
             If UI > 0 Then
@@ -410,7 +495,7 @@ If rv Then
             
                 If Not rv Then Exit For 'violate una programacion estructurada
             End If
-        Next i
+        Next I
     Else
         razon = "La mayor cantidad de miembros es " & Constantes.MaxPartyMembers
     End If
@@ -421,6 +506,11 @@ End If
 
 PuedeEntrar = rv
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeEntrar de clsParty.cls")
 End Function
 
 
@@ -434,53 +524,74 @@ Public Sub FlushExperiencia()
 '***************************************************
 'esta funcion se invoca frente a cerradas del servidor. Flushea la experiencia
 'acumulada a los usuarios.
+On Error GoTo ErrHandler
+  
 
-Dim i As Integer
+Dim I As Integer
 If Not PARTY_EXPERIENCIAPORGOLPE Then   'esto sirve SOLO cuando acumulamos la experiencia!
-    For i = 1 To Constantes.MaxPartyMembers
-        If p_members(i).UserIndex > 0 Then
-            If p_members(i).Experiencia > 0 Then
-                UserList(p_members(i).UserIndex).Stats.Exp = UserList(p_members(i).UserIndex).Stats.Exp + Fix(p_members(i).Experiencia)
-                Call CheckUserLevel(p_members(i).UserIndex)
+    For I = 1 To Constantes.MaxPartyMembers
+        If p_members(I).UserIndex > 0 Then
+            If p_members(I).Experiencia > 0 Then
+                UserList(p_members(I).UserIndex).Stats.Exp = UserList(p_members(I).UserIndex).Stats.Exp + Fix(p_members(I).Experiencia)
+                Call CheckUserLevel(p_members(I).UserIndex)
             Else
-                If Abs(UserList(p_members(i).UserIndex).Stats.Exp) > Abs(Fix(p_members(i).Experiencia)) Then
-                    UserList(p_members(i).UserIndex).Stats.Exp = UserList(p_members(i).UserIndex).Stats.Exp + Fix(p_members(i).Experiencia)
+                If Abs(UserList(p_members(I).UserIndex).Stats.Exp) > Abs(Fix(p_members(I).Experiencia)) Then
+                    UserList(p_members(I).UserIndex).Stats.Exp = UserList(p_members(I).UserIndex).Stats.Exp + Fix(p_members(I).Experiencia)
                 Else
-                    UserList(p_members(i).UserIndex).Stats.Exp = 0
+                    UserList(p_members(I).UserIndex).Stats.Exp = 0
                 End If
                 
-                Call WriteUpdateUserStats(p_members(i).UserIndex)
+                Call WriteUpdateUserStats(p_members(I).UserIndex)
             End If
             
-            p_members(i).Experiencia = 0
+            p_members(I).Experiencia = 0
             
         End If
-    Next i
+    Next I
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FlushExperiencia de clsParty.cls")
 End Sub
 
 Private Sub CompactMemberList()
-Dim i As Integer
+On Error GoTo ErrHandler
+  
+Dim I As Integer
 Dim freeIndex As Integer
-i = 1
-While i <= Constantes.MaxPartyMembers
-    If p_members(i).UserIndex = 0 And freeIndex = 0 Then
-        freeIndex = i
-    ElseIf p_members(i).UserIndex > 0 And freeIndex > 0 Then
-        p_members(freeIndex).Experiencia = p_members(i).Experiencia
-        p_members(freeIndex).UserIndex = p_members(i).UserIndex
-        p_members(i).UserIndex = 0
-        p_members(i).Experiencia = 0
+I = 1
+While I <= Constantes.MaxPartyMembers
+    If p_members(I).UserIndex = 0 And freeIndex = 0 Then
+        freeIndex = I
+    ElseIf p_members(I).UserIndex > 0 And freeIndex > 0 Then
+        p_members(freeIndex).Experiencia = p_members(I).Experiencia
+        p_members(freeIndex).UserIndex = p_members(I).UserIndex
+        p_members(I).UserIndex = 0
+        p_members(I).Experiencia = 0
         'muevo el de la pos i a freeindex
-        i = freeIndex
+        I = freeIndex
         freeIndex = 0
     End If
-    i = i + 1
+    I = I + 1
 Wend
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CompactMemberList de clsParty.cls")
 End Sub
 
 Public Function CantMiembros() As Integer
+On Error GoTo ErrHandler
+  
 CantMiembros = p_CantMiembros
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CantMiembros de clsParty.cls")
 End Function

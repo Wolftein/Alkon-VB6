@@ -27,11 +27,18 @@ Public Sub BlacklistAppend(ByRef sNickname As String)
 'Date: 04/01/2015
 'Insert the specified nickname into the blacklist table.
 '******************************************
+On Error GoTo ErrHandler
+  
     If LenB(sNickname) = 0 Then Exit Sub
     
     
     
     Call ExecuteSql("INSERT INTO NICKNAMES_BLACKLIST VALUES ('" & Left$(UCase$(sNickname), 45) & "')")
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BlacklistAppend de modBlacklist.bas")
 End Sub
 
 Public Function BlacklistGetNicknames() As String
@@ -40,6 +47,8 @@ Public Function BlacklistGetNicknames() As String
 'Date: 04/01/2015
 'Return a string containing invalid nicknames.
 '******************************************
+On Error GoTo ErrHandler
+  
     Dim rsQuery As ADODB.Recordset
     Dim sCurrentNickname As String
     
@@ -54,6 +63,11 @@ Public Function BlacklistGetNicknames() As String
             BlacklistGetNicknames = BlacklistGetNicknames & ", " & sCurrentNickname
         End If
     Wend
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function BlacklistGetNicknames de modBlacklist.bas")
 End Function
 
 Public Function BlacklistIsValidNickname(ByRef sNickname As String) As Boolean
@@ -62,6 +76,8 @@ Public Function BlacklistIsValidNickname(ByRef sNickname As String) As Boolean
 'Date: 04/01/2015
 '
 '******************************************
+On Error GoTo ErrHandler
+  
     Dim rsQuery As ADODB.Recordset
     
     ' Look for the specified nickname in the database table.
@@ -69,6 +85,11 @@ Public Function BlacklistIsValidNickname(ByRef sNickname As String) As Boolean
     
     ' Retrieved count must be zero.
     BlacklistIsValidNickname = CInt(rsQuery.Fields(0)) = 0
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function BlacklistIsValidNickname de modBlacklist.bas")
 End Function
 
 Public Sub BlacklistRemove(ByRef sNickname As String)
@@ -77,7 +98,14 @@ Public Sub BlacklistRemove(ByRef sNickname As String)
 'Date: 04/01/2015
 'Delete the specified nickname from the blacklist table.
 '******************************************
+On Error GoTo ErrHandler
+  
     If LenB(sNickname) = 0 Then Exit Sub
     
     Call ExecuteSql("DELETE FROM NICKNAMES_BLACKLIST WHERE NAME='" & UCase$(sNickname) & "'")
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BlacklistRemove de modBlacklist.bas")
 End Sub

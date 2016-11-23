@@ -175,6 +175,8 @@ Public Sub AceptarComercioUsu(ByVal UserIndex As Integer)
 '25/11/2009: ZaMa - Ahora se traspasan hasta 5 items + oro al comerciar
 '06/05/2010: ZaMa - Ahora valida si los usuarios tienen los items que ofertan.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim TradingObj As Obj
     Dim OtroUserIndex As Integer
     Dim OfferSlot As Integer
@@ -325,6 +327,11 @@ Public Sub AceptarComercioUsu(ByVal UserIndex As Integer)
     Call FinComerciarUsu(OtroUserIndex)
     Call Protocol.FlushBuffer(OtroUserIndex)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AceptarComercioUsu de mdlCOmercioConUsuario.bas")
 End Sub
 
 Public Sub AgregarOferta(ByVal UserIndex As Integer, ByVal OfferSlot As Byte, ByVal ObjIndex As Integer, ByVal Amount As Long, ByVal IsGold As Boolean)
@@ -446,6 +453,8 @@ Private Function HasOfferedItems(ByVal UserIndex As Integer) As Boolean
 'Last Modification: 05/06/2010
 'Checks whether the user has the offered items in his inventory or not.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim OfferedItems(MAX_OFFER_SLOTS - 1) As tOfferItem
     Dim Slot As Long
@@ -497,4 +506,9 @@ Private Function HasOfferedItems(ByVal UserIndex As Integer) As Boolean
     
     HasOfferedItems = True
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasOfferedItems de mdlCOmercioConUsuario.bas")
 End Function

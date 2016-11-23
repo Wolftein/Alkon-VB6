@@ -307,35 +307,65 @@ Public Const WSA_NoName = "Unknown"
 Public WSAStartedUp As Boolean     'Flag to keep track of whether winsock WSAStartup wascalled
 
 Public Function WSAGetAsyncBufLen(ByVal lParam As Long) As Long
+On Error GoTo ErrHandler
+  
     If (lParam And &HFFFF&) > &H7FFF Then
         WSAGetAsyncBufLen = (lParam And &HFFFF&) - &H10000
     Else
         WSAGetAsyncBufLen = lParam And &HFFFF&
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WSAGetAsyncBufLen de wsksock.bas")
 End Function
 
 Public Function WSAGetSelectEvent(ByVal lParam As Long) As Integer
+On Error GoTo ErrHandler
+  
     If (lParam And &HFFFF&) > &H7FFF Then
         WSAGetSelectEvent = (lParam And &HFFFF&) - &H10000
     Else
         WSAGetSelectEvent = lParam And &HFFFF&
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WSAGetSelectEvent de wsksock.bas")
 End Function
 
 Public Function WSAGetAsyncError(ByVal lParam As Long) As Integer
+On Error GoTo ErrHandler
+  
     WSAGetAsyncError = (lParam And &HFFFF0000) \ &H10000
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WSAGetAsyncError de wsksock.bas")
 End Function
 
 Public Function AddrToIP(ByRef AddrOrIP As String) As String
+On Error GoTo ErrHandler
+  
 Dim T() As String
 Dim Tmp As String
 
 Tmp = GetAscIP(GetHostByNameAlias(AddrOrIP))
 T = Split(Tmp, ".")
 AddrToIP = T(3) & "." & T(2) & "." & T(1) & "." & T(0)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AddrToIP de wsksock.bas")
 End Function
 
 Function ConnectSock(ByVal Host As String, ByVal Port As Long, ByRef retIpPort As String, ByVal HWndToMsg As Long, ByVal Async As Integer) As Long
+On Error GoTo ErrHandler
+  
     Dim S As Long, SelectOps As Long, dummy As Long
     Dim sockin As sockaddr
     
@@ -418,9 +448,16 @@ Function ConnectSock(ByVal Host As String, ByVal Port As Long, ByRef retIpPort A
     End If
     
     ConnectSock = S
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ConnectSock de wsksock.bas")
 End Function
 
 Public Function SetSockLinger(ByVal SockNum As Long, ByVal OnOff As Integer, ByVal LingerTime As Integer) As Long
+On Error GoTo ErrHandler
+  
     Dim Linger As LingerType
     
     Linger.l_onoff = OnOff
@@ -438,9 +475,16 @@ Public Function SetSockLinger(ByVal SockNum As Long, ByVal OnOff As Integer, ByV
             Debug.Print "Linger time if linger is on: "; Linger.l_linger
         End If
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SetSockLinger de wsksock.bas")
 End Function
 
 Sub EndWinsock()
+On Error GoTo ErrHandler
+  
     Dim ret As Long
     
     If WSAIsBlocking() Then
@@ -450,9 +494,16 @@ Sub EndWinsock()
     Call WSApiCloseSocket(SockListen, 0)
     ret = WSACleanup()
     WSAStartedUp = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EndWinsock de wsksock.bas")
 End Sub
 
 Public Function GetAscIP(ByVal inn As Long) As String
+On Error GoTo ErrHandler
+  
     Dim nStr As Long
     Dim lpStr As Long
     Dim retString As String
@@ -471,9 +522,16 @@ Public Function GetAscIP(ByVal inn As Long) As String
     Else
         GetAscIP = "255.255.255.255"
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetAscIP de wsksock.bas")
 End Function
 
 Public Function GetHostByAddress(ByVal addr As Long) As String
+On Error GoTo ErrHandler
+  
     Dim phe As Long
     Dim heDestHost As HostEnt
     Dim HostName As String
@@ -488,10 +546,17 @@ Public Function GetHostByAddress(ByVal addr As Long) As String
     Else
         GetHostByAddress = WSA_NoName
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetHostByAddress de wsksock.bas")
 End Function
 
 Public Function GetHostByNameAlias(ByRef HostName As String) As Long
     'Return IP address as a long, in network byte order
+On Error GoTo ErrHandler
+  
     Dim phe As Long
     Dim heDestHost As HostEnt
     Dim addrList As Long
@@ -512,10 +577,17 @@ Public Function GetHostByNameAlias(ByRef HostName As String) As Long
     End If
     
     GetHostByNameAlias = retIP
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetHostByNameAlias de wsksock.bas")
 End Function
 
 'returns your local machines name
 Public Function GetLocalHostName() As String
+On Error GoTo ErrHandler
+  
     Dim sName As String
     
     sName = String$(256, 0)
@@ -529,9 +601,16 @@ Public Function GetLocalHostName() As String
     End If
     
     GetLocalHostName = sName
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetLocalHostName de wsksock.bas")
 End Function
 
 Public Function GetPeerAddress(ByVal S As Long) As String
+On Error GoTo ErrHandler
+  
     Dim AddrLen As Long
     Dim sa As sockaddr
     
@@ -542,6 +621,11 @@ Public Function GetPeerAddress(ByVal S As Long) As String
     Else
         GetPeerAddress = SockAddressToString(sa)
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetPeerAddress de wsksock.bas")
 End Function
 
 Public Function GetPortFromString(ByVal PortStr As String) As Long
@@ -549,6 +633,8 @@ Public Function GetPortFromString(ByVal PortStr As String) As Long
     'integer, so this function returns an integer for a string
     'just to keep an error from happening, it converts the
     'number to a negative if needed
+On Error GoTo ErrHandler
+  
     If Val(PortStr) > 32767 Then
         GetPortFromString = CInt(Val(PortStr) - &H10000)
     Else
@@ -556,9 +642,16 @@ Public Function GetPortFromString(ByVal PortStr As String) As Long
     End If
     
     If Err Then GetPortFromString = 0
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetPortFromString de wsksock.bas")
 End Function
 
 Function GetProtocolByName(ByRef Protocol As String) As Long
+On Error GoTo ErrHandler
+  
     Dim tmpShort As Long
     Dim ppe As Long
     Dim peDestProt As protoent
@@ -577,9 +670,16 @@ Function GetProtocolByName(ByRef Protocol As String) As Long
             GetProtocolByName = SOCKET_ERROR
         End If
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetProtocolByName de wsksock.bas")
 End Function
 
 Function GetServiceByName(ByRef service As String, ByRef Protocol As String) As Long
+On Error GoTo ErrHandler
+  
     Dim Serv As Long
     Dim pse As Long
     Dim seDestServ As servent
@@ -598,9 +698,16 @@ Function GetServiceByName(ByRef service As String, ByRef Protocol As String) As 
             GetServiceByName = INVALID_SOCKET
         End If
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetServiceByName de wsksock.bas")
 End Function
 
 Function GetSockAddress(ByVal S As Long) As String
+On Error GoTo ErrHandler
+  
     Dim AddrLen As Long
     Dim sa As sockaddr
     Dim szRet As String
@@ -613,9 +720,16 @@ Function GetSockAddress(ByVal S As Long) As String
     Else
         GetSockAddress = SockAddressToString(sa)
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetSockAddress de wsksock.bas")
 End Function
 
 Function GetWSAErrorString(ByVal errnum As Long) As String
+On Error GoTo ErrHandler
+  
     On Error Resume Next
     Select Case errnum
         Case 10004: GetWSAErrorString = "Interrupted system call."
@@ -671,12 +785,24 @@ Function GetWSAErrorString(ByVal errnum As Long) As String
         Case 11004: GetWSAErrorString = "Valid name, no data RECORD of requested type."
         Case Else:
     End Select
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetWSAErrorString de wsksock.bas")
 End Function
 
 Function IpToAddr(ByRef AddrOrIP As String) As String
+On Error GoTo ErrHandler
+  
     On Error Resume Next
     IpToAddr = GetHostByAddress(GetHostByNameAlias(AddrOrIP))
     If Err Then IpToAddr = WSA_NoName
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IpToAddr de wsksock.bas")
 End Function
 
 Function IrcGetAscIp(ByVal IPL As String) As String
@@ -719,7 +845,14 @@ IrcGetAscIPError:
 End Function
 
 Public Function GetLongIp(ByRef IPS As String) As Long
+On Error GoTo ErrHandler
+  
     GetLongIp = inet_addr(IPS)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetLongIp de wsksock.bas")
 End Function
 
 Function IrcGetLongIp(ByVal AscIp As String) As String
@@ -746,6 +879,8 @@ IrcGetLongIpError:
 End Function
 
 Public Function ListenForConnect(ByVal Port As Long, ByVal HWndToMsg As Long, ByVal Enlazar As String) As Long
+On Error GoTo ErrHandler
+  
     Dim S As Long, dummy As Long
     'Dim SelectOps As Long
     Dim sockin As sockaddr
@@ -816,9 +951,16 @@ Public Function ListenForConnect(ByVal Port As Long, ByVal HWndToMsg As Long, By
     End If
     
     ListenForConnect = S
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ListenForConnect de wsksock.bas")
 End Function
 
 Public Function kSendData(ByVal S As Long, ByRef vMessage As Variant) As Long
+On Error GoTo ErrHandler
+  
     Dim TheMsg() As Byte, sTemp As String
     
     TheMsg = vbNullString
@@ -839,13 +981,27 @@ Public Function kSendData(ByVal S As Long, ByRef vMessage As Variant) As Long
     If UBound(TheMsg) > -1 Then
         kSendData = send(S, TheMsg(0), UBound(TheMsg) + 1, 0)
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function kSendData de wsksock.bas")
 End Function
 
 Public Function SockAddressToString(ByRef sa As sockaddr) As String
+On Error GoTo ErrHandler
+  
     SockAddressToString = GetAscIP(sa.sin_addr) & ":" & ntohs(sa.sin_port)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SockAddressToString de wsksock.bas")
 End Function
 
 Public Function StartWinsock(ByRef sDescription As String) As Boolean
+On Error GoTo ErrHandler
+  
     Dim StartupData As WSADataType
     
     If Not WSAStartedUp Then
@@ -864,8 +1020,20 @@ Public Function StartWinsock(ByRef sDescription As String) As Boolean
     End If
     
     StartWinsock = WSAStartedUp
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function StartWinsock de wsksock.bas")
 End Function
 
 Public Function WSAMakeSelectReply(ByVal TheEvent As Integer, ByVal TheError As Integer) As Long
+On Error GoTo ErrHandler
+  
     WSAMakeSelectReply = (TheError * &H10000) + (TheEvent And &HFFFF&)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WSAMakeSelectReply de wsksock.bas")
 End Function

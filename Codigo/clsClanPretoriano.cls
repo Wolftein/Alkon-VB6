@@ -250,6 +250,8 @@ Private Function IsValidSpawnArea() As Boolean
 '-> Must be a non-water terrain
 'Last Modify Date: 21/09/2010
 '********************************************************
+On Error GoTo ErrHandler
+  
     
     Dim loopX As Long
     Dim LoopY As Long
@@ -266,6 +268,11 @@ Private Function IsValidSpawnArea() As Boolean
     
     IsValidSpawnArea = True
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsValidSpawnArea de clsClanPretoriano.cls")
 End Function
 
 Private Sub InitializePretoriansVars()
@@ -274,6 +281,8 @@ Private Sub InitializePretoriansVars()
 'Initialize the variables/const used in pretorian map
 'Last Modify Date: 21/09/2010
 '********************************************************
+On Error GoTo ErrHandler
+  
 
     LeftSpawnPos.Map = MAPA_PRETORIANO
     LeftSpawnPos.X = 35
@@ -283,6 +292,11 @@ Private Sub InitializePretoriansVars()
     RightSpawnPos.X = 67
     RightSpawnPos.Y = 25
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitializePretoriansVars de clsClanPretoriano.cls")
 End Sub
 
 Private Sub SpawnPretorian(ByRef SpawnPos As WorldPos, ByVal PretorianAI As Byte, ByVal PretoIndex As Integer, _
@@ -292,6 +306,8 @@ Private Sub SpawnPretorian(ByRef SpawnPos As WorldPos, ByVal PretorianAI As Byte
 'Spawns the Pretorian in the given position.
 'Last Modify Date: 21/09/2010
 '********************************************************
+On Error GoTo ErrHandler
+  
 
     Dim FinalPos As WorldPos
     Dim NpcIndex As Integer
@@ -353,6 +369,11 @@ Private Sub SpawnPretorian(ByRef SpawnPos As WorldPos, ByVal PretorianAI As Byte
     ' Asign ClanIndex
     Npclist(NpcIndex).ClanIndex = ClanIndex
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SpawnPretorian de clsClanPretoriano.cls")
 End Sub
 
 Private Function RandomTallHead()
@@ -361,6 +382,8 @@ Private Function RandomTallHead()
 'Gets a random tall race's Head.
 'Last Modify Date: 21/09/2010
 '********************************************************
+On Error GoTo ErrHandler
+  
     
     ' 3 tall races
     Dim raza As Integer
@@ -396,6 +419,11 @@ Private Function RandomTallHead()
         
     End If
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RandomTallHead de clsClanPretoriano.cls")
 End Function
 
 Private Function RandomShortHead()
@@ -404,6 +432,8 @@ Private Function RandomShortHead()
 'Gets a random short race's Head.
 'Last Modify Date: 21/09/2010
 '********************************************************
+On Error GoTo ErrHandler
+  
 
     ' 2 short races
     Dim raza As Integer
@@ -433,6 +463,11 @@ Private Function RandomShortHead()
         
     End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RandomShortHead de clsClanPretoriano.cls")
 End Function
 
 Public Sub PerformPretorianAI(ByVal NpcIndex As Integer)
@@ -441,6 +476,8 @@ Public Sub PerformPretorianAI(ByVal NpcIndex As Integer)
 'Performs Pretorian's AI.
 'Last Modify Date: 21/09/2010
 '********************************************************
+On Error GoTo ErrHandler
+  
     
     Dim PretorianAI As Byte
     PretorianAI = GetPretorianAI(NpcIndex)
@@ -467,6 +504,11 @@ Public Sub PerformPretorianAI(ByVal NpcIndex As Integer)
             
     End Select
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PerformPretorianAI de clsClanPretoriano.cls")
 End Sub
 
 Private Function GetPretorianAI(ByVal NpcIndex As Integer) As Byte
@@ -475,6 +517,8 @@ Private Function GetPretorianAI(ByVal NpcIndex As Integer) As Byte
 'Returns the Pretorian's AI for the given Npc.
 'Last Modify Date: 21/09/2010
 '********************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Counter As Long
     
@@ -485,6 +529,11 @@ Private Function GetPretorianAI(ByVal NpcIndex As Integer) As Byte
         End If
     Next Counter
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetPretorianAI de clsClanPretoriano.cls")
 End Function
 
 Public Sub AI_King(ByVal NpcIndex As Integer)
@@ -748,6 +797,8 @@ Private Sub KingReviveAlly(ByVal NpcIndex As Integer)
 'Last Modification: 26/09/2010
 'King tries to revive an ally.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim AllyIndex As Integer
     Dim nPos As WorldPos
@@ -775,6 +826,11 @@ Private Sub KingReviveAlly(ByVal NpcIndex As Integer)
 
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub KingReviveAlly de clsClanPretoriano.cls")
 End Sub
 
 Public Sub AI_Healer(ByVal NpcIndex As Integer)
@@ -938,6 +994,8 @@ Private Sub HealerPerformAction(ByVal NpcIndex As Integer, ByVal BestTarget As I
 'Last Modification: 09/07/2010
 'Performs the required action. Determines if the npc can move after perfoming the selected action.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     With Npclist(NpcIndex)
         Select Case Accion
@@ -974,6 +1032,11 @@ Private Sub HealerPerformAction(ByVal NpcIndex As Integer, ByVal BestTarget As I
         End Select
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HealerPerformAction de clsClanPretoriano.cls")
 End Sub
 
 Private Sub HealerMove(ByVal NpcIndex As Integer)
@@ -982,6 +1045,8 @@ Private Sub HealerMove(ByVal NpcIndex As Integer)
 'Last Modification: 09/07/2010
 'Doesn't move after casting some spells. Try to avoid swordmasters.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     With Npclist(NpcIndex)
         
@@ -1001,6 +1066,11 @@ Private Sub HealerMove(ByVal NpcIndex As Integer)
         
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HealerMove de clsClanPretoriano.cls")
 End Sub
 
 Public Sub AI_SpellCaster(ByVal NpcIndex As Integer)
@@ -1040,6 +1110,8 @@ Private Function SpellCasterSacrifice(ByVal NpcIndex As Integer) As Boolean
 'Checks if the required conditions to sacrify are fullfiled, if so then does it.
 'The wand break counter is stored in the boat slot, asuming it'd never be used for any other purpose.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     With Npclist(NpcIndex)
     
@@ -1063,6 +1135,11 @@ Private Function SpellCasterSacrifice(ByVal NpcIndex As Integer) As Boolean
         End If
     End With
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SpellCasterSacrifice de clsClanPretoriano.cls")
 End Function
 
 Private Function SpellCasterBestTarget(ByVal NpcIndex As Integer, ByRef Accion As Byte) As Integer
@@ -1171,6 +1248,8 @@ Private Sub SpellCasterPerformAction(ByVal NpcIndex As Integer, ByVal BestTarget
 'Last Modification: 05/07/2010
 'Performs the required action.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     With Npclist(NpcIndex)
         Select Case Accion
@@ -1184,6 +1263,11 @@ Private Sub SpellCasterPerformAction(ByVal NpcIndex As Integer, ByVal BestTarget
         End Select
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SpellCasterPerformAction de clsClanPretoriano.cls")
 End Sub
 
 Private Sub SpellCasterMove(ByVal NpcIndex As Integer, ByVal BestTarget As Integer)
@@ -1192,6 +1276,8 @@ Private Sub SpellCasterMove(ByVal NpcIndex As Integer, ByVal BestTarget As Integ
 'Last Modification: 05/07/2010
 'Doesn't move unless nobody is near or there is no best target.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     With Npclist(NpcIndex)
         
@@ -1211,6 +1297,11 @@ Private Sub SpellCasterMove(ByVal NpcIndex As Integer, ByVal BestTarget As Integ
         
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SpellCasterMove de clsClanPretoriano.cls")
 End Sub
 
 Private Sub SpellCasterDestroyWand(ByVal NpcIndex As Integer, ByVal SpellIndex As Integer)
@@ -1572,6 +1663,8 @@ Public Sub AI_Shooter(ByVal NpcIndex As Integer)
 'Author: ZaMa
 'Last Modification: -
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim BestTarget As Integer
     
     ' First choose best target
@@ -1587,9 +1680,9 @@ Public Sub AI_Shooter(ByVal NpcIndex As Integer)
     Call ShooterMove(NpcIndex, BestTarget)
     
     Exit Sub
-    
+
 ErrHandler:
-    LogError ("Error en AI_Shooter. Error: " & Err.Number & " - " & Err.Description)
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AI_Shooter de clsClanPretoriano.cls")
 End Sub
 
 Private Function ShooterBestTarget(ByVal NpcIndex As Integer) As Integer
@@ -2025,6 +2118,8 @@ Private Function ThiefStealITem(ByVal NpcIndex As Integer, ByVal TargetIndex As 
 'Steal slot items from user. If no space in thief's inventory, drop it on floor.
 '22/10/2010: ZaMa - Now thief doesn't try to stel slots with no items in it.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim StolenObj As Obj
     Dim NroItems As Integer
     
@@ -2060,6 +2155,11 @@ Private Function ThiefStealITem(ByVal NpcIndex As Integer, ByVal TargetIndex As 
         ThiefStealITem = True
     End If
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ThiefStealITem de clsClanPretoriano.cls")
 End Function
 
 Private Sub ThiefTurnInvisible(ByVal NpcIndex As Integer, ByVal TurnVisible As Boolean)
@@ -2068,6 +2168,8 @@ Private Sub ThiefTurnInvisible(ByVal NpcIndex As Integer, ByVal TurnVisible As B
 'Last Modification: 26/09/2010
 'Turn thief visible/Invisible.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     With Npclist(NpcIndex)
     
@@ -2081,6 +2183,11 @@ Private Sub ThiefTurnInvisible(ByVal NpcIndex As Integer, ByVal TurnVisible As B
     
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ThiefTurnInvisible de clsClanPretoriano.cls")
 End Sub
 
 Private Function TargetClose(ByRef Pos As WorldPos) As Boolean
@@ -2089,6 +2196,8 @@ Private Function TargetClose(ByRef Pos As WorldPos) As Boolean
 'Last Modification: 05/07/2010
 'Checks if there is any attackable user sorrounding the given position.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim UserIndex As Integer
     
     Dim nPos As WorldPos
@@ -2109,6 +2218,11 @@ Private Function TargetClose(ByRef Pos As WorldPos) As Boolean
         End If
     Next headingloop
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TargetClose de clsClanPretoriano.cls")
 End Function
 
 Private Function CheckNearUserPets(ByVal NpcIndex As Integer, ByVal UserIndex As Integer) As Integer
@@ -2117,6 +2231,8 @@ Private Function CheckNearUserPets(ByVal NpcIndex As Integer, ByVal UserIndex As
 'Last Modification: 09/07/2010
 'Checks if there is a non-paralized user pet in cleric vision range.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim PetCounter As Long
     Dim PetIndex As Integer
     
@@ -2150,6 +2266,11 @@ Private Function CheckNearUserPets(ByVal NpcIndex As Integer, ByVal UserIndex As
         
     End With
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CheckNearUserPets de clsClanPretoriano.cls")
 End Function
 
 Private Function EsClaseMagica(ByVal UserIndex As Integer) As Boolean
@@ -2407,6 +2528,8 @@ Private Sub MoveFailed(ByVal NpcIndex As Integer)
 'Last Modification: 26/06/2010
 'Npc shouts a message overhead because cannot move (to avoid a loop)
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With Npclist(NpcIndex)
         If (RandomNumber(1, 100) > 95) Then
@@ -2415,6 +2538,11 @@ Private Sub MoveFailed(ByVal NpcIndex As Integer)
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MoveFailed de clsClanPretoriano.cls")
 End Sub
 
 Private Sub ReturnToCenter(ByVal NpcIndex As Integer)
@@ -2423,9 +2551,16 @@ Private Sub ReturnToCenter(ByVal NpcIndex As Integer)
 'Last Modification: 19/09/2010
 'Returns to the center, where the king is.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Call GreedyWalkTo(NpcIndex, CenterPos.Map, CenterPos.X, CenterPos.Y)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ReturnToCenter de clsClanPretoriano.cls")
 End Sub
 
 Private Function FarFromTeam(ByVal NpcIndex) As Boolean
@@ -2434,6 +2569,8 @@ Private Function FarFromTeam(ByVal NpcIndex) As Boolean
 'Last Modification: 19/09/2010
 'Checks if Npc is far from cleric protection ring
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     If Npclist(NpcIndex).Pos.Map <> CenterPos.Map Then Exit Function
     
@@ -2443,7 +2580,7 @@ Private Function FarFromTeam(ByVal NpcIndex) As Boolean
     Exit Function
 
 ErrHandler:
-    LogError ("Error en FarFromTeam. Error: " & Err.Number & " - " & Err.Description)
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FarFromTeam de clsClanPretoriano.cls")
 End Function
 
 Private Function UserReachable(ByVal NpcIndex As Integer, ByVal UserIndex As Integer) As Boolean
@@ -2473,6 +2610,8 @@ Private Function InVisionRange(ByVal UserIndex As Integer, ByVal X As Integer, B
 'Last Modification: 24/06/2010
 'Checks whether user is in vision range or not
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Rango As Integer
     Rango = Val(IIf(ExtendedRange, 2, 1))
@@ -2482,6 +2621,11 @@ Private Function InVisionRange(ByVal UserIndex As Integer, ByVal X As Integer, B
                         Abs(.Pos.Y - Y) <= RANGO_VISION_Y * Rango
     End With
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InVisionRange de clsClanPretoriano.cls")
 End Function
 
 Private Function InVisionRangeNpc(ByVal NpcIndex As Integer, ByVal X As Integer, ByVal Y As Integer, _
@@ -2491,6 +2635,8 @@ Private Function InVisionRangeNpc(ByVal NpcIndex As Integer, ByVal X As Integer,
 'Last Modification: 24/06/2010
 'Checks whether npc is in vision range or not
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Rango As Integer
     Rango = Val(IIf(ExtendedRange, 2, 1))
@@ -2500,6 +2646,11 @@ Private Function InVisionRangeNpc(ByVal NpcIndex As Integer, ByVal X As Integer,
                            Abs(.Pos.Y - Y) <= RANGO_VISION_Y * Rango
     End With
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InVisionRangeNpc de clsClanPretoriano.cls")
 End Function
 
 Private Function UserAtacable(ByVal UserIndex As Integer, Optional ByVal CheckVisibility As Boolean = True, _
@@ -2510,6 +2661,8 @@ Private Function UserAtacable(ByVal UserIndex As Integer, Optional ByVal CheckVi
 'DEtermines whether the user can be atacked or not
 '05/10/2010: ZaMa - Now doesn't allow to attack admins sometimes.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex).flags
         UserAtacable = Not .EnConsulta And _
@@ -2529,6 +2682,11 @@ Private Function UserAtacable(ByVal UserIndex As Integer, Optional ByVal CheckVi
         
     End With
                         
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UserAtacable de clsClanPretoriano.cls")
 End Function
 
 Private Function UserDistance(ByVal UserIndex As Integer, ByVal X As Integer, ByVal Y As Integer) As Integer
@@ -2537,11 +2695,18 @@ Private Function UserDistance(ByVal UserIndex As Integer, ByVal X As Integer, By
 'Last Modification: 24/06/2010
 'Calculates the user distance according to the given coords.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex)
         UserDistance = Abs(X - .Pos.X) + Abs(Y - .Pos.Y)
     End With
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UserDistance de clsClanPretoriano.cls")
 End Function
 
 Private Function NpcDistance(ByVal NpcIndex As Integer, ByVal X As Integer, ByVal Y As Integer) As Integer
@@ -2550,11 +2715,18 @@ Private Function NpcDistance(ByVal NpcIndex As Integer, ByVal X As Integer, ByVa
 'Last Modification: 24/06/2010
 'Calculates the npc distance according to the given coords.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With Npclist(NpcIndex)
         NpcDistance = Abs(X - .Pos.X) + Abs(Y - .Pos.Y)
     End With
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NpcDistance de clsClanPretoriano.cls")
 End Function
 
 Public Sub MuerePretoriano(ByVal NpcIndex As Integer)
@@ -2563,6 +2735,8 @@ Public Sub MuerePretoriano(ByVal NpcIndex As Integer)
 'Last Modification: 27/06/2010
 'Eliminates the pretorian from the current alive ones, and respawn the clan if in pretorian's default map.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim PretoIndex As Integer
     
@@ -2597,6 +2771,11 @@ Public Sub MuerePretoriano(ByVal NpcIndex As Integer)
         End If
     Next PretoIndex
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MuerePretoriano de clsClanPretoriano.cls")
 End Sub
 
 Private Function AllyParalyzed(ByVal NpcIndex As Integer, ByVal ExtendedRange As Boolean) As Integer
@@ -2605,6 +2784,8 @@ Private Function AllyParalyzed(ByVal NpcIndex As Integer, ByVal ExtendedRange As
 'Last Modification: 27/06/2010
 'Returns the index of the paralized ally if exists one.
 '***************************************************
+On Error GoTo ErrHandler
+  
    
     Dim PretoIndex As Integer
     Dim AllyIndex As Integer
@@ -2623,6 +2804,11 @@ Private Function AllyParalyzed(ByVal NpcIndex As Integer, ByVal ExtendedRange As
         
     Next PretoIndex
  
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AllyParalyzed de clsClanPretoriano.cls")
 End Function
 
 Private Function AllyInjured(ByVal NpcIndex As Integer) As Integer
@@ -2631,6 +2817,8 @@ Private Function AllyInjured(ByVal NpcIndex As Integer) As Integer
 'Last Modification: 09/07/2010
 'Returns the index of the first found injured ally if exists one.
 '***************************************************
+On Error GoTo ErrHandler
+  
    
     Dim PretoIndex As Integer
     Dim AllyIndex As Integer
@@ -2651,6 +2839,11 @@ Private Function AllyInjured(ByVal NpcIndex As Integer) As Integer
         
     Next PretoIndex
  
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AllyInjured de clsClanPretoriano.cls")
 End Function
 
 Private Function AllyPoisoned(ByVal NpcIndex As Integer) As Integer
@@ -2659,6 +2852,8 @@ Private Function AllyPoisoned(ByVal NpcIndex As Integer) As Integer
 'Last Modification: 19/09/2010
 'Returns the index of the poisoned ally if exists one.
 '***************************************************
+On Error GoTo ErrHandler
+  
    
     Dim PretoIndex As Integer
     Dim AllyIndex As Integer
@@ -2677,6 +2872,11 @@ Private Function AllyPoisoned(ByVal NpcIndex As Integer) As Integer
         
     Next PretoIndex
  
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AllyPoisoned de clsClanPretoriano.cls")
 End Function
 
 Private Function AllyDead() As Integer
@@ -2685,6 +2885,8 @@ Private Function AllyDead() As Integer
 'Last Modification: 19/09/2010
 'Returns the Index of the first dead member found, if exists.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim PretoIndex As Integer
     
@@ -2697,6 +2899,11 @@ Private Function AllyDead() As Integer
         
     Next PretoIndex
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AllyDead de clsClanPretoriano.cls")
 End Function
 
 Public Function CanAtackMember(ByVal NpcIndex As Integer) As Boolean
@@ -2705,6 +2912,8 @@ Public Function CanAtackMember(ByVal NpcIndex As Integer) As Boolean
 'Last Modification: 26/09/2010
 'Returns true if given NpcIndex belongs to a normal clan member, o if king's alone.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     ' King?
     If Pretorianos(1).NpcIndex = NpcIndex Then
@@ -2714,6 +2923,11 @@ Public Function CanAtackMember(ByVal NpcIndex As Integer) As Boolean
     
     CanAtackMember = True
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanAtackMember de clsClanPretoriano.cls")
 End Function
 
 Public Property Get ClanMap() As Integer
@@ -2740,6 +2954,8 @@ Public Sub DeleteClan()
 'Last Modification: 29/10/2010
 'Kill all alive members.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim PretoIndex As Long
     Dim NpcIndex As Integer
@@ -2755,4 +2971,9 @@ Public Sub DeleteClan()
     
     ClanActive = False
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DeleteClan de clsClanPretoriano.cls")
 End Sub

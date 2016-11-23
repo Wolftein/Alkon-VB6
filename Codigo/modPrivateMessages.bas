@@ -7,6 +7,8 @@ Public Sub AgregarMensaje(ByVal UserIndex As Integer, ByRef Autor As String, ByR
 'Last Modification: 04/08/2011
 'Agrega un nuevo mensaje privado a un usuario online.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim LoopC As Long
 
     With UserList(UserIndex)
@@ -25,6 +27,11 @@ Dim LoopC As Long
         
         Call WriteConsoleMsg(UserIndex, "¡Has recibido un mensaje privado de un Game Master!", FontTypeNames.FONTTYPE_GM)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AgregarMensaje de modPrivateMessages.bas")
 End Sub
 
 Public Sub AgregarMensajeOFF(ByRef Destinatario As String, ByRef Autor As String, ByRef Mensaje As String)
@@ -33,6 +40,8 @@ Public Sub AgregarMensajeOFF(ByRef Destinatario As String, ByRef Autor As String
 'Last Modification: 04/08/2011
 'Agrega un nuevo mensaje privado a un usuario offline.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim UltimoMensaje As Byte
 Dim CharFile As String
 Dim Contenido As String
@@ -55,6 +64,11 @@ Dim LoopC As Long
     Call WriteVar(CharFile, "MENSAJES", "MSJ" & UltimoMensaje & "_NUEVO", 1)
     
     Call WriteVar(CharFile, "MENSAJES", "UltimoMensaje", UltimoMensaje)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AgregarMensajeOFF de modPrivateMessages.bas")
 End Sub
 
 Public Function TieneMensajesNuevos(ByVal UserIndex As Integer) As Boolean
@@ -63,6 +77,8 @@ Public Function TieneMensajesNuevos(ByVal UserIndex As Integer) As Boolean
 'Last Modification: 04/08/2011
 'Determina si el usuario tiene mensajes nuevos.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim LoopC As Long
 
     For LoopC = 1 To Constantes.MaxPrivateMessages
@@ -73,6 +89,11 @@ Dim LoopC As Long
     Next LoopC
     
     TieneMensajesNuevos = False
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TieneMensajesNuevos de modPrivateMessages.bas")
 End Function
 
 Public Sub GuardarMensajes(ByVal UserIndex As Integer, ByRef Manager As clsIniManager)
@@ -81,6 +102,8 @@ Public Sub GuardarMensajes(ByVal UserIndex As Integer, ByRef Manager As clsIniMa
 'Last Modification: 04/08/2011
 'Guarda los mensajes del usuario.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim LoopC As Long
     
     With UserList(UserIndex)
@@ -95,6 +118,11 @@ Dim LoopC As Long
             End If
         Next LoopC
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GuardarMensajes de modPrivateMessages.bas")
 End Sub
 
 Public Sub CargarMensajes(ByVal UserIndex As Integer, ByRef Manager As clsIniManager)
@@ -103,6 +131,8 @@ Public Sub CargarMensajes(ByVal UserIndex As Integer, ByRef Manager As clsIniMan
 'Last Modification: 04/08/2011
 'Carga los mensajes del usuario.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim LoopC As Long
 
     With UserList(UserIndex)
@@ -115,6 +145,11 @@ Dim LoopC As Long
             End With
         Next LoopC
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarMensajes de modPrivateMessages.bas")
 End Sub
 
 Private Sub LimpiarMensajeSlot(ByVal UserIndex As Integer, ByVal Slot As Byte)
@@ -123,10 +158,17 @@ Private Sub LimpiarMensajeSlot(ByVal UserIndex As Integer, ByVal Slot As Byte)
 'Last Modification: 04/08/2011
 'Limpia el un mensaje de un usuario online.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex).Mensajes(Slot)
         .Contenido = vbNullString
         .Nuevo = False
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LimpiarMensajeSlot de modPrivateMessages.bas")
 End Sub
 
 Public Sub LimpiarMensajes(ByVal UserIndex As Integer)
@@ -135,6 +177,8 @@ Public Sub LimpiarMensajes(ByVal UserIndex As Integer)
 'Last Modification: 04/08/2011
 'Limpia los mensajes del slot.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim LoopC As Long
 
     With UserList(UserIndex)
@@ -144,6 +188,11 @@ Dim LoopC As Long
             Call LimpiarMensajeSlot(UserIndex, LoopC)
         Next LoopC
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LimpiarMensajes de modPrivateMessages.bas")
 End Sub
 
 Public Sub BorrarMensaje(ByVal UserIndex As Integer, ByVal Slot As Byte)
@@ -152,6 +201,8 @@ Public Sub BorrarMensaje(ByVal UserIndex As Integer, ByVal Slot As Byte)
 'Last Modification: 04/08/2011
 'Borra un mensaje de un usuario.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim LoopC As Long
 
     With UserList(UserIndex)
@@ -168,6 +219,11 @@ Dim LoopC As Long
         
         .UltimoMensaje = .UltimoMensaje - 1
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BorrarMensaje de modPrivateMessages.bas")
 End Sub
 
 Public Sub BorrarMensajeOFF(ByVal UserName As String, ByVal Slot As Byte)
@@ -176,6 +232,8 @@ Public Sub BorrarMensajeOFF(ByVal UserName As String, ByVal Slot As Byte)
 'Last Modification: 04/08/2011
 'Borra un mensaje de un usuario.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim CharFile As String
 Dim UltimoMensaje As Byte
 Dim LoopC As Long
@@ -199,6 +257,11 @@ Dim LoopC As Long
     End If
     
     Call WriteVar(CharFile, "MENSAJES", "UltimoMensaje", UltimoMensaje - 1)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BorrarMensajeOFF de modPrivateMessages.bas")
 End Sub
 
 Public Sub LimpiarMensajesOFF(ByVal UserName As String)
@@ -207,6 +270,8 @@ Public Sub LimpiarMensajesOFF(ByVal UserName As String)
 'Last Modification: 18/08/2011
 'Borra los mensajes de un usuario offline.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim CharFile As String
 Dim UltimoMensaje As Byte
 Dim LoopC As Long
@@ -223,6 +288,11 @@ Dim LoopC As Long
         
         Call WriteVar(CharFile, "MENSAJES", "UltimoMensaje", 0)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LimpiarMensajesOFF de modPrivateMessages.bas")
 End Sub
 
 Public Sub EnviarMensaje(ByVal UserIndex As Integer, ByVal MpIndex As Byte, ByRef Mensaje As String, _
@@ -232,6 +302,8 @@ Public Sub EnviarMensaje(ByVal UserIndex As Integer, ByVal MpIndex As Byte, ByRe
 'Last Modification: 18/08/2011
 'Envía mensaje por consola.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If LenB(Mensaje) Then
         If bNuevo Then
             Call WriteConsoleMsg(UserIndex, "MENSAJE " & MpIndex & "> (!) " & Mensaje, FontTypeNames.FONTTYPE_FIGHT)
@@ -239,4 +311,9 @@ Public Sub EnviarMensaje(ByVal UserIndex As Integer, ByVal MpIndex As Byte, ByRe
             Call WriteConsoleMsg(UserIndex, "MENSAJE " & MpIndex & "> " & Mensaje, FontTypeNames.FONTTYPE_INFO)
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnviarMensaje de modPrivateMessages.bas")
 End Sub

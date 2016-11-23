@@ -48,9 +48,16 @@ Errhandler:
 End Function
 
 Public Function EscapeString(ByRef parameter As String)
+On Error GoTo ErrHandler
+  
     Dim ret As String
 
     EscapeString = Replace$(parameter, "'", "''")
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EscapeString de modDB.bas")
 End Function
 
 Public Function closeDB() As Boolean
@@ -81,8 +88,15 @@ Public Function ExecuteSql(ByRef Sql As String) As ADODB.Recordset
     'Open App.Path & "\logs\queries.log" For Append Shared As #nfile
     'Print #nfile, Date & " " & Time & " " & Sql
     'Close #nfile
+On Error GoTo ErrHandler
+  
 
     Set ExecuteSql = conn.Execute(Sql)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ExecuteSql de modDB.bas")
 End Function
 
 Public Sub ExecuteSQLScript(ByRef sFileName As String)
@@ -91,6 +105,8 @@ Public Sub ExecuteSQLScript(ByRef sFileName As String)
 'Last Modification: 28/03/2015
 'Run the (restricted) SQL code contained in the specified file.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim f As Integer
     Dim i As Long
     Dim j As Long
@@ -145,4 +161,9 @@ Public Sub ExecuteSQLScript(ByRef sFileName As String)
     For j = 0 To i
         Call ExecuteSql(sQueries(j))
     Next j
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ExecuteSQLScript de modDB.bas")
 End Sub

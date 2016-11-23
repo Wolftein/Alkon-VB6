@@ -52,6 +52,8 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
 '11/11/2010: ZaMa - No se envian los efectos del hechizo si no lo castea.
 '05/09/2016: Anagrama - Agregados muchos tipos de hechizos diseñados para los mini-bosses.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim nPos As WorldPos
     Dim UI As Integer
     Dim UserProtected As Boolean
@@ -554,6 +556,11 @@ Sub NpcLanzaSpellSobreUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer
         
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NpcLanzaSpellSobreUser de modHechizos.bas")
 End Sub
 
 Private Sub SendSpellEffects(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal Spell As Integer, _
@@ -563,6 +570,8 @@ Private Sub SendSpellEffects(ByVal UserIndex As Integer, ByVal NpcIndex As Integ
 'Last Modification: 11/11/2010
 'Sends spell's wav, fx and mgic words to users.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         ' Spell Wav
         Call SendData(SendTarget.ToPCArea, UserIndex, _
@@ -578,6 +587,11 @@ Private Sub SendSpellEffects(ByVal UserIndex As Integer, ByVal NpcIndex As Integ
                 PrepareMessageChatOverHead(Hechizos(Spell).PalabrasMagicas, Npclist(NpcIndex).Char.CharIndex, vbCyan))
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendSpellEffects de modHechizos.bas")
 End Sub
 
 Public Sub NpcLanzaSpellSobreNpc(ByVal NpcIndex As Integer, ByVal TargetNPC As Integer, _
@@ -587,6 +601,8 @@ Public Sub NpcLanzaSpellSobreNpc(ByVal NpcIndex As Integer, ByVal TargetNPC As I
 'Last Modification: 21/09/2010
 '21/09/2010: ZaMa - Now npcs can cast a wider range of spells.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Danio As Integer
     
@@ -667,6 +683,11 @@ Public Sub NpcLanzaSpellSobreNpc(ByVal NpcIndex As Integer, ByVal TargetNPC As I
     
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NpcLanzaSpellSobreNpc de modHechizos.bas")
 End Sub
 
 Function TieneHechizo(ByVal I As Integer, ByVal UserIndex As Integer) As Boolean
@@ -697,6 +718,8 @@ Sub AgregarHechizo(ByVal UserIndex As Integer, ByVal Slot As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim hIndex As Integer
 
@@ -727,6 +750,11 @@ With UserList(UserIndex)
     'End If
 End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AgregarHechizo de modHechizos.bas")
 End Sub
 
 Public Function AddSpellByIndex(ByVal nUserIndex As Integer, ByVal nSpellIndex As Integer) As Boolean
@@ -735,6 +763,8 @@ Public Function AddSpellByIndex(ByVal nUserIndex As Integer, ByVal nSpellIndex A
 'Last Modification: 31/05/2015
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim j As Integer
     
     With UserList(nUserIndex)
@@ -755,6 +785,11 @@ Public Function AddSpellByIndex(ByVal nUserIndex As Integer, ByVal nSpellIndex A
             Call WriteConsoleMsg(nUserIndex, "Ya tienes ese hechizo.", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AddSpellByIndex de modHechizos.bas")
 End Function
             
 Sub DecirPalabrasMagicas(ByVal SpellWords As String, ByVal UserIndex As Integer)
@@ -808,6 +843,8 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
 '08/07/2016: Anagrama - Invocar mascota ahora requiere amuleto ligero o flauta elfica.
 '                       Reduccion de mana para bardo con laud elfico y mago con engarzado al invocar es ahora de 26%.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim ManaBonus As Single
     Dim bMage As Boolean
     Dim sRequirements As String
@@ -931,6 +968,11 @@ Function PuedeLanzar(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer) 
     
     PuedeLanzar = True
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PuedeLanzar de modHechizos.bas")
 End Function
 
 Sub HechizoTerrenoEstado(ByVal UserIndex As Integer, ByRef b As Boolean)
@@ -939,6 +981,8 @@ Sub HechizoTerrenoEstado(ByVal UserIndex As Integer, ByRef b As Boolean)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim PosCasteadaX As Integer
 Dim PosCasteadaY As Integer
@@ -972,6 +1016,11 @@ Dim TempY As Integer
             Call InfoHechizo(UserIndex)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HechizoTerrenoEstado de modHechizos.bas")
 End Sub
 
 ''
@@ -1101,6 +1150,8 @@ Sub HandleHechizoTerreno(ByVal UserIndex As Integer, ByVal SpellIndex As Integer
 'Last Modification: 18/11/2009
 '18/11/2009: ZaMa - Optimizacion de codigo.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim HechizoCasteado As Boolean
     Dim ManaRequerida As Integer
@@ -1168,6 +1219,11 @@ Sub HandleHechizoTerreno(ByVal UserIndex As Integer, ByVal SpellIndex As Integer
         End With
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleHechizoTerreno de modHechizos.bas")
 End Sub
 
 Sub HandleHechizoUsuario(ByVal UserIndex As Integer, ByVal SpellIndex As Integer)
@@ -1278,6 +1334,8 @@ Sub HandleHechizoNPC(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer)
 '12/01/2010: ZaMa - Bonificacion para druidas de 10% para todos hechizos excepto apoca y descarga.
 '12/01/2010: ZaMa - Los druidas mimetizados con npcs ahora son ignorados.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim HechizoCasteado As Boolean
     Dim ManaRequerida As Long
     
@@ -1335,6 +1393,11 @@ Sub HandleHechizoNPC(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer)
             .flags.TargetNPC = 0
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleHechizoNPC de modHechizos.bas")
 End Sub
 
 Sub HandleHechizoObj(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer)
@@ -1342,6 +1405,8 @@ Sub HandleHechizoObj(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer)
 'Author: Lex
 'Last Modification: 25/08/2012
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim HechizoCasteado As Boolean
     Dim ManaRequerida As Long
     
@@ -1387,6 +1452,11 @@ Sub HandleHechizoObj(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer)
             .flags.TargetNPC = 0
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleHechizoObj de modHechizos.bas")
 End Sub
 
 
@@ -2028,6 +2098,8 @@ Sub HechizoEstadoNPC(ByVal NpcIndex As Integer, ByVal SpellIndex As Integer, ByR
 'removidos por users de su misma faccion.
 '07/07/2008: NicoNZ - Solo se puede mimetizar con npcs si es druida
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 With Npclist(NpcIndex)
     If Hechizos(SpellIndex).Invisibilidad = 1 Then
@@ -2174,6 +2246,11 @@ End With
         End If
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HechizoEstadoNPC de modHechizos.bas")
 End Sub
 
 Sub HechizoPropNPC(ByVal SpellIndex As Integer, ByVal NpcIndex As Integer, ByVal UserIndex As Integer, _
@@ -2185,6 +2262,8 @@ Sub HechizoPropNPC(ByVal SpellIndex As Integer, ByVal NpcIndex As Integer, ByVal
 '14/08/2007 Pablo (ToxicWaste) - Orden general.
 '18/09/2010: ZaMa - Ahora valida si podes ayudar a un npc.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim daño As Long
 
@@ -2251,6 +2330,11 @@ With Npclist(NpcIndex)
     End If
 End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HechizoPropNPC de modHechizos.bas")
 End Sub
 
 Sub HechizoEstadoObj(ByVal ObjIndex As Integer, ByVal SpellIndex As Integer, ByRef HechizoCasteado As Boolean, ByVal UserIndex As Integer)
@@ -2258,6 +2342,8 @@ Sub HechizoEstadoObj(ByVal ObjIndex As Integer, ByVal SpellIndex As Integer, ByR
 'Autor: Lex
 'Last Modification: 25/08/2012
 '***************************************************
+On Error GoTo ErrHandler
+  
     If Hechizos(SpellIndex).Mimetiza = 1 Then
         If DoMimetizar(UserIndex, ObjIndex, eTargetType.ieObject) Then
             Call InfoHechizo(UserIndex)
@@ -2265,6 +2351,11 @@ Sub HechizoEstadoObj(ByVal ObjIndex As Integer, ByVal SpellIndex As Integer, ByR
         End If
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HechizoEstadoObj de modHechizos.bas")
 End Sub
 
 Sub InfoHechizo(ByVal UserIndex As Integer)
@@ -2274,6 +2365,8 @@ Sub InfoHechizo(ByVal UserIndex As Integer)
 '25/07/2009: ZaMa - Code improvements.
 '25/07/2009: ZaMa - Now invisible admins magic sounds are not sent to anyone but themselves
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim SpellIndex As Integer
     Dim tUser As Integer
     Dim tNPC As Integer
@@ -2322,6 +2415,11 @@ Sub InfoHechizo(ByVal UserIndex As Integer)
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InfoHechizo de modHechizos.bas")
 End Sub
 
 Public Function HechizoPropUsuario(ByVal UserIndex As Integer) As Boolean
@@ -2331,6 +2429,8 @@ Public Function HechizoPropUsuario(ByVal UserIndex As Integer) As Boolean
 '02/01/2008 Marcos (ByVal) - No permite tirar curar heridas a usuarios muertos.
 '28/04/2010: ZaMa - Agrego Restricciones para ciudas respecto al estado atacable.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim SpellIndex As Integer
 Dim daño As Long
@@ -2796,6 +2896,11 @@ HechizoPropUsuario = True
 
 Call FlushBuffer(TargetIndex)
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HechizoPropUsuario de modHechizos.bas")
 End Function
 
 Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex As Integer, _
@@ -2906,6 +3011,8 @@ Sub UpdateUserHechizos(ByVal UpdateAll As Boolean, ByVal UserIndex As Integer, B
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim LoopC As Byte
 
@@ -2931,6 +3038,11 @@ With UserList(UserIndex)
     End If
 End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateUserHechizos de modHechizos.bas")
 End Sub
 
 Public Function CanSupportNpc(ByVal CasterIndex As Integer, ByVal TargetIndex As Integer) As Boolean
@@ -3039,6 +3151,8 @@ Sub ChangeUserHechizo(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal Hech
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     UserList(UserIndex).Stats.UserHechizos(Slot) = Hechizo
     
@@ -3048,6 +3162,11 @@ Sub ChangeUserHechizo(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal Hech
         Call WriteChangeSpellSlot(UserIndex, Slot)
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ChangeUserHechizo de modHechizos.bas")
 End Sub
 
 
@@ -3057,6 +3176,8 @@ Public Sub DesplazarHechizo(ByVal UserIndex As Integer, ByVal Dire As Integer, B
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 If (Dire <> 1 And Dire <> -1) Then Exit Sub
 If Not (HechizoDesplazado >= 1 And HechizoDesplazado <= MAXUSERHECHIZOS) Then Exit Sub
@@ -3085,6 +3206,11 @@ With UserList(UserIndex)
     End If
 End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DesplazarHechizo de modHechizos.bas")
 End Sub
 
 Public Sub DisNobAuBan(ByVal UserIndex As Integer, NoblePts As Long, BandidoPts As Long)
@@ -3093,6 +3219,8 @@ Public Sub DisNobAuBan(ByVal UserIndex As Integer, NoblePts As Long, BandidoPts 
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     'disminuye la nobleza NoblePts puntos y aumenta el bandido BandidoPts puntos
     Dim EraCriminal As Boolean
@@ -3127,10 +3255,17 @@ Public Sub DisNobAuBan(ByVal UserIndex As Integer, NoblePts As Long, BandidoPts 
             Call RefreshCharStatus(UserIndex, True)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DisNobAuBan de modHechizos.bas")
 End Sub
 
 Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Integer, _
     ByVal TargetType As Byte) As Boolean
+On Error GoTo ErrHandler
+  
     
     ' If already mimetized can't do it again
     If UserList(UserIndex).flags.Mimetizado <> 0 Then Exit Function
@@ -3299,6 +3434,11 @@ Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Int
     
     DoMimetizar = True
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function DoMimetizar de modHechizos.bas")
 End Function
 
 Private Function SpellAllowedByWeaponStaff(ByVal nUserIndex As Integer, ByVal nSpellIndex As Integer) As Boolean
@@ -3308,6 +3448,8 @@ Private Function SpellAllowedByWeaponStaff(ByVal nUserIndex As Integer, ByVal nS
 'Return True if the weapon power is enough to cast the specified spell
 'or if class is not Mage. False otherwise.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(nUserIndex)
         ' Only the Mage class needs weapon power.
         If .clase = eClass.Mage And Hechizos(nSpellIndex).NeedStaff Then
@@ -3319,6 +3461,11 @@ Private Function SpellAllowedByWeaponStaff(ByVal nUserIndex As Integer, ByVal nS
             SpellAllowedByWeaponStaff = True
         End If
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SpellAllowedByWeaponStaff de modHechizos.bas")
 End Function
 
 Private Function FullAttributesRequiredManna(ByVal nUserIndex As Integer) As Integer
@@ -3327,8 +3474,15 @@ Private Function FullAttributesRequiredManna(ByVal nUserIndex As Integer) As Int
 'Last Modification: 21/06/2015
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     FullAttributesRequiredManna = UserList(nUserIndex).Stats.MaxMan * 0.5
     If FullAttributesRequiredManna > 1000 Then FullAttributesRequiredManna = 1000
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FullAttributesRequiredManna de modHechizos.bas")
 End Function
 
 Private Function PetInvocationRequiredManna(ByVal nUserIndex As Integer, ByVal nSpellIndex As Integer) As Integer
@@ -3338,6 +3492,8 @@ Private Function PetInvocationRequiredManna(ByVal nUserIndex As Integer, ByVal n
 'If the user's maximum manna is lower than the required by the spell,
 'then it will take the whole available amount.
 '***************************************************
+On Error GoTo ErrHandler
+  
     PetInvocationRequiredManna = Hechizos(nSpellIndex).ManaRequerido
     
     With UserList(nUserIndex)
@@ -3346,4 +3502,9 @@ Private Function PetInvocationRequiredManna(ByVal nUserIndex As Integer, ByVal n
             PetInvocationRequiredManna = .Stats.MaxMan
         End If
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PetInvocationRequiredManna de modHechizos.bas")
 End Function

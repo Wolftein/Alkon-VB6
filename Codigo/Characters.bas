@@ -39,6 +39,8 @@ Public Function CharIndexToUserIndex(ByVal CharIndex As Integer) As Integer
 'Last Modification: 05/17/06
 'Takes a CharIndex and transforms it into a UserIndex. Returns INVALID_INDEX in case of error.
 '***************************************************
+On Error GoTo ErrHandler
+  
     CharIndexToUserIndex = CharList(CharIndex)
     
     If CharIndexToUserIndex < 1 Or CharIndexToUserIndex > MaxUsers Then
@@ -50,4 +52,9 @@ Public Function CharIndexToUserIndex(ByVal CharIndex As Integer) As Integer
         CharIndexToUserIndex = INVALID_INDEX
         Exit Function
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CharIndexToUserIndex de Characters.bas")
 End Function

@@ -42,6 +42,8 @@ Public Function hexMd52Asc(ByVal MD5 As String) As String
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim i As Long
     Dim L As String
@@ -52,6 +54,11 @@ Public Function hexMd52Asc(ByVal MD5 As String) As String
         L = mid$(MD5, (2 * i) - 1, 2)
         hexMd52Asc = hexMd52Asc & Chr$(hexHex2Dec(L))
     Next i
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function hexMd52Asc de modHexaStrings.bas")
 End Function
 
 Public Function hexHex2Dec(ByVal hex As String) As Long
@@ -60,8 +67,15 @@ Public Function hexHex2Dec(ByVal hex As String) As Long
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     hexHex2Dec = Val("&H" & hex)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function hexHex2Dec de modHexaStrings.bas")
 End Function
 
 Public Function txtOffset(ByVal Text As String, ByVal off As Integer) As String
@@ -70,6 +84,8 @@ Public Function txtOffset(ByVal Text As String, ByVal off As Integer) As String
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim i As Long
     Dim L As String
@@ -78,4 +94,9 @@ Public Function txtOffset(ByVal Text As String, ByVal off As Integer) As String
         L = mid$(Text, i, 1)
         txtOffset = txtOffset & Chr$((Asc(L) + off) And &HFF)
     Next i
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function txtOffset de modHexaStrings.bas")
 End Function

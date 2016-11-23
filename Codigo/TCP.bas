@@ -36,6 +36,8 @@ Sub DarCuerpo(ByVal UserIndex As Integer)
 'Last modified: 14/03/2007
 'Elije una cabeza para el usuario y le da un body
 '*************************************************
+On Error GoTo ErrHandler
+  
 Dim NewBody As Integer
 Dim UserRaza As Byte
 Dim UserGenero As Byte
@@ -73,9 +75,16 @@ Select Case UserGenero
 End Select
 
 UserList(UserIndex).Char.body = NewBody
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DarCuerpo de TCP.bas")
 End Sub
 
 Public Function ValidarCabeza(ByVal UserRaza As Byte, ByVal UserGenero As Byte, ByVal head As Integer) As Boolean
+On Error GoTo ErrHandler
+  
 
 Select Case UserGenero
     Case eGenero.Hombre
@@ -117,11 +126,18 @@ Select Case UserGenero
         End Select
 End Select
         
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ValidarCabeza de TCP.bas")
 End Function
 
 Function AsciiValidos(ByVal cad As String, ByVal cEspec As Boolean, _
                       Optional ByVal bIncludeNumbers As Boolean = False, _
                       Optional ByVal bIncludeSpaces As Boolean = True) As Boolean
+On Error GoTo ErrHandler
+  
     Dim car As Byte
     Dim I As Long
     Dim j As Long
@@ -149,6 +165,11 @@ Function AsciiValidos(ByVal cad As String, ByVal cEspec As Boolean, _
         End If
     Next I
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AsciiValidos de TCP.bas")
 End Function
 
 Function Numeric(ByVal cad As String) As Boolean
@@ -157,6 +178,8 @@ Function Numeric(ByVal cad As String) As Boolean
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim car As Byte
 Dim I As Integer
@@ -175,6 +198,11 @@ Next I
 
 Numeric = True
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Numeric de TCP.bas")
 End Function
 
 
@@ -184,6 +212,8 @@ Function NombrePermitido(ByVal Nombre As String) As Boolean
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim I As Integer
 
@@ -196,6 +226,11 @@ Next I
 
 NombrePermitido = True
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NombrePermitido de TCP.bas")
 End Function
 
 Function ValidateSkills(ByVal UserIndex As Integer) As Boolean
@@ -204,6 +239,8 @@ Function ValidateSkills(ByVal UserIndex As Integer) As Boolean
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim LoopC As Integer
 
@@ -219,6 +256,11 @@ Next LoopC
 
 ValidateSkills = True
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ValidateSkills de TCP.bas")
 End Function
 
 Public Function ValidCharacterData(ByVal UserIndex As Integer, ByRef Name As String, ByVal UserRaza As eRaza, _
@@ -228,6 +270,8 @@ Public Function ValidCharacterData(ByVal UserIndex As Integer, ByRef Name As Str
 'Date: 02/06/2014
 'Return True if all provided values are valid. False otherwise.
 '*************************************************
+On Error GoTo ErrHandler
+  
 
 ValidCharacterData = False
 
@@ -269,6 +313,11 @@ End With
 
 ValidCharacterData = True
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ValidCharacterData de TCP.bas")
 End Function
 
 Public Sub CreateCharacter(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, ByVal UserRaza As eRaza, _
@@ -283,6 +332,8 @@ Public Sub CreateCharacter(ByVal UserIndex As Integer, ByRef Name As String, ByR
 'may be disabled.
 '14/04/2015: D'Artagnan - Free skills for each class.
 '*************************************************
+On Error GoTo ErrHandler
+  
 
 Dim I As Long
 
@@ -502,6 +553,11 @@ End With
     Call SaveUser(UserIndex, CharPath & UCase$(Name) & ".chr")
 #End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CreateCharacter de TCP.bas")
 End Sub
 
 Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, ByVal UserRaza As eRaza, ByVal UserSexo As eGenero, ByVal UserClase As eClass, _
@@ -520,6 +576,8 @@ Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Passw
 '03/12/2009: Budi - Optimización del código.
 '02/06/2014: D'Artagnan - Code splitted in many functions.
 '*************************************************
+On Error GoTo ErrHandler
+  
     
     ' Look for valid input values.
     If Not ValidCharacterData(UserIndex, Name, UserRaza, UserSexo, head) Then
@@ -532,6 +590,11 @@ Sub ConnectNewUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Passw
     'Open User
     Call ConnectUser(UserIndex, Name, Password, Name, True)
   
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ConnectNewUser de TCP.bas")
 End Sub
 
 Public Sub DisconnectWithMessage(ByVal nUserIndex As Integer, ByRef sMessage As String)
@@ -540,9 +603,16 @@ Public Sub DisconnectWithMessage(ByVal nUserIndex As Integer, ByRef sMessage As 
 'Last Modification: 31/05/2015
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call WriteErrorMsg(nUserIndex, sMessage)
     Call FlushBuffer(nUserIndex)
     Call CloseSocket(nUserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DisconnectWithMessage de TCP.bas")
 End Sub
 
 Sub CloseSocket(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean = True)
@@ -618,6 +688,8 @@ Sub CloseSocketSL(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 If UserList(UserIndex).ConnID <> -1 And UserList(UserIndex).ConnIDValida Then
     Call WSApiCloseSocket(UserList(UserIndex).ConnID, UserIndex)
@@ -627,6 +699,11 @@ If UserList(UserIndex).ConnID <> -1 And UserList(UserIndex).ConnIDValida Then
         Call LogPackets(UserIndex)
     End If
 End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CloseSocketSL de TCP.bas")
 End Sub
 
 ''
@@ -686,6 +763,8 @@ Function EstaPCarea(index As Integer, Index2 As Integer) As Boolean
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim X As Integer, Y As Integer
 
 For Y = UserList(index).Pos.Y - MinYBorder + 1 To UserList(index).Pos.Y + MinYBorder - 1
@@ -699,6 +778,11 @@ For Y = UserList(index).Pos.Y - MinYBorder + 1 To UserList(index).Pos.Y + MinYBo
         Next X
 Next Y
 EstaPCarea = False
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EstaPCarea de TCP.bas")
 End Function
 
 Function HayPCarea(Pos As WorldPos) As Boolean
@@ -707,6 +791,8 @@ Function HayPCarea(Pos As WorldPos) As Boolean
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim X As Integer, Y As Integer
 For Y = Pos.Y - MinYBorder + 1 To Pos.Y + MinYBorder - 1
@@ -720,6 +806,11 @@ For Y = Pos.Y - MinYBorder + 1 To Pos.Y + MinYBorder - 1
         Next X
 Next Y
 HayPCarea = False
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HayPCarea de TCP.bas")
 End Function
 
 Function HayOBJarea(Pos As WorldPos, ObjIndex As Integer) As Boolean
@@ -728,6 +819,8 @@ Function HayOBJarea(Pos As WorldPos, ObjIndex As Integer) As Boolean
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim X As Integer, Y As Integer
 For Y = Pos.Y - MinYBorder + 1 To Pos.Y + MinYBorder - 1
@@ -740,6 +833,11 @@ For Y = Pos.Y - MinYBorder + 1 To Pos.Y + MinYBorder - 1
         Next X
 Next Y
 HayOBJarea = False
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HayOBJarea de TCP.bas")
 End Function
 
 Function Validatechr(ByVal UserIndex As Integer) As Boolean
@@ -748,11 +846,18 @@ Function Validatechr(ByVal UserIndex As Integer) As Boolean
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Validatechr = UserList(UserIndex).Char.head <> 0 _
                 And UserList(UserIndex).Char.body <> 0 _
                 And ValidateSkills(UserIndex)
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Validatechr de TCP.bas")
 End Function
 
 Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, ByRef Password As String, _
@@ -770,6 +875,8 @@ Public Function ConnectUser(ByVal UserIndex As Integer, ByRef Name As String, By
 '04/06/2014: D'Artagnan - Removed password checking when using accounts.
 '08/01/2015: D'Artagnan - Safe mode always on.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim N As Integer
 Dim tStr As String
 Dim I As Integer
@@ -1307,6 +1414,11 @@ With UserList(UserIndex)
     ConnectUser = True
     
 End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ConnectUser de TCP.bas")
 End Function
 
 Private Sub LoadCharFromFile(ByVal UserIndex As Integer, ByRef Name As String)
@@ -1315,6 +1427,8 @@ Private Sub LoadCharFromFile(ByVal UserIndex As Integer, ByRef Name As String)
 'Last Modification: 25/08/2012
 'Loads char info from File (.chr)
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     'Cargamos el personaje
     Dim Leer As clsIniManager
@@ -1335,6 +1449,11 @@ Private Sub LoadCharFromFile(ByVal UserIndex As Integer, ByRef Name As String)
     Call LoadUserReputacion(UserIndex, Leer)
     
     Set Leer = Nothing
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadCharFromFile de TCP.bas")
 End Sub
 
 #If USE_DB = 1 Then
@@ -1344,6 +1463,8 @@ Private Sub LoadCharFromDB(ByVal UserIndex As Integer, ByRef Name As String)
 'Last Modification: 25/08/2012
 'Loads char info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 
     Dim userID As Long
@@ -1360,6 +1481,11 @@ Private Sub LoadCharFromDB(ByVal UserIndex As Integer, ByRef Name As String)
     Call LoadUserQuestInventoryDB(UserIndex, userID)
     Call LoadUserQuestRecordDB(UserIndex, userID)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadCharFromDB de TCP.bas")
 End Sub
 #End If ' USE_DB
 
@@ -1369,6 +1495,8 @@ Sub SendMOTD(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim j As Long
     
@@ -1376,6 +1504,11 @@ Sub SendMOTD(ByVal UserIndex As Integer)
     For j = 1 To MaxLines
         Call WriteGuildChat(UserIndex, MOTD(j).texto, True)
     Next j
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendMOTD de TCP.bas")
 End Sub
 
 Sub ResetFacciones(ByVal UserIndex As Integer)
@@ -1386,6 +1519,8 @@ Sub ResetFacciones(ByVal UserIndex As Integer)
 '03/15/2006 Maraxus - Uso de With para mayor performance y claridad.
 '23/01/2007 Pablo (ToxicWaste) - Agrego NivelIngreso, FechaIngreso, MatadosIngreso y NextRecompensa.
 '*************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex).Faccion
         .ArmadaReal = 0
         .CiudadanosMatados = 0
@@ -1403,6 +1538,11 @@ Sub ResetFacciones(ByVal UserIndex As Integer)
         .MatadosIngreso = 0
         .NextRecompensa = 0
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetFacciones de TCP.bas")
 End Sub
 
 Sub ResetContadores(ByVal UserIndex As Integer)
@@ -1414,6 +1554,8 @@ Sub ResetContadores(ByVal UserIndex As Integer)
 '05/20/2007 Integer - Agregue todas las variables que faltaban.
 '10/07/2010: ZaMa - Agrego los counters que faltaban.
 '*************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex).Counters
         .Petrificado = 0
         .Putrefaccion = 0
@@ -1454,6 +1596,11 @@ Sub ResetContadores(ByVal UserIndex As Integer)
         .Trabajando = 0
         .Veneno = 0
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetContadores de TCP.bas")
 End Sub
 
 Sub ResetCharInfo(ByVal UserIndex As Integer)
@@ -1463,6 +1610,8 @@ Sub ResetCharInfo(ByVal UserIndex As Integer)
 'Resetea todos los valores generales y las stats
 '03/15/2006 Maraxus - Uso de With para mayor performance y claridad.
 '*************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex).Char
         .body = 0
         .CascoAnim = 0
@@ -1475,6 +1624,11 @@ Sub ResetCharInfo(ByVal UserIndex As Integer)
         .ShieldAnim = 0
         .WeaponAnim = 0
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetCharInfo de TCP.bas")
 End Sub
 
 Sub ResetBasicUserInfo(ByVal UserIndex As Integer)
@@ -1484,6 +1638,8 @@ Sub ResetBasicUserInfo(ByVal UserIndex As Integer)
 'Resetea todos los valores generales y las stats
 '03/15/2006 Maraxus - Uso de With para mayor performance y claridad.
 '*************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Byte
 
     With UserList(UserIndex)
@@ -1544,6 +1700,11 @@ Sub ResetBasicUserInfo(ByVal UserIndex As Integer)
         End With
         
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetBasicUserInfo de TCP.bas")
 End Sub
 
 Sub ResetReputacion(ByVal UserIndex As Integer)
@@ -1553,6 +1714,8 @@ Sub ResetReputacion(ByVal UserIndex As Integer)
 'Resetea todos los valores generales y las stats
 '03/15/2006 Maraxus - Uso de With para mayor performance y claridad.
 '*************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex).Reputacion
         .AsesinoRep = 0
         .BandidoRep = 0
@@ -1563,6 +1726,11 @@ Sub ResetReputacion(ByVal UserIndex As Integer)
         .NobleRep = 0
         .Promedio = 0
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetReputacion de TCP.bas")
 End Sub
 
 Sub ResetGuildInfo(ByVal UserIndex As Integer)
@@ -1571,6 +1739,8 @@ Sub ResetGuildInfo(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If UserList(UserIndex).EscucheClan <> 0 Then
         Call modGuilds.RemoveAdminFromGuild(UserIndex, UserList(UserIndex).EscucheClan)
@@ -1580,6 +1750,11 @@ Sub ResetGuildInfo(ByVal UserIndex As Integer)
         Call DisconnectGuildMember(UserIndex, UserList(UserIndex).GuildIndex)
     End If
     UserList(UserIndex).GuildIndex = 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetGuildInfo de TCP.bas")
 End Sub
 
 Sub ResetUserFlags(ByVal UserIndex As Integer)
@@ -1591,6 +1766,8 @@ Sub ResetUserFlags(ByVal UserIndex As Integer)
 '03/29/2006 Maraxus - Reseteo el CentinelaOK también.
 '06/28/2008 NicoNZ - Agrego el flag Inmovilizado
 '*************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex).flags
         .ForeverAlone = 0
         .Petrificado = 0
@@ -1671,6 +1848,11 @@ Sub ResetUserFlags(ByVal UserIndex As Integer)
         End If
         
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetUserFlags de TCP.bas")
 End Sub
 
 Sub ResetUserSpells(ByVal UserIndex As Integer)
@@ -1679,11 +1861,18 @@ Sub ResetUserSpells(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim LoopC As Long
     For LoopC = 1 To MAXUSERHECHIZOS
         UserList(UserIndex).Stats.UserHechizos(LoopC) = 0
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetUserSpells de TCP.bas")
 End Sub
 
 Sub ResetUserPets(ByVal UserIndex As Integer)
@@ -1692,6 +1881,8 @@ Sub ResetUserPets(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim LoopC As Long
     
@@ -1701,6 +1892,11 @@ Sub ResetUserPets(ByVal UserIndex As Integer)
         UserList(UserIndex).MascotasIndex(LoopC) = 0
         UserList(UserIndex).MascotasType(LoopC) = 0
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetUserPets de TCP.bas")
 End Sub
 
 Sub ResetUserBanco(ByVal UserIndex As Integer)
@@ -1709,6 +1905,8 @@ Sub ResetUserBanco(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim LoopC As Long
     
@@ -1719,6 +1917,11 @@ Sub ResetUserBanco(ByVal UserIndex As Integer)
     Next LoopC
     
     UserList(UserIndex).BancoInvent.NroItems = 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetUserBanco de TCP.bas")
 End Sub
 
 Public Sub LimpiarComercioSeguro(ByVal UserIndex As Integer)
@@ -1727,11 +1930,18 @@ Public Sub LimpiarComercioSeguro(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If isTradingWithUser(UserIndex) Then
         Call FinComerciarUsu(getTradingUser(UserIndex))
         Call FinComerciarUsu(UserIndex)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LimpiarComercioSeguro de TCP.bas")
 End Sub
 
 Sub ResetUserSlot(ByVal UserIndex As Integer)
@@ -1740,6 +1950,8 @@ Sub ResetUserSlot(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim I As Long
 
@@ -1781,6 +1993,11 @@ End With
     Call resetSecurity(UserIndex)
 #End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetUserSlot de TCP.bas")
 End Sub
 
 Sub CloseUser(ByVal UserIndex As Integer, Optional ByVal bSaveUser As Boolean = True)
@@ -1963,9 +2180,16 @@ Public Sub EnviarNoche(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Call WriteSendNight(UserIndex, IIf(DeNoche And (MapInfo(UserList(UserIndex).Pos.Map).Zona = eTerrainZone.zone_campo Or MapInfo(UserList(UserIndex).Pos.Map).Zona = eTerrainZone.zone_ciudad), True, False))
     'Call WriteSendNight(UserIndex, IIf(DeNoche, True, False))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnviarNoche de TCP.bas")
 End Sub
 
 Public Sub EcharPjsNoPrivilegiados()
@@ -1974,6 +2198,8 @@ Public Sub EcharPjsNoPrivilegiados()
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim LoopC As Long
     
@@ -1985,4 +2211,9 @@ Public Sub EcharPjsNoPrivilegiados()
         End If
     Next LoopC
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EcharPjsNoPrivilegiados de TCP.bas")
 End Sub

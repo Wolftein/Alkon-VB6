@@ -23,7 +23,14 @@ Public Sub InitAccBank()
 ' Date      : 21/08/2016
 ' Purpose   : Inicia el sistema. Por ahora hace una negrada nada mas para darle un tamaño inicial al array dinamico.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     ReDim BovedaCuenta(1 To 1) As tAccBank
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitAccBank de modAccountBank.bas")
 End Sub
 
 Public Function GetAccBankIndex(ByVal ID As Long) As Integer
@@ -33,6 +40,8 @@ Public Function GetAccBankIndex(ByVal ID As Long) As Integer
 ' Date      : 21/08/2016
 ' Purpose   : Devuelve el indice de la AccountID en el array BovedaCuenta.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim I As Integer
     
     If ID = 0 Then Exit Function
@@ -44,6 +53,11 @@ Public Function GetAccBankIndex(ByVal ID As Long) As Integer
         End If
     Next I
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetAccBankIndex de modAccountBank.bas")
 End Function
 
 Private Function CanCloseAccBank(ByVal BovAccIndex As Integer) As Boolean
@@ -53,6 +67,8 @@ Private Function CanCloseAccBank(ByVal BovAccIndex As Integer) As Boolean
 ' Date      : 21/08/2016
 ' Purpose   : Revisa si algun otro personaje esta vinculado a esa cuenta y no puede cerrarla.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim I As Integer
 
     For I = 1 To LastUser
@@ -65,6 +81,11 @@ Private Function CanCloseAccBank(ByVal BovAccIndex As Integer) As Boolean
     
     CanCloseAccBank = True
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanCloseAccBank de modAccountBank.bas")
 End Function
 
 Public Sub CloseAccBank(ByVal BovAccIndex As Integer)
@@ -74,6 +95,8 @@ Public Sub CloseAccBank(ByVal BovAccIndex As Integer)
 ' Date      : 21/08/2016
 ' Purpose   : Limpia el slot.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim Slot As Byte
     
     If BovAccIndex = 0 Then Exit Sub
@@ -88,6 +111,11 @@ Public Sub CloseAccBank(ByVal BovAccIndex As Integer)
         BovedaCuenta(BovAccIndex).Object(Slot).ObjIndex = 0
         BovedaCuenta(BovAccIndex).Object(Slot).Amount = 0
     Next Slot
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CloseAccBank de modAccountBank.bas")
 End Sub
 
 Public Sub SaveAccountBankDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean)
@@ -240,6 +268,8 @@ Public Sub ChangeAccBankPass(ByVal UserIndex As Integer, ByVal Token As String, 
 ' Date      : 21/08/2016
 ' Purpose   : Cambia la contraseña de la boveda si tiene el token correcto.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     If GetAccountAnswer(UserList(UserIndex).AccountName, UserList(UserIndex).accountId) <> Token Then
         Call WriteConsoleMsg(UserIndex, "El Token es inválido.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
@@ -252,6 +282,11 @@ Public Sub ChangeAccBankPass(ByVal UserIndex As Integer, ByVal Token As String, 
     
     BovedaCuenta(UserList(UserIndex).flags.AccountBank).Password = Pass
     Call WriteConsoleMsg(UserIndex, "La contraseña ha sido cambiada.", FontTypeNames.FONTTYPE_INFO)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ChangeAccBankPass de modAccountBank.bas")
 End Sub
 Sub IniciarDepositoAcc(ByVal UserIndex As Integer, ByVal Password As String)
 '---------------------------------------------------------------------------------------
@@ -295,6 +330,8 @@ Sub UpdateAccBankInv(ByVal UpdateAll As Boolean, ByVal UserIndex As Integer, ByV
 ' Date      : 21/08/2016
 ' Purpose   : Actualiza el o los slots de la boveda.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim ObjIndex As Integer
     Dim Amount As Integer
@@ -323,6 +360,11 @@ Sub UpdateAccBankInv(ByVal UpdateAll As Boolean, ByVal UserIndex As Integer, ByV
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateAccBankInv de modAccountBank.bas")
 End Sub
 
 Sub AccBankRetirarItem(ByVal UserIndex As Integer, ByVal SlotIndex As Integer, ByVal Cantidad As Integer)
@@ -378,6 +420,8 @@ Sub UserReciveAccBankObj(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, 
 ' Date      : 21/08/2016
 ' Purpose   : Mete el item en el inventario del user.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
 Dim Slot As Integer
 Dim obji As Integer
 
@@ -425,6 +469,11 @@ With UserList(UserIndex)
     End If
 End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UserReciveAccBankObj de modAccountBank.bas")
 End Sub
 
 Sub QuitarAccBankInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal Cantidad As Integer)
@@ -434,6 +483,8 @@ Sub QuitarAccBankInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal C
 ' Date      : 21/08/2016
 ' Purpose   : Retira un item de la boveda.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
 Dim ObjIndex As Integer
 
 With BovedaCuenta(UserList(UserIndex).flags.AccountBank)
@@ -450,6 +501,11 @@ With BovedaCuenta(UserList(UserIndex).flags.AccountBank)
     Call UpdateAccBankInv(False, UserIndex, Slot)
 End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub QuitarAccBankInvItem de modAccountBank.bas")
 End Sub
 
 Sub UserDepositaAccBankItem(ByVal UserIndex As Integer, ByVal SlotIndex As Integer, ByVal Cantidad As Integer)
@@ -491,6 +547,8 @@ Sub UserDejaAccBankObj(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, By
 ' Date      : 21/08/2016
 ' Purpose   : Le saca el item al user para dejarlo en la boveda.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim Slot As Integer
     Dim obji As Integer
     
@@ -539,6 +597,11 @@ Sub UserDejaAccBankObj(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, By
             End If
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UserDejaAccBankObj de modAccountBank.bas")
 End Sub
 
 Public Sub MoveAccBankItem(ByVal UserIndex As Integer, ByVal nOriginalSlot As Integer, ByVal nNewSlot As Integer)
@@ -548,6 +611,8 @@ Public Sub MoveAccBankItem(ByVal UserIndex As Integer, ByVal nOriginalSlot As In
 ' Date      : 21/08/2016
 ' Purpose   : Mueve de lugar un item en la boveda.
 '---------------------------------------------------------------------------------------
+On Error GoTo ErrHandler
+  
     Dim previousObject As UserOBJ
     
     With BovedaCuenta(UserList(UserIndex).flags.AccountBank)
@@ -563,6 +628,11 @@ Public Sub MoveAccBankItem(ByVal UserIndex As Integer, ByVal nOriginalSlot As In
     
     Call UpdateAccBankInv(False, UserIndex, nOriginalSlot)
     Call UpdateAccBankInv(False, UserIndex, nNewSlot)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MoveAccBankItem de modAccountBank.bas")
 End Sub
 
 

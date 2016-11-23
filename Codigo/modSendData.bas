@@ -78,6 +78,8 @@ Public Sub SendData(ByVal sndRoute As SendTarget, ByVal sndIndex As Integer, ByV
 'Last modified by: ZaMa
 '14/11/2010: ZaMa - Now denounces can be desactivated.
 '**************************************************************
+On Error GoTo ErrHandler
+  
 On Error Resume Next
     Dim LoopC As Long
     
@@ -375,6 +377,11 @@ On Error Resume Next
             End If
             Exit Sub
     End Select
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendData de modSendData.bas")
 End Sub
 
 Private Sub SendToUserArea(ByVal UserIndex As Integer, ByVal sdData As String)
@@ -383,6 +390,8 @@ Private Sub SendToUserArea(ByVal UserIndex As Integer, ByVal sdData As String)
 'Last Modify Date: Unknow
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tempIndex As Integer
     
@@ -407,6 +416,11 @@ Private Sub SendToUserArea(ByVal UserIndex As Integer, ByVal sdData As String)
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToUserArea de modSendData.bas")
 End Sub
 
 Private Sub SendToUserAreaButindex(ByVal UserIndex As Integer, ByVal sdData As String)
@@ -415,6 +429,8 @@ Private Sub SendToUserAreaButindex(ByVal UserIndex As Integer, ByVal sdData As S
 'Last Modify Date: Unknow
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim TempInt As Integer
     Dim tempIndex As Integer
@@ -444,6 +460,11 @@ Private Sub SendToUserAreaButindex(ByVal UserIndex As Integer, ByVal sdData As S
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToUserAreaButindex de modSendData.bas")
 End Sub
 
 Private Sub SendToDeadUserArea(ByVal UserIndex As Integer, ByVal sdData As String)
@@ -452,6 +473,8 @@ Private Sub SendToDeadUserArea(ByVal UserIndex As Integer, ByVal sdData As Strin
 'Last Modify Date: Unknow
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tempIndex As Integer
     
@@ -477,6 +500,11 @@ Private Sub SendToDeadUserArea(ByVal UserIndex As Integer, ByVal sdData As Strin
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToDeadUserArea de modSendData.bas")
 End Sub
 
 Private Sub SendToUserGuildArea(ByVal UserIndex As Integer, ByVal sdData As String)
@@ -485,6 +513,8 @@ Private Sub SendToUserGuildArea(ByVal UserIndex As Integer, ByVal sdData As Stri
 'Last Modify Date: Unknow
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tempIndex As Integer
     
@@ -511,6 +541,11 @@ Private Sub SendToUserGuildArea(ByVal UserIndex As Integer, ByVal sdData As Stri
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToUserGuildArea de modSendData.bas")
 End Sub
 
 Private Sub SendToUserPartyArea(ByVal UserIndex As Integer, ByVal sdData As String)
@@ -519,6 +554,8 @@ Private Sub SendToUserPartyArea(ByVal UserIndex As Integer, ByVal sdData As Stri
 'Last Modify Date: Unknow
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tempIndex As Integer
     
@@ -545,6 +582,11 @@ Private Sub SendToUserPartyArea(ByVal UserIndex As Integer, ByVal sdData As Stri
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToUserPartyArea de modSendData.bas")
 End Sub
 
 Private Sub SendToAdminsButConsejerosArea(ByVal UserIndex As Integer, ByVal sdData As String)
@@ -553,6 +595,8 @@ Private Sub SendToAdminsButConsejerosArea(ByVal UserIndex As Integer, ByVal sdDa
 'Last Modify Date: Unknow
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tempIndex As Integer
     
@@ -578,6 +622,11 @@ Private Sub SendToAdminsButConsejerosArea(ByVal UserIndex As Integer, ByVal sdDa
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToAdminsButConsejerosArea de modSendData.bas")
 End Sub
 
 Private Sub SendToNpcArea(ByVal NpcIndex As Long, ByVal sdData As String)
@@ -586,6 +635,8 @@ Private Sub SendToNpcArea(ByVal NpcIndex As Long, ByVal sdData As String)
 'Last Modify Date: Unknow
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim TempInt As Integer
     Dim tempIndex As Integer
@@ -613,6 +664,11 @@ Private Sub SendToNpcArea(ByVal NpcIndex As Long, ByVal sdData As String)
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToNpcArea de modSendData.bas")
 End Sub
 
 Private Sub SendToNpcAreaButCounselors(ByVal NpcIndex As Long, ByVal sdData As String)
@@ -621,6 +677,8 @@ Private Sub SendToNpcAreaButCounselors(ByVal NpcIndex As Long, ByVal sdData As S
 'Last Modify Date: 31/03/2012
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim TempInt As Integer
     Dim tempIndex As Integer
@@ -650,6 +708,11 @@ Private Sub SendToNpcAreaButCounselors(ByVal NpcIndex As Long, ByVal sdData As S
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToNpcAreaButCounselors de modSendData.bas")
 End Sub
 
 Public Sub SendToAreaByPos(ByVal map As Integer, ByVal AreaX As Integer, ByVal AreaY As Integer, ByVal sdData As String)
@@ -658,6 +721,8 @@ Public Sub SendToAreaByPos(ByVal map As Integer, ByVal AreaX As Integer, ByVal A
 'Last Modify Date: Unknow
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim TempInt As Integer
     Dim tempIndex As Integer
@@ -680,6 +745,11 @@ Public Sub SendToAreaByPos(ByVal map As Integer, ByVal AreaX As Integer, ByVal A
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToAreaByPos de modSendData.bas")
 End Sub
 
 Public Sub SendToAreaByPosButCounselors(ByVal map As Integer, ByVal AreaX As Integer, ByVal AreaY As Integer, ByVal sdData As String)
@@ -688,6 +758,8 @@ Public Sub SendToAreaByPosButCounselors(ByVal map As Integer, ByVal AreaX As Int
 'Last Modify Date: 31/03/2012
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim TempInt As Integer
     Dim tempIndex As Integer
@@ -712,6 +784,11 @@ Public Sub SendToAreaByPosButCounselors(ByVal map As Integer, ByVal AreaX As Int
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToAreaByPosButCounselors de modSendData.bas")
 End Sub
 
 Public Sub SendToMap(ByVal map As Integer, ByVal sdData As String)
@@ -720,6 +797,8 @@ Public Sub SendToMap(ByVal map As Integer, ByVal sdData As String)
 'Last Modify Date: 5/24/2007
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tempIndex As Integer
     
@@ -732,6 +811,11 @@ Public Sub SendToMap(ByVal map As Integer, ByVal sdData As String)
             Call EnviarDatosASlot(tempIndex, sdData)
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToMap de modSendData.bas")
 End Sub
 
 Public Sub SendToMapButIndex(ByVal UserIndex As Integer, ByVal sdData As String)
@@ -740,6 +824,8 @@ Public Sub SendToMapButIndex(ByVal UserIndex As Integer, ByVal sdData As String)
 'Last Modify Date: 5/24/2007
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim map As Integer
     Dim tempIndex As Integer
@@ -755,6 +841,11 @@ Public Sub SendToMapButIndex(ByVal UserIndex As Integer, ByVal sdData As String)
             Call EnviarDatosASlot(tempIndex, sdData)
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToMapButIndex de modSendData.bas")
 End Sub
 
 Private Sub SendToGMsAreaButRmsOrCounselors(ByVal UserIndex As Integer, ByVal sdData As String)
@@ -764,6 +855,8 @@ Private Sub SendToGMsAreaButRmsOrCounselors(ByVal UserIndex As Integer, ByVal sd
 '12/02/2010: ZaMa - Restrinjo solo a dioses, admins y gms.
 '15/02/2010: ZaMa - Cambio el nombre de la funcion (viejo: ToGmsArea, nuevo: ToGmsAreaButRMsOrCounselors)
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tempIndex As Integer
     
@@ -794,6 +887,11 @@ Private Sub SendToGMsAreaButRmsOrCounselors(ByVal UserIndex As Integer, ByVal sd
             End If
         End With
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToGMsAreaButRmsOrCounselors de modSendData.bas")
 End Sub
 
 Private Sub SendToUsersAreaButGMs(ByVal UserIndex As Integer, ByVal sdData As String)
@@ -802,6 +900,8 @@ Private Sub SendToUsersAreaButGMs(ByVal UserIndex As Integer, ByVal sdData As St
 'Last Modify Date: 10/17/2009
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tempIndex As Integer
     
@@ -828,6 +928,11 @@ Private Sub SendToUsersAreaButGMs(ByVal UserIndex As Integer, ByVal sdData As St
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToUsersAreaButGMs de modSendData.bas")
 End Sub
 
 Private Sub SendToUsersAndRmsAndCounselorsAreaButGMs(ByVal UserIndex As Integer, ByVal sdData As String)
@@ -836,6 +941,8 @@ Private Sub SendToUsersAndRmsAndCounselorsAreaButGMs(ByVal UserIndex As Integer,
 'Last Modify Date: 10/17/2009
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tempIndex As Integer
     
@@ -862,6 +969,11 @@ Private Sub SendToUsersAndRmsAndCounselorsAreaButGMs(ByVal UserIndex As Integer,
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToUsersAndRmsAndCounselorsAreaButGMs de modSendData.bas")
 End Sub
 
 Public Sub AlertarFaccionarios(ByVal UserIndex As Integer)
@@ -870,6 +982,8 @@ Public Sub AlertarFaccionarios(ByVal UserIndex As Integer)
 'Last Modify Date: 17/11/2009
 'Alerta a los faccionarios, dandoles una orientacion
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tempIndex As Integer
     Dim map As Integer
@@ -900,4 +1014,9 @@ Public Sub AlertarFaccionarios(ByVal UserIndex As Integer)
         End If
     Next LoopC
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AlertarFaccionarios de modSendData.bas")
 End Sub

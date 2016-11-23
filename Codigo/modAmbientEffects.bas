@@ -99,16 +99,25 @@ ErrHandler:
 End Sub
 
 Public Sub CleanStartedLights()
+On Error GoTo ErrHandler
+  
     Dim I As Integer
     For I = 1 To LightTransitionsCount
         LightTransitions(I).transitionStarted = False
     Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CleanStartedLights de modAmbientEffects.bas")
 End Sub
 
 
 Public Sub SendCurrentLightToUser(ByRef transition As tLightTransition, ByVal UserIndex As Integer)
    ' Only send the daylight effect if the user is not in a dungeon.
     ' Dungeons will have a different illumination not controlled by the ambient system.
+On Error GoTo ErrHandler
+  
     
     'TODO: Get the correct way to retrieve the CURRENT (login transition) transition
     If MapInfo(UserList(UserIndex).Pos.Map).Zona <> zone_dungeon Then
@@ -120,6 +129,11 @@ Public Sub SendCurrentLightToUser(ByRef transition As tLightTransition, ByVal Us
        'Call WriteConsoleMsg(UserIndex, "Cambio de luz", FONTTYPE_CONSE)
         Call FlushBuffer(UserIndex)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendCurrentLightToUser de modAmbientEffects.bas")
 End Sub
 
 

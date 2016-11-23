@@ -84,6 +84,8 @@ Public Function NextParty() As Integer
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim i As Integer
 NextParty = -1
@@ -93,6 +95,11 @@ For i = 1 To MAX_PARTIES
         Exit Function
     End If
 Next i
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NextParty de mdParty.bas")
 End Function
 
 Public Function PuedeCrearParty(ByVal UserIndex As Integer) As Boolean
@@ -102,6 +109,8 @@ Public Function PuedeCrearParty(ByVal UserIndex As Integer) As Boolean
 ' - 05/22/2010 : staff members aren't allowed to party anyone. (Marco)
 '11/04/2015: D'Artagnan - Skill points are no longer needed.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     PuedeCrearParty = True
     
@@ -116,6 +125,11 @@ Public Function PuedeCrearParty(ByVal UserIndex As Integer) As Boolean
         Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!!", FontTypeNames.FONTTYPE_PARTY)
         PuedeCrearParty = False
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PuedeCrearParty de mdParty.bas")
 End Function
 
 Public Sub CrearParty(ByVal UserIndex As Integer)
@@ -124,6 +138,8 @@ Public Sub CrearParty(ByVal UserIndex As Integer)
 'Last Modification: 11/04/2015
 '11/04/2015: D'Artagnan - Skill points are no longer needed.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim tInt As Integer
 
@@ -158,6 +174,11 @@ With UserList(UserIndex)
         Call WriteConsoleMsg(UserIndex, "Ya perteneces a una party.", FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
     End If
 End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CrearParty de mdParty.bas")
 End Sub
 
 Public Sub SolicitarIngresoAParty(ByVal UserIndex As Integer)
@@ -168,6 +189,8 @@ Public Sub SolicitarIngresoAParty(ByVal UserIndex As Integer)
 '18/09/2010: ZaMa - Ahora le avisa al funda de la party cuando alguien quiere ingresar a la misma.
 '18/09/2010: ZaMa - Contemple mas ecepciones (solo se le puede mandar party al lider)
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     'ESTO ES enviado por el PJ para solicitar el ingreso a la party
     Dim TargetUserIndex As Integer
@@ -229,6 +252,11 @@ Public Sub SolicitarIngresoAParty(ByVal UserIndex As Integer)
         
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SolicitarIngresoAParty de mdParty.bas")
 End Sub
 
 Public Sub SalirDeParty(ByVal UserIndex As Integer)
@@ -237,6 +265,8 @@ Public Sub SalirDeParty(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim PI As Integer
 PI = UserList(UserIndex).PartyIndex
@@ -251,6 +281,11 @@ Else
     Call WriteConsoleMsg(UserIndex, "No eres miembro de ninguna party.", FontTypeNames.FONTTYPE_INFO)
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SalirDeParty de mdParty.bas")
 End Sub
 
 Public Sub ExpulsarDeParty(ByVal leader As Integer, ByVal OldMember As Integer)
@@ -259,6 +294,8 @@ Public Sub ExpulsarDeParty(ByVal leader As Integer, ByVal OldMember As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim PI As Integer
 PI = UserList(leader).PartyIndex
@@ -275,6 +312,11 @@ Else
     Call WriteConsoleMsg(leader, LCase(UserList(OldMember).Name) & " no pertenece a tu party.", FontTypeNames.FONTTYPE_INFO)
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ExpulsarDeParty de mdParty.bas")
 End Sub
 
 ''
@@ -288,6 +330,8 @@ Public Function UserPuedeEjecutarComandos(ByVal User As Integer) As Boolean
 'Last modified: 05/05/09
 '
 '*************************************************
+On Error GoTo ErrHandler
+  
     Dim PI As Integer
     
     PI = UserList(User).PartyIndex
@@ -303,6 +347,11 @@ Public Function UserPuedeEjecutarComandos(ByVal User As Integer) As Boolean
         Call WriteConsoleMsg(User, "No eres miembro de ninguna party.", FontTypeNames.FONTTYPE_INFO, eMessageType.Party)
         Exit Function
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function UserPuedeEjecutarComandos de mdParty.bas")
 End Function
 
 Public Sub AprobarIngresoAParty(ByVal leader As Integer, ByVal NewMember As Integer)
@@ -311,6 +360,8 @@ Public Sub AprobarIngresoAParty(ByVal leader As Integer, ByVal NewMember As Inte
 'Last Modification: 11/03/2010
 '11/03/2010: ZaMa - Le avisa al lider si intenta aceptar a alguien que sea mimebro de su propia party.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     'el UI es el leader
     Dim PI As Integer
@@ -368,6 +419,11 @@ Public Sub AprobarIngresoAParty(ByVal leader As Integer, ByVal NewMember As Inte
         End If
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AprobarIngresoAParty de mdParty.bas")
 End Sub
 
 Public Sub BroadCastParty(ByVal UserIndex As Integer, ByRef texto As String)
@@ -376,6 +432,8 @@ Public Sub BroadCastParty(ByVal UserIndex As Integer, ByRef texto As String)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim PI As Integer
     
@@ -385,6 +443,11 @@ Dim PI As Integer
         Call Parties(PI).MandarMensajeAConsola(texto, UserList(UserIndex).Name)
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BroadCastParty de mdParty.bas")
 End Sub
 
 Public Sub OnlineParty(ByVal UserIndex As Integer)
@@ -393,6 +456,8 @@ Public Sub OnlineParty(ByVal UserIndex As Integer)
 'Last modified: 11/27/09 (Budi)
 'Adapte la función a los nuevos métodos de clsParty
 '*************************************************
+On Error GoTo ErrHandler
+  
 Dim i As Integer
 Dim PI As Integer
 Dim Text As String
@@ -413,6 +478,11 @@ ReDim MembersOnline(1 To Constantes.MaxPartyMembers) As Integer
         Call WriteConsoleMsg(UserIndex, Text, FontTypeNames.FONTTYPE_PARTY, eMessageType.Party)
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub OnlineParty de mdParty.bas")
 End Sub
 
 
@@ -422,6 +492,8 @@ Public Sub TransformarEnLider(ByVal OldLeader As Integer, ByVal NewLeader As Int
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim PI As Integer
 
@@ -443,6 +515,11 @@ Else
     Call WriteConsoleMsg(OldLeader, LCase$(UserList(NewLeader).Name) & " no pertenece a tu party.", FontTypeNames.FONTTYPE_INFO)
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TransformarEnLider de mdParty.bas")
 End Sub
 
 
@@ -452,6 +529,8 @@ Public Sub ActualizaExperiencias()
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 'esta funcion se invoca antes de worlsaves, y apagar servidores
 'en caso que la experiencia sea acumulada y no por golpe
@@ -475,6 +554,11 @@ If Not PARTY_EXPERIENCIAPORGOLPE Then
 
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ActualizaExperiencias de mdParty.bas")
 End Sub
 
 Public Sub ObtenerExito(ByVal UserIndex As Integer, ByVal Exp As Long, mapa As Integer, X As Integer, Y As Integer)
@@ -483,6 +567,8 @@ Public Sub ObtenerExito(ByVal UserIndex As Integer, ByVal Exp As Long, mapa As I
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If Exp <= 0 Then
         If Not CASTIGOS Then Exit Sub
@@ -491,6 +577,11 @@ Public Sub ObtenerExito(ByVal UserIndex As Integer, ByVal Exp As Long, mapa As I
     Call Parties(UserList(UserIndex).PartyIndex).ObtenerExito(Exp, mapa, X, Y)
 
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ObtenerExito de mdParty.bas")
 End Sub
 
 Public Function CantMiembros(ByVal UserIndex As Integer) As Integer
@@ -499,12 +590,19 @@ Public Function CantMiembros(ByVal UserIndex As Integer) As Integer
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 CantMiembros = 0
 If UserList(UserIndex).PartyIndex > 0 Then
     CantMiembros = Parties(UserList(UserIndex).PartyIndex).CantMiembros
 End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CantMiembros de mdParty.bas")
 End Function
 
 ''
@@ -518,9 +616,16 @@ Public Sub ActualizarSumaNivelesElevados(ByVal UserIndex As Integer)
 'Last modified: 28/10/08
 '
 '*************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).PartyIndex > 0 Then
         Call Parties(UserList(UserIndex).PartyIndex).UpdateSumaNivelesElevados(UserList(UserIndex).Stats.ELV)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ActualizarSumaNivelesElevados de mdParty.bas")
 End Sub
 
 

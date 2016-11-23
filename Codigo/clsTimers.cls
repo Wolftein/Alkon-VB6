@@ -32,6 +32,8 @@ End Enum
 Private Declare Function GetTickCount Lib "kernel32" () As Long
 
 Public Sub Initialize(ByVal NpcIndex As Integer)
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     
     Call SetInterval(1, Npclist(NpcIndex).Intervalos.Walk)
@@ -40,6 +42,11 @@ Public Sub Initialize(ByVal NpcIndex As Integer)
     For I = 1 To CANTIDADTIMERS
         If Timer(I).Interval > 0 Then Call Start(I)
     Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsTimers.cls")
 End Sub
 
 ''
@@ -55,9 +62,16 @@ Public Sub SetInterval(ByVal TimerIndex As TimersIndex, ByVal Interval As Intege
 'Last modified:
 'Desc: Sets a new interval for a timer.
 '*************************************************
+On Error GoTo ErrHandler
+  
     If TimerIndex < 1 Or TimerIndex > CANTIDADTIMERS Then Exit Sub
     
     Timer(TimerIndex).Interval = Interval
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetInterval de clsTimers.cls")
 End Sub
 
 ''
@@ -73,9 +87,16 @@ Public Function GetInterval(ByVal TimerIndex As TimersIndex) As Integer
 'Last modified: 13/10/2008
 'Desc: Retrieves the interval of a timer.
 '*************************************************
+On Error GoTo ErrHandler
+  
     If TimerIndex < 1 Or TimerIndex > CANTIDADTIMERS Then Exit Function
     
     GetInterval = Timer(TimerIndex).Interval
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetInterval de clsTimers.cls")
 End Function
 
 ''
@@ -90,9 +111,16 @@ Public Sub Start(ByVal TimerIndex As TimersIndex)
 'Last modified:
 'Desc: Starts running the Timer.
 '*************************************************
+On Error GoTo ErrHandler
+  
     If TimerIndex < 1 Or TimerIndex > CANTIDADTIMERS Then Exit Sub
     
     Timer(TimerIndex).Run = True 'We allow the Timer to run.
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Start de clsTimers.cls")
 End Sub
 
 ''
@@ -107,12 +135,19 @@ Public Sub Continue(ByVal TimerIndex As TimersIndex)
 'Last modified:
 'Desc: Continue our timer from where we had stopped it.
 '*************************************************
+On Error GoTo ErrHandler
+  
     If TimerIndex < 1 Or TimerIndex > CANTIDADTIMERS Then Exit Sub
     
     Timer(TimerIndex).Run = True 'We allow the Timer to run.
     
     'We´ll set the StartTick again
     Timer(TimerIndex).startTick = Timer(TimerIndex).startTick + Timer(TimerIndex).CurrentTick
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Continue de clsTimers.cls")
 End Sub
 
 ''
@@ -127,11 +162,18 @@ Public Sub Pause(ByVal TimerIndex As TimersIndex)
 'Last modified:
 'Desc: Pauses the timer.
 '*************************************************
+On Error GoTo ErrHandler
+  
     If TimerIndex < 1 Or TimerIndex > CANTIDADTIMERS Then Exit Sub
     
     Timer(TimerIndex).Run = False 'Don´t allow the timer to run.
     
     Timer(TimerIndex).CurrentTick = GetTickCount - Timer(TimerIndex).startTick 'Calculates acutual tick
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Pause de clsTimers.cls")
 End Sub
 
 ''
@@ -150,6 +192,8 @@ Public Function Check(ByVal TimerIndex As TimersIndex, Optional Restart As Boole
 'Desc: Checks if the Timer has alredy "ticked"
 'Returns: True if it has ticked, False if not.
 '*************************************************
+On Error GoTo ErrHandler
+  
 
     If TimerIndex < 1 Or TimerIndex > CANTIDADTIMERS Then Exit Function
     
@@ -163,6 +207,11 @@ Public Function Check(ByVal TimerIndex As TimersIndex, Optional Restart As Boole
             Timer(TimerIndex).startTick = GetTickCount 'Restart Timer (Nicer than calling Restart() )
         End If
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Check de clsTimers.cls")
 End Function
 
 ''
@@ -176,8 +225,15 @@ Public Sub Restart(ByVal TimerIndex As TimersIndex)
 'Last modified:
 'Desc: Restarts timer
 '*************************************************
+On Error GoTo ErrHandler
+  
     If TimerIndex < 1 Or TimerIndex > CANTIDADTIMERS Then Exit Sub
     
     Timer(TimerIndex).startTick = GetTickCount
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Restart de clsTimers.cls")
 End Sub
 

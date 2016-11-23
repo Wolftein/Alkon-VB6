@@ -157,6 +157,8 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
 '10/12/2010: Pato - Limpio las variables del inventario que hacen referencia a la barca, sino el pirata que la última barca que equipo era el galeón no explotaba(Y capaz no la tenía equipada :P).
 '07/02/2015: D'Artagnan - Restore secondary armour.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim ModNave As Single
     
@@ -304,6 +306,11 @@ Public Sub DoNavega(ByVal UserIndex As Integer, ByRef Barco As ObjData, ByVal Sl
     
     Call WriteNavigateToggle(UserIndex)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoNavega de Trabajo.bas")
 End Sub
 
 Public Sub FundirMineral(ByVal UserIndex As Integer)
@@ -367,6 +374,8 @@ Function TieneObjetos(ByVal ItemIndex As Integer, ByVal cant As Long, ByVal User
 'Last Modification: 10/07/2010
 '10/07/2010: ZaMa - Ahora cant es long para evitar un overflow.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim I As Integer
     Dim Total As Long
@@ -381,6 +390,11 @@ Function TieneObjetos(ByVal ItemIndex As Integer, ByVal cant As Long, ByVal User
         Exit Function
     End If
         
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TieneObjetos de Trabajo.bas")
 End Function
 
 Public Sub QuitarObjetos(ByVal ItemIndex As Integer, ByVal cant As Long, ByVal UserIndex As Integer)
@@ -389,6 +403,8 @@ Public Sub QuitarObjetos(ByVal ItemIndex As Integer, ByVal cant As Long, ByVal U
 'Last Modification: 05/08/09
 '05/08/09: Pato - Cambie la funcion a procedimiento ya que se usa como procedimiento siempre, y fixie el bug 2788199
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim I As Integer
     For I = 1 To UserList(UserIndex).CurrentInventorySlots
@@ -413,6 +429,11 @@ Public Sub QuitarObjetos(ByVal ItemIndex As Integer, ByVal cant As Long, ByVal U
         End With
     Next I
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub QuitarObjetos de Trabajo.bas")
 End Sub
 
 Sub HerreroQuitarMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal CantidadItems As Long)
@@ -421,11 +442,18 @@ Sub HerreroQuitarMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integ
 'Last Modification: 16/11/2009
 '16/11/2009: ZaMa - Ahora considera la cantidad de items a construir
 '***************************************************
+On Error GoTo ErrHandler
+  
     With ObjData(ItemIndex)
         If .LingH > 0 Then Call QuitarObjetos(ConstantesItems.LingoteHierro, .LingH * CantidadItems, UserIndex)
         If .LingP > 0 Then Call QuitarObjetos(ConstantesItems.LingotePlata, .LingP * CantidadItems, UserIndex)
         If .LingO > 0 Then Call QuitarObjetos(ConstantesItems.LingoteOro, .LingO * CantidadItems, UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HerreroQuitarMateriales de Trabajo.bas")
 End Sub
 
 Sub CarpinteroQuitarMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal CantidadItems As Long)
@@ -434,10 +462,17 @@ Sub CarpinteroQuitarMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As In
 'Last Modification: 16/11/2009
 '16/11/2009: ZaMa - Ahora quita tambien madera elfica
 '***************************************************
+On Error GoTo ErrHandler
+  
     With ObjData(ItemIndex)
         If .Madera > 0 Then Call QuitarObjetos(ConstantesItems.Leña, .Madera * CantidadItems, UserIndex)
         If .MaderaElfica > 0 Then Call QuitarObjetos(ConstantesItems.LeñaElfica, .MaderaElfica * CantidadItems, UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CarpinteroQuitarMateriales de Trabajo.bas")
 End Sub
 
 Function CarpinteroTieneMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal Cantidad As Long, Optional ByVal ShowMsg As Boolean = False) As Boolean
@@ -447,6 +482,8 @@ Function CarpinteroTieneMateriales(ByVal UserIndex As Integer, ByVal ItemIndex A
 '16/11/2009: ZaMa - Agregada validacion a madera elfica.
 '16/11/2009: ZaMa - Ahora considera la cantidad de items a construir
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     With ObjData(ItemIndex)
         If .Madera > 0 Then
@@ -468,6 +505,11 @@ Function CarpinteroTieneMateriales(ByVal UserIndex As Integer, ByVal ItemIndex A
     End With
     CarpinteroTieneMateriales = True
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CarpinteroTieneMateriales de Trabajo.bas")
 End Function
  
 Function HerreroTieneMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal CantidadItems As Integer) As Boolean
@@ -476,6 +518,8 @@ Function HerreroTieneMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As I
 'Last Modification: 16/11/2009
 '16/11/2009: ZaMa - Agregada validacion a madera elfica.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With ObjData(ItemIndex)
         If .LingH > 0 Then
             If Not TieneObjetos(ConstantesItems.LingoteHierro, .LingH * CantidadItems, UserIndex) Then
@@ -500,6 +544,11 @@ Function HerreroTieneMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As I
         End If
     End With
     HerreroTieneMateriales = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HerreroTieneMateriales de Trabajo.bas")
 End Function
 
 Function TieneMaterialesUpgrade(ByVal UserIndex As Integer, ByVal ItemIndex As Integer) As Boolean
@@ -508,6 +557,8 @@ Function TieneMaterialesUpgrade(ByVal UserIndex As Integer, ByVal ItemIndex As I
 'Last Modification: 12/08/2009
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim ItemUpgrade As Integer
     
     ItemUpgrade = ObjData(ItemIndex).Upgrade
@@ -555,6 +606,11 @@ Function TieneMaterialesUpgrade(ByVal UserIndex As Integer, ByVal ItemIndex As I
     End With
     
     TieneMaterialesUpgrade = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TieneMaterialesUpgrade de Trabajo.bas")
 End Function
 
 Sub QuitarMaterialesUpgrade(ByVal UserIndex As Integer, ByVal ItemIndex As Integer)
@@ -563,6 +619,8 @@ Sub QuitarMaterialesUpgrade(ByVal UserIndex As Integer, ByVal ItemIndex As Integ
 'Last Modification: 12/08/2009
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim ItemUpgrade As Integer
     
     ItemUpgrade = ObjData(ItemIndex).Upgrade
@@ -576,6 +634,11 @@ Sub QuitarMaterialesUpgrade(ByVal UserIndex As Integer, ByVal ItemIndex As Integ
     End With
     
     Call QuitarObjetos(ItemIndex, 1, UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub QuitarMaterialesUpgrade de Trabajo.bas")
 End Sub
 
 Public Function PuedeConstruir(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal CantidadItems As Long) As Boolean
@@ -585,9 +648,16 @@ Public Function PuedeConstruir(ByVal UserIndex As Integer, ByVal ItemIndex As In
 '24/08/2008: ZaMa - Validates if the player has the required skill
 '16/11/2009: ZaMa - Validates if the player has the required amount of materials, depending on the number of items to make
 '***************************************************
+On Error GoTo ErrHandler
+  
     PuedeConstruir = HerreroTieneMateriales(UserIndex, ItemIndex, CantidadItems) And _
                      Round(GetSkills(UserIndex, eSkill.Herreria) / ModHerreriA(UserList(UserIndex).clase), 0) _
                      >= ObjData(ItemIndex).SkHerreria
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PuedeConstruir de Trabajo.bas")
 End Function
 
 Public Function PuedeConstruirHerreria(ByVal ItemIndex As Integer) As Boolean
@@ -596,6 +666,8 @@ Public Function PuedeConstruirHerreria(ByVal ItemIndex As Integer) As Boolean
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim I As Long
 
 For I = 1 To UBound(ArmasHerrero)
@@ -611,6 +683,11 @@ For I = 1 To UBound(ArmadurasHerrero)
     End If
 Next I
 PuedeConstruirHerreria = False
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PuedeConstruirHerreria de Trabajo.bas")
 End Function
 
 Public Sub HerreroConstruirItem(ByVal UserIndex As Integer, ByVal ItemIndex As Integer)
@@ -622,6 +699,8 @@ Public Sub HerreroConstruirItem(ByVal UserIndex As Integer, ByVal ItemIndex As I
 '30/05/2010: ZaMa - Los pks no suben plebe al trabajar.
 '09/07/2016: Anagrama - Ahora la plebe no sube solo si es criminal y tiene seguro activado.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim CantidadItems As Long
 Dim TieneMateriales As Boolean
 Dim OtroUserIndex As Integer
@@ -731,6 +810,11 @@ With UserList(UserIndex)
         .Counters.Trabajando = .Counters.Trabajando + 1
     End If
 End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HerreroConstruirItem de Trabajo.bas")
 End Sub
 
 Public Function PuedeConstruirCarpintero(ByVal ItemIndex As Integer) As Boolean
@@ -739,6 +823,8 @@ Public Function PuedeConstruirCarpintero(ByVal ItemIndex As Integer) As Boolean
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim I As Long
 
 For I = 1 To UBound(ObjCarpintero)
@@ -749,6 +835,11 @@ For I = 1 To UBound(ObjCarpintero)
 Next I
 PuedeConstruirCarpintero = False
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PuedeConstruirCarpintero de Trabajo.bas")
 End Function
 
 Public Sub CarpinteroConstruirItem(ByVal UserIndex As Integer, ByVal ItemIndex As Integer)
@@ -884,6 +975,8 @@ Private Function MineralesParaLingote(ByVal Lingote As iMinerales) As Integer
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Select Case Lingote
         Case iMinerales.HierroCrudo
             MineralesParaLingote = 7
@@ -894,6 +987,11 @@ Private Function MineralesParaLingote(ByVal Lingote As iMinerales) As Integer
         Case Else
             MineralesParaLingote = 10000
     End Select
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MineralesParaLingote de Trabajo.bas")
 End Function
 
 
@@ -904,6 +1002,8 @@ Public Sub DoLingotes(ByVal UserIndex As Integer)
 '16/11/2009: ZaMa - Implementado nuevo sistema de construccion de items
 '***************************************************
 '    Call LogTarea("Sub DoLingotes")
+On Error GoTo ErrHandler
+  
     Dim Slot As Integer
     Dim obji As Integer
     Dim CantidadItems As Integer
@@ -959,6 +1059,11 @@ Public Sub DoLingotes(ByVal UserIndex As Integer)
     
         .Counters.Trabajando = .Counters.Trabajando + 1
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoLingotes de Trabajo.bas")
 End Sub
 
 Public Sub DoFundir(ByVal UserIndex As Integer)
@@ -968,6 +1073,8 @@ Public Sub DoFundir(ByVal UserIndex As Integer)
 '03/06/2010 - Pato: Si es el último ítem a fundir y está equipado lo desequipamos.
 '11/03/2010 - ZaMa: Reemplazo división por producto para uan mejor performanse.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim I As Integer
 Dim num As Integer
 Dim Slot As Byte
@@ -1024,6 +1131,11 @@ Dim ItemIndex As Integer
         .Counters.Trabajando = .Counters.Trabajando + 1
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoFundir de Trabajo.bas")
 End Sub
 
 Public Sub DoUpgrade(ByVal UserIndex As Integer, ByVal ItemIndex As Integer)
@@ -1033,6 +1145,8 @@ Public Sub DoUpgrade(ByVal UserIndex As Integer, ByVal ItemIndex As Integer)
 '12/08/2009: Pato - Implementado nuevo sistema de mejora de items
 '09/07/2016: Anagrama - Ahora la plebe no sube solo si es criminal y tiene seguro activado.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim ItemUpgrade As Integer
 Dim WeaponIndex As Integer
 Dim OtroUserIndex As Integer
@@ -1158,6 +1272,11 @@ With UserList(UserIndex)
     
     .Counters.Trabajando = .Counters.Trabajando + 1
 End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoUpgrade de Trabajo.bas")
 End Sub
 
 Function ModNavegacion(ByVal clase As eClass, ByVal UserIndex As Integer) As Single
@@ -1168,6 +1287,8 @@ Function ModNavegacion(ByVal clase As eClass, ByVal UserIndex As Integer) As Sin
 '12/04/2010: ZaMa - Arreglo modificador de pescador, para que navegue con 60 skills.
 '17/03/2015: Luke - Los skills ya no se checkean. Solo Worker y Thief/Pirate usan galeon/galera.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Select Case clase
     Case eClass.Thief
         ModNavegacion = 1
@@ -1177,6 +1298,11 @@ Select Case clase
         ModNavegacion = 2
 End Select
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ModNavegacion de Trabajo.bas")
 End Function
 
 
@@ -1186,6 +1312,8 @@ Function ModFundicion(ByVal clase As eClass) As Single
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Select Case clase
     Case eClass.Worker
@@ -1194,6 +1322,11 @@ Select Case clase
         ModFundicion = 3
 End Select
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ModFundicion de Trabajo.bas")
 End Function
 
 Function ModCarpinteria(ByVal clase As eClass) As Integer
@@ -1202,6 +1335,8 @@ Function ModCarpinteria(ByVal clase As eClass) As Integer
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Select Case clase
     Case eClass.Worker
@@ -1210,6 +1345,11 @@ Select Case clase
         ModCarpinteria = 3
 End Select
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ModCarpinteria de Trabajo.bas")
 End Function
 
 Function ModHerreriA(ByVal clase As eClass) As Single
@@ -1218,6 +1358,8 @@ Function ModHerreriA(ByVal clase As eClass) As Single
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 Select Case clase
     Case eClass.Worker
         ModHerreriA = 1
@@ -1225,6 +1367,11 @@ Select Case clase
         ModHerreriA = 4
 End Select
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ModHerreriA de Trabajo.bas")
 End Function
 
 Function FreeMascotaIndex(ByVal UserIndex As Integer) As Integer
@@ -1233,6 +1380,8 @@ Function FreeMascotaIndex(ByVal UserIndex As Integer) As Integer
 'Last Modification: 02/03/09
 '02/03/09: ZaMa - Busca un indice libre de mascotas, revisando los types y no los indices de los npcs
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim J As Integer
     For J = 1 To ConstantesBalance.MaxMascotas
         If UserList(UserIndex).MascotasType(J) = 0 Then
@@ -1240,6 +1389,11 @@ Function FreeMascotaIndex(ByVal UserIndex As Integer) As Integer
             Exit Function
         End If
     Next J
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FreeMascotaIndex de Trabajo.bas")
 End Function
 
 Sub DoDomar(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
@@ -1385,6 +1539,8 @@ Private Function PuedeDomarMascota(ByVal UserIndex As Integer, ByVal NpcIndex As
 'been tamed by the user.
 'Returns True if that amount is less than two.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim I As Long
     Dim numMascotas As Long
     
@@ -1396,6 +1552,11 @@ Private Function PuedeDomarMascota(ByVal UserIndex As Integer, ByVal NpcIndex As
     
     If numMascotas < 1 Then PuedeDomarMascota = True
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PuedeDomarMascota de Trabajo.bas")
 End Function
 
 Sub DoAdminInvisible(ByVal UserIndex As Integer)
@@ -1406,6 +1567,8 @@ Sub DoAdminInvisible(ByVal UserIndex As Integer)
 '13/07/2009: ZaMa - Now invisible admins' chars are erased from all clients, except from themselves.
 '12/01/2010: ZaMa - Los druidas pierden la inmunidad de ser atacados cuando pierden el efecto del mimetismo.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     With UserList(UserIndex)
         If .flags.AdminInvisible = 0 Then
@@ -1444,6 +1607,11 @@ Sub DoAdminInvisible(ByVal UserIndex As Integer)
         End If
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoAdminInvisible de Trabajo.bas")
 End Sub
 
 Sub TratarDeHacerFogata(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
@@ -1452,6 +1620,8 @@ Sub TratarDeHacerFogata(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Int
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim Suerte As Byte
 Dim exito As Byte
@@ -1530,6 +1700,11 @@ Else
     
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TratarDeHacerFogata de Trabajo.bas")
 End Sub
 
 Public Sub DoPescar(ByVal UserIndex As Integer)
@@ -1916,6 +2091,8 @@ Public Function ObjEsRobable(ByVal VictimaIndex As Integer, ByVal Slot As Intege
 ' 22/05/2010: Los items newbies ya no son robables.
 ' 28/02/2015: D'Artagnan - Factional items can be stolen.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim OI As Integer
     
@@ -1931,6 +2108,11 @@ Public Function ObjEsRobable(ByVal VictimaIndex As Integer, ByVal Slot As Intege
             .NoRobable = 0 And _
             Not IsSecondaryArmour(OI)
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ObjEsRobable de Trabajo.bas")
 End Function
 
 Public Function ThiefRestoreBoatAppearance(ByVal UserIndex As Integer) As Boolean
@@ -1940,6 +2122,8 @@ Public Function ThiefRestoreBoatAppearance(ByVal UserIndex As Integer) As Boolea
 'Switch from ghostly boat to normal appearance.
 'Retrun True if succeed, False otherwise.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         ' Must be Thief and sailing.
         If .flags.Navegando = 1 And .clase = eClass.Thief Then
@@ -1953,6 +2137,11 @@ Public Function ThiefRestoreBoatAppearance(ByVal UserIndex As Integer) As Boolea
             ThiefRestoreBoatAppearance = True
         End If
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ThiefRestoreBoatAppearance de Trabajo.bas")
 End Function
 
 ''
@@ -1966,6 +2155,8 @@ Public Sub RobarObjeto(ByVal LadrOnIndex As Integer, ByVal VictimaIndex As Integ
 'Last Modification: 02/04/2010
 '02/04/2010: ZaMa - Modifico la cantidad de items robables por el ladron.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim flag As Boolean
 Dim I As Integer
@@ -2029,6 +2220,11 @@ With UserList(VictimaIndex)
     Call CancelExit(VictimaIndex)
 End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RobarObjeto de Trabajo.bas")
 End Sub
 
 Public Sub DoApuñalar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Integer, ByVal VictimUserIndex As Integer, ByVal daño As Long, Optional ByVal head As Byte = 0)
@@ -2038,6 +2234,8 @@ Public Sub DoApuñalar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Intege
 'Simplifique la cuenta que hacia para sacar la suerte
 'y arregle la cuenta que hacia para sacar el daño
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim Suerte As Integer
     Dim skill As Integer
     Dim tmpDaño As Integer
@@ -2105,6 +2303,11 @@ Public Sub DoApuñalar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Intege
         Call SubirSkill(UserIndex, eSkill.Apuñalar, False)
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoApuñalar de Trabajo.bas")
 End Sub
 
 Public Sub DoAcuchillar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Integer, ByVal VictimUserIndex As Integer, ByVal daño As Integer)
@@ -2112,6 +2315,8 @@ Public Sub DoAcuchillar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Inte
 'Autor: ZaMa
 'Last Modification: 12/01/2010
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If RandomNumber(1, 100) <= ConstantesCombate.ProbAcuchillar Then
         daño = Int(daño * ConstantesCombate.DañoAcuchillar)
@@ -2133,6 +2338,11 @@ Public Sub DoAcuchillar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Inte
         End If
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoAcuchillar de Trabajo.bas")
 End Sub
 
 Public Sub DoGolpeCritico(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Integer, ByVal VictimUserIndex As Integer, ByVal daño As Long)
@@ -2141,6 +2351,8 @@ Public Sub DoGolpeCritico(ByVal UserIndex As Integer, ByVal VictimNpcIndex As In
 'Last Modification: 28/01/2007
 '01/06/2010: ZaMa - Valido si tiene arma equipada antes de preguntar si es vikinga.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim Suerte As Integer
     Dim skill As Integer
     Dim WeaponIndex As Integer
@@ -2186,6 +2398,11 @@ Public Sub DoGolpeCritico(ByVal UserIndex As Integer, ByVal VictimNpcIndex As In
         End If
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoGolpeCritico de Trabajo.bas")
 End Sub
 
 Public Sub QuitarSta(ByVal UserIndex As Integer, ByVal Cantidad As Integer)
@@ -2368,6 +2585,8 @@ Public Sub DoMeditar(ByVal UserIndex As Integer)
 'Last Modification: 26/04/2015
 '26/04/2015: D'Artagnan - Interval changed.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex)
         .Counters.IdleCount = 0
@@ -2457,6 +2676,11 @@ Public Sub DoMeditar(ByVal UserIndex As Integer)
             Call SubirSkill(UserIndex, eSkill.Meditar, False)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoMeditar de Trabajo.bas")
 End Sub
 
 Public Sub DoDesequipar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer)
@@ -2465,6 +2689,8 @@ Public Sub DoDesequipar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer
 'Last Modif: 15/04/2010
 'Unequips either shield, weapon or helmet from target user.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Probabilidad As Integer
     Dim Resultado As Integer
@@ -2562,6 +2788,11 @@ Public Sub DoDesequipar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer
     End With
 
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoDesequipar de Trabajo.bas")
 End Sub
 
 Public Sub DoHurtar(ByVal UserIndex As Integer, ByVal VictimaIndex As Integer)
@@ -2571,6 +2802,8 @@ Public Sub DoHurtar(ByVal UserIndex As Integer, ByVal VictimaIndex As Integer)
 'Implements the pick pocket skill of the Bandit :)
 '03/03/2010 - Pato: Sólo se puede hurtar si no está en trigger 6 :)
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim OtroUserIndex As Integer
 
 If TriggerZonaPelea(UserIndex, VictimaIndex) <> TRIGGER6_AUSENTE Then Exit Sub
@@ -2605,6 +2838,11 @@ If (res < 20) Then
     End If
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoHurtar de Trabajo.bas")
 End Sub
 
 Public Sub DoHandInmo(ByVal UserIndex As Integer, ByVal VictimaIndex As Integer)
@@ -2613,6 +2851,8 @@ Public Sub DoHandInmo(ByVal UserIndex As Integer, ByVal VictimaIndex As Integer)
 'Last Modif: 17/02/2007
 'Implements the special Skill of the Thief
 '***************************************************
+On Error GoTo ErrHandler
+  
     If UserList(VictimaIndex).flags.Paralizado = 1 Then Exit Sub
     
     If Not PuedeAcuchillar(UserIndex) Then Exit Sub
@@ -2641,6 +2881,11 @@ Public Sub DoHandInmo(ByVal UserIndex As Integer, ByVal VictimaIndex As Integer)
         Call WriteConsoleMsg(VictimaIndex, "¡El golpe te ha dejado inmóvil!", FontTypeNames.FONTTYPE_INFO)
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoHandInmo de Trabajo.bas")
 End Sub
 
 Public Sub DoHandInmoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
@@ -2649,6 +2894,8 @@ Public Sub DoHandInmoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 'Last Modif: 05/09/2012
 'Implements the special Skill of the Thief
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     With Npclist(NpcIndex)
         If .flags.Paralizado = 1 Then Exit Sub
@@ -2668,6 +2915,11 @@ Public Sub DoHandInmoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
             Call WriteConsoleMsg(UserIndex, "Tu golpe ha dejado inmóvil a la criatura", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoHandInmoNpc de Trabajo.bas")
 End Sub
 
 Public Sub Desarmar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer)
@@ -2677,6 +2929,8 @@ Public Sub Desarmar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer)
 '02/04/2010: ZaMa - Nueva formula para desarmar.
 '29/09/2015: D'Artagnan - Abort if victim has no weapon.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Probabilidad As Integer
     Dim Resultado As Integer
@@ -2702,6 +2956,11 @@ Public Sub Desarmar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer)
         End If
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Desarmar de Trabajo.bas")
 End Sub
 
 Public Function MaxItemsConstruibles(ByVal UserIndex As Integer) As Integer
@@ -2711,6 +2970,8 @@ Public Function MaxItemsConstruibles(ByVal UserIndex As Integer) As Integer
 '11/05/2010: ZaMa - Arreglo formula de maximo de items contruibles/extraibles.
 '05/13/2010: Pato - Refix a la formula de maximo de items construibles/extraibles.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     With UserList(UserIndex)
         If .clase = eClass.Worker Then
@@ -2719,6 +2980,11 @@ Public Function MaxItemsConstruibles(ByVal UserIndex As Integer) As Integer
             MaxItemsConstruibles = 1
         End If
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MaxItemsConstruibles de Trabajo.bas")
 End Function
 
 Public Function MaxItemsExtraibles(ByVal UserLevel As Integer) As Integer
@@ -2726,7 +2992,14 @@ Public Function MaxItemsExtraibles(ByVal UserLevel As Integer) As Integer
 'Author: ZaMa
 'Last Modification: 14/05/2010
 '***************************************************
+On Error GoTo ErrHandler
+  
     MaxItemsExtraibles = MaximoInt(1, CInt((UserLevel - 2) * 0.2)) + 1
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MaxItemsExtraibles de Trabajo.bas")
 End Function
 
 Public Sub ImitateNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
@@ -2736,6 +3009,8 @@ Public Sub ImitateNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 'Copies body, head and desc from previously clicked npc.
 '13/07/2016: Anagrama - Ahora se copia casco, escudo y arma tambien.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     With UserList(UserIndex)
         
@@ -2762,6 +3037,11 @@ Public Sub ImitateNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
     
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ImitateNpc de Trabajo.bas")
 End Sub
 
 Public Sub PerformMenuAction(ByVal UserIndex As Integer, ByVal iAction As Integer, ByVal Slot As Byte)
@@ -2844,6 +3124,8 @@ Public Function CanTameNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer
 'Last Modification: 23/03/2012
 'Checks if user can tame npc.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With Npclist(NpcIndex)
         If .flags.Domable = 0 Then
@@ -2864,6 +3146,11 @@ Public Function CanTameNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer
     
     CanTameNpc = True
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanTameNpc de Trabajo.bas")
 End Function
 
 Public Function CanMelt(ByVal UserIndex As Integer, ByVal ValidarMinerales As Boolean) As Boolean
@@ -2872,6 +3159,8 @@ Public Function CanMelt(ByVal UserIndex As Integer, ByVal ValidarMinerales As Bo
 'Last Modification: 23/03/2012
 'Checks if user can melt weapon or mineral.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     'Check interval
     If Not IntervaloPermiteTrabajar(UserIndex) Then Exit Function
@@ -2932,6 +3221,11 @@ Public Function CanMelt(ByVal UserIndex As Integer, ByVal ValidarMinerales As Bo
     
     CanMelt = True
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanMelt de Trabajo.bas")
 End Function
 
 Public Function CanBlacksmith(ByRef UserIndex As Integer) As Boolean
@@ -2940,6 +3234,8 @@ Public Function CanBlacksmith(ByRef UserIndex As Integer) As Boolean
 'Last Modification: 23/03/2012
 'Checks if user can blackmith.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Slot As Integer
 
@@ -2975,6 +3271,11 @@ Public Function CanBlacksmith(ByRef UserIndex As Integer) As Boolean
     
     CanBlacksmith = True
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanBlacksmith de Trabajo.bas")
 End Function
 
 Public Function CanMakeFireWood(ByVal UserIndex As Integer, ByVal Slot As Integer) As Boolean
@@ -2983,6 +3284,8 @@ Public Function CanMakeFireWood(ByVal UserIndex As Integer, ByVal Slot As Intege
 'Last Modification: 23/03/2012
 'Checks if user can make FireWood.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex)
     
@@ -3014,4 +3317,9 @@ Public Function CanMakeFireWood(ByVal UserIndex As Integer, ByVal Slot As Intege
     End With
     
     CanMakeFireWood = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanMakeFireWood de Trabajo.bas")
 End Function

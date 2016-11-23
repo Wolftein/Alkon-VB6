@@ -8,6 +8,8 @@ Option Explicit
 ' cambia el estado de invisibilidad a 1 o 0 dependiendo del modo: true o false
 '
 Public Sub PonerInvisible(ByVal UserIndex As Integer, ByVal estado As Boolean)
+On Error GoTo ErrHandler
+  
 #If MODO_INVISIBILIDAD = 0 Then
 
 UserList(UserIndex).flags.invisible = IIf(estado, 1, 0)
@@ -38,5 +40,10 @@ EstadoActual = (UserList(UserIndex).flags.invisible = 1)
 'End If
 
 #End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub PonerInvisible de modInvisibles.bas")
 End Sub
 

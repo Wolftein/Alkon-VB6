@@ -64,6 +64,8 @@ Public Sub AddKey(ByVal key As String)
 'Last Modification: 14/11/2010
 'Increses the key counter if key already exists, else creates it.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim KeyIndex As Long
     Dim Found As Boolean
@@ -91,9 +93,16 @@ Public Sub AddKey(ByVal key As String)
     
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddKey de clsdicc.cls")
 End Sub
 
 Public Function At(ByVal key As String) As Integer
+On Error GoTo ErrHandler
+  
 Dim i As Integer
 
     key = UCase$(key)
@@ -106,10 +115,22 @@ Dim i As Integer
         End If
     Next i
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function At de clsdicc.cls")
 End Function
 
 Public Function AtIndex(ByVal i As Integer) As String
+On Error GoTo ErrHandler
+  
     AtIndex = p_elementos(i).key
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AtIndex de clsdicc.cls")
 End Function
 
 Public Function MaxKeyValue(ByRef MaxValueCounter As Integer) As String
@@ -118,6 +139,8 @@ Public Function MaxKeyValue(ByRef MaxValueCounter As Integer) As String
 'Last Modification: 14/11/2010
 'Returns the keys which have the biggest values.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim KeyIndex As Long
     Dim MaxValue As Integer
@@ -143,9 +166,16 @@ Public Function MaxKeyValue(ByRef MaxValueCounter As Integer) As String
 
     MaxKeyValue = key
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MaxKeyValue de clsdicc.cls")
 End Function
 
 Public Sub DumpAll()
+On Error GoTo ErrHandler
+  
 Dim i As Integer
 
 For i = 1 To MAX_ELEM
@@ -154,4 +184,9 @@ For i = 1 To MAX_ELEM
 Next i
 NumKeys = 0
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DumpAll de clsdicc.cls")
 End Sub

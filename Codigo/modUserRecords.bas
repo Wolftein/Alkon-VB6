@@ -35,6 +35,8 @@ Public Sub LoadRecords()
 'Last Modify Date: 29/11/2010
 'Carga los seguimientos de usuarios.
 '**************************************************************
+On Error GoTo ErrHandler
+  
 Dim Reader As clsIniManager
 Dim tmpStr As String
 Dim i As Long
@@ -70,6 +72,11 @@ Dim j As Long
             Next j
         End With
     Next i
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadRecords de modUserRecords.bas")
 End Sub
 
 Public Sub SaveRecords()
@@ -78,6 +85,8 @@ Public Sub SaveRecords()
 'Last Modify Date: 29/11/2010
 'Guarda los seguimientos de usuarios.
 '**************************************************************
+On Error GoTo ErrHandler
+  
 Dim Writer As clsIniManager
 Dim tmpStr As String
 Dim i As Long
@@ -104,6 +113,11 @@ Dim j As Long
     Next i
     
     Call Writer.DumpFile(DatPath & "RECORDS.DAT")
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveRecords de modUserRecords.bas")
 End Sub
 
 Public Sub AddRecord(ByVal UserIndex As Integer, ByVal Nickname As String, ByVal Reason As String)
@@ -112,6 +126,8 @@ Public Sub AddRecord(ByVal UserIndex As Integer, ByVal Nickname As String, ByVal
 'Last Modify Date: 29/11/2010
 'Agrega un seguimiento.
 '**************************************************************
+On Error GoTo ErrHandler
+  
     NumRecords = NumRecords + 1
     ReDim Preserve Records(1 To NumRecords)
     
@@ -122,6 +138,11 @@ Public Sub AddRecord(ByVal UserIndex As Integer, ByVal Nickname As String, ByVal
         .Motivo = Reason
         .NumObs = 0
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddRecord de modUserRecords.bas")
 End Sub
 
 Public Sub AddObs(ByVal UserIndex As Integer, ByVal RecordIndex As Integer, ByVal Obs As String)
@@ -130,6 +151,8 @@ Public Sub AddObs(ByVal UserIndex As Integer, ByVal RecordIndex As Integer, ByVa
 'Last Modify Date: 29/11/2010
 'Agrega una observación.
 '**************************************************************
+On Error GoTo ErrHandler
+  
     With Records(RecordIndex)
         .NumObs = .NumObs + 1
         ReDim Preserve .Obs(1 To .NumObs)
@@ -138,6 +161,11 @@ Public Sub AddObs(ByVal UserIndex As Integer, ByVal RecordIndex As Integer, ByVa
         .Obs(.NumObs).Fecha = Now
         .Obs(.NumObs).Detalles = Obs
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddObs de modUserRecords.bas")
 End Sub
 
 Public Sub RemoveRecord(ByVal RecordIndex As Integer)
@@ -146,6 +174,8 @@ Public Sub RemoveRecord(ByVal RecordIndex As Integer)
 'Last Modify Date: 29/11/2010
 'Elimina un seguimiento.
 '**************************************************************
+On Error GoTo ErrHandler
+  
 Dim i As Long
     
     If RecordIndex = NumRecords Then
@@ -161,6 +191,11 @@ Dim i As Long
 
         ReDim Preserve Records(1 To NumRecords)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RemoveRecord de modUserRecords.bas")
 End Sub
 
 Public Sub CreateRecordsFile()
@@ -169,6 +204,8 @@ Public Sub CreateRecordsFile()
 'Last Modify Date: 29/11/2010
 'Crea el archivo de seguimientos.
 '**************************************************************
+On Error GoTo ErrHandler
+  
 Dim intFile As Integer
 
     intFile = FreeFile
@@ -177,6 +214,11 @@ Dim intFile As Integer
         Print #intFile, "[INIT]"
         Print #intFile, "NumRecords=0"
     Close #intFile
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CreateRecordsFile de modUserRecords.bas")
 End Sub
 
 Public Sub CheckIsBeingFollowed(ByVal UserIndex As Integer)
@@ -185,6 +227,8 @@ Public Sub CheckIsBeingFollowed(ByVal UserIndex As Integer)
 'Last Modify Date: 17/01/2014
 'Checks if is being followed and warns admins of its conection.
 '**************************************************************
+On Error GoTo ErrHandler
+  
     
     Dim UserName As String
     UserName = UCase$(UserList(UserIndex).Name)
@@ -197,4 +241,9 @@ Public Sub CheckIsBeingFollowed(ByVal UserIndex As Integer)
         End If
     Next lCounter
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckIsBeingFollowed de modUserRecords.bas")
 End Sub

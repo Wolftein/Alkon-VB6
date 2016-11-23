@@ -35,6 +35,8 @@ Public Sub CargarSpawnList()
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim N As Integer, LoopC As Integer
     N = Val(GetVar(App.Path & "\Dat\Invokar.dat", "INIT", "NumNPCs"))
@@ -44,6 +46,11 @@ Public Sub CargarSpawnList()
         Declaraciones.SpawnList(LoopC).NpcName = GetVar(App.Path & "\Dat\Invokar.dat", "LIST", "NN" & LoopC)
     Next LoopC
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarSpawnList de FileIO.bas")
 End Sub
 
 Function EsAdmin(ByRef Name As String) As Boolean
@@ -52,7 +59,14 @@ Function EsAdmin(ByRef Name As String) As Boolean
 'Last Modification: 27/03/2011
 '27/03/2011 - ZaMa: Utilizo la clase para saber los datos.
 '***************************************************
+On Error GoTo ErrHandler
+  
     EsAdmin = (Val(Administradores.GetValue("Admin", Name)) = 1)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsAdmin de FileIO.bas")
 End Function
 
 Function EsDios(ByRef Name As String) As Boolean
@@ -61,7 +75,14 @@ Function EsDios(ByRef Name As String) As Boolean
 'Last Modification: 27/03/2011
 '27/03/2011 - ZaMa: Utilizo la clase para saber los datos.
 '***************************************************
+On Error GoTo ErrHandler
+  
     EsDios = (Val(Administradores.GetValue("Dios", Name)) = 1)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsDios de FileIO.bas")
 End Function
 
 Function EsSemiDios(ByRef Name As String) As Boolean
@@ -70,7 +91,14 @@ Function EsSemiDios(ByRef Name As String) As Boolean
 'Last Modification: 27/03/2011
 '27/03/2011 - ZaMa: Utilizo la clase para saber los datos.
 '***************************************************
+On Error GoTo ErrHandler
+  
     EsSemiDios = (Val(Administradores.GetValue("SemiDios", Name)) = 1)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsSemiDios de FileIO.bas")
 End Function
 
 Function EsGmEspecial(ByRef Name As String) As Boolean
@@ -79,7 +107,14 @@ Function EsGmEspecial(ByRef Name As String) As Boolean
 'Last Modification: 27/03/2011
 '27/03/2011 - ZaMa: Utilizo la clase para saber los datos.
 '***************************************************
+On Error GoTo ErrHandler
+  
     EsGmEspecial = (Val(Administradores.GetValue("Especial", Name)) = 1)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsGmEspecial de FileIO.bas")
 End Function
 
 Function EsConsejero(ByRef Name As String) As Boolean
@@ -88,7 +123,14 @@ Function EsConsejero(ByRef Name As String) As Boolean
 'Last Modification: 27/03/2011
 '27/03/2011 - ZaMa: Utilizo la clase para saber los datos.
 '***************************************************
+On Error GoTo ErrHandler
+  
     EsConsejero = (Val(Administradores.GetValue("Consejero", Name)) = 1)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsConsejero de FileIO.bas")
 End Function
 
 Function EsRolesMaster(ByRef Name As String) As Boolean
@@ -97,7 +139,14 @@ Function EsRolesMaster(ByRef Name As String) As Boolean
 'Last Modification: 27/03/2011
 '27/03/2011 - ZaMa: Utilizo la clase para saber los datos.
 '***************************************************
+On Error GoTo ErrHandler
+  
     EsRolesMaster = (Val(Administradores.GetValue("RM", Name)) = 1)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsRolesMaster de FileIO.bas")
 End Function
 
 Public Function EsGmChar(ByRef Name As String) As Boolean
@@ -106,6 +155,8 @@ Public Function EsGmChar(ByRef Name As String) As Boolean
 'Last Modification: 27/03/2011
 'Returns true if char is administrative user.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim EsGm As Boolean
     
@@ -120,6 +171,11 @@ Public Function EsGmChar(ByRef Name As String) As Boolean
 
     EsGmChar = EsGm
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsGmChar de FileIO.bas")
 End Function
 
 
@@ -130,6 +186,8 @@ Public Sub loadAdministrativeUsers()
 'Especiales  => Especial
 'Consejeros  => Consejero
 'RoleMasters => RM
+On Error GoTo ErrHandler
+  
 
     'Si esta mierda tuviese array asociativos el código sería tan lindo.
     Dim buf As Integer
@@ -225,6 +283,11 @@ Public Sub loadAdministrativeUsers()
     
     Set ServerIni = Nothing
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub loadAdministrativeUsers de FileIO.bas")
 End Sub
 
 Public Function GetCharPrivs(ByRef UserName As String) As PlayerType
@@ -233,6 +296,8 @@ Public Function GetCharPrivs(ByRef UserName As String) As PlayerType
 'Last Modification: 18/11/2010
 'Reads the user's charfile and retrieves its privs.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Privs As PlayerType
 
@@ -254,6 +319,11 @@ Public Function GetCharPrivs(ByRef UserName As String) As PlayerType
 
     GetCharPrivs = Privs
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetCharPrivs de FileIO.bas")
 End Function
 
 Public Function TxtDimension(ByVal Name As String) As Long
@@ -262,6 +332,8 @@ Public Function TxtDimension(ByVal Name As String) As Long
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim N As Integer, cad As String, Tam As Long
     N = FreeFile(1)
@@ -273,6 +345,11 @@ Public Function TxtDimension(ByVal Name As String) As Long
     Loop
     Close N
     TxtDimension = Tam
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TxtDimension de FileIO.bas")
 End Function
 
 Public Sub CargarForbidenWords()
@@ -281,6 +358,8 @@ Public Sub CargarForbidenWords()
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     ReDim ForbidenNames(1 To TxtDimension(DatPath & "NombresInvalidos.txt"))
     Dim N As Integer, I As Integer
@@ -293,6 +372,11 @@ Public Sub CargarForbidenWords()
     
     Close N
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarForbidenWords de FileIO.bas")
 End Sub
 
 Public Sub CargarHechizos()
@@ -454,6 +538,8 @@ Sub LoadMotd()
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim I As Integer
     
@@ -465,6 +551,11 @@ Sub LoadMotd()
         MOTD(I).Formato = vbNullString
     Next I
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadMotd de FileIO.bas")
 End Sub
 
 Public Sub DoBackUp()
@@ -473,6 +564,8 @@ Public Sub DoBackUp()
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     haciendoBK = True
     
@@ -513,6 +606,11 @@ Public Sub DoBackUp()
     Open App.Path & "\logs\BackUps.log" For Append Shared As #nfile
     Print #nfile, Date & " " & Time
     Close #nfile
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoBackUp de FileIO.bas")
 End Sub
 
 Public Sub GrabarMapa(ByVal Map As Long, ByRef MAPFILE As String)
@@ -523,6 +621,8 @@ Public Sub GrabarMapa(ByVal Map As Long, ByRef MAPFILE As String)
 '28/10/2010:ZaMa - Ahora no se hace backup de los pretorianos.
 '12/01/2011 - Amraphen: Ahora no se hace backup de NPCs prohibidos (Pretorianos, Mascotas, Invocados y Centinela)
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 On Error Resume Next
     Dim FreeFileMap As Long
@@ -692,6 +792,11 @@ On Error Resume Next
     End With
     
     Set IniManager = Nothing
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GrabarMapa de FileIO.bas")
 End Sub
 
 Sub LoadArmasHerreria()
@@ -700,6 +805,8 @@ Sub LoadArmasHerreria()
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim N As Integer, lc As Integer
     
@@ -711,6 +818,11 @@ Sub LoadArmasHerreria()
         ArmasHerrero(lc) = Val(GetVar(DatPath & "ArmasHerrero.dat", "Arma" & lc, "Index"))
     Next lc
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadArmasHerreria de FileIO.bas")
 End Sub
 
 Sub LoadArmadurasHerreria()
@@ -719,6 +831,8 @@ Sub LoadArmadurasHerreria()
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim N As Integer, lc As Integer
     
@@ -730,6 +844,11 @@ Sub LoadArmadurasHerreria()
         ArmadurasHerrero(lc) = Val(GetVar(DatPath & "ArmadurasHerrero.dat", "Armadura" & lc, "Index"))
     Next lc
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadArmadurasHerreria de FileIO.bas")
 End Sub
 
 Sub LoadBalance()
@@ -739,6 +858,8 @@ Sub LoadBalance()
 '15/04/2010: ZaMa - Agrego recompensas faccionarias.
 '22/07/2016: Anagrama - Agregadas constantes generales.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim I As Long
     
@@ -823,6 +944,11 @@ Sub LoadBalance()
     For I = 1 To 50
         TablaExperiencia(I) = CLng(Val(GetVar(DatPath & "Balance.dat", "EXPERIENCIA", "Nivel" & I)))
     Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadBalance de FileIO.bas")
 End Sub
 
 Sub LoadObjCarpintero()
@@ -831,6 +957,8 @@ Sub LoadObjCarpintero()
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim N As Integer, lc As Integer
     
@@ -842,6 +970,11 @@ Sub LoadObjCarpintero()
         ObjCarpintero(lc) = Val(GetVar(DatPath & "ObjCarpintero.dat", "Obj" & lc, "Index"))
     Next lc
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadObjCarpintero de FileIO.bas")
 End Sub
 
 
@@ -1232,6 +1365,8 @@ Sub LoadUserStats(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
 'Last modified: 11/19/2009
 '11/19/2009: Pato - Load the EluSkills and ExpSkills
 '*************************************************
+On Error GoTo ErrHandler
+  
 Dim LoopC As Long
 
 With UserList(UserIndex)
@@ -1291,6 +1426,11 @@ With UserList(UserIndex)
             .Privilegios = .Privilegios Or PlayerType.ChaosCouncil
     End With
 End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserStats de FileIO.bas")
 End Sub
 
 Sub LoadUserReputacion(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
@@ -1299,6 +1439,8 @@ Sub LoadUserReputacion(ByVal UserIndex As Integer, ByRef UserFile As clsIniManag
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex).Reputacion
         .AsesinoRep = Val(UserFile.GetValue("REP", "Asesino"))
@@ -1310,6 +1452,11 @@ Sub LoadUserReputacion(ByVal UserIndex As Integer, ByRef UserFile As clsIniManag
         .Promedio = Val(UserFile.GetValue("REP", "Promedio"))
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserReputacion de FileIO.bas")
 End Sub
 
 Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
@@ -1320,6 +1467,8 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
 '23/01/2007 Pablo (ToxicWaste) - Agrego NivelIngreso, FechaIngreso, MatadosIngreso y NextRecompensa.
 '23/01/2007 Pablo (ToxicWaste) - Quito CriminalesMatados de Stats porque era redundante.
 '*************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim ln As String
     
@@ -1504,6 +1653,11 @@ Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserInit de FileIO.bas")
 End Sub
 
 Function GetVar(ByVal File As String, ByVal Main As String, ByVal Var As String, Optional EmptySpaces As Long = 1024) As String
@@ -1512,6 +1666,8 @@ Function GetVar(ByVal File As String, ByVal Main As String, ByVal Var As String,
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim sSpaces As String ' This will hold the input that the program will retrieve
     Dim szReturn As String ' This will be the defaul value if the string is not found
@@ -1526,6 +1682,11 @@ Function GetVar(ByVal File As String, ByVal Main As String, ByVal Var As String,
     GetVar = RTrim$(sSpaces)
     GetVar = Left$(GetVar, Len(GetVar) - 1)
   
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetVar de FileIO.bas")
 End Function
 
 Sub CargarBackUp()
@@ -1816,6 +1977,8 @@ Sub LoadSini()
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Temporal As Long
     
@@ -2051,6 +2214,11 @@ Sub LoadSini()
     ' Admins
     Call loadAdministrativeUsers
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadSini de FileIO.bas")
 End Sub
 
 Sub WriteVar(ByVal File As String, ByVal Main As String, ByVal Var As String, ByVal value As String)
@@ -2059,9 +2227,16 @@ Sub WriteVar(ByVal File As String, ByVal Main As String, ByVal Var As String, By
 'Last Modification: -
 'Escribe VAR en un archivo
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 writeprivateprofilestring Main, Var, value, File
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteVar de FileIO.bas")
 End Sub
 
 Sub SaveUser(ByVal UserIndex As Integer, ByVal UserFile As String, Optional ByVal SaveTimeOnline As Boolean = True)
@@ -2355,6 +2530,8 @@ Function criminal(ByVal UserIndex As Integer) As Boolean
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim L As Long
     
@@ -2369,6 +2546,11 @@ Function criminal(ByVal UserIndex As Integer) As Boolean
         criminal = (L < 0)
     End With
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function criminal de FileIO.bas")
 End Function
 
 Sub BackUPnPc(ByVal NpcIndex As Integer, ByVal hFile As Integer)
@@ -2378,6 +2560,8 @@ Sub BackUPnPc(ByVal NpcIndex As Integer, ByVal hFile As Integer)
 '10/09/2010 - Pato: Optimice el BackUp de NPCs
 '13/07/2016: Anagrama - Ahora guarda el escudo, casco y arma del npc.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim LoopC As Integer
     
@@ -2427,6 +2611,11 @@ Sub BackUPnPc(ByVal NpcIndex As Integer, ByVal hFile As Integer)
         Print #hFile, ""
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BackUPnPc de FileIO.bas")
 End Sub
 
 Sub CargarNpcBackUp(ByVal NpcIndex As Integer, ByVal NpcNumber As Integer)
@@ -2435,6 +2624,8 @@ Sub CargarNpcBackUp(ByVal NpcIndex As Integer, ByVal NpcNumber As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     'Status
     If frmMain.Visible Then frmMain.txStatus.Caption = "Cargando backup Npc"
@@ -2516,6 +2707,11 @@ Sub CargarNpcBackUp(ByVal NpcIndex As Integer, ByVal NpcNumber As Integer)
         .TipoItems = Val(GetVar(npcfile, "NPC" & NpcNumber, "TipoItems"))
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarNpcBackUp de FileIO.bas")
 End Sub
 
 Public Sub LogBan(ByRef BannedName As String, ByRef Baneador As String, ByRef Motivo As String)
@@ -2524,6 +2720,8 @@ Public Sub LogBan(ByRef BannedName As String, ByRef Baneador As String, ByRef Mo
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     
 #If USE_DB = 1 Then
     Dim userID As Long
@@ -2543,6 +2741,11 @@ Public Sub LogBan(ByRef BannedName As String, ByRef Baneador As String, ByRef Mo
     Close #mifile
 #End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LogBan de FileIO.bas")
 End Sub
 
 Public Sub CargaApuestas()
@@ -2551,11 +2754,18 @@ Public Sub CargaApuestas()
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Apuestas.Ganancias = Val(GetVar(DatPath & "apuestas.dat", "Main", "Ganancias"))
     Apuestas.Perdidas = Val(GetVar(DatPath & "apuestas.dat", "Main", "Perdidas"))
     Apuestas.Jugadas = Val(GetVar(DatPath & "apuestas.dat", "Main", "Jugadas"))
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargaApuestas de FileIO.bas")
 End Sub
 
 Public Sub generateMatrix()
@@ -2564,6 +2774,8 @@ Public Sub generateMatrix()
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim I As Integer
     Dim j As Integer
@@ -2591,6 +2803,11 @@ Public Sub generateMatrix()
         Next I
     Next j
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub generateMatrix de FileIO.bas")
 End Sub
 
 Public Sub setDistance(ByVal mapa As Integer, ByVal city As Byte, ByVal side As Integer, Optional ByVal X As Integer = 0, Optional ByVal Y As Integer = 0)
@@ -2599,6 +2816,8 @@ Public Sub setDistance(ByVal mapa As Integer, ByVal city As Byte, ByVal side As 
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim I As Integer
 Dim lim As Integer
@@ -2628,6 +2847,11 @@ For I = 1 To 4
         End Select
     End If
 Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub setDistance de FileIO.bas")
 End Sub
 
 Public Function getLimit(ByVal mapa As Integer, ByVal side As Byte) As Integer
@@ -2637,6 +2861,8 @@ Public Function getLimit(ByVal mapa As Integer, ByVal side As Byte) As Integer
 'Retrieves the limit in the given side in the given map.
 'TODO: This should be set in the .inf map file.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim X As Long
 Dim Y As Long
 
@@ -2657,6 +2883,11 @@ For X = 15 To 87
         If getLimit > 0 Then Exit Function
     Next Y
 Next X
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function getLimit de FileIO.bas")
 End Function
 
 
@@ -2666,6 +2897,8 @@ Public Sub LoadArmadurasFaccion()
 'Last Modification: 15/04/2010
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim ClassIndex As Long
     
     Dim ArmaduraIndex As Integer
@@ -2781,6 +3014,11 @@ Public Sub LoadArmadurasFaccion()
 
     Next ClassIndex
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadArmadurasFaccion de FileIO.bas")
 End Sub
 
 Public Sub LoadAnimations()
@@ -2789,6 +3027,8 @@ Public Sub LoadAnimations()
 'Last Modification: 11/06/2011
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     AnimHogar(eHeading.NORTH) = 44
     AnimHogar(eHeading.EAST) = 45
     AnimHogar(eHeading.SOUTH) = 46
@@ -2798,4 +3038,9 @@ Public Sub LoadAnimations()
     AnimHogarNavegando(eHeading.EAST) = 49
     AnimHogarNavegando(eHeading.SOUTH) = 50
     AnimHogarNavegando(eHeading.WEST) = 51
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadAnimations de FileIO.bas")
 End Sub

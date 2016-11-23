@@ -5,6 +5,8 @@ Public Function HasParalysisImmunity(ByVal UserIndex As Integer) As Boolean
 'Last Modification: 16/04/2015
 'Checks if the user has immobilization immunity when the caster is an NPC
 '************************************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex).Stats
         Dim I As Integer
@@ -36,13 +38,27 @@ Public Function HasParalysisImmunity(ByVal UserIndex As Integer) As Boolean
         End If
         
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasParalysisImmunity de modPassiveSkills.bas")
 End Function
 
 Public Function HasPassiveAssigned(ByVal TargetIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
+On Error GoTo ErrHandler
+  
     HasPassiveAssigned = CheckPassiveAssigned(TargetIndex, Passive)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasPassiveAssigned de modPassiveSkills.bas")
 End Function
 
 Public Function BerzerkConditionMet(ByVal TargetIndex As Integer) As Boolean
+On Error GoTo ErrHandler
+  
     Dim conditionMet As Boolean
     BerzerkConditionMet = False
     With UserList(TargetIndex)
@@ -65,9 +81,16 @@ Public Function BerzerkConditionMet(ByVal TargetIndex As Integer) As Boolean
     
     End With
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function BerzerkConditionMet de modPassiveSkills.bas")
 End Function
 
 Public Function PassiveConditionMet(ByVal TargetIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
+On Error GoTo ErrHandler
+  
     PassiveConditionMet = True
     
     With UserList(TargetIndex)
@@ -135,9 +158,16 @@ Public Function PassiveConditionMet(ByVal TargetIndex As Integer, ByVal Passive 
     
     End With
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PassiveConditionMet de modPassiveSkills.bas")
 End Function
 
 Public Function ImmunityConditionMet(ByVal TargetIndex As Integer) As Boolean
+On Error GoTo ErrHandler
+  
     Dim conditionMet As Boolean
     
     With UserList(TargetIndex)
@@ -152,12 +182,24 @@ Public Function ImmunityConditionMet(ByVal TargetIndex As Integer) As Boolean
     
     End With
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ImmunityConditionMet de modPassiveSkills.bas")
 End Function
 
 Function HasMaxAttributes(ByVal TargetIndex As Integer) As Boolean
+On Error GoTo ErrHandler
+  
 
     HasMaxAttributes = UserList(TargetIndex).Stats.UserAtributos(eAtributos.Agilidad) = MinimoInt(ConstantesBalance.MaxAtributos, UserList(TargetIndex).Stats.UserAtributosBackUP(Agilidad) * 2) And UserList(TargetIndex).Stats.UserAtributos(eAtributos.Fuerza) = MinimoInt(ConstantesBalance.MaxAtributos, UserList(TargetIndex).Stats.UserAtributosBackUP(Fuerza) * 2)
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasMaxAttributes de modPassiveSkills.bas")
 End Function
 
 Public Function HasIndomitableWill(ByVal TargetIndex As Integer) As Boolean
@@ -166,6 +208,8 @@ Public Function HasIndomitableWill(ByVal TargetIndex As Integer) As Boolean
 'Last Modification: 22/04/2015
 'Checks if the user has turbation immunity.
 '************************************************************************
+On Error GoTo ErrHandler
+  
 
 Dim HasPassive As Boolean
 
@@ -199,6 +243,11 @@ Dim HasPassive As Boolean
         End If
 
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasIndomitableWill de modPassiveSkills.bas")
 End Function
 
 Public Function HasRegeneration(ByVal UserIndex As Integer) As Boolean
@@ -207,6 +256,8 @@ Public Function HasRegeneration(ByVal UserIndex As Integer) As Boolean
 'Last Modification: 10/06/2015
 'Checks if the user has Regeneration passive skill
 '************************************************************************
+On Error GoTo ErrHandler
+  
     
     With UserList(UserIndex).Stats
   
@@ -220,6 +271,11 @@ Public Function HasRegeneration(ByVal UserIndex As Integer) As Boolean
 
     End With
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasRegeneration de modPassiveSkills.bas")
 End Function
 
 Public Function HasVitalRestoration(ByVal UserIndex As Integer) As Boolean
@@ -228,6 +284,8 @@ Public Function HasVitalRestoration(ByVal UserIndex As Integer) As Boolean
 'Last Modification: 10/06/2015
 'Checks if the user has Vital Restoration passive skill
 '************************************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex).Stats
   
         'For Each Item In .UserPassives
@@ -240,9 +298,16 @@ Public Function HasVitalRestoration(ByVal UserIndex As Integer) As Boolean
 
     End With
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasVitalRestoration de modPassiveSkills.bas")
 End Function
 
 Private Function CheckPassiveAssigned(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
+On Error GoTo ErrHandler
+  
 
     CheckPassiveAssigned = False
     With UserList(UserIndex).Stats
@@ -254,18 +319,39 @@ Private Function CheckPassiveAssigned(ByVal UserIndex As Integer, ByVal Passive 
          Next I
     End With
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CheckPassiveAssigned de modPassiveSkills.bas")
 End Function
 
 Public Function HasPassiveEnabled(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
+On Error GoTo ErrHandler
+  
     HasPassiveEnabled = UserList(UserIndex).Stats.UserPassives(Passive).Enabled
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasPassiveEnabled de modPassiveSkills.bas")
 End Function
 
 Public Sub EnablePassive(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells, Optional ByVal Enabled As Boolean = True)
+On Error GoTo ErrHandler
+  
     UserList(UserIndex).Stats.UserPassives(Passive).Enabled = Enabled
      
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnablePassive de modPassiveSkills.bas")
 End Sub
 
 Public Sub SendBerserkEffect(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells, ByVal Enabled As Boolean)
+On Error GoTo ErrHandler
+  
     If Enabled Then
         Call WriteConsoleMsg(UserIndex, "La habilidad pasiva Berserk se activó automáticamente.", FontTypeNames.FONTTYPE_INFO)
         'TODO: Nightw - Change the FX to the corresponding glow effect.
@@ -276,10 +362,17 @@ Public Sub SendBerserkEffect(ByVal UserIndex As Integer, ByVal Passive As ePassi
     End If
     
     Call WriteBerserkerEnabled(UserIndex, Enabled)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendBerserkEffect de modPassiveSkills.bas")
 End Sub
 
 Public Sub CheckPassivesEligibility(ByVal UserIndex As Integer, ByVal skill As Integer)
     ' If we raised the skill level, then check for the Passive skills
+On Error GoTo ErrHandler
+  
 
     Dim skillAmount As Integer
     skillAmount = GetSkills(UserIndex, skill)
@@ -300,9 +393,16 @@ Public Sub CheckPassivesEligibility(ByVal UserIndex As Integer, ByVal skill As I
         Call LearnPassive(UserIndex, ePassiveSpells.Regeneration)
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckPassivesEligibility de modPassiveSkills.bas")
 End Sub
 
 Private Sub LearnPassive(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells)
+On Error GoTo ErrHandler
+  
     If Not HasPassiveAssigned(UserIndex, Passive) And CanLearnPassive(UserIndex, Passive) Then
         Call SaveUserPassiveDB(UserIndex, Passive)
         UserList(UserIndex).Stats.UserPassives(Passive).ID = Passive
@@ -321,9 +421,16 @@ Private Sub LearnPassive(ByVal UserIndex As Integer, ByVal Passive As ePassiveSp
                 Call WriteConsoleMsg(UserIndex, "¡Hás ganado la habilidad pasiva Restauración Vital!", FontTypeNames.FONTTYPE_INFO)
         End Select
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LearnPassive de modPassiveSkills.bas")
 End Sub
 
 Private Function CanLearnPassive(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells) As Boolean
+On Error GoTo ErrHandler
+  
     CanLearnPassive = False
     
     With UserList(UserIndex)
@@ -334,5 +441,10 @@ Private Function CanLearnPassive(ByVal UserIndex As Integer, ByVal Passive As eP
                 CanLearnPassive = .clase = eClass.Warrior Or .clase = eClass.Thief Or .clase = eClass.Worker
         End Select
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanLearnPassive de modPassiveSkills.bas")
 End Function
 

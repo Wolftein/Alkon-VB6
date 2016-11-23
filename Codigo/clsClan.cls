@@ -94,7 +94,14 @@ Public Function CambiarAlineacion(ByVal NuevaAlineacion As ALINEACION_GUILD) As 
     p_Alineacion = NuevaAlineacion
     Call WriteVar(GUILDINFOFILE, "GUILD" & p_GuildNumber, "Alineacion", Alineacion2String(p_Alineacion))
     
+On Error GoTo ErrHandler
+  
     If p_Alineacion = ALINEACION_NEUTRO Then CambiarAlineacion = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CambiarAlineacion de clsClan.cls")
 End Function
 
 '
@@ -103,20 +110,36 @@ End Function
 
 Private Sub Class_Initialize()
     GUILDPATH = App.Path & "\GUILDS\"
+On Error GoTo ErrHandler
+  
     GUILDINFOFILE = GUILDPATH & "guildsinfo.inf"
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsClan.cls")
 End Sub
 
+On Error GoTo ErrHandler
+  
 Private Sub Class_Terminate()
     Set p_OnlineMembers = Nothing
     Set p_GMsOnline = Nothing
     Set p_PropuestasDePaz = Nothing
     Set p_PropuestasDeAlianza = Nothing
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsClan.cls")
 End Sub
 
 
 
 Public Sub Inicializar(ByVal GuildName As String, ByVal GuildNumber As Integer, ByVal Alineacion As ALINEACION_GUILD, ByVal SecGuildName As String)
 Dim i As Integer
+On Error GoTo ErrHandler
+  
 
     p_GuildName = GuildName
     p_SecGuildName = SecGuildName
@@ -151,6 +174,11 @@ Dim i As Integer
             End Select
         End If
     Next i
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Inicializar de clsClan.cls")
 End Sub
 
 ''
@@ -160,6 +188,8 @@ End Sub
 '
 Public Sub InicializarNuevoClan(ByRef Fundador As String)
 Dim OldQ    As String  'string pq al comienzo quizas no hay archivo guildinfo.ini y oldq es ""
+On Error GoTo ErrHandler
+  
 Dim NewQ    As Integer
     'para que genere los archivos
     Call WriteVar(MEMBERSFILE, "INIT", "NroMembers", "0")
@@ -182,11 +212,23 @@ Dim NewQ    As Integer
     Call WriteVar(GUILDINFOFILE, "GUILD" & NewQ, "Antifaccion", "0")
     Call WriteVar(GUILDINFOFILE, "GUILD" & NewQ, "Alineacion", Alineacion2String(p_Alineacion))
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InicializarNuevoClan de clsClan.cls")
 End Sub
 
 Public Sub ProcesarFundacionDeOtroClan()
+On Error GoTo ErrHandler
+  
     ReDim Preserve p_Relaciones(1 To CANTIDADDECLANES) As RELACIONES_GUILD
     p_Relaciones(CANTIDADDECLANES) = PAZ
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ProcesarFundacionDeOtroClan de clsClan.cls")
 End Sub
 
 
@@ -213,14 +255,30 @@ Dim OldQ As String
 End Property
 
 Public Sub SetLeader(ByRef leader As String)
+On Error GoTo ErrHandler
+  
     Call WriteVar(GUILDINFOFILE, "GUILD" & p_GuildNumber, "Leader", leader)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetLeader de clsClan.cls")
 End Sub
 
 Public Function GetLeader() As String
+On Error GoTo ErrHandler
+  
     GetLeader = GetVar(GUILDINFOFILE, "GUILD" & p_GuildNumber, "Leader")
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetLeader de clsClan.cls")
 End Function
 
 Public Function GetMemberList() As String()
+On Error GoTo ErrHandler
+  
     Dim OldQ    As Integer
     Dim list() As String
     Dim i As Long
@@ -234,6 +292,11 @@ Public Function GetMemberList() As String()
     Next i
     
     GetMemberList = list
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetMemberList de clsClan.cls")
 End Function
 
 Public Sub ConectarMiembro(ByVal UserIndex As Integer)
@@ -242,6 +305,8 @@ Public Sub ConectarMiembro(ByVal UserIndex As Integer)
 'Last Modification: 28/05/2010
 '28/05/2010: ZaMa - No avisa cuando loguea un dios o admin.
 '***************************************************
+On Error GoTo ErrHandler
+  
     p_OnlineMembers.Add UserIndex
 
     With UserList(UserIndex)
@@ -250,6 +315,11 @@ Public Sub ConectarMiembro(ByVal UserIndex As Integer)
             Call SendData(SendTarget.ToDiosesYclan, .GuildIndex, PrepareMessageGuildChat(.Name & " se ha conectado."))
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ConectarMiembro de clsClan.cls")
 End Sub
 
 Public Sub DesConectarMiembro(ByVal UserIndex As Integer)
@@ -258,6 +328,8 @@ Public Sub DesConectarMiembro(ByVal UserIndex As Integer)
 'Last Modification: 28/05/2010
 '28/05/2010: ZaMa - No avisa cuando desloguea un dios o admin.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim i   As Integer
     For i = 1 To p_OnlineMembers.Count
         If p_OnlineMembers.Item(i) = UserIndex Then
@@ -275,9 +347,16 @@ Dim i   As Integer
     Next i
     
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DesConectarMiembro de clsClan.cls")
 End Sub
 
 Public Sub AceptarNuevoMiembro(ByRef Nombre As String)
+On Error GoTo ErrHandler
+  
 Dim OldQ    As Integer
 Dim OldQs   As String
 Dim ruta    As String
@@ -303,9 +382,16 @@ ruta = CharPath & Nombre & ".chr"
         Call WriteVar(MEMBERSFILE, "Members", "Member" & OldQ + 1, Nombre)
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AceptarNuevoMiembro de clsClan.cls")
 End Sub
 
 Public Sub ExpulsarMiembro(ByRef Nombre As String)
+On Error GoTo ErrHandler
+  
 Dim OldQ        As Integer
 Dim Temps       As String
 Dim i           As Integer
@@ -344,6 +430,11 @@ Dim MiembroDe   As String
 
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ExpulsarMiembro de clsClan.cls")
 End Sub
 
 '
@@ -351,6 +442,8 @@ End Sub
 '
 
 Public Function GetAspirantes() As String()
+On Error GoTo ErrHandler
+  
     Dim OldQ    As Integer
     Dim list() As String
     Dim i As Long
@@ -368,9 +461,16 @@ Public Function GetAspirantes() As String()
     Next i
     
     GetAspirantes = list
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetAspirantes de clsClan.cls")
 End Function
 
 Public Function CantidadAspirantes() As Integer
+On Error GoTo ErrHandler
+  
 Dim Temps As String
 
     CantidadAspirantes = 0
@@ -380,13 +480,27 @@ Dim Temps As String
     End If
     CantidadAspirantes = CInt(Temps)
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CantidadAspirantes de clsClan.cls")
 End Function
 
 Public Function DetallesSolicitudAspirante(ByVal NroAspirante As Integer) As String
+On Error GoTo ErrHandler
+  
     DetallesSolicitudAspirante = GetVar(SOLICITUDESFILE, "SOLICITUD" & NroAspirante, "Detalle")
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function DetallesSolicitudAspirante de clsClan.cls")
 End Function
 
 Public Function NumeroDeAspirante(ByRef Nombre As String) As Integer
+On Error GoTo ErrHandler
+  
 Dim i       As Integer
     
     NumeroDeAspirante = 0
@@ -397,9 +511,16 @@ Dim i       As Integer
             Exit Function
         End If
     Next i
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NumeroDeAspirante de clsClan.cls")
 End Function
 
 Public Sub NuevoAspirante(ByRef Nombre As String, ByRef Peticion As String)
+On Error GoTo ErrHandler
+  
 Dim i       As Integer
 Dim OldQ    As String
 Dim OldQI   As Integer
@@ -419,9 +540,16 @@ Dim OldQI   As Integer
             Exit Sub
         End If
     Next i
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NuevoAspirante de clsClan.cls")
 End Sub
 
 Public Sub RetirarAspirante(ByRef Nombre As String, ByRef NroAspirante As Integer)
+On Error GoTo ErrHandler
+  
 Dim OldQ    As String
 Dim OldQI   As String
 Dim Pedidos As String
@@ -454,10 +582,22 @@ Dim i       As Integer
     Call WriteVar(SOLICITUDESFILE, "SOLICITUD" & modGuilds.MAXASPIRANTES, "Nombre", vbNullString)
     Call WriteVar(SOLICITUDESFILE, "SOLICITUD" & modGuilds.MAXASPIRANTES, "Detalle", vbNullString)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RetirarAspirante de clsClan.cls")
 End Sub
 
 Public Sub InformarRechazoEnChar(ByRef Nombre As String, ByRef Detalles As String)
+On Error GoTo ErrHandler
+  
     Call WriteVar(CharPath & Nombre & ".chr", "GUILD", "MotivoRechazo", Detalles)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InformarRechazoEnChar de clsClan.cls")
 End Sub
 
 '
@@ -465,49 +605,112 @@ End Sub
 '
 
 Public Function GetFechaFundacion() As String
+On Error GoTo ErrHandler
+  
     GetFechaFundacion = GetVar(GUILDINFOFILE, "GUILD" & p_GuildNumber, "Date")
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetFechaFundacion de clsClan.cls")
 End Function
 
 Public Sub SetCodex(ByVal CodexNumber As Integer, ByRef codex As String)
+On Error GoTo ErrHandler
+  
     Call ReplaceInvalidChars(codex)
     codex = Left$(codex, CODEXLENGTH)
     Call WriteVar(GUILDINFOFILE, "GUILD" & p_GuildNumber, "Codex" & CodexNumber, codex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetCodex de clsClan.cls")
 End Sub
 
 Public Function GetCodex(ByVal CodexNumber As Integer) As String
+On Error GoTo ErrHandler
+  
     GetCodex = GetVar(GUILDINFOFILE, "GUILD" & p_GuildNumber, "Codex" & CodexNumber)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetCodex de clsClan.cls")
 End Function
 
 
 Public Sub SetURL(ByRef URL As String)
+On Error GoTo ErrHandler
+  
     Call WriteVar(GUILDINFOFILE, "GUILD" & p_GuildNumber, "URL", Left$(URL, 40))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetURL de clsClan.cls")
 End Sub
 
 Public Function GetURL() As String
+On Error GoTo ErrHandler
+  
     GetURL = GetVar(GUILDINFOFILE, "GUILD" & p_GuildNumber, "URL")
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetURL de clsClan.cls")
 End Function
 
 Public Sub SetGuildNews(ByRef News As String)
+On Error GoTo ErrHandler
+  
     Call ReplaceInvalidChars(News)
     
     News = Left$(News, NEWSLENGTH)
     
     Call WriteVar(GUILDINFOFILE, "GUILD" & p_GuildNumber, "GuildNews", News)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetGuildNews de clsClan.cls")
 End Sub
 
 Public Function GetGuildNews() As String
+On Error GoTo ErrHandler
+  
     GetGuildNews = GetVar(GUILDINFOFILE, "GUILD" & p_GuildNumber, "GuildNews")
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetGuildNews de clsClan.cls")
 End Function
 
 Public Sub SetDesc(ByRef desc As String)
+On Error GoTo ErrHandler
+  
     Call ReplaceInvalidChars(desc)
     desc = Left$(desc, DESCLENGTH)
     
     Call WriteVar(GUILDINFOFILE, "GUILD" & p_GuildNumber, "Desc", desc)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetDesc de clsClan.cls")
 End Sub
 
 Public Function GetDesc() As String
+On Error GoTo ErrHandler
+  
     GetDesc = GetVar(GUILDINFOFILE, "GUILD" & p_GuildNumber, "Desc")
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetDesc de clsClan.cls")
 End Function
 
 '
@@ -517,15 +720,29 @@ End Function
 '
 
 Public Function EleccionesAbiertas() As Boolean
+On Error GoTo ErrHandler
+  
 Dim ee As String
     ee = GetVar(GUILDINFOFILE, "GUILD" & p_GuildNumber, "EleccionesAbiertas")
     EleccionesAbiertas = (ee = "1")     'cualquier otra cosa da falso
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EleccionesAbiertas de clsClan.cls")
 End Function
 
 Public Sub AbrirElecciones()
+On Error GoTo ErrHandler
+  
     Call WriteVar(GUILDINFOFILE, "GUILD" & p_GuildNumber, "EleccionesAbiertas", "1")
     Call WriteVar(GUILDINFOFILE, "GUILD" & p_GuildNumber, "EleccionesFinalizan", DateAdd("d", 1, Now))
     Call WriteVar(VOTACIONESFILE, "INIT", "NumVotos", "0")
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AbrirElecciones de clsClan.cls")
 End Sub
 
 Private Sub CerrarElecciones()  'solo pueden cerrarse mediante recuento de votos
@@ -535,6 +752,8 @@ Private Sub CerrarElecciones()  'solo pueden cerrarse mediante recuento de votos
 End Sub
 
 Public Sub ContabilizarVoto(ByRef Votante As String, ByRef Votado As String)
+On Error GoTo ErrHandler
+  
 Dim q       As Integer
 Dim Temps   As String
 
@@ -542,10 +761,22 @@ Dim Temps   As String
     q = IIf(IsNumeric(Temps), CInt(Temps), 0)
     Call WriteVar(VOTACIONESFILE, "VOTOS", Votante, Votado)
     Call WriteVar(VOTACIONESFILE, "INIT", "NumVotos", CStr(q + 1))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ContabilizarVoto de clsClan.cls")
 End Sub
 
 Public Function YaVoto(ByRef Votante) As Boolean
+On Error GoTo ErrHandler
+  
     YaVoto = ((LenB(Trim$(GetVar(VOTACIONESFILE, "VOTOS", Votante)))) <> 0)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function YaVoto de clsClan.cls")
 End Function
 
 Private Function ContarVotos(ByRef CantGanadores As Integer) As String
@@ -595,6 +826,8 @@ errh:
 End Function
 
 Public Function RevisarElecciones() As Boolean
+On Error GoTo ErrHandler
+  
 Dim FechaSufragio   As Date
 Dim Temps           As String
 Dim Ganador         As String
@@ -640,6 +873,11 @@ Dim i               As Long
         Call LogError("clsClan.RevisarElecciones: tempS is not Date")
     End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RevisarElecciones de clsClan.cls")
 End Function
 
 '/VOTACIONES
@@ -674,17 +912,28 @@ Dim i As Integer
     Next i
 End Property
 
+On Error GoTo ErrHandler
+  
 Public Function GetRelacion(ByVal OtroGuild As Integer) As RELACIONES_GUILD
     GetRelacion = p_Relaciones(OtroGuild)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetRelacion de clsClan.cls")
 End Function
 
 Public Sub SetRelacion(ByVal GuildIndex As Integer, ByVal Relacion As RELACIONES_GUILD)
     p_Relaciones(GuildIndex) = Relacion
     Call WriteVar(RELACIONESFILE, "RELACIONES", GuildIndex, Relacion2String(Relacion))
+On Error GoTo ErrHandler
+  
 End Sub
 
 Public Sub SetPropuesta(ByVal Tipo As RELACIONES_GUILD, ByVal OtroGuild As Integer, ByRef Detalle As String)
     Call WriteVar(PROPUESTASFILE, CStr(OtroGuild), "Detalle", Detalle)
+On Error GoTo ErrHandler
+  
     Call WriteVar(PROPUESTASFILE, CStr(OtroGuild), "Tipo", Relacion2String(Tipo))
     Call WriteVar(PROPUESTASFILE, CStr(OtroGuild), "Pendiente", "1")
     Select Case Tipo
@@ -693,9 +942,16 @@ Public Sub SetPropuesta(ByVal Tipo As RELACIONES_GUILD, ByVal OtroGuild As Integ
         Case RELACIONES_GUILD.PAZ
             p_PropuestasDePaz.Add OtroGuild
     End Select
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetPropuesta de clsClan.cls")
 End Sub
 
 Public Sub AnularPropuestas(ByVal OtroGuild As Integer)
+On Error GoTo ErrHandler
+  
 Dim i As Integer
 
     Call WriteVar(PROPUESTASFILE, CStr(OtroGuild), "Detalle", vbNullString)
@@ -709,16 +965,30 @@ Dim i As Integer
         Exit Sub
     Next i
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AnularPropuestas de clsClan.cls")
 End Sub
 
 Public Function GetPropuesta(ByVal OtroGuild As Integer, ByRef Tipo As RELACIONES_GUILD) As String
 'trae la solicitd que haya, no valida si es actual o de que tipo es
+On Error GoTo ErrHandler
+  
     GetPropuesta = GetVar(PROPUESTASFILE, CStr(OtroGuild), "Detalle")
     Tipo = String2Relacion(GetVar(PROPUESTASFILE, CStr(OtroGuild), "Tipo"))
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetPropuesta de clsClan.cls")
 End Function
 
 Public Function HayPropuesta(ByVal OtroGuild As Integer, ByRef Tipo As RELACIONES_GUILD) As Boolean
 Dim i As Integer
+On Error GoTo ErrHandler
+  
 
     HayPropuesta = False
     Select Case Tipo
@@ -738,6 +1008,11 @@ Dim i As Integer
 
     End Select
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HayPropuesta de clsClan.cls")
 End Function
 
 'Public Function GetEnemy(ByVal EnemyIndex As Integer) As String
@@ -755,6 +1030,8 @@ End Function
 
 Public Function Iterador_ProximaPropuesta(ByVal Tipo As RELACIONES_GUILD) As Integer
     
+On Error GoTo ErrHandler
+  
     Iterador_ProximaPropuesta = 0
     Select Case Tipo
         Case RELACIONES_GUILD.ALIADOS
@@ -777,10 +1054,17 @@ Public Function Iterador_ProximaPropuesta(ByVal Tipo As RELACIONES_GUILD) As Int
             End If
     End Select
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Iterador_ProximaPropuesta de clsClan.cls")
 End Function
 
 Public Function m_Iterador_ProximoUserIndex() As Integer
     
+On Error GoTo ErrHandler
+  
     If p_IteradorOnlineMembers < p_OnlineMembers.Count Then
         p_IteradorOnlineMembers = p_IteradorOnlineMembers + 1
         m_Iterador_ProximoUserIndex = p_OnlineMembers.Item(p_IteradorOnlineMembers)
@@ -788,10 +1072,17 @@ Public Function m_Iterador_ProximoUserIndex() As Integer
         p_IteradorOnlineMembers = 0
         m_Iterador_ProximoUserIndex = 0
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function m_Iterador_ProximoUserIndex de clsClan.cls")
 End Function
 
 Public Function Iterador_ProximoGM() As Integer
     
+On Error GoTo ErrHandler
+  
     If p_IteradorOnlineGMs < p_GMsOnline.Count Then
         p_IteradorOnlineGMs = p_IteradorOnlineGMs + 1
         Iterador_ProximoGM = p_GMsOnline.Item(p_IteradorOnlineGMs)
@@ -799,10 +1090,17 @@ Public Function Iterador_ProximoGM() As Integer
         p_IteradorOnlineGMs = 0
         Iterador_ProximoGM = 0
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Iterador_ProximoGM de clsClan.cls")
 End Function
 
 Public Function Iterador_ProximaRelacion(ByVal r As RELACIONES_GUILD) As Integer
     
+On Error GoTo ErrHandler
+  
     While p_IteradorRelaciones < UBound(p_Relaciones)
         
         p_IteradorRelaciones = p_IteradorRelaciones + 1
@@ -815,6 +1113,11 @@ Public Function Iterador_ProximaRelacion(ByVal r As RELACIONES_GUILD) As Integer
     If p_IteradorRelaciones >= UBound(p_Relaciones) Then
         p_IteradorRelaciones = 0
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Iterador_ProximaRelacion de clsClan.cls")
 End Function
 '
 '
@@ -826,16 +1129,30 @@ End Function
 '
 
 Public Sub ConectarGM(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+  
     p_GMsOnline.Add UserIndex
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ConectarGM de clsClan.cls")
 End Sub
 
 Public Sub DesconectarGM(ByVal UserIndex As Integer)
+On Error GoTo ErrHandler
+  
 Dim i As Integer
     For i = 1 To p_GMsOnline.Count
         If p_GMsOnline.Item(i) = UserIndex Then
             p_GMsOnline.Remove (i)
         End If
     Next i
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DesconectarGM de clsClan.cls")
 End Sub
 
 
@@ -845,6 +1162,8 @@ End Sub
 '
 
 Private Sub ReplaceInvalidChars(ByRef S As String)
+On Error GoTo ErrHandler
+  
     If InStrB(S, Chr$(13)) <> 0 Then
         S = Replace(S, Chr$(13), vbNullString)
     End If
@@ -854,5 +1173,10 @@ Private Sub ReplaceInvalidChars(ByRef S As String)
     If InStrB(S, "¬") <> 0 Then
         S = Replace(S, "¬", vbNullString)   'morgo usaba esto como "separador"
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ReplaceInvalidChars de clsClan.cls")
 End Sub
 

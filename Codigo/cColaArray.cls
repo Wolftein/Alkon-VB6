@@ -48,15 +48,31 @@ Private m_firstelem As Integer
 Private m_size As Integer
 
 Public Function IsEmpty() As Boolean
+On Error GoTo ErrHandler
+  
 IsEmpty = m_size = 0
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsEmpty de cColaArray.cls")
 End Function
 
 Public Function IsFull() As Boolean
 'IsFull = m_lastelem = m_maxelem
+On Error GoTo ErrHandler
+  
 IsFull = m_size = m_maxelem
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsFull de cColaArray.cls")
 End Function
 
 Public Function Push(ByVal aString As String) As Boolean
+On Error GoTo ErrHandler
+  
 
 If Not Me.IsFull Then
     
@@ -73,9 +89,16 @@ Else
 End If
 
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Push de cColaArray.cls")
 End Function
 
 Public Function Pop() As String
+On Error GoTo ErrHandler
+  
 
 If Not Me.IsEmpty Then
     
@@ -95,6 +118,11 @@ Else
     
 End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Pop de cColaArray.cls")
 End Function
 
 Private Sub Class_Initialize()
@@ -103,7 +131,14 @@ m_firstelem = 0
 m_size = 0
 m_maxelem = 300
 
+On Error GoTo ErrHandler
+  
 ReDim m_array(1 To m_maxelem)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de cColaArray.cls")
 End Sub
 
 Public Property Get MaxElems() As Long
