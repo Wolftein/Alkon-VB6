@@ -912,7 +912,7 @@ On Error GoTo ErrHandler
                     
                 ' 30% menos de mana requerido para invocaciones
                 ElseIf Hechizos(HechizoIndex).Tipo = uInvocacion Then
-                    ManaBonus = 0.7
+                    ManaBonus = 0.9
                 
                 ' 10% menos de mana requerido para las demas magias, excepto apoca
                 ElseIf HechizoIndex <> ConstantesHechizos.Apocalipsis Then
@@ -1186,14 +1186,14 @@ On Error GoTo ErrHandler
                 ' Solo con flauta equipada
                 If .Invent.AnilloEqpObjIndex = ConstantesItems.FlautaElfica Then
                     ' 30% menos de mana para invocaciones
-                    ManaRequerida = ManaRequerida * 0.7
+                    ManaRequerida = ManaRequerida * 0.9
                 End If
             ElseIf .clase = eClass.Bard Then
                 ' Solo con laud elfico
                 If .Invent.AnilloEqpObjIndex = ConstantesItems.LaudElfico Then
                     If SpellIndex = ConstantesHechizos.EleFuego Or SpellIndex = ConstantesHechizos.EleTierra Or SpellIndex = ConstantesHechizos.EleAgua Then
                         ' 30% menos de mana para elementales
-                        ManaRequerida = ManaRequerida * 0.7
+                        ManaRequerida = ManaRequerida * 0.74
                     End If
                 End If
             ElseIf .clase = eClass.Mage Then
@@ -1201,7 +1201,7 @@ On Error GoTo ErrHandler
                 If .Invent.WeaponEqpObjIndex = ConstantesItems.Engarzado Then
                     If SpellIndex = ConstantesHechizos.EleFuego Or SpellIndex = ConstantesHechizos.EleTierra Or SpellIndex = ConstantesHechizos.EleAgua Then
                         ' 10% menos de mana para elementales
-                        ManaRequerida = ManaRequerida * 0.9
+                        ManaRequerida = ManaRequerida * 0.74
                     End If
                 End If
             End If

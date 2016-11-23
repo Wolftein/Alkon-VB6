@@ -366,7 +366,7 @@ On Error GoTo ErrHandler
         Else
             Call WriteConsoleMsg(UserIndex, "Hás eliminado de tu lista de amigos a " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             
-            Call WriteRemoveFriend(UserIndex, Slot, eFriendState.NotFriends)
+            Call WriteRemoveFriend(UserIndex, Slot, eFriendState.Accepted)
             Call SaveFriendStateDB(.Amigo(Slot).ID, .accountId, eFriendState.NotFriends)
             
             .Amigo(Slot).State = eFriendState.NotFriends
