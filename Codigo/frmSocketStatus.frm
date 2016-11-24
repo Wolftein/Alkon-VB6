@@ -4,6 +4,7 @@ Begin VB.Form frmSocketStatus
    ClientLeft      =   60
    ClientTop       =   405
    ClientWidth     =   3630
+   Icon            =   "frmSocketStatus.frx":0000
    LinkTopic       =   "Form1"
    ScaleHeight     =   1800
    ScaleWidth      =   3630

@@ -5,6 +5,7 @@ Begin VB.Form frmGuildManagement
    ClientLeft      =   60
    ClientTop       =   405
    ClientWidth     =   8715
+   Icon            =   "frmGuildManagement.frx":0000
    ScaleHeight     =   5595
    ScaleWidth      =   8715
    StartUpPosition =   3  'Windows Default

@@ -16,6 +16,7 @@ Begin VB.Form frmServidor
       Italic          =   0   'False
       Strikethrough   =   0   'False
    EndProperty
+   Icon            =   "frmServidor.frx":0000
    LinkTopic       =   "Form1"
    ScaleHeight     =   490
    ScaleMode       =   3  'Pixel

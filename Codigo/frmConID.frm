@@ -7,6 +7,7 @@ Begin VB.Form frmConID
    ClientLeft      =   45
    ClientTop       =   330
    ClientWidth     =   4680
+   Icon            =   "frmConID.frx":0000
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    ScaleHeight     =   4440
