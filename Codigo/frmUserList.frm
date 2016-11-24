@@ -7,6 +7,7 @@ Begin VB.Form frmUserList
    ClientLeft      =   45
    ClientTop       =   330
    ClientWidth     =   5520
+   Icon            =   "frmUserList.frx":0000
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    ScaleHeight     =   4665
@@ -166,7 +167,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub cmdSendCRCCheck_Click de frmUserList.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdSendCRCCheck_Click de frmUserList.frm")
 End Sub
 
 Private Sub Command1_Click()
@@ -191,7 +192,7 @@ Next LoopC
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Command1_Click de frmUserList.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command1_Click de frmUserList.frm")
 End Sub
 
 Private Sub Command2_Click()
@@ -209,7 +210,7 @@ Next LoopC
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Command2_Click de frmUserList.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command2_Click de frmUserList.frm")
 End Sub
 
 
@@ -233,5 +234,5 @@ End If
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub List1_Click de frmUserList.frm")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub List1_Click de frmUserList.frm")
 End Sub

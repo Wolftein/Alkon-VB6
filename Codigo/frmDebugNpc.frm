@@ -7,6 +7,7 @@ Begin VB.Form frmDebugNpc
    ClientLeft      =   45
    ClientTop       =   330
    ClientWidth     =   4680
+   Icon            =   "frmDebugNpc.frx":0000
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    ScaleHeight     =   2460

@@ -50,7 +50,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarSpawnList de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarSpawnList de FileIO.bas")
 End Sub
 
 Function EsAdmin(ByRef Name As String) As Boolean
@@ -66,7 +66,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsAdmin de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsAdmin de FileIO.bas")
 End Function
 
 Function EsDios(ByRef Name As String) As Boolean
@@ -82,7 +82,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsDios de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsDios de FileIO.bas")
 End Function
 
 Function EsSemiDios(ByRef Name As String) As Boolean
@@ -98,7 +98,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsSemiDios de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsSemiDios de FileIO.bas")
 End Function
 
 Function EsGmEspecial(ByRef Name As String) As Boolean
@@ -114,7 +114,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsGmEspecial de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsGmEspecial de FileIO.bas")
 End Function
 
 Function EsConsejero(ByRef Name As String) As Boolean
@@ -130,7 +130,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsConsejero de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsConsejero de FileIO.bas")
 End Function
 
 Function EsRolesMaster(ByRef Name As String) As Boolean
@@ -146,7 +146,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsRolesMaster de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsRolesMaster de FileIO.bas")
 End Function
 
 Public Function EsGmChar(ByRef Name As String) As Boolean
@@ -175,7 +175,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsGmChar de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsGmChar de FileIO.bas")
 End Function
 
 
@@ -287,7 +287,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub loadAdministrativeUsers de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub loadAdministrativeUsers de FileIO.bas")
 End Sub
 
 Public Function GetCharPrivs(ByRef UserName As String) As PlayerType
@@ -323,7 +323,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetCharPrivs de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetCharPrivs de FileIO.bas")
 End Function
 
 Public Function TxtDimension(ByVal Name As String) As Long
@@ -349,7 +349,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TxtDimension de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TxtDimension de FileIO.bas")
 End Function
 
 Public Sub CargarForbidenWords()
@@ -376,7 +376,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarForbidenWords de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarForbidenWords de FileIO.bas")
 End Sub
 
 Public Sub CargarHechizos()
@@ -555,7 +555,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadMotd de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadMotd de FileIO.bas")
 End Sub
 
 Public Sub DoBackUp()
@@ -610,7 +610,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoBackUp de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoBackUp de FileIO.bas")
 End Sub
 
 Public Sub GrabarMapa(ByVal Map As Long, ByRef MAPFILE As String)
@@ -796,7 +796,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GrabarMapa de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GrabarMapa de FileIO.bas")
 End Sub
 
 Sub LoadArmasHerreria()
@@ -822,7 +822,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadArmasHerreria de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadArmasHerreria de FileIO.bas")
 End Sub
 
 Sub LoadArmadurasHerreria()
@@ -848,7 +848,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadArmadurasHerreria de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadArmadurasHerreria de FileIO.bas")
 End Sub
 
 Sub LoadBalance()
@@ -948,7 +948,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadBalance de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadBalance de FileIO.bas")
 End Sub
 
 Sub LoadObjCarpintero()
@@ -974,7 +974,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadObjCarpintero de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadObjCarpintero de FileIO.bas")
 End Sub
 
 
@@ -1356,7 +1356,6 @@ On Error GoTo ErrHandler
 ErrHandler:
     MsgBox "error cargando objetos " & Err.Number & ": " & Err.Description
 
-
 End Sub
 
 Sub LoadUserStats(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
@@ -1430,7 +1429,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserStats de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadUserStats de FileIO.bas")
 End Sub
 
 Sub LoadUserReputacion(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
@@ -1456,7 +1455,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserReputacion de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadUserReputacion de FileIO.bas")
 End Sub
 
 Sub LoadUserInit(ByVal UserIndex As Integer, ByRef UserFile As clsIniManager)
@@ -1657,7 +1656,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserInit de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadUserInit de FileIO.bas")
 End Sub
 
 Function GetVar(ByVal File As String, ByVal Main As String, ByVal Var As String, Optional EmptySpaces As Long = 1024) As String
@@ -1686,7 +1685,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetVar de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetVar de FileIO.bas")
 End Function
 
 Sub CargarBackUp()
@@ -2218,7 +2217,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadSini de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadSini de FileIO.bas")
 End Sub
 
 Sub WriteVar(ByVal File As String, ByVal Main As String, ByVal Var As String, ByVal value As String)
@@ -2236,7 +2235,7 @@ writeprivateprofilestring Main, Var, value, File
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteVar de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteVar de FileIO.bas")
 End Sub
 
 Sub SaveUser(ByVal UserIndex As Integer, ByVal UserFile As String, Optional ByVal SaveTimeOnline As Boolean = True)
@@ -2550,7 +2549,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function criminal de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function criminal de FileIO.bas")
 End Function
 
 Sub BackUPnPc(ByVal NpcIndex As Integer, ByVal hFile As Integer)
@@ -2615,7 +2614,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BackUPnPc de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BackUPnPc de FileIO.bas")
 End Sub
 
 Sub CargarNpcBackUp(ByVal NpcIndex As Integer, ByVal NpcNumber As Integer)
@@ -2711,7 +2710,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarNpcBackUp de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarNpcBackUp de FileIO.bas")
 End Sub
 
 Public Sub LogBan(ByRef BannedName As String, ByRef Baneador As String, ByRef Motivo As String)
@@ -2745,7 +2744,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LogBan de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LogBan de FileIO.bas")
 End Sub
 
 Public Sub CargaApuestas()
@@ -2765,7 +2764,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargaApuestas de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargaApuestas de FileIO.bas")
 End Sub
 
 Public Sub generateMatrix()
@@ -2807,7 +2806,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub generateMatrix de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub generateMatrix de FileIO.bas")
 End Sub
 
 Public Sub setDistance(ByVal mapa As Integer, ByVal city As Byte, ByVal side As Integer, Optional ByVal X As Integer = 0, Optional ByVal Y As Integer = 0)
@@ -2851,7 +2850,7 @@ Next I
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub setDistance de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub setDistance de FileIO.bas")
 End Sub
 
 Public Function getLimit(ByVal mapa As Integer, ByVal side As Byte) As Integer
@@ -2887,7 +2886,7 @@ Next X
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function getLimit de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function getLimit de FileIO.bas")
 End Function
 
 
@@ -3018,7 +3017,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadArmadurasFaccion de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadArmadurasFaccion de FileIO.bas")
 End Sub
 
 Public Sub LoadAnimations()
@@ -3042,5 +3041,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadAnimations de FileIO.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadAnimations de FileIO.bas")
 End Sub
