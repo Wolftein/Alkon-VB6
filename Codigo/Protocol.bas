@@ -483,7 +483,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitAuxiliarBuffer de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitAuxiliarBuffer de Protocol.bas")
 End Sub
 
 ''
@@ -1114,7 +1114,7 @@ On Error Resume Next
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HandleIncomingData de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HandleIncomingData de Protocol.bas")
 End Function
 
 Public Sub WriteMultiMessage(ByVal UserIndex As Integer, ByVal MessageIndex As Integer, Optional ByVal Arg1 As Long, Optional ByVal Arg2 As Long, Optional ByVal Arg3 As Long, Optional ByVal StringArg1 As String)
@@ -1699,7 +1699,7 @@ Exit Sub
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGMCommands de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGMCommands de Protocol.bas")
 End Sub
 
 ''
@@ -1744,7 +1744,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleHome de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleHome de Protocol.bas")
 End Sub
 
 ''
@@ -2457,7 +2457,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestPositionUpdate de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestPositionUpdate de Protocol.bas")
 End Sub
 
 ''
@@ -2526,7 +2526,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAttack de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAttack de Protocol.bas")
 End Sub
 
 ''
@@ -2563,7 +2563,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePickUp de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePickUp de Protocol.bas")
 End Sub
 
 ''
@@ -2595,7 +2595,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleSafeToggle de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSafeToggle de Protocol.bas")
 End Sub
 
 ''
@@ -2625,7 +2625,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleResuscitationToggle de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleResuscitationToggle de Protocol.bas")
 End Sub
 
 ''
@@ -2649,7 +2649,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestGuildLeaderInfo de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestGuildLeaderInfo de Protocol.bas")
 End Sub
 
 ''
@@ -2673,7 +2673,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestSkills de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestSkills de Protocol.bas")
 End Sub
 
 ''
@@ -2700,7 +2700,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestStadictics de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestStadictics de Protocol.bas")
 End Sub
 
 ''
@@ -2726,7 +2726,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCommerceEnd de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCommerceEnd de Protocol.bas")
 End Sub
 
 ''
@@ -2768,7 +2768,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleUserCommerceEnd de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUserCommerceEnd de Protocol.bas")
 End Sub
 
 ''
@@ -2798,7 +2798,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleUserCommerceConfirm de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUserCommerceConfirm de Protocol.bas")
 End Sub
 
 Private Sub HandleCommerceChat(ByVal UserIndex As Integer)
@@ -2879,7 +2879,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleBankEnd de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBankEnd de Protocol.bas")
 End Sub
 
 ''
@@ -2904,7 +2904,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleUserCommerceOk de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUserCommerceOk de Protocol.bas")
 End Sub
 
 ''
@@ -2946,7 +2946,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleUserCommerceReject de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUserCommerceReject de Protocol.bas")
 End Sub
 
 ''
@@ -3008,7 +3008,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleDrop de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDrop de Protocol.bas")
 End Sub
 
 Private Sub HandleDropXY(ByVal UserIndex As Integer)
@@ -3072,7 +3072,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleDropXY de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDropXY de Protocol.bas")
 End Sub
 
 ''
@@ -3123,7 +3123,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCastSpell de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCastSpell de Protocol.bas")
 End Sub
 
 ''
@@ -3160,7 +3160,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleLeftClick de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleLeftClick de Protocol.bas")
 End Sub
 
 ''
@@ -3197,7 +3197,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleDoubleClick de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDoubleClick de Protocol.bas")
 End Sub
 
 ''
@@ -3234,7 +3234,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRightClick de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRightClick de Protocol.bas")
 End Sub
 
 ''
@@ -3331,7 +3331,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleWork de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleWork de Protocol.bas")
 End Sub
 
 ''
@@ -3373,7 +3373,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleInitCrafting de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleInitCrafting de Protocol.bas")
 End Sub
 
 ''
@@ -3402,7 +3402,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleUseSpellMacro de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUseSpellMacro de Protocol.bas")
 End Sub
 
 ''
@@ -3449,7 +3449,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleUseItem de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUseItem de Protocol.bas")
 End Sub
 
 ''
@@ -3489,7 +3489,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCraftBlacksmith de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCraftBlacksmith de Protocol.bas")
 End Sub
 
 ''
@@ -3529,7 +3529,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCraftCarpenter de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCraftCarpenter de Protocol.bas")
 End Sub
 
 ''
@@ -3862,7 +3862,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleWorkLeftClick de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleWorkLeftClick de Protocol.bas")
 End Sub
 
 ''
@@ -3993,7 +3993,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleSpellInfo de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSpellInfo de Protocol.bas")
 End Sub
 
 ''
@@ -4036,7 +4036,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleEquipItem de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleEquipItem de Protocol.bas")
 End Sub
 
 ''
@@ -4100,7 +4100,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeHeading de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeHeading de Protocol.bas")
 End Sub
 
 ''
@@ -4178,7 +4178,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleModifySkills de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleModifySkills de Protocol.bas")
 End Sub
 
 ''
@@ -4232,7 +4232,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTrain de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTrain de Protocol.bas")
 End Sub
 
 ''
@@ -4291,7 +4291,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCommerceBuy de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCommerceBuy de Protocol.bas")
 End Sub
 
 ''
@@ -4343,7 +4343,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleBankExtractItem de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBankExtractItem de Protocol.bas")
 End Sub
 
 ''
@@ -4396,7 +4396,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCommerceSell de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCommerceSell de Protocol.bas")
 End Sub
 
 ''
@@ -4448,7 +4448,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleBankDeposit de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBankDeposit de Protocol.bas")
 End Sub
 
 ''
@@ -4559,7 +4559,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleMoveSpell de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleMoveSpell de Protocol.bas")
 End Sub
 
 ''
@@ -4621,7 +4621,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleMoveBank de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleMoveBank de Protocol.bas")
 End Sub
 
 ''
@@ -5332,7 +5332,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGuildAlliancePropList de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildAlliancePropList de Protocol.bas")
 End Sub
 
 ''
@@ -5356,7 +5356,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGuildPeacePropList de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildPeacePropList de Protocol.bas")
 End Sub
 
 ''
@@ -5759,7 +5759,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGuildOpenElections de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildOpenElections de Protocol.bas")
 End Sub
 
 ''
@@ -5886,7 +5886,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleOnline de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleOnline de Protocol.bas")
 End Sub
 
 ''
@@ -5920,7 +5920,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleQuit de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleQuit de Protocol.bas")
 End Sub
 
 ''
@@ -5956,7 +5956,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGuildLeave de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildLeave de Protocol.bas")
 End Sub
 
 ''
@@ -6020,7 +6020,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestAccountState de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestAccountState de Protocol.bas")
 End Sub
 
 ''
@@ -6074,7 +6074,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePetStand de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePetStand de Protocol.bas")
 End Sub
 
 ''
@@ -6128,7 +6128,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePetFollow de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePetFollow de Protocol.bas")
 End Sub
 
 
@@ -6178,7 +6178,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleReleasePet de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleReleasePet de Protocol.bas")
 End Sub
 
 ''
@@ -6225,7 +6225,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTrainList de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTrainList de Protocol.bas")
 End Sub
 
 ''
@@ -6277,7 +6277,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRest de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRest de Protocol.bas")
 End Sub
 
 ''
@@ -6364,7 +6364,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleMeditate de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleMeditate de Protocol.bas")
 End Sub
 
 ''
@@ -6497,7 +6497,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleConsultation de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleConsultation de Protocol.bas")
 End Sub
 
 ''
@@ -6542,7 +6542,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleHeal de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleHeal de Protocol.bas")
 End Sub
 
 ''
@@ -6566,7 +6566,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestStats de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestStats de Protocol.bas")
 End Sub
 
 ''
@@ -6590,7 +6590,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleHelp de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleHelp de Protocol.bas")
 End Sub
 
 ''
@@ -6688,7 +6688,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCommerceStart de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCommerceStart de Protocol.bas")
 End Sub
 
 ''
@@ -6729,7 +6729,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleBankStart de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBankStart de Protocol.bas")
 End Sub
 
 ''
@@ -6773,7 +6773,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleEnlist de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleEnlist de Protocol.bas")
 End Sub
 
 ''
@@ -6848,7 +6848,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleInformation de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleInformation de Protocol.bas")
 End Sub
 
 ''
@@ -6900,7 +6900,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleReward de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleReward de Protocol.bas")
 End Sub
 
 ''
@@ -6924,7 +6924,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestMOTD de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestMOTD de Protocol.bas")
 End Sub
 
 ''
@@ -6970,7 +6970,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleUpTime de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUpTime de Protocol.bas")
 End Sub
 
 ''
@@ -6994,7 +6994,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePartyLeave de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartyLeave de Protocol.bas")
 End Sub
 
 ''
@@ -7020,7 +7020,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePartyCreate de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartyCreate de Protocol.bas")
 End Sub
 
 ''
@@ -7044,7 +7044,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePartyJoin de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartyJoin de Protocol.bas")
 End Sub
 
 ''
@@ -7122,7 +7122,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleShareNpc de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShareNpc de Protocol.bas")
 End Sub
 
 ''
@@ -7161,7 +7161,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleStopSharingNpc de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleStopSharingNpc de Protocol.bas")
 End Sub
 
 ''
@@ -7185,7 +7185,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleInquiry de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleInquiry de Protocol.bas")
 End Sub
 
 ''
@@ -7328,7 +7328,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCentinelReport de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCentinelReport de Protocol.bas")
 End Sub
 
 ''
@@ -7362,7 +7362,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGuildOnline de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildOnline de Protocol.bas")
 End Sub
 
 ''
@@ -7386,7 +7386,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePartyOnline de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartyOnline de Protocol.bas")
 End Sub
 
 ''
@@ -7526,7 +7526,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGMRequest de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGMRequest de Protocol.bas")
 End Sub
 
 ''
@@ -7718,7 +7718,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleShowGuildNews de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowGuildNews de Protocol.bas")
 End Sub
 
 ''
@@ -7896,7 +7896,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGamble de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGamble de Protocol.bas")
 End Sub
 
 ''
@@ -7931,7 +7931,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleInquiryVote de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleInquiryVote de Protocol.bas")
 End Sub
 
 ''
@@ -7994,7 +7994,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleBankExtractGold de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBankExtractGold de Protocol.bas")
 End Sub
 
 ''
@@ -8099,7 +8099,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleLeaveFaction de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleLeaveFaction de Protocol.bas")
 End Sub
 
 ''
@@ -8162,7 +8162,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleBankDepositGold de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBankDepositGold de Protocol.bas")
 End Sub
 
 ''
@@ -8257,7 +8257,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGuildFundate de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildFundate de Protocol.bas")
 End Sub
     
 ''
@@ -8322,7 +8322,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGuildFundation de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGuildFundation de Protocol.bas")
 End Sub
 
 ''
@@ -8680,7 +8680,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleShowName de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowName de Protocol.bas")
 End Sub
 
 ''
@@ -8733,7 +8733,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleOnlineRoyalArmy de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleOnlineRoyalArmy de Protocol.bas")
 End Sub
 
 ''
@@ -8786,7 +8786,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleOnlineChaosLegion de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleOnlineChaosLegion de Protocol.bas")
 End Sub
 
 ''
@@ -8952,7 +8952,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleServerTime de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleServerTime de Protocol.bas")
 End Sub
 
 ''
@@ -9159,7 +9159,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCreaturesInMap de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCreaturesInMap de Protocol.bas")
 End Sub
 
 ''
@@ -9195,7 +9195,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleWarpMeToTarget de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleWarpMeToTarget de Protocol.bas")
 End Sub
 
 ''
@@ -9375,7 +9375,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleSOSShowList de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSOSShowList de Protocol.bas")
 End Sub
 
 ''
@@ -9405,7 +9405,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePartyForm de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePartyForm de Protocol.bas")
 End Sub
 
 ''
@@ -9444,7 +9444,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleItemUpgrade de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleItemUpgrade de Protocol.bas")
 End Sub
 
 ''
@@ -9590,7 +9590,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleInvisible de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleInvisible de Protocol.bas")
 End Sub
 
 ''
@@ -9618,7 +9618,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGMPanel de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGMPanel de Protocol.bas")
 End Sub
 
 ''
@@ -9663,7 +9663,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestUserList de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestUserList de Protocol.bas")
 End Sub
 
 ''
@@ -9709,7 +9709,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleWorking de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleWorking de Protocol.bas")
 End Sub
 
 ''
@@ -9751,7 +9751,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleHiding de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleHiding de Protocol.bas")
 End Sub
 
 ''
@@ -9938,7 +9938,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleKillNPC de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleKillNPC de Protocol.bas")
 End Sub
 
 ''
@@ -11185,7 +11185,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleOnlineGM de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleOnlineGM de Protocol.bas")
 End Sub
 
 ''
@@ -11238,7 +11238,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleOnlineMap de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleOnlineMap de Protocol.bas")
 End Sub
 
 ''
@@ -11617,7 +11617,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleNPCFollow de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleNPCFollow de Protocol.bas")
 End Sub
 
 ''
@@ -11722,7 +11722,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleSpawnListRequest de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSpawnListRequest de Protocol.bas")
 End Sub
 
 ''
@@ -11761,7 +11761,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleSpawnCreature de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSpawnCreature de Protocol.bas")
 End Sub
 
 ''
@@ -11791,7 +11791,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleResetNPCInventory de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleResetNPCInventory de Protocol.bas")
 End Sub
 
 ''
@@ -11819,7 +11819,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCleanWorld de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCleanWorld de Protocol.bas")
 End Sub
 
 ''
@@ -12072,7 +12072,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleIPToNick de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleIPToNick de Protocol.bas")
 End Sub
 
 ''
@@ -12291,7 +12291,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTeleportCreate de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTeleportCreate de Protocol.bas")
 End Sub
 
 ''
@@ -12346,7 +12346,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTeleportDestroy de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTeleportDestroy de Protocol.bas")
 End Sub
 
 ''
@@ -12377,7 +12377,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRainToggle de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRainToggle de Protocol.bas")
 End Sub
 
 ''
@@ -12421,7 +12421,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleEnableDenounces de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleEnableDenounces de Protocol.bas")
 End Sub
 
 ''
@@ -12448,7 +12448,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleShowDenouncesList de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowDenouncesList de Protocol.bas")
 End Sub
 
 ''
@@ -12554,7 +12554,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HanldeForceMIDIToMap de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HanldeForceMIDIToMap de Protocol.bas")
 End Sub
 
 ''
@@ -12606,7 +12606,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleForceWAVEToMap de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleForceWAVEToMap de Protocol.bas")
 End Sub
 
 ''
@@ -12901,7 +12901,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleDestroyAllItemsInArea de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDestroyAllItemsInArea de Protocol.bas")
 End Sub
 
 ''
@@ -13065,7 +13065,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleItemsInTheFloor de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleItemsInTheFloor de Protocol.bas")
 End Sub
 
 ''
@@ -13206,7 +13206,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleDumpIPTables de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDumpIPTables de Protocol.bas")
 End Sub
 
 ''
@@ -13364,7 +13364,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleSetTrigger de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSetTrigger de Protocol.bas")
 End Sub
 
 ''
@@ -13400,7 +13400,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAskTrigger de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAskTrigger de Protocol.bas")
 End Sub
 
 ''
@@ -13439,7 +13439,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleBannedIPList de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBannedIPList de Protocol.bas")
 End Sub
 
 ''
@@ -13468,7 +13468,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleBannedIPReload de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleBannedIPReload de Protocol.bas")
 End Sub
 
 ''
@@ -13670,7 +13670,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleUnbanIP de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleUnbanIP de Protocol.bas")
 End Sub
 
 ''
@@ -13740,7 +13740,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCreateItem de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCreateItem de Protocol.bas")
 End Sub
 
 ''
@@ -13791,7 +13791,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleDestroyItems de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDestroyItems de Protocol.bas")
 End Sub
 
 ''
@@ -14038,7 +14038,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleForceMIDIAll de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleForceMIDIAll de Protocol.bas")
 End Sub
 
 ''
@@ -14074,7 +14074,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleForceWAVEAll de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleForceWAVEAll de Protocol.bas")
 End Sub
 
 ''
@@ -14203,7 +14203,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTileBlockedToggle de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTileBlockedToggle de Protocol.bas")
 End Sub
 
 ''
@@ -14234,7 +14234,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleKillNPCNoRespawn de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleKillNPCNoRespawn de Protocol.bas")
 End Sub
 
 ''
@@ -14272,7 +14272,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleKillAllNearbyNPCs de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleKillAllNearbyNPCs de Protocol.bas")
 End Sub
 
 ''
@@ -14407,7 +14407,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChatColor de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChatColor de Protocol.bas")
 End Sub
 
 ''
@@ -14435,7 +14435,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleIgnored de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleIgnored de Protocol.bas")
 End Sub
 
 ''
@@ -14548,7 +14548,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleResetAutoUpdate de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleResetAutoUpdate de Protocol.bas")
 End Sub
 
 ''
@@ -14580,7 +14580,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRestart de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRestart de Protocol.bas")
 End Sub
 
 ''
@@ -14610,7 +14610,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleReloadObjects de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleReloadObjects de Protocol.bas")
 End Sub
 
 ''
@@ -14640,7 +14640,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleReloadSpells de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleReloadSpells de Protocol.bas")
 End Sub
 
 ''
@@ -14672,7 +14672,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleReloadServerIni de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleReloadServerIni de Protocol.bas")
 End Sub
 
 ''
@@ -14704,7 +14704,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleReloadNPCs de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleReloadNPCs de Protocol.bas")
 End Sub
 
 ''
@@ -14734,7 +14734,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleKickAllChars de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleKickAllChars de Protocol.bas")
 End Sub
 
 ''
@@ -14772,7 +14772,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleNight de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleNight de Protocol.bas")
 End Sub
 
 ''
@@ -14801,7 +14801,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleShowServerForm de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleShowServerForm de Protocol.bas")
 End Sub
 
 ''
@@ -14831,7 +14831,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCleanSOS de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCleanSOS de Protocol.bas")
 End Sub
 
 ''
@@ -14862,7 +14862,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleSaveChars de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSaveChars de Protocol.bas")
 End Sub
 
 ''
@@ -14912,7 +14912,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoBackup de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoBackup de Protocol.bas")
 End Sub
 
 ''
@@ -14957,7 +14957,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoPK de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoPK de Protocol.bas")
 End Sub
 
 ''
@@ -15055,7 +15055,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoMagic de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoMagic de Protocol.bas")
 End Sub
 
 ''
@@ -15095,7 +15095,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoInvi de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoInvi de Protocol.bas")
 End Sub
             
 ''
@@ -15135,7 +15135,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoResu de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoResu de Protocol.bas")
 End Sub
 
 ''
@@ -15291,7 +15291,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoStealNpc de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoStealNpc de Protocol.bas")
 End Sub
             
 ''
@@ -15340,7 +15340,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoOcultar de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoOcultar de Protocol.bas")
 End Sub
            
 ''
@@ -15389,7 +15389,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoInvocar de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoInvocar de Protocol.bas")
 End Sub
 
 ''
@@ -15421,7 +15421,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleSaveMap de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleSaveMap de Protocol.bas")
 End Sub
 
 ''
@@ -15503,7 +15503,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleDoBackUp de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDoBackUp de Protocol.bas")
 End Sub
 
 ''
@@ -15540,7 +15540,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleToggleCentinelActivated de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleToggleCentinelActivated de Protocol.bas")
 End Sub
 
 ''
@@ -15956,7 +15956,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCreateNPC de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCreateNPC de Protocol.bas")
 End Sub
 
 
@@ -16003,7 +16003,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCreateNPCWithRespawn de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCreateNPCWithRespawn de Protocol.bas")
 End Sub
 
 ''
@@ -16054,7 +16054,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleImperialArmour de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleImperialArmour de Protocol.bas")
 End Sub
 
 ''
@@ -16105,7 +16105,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChaosArmour de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChaosArmour de Protocol.bas")
 End Sub
 
 ''
@@ -16140,7 +16140,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleNavigateToggle de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleNavigateToggle de Protocol.bas")
 End Sub
 
 ''
@@ -16176,7 +16176,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleServerOpenToUsersToggle de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleServerOpenToUsersToggle de Protocol.bas")
 End Sub
 
 ''
@@ -16217,7 +16217,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTurnOffServer de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTurnOffServer de Protocol.bas")
 End Sub
 
 ''
@@ -16627,7 +16627,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMOTD de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMOTD de Protocol.bas")
 End Sub
 
 ''
@@ -16653,7 +16653,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePing de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePing de Protocol.bas")
 End Sub
 
 ''
@@ -16938,7 +16938,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleQuestAccept de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleQuestAccept de Protocol.bas")
 End Sub
 
 Public Sub HandleQuest(ByVal UserIndex As Integer)
@@ -17012,7 +17012,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleQuest de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleQuest de Protocol.bas")
 End Sub
 
 Public Sub HandleQuestAbandon(ByVal UserIndex As Integer)
@@ -17058,7 +17058,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleQuestAbandon de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleQuestAbandon de Protocol.bas")
 End Sub
 
 Public Sub HandleOpenQuestPanel(ByVal UserIndex As Integer)
@@ -17079,7 +17079,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleOpenQuestPanel de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleOpenQuestPanel de Protocol.bas")
 End Sub
 
 Public Sub HandleRequestQuestReward(ByVal UserIndex As Integer)
@@ -17111,7 +17111,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestQuestReward de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestQuestReward de Protocol.bas")
 End Sub
 
 ''
@@ -18501,7 +18501,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteChangeInventorySlot de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeInventorySlot de Protocol.bas")
 End Sub
 
 Public Sub WriteAddSlots(ByVal UserIndex As Integer, ByVal Mochila As eMochilas)
@@ -18520,7 +18520,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteAddSlots de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAddSlots de Protocol.bas")
 End Sub
 
 
@@ -19887,7 +19887,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteChangeUserTradeSlot de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteChangeUserTradeSlot de Protocol.bas")
 End Sub
 
 ''
@@ -20388,7 +20388,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub FlushBuffer de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FlushBuffer de Protocol.bas")
 End Sub
 
 ''
@@ -20419,7 +20419,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageSetInvisible de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageSetInvisible de Protocol.bas")
 End Function
 
 Public Function PrepareMessageCharacterChangeNick(ByVal CharIndex As Integer, ByVal newNick As String) As String
@@ -20442,7 +20442,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterChangeNick de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterChangeNick de Protocol.bas")
 End Function
 
 ''
@@ -20478,7 +20478,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageChatOverHead de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageChatOverHead de Protocol.bas")
 End Function
 
 Public Function PrepareMessageChatPersonalizado(ByVal Chat As String, ByVal CharIndex As Integer, ByVal Tipo As Byte) As String
@@ -20509,7 +20509,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageChatPersonalizado de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageChatPersonalizado de Protocol.bas")
 End Function
 
 ''
@@ -20541,7 +20541,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageConsoleMsg de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageConsoleMsg de Protocol.bas")
 End Function
 
 Public Function PrepareCommerceConsoleMsg(ByRef Chat As String, ByVal FontIndex As FontTypeNames) As String
@@ -20563,7 +20563,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareCommerceConsoleMsg de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareCommerceConsoleMsg de Protocol.bas")
 End Function
 
 ''
@@ -20600,7 +20600,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCreateFX de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCreateFX de Protocol.bas")
 End Function
 
 ''
@@ -20633,7 +20633,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessagePlayWave de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessagePlayWave de Protocol.bas")
 End Function
 
 ''
@@ -20663,7 +20663,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageGuildChat de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageGuildChat de Protocol.bas")
 End Function
 
 ''
@@ -20691,7 +20691,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageShowMessageBox de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageShowMessageBox de Protocol.bas")
 End Function
 
 
@@ -20728,7 +20728,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessagePlayMidi de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessagePlayMidi de Protocol.bas")
 End Function
 
 ''
@@ -20753,7 +20753,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessagePauseToggle de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessagePauseToggle de Protocol.bas")
 End Function
 
 ''
@@ -20779,7 +20779,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageRainToggle de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageRainToggle de Protocol.bas")
 End Function
 
 ''
@@ -20809,7 +20809,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageObjectDelete de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageObjectDelete de Protocol.bas")
 End Function
 
 ''
@@ -20842,7 +20842,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageBlockPosition de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageBlockPosition de Protocol.bas")
 End Function
 
 ''
@@ -20879,7 +20879,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageObjectCreate de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageObjectCreate de Protocol.bas")
 End Function
 
 ''
@@ -20907,7 +20907,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterRemove de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterRemove de Protocol.bas")
 End Function
 
 ''
@@ -20935,7 +20935,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageRemoveCharDialog de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageRemoveCharDialog de Protocol.bas")
 End Function
 
 ''
@@ -20999,7 +20999,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterCreate de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterCreate de Protocol.bas")
 End Function
 
 ''
@@ -21046,7 +21046,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterChange de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterChange de Protocol.bas")
 End Function
 
 ''
@@ -21078,7 +21078,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterMove de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterMove de Protocol.bas")
 End Function
 
 Public Function PrepareMessageForceCharMove(ByVal Direccion As eHeading) As String
@@ -21099,7 +21099,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageForceCharMove de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageForceCharMove de Protocol.bas")
 End Function
 
 ''
@@ -21135,7 +21135,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageUpdateTagAndStatus de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageUpdateTagAndStatus de Protocol.bas")
 End Function
 
 ''
@@ -21162,7 +21162,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageErrorMsg de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageErrorMsg de Protocol.bas")
 End Function
 
 ''
@@ -21315,7 +21315,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleImpersonate de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleImpersonate de Protocol.bas")
 End Sub
 
 ''
@@ -21356,7 +21356,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleImitate de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleImitate de Protocol.bas")
 End Sub
 
 ''
@@ -21525,7 +21525,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRecordRemove de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRecordRemove de Protocol.bas")
 End Sub
 
 ''
@@ -21553,7 +21553,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRecordListRequest de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRecordListRequest de Protocol.bas")
 End Sub
 
 ''
@@ -21724,7 +21724,7 @@ Dim RecordIndex As Byte
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRecordDetailsRequest de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRecordDetailsRequest de Protocol.bas")
 End Sub
 
 Public Sub HandleMoveItem(ByVal UserIndex As Integer)
@@ -21766,7 +21766,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleMoveItem de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleMoveItem de Protocol.bas")
 End Sub
 
 Public Function PrepareMessageCharacterAttackMovement(ByVal CharIndex As Integer) As String
@@ -21787,7 +21787,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterAttackMovement de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareMessageCharacterAttackMovement de Protocol.bas")
 End Function
 
 ''
@@ -21811,7 +21811,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteStrDextRunningOut de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteStrDextRunningOut de Protocol.bas")
 End Sub
 
 ''
@@ -21933,7 +21933,7 @@ Dim LoopC As Long
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePMList de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePMList de Protocol.bas")
 End Sub
 
 Public Sub HandlePMDeleteList(ByVal UserIndex As Integer)
@@ -21956,7 +21956,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandlePMDeleteList de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandlePMDeleteList de Protocol.bas")
 End Sub
 
 Public Sub HandlePMDeleteUser(ByVal UserIndex As Integer)
@@ -22230,7 +22230,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleMenuAction de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleMenuAction de Protocol.bas")
 End Sub
 
 Public Sub HandleTournamentParticipate(ByVal UserIndex As Integer)
@@ -22253,7 +22253,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTournamentParticipate de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTournamentParticipate de Protocol.bas")
 End Sub
  
 Public Sub HandleRequestTournamentCompetitors(ByVal UserIndex As Integer)
@@ -22279,7 +22279,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestTournamentCompetitors de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestTournamentCompetitors de Protocol.bas")
 End Sub
  
 Public Sub HandleTournamentDisqualify(ByVal UserIndex As Integer)
@@ -22337,7 +22337,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTournamentDisqualify de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTournamentDisqualify de Protocol.bas")
 End Sub
  
 Public Sub HandleTournamentFight(ByVal UserIndex As Integer)
@@ -22385,7 +22385,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTournamentFight de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTournamentFight de Protocol.bas")
 End Sub
  
 Public Sub HandleTorunamentCancel(ByVal UserIndex As Integer)
@@ -22431,7 +22431,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTorunamentCancel de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTorunamentCancel de Protocol.bas")
 End Sub
 
 Public Sub HandleTournamentEdit(ByVal UserIndex As Integer)
@@ -22603,7 +22603,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTournamentEdit de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTournamentEdit de Protocol.bas")
 End Sub
 
 Public Sub HandleTorunamentBegin(ByVal UserIndex As Integer)
@@ -22652,7 +22652,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleTorunamentBegin de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleTorunamentBegin de Protocol.bas")
 End Sub
 
 ''
@@ -22719,7 +22719,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestTournamentConfig de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestTournamentConfig de Protocol.bas")
 End Sub
 
 Public Sub WriteTournamentConfig(ByVal UserIndex As Integer)
@@ -22779,7 +22779,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteTournamentConfig de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteTournamentConfig de Protocol.bas")
 End Sub
 
 #If ACCOUNTS = 1 Then
@@ -22940,7 +22940,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAccountCreateChar de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccountCreateChar de Protocol.bas")
 End Sub
  
 Private Sub HandleAccountLogin(ByVal UserIndex As Integer)
@@ -23181,7 +23181,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAccountDeleteChar de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccountDeleteChar de Protocol.bas")
 End Sub
  
 Private Sub HandleAccountRecover(ByVal UserIndex As Integer)
@@ -23402,7 +23402,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteAccountPersonaje de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccountPersonaje de Protocol.bas")
 End Sub
 
 
@@ -23423,7 +23423,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteAccountRemoveChar de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccountRemoveChar de Protocol.bas")
 End Sub
 
 Public Sub WriteAccountShow(ByVal UserIndex As Integer, ByRef sToken As String)
@@ -23446,7 +23446,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteAccountShow de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccountShow de Protocol.bas")
 End Sub
 
 Public Sub WriteLoginScreenShow(ByVal UserIndex As Integer)
@@ -23466,7 +23466,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteLoginScreenShow de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteLoginScreenShow de Protocol.bas")
 End Sub
 
 Public Sub WriteCloseForm(ByVal UserIndex As Integer, ByRef sFormName As String)
@@ -23486,7 +23486,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteCloseForm de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteCloseForm de Protocol.bas")
 End Sub
  
 Public Sub WriteAccountQuestion(ByVal UserIndex As Integer, ByRef sQuestion As String)
@@ -23508,7 +23508,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WriteAccountQuestion de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteAccountQuestion de Protocol.bas")
 End Sub
 #End If ' ACCOUNTS
 
@@ -23649,7 +23649,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAceptDesafio de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAceptDesafio de Protocol.bas")
 End Sub
 
 Private Sub HandleCancelDesafio(ByVal UserIndex As Integer)
@@ -23670,7 +23670,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCancelDesafio de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCancelDesafio de Protocol.bas")
 End Sub
 
 Private Sub HandleDatosDesafio(ByVal UserIndex As Integer)
@@ -23741,7 +23741,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleDatosDesafio de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDatosDesafio de Protocol.bas")
 End Sub
 
 Private Sub HandleGetPunishmentList(ByVal UserIndex As Integer)
@@ -23752,7 +23752,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleGetPunishmentList de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleGetPunishmentList de Protocol.bas")
 End Sub
 
 Public Sub WriteGetPunishmentTypeList(ByVal UserIndex As Integer)
@@ -23886,7 +23886,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRequestPacketSaving de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRequestPacketSaving de Protocol.bas")
 End Sub
 
 Private Sub HandleDueloPublico(ByVal UserIndex As Integer)
@@ -23907,7 +23907,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleDueloPublico de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDueloPublico de Protocol.bas")
 End Sub
 
 Public Sub WriteOkDueloPublico(ByVal UserIndex As Integer)
@@ -23948,7 +23948,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCancelarEspera de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCancelarEspera de Protocol.bas")
 End Sub
 
 Private Sub HandleDuelos(ByVal UserIndex As Integer)
@@ -23968,7 +23968,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleDuelos de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleDuelos de Protocol.bas")
 End Sub
 
 Private Sub HandleAceptarDuelo(ByVal UserIndex As Integer)
@@ -23992,7 +23992,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAceptarDuelo de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAceptarDuelo de Protocol.bas")
 End Sub
 
 Private Sub HandleRechazarDuelo(ByVal UserIndex As Integer)
@@ -24022,7 +24022,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleRechazarDuelo de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleRechazarDuelo de Protocol.bas")
 End Sub
 
 Private Sub HandleRetar(ByVal UserIndex As Integer)
@@ -24192,7 +24192,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleCancelarElDuelo de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleCancelarElDuelo de Protocol.bas")
 End Sub
 
 
@@ -24282,7 +24282,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankExtractItem de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankExtractItem de Protocol.bas")
 End Sub
 
 Private Sub HandleAccBankDepositItem(ByVal UserIndex As Integer)
@@ -24329,7 +24329,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankDepositItem de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankDepositItem de Protocol.bas")
 End Sub
 
 Private Sub HandleAccBankExtractGold(ByVal UserIndex As Integer)
@@ -24389,7 +24389,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankExtractGold de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankExtractGold de Protocol.bas")
 End Sub
 
 Private Sub HandleAccBankDepositGold(ByVal UserIndex As Integer)
@@ -24449,7 +24449,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankDepositGold de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankDepositGold de Protocol.bas")
 End Sub
 
 Public Sub WriteUpdateAccBankGold(ByVal UserIndex As Integer)
@@ -24525,7 +24525,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankStart de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankStart de Protocol.bas")
 End Sub
 
 Private Sub HandleAccBankEnd(ByVal UserIndex As Integer)
@@ -24548,7 +24548,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankEnd de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankEnd de Protocol.bas")
 End Sub
 
 Public Sub WriteAccBankEnd(ByVal UserIndex As Integer)
@@ -24604,7 +24604,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankChangePass de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleAccBankChangePass de Protocol.bas")
 End Sub
 
 Public Sub WriteAccBankRequestPass(ByVal UserIndex As Integer)
@@ -24656,7 +24656,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoInmo de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoNoInmo de Protocol.bas")
 End Sub
 
 Public Sub HandleChangeMapInfoMismoBando(ByVal UserIndex As Integer)
@@ -24691,7 +24691,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoMismoBando de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleChangeMapInfoMismoBando de Protocol.bas")
 End Sub
 
 Public Sub HandleFriendMessage(ByVal UserIndex As Integer)
@@ -25268,6 +25268,11 @@ On Error GoTo ErrHandler
         
         If Len(Name) < 6 Or Len(Name) > 30 Then Exit Sub
         
+        If Not AsciiValidos(Name, True, True) Then
+            Call WriteConsoleMsg(UserIndex, "El nombre de perfil contiene caracteres inválidos.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+            Exit Sub
+        End If
+        
         If UCase(Name) = UCase(UserList(UserIndex).AccountName) Then
             Call WriteConsoleMsg(UserIndex, "No puedes utilizar el nombre de tu cuenta como nombre de perfil.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Exit Sub
@@ -25351,5 +25356,5 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PrepareStartEffect de Protocol.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareStartEffect de Protocol.bas")
 End Function
