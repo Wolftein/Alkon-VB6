@@ -489,7 +489,7 @@ On Error GoTo ErrHandler
             If .ConnID <> -1 And .flags.UserLogged Then
                 'Actualiza el contador de inactividad
                 If .flags.Traveling = 0 Then
-                    .Counters.IdleCount = .Counters.IdleCount + 1
+                    If IdleOff = False Then .Counters.IdleCount = .Counters.IdleCount + 1
                 End If
                 
                 #If TESTEO = 0 Then
