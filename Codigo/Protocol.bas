@@ -25268,7 +25268,7 @@ On Error GoTo ErrHandler
         
         If Len(Name) < 6 Or Len(Name) > 30 Then Exit Sub
         
-        If Not AsciiValidos(Name, True, True) Then
+        If Not AsciiValidos(Name, False, True) Then
             Call WriteConsoleMsg(UserIndex, "El nombre de perfil contiene caracteres inválidos.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Exit Sub
         End If

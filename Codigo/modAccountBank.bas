@@ -275,7 +275,7 @@ On Error GoTo ErrHandler
         Exit Sub
     End If
     
-    If Not AsciiValidos(Pass, True, True) Then
+    If Not AsciiValidos(Pass, False, True) Then
         Call WriteConsoleMsg(UserIndex, "La contraseña no puede contener caracteres inválidos.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
         Exit Sub
     End If
