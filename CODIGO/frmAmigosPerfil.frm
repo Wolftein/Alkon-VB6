@@ -86,6 +86,11 @@ Private Sub imgAceptar_Click()
         Exit Sub
     End If
     
+    If Not AsciiValidos(Name) Then
+        Call MsgBox("No puedes utilizar caracteres inválidos.")
+        Exit Sub
+    End If
+    
     If Name <> vbNullString Then
         Call WriteChangeProfileName(Name)
     End If

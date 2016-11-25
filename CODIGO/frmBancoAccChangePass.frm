@@ -123,6 +123,11 @@ Private Sub imgCambiar_Click()
         Exit Sub
     End If
     
+    If Not AsciiValidos(txtPass1.text) Then
+        Call MsgBox("No puedes utilizar caracteres inválidos.")
+        Exit Sub
+    End If
+    
     Call WriteAccBankChangePass(txtToken.text, txtPass1.text)
     Unload Me
 End Sub
