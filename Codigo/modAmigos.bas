@@ -131,9 +131,11 @@ On Error GoTo ErrHandler
             I = 1
             
             Do While Not rs.EOF
-                .Amigo(I).ID = Val(rs.Fields("FRIEND_ID"))
-                .Amigo(I).Name = rs.Fields("FRIEND_NAME")
                 .Amigo(I).State = Val(rs.Fields("FRIEND_STATE"))
+                If .Amigo(I).State <> eFriendState.NotFriends Then
+                    .Amigo(I).ID = Val(rs.Fields("FRIEND_ID"))
+                    .Amigo(I).Name = rs.Fields("FRIEND_NAME")
+                End If
                 I = I + 1
                 rs.MoveNext
             Loop
@@ -247,6 +249,7 @@ On Error GoTo ErrHandler
             .Amigo(Slot).State = eFriendState.Accepted
             
             Call SaveFriendStateDB(.Amigo(Slot).ID, .accountId, eFriendState.Accepted)
+            Call SaveFriendStateDB(.accountId, .Amigo(Slot).ID, eFriendState.Accepted)
             
             Call WriteConsoleMsg(UserIndex, "Hás aceptado la solicitud de amistad de " & .Amigo(Slot).Name & ".", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Call WriteSendFriend(UserIndex, Slot, UserList(FriendIndex).ProfileName, eFriendState.Accepted)
@@ -315,6 +318,7 @@ On Error GoTo ErrHandler
             .Amigo(Slot).Name = vbNullString
             
             Call SaveFriendStateDB(.Amigo(Slot).ID, .accountId, eFriendState.NotFriends)
+            Call SaveFriendStateDB(.accountId, .Amigo(Slot).ID, eFriendState.NotFriends)
             
             Call PushFriendList(UserIndex, Slot)
         End If
@@ -368,6 +372,7 @@ On Error GoTo ErrHandler
             
             Call WriteRemoveFriend(UserIndex, Slot, eFriendState.Accepted)
             Call SaveFriendStateDB(.Amigo(Slot).ID, .accountId, eFriendState.NotFriends)
+            Call SaveFriendStateDB(.accountId, .Amigo(Slot).ID, eFriendState.NotFriends)
             
             .Amigo(Slot).State = eFriendState.NotFriends
             .Amigo(Slot).ID = 0
