@@ -2188,6 +2188,8 @@ On Error GoTo ErrHandler
     ListaCiudades(eCiudad.cArghal) = "Arghal"
     ListaCiudades(eCiudad.cArkhein) = "Arkhein"
     
+    IdleOff = Val(GetVar(IniPath & "Server.ini", "INIT", "IdleOff"))
+    
     Call MD5sCarga
     
     Set ConsultaPopular = New ConsultasPopulares

@@ -36,6 +36,9 @@ Option Explicit
 ' Debug
 Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)
 
+'Si el tiempo de inactividad esta desactivado.
+Public IdleOff As Boolean
+
 'Grabacion de paquetes.
 Public Type tSavedPackets
     data As String
