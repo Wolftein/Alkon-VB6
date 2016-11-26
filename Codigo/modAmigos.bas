@@ -703,7 +703,6 @@ On Error GoTo ErrHandler
                                 Call WriteSetOnlineFriend(UserIndex, I, True)
                                 Call WriteSetOnlineFriend(FriendIndex, HisFIndex, True)
                                 Call WriteConsoleMsg(FriendIndex, .ProfileName & " se ha conectado.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
-                                Exit For
                             End If
                         End If
                     End If
