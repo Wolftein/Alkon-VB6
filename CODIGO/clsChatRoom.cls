@@ -131,13 +131,16 @@ Public Sub AddChat(ByVal FriendIndex As Integer, ByVal chat As String)
 ' Purpose   : Agrega una nueva linea de chat y la guarda en el historial.
 '---------------------------------------------------------------------------------------
     Dim text As String
-
-    If GetFriendListIndex(FriendIndex) = 0 Then
+    Dim FriendListIndex As Integer
+    
+    FriendListIndex = GetFriendListIndex(FriendIndex)
+    
+    If FriendListIndex = 0 Then
         Call WriteWrongChat(FriendIndex)
         Exit Sub
     End If
     
-    text = FriendList(GetFriendListIndex(FriendIndex)).FriendName & "> " & chat
+    text = FriendList(FriendListIndex).FriendName & "> " & chat
     
     If LastHistory <= 200 Then
         LastHistory = LastHistory + 1
@@ -369,6 +372,25 @@ Private Function GetFriendListIndex(ByVal FriendIndex As Integer) As Byte
     For I = 1 To UBound(FriendList)
         If FriendList(I).FriendIndex = FriendIndex Then
             GetFriendListIndex = I
+            Exit Function
+        End If
+    Next I
+End Function
+
+Public Function GetFriendNameIndex(ByVal FriendName As String) As Byte
+'---------------------------------------------------------------------------------------
+' Module    : clsChatRoom
+' Author    : Anagrama
+' Date      : 26/11/2016
+' Purpose   : Devuelve el slot usando el FriendName.
+'---------------------------------------------------------------------------------------
+    Dim I As Byte
+    
+    If FriendName = vbNullString Then Exit Function
+    
+    For I = 1 To UBound(FriendList)
+        If FriendList(I).FriendName = FriendName Then
+            GetFriendNameIndex = I
             Exit Function
         End If
     Next I

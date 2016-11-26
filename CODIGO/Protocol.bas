@@ -13277,6 +13277,7 @@ Private Sub HandleSendRoom()
     Dim FriendIndex() As Integer
     Dim FriendRoom() As Byte
     Dim FriendName() As String
+    Dim RepeatedRoom As Boolean
     Dim I As Byte
     Dim buffer As New clsByteQueue
  
@@ -13300,19 +13301,20 @@ Private Sub HandleSendRoom()
             FriendIndex(I) = buffer.ReadInteger
             FriendRoom(I) = buffer.ReadByte
             FriendName(I) = buffer.ReadASCIIString
+            If FriendIndex(I) = UserIndex Then RepeatedRoom = True
         Next I
-
-        If FriendAmount = 1 Then
-            Room = SingleChatIndex(OwnerName)
-            
-            If Room > 0 Then
-                Call incomingData.CopyBuffer(buffer)
-                Exit Sub
-            End If
+    Else
+        Room = SingleChatIndex(OwnerName)
+        
+        If Room > 0 Then
+            Call incomingData.CopyBuffer(buffer)
+            Exit Sub
         End If
     End If
     
     Call incomingData.CopyBuffer(buffer)
+    
+    If RepeatedRoom = True Then Exit Sub
     
     Room = NewChatRoom
     
@@ -13396,7 +13398,7 @@ Private Sub HandleFriendEnters()
         Call WriteWrongChat(FriendIndex)
         Exit Sub
     End If
-    
+
     Call ChatRoom(Room).AddFriend(FriendIndex, FriendRoom, FriendName)
 End Sub
 
