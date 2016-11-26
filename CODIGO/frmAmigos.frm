@@ -839,7 +839,7 @@ Private Sub imgSala_MouseUp(Index As Integer, Button As Integer, Shift As Intege
         If ChatRoom(ActualRoom).UsedRoom = False Or _
             ChatRoom(ActualRoom).Ready = False Then Exit Sub
         
-        Call ChatRoom(ChatList(ActualRoom).Room).ShowChat
+        Call ChatRoom(ActualRoom).ShowChat
         lblName.Caption = ChatList(Index + 1).Name
     End If
 End Sub
@@ -888,6 +888,9 @@ Private Sub mnuAgregar_Click()
     If SelectedFriend = 0 Then Exit Sub
     If FriendList(SelectedFriend).Online = False Then Exit Sub
     
+    'Me fijo si ya esta en la sala.
+    If ChatRoom(ActualRoom).GetFriendNameIndex(FriendList(SelectedFriend).FriendName) > 0 Then Exit Sub
+    
     ReDim FriendIndex(1 To 1) As Integer
     ReDim FriendRoom(1 To 1) As Byte
     ReDim FriendName(1 To 1) As String
@@ -908,7 +911,7 @@ Private Sub mnuAgregar_Click()
         If FriendAmount = 1 Then
             Room = SingleChatIndex(FriendList(SelectedFriend).FriendName)
             
-            If Room > 0 Then
+            If Room = ActualRoom Then
                 Exit Sub
             End If
         End If
