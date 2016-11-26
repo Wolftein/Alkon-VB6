@@ -30,7 +30,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitAccBank de modAccountBank.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitAccBank de modAccountBank.bas")
 End Sub
 
 Public Function GetAccBankIndex(ByVal ID As Long) As Integer
@@ -57,7 +57,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetAccBankIndex de modAccountBank.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccBankIndex de modAccountBank.bas")
 End Function
 
 Private Function CanCloseAccBank(ByVal BovAccIndex As Integer) As Boolean
@@ -85,7 +85,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanCloseAccBank de modAccountBank.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanCloseAccBank de modAccountBank.bas")
 End Function
 
 Public Sub CloseAccBank(ByVal BovAccIndex As Integer)
@@ -115,7 +115,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CloseAccBank de modAccountBank.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseAccBank de modAccountBank.bas")
 End Sub
 
 Public Sub SaveAccountBankDB(ByVal UserIndex As Integer, ByVal NewChar As Boolean)
@@ -275,6 +275,11 @@ On Error GoTo ErrHandler
         Exit Sub
     End If
     
+    If Not AsciiValidos(Pass, False, True) Then
+        Call WriteConsoleMsg(UserIndex, "La contraseña no puede contener caracteres inválidos.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+        Exit Sub
+    End If
+        
     If Len(Pass) > 16 Then
         Call WriteConsoleMsg(UserIndex, "La contraseña no puede tener mas de 16 caracteres.", FontTypeNames.FONTTYPE_INFO)
         Exit Sub
@@ -286,7 +291,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ChangeAccBankPass de modAccountBank.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ChangeAccBankPass de modAccountBank.bas")
 End Sub
 Sub IniciarDepositoAcc(ByVal UserIndex As Integer, ByVal Password As String)
 '---------------------------------------------------------------------------------------
@@ -364,7 +369,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateAccBankInv de modAccountBank.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateAccBankInv de modAccountBank.bas")
 End Sub
 
 Sub AccBankRetirarItem(ByVal UserIndex As Integer, ByVal SlotIndex As Integer, ByVal Cantidad As Integer)
@@ -473,7 +478,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UserReciveAccBankObj de modAccountBank.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UserReciveAccBankObj de modAccountBank.bas")
 End Sub
 
 Sub QuitarAccBankInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal Cantidad As Integer)
@@ -505,7 +510,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub QuitarAccBankInvItem de modAccountBank.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub QuitarAccBankInvItem de modAccountBank.bas")
 End Sub
 
 Sub UserDepositaAccBankItem(ByVal UserIndex As Integer, ByVal SlotIndex As Integer, ByVal Cantidad As Integer)
@@ -601,7 +606,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UserDejaAccBankObj de modAccountBank.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UserDejaAccBankObj de modAccountBank.bas")
 End Sub
 
 Public Sub MoveAccBankItem(ByVal UserIndex As Integer, ByVal nOriginalSlot As Integer, ByVal nNewSlot As Integer)
@@ -632,7 +637,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MoveAccBankItem de modAccountBank.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MoveAccBankItem de modAccountBank.bas")
 End Sub
 
 
