@@ -791,6 +791,7 @@ Public Type tHechizo
     Petrificar As Byte
     Area As Byte
     Atraer As Byte
+    ByPass As Byte
     
     Tipo As TipoHechizo
     

@@ -439,9 +439,11 @@ On Error GoTo ErrHandler
         If Hechizos(Spell).Paraliza = 1 Or Hechizos(Spell).Inmoviliza = 1 Then
             
             If Hechizos(Spell).Paraliza = 1 Then
-                If PassiveConditionMet(UserIndex, ParalysisImmunity) Then
-                    Call WriteConsoleMsg(UserIndex, "Tu habilidades te protegen del hechizo paralizante del NPC " & Npclist(NpcIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    Exit Sub
+                If Hechizos(Spell).ByPass = 0 Then
+                    If PassiveConditionMet(UserIndex, ParalysisImmunity) Then
+                        Call WriteConsoleMsg(UserIndex, "Tu habilidades te protegen del hechizo paralizante del NPC " & Npclist(NpcIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                        Exit Sub
+                    End If
                 End If
             End If
             
@@ -457,11 +459,13 @@ On Error GoTo ErrHandler
                 End If
                 
                 If Hechizos(Spell).Inmoviliza = 1 Then
-                    If HasPassiveEnabled(UserIndex, Berserk) Then
-                        Call WriteConsoleMsg(UserIndex, "Tu habilidades te protegen del hechizo inmovilizante del NPC " & Npclist(NpcIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                        Exit Sub
+                    If Hechizos(Spell).ByPass = 0 Then
+                        If HasPassiveEnabled(UserIndex, Berserk) Then
+                            Call WriteConsoleMsg(UserIndex, "Tu habilidades te protegen del hechizo inmovilizante del NPC " & Npclist(NpcIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                            Exit Sub
+                        End If
                     End If
-
+                    
                     If AnilloObjIndex > 0 Then
                         If ObjData(AnilloObjIndex).ImpideInmobilizar <> 0 Then
                             .flags.Inmovilizado = 0
@@ -490,12 +494,14 @@ On Error GoTo ErrHandler
             If .flags.Estupidez = 0 Then
             
                 Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
-
-                If PassiveConditionMet(UserIndex, IndomitableWill) Then
-                    Call WriteConsoleMsg(UserIndex, "Tu habilidades te protegen del efecto de turbación del NPC " & Npclist(NpcIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
-                    Exit Sub
+                
+                If Hechizos(Spell).ByPass = 0 Then
+                    If PassiveConditionMet(UserIndex, IndomitableWill) Then
+                        Call WriteConsoleMsg(UserIndex, "Tu habilidades te protegen del efecto de turbación del NPC " & Npclist(NpcIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                        Exit Sub
+                    End If
                 End If
-            
+                
                 If AnilloObjIndex > 0 Then
                     If ObjData(AnilloObjIndex).ImpideAturdir <> 0 Then
                         Call WriteConsoleMsg(UserIndex, "Tu anillo rechaza los efectos de la turbación.", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
@@ -560,7 +566,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NpcLanzaSpellSobreUser de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NpcLanzaSpellSobreUser de modHechizos.bas")
 End Sub
 
 Private Sub SendSpellEffects(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal Spell As Integer, _
@@ -591,7 +597,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendSpellEffects de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendSpellEffects de modHechizos.bas")
 End Sub
 
 Public Sub NpcLanzaSpellSobreNpc(ByVal NpcIndex As Integer, ByVal TargetNPC As Integer, _
@@ -687,7 +693,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NpcLanzaSpellSobreNpc de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NpcLanzaSpellSobreNpc de modHechizos.bas")
 End Sub
 
 Function TieneHechizo(ByVal I As Integer, ByVal UserIndex As Integer) As Boolean
@@ -754,7 +760,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AgregarHechizo de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AgregarHechizo de modHechizos.bas")
 End Sub
 
 Public Function AddSpellByIndex(ByVal nUserIndex As Integer, ByVal nSpellIndex As Integer) As Boolean
@@ -789,7 +795,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AddSpellByIndex de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AddSpellByIndex de modHechizos.bas")
 End Function
             
 Sub DecirPalabrasMagicas(ByVal SpellWords As String, ByVal UserIndex As Integer)
@@ -972,7 +978,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PuedeLanzar de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeLanzar de modHechizos.bas")
 End Function
 
 Sub HechizoTerrenoEstado(ByVal UserIndex As Integer, ByRef b As Boolean)
@@ -1020,7 +1026,7 @@ Dim TempY As Integer
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HechizoTerrenoEstado de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HechizoTerrenoEstado de modHechizos.bas")
 End Sub
 
 ''
@@ -1223,7 +1229,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleHechizoTerreno de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleHechizoTerreno de modHechizos.bas")
 End Sub
 
 Sub HandleHechizoUsuario(ByVal UserIndex As Integer, ByVal SpellIndex As Integer)
@@ -1397,7 +1403,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleHechizoNPC de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleHechizoNPC de modHechizos.bas")
 End Sub
 
 Sub HandleHechizoObj(ByVal UserIndex As Integer, ByVal HechizoIndex As Integer)
@@ -1456,7 +1462,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleHechizoObj de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HandleHechizoObj de modHechizos.bas")
 End Sub
 
 
@@ -2250,7 +2256,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HechizoEstadoNPC de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HechizoEstadoNPC de modHechizos.bas")
 End Sub
 
 Sub HechizoPropNPC(ByVal SpellIndex As Integer, ByVal NpcIndex As Integer, ByVal UserIndex As Integer, _
@@ -2334,7 +2340,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HechizoPropNPC de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HechizoPropNPC de modHechizos.bas")
 End Sub
 
 Sub HechizoEstadoObj(ByVal ObjIndex As Integer, ByVal SpellIndex As Integer, ByRef HechizoCasteado As Boolean, ByVal UserIndex As Integer)
@@ -2355,7 +2361,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HechizoEstadoObj de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HechizoEstadoObj de modHechizos.bas")
 End Sub
 
 Sub InfoHechizo(ByVal UserIndex As Integer)
@@ -2419,7 +2425,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InfoHechizo de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InfoHechizo de modHechizos.bas")
 End Sub
 
 Public Function HechizoPropUsuario(ByVal UserIndex As Integer) As Boolean
@@ -2900,7 +2906,7 @@ Call FlushBuffer(TargetIndex)
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HechizoPropUsuario de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HechizoPropUsuario de modHechizos.bas")
 End Function
 
 Public Function CanSupportUser(ByVal CasterIndex As Integer, ByVal TargetIndex As Integer, _
@@ -3042,7 +3048,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateUserHechizos de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateUserHechizos de modHechizos.bas")
 End Sub
 
 Public Function CanSupportNpc(ByVal CasterIndex As Integer, ByVal TargetIndex As Integer) As Boolean
@@ -3166,7 +3172,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ChangeUserHechizo de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ChangeUserHechizo de modHechizos.bas")
 End Sub
 
 
@@ -3210,7 +3216,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DesplazarHechizo de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DesplazarHechizo de modHechizos.bas")
 End Sub
 
 Public Sub DisNobAuBan(ByVal UserIndex As Integer, NoblePts As Long, BandidoPts As Long)
@@ -3259,7 +3265,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DisNobAuBan de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DisNobAuBan de modHechizos.bas")
 End Sub
 
 Public Function DoMimetizar(ByVal UserIndex As Integer, ByVal TargetIndex As Integer, _
@@ -3438,7 +3444,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function DoMimetizar de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DoMimetizar de modHechizos.bas")
 End Function
 
 Private Function SpellAllowedByWeaponStaff(ByVal nUserIndex As Integer, ByVal nSpellIndex As Integer) As Boolean
@@ -3465,7 +3471,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SpellAllowedByWeaponStaff de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SpellAllowedByWeaponStaff de modHechizos.bas")
 End Function
 
 Private Function FullAttributesRequiredManna(ByVal nUserIndex As Integer) As Integer
@@ -3482,7 +3488,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FullAttributesRequiredManna de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FullAttributesRequiredManna de modHechizos.bas")
 End Function
 
 Private Function PetInvocationRequiredManna(ByVal nUserIndex As Integer, ByVal nSpellIndex As Integer) As Integer
@@ -3506,5 +3512,5 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PetInvocationRequiredManna de modHechizos.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PetInvocationRequiredManna de modHechizos.bas")
 End Function
