@@ -485,7 +485,7 @@ On Error GoTo ErrHandler
             .Petrificar = Val(Leer.GetValue("Hechizo" & Hechizo, "Petrificar"))
             .Area = Val(Leer.GetValue("Hechizo" & Hechizo, "Area"))
             .Atraer = Val(Leer.GetValue("Hechizo" & Hechizo, "Atraer"))
-            .ByPass = Val(Leer.GetValue("Hechizo" & Hechizo, "ByPass"))
+            .ByPassPassive = Val(Leer.GetValue("Hechizo" & Hechizo, "ByPassPassive"))
             
             .CuraVeneno = Val(Leer.GetValue("Hechizo" & Hechizo, "CuraVeneno"))
             .Envenena = Val(Leer.GetValue("Hechizo" & Hechizo, "Envenena"))

@@ -439,7 +439,7 @@ On Error GoTo ErrHandler
         If Hechizos(Spell).Paraliza = 1 Or Hechizos(Spell).Inmoviliza = 1 Then
             
             If Hechizos(Spell).Paraliza = 1 Then
-                If Hechizos(Spell).ByPass = 0 Then
+                If Hechizos(Spell).ByPassPassive = 0 Then
                     If PassiveConditionMet(UserIndex, ParalysisImmunity) Then
                         Call WriteConsoleMsg(UserIndex, "Tu habilidades te protegen del hechizo paralizante del NPC " & Npclist(NpcIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                         Exit Sub
@@ -459,7 +459,7 @@ On Error GoTo ErrHandler
                 End If
                 
                 If Hechizos(Spell).Inmoviliza = 1 Then
-                    If Hechizos(Spell).ByPass = 0 Then
+                    If Hechizos(Spell).ByPassPassive = 0 Then
                         If HasPassiveEnabled(UserIndex, Berserk) Then
                             Call WriteConsoleMsg(UserIndex, "Tu habilidades te protegen del hechizo inmovilizante del NPC " & Npclist(NpcIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                             Exit Sub
@@ -495,7 +495,7 @@ On Error GoTo ErrHandler
             
                 Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
                 
-                If Hechizos(Spell).ByPass = 0 Then
+                If Hechizos(Spell).ByPassPassive = 0 Then
                     If PassiveConditionMet(UserIndex, IndomitableWill) Then
                         Call WriteConsoleMsg(UserIndex, "Tu habilidades te protegen del efecto de turbación del NPC " & Npclist(NpcIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
                         Exit Sub
