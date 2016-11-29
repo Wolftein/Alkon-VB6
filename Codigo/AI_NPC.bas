@@ -150,7 +150,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BossDATentaculoAttack de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BossDATentaculoAttack de AI_NPC.bas")
 End Sub
 
 Private Sub BossDAAttack(ByVal NpcIndex As Integer)
@@ -279,7 +279,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BossDAAttack de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BossDAAttack de AI_NPC.bas")
 End Sub
 
 Private Sub BossDIAttack(ByVal NpcIndex As Integer)
@@ -320,9 +320,11 @@ On Error GoTo ErrHandler
                             DebuffTarget = UI
                         End If
                         If RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)) = 1 Or _
-                            I = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I) And SpellTarget = 0 Then
+                            I = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I) Then
                                 
-                            SpellTarget = UI
+                            If UserList(UI).flags.Paralizado Or UserList(UI).flags.Inmovilizado Or SpellTarget = 0 Then
+                                SpellTarget = UI
+                            End If
                         End If
                         If DebuffTarget > 0 And SpellTarget > 0 Then Exit For
                     End If
@@ -335,7 +337,7 @@ On Error GoTo ErrHandler
                 Do While Spell = 0 ' Si el hechizo de estado que se quiere aplicar ya fue aplicado se busca otro.
                     Spell = RandomNumber(1, ConstantesBosses.BossDINumDebuff)
                     
-                    If Hechizos(Spell).Paraliza = 1 Then
+                    If Hechizos(Spell).Paraliza = 1 Or Hechizos(Spell).Inmoviliza = 1 Then
                         If UserList(DebuffTarget).flags.Paralizado = 1 Or UserList(DebuffTarget).flags.Inmovilizado = 1 Then
                             Spell = 0
                         End If
@@ -386,7 +388,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BossDIAttack de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BossDIAttack de AI_NPC.bas")
 End Sub
 
 Private Sub BossDIMovement(ByVal NpcIndex As Integer)
@@ -443,7 +445,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BossDIMovement de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BossDIMovement de AI_NPC.bas")
 End Sub
 
 Private Sub BossDVAttack(ByVal NpcIndex As Integer)
@@ -567,7 +569,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BossDVAttack de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BossDVAttack de AI_NPC.bas")
 End Sub
 
 Private Sub BossDVMovement(ByVal NpcIndex As Integer)
@@ -647,7 +649,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BossDVMovement de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BossDVMovement de AI_NPC.bas")
 End Sub
 
 Private Sub BossDMAttack(ByVal NpcIndex As Integer)
@@ -759,7 +761,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BossDMAttack de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BossDMAttack de AI_NPC.bas")
 End Sub
 
 Private Sub BossDMMovement(ByVal NpcIndex As Integer)
@@ -816,7 +818,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub BossDMMovement de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub BossDMMovement de AI_NPC.bas")
 End Sub
 
 Private Sub GeneralPathFinder(ByVal NpcIndex As Integer, ByVal TargetIndex As Integer, _
@@ -1240,7 +1242,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GeneralPathFinder de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GeneralPathFinder de AI_NPC.bas")
 End Sub
 
 '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
@@ -1319,7 +1321,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GuardiasAI de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuardiasAI de AI_NPC.bas")
 End Sub
 
 ''
@@ -1409,7 +1411,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HostilMalvadoAI de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HostilMalvadoAI de AI_NPC.bas")
 End Sub
 
 Private Sub HostilBuenoAI(ByVal NpcIndex As Integer)
@@ -1465,7 +1467,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HostilBuenoAI de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HostilBuenoAI de AI_NPC.bas")
 End Sub
 
 Private Sub IrUsuarioCercano(ByVal NpcIndex As Integer)
@@ -1634,7 +1636,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub IrUsuarioCercano de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub IrUsuarioCercano de AI_NPC.bas")
 End Sub
 
 ''
@@ -1774,7 +1776,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SeguirAgresor de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SeguirAgresor de AI_NPC.bas")
 End Sub
 
 Private Sub RestoreOldMovement(ByVal NpcIndex As Integer)
@@ -1792,7 +1794,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RestoreOldMovement de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RestoreOldMovement de AI_NPC.bas")
 End Sub
 
 Private Sub PersigueCiudadano(ByVal NpcIndex As Integer)
@@ -1856,7 +1858,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub PersigueCiudadano de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PersigueCiudadano de AI_NPC.bas")
 End Sub
 
 Private Sub PersigueCriminal(ByVal NpcIndex As Integer)
@@ -1970,7 +1972,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub PersigueCriminal de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PersigueCriminal de AI_NPC.bas")
 End Sub
 
 Private Sub SeguirAmo(ByVal NpcIndex As Integer)
@@ -2017,7 +2019,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SeguirAmo de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SeguirAmo de AI_NPC.bas")
 End Sub
 
 Private Sub MovimientoNpcAtacaNpc(ByVal NpcIndex As Integer)
@@ -2076,7 +2078,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MovimientoNpcAtacaNpc de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MovimientoNpcAtacaNpc de AI_NPC.bas")
 End Sub
 
 Private Sub AiNpcAtacaNpc(ByVal NpcIndex As Integer)
@@ -2183,7 +2185,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AiNpcAtacaNpc de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AiNpcAtacaNpc de AI_NPC.bas")
 End Sub
 
 Public Sub AiNpcObjeto(ByVal NpcIndex As Integer)
@@ -2234,7 +2236,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AiNpcObjeto de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AiNpcObjeto de AI_NPC.bas")
 End Sub
 
 Sub AIAtaque(ByVal NpcIndex As Integer)
@@ -2531,7 +2533,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function UserNear de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UserNear de AI_NPC.bas")
 End Function
 
 Function ReCalculatePath(ByVal NpcIndex As Integer) As Boolean
@@ -2552,7 +2554,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReCalculatePath de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ReCalculatePath de AI_NPC.bas")
 End Function
 
 Function PathEnd(ByVal NpcIndex As Integer) As Boolean
@@ -2568,7 +2570,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PathEnd de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PathEnd de AI_NPC.bas")
 End Function
 
 Function FollowPath(ByVal NpcIndex As Integer) As Boolean
@@ -2599,7 +2601,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FollowPath de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FollowPath de AI_NPC.bas")
 End Function
 
 Function PathFindingAI(ByVal NpcIndex As Integer) As Boolean
@@ -2647,7 +2649,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PathFindingAI de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PathFindingAI de AI_NPC.bas")
 End Function
 
 Sub NpcLanzaUnSpell(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
@@ -2669,7 +2671,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NpcLanzaUnSpell de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NpcLanzaUnSpell de AI_NPC.bas")
 End Sub
 
 Sub NpcLanzaUnSpellSobreNpc(ByVal NpcIndex As Integer, ByVal TargetNPC As Integer)
@@ -2688,5 +2690,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NpcLanzaUnSpellSobreNpc de AI_NPC.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NpcLanzaUnSpellSobreNpc de AI_NPC.bas")
 End Sub
