@@ -2054,6 +2054,10 @@ Public Type npc
     Char As Char 'Define como se vera
     desc As String
     
+    ExtraBodies As Byte
+    ExtraBody() As Integer
+    ActualBody As Byte
+    
     Tag As String
     
     NumInvocaciones As Byte

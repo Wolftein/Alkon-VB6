@@ -52,7 +52,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MinimoInt de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MinimoInt de SistemaCombate.bas")
 End Function
 
 Public Function MaximoInt(ByVal a As Integer, ByVal b As Integer) As Integer
@@ -67,7 +67,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MaximoInt de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MaximoInt de SistemaCombate.bas")
 End Function
 
 Public Function MinimoLong(ByVal a As Long, ByVal b As Long) As Long
@@ -82,7 +82,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MinimoLong de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MinimoLong de SistemaCombate.bas")
 End Function
 
 Public Function MaximoLong(ByVal a As Long, ByVal b As Long) As Long
@@ -97,7 +97,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MaximoLong de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MaximoLong de SistemaCombate.bas")
 End Function
 
 Private Function PoderEvasionEscudo(ByVal UserIndex As Integer) As Long
@@ -113,7 +113,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PoderEvasionEscudo de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PoderEvasionEscudo de SistemaCombate.bas")
 End Function
 
 Private Function PoderEvasion(ByVal UserIndex As Integer) As Long
@@ -135,7 +135,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PoderEvasion de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PoderEvasion de SistemaCombate.bas")
 End Function
 
 Private Function PoderAtaqueArma(ByVal UserIndex As Integer) As Long
@@ -166,7 +166,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PoderAtaqueArma de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PoderAtaqueArma de SistemaCombate.bas")
 End Function
 
 Private Function PoderAtaqueProyectil(ByVal UserIndex As Integer) As Long
@@ -200,7 +200,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PoderAtaqueProyectil de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PoderAtaqueProyectil de SistemaCombate.bas")
 End Function
 
 Private Function PoderAtaqueWrestling(ByVal UserIndex As Integer) As Long
@@ -234,7 +234,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PoderAtaqueWrestling de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PoderAtaqueWrestling de SistemaCombate.bas")
 End Function
 
 Public Function UserImpactoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer) As Boolean
@@ -280,7 +280,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function UserImpactoNpc de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UserImpactoNpc de SistemaCombate.bas")
 End Function
 
 Public Function NpcImpacto(ByVal NpcIndex As Integer, ByVal UserIndex As Integer) As Boolean
@@ -342,7 +342,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NpcImpacto de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NpcImpacto de SistemaCombate.bas")
 End Function
 
 Public Function CalcularDaño(ByVal UserIndex As Integer, Optional ByVal NpcIndex As Integer = 0) As Long
@@ -459,7 +459,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CalcularDaño de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CalcularDaño de SistemaCombate.bas")
 End Function
 
 Public Sub UserDañoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
@@ -581,13 +581,24 @@ On Error GoTo ErrHandler
             Next I
             
             Call MuereNpc(NpcIndex, UserIndex)
+        Else
+            If .ExtraBodies > 0 Then
+                If .ActualBody < .ExtraBodies Then
+                    If .Stats.MinHp < .Stats.MaxHp * ((.ExtraBodies - .ActualBody) / (.ExtraBodies + 1)) Then
+                        .ActualBody = .ActualBody + 1
+                        Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCharacterChange(.ExtraBody(.ActualBody), _
+                                        .Char.head, .Char.heading, .Char.CharIndex, .Char.WeaponAnim, .Char.ShieldAnim, _
+                                        .Char.FX, .Char.Loops, .Char.CascoAnim))
+                    End If
+                End If
+            End If
         End If
     End With
   
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UserDañoNpc de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UserDañoNpc de SistemaCombate.bas")
 End Sub
 
 Public Sub NpcDaño(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
@@ -732,7 +743,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NpcDaño de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NpcDaño de SistemaCombate.bas")
 End Sub
 
 Public Sub RestarCriminalidad(ByVal UserIndex As Integer)
@@ -769,7 +780,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RestarCriminalidad de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RestarCriminalidad de SistemaCombate.bas")
 End Sub
 
 Public Sub CheckPets(ByVal NpcIndex As Integer, ByVal UserIndex As Integer, Optional ByVal CheckElementales As Boolean = True)
@@ -805,7 +816,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckPets de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckPets de SistemaCombate.bas")
 End Sub
 
 Public Sub AllFollowAmo(ByVal UserIndex As Integer)
@@ -828,7 +839,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AllFollowAmo de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AllFollowAmo de SistemaCombate.bas")
 End Sub
 
 Public Function NpcAtacaUser(ByVal NpcIndex As Integer, ByVal UserIndex As Integer) As Boolean
@@ -894,7 +905,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NpcAtacaUser de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NpcAtacaUser de SistemaCombate.bas")
 End Function
 
 Private Function NpcImpactoNpc(ByVal Atacante As Integer, ByVal Victima As Integer) As Boolean
@@ -920,7 +931,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NpcImpactoNpc de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NpcImpactoNpc de SistemaCombate.bas")
 End Function
 
 Public Sub NpcDañoNpc(ByVal Atacante As Integer, ByVal Victima As Integer)
@@ -958,7 +969,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NpcDañoNpc de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NpcDañoNpc de SistemaCombate.bas")
 End Sub
 
 Public Sub NpcAtacaNpc(ByVal Atacante As Integer, ByVal Victima As Integer, Optional ByVal cambiarMOvimiento As Boolean = True)
@@ -1033,7 +1044,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NpcAtacaNpc de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NpcAtacaNpc de SistemaCombate.bas")
 End Sub
 
 Public Function UsuarioAtacaNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer) As Boolean
@@ -1196,7 +1207,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UsuarioAtaca de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UsuarioAtaca de SistemaCombate.bas")
 End Sub
 
 Public Function UsuarioImpacto(ByVal AtacanteIndex As Integer, ByVal VictimaIndex As Integer) As Boolean
@@ -1650,7 +1661,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UsuarioAtacadoPorUsuario de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UsuarioAtacadoPorUsuario de SistemaCombate.bas")
 End Sub
 
 Sub AllMascotasAtacanUser(ByVal victim As Integer, ByVal Maestro As Integer)
@@ -1675,7 +1686,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AllMascotasAtacanUser de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AllMascotasAtacanUser de SistemaCombate.bas")
 End Sub
 
 Public Function PuedeAtacar(ByVal AttackerIndex As Integer, ByVal VictimIndex As Integer) As Boolean
@@ -2289,7 +2300,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SameClan de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SameClan de SistemaCombate.bas")
 End Function
 
 Private Function SameParty(ByVal UserIndex As Integer, ByVal OtherUserIndex As Integer) As Boolean
@@ -2306,7 +2317,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SameParty de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SameParty de SistemaCombate.bas")
 End Function
 
 Sub CalcularDarExp(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, ByVal ElDaño As Long)
@@ -2361,7 +2372,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CalcularDarExp de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CalcularDarExp de SistemaCombate.bas")
 End Sub
 
 Public Function TriggerZonaPelea(ByVal Origen As Integer, ByVal Destino As Integer) As eTrigger6
@@ -2433,7 +2444,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UserEnvenena de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UserEnvenena de SistemaCombate.bas")
 End Sub
 
 Public Sub LanzarProyectil(ByVal UserIndex As Integer, ByVal X As Byte, ByVal Y As Byte)
@@ -2631,5 +2642,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendCharacterSwing de SistemaCombate.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendCharacterSwing de SistemaCombate.bas")
 End Sub
