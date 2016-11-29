@@ -84,7 +84,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DarCuerpoDesnudo de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DarCuerpoDesnudo de General.bas")
 End Sub
 
 Sub Bloquear(ByVal toMap As Boolean, ByVal sndIndex As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal b As Boolean)
@@ -112,7 +112,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Bloquear de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Bloquear de General.bas")
 End Sub
 
 Function HayAgua(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer) As Boolean
@@ -143,7 +143,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HayAgua de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HayAgua de General.bas")
 End Function
 
 Private Function HayLava(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer) As Boolean
@@ -167,7 +167,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HayLava de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HayLava de General.bas")
 End Function
 
 
@@ -223,7 +223,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnviarSpawnList de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EnviarSpawnList de General.bas")
 End Sub
 
 Sub Main()
@@ -404,7 +404,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Main de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Main de General.bas")
 End Sub
 
 Private Sub LoadConstants()
@@ -807,7 +807,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadConstants de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadConstants de General.bas")
 End Sub
 
 Private Sub LoadArrays()
@@ -831,7 +831,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadArrays de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadArrays de General.bas")
 End Sub
 
 Private Sub ResetUsersConnections()
@@ -856,7 +856,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetUsersConnections de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetUsersConnections de General.bas")
 End Sub
 
 
@@ -912,7 +912,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitMainTimers de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitMainTimers de General.bas")
 End Sub
 
 Private Sub SocketConfig()
@@ -935,7 +935,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SocketConfig de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SocketConfig de General.bas")
 End Sub
 
 Private Sub LogServerStartTime()
@@ -956,7 +956,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LogServerStartTime de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LogServerStartTime de General.bas")
 End Sub
 
 Function FileExist(ByVal File As String, Optional FileType As VbFileAttribute = vbNormal) As Boolean
@@ -971,7 +971,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FileExist de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FileExist de General.bas")
 End Function
 
 Function ReadField(ByVal Pos As Integer, ByRef Text As String, ByVal SepASCII As Byte) As String
@@ -1004,7 +1004,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadField de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ReadField de General.bas")
 End Function
 
 Function MapaValido(ByVal Map As Integer) As Boolean
@@ -1021,7 +1021,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MapaValido de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MapaValido de General.bas")
 End Function
 
 Sub MostrarNumUsers()
@@ -1039,7 +1039,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MostrarNumUsers de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MostrarNumUsers de General.bas")
 End Sub
 
 Public Sub LogCriticEvent(desc As String)
@@ -1240,7 +1240,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LogClanes de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LogClanes de General.bas")
 End Sub
 
 Public Sub LogIP(ByVal str As String)
@@ -1262,7 +1262,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LogIP de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LogIP de General.bas")
 End Sub
 
 Public Sub LogDesarrollo(ByVal str As String)
@@ -1284,7 +1284,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LogDesarrollo de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LogDesarrollo de General.bas")
 End Sub
 
 Public Sub LogGM(Nombre As String, texto As String)
@@ -1471,7 +1471,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ValidInputNP de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ValidInputNP de General.bas")
 End Function
 
 
@@ -1550,7 +1550,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Restart de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Restart de General.bas")
 End Sub
 
 
@@ -1580,7 +1580,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Intemperie de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Intemperie de General.bas")
 End Function
 
 Public Sub EfectoLluvia(ByVal UserIndex As Integer)
@@ -1631,7 +1631,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TiempoInvocacion de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TiempoInvocacion de General.bas")
 End Sub
 
 Public Sub EfectoFrio(ByVal UserIndex As Integer)
@@ -1674,7 +1674,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoFrio de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoFrio de General.bas")
 End Sub
 
 Public Sub EfectoLava(ByVal UserIndex As Integer)
@@ -1711,7 +1711,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoLava de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoLava de General.bas")
 End Sub
 
 ''
@@ -1747,7 +1747,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoEstadoAtacable de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoEstadoAtacable de General.bas")
 End Sub
 
 ''
@@ -1773,7 +1773,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TravelingEffect de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TravelingEffect de General.bas")
 End Sub
 
 ''
@@ -1807,7 +1807,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoMimetismo de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoMimetismo de General.bas")
 End Sub
 
 Public Sub EfectoInvisibilidad(ByVal UserIndex As Integer)
@@ -1844,7 +1844,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoInvisibilidad de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoInvisibilidad de General.bas")
 End Sub
 
 Public Sub EfectoParalisisNpc(ByVal NpcIndex As Integer)
@@ -1869,7 +1869,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoParalisisNpc de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoParalisisNpc de General.bas")
 End Sub
 
 Public Sub EfectoCegueEstu(ByVal UserIndex As Integer)
@@ -1901,7 +1901,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoCegueEstu de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoCegueEstu de General.bas")
 End Sub
 
 Public Sub EfectoParalisisUser(ByVal UserIndex As Integer)
@@ -1977,7 +1977,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoParalisisUser de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoParalisisUser de General.bas")
 End Sub
 
 Public Sub RemoveParalisis(ByVal UserIndex As Integer)
@@ -2004,7 +2004,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RemoveParalisis de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveParalisis de General.bas")
 End Sub
 
 Public Sub RecStamina(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, ByVal Intervalo As Integer)
@@ -2044,7 +2044,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RecStamina de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RecStamina de General.bas")
 End Sub
 
 Public Sub EfectoPetrificado(ByVal UserIndex As Integer)
@@ -2072,7 +2072,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoPetrificado de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoPetrificado de General.bas")
 End Sub
 
 Public Sub EfectoPutrefaccion(ByVal UserIndex As Integer)
@@ -2111,7 +2111,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoPutrefaccion de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoPutrefaccion de General.bas")
 End Sub
 
 Public Sub EfectoVeneno(ByVal UserIndex As Integer)
@@ -2143,7 +2143,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoVeneno de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EfectoVeneno de General.bas")
 End Sub
 
 Public Sub DuracionPociones(ByVal UserIndex As Integer)
@@ -2202,7 +2202,7 @@ Const SEGUNDOS_AVISO As Byte = 5
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DuracionPociones de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DuracionPociones de General.bas")
 End Sub
 
 Public Sub HambreYSed(ByVal UserIndex As Integer, ByRef fenviarAyS As Boolean)
@@ -2254,7 +2254,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HambreYSed de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HambreYSed de General.bas")
 End Sub
 
 Public Sub Sanar(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, ByVal Intervalo As Integer)
@@ -2295,7 +2295,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Sanar de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Sanar de General.bas")
 End Sub
 
 Public Sub DoRegeneration(ByVal UserIndex As Integer, ByRef EnviarStats As Boolean, ByVal Intervalo As Integer)
@@ -2357,7 +2357,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoRegeneration de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoRegeneration de General.bas")
 End Sub
 
 Public Sub CargaNpcsDat()
@@ -2402,6 +2402,14 @@ On Error GoTo ErrHandler
                     Next LoopC
                 End If
                 .flags.MaxInvocaciones = Val(Leer.GetValue("NPC" & NpcNumber, "MaxInvocaciones"))
+                
+                .ExtraBodies = Val(Leer.GetValue("NPC" & NpcNumber, "ExtraBodies"))
+                If .ExtraBodies > 0 Then
+                    ReDim .ExtraBody(1 To .ExtraBodies) As Integer
+                    For LoopC = 1 To .ExtraBodies
+                        .ExtraBody(LoopC) = Val(Leer.GetValue("NPC" & NpcNumber, "ExtraBody" & LoopC))
+                    Next LoopC
+                End If
                 
                 .flags.AguaValida = Val(Leer.GetValue("NPC" & NpcNumber, "AguaValida"))
                 .flags.TierraInvalida = Val(Leer.GetValue("NPC" & NpcNumber, "TierraInValida"))
@@ -2580,7 +2588,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargaNpcsDat de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargaNpcsDat de General.bas")
 End Sub
 
 Sub PasarSegundo()
@@ -2643,7 +2651,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReiniciarAutoUpdate de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ReiniciarAutoUpdate de General.bas")
 End Function
  
 Public Sub ReiniciarServidor(Optional ByVal EjecutarLauncher As Boolean = True)
@@ -2673,7 +2681,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ReiniciarServidor de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ReiniciarServidor de General.bas")
 End Sub
 
  
@@ -2713,7 +2721,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GuardarUsuarios de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GuardarUsuarios de General.bas")
 End Sub
 
 
@@ -2740,7 +2748,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InicializaEstadisticas de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InicializaEstadisticas de General.bas")
 End Sub
 
 Public Sub FreeNPCs()
@@ -2761,7 +2769,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub FreeNPCs de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FreeNPCs de General.bas")
 End Sub
 
 Public Sub FreeCharIndexes()
@@ -2778,7 +2786,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub FreeCharIndexes de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FreeCharIndexes de General.bas")
 End Sub
 
 Public Function isTrading(ByVal UserIndex As Integer) As Boolean
@@ -2795,7 +2803,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function isTrading de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function isTrading de General.bas")
 End Function
 
 
@@ -2813,7 +2821,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function isTradingWithUser de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function isTradingWithUser de General.bas")
 End Function
 
 Public Function isTradingWithNPC(ByVal UserIndex As Integer) As Boolean
@@ -2830,7 +2838,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function isTradingWithNPC de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function isTradingWithNPC de General.bas")
 End Function
 
 Public Function isTradingWithBank(ByVal UserIndex As Integer) As Boolean
@@ -2847,7 +2855,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function isTradingWithBank de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function isTradingWithBank de General.bas")
 End Function
 
 Public Function getTradingUser(ByVal UserIndex As Integer) As Integer
@@ -2864,7 +2872,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function getTradingUser de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function getTradingUser de General.bas")
 End Function
 
 Public Function getTradingNPC(ByVal UserIndex As Integer) As Integer
@@ -2881,7 +2889,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function getTradingNPC de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function getTradingNPC de General.bas")
 End Function
 
 Function complexNameToSimple(ByVal str As String, ByVal isGuild As Boolean) As String
@@ -2917,7 +2925,7 @@ Dim aux As String
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function complexNameToSimple de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function complexNameToSimple de General.bas")
 End Function
 
 Public Function GetUnixTime() As Long
@@ -2933,7 +2941,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetUnixTime de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetUnixTime de General.bas")
 End Function
 
 Public Function GenerateRandomCode(ByVal lenght As Byte) As String
@@ -2960,7 +2968,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GenerateRandomCode de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GenerateRandomCode de General.bas")
 End Function
 
 Public Sub ReconnectStateServer()
@@ -2972,7 +2980,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ReconnectStateServer de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ReconnectStateServer de General.bas")
 End Sub
 
 Public Sub RemoveSavedPacket(ByVal UserIndex As Integer, ByVal Slot As Integer)
@@ -3046,7 +3054,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetMillisecondsFromCurrentHour de General.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetMillisecondsFromCurrentHour de General.bas")
 End Function
 
 

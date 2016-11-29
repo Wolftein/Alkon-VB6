@@ -69,7 +69,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub QuitarMascota de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub QuitarMascota de MODULO_NPCs.bas")
 End Sub
 
 Sub QuitarMascotaNpc(ByVal Maestro As Integer)
@@ -86,7 +86,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub QuitarMascotaNpc de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub QuitarMascotaNpc de MODULO_NPCs.bas")
 End Sub
 
 Public Sub MuereNpc(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
@@ -333,7 +333,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetNpcFlags de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetNpcFlags de MODULO_NPCs.bas")
 End Sub
 
 Private Sub ResetNpcIntervalos(ByVal NpcIndex As Integer)
@@ -347,7 +347,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetNpcIntervalos de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetNpcIntervalos de MODULO_NPCs.bas")
 End Sub
 
 Private Sub ResetNpcCounters(ByVal NpcIndex As Integer)
@@ -367,7 +367,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetNpcCounters de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetNpcCounters de MODULO_NPCs.bas")
 End Sub
 
 Private Sub ResetNpcCharInfo(ByVal NpcIndex As Integer)
@@ -394,7 +394,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetNpcCharInfo de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetNpcCharInfo de MODULO_NPCs.bas")
 End Sub
 
 Private Sub ResetNpcCriatures(ByVal NpcIndex As Integer)
@@ -420,7 +420,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetNpcCriatures de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetNpcCriatures de MODULO_NPCs.bas")
 End Sub
 
 Sub ResetExpresiones(ByVal NpcIndex As Integer)
@@ -445,7 +445,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetExpresiones de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetExpresiones de MODULO_NPCs.bas")
 End Sub
 
 Private Sub ResetNpcMainInfo(ByVal NpcIndex As Integer)
@@ -521,7 +521,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetNpcMainInfo de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetNpcMainInfo de MODULO_NPCs.bas")
 End Sub
 
 Public Sub QuitarNPC(ByVal NpcIndex As Integer)
@@ -622,7 +622,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TestSpawnTrigger de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TestSpawnTrigger de MODULO_NPCs.bas")
 End Function
 
 Public Function CrearNPC(NroNPC As Integer, mapa As Integer, OrigPos As WorldPos, _
@@ -752,7 +752,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CrearNPC de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CrearNPC de MODULO_NPCs.bas")
 End Function
 
 Public Sub MakeNPCChar(ByVal toMap As Boolean, sndIndex As Integer, NpcIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
@@ -799,7 +799,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MakeNPCChar de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MakeNPCChar de MODULO_NPCs.bas")
 End Sub
 
 Public Sub ChangeNPCChar(ByVal NpcIndex As Integer, ByVal body As Integer, ByVal head As Integer, ByVal heading As eHeading)
@@ -824,7 +824,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ChangeNPCChar de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ChangeNPCChar de MODULO_NPCs.bas")
 End Sub
 
 Private Sub EraseNPCChar(ByVal NpcIndex As Integer)
@@ -863,7 +863,7 @@ NumChars = NumChars - 1
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EraseNPCChar de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EraseNPCChar de MODULO_NPCs.bas")
 End Sub
 
 Public Function MoveNPCChar(ByVal NpcIndex As Integer, ByVal nHeading As Byte) As Boolean
@@ -1049,7 +1049,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NpcEnvenenarUser de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NpcEnvenenarUser de MODULO_NPCs.bas")
 End Sub
 
 Function SpawnNpc(ByVal NpcIndex As Integer, Pos As WorldPos, ByVal FX As Boolean, ByVal Respawn As Boolean) As Integer
@@ -1135,7 +1135,7 @@ SpawnNpc = nIndex
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SpawnNpc de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SpawnNpc de MODULO_NPCs.bas")
 End Function
 
 Sub ReSpawnNpc(MiNPC As npc)
@@ -1153,7 +1153,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ReSpawnNpc de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ReSpawnNpc de MODULO_NPCs.bas")
 End Sub
 
 Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, ByVal Map As Integer) As Integer
@@ -1199,6 +1199,15 @@ On Error GoTo ErrHandler
         If .flags.MaxInvocaciones > 0 Then
             ReDim .flags.Invocacion(1 To .flags.MaxInvocaciones) As Integer
         End If
+        
+        .ExtraBodies = NpcData(NpcNumber).ExtraBodies
+        If .ExtraBodies > 0 Then
+            ReDim .ExtraBody(1 To .ExtraBodies) As Integer
+            For LoopC = 1 To .ExtraBodies
+                .ExtraBody(LoopC) = NpcData(NpcNumber).ExtraBody(LoopC)
+            Next LoopC
+        End If
+        .ActualBody = 0
         
         .Numero = NpcNumber
         .Name = NpcData(NpcNumber).Name
@@ -1360,7 +1369,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function OpenNPC de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function OpenNPC de MODULO_NPCs.bas")
 End Function
 
 Public Sub DoFollow(ByVal NpcIndex As Integer, ByVal UserName As String)
@@ -1389,7 +1398,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoFollow de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoFollow de MODULO_NPCs.bas")
 End Sub
 
 Public Sub FollowAmo(ByVal NpcIndex As Integer)
@@ -1412,7 +1421,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub FollowAmo de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FollowAmo de MODULO_NPCs.bas")
 End Sub
 
 Public Sub ValidarPermanenciaNpc(ByVal NpcIndex As Integer)
@@ -1431,7 +1440,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ValidarPermanenciaNpc de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ValidarPermanenciaNpc de MODULO_NPCs.bas")
 End Sub
 
 Public Function ShouldApplyExpMod(ByVal nUserIndex As Integer, ByVal nNPCIndex As Integer) As Boolean
@@ -1453,7 +1462,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ShouldApplyExpMod de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ShouldApplyExpMod de MODULO_NPCs.bas")
 End Function
 
 Public Function ApplyExperienceModifier(ByVal nUserIndex As Integer, ByVal nNPCIndex As Integer, _
@@ -1475,7 +1484,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ApplyExperienceModifier de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ApplyExperienceModifier de MODULO_NPCs.bas")
 End Function
 
 Public Sub DoNpcInvocacion(ByVal NpcIndex As Integer, ByRef NpcPos As WorldPos)
@@ -1506,7 +1515,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoNpcInvocacion de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoNpcInvocacion de MODULO_NPCs.bas")
 End Sub
 
 Public Sub CheckNpcInvocaciones(ByVal NpcIndex As Integer)
@@ -1538,5 +1547,5 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckNpcInvocaciones de MODULO_NPCs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckNpcInvocaciones de MODULO_NPCs.bas")
 End Sub
