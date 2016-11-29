@@ -44,6 +44,7 @@ Begin VB.Form frmAmigos
       _Version        =   393217
       BackColor       =   -2147483647
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       TextRTF         =   $"frmAmigos.frx":0000
@@ -839,6 +840,7 @@ Private Sub imgSala_MouseUp(Index As Integer, Button As Integer, Shift As Intege
         If ChatRoom(ActualRoom).UsedRoom = False Or _
             ChatRoom(ActualRoom).Ready = False Then Exit Sub
         
+        Call ShowRooms(scrBar.value)
         Call ChatRoom(ActualRoom).ShowChat
         lblName.Caption = ChatList(Index + 1).Name
     End If
@@ -860,14 +862,15 @@ Private Sub lblSala_MouseUp(Index As Integer, Button As Integer, Shift As Intege
     End If
 
     If ActualRoom <> ChatList(Index + 1).Room Then
-        If ChatList(Index + 1).Room > UBound(ChatRoom) Then Exit Sub
-        
-        If ChatRoom(ChatList(Index + 1).Room).UsedRoom = False Or _
-            ChatRoom(ChatList(Index + 1).Room).Ready = False Then Exit Sub
-        
         ActualRoom = ChatList(Index + 1).Room
+        
+        If ActualRoom > UBound(ChatRoom) Then Exit Sub
+        
+        If ChatRoom(ActualRoom).UsedRoom = False Or _
+            ChatRoom(ActualRoom).Ready = False Then Exit Sub
+        
         Call ShowRooms(scrBar.value)
-        Call ChatRoom(ChatList(ActualRoom).Room).ShowChat
+        Call ChatRoom(ActualRoom).ShowChat
         lblName.Caption = ChatList(Index + 1).Name
     End If
 
