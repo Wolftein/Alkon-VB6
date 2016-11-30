@@ -1883,12 +1883,10 @@ On Error GoTo errh
                     If .NpcIndex > 0 Then
                         .NpcIndex = OpenNPC(.NpcIndex, True, Map)
                         
-                        'If Npclist(.NpcIndex).flags.RespawnOrigPos Then
-                            Npclist(.NpcIndex).Orig.Map = Map
-                            Npclist(.NpcIndex).Orig.X = X
-                            Npclist(.NpcIndex).Orig.Y = Y
-                        'End If
-
+                        
+                        Npclist(.NpcIndex).Orig.Map = Map
+                        Npclist(.NpcIndex).Orig.X = X
+                        Npclist(.NpcIndex).Orig.Y = Y
                         Npclist(.NpcIndex).Pos.Map = Map
                         Npclist(.NpcIndex).Pos.X = X
                         Npclist(.NpcIndex).Pos.Y = Y

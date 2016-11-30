@@ -694,9 +694,14 @@ On Error GoTo ErrHandler
             If LegalPosNPC(newpos.Map, newpos.X, newpos.Y, PuedeAgua) And _
                Not HayPCarea(newpos) And TestSpawnTrigger(newpos, PuedeAgua) Then
                 'Asignamos las nuevas coordenas solo si son validas
-                Npclist(nIndex).Pos.Map = newpos.Map
-                Npclist(nIndex).Pos.X = newpos.X
-                Npclist(nIndex).Pos.Y = newpos.Y
+                With Npclist(nIndex)
+                    .Pos.Map = newpos.Map
+                    .Pos.X = newpos.X
+                    .Pos.Y = newpos.Y
+                    
+                    .Orig = .Pos
+                End With
+                
                 PosicionValida = True
             Else
                 newpos.X = 0
@@ -1164,7 +1169,6 @@ Public Function OpenNPC(ByVal NpcNumber As Integer, ByVal Respawn As Boolean, By
 '***************************************************
 On Error GoTo ErrHandler
   
-
     Dim NpcIndex As Integer
     Dim LoopC As Long
     
@@ -1323,10 +1327,11 @@ On Error GoTo ErrHandler
             
             .BackUp = NpcData(NpcNumber).flags.BackUp
             .RespawnOrigPos = NpcData(NpcNumber).flags.RespawnOrigPos
+            
             .AfectaParalisis = NpcData(NpcNumber).flags.AfectaParalisis
             
             .DistanciaMaxima = NpcData(NpcNumber).flags.DistanciaMaxima
-            
+                        
             .Snd1 = NpcData(NpcNumber).flags.Snd1
             .Snd2 = NpcData(NpcNumber).flags.Snd2
             .Snd3 = NpcData(NpcNumber).flags.Snd3
@@ -1340,6 +1345,12 @@ On Error GoTo ErrHandler
         Set .Timers = New clsTimers
         Call .Timers.Initialize(NpcIndex)
         
+        If .flags.RespawnOrigPos Then
+            .Orig.Map = NpcData(NpcNumber).Orig.Map
+            .Orig.X = NpcData(NpcNumber).Orig.X
+            .Orig.Y = NpcData(NpcNumber).Orig.Y
+        End If
+    
         '<<<<<<<<<<<<<< Expresiones >>>>>>>>>>>>>>>>
         .NroExpresiones = NpcData(NpcNumber).NroExpresiones
         If .NroExpresiones > 0 Then ReDim .Expresiones(1 To .NroExpresiones) As String
