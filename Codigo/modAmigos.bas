@@ -508,9 +508,9 @@ On Error GoTo ErrHandler
     
     With UserList(UserIndex)
         For I = 1 To UBound(.Amigo)
-            If .Amigo(I).Online = True Then
+            If .Amigo(I).Online = 1 Then
                 If UserList(.Amigo(I).UserIndex).flags.ForeverAlone = 0 Then
-                    Call WriteUpdateProfileName(.Amigo(I).UserIndex, .ProfileName, GetFriendIndex(.Amigo(I).UserIndex, UserIndex), .Amigo(I).UserIndex)
+                    Call WriteUpdateProfileName(.Amigo(I).UserIndex, .ProfileName, GetFriendIndex(.Amigo(I).UserIndex, UserIndex), UserIndex)
                 End If
             End If
         Next I
