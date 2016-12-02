@@ -1862,7 +1862,7 @@ Private Sub HandleUpdateHP()
     Else
         
         ' Disable the grayscale
-        If DeathEffect.State = DeathEffectStates.ToGhost Then
+        If DeathEffect.State <> DeathEffectStates.ToAlive Then
             Call GoAlive
         End If
     
@@ -3386,7 +3386,7 @@ Private Sub HandleUpdateUserStats()
     Else
     
          ' Disable the grayscale
-        If DeathEffect.State = DeathEffectStates.ToGhost Then
+        If DeathEffect.State <> DeathEffectStates.ToAlive Then
             Call GoAlive
         End If
     
