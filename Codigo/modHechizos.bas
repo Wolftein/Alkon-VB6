@@ -875,7 +875,7 @@ On Error GoTo ErrHandler
                 sRequirements = "báculo más poderoso"
             End If
             
-            If Not bMage And Hechizos(HechizoIndex).Invoca And Hechizos(HechizoIndex).NeedStaff Then
+            If Not bMage And Hechizos(HechizoIndex).Invoca And Hechizos(HechizoIndex).NeedStaff > 0 Then
                 sRequirements = sRequirements & IIf(LenB(sRequirements), " o un ", "") & "objeto mágico"
             End If
             'If Hechizos(HechizoIndex).Invoca Then
@@ -918,7 +918,7 @@ On Error GoTo ErrHandler
                     
                 ' 30% menos de mana requerido para invocaciones
                 ElseIf Hechizos(HechizoIndex).Tipo = uInvocacion Then
-                    ManaBonus = 0.9
+                    ManaBonus = 0.7
                 
                 ' 10% menos de mana requerido para las demas magias, excepto apoca
                 ElseIf HechizoIndex <> ConstantesHechizos.Apocalipsis Then
@@ -1192,7 +1192,7 @@ On Error GoTo ErrHandler
                 ' Solo con flauta equipada
                 If .Invent.AnilloEqpObjIndex = ConstantesItems.FlautaElfica Then
                     ' 30% menos de mana para invocaciones
-                    ManaRequerida = ManaRequerida * 0.9
+                    ManaRequerida = ManaRequerida * 0.7
                 End If
             ElseIf .clase = eClass.Bard Then
                 ' Solo con laud elfico
