@@ -1384,6 +1384,7 @@ On Error GoTo ErrHandler
                                     Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
                                     Call NpcLanzaUnSpell(NpcIndex, UI)
                                     Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
+                                    Exit Sub
                                 End If
                             End If
                             If NpcAtacaUser(NpcIndex, UI) Then
@@ -1447,6 +1448,7 @@ On Error GoTo ErrHandler
                                 If .flags.LanzaSpells > 0 Then
                                     Call NpcLanzaUnSpell(NpcIndex, UI)
                                     Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
+                                    Exit Sub
                                 End If
                                 
                                 If NpcAtacaUser(NpcIndex, UI) Then
