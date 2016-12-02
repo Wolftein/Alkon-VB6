@@ -344,8 +344,8 @@ If KeyCode = vbKeyI And Shift = vbCtrlMask Then
     'Label4.Visible = True
     
     'Server IP
-    PortTxt.Text = "7666"
-    IPTxt.Text = "192.168.0.2"
+    PortTxt.text = "7666"
+    IPTxt.text = "192.168.0.2"
     IPTxt.Visible = True
     'Label5.Visible = True
     
@@ -382,8 +382,8 @@ Private Sub Form_Load()
 
     Call CheckLicenseAgreement
     
-    IPTxt.Text = IPdelServidor
-    PortTxt.Text = PuertoDelServidor
+    IPTxt.text = IPdelServidor
+    PortTxt.text = PuertoDelServidor
 End Sub
 
 Private Sub CheckLicenseAgreement()
@@ -498,11 +498,11 @@ Private Sub imgCodigoFuente_Click()
 End Sub
 
 Public Sub imgConectarse_Click()
-    If Not ValidInput(txtNombre.Text, txtPasswd.Text) Then
+    If Not ValidInput(txtNombre.text, txtPasswd.text) Then
         Call MsgBox("Ingrese los datos de autenticación de su cuenta.")
         Exit Sub
     End If
-
+    
     If Not IntervalAllowConnection(Me, "imgConectarse_Click") Then Exit Sub
     
     #If Account = 1 Then
@@ -525,11 +525,11 @@ Public Sub imgConectarse_Click()
     #End If
         
         'update user info
-        UserName = txtNombre.Text
+        UserName = txtNombre.text
         uName = complexNameToSimple(UserName, False)
         
         Dim aux As String
-        aux = txtPasswd.Text
+        aux = txtPasswd.text
         
     #If SeguridadAlkon Then
         UserPassword = MD5.GetMD5String(aux)
@@ -607,8 +607,8 @@ End Sub
 
 Private Sub imgServArgentina_Click()
     Call Audio.PlayWave(SND_CLICK)
-    IPTxt.Text = IPdelServidor
-    PortTxt.Text = PuertoDelServidor
+    IPTxt.text = IPdelServidor
+    PortTxt.text = PuertoDelServidor
 End Sub
 
 Private Sub imgTeclas_Click()
