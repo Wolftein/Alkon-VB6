@@ -167,7 +167,7 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                     End With
                     Exit Sub
                 End If
-                If frmMain.macrotrabajo.enabled Then Call frmMain.DesactivarMacroTrabajo
+                If frmMain.macrotrabajo.Enabled Then Call frmMain.DesactivarMacroTrabajo
                 Call WriteQuit
                 
             Case "/SALIRCLAN"
@@ -603,6 +603,14 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
             ' BEGIN GM COMMANDS
             '
             
+            Case "/SPAWNBOSS"
+                If notNullArguments Then
+                    Call WriteSpawnBoss(ArgumentosRaw)
+                Else
+                    'Avisar que falta el parametro
+                    Call ShowConsoleMsg("Escriba el número del boss a invocar.")
+                End If
+                
             Case "/GMSG"
                 If notNullArguments Then
                     Call WriteGMMessage(ArgumentosRaw)
