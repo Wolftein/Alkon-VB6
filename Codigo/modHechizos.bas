@@ -91,7 +91,7 @@ On Error GoTo ErrHandler
                 NpcPos.Y = NpcPos.Y - 1
             End If
             
-            Call ClosestLegalPos(NpcPos, nPos)
+            Call ClosestLegalPos(NpcPos, nPos, True)
             
             If nPos.X <> 0 And nPos.Y <> 0 Then _
                 Call WarpUserChar(UserIndex, nPos.Map, nPos.X, nPos.Y, False)
