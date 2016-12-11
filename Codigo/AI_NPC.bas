@@ -1381,10 +1381,12 @@ On Error GoTo ErrHandler
                                         End If
                                     End If
                                     
-                                    Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
-                                    Call NpcLanzaUnSpell(NpcIndex, UI)
-                                    Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
-                                    Exit Sub
+                                    If UserList(UI).flags.invisible = 0 And UserList(UI).flags.Oculto = 0 Then
+                                        Call ChangeNPCChar(NpcIndex, .Char.body, .Char.head, headingloop)
+                                        Call NpcLanzaUnSpell(NpcIndex, UI)
+                                        Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
+                                        Exit Sub
+                                    End If
                                 End If
                             End If
                             If NpcAtacaUser(NpcIndex, UI) Then
@@ -1446,9 +1448,11 @@ On Error GoTo ErrHandler
                             
                             If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
                                 If .flags.LanzaSpells > 0 Then
-                                    Call NpcLanzaUnSpell(NpcIndex, UI)
-                                    Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
-                                    Exit Sub
+                                    If UserList(UI).flags.invisible = 0 And UserList(UI).flags.Oculto = 0 Then
+                                        Call NpcLanzaUnSpell(NpcIndex, UI)
+                                        Call Npclist(NpcIndex).Timers.Restart(TimersIndex.Hit)
+                                        Exit Sub
+                                    End If
                                 End If
                                 
                                 If NpcAtacaUser(NpcIndex, UI) Then
