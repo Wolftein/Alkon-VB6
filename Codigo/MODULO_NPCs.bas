@@ -299,6 +299,7 @@ On Error GoTo ErrHandler
                 .Invocacion(I) = 0
             Next I
         End If
+        .Invocador = 0
         .MaxInvocaciones = 0
         .KeepHeading = 0
         .AfectaParalisis = 0
