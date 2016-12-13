@@ -96,7 +96,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ActStats de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ActStats de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Sub RevivirUsuario(ByVal UserIndex As Integer)
@@ -141,7 +141,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RevivirUsuario de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RevivirUsuario de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Sub ToggleBoatBody(ByVal UserIndex As Integer)
@@ -265,7 +265,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ToggleBoatBody de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ToggleBoatBody de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Sub ChangeUserChar(ByVal UserIndex As Integer, ByVal body As Integer, ByVal head As Integer, ByVal heading As Byte, _
@@ -291,7 +291,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ChangeUserChar de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ChangeUserChar de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Function GetWeaponAnim(ByVal UserIndex As Integer, ByVal ObjIndex As Integer) As Integer
@@ -320,7 +320,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetWeaponAnim de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetWeaponAnim de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Sub EnviarFama(ByVal UserIndex As Integer)
@@ -351,7 +351,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnviarFama de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EnviarFama de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Sub EraseUserChar(ByVal UserIndex As Integer, ByVal IsAdminInvisible As Boolean)
@@ -457,7 +457,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RefreshCharStatus de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RefreshCharStatus de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Function GetNickColor(ByVal UserIndex As Integer) As Byte
@@ -484,7 +484,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetNickColor de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetNickColor de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Function MakeUserChar(ByVal toMap As Boolean, ByVal sndIndex As Integer, ByVal UserIndex As Integer, _
@@ -602,7 +602,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RaiseUserMastery de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RaiseUserMastery de Modulo_UsUaRiOs.bas")
 End Sub
 
 
@@ -924,7 +924,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PuedeAtravesarAgua de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeAtravesarAgua de Modulo_UsUaRiOs.bas")
 End Function
 
 Function MoveUserChar(ByVal UserIndex As Integer, ByVal nHeading As eHeading) As Boolean
@@ -1083,7 +1083,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MoveUserChar de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MoveUserChar de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Function InvertHeading(ByVal nHeading As eHeading) As eHeading
@@ -1108,7 +1108,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function InvertHeading de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function InvertHeading de Modulo_UsUaRiOs.bas")
 End Function
 
 Function NextOpenCharIndex() As Integer
@@ -1137,7 +1137,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NextOpenCharIndex de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NextOpenCharIndex de Modulo_UsUaRiOs.bas")
 End Function
 
 Function NextOpenUser() As Integer
@@ -1161,7 +1161,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NextOpenUser de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function NextOpenUser de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Sub FreeSlot(ByVal UserIndex As Integer)
@@ -1185,7 +1185,7 @@ End If
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub FreeSlot de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub FreeSlot de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Function CanReceiveData(ByVal UserIndex As Integer) As Boolean
@@ -1201,7 +1201,7 @@ CanReceiveData = UserList(UserIndex).ConnIDValida
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanReceiveData de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanReceiveData de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Function isSlotFree(ByVal UserIndex As Integer) As Boolean
@@ -1217,7 +1217,7 @@ isSlotFree = (UserList(UserIndex).ConnID = -1)
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function isSlotFree de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function isSlotFree de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Sub SendUserStatsTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
@@ -1291,7 +1291,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserStatsTxt de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserStatsTxt de Modulo_UsUaRiOs.bas")
 End Sub
 
 Sub SendUserMiniStatsTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
@@ -1342,7 +1342,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserMiniStatsTxt de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserMiniStatsTxt de Modulo_UsUaRiOs.bas")
 End Sub
 
 Sub SendUserMiniStatsTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
@@ -1410,7 +1410,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserMiniStatsTxtFromChar de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserMiniStatsTxtFromChar de Modulo_UsUaRiOs.bas")
 End Sub
 
 Sub SendUserInvTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
@@ -1445,7 +1445,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserInvTxt de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserInvTxt de Modulo_UsUaRiOs.bas")
 End Sub
 
 Sub SendUserInvTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
@@ -1493,7 +1493,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserInvTxtFromChar de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserInvTxtFromChar de Modulo_UsUaRiOs.bas")
 End Sub
 
 Sub SendUserSkillsTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
@@ -1520,7 +1520,7 @@ On Error Resume Next
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserSkillsTxt de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserSkillsTxt de Modulo_UsUaRiOs.bas")
 End Sub
 
 Private Function EsMascotaCiudadano(ByVal NpcIndex As Integer, ByVal UserIndex As Integer) As Boolean
@@ -1542,7 +1542,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsMascotaCiudadano de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsMascotaCiudadano de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Sub ExitSecureCommerce(ByVal nUserIndex As Integer)
@@ -1585,7 +1585,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ExitSecureCommerce de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ExitSecureCommerce de Modulo_UsUaRiOs.bas")
 End Sub
 
 Sub NPCAtacado(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
@@ -1657,8 +1657,10 @@ On Error GoTo ErrHandler
         
         If Npclist(NpcIndex).MaestroUser <> UserIndex Then
             'hacemos que el npc se defienda
-            Npclist(NpcIndex).Movement = TipoAI.NPCDEFENSA
-            Npclist(NpcIndex).Hostile = 1
+            If Npclist(NpcIndex).flags.Boss = 0 Then 'Si es un boss no se ve afectado
+                Npclist(NpcIndex).Movement = TipoAI.NPCDEFENSA
+                Npclist(NpcIndex).Hostile = 1
+            End If
         End If
         
         If EraCriminal And Not criminal(UserIndex) Then
@@ -1669,7 +1671,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NPCAtacado de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub NPCAtacado de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Function PuedeApuñalar(ByVal UserIndex As Integer) As Boolean
@@ -1691,7 +1693,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PuedeApuñalar de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeApuñalar de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Function PuedeAcuchillar(ByVal UserIndex As Integer) As Boolean
@@ -1719,7 +1721,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PuedeAcuchillar de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeAcuchillar de Modulo_UsUaRiOs.bas")
 End Function
 
 Sub SubirSkill(ByVal UserIndex As Integer, ByVal skill As Integer, ByVal Acerto As Boolean)
@@ -1771,7 +1773,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SubirSkill de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SubirSkill de Modulo_UsUaRiOs.bas")
 End Sub
 
 ''
@@ -2377,7 +2379,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WarpUserChar de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WarpUserChar de Modulo_UsUaRiOs.bas")
 End Sub
 
 Private Sub WarpMascotas(ByVal UserIndex As Integer)
@@ -2484,7 +2486,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WarpMascotas de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WarpMascotas de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Function RevivePet(ByVal UserIndex As Integer) As Boolean
@@ -2577,7 +2579,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RevivePet de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RevivePet de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Sub WarpMascota(ByVal UserIndex As Integer, ByVal PetIndex As Integer)
@@ -2643,7 +2645,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WarpMascota de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WarpMascota de Modulo_UsUaRiOs.bas")
 End Sub
 
 
@@ -2717,7 +2719,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Cerrar_Usuario de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Cerrar_Usuario de Modulo_UsUaRiOs.bas")
 End Sub
 
 ''
@@ -2748,7 +2750,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CancelExit de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CancelExit de Modulo_UsUaRiOs.bas")
 End Sub
 
 Sub SendUserStatsTxtOFF(ByVal sendIndex As Integer, ByVal Nombre As String)
@@ -2786,7 +2788,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserStatsTxtOFF de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserStatsTxtOFF de Modulo_UsUaRiOs.bas")
 End Sub
 
 Sub SendUserOROTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
@@ -2825,7 +2827,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserOROTxtFromChar de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserOROTxtFromChar de Modulo_UsUaRiOs.bas")
 End Sub
 
 Sub VolverCriminal(ByVal UserIndex As Integer)
@@ -2858,7 +2860,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub VolverCriminal de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub VolverCriminal de Modulo_UsUaRiOs.bas")
 End Sub
 
 Sub VolverCiudadano(ByVal UserIndex As Integer)
@@ -2884,7 +2886,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub VolverCiudadano de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub VolverCiudadano de Modulo_UsUaRiOs.bas")
 End Sub
 
 ''
@@ -2915,7 +2917,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function BodyIsBoat de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function BodyIsBoat de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Sub SetInvisible(ByVal UserIndex As Integer, ByVal userCharIndex As Integer, ByVal invisible As Boolean)
@@ -2948,7 +2950,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetInvisible de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetInvisible de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Sub SetConsulatMode(ByVal UserIndex As Integer)
@@ -2979,7 +2981,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetConsulatMode de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetConsulatMode de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Function IsArena(ByVal UserIndex As Integer) As Boolean
@@ -2995,7 +2997,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsArena de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsArena de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Sub PerdioNpc(ByVal UserIndex As Integer, Optional ByVal CheckPets As Boolean = True)
@@ -3047,7 +3049,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub PerdioNpc de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PerdioNpc de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Sub ApropioNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
@@ -3095,7 +3097,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ApropioNpc de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ApropioNpc de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Function GetDireccion(ByVal UserIndex As Integer, ByVal OtherUserIndex As Integer) As String
@@ -3134,7 +3136,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetDireccion de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetDireccion de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Function SameFaccion(ByVal UserIndex As Integer, ByVal OtherUserIndex As Integer) As Boolean
@@ -3151,7 +3153,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SameFaccion de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function SameFaccion de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Function FarthestPet(ByVal UserIndex As Integer) As Integer
@@ -3235,7 +3237,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckEluSkill de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckEluSkill de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Function HasEnoughItems(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, ByVal Amount As Long) As Boolean
@@ -3265,7 +3267,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasEnoughItems de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HasEnoughItems de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Function TotalOfferItems(ByVal ObjIndex As Integer, ByVal UserIndex As Integer) As Long
@@ -3290,7 +3292,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TotalOfferItems de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TotalOfferItems de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Function getMaxInventorySlots(ByVal UserIndex As Integer) As Byte
@@ -3311,7 +3313,7 @@ End If
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function getMaxInventorySlots de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function getMaxInventorySlots de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Sub goHome(ByVal UserIndex As Integer)
@@ -3357,7 +3359,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub goHome de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub goHome de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Function ToogleToAtackable(ByVal UserIndex As Integer, ByVal OwnerIndex As Integer, Optional ByVal StealingNpc As Boolean = True) As Boolean
@@ -3413,7 +3415,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ToogleToAtackable de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ToogleToAtackable de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Sub setHome(ByVal UserIndex As Integer, ByVal newHome As eCiudad, ByVal NpcIndex As Integer)
@@ -3439,7 +3441,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub setHome de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub setHome de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Function GetHomeArrivalTime(ByVal UserIndex As Integer) As Long
@@ -3463,7 +3465,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetHomeArrivalTime de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetHomeArrivalTime de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Sub HomeArrival(ByVal UserIndex As Integer)
@@ -3513,7 +3515,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HomeArrival de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HomeArrival de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Sub EndTravel(ByVal UserIndex As Integer, ByVal Cancelado As Boolean)
@@ -3536,7 +3538,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EndTravel de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EndTravel de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Sub EndMimic(ByVal UserIndex As Integer, ByVal ValidateSaling As Boolean, ByVal ShowMessage As Boolean)
@@ -3580,7 +3582,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EndMimic de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EndMimic de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Function FreeInventorySlots(ByVal UserIndex As Integer) As Integer
@@ -3598,7 +3600,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FreeInventorySlots de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FreeInventorySlots de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Function GetPromedioReputacion(ByVal NobleRep As Long, _
@@ -3629,7 +3631,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetPromedioReputacion de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetPromedioReputacion de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Function CommerceAllowed(ByVal nUserIndex As Integer) As Boolean
@@ -3693,7 +3695,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CommerceAllowed de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CommerceAllowed de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Sub EarnNobility(ByVal nUserIndex As Integer, ByVal nPoints As Integer)
@@ -3716,7 +3718,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EarnNobility de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EarnNobility de Modulo_UsUaRiOs.bas")
 End Sub
 
 Public Function UserPositionAllowsBoat(ByVal nUserIndex As Integer) As Boolean
@@ -3737,7 +3739,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function UserPositionAllowsBoat de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UserPositionAllowsBoat de Modulo_UsUaRiOs.bas")
 End Function
 
 Public Function GetUsersCount(Optional ByVal bIncludePremium As Boolean = True) As Long
@@ -3763,5 +3765,5 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetUsersCount de Modulo_UsUaRiOs.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetUsersCount de Modulo_UsUaRiOs.bas")
 End Function

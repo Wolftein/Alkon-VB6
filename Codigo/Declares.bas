@@ -2528,6 +2528,7 @@ Public Enum eGMCommands
     AdminChangeGuildAlign
     ChangeMapInfoNoInmo
     ChangeMapInfoMismoBando
+    SpawnBoss
 End Enum
 
 Public Const GOHOME_PENALTY As Integer = 5

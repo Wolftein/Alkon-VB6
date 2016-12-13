@@ -1204,6 +1204,9 @@ With UserList(UserIndex)
     Command = bytes(1)
     
     Select Case Command
+        Case eGMCommands.SpawnBoss
+            Call HandleSpawnBoss(UserIndex)
+            
         Case eGMCommands.GMMessage                '/GMSG
             Call HandleGMMessage(UserIndex)
         
@@ -25358,3 +25361,73 @@ On Error GoTo ErrHandler
 ErrHandler:
   Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareStartEffect de Protocol.bas")
 End Function
+
+Private Sub HandleSpawnBoss(ByVal UserIndex As Integer)
+'***************************************************
+'Author: Anagrama
+'Last Modification: 09/12/2016
+'Envia el nuevo nombre de perfil.
+'***************************************************
+On Error GoTo ErrHandler
+
+    If UserList(UserIndex).incomingData.length < 2 Then
+        Err.Raise UserList(UserIndex).incomingData.NotEnoughDataErrCode
+        Exit Sub
+    End If
+    
+    With UserList(UserIndex)
+        'This packet contains strings, make a copy of the data to prevent losses if it's not complete yet...
+        Dim buffer As clsByteQueue: Set buffer = New clsByteQueue
+        Call buffer.CopyBuffer(.incomingData)
+        
+        'Remove packet ID and GM Command
+        Call buffer.ReadInteger
+        
+        Dim BossID As Byte
+        Dim BossNpcIndex As Integer
+        Dim j As Byte
+        
+        BossID = buffer.ReadByte()
+        
+        Call .incomingData.CopyBuffer(buffer)
+        
+        If BossID = 0 Or BossID > UBound(BossData) Then
+            Call WriteConsoleMsg(UserIndex, "El boss que intentas invocar es inválido.", FontTypeNames.FONTTYPE_INFO)
+            Call LogGM(.Name, "Intento invocar al boss inválido número:" & BossID)
+            Exit Sub
+        End If
+        
+        If (.flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios)) <> 0 Then
+            If BossData(BossID).Alive = False Then
+                Call LogGM(.Name, "Invocó al boss número:" & BossID)
+                
+                BossData(BossID).Alive = True
+                BossNpcIndex = SpawnNpc(BossData(BossID).NpcIndex, BossData(BossID).SpawnPos, False, False)
+                
+                ' Send the Shake effect to the users located in the map where the boss should spawn.
+                Call SendData(toMap, BossData(BossID).SpawnPos.Map, PrepareStartEffect(ClientPresentEffects.BossAppears))
+                
+                ' Send the Shake effect to the users in the maps where the NPCs should be killed
+                For j = 0 To UBound(BossData(BossID).Maps)
+                    If BossData(BossID).SpawnPos.Map <> BossData(BossID).Maps(j) Then
+                        Call SendData(toMap, BossData(BossID).Maps(j), PrepareStartEffect(0))
+                    End If
+                Next j
+    
+                Npclist(BossNpcIndex).flags.Boss = BossID
+                BossData(BossID).CurAmount = 0
+                Call WriteConsoleMsg(UserIndex, "El boss " & NpcData(BossData(BossID).NpcIndex).Name & " ha sido invocado.", FontTypeNames.FONTTYPE_INFO)
+            Else
+                Call WriteConsoleMsg(UserIndex, "El boss " & NpcData(BossData(BossID).NpcIndex).Name & " se encuentra vivo.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
+        End If
+    End With
+    
+    Exit Sub
+    
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PrepareStartEffect de Protocol.bas")
+End Sub
+
+
