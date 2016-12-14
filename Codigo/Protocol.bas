@@ -14230,6 +14230,10 @@ On Error GoTo ErrHandler
         
         If .flags.TargetNPC = 0 Then Exit Sub
         
+        If Npclist(.flags.TargetNPC).flags.Boss > 0 Then
+            Call RestartBossSpawn(Npclist(.flags.TargetNPC).flags.Boss)
+        End If
+        
         Call QuitarNPC(.flags.TargetNPC)
         Call LogGM(.Name, "/MATA " & Npclist(.flags.TargetNPC).Name)
     End With
