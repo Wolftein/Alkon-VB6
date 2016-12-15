@@ -473,6 +473,13 @@ On Error GoTo ErrHandler
             .TengoFlechas(I) = 0
         Next I
         
+        If .ExtraBodies > 0 Then
+            For I = 1 To .ExtraBodies
+                .ExtraBody(I) = 0
+            Next I
+        End If
+        .ExtraBodies = 0
+        
         If .MaestroUser > 0 Then Call QuitarMascota(.MaestroUser, NpcIndex)
         If .MaestroNpc > 0 Then Call QuitarMascotaNpc(.MaestroNpc)
         If .Owner > 0 Then Call PerdioNpc(.Owner)
@@ -1542,7 +1549,7 @@ On Error GoTo ErrHandler
     Dim I As Integer
 
         With Npclist(NpcIndex)
-            If .Contadores.TiempoExistencia >= 3000 Then
+            If .Contadores.TiempoExistencia >= 100 Then
                 For I = 1 To Npclist(.flags.Invocador).flags.MaxInvocaciones
                     If Npclist(.flags.Invocador).flags.Invocacion(I) = NpcIndex Then
                         Npclist(.flags.Invocador).flags.Invocacion(I) = 0

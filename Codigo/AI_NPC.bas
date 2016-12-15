@@ -314,19 +314,20 @@ On Error GoTo ErrHandler
                     UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
                     
                     If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
-                        If RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)) = 1 Or _
-                            I = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I) And DebuffTarget = 0 Then
+                        If RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).CountEntrys) = 1 Or _
+                            (I = ModAreas.ConnGroups(.Pos.Map).CountEntrys And DebuffTarget = 0) Then
                                 
                             DebuffTarget = UI
                         End If
                         If RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)) = 1 Or _
                             I = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I) Then
                                 
-                            If UserList(UI).flags.Paralizado Or UserList(UI).flags.Inmovilizado Or SpellTarget = 0 Then
+                            If UserList(UI).flags.Paralizado > 0 Or UserList(UI).flags.Inmovilizado > 0 Or _
+                                ((I = ModAreas.ConnGroups(.Pos.Map).CountEntrys Or _
+                                RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).CountEntrys) = 1) And SpellTarget = 0) Then
                                 SpellTarget = UI
                             End If
                         End If
-                        If DebuffTarget > 0 And SpellTarget > 0 Then Exit For
                     End If
                 End If
             End If

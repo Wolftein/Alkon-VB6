@@ -2206,7 +2206,7 @@ ErrHandler:
 End Sub
 
 Sub WarpUserChar(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, _
-ByVal FX As Boolean, Optional ByVal Teletransported As Boolean)
+ByVal FX As Boolean, Optional ByVal Teletransported As Boolean, Optional ByVal Forced As Boolean)
 '**************************************************************
 'Author: Unknown
 'Last Modify Date: 11/23/2010
@@ -2349,8 +2349,10 @@ On Error GoTo ErrHandler
         
         If .NroMascotas Then Call WarpMascotas(UserIndex)
         
-        ' No puede ser atacado cuando cambia de mapa, por cierto tiempo
-        Call IntervaloPermiteSerAtacado(UserIndex, True)
+        If Forced = False Then 'Si fue forzado hacia esa posicion no tomo el intervalo
+            ' No puede ser atacado cuando cambia de mapa, por cierto tiempo
+            Call IntervaloPermiteSerAtacado(UserIndex, True)
+        End If
         
         ' Perdes el npc al cambiar de mapa
         Call PerdioNpc(UserIndex, False)

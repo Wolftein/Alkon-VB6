@@ -7,7 +7,6 @@ Begin VB.Form FrmInterv
    ClientLeft      =   45
    ClientTop       =   330
    ClientWidth     =   7650
-   Icon            =   "FrmInterv.frx":0000
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    ScaleHeight     =   5445
