@@ -335,21 +335,7 @@ On Error GoTo ErrHandler
         
         If .Stats.MinHp >= (.Stats.MaxHp - (.Stats.MaxHp / 3 * 2)) Then
             If DebuffTarget > 0 Then
-                Do While Spell = 0 ' Si el hechizo de estado que se quiere aplicar ya fue aplicado se busca otro.
-                    Spell = RandomNumber(1, ConstantesBosses.BossDINumDebuff)
-                    
-                    If Hechizos(Spell).Paraliza = 1 Or Hechizos(Spell).Inmoviliza = 1 Then
-                        If UserList(DebuffTarget).flags.Paralizado = 1 Or UserList(DebuffTarget).flags.Inmovilizado = 1 Then
-                            Spell = 0
-                        End If
-                    End If
-                    
-                    If Hechizos(Spell).Estupidez = 1 Then
-                        If UserList(DebuffTarget).flags.Estupidez = 1 Then
-                            Spell = 0
-                        End If
-                    End If
-                Loop
+                Spell = RandomNumber(1, ConstantesBosses.BossDINumDebuff)
                 Call NpcLanzaSpellSobreUser(NpcIndex, DebuffTarget, ConstantesBosses.BossDISpellDebuff(Spell), , True)
             End If
         End If
