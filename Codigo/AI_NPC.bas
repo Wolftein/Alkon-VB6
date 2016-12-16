@@ -599,7 +599,7 @@ On Error GoTo ErrHandler
                         
                         If UserList(UserIndex).flags.Muerto = 0 And UserList(UserIndex).flags.AdminPerseguible And Not UserProtected Then
                             
-                            If Distancia(.Pos, UserList(.Target).Pos) <= ConstantesBosses.BossDVDistance Then
+                            If Distancia(.Pos, UserList(UserIndex).Pos) <= ConstantesBosses.BossDVDistance Then
                                 .Target = UserIndex
                                 Exit For
                             ElseIf RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).CountEntrys) = 1 Or _
