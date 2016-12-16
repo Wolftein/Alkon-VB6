@@ -314,19 +314,20 @@ On Error GoTo ErrHandler
                     UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
                     
                     If UserList(UI).flags.Muerto = 0 And UserList(UI).flags.AdminPerseguible And Not UserProtected Then
-                        If RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)) = 1 Or _
-                            I = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I) And DebuffTarget = 0 Then
+                        If RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).CountEntrys) = 1 Or _
+                            (I = ModAreas.ConnGroups(.Pos.Map).CountEntrys And DebuffTarget = 0) Then
                                 
                             DebuffTarget = UI
                         End If
                         If RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)) = 1 Or _
                             I = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I) Then
                                 
-                            If UserList(UI).flags.Paralizado Or UserList(UI).flags.Inmovilizado Or SpellTarget = 0 Then
+                            If UserList(UI).flags.Paralizado > 0 Or UserList(UI).flags.Inmovilizado > 0 Or _
+                                ((I = ModAreas.ConnGroups(.Pos.Map).CountEntrys Or _
+                                RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).CountEntrys) = 1) And SpellTarget = 0) Then
                                 SpellTarget = UI
                             End If
                         End If
-                        If DebuffTarget > 0 And SpellTarget > 0 Then Exit For
                     End If
                 End If
             End If
@@ -334,21 +335,7 @@ On Error GoTo ErrHandler
         
         If .Stats.MinHp >= (.Stats.MaxHp - (.Stats.MaxHp / 3 * 2)) Then
             If DebuffTarget > 0 Then
-                Do While Spell = 0 ' Si el hechizo de estado que se quiere aplicar ya fue aplicado se busca otro.
-                    Spell = RandomNumber(1, ConstantesBosses.BossDINumDebuff)
-                    
-                    If Hechizos(Spell).Paraliza = 1 Or Hechizos(Spell).Inmoviliza = 1 Then
-                        If UserList(DebuffTarget).flags.Paralizado = 1 Or UserList(DebuffTarget).flags.Inmovilizado = 1 Then
-                            Spell = 0
-                        End If
-                    End If
-                    
-                    If Hechizos(Spell).Estupidez = 1 Then
-                        If UserList(DebuffTarget).flags.Estupidez = 1 Then
-                            Spell = 0
-                        End If
-                    End If
-                Loop
+                Spell = RandomNumber(1, ConstantesBosses.BossDINumDebuff)
                 Call NpcLanzaSpellSobreUser(NpcIndex, DebuffTarget, ConstantesBosses.BossDISpellDebuff(Spell), , True)
             End If
         End If

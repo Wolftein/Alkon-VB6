@@ -94,7 +94,7 @@ On Error GoTo ErrHandler
             Call ClosestLegalPos(NpcPos, nPos, True)
             
             If nPos.X <> 0 And nPos.Y <> 0 Then _
-                Call WarpUserChar(UserIndex, nPos.Map, nPos.X, nPos.Y, False)
+                Call WarpUserChar(UserIndex, nPos.Map, nPos.X, nPos.Y, False, False, True)
         End If
         
         'Baja fuerza

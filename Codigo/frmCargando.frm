@@ -9,7 +9,6 @@ Begin VB.Form frmCargando
    ClientTop       =   3000
    ClientWidth     =   6450
    ControlBox      =   0   'False
-   Icon            =   "frmCargando.frx":0000
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
