@@ -466,6 +466,7 @@ On Error GoTo ErrHandler
             If (UserList(.Target).flags.UserLogged = False) Or _
                 (UserList(.Target).flags.Muerto = 1) Or _
                 (.Pos.Map <> UserList(.Target).Pos.Map) Or _
+                (UserList(.Target).flags.EnConsulta = True) Or _
                 (Abs(UserList(.Target).Pos.X - .Pos.X) > RANGO_VISION_X) Or _
                 (Abs(UserList(.Target).Pos.Y - .Pos.Y) > RANGO_VISION_Y) Then
                     .Target = 0
@@ -579,20 +580,12 @@ On Error GoTo ErrHandler
             If (UserList(.Target).flags.UserLogged = False) Or _
                 (UserList(.Target).flags.Muerto = 1) Or _
                 (.Pos.Map <> UserList(.Target).Pos.Map) Or _
+                (UserList(.Target).flags.EnConsulta = True) Or _
                 (Abs(UserList(.Target).Pos.X - .Pos.X) > RANGO_VISION_X) Or _
+                (Distancia(.Pos, UserList(.Target).Pos) > ConstantesBosses.BossDVDistance) Or _
                 (Abs(UserList(.Target).Pos.Y - .Pos.Y) > RANGO_VISION_Y) Then
                     
                 .Target = 0
-            Else 'Es valido pero me fijo si esta de espaldas asi veo si cambio por otro
-                If .Char.heading = eHeading.EAST And UserList(.Target).Char.heading <> eHeading.WEST Then
-                    If RandomNumber(1, 100) <= ConstantesBosses.BossDVChangeTarget Then .Target = 0
-                ElseIf .Char.heading = eHeading.WEST And UserList(.Target).Char.heading <> eHeading.EAST Then
-                    If RandomNumber(1, 100) <= ConstantesBosses.BossDVChangeTarget Then .Target = 0
-                ElseIf .Char.heading = eHeading.NORTH And UserList(.Target).Char.heading <> eHeading.SOUTH Then
-                    If RandomNumber(1, 100) <= ConstantesBosses.BossDVChangeTarget Then .Target = 0
-                ElseIf .Char.heading = eHeading.SOUTH And UserList(.Target).Char.heading <> eHeading.NORTH Then
-                    If RandomNumber(1, 100) <= ConstantesBosses.BossDVChangeTarget Then .Target = 0
-                End If
             End If
         End If
         
@@ -606,11 +599,13 @@ On Error GoTo ErrHandler
                         
                         If UserList(UserIndex).flags.Muerto = 0 And UserList(UserIndex).flags.AdminPerseguible And Not UserProtected Then
                             
-                            If RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).CountEntrys) = 1 Or _
-                                I = ModAreas.ConnGroups(.Pos.Map).CountEntrys Then
-                                
+                            If Distancia(.Pos, UserList(UserIndex).Pos) <= ConstantesBosses.BossDVDistance Then
                                 .Target = UserIndex
                                 Exit For
+                            ElseIf RandomNumber(1, ModAreas.ConnGroups(.Pos.Map).CountEntrys) = 1 Or _
+                                (I = ModAreas.ConnGroups(.Pos.Map).CountEntrys And .Target = 0) Then
+                                
+                                .Target = UserIndex
                             End If
                         End If
                     End If
