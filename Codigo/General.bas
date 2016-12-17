@@ -665,7 +665,7 @@ On Error Resume Next
     With ConstantesCombate
         .ProbAcuchillar = Val(Leer.GetValue("Combate", "ProbAcuchillar"))
         .DañoAcuchillar = Val(Leer.GetValue("Combate", "DañoAcuchillar"))
-        .AssassinNpcStabChance = Val(Leer.GetValue("Combate", "AssasinNpcStabChance"))
+        .AssassinNpcStabChance = Val(Leer.GetValue("Combate", "AssassinNpcStabChance"))
     End With
     
     With ConstantesTrabajo
