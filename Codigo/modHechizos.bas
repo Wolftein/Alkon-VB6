@@ -2337,6 +2337,7 @@ With Npclist(NpcIndex)
                 If .ActualBody < .ExtraBodies Then
                     If .Stats.MinHp < .Stats.MaxHp * ((.ExtraBodies - .ActualBody) / (.ExtraBodies + 1)) Then
                         .ActualBody = .ActualBody + 1
+                        .Char.body = .ExtraBody(.ActualBody)
                         Call SendData(SendTarget.ToNPCArea, NpcIndex, PrepareMessageCharacterChange(.ExtraBody(.ActualBody), _
                                         .Char.head, .Char.heading, .Char.CharIndex, .Char.WeaponAnim, .Char.ShieldAnim, _
                                         .Char.FX, .Char.Loops, .Char.CascoAnim))
