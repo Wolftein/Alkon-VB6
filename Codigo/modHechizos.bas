@@ -346,6 +346,13 @@ On Error GoTo ErrHandler
         If Hechizos(Spell).Petrificar = 1 Then
             If .flags.Petrificado = 0 Then
                 
+                If Hechizos(Spell).ByPassPassive = 0 Then
+                    If PassiveConditionMet(UserIndex, ParalysisImmunity) Then
+                        Call WriteConsoleMsg(UserIndex, "Tu habilidades te protegen del hechizo petrificante del NPC " & Npclist(NpcIndex).Name & ".", FontTypeNames.FONTTYPE_FIGHT, eMessageType.Combate)
+                        Exit Sub
+                    End If
+                End If
+                
                 Call SendSpellEffects(UserIndex, NpcIndex, Spell, DecirPalabras)
 
                 If .flags.Paralizado = 0 And .flags.Inmovilizado = 0 Then Call WriteParalizeOK(UserIndex)
