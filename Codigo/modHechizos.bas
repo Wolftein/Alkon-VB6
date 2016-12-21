@@ -1199,7 +1199,7 @@ On Error GoTo ErrHandler
                 ' Solo con flauta equipada
                 If .Invent.AnilloEqpObjIndex = ConstantesItems.FlautaElfica Then
                     ' 30% menos de mana para invocaciones
-                    ManaRequerida = ManaRequerida * 0.7
+                    ManaRequerida = ManaRequerida * 0.9
                 End If
             ElseIf .clase = eClass.Bard Then
                 ' Solo con laud elfico
