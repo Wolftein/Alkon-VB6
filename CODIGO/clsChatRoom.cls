@@ -42,6 +42,7 @@ End Type
 Private ChatHistory(1 To 200) As tChatHistory
 Private LastHistory As Byte
 
+Public SelectedRoom As Boolean
 Public UsedRoom As Boolean
 Public Ready As Boolean
 Public ActiveRoom As Boolean
@@ -161,7 +162,8 @@ Public Sub AddChat(ByVal FriendIndex As Integer, ByVal chat As String)
         LastHistory = LastHistory + 1
     End If
     
-    Call AddtoRichTextBox(frmAmigos.rtbChat, text, 255, 255, 255)
+    If SelectedRoom = True Then _
+        Call AddtoRichTextBox(frmAmigos.rtbChat, text, 255, 255, 255)
     If ActiveRoom = True Then
         Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), text, 255, 255, 255, , , , eMessageType.Friends)
     End If
@@ -203,7 +205,8 @@ Public Sub AddMessage(ByVal MessageType As Byte, ByVal FriendName As String)
         LastHistory = LastHistory + 1
     End If
     
-    Call AddtoRichTextBox(frmAmigos.rtbChat, text, 0, 200, 100, True, True)
+    If SelectedRoom = True Then _
+        Call AddtoRichTextBox(frmAmigos.rtbChat, text, 0, 200, 100, True, True)
     If ActiveRoom = True Then
         Call AddtoRichTextBox(frmMain.RecTxt(eConsoleType.Friends), text, 0, 200, 100, , , , eMessageType.Friends)
     End If
@@ -307,6 +310,9 @@ Public Sub UpdateChat()
 ' Purpose   : Si el texto tiene 200 o mas lineas se saca la primera.
 '---------------------------------------------------------------------------------------
     Dim linecount As Long
+    
+    If SelectedRoom = False Then Exit Sub
+    
     linecount = SendMessage(frmAmigos.rtbChat.hwnd, _
                   EM_GETLINECOUNT, 0, 0)
                   
