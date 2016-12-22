@@ -695,10 +695,16 @@ On Error GoTo ErrHandler
                             HisFIndex = GetFriendIndex(FriendIndex, UserIndex)
                             .Amigo(I).UserIndex = FriendIndex
                             .Amigo(I).Online = 1
-                            .Amigo(I).Name = UserList(FriendIndex).ProfileName
+                            If .Amigo(I).Name <> UserList(FriendIndex).ProfileName Then
+                                .Amigo(I).Name = UserList(FriendIndex).ProfileName
+                                Call WriteUpdateProfileName(UserIndex, .Amigo(I).Name, I, FriendIndex)
+                            End If
                             UserList(FriendIndex).Amigo(HisFIndex).UserIndex = UserIndex
                             UserList(FriendIndex).Amigo(HisFIndex).Online = 1
-                            UserList(FriendIndex).Amigo(HisFIndex).Name = .ProfileName
+                            If UserList(FriendIndex).Amigo(HisFIndex).Name <> .ProfileName Then
+                                UserList(FriendIndex).Amigo(HisFIndex).Name = .ProfileName
+                                Call WriteUpdateProfileName(FriendIndex, .ProfileName, HisFIndex, UserIndex)
+                            End If
                             If .Amigo(I).State = eFriendState.Accepted Then
                                 Call WriteSetOnlineFriend(UserIndex, I, True)
                                 Call WriteSetOnlineFriend(FriendIndex, HisFIndex, True)
