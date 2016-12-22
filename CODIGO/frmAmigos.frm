@@ -44,7 +44,6 @@ Begin VB.Form frmAmigos
       _Version        =   393217
       BackColor       =   -2147483647
       BorderStyle     =   0
-      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       TextRTF         =   $"frmAmigos.frx":0000
@@ -768,15 +767,21 @@ Private Sub imgAmigo_MouseUp(Index As Integer, Button As Integer, Shift As Integ
         
         If Room > 0 Then
             If ActualRoom <> Room Then
+                If ActualRoom > 0 Then _
+                    ChatRoom(ActualRoom).SelectedRoom = False
                 ActualRoom = Room
+                ChatRoom(ActualRoom).SelectedRoom = True
                 Call ChatRoom(ActualRoom).ShowChat
             End If
         Else
             Room = NewChatRoom
+            If ActualRoom > 0 Then _
+                ChatRoom(ActualRoom).SelectedRoom = False
             ActualRoom = Room
             Set ChatRoom(Room) = New clsChatRoom
             Call ChatRoom(Room).InitializeOwner(FriendList(SelectedFriend).FriendName)
             Call AddToRoomOwner(Room, Amigos(FriendList(SelectedFriend).FriendIndex).FriendIndex)
+            ChatRoom(ActualRoom).SelectedRoom = True
             Call ChatRoom(Room).ShowChat
         End If
     End If
@@ -803,15 +808,21 @@ Private Sub lblAmigo_MouseUp(Index As Integer, Button As Integer, Shift As Integ
         
         If Room > 0 Then
             If ActualRoom <> Room Then
+                If ActualRoom > 0 Then _
+                    ChatRoom(ActualRoom).SelectedRoom = False
                 ActualRoom = Room
+                ChatRoom(ActualRoom).SelectedRoom = True
                 Call ChatRoom(ActualRoom).ShowChat
             End If
         Else
             Room = NewChatRoom
+            If ActualRoom > 0 Then _
+                ChatRoom(ActualRoom).SelectedRoom = False
             ActualRoom = Room
             Set ChatRoom(Room) = New clsChatRoom
             Call ChatRoom(Room).InitializeOwner(FriendList(SelectedFriend).FriendName)
             Call AddToRoomOwner(Room, Amigos(FriendList(SelectedFriend).FriendIndex).FriendIndex)
+            ChatRoom(ActualRoom).SelectedRoom = True
             Call ChatRoom(Room).ShowChat
         End If
     End If
@@ -833,12 +844,15 @@ Private Sub imgSala_MouseUp(Index As Integer, Button As Integer, Shift As Intege
     End If
 
     If ActualRoom <> ChatList(Index + 1).Room Then
+        If ChatList(Index + 1).Room > UBound(ChatRoom) Then Exit Sub
+        
+        If ChatRoom(ChatList(Index + 1).Room).UsedRoom = False Or _
+            ChatRoom(ChatList(Index + 1).Room).Ready = False Then Exit Sub
+        
+        If ActualRoom > 0 Then _
+            ChatRoom(ActualRoom).SelectedRoom = False
         ActualRoom = ChatList(Index + 1).Room
-        
-        If ActualRoom > UBound(ChatRoom) Then Exit Sub
-        
-        If ChatRoom(ActualRoom).UsedRoom = False Or _
-            ChatRoom(ActualRoom).Ready = False Then Exit Sub
+        ChatRoom(ActualRoom).SelectedRoom = True
         
         Call ShowRooms(scrBar.value)
         Call ChatRoom(ActualRoom).ShowChat
@@ -862,12 +876,15 @@ Private Sub lblSala_MouseUp(Index As Integer, Button As Integer, Shift As Intege
     End If
 
     If ActualRoom <> ChatList(Index + 1).Room Then
+        If ChatList(Index + 1).Room > UBound(ChatRoom) Then Exit Sub
+        
+        If ChatRoom(ChatList(Index + 1).Room).UsedRoom = False Or _
+            ChatRoom(ChatList(Index + 1).Room).Ready = False Then Exit Sub
+        
+        If ActualRoom > 0 Then _
+            ChatRoom(ActualRoom).SelectedRoom = False
         ActualRoom = ChatList(Index + 1).Room
-        
-        If ActualRoom > UBound(ChatRoom) Then Exit Sub
-        
-        If ChatRoom(ActualRoom).UsedRoom = False Or _
-            ChatRoom(ActualRoom).Ready = False Then Exit Sub
+        ChatRoom(ActualRoom).SelectedRoom = True
         
         Call ShowRooms(scrBar.value)
         Call ChatRoom(ActualRoom).ShowChat
