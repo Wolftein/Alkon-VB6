@@ -923,9 +923,13 @@ On Error GoTo ErrHandler
                 If Hechizos(HechizoIndex).Mimetiza = 1 Then
                     ManaBonus = 0.5
                     
-                ' 30% menos de mana requerido para invocaciones
-                ElseIf Hechizos(HechizoIndex).Tipo = uInvocacion Then
+                ' 30% menos a invocar mascota
+                ElseIf Hechizos(HechizoIndex).Warp = 1 Then
                     ManaBonus = 0.7
+                    
+                ' 10% menos de mana requerido para invocaciones
+                ElseIf Hechizos(HechizoIndex).Tipo = uInvocacion Then
+                    ManaBonus = 0.9
                 
                 ' 10% menos de mana requerido para las demas magias, excepto apoca
                 ElseIf HechizoIndex <> ConstantesHechizos.Apocalipsis Then
@@ -1198,8 +1202,13 @@ On Error GoTo ErrHandler
             If .clase = eClass.Druid Then
                 ' Solo con flauta equipada
                 If .Invent.AnilloEqpObjIndex = ConstantesItems.FlautaElfica Then
-                    ' 30% menos de mana para invocaciones
-                    ManaRequerida = ManaRequerida * 0.9
+                    If Hechizos(SpellIndex).Warp = 0 Then
+                        ' 10% menos de mana para invocaciones
+                        ManaRequerida = ManaRequerida * 0.9
+                    Else
+                        ' 30% menos de mana para invocar mascota
+                        ManaRequerida = ManaRequerida * 0.7
+                    End If
                 End If
             ElseIf .clase = eClass.Bard Then
                 ' Solo con laud elfico
