@@ -36,6 +36,11 @@ Option Explicit
 ' Debug
 Public Declare Sub OutputDebugString Lib "kernel32" Alias "OutputDebugStringA" (ByVal lpOutputString As String)
 
+' Tipos de present effect para enviar al cliente.
+Public Enum ePresentEffect
+    SpawnBoss
+End Enum
+
 'Si el tiempo de inactividad esta desactivado.
 Public IdleOff As Boolean
 

@@ -25342,7 +25342,7 @@ End Sub
 ' @return   The formated message ready to be writen as is on outgoing buffers.
 ' @remarks  The data is not actually sent until the buffer is properly flushed.
 
-Public Function PrepareStartEffect(ByVal effect As Byte) As String
+Public Function PrepareStartEffect(ByVal effect As Byte, Optional ByVal Arg1 As String) As String
 '***************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modification: 05/17/06
@@ -25356,6 +25356,11 @@ On Error GoTo ErrHandler
     With auxiliarBuffer
         Call .WriteByte(ServerPacketID.StartPresentEffect)
         Call .WriteByte(effect)
+        
+        Select Case effect
+            Case ePresentEffect.SpawnBoss
+                Call .WriteASCIIString(Arg1)
+        End Select
         
         PrepareStartEffect = .ReadASCIIStringFixed(.length)
     End With
@@ -25390,6 +25395,7 @@ On Error GoTo ErrHandler
         Dim BossID As Byte
         Dim BossNpcIndex As Integer
         Dim j As Byte
+        Dim BossText As String
         
         BossID = buffer.ReadByte()
         
@@ -25408,13 +25414,14 @@ On Error GoTo ErrHandler
                 BossData(BossID).Alive = True
                 BossNpcIndex = SpawnNpc(BossData(BossID).NpcIndex, BossData(BossID).SpawnPos, False, False)
                 
+                BossText = "El jefe " & Npclist(BossNpcIndex).Name & " ha sido invocado"
                 ' Send the Shake effect to the users located in the map where the boss should spawn.
-                Call SendData(toMap, BossData(BossID).SpawnPos.Map, PrepareStartEffect(ClientPresentEffects.BossAppears))
+                Call SendData(toMap, BossData(BossID).SpawnPos.Map, PrepareStartEffect(ClientPresentEffects.BossAppears, BossText))
                 
                 ' Send the Shake effect to the users in the maps where the NPCs should be killed
                 For j = 0 To UBound(BossData(BossID).Maps)
                     If BossData(BossID).SpawnPos.Map <> BossData(BossID).Maps(j) Then
-                        Call SendData(toMap, BossData(BossID).Maps(j), PrepareStartEffect(0))
+                        Call SendData(toMap, BossData(BossID).Maps(j), PrepareStartEffect(0, BossText))
                     End If
                 Next j
     
