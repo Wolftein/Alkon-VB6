@@ -85,6 +85,7 @@ On Error GoTo ErrHandler
     Dim j As Byte
     Dim BossIndex As Byte
     Dim BossNpcIndex As Integer
+    Dim BossText As String
     
     BossIndex = GetBossIndexFromMap(Npclist(NpcIndex).Pos.Map)
     If BossIndex = 0 Then Exit Sub
@@ -96,13 +97,15 @@ On Error GoTo ErrHandler
                     .Alive = True
                     BossNpcIndex = SpawnNpc(.NpcIndex, .SpawnPos, False, False)
                     
+                    BossText = "El jefe " & Npclist(BossNpcIndex).Name & " ha sido invocado"
+                    
                     ' Send the Shake effect to the users located in the map where the boss should spawn.
-                    Call SendData(toMap, .SpawnPos.Map, PrepareStartEffect(ClientPresentEffects.BossAppears))
+                    Call SendData(toMap, .SpawnPos.Map, PrepareStartEffect(ClientPresentEffects.BossAppears, BossText))
                     
                     ' Send the Shake effect to the users in the maps where the NPCs should be killed
                     For j = 0 To UBound(.Maps)
                         If .SpawnPos.Map <> .Maps(j) Then
-                            Call SendData(toMap, .Maps(j), PrepareStartEffect(0))
+                            Call SendData(toMap, .Maps(j), PrepareStartEffect(ePresentEffect.SpawnBoss, BossText))
                         End If
                     Next j
 
