@@ -21,6 +21,12 @@ Private duration As Long
 
 Private animation As Cls_DDEXColorAnimation
 
+Private BossText As String
+
+Public Property Let IPresenterEffect_SetArgs(ByVal Args)
+    BossText = Args
+End Property
+
 Public Sub IPresenterEffect_Disable()
     MainDDEX.RemoveScreenEffect SHAKE
     active = False
@@ -46,7 +52,7 @@ End Sub
 
 Public Sub IPresenterEffect_Enabled()
 
-    Call MapBannerShow("Un NPC jefe ha aparecido", 1000)
+    Call MapBannerShow(BossText, 1000)
     
     animation.Configure DDEXRGBA(1, 1, 1, 1), DDEXRGBA(1, 1, 1, 1), duration, False
     animation.Start

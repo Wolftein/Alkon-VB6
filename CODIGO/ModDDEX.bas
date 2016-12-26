@@ -200,7 +200,7 @@ Public Declare Function DibujarParticulas Lib "DDEX.dll" (ByVal p As Long, ByVal
 Public Sub InitPresenterEffects()
     Dim I As Integer
     Set PresenterEffects(PresenterEffectsEnum.BossAppears) = New BossAppearsPresenterEffect
- 
+    
     For I = 0 To PresenterEffectsEnum.ENUMSIZE - 1
         PresenterEffects(I).Init
     Next I
@@ -224,8 +224,12 @@ Public Sub DisableAllPresenterEffects()
     Next I
 End Sub
 
-Public Sub EnablePresenterEffect(effect As PresenterEffectsEnum)
+Public Sub EnablePresenterEffect(effect As PresenterEffectsEnum, Optional ByVal Arg1 As String)
     If effect < PresenterEffectsEnum.ENUMSIZE Then
+        Select Case effect
+            Case PresenterEffectsEnum.BossAppears
+                PresenterEffects(PresenterEffectsEnum.BossAppears).SetArgs = Arg1
+        End Select
         PresenterEffects(effect).Enabled
     End If
 End Sub
@@ -376,10 +380,10 @@ Public Sub InitMapBanner()
     Call MapBanner.animation.Init(DDEXRGBA(255, 255, 255, 255), DDEXRGBA(0, 255, 255, 255), 500, False)
     MapBanner.State = Inactive
 End Sub
-Public Sub MapBannerShow(text As String, Optional ByVal duration As Long = 500)
-    MapBanner.text = text
+Public Sub MapBannerShow(Text As String, Optional ByVal duration As Long = 500)
+    MapBanner.Text = Text
     MapBanner.State = FadeIn
-    MapBanner.X = (MainViewWidth / 2) - (GetTextSize(MapBanner.font, text) / 2)
+    MapBanner.X = (MainViewWidth / 2) - (GetTextSize(MapBanner.font, Text) / 2)
     MapBanner.Y = 50
     MapBanner.Opacity = 150
     Call MapBanner.animation.Configure(DDEXRGBA(0, 0, 0, 0), DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), duration, False)
@@ -415,7 +419,7 @@ Public Sub MapBannerDraw()
         c.g = 255
         c.b = 255
         
-        Call MainDDEX.DBTexto(MapBanner.text, MapBanner.X, MapBanner.Y, c, MapBanner.font)
+        Call MainDDEX.DBTexto(MapBanner.Text, MapBanner.X, MapBanner.Y, c, MapBanner.font)
     End If
 End Sub
 

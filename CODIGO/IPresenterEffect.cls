@@ -13,6 +13,9 @@ Attribute VB_PredeclaredId = False
 Attribute VB_Exposed = False
 Option Explicit
 
+Public Property Let SetArgs(ByVal Args)
+End Property
+
 Public Sub Init()
 End Sub
 
