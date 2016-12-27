@@ -44,6 +44,7 @@ Begin VB.Form frmAmigos
       _Version        =   393217
       BackColor       =   -2147483647
       BorderStyle     =   0
+      Enabled         =   -1  'True
       ReadOnly        =   -1  'True
       ScrollBars      =   2
       TextRTF         =   $"frmAmigos.frx":0000
@@ -517,6 +518,10 @@ Private Sub Form_Load()
     Call cBotonSalas.EnableButton(True)
         
     scrBar.max = 0
+    
+    ActualRoom = 0
+    SelectedRoom = 0
+    ActiveRoom = 0
     
     If ProfileName = vbNullString Then
         Me.Visible = False
