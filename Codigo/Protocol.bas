@@ -25199,7 +25199,7 @@ On Error GoTo ErrHandler
                 If FriendIndex > 0 And FriendIndex <= LastUser Then
                     If UserList(FriendIndex).flags.UserLogged = True Then
                         If FriendRoom > 0 Then
-                            Call WriteFriendRetires(FriendIndex, UserIndex, Room)
+                            Call WriteFriendRetires(FriendIndex, UserIndex, FriendRoom)
                         End If
                     End If
                 End If
