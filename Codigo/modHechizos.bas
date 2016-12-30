@@ -679,12 +679,12 @@ On Error GoTo ErrHandler
         If Hechizos(SpellIndex).Paraliza = 1 Then
             .flags.Paralizado = 1
             .flags.Inmovilizado = 0
-            .Contadores.Paralisis = IntervaloParalizado
+            .Contadores.Paralisis = IntervaloParalizado * 4
             
         ElseIf Hechizos(SpellIndex).Inmoviliza = 1 Then
             .flags.Inmovilizado = 1
             .flags.Paralizado = 0
-            .Contadores.Paralisis = IntervaloParalizado
+            .Contadores.Paralisis = IntervaloParalizado * 4
             
         ElseIf Hechizos(SpellIndex).RemoverParalisis = 1 Then
             If .flags.Paralizado = 1 Or .flags.Inmovilizado = 1 Then
@@ -2180,7 +2180,7 @@ With Npclist(NpcIndex)
             Call InfoHechizo(UserIndex)
             .flags.Paralizado = 1
             .flags.Inmovilizado = 0
-            .Contadores.Paralisis = IntervaloParalizado
+            .Contadores.Paralisis = IntervaloParalizado * 4
             HechizoCasteado = True
         Else
             Call WriteConsoleMsg(UserIndex, "El NPC es inmune a este hechizo.", FontTypeNames.FONTTYPE_INFO, eMessageType.Combate)
@@ -2252,7 +2252,7 @@ With Npclist(NpcIndex)
             Call NPCAtacado(NpcIndex, UserIndex)
             .flags.Inmovilizado = 1
             .flags.Paralizado = 0
-            .Contadores.Paralisis = IntervaloParalizado
+            .Contadores.Paralisis = IntervaloParalizado * 4
             Call InfoHechizo(UserIndex)
             HechizoCasteado = True
         Else
