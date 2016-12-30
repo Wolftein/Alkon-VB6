@@ -310,7 +310,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoNavega de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoNavega de Trabajo.bas")
 End Sub
 
 Public Sub FundirMineral(ByVal UserIndex As Integer)
@@ -394,7 +394,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TieneObjetos de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TieneObjetos de Trabajo.bas")
 End Function
 
 Public Sub QuitarObjetos(ByVal ItemIndex As Integer, ByVal cant As Long, ByVal UserIndex As Integer)
@@ -433,7 +433,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub QuitarObjetos de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub QuitarObjetos de Trabajo.bas")
 End Sub
 
 Sub HerreroQuitarMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal CantidadItems As Long)
@@ -453,7 +453,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HerreroQuitarMateriales de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HerreroQuitarMateriales de Trabajo.bas")
 End Sub
 
 Sub CarpinteroQuitarMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal CantidadItems As Long)
@@ -472,7 +472,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CarpinteroQuitarMateriales de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CarpinteroQuitarMateriales de Trabajo.bas")
 End Sub
 
 Function CarpinteroTieneMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal Cantidad As Long, Optional ByVal ShowMsg As Boolean = False) As Boolean
@@ -509,7 +509,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CarpinteroTieneMateriales de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CarpinteroTieneMateriales de Trabajo.bas")
 End Function
  
 Function HerreroTieneMateriales(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal CantidadItems As Integer) As Boolean
@@ -548,7 +548,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HerreroTieneMateriales de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HerreroTieneMateriales de Trabajo.bas")
 End Function
 
 Function TieneMaterialesUpgrade(ByVal UserIndex As Integer, ByVal ItemIndex As Integer) As Boolean
@@ -610,7 +610,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TieneMaterialesUpgrade de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function TieneMaterialesUpgrade de Trabajo.bas")
 End Function
 
 Sub QuitarMaterialesUpgrade(ByVal UserIndex As Integer, ByVal ItemIndex As Integer)
@@ -638,7 +638,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub QuitarMaterialesUpgrade de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub QuitarMaterialesUpgrade de Trabajo.bas")
 End Sub
 
 Public Function PuedeConstruir(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, ByVal CantidadItems As Long) As Boolean
@@ -657,7 +657,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PuedeConstruir de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeConstruir de Trabajo.bas")
 End Function
 
 Public Function PuedeConstruirHerreria(ByVal ItemIndex As Integer) As Boolean
@@ -687,7 +687,7 @@ PuedeConstruirHerreria = False
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PuedeConstruirHerreria de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeConstruirHerreria de Trabajo.bas")
 End Function
 
 Public Sub HerreroConstruirItem(ByVal UserIndex As Integer, ByVal ItemIndex As Integer)
@@ -814,7 +814,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HerreroConstruirItem de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HerreroConstruirItem de Trabajo.bas")
 End Sub
 
 Public Function PuedeConstruirCarpintero(ByVal ItemIndex As Integer) As Boolean
@@ -839,7 +839,7 @@ PuedeConstruirCarpintero = False
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PuedeConstruirCarpintero de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeConstruirCarpintero de Trabajo.bas")
 End Function
 
 Public Sub CarpinteroConstruirItem(ByVal UserIndex As Integer, ByVal ItemIndex As Integer)
@@ -991,7 +991,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MineralesParaLingote de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MineralesParaLingote de Trabajo.bas")
 End Function
 
 
@@ -1063,7 +1063,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoLingotes de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoLingotes de Trabajo.bas")
 End Sub
 
 Public Sub DoFundir(ByVal UserIndex As Integer)
@@ -1135,7 +1135,7 @@ Dim ItemIndex As Integer
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoFundir de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoFundir de Trabajo.bas")
 End Sub
 
 Public Sub DoUpgrade(ByVal UserIndex As Integer, ByVal ItemIndex As Integer)
@@ -1276,7 +1276,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoUpgrade de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoUpgrade de Trabajo.bas")
 End Sub
 
 Function ModNavegacion(ByVal clase As eClass, ByVal UserIndex As Integer) As Single
@@ -1302,7 +1302,7 @@ End Select
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ModNavegacion de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ModNavegacion de Trabajo.bas")
 End Function
 
 
@@ -1326,7 +1326,7 @@ End Select
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ModFundicion de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ModFundicion de Trabajo.bas")
 End Function
 
 Function ModCarpinteria(ByVal clase As eClass) As Integer
@@ -1349,7 +1349,7 @@ End Select
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ModCarpinteria de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ModCarpinteria de Trabajo.bas")
 End Function
 
 Function ModHerreriA(ByVal clase As eClass) As Single
@@ -1371,7 +1371,7 @@ End Select
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ModHerreriA de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ModHerreriA de Trabajo.bas")
 End Function
 
 Function FreeMascotaIndex(ByVal UserIndex As Integer) As Integer
@@ -1382,18 +1382,18 @@ Function FreeMascotaIndex(ByVal UserIndex As Integer) As Integer
 '***************************************************
 On Error GoTo ErrHandler
   
-    Dim J As Integer
-    For J = 1 To ConstantesBalance.MaxMascotas
-        If UserList(UserIndex).MascotasType(J) = 0 Then
-            FreeMascotaIndex = J
+    Dim j As Integer
+    For j = 1 To ConstantesBalance.MaxMascotas
+        If UserList(UserIndex).MascotasType(j) = 0 Then
+            FreeMascotaIndex = j
             Exit Function
         End If
-    Next J
+    Next j
   
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FreeMascotaIndex de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FreeMascotaIndex de Trabajo.bas")
 End Function
 
 Sub DoDomar(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
@@ -1556,7 +1556,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PuedeDomarMascota de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeDomarMascota de Trabajo.bas")
 End Function
 
 Sub DoAdminInvisible(ByVal UserIndex As Integer)
@@ -1611,7 +1611,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoAdminInvisible de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoAdminInvisible de Trabajo.bas")
 End Sub
 
 Sub TratarDeHacerFogata(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal UserIndex As Integer)
@@ -1704,7 +1704,7 @@ End If
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TratarDeHacerFogata de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TratarDeHacerFogata de Trabajo.bas")
 End Sub
 
 Public Sub DoPescar(ByVal UserIndex As Integer)
@@ -2112,7 +2112,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ObjEsRobable de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ObjEsRobable de Trabajo.bas")
 End Function
 
 Public Function ThiefRestoreBoatAppearance(ByVal UserIndex As Integer) As Boolean
@@ -2141,7 +2141,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ThiefRestoreBoatAppearance de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ThiefRestoreBoatAppearance de Trabajo.bas")
 End Function
 
 ''
@@ -2224,7 +2224,7 @@ End With
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RobarObjeto de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RobarObjeto de Trabajo.bas")
 End Sub
 
 Public Sub DoApuñalar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Integer, ByVal VictimUserIndex As Integer, ByVal daño As Long, Optional ByVal head As Byte = 0)
@@ -2307,7 +2307,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoApuñalar de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoApuñalar de Trabajo.bas")
 End Sub
 
 Public Sub DoAcuchillar(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Integer, ByVal VictimUserIndex As Integer, ByVal daño As Integer)
@@ -2342,7 +2342,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoAcuchillar de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoAcuchillar de Trabajo.bas")
 End Sub
 
 Public Sub DoGolpeCritico(ByVal UserIndex As Integer, ByVal VictimNpcIndex As Integer, ByVal VictimUserIndex As Integer, ByVal daño As Long)
@@ -2402,7 +2402,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoGolpeCritico de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoGolpeCritico de Trabajo.bas")
 End Sub
 
 Public Sub QuitarSta(ByVal UserIndex As Integer, ByVal Cantidad As Integer)
@@ -2680,7 +2680,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoMeditar de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoMeditar de Trabajo.bas")
 End Sub
 
 Public Sub DoDesequipar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer)
@@ -2792,7 +2792,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoDesequipar de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoDesequipar de Trabajo.bas")
 End Sub
 
 Public Sub DoHurtar(ByVal UserIndex As Integer, ByVal VictimaIndex As Integer)
@@ -2842,7 +2842,7 @@ End If
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoHurtar de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoHurtar de Trabajo.bas")
 End Sub
 
 Public Sub DoHandInmo(ByVal UserIndex As Integer, ByVal VictimaIndex As Integer)
@@ -2885,7 +2885,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoHandInmo de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoHandInmo de Trabajo.bas")
 End Sub
 
 Public Sub DoHandInmoNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
@@ -2910,7 +2910,7 @@ On Error GoTo ErrHandler
         
             .flags.Inmovilizado = 1
             .flags.Paralizado = 0
-            .Contadores.Paralisis = IntervaloParalizado
+            .Contadores.Paralisis = IntervaloParalizado * 4
             
             Call WriteConsoleMsg(UserIndex, "Tu golpe ha dejado inmóvil a la criatura", FontTypeNames.FONTTYPE_INFO)
         End If
@@ -2919,7 +2919,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoHandInmoNpc de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DoHandInmoNpc de Trabajo.bas")
 End Sub
 
 Public Sub Desarmar(ByVal UserIndex As Integer, ByVal VictimIndex As Integer)
@@ -2960,7 +2960,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Desarmar de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Desarmar de Trabajo.bas")
 End Sub
 
 Public Function MaxItemsConstruibles(ByVal UserIndex As Integer) As Integer
@@ -2984,7 +2984,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MaxItemsConstruibles de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MaxItemsConstruibles de Trabajo.bas")
 End Function
 
 Public Function MaxItemsExtraibles(ByVal UserLevel As Integer) As Integer
@@ -2999,7 +2999,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MaxItemsExtraibles de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function MaxItemsExtraibles de Trabajo.bas")
 End Function
 
 Public Sub ImitateNpc(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
@@ -3041,7 +3041,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ImitateNpc de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ImitateNpc de Trabajo.bas")
 End Sub
 
 Public Sub PerformMenuAction(ByVal UserIndex As Integer, ByVal iAction As Integer, ByVal Slot As Byte)
@@ -3150,7 +3150,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanTameNpc de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanTameNpc de Trabajo.bas")
 End Function
 
 Public Function CanMelt(ByVal UserIndex As Integer, ByVal ValidarMinerales As Boolean) As Boolean
@@ -3225,7 +3225,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanMelt de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanMelt de Trabajo.bas")
 End Function
 
 Public Function CanBlacksmith(ByRef UserIndex As Integer) As Boolean
@@ -3275,7 +3275,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanBlacksmith de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanBlacksmith de Trabajo.bas")
 End Function
 
 Public Function CanMakeFireWood(ByVal UserIndex As Integer, ByVal Slot As Integer) As Boolean
@@ -3321,5 +3321,5 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanMakeFireWood de Trabajo.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CanMakeFireWood de Trabajo.bas")
 End Function
