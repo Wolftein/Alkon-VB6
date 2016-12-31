@@ -992,6 +992,11 @@ Sub Main()
 #End If
     DDEXInit
     
+    If GuardandoPaquetes Then
+        SavingPackets = 1
+        ReDim SavedPackets(1 To 1) As tSavedPackets
+    End If
+    
     frmResolution.checked = Config_Inicio.CheckedResolution
     tipf = Config_Inicio.tip
     
@@ -1365,6 +1370,8 @@ Public Sub LeerLineaComandos()
                 UpToDate = True
             Case "/TEST" 'Use the test environment with the autoupdate.
                 TestEnvironment = True
+            Case "/GUARDANDOPAQUETES"
+                GuardandoPaquetes = True
         End Select
     Next I
     

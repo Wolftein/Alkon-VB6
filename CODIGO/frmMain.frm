@@ -1831,7 +1831,7 @@ Private Sub imgCerrar_Click()
         If SavedPackets(1).data <> vbNullString Then
             Call LogPackets
         End If
-        SavingPackets = 0
+        If GuardandoPaquetes = False Then SavingPackets = 0
     End If
     prgRun = False
 End Sub
@@ -2652,8 +2652,8 @@ Private Sub SendTxt_Change()
         Dim tempstr As String
         Dim CharAscii As Integer
         
-        For I = 1 To Len(SendTxt.text)
-            CharAscii = Asc(mid$(SendTxt.text, I, 1))
+        For I = 1 To Len(SendTxt.Text)
+            CharAscii = Asc(mid$(SendTxt.Text, I, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
                 tempstr = tempstr & Chr$(CharAscii)
             End If
@@ -2711,8 +2711,8 @@ Private Sub SendCMSTXT_Change()
         Dim tempstr As String
         Dim CharAscii As Integer
         
-        For I = 1 To Len(SendCMSTXT.text)
-            CharAscii = Asc(mid$(SendCMSTXT.text, I, 1))
+        For I = 1 To Len(SendCMSTXT.Text)
+            CharAscii = Asc(mid$(SendCMSTXT.Text, I, 1))
             If CharAscii >= vbKeySpace And CharAscii <= 250 Then
                 tempstr = tempstr & Chr$(CharAscii)
             End If
@@ -3144,7 +3144,7 @@ Public Sub Disconnect()
         If SavedPackets(1).data <> vbNullString Then
             Call LogPackets
         End If
-        SavingPackets = 0
+        If GuardandoPaquetes = False Then SavingPackets = 0
     End If
     If frmMain.Socket1.Connected Then
         frmMain.Socket1.Disconnect

@@ -155,8 +155,8 @@ End Enum
 
 Public Type CParticula
     efecto As Long
-    X As Long
-    Y As Long
+    x As Long
+    y As Long
     x2 As Long
     y2 As Long
     Ancho As Long
@@ -195,7 +195,7 @@ End Enum
 Public PresenterEffects(PresenterEffectsEnum.ENUMSIZE - 1) As IPresenterEffect
 
 Public Declare Function CrearParticulas Lib "DDEX.dll" (ByRef c As Any) As Long
-Public Declare Function DibujarParticulas Lib "DDEX.dll" (ByVal p As Long, ByVal X As Long, ByVal Y As Long) As Long
+Public Declare Function DibujarParticulas Lib "DDEX.dll" (ByVal p As Long, ByVal x As Long, ByVal y As Long) As Long
 
 Public Sub InitPresenterEffects()
     Dim I As Integer
@@ -298,8 +298,8 @@ Public Function IniciarParticulas()
     c.diametro = 100
     c.efecto = DDEXEFECTOS.CIRCULAR_1
     c.efecto = DDEXEFECTOS.SOPLETE_1
-    c.X = 150
-    c.Y = 150
+    c.x = 150
+    c.y = 150
     c.archivo = 2
     c.RECT.Left = 0
     c.RECT.Top = 0
@@ -321,8 +321,8 @@ Public Function IniciarParticulas2()
     c.diametro = 100
     c.efecto = DDEXEFECTOS.CIRCULAR_1
     'c.efecto = DDEXEFECTOS.SOPLETE_1
-    c.X = 150
-    c.Y = 150
+    c.x = 150
+    c.y = 150
     c.archivo = 2
     c.RECT.Left = 0
     c.RECT.Top = 0
