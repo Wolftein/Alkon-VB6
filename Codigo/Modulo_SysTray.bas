@@ -63,6 +63,8 @@ Public Function AppHook(ByVal idHook As Long, ByVal wParam As Long, ByVal lParam
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim CWP As CWPSTRUCT
     CopyMemory CWP, ByVal lParam, Len(CWP)
@@ -75,5 +77,10 @@ Public Function AppHook(ByVal idHook As Long, ByVal wParam As Long, ByVal lParam
             Exit Function
     End Select
     AppHook = CallNextHookEx(hHook, idHook, wParam, ByVal lParam)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AppHook de Modulo_SysTray.bas")
 End Function
 

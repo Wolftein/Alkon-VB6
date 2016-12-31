@@ -73,28 +73,45 @@ Public Property Let MaxLenght(ByVal max As Integer)
 End Property
 
 Public Sub Reset()
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 
-Dim i As Integer
-For i = 1 To Me.Longitud
+Dim I As Integer
+For I = 1 To Me.Longitud
     Cola.Remove FRENTE
-Next i
+Next I
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Reset de ModCola.cls")
 End Sub
 
 Public Property Get Longitud() As Integer
 Longitud = Cola.Count
 End Property
 
-Private Function IndexValido(ByVal i As Integer) As Boolean
-IndexValido = i >= 1 And i <= Me.Longitud
+Private Function IndexValido(ByVal I As Integer) As Boolean
+On Error GoTo ErrHandler
+  
+IndexValido = I >= 1 And I <= Me.Longitud
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IndexValido de ModCola.cls")
 End Function
 
 Private Sub Class_Initialize()
 Set Cola = New Collection
+  
 End Sub
 
 Public Function VerElemento(ByVal index As Integer, Optional ByVal ConvertUpper As Boolean = True) As String
+On Error GoTo ErrHandler
+  
 On Error Resume Next
     If IndexValido(index) Then
         'Pablo
@@ -109,6 +126,11 @@ On Error Resume Next
     Else
         VerElemento = 0
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function VerElemento de ModCola.cls")
 End Function
 
 
@@ -118,6 +140,8 @@ Public Sub Push(ByVal Detalle As String, Optional ByVal ConvertUpper As Boolean 
 'Last Modification: 14/11/2010
 '14/11/2010: ZaMa - Ahora se valida si supera un maximo previamente establecido.
 '***************************************************
+On Error GoTo ErrHandler
+  
 On Error Resume Next
     'Mete elemento en la cola
     
@@ -139,9 +163,16 @@ On Error Resume Next
     
     Call Cola.Add(aux)
         
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Push de ModCola.cls")
 End Sub
 
 Public Function Pop() As String
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 'Quita elemento de la cola
 If Cola.Count > 0 Then
@@ -150,9 +181,16 @@ If Cola.Count > 0 Then
 Else
     Pop = 0
 End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Pop de ModCola.cls")
 End Function
 
 Public Function PopByVal() As String
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 'Call LogTarea("PopByVal SOS")
 
@@ -163,19 +201,26 @@ Else
     PopByVal = 0
 End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PopByVal de ModCola.cls")
 End Function
 
 Public Function Existe(ByVal Nombre As String) As Boolean
+On Error GoTo ErrHandler
+  
 On Error Resume Next
   
  Dim V As String
- Dim i As Integer
+ Dim I As Integer
  Dim NombreEnMayusculas As String
  NombreEnMayusculas = UCase$(Nombre)
  
- For i = 1 To Me.Longitud
+ For I = 1 To Me.Longitud
         'Pablo
-        V = mid$(Me.VerElemento(i), 10, Len(Me.VerElemento(i)))
+        V = mid$(Me.VerElemento(I), 10, Len(Me.VerElemento(I)))
         '/Pablo
         'V = Me.VerElemento(i)
         If V = NombreEnMayusculas Then
@@ -185,36 +230,62 @@ On Error Resume Next
  Next
  Existe = False
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Existe de ModCola.cls")
 End Function
 
 Public Sub Quitar(ByVal Nombre As String)
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 Dim V As String
-Dim i As Integer
+Dim I As Integer
 Dim NombreEnMayusculas As String
  
 NombreEnMayusculas = UCase$(Nombre)
  
-For i = 1 To Me.Longitud
+For I = 1 To Me.Longitud
     'Pablo
-    V = mid$(Me.VerElemento(i), 10, Len(Me.VerElemento(i)))
+    V = mid$(Me.VerElemento(I), 10, Len(Me.VerElemento(I)))
     '/Pablo
     'V = Me.VerElemento(i)
     If V = NombreEnMayusculas Then
-        Call Cola.Remove(i)
+        Call Cola.Remove(I)
         Exit Sub
     End If
-Next i
+Next I
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Quitar de ModCola.cls")
 End Sub
 
 Public Sub QuitarIndex(ByVal index As Integer)
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 If IndexValido(index) Then Call Cola.Remove(index)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub QuitarIndex de ModCola.cls")
 End Sub
 
 
 Private Sub Class_Terminate()
 'Destruimos el objeto Cola
+On Error GoTo ErrHandler
+  
 Set Cola = Nothing
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de ModCola.cls")
 End Sub

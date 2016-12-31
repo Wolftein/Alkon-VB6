@@ -100,6 +100,8 @@ Private Sub Class_Initialize()
 'Last Modify Date: 5/01/2006
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
 End Sub
 
 ''
@@ -112,6 +114,8 @@ Private Sub Class_Terminate()
 'Last Modify Date: 5/01/2006
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim i As Long
     
     'Clean up
@@ -124,6 +128,11 @@ Private Sub Class_Terminate()
     End If
     
     MainNodes = 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsIniReader.cls")
 End Sub
 
 ''
@@ -138,6 +147,8 @@ Public Sub Initialize(ByVal file As String)
 'Last Modify Date: 27/07/2006
 'Opens the requested file and loads it's data into memory
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim handle As Integer
     Dim Text As String
     Dim Pos As Long
@@ -202,6 +213,11 @@ Public Sub Initialize(ByVal file As String)
                 Call SortChildNodes(fileData(i), 0, fileData(i).numValues - 1)
         Next i
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsIniReader.cls")
 End Sub
 
 ''
@@ -221,6 +237,8 @@ Private Sub SortChildNodes(ByRef Node As MainNode, ByVal First As Integer, ByVal
     Dim min As Integer      'First item in the list
     Dim max As Integer      'Last item in the list
     Dim comp As String      'Item used to compare
+On Error GoTo ErrHandler
+  
     Dim temp As ChildNode
     
     min = First
@@ -248,6 +266,11 @@ Private Sub SortChildNodes(ByRef Node As MainNode, ByVal First As Integer, ByVal
     
     If First < max Then SortChildNodes Node, First, max
     If min < Last Then SortChildNodes Node, min, Last
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SortChildNodes de clsIniReader.cls")
 End Sub
 
 ''
@@ -266,6 +289,8 @@ Private Sub SortMainNodes(ByVal First As Integer, ByVal Last As Integer)
     Dim min As Integer      'First item in the list
     Dim max As Integer      'Last item in the list
     Dim comp As String      'Item used to compare
+On Error GoTo ErrHandler
+  
     Dim temp As MainNode
     
     min = First
@@ -291,6 +316,11 @@ Private Sub SortMainNodes(ByVal First As Integer, ByVal Last As Integer)
     
     If First < max Then SortMainNodes First, max
     If min < Last Then SortMainNodes min, Last
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SortMainNodes de clsIniReader.cls")
 End Sub
 
 ''
@@ -306,6 +336,8 @@ Public Function GetValue(ByVal Main As String, ByVal Key As String) As String
 'Last Modify Date: 5/01/2006
 'Returns a value if the key and main node exist, or a nullstring otherwise
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim i As Long
     Dim j As Long
     
@@ -319,6 +351,11 @@ Public Function GetValue(ByVal Main As String, ByVal Key As String) As String
         'If we found it we return it
         If j >= 0 Then GetValue = fileData(i).values(j).Value
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetValue de clsIniReader.cls")
 End Function
 
 ''
@@ -334,6 +371,8 @@ Public Sub ChangeValue(ByVal Main As String, ByVal Key As String, ByVal Value As
 'Last Modify Date: 27/05/2009
 'If the key and main node exist, changes the value
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim i As Long
     Dim j As Long
     
@@ -347,6 +386,11 @@ Public Sub ChangeValue(ByVal Main As String, ByVal Key As String, ByVal Value As
         'If we found it we change it
         If j >= 0 Then fileData(i).values(j).Value = Value
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ChangeValue de clsIniReader.cls")
 End Sub
 
 ''
@@ -363,6 +407,8 @@ Private Function FindKey(ByRef Node As MainNode, ByVal Key As String) As Long
 'Returns the index of the value which key matches the requested one,
 'or the negation of the position were it should be if not found
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim min As Long
     Dim max As Long
     Dim mid As Long
@@ -387,6 +433,11 @@ Private Function FindKey(ByRef Node As MainNode, ByVal Key As String) As Long
     'Not found, return the negation of the position where it should be
     '(all higher values are to the right of the list and lower values are to the left)
     FindKey = Not mid
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FindKey de clsIniReader.cls")
 End Function
 
 ''
@@ -402,6 +453,8 @@ Private Function FindMain(ByVal name As String) As Long
 'Returns the index of the MainNode which name matches the requested one,
 'or the negation of the position were it should be if not found
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim min As Long
     Dim max As Long
     Dim mid As Long
@@ -426,6 +479,11 @@ Private Function FindMain(ByVal name As String) As Long
     'Not found, return the negation of the position where it should be
     '(all higher values are to the right of the list and lower values are to the left)
     FindMain = Not mid
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FindMain de clsIniReader.cls")
 End Function
 
 ''
@@ -440,6 +498,13 @@ Public Function KeyExists(ByVal name As String) As Boolean
 'Last Modify Date: 04/01/2008
 'Returns true of the key exists, false otherwise.
 '**************************************************************
+On Error GoTo ErrHandler
+  
     KeyExists = FindMain(UCase$(name)) >= 0
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function KeyExists de clsIniReader.cls")
 End Function
 

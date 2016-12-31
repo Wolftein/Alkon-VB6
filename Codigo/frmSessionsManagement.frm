@@ -104,7 +104,9 @@ Private NumSessions As Integer
 Private NumUsuarios As Integer
 
 Private Sub cmdAgregar_Click()
-    Dim i As Integer
+    Dim I As Integer
+On Error GoTo ErrHandler
+  
     Dim Cantidad As Integer
     
     Cantidad = Val(InputBox("Ingrese cantidad de sesiones para generar."))
@@ -114,57 +116,92 @@ Private Sub cmdAgregar_Click()
     End If
     
     
-    For i = 1 To Cantidad
-        Call SessionAppend(vbNullString, i, "asd " & i, vbNullString, "127.0.0.1", "PAPA " & i)
-    Next i
+    For I = 1 To Cantidad
+        Call SessionAppend(vbNullString, I, "asd " & I, vbNullString, "127.0.0.1", "PAPA " & I)
+    Next I
     
     Call ReloadSessions
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdAgregar_Click de frmSessionsManagement.frm")
 End Sub
 
 Private Sub cmdReload_Click()
     Call ReloadSessions
+
 End Sub
 
 Private Sub cmdReloadUsers_Click()
     Call ReloadUsers
+
 End Sub
 
 Private Sub cmdRemover_Click()
     Call SessionRemove(Left$(lstSessions.list(lstSessions.ListIndex), InStr(1, lstSessions.list(lstSessions.ListIndex), "-") - 1), True)
+On Error GoTo ErrHandler
+  
     Call ReloadSessions
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdRemover_Click de frmSessionsManagement.frm")
 End Sub
 
 Private Sub Form_Load()
     Call ReloadSessions
+On Error GoTo ErrHandler
+  
     Call ReloadUsers
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmSessionsManagement.frm")
 End Sub
 
 Private Sub ReloadSessions()
-    Dim i As Integer
+On Error GoTo ErrHandler
+  
+    Dim I As Integer
     
     NumSessions = 0
     lstSessions.Clear
     
-    For i = 0 To 1000
-        If aActiveSessions(i).sToken <> vbNullString Then
+    For I = 0 To 1000
+        If aActiveSessions(I).sToken <> vbNullString Then
             NumSessions = NumSessions + 1
-            lstSessions.AddItem aActiveSessions(i).sToken
+            lstSessions.AddItem aActiveSessions(I).sToken
         End If
-    Next i
+    Next I
     
     lblSesiones.Caption = "Sesiones: " & NumSessions
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ReloadSessions de frmSessionsManagement.frm")
 End Sub
 
 Private Sub ReloadUsers()
-    Dim i As Integer
+On Error GoTo ErrHandler
+  
+    Dim I As Integer
     
     NumUsuarios = 0
     lstUsers.Clear
     
-    For i = 1 To MaxUsers
+    For I = 1 To MaxUsers
         NumUsuarios = NumUsuarios + 1
-        lstUsers.AddItem i & "-" & UserList(i).nSessionId & "-" & UserList(i).Name & "-" & UserList(i).incomingData.length & "-" & UserList(i).outgoingData.length
-    Next i
+        lstUsers.AddItem I & "-" & UserList(I).nSessionId & "-" & UserList(I).Name & "-" & UserList(I).incomingData.length & "-" & UserList(I).outgoingData.length
+    Next I
     
     lblUsuarios.Caption = "Usuarios: " & NumUsuarios
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ReloadUsers de frmSessionsManagement.frm")
 End Sub

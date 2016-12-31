@@ -66,6 +66,8 @@ Public Sub InitAreas()
 'Last Modify Date: Unknow
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim loopX As Long
 
@@ -97,6 +99,11 @@ Public Sub InitAreas()
         If ConnGroups(LoopC).OptValue = 0 Then ConnGroups(LoopC).OptValue = 1
         ReDim ConnGroups(LoopC).UserEntrys(1 To ConnGroups(LoopC).OptValue) As Long
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitAreas de ModAreas.bas")
 End Sub
 
 Public Sub AreasOptimizacion()
@@ -105,6 +112,8 @@ Public Sub AreasOptimizacion()
 'Last Modify Date: Unknow
 'Es la función de autooptimizacion.... la idea es no mandar redimensionando arrays grandes todo el tiempo
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tCurDay As Byte
     Dim tCurHour As Byte
@@ -127,6 +136,11 @@ Public Sub AreasOptimizacion()
         CurDay = tCurDay
         CurHour = tCurHour
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AreasOptimizacion de ModAreas.bas")
 End Sub
 
 Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal head As Byte, Optional ByVal ButIndex As Boolean = False)
@@ -137,6 +151,8 @@ Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal head As Byte,
 '15/07/2009: ZaMa - Now it doesn't send an invisible admin char info
 '28/10/2010: ZaMa - Now it doesn't send a saling char invisible message.
 '**************************************************************
+On Error GoTo ErrHandler
+  
     If UserList(UserIndex).AreasInfo.AreaID = AreasInfo(UserList(UserIndex).Pos.X, UserList(UserIndex).Pos.Y) Then Exit Sub
     
     Dim MinX As Long, MaxX As Long, MinY As Long, MaxY As Long, X As Long, Y As Long
@@ -279,7 +295,7 @@ Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal head As Byte,
                         End If
                            
                         If Create Then
-                            Call WriteObjectCreate(UserIndex, ObjData(TempInt).GrhIndex, X, Y)
+                            Call WriteObjectCreate(UserIndex, ObjData(TempInt).GrhIndex, X, Y, ObjData(TempInt).Luminous, ObjData(TempInt).LightOffsetX, ObjData(TempInt).LightOffsetY, ObjData(TempInt).LightSize)
                             
                             If ObjData(TempInt).OBJType = eOBJType.otPuertas Then
                                 Call Bloquear(False, UserIndex, X, Y, MapData(Map, X, Y).Blocked)
@@ -303,6 +319,11 @@ Public Sub CheckUpdateNeededUser(ByVal UserIndex As Integer, ByVal head As Byte,
         
         .AreasInfo.AreaID = AreasInfo(.Pos.X, .Pos.Y)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckUpdateNeededUser de ModAreas.bas")
 End Sub
 
 Public Sub CheckUpdateNeededNpc(ByVal NpcIndex As Integer, ByVal head As Byte)
@@ -311,6 +332,8 @@ Public Sub CheckUpdateNeededNpc(ByVal NpcIndex As Integer, ByVal head As Byte)
 'Last Modify Date: Unknow
 ' Se llama cuando se mueve un Npc
 '**************************************************************
+On Error GoTo ErrHandler
+  
     If Npclist(NpcIndex).AreasInfo.AreaID = AreasInfo(Npclist(NpcIndex).Pos.X, Npclist(NpcIndex).Pos.Y) Then Exit Sub
     
     Dim MinX As Long, MaxX As Long, MinY As Long, MaxY As Long, X As Long, Y As Long
@@ -400,6 +423,11 @@ Public Sub CheckUpdateNeededNpc(ByVal NpcIndex As Integer, ByVal head As Byte)
         
         .AreasInfo.AreaID = AreasInfo(.Pos.X, .Pos.Y)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckUpdateNeededNpc de ModAreas.bas")
 End Sub
 
 Public Sub QuitarUser(ByVal UserIndex As Integer, ByVal Map As Integer)
@@ -454,7 +482,7 @@ Public Sub AgregarUser(ByVal UserIndex As Integer, ByVal Map As Integer, Optiona
 '   - Now the method checks for repetead users instead of trusting parameters.
 '   - If the character is new to the map, update it
 '**************************************************************
-On Error GoTo ErrHandler
+On Error GoTo Errhandler
     Dim TempVal As Long
     Dim EsNuevo As Boolean
     Dim i As Long
@@ -495,7 +523,7 @@ On Error GoTo ErrHandler
     
     Call CheckUpdateNeededUser(UserIndex, USER_NUEVO, ButIndex)
      Exit Sub
-ErrHandler:
+Errhandler:
     LogError ("AgregarUser: num: " & Err.Number & " desc: " & Err.Description & _
         ".UserIndex: " & UserIndex & ". Map: " & Map & ". ButIndex: " & ButIndex)
 End Sub
@@ -506,6 +534,8 @@ Public Sub AgregarNpc(ByVal NpcIndex As Integer)
 'Last Modify Date: Unknow
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     With Npclist(NpcIndex)
         .AreasInfo.AreaID = 0
         
@@ -516,4 +546,9 @@ Public Sub AgregarNpc(ByVal NpcIndex As Integer)
     End With
     
     Call CheckUpdateNeededNpc(NpcIndex, USER_NUEVO)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AgregarNpc de ModAreas.bas")
 End Sub

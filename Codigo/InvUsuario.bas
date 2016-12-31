@@ -39,13 +39,13 @@ Public Function TieneObjetosRobables(ByVal UserIndex As Integer) As Boolean
 '17/09/02
 'Agregue que la función se asegure que el objeto no es un barco
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
-    Dim i As Integer
+    Dim I As Integer
     Dim ObjIndex As Integer
     
-    For i = 1 To UserList(UserIndex).CurrentInventorySlots
-        ObjIndex = UserList(UserIndex).Invent.Object(i).ObjIndex
+    For I = 1 To UserList(UserIndex).CurrentInventorySlots
+        ObjIndex = UserList(UserIndex).Invent.Object(I).ObjIndex
         If ObjIndex > 0 Then
             If (ObjData(ObjIndex).OBJType <> eOBJType.otLlaves And _
                 ObjData(ObjIndex).OBJType <> eOBJType.otBarcos And _
@@ -54,11 +54,11 @@ On Error GoTo Errhandler
                   Exit Function
             End If
         End If
-    Next i
+    Next I
     
     Exit Function
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en TieneObjetosRobables. Error: " & Err.Number & " - " & Err.Description)
 End Function
 
@@ -75,14 +75,14 @@ On Error GoTo manejador
     'Admins can use ANYTHING!
     If UserList(UserIndex).flags.Privilegios And PlayerType.User Then
         If ObjData(ObjIndex).ClaseProhibida(1) <> 0 Then
-            Dim i As Integer
-            For i = 1 To NUMCLASES
-                If ObjData(ObjIndex).ClaseProhibida(i) = UserList(UserIndex).clase Then
+            Dim I As Integer
+            For I = 1 To NUMCLASES
+                If ObjData(ObjIndex).ClaseProhibida(I) = UserList(UserIndex).clase Then
                     ClasePuedeUsarItem = False
                     sMotivo = "Tu clase no puede usar este objeto."
                     Exit Function
                 End If
-            Next i
+            Next I
         End If
     End If
     
@@ -100,6 +100,8 @@ Sub QuitarNewbieObj(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim j As Integer
 
@@ -134,6 +136,11 @@ With UserList(UserIndex)
     '[/Barrin]
 End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub QuitarNewbieObj de InvUsuario.bas")
 End Sub
 
 Sub LimpiarInventario(ByVal UserIndex As Integer)
@@ -142,6 +149,8 @@ Sub LimpiarInventario(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim j As Integer
 
@@ -183,6 +192,11 @@ With UserList(UserIndex)
     
 End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LimpiarInventario de InvUsuario.bas")
 End Sub
 
 Sub TirarOro(ByVal Cantidad As Long, ByVal UserIndex As Integer)
@@ -191,7 +205,7 @@ Sub TirarOro(ByVal Cantidad As Long, ByVal UserIndex As Integer)
 'Last Modification: 23/01/2007
 '23/01/2007 -> Pablo (ToxicWaste): Billetera invertida y explotar oro en el agua.
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
 'If Cantidad > 100000 Then Exit Sub
 
@@ -201,6 +215,11 @@ With UserList(UserIndex)
             Dim MiObj As Obj
             'info debug
             Dim Loops As Integer
+            
+            If .flags.DueloIndex > 0 Then
+                Call WriteConsoleMsg(UserIndex, "No puedes tirar oro mientras tienes una petición de duelo.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
             
             'Seguridad Alkon (guardo el oro tirado si supera los 50k)
             If Cantidad >= MIN_GOLD_AMOUNT_LOG Then
@@ -240,7 +259,7 @@ With UserList(UserIndex)
                     Cantidad = Cantidad - MiObj.Amount
                 End If
     
-                MiObj.ObjIndex = iORO
+                MiObj.ObjIndex = ConstantesItems.Oro
                 
                 If EsGm(UserIndex) Then Call LogGM(.Name, "Tiró cantidad:" & MiObj.Amount & " Objeto:" & ObjData(MiObj.ObjIndex).Name)
                 Dim AuxPos As WorldPos
@@ -275,7 +294,7 @@ End With
 
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en TirarOro. Error " & Err.Number & " : " & Err.Description)
 End Sub
 
@@ -286,7 +305,7 @@ Sub QuitarUserInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal Cant
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     If Slot < 1 Or Slot > UserList(UserIndex).CurrentInventorySlots Then Exit Sub
     
@@ -309,7 +328,7 @@ On Error GoTo Errhandler
 
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en QuitarUserInvItem. Error " & Err.Number & " : " & Err.Description)
     
 End Sub
@@ -321,7 +340,7 @@ Sub UpdateUserInv(ByVal UpdateAll As Boolean, ByVal UserIndex As Integer, ByVal 
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Dim ObjIndex As Integer
     Dim Amount As Integer
@@ -364,11 +383,13 @@ On Error GoTo Errhandler
         Exit Sub
     End With
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en UpdateUserInv. Error " & Err.Number & " : " & Err.Description)
 End Sub
 Sub DropObjCloseUser(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer, _
     ByVal X As Integer, ByVal Y As Integer, Optional ByVal isDrop As Boolean = False)
+On Error GoTo ErrHandler
+  
     Dim diff As Integer
     
     diff = Abs(UserList(UserIndex).Pos.X - X)
@@ -388,6 +409,11 @@ Sub DropObjCloseUser(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num A
         Call DropObj(UserIndex, Slot, num, UserList(UserIndex).Pos.Map, X, Y, isDrop)
     
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DropObjCloseUser de InvUsuario.bas")
 End Sub
 Sub DropObj(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer, _
     ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, Optional ByVal isDrop As Boolean = False)
@@ -396,6 +422,8 @@ Sub DropObj(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer
 'Last Modification: 11/5/2010
 '11/5/2010 - ZaMa: Arreglo bug que permitia apilar mas de 10k de items.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim DropObj As Obj
     Dim MapObj As Obj
@@ -419,6 +447,13 @@ Sub DropObj(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer
                  End If
              End If
 
+            If UserList(UserIndex).flags.DueloIndex > 0 Then
+                If DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Drop And (.Pos.Map = 1 Or .Pos.Map = 171) Then
+                    Call WriteConsoleMsg(UserIndex, "No puedes tirar objetos mientras tienes una petición de duelo por drop.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+            End If
+        
             DropObj.Amount = MinimoInt(num, .Invent.Object(Slot).Amount)
     
             'Check objeto en el suelo
@@ -467,6 +502,11 @@ Sub DropObj(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal num As Integer
         End If
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DropObj de InvUsuario.bas")
 End Sub
 
 Sub EraseObj(ByVal num As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
@@ -475,6 +515,8 @@ Sub EraseObj(ByVal num As Integer, ByVal Map As Integer, ByVal X As Integer, ByV
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 With MapData(Map, X, Y)
     .ObjInfo.Amount = .ObjInfo.Amount - num
@@ -487,6 +529,11 @@ With MapData(Map, X, Y)
     End If
 End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EraseObj de InvUsuario.bas")
 End Sub
 
 Sub MakeObj(ByRef Obj As Obj, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
@@ -495,6 +542,8 @@ Sub MakeObj(ByRef Obj As Obj, ByVal Map As Integer, ByVal X As Integer, ByVal Y 
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     If Obj.ObjIndex > 0 And Obj.ObjIndex <= UBound(ObjData) Then
     
@@ -505,14 +554,19 @@ Sub MakeObj(ByRef Obj As Obj, ByVal Map As Integer, ByVal X As Integer, ByVal Y 
                 .ObjInfo = Obj
                 
                 If .Trigger <> eTrigger.zonaOscura Then
-                    Call modSendData.SendToAreaByPos(Map, X, Y, PrepareMessageObjectCreate(ObjData(Obj.ObjIndex).GrhIndex, X, Y))
+                    Call modSendData.SendToAreaByPos(Map, X, Y, PrepareMessageObjectCreate(ObjData(Obj.ObjIndex).GrhIndex, X, Y, ObjData(Obj.ObjIndex).Luminous, ObjData(Obj.ObjIndex).LightOffsetX, ObjData(Obj.ObjIndex).LightOffsetY, ObjData(Obj.ObjIndex).LightSize))
                 Else
-                    Call modSendData.SendToAreaByPosButCounselors(Map, X, Y, PrepareMessageObjectCreate(ObjData(Obj.ObjIndex).GrhIndex, X, Y))
+                    Call modSendData.SendToAreaByPosButCounselors(Map, X, Y, PrepareMessageObjectCreate(ObjData(Obj.ObjIndex).GrhIndex, X, Y, ObjData(Obj.ObjIndex).Luminous, ObjData(Obj.ObjIndex).LightOffsetX, ObjData(Obj.ObjIndex).LightOffsetY, ObjData(Obj.ObjIndex).LightSize))
                 End If
             End If
         End With
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MakeObj de InvUsuario.bas")
 End Sub
 
 Function MeterItemEnInventario(ByVal UserIndex As Integer, ByRef MiObj As Obj) As Boolean
@@ -522,7 +576,7 @@ Function MeterItemEnInventario(ByVal UserIndex As Integer, ByRef MiObj As Obj) A
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     Dim Slot As Byte
     
     With UserList(UserIndex)
@@ -573,7 +627,7 @@ On Error GoTo Errhandler
     MeterItemEnInventario = True
            
     Exit Function
-Errhandler:
+ErrHandler:
     Call LogError("Error en MeterItemEnInventario. Error " & Err.Number & " : " & Err.Description)
 End Function
 
@@ -584,6 +638,8 @@ Sub GetObj(ByVal UserIndex As Integer)
 '18/12/2009: ZaMa - Oro directo a la billetera.
 '25/01/2015: D'Artagnan - Can't pick up items if dead.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Obj As ObjData
     Dim MiObj As Obj
@@ -651,6 +707,11 @@ Sub GetObj(ByVal UserIndex As Integer)
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GetObj de InvUsuario.bas")
 End Sub
 
 Public Sub Desequipar(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal RefreshChar As Boolean)
@@ -661,7 +722,7 @@ Public Sub Desequipar(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal Refr
 '21/02/2014: D'Artagnan - Bug fixes and code optimization.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     'Desequipa el item slot del inventario
     Dim Obj As ObjData
@@ -687,7 +748,7 @@ On Error GoTo Errhandler
                 
                 If .flags.Mimetizado = 0 Then
                     With .Char
-                        .WeaponAnim = NingunArma
+                        .WeaponAnim = ConstantesGRH.NingunArma
                         
                         If RefreshChar And UserList(UserIndex).flags.Navegando <> 1 Then
                             Call ChangeUserChar(UserIndex, .body, .head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
@@ -774,7 +835,7 @@ On Error GoTo Errhandler
                 
                 If .flags.Mimetizado = 0 Then
                     With .Char
-                        .CascoAnim = NingunCasco
+                        .CascoAnim = ConstantesGRH.NingunCasco
                         
                         If RefreshChar Then
                             Call ChangeUserChar(UserIndex, .body, .head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
@@ -791,7 +852,7 @@ On Error GoTo Errhandler
                 
                 If .flags.Mimetizado = 0 Then
                     With .Char
-                        .ShieldAnim = NingunEscudo
+                        .ShieldAnim = ConstantesGRH.NingunEscudo
                         
                         If RefreshChar Then
                             Call ChangeUserChar(UserIndex, .body, .head, .heading, .WeaponAnim, .ShieldAnim, .CascoAnim)
@@ -819,7 +880,7 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en Desquipar. Error " & Err.Number & " : " & Err.Description)
 
 End Sub
@@ -831,7 +892,7 @@ Function SexoPuedeUsarItem(ByVal UserIndex As Integer, ByVal ObjIndex As Integer
 '14/01/2010: ZaMa - Agrego el motivo por el que no puede equipar/usar el item.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     
     If ObjData(ObjIndex).Mujer = 1 Then
         SexoPuedeUsarItem = UserList(UserIndex).Genero <> eGenero.Hombre
@@ -844,7 +905,7 @@ On Error GoTo Errhandler
     If Not SexoPuedeUsarItem Then sMotivo = "Tu género no puede usar este objeto."
     
     Exit Function
-Errhandler:
+ErrHandler:
     Call LogError("SexoPuedeUsarItem")
 End Function
 
@@ -856,6 +917,8 @@ Function FaccionPuedeUsarItem(ByVal UserIndex As Integer, ByVal ObjIndex As Inte
 '14/01/2010: ZaMa - Agrego el motivo por el que no puede equipar/usar el item.
 '26/05/2011: Amraphen - Agrego validación para armaduras faccionarias de segunda jerarquía.
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim ArmourIndex As Integer
 Dim FaltaPrimeraJerarquia As Boolean
 
@@ -904,6 +967,11 @@ Dim FaltaPrimeraJerarquia As Boolean
             sMotivo = "Tu alineación no puede usar este objeto."
         End If
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FaccionPuedeUsarItem de InvUsuario.bas")
 End Function
 
 Sub EquiparInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
@@ -918,7 +986,7 @@ Sub EquiparInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
 '03/02/2015: D'Artagnan - Changes in armors behavior.
 '*************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     'Equipa un item del inventario
     Dim Obj As ObjData
@@ -945,7 +1013,6 @@ On Error GoTo Errhandler
                     If .Invent.Object(Slot).Equipped Then
                         'Quitamos del inv el item
                         Call Desequipar(UserIndex, Slot, False)
-                        Debug.Print ("Desequipo 1")
                         
                         ' Enable the berserk if it mets the requirements.
                         If HasPassiveAssigned(UserIndex, Berserk) And Not HasPassiveEnabled(UserIndex, Berserk) Then
@@ -957,9 +1024,9 @@ On Error GoTo Errhandler
                         
                         'Animacion por defecto
                         If .flags.Mimetizado Then
-                            .OrigChar.WeaponAnim = NingunArma
+                            .OrigChar.WeaponAnim = ConstantesGRH.NingunArma
                         Else
-                            .Char.WeaponAnim = NingunArma
+                            .Char.WeaponAnim = ConstantesGRH.NingunArma
                             Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                         End If
                         
@@ -969,7 +1036,6 @@ On Error GoTo Errhandler
                     'Quitamos el elemento anterior
                     If .Invent.WeaponEqpObjIndex > 0 Then
                         Call Desequipar(UserIndex, .Invent.WeaponEqpSlot, False)
-                        Debug.Print ("Desequipo 2")
                     Else
                         
                     End If
@@ -990,7 +1056,7 @@ On Error GoTo Errhandler
                     
                     'El sonido solo se envia si no lo produce un admin invisible
                     If Not (.flags.AdminInvisible = 1) Then _
-                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_SACARARMA, .Pos.X, .Pos.Y))
+                        Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.SacarArma, .Pos.X, .Pos.Y))
                     
                     If .flags.Mimetizado Then
                         .OrigChar.WeaponAnim = GetWeaponAnim(UserIndex, ObjIndex)
@@ -1141,9 +1207,9 @@ On Error GoTo Errhandler
                     If .Invent.Object(Slot).Equipped Then
                         Call Desequipar(UserIndex, Slot, False)
                         If .flags.Mimetizado Then
-                            .OrigChar.CascoAnim = NingunCasco
+                            .OrigChar.CascoAnim = ConstantesGRH.NingunCasco
                         ElseIf .flags.Navegando = 0 Then
-                            .Char.CascoAnim = NingunCasco
+                            .Char.CascoAnim = ConstantesGRH.NingunCasco
                             Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                         End If
                         Exit Sub
@@ -1180,9 +1246,9 @@ On Error GoTo Errhandler
                     If .Invent.Object(Slot).Equipped Then
                         Call Desequipar(UserIndex, Slot, False)
                         If .flags.Mimetizado Then
-                            .OrigChar.ShieldAnim = NingunEscudo
+                            .OrigChar.ShieldAnim = ConstantesGRH.NingunEscudo
                         ElseIf .flags.Navegando = 0 Then
-                            .Char.ShieldAnim = NingunEscudo
+                            .Char.ShieldAnim = ConstantesGRH.NingunEscudo
                             Call ChangeUserChar(UserIndex, .Char.body, .Char.head, .Char.heading, .Char.WeaponAnim, .Char.ShieldAnim, .Char.CascoAnim)
                         End If
                          ' Enable the berserk if it mets the requirements.
@@ -1251,7 +1317,7 @@ On Error GoTo Errhandler
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogError("EquiparInvItem Slot:" & Slot & " - Error: " & Err.Number & " - Error Description : " & Err.Description)
 End Sub
 
@@ -1262,7 +1328,7 @@ Private Function CheckRazaUsaRopa(ByVal UserIndex As Integer, ItemIndex As Integ
 '14/01/2010: ZaMa - Agrego el motivo por el que no puede equipar/usar el item.
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         'Verifica si la raza puede usar la ropa
@@ -1284,7 +1350,7 @@ On Error GoTo Errhandler
     
     Exit Function
     
-Errhandler:
+ErrHandler:
     Call LogError("Error CheckRazaUsaRopa ItemIndex:" & ItemIndex)
 
 End Function
@@ -1303,6 +1369,8 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
 '10/12/2009: ZaMa - Arreglos y validaciones en todos las herramientas de trabajo.
 '08/11/2015: D'Artagnan - Boat usage: added class restrictions.
 '*************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Obj As ObjData
     Dim ObjIndex As Integer
@@ -1314,6 +1382,11 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
         If .Invent.Object(Slot).Amount = 0 Then Exit Sub
         
         Obj = ObjData(.Invent.Object(Slot).ObjIndex)
+        
+        If .flags.Petrificado Then
+            Call WriteConsoleMsg(UserIndex, "¡Estás petrificado!.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
         
         If Obj.Newbie = 1 Then
             If Not EsNewbie(UserIndex) Then
@@ -1395,14 +1468,14 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         Exit Sub
                     End If
                     Call WriteMultiMessage(UserIndex, eMessages.WorkRequestTarget, eSkill.Proyectiles)  'Call WriteWorkRequestTarget(UserIndex, Proyectiles)
-                ElseIf .flags.TargetObj = Leña Or .flags.TargetObj = LeñaElfica Then
-                    If .Invent.Object(Slot).ObjIndex = DAGA Then
+                ElseIf .flags.TargetObj = ConstantesItems.Leña Or .flags.TargetObj = ConstantesItems.LeñaElfica Then
+                    If .Invent.Object(Slot).ObjIndex = ConstantesItems.Daga Then
                         If .Invent.Object(Slot).Equipped = 0 Then
                             Call WriteConsoleMsg(UserIndex, "Antes de usar la herramienta deberías equipartela.", FontTypeNames.FONTTYPE_INFO)
                             Exit Sub
                         End If
                         
-                        If .flags.TargetObj = LeñaElfica And Not HasPassiveAssigned(UserIndex, ePassiveSpells.VitalRestoration) Then
+                        If .flags.TargetObj = ConstantesItems.LeñaElfica And Not HasPassiveAssigned(UserIndex, ePassiveSpells.VitalRestoration) Then
                             Exit Sub
                         End If
                             
@@ -1413,7 +1486,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                     
                     Select Case ObjIndex
                     
-                        Case CAÑA_PESCA, RED_PESCA, CAÑA_PESCA_NEWBIE
+                        Case ConstantesItems.CañaPesca, ConstantesItems.RedPesca, ConstantesItems.CañaPescaNW
                             
                             ' Lo tiene equipado?
                             If .Invent.WeaponEqpObjIndex = ObjIndex Then
@@ -1422,7 +1495,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                                  Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
                             End If
                             
-                        Case HACHA_LEÑADOR, HACHA_LEÑA_ELFICA, HACHA_LEÑADOR_NEWBIE
+                        Case ConstantesItems.HachaLeñador, ConstantesItems.HachaLeñaElfica, ConstantesItems.HachaLeñadorNW
                             
                             ' Lo tiene equipado?
                             If .Invent.WeaponEqpObjIndex = ObjIndex Then
@@ -1431,7 +1504,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                                 Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
                             End If
                             
-                        Case PIQUETE_MINERO, PIQUETE_MINERO_NEWBIE
+                        Case ConstantesItems.PiqueteMinero, ConstantesItems.PiqueteMineroNW
                         
                             ' Lo tiene equipado?
                             If .Invent.WeaponEqpObjIndex = ObjIndex Then
@@ -1440,7 +1513,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                                 Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
                             End If
                             
-                        Case MARTILLO_HERRERO, MARTILLO_HERRERO_NEWBIE
+                        Case ConstantesItems.MartilloHerrero, ConstantesItems.MartilloHerreroNW
                         
                             ' Lo tiene equipado?
                             If .Invent.WeaponEqpObjIndex = ObjIndex Then
@@ -1449,7 +1522,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                                 Call WriteConsoleMsg(UserIndex, "Debes tener equipada la herramienta para trabajar.", FontTypeNames.FONTTYPE_INFO)
                             End If
                             
-                        Case SERRUCHO_CARPINTERO, SERRUCHO_CARPINTERO_NEWBIE
+                        Case ConstantesItems.SerruchoCarpintero, ConstantesItems.SerruchoCarpinteroNW
                             
                             ' Lo tiene equipado?
                             If .Invent.WeaponEqpObjIndex = ObjIndex Then
@@ -1488,8 +1561,8 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 
                         'Usa el item
                         .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) + RandomNumber(Obj.MinModificador, Obj.MaxModificador)
-                        If .Stats.UserAtributos(eAtributos.Agilidad) > MAXATRIBUTOS Then _
-                            .Stats.UserAtributos(eAtributos.Agilidad) = MAXATRIBUTOS
+                        If .Stats.UserAtributos(eAtributos.Agilidad) > ConstantesBalance.MaxAtributos Then _
+                            .Stats.UserAtributos(eAtributos.Agilidad) = ConstantesBalance.MaxAtributos
                         If .Stats.UserAtributos(eAtributos.Agilidad) > 2 * .Stats.UserAtributosBackUP(Agilidad) Then .Stats.UserAtributos(eAtributos.Agilidad) = 2 * .Stats.UserAtributosBackUP(Agilidad)
                         
                         'Quitamos del inv el item
@@ -1497,9 +1570,9 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                         Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                         End If
 
                         Call WriteUpdateDexterity(UserIndex)
@@ -1524,8 +1597,8 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 
                         'Usa el item
                         .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + RandomNumber(Obj.MinModificador, Obj.MaxModificador)
-                        If .Stats.UserAtributos(eAtributos.Fuerza) > MAXATRIBUTOS Then _
-                            .Stats.UserAtributos(eAtributos.Fuerza) = MAXATRIBUTOS
+                        If .Stats.UserAtributos(eAtributos.Fuerza) > ConstantesBalance.MaxAtributos Then _
+                            .Stats.UserAtributos(eAtributos.Fuerza) = ConstantesBalance.MaxAtributos
                         If .Stats.UserAtributos(eAtributos.Fuerza) > 2 * .Stats.UserAtributosBackUP(Fuerza) Then .Stats.UserAtributos(eAtributos.Fuerza) = 2 * .Stats.UserAtributosBackUP(Fuerza)
                         
                         
@@ -1534,9 +1607,9 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                         Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                         End If
                         
                         Call WriteUpdateStrenght(UserIndex)
@@ -1567,26 +1640,26 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                         Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                         End If
                     
                     Case 4 'Pocion azul, restaura MANA
                         'Usa el item
                         'nuevo calculo para recargar mana
-                        .Stats.MinMAN = .Stats.MinMAN + Porcentaje(.Stats.MaxMAN, 4) + .Stats.ELV \ 2 + 40 / .Stats.ELV
-                        If .Stats.MinMAN > .Stats.MaxMAN Then _
-                            .Stats.MinMAN = .Stats.MaxMAN
+                        .Stats.MinMAN = .Stats.MinMAN + Porcentaje(.Stats.MaxMan, 4) + .Stats.ELV \ 2 + 40 / .Stats.ELV
+                        If .Stats.MinMAN > .Stats.MaxMan Then _
+                            .Stats.MinMAN = .Stats.MaxMan
                         
                         'Quitamos del inv el item
                         Call QuitarUserInvItem(UserIndex, Slot, 1)
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                         Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                         End If
                         
                     Case 5 ' Pocion violeta
@@ -1599,9 +1672,9 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                         
                         ' Los admin invisibles solo producen sonidos a si mismos
                         If .flags.AdminInvisible = 1 Then
-                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                            Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                         Else
-                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                            Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                         End If
                         
                     Case 6  ' Pocion Negra
@@ -1630,9 +1703,9 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 
                 ' Los admin invisibles solo producen sonidos a si mismos
                 If .flags.AdminInvisible = 1 Then
-                    Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                    Call EnviarDatosASlot(UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                 Else
-                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(SND_BEBER, .Pos.X, .Pos.Y))
+                    Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessagePlayWave(ConstantesSonidos.Tomar, .Pos.X, .Pos.Y))
                 End If
             
             Case eOBJType.otLlaves
@@ -1737,7 +1810,7 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                     Exit Sub
                 End If
                 
-                If .Stats.MaxMAN > 0 Then
+                If .Stats.MaxMan > 0 Then
                     If .flags.Hambre = 0 And _
                         .flags.Sed = 0 Then
                         Call AgregarHechizo(UserIndex, Slot)
@@ -1862,10 +1935,43 @@ Sub UseInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte)
                 End If
                 
                 Call QuitarUserInvItem(UserIndex, Slot, 1)
+                
+            Case eOBJType.otGuildBook
+                ' Dead?
+                If .flags.Muerto = 1 Then
+                     Call WriteConsoleMsg(UserIndex, "¡¡Estás muerto!! Sólo puedes usar ítems cuando estás vivo.", FontTypeNames.FONTTYPE_INFO)
+                     Exit Sub
+                End If
+                
+                If .GuildIndex = 0 Then
+                    Call WriteConsoleMsg(UserIndex, "No perteneces a ningún clan.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+                
+                If Not IsLeader(UserIndex, .GuildIndex) Then
+                    Call WriteConsoleMsg(UserIndex, "Solo el lider del clan puede utilizar este item.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+                
+                If Guilds(.GuildIndex).GetGuildSize >= Constantes.MaxGuildMembers Then
+                    Call WriteConsoleMsg(UserIndex, "Tu clan alcanzó el cupo máximo de miembros.", FontTypeNames.FONTTYPE_INFO)
+                    Exit Sub
+                End If
+                
+                Call Guilds(.GuildIndex).AugmentGuildSize(ObjData(ObjIndex).Cupos)
+                
+                Call WriteConsoleMsg(UserIndex, "¡Hás aumentado el cupo máximo de miembros de tu clan en " & ObjData(ObjIndex).Cupos & "!.", FontTypeNames.FONTTYPE_INFO)
+                
+                Call QuitarUserInvItem(UserIndex, Slot, 1)
         End Select
     
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UseInvItem de InvUsuario.bas")
 End Sub
 
 Private Function SurpriseObj(ByVal ObjIndex As Integer) As Obj
@@ -1874,9 +1980,11 @@ Private Function SurpriseObj(ByVal ObjIndex As Integer) As Obj
 'Last Modification: 12/29/2012
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim Obj As Obj
 Dim num As Long
-Dim i As Long
+Dim I As Long
 
 'num = RandomNumber(1, MAX_DIGIT_SB_RND)
 
@@ -1901,6 +2009,11 @@ With ObjData(ObjIndex).SurpriseDrops
 End With
 
 SurpriseObj = Obj
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SurpriseObj de InvUsuario.bas")
 End Function
 
 Sub EnivarArmasConstruibles(ByVal UserIndex As Integer)
@@ -1909,8 +2022,15 @@ Sub EnivarArmasConstruibles(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Call WriteBlacksmithWeapons(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnivarArmasConstruibles de InvUsuario.bas")
 End Sub
  
 Sub EnivarObjConstruibles(ByVal UserIndex As Integer)
@@ -1919,8 +2039,15 @@ Sub EnivarObjConstruibles(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Call WriteCarpenterObjects(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnivarObjConstruibles de InvUsuario.bas")
 End Sub
 
 Sub EnivarArmadurasConstruibles(ByVal UserIndex As Integer)
@@ -1929,8 +2056,15 @@ Sub EnivarArmadurasConstruibles(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Call WriteBlacksmithArmors(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnivarArmadurasConstruibles de InvUsuario.bas")
 End Sub
 
 Sub TirarTodo(ByVal UserIndex As Integer)
@@ -1940,7 +2074,7 @@ Sub TirarTodo(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     With UserList(UserIndex)
         If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
@@ -1956,7 +2090,7 @@ On Error GoTo Errhandler
 
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en TirarTodo. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -1966,6 +2100,8 @@ Public Function ItemSeCae(ByVal index As Integer) As Boolean
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With ObjData(index)
         ItemSeCae = (.Real <> 1 Or .NoSeCae = 0) And _
@@ -1976,6 +2112,11 @@ Public Function ItemSeCae(ByVal index As Integer) As Boolean
                     .Intransferible = 0
     End With
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ItemSeCae de InvUsuario.bas")
 End Function
 
 Sub TirarTodosLosItems(ByVal UserIndex As Integer)
@@ -1985,9 +2126,9 @@ Sub TirarTodosLosItems(ByVal UserIndex As Integer)
 '12/01/2010: ZaMa - Ahora los piratas no explotan items solo si estan entre 20 y 25
 '22b/08/2015: Nightw - Workers don't drop an equiped fishing net if they are navigating
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
-    Dim i As Byte
+    Dim I As Byte
     Dim NuevaPos As WorldPos
     Dim MiObj As Obj
     Dim ItemIndex As Integer
@@ -1995,16 +2136,16 @@ On Error GoTo Errhandler
     Dim canDrop As Boolean
     canDrop = True
     With UserList(UserIndex)
-        For i = 1 To .CurrentInventorySlots
+        For I = 1 To .CurrentInventorySlots
             canDrop = True
-            ItemIndex = .Invent.Object(i).ObjIndex
+            ItemIndex = .Invent.Object(I).ObjIndex
             If ItemIndex > 0 Then
                  If ItemSeCae(ItemIndex) Then
                     NuevaPos.X = 0
                     NuevaPos.Y = 0
                     
                     'Creo el Obj
-                    MiObj.Amount = .Invent.Object(i).Amount
+                    MiObj.Amount = .Invent.Object(I).Amount
                     MiObj.ObjIndex = ItemIndex
 
                     DropAgua = True
@@ -2021,7 +2162,7 @@ On Error GoTo Errhandler
                             End If
                         
                         Case eClass.Worker
-                            If .flags.Navegando And .Invent.Object(i).Equipped And ItemIndex = RED_PESCA Then
+                            If .flags.Navegando And .Invent.Object(I).Equipped And ItemIndex = RED_PESCA Then
                                 canDrop = False
                             End If
                     End Select
@@ -2030,16 +2171,16 @@ On Error GoTo Errhandler
                     Call Tilelibre(.Pos, NuevaPos, MiObj, DropAgua, True)
                     
                     If canDrop And NuevaPos.X <> 0 And NuevaPos.Y <> 0 Then
-                        Call DropObj(UserIndex, i, MAX_INVENTORY_OBJS, NuevaPos.Map, NuevaPos.X, NuevaPos.Y)
+                        Call DropObj(UserIndex, I, MAX_INVENTORY_OBJS, NuevaPos.Map, NuevaPos.X, NuevaPos.Y)
                     End If
                  End If
             End If
-        Next i
+        Next I
     End With
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call LogError("Error en TirarTodosLosItems. Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
@@ -2049,10 +2190,17 @@ Function ItemNewbie(ByVal ItemIndex As Integer) As Boolean
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If ItemIndex < 1 Or ItemIndex > UBound(ObjData) Then Exit Function
     
     ItemNewbie = ObjData(ItemIndex).Newbie = 1
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ItemNewbie de InvUsuario.bas")
 End Function
 
 Sub TirarTodosLosItemsNoNewbies(ByVal UserIndex As Integer)
@@ -2062,7 +2210,9 @@ Sub TirarTodosLosItemsNoNewbies(ByVal UserIndex As Integer)
 '07/11/09: Pato - Fix bug #2819911
 '23/11/2009: ZaMa - Optimizacion de codigo.
 '***************************************************
-    Dim i As Byte
+On Error GoTo ErrHandler
+  
+    Dim I As Byte
     Dim NuevaPos As WorldPos
     Dim MiObj As Obj
     Dim ItemIndex As Integer
@@ -2076,27 +2226,32 @@ Sub TirarTodosLosItemsNoNewbies(ByVal UserIndex As Integer)
         If Cantidad > 0 Then _
             Call TirarOro(Cantidad, UserIndex)
             
-        For i = 1 To UserList(UserIndex).CurrentInventorySlots
-            ItemIndex = .Invent.Object(i).ObjIndex
+        For I = 1 To UserList(UserIndex).CurrentInventorySlots
+            ItemIndex = .Invent.Object(I).ObjIndex
             If ItemIndex > 0 Then
                 If ItemSeCae(ItemIndex) And Not ItemNewbie(ItemIndex) Then
                     NuevaPos.X = 0
                     NuevaPos.Y = 0
                     
                     'Creo MiObj
-                    MiObj.Amount = .Invent.Object(i).Amount
+                    MiObj.Amount = .Invent.Object(I).Amount
                     MiObj.ObjIndex = ItemIndex
                     'Pablo (ToxicWaste) 24/01/2007
                     'Tira los Items no newbies en todos lados.
                     Tilelibre .Pos, NuevaPos, MiObj, True, True
                     If NuevaPos.X <> 0 And NuevaPos.Y <> 0 Then
-                        Call DropObj(UserIndex, i, MAX_INVENTORY_OBJS, NuevaPos.Map, NuevaPos.X, NuevaPos.Y)
+                        Call DropObj(UserIndex, I, MAX_INVENTORY_OBJS, NuevaPos.Map, NuevaPos.X, NuevaPos.Y)
                     End If
                 End If
             End If
-        Next i
+        Next I
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TirarTodosLosItemsNoNewbies de InvUsuario.bas")
 End Sub
 
 Sub TirarTodosLosItemsEnMochila(ByVal UserIndex As Integer)
@@ -2104,7 +2259,9 @@ Sub TirarTodosLosItemsEnMochila(ByVal UserIndex As Integer)
 'Author: Unknown
 'Last Modification: 12/01/09 (Budi)
 '***************************************************
-    Dim i As Byte
+On Error GoTo ErrHandler
+  
+    Dim I As Byte
     Dim NuevaPos As WorldPos
     Dim MiObj As Obj
     Dim ItemIndex As Integer
@@ -2112,25 +2269,30 @@ Sub TirarTodosLosItemsEnMochila(ByVal UserIndex As Integer)
     With UserList(UserIndex)
         If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = 6 Then Exit Sub
         
-        For i = MAX_NORMAL_INVENTORY_SLOTS + 1 To .CurrentInventorySlots
-            ItemIndex = .Invent.Object(i).ObjIndex
+        For I = MAX_NORMAL_INVENTORY_SLOTS + 1 To .CurrentInventorySlots
+            ItemIndex = .Invent.Object(I).ObjIndex
             If ItemIndex > 0 Then
                 If ItemSeCae(ItemIndex) Then
                     NuevaPos.X = 0
                     NuevaPos.Y = 0
                     
                     'Creo MiObj
-                    MiObj.Amount = .Invent.Object(i).Amount
+                    MiObj.Amount = .Invent.Object(I).Amount
                     MiObj.ObjIndex = ItemIndex
                     Tilelibre .Pos, NuevaPos, MiObj, True, True
                     If NuevaPos.X <> 0 And NuevaPos.Y <> 0 Then
-                        Call DropObj(UserIndex, i, MAX_INVENTORY_OBJS, NuevaPos.Map, NuevaPos.X, NuevaPos.Y)
+                        Call DropObj(UserIndex, I, MAX_INVENTORY_OBJS, NuevaPos.Map, NuevaPos.X, NuevaPos.Y)
                     End If
                 End If
             End If
-        Next i
+        Next I
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TirarTodosLosItemsEnMochila de InvUsuario.bas")
 End Sub
 
 Public Function getObjType(ByVal ObjIndex As Integer) As eOBJType
@@ -2139,14 +2301,23 @@ Public Function getObjType(ByVal ObjIndex As Integer) As eOBJType
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If ObjIndex > 0 Then
         getObjType = ObjData(ObjIndex).OBJType
     End If
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function getObjType de InvUsuario.bas")
 End Function
 
 Public Sub moveItem(ByVal UserIndex As Integer, ByVal originalSlot As Integer, ByVal newSlot As Integer)
+On Error GoTo ErrHandler
+  
 
 Dim tmpObj As UserOBJ
 Dim newObjIndex As Integer, originalObjIndex As Integer
@@ -2211,6 +2382,11 @@ With UserList(UserIndex)
     Call UpdateUserInv(False, UserIndex, originalSlot)
     Call UpdateUserInv(False, UserIndex, newSlot)
 End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub moveItem de InvUsuario.bas")
 End Sub
 
 Public Sub AddInventoryItem(ByVal nUserIndex As Integer, ByVal nItemID As Integer, ByVal nAmount As Integer, _
@@ -2221,6 +2397,8 @@ Public Sub AddInventoryItem(ByVal nUserIndex As Integer, ByVal nItemID As Intege
 'If possible, add the specified item to the inventory.
 'Otherwise, pull the item to the floor if bPull is True.
 '******************************************
+On Error GoTo ErrHandler
+  
     Dim Item As Obj
     
     Item.ObjIndex = nItemID
@@ -2229,6 +2407,11 @@ Public Sub AddInventoryItem(ByVal nUserIndex As Integer, ByVal nItemID As Intege
     If Not MeterItemEnInventario(nUserIndex, Item) And bPull Then
         Call TirarItemAlPiso(UserList(nUserIndex).Pos, Item)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddInventoryItem de InvUsuario.bas")
 End Sub
 
 Public Function IsSecondaryArmour(ByVal nObjectIndex As Integer) As Boolean
@@ -2238,8 +2421,15 @@ Public Function IsSecondaryArmour(ByVal nObjectIndex As Integer) As Boolean
 'Return True if the specified object index belongs
 'to a secondary armour. False otherwise.
 '***************************************************
+On Error GoTo ErrHandler
+  
     IsSecondaryArmour = ObjData(nObjectIndex).Real = 2 Or _
                         ObjData(nObjectIndex).Caos = 2
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsSecondaryArmour de InvUsuario.bas")
 End Function
 
 Public Function DropAllowed(ByVal nUserIndex As Integer, Optional ByVal bLogCheating As Boolean = True) As Boolean
@@ -2250,6 +2440,8 @@ Public Function DropAllowed(ByVal nUserIndex As Integer, Optional ByVal bLogChea
 'If the user can drop items, bLogCheating also
 'determines if the connection will be closed.
 '***************************************************
+On Error GoTo ErrHandler
+  
     DropAllowed = True
     
     If isTrading(nUserIndex) Then
@@ -2266,6 +2458,11 @@ Public Function DropAllowed(ByVal nUserIndex As Integer, Optional ByVal bLogChea
             Call CloseSocket(nUserIndex)
         End If
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function DropAllowed de InvUsuario.bas")
 End Function
 
 Public Function MagicObjectEquipped(ByVal nUserIndex As Integer) As Boolean
@@ -2275,25 +2472,32 @@ Public Function MagicObjectEquipped(ByVal nUserIndex As Integer) As Boolean
 'Return True if the specified user has a magic object equipped.
 'Magic objects may vary according to the class.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(nUserIndex)
         Select Case .clase
             Case eClass.Mage
-                MagicObjectEquipped = .Invent.AnilloEqpObjIndex = AMULETOLIGERO
+                MagicObjectEquipped = .Invent.AnilloEqpObjIndex = ConstantesItems.AmuletoLigero
             Case eClass.Bard
-                MagicObjectEquipped = .Invent.AnilloEqpObjIndex = LAUDELFICO Or _
-                                      .Invent.AnilloEqpObjIndex = ANILLORESMAGICA Or _
-                                      .Invent.AnilloEqpObjIndex = ANILLODEFMAGICA Or _
-                                      .Invent.AnilloEqpObjIndex = ANILLODISMAGICA Or _
-                                      .Invent.AnilloEqpObjIndex = AMULETOLIGERO
+                MagicObjectEquipped = .Invent.AnilloEqpObjIndex = ConstantesItems.LaudElfico Or _
+                                      .Invent.AnilloEqpObjIndex = ConstantesItems.AnilloResMagica Or _
+                                      .Invent.AnilloEqpObjIndex = ConstantesItems.AnilloDefMagica Or _
+                                      .Invent.AnilloEqpObjIndex = ConstantesItems.AnilloDisMagica Or _
+                                      .Invent.AnilloEqpObjIndex = ConstantesItems.AmuletoLigero
             Case eClass.Druid
-                MagicObjectEquipped = .Invent.AnilloEqpObjIndex = FLAUTAELFICA Or _
-                                      .Invent.AnilloEqpObjIndex = AMULETOLIGERO
+                MagicObjectEquipped = .Invent.AnilloEqpObjIndex = ConstantesItems.FlautaElfica Or _
+                                      .Invent.AnilloEqpObjIndex = ConstantesItems.AmuletoLigero
             Case eClass.Cleric
-                MagicObjectEquipped = .Invent.AnilloEqpObjIndex = ANILLORESMAGICA Or _
-                                      .Invent.AnilloEqpObjIndex = ANILLODEFMAGICA Or _
-                                      .Invent.AnilloEqpObjIndex = AMULETOLIGERO
+                MagicObjectEquipped = .Invent.AnilloEqpObjIndex = ConstantesItems.AnilloResMagica Or _
+                                      .Invent.AnilloEqpObjIndex = ConstantesItems.AnilloDefMagica Or _
+                                      .Invent.AnilloEqpObjIndex = ConstantesItems.AmuletoLigero
             Case Else
                 MagicObjectEquipped = True
         End Select
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MagicObjectEquipped de InvUsuario.bas")
 End Function

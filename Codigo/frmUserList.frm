@@ -7,6 +7,7 @@ Begin VB.Form frmUserList
    ClientLeft      =   45
    ClientTop       =   330
    ClientWidth     =   5520
+   Icon            =   "frmUserList.frx":0000
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    ScaleHeight     =   4665
@@ -154,16 +155,25 @@ Option Explicit
 
 Private Sub cmdSendCRCCheck_Click()
 #If SeguridadAlkon Then
+On Error GoTo ErrHandler
+  
     If List1.ListIndex <> -1 Then
         Dim UserIndex As Integer
         UserIndex = List1.ItemData(List1.ListIndex)
         Call SecurityCheckToUser(UserIndex)
     End If
 #End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdSendCRCCheck_Click de frmUserList.frm")
 End Sub
 
 Private Sub Command1_Click()
 Dim LoopC As Integer
+On Error GoTo ErrHandler
+  
 
 Text2.Text = "MaxUsers: " & MaxUsers & vbCrLf
 Text2.Text = Text2.Text & "LastUser: " & LastUser & vbCrLf
@@ -178,10 +188,17 @@ For LoopC = 1 To MaxUsers
 Next LoopC
 
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command1_Click de frmUserList.frm")
 End Sub
 
 Private Sub Command2_Click()
 Dim LoopC As Integer
+On Error GoTo ErrHandler
+  
 
 For LoopC = 1 To MaxUsers
     If UserList(LoopC).ConnID <> -1 And Not UserList(LoopC).flags.UserLogged Then
@@ -189,11 +206,18 @@ For LoopC = 1 To MaxUsers
     End If
 Next LoopC
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command2_Click de frmUserList.frm")
 End Sub
 
 
 Private Sub List1_Click()
 Dim UserIndex As Integer
+On Error GoTo ErrHandler
+  
 If List1.ListIndex <> -1 Then
     UserIndex = List1.ItemData(List1.ListIndex)
     If UserIndex > 0 And UserIndex <= MaxUsers Then
@@ -206,4 +230,9 @@ If List1.ListIndex <> -1 Then
     End If
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub List1_Click de frmUserList.frm")
 End Sub

@@ -35,8 +35,15 @@ Public Function EsNewbie(ByVal UserIndex As Integer) As Boolean
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
-    EsNewbie = UserList(UserIndex).Stats.ELV <= LimiteNewbie
+    EsNewbie = UserList(UserIndex).Stats.ELV <= ConstantesBalance.LimiteNewbie
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsNewbie de GameLogic.bas")
 End Function
 
 Public Function esArmada(ByVal UserIndex As Integer) As Boolean
@@ -44,8 +51,15 @@ Public Function esArmada(ByVal UserIndex As Integer) As Boolean
 'Autor: Pablo (ToxicWaste)
 'Last Modification: 23/01/2007
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     esArmada = (UserList(UserIndex).Faccion.ArmadaReal = 1)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function esArmada de GameLogic.bas")
 End Function
 
 Public Function esCaos(ByVal UserIndex As Integer) As Boolean
@@ -53,8 +67,15 @@ Public Function esCaos(ByVal UserIndex As Integer) As Boolean
 'Autor: Pablo (ToxicWaste)
 'Last Modification: 23/01/2007
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     esCaos = (UserList(UserIndex).Faccion.FuerzasCaos = 1)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function esCaos de GameLogic.bas")
 End Function
 
 Public Function EsGm(ByVal UserIndex As Integer) As Boolean
@@ -62,8 +83,15 @@ Public Function EsGm(ByVal UserIndex As Integer) As Boolean
 'Autor: Pablo (ToxicWaste)
 'Last Modification: 23/01/2007
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     EsGm = (UserList(UserIndex).flags.Privilegios And (PlayerType.Admin Or PlayerType.Dios Or PlayerType.SemiDios Or PlayerType.Consejero))
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsGm de GameLogic.bas")
 End Function
 
 Public Sub DoTileEvents(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
@@ -263,6 +291,8 @@ Function InRangoVision(ByVal UserIndex As Integer, ByVal X As Integer, ByVal Y A
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If X > UserList(UserIndex).Pos.X - MinXBorder And X < UserList(UserIndex).Pos.X + MinXBorder Then
         If Y > UserList(UserIndex).Pos.Y - MinYBorder And Y < UserList(UserIndex).Pos.Y + MinYBorder Then
@@ -272,6 +302,11 @@ Function InRangoVision(ByVal UserIndex As Integer, ByVal X As Integer, ByVal Y A
     End If
     InRangoVision = False
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function InRangoVision de GameLogic.bas")
 End Function
 
 Public Function InVisionRangeAndMap(ByVal UserIndex As Integer, ByRef OtherUserPos As WorldPos) As Boolean
@@ -280,6 +315,8 @@ Public Function InVisionRangeAndMap(ByVal UserIndex As Integer, ByRef OtherUserP
 'Last Modification: 20/11/2010
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     With UserList(UserIndex)
         
@@ -295,6 +332,11 @@ Public Function InVisionRangeAndMap(ByVal UserIndex As Integer, ByRef OtherUserP
 
     InVisionRangeAndMap = True
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function InVisionRangeAndMap de GameLogic.bas")
 End Function
 
 Function InRangoVisionNPC(ByVal NpcIndex As Integer, X As Integer, Y As Integer) As Boolean
@@ -303,6 +345,8 @@ Function InRangoVisionNPC(ByVal NpcIndex As Integer, X As Integer, Y As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If X > Npclist(NpcIndex).Pos.X - MinXBorder And X < Npclist(NpcIndex).Pos.X + MinXBorder Then
         If Y > Npclist(NpcIndex).Pos.Y - MinYBorder And Y < Npclist(NpcIndex).Pos.Y + MinYBorder Then
@@ -312,6 +356,11 @@ Function InRangoVisionNPC(ByVal NpcIndex As Integer, X As Integer, Y As Integer)
     End If
     InRangoVisionNPC = False
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function InRangoVisionNPC de GameLogic.bas")
 End Function
 
 
@@ -321,6 +370,8 @@ Function InMapBounds(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If (Map <= 0 Or Map > NumMaps) Or X < MinXBorder Or X > MaxXBorder Or Y < MinYBorder Or Y > MaxYBorder Then
         InMapBounds = False
@@ -328,6 +379,11 @@ Function InMapBounds(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
         InMapBounds = True
     End If
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function InMapBounds de GameLogic.bas")
     End Function
 
 Private Function RhombLegalPos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef vY As Long, _
@@ -340,16 +396,18 @@ Private Function RhombLegalPos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef vY
 ' walks all the perimeter of a rhomb of side  "distance + 1",
 ' which starts at Pos.x - Distance and Pos.y
 '***************************************************
+On Error GoTo ErrHandler
+  
 
-    Dim i As Long
+    Dim I As Long
     
     vX = Pos.X - Distance
     vY = Pos.Y
     
-    For i = 0 To Distance - 1
-        If (LegalPos(Pos.Map, vX + i, vY - i, PuedeAgua, PuedeTierra, CheckExitTile)) Then
-            vX = vX + i
-            vY = vY - i
+    For I = 0 To Distance - 1
+        If (LegalPos(Pos.Map, vX + I, vY - I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
+            vX = vX + I
+            vY = vY - I
             RhombLegalPos = True
             Exit Function
         End If
@@ -358,10 +416,10 @@ Private Function RhombLegalPos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef vY
     vX = Pos.X
     vY = Pos.Y - Distance
     
-    For i = 0 To Distance - 1
-        If (LegalPos(Pos.Map, vX + i, vY + i, PuedeAgua, PuedeTierra, CheckExitTile)) Then
-            vX = vX + i
-            vY = vY + i
+    For I = 0 To Distance - 1
+        If (LegalPos(Pos.Map, vX + I, vY + I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
+            vX = vX + I
+            vY = vY + I
             RhombLegalPos = True
             Exit Function
         End If
@@ -370,10 +428,10 @@ Private Function RhombLegalPos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef vY
     vX = Pos.X + Distance
     vY = Pos.Y
     
-    For i = 0 To Distance - 1
-        If (LegalPos(Pos.Map, vX - i, vY + i, PuedeAgua, PuedeTierra, CheckExitTile)) Then
-            vX = vX - i
-            vY = vY + i
+    For I = 0 To Distance - 1
+        If (LegalPos(Pos.Map, vX - I, vY + I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
+            vX = vX - I
+            vY = vY + I
             RhombLegalPos = True
             Exit Function
         End If
@@ -382,10 +440,10 @@ Private Function RhombLegalPos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef vY
     vX = Pos.X
     vY = Pos.Y + Distance
     
-    For i = 0 To Distance - 1
-        If (LegalPos(Pos.Map, vX - i, vY - i, PuedeAgua, PuedeTierra, CheckExitTile)) Then
-            vX = vX - i
-            vY = vY - i
+    For I = 0 To Distance - 1
+        If (LegalPos(Pos.Map, vX - I, vY - I, PuedeAgua, PuedeTierra, CheckExitTile)) Then
+            vX = vX - I
+            vY = vY - I
             RhombLegalPos = True
             Exit Function
         End If
@@ -393,6 +451,11 @@ Private Function RhombLegalPos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef vY
     
     RhombLegalPos = False
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RhombLegalPos de GameLogic.bas")
 End Function
 
 Public Function RhombLegalTilePos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef vY As Long, _
@@ -407,7 +470,7 @@ Public Function RhombLegalTilePos(ByRef Pos As WorldPos, ByRef vX As Long, ByRef
 '***************************************************
 On Error GoTo ErrHandler
 
-    Dim i As Long
+    Dim I As Long
     
     Dim X As Integer
     Dim Y As Integer
@@ -415,10 +478,10 @@ On Error GoTo ErrHandler
     vX = Pos.X - Distance
     vY = Pos.Y
     
-    For i = 0 To Distance - 1
+    For I = 0 To Distance - 1
         
-        X = vX + i
-        Y = vY - i
+        X = vX + I
+        Y = vY - I
         
         If (LegalPos(Pos.Map, X, Y, PuedeAgua, PuedeTierra, True)) Then
             
@@ -437,10 +500,10 @@ On Error GoTo ErrHandler
     vX = Pos.X
     vY = Pos.Y - Distance
     
-    For i = 0 To Distance - 1
+    For I = 0 To Distance - 1
         
-        X = vX + i
-        Y = vY + i
+        X = vX + I
+        Y = vY + I
         
         If (LegalPos(Pos.Map, X, Y, PuedeAgua, PuedeTierra, True)) Then
             
@@ -458,10 +521,10 @@ On Error GoTo ErrHandler
     vX = Pos.X + Distance
     vY = Pos.Y
     
-    For i = 0 To Distance - 1
+    For I = 0 To Distance - 1
         
-        X = vX - i
-        Y = vY + i
+        X = vX - I
+        Y = vY + I
     
         If (LegalPos(Pos.Map, X, Y, PuedeAgua, PuedeTierra, True)) Then
         
@@ -479,10 +542,10 @@ On Error GoTo ErrHandler
     vX = Pos.X
     vY = Pos.Y + Distance
     
-    For i = 0 To Distance - 1
+    For I = 0 To Distance - 1
         
-        X = vX - i
-        Y = vY - i
+        X = vX - I
+        Y = vY - I
     
         If (LegalPos(Pos.Map, X, Y, PuedeAgua, PuedeTierra, True)) Then
             ' No hay obj tirado o la suma de lo que hay + lo nuevo <= 10k
@@ -511,6 +574,8 @@ Public Function HayObjeto(ByVal mapa As Integer, ByVal X As Long, ByVal Y As Lon
 'Last Modification: -
 'Checks if there's space in a tile to add an itemAmount
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim MapObjIndex As Integer
     MapObjIndex = MapData(mapa, X, Y).ObjInfo.ObjIndex
             
@@ -527,6 +592,11 @@ Public Function HayObjeto(ByVal mapa As Integer, ByVal X As Long, ByVal Y As Lon
         HayObjeto = False
     End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HayObjeto de GameLogic.bas")
 End Function
 
 Sub ClosestLegalPos(Pos As WorldPos, ByRef nPos As WorldPos, Optional PuedeAgua As Boolean = False, _
@@ -538,6 +608,8 @@ Sub ClosestLegalPos(Pos As WorldPos, ByRef nPos As WorldPos, Optional PuedeAgua 
 ' - 01/24/2007 (ToxicWaste)
 'Encuentra la posicion legal mas cercana y la guarda en nPos
 '*****************************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Found As Boolean
     Dim LoopC As Integer
@@ -573,6 +645,11 @@ Sub ClosestLegalPos(Pos As WorldPos, ByRef nPos As WorldPos, Optional PuedeAgua 
         nPos.Y = 0
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ClosestLegalPos de GameLogic.bas")
 End Sub
 
 Private Sub ClosestStablePos(Pos As WorldPos, ByRef nPos As WorldPos)
@@ -581,9 +658,16 @@ Private Sub ClosestStablePos(Pos As WorldPos, ByRef nPos As WorldPos)
 'Last Modification: 09/14/2010
 'Encuentra la posicion legal mas cercana que no sea un portal y la guarda en nPos
 '*****************************************************************
+On Error GoTo ErrHandler
+  
 
 Call ClosestLegalPos(Pos, nPos, , , True)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ClosestStablePos de GameLogic.bas")
 End Sub
 
 Function NameIndex(ByVal Name As String) As Integer
@@ -592,6 +676,8 @@ Function NameIndex(ByVal Name As String) As Integer
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim UserIndex As Long
     
@@ -617,6 +703,11 @@ Function NameIndex(ByVal Name As String) As Integer
     Loop
      
     NameIndex = UserIndex
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NameIndex de GameLogic.bas")
 End Function
 
 Function CheckForSameIP(ByVal UserIndex As Integer, ByVal UserIP As String) As Boolean
@@ -625,6 +716,8 @@ Function CheckForSameIP(ByVal UserIndex As Integer, ByVal UserIP As String) As B
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim LoopC As Long
     
@@ -638,6 +731,11 @@ Function CheckForSameIP(ByVal UserIndex As Integer, ByVal UserIP As String) As B
     Next LoopC
     
     CheckForSameIP = False
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CheckForSameIP de GameLogic.bas")
 End Function
 
 Function CheckForSameName(ByVal Name As String) As Boolean
@@ -646,6 +744,8 @@ Function CheckForSameName(ByVal Name As String) As Boolean
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 'Controlo que no existan usuarios con el mismo nombre
     Dim LoopC As Long
@@ -667,6 +767,11 @@ Function CheckForSameName(ByVal Name As String) As Boolean
     Next LoopC
     
     CheckForSameName = False
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CheckForSameName de GameLogic.bas")
 End Function
 
 Sub HeadtoPos(ByVal head As eHeading, ByRef Pos As WorldPos)
@@ -675,6 +780,8 @@ Sub HeadtoPos(ByVal head As eHeading, ByRef Pos As WorldPos)
 'Last Modification: -
 'Toma una posicion y se mueve hacia donde esta perfilado
 '*****************************************************************
+On Error GoTo ErrHandler
+  
 
     Select Case head
         Case eHeading.NORTH
@@ -689,6 +796,11 @@ Sub HeadtoPos(ByVal head As eHeading, ByRef Pos As WorldPos)
         Case eHeading.WEST
             Pos.X = Pos.X - 1
     End Select
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HeadtoPos de GameLogic.bas")
 End Sub
 
 Function LegalPos(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, Optional ByVal PuedeAgua As Boolean = False, Optional ByVal PuedeTierra As Boolean = True, Optional ByVal CheckExitTile As Boolean = False) As Boolean
@@ -697,6 +809,8 @@ Function LegalPos(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, 
 'Last Modification: 23/01/2007
 'Checks if the position is Legal.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     '¿Es un mapa valido?
     If (Map <= 0 Or Map > NumMaps) Or _
@@ -729,6 +843,11 @@ Function LegalPos(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, 
         
     End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function LegalPos de GameLogic.bas")
 End Function
 
 Function MoveToLegalPos(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, Optional ByVal PuedeAgua As Boolean = False, Optional ByVal PuedeTierra As Boolean = True) As Boolean
@@ -738,6 +857,8 @@ Function MoveToLegalPos(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Int
 'Checks if the position is Legal, but considers that if there's a casper, it's a legal movement.
 '13/07/2009: ZaMa - Now it's also legal move where an invisible admin is.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim UserIndex As Integer
 Dim IsDeadChar As Boolean
@@ -779,6 +900,11 @@ Else
     End With
 End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MoveToLegalPos de GameLogic.bas")
 End Function
 
 Public Sub FindLegalPos(ByVal UserIndex As Integer, ByVal Map As Integer, ByRef X As Integer, ByRef Y As Integer)
@@ -787,6 +913,8 @@ Public Sub FindLegalPos(ByVal UserIndex As Integer, ByVal Map As Integer, ByRef 
 'Last Modification: 26/03/2009
 'Search for a Legal pos for the user who is being teleported.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If MapData(Map, X, Y).UserIndex <> 0 Or _
         MapData(Map, X, Y).NpcIndex <> 0 Then
@@ -857,6 +985,11 @@ Public Sub FindLegalPos(ByVal UserIndex As Integer, ByVal Map As Integer, ByRef 
         End If
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub FindLegalPos de GameLogic.bas")
 End Sub
 
 Function LegalPosNPC(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal AguaValida As Byte, Optional ByVal IsPet As Boolean = False) As Boolean
@@ -866,6 +999,8 @@ Function LegalPosNPC(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
 'Checks if it's a Legal pos for the npc to move to.
 '09/23/2009: Pato - If UserIndex is a AdminInvisible, then is a legal pos.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim IsDeadChar As Boolean
     Dim UserIndex As Integer
     Dim IsAdminInvisible As Boolean
@@ -897,9 +1032,14 @@ Function LegalPosNPC(ByVal Map As Integer, ByVal X As Integer, ByVal Y As Intege
             LegalPosNPC = (.Blocked <> 1) And _
             (.UserIndex = 0 Or IsDeadChar Or IsAdminInvisible) And _
             (.NpcIndex = 0) And _
-            (.Trigger <> eTrigger.POSINVALIDA Or IsPet)
+            (.Trigger <> eTrigger.POSINVALIDA And HayAgua(Map, X, Y) Or IsPet)
         End If
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function LegalPosNPC de GameLogic.bas")
 End Function
 
 Sub SendHelp(ByVal index As Integer)
@@ -908,6 +1048,8 @@ Sub SendHelp(ByVal index As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim NumHelpLines As Integer
 Dim LoopC As Integer
@@ -918,6 +1060,11 @@ For LoopC = 1 To NumHelpLines
     Call WriteConsoleMsg(index, GetVar(DatPath & "Help.dat", "Help", "Line" & LoopC), FontTypeNames.FONTTYPE_INFO)
 Next LoopC
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendHelp de GameLogic.bas")
 End Sub
 
 Public Sub Expresar(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
@@ -926,12 +1073,19 @@ Public Sub Expresar(ByVal NpcIndex As Integer, ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     If Npclist(NpcIndex).NroExpresiones > 0 Then
         Dim randomi
         randomi = RandomNumber(1, Npclist(NpcIndex).NroExpresiones)
         Call SendData(SendTarget.ToPCArea, UserIndex, PrepareMessageChatOverHead(Npclist(NpcIndex).Expresiones(randomi), Npclist(NpcIndex).Char.CharIndex, vbWhite))
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Expresar de GameLogic.bas")
 End Sub
 
 Sub LookatTile(ByVal UserIndex As Integer, ByVal Map As Integer, ByVal X As Integer, ByVal Y As Integer)
@@ -1447,7 +1601,7 @@ On Error GoTo ErrHandler
                     If MenuIndex = eMenues.ieFogata Then
                         If .Descansar = 1 Then MenuIndex = eMenues.ieFogataDescansando
                     End If
-                    If tmpIndex = LeñaElfica And MenuIndex = eMenues.ieLenia Then
+                    If tmpIndex = ConstantesItems.LeñaElfica And MenuIndex = eMenues.ieLenia Then
                         ' Only users with Regeneration passive skill should be able to create campfires
                         If Not HasPassiveAssigned(UserIndex, VitalRestoration) Then Exit Sub
                     End If
@@ -1478,6 +1632,8 @@ Function FindDirection(Pos As WorldPos, Target As WorldPos) As eHeading
 'Devuelve la direccion en la cual el target se encuentra
 'desde pos, 0 si la direc es igual
 '*****************************************************************
+On Error GoTo ErrHandler
+  
 
     Dim X As Integer
     Dim Y As Integer
@@ -1539,6 +1695,11 @@ Function FindDirection(Pos As WorldPos, Target As WorldPos) As eHeading
         Exit Function
     End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FindDirection de GameLogic.bas")
 End Function
 
 Public Function ItemNoEsDeMapa(ByVal index As Integer, ByVal bIsExit As Boolean) As Boolean
@@ -1547,6 +1708,8 @@ Public Function ItemNoEsDeMapa(ByVal index As Integer, ByVal bIsExit As Boolean)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With ObjData(index)
         ItemNoEsDeMapa = .OBJType <> eOBJType.otPuertas And _
@@ -1558,6 +1721,11 @@ Public Function ItemNoEsDeMapa(ByVal index As Integer, ByVal bIsExit As Boolean)
     
     End With
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ItemNoEsDeMapa de GameLogic.bas")
 End Function
 
 Public Function MostrarCantidad(ByVal index As Integer) As Boolean
@@ -1566,6 +1734,8 @@ Public Function MostrarCantidad(ByVal index As Integer) As Boolean
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With ObjData(index)
         MostrarCantidad = .OBJType <> eOBJType.otPuertas And _
@@ -1577,6 +1747,11 @@ Public Function MostrarCantidad(ByVal index As Integer) As Boolean
                     .OBJType <> eOBJType.otTrigger
     End With
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MostrarCantidad de GameLogic.bas")
 End Function
 
 Public Function EsObjetoFijo(ByVal OBJType As eOBJType) As Boolean
@@ -1585,11 +1760,18 @@ Public Function EsObjetoFijo(ByVal OBJType As eOBJType) As Boolean
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     EsObjetoFijo = OBJType = eOBJType.otForos Or _
                    OBJType = eOBJType.otCarteles Or _
                    OBJType = eOBJType.otArboles Or _
                    OBJType = eOBJType.otYacimiento
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsObjetoFijo de GameLogic.bas")
 End Function
 
 Public Function RestrictStringToByte(ByRef restrict As String) As Byte
@@ -1598,6 +1780,8 @@ Public Function RestrictStringToByte(ByRef restrict As String) As Byte
 'Last Modification: 04/18/2011
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 restrict = UCase$(restrict)
 
 Select Case restrict
@@ -1616,6 +1800,11 @@ Select Case restrict
     Case Else
         RestrictStringToByte = eRestrict.restrict_no
 End Select
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RestrictStringToByte de GameLogic.bas")
 End Function
 
 Public Function RestrictByteToString(ByVal restrict As Byte) As String
@@ -1624,6 +1813,8 @@ Public Function RestrictByteToString(ByVal restrict As Byte) As String
 'Last Modification: 04/18/2011
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 Select Case restrict
     Case eRestrict.restrict_newbie
         RestrictByteToString = "NEWBIE"
@@ -1640,6 +1831,11 @@ Select Case restrict
     Case eRestrict.restrict_no
         RestrictByteToString = "NO"
 End Select
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RestrictByteToString de GameLogic.bas")
 End Function
 
 Public Function TerrainZoneStringToByte(ByRef restrict As String) As Byte
@@ -1648,6 +1844,8 @@ Public Function TerrainZoneStringToByte(ByRef restrict As String) As Byte
 'Last Modification: 04/18/2011
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 restrict = UCase$(restrict)
 
 Select Case restrict
@@ -1669,6 +1867,11 @@ Select Case restrict
     Case Else
         TerrainZoneStringToByte = eTerrainZone.terrain_bosque
 End Select
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TerrainZoneStringToByte de GameLogic.bas")
 End Function
 
 Public Function TerrainZoneByteToString(ByVal restrict As Byte) As String
@@ -1677,6 +1880,8 @@ Public Function TerrainZoneByteToString(ByVal restrict As Byte) As String
 'Last Modification: 04/18/2011
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 Select Case restrict
     Case eTerrainZone.terrain_nieve
         TerrainZoneByteToString = "NIEVE"
@@ -1696,4 +1901,9 @@ Select Case restrict
     Case eTerrainZone.terrain_bosque
         TerrainZoneByteToString = "BOSQUE"
 End Select
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TerrainZoneByteToString de GameLogic.bas")
 End Function

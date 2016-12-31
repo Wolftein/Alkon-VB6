@@ -43,6 +43,8 @@ Public Sub UserDisconnected(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex)
         'Update trainning time
@@ -56,6 +58,11 @@ Public Sub UserDisconnected(ByVal UserIndex As Integer)
         Call WriteVar(CharPath & UCase$(UserList(UserIndex).Name) & ".chr", "RESEARCH", "TrainningTime", CStr(.trainningData.trainningTime))
 #End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UserDisconnected de Statistics.bas")
 End Sub
 
 Public Sub UserLevelUp(ByVal UserIndex As Integer, Optional ByVal LogMasteryPoint As Boolean = False)
@@ -110,6 +117,8 @@ Public Sub StoreFrag(ByVal killer As Integer, ByVal victim As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim clase As Integer
     Dim raza As Integer
@@ -179,6 +188,11 @@ Public Sub StoreFrag(ByVal killer As Integer, ByVal victim As Integer)
     fragLvlLvlData(clase).matrix(UserList(killer).Stats.ELV, UserList(victim).Stats.ELV) = fragLvlLvlData(clase).matrix(UserList(killer).Stats.ELV, UserList(victim).Stats.ELV) + 1
     
     fragAlignmentLvlData(UserList(killer).Stats.ELV, alignment) = fragAlignmentLvlData(UserList(killer).Stats.ELV, alignment) + 1
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub StoreFrag de Statistics.bas")
 End Sub
 
 Public Sub DumpStatistics()
@@ -187,6 +201,8 @@ Public Sub DumpStatistics()
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim handle As Integer
     handle = FreeFile()
@@ -523,6 +539,11 @@ Public Sub DumpStatistics()
     Print #handle, "TOTAL =    " & CStr(Total)
     
     Close handle
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DumpStatistics de Statistics.bas")
 End Sub
 
 Public Sub ParseChat(ByRef S As String)
@@ -531,6 +552,8 @@ Public Sub ParseChat(ByRef S As String)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim i As Long
     Dim Key As Integer
@@ -543,4 +566,9 @@ Public Sub ParseChat(ByRef S As String)
     
     'Add a NULL-terminated to consider that possibility too....
     keyOcurrencies(0) = keyOcurrencies(0) + 1
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ParseChat de Statistics.bas")
 End Sub

@@ -8,6 +8,7 @@ Begin VB.Form frmTrafic
    ClientTop       =   330
    ClientWidth     =   4680
    ControlBox      =   0   'False
+   Icon            =   "frmTrafic.frx":0000
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    MinButton       =   0   'False
@@ -89,4 +90,5 @@ Option Explicit
 
 Private Sub Command1_Click()
     Me.Visible = False
+
 End Sub

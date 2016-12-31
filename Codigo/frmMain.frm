@@ -242,7 +242,7 @@ Begin VB.Form frmMain
    End
    Begin VB.Timer TIMER_AI 
       Enabled         =   0   'False
-      Interval        =   100
+      Interval        =   1
       Left            =   4455
       Top             =   2580
    End
@@ -254,6 +254,17 @@ Begin VB.Form frmMain
       TabIndex        =   2
       Top             =   720
       Width           =   4935
+      Begin VB.Timer AmbientEffects 
+         Interval        =   30000
+         Left            =   3360
+         Top             =   2880
+      End
+      Begin VB.Timer TimerDuelos 
+         Enabled         =   0   'False
+         Interval        =   1000
+         Left            =   3840
+         Top             =   2880
+      End
       Begin VB.Timer PacketSaving 
          Interval        =   1000
          Left            =   4320
@@ -447,6 +458,8 @@ Private Declare Function GetWindowThreadProcessId Lib "user32" (ByVal hWnd As Lo
 Private Declare Function Shell_NotifyIconA Lib "SHELL32" (ByVal dwMessage As Long, lpData As NOTIFYICONDATA) As Integer
 
 Private Function setNOTIFYICONDATA(hWnd As Long, ID As Long, flags As Long, CallbackMessage As Long, Icon As Long, Tip As String) As NOTIFYICONDATA
+On Error GoTo ErrHandler
+  
     Dim nidTemp As NOTIFYICONDATA
 
     nidTemp.cbSize = Len(nidTemp)
@@ -458,9 +471,16 @@ Private Function setNOTIFYICONDATA(hWnd As Long, ID As Long, flags As Long, Call
     nidTemp.szTip = Tip & Chr$(0)
 
     setNOTIFYICONDATA = nidTemp
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function setNOTIFYICONDATA de frmMain.frm")
 End Function
 
 Sub CheckIdleUser()
+On Error GoTo ErrHandler
+  
     Dim iUserIndex As Long
     
     For iUserIndex = 1 To LastUser
@@ -469,7 +489,7 @@ Sub CheckIdleUser()
             If .ConnID <> -1 And .flags.UserLogged Then
                 'Actualiza el contador de inactividad
                 If .flags.Traveling = 0 Then
-                    .Counters.IdleCount = .Counters.IdleCount + 1
+                    If IdleOff = False Then .Counters.IdleCount = .Counters.IdleCount + 1
                 End If
                 
                 #If TESTEO = 0 Then
@@ -497,6 +517,16 @@ Sub CheckIdleUser()
             End If
         End With
     Next iUserIndex
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckIdleUser de frmMain.frm")
+End Sub
+
+Private Sub AmbientEffects_Timer()
+    Call modAmbientEffects.DoLightTransitions
+  
 End Sub
 
 Private Sub Auditoria_Timer()
@@ -534,6 +564,8 @@ errhand:
 End Sub
 
 Public Sub UpdateNpcsExp(ByVal Multiplicador As Single)
+On Error GoTo ErrHandler
+  
 
     Dim NpcIndex As Long
     For NpcIndex = 1 To LastNPC
@@ -542,11 +574,16 @@ Public Sub UpdateNpcsExp(ByVal Multiplicador As Single)
             .flags.ExpCount = .flags.ExpCount * Multiplicador
         End With
     Next NpcIndex
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateNpcsExp de frmMain.frm")
 End Sub
 
 Private Sub AutoSave_Timer()
 
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 'fired every minute
 Static Minutos As Long
 Static MinutosLatsClean As Long
@@ -625,12 +662,12 @@ Else
 End If
 
 If MinsSendMotd >= MinutosMotd Then
-    Dim i As Long
-    For i = 1 To LastUser
-        If UserList(i).flags.UserLogged Then
-            Call SendMOTD(i)
+    Dim I As Long
+    For I = 1 To LastUser
+        If UserList(I).flags.UserLogged Then
+            Call SendMOTD(I)
         End If
-    Next i
+    Next I
     MinsSendMotd = 0
 End If
 
@@ -648,12 +685,14 @@ Close #N
 '<<<<<-------- Log the number of users online ------>>>
 
 Exit Sub
-Errhandler:
+ErrHandler:
     Call LogError("Error en TimerAutoSave " & Err.Number & ": " & Err.Description)
     Resume Next
 End Sub
 
 Private Function isHappyDay(ByVal iDay As Integer) As Boolean
+On Error GoTo ErrHandler
+  
 
     Dim lDay As Long
     For lDay = 1 To lNumHappyDays
@@ -662,15 +701,23 @@ Private Function isHappyDay(ByVal iDay As Integer) As Boolean
             Exit Function
         End If
     Next lDay
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function isHappyDay de frmMain.frm")
 End Function
 
 Private Sub chkServerHabilitado_Click()
     ServerSoloGMs = chkServerHabilitado.value
+  
 End Sub
 
 Private Sub cmdCerrarServer_Click()
     If MsgBox("¡¡Atencion!! Si cierra el servidor puede provocar la perdida de datos. " & _
         "¿Desea hacerlo de todas maneras?", vbYesNo) = vbYes Then
+On Error GoTo ErrHandler
+  
         
         Dim N As Integer
         
@@ -685,42 +732,66 @@ Private Sub cmdCerrarServer_Click()
             Unload f
         Next
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdCerrarServer_Click de frmMain.frm")
 End Sub
 
 Private Sub cmdConfiguracion_Click()
     frmServidor.Visible = True
+  
 End Sub
 
 Private Sub CMDDUMP_Click()
 On Error Resume Next
+On Error GoTo ErrHandler
+  
 
-    Dim i As Integer
-    For i = 1 To MaxUsers
-        Call LogCriticEvent(i & ") ConnID: " & UserList(i).ConnID & _
-            ". ConnidValida: " & UserList(i).ConnIDValida & " Name: " & UserList(i).Name & _
-            " UserLogged: " & UserList(i).flags.UserLogged)
-    Next i
+    Dim I As Integer
+    For I = 1 To MaxUsers
+        Call LogCriticEvent(I & ") ConnID: " & UserList(I).ConnID & _
+            ". ConnidValida: " & UserList(I).ConnIDValida & " Name: " & UserList(I).Name & _
+            " UserLogged: " & UserList(I).flags.UserLogged)
+    Next I
     
     Call LogCriticEvent("Lastuser: " & LastUser & " NextOpenUser: " & NextOpenUser)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CMDDUMP_Click de frmMain.frm")
 End Sub
 
 Private Sub cmdSessions_Click()
     'Call frmSessionsManagement.Show
+  
 End Sub
 
 Private Sub cmdSystray_Click()
     SetSystray
+  
 End Sub
 
 Private Sub Command1_Click()
 Call SendData(SendTarget.ToAll, 0, PrepareMessageShowMessageBox(BroadMsg.Text))
 ''''''''''''''''SOLO PARA EL TESTEO'''''''
 ''''''''''SE USA PARA COMUNICARSE CON EL SERVER'''''''''''
+On Error GoTo ErrHandler
+  
 txtChat.Text = txtChat.Text & vbNewLine & "Servidor> " & BroadMsg.Text
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command1_Click de frmMain.frm")
 End Sub
 
 Public Sub InitMain(ByVal f As Byte)
+On Error GoTo ErrHandler
+  
 
 If f = 1 Then
     Call SetSystray
@@ -728,37 +799,53 @@ Else
     frmMain.Show
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitMain de frmMain.frm")
 End Sub
 
 Private Sub Command2_Click()
 Call SendData(SendTarget.ToAll, 0, PrepareMessageConsoleMsg("Servidor> " & BroadMsg.Text, FontTypeNames.FONTTYPE_SERVER, eMessageType.Admin))
 ''''''''''''''''SOLO PARA EL TESTEO'''''''
 ''''''''''SE USA PARA COMUNICARSE CON EL SERVER'''''''''''
+On Error GoTo ErrHandler
+  
 txtChat.Text = txtChat.Text & vbNewLine & "Servidor> " & BroadMsg.Text
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command2_Click de frmMain.frm")
 End Sub
 
 
 
 Private Sub Command3_Click()
 On Error GoTo Err:
-    Dim i As Integer
+    Dim I As Integer
     Dim cnt As Integer
-    For i = 0 To UBound(aActiveSessions) - 1
-        If aActiveSessions(i).ClientIP <> vbNullString Then
+    For I = 0 To UBound(aActiveSessions) - 1
+        If aActiveSessions(I).ClientIP <> vbNullString Then
             cnt = cnt + 1
         End If
-    Next i
+    Next I
     
-    Call OutputDebugString("Cantidad de slots usados: " & cnt)
+    Call modAmbientEffects.LoadLightTransitions
+    Call modAmbientEffects.DoLightTransitions
+    'Call SendTransitionToUsers(LightTransitions(1))
     
     Exit Sub
     
 Err:
-    Debug.Print ""
+    Call OutputDebugString("Error: " & Err.Description)
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
 On Error Resume Next
+On Error GoTo ErrHandler
+  
    
    If Not Visible Then
         Select Case X \ Screen.TwipsPerPixelX
@@ -776,24 +863,38 @@ On Error Resume Next
         End Select
    End If
    
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_MouseMove de frmMain.frm")
 End Sub
 
 Private Sub QuitarIconoSystray()
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 
 'Borramos el icono del systray
-Dim i As Integer
+Dim I As Integer
 Dim nid As NOTIFYICONDATA
 
 nid = setNOTIFYICONDATA(frmMain.hWnd, vbNull, NIF_MESSAGE Or NIF_ICON Or NIF_TIP, vbNull, frmMain.Icon, "")
 
-i = Shell_NotifyIconA(NIM_DELETE, nid)
+I = Shell_NotifyIconA(NIM_DELETE, nid)
     
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub QuitarIconoSystray de frmMain.frm")
 End Sub
 
 Private Sub Form_Unload(Cancel As Integer)
 On Error Resume Next
+On Error GoTo ErrHandler
+  
 
 'Save stats!!!
 Call Statistics.DumpStatistics
@@ -819,6 +920,11 @@ End
 
 Set SonidosMapas = Nothing
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Unload de frmMain.frm")
 End Sub
 
 Private Sub FX_Timer()
@@ -857,6 +963,7 @@ On Error GoTo hayerror
                     
                     If .flags.Paralizado = 1 Then Call EfectoParalisisUser(iUserIndex)
                     If .flags.Ceguera = 1 Or .flags.Estupidez Then Call EfectoCegueEstu(iUserIndex)
+                    If .flags.Petrificado = 1 Then Call EfectoPetrificado(iUserIndex)
                     
                     If .flags.Muerto = 0 Then
                         
@@ -866,6 +973,8 @@ On Error GoTo hayerror
                         If .flags.Desnudo <> 0 And (.flags.Privilegios And PlayerType.User) <> 0 Then Call EfectoFrio(iUserIndex)
                         
                         If .flags.Meditando Then Call DoMeditar(iUserIndex)
+                        
+                        If .flags.Putrefaccion <> 0 And (.flags.Privilegios And PlayerType.User) <> 0 Then Call EfectoPutrefaccion(iUserIndex)
                         
                         If .flags.Envenenado <> 0 And (.flags.Privilegios And PlayerType.User) <> 0 Then Call EfectoVeneno(iUserIndex)
                         
@@ -905,8 +1014,8 @@ On Error GoTo hayerror
                                 If HasPassiveAssigned(iUserIndex, ePassiveSpells.Regeneration) And PassiveConditionMet(iUserIndex, ePassiveSpells.Regeneration) Then
                                     Call DoRegeneration(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
                                     finishResting = .Stats.MaxHp = .Stats.MinHp And .Stats.MaxSta = .Stats.MinSta
-                                    finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Agilidad) >= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2))
-                                    finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Fuerza) >= MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2))
+                                    finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Agilidad) >= MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2))
+                                    finishResting = finishResting And (.Stats.UserAtributos(eAtributos.Fuerza) >= MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2))
 
                                 Else
                                     Call Sanar(iUserIndex, bEnviarStats, SanaIntervaloDescansar)
@@ -959,23 +1068,39 @@ Exit Sub
 hayerror:
     LogError ("Error en GameTimer: " & Err.Description & " UserIndex = " & iUserIndex)
 End Sub
-
+  
 Private Sub mnusalir_Click()
+On Error GoTo ErrHandler
     Call cmdCerrarServer_Click
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub mnusalir_Click de frmMain.frm")
 End Sub
 
 Private Sub mnuCerrarBackup_Click()
     Call frmServidor.ApagarConBackup
+  
 End Sub
 
 Public Sub mnuMostrar_Click()
 On Error Resume Next
+On Error GoTo ErrHandler
+  
     WindowState = vbNormal
     Form_MouseMove 0, 0, 7725, 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub mnuMostrar_Click de frmMain.frm")
 End Sub
 
 Private Sub KillLog_Timer()
 On Error Resume Next
+On Error GoTo ErrHandler
+  
 If FileExist(App.Path & "\logs\connect.log", vbNormal) Then Kill App.Path & "\logs\connect.log"
 If FileExist(App.Path & "\logs\haciendo.log", vbNormal) Then Kill App.Path & "\logs\haciendo.log"
 If FileExist(App.Path & "\logs\stats.log", vbNormal) Then Kill App.Path & "\logs\stats.log"
@@ -985,41 +1110,55 @@ If Not FileExist(App.Path & "\logs\nokillwsapi.txt") Then
     If FileExist(App.Path & "\logs\wsapi.log", vbNormal) Then Kill App.Path & "\logs\wsapi.log"
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub KillLog_Timer de frmMain.frm")
 End Sub
 
 Private Sub SetSystray()
+On Error GoTo ErrHandler
+  
 
-    Dim i As Integer
+    Dim I As Integer
     Dim S As String
     Dim nid As NOTIFYICONDATA
     
     S = "ARGENTUM-ONLINE"
     nid = setNOTIFYICONDATA(frmMain.hWnd, vbNull, NIF_MESSAGE Or NIF_ICON Or NIF_TIP, WM_MOUSEMOVE, frmMain.Icon, S)
-    i = Shell_NotifyIconA(NIM_ADD, nid)
+    I = Shell_NotifyIconA(NIM_ADD, nid)
         
     If WindowState <> vbMinimized Then WindowState = vbMinimized
     Visible = False
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetSystray de frmMain.frm")
 End Sub
 
-Private Sub npcataca_Timer()
+'Private Sub npcataca_Timer()
 
-On Error Resume Next
-    Dim npc As Long
-    
-    For npc = 1 To LastNPC
-        Npclist(npc).CanAttack = 1
-    Next npc
+'On Error Resume Next
+'    Dim npc As Long
 
-End Sub
+'    For npc = 1 To LastNPC
+'        Npclist(npc).CanAttack = 1
+'    Next npc
+
+'End Sub
 
 Private Sub PacketSaving_Timer()
     Dim UserIndex As Integer
+On Error GoTo ErrHandler
+  
     
     For UserIndex = 1 To LastUser
         With UserList(UserIndex)
             If .ConnID <> -1 And .ConnIDValida = True And .flags.UserLogged And .flags.SavingPackets Then
-                If .SavedPackets(1).Data <> vbNullString Then
+                If .SavedPackets(1).data <> vbNullString Then
                     If DateDiff("s", .SavedPackets(1).Time, Time) >= 60 Then
                         Call RemoveSavedPacket(UserIndex, 1)
                     End If
@@ -1027,14 +1166,26 @@ Private Sub PacketSaving_Timer()
             End If
         End With
     Next UserIndex
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PacketSaving_Timer de frmMain.frm")
 End Sub
 
 Private Sub securityTimer_Timer()
 
+On Error GoTo ErrHandler
+  
 #If SeguridadAlkon Then
     Call Security.SecurityCheck
 #End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub securityTimer_Timer de frmMain.frm")
 End Sub
 
 Private Sub TIMER_AI_Timer()
@@ -1071,12 +1222,17 @@ On Error GoTo ErrorHandler
                             If mapa > 0 Then
                                 If MapInfo(mapa).NumUsers > 0 Then
                                     If .Movement <> TipoAI.ESTATICO Then
-                                        Call NPCAI(NpcIndex)
+                                        If .Timers.Check(TimersIndex.Walk) Then
+                                            Call AIMovimiento(NpcIndex)
+                                        End If
+                                        Call AIAtaque(NpcIndex)
                                     End If
                                 End If
                             End If
                         End If
                     End If
+                    
+                    If .flags.Invocador > 0 Then Call CheckNpcInvocaciones(NpcIndex)
                 End If
             End With
         Next NpcIndex
@@ -1090,8 +1246,50 @@ ErrorHandler:
     Call MuereNpc(NpcIndex, 0)
 End Sub
 
+Private Sub TimerDuelos_Timer()
+On Error GoTo ErrHandler
+    Dim I As Byte
+
+    For I = 1 To UBound(DuelData.Duelo)
+        If Not DuelData.Duelo(I).estado = eDuelState.Vacio Then
+            If DuelData.Duelo(I).estado = eDuelState.Esperando_Inicio Then
+                If DuelData.Duelo(I).Counter > 0 Then
+                    Call SendData(SendTarget.ToDuelo, I, PrepareMessageConsoleMsg("El duelo iniciará en: " & DuelData.Duelo(I).Counter & " segundos.", FontTypeNames.FONTTYPE_INFO))
+                    DuelData.Duelo(I).Counter = DuelData.Duelo(I).Counter - 1
+                    If DuelData.Duelo(I).Counter <= 0 Then
+                        DuelData.Duelo(I).Counter = 0
+                        Call IniciarDuelo(I)
+                    End If
+                End If
+            End If
+            If DuelData.Duelo(I).estado = eDuelState.Esperando_Final Then
+                If DuelData.Duelo(I).Counter > 0 Then
+                    DuelData.Duelo(I).Counter = DuelData.Duelo(I).Counter - 1
+                    If DuelData.Duelo(I).Counter <= 0 Then
+                        DuelData.Duelo(I).Counter = 0
+                        Call CerrarDuelo(I)
+                    End If
+                End If
+            End If
+            If DuelData.Duelo(I).estado = eDuelState.Esperando_Jugadores Then
+                If DuelData.Duelo(I).Counter > 0 Then
+                    DuelData.Duelo(I).Counter = DuelData.Duelo(I).Counter - 1
+                    If DuelData.Duelo(I).Counter <= 0 Then
+                        DuelData.Duelo(I).Counter = 0
+                        Call CancelarDuelo(I, False)
+                    End If
+                End If
+            End If
+        End If
+    Next I
+    
+    Exit Sub
+ErrHandler:
+        Call LogError("Error en TimerRetos." & " " & Err.Description)
+End Sub
+
 Private Sub tLluvia_Timer()
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
 Dim iCount As Long
 If Lloviendo Then
@@ -1101,7 +1299,7 @@ If Lloviendo Then
 End If
 
 Exit Sub
-Errhandler:
+ErrHandler:
 Call LogError("tLluvia " & Err.Number & ": " & Err.Description)
 End Sub
 
@@ -1147,24 +1345,25 @@ End Sub
 
 Private Sub tMySQL_Timer()
     Call ExecuteSql("SELECT 1")
+  
 End Sub
 
 Private Sub tPiqueteC_Timer()
    
-    Dim i As Long
+    Dim I As Long
     
-On Error GoTo Errhandler
-    For i = 1 To LastUser
-        With UserList(i)
-            If .flags.UserLogged And Not EsGm(i) Then
+On Error GoTo ErrHandler
+    For I = 1 To LastUser
+        With UserList(I)
+            If .flags.UserLogged And Not EsGm(I) Then
                 If MapData(.Pos.Map, .Pos.X, .Pos.Y).Trigger = eTrigger.ANTIPIQUETE Then
                     If .flags.Muerto = 0 Then
                         .Counters.PiqueteC = .Counters.PiqueteC + 1
-                        Call WriteConsoleMsg(i, "¡¡¡Estás obstruyendo la vía pública, muévete o serás encarcelado!!!", FontTypeNames.FONTTYPE_INFO)
+                        Call WriteConsoleMsg(I, "¡¡¡Estás obstruyendo la vía pública, muévete o serás encarcelado!!!", FontTypeNames.FONTTYPE_INFO)
                         
                         If .Counters.PiqueteC > 23 Then
                             .Counters.PiqueteC = 0
-                            Call Encarcelar(i, TIEMPO_CARCEL_PIQUETE)
+                            Call Encarcelar(I, Constantes.TiempoCarcelPiquete)
                         End If
                     Else
                         .Counters.PiqueteC = 0
@@ -1174,66 +1373,124 @@ On Error GoTo Errhandler
                 End If
             End If
         End With
-    Next i
+    Next I
 Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en tPiqueteC_Timer " & Err.Number & ": " & Err.Description)
 End Sub
 
 Private Sub sckMQListener_ConnectionRequest(ByVal requestID As Long)
-    Dim i As Integer
-    i = getFreeSocket()
+    Dim I As Integer
+On Error GoTo ErrHandler
+  
+    I = getFreeSocket()
         
-    If i <> -1 Then
-        Call sckMQReceiver.Item(i).accept(requestID)
-        Debug.Print "Connection accepted: " & requestID & "(" & CStr(i) & ")"
+    If I <> -1 Then
+        Call sckMQReceiver.Item(I).accept(requestID)
+        Debug.Print "Connection accepted: " & requestID & "(" & CStr(I) & ")"
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sckMQListener_ConnectionRequest de frmMain.frm")
 End Sub
 
 Private Sub sckMQReceiver_DataArrival(index As Integer, ByVal bytesTotal As Long)
+
+    On Error GoTo ErrHandler:
+    
     Dim strData As String
     
     sckMQReceiver(index).GetData strData
     
-    Call modMQ.HandleMQMessage(strData, index)
+    ' If the socket sent more than one message at the same time
+    ' then read the list of received messages.
+    Dim msgSpltd() As String
+    msgSpltd = Split(strData, "<EOF>")
+    
+    Dim I As Integer
+    For I = 0 To UBound(msgSpltd) - 1
+        Call modMQ.HandleMQMessage(msgSpltd(I), index)
+    Next I
     
     Debug.Print "Received data:" & strData
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error en sckMQReceiver_DataArrival. Err: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Private Sub sckStateServer_DataArrival(ByVal bytesTotal As Long)
     Dim strData As String
+On Error GoTo ErrHandler
+  
     
     sckStateServer.GetData strData
     
-    Call modMQ.HandleMQMessage(strData, 0)
+    Dim msgSpltd() As String
+    msgSpltd = Split(strData, "<EOF>")
+    
+    Dim I As Integer
+    For I = 0 To UBound(msgSpltd) - 1
+        Call modMQ.HandleMQMessage(msgSpltd(I), 0)
+    Next I
+    
+    'Call modMQ.HandleMQMessage(strData, 0)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sckStateServer_DataArrival de frmMain.frm")
 End Sub
 
 Private Sub sckMQReceiver_Close(index As Integer)
     sckMQReceiver(index).Close
+On Error GoTo ErrHandler
+  
     Debug.Print "Closed " & CStr(index)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub sckMQReceiver_Close de frmMain.frm")
 End Sub
 
 Private Function getFreeSocket() As Integer
-    Dim i As Integer
-    i = 0
+On Error GoTo ErrHandler
+  
+    Dim I As Integer
+    I = 0
     
     getFreeSocket = -1
     
-    For i = 0 To sckMQReceiver.Count - 1
-        If sckMQReceiver(i).State = sckClosed Then
-            getFreeSocket = i
+    For I = 0 To sckMQReceiver.Count - 1
+        If sckMQReceiver(I).State = sckClosed Then
+            getFreeSocket = I
             Exit For
         End If
-    Next i
+    Next I
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function getFreeSocket de frmMain.frm")
 End Function
 
 Public Sub ListenMQ()
+On Error GoTo ErrHandler
+  
     sckMQListener.LocalPort = 9999
     sckMQListener.listen
     
     Load sckMQReceiver(1)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ListenMQ de frmMain.frm")
 End Sub
 
 Public Sub ListenProxySender()
@@ -1255,14 +1512,16 @@ Err:
 End Sub
 
 Public Sub SetSocketStatusLabels()
-    Dim i As Integer
+On Error GoTo ErrHandler
+  
+    Dim I As Integer
     Dim mqConnected As Boolean
     mqConnected = False
-    For i = 0 To sckMQReceiver.Count - 1
-        If sckMQReceiver.Item(i).State = sckConnected Then
+    For I = 0 To sckMQReceiver.Count - 1
+        If sckMQReceiver.Item(I).State = sckConnected Then
             mqConnected = True
         End If
-    Next i
+    Next I
     
 
     If mqConnected Then
@@ -1283,4 +1542,9 @@ Public Sub SetSocketStatusLabels()
     End If
 
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetSocketStatusLabels de frmMain.frm")
 End Sub

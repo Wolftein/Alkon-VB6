@@ -5,6 +5,7 @@ Begin VB.Form frmGuildManagement
    ClientLeft      =   60
    ClientTop       =   405
    ClientWidth     =   8715
+   Icon            =   "frmGuildManagement.frx":0000
    ScaleHeight     =   5595
    ScaleWidth      =   8715
    StartUpPosition =   3  'Windows Default
@@ -130,6 +131,8 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Private Sub btnSaveAlignment_Click()
     Dim selectedGuild As Integer
+On Error GoTo ErrHandler
+  
     selectedGuild = lstGuilds.ItemData(lstGuilds.ListIndex)
     
     If selectedGuild > 0 And cboAlign.ListIndex > 0 Then
@@ -139,22 +142,28 @@ Private Sub btnSaveAlignment_Click()
         lblError.Caption = "Seleccion inválida"
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub btnSaveAlignment_Click de frmGuildManagement.frm")
 End Sub
 
 Private Sub cmdClose_Click()
     Unload Me
+
 End Sub
 
 Private Sub cmdLoadGuilds_Click()
     On Error GoTo Err:
-        Dim i As Integer
+        Dim I As Integer
         lstGuilds.Clear
         lstMembers.Clear
         
-        For i = 1 To modGuilds.NroClanes
-            Call lstGuilds.AddItem(modGuilds.Guilds(i).Name)
-            lstGuilds.ItemData(lstGuilds.NewIndex) = i
-        Next i
+        For I = 1 To modGuilds.NroClanes
+            Call lstGuilds.AddItem(modGuilds.Guilds(I).Name)
+            lstGuilds.ItemData(lstGuilds.NewIndex) = I
+        Next I
     
     Exit Sub
 Err:
@@ -164,18 +173,25 @@ End Sub
 
 Private Sub Form_Load()
     Call cboAlign.AddItem("-----", 0)
+On Error GoTo ErrHandler
+  
     Call cboAlign.AddItem("Legión", 1)
     Call cboAlign.AddItem("Criminal", 2)
     Call cboAlign.AddItem("Neutral", 3)
     Call cboAlign.AddItem("Ciudadano", 4)
     Call cboAlign.AddItem("Armada", 5)
     Call cboAlign.AddItem("GameMaster", 6)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmGuildManagement.frm")
 End Sub
 
 Private Sub lstGuilds_Click()
 On Error GoTo Err:
 
-    Dim i As Integer
+    Dim I As Integer
     Dim selectedGuildIndex As Integer
     Debug.Print lstGuilds.Text
     Debug.Print lstGuilds.ItemData(lstGuilds.ListIndex)
@@ -186,9 +202,9 @@ On Error GoTo Err:
     If modGuilds.Guilds(selectedGuildIndex).GetTotalMembers() > 0 Then
         guildMembers = modGuilds.Guilds(selectedGuildIndex).GetMemberList()
 
-        For i = 1 To UBound(guildMembers)
-            Call lstMembers.AddItem(guildMembers(i))
-        Next i
+        For I = 1 To UBound(guildMembers)
+            Call lstMembers.AddItem(guildMembers(I))
+        Next I
         
         cboAlign.ListIndex = modGuilds.Guilds(selectedGuildIndex).alignment
         frmActions.Visible = True

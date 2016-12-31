@@ -117,6 +117,8 @@ Public Sub TournamentCountdownCheck()
 'Last Modification: 31/05/2012
 'Update clients' countdown when automatic tournament activated
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     With Tournament
         If .FightCountdown <> 0 Then
@@ -146,6 +148,11 @@ Public Sub TournamentCountdownCheck()
             .RegistrationCountdown = .RegistrationCountdown - 1
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TournamentCountdownCheck de modTorneos.bas")
 End Sub
 
 Public Function UserCanRegisterIntoTorunament(ByVal UserIndex As Integer) As Boolean
@@ -154,6 +161,8 @@ Public Function UserCanRegisterIntoTorunament(ByVal UserIndex As Integer) As Boo
 'Last Modification: 31/05/2012
 'Validates if user can register into tournament
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         
         ' Tournament available?
@@ -255,6 +264,11 @@ Public Function UserCanRegisterIntoTorunament(ByVal UserIndex As Integer) As Boo
 
     UserCanRegisterIntoTorunament = True
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function UserCanRegisterIntoTorunament de modTorneos.bas")
 End Function
 
 Public Sub RegisterUserToTournament(ByVal UserIndex As Integer)
@@ -264,6 +278,8 @@ Public Sub RegisterUserToTournament(ByVal UserIndex As Integer)
 'Register user into tournament and warps it to wating map
 '***************************************************
     ' Register
+On Error GoTo ErrHandler
+  
     Call WriteConsoleMsg(UserIndex, "Te has registrado en el torneo.", FontTypeNames.FONTTYPE_VENENO)
     Call Tournament.CompetitorsList.Push(UserList(UserIndex).Name)
     
@@ -295,6 +311,11 @@ Public Sub RegisterUserToTournament(ByVal UserIndex As Integer)
         
     Call WriteConsoleMsg(UserIndex, "Has sido teletransportado a la Sala de Espera, aguarda tu turno.", FontTypeNames.FONTTYPE_INFO)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RegisterUserToTournament de modTorneos.bas")
 End Sub
 
 Public Sub SendCompetitorsList(ByVal UserIndex As Integer)
@@ -303,6 +324,8 @@ Public Sub SendCompetitorsList(ByVal UserIndex As Integer)
 'Last Modification: 31/05/2012
 'Sends remaining competitor list to given user
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     ' Active?
     If Not Tournament.Active Then
@@ -317,6 +340,11 @@ Public Sub SendCompetitorsList(ByVal UserIndex As Integer)
     
     Call WriteTournamentCompetitorList(UserIndex)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendCompetitorsList de modTorneos.bas")
 End Sub
 
 Public Sub TournamentFightBegin(ByVal UserIndex As Integer, ByRef Competitor1 As String, ByRef Competitor2 As String, _
@@ -326,6 +354,8 @@ Public Sub TournamentFightBegin(ByVal UserIndex As Integer, ByRef Competitor1 As
 'Last Modification: 31/05/2012
 'Checks if fight can start and reset fight countdown.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     With Tournament
         ' Torunament active?
@@ -411,6 +441,11 @@ Public Sub TournamentFightBegin(ByVal UserIndex As Integer, ByRef Competitor1 As
             Call WriteConsoleMsg(UserIndex, "No hay ningún torneo activo.", FontTypeNames.FONTTYPE_INFO)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TournamentFightBegin de modTorneos.bas")
 End Sub
 
 Public Sub TournamentUserExpell(ByVal UserIndex As Integer, ByVal Motive As Byte)
@@ -420,9 +455,16 @@ Public Sub TournamentUserExpell(ByVal UserIndex As Integer, ByVal Motive As Byte
 'Expelled user from tournament if closes, looses or the torunament is cancelled.
 'Also drop user's items in final map if that's how is configured.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 'TODO_TORNEO:
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub TournamentUserExpell de modTorneos.bas")
 End Sub
 
 Private Function GetArena(ByVal UserIndex As Integer) As Integer
@@ -431,6 +473,8 @@ Private Function GetArena(ByVal UserIndex As Integer) As Integer
 'Last Modification: 31/05/2012
 'Returns the arena wich correspond to given userindex
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     With Tournament
         Dim ArenaIndex As Long
@@ -443,5 +487,10 @@ Private Function GetArena(ByVal UserIndex As Integer) As Integer
             End If
         Next ArenaIndex
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetArena de modTorneos.bas")
 End Function
 

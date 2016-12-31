@@ -35,6 +35,8 @@ Public Sub CheckTriggerActivation(ByVal UserIndex As Integer, ByVal NpcIndex As 
 'Last Modification: 20/10/2012
 'Cheks and activate triggers.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     If UserIndex <> 0 Then
         ' Doesn't affect dead users
@@ -82,9 +84,9 @@ Public Sub CheckTriggerActivation(ByVal UserIndex As Integer, ByVal NpcIndex As 
                     
                     ' Chars effects
                     If UserIndex <> 0 Then
-                        Call CastSpellUser(UserIndex, .index, .interval, .MaxHit, .MinHit, Died)
+                        Call CastSpellUser(UserIndex, .index, .Interval, .MaxHit, .MinHit, Died)
                     Else
-                        Call CastSpellNpc(NpcIndex, .index, .interval, .MaxHit, .MinHit, Died)
+                        Call CastSpellNpc(NpcIndex, .index, .Interval, .MaxHit, .MinHit, Died)
                     End If
                 End If
                 
@@ -112,6 +114,11 @@ Public Sub CheckTriggerActivation(ByVal UserIndex As Integer, ByVal NpcIndex As 
     If FlushAfterCheck Then
         If UserIndex <> 0 Then Call FlushBuffer(UserIndex)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckTriggerActivation de modTriggers.bas")
 End Sub
 
 Private Sub CastSpellNpc(ByVal NpcIndex As Integer, _
@@ -122,6 +129,8 @@ Private Sub CastSpellNpc(ByVal NpcIndex As Integer, _
 'Last Modification: 20/10/2012
 'Casts spell on npc.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Danio As Integer
     
@@ -201,6 +210,11 @@ Private Sub CastSpellNpc(ByVal NpcIndex As Integer, _
     
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CastSpellNpc de modTriggers.bas")
 End Sub
 
 Public Sub CastSpellUser(ByVal UserIndex As Integer, _
@@ -212,6 +226,8 @@ Public Sub CastSpellUser(ByVal UserIndex As Integer, _
 'Last Modification: 20/10/2012
 'Casts spell on user.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Danio As Integer
     Dim Accion As String
@@ -340,8 +356,8 @@ Public Sub CastSpellUser(ByVal UserIndex As Integer, _
                 
                     .flags.DuracionEfecto = 1200
                     .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) + Danio
-                    If .Stats.UserAtributos(eAtributos.Agilidad) > MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2) Then _
-                        .Stats.UserAtributos(eAtributos.Agilidad) = MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Agilidad) * 2)
+                    If .Stats.UserAtributos(eAtributos.Agilidad) > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2) Then _
+                        .Stats.UserAtributos(eAtributos.Agilidad) = MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Agilidad) * 2)
                     
                     Accion = "aumentado"
                     
@@ -350,7 +366,7 @@ Public Sub CastSpellUser(ByVal UserIndex As Integer, _
                 
                     .flags.DuracionEfecto = 700
                     .Stats.UserAtributos(eAtributos.Agilidad) = .Stats.UserAtributos(eAtributos.Agilidad) - Danio
-                    If .Stats.UserAtributos(eAtributos.Agilidad) < MINATRIBUTOS Then .Stats.UserAtributos(eAtributos.Agilidad) = MINATRIBUTOS
+                    If .Stats.UserAtributos(eAtributos.Agilidad) < ConstantesBalance.MinAtributos Then .Stats.UserAtributos(eAtributos.Agilidad) = ConstantesBalance.MinAtributos
                     
                     Accion = "disminuído"
                 End If
@@ -370,8 +386,8 @@ Public Sub CastSpellUser(ByVal UserIndex As Integer, _
                     .flags.DuracionEfecto = 1200
                 
                     .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) + Danio
-                    If .Stats.UserAtributos(eAtributos.Fuerza) > MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2) Then _
-                        .Stats.UserAtributos(eAtributos.Fuerza) = MinimoInt(MAXATRIBUTOS, .Stats.UserAtributosBackUP(Fuerza) * 2)
+                    If .Stats.UserAtributos(eAtributos.Fuerza) > MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2) Then _
+                        .Stats.UserAtributos(eAtributos.Fuerza) = MinimoInt(ConstantesBalance.MaxAtributos, .Stats.UserAtributosBackUP(Fuerza) * 2)
                     
                     Accion = "aumentado"
                     
@@ -380,7 +396,7 @@ Public Sub CastSpellUser(ByVal UserIndex As Integer, _
                 
                     .flags.DuracionEfecto = 700
                     .Stats.UserAtributos(eAtributos.Fuerza) = .Stats.UserAtributos(eAtributos.Fuerza) - Danio
-                    If .Stats.UserAtributos(eAtributos.Fuerza) < MINATRIBUTOS Then .Stats.UserAtributos(eAtributos.Fuerza) = MINATRIBUTOS
+                    If .Stats.UserAtributos(eAtributos.Fuerza) < ConstantesBalance.MinAtributos Then .Stats.UserAtributos(eAtributos.Fuerza) = ConstantesBalance.MinAtributos
                 
                     Accion = "disminuído"
                 End If
@@ -393,12 +409,12 @@ Public Sub CastSpellUser(ByVal UserIndex As Integer, _
             ' Mana
             If Hechizos(SpellIndex).SubeMana <> 0 Then
                 
-                Danio = RandomNumber(Hechizos(SpellIndex).MiMana, Hechizos(SpellIndex).MaMana)
+                Danio = RandomNumber(Hechizos(SpellIndex).MinMana, Hechizos(SpellIndex).MaxMana)
                 
                 ' Mana (+)
                 If Hechizos(SpellIndex).SubeMana = 1 Then
                     .Stats.MinMAN = .Stats.MinMAN + Danio
-                    If .Stats.MinMAN > .Stats.MaxMAN Then .Stats.MinMAN = .Stats.MaxMAN
+                    If .Stats.MinMAN > .Stats.MaxMan Then .Stats.MinMAN = .Stats.MaxMan
                     
                     Accion = "restaurado"
                     
@@ -576,6 +592,11 @@ Public Sub CastSpellUser(ByVal UserIndex As Integer, _
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CastSpellUser de modTriggers.bas")
 End Sub
 
 Private Sub SendSpellEffects(ByVal UserIndex As Integer, ByVal NpcIndex As Integer, _
@@ -585,6 +606,8 @@ Private Sub SendSpellEffects(ByVal UserIndex As Integer, ByVal NpcIndex As Integ
 'Last Modification: 20/10/2012
 'Sends spell's wav and fx to users.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim FinalTarget As SendTarget
     Dim TargetIndex As Integer
@@ -611,4 +634,9 @@ Private Sub SendSpellEffects(ByVal UserIndex As Integer, ByVal NpcIndex As Integ
         Call SendData(FinalTarget, TargetIndex, _
             PrepareMessageCreateFX(CharIndex, iFX, Loops))
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendSpellEffects de modTriggers.bas")
 End Sub

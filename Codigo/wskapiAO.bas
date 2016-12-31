@@ -67,6 +67,8 @@ Public SockListen As Long
 
 
 Public Sub IniciaWsApi(ByVal hwndParent As Long)
+On Error GoTo ErrHandler
+  
 Call LogApiSock("IniciaWsApi")
 Debug.Print "IniciaWsApi"
 
@@ -81,9 +83,16 @@ ActualWProc = GetWindowLong(hWndMsg, GWL_WNDPROC)
 
 Dim desc As String
 Call StartWinsock(desc)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub IniciaWsApi de wskapiAO.bas")
 End Sub
 
 Public Sub LimpiaWsApi()
+On Error GoTo ErrHandler
+  
 Call LogApiSock("LimpiaWsApi")
 
 If WSAStartedUp Then
@@ -100,9 +109,16 @@ If hWndMsg <> 0 Then
     DestroyWindow hWndMsg
 End If
 #End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LimpiaWsApi de wskapiAO.bas")
 End Sub
 
 Public Function WndProc(ByVal hWnd As Long, ByVal msg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 
     Dim ret As Long
@@ -174,11 +190,18 @@ On Error Resume Next
     Else
         WndProc = CallWindowProc(OldWProc, hWnd, msg, wParam, lParam)
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WndProc de wskapiAO.bas")
 End Function
 
 'Retorna 0 cuando se envió o se metio en la cola,
 'retorna <> 0 cuando no se pudo enviar o no se pudo meter en la cola
 Public Function WsApiEnviar(ByVal Slot As Integer, ByRef str As String) As Long
+On Error GoTo ErrHandler
+  
     Dim ret As String
     Dim Retorno As Long
     Dim data() As Byte
@@ -234,6 +257,11 @@ Public Function WsApiEnviar(ByVal Slot As Integer, ByRef str As String) As Long
     End If
     
     WsApiEnviar = Retorno
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WsApiEnviar de wskapiAO.bas")
 End Function
 
 Public Sub LogApiSock(ByVal str As String)
@@ -255,6 +283,8 @@ Public Sub EventoSockAccept(ByVal SockID As Long)
 '==========================================================
 'USO DE LA API DE WINSOCK
 '========================
+On Error GoTo ErrHandler
+  
     
     Dim NewIndex As Integer
     Dim ret As Long
@@ -387,9 +417,16 @@ Public Sub EventoSockAccept(ByVal SockID As Long)
         Call send(ByVal NuevoSock, data(0), ByVal UBound(data()) + 1, ByVal 0)
         Call WSApiCloseSocket(NuevoSock, 0)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EventoSockAccept de wskapiAO.bas")
 End Sub
 
 Public Sub EventoSockRead(ByVal Slot As Integer, ByRef Datos() As Byte)
+On Error GoTo ErrHandler
+  
     With UserList(Slot)
         
     #If SeguridadAlkon Then
@@ -445,11 +482,18 @@ Public Sub EventoSockRead(ByVal Slot As Integer, ByRef Datos() As Byte)
             Exit Sub
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EventoSockRead de wskapiAO.bas")
 End Sub
 
 Public Sub EventoSockClose(ByVal Slot As Integer)
     'Es el mismo user al que está revisando el centinela??
     'Si estamos acá es porque se cerró la conexión, no es un /salir, y no queremos banearlo....
+On Error GoTo ErrHandler
+  
     Dim CentinelaIndex As Byte
     CentinelaIndex = UserList(Slot).flags.CentinelaIndex
         
@@ -467,9 +511,16 @@ Public Sub EventoSockClose(ByVal Slot As Integer)
     Else
         Call CloseSocket(Slot)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EventoSockClose de wskapiAO.bas")
 End Sub
 
 Public Sub WSApiReiniciarSockets()
+On Error GoTo ErrHandler
+  
     Dim i As Long
     'Cierra el socket de escucha
     If SockListen >= 0 Then Call apiclosesocket(SockListen)
@@ -505,14 +556,28 @@ Public Sub WSApiReiniciarSockets()
     Call Sleep(100)
     Call IniciaWsApi(frmMain.hWnd)
     SockListen = ListenForConnect(Puerto, hWndMsg, "")
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WSApiReiniciarSockets de wskapiAO.bas")
 End Sub
 
 Public Sub WSApiCloseSocket(ByVal Socket As Long, ByVal UserIndex As Long)
+On Error GoTo ErrHandler
+  
 Call WSAAsyncSelect(Socket, hWndMsg, ByVal WM_WINSOCK + UserIndex, ByVal FD_CLOSE)
 Call ShutDown(Socket, SD_BOTH)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub WSApiCloseSocket de wskapiAO.bas")
 End Sub
 
 Public Function CondicionSocket(ByRef lpCallerId As WSABUF, ByRef lpCallerData As WSABUF, ByRef lpSQOS As FLOWSPEC, ByVal Reserved As Long, ByRef lpCalleeId As WSABUF, ByRef lpCalleeData As WSABUF, ByRef Group As Long, ByVal dwCallbackData As Long) As Long
+On Error GoTo ErrHandler
+  
     Dim sa As sockaddr
     
     'Check if we were requested to force reject
@@ -533,4 +598,9 @@ Public Function CondicionSocket(ByRef lpCallerId As WSABUF, ByRef lpCallerData A
     End If
 
     CondicionSocket = CF_ACCEPT 'En realdiad es al pedo, porque CondicionSocket se inicializa a 0, pero así es más claro....
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CondicionSocket de wskapiAO.bas")
 End Function

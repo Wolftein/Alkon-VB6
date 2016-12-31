@@ -85,6 +85,8 @@ Public PretorianDatNumbers() As Integer
 '
 
 Public Sub LoadPretorianData()
+On Error GoTo ErrHandler
+  
 
     Dim PretorianDat As String
     PretorianDat = DatPath & "Pretorianos.dat"
@@ -192,6 +194,11 @@ Public Sub LoadPretorianData()
     Set ClanPretoriano(1) = New clsClanPretoriano ' Clan default
     Set ClanPretoriano(2) = New clsClanPretoriano ' Invocable por gms
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadPretorianData de praetorians.bas")
 End Sub
 
 

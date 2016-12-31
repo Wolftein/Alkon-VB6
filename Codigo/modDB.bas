@@ -26,7 +26,7 @@ Public Function ConnectDB() As Boolean
 'Last Modification: -
 'Connects to DB
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     
     Dim ConectionString As String
     ConectionString = _
@@ -42,19 +42,26 @@ On Error GoTo Errhandler
     ConnectDB = True
     
     Exit Function
-Errhandler:
+ErrHandler:
     MsgBox "Imposible conectar a la DB: " & vbCrLf & _
         Err.Description
 End Function
 
 Public Function EscapeString(ByRef parameter As String)
+On Error GoTo ErrHandler
+  
     Dim ret As String
 
     EscapeString = Replace$(parameter, "'", "''")
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EscapeString de modDB.bas")
 End Function
 
 Public Function closeDB() As Boolean
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     
     Call conn.Close
     
@@ -64,7 +71,7 @@ On Error GoTo Errhandler
     
 
     Exit Function
-Errhandler:
+ErrHandler:
 
 End Function
 
@@ -81,8 +88,15 @@ Public Function ExecuteSql(ByRef Sql As String) As ADODB.Recordset
     'Open App.Path & "\logs\queries.log" For Append Shared As #nfile
     'Print #nfile, Date & " " & Time & " " & Sql
     'Close #nfile
+On Error GoTo ErrHandler
+  
 
     Set ExecuteSql = conn.Execute(Sql)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") Query: " & Sql & " en Function ExecuteSql de modDB.bas")
 End Function
 
 Public Sub ExecuteSQLScript(ByRef sFileName As String)
@@ -91,8 +105,10 @@ Public Sub ExecuteSQLScript(ByRef sFileName As String)
 'Last Modification: 28/03/2015
 'Run the (restricted) SQL code contained in the specified file.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim f As Integer
-    Dim i As Long
+    Dim I As Long
     Dim j As Long
     Dim sDelimiter As String
     Dim sNewDelimiter As String
@@ -101,7 +117,7 @@ Public Sub ExecuteSQLScript(ByRef sFileName As String)
     
     sDelimiter = ";"  ' Default SQL delimiter.
     sNewDelimiter = vbNullString
-    i = -1
+    I = -1
     f = FreeFile
     
     Open sFileName For Input As #f
@@ -113,22 +129,22 @@ Public Sub ExecuteSQLScript(ByRef sFileName As String)
         If LenB(sLine) > 0 Then
             ' Ignore inline comments.
             If Left$(sLine, 2) <> "--" Then
-                If i = -1 Then
+                If I = -1 Then
                     ReDim sQueries(0 To 0)
                     sQueries(0) = sLine
-                    i = 0
+                    I = 0
                 Else
                     ' Change delimiter if necessary.
                     If Left$(sLine, 9) = "DELIMITER" Then
                         sNewDelimiter = Trim$(mid$(sLine, 11))
                     Else
-                        If Right$(sQueries(i), Len(sDelimiter)) = sDelimiter Then
-                            i = i + 1
-                            ReDim Preserve sQueries(0 To i)
-                            sQueries(i) = sLine
+                        If Right$(sQueries(I), Len(sDelimiter)) = sDelimiter Then
+                            I = I + 1
+                            ReDim Preserve sQueries(0 To I)
+                            sQueries(I) = sLine
                         Else
                             ' Assign to the same query until a delimiter is found.
-                            sQueries(i) = sQueries(i) & " " & sLine
+                            sQueries(I) = sQueries(I) & " " & sLine
                         End If
                         
                         If LenB(sNewDelimiter) > 0 Then
@@ -142,7 +158,12 @@ Public Sub ExecuteSQLScript(ByRef sFileName As String)
     Loop
     Close #f
     
-    For j = 0 To i
+    For j = 0 To I
         Call ExecuteSql(sQueries(j))
     Next j
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ExecuteSQLScript de modDB.bas")
 End Sub

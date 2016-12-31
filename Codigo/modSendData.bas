@@ -67,6 +67,7 @@ Public Enum SendTarget
     ToAdminsButCounselors
     ToRMsAndHigherAdmins
     ToAdminsButRMs
+    ToDuelo
 End Enum
 
 Public Sub SendData(ByVal sndRoute As SendTarget, ByVal sndIndex As Integer, ByVal sndData As String, _
@@ -77,6 +78,8 @@ Public Sub SendData(ByVal sndRoute As SendTarget, ByVal sndIndex As Integer, ByV
 'Last modified by: ZaMa
 '14/11/2010: ZaMa - Now denounces can be desactivated.
 '**************************************************************
+On Error GoTo ErrHandler
+  
 On Error Resume Next
     Dim LoopC As Long
     
@@ -362,7 +365,23 @@ On Error Resume Next
             Next LoopC
             Exit Sub
             
+        Case SendTarget.ToDuelo
+            If sndIndex > 0 Then
+                For LoopC = 1 To LastUser
+                    If (UserList(LoopC).ConnID <> -1) Then
+                        If UserList(LoopC).flags.DueloIndex = sndIndex Then
+                            Call EnviarDatosASlot(LoopC, sndData)
+                        End If
+                    End If
+                Next LoopC
+            End If
+            Exit Sub
     End Select
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendData de modSendData.bas")
 End Sub
 
 Private Sub SendToUserArea(ByVal UserIndex As Integer, ByVal sdData As String)
@@ -371,21 +390,23 @@ Private Sub SendToUserArea(ByVal UserIndex As Integer, ByVal sdData As String)
 'Last Modify Date: Unknow
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tempIndex As Integer
     
-    Dim Map As Integer
+    Dim map As Integer
     Dim AreaX As Integer
     Dim AreaY As Integer
     
-    Map = UserList(UserIndex).Pos.Map
+    map = UserList(UserIndex).Pos.map
     AreaX = UserList(UserIndex).AreasInfo.AreaPerteneceX
     AreaY = UserList(UserIndex).AreasInfo.AreaPerteneceY
     
-    If Not MapaValido(Map) Then Exit Sub
+    If Not MapaValido(map) Then Exit Sub
     
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+    For LoopC = 1 To ConnGroups(map).CountEntrys
+        tempIndex = ConnGroups(map).UserEntrys(LoopC)
         
         If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
@@ -395,6 +416,11 @@ Private Sub SendToUserArea(ByVal UserIndex As Integer, ByVal sdData As String)
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToUserArea de modSendData.bas")
 End Sub
 
 Private Sub SendToUserAreaButindex(ByVal UserIndex As Integer, ByVal sdData As String)
@@ -403,22 +429,24 @@ Private Sub SendToUserAreaButindex(ByVal UserIndex As Integer, ByVal sdData As S
 'Last Modify Date: Unknow
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim TempInt As Integer
     Dim tempIndex As Integer
     
-    Dim Map As Integer
+    Dim map As Integer
     Dim AreaX As Integer
     Dim AreaY As Integer
     
-    Map = UserList(UserIndex).Pos.Map
+    map = UserList(UserIndex).Pos.map
     AreaX = UserList(UserIndex).AreasInfo.AreaPerteneceX
     AreaY = UserList(UserIndex).AreasInfo.AreaPerteneceY
 
-    If Not MapaValido(Map) Then Exit Sub
+    If Not MapaValido(map) Then Exit Sub
     
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+    For LoopC = 1 To ConnGroups(map).CountEntrys
+        tempIndex = ConnGroups(map).UserEntrys(LoopC)
             
         TempInt = UserList(tempIndex).AreasInfo.AreaReciveX And AreaX
         If TempInt Then  'Esta en el area?
@@ -432,6 +460,11 @@ Private Sub SendToUserAreaButindex(ByVal UserIndex As Integer, ByVal sdData As S
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToUserAreaButindex de modSendData.bas")
 End Sub
 
 Private Sub SendToDeadUserArea(ByVal UserIndex As Integer, ByVal sdData As String)
@@ -440,21 +473,23 @@ Private Sub SendToDeadUserArea(ByVal UserIndex As Integer, ByVal sdData As Strin
 'Last Modify Date: Unknow
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tempIndex As Integer
     
-    Dim Map As Integer
+    Dim map As Integer
     Dim AreaX As Integer
     Dim AreaY As Integer
     
-    Map = UserList(UserIndex).Pos.Map
+    map = UserList(UserIndex).Pos.map
     AreaX = UserList(UserIndex).AreasInfo.AreaPerteneceX
     AreaY = UserList(UserIndex).AreasInfo.AreaPerteneceY
     
-    If Not MapaValido(Map) Then Exit Sub
+    If Not MapaValido(map) Then Exit Sub
     
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+    For LoopC = 1 To ConnGroups(map).CountEntrys
+        tempIndex = ConnGroups(map).UserEntrys(LoopC)
         
         If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
@@ -465,6 +500,11 @@ Private Sub SendToDeadUserArea(ByVal UserIndex As Integer, ByVal sdData As Strin
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToDeadUserArea de modSendData.bas")
 End Sub
 
 Private Sub SendToUserGuildArea(ByVal UserIndex As Integer, ByVal sdData As String)
@@ -473,23 +513,25 @@ Private Sub SendToUserGuildArea(ByVal UserIndex As Integer, ByVal sdData As Stri
 'Last Modify Date: Unknow
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tempIndex As Integer
     
-    Dim Map As Integer
+    Dim map As Integer
     Dim AreaX As Integer
     Dim AreaY As Integer
     
-    Map = UserList(UserIndex).Pos.Map
+    map = UserList(UserIndex).Pos.map
     AreaX = UserList(UserIndex).AreasInfo.AreaPerteneceX
     AreaY = UserList(UserIndex).AreasInfo.AreaPerteneceY
     
-    If Not MapaValido(Map) Then Exit Sub
+    If Not MapaValido(map) Then Exit Sub
     
     If UserList(UserIndex).GuildIndex = 0 Then Exit Sub
     
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+    For LoopC = 1 To ConnGroups(map).CountEntrys
+        tempIndex = ConnGroups(map).UserEntrys(LoopC)
         
         If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
@@ -499,6 +541,11 @@ Private Sub SendToUserGuildArea(ByVal UserIndex As Integer, ByVal sdData As Stri
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToUserGuildArea de modSendData.bas")
 End Sub
 
 Private Sub SendToUserPartyArea(ByVal UserIndex As Integer, ByVal sdData As String)
@@ -507,23 +554,25 @@ Private Sub SendToUserPartyArea(ByVal UserIndex As Integer, ByVal sdData As Stri
 'Last Modify Date: Unknow
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tempIndex As Integer
     
-    Dim Map As Integer
+    Dim map As Integer
     Dim AreaX As Integer
     Dim AreaY As Integer
     
-    Map = UserList(UserIndex).Pos.Map
+    map = UserList(UserIndex).Pos.map
     AreaX = UserList(UserIndex).AreasInfo.AreaPerteneceX
     AreaY = UserList(UserIndex).AreasInfo.AreaPerteneceY
     
-    If Not MapaValido(Map) Then Exit Sub
+    If Not MapaValido(map) Then Exit Sub
     
     If UserList(UserIndex).PartyIndex = 0 Then Exit Sub
     
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+    For LoopC = 1 To ConnGroups(map).CountEntrys
+        tempIndex = ConnGroups(map).UserEntrys(LoopC)
         
         If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
@@ -533,6 +582,11 @@ Private Sub SendToUserPartyArea(ByVal UserIndex As Integer, ByVal sdData As Stri
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToUserPartyArea de modSendData.bas")
 End Sub
 
 Private Sub SendToAdminsButConsejerosArea(ByVal UserIndex As Integer, ByVal sdData As String)
@@ -541,21 +595,23 @@ Private Sub SendToAdminsButConsejerosArea(ByVal UserIndex As Integer, ByVal sdDa
 'Last Modify Date: Unknow
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tempIndex As Integer
     
-    Dim Map As Integer
+    Dim map As Integer
     Dim AreaX As Integer
     Dim AreaY As Integer
     
-    Map = UserList(UserIndex).Pos.Map
+    map = UserList(UserIndex).Pos.map
     AreaX = UserList(UserIndex).AreasInfo.AreaPerteneceX
     AreaY = UserList(UserIndex).AreasInfo.AreaPerteneceY
     
-    If Not MapaValido(Map) Then Exit Sub
+    If Not MapaValido(map) Then Exit Sub
     
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+    For LoopC = 1 To ConnGroups(map).CountEntrys
+        tempIndex = ConnGroups(map).UserEntrys(LoopC)
         
         If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
@@ -566,6 +622,11 @@ Private Sub SendToAdminsButConsejerosArea(ByVal UserIndex As Integer, ByVal sdDa
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToAdminsButConsejerosArea de modSendData.bas")
 End Sub
 
 Private Sub SendToNpcArea(ByVal NpcIndex As Long, ByVal sdData As String)
@@ -574,22 +635,24 @@ Private Sub SendToNpcArea(ByVal NpcIndex As Long, ByVal sdData As String)
 'Last Modify Date: Unknow
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim TempInt As Integer
     Dim tempIndex As Integer
     
-    Dim Map As Integer
+    Dim map As Integer
     Dim AreaX As Integer
     Dim AreaY As Integer
     
-    Map = Npclist(NpcIndex).Pos.Map
+    map = Npclist(NpcIndex).Pos.map
     AreaX = Npclist(NpcIndex).AreasInfo.AreaPerteneceX
     AreaY = Npclist(NpcIndex).AreasInfo.AreaPerteneceY
     
-    If Not MapaValido(Map) Then Exit Sub
+    If Not MapaValido(map) Then Exit Sub
     
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+    For LoopC = 1 To ConnGroups(map).CountEntrys
+        tempIndex = ConnGroups(map).UserEntrys(LoopC)
         
         TempInt = UserList(tempIndex).AreasInfo.AreaReciveX And AreaX
         If TempInt Then  'Esta en el area?
@@ -601,6 +664,11 @@ Private Sub SendToNpcArea(ByVal NpcIndex As Long, ByVal sdData As String)
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToNpcArea de modSendData.bas")
 End Sub
 
 Private Sub SendToNpcAreaButCounselors(ByVal NpcIndex As Long, ByVal sdData As String)
@@ -609,22 +677,24 @@ Private Sub SendToNpcAreaButCounselors(ByVal NpcIndex As Long, ByVal sdData As S
 'Last Modify Date: 31/03/2012
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim TempInt As Integer
     Dim tempIndex As Integer
     
-    Dim Map As Integer
+    Dim map As Integer
     Dim AreaX As Integer
     Dim AreaY As Integer
     
-    Map = Npclist(NpcIndex).Pos.Map
+    map = Npclist(NpcIndex).Pos.map
     AreaX = Npclist(NpcIndex).AreasInfo.AreaPerteneceX
     AreaY = Npclist(NpcIndex).AreasInfo.AreaPerteneceY
     
-    If Not MapaValido(Map) Then Exit Sub
+    If Not MapaValido(map) Then Exit Sub
     
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+    For LoopC = 1 To ConnGroups(map).CountEntrys
+        tempIndex = ConnGroups(map).UserEntrys(LoopC)
         
         TempInt = UserList(tempIndex).AreasInfo.AreaReciveX And AreaX
         If TempInt Then  'Esta en el area?
@@ -638,14 +708,21 @@ Private Sub SendToNpcAreaButCounselors(ByVal NpcIndex As Long, ByVal sdData As S
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToNpcAreaButCounselors de modSendData.bas")
 End Sub
 
-Public Sub SendToAreaByPos(ByVal Map As Integer, ByVal AreaX As Integer, ByVal AreaY As Integer, ByVal sdData As String)
+Public Sub SendToAreaByPos(ByVal map As Integer, ByVal AreaX As Integer, ByVal AreaY As Integer, ByVal sdData As String)
 '**************************************************************
 'Author: Lucio N. Tourrilhes (DuNga)
 'Last Modify Date: Unknow
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim TempInt As Integer
     Dim tempIndex As Integer
@@ -653,10 +730,10 @@ Public Sub SendToAreaByPos(ByVal Map As Integer, ByVal AreaX As Integer, ByVal A
     AreaX = 2 ^ (AreaX \ 9)
     AreaY = 2 ^ (AreaY \ 9)
     
-    If Not MapaValido(Map) Then Exit Sub
+    If Not MapaValido(map) Then Exit Sub
 
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+    For LoopC = 1 To ConnGroups(map).CountEntrys
+        tempIndex = ConnGroups(map).UserEntrys(LoopC)
             
         TempInt = UserList(tempIndex).AreasInfo.AreaReciveX And AreaX
         If TempInt Then  'Esta en el area?
@@ -668,14 +745,21 @@ Public Sub SendToAreaByPos(ByVal Map As Integer, ByVal AreaX As Integer, ByVal A
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToAreaByPos de modSendData.bas")
 End Sub
 
-Public Sub SendToAreaByPosButCounselors(ByVal Map As Integer, ByVal AreaX As Integer, ByVal AreaY As Integer, ByVal sdData As String)
+Public Sub SendToAreaByPosButCounselors(ByVal map As Integer, ByVal AreaX As Integer, ByVal AreaY As Integer, ByVal sdData As String)
 '**************************************************************
 'Author: Lex
 'Last Modify Date: 31/03/2012
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim TempInt As Integer
     Dim tempIndex As Integer
@@ -683,10 +767,10 @@ Public Sub SendToAreaByPosButCounselors(ByVal Map As Integer, ByVal AreaX As Int
     AreaX = 2 ^ (AreaX \ 9)
     AreaY = 2 ^ (AreaY \ 9)
     
-    If Not MapaValido(Map) Then Exit Sub
+    If Not MapaValido(map) Then Exit Sub
 
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+    For LoopC = 1 To ConnGroups(map).CountEntrys
+        tempIndex = ConnGroups(map).UserEntrys(LoopC)
             
         TempInt = UserList(tempIndex).AreasInfo.AreaReciveX And AreaX
         If TempInt Then  'Esta en el area?
@@ -700,26 +784,38 @@ Public Sub SendToAreaByPosButCounselors(ByVal Map As Integer, ByVal AreaX As Int
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToAreaByPosButCounselors de modSendData.bas")
 End Sub
 
-Public Sub SendToMap(ByVal Map As Integer, ByVal sdData As String)
+Public Sub SendToMap(ByVal map As Integer, ByVal sdData As String)
 '**************************************************************
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 5/24/2007
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tempIndex As Integer
     
-    If Not MapaValido(Map) Then Exit Sub
+    If Not MapaValido(map) Then Exit Sub
 
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+    For LoopC = 1 To ConnGroups(map).CountEntrys
+        tempIndex = ConnGroups(map).UserEntrys(LoopC)
         
         If UserList(tempIndex).ConnIDValida Then
             Call EnviarDatosASlot(tempIndex, sdData)
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToMap de modSendData.bas")
 End Sub
 
 Public Sub SendToMapButIndex(ByVal UserIndex As Integer, ByVal sdData As String)
@@ -728,21 +824,28 @@ Public Sub SendToMapButIndex(ByVal UserIndex As Integer, ByVal sdData As String)
 'Last Modify Date: 5/24/2007
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
-    Dim Map As Integer
+    Dim map As Integer
     Dim tempIndex As Integer
     
-    Map = UserList(UserIndex).Pos.Map
+    map = UserList(UserIndex).Pos.map
     
-    If Not MapaValido(Map) Then Exit Sub
+    If Not MapaValido(map) Then Exit Sub
 
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+    For LoopC = 1 To ConnGroups(map).CountEntrys
+        tempIndex = ConnGroups(map).UserEntrys(LoopC)
         
         If tempIndex <> UserIndex And UserList(tempIndex).ConnIDValida Then
             Call EnviarDatosASlot(tempIndex, sdData)
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToMapButIndex de modSendData.bas")
 End Sub
 
 Private Sub SendToGMsAreaButRmsOrCounselors(ByVal UserIndex As Integer, ByVal sdData As String)
@@ -752,21 +855,23 @@ Private Sub SendToGMsAreaButRmsOrCounselors(ByVal UserIndex As Integer, ByVal sd
 '12/02/2010: ZaMa - Restrinjo solo a dioses, admins y gms.
 '15/02/2010: ZaMa - Cambio el nombre de la funcion (viejo: ToGmsArea, nuevo: ToGmsAreaButRMsOrCounselors)
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tempIndex As Integer
     
-    Dim Map As Integer
+    Dim map As Integer
     Dim AreaX As Integer
     Dim AreaY As Integer
     
-    Map = UserList(UserIndex).Pos.Map
+    map = UserList(UserIndex).Pos.map
     AreaX = UserList(UserIndex).AreasInfo.AreaPerteneceX
     AreaY = UserList(UserIndex).AreasInfo.AreaPerteneceY
     
-    If Not MapaValido(Map) Then Exit Sub
+    If Not MapaValido(map) Then Exit Sub
     
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+    For LoopC = 1 To ConnGroups(map).CountEntrys
+        tempIndex = ConnGroups(map).UserEntrys(LoopC)
         
         With UserList(tempIndex)
             If .AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
@@ -782,6 +887,11 @@ Private Sub SendToGMsAreaButRmsOrCounselors(ByVal UserIndex As Integer, ByVal sd
             End If
         End With
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToGMsAreaButRmsOrCounselors de modSendData.bas")
 End Sub
 
 Private Sub SendToUsersAreaButGMs(ByVal UserIndex As Integer, ByVal sdData As String)
@@ -790,21 +900,23 @@ Private Sub SendToUsersAreaButGMs(ByVal UserIndex As Integer, ByVal sdData As St
 'Last Modify Date: 10/17/2009
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tempIndex As Integer
     
-    Dim Map As Integer
+    Dim map As Integer
     Dim AreaX As Integer
     Dim AreaY As Integer
     
-    Map = UserList(UserIndex).Pos.Map
+    map = UserList(UserIndex).Pos.map
     AreaX = UserList(UserIndex).AreasInfo.AreaPerteneceX
     AreaY = UserList(UserIndex).AreasInfo.AreaPerteneceY
     
-    If Not MapaValido(Map) Then Exit Sub
+    If Not MapaValido(map) Then Exit Sub
     
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+    For LoopC = 1 To ConnGroups(map).CountEntrys
+        tempIndex = ConnGroups(map).UserEntrys(LoopC)
         
         If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
@@ -816,6 +928,11 @@ Private Sub SendToUsersAreaButGMs(ByVal UserIndex As Integer, ByVal sdData As St
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToUsersAreaButGMs de modSendData.bas")
 End Sub
 
 Private Sub SendToUsersAndRmsAndCounselorsAreaButGMs(ByVal UserIndex As Integer, ByVal sdData As String)
@@ -824,21 +941,23 @@ Private Sub SendToUsersAndRmsAndCounselorsAreaButGMs(ByVal UserIndex As Integer,
 'Last Modify Date: 10/17/2009
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tempIndex As Integer
     
-    Dim Map As Integer
+    Dim map As Integer
     Dim AreaX As Integer
     Dim AreaY As Integer
     
-    Map = UserList(UserIndex).Pos.Map
+    map = UserList(UserIndex).Pos.map
     AreaX = UserList(UserIndex).AreasInfo.AreaPerteneceX
     AreaY = UserList(UserIndex).AreasInfo.AreaPerteneceY
     
-    If Not MapaValido(Map) Then Exit Sub
+    If Not MapaValido(map) Then Exit Sub
     
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+    For LoopC = 1 To ConnGroups(map).CountEntrys
+        tempIndex = ConnGroups(map).UserEntrys(LoopC)
         
         If UserList(tempIndex).AreasInfo.AreaReciveX And AreaX Then  'Esta en el area?
             If UserList(tempIndex).AreasInfo.AreaReciveY And AreaY Then
@@ -850,6 +969,11 @@ Private Sub SendToUsersAndRmsAndCounselorsAreaButGMs(ByVal UserIndex As Integer,
             End If
         End If
     Next LoopC
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendToUsersAndRmsAndCounselorsAreaButGMs de modSendData.bas")
 End Sub
 
 Public Sub AlertarFaccionarios(ByVal UserIndex As Integer)
@@ -858,9 +982,11 @@ Public Sub AlertarFaccionarios(ByVal UserIndex As Integer)
 'Last Modify Date: 17/11/2009
 'Alerta a los faccionarios, dandoles una orientacion
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim LoopC As Long
     Dim tempIndex As Integer
-    Dim Map As Integer
+    Dim map As Integer
     Dim Font As FontTypeNames
     
     If esCaos(UserIndex) Then
@@ -869,12 +995,12 @@ Public Sub AlertarFaccionarios(ByVal UserIndex As Integer)
         Font = FontTypeNames.FONTTYPE_CONSEJO
     End If
     
-    Map = UserList(UserIndex).Pos.Map
+    map = UserList(UserIndex).Pos.map
     
-    If Not MapaValido(Map) Then Exit Sub
+    If Not MapaValido(map) Then Exit Sub
 
-    For LoopC = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(LoopC)
+    For LoopC = 1 To ConnGroups(map).CountEntrys
+        tempIndex = ConnGroups(map).UserEntrys(LoopC)
         
         If UserList(tempIndex).ConnIDValida Then
             If tempIndex <> UserIndex Then
@@ -888,4 +1014,9 @@ Public Sub AlertarFaccionarios(ByVal UserIndex As Integer)
         End If
     Next LoopC
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AlertarFaccionarios de modSendData.bas")
 End Sub

@@ -28,7 +28,7 @@ Enum eModoComercio
     Venta = 2
 End Enum
 
-Public Const REDUCTOR_PRECIOVENTA As Byte = 3
+Public Const REDUCTOR_PRECIOVENTA As Single = 1.5
 
 ''
 ' Makes a trade. (Buy or Sell)
@@ -48,6 +48,8 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
 '10/04/2012: ZaMa - Muevo una conidición para que los sastres reales compren cualquier objeto real.
 '10/04/2015: D'Artagnan - The "commerce" skill affects no longer the item price.
 '*************************************************
+On Error GoTo ErrHandler
+  
     Dim Precio As Long
     Dim Objeto As Obj
     
@@ -75,7 +77,7 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
         
         'El precio, cuando nos venden algo, lo tenemos que redondear para arriba.
         'Es decir, 1.1 = 2, por lo cual se hace de la siguiente forma Precio = Clng(PrecioFinal + 0.5) Siempre va a darte el proximo numero. O el "Techo" (MarKoxX)
-        Precio = CLng((ObjData(Npclist(NpcIndex).Invent.Object(Slot).ObjIndex).Valor / 2 * Cantidad) + 0.5)
+        Precio = CLng((ObjData(Npclist(NpcIndex).Invent.Object(Slot).ObjIndex).Valor * Cantidad) + 0.5)
 
         If UserList(UserIndex).Stats.GLD < Precio Then
             Call WriteConsoleMsg(UserIndex, "No tienes suficiente dinero.", FontTypeNames.FONTTYPE_INFO)
@@ -124,7 +126,7 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
                ObjData(Objeto.ObjIndex).NoComerciable = 1 Then
             Call WriteConsoleMsg(UserIndex, "No puedes vender este tipo de objeto.", FontTypeNames.FONTTYPE_INFO)
             Exit Sub
-        ElseIf (Npclist(NpcIndex).TipoItems <> ObjData(Objeto.ObjIndex).OBJType And Npclist(NpcIndex).TipoItems <> eOBJType.otCualquiera) Or Objeto.ObjIndex = iORO Then
+        ElseIf (Npclist(NpcIndex).TipoItems <> ObjData(Objeto.ObjIndex).OBJType And Npclist(NpcIndex).TipoItems <> eOBJType.otCualquiera) Or Objeto.ObjIndex = ConstantesItems.Oro Then
             If ObjData(Objeto.ObjIndex).Real = 0 And ObjData(Objeto.ObjIndex).Caos = 0 Then
                 Call WriteConsoleMsg(UserIndex, "Lo siento, no estoy interesado en este tipo de objetos.", FontTypeNames.FONTTYPE_INFO)
                 'Call WriteTradeOK(UserIndex)
@@ -152,6 +154,11 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
             Call WriteConsoleMsg(UserIndex, "No puedes vender ítems.", FontTypeNames.FONTTYPE_WARNING)
             'Call WriteTradeOK(UserIndex)
             Exit Sub
+        ElseIf UserList(UserIndex).flags.DueloIndex > 0 Then
+            If DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Drop Then
+                Call WriteConsoleMsg(UserIndex, "No puedes vender objetos mientras tienes una petición de duelo por drop.", FontTypeNames.FONTTYPE_INFO)
+                Exit Sub
+            End If
         End If
         
         Call QuitarUserInvItem(UserIndex, Slot, Cantidad)
@@ -160,8 +167,8 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
         Precio = Fix(SalePrice(Objeto.ObjIndex) * Cantidad)
         UserList(UserIndex).Stats.GLD = UserList(UserIndex).Stats.GLD + Precio
         
-        If UserList(UserIndex).Stats.GLD > MAXORO Then _
-            UserList(UserIndex).Stats.GLD = MAXORO
+        If UserList(UserIndex).Stats.GLD > ConstantesBalance.MaxOro Then _
+            UserList(UserIndex).Stats.GLD = ConstantesBalance.MaxOro
         
         Dim NpcSlot As Integer
         NpcSlot = SlotEnNPCInv(NpcIndex, Objeto.ObjIndex, Objeto.Amount)
@@ -191,6 +198,11 @@ Public Sub Comercio(ByVal Modo As eModoComercio, ByVal UserIndex As Integer, ByV
     
     Call WriteUpdateUserStats(UserIndex)
     'Call WriteTradeOK(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Comercio de Comercio.bas")
 End Sub
 
 Public Sub IniciarComercioNPC(ByVal UserIndex As Integer)
@@ -198,9 +210,16 @@ Public Sub IniciarComercioNPC(ByVal UserIndex As Integer)
 'Author: Nacho (Integer)
 'Last modified: 2/8/06
 '*************************************************
+On Error GoTo ErrHandler
+  
     Call EnviarNpcInv(UserIndex, UserList(UserIndex).flags.TargetNPC)
     UserList(UserIndex).flags.Comerciando = UserList(UserIndex).flags.TargetNPC
     Call WriteCommerceInit(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub IniciarComercioNPC de Comercio.bas")
 End Sub
 
 Private Function SlotEnNPCInv(ByVal NpcIndex As Integer, ByVal Objeto As Integer, ByVal Cantidad As Integer) As Integer
@@ -208,6 +227,8 @@ Private Function SlotEnNPCInv(ByVal NpcIndex As Integer, ByVal Objeto As Integer
 'Author: Nacho (Integer)
 'Last modified: 2/8/06
 '*************************************************
+On Error GoTo ErrHandler
+  
     SlotEnNPCInv = 1
     Do Until Npclist(NpcIndex).Invent.Object(SlotEnNPCInv).ObjIndex = Objeto _
       And Npclist(NpcIndex).Invent.Object(SlotEnNPCInv).Amount + Cantidad <= MAX_INVENTORY_OBJS
@@ -229,6 +250,11 @@ Private Function SlotEnNPCInv(ByVal NpcIndex As Integer, ByVal Objeto As Integer
         If SlotEnNPCInv <= MAX_INVENTORY_SLOTS Then Npclist(NpcIndex).Invent.NroItems = Npclist(NpcIndex).Invent.NroItems + 1
     End If
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SlotEnNPCInv de Comercio.bas")
 End Function
 
 ''
@@ -245,6 +271,8 @@ Private Sub EnviarNpcInv(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
 '03/05/2012: ZaMa - Solo envío los slots con items
 '10/04/2015: D'Artagnan - Take off removed.
 '*************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Slot As Long
     Dim Price As Single
@@ -258,13 +286,18 @@ Private Sub EnviarNpcInv(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
         ObjIndex = Npclist(NpcIndex).Invent.Object(Slot).ObjIndex
         
         If ObjIndex > 0 Then
-            Price = ObjData(ObjIndex).Valor / 2
+            Price = ObjData(ObjIndex).Valor
             
             Call WriteChangeNPCInventorySlot(UserIndex, CByte(Slot), Npclist(NpcIndex).Invent.Object(Slot).Amount, _
                 Price, ObjIndex)
         End If
     Next Slot
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnviarNpcInv de Comercio.bas")
 End Sub
 
 Private Sub UpdateNpcInv(ByVal NpcIndex As Integer, ByVal NpcSlot As Byte)
@@ -273,10 +306,12 @@ Private Sub UpdateNpcInv(ByVal NpcIndex As Integer, ByVal NpcSlot As Byte)
 'Last Modified: 10/04/2015
 '10/04/2015: D'Artagnan - Take off removed.
 '*************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Price As Single
     Dim ObjIndex As Integer
-    Dim i As Long
+    Dim I As Long
     Dim Map As Integer
     Dim tempIndex As Integer
     
@@ -286,14 +321,14 @@ Private Sub UpdateNpcInv(ByVal NpcIndex As Integer, ByVal NpcSlot As Byte)
     
     ObjIndex = Npclist(NpcIndex).Invent.Object(NpcSlot).ObjIndex
     
-    For i = 1 To ConnGroups(Map).CountEntrys
-        tempIndex = ConnGroups(Map).UserEntrys(i)
+    For I = 1 To ConnGroups(Map).CountEntrys
+        tempIndex = ConnGroups(Map).UserEntrys(I)
         
         If getTradingNPC(tempIndex) = NpcIndex Then
             If UserList(tempIndex).ConnIDValida Then
                 
                 If ObjIndex > 0 Then
-                    Price = ObjData(ObjIndex).Valor / 2
+                    Price = ObjData(ObjIndex).Valor
                 End If
                 
                 Call WriteChangeNPCInventorySlot(tempIndex, NpcSlot, Npclist(NpcIndex).Invent.Object(NpcSlot).Amount, _
@@ -303,7 +338,12 @@ Private Sub UpdateNpcInv(ByVal NpcIndex As Integer, ByVal NpcSlot As Byte)
                 Call FlushBuffer(tempIndex)
             End If
         End If
-    Next i
+    Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateNpcInv de Comercio.bas")
 End Sub
 
 ''
@@ -316,8 +356,15 @@ Public Function SalePrice(ByVal ObjIndex As Integer) As Single
 'Author: Nicolás (NicoNZ)
 '
 '*************************************************
+On Error GoTo ErrHandler
+  
     If ObjIndex < 1 Or ObjIndex > UBound(ObjData) Then Exit Function
     If ItemNewbie(ObjIndex) Then Exit Function
     
     SalePrice = ObjData(ObjIndex).Valor / REDUCTOR_PRECIOVENTA
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SalePrice de Comercio.bas")
 End Function

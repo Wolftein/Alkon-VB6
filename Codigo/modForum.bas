@@ -43,8 +43,8 @@ Public Type tPost
 End Type
 
 Public Type tForo
-    vsPost(1 To MAX_MENSAJES_FORO) As tPost
-    vsAnuncio(1 To MAX_ANUNCIOS_FORO) As tPost
+    vsPost() As tPost
+    vsAnuncio() As tPost
     CantPosts As Byte
     CantAnuncios As Byte
     ID As String
@@ -60,6 +60,8 @@ Public Sub AddForum(ByVal sForoID As String)
 'Last Modification: 22/02/2010
 'Adds a forum to the list and fills it.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim ForumPath As String
     Dim PostPath As String
     Dim PostIndex As Integer
@@ -71,7 +73,10 @@ Public Sub AddForum(ByVal sForoID As String)
     ForumPath = App.Path & "\foros\" & sForoID & ".for"
     
     With Foros(NumForos)
-    
+        
+        ReDim .vsPost(1 To Constantes.MaxMensajesForo) As tPost
+        ReDim .vsAnuncio(1 To Constantes.MaxAnunciosForo) As tPost
+        
         .ID = sForoID
         
         If FileExist(ForumPath, vbNormal) Then
@@ -115,6 +120,11 @@ Public Sub AddForum(ByVal sForoID As String)
         
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddForum de modForum.bas")
 End Sub
 
 Public Function GetForumIndex(ByRef sForoID As String) As Integer
@@ -123,6 +133,8 @@ Public Function GetForumIndex(ByRef sForoID As String) As Integer
 'Last Modification: 22/02/2010
 'Returns the forum index.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim ForumIndex As Integer
     
@@ -133,6 +145,11 @@ Public Function GetForumIndex(ByRef sForoID As String) As Integer
         End If
     Next ForumIndex
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetForumIndex de modForum.bas")
 End Function
 
 Public Sub AddPost(ByVal ForumIndex As Integer, ByRef Post As String, ByRef Autor As String, _
@@ -142,11 +159,13 @@ Public Sub AddPost(ByVal ForumIndex As Integer, ByRef Post As String, ByRef Auto
 'Last Modification: 22/02/2010
 'Saves a new post into the forum.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With Foros(ForumIndex)
         
         If bAnuncio Then
-            If .CantAnuncios < MAX_ANUNCIOS_FORO Then _
+            If .CantAnuncios < Constantes.MaxAnunciosForo Then _
                 .CantAnuncios = .CantAnuncios + 1
             
             Call MoveArray(ForumIndex, bAnuncio)
@@ -159,7 +178,7 @@ Public Sub AddPost(ByVal ForumIndex As Integer, ByRef Post As String, ByRef Auto
             End With
             
         Else
-            If .CantPosts < MAX_MENSAJES_FORO Then _
+            If .CantPosts < Constantes.MaxMensajesForo Then _
                 .CantPosts = .CantPosts + 1
                 
             Call MoveArray(ForumIndex, bAnuncio)
@@ -173,6 +192,11 @@ Public Sub AddPost(ByVal ForumIndex As Integer, ByRef Post As String, ByRef Auto
         
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddPost de modForum.bas")
 End Sub
 
 Public Sub SaveForums()
@@ -181,11 +205,18 @@ Public Sub SaveForums()
 'Last Modification: 22/02/2010
 'Saves all forums into disk.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim ForumIndex As Integer
 
     For ForumIndex = 1 To NumForos
         Call SaveForum(ForumIndex)
     Next ForumIndex
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveForums de modForum.bas")
 End Sub
 
 
@@ -195,6 +226,8 @@ Private Sub SaveForum(ByVal ForumIndex As Integer)
 'Last Modification: 22/02/2010
 'Saves a forum into disk.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim PostIndex As Integer
     Dim FileIndex As Integer
@@ -244,6 +277,11 @@ Private Sub SaveForum(ByVal ForumIndex As Integer)
         
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveForum de modForum.bas")
 End Sub
 
 Public Sub CleanForum(ByVal ForumIndex As Integer)
@@ -252,6 +290,8 @@ Public Sub CleanForum(ByVal ForumIndex As Integer)
 'Last Modification: 22/02/2010
 'Cleans a forum from disk.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim PostIndex As Integer
     Dim NumPost As Integer
     Dim ForumPath As String
@@ -284,6 +324,11 @@ Public Sub CleanForum(ByVal ForumIndex As Integer)
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CleanForum de modForum.bas")
 End Sub
 
 Public Function SendPosts(ByVal UserIndex As Integer, ByRef ForoID As String) As Boolean
@@ -292,6 +337,8 @@ Public Function SendPosts(ByVal UserIndex As Integer, ByRef ForoID As String) As
 'Last Modification: 22/02/2010
 'Sends all the posts of a required forum
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim ForumIndex As Integer
     Dim PostIndex As Integer
@@ -376,6 +423,11 @@ Public Function SendPosts(ByVal UserIndex As Integer, ByRef ForoID As String) As
         SendPosts = True
     End If
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function SendPosts de modForum.bas")
 End Function
 
 Public Function EsAnuncio(ByVal ForumType As Byte) As Boolean
@@ -384,6 +436,8 @@ Public Function EsAnuncio(ByVal ForumType As Byte) As Boolean
 'Last Modification: 22/02/2010
 'Returns true if the post is sticky.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Select Case ForumType
         Case eForumMsgType.ieCAOS_STICKY
             EsAnuncio = True
@@ -396,6 +450,11 @@ Public Function EsAnuncio(ByVal ForumType As Byte) As Boolean
             
     End Select
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EsAnuncio de modForum.bas")
 End Function
 
 Public Function ForumAlignment(ByVal yForumType As Byte) As Byte
@@ -404,6 +463,8 @@ Public Function ForumAlignment(ByVal yForumType As Byte) As Byte
 'Last Modification: 01/03/2010
 'Returns the forum alignment.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Select Case yForumType
         Case eForumMsgType.ieCAOS, eForumMsgType.ieCAOS_STICKY
             ForumAlignment = eForumType.ieCAOS
@@ -416,6 +477,11 @@ Public Function ForumAlignment(ByVal yForumType As Byte) As Byte
             
     End Select
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ForumAlignment de modForum.bas")
 End Function
 
 Public Sub ResetForums()
@@ -424,11 +490,20 @@ Public Sub ResetForums()
 'Last Modification: 22/02/2010
 'Resets forum info
 '***************************************************
+On Error GoTo ErrHandler
+  
     ReDim Foros(1 To 1) As tForo
     NumForos = 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetForums de modForum.bas")
 End Sub
 
 Private Sub MoveArray(ByVal ForumIndex As Integer, ByVal Sticky As Boolean)
+On Error GoTo ErrHandler
+  
 Dim i As Long
 
 With Foros(ForumIndex)
@@ -446,4 +521,9 @@ With Foros(ForumIndex)
         Next i
     End If
 End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MoveArray de modForum.bas")
 End Sub

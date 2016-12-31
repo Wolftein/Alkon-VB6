@@ -61,11 +61,20 @@ End Enum
 
 Private Sub Class_Initialize()
 'armar el array
+On Error GoTo ErrHandler
+  
     ReDim p_Mapas(1 To NumMaps) As p_tSoundMapInfo
     Call LoadSoundMapInfo
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsMapSoundManager.cls")
 End Sub
 
 Public Sub LoadSoundMapInfo()
+On Error GoTo ErrHandler
+  
     Dim i As Integer
     Dim j As Integer
     Dim Temps As String
@@ -95,9 +104,16 @@ Public Sub LoadSoundMapInfo()
             p_Mapas(i).Cantidad = 0
         End If
     Next i
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadSoundMapInfo de clsMapSoundManager.cls")
 End Sub
 
 Public Sub ReproducirSonidosDeMapas()
+On Error GoTo ErrHandler
+  
     Dim i As Long
     Dim SonidoMapa As Byte
     Dim posX As Byte
@@ -124,8 +140,20 @@ Public Sub ReproducirSonidosDeMapas()
             End If
         End If
     Next i
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ReproducirSonidosDeMapas de clsMapSoundManager.cls")
 End Sub
 
 Public Sub ReproducirSonido(ByVal Destino As SendTarget, ByVal index As Integer, ByVal SoundIndex As Integer)
+On Error GoTo ErrHandler
+  
     Call SendData(Destino, index, PrepareMessagePlayWave(SoundIndex, UserList(index).Pos.X, UserList(index).Pos.Y))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ReproducirSonido de clsMapSoundManager.cls")
 End Sub

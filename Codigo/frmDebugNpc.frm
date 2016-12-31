@@ -7,6 +7,7 @@ Begin VB.Form frmDebugNpc
    ClientLeft      =   45
    ClientTop       =   330
    ClientWidth     =   4680
+   Icon            =   "frmDebugNpc.frx":0000
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    ScaleHeight     =   2460
@@ -160,20 +161,28 @@ Attribute VB_Exposed = False
 Option Explicit
 
 Private Sub Command1_Click()
-Dim i As Integer, k As Integer
+Dim I As Integer, k As Integer
+On Error GoTo ErrHandler
+  
 
-For i = 1 To LastNPC
-    If Npclist(i).flags.NPCActive Then k = k + 1
-Next i
+For I = 1 To LastNPC
+    If Npclist(I).flags.NPCActive Then k = k + 1
+Next I
 
 Label1.Caption = "Npcs Activos:" & k
 Label2.Caption = "Npcs Libres:" & MAXNPCS - k
 Label3.Caption = "LastNpcIndex:" & LastNPC
 Label4.Caption = "MAXNPCS:" & MAXNPCS
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command1_Click de frmDebugNpc.frm")
 End Sub
 
 Private Sub Command2_Click()
     Unload Me
+
 End Sub
 

@@ -25,6 +25,8 @@ Public Sub CheckDbUpdates()
 'Last Modification: -
 'Verifies if there's any update to apply
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     'Load last UpdateCode
     Dim UpdateCode As Integer
@@ -38,6 +40,11 @@ Public Sub CheckDbUpdates()
     If LastUpdateCode > UpdateCode Then
         Call UpdateDBCode("UPDATE_CODE", LastUpdateCode)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckDbUpdates de modDB_Updates.bas")
 End Sub
 
 Private Function ApplyUpdate(ByVal NumUpdate As Integer) As Integer
@@ -47,15 +54,15 @@ Private Function ApplyUpdate(ByVal NumUpdate As Integer) As Integer
 'Last Modification: -
 'Applies several db updates
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
     
-    Dim Sql As String
+    Dim sql As String
     
     Select Case NumUpdate
         
         Case 2
             ' TABLE: ACCOUNT_INFO
-            Sql = _
+            sql = _
                 "CREATE TABLE ACCOUNT_INFO (" & _
                     "ID_ACCOUNT INT(10) AUTO_INCREMENT, " & _
                     "NAME VARCHAR(30), " & _
@@ -68,14 +75,15 @@ On Error GoTo Errhandler
                     "BAN_DETAIL VARCHAR(100), " & _
                     "CREATION_DATE DATE, " & _
                     "CREATION_TIME VARCHAR(20), " & _
+                    "PROFILE_NAME VARCHAR(30), " & _
                     "PRIMARY KEY (ID_ACCOUNT)" & _
                 ")" & _
                 "ENGINE=InnoDB "
                 
-            Call ExecuteSql(Sql)
+            Call ExecuteSql(sql)
             
             ' TABLE: ACCOUNT_CHAR_SHARE
-            Sql = _
+            sql = _
                 "CREATE TABLE ACCOUNT_CHAR_SHARE (" & _
                     "ID_ACCOUNT_OWNER INT(10), " & _
                     "ID_ACCOUNT_SHARED INT(10), " & _
@@ -86,14 +94,14 @@ On Error GoTo Errhandler
                 ")" & _
                 "ENGINE=InnoDB "
                 
-            Call ExecuteSql(Sql)
+            Call ExecuteSql(sql)
             
-            Sql = _
+            sql = _
                 "ALTER TABLE USER_INFO ADD (" & _
                     "ID_ACCOUNT INT(10) " & _
                 ")"
                 
-            Call ExecuteSql(Sql)
+            Call ExecuteSql(sql)
             
              ' Next update
             ApplyUpdate = ApplyUpdate(NumUpdate + 1)
@@ -101,7 +109,7 @@ On Error GoTo Errhandler
         Case 1
             
             ' TABLE: USER_QUEST_RECORD
-            Sql = _
+            sql = _
                 "CREATE TABLE USER_QUEST_RECORD (" & _
                     "ID_USER INT(10), " & _
                     "QUEST_ID MEDIUMINT, " & _
@@ -109,10 +117,10 @@ On Error GoTo Errhandler
                 ")" & _
                 "ENGINE=InnoDB "
                 
-            Call ExecuteSql(Sql)
+            Call ExecuteSql(sql)
             
             ' TABLE: USER_QUEST_INFO
-            Sql = _
+            sql = _
                 "CREATE TABLE USER_QUEST_INFO (" & _
                     "ID_USER INT(10), " & _
                     "SLOT TINYINT, " & _
@@ -135,10 +143,10 @@ On Error GoTo Errhandler
                 ")" & _
                 "ENGINE=InnoDB "
                 
-            Call ExecuteSql(Sql)
+            Call ExecuteSql(sql)
             
             ' TABLE: USER_GUILD_RECORD
-            Sql = _
+            sql = _
                 "CREATE TABLE USER_GUILD_RECORD (" & _
                     "ID_USER INT(10), " & _
                     "GUILD_ID MEDIUMINT, " & _
@@ -147,10 +155,10 @@ On Error GoTo Errhandler
                 ")" & _
                 "ENGINE=InnoDB "
                 
-            Call ExecuteSql(Sql)
+            Call ExecuteSql(sql)
             
             ' TABLE: USER_GUILD_PETITIONS_RECORD
-            Sql = _
+            sql = _
                 "CREATE TABLE USER_GUILD_PETITIONS_RECORD (" & _
                     "ID_USER INT(10), " & _
                     "GUILD_ID MEDIUMINT, " & _
@@ -159,10 +167,10 @@ On Error GoTo Errhandler
                 ")" & _
                 "ENGINE=InnoDB "
                 
-            Call ExecuteSql(Sql)
+            Call ExecuteSql(sql)
             
             ' TABLE: USER_POLLS
-            Sql = _
+            sql = _
                 "CREATE TABLE USER_POLLS (" & _
                     "ID_USER INT(10), " & _
                     "POLL_ID MEDIUMINT, " & _
@@ -173,7 +181,7 @@ On Error GoTo Errhandler
                 ")" & _
                 "ENGINE=InnoDB "
                 
-            Call ExecuteSql(Sql)
+            Call ExecuteSql(sql)
             
              ' Next update
             ApplyUpdate = ApplyUpdate(NumUpdate + 1)
@@ -190,7 +198,7 @@ On Error GoTo Errhandler
     End Select
         
     Exit Function
-Errhandler:
+ErrHandler:
     Call MsgBox("Error en la actualización " & NumUpdate & "! " & vbCrLf & _
         "Error " & Err.Description, vbCritical)
 End Function
@@ -202,23 +210,23 @@ Private Function NextUpdateCode() As Integer
 'Last Modification: -
 'Verifies if there's any update to apply
 '***************************************************
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
-    Dim Sql As String
-    Sql = _
+    Dim sql As String
+    sql = _
         "SELECT CODE " & _
         "FROM CODES " & _
         "WHERE DESCRIP = 'UPDATE_CODE' "
     
-    Dim Rs As Recordset
-    Set Rs = ExecuteSql(Sql)
+    Dim rs As Recordset
+    Set rs = ExecuteSql(sql)
     
-    NextUpdateCode = CInt(Rs.Fields("CODE"))
+    NextUpdateCode = CInt(rs.Fields("CODE"))
     
-    Set Rs = Nothing
+    Set rs = Nothing
     
     Exit Function
-Errhandler:
+ErrHandler:
     ' If first time, table is created in update number 0
     If Err.Number <> TABLE_NOT_EXISTS Then
         Err.Raise Err.Number, Err.source, Err.Description, Err.HelpFile, Err.HelpContext
@@ -234,26 +242,28 @@ Private Sub CreateInitialTables()
 'Initial tables/values
 '04/06/2014: D'Artagnan - Increased 'DESCRIP' field size in the errors table.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
-    Dim Sql As String
+    Dim sql As String
     
     ' TABLE: CODES
-    Sql = _
+    sql = _
         "CREATE TABLE CODES (" & _
             "DESCRIP VARCHAR(20)," & _
             "CODE SMALLINT " & _
         ")"
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' INSERT: Default update code value
-    Sql = _
+    sql = _
         "INSERT INTO CODES (DESCRIP, CODE) VALUES ('UPDATE_CODE', '0')"
     
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: USER_INFO
-    Sql = _
+    sql = _
         "CREATE TABLE USER_INFO (" & _
             "ID_USER INT(10) AUTO_INCREMENT, " & _
             "NAME VARCHAR(30), " & _
@@ -273,7 +283,7 @@ Private Sub CreateInitialTables()
             "HELMET_ANIM MEDIUMINT, " & _
             "UP_TIME INT, " & _
             "LAST_IP VARCHAR(20), "
-    Sql = Sql & _
+    sql = sql & _
             "LAST_POS VARCHAR(11), " & _
             "WEAPON_SLOT TINYINT, " & _
             "ARMOUR_SLOT TINYINT, " & _
@@ -293,10 +303,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: USER_FLAGS
-    Sql = _
+    sql = _
         "CREATE TABLE USER_FLAGS(" & _
             "ID_USER INT(10), " & _
             "MUERTO TINYINT, " & _
@@ -312,10 +322,10 @@ Private Sub CreateInitialTables()
             ")" & _
         "ENGINE=InnoDB "
 
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
 
     ' TABLE: USER_STATS
-    Sql = _
+    sql = _
         "CREATE TABLE USER_STATS (" & _
             "ID_USER INT(10), " & _
             "ORO INT, " & _
@@ -334,7 +344,7 @@ Private Sub CreateInitialTables()
             "HAMBRE_MIN SMALLINT, " & _
             "SKILLS SMALLINT, " & _
             "EXP INT, "
-    Sql = Sql & _
+    sql = sql & _
             "NIVEL TINYINT, " & _
             "EXP_NEXT INT, " & _
             "USERS_KILLED MEDIUMINT, " & _
@@ -343,10 +353,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: USER_FACTION
-    Sql = _
+    sql = _
         "CREATE TABLE USER_FACTION (" & _
             "ID_USER INT(10), " & _
             "ARMY TINYINT, " & _
@@ -370,10 +380,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: USER_INVENTORY
-    Sql = _
+    sql = _
         "CREATE TABLE USER_INVENTORY (" & _
             "ID_USER INT(10), " & _
             "SLOT TINYINT, " & _
@@ -383,10 +393,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: USER_BANK
-    Sql = _
+    sql = _
         "CREATE TABLE USER_BANK (" & _
             "ID_USER INT(10), " & _
             "SLOT TINYINT, " & _
@@ -395,10 +405,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: USER_SPELLS
-    Sql = _
+    sql = _
         "CREATE TABLE USER_SPELLS (" & _
             "ID_USER INT(10), " & _
             "SLOT TINYINT, " & _
@@ -406,10 +416,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: USER_SKILLS
-    Sql = _
+    sql = _
         "CREATE TABLE USER_SKILLS (" & _
             "ID_USER INT(10), " & _
             "SKILL TINYINT, " & _
@@ -420,10 +430,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: USER_PETS
-    Sql = _
+    sql = _
         "CREATE TABLE USER_PETS (" & _
             "ID_USER INT(10), " & _
             "NUM_PET TINYINT, " & _
@@ -433,10 +443,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: USER_ATTRIBUTES
-    Sql = _
+    sql = _
         "CREATE TABLE USER_ATTRIBUTES (" & _
             "ID_USER INT(10), " & _
             "STRENGHT TINYINT, " & _
@@ -447,11 +457,11 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     
     ' TABLE: USER_REPUTATION
-    Sql = _
+    sql = _
         "CREATE TABLE USER_REPUTATION (" & _
             "ID_USER INT(10), " & _
             "ASSASIN MEDIUMINT, " & _
@@ -463,10 +473,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: CRITIC_EVENTS
-    Sql = _
+    sql = _
         "CREATE TABLE CRITIC_EVENTS (" & _
             "ID_EVENT INT(10) AUTO_INCREMENT, " & _
             "EVENT_DATE DATE, " & _
@@ -476,10 +486,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: USER_CONECTIONS
-    Sql = _
+    sql = _
         "CREATE TABLE USER_CONECTIONS (" & _
             "ID_EVENT INT(20) AUTO_INCREMENT, " & _
             "CONN_DATE DATE, " & _
@@ -492,10 +502,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: USER_PUNISHMENT
-    Sql = _
+    sql = _
         "CREATE TABLE USER_PUNISHMENT (" & _
             "ID_PUNISHMENT INT(10) AUTO_INCREMENT, " & _
             "ID_USER INT(10), " & _
@@ -507,10 +517,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: USER_MESSAGES
-    Sql = _
+    sql = _
         "CREATE TABLE USER_MESSAGES (" & _
             "ID_USER INT(10), " & _
             "MSG_INDEX SMALLINT, " & _
@@ -519,10 +529,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: GUILD_INFO
-    Sql = _
+    sql = _
         "CREATE TABLE GUILD_INFO (" & _
             "ID_GUILD INT(10) NOT NULL AUTO_INCREMENT, " & _
             "NAME VARCHAR(30), " & _
@@ -544,10 +554,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: GUILD_CODEX
-    Sql = _
+    sql = _
         "CREATE TABLE GUILD_CODEX (" & _
             "ID_GUILD INT(10), " & _
             "CODEX_INDEX TINYINT, " & _
@@ -555,10 +565,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: GUILD_MEMBER
-    Sql = _
+    sql = _
         "CREATE TABLE GUILD_MEMBER (" & _
             "ID_MEMBER INT(10) AUTO_INCREMENT, " & _
             "ID_GUILD INT(10), " & _
@@ -566,10 +576,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: GUILD_REQUEST
-    Sql = _
+    sql = _
         "CREATE TABLE GUILD_REQUEST (" & _
             "ID_REQUEST INT(10) AUTO_INCREMENT, " & _
             "ID_GUILD INT(10), " & _
@@ -578,10 +588,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: GUILD_RELATION
-    Sql = _
+    sql = _
         "CREATE TABLE GUILD_RELATION (" & _
             "ID_GUILD INT(10), " & _
             "ID_GUILD_RELATION INT(10), " & _
@@ -589,10 +599,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: GUILD_PROPOSAL
-    Sql = _
+    sql = _
         "CREATE TABLE GUILD_PROPOSAL (" & _
             "ID_GUILD INT(10), " & _
             "ID_GUILD_PROPOSAL INT(10), " & _
@@ -601,10 +611,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: GUILD_VOTATION
-    Sql = _
+    sql = _
         "CREATE TABLE GUILD_VOTATION (" & _
             "ID_GUILD INT(10), " & _
             "ID_USER INT(10), " & _
@@ -612,10 +622,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: ERRORES
-    Sql = _
+    sql = _
         "CREATE TABLE ERRORES (" & _
             "ID_ERROR INT(10) AUTO_INCREMENT, " & _
             "EVENT_DATE DATE, " & _
@@ -625,10 +635,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: STATICTICS
-    Sql = _
+    sql = _
         "CREATE TABLE STATICTICS (" & _
             "ID_STATICTIC INT(10) AUTO_INCREMENT, " & _
             "EVENT_DATE DATE, " & _
@@ -639,10 +649,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
      ' TABLE: USER_BAN_DETAIL
-    Sql = _
+    sql = _
         "CREATE TABLE USER_BAN_DETAIL (" & _
             "ID_BAN INT(10) AUTO_INCREMENT, " & _
             "EVENT_DATE DATE, " & _
@@ -654,10 +664,10 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
     
     ' TABLE: USER_QUEST_INVENTORY
-    Sql = _
+    sql = _
         "CREATE TABLE USER_QUEST_INVENTORY (" & _
             "ID_USER INT(10), " & _
             "SLOT TINYINT, " & _
@@ -667,8 +677,13 @@ Private Sub CreateInitialTables()
         ")" & _
         "ENGINE=InnoDB "
         
-    Call ExecuteSql(Sql)
+    Call ExecuteSql(sql)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CreateInitialTables de modDB_Updates.bas")
 End Sub
 
 Public Sub RunStartupSQL()
@@ -677,13 +692,13 @@ Public Sub RunStartupSQL()
 'Last Modification: 28/03/2015
 'Execute startup SQL code located in SQL/struct/ and SQL/data/.
 '***************************************************
-    On Error GoTo Errhandler
+    On Error GoTo ErrHandler
     
     Dim nLocalVersion As Integer
     Dim nRemoteVersion As Integer  ' Database version.
     Dim sBuffer As String
     Dim rsQuery As Recordset
-    Dim i As Long
+    Dim I As Long
     Dim sSQLPath As String
     Dim sStructPath As String
     Dim sDataPath As String
@@ -713,15 +728,15 @@ Public Sub RunStartupSQL()
     Set rsQuery = Nothing
     
     If nLocalVersion > nRemoteVersion Then
-        For i = nRemoteVersion + 1 To nLocalVersion
+        For I = nRemoteVersion + 1 To nLocalVersion
             ' Struct.
-            sFileName = sStructPath & i & ".sql"
+            sFileName = sStructPath & I & ".sql"
             If FileExist(sFileName, vbArchive) Then
                 Call ExecuteSQLScript(sFileName)
             End If
             
             ' Data.
-            sFileName = sDataPath & i & ".sql"
+            sFileName = sDataPath & I & ".sql"
             If FileExist(sFileName, vbArchive) Then
                 Call ExecuteSQLScript(sFileName)
             End If
@@ -734,12 +749,12 @@ Public Sub RunStartupSQL()
                     "UPDATE CODES SET CODE=" & CStr(nLocalVersion) & " WHERE DESCRIP='last_version'" _
                 ) _
             )
-        Next i
+        Next I
     End If
     
     Exit Sub
     
-Errhandler:
+ErrHandler:
     Call MsgBox(Err.Number & ": " & Err.Description, vbCritical, _
                 "Error while running startup SQL" & IIf(LenB(sFileName) > 0, " (" & sFileName & ")", "") & ".")
 End Sub

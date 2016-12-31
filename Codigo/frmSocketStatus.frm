@@ -4,6 +4,7 @@ Begin VB.Form frmSocketStatus
    ClientLeft      =   60
    ClientTop       =   405
    ClientWidth     =   3630
+   Icon            =   "frmSocketStatus.frx":0000
    LinkTopic       =   "Form1"
    ScaleHeight     =   1800
    ScaleWidth      =   3630
@@ -91,20 +92,30 @@ Attribute VB_PredeclaredId = True
 Attribute VB_Exposed = False
 Private Sub cmdReconnectStateServer_Click()
     Call ReconnectStateServer
+
 End Sub
 
 Private Sub Form_Load()
     tmrSocketStatus.Enabled = True
+
 End Sub
 
 Private Sub Form_Unload(Cancel As Integer)
     tmrSocketStatus.Enabled = False
+
 End Sub
 
 Private Sub tmrSocketStatus_Timer()
      If frmMain.sckStateServer.State = sckConnected Then
+On Error GoTo ErrHandler
+  
         lblStateServer.BackColor = &HC000&
     Else
         lblStateServer.BackColor = &HFF&
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub tmrSocketStatus_Timer de frmSocketStatus.frm")
 End Sub

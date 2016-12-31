@@ -132,6 +132,8 @@ End Sub
 '***************************************************
 Public Function Search_sand() As Byte
 
+On Error GoTo ErrHandler
+  
     Dim i As Long
     
     For i = 1 To Maximus
@@ -140,6 +142,11 @@ Public Function Search_sand() As Byte
             Exit Function
         End If
     Next i
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Search_sand de modDesafio.bas")
 End Function
 
 '***************************************************
@@ -148,6 +155,8 @@ End Function
 '***************************************************
 Public Sub Dead_challenge(ByVal Atacante As Integer, ByVal Victima As Integer)
         
+On Error GoTo ErrHandler
+  
     With UserList(Victima)
         'clansman ucciso
         If .GuildIndex = UserList(Atacante).GuildIndex Then Exit Sub
@@ -166,6 +175,11 @@ Public Sub Dead_challenge(ByVal Atacante As Integer, ByVal Victima As Integer)
         End If
         
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Dead_challenge de modDesafio.bas")
 End Sub
 '***************************************************
 'Autor: Mithrandir
@@ -174,6 +188,8 @@ End Sub
 '***************************************************
 Public Sub Start_challenge(ByVal UserIndex As Integer, ByVal Other_Acept As Integer, ByVal Arena As Byte)
     
+On Error GoTo ErrHandler
+  
     Dim i As Long
     
     'team 1
@@ -230,6 +246,11 @@ Public Sub Start_challenge(ByVal UserIndex As Integer, ByVal Other_Acept As Inte
     'Call WriteGuildWarCancel(UserIndex)
     'Call WriteGuildWarCancel(Other_Acept)
     Call WriteConsoleMsg(UserIndex, "WriteGuildWarCancel() no existe.", FontTypeNames.FONTTYPE_INFO)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Start_challenge de modDesafio.bas")
 End Sub
 
 '***************************************************
@@ -238,6 +259,8 @@ End Sub
 '***************************************************
 Public Sub Cancel_challenge(ByVal UserIndex As Integer)
 
+On Error GoTo ErrHandler
+  
     Dim Other As Integer
     
     With UserList(UserIndex)
@@ -249,6 +272,11 @@ Public Sub Cancel_challenge(ByVal UserIndex As Integer)
 
     'Call WriteGuildWarCancel(UserIndex)
     Call WriteConsoleMsg(UserIndex, "WriteGuildWar() no existe.", FontTypeNames.FONTTYPE_INFO)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Cancel_challenge de modDesafio.bas")
 End Sub
 
 '***************************************************
@@ -258,6 +286,8 @@ End Sub
 Public Sub Finish_challenge(ByVal UserIndex As Integer)
     Dim Num_Sand As Byte
     
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex)
         Num_Sand = .Challenge.InSand
         
@@ -293,4 +323,9 @@ Public Sub Finish_challenge(ByVal UserIndex As Integer)
         SandsChallenge(Num_Sand).InUse = 0
         SandsChallenge(Num_Sand).Maxim_dead = 0
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Finish_challenge de modDesafio.bas")
 End Sub

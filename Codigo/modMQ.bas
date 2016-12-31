@@ -23,6 +23,7 @@ Option Explicit
 'Handles all the messages from RabbitMQ.
 '***************************************************
 Public Sub HandleMQMessage(ByRef message As String, ByVal socketIndex As Integer)
+On Error GoTo ErrHandler
     Dim msgSpltd() As String
     msgSpltd = Split(message, "@")
     Select Case msgSpltd(0)
@@ -37,6 +38,10 @@ Public Sub HandleMQMessage(ByRef message As String, ByVal socketIndex As Integer
         Case "RC" ' Remove Campfire
             Call RemoveCampfire(CInt(msgSpltd(1)), CInt(msgSpltd(2)), CInt(msgSpltd(3)))
     End Select
+    Exit Sub
+    
+ErrHandler:
+    Call LogError("Error en HandleMQMessage. Message: " & message & " -> Error: " & Err.Number & " - " & Err.Description)
 End Sub
 
 Private Sub CloseConnection(ByVal socketIndex As Integer)
@@ -44,7 +49,14 @@ Private Sub CloseConnection(ByVal socketIndex As Integer)
 'Author: Sergio Alejandro Masolini (Nightw)
 'Last Modification: -
 '***************************************************
+On Error GoTo ErrHandler
+  
     frmMain.sckMQReceiver(socketIndex).Close
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CloseConnection de modMQ.bas")
 End Sub
 
 Private Sub HandleKick(ByVal charId As Long)
@@ -54,17 +66,19 @@ Private Sub HandleKick(ByVal charId As Long)
 'If user is invisible, it automatically becomes
 'visible before doing the countdown to exit
 '***************************************************
-    Dim i As Integer
+On Error GoTo ErrHandler
+  
+    Dim I As Integer
     Dim UserIndex As Integer
     Dim userOnline As Boolean
     userOnline = False
-    For i = 1 To UBound(UserList)
-        If UserList(i).ID = charId Then
-            UserIndex = i
+    For I = 1 To UBound(UserList)
+        If UserList(I).ID = charId Then
+            UserIndex = I
             userOnline = True
             Exit For
         End If
-    Next i
+    Next I
     
     If UserIndex = 0 Then
         Exit Sub
@@ -88,6 +102,11 @@ Private Sub HandleKick(ByVal charId As Long)
         
         Call Cerrar_Usuario(UserIndex)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleKick de modMQ.bas")
 End Sub
 
 Private Sub HandleChangeHead(ByRef charId As String, ByRef headNum As String)
@@ -96,21 +115,23 @@ Private Sub HandleChangeHead(ByRef charId As String, ByRef headNum As String)
 'Last Modification: -
 'Changes user head from Web Request
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim userID As String
     Dim head As String
     Dim UserIndex As Integer
     Dim userOnline As Boolean
-    Dim i As Integer
+    Dim I As Integer
     
     userOnline = False
     
-    For i = 1 To UBound(UserList)
-        If UserList(i).ID = charId Then
-            UserIndex = i
+    For I = 1 To UBound(UserList)
+        If UserList(I).ID = charId Then
+            UserIndex = I
             userOnline = True
             Exit For
         End If
-    Next i
+    Next I
     
     userID = charId
     head = headNum
@@ -120,11 +141,16 @@ Private Sub HandleChangeHead(ByRef charId As String, ByRef headNum As String)
             .OrigChar.head = head
 
             Call WriteConsoleMsg(UserIndex, "La apariencia de tu personaje fue modificada desde la web. Reloguea para ver el cambio.", FontTypeNames.FONTTYPE_WARNING)
-            Call ChangeUserChar(UserIndex, .Char.body, .OrigChar.head, .Char.heading, NingunArma, NingunEscudo, NingunCasco)
+            Call ChangeUserChar(UserIndex, .Char.body, .OrigChar.head, .Char.heading, ConstantesGRH.NingunArma, ConstantesGRH.NingunEscudo, ConstantesGRH.NingunCasco)
         End With
     End If
     Call UpdateCharData("USER_INFO", "HEAD", userID, head)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeHead de modMQ.bas")
 End Sub
 
 Private Sub HandleChangeGender(ByRef charId As String, ByRef genderNum As String)
@@ -133,11 +159,13 @@ Private Sub HandleChangeGender(ByRef charId As String, ByRef genderNum As String
 'Last Modification: -
 'Changes user gender from Web Request
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim userID As String
     Dim gender As String
     Dim UserIndex As Integer
     Dim userOnline As Boolean
-    Dim i As Integer
+    Dim I As Integer
     Dim defaultHead As String
     Dim defaultBody As String
     
@@ -145,13 +173,13 @@ Private Sub HandleChangeGender(ByRef charId As String, ByRef genderNum As String
     defaultHead = "70"
     userOnline = False
     
-    For i = 1 To UBound(UserList)
-        If UserList(i).ID = charId Then
-            UserIndex = i
+    For I = 1 To UBound(UserList)
+        If UserList(I).ID = charId Then
+            UserIndex = I
             userOnline = True
             Exit For
         End If
-    Next i
+    Next I
     
     userID = charId
     gender = genderNum
@@ -171,4 +199,9 @@ Private Sub HandleChangeGender(ByRef charId As String, ByRef genderNum As String
     Call UpdateCharData("USER_INFO", "BODY", userID, defaultBody)
     
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub HandleChangeGender de modMQ.bas")
 End Sub

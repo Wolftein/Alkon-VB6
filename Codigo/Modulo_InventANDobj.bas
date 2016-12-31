@@ -71,6 +71,8 @@ Public Sub NPCDropArrows(ByRef npc As npc, ByVal nUserIndex As Integer)
 '07/01/2014: Mithrandir - Drop arrow objects.
 '08/11/2015: D'Artagnan - Earn skill experience.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim MiObj As Obj
     Dim bDrop As Boolean
     Dim i As Long
@@ -85,13 +87,13 @@ Public Sub NPCDropArrows(ByRef npc As npc, ByVal nUserIndex As Integer)
                 If MiObj.Amount <> 0 Then
                     Select Case i
                         Case 1
-                            MiObj.ObjIndex = NUM_FLECHA      ' Flecha
+                            MiObj.ObjIndex = ConstantesItems.Flecha      ' Flecha
                         Case 2
-                            MiObj.ObjIndex = NUM_FLECHA_UNO  ' Fecha + 1
+                            MiObj.ObjIndex = ConstantesItems.Flecha1  ' Fecha + 1
                         Case 3
-                            MiObj.ObjIndex = NUM_FLECHA_DOS  ' Flecha +2
+                            MiObj.ObjIndex = ConstantesItems.Flecha2  ' Flecha +2
                         Case 4
-                            MiObj.ObjIndex = NUM_FLECHA_TRES ' Flecha +3
+                            MiObj.ObjIndex = ConstantesItems.Flecha3 ' Flecha +3
                     End Select
                     
                     Call TirarItemAlPiso(.Pos, MiObj)
@@ -104,6 +106,11 @@ Public Sub NPCDropArrows(ByRef npc As npc, ByVal nUserIndex As Integer)
     If bDrop Then
         Call SubirSkill(nUserIndex, eSkill.Supervivencia, True)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NPCDropArrows de Modulo_InventANDobj.bas")
 End Sub
 
 Public Sub NPC_TIRAR_ITEMS(ByRef npc As npc, ByVal IsPretoriano As Boolean, Optional ByVal canDropGuildItem As Boolean = True)
@@ -115,6 +122,8 @@ Public Sub NPC_TIRAR_ITEMS(ByRef npc As npc, ByVal IsPretoriano As Boolean, Opti
 '02/04/2010: ZaMa - Los pretos vuelven a tirar oro.
 '10/04/2011: ZaMa - Logueo los objetos logueables dropeados.
 '***************************************************
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 
     With npc
@@ -165,11 +174,11 @@ On Error Resume Next
             If ObjIndex > 0 Then
             
                 'Exit if we can't drop guild items.
-                If ObjIndex = REQUIRED_GUILD_ITEM And Not canDropGuildItem Then
+                If ObjIndex = ConstantesItems.RequiredGuildItem And Not canDropGuildItem Then
                     Exit Sub
                 End If
             
-                If ObjIndex = iORO Then
+                If ObjIndex = ConstantesItems.Oro Then
                     Call TirarOroNpc(.Drop(NroDrop).Amount, npc.Pos)
                 Else
                     MiObj.Amount = .Drop(NroDrop).Amount
@@ -185,6 +194,11 @@ On Error Resume Next
             End If
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub NPC_TIRAR_ITEMS de Modulo_InventANDobj.bas")
 End Sub
 
 Function QuedanItems(ByVal NpcIndex As Integer, ByVal ObjIndex As Integer) As Boolean
@@ -193,6 +207,8 @@ Function QuedanItems(ByVal NpcIndex As Integer, ByVal ObjIndex As Integer) As Bo
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 On Error Resume Next
 
@@ -206,6 +222,11 @@ On Error Resume Next
         Next
     End If
     QuedanItems = False
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function QuedanItems de Modulo_InventANDobj.bas")
 End Function
 
 ''
@@ -222,6 +243,8 @@ Function EncontrarCant(ByVal NpcIndex As Integer, ByVal ObjIndex As Integer) As 
 'Last Modification By: Marco Vanotti (Marco)
 ' - 03/09/08 EncontrarCant now returns 0 if the npc doesn't have it (Marco)
 '***************************************************
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 'Devuelve la cantidad original del obj de un npc
 
@@ -240,6 +263,11 @@ On Error Resume Next
                        
     EncontrarCant = 0
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EncontrarCant de Modulo_InventANDobj.bas")
 End Function
 
 Sub ResetNpcInv(ByVal NpcIndex As Integer)
@@ -248,6 +276,8 @@ Sub ResetNpcInv(ByVal NpcIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 On Error Resume Next
 
@@ -264,6 +294,11 @@ On Error Resume Next
         .InvReSpawn = 0
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetNpcInv de Modulo_InventANDobj.bas")
 End Sub
 
 ''
@@ -280,6 +315,8 @@ Sub QuitarNpcInvItem(ByVal NpcIndex As Integer, ByVal Slot As Byte, ByVal Cantid
 ' - 03/09/08 Now this sub checks that te npc has an item before respawning it (Marco)
 '23/11/2009: ZaMa - Optimizacion de codigo.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim ObjIndex As Integer
     Dim iCant As Integer
     
@@ -322,6 +359,11 @@ Sub QuitarNpcInvItem(ByVal NpcIndex As Integer, ByVal Slot As Byte, ByVal Cantid
             End If
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub QuitarNpcInvItem de Modulo_InventANDobj.bas")
 End Sub
 
 Sub CargarInvent(ByVal NpcIndex As Integer)
@@ -330,6 +372,8 @@ Sub CargarInvent(ByVal NpcIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     'Vuelve a cargar el inventario del npc NpcIndex
     Dim LoopC As Integer
@@ -349,6 +393,11 @@ Sub CargarInvent(ByVal NpcIndex As Integer)
         Next LoopC
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarInvent de Modulo_InventANDobj.bas")
 End Sub
 
 
@@ -378,7 +427,7 @@ On Error GoTo Errhandler
                 RemainingGold = 0
             End If
 
-            MiObj.ObjIndex = iORO
+            MiObj.ObjIndex = ConstantesItems.Oro
             
             Call TirarItemAlPiso(Pos, MiObj)
         Wend

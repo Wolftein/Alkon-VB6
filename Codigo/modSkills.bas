@@ -27,11 +27,18 @@ Public Sub AddAssignedSkills(ByVal nUserIndex As Integer, ByVal skill As eSkill,
 'Date: 14/04/2015
 'Add the specified amount of assigned skills.
 '******************************************
+On Error GoTo ErrHandler
+  
     If GetSkills(nUserIndex, skill) >= 100 Then Exit Sub
     
     With UserList(nUserIndex)
         .Stats.AssignedSkills(skill) = .Stats.AssignedSkills(skill) + value
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddAssignedSkills de modSkills.bas")
 End Sub
 
 Public Sub AddNaturalSkills(ByVal nUserIndex As Integer, ByVal skill As eSkill, ByVal value As Byte)
@@ -40,11 +47,18 @@ Public Sub AddNaturalSkills(ByVal nUserIndex As Integer, ByVal skill As eSkill, 
 'Date: 14/04/2015
 'Add the specified amount of natural skills.
 '******************************************
+On Error GoTo ErrHandler
+  
     If GetSkills(nUserIndex, skill) >= 100 Then Exit Sub
     
     With UserList(nUserIndex)
         .Stats.NaturalSkills(skill) = .Stats.NaturalSkills(skill) + value
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddNaturalSkills de modSkills.bas")
 End Sub
 
 Public Function FreeSkillsByClass(ByVal Class As eClass)
@@ -53,6 +67,8 @@ Public Function FreeSkillsByClass(ByVal Class As eClass)
 'Date: 14/04/2015
 'Return the free skills earned per level for the specifiec class.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Select Case Class
         Case eClass.Mage, eClass.Bard, eClass.Cleric, eClass.Druid
             FreeSkillsByClass = 2
@@ -66,6 +82,11 @@ Public Function FreeSkillsByClass(ByVal Class As eClass)
         Case eClass.Worker
             FreeSkillsByClass = 5
     End Select
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FreeSkillsByClass de modSkills.bas")
 End Function
 
 Public Function InitialSkillsByClass(ByVal Class As eClass)
@@ -74,6 +95,8 @@ Public Function InitialSkillsByClass(ByVal Class As eClass)
 'Date: 14/04/2015
 'Return the initial skills earned for the specifiec class.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Select Case Class
         Case eClass.Mage
             InitialSkillsByClass = 2
@@ -96,6 +119,11 @@ Public Function InitialSkillsByClass(ByVal Class As eClass)
         Case eClass.Worker
             InitialSkillsByClass = 5
     End Select
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function InitialSkillsByClass de modSkills.bas")
 End Function
 
 Public Function GetAssignedSkills(ByVal nUserIndex As Integer, ByVal skill As eSkill) As Byte
@@ -104,7 +132,14 @@ Public Function GetAssignedSkills(ByVal nUserIndex As Integer, ByVal skill As eS
 'Date: 14/04/2015
 '
 '******************************************
+On Error GoTo ErrHandler
+  
     GetAssignedSkills = UserList(nUserIndex).Stats.AssignedSkills(skill)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetAssignedSkills de modSkills.bas")
 End Function
 
 Public Function GetNaturalSkills(ByVal nUserIndex As Integer, ByVal skill As eSkill) As Byte
@@ -113,7 +148,14 @@ Public Function GetNaturalSkills(ByVal nUserIndex As Integer, ByVal skill As eSk
 'Date: 14/04/2015
 '
 '******************************************
+On Error GoTo ErrHandler
+  
     GetNaturalSkills = UserList(nUserIndex).Stats.NaturalSkills(skill)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetNaturalSkills de modSkills.bas")
 End Function
 
 Public Function GetSkills(ByVal nUserIndex As Integer, ByVal skill As eSkill) As Byte
@@ -122,7 +164,14 @@ Public Function GetSkills(ByVal nUserIndex As Integer, ByVal skill As eSkill) As
 'Date: 14/04/2015
 'Get the amount of skills including both natural and assigned.
 '******************************************
+On Error GoTo ErrHandler
+  
     GetSkills = GetAssignedSkills(nUserIndex, skill) + GetNaturalSkills(nUserIndex, skill)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetSkills de modSkills.bas")
 End Function
 
 Public Function NaturalSkillsAvailable(ByVal nUserIndex As Integer, ByVal skill As eSkill) As Boolean
@@ -132,9 +181,16 @@ Public Function NaturalSkillsAvailable(ByVal nUserIndex As Integer, ByVal skill 
 'Return True if the specified skill can be trained.
 'False otherwise.
 '******************************************
+On Error GoTo ErrHandler
+  
     With UserList(nUserIndex)
         NaturalSkillsAvailable = GetNaturalSkills(nUserIndex, skill) < LevelSkill(.Stats.ELV).LevelValue
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NaturalSkillsAvailable de modSkills.bas")
 End Function
 
 Public Sub ZeroSkills(ByVal nUserIndex As Integer, ByVal skill As eSkill, _
@@ -145,8 +201,15 @@ Public Sub ZeroSkills(ByVal nUserIndex As Integer, ByVal skill As eSkill, _
 'Date: 14/04/2015
 'Reset the amount of the specified skills.
 '******************************************
+On Error GoTo ErrHandler
+  
     With UserList(nUserIndex).Stats
         If bNatural Then .NaturalSkills(skill) = 0
         If bAssigned Then .AssignedSkills(skill) = 0
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ZeroSkills de modSkills.bas")
 End Sub

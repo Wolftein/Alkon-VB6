@@ -29,7 +29,7 @@ Sub IniciarDeposito(ByVal UserIndex As Integer)
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo errhandler
 
 'Hacemos un Update del inventario del usuario
 Call UpdateBanUserInv(True, UserIndex, 0)
@@ -39,7 +39,7 @@ Call WriteUpdateUserStats(UserIndex)
 Call WriteBankInit(UserIndex)
 UserList(UserIndex).flags.Comerciando = TRADING_BANK
 
-ErrHandler:
+errhandler:
 
 End Sub
 
@@ -49,6 +49,8 @@ Sub UpdateBanUserInv(ByVal UpdateAll As Boolean, ByVal UserIndex As Integer, ByV
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim LoopC As Long
     Dim ObjIndex As Integer
@@ -78,6 +80,11 @@ Sub UpdateBanUserInv(ByVal UpdateAll As Boolean, ByVal UserIndex As Integer, ByV
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateBanUserInv de modBanco.bas")
 End Sub
 
 Sub UserRetiraItem(ByVal UserIndex As Integer, ByVal SlotIndex As Integer, ByVal Cantidad As Integer)
@@ -87,7 +94,7 @@ Sub UserRetiraItem(ByVal UserIndex As Integer, ByVal SlotIndex As Integer, ByVal
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo errhandler
 
     Dim ObjIndex As Integer
 
@@ -114,7 +121,7 @@ On Error GoTo ErrHandler
     'Actualizamos la ventana de comercio
     'Call UpdateVentanaBanco(UserIndex)
 
-ErrHandler:
+errhandler:
 
 End Sub
 
@@ -124,6 +131,8 @@ Sub UserReciveObj(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, ByVal C
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim Slot As Integer
 Dim obji As Integer
@@ -172,6 +181,11 @@ With UserList(UserIndex)
     End If
 End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UserReciveObj de modBanco.bas")
 End Sub
 
 Sub QuitarBancoInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal Cantidad As Integer)
@@ -180,6 +194,8 @@ Sub QuitarBancoInvItem(ByVal UserIndex As Integer, ByVal Slot As Byte, ByVal Can
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 Dim ObjIndex As Integer
 
@@ -198,6 +214,11 @@ With UserList(UserIndex)
     Call UpdateBanUserInv(False, UserIndex, Slot)
 End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub QuitarBancoInvItem de modBanco.bas")
 End Sub
 
 Sub UpdateVentanaBanco(ByVal UserIndex As Integer)
@@ -206,8 +227,15 @@ Sub UpdateVentanaBanco(ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Call WriteBankOK(UserIndex)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateVentanaBanco de modBanco.bas")
 End Sub
 
 Sub UserDepositaItem(ByVal UserIndex As Integer, ByVal SlotIndex As Integer, ByVal Cantidad As Integer)
@@ -217,9 +245,16 @@ Sub UserDepositaItem(ByVal UserIndex As Integer, ByVal SlotIndex As Integer, ByV
 '
 '***************************************************
 
-On Error GoTo ErrHandler
+On Error GoTo errhandler
 
     Dim ObjIndex As Integer
+    
+    If UserList(UserIndex).flags.DueloIndex > 0 Then
+        If DuelData.Duelo(UserList(UserIndex).flags.DueloIndex).Drop Then
+            Call WriteConsoleMsg(UserIndex, "No puedes depositar objetos mientras tienes una petición de duelo por drop.", FontTypeNames.FONTTYPE_INFO)
+            Exit Sub
+        End If
+    End If
     
     With UserList(UserIndex)
         If .Invent.Object(SlotIndex).Amount > 0 And Cantidad > 0 Then
@@ -241,7 +276,7 @@ On Error GoTo ErrHandler
     
     'Actualizamos la ventana del banco
     'Call UpdateVentanaBanco(UserIndex)
-ErrHandler:
+errhandler:
 End Sub
 
 Sub UserDejaObj(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, ByVal Cantidad As Integer)
@@ -250,6 +285,8 @@ Sub UserDejaObj(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, ByVal Can
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Slot As Integer
     Dim obji As Integer
@@ -300,6 +337,11 @@ Sub UserDejaObj(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, ByVal Can
             End If
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UserDejaObj de modBanco.bas")
 End Sub
 
 Sub SendUserBovedaTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
@@ -308,6 +350,8 @@ Sub SendUserBovedaTxt(ByVal sendIndex As Integer, ByVal UserIndex As Integer)
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 On Error Resume Next
 Dim j As Integer
@@ -321,6 +365,11 @@ For j = 1 To MAX_BANCOINVENTORY_SLOTS
     End If
 Next
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserBovedaTxt de modBanco.bas")
 End Sub
 
 Sub SendUserBovedaTxtFromChar(ByVal sendIndex As Integer, ByVal charName As String)
@@ -329,6 +378,8 @@ Sub SendUserBovedaTxtFromChar(ByVal sendIndex As Integer, ByVal charName As Stri
 'Last Modification: -
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim j As Integer
     Dim CharFile As String, Tmp As String
@@ -358,6 +409,11 @@ Sub SendUserBovedaTxtFromChar(ByVal sendIndex As Integer, ByVal charName As Stri
         Call WriteConsoleMsg(sendIndex, "Usuario inexistente: " & charName, FontTypeNames.FONTTYPE_INFO)
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserBovedaTxtFromChar de modBanco.bas")
 End Sub
 
 Public Sub MoveBankItem(ByVal UserIndex As Integer, ByVal nOriginalSlot As Integer, ByVal nNewSlot As Integer)
@@ -366,6 +422,8 @@ Public Sub MoveBankItem(ByVal UserIndex As Integer, ByVal nOriginalSlot As Integ
 'Last Modification: 07/08/2014
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim previousObject As UserOBJ
     
     With UserList(UserIndex)
@@ -381,4 +439,9 @@ Public Sub MoveBankItem(ByVal UserIndex As Integer, ByVal nOriginalSlot As Integ
     
     Call UpdateBanUserInv(False, UserIndex, nOriginalSlot)
     Call UpdateBanUserInv(False, UserIndex, nNewSlot)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MoveBankItem de modBanco.bas")
 End Sub

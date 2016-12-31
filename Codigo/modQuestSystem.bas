@@ -69,6 +69,8 @@ Public Function FinishStage(ByVal UserIndex As Integer, ByVal StageNumber As Int
 '26/04/2012: Lex - Si está muerto no puede finalizar el stage.
 '31/05/2015: D'Artagnan - Added the spell reward type.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Counter As Long
     Dim NpcIndex As Integer
@@ -255,6 +257,11 @@ Public Function FinishStage(ByVal UserIndex As Integer, ByVal StageNumber As Int
         FinishStage = True
     End With
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FinishStage de modQuestSystem.bas")
 End Function
 
 Public Sub FinishQuest(ByVal UserIndex As Integer, ByVal QuestSlot As Byte)
@@ -266,6 +273,8 @@ Public Sub FinishQuest(ByVal UserIndex As Integer, ByVal QuestSlot As Byte)
 '20/11/2011: ZaMa - Now checks available space in both inventories.
 '26/04/2012: Lex - Si está muerto no puede finalizar la quest.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Counter As Long
     Dim NpcIndex As Integer
@@ -392,6 +401,11 @@ Public Sub FinishQuest(ByVal UserIndex As Integer, ByVal QuestSlot As Byte)
         UserList(UserIndex).flags.CountQuestTime = HasQuestTimeLimit(UserIndex)
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub FinishQuest de modQuestSystem.bas")
 End Sub
 
 Public Sub AddDoneQuest(ByVal UserIndex As Integer, ByVal QuestIndex As Integer)
@@ -400,6 +414,8 @@ Public Sub AddDoneQuest(ByVal UserIndex As Integer, ByVal QuestIndex As Integer)
 'Last modified: 28/01/2010 by Amraphen
 'Agrega la quest QuestIndex a la lista de quests hechas.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex).QuestStats
         .NumQuestsDone = .NumQuestsDone + 1
         ReDim Preserve .QuestsDone(1 To .NumQuestsDone)
@@ -410,6 +426,11 @@ Public Sub AddDoneQuest(ByVal UserIndex As Integer, ByVal QuestIndex As Integer)
 #End If
 
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddDoneQuest de modQuestSystem.bas")
 End Sub
 
 Public Function UserDoneQuest(ByVal UserIndex As Integer, ByVal QuestIndex As Integer) As Boolean
@@ -418,6 +439,8 @@ Public Function UserDoneQuest(ByVal UserIndex As Integer, ByVal QuestIndex As In
 'Last modified: 28/01/2010 by Amraphen
 'Verifica si el usuario hizo la quest QuestIndex.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim QuestCounter As Long
     
@@ -432,6 +455,11 @@ Public Function UserDoneQuest(ByVal UserIndex As Integer, ByVal QuestIndex As In
         End If
     End With
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function UserDoneQuest de modQuestSystem.bas")
 End Function
 
 Public Sub CleanQuestSlot(ByVal UserIndex As Integer, ByVal QuestSlot As Integer, _
@@ -441,6 +469,8 @@ Public Sub CleanQuestSlot(ByVal UserIndex As Integer, ByVal QuestSlot As Integer
 'Last modified: 28/01/2010 by Amraphen
 'Limpia un slot de quest de un usuario.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     With UserList(UserIndex).QuestStats.Quest
         If .QuestIndex <> 0 Then
@@ -472,6 +502,11 @@ Public Sub CleanQuestSlot(ByVal UserIndex As Integer, ByVal QuestSlot As Integer
         End If
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CleanQuestSlot de modQuestSystem.bas")
 End Sub
 
 Public Sub ResetQuestStats(ByVal UserIndex As Integer)
@@ -480,6 +515,8 @@ Public Sub ResetQuestStats(ByVal UserIndex As Integer)
 'Last modified: 28/01/2010 by Amraphen
 'Limpia todos los QuestStats de un usuario
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Counter As Long
     
@@ -500,6 +537,11 @@ Public Sub ResetQuestStats(ByVal UserIndex As Integer)
         
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetQuestStats de modQuestSystem.bas")
 End Sub
 
 Public Sub LoadQuests()
@@ -626,6 +668,8 @@ Public Sub LoadQuestStats(ByVal UserIndex As Integer, ByRef UserFile As clsIniMa
 '25/01/2011: ZaMa - Change dat format loading and now loads frags.
 ' TODO: Nightw - FIX THIS SHIT! IT IS USING CHARFILES!!!!
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim QuestCounter As Long
     Dim QuestIndex As Integer
@@ -759,6 +803,11 @@ Public Sub LoadQuestStats(ByVal UserIndex As Integer, ByRef UserFile As clsIniMa
     '    Call UpdateUserQuestInv(True, UserIndex, 0)
 
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadQuestStats de modQuestSystem.bas")
 End Sub
 
 Public Sub SaveQuestStats(ByVal UserIndex As Integer, ByRef Manager As clsIniManager)
@@ -772,6 +821,8 @@ Public Sub SaveQuestStats(ByVal UserIndex As Integer, ByRef Manager As clsIniMan
 '21/04/2012: Lex - Se graba quest finalizada en charfile si no es repetible
 ' TODO: Nightw - Fix this shit! IS USING INIS TO STORE THE QUEST STATS.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim QuestCounter As Long
     Dim Counter As Long
@@ -855,6 +906,11 @@ Public Sub SaveQuestStats(ByVal UserIndex As Integer, ByRef Manager As clsIniMan
         Next Counter
         
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveQuestStats de modQuestSystem.bas")
 End Sub
 
 Public Sub LoadStageInfo(ByVal UserIndex As Integer, ByVal QuestSlot As Byte, ByVal StageNumber As Integer)
@@ -864,6 +920,8 @@ Public Sub LoadStageInfo(ByVal UserIndex As Integer, ByVal QuestSlot As Byte, By
 'Carga la info de la etapa de la quest en el usuario.
 '25/01/2011: ZaMa - Added time validations.
 '***************************************************
+On Error GoTo ErrHandler
+  
      
     With QuestList(UserList(UserIndex).QuestStats.Quest.QuestIndex).Stages(StageNumber)
         If .Time.Amount <> 0 Then
@@ -874,6 +932,11 @@ Public Sub LoadStageInfo(ByVal UserIndex As Integer, ByVal QuestSlot As Byte, By
         UserList(UserIndex).QuestStats.Quest.StageTimeLimit = .Time.Amount
         UserList(UserIndex).QuestStats.Quest.StageTime = 0
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadStageInfo de modQuestSystem.bas")
 End Sub
 
 Public Function CanTakeQuest(ByVal UserIndex As Integer, ByVal QuestNumber As Integer, _
@@ -884,6 +947,8 @@ Public Function CanTakeQuest(ByVal UserIndex As Integer, ByVal QuestNumber As In
 'Chequea si el usuario puede realizar la quest.
 '29/01/2011: ZaMa - Ahora valida si ya esta haciendo la quest.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     ' La esta haciendo?
     'If HasQuest(UserIndex, QuestNumber) <> 0 Then
@@ -1027,6 +1092,11 @@ Public Function CanTakeQuest(ByVal UserIndex As Integer, ByVal QuestNumber As In
 
     CanTakeQuest = True
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanTakeQuest de modQuestSystem.bas")
 End Function
 
 Private Function TieneObjetosQuest(ByVal UserIndex As Integer, ByVal ObjIndex As Integer, _
@@ -1037,6 +1107,8 @@ Private Function TieneObjetosQuest(ByVal UserIndex As Integer, ByVal ObjIndex As
 'Checks if has the required items in quest inventory.
 '20/01/2011: ZaMa - Now check in both inventories according to item type.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Slot As Long
     Dim Total As Long
@@ -1080,6 +1152,11 @@ Private Function TieneObjetosQuest(ByVal UserIndex As Integer, ByVal ObjIndex As
         End If
     End With
         
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function TieneObjetosQuest de modQuestSystem.bas")
 End Function
 
 Public Sub QuitarObjetosQuest(ByVal UserIndex As Integer, ByVal ItemIndex As Integer, _
@@ -1089,6 +1166,8 @@ Public Sub QuitarObjetosQuest(ByVal UserIndex As Integer, ByVal ItemIndex As Int
 'Last Modification: 09/01/2011
 'Takes given item amount from quest inventory.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Slot As Long
     
@@ -1116,6 +1195,11 @@ Public Sub QuitarObjetosQuest(ByVal UserIndex As Integer, ByVal ItemIndex As Int
         Next Slot
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub QuitarObjetosQuest de modQuestSystem.bas")
 End Sub
 
 Public Sub UpdateUserQuestInv(ByVal UpdateAll As Boolean, ByVal UserIndex As Integer, ByVal Slot As Byte)
@@ -1213,9 +1297,16 @@ Public Function FreeQuestInventorySlots(ByVal UserIndex As Integer) As Integer
 'Last Modify Date: 20/01/2011
 'Returns quest inventory free slots.
 '**************************************************************
+On Error GoTo ErrHandler
+  
     With UserList(UserIndex).QuestStats
         FreeQuestInventorySlots = MAX_QUEST_INVENTORY_SLOTS - .NumInvItems
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FreeQuestInventorySlots de modQuestSystem.bas")
 End Function
 
 Public Function IsAnyNpcDest(ByVal UserIndex As Integer, ByVal NpcIndex As Integer) As Byte
@@ -1224,6 +1315,8 @@ Public Function IsAnyNpcDest(ByVal UserIndex As Integer, ByVal NpcIndex As Integ
 'Last Modify Date: 20/01/2011
 'Returns quest inventory slot if found given npcs index in any current quest stage.
 '**************************************************************
+On Error GoTo ErrHandler
+  
 
     Dim QuestSlot As Long
     Dim QuestIndex As Integer
@@ -1261,6 +1354,11 @@ Public Function IsAnyNpcDest(ByVal UserIndex As Integer, ByVal NpcIndex As Integ
         'Next QuestSlot
     End With
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsAnyNpcDest de modQuestSystem.bas")
 End Function
 
 Public Sub AddQuestCitizenFrag(ByVal UserIndex As Integer)
@@ -1269,6 +1367,8 @@ Public Sub AddQuestCitizenFrag(ByVal UserIndex As Integer)
 'Last Modify Date: 20/01/2011
 'Adds a citizen frag in every stage which require it.
 '**************************************************************
+On Error GoTo ErrHandler
+  
 
     Dim QuestSlot As Long
     Dim StageIndex As Integer
@@ -1281,6 +1381,11 @@ Public Sub AddQuestCitizenFrag(ByVal UserIndex As Integer)
             End If
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddQuestCitizenFrag de modQuestSystem.bas")
 End Sub
 
 Public Sub AddQuestPkFrag(ByVal UserIndex As Integer)
@@ -1289,6 +1394,8 @@ Public Sub AddQuestPkFrag(ByVal UserIndex As Integer)
 'Last Modify Date: 20/01/2011
 'Adds a pk frag in every stage which require it.
 '**************************************************************
+On Error GoTo ErrHandler
+  
 
     Dim QuestSlot As Long
     Dim StageIndex As Integer
@@ -1301,6 +1408,11 @@ Public Sub AddQuestPkFrag(ByVal UserIndex As Integer)
             End If
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddQuestPkFrag de modQuestSystem.bas")
 End Sub
 
 Public Sub AddQuestArmyFrag(ByVal UserIndex As Integer)
@@ -1309,6 +1421,8 @@ Public Sub AddQuestArmyFrag(ByVal UserIndex As Integer)
 'Last Modify Date: 20/01/2011
 'Adds an army frag in every stage which require it.
 '**************************************************************
+On Error GoTo ErrHandler
+  
 
     Dim QuestSlot As Long
     Dim StageIndex As Integer
@@ -1321,6 +1435,11 @@ Public Sub AddQuestArmyFrag(ByVal UserIndex As Integer)
             End If
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddQuestArmyFrag de modQuestSystem.bas")
 End Sub
 
 Public Sub AddQuestChaosFrag(ByVal UserIndex As Integer)
@@ -1329,6 +1448,8 @@ Public Sub AddQuestChaosFrag(ByVal UserIndex As Integer)
 'Last Modify Date: 20/01/2011
 'Adds a chaos frag in every stage which require it.
 '**************************************************************
+On Error GoTo ErrHandler
+  
 
     Dim QuestSlot As Long
     Dim StageIndex As Integer
@@ -1341,6 +1462,11 @@ Public Sub AddQuestChaosFrag(ByVal UserIndex As Integer)
             End If
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddQuestChaosFrag de modQuestSystem.bas")
 End Sub
 
 Public Function HasQuestTimeLimit(ByVal UserIndex As Integer) As Boolean
@@ -1349,6 +1475,8 @@ Public Function HasQuestTimeLimit(ByVal UserIndex As Integer) As Boolean
 'Last Modify Date: 20/01/2011
 'Returns true if user has taken either a timed quest or stage.
 '**************************************************************
+On Error GoTo ErrHandler
+  
     
     Dim QuestSlot As Long
     With UserList(UserIndex).QuestStats
@@ -1361,6 +1489,11 @@ Public Function HasQuestTimeLimit(ByVal UserIndex As Integer) As Boolean
         'Next QuestSlot
     End With
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HasQuestTimeLimit de modQuestSystem.bas")
 End Function
 
 Public Sub AddQuestTime(ByVal UserIndex As Integer, ByVal QuestIndex As Long)
@@ -1370,6 +1503,8 @@ Public Sub AddQuestTime(ByVal UserIndex As Integer, ByVal QuestIndex As Long)
 'Adds elapsed time to every quest or stage which needs it. Besides, checks for quest timeout.
 '28/04/2012: Lex - Modificaciones para conteo de tiempo
 '**************************************************************
+On Error GoTo ErrHandler
+  
     
     Dim QuestEnd As Boolean
     Dim TempDate As Date
@@ -1412,6 +1547,11 @@ Public Sub AddQuestTime(ByVal UserIndex As Integer, ByVal QuestIndex As Long)
         End If
                 
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddQuestTime de modQuestSystem.bas")
 End Sub
 
 Public Sub CheckStageProgress(ByVal UserIndex As Integer, ByVal QuestSlot As Byte, Optional ByVal NpcIndex As Integer = 0)
@@ -1420,6 +1560,8 @@ Public Sub CheckStageProgress(ByVal UserIndex As Integer, ByVal QuestSlot As Byt
 'Last Modify Date: 29/01/2011
 'Determines wether user has fullfiled requiered conditions or not.
 '**************************************************************
+On Error GoTo ErrHandler
+  
     
     With UserList(UserIndex)
         Dim QuestIndex As Integer
@@ -1466,10 +1608,17 @@ Public Sub CheckStageProgress(ByVal UserIndex As Integer, ByVal QuestSlot As Byt
         End If
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckStageProgress de modQuestSystem.bas")
 End Sub
 
 
 Public Sub LoadStage(ByVal QuestNumber As Integer, ByVal StageNumber As Integer)
+On Error GoTo ErrHandler
+  
     Dim Reader As clsIniManager
     Dim tmpStr As String
     Dim Counter As Integer
@@ -1557,10 +1706,17 @@ Public Sub LoadStage(ByVal QuestNumber As Integer, ByVal StageNumber As Integer)
             End If
         End With
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadStage de modQuestSystem.bas")
 End Sub
 
 
 Public Sub CheckQuestNPCKill(ByVal UserIndex As Integer, ByVal NpcIndex As Integer)
+On Error GoTo ErrHandler
+  
     Dim QuestCounter As Long
     Dim Counter As Long
     Dim QuestIndex As Integer
@@ -1624,4 +1780,9 @@ Public Sub CheckQuestNPCKill(ByVal UserIndex As Integer, ByVal NpcIndex As Integ
         End If
     End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CheckQuestNPCKill de modQuestSystem.bas")
 End Sub

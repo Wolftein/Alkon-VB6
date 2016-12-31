@@ -34,6 +34,8 @@ Public Function AccountUpdateFromSession(ByVal nUserIndex As Integer, ByRef sTok
 'Update account information.
 'Return True on succeed. False otherwise.
 '******************************************
+On Error GoTo ErrHandler
+  
     Dim nSessionId As Integer
     
     ' Validate token.
@@ -48,6 +50,11 @@ Public Function AccountUpdateFromSession(ByVal nUserIndex As Integer, ByRef sTok
             AccountUpdateFromSession = LenB(.AccountName) > 0
         End With
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AccountUpdateFromSession de modAccount.bas")
 End Function
 
 Public Function AccountIsPremium(ByVal nAccountID As Integer) As Boolean
@@ -56,6 +63,8 @@ Public Function AccountIsPremium(ByVal nAccountID As Integer) As Boolean
 'Date: 29/04/2015
 '
 '******************************************
+On Error GoTo ErrHandler
+  
     Dim rsQuery As ADODB.Recordset
     
     Set rsQuery = ExecuteSql("SELECT COUNT(1) FROM PREMIUM_EMAILS AS PE " & _
@@ -63,6 +72,11 @@ Public Function AccountIsPremium(ByVal nAccountID As Integer) As Boolean
                              " WHERE PE.EMAIL=AI.EMAIL")
     
     AccountIsPremium = CInt(rsQuery.Fields(0)) > 0
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AccountIsPremium de modAccount.bas")
 End Function
  
 Public Function CreateAccount(ByVal UserIndex As Integer, ByRef sName As String, _
@@ -74,6 +88,8 @@ Public Function CreateAccount(ByVal UserIndex As Integer, ByRef sName As String,
 'Last Modification: 23/01/2014
 'Validates and creates Account
 '***************************************************
+On Error GoTo ErrHandler
+  
      
     ' Valid info?
     Dim sError As String
@@ -124,6 +140,11 @@ Public Function CreateAccount(ByVal UserIndex As Integer, ByRef sName As String,
 #End If
     
     CreateAccount = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CreateAccount de modAccount.bas")
 End Function
  
 Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As String, ByVal nGender As eGenero, _
@@ -134,6 +155,8 @@ Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As Str
 'Conecta un nuevo personaje.
 '02/06/2014: D'Artagnan - New arguments.
 '***************************************************
+On Error GoTo ErrHandler
+  
  
  'FALTA_DB:
     With UserList(UserIndex)
@@ -143,6 +166,11 @@ Public Sub ConectarNuevoPersonaje(ByVal UserIndex As Integer, ByVal sName As Str
         End If
     End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ConectarNuevoPersonaje de modAccount.bas")
 End Sub
  
 Public Function ConnectChar(ByVal UserIndex As Integer, ByVal CharSlot As Byte) As Boolean
@@ -156,6 +184,8 @@ Public Function ConnectChar(ByVal UserIndex As Integer, ByVal CharSlot As Byte) 
 '06/07/2014: D'Artagnan - Solve special name.
 '28/10/2014: D'Artagnan - Return value.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim sUserName As String
     Dim sSpecialName As String
 
@@ -181,6 +211,11 @@ Public Function ConnectChar(ByVal UserIndex As Integer, ByVal CharSlot As Byte) 
     If (LenB(sUserName) = 0) Then Exit Function
     
     ConnectChar = ConnectUser(UserIndex, sUserName, "", sSpecialName, False)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ConnectChar de modAccount.bas")
 End Function
  
 Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As String, ByVal CharSlot As Byte, ByRef AccountAnswer As String)
@@ -191,6 +226,8 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
 'Deletes char.
 '02/07/2014: D'Artagnan - Remove user from database.
 '***************************************************
+On Error GoTo ErrHandler
+  
      
     Dim sError As String
     If Not AccountCharDelete_Validate(UserIndex, AccountName, CharSlot, AccountAnswer, sError) Then
@@ -201,7 +238,7 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
         Exit Sub
     End If
     
-    Dim i As Integer
+    Dim I As Integer
     Dim nUserID As Long
     Dim asUserInfoTables() As String
     Dim sUserInfoTables As String
@@ -232,9 +269,9 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
     
 
 
-    For i = 0 To UBound(asUserInfoTables)
-        Call ExecuteSql("DELETE FROM " & asUserInfoTables(i) & " WHERE ID_USER=" & nUserID)
-    Next i
+    For I = 0 To UBound(asUserInfoTables)
+        Call ExecuteSql("DELETE FROM " & asUserInfoTables(I) & " WHERE ID_USER=" & nUserID)
+    Next I
     
     ' Remove character from session.
     Call SessionRemoveAccountCharName(UserList(UserIndex).nSessionId, CharSlot)
@@ -242,6 +279,11 @@ Public Sub AccountChar_Delete(ByVal UserIndex As Integer, ByRef AccountName As S
     Call WriteAccountRemoveChar(UserIndex, CharSlot)
     Call Protocol.FlushBuffer(UserIndex)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AccountChar_Delete de modAccount.bas")
 End Sub
  
 Private Sub CharList_Reorder(ByRef AccountName As String)
@@ -251,6 +293,8 @@ Private Sub CharList_Reorder(ByRef AccountName As String)
 'Last Modification: 23/01/2014
 'Reorder account char list.
 '***************************************************
+On Error GoTo ErrHandler
+  
  
     Dim FreeSlot As Integer
     Dim Slot As Integer
@@ -284,6 +328,11 @@ Private Sub CharList_Reorder(ByRef AccountName As String)
        Slot = Slot + 1
     Loop
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CharList_Reorder de modAccount.bas")
 End Sub
  
 Public Function connect(ByVal UserIndex As Integer, ByRef AccountName As String, ByRef sPassword As String, _
@@ -296,6 +345,8 @@ Public Function connect(ByVal UserIndex As Integer, ByRef AccountName As String,
 'Conecta la cuenta.
 '20/06/2014: D'Artagnan - Create new session.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim sError As String
     Dim sToken As String
     Dim accountId As Long
@@ -320,6 +371,11 @@ Public Function connect(ByVal UserIndex As Integer, ByRef AccountName As String,
     
     connect = True
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function connect de modAccount.bas")
 End Function
  
 Public Function Account_AddChar(ByVal UserIndex As Integer, ByVal sAccountName As String, ByVal sName As String, _
@@ -376,6 +432,8 @@ Public Sub SendCharList(ByVal UserIndex As Integer, ByRef sToken As String, ByVa
 '04/06/2014: D'Artagnan - Look for the user data in the database (if enabled).
 '20/06/2014: D'Artagnan - Send the session token.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Slot As Long
     Dim CharDetail As Char_Acc_Data
@@ -401,6 +459,11 @@ Public Sub SendCharList(ByVal UserIndex As Integer, ByRef sToken As String, ByVa
     
     ' Shows account form.
     Call Protocol.WriteAccountShow(UserIndex, sToken)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendCharList de modAccount.bas")
 End Sub
  
 Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef AccountName As String, _
@@ -413,6 +476,8 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
 '02/07/2014: D'Artagnan - Get username from database.
 '29/10/2014: D'Artagnan - Ban check.
 '***************************************************
+On Error GoTo ErrHandler
+  
  
     ' Valid account?
     If (AccountName = vbNullString) Then
@@ -427,13 +492,13 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
     End If
     
     ' Valid char?
-    Dim CharName As String
+    Dim charName As String
 #If USE_DB = 1 Then
-    CharName = SessionGetAccountCharName(UserList(UserIndex).nSessionId, CharSlot)
+    charName = SessionGetAccountCharName(UserList(UserIndex).nSessionId, CharSlot)
 #Else
-    CharName = GetAccountCharName(AccountName, CharSlot)
+    charName = GetAccountCharName(AccountName, CharSlot)
 #End If
-    If LenB(CharName) = 0 Then
+    If LenB(charName) = 0 Then
         sError = "Personaje inválido!"
         Exit Function
     End If
@@ -442,7 +507,7 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
     Dim sPassword As String
     Dim isBanned As Boolean
     
-    Call GetCharInfo(CharName, userID, sPassword, isBanned)
+    Call GetCharInfo(charName, userID, sPassword, isBanned)
     
     
     ' Valid account answer?
@@ -462,7 +527,7 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
 #If USE_DB = 1 Then
     If userID = 0 Then
 #Else
-    If Not PersonajeExiste(CharName) Then
+    If Not PersonajeExiste(charName) Then
 #End If
         sError = "Personaje inexistente!"
         Exit Function
@@ -476,7 +541,7 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
     
     ' Online?
     Dim CharIndex As Integer
-    CharIndex = NameIndex(CharName)
+    CharIndex = NameIndex(charName)
     If (CharIndex <> 0) Then
        sError = "El personaje está conectado, no puede ser eliminado."
        Exit Function
@@ -487,7 +552,7 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
 #If USE_DB = 1 Then
     GuildIndex = Val(GetCharData("USER_INFO", "GUILD_INDEX", userID))
 #Else
-    GuildIndex = Val(GetVar(CharPath & CharName & ".chr", "GUILD", "GUILDINDEX"))
+    GuildIndex = Val(GetVar(CharPath & charName & ".chr", "GUILD", "GUILDINDEX"))
 #End If
     
     If GuildIndex <> 0 Then
@@ -505,6 +570,11 @@ Public Function AccountCharDelete_Validate(ByVal UserIndex As Integer, ByRef Acc
     
     AccountCharDelete_Validate = True
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AccountCharDelete_Validate de modAccount.bas")
 End Function
  
 Public Function AccountInfo_Validate(ByRef sName As String, ByRef sPassword As String, _
@@ -517,6 +587,8 @@ Public Function AccountInfo_Validate(ByRef sName As String, ByRef sPassword As S
 'Checkea la creación de una nueva cuenta.
 '07/11/2014: D'Artagnan - Check maximum fields length.
 '***************************************************
+On Error GoTo ErrHandler
+  
     AccountInfo_Validate = False
     
     ' Valid name?
@@ -605,6 +677,11 @@ Public Function AccountInfo_Validate(ByRef sName As String, ByRef sPassword As S
     
     AccountInfo_Validate = True
    
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AccountInfo_Validate de modAccount.bas")
 End Function
  
 Public Function AccountLogin_Validate(ByRef accountId As Long, ByRef AccountName As String, ByRef sPassword As String, _
@@ -616,6 +693,8 @@ Public Function AccountLogin_Validate(ByRef accountId As Long, ByRef AccountName
 'Validates account login.
 '18/06/2014: D'Artagnan - Optional password checking.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     ' Valid name?
     AccountName = Trim$(AccountName)
@@ -678,6 +757,11 @@ Public Function AccountLogin_Validate(ByRef accountId As Long, ByRef AccountName
     
     AccountLogin_Validate = True
                
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AccountLogin_Validate de modAccount.bas")
 End Function
  
 Public Function GetAccountCharDetail(ByVal AccountName As String, ByVal CharSlot As Byte) As Char_Acc_Data
@@ -687,6 +771,8 @@ Public Function GetAccountCharDetail(ByVal AccountName As String, ByVal CharSlot
 'Last Modification: 23/01/2014
 'Returns account char details.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
 #If USE_DB = 1 Then
     'FALTA_DB: mandar todo desde db?
@@ -735,6 +821,11 @@ Public Function GetAccountCharDetail(ByVal AccountName As String, ByVal CharSlot
 
 #End If
  
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccountCharDetail de modAccount.bas")
 End Function
 
 Public Function IsAccountLogged(ByRef AccountName As String, ByVal accountId As Long) As Boolean
@@ -744,6 +835,8 @@ Public Function IsAccountLogged(ByRef AccountName As String, ByVal accountId As 
 'Last Modification: 23/01/2014
 'Checkea si la cuenta está logeada.
 '***************************************************
+On Error GoTo ErrHandler
+  
    
     ' Allow always
     If (MULTI_LOG <> 0) Then
@@ -762,6 +855,11 @@ Public Function IsAccountLogged(ByRef AccountName As String, ByVal accountId As 
         End If
     Next Counter
  
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsAccountLogged de modAccount.bas")
 End Function
  
 Public Function GetAccountPath() As String
@@ -771,12 +869,19 @@ Public Function GetAccountPath() As String
 'Last Modification: 23/01/2014
 'Dir de las cuentas.
 '***************************************************
+On Error GoTo ErrHandler
+  
  
     GetAccountPath = App.Path & "\Accounts\"
      
     'No existe el directorio?
     If Not FileExist(GetAccountPath, vbDirectory) Then MkDir GetAccountPath
  
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccountPath de modAccount.bas")
 End Function
  
 Private Function GetFreeSlot(ByVal UserIndex As Integer) As Byte
@@ -786,25 +891,32 @@ Private Function GetFreeSlot(ByVal UserIndex As Integer) As Byte
 'Last Modification: 23/01/2014
 'Returns first free slot.
 '***************************************************
+On Error GoTo ErrHandler
+  
  
     Dim AccountName As String
     AccountName = UserList(UserIndex).AccountName
     
-    Dim CharName As String
+    Dim charName As String
     Dim Slot As Long
     
     For Slot = 1 To MAX_ACCOUNT_CHARS
 #If USE_DB = 1 Then
-        CharName = SessionGetAccountCharName(UserList(UserIndex).nSessionId, Slot)
+        charName = SessionGetAccountCharName(UserList(UserIndex).nSessionId, Slot)
 #Else
-        CharName = GetAccountCharName(AccountName, CByte(Slot))
+        charName = GetAccountCharName(AccountName, CByte(Slot))
 #End If
-        If LenB(CharName) = 0 Or CharName = vbNullString Then
+        If LenB(charName) = 0 Or charName = vbNullString Then
            GetFreeSlot = CByte(Slot)
            Exit Function
         End If
     Next Slot
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetFreeSlot de modAccount.bas")
 End Function
  
 Private Function GetAccountBanned(ByVal AccountName As String, ByVal accountId As Long) As Byte
@@ -814,6 +926,8 @@ Private Function GetAccountBanned(ByVal AccountName As String, ByVal accountId A
 'Last Modification: 23/01/2014
 'Checkea si la cuenta está baneada.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 #If USE_DB = 1 Then
     GetAccountBanned = CByte(IIf(Val(GetAccountData("STATUS", accountId)) = eAccountStatus.Banned, 1, 0))
@@ -821,6 +935,11 @@ Private Function GetAccountBanned(ByVal AccountName As String, ByVal accountId A
     GetAccountBanned = Val(GetVar(GetAccountPath & AccountName & ".cuenta", "INIT", "Ban"))
 #End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccountBanned de modAccount.bas")
 End Function
 
 Public Function GetAccountIDByUserID(ByVal nUserID As Long) As Long
@@ -829,7 +948,14 @@ Public Function GetAccountIDByUserID(ByVal nUserID As Long) As Long
 'Date: 05/01/2015
 'Return the account ID associated with the specified user ID.
 '***************************************************
+On Error GoTo ErrHandler
+  
     GetAccountIDByUserID = CLng(GetCharData("USER_INFO", "ID_ACCOUNT", nUserID))
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccountIDByUserID de modAccount.bas")
 End Function
  
 Private Function GetAccountPassword(ByRef AccountName As String, ByVal accountId As Long) As String
@@ -839,6 +965,8 @@ Private Function GetAccountPassword(ByRef AccountName As String, ByVal accountId
 'Last Modification: 23/01/2014
 'Devuelve la pass de una cuenta.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 #If USE_DB = 1 Then
     GetAccountPassword = GetAccountData("PASSWORD", accountId)
@@ -846,6 +974,11 @@ Private Function GetAccountPassword(ByRef AccountName As String, ByVal accountId
     GetAccountPassword = GetVar(GetAccountPath & AccountName & ".cuenta", "INIT", "Password")
 #End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccountPassword de modAccount.bas")
 End Function
  
 Public Function GetAccountQuestion(ByRef AccountName As String, ByVal accountId As Long) As String
@@ -855,6 +988,8 @@ Public Function GetAccountQuestion(ByRef AccountName As String, ByVal accountId 
 'Last Modification: 23/01/2014
 'Returns secret question.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 #If USE_DB = 1 Then
     GetAccountQuestion = GetAccountData("SECRET_QUESTION", accountId)
@@ -862,6 +997,11 @@ Public Function GetAccountQuestion(ByRef AccountName As String, ByVal accountId 
     GetAccountQuestion = GetVar(GetAccountPath & AccountName & ".cuenta", "CONTACTO", "Pregunta")
 #End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccountQuestion de modAccount.bas")
 End Function
  
 Public Function GetAccountAnswer(ByRef AccountName As String, ByVal accountId As Long) As String
@@ -871,6 +1011,8 @@ Public Function GetAccountAnswer(ByRef AccountName As String, ByVal accountId As
 'Last Modification: 23/01/2014
 'Returns secret question's answer.
 '***************************************************
+On Error GoTo ErrHandler
+  
  
 #If USE_DB = 1 Then
     GetAccountAnswer = GetAccountData("ANSWER", accountId)
@@ -878,6 +1020,11 @@ Public Function GetAccountAnswer(ByRef AccountName As String, ByVal accountId As
     GetAccountAnswer = GetVar(GetAccountPath & AccountName & ".cuenta", "CONTACTO", "Respuesta")
 #End If
  
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccountAnswer de modAccount.bas")
 End Function
 
 Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal sAccountName As String, _
@@ -888,6 +1035,8 @@ Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal sAccountName
 'Last Modification: -
 'Fill the buffer with the user(s) info stored in the specified account.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 
 
@@ -952,11 +1101,10 @@ Private Sub GetAccountCharacters(ByVal nUserIndex As Integer, ByVal sAccountName
     Exit Sub
 
 ErrHandler:
-    Call LogError("Error " & Err.Number & " in GetAccountCharacters(). " & Err.Description)
-    
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GetAccountCharacters de modAccount.bas")
 End Sub
 
-Public Function IsCharFromAccount(ByVal accountId As Integer, ByRef CharName As String) As Boolean
+Public Function IsCharFromAccount(ByVal accountId As Integer, ByRef charName As String) As Boolean
     
 On Error GoTo ErrHandler
     Dim sQuery As String
@@ -964,7 +1112,7 @@ On Error GoTo ErrHandler
     
     sQuery = "SELECT COUNT(1) as CharMatches FROM USER_INFO "
     sQuery = sQuery & " INNER JOIN ACCOUNT_INFO ON USER_INFO.ID_ACCOUNT = ACCOUNT_INFO.ID_ACCOUNT "
-    sQuery = sQuery & " WHERE USER_INFO.NAME = '" & CharName & "' and USER_INFO.ID_ACCOUNT = " & accountId
+    sQuery = sQuery & " WHERE USER_INFO.NAME = '" & charName & "' and USER_INFO.ID_ACCOUNT = " & accountId
     
     Set rsQuery = ExecuteSql(sQuery)
     
@@ -985,6 +1133,8 @@ Private Function GetAccountCharName(ByRef AccountName As String, ByVal CharSlot 
 'Last Modification: 23/01/2014
 'Returns Account char name (if exists)
 '***************************************************
+On Error GoTo ErrHandler
+  
  
     Dim sName As String
     sName = GetVar(GetAccountPath & AccountName & ".cuenta", "PERSONAJES", "PERSONAJE" & CStr(CharSlot))
@@ -993,4 +1143,9 @@ Private Function GetAccountCharName(ByRef AccountName As String, ByVal CharSlot 
     
     GetAccountCharName = sName
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccountCharName de modAccount.bas")
 End Function

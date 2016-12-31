@@ -19,14 +19,16 @@ Option Explicit
 
 #If USE_DB = 1 Then
 
-Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRef userID As Long)
+Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRef UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 25/08/2012
 'Loads general char info from DB
 '***************************************************
-    Dim Sql As String
-    Sql = _
+On Error GoTo ErrHandler
+  
+    Dim sql As String
+    sql = _
         "SELECT " & _
             "USER_INFO.ID_USER, " & _
             "USER_INFO.NAME, " & _
@@ -48,7 +50,7 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             "USER_INFO.WEAPON_SLOT, " & _
             "USER_INFO.ARMOUR_SLOT, " & _
             "USER_INFO.HELMET_SLOT, "
-    Sql = Sql & _
+    sql = sql & _
             "USER_INFO.SHIELD_SLOT, " & _
             "USER_INFO.BOAT_SLOT, " & _
             "USER_INFO.MUNITION_SLOT, " & _
@@ -66,7 +68,7 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             "USER_STATS.MANA_MIN," & _
             "USER_STATS.HIT_MAX," & _
             "USER_STATS.HIT_MIN,"
-    Sql = Sql & _
+    sql = sql & _
             "USER_STATS.AGUA_MAX," & _
             "USER_STATS.AGUA_MIN," & _
             "USER_STATS.HAMBRE_MAX," & _
@@ -78,10 +80,13 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             "USER_STATS.USERS_KILLED, " & _
             "USER_STATS.NPCS_KILLED, " & _
             "USER_STATS.MASTERY_POINTS, " & _
+            "USER_STATS.DUELOS_GANADOS, " & _
+            "USER_STATS.DUELOS_PERDIDOS, " & _
+            "USER_STATS.ORO_DUELOS, " & _
             "USER_INFO.GUILD_INDEX, " & _
             "USER_INFO.REQUESTING_GUILD, " & _
             "USER_INFO.GUILD_REJECT_DETAIL, "
-    Sql = Sql & _
+    sql = sql & _
             "USER_FLAGS.MUERTO, " & _
             "USER_FLAGS.ESCONDIDO, " & _
             "USER_FLAGS.HAMBRE, " & _
@@ -93,20 +98,20 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             "USER_FLAGS.PARALIZADO, " & _
             "USER_FLAGS.LAST_MAP, " & _
             "USER_FLAGS.LAST_TAMED_PET, "
-    Sql = Sql & _
+    sql = sql & _
             "USER_ATTRIBUTES.STRENGHT, " & _
             "USER_ATTRIBUTES.DEXERITY, " & _
             "USER_ATTRIBUTES.INTELLIGENCE, " & _
             "USER_ATTRIBUTES.CHARISM, " & _
             "USER_ATTRIBUTES.HEALTH, "
-    Sql = Sql & _
+    sql = sql & _
             "USER_REPUTATION.ASSASIN, " & _
             "USER_REPUTATION.BANDIT, " & _
             "USER_REPUTATION.BOURGEOIS, " & _
             "USER_REPUTATION.THIEF, " & _
             "USER_REPUTATION.NOBLE, " & _
             "USER_REPUTATION.RABBLE, "
-    Sql = Sql & _
+    sql = sql & _
             "USER_FACTION.ARMY, " & _
             "USER_FACTION.CHAOS, " & _
             "USER_FACTION.CITY_KILLED, " & _
@@ -124,7 +129,7 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             "USER_FACTION.NEXT_REWARD, " & _
             "USER_FACTION.ROYAL_COUNCIL, " & _
             "USER_FACTION.CHAOS_COUNCIL "
-    Sql = Sql & _
+    sql = sql & _
         "FROM " & _
             "USER_INFO, " & _
             "USER_STATS, " & _
@@ -140,13 +145,13 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             "AND USER_FACTION.ID_USER = USER_INFO.ID_USER "
         
     Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
+    Set rs = ExecuteSql(sql)
     
     With UserList(UserIndex)
         If Not rs.EOF Then
         
-            userID = CLng(rs.Fields("ID_USER"))
-            .ID = userID
+            UserID = CLng(rs.Fields("ID_USER"))
+            .ID = UserID
             
             With .Faccion
                 .ArmadaReal = CByte(rs.Fields("ARMY"))
@@ -232,11 +237,11 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
             If .flags.Muerto = 0 Then
                 .Char = .OrigChar
             Else
-                .Char.body = iCuerpoMuerto
-                .Char.head = iCabezaMuerto
-                .Char.WeaponAnim = NingunArma
-                .Char.ShieldAnim = NingunEscudo
-                .Char.CascoAnim = NingunCasco
+                .Char.body = ConstantesGRH.CuerpoMuerto
+                .Char.head = ConstantesGRH.CabezaMuerto
+                .Char.WeaponAnim = ConstantesGRH.NingunArma
+                .Char.ShieldAnim = ConstantesGRH.NingunEscudo
+                .Char.CascoAnim = ConstantesGRH.NingunCasco
             End If
             
             .desc = CStr(rs.Fields("DESCRIP"))
@@ -271,7 +276,7 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
                 .Promedio = GetPromedioReputacion(.NobleRep, .BurguesRep, .PlebeRep, .LadronesRep, .BandidoRep, .AsesinoRep)
             End With
             
-            Call LoadUserInventoryDB(UserIndex, userID)
+            Call LoadUserInventoryDB(UserIndex, UserID)
 
             'Obtiene el indice-objeto del arma
             .Invent.WeaponEqpSlot = CByte(rs.Fields("WEAPON_SLOT"))
@@ -335,7 +340,7 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
                 .MaxSta = CInt(rs.Fields("STAMINA_MAX"))
                 .MinSta = CInt(rs.Fields("STAMINA_MIN"))
                 
-                .MaxMAN = CInt(rs.Fields("MANA_MAX"))
+                .MaxMan = CInt(rs.Fields("MANA_MAX"))
                 .MinMAN = CInt(rs.Fields("MANA_MIN"))
                 
                 .MaxHit = CInt(rs.Fields("HIT_MAX"))
@@ -357,6 +362,10 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
                 .NPCsMuertos = CLng(rs.Fields("NPCS_KILLED"))
                 .MasteryPoints = CInt(rs.Fields("MASTERY_POINTS"))
                 
+                .DuelosGanados = CLng(rs.Fields("DUELOS_GANADOS"))
+                .DuelosPerdidos = CLng(rs.Fields("DUELOS_PERDIDOS"))
+                .OroDuelos = CLng(rs.Fields("ORO_DUELOS"))
+                
                 ' ATTRIBUTES
                 .UserAtributos(eAtributos.Fuerza) = CByte(rs.Fields("STRENGHT"))
                 .UserAtributosBackUP(eAtributos.Fuerza) = .UserAtributos(eAtributos.Fuerza)
@@ -376,17 +385,24 @@ Public Sub LoadUserInfoDB(ByVal UserIndex As Integer, ByRef Name As String, ByRe
         End If
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserInfoDB de modDB_CharLoad.bas")
 End Sub
 
-Private Sub LoadUserInventoryDB(ByVal UserIndex As Integer, ByVal userID As Long)
+Private Sub LoadUserInventoryDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 25/08/2012
 'Loads user inventory info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
-    Dim Sql As String
-    Sql = _
+    Dim sql As String
+    sql = _
         "SELECT " & _
             "SLOT, " & _
             "OBJ_INDEX, " & _
@@ -394,10 +410,10 @@ Private Sub LoadUserInventoryDB(ByVal UserIndex As Integer, ByVal userID As Long
             "EQUIPPED " & _
         "FROM " & _
             "USER_INVENTORY " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
     
     Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
+    Set rs = ExecuteSql(sql)
     
     Dim Slot As Byte
     
@@ -414,27 +430,34 @@ Private Sub LoadUserInventoryDB(ByVal UserIndex As Integer, ByVal userID As Long
             rs.MoveNext
         Wend
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserInventoryDB de modDB_CharLoad.bas")
 End Sub
 
-Public Sub LoadUserBankDB(ByVal UserIndex As Integer, ByVal userID As Long)
+Public Sub LoadUserBankDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 25/08/2012
 'Loads user bank inventory info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
-    Dim Sql As String
-    Sql = _
+    Dim sql As String
+    sql = _
         "SELECT " & _
             "SLOT, " & _
             "OBJ_INDEX, " & _
             "AMOUNT " & _
         "FROM " & _
             "USER_BANK " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
     
     Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
+    Set rs = ExecuteSql(sql)
     
     Dim Slot As Byte
     
@@ -450,26 +473,33 @@ Public Sub LoadUserBankDB(ByVal UserIndex As Integer, ByVal userID As Long)
             rs.MoveNext
         Wend
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserBankDB de modDB_CharLoad.bas")
 End Sub
 
-Public Sub LoadUserSpellsDB(ByVal UserIndex As Integer, ByVal userID As Long)
+Public Sub LoadUserSpellsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 25/08/2012
 'Loads user spells info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
-    Dim Sql As String
-    Sql = _
+    Dim sql As String
+    sql = _
         "SELECT " & _
             "SLOT, " & _
             "SPELL_INDEX " & _
         "FROM " & _
             "USER_SPELLS " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
     
     Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
+    Set rs = ExecuteSql(sql)
     
     Dim Slot As Byte
     
@@ -482,17 +512,24 @@ Public Sub LoadUserSpellsDB(ByVal UserIndex As Integer, ByVal userID As Long)
             rs.MoveNext
         Wend
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserSpellsDB de modDB_CharLoad.bas")
 End Sub
 
-Public Sub LoadUserSkillsDB(ByVal UserIndex As Integer, ByVal userID As Long)
+Public Sub LoadUserSkillsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 25/08/2012
 'Loads user skills info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
-    Dim Sql As String
-    Sql = _
+    Dim sql As String
+    sql = _
         "SELECT " & _
             "SKILL, " & _
             "NATURAL_AMOUNT, " & _
@@ -501,10 +538,10 @@ Public Sub LoadUserSkillsDB(ByVal UserIndex As Integer, ByVal userID As Long)
             "SKILL_EXP " & _
         "FROM " & _
             "USER_SKILLS " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
     
     Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
+    Set rs = ExecuteSql(sql)
     
     Dim skill As Byte
     
@@ -523,17 +560,24 @@ Public Sub LoadUserSkillsDB(ByVal UserIndex As Integer, ByVal userID As Long)
             rs.MoveNext
         Wend
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserSkillsDB de modDB_CharLoad.bas")
 End Sub
 
-Public Sub LoadUserPetsDB(ByVal UserIndex As Integer, ByVal userID As Long)
+Public Sub LoadUserPetsDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 25/08/2012
 'Loads user pets info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
-    Dim Sql As String
-    Sql = _
+    Dim sql As String
+    sql = _
         "SELECT " & _
             "NUM_PET, " & _
             "NPC_INDEX, " & _
@@ -541,10 +585,10 @@ Public Sub LoadUserPetsDB(ByVal UserIndex As Integer, ByVal userID As Long)
             "NPC_LIFE " & _
         "FROM " & _
             "USER_PETS " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
     
     Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
+    Set rs = ExecuteSql(sql)
     
     Dim Slot As Byte
     
@@ -561,28 +605,35 @@ Public Sub LoadUserPetsDB(ByVal UserIndex As Integer, ByVal userID As Long)
             rs.MoveNext
         Wend
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserPetsDB de modDB_CharLoad.bas")
 End Sub
 
-Public Sub LoadUserMessagesDB(ByVal UserIndex As Integer, ByVal userID As Long)
+Public Sub LoadUserMessagesDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 12/09/2012
 'Loads user private messages from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
-    Dim Sql As String
-    Sql = _
+    Dim sql As String
+    sql = _
         "SELECT " & _
             "MSG_INDEX, " & _
             "MESSAGE, " & _
             "UNREAD " & _
         "FROM " & _
             "USER_MESSAGES " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' " & _
+        "WHERE ID_USER = '" & CStr(UserID) & "' " & _
         "ORDER BY MSG_INDEX "
     
     Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
+    Set rs = ExecuteSql(sql)
     
     Dim Slot As Byte
     
@@ -598,17 +649,24 @@ Public Sub LoadUserMessagesDB(ByVal UserIndex As Integer, ByVal userID As Long)
             rs.MoveNext
         Wend
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserMessagesDB de modDB_CharLoad.bas")
 End Sub
 
-Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal userID As Long)
+Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 18/01/2014
 'Loads user quest info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
-    Dim Sql As String
-    Sql = _
+    Dim sql As String
+    sql = _
         "SELECT " & _
             "SLOT, " & _
             "QUEST_ID, " & _
@@ -629,10 +687,10 @@ Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal userID As Long)
             "DATE_TIME " & _
         "FROM " & _
             "USER_QUEST_INFO " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
     
     Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
+    Set rs = ExecuteSql(sql)
     
     Dim Slot As Byte
     
@@ -740,26 +798,33 @@ Public Sub LoadUserQuestInfoDB(ByVal UserIndex As Integer, ByVal userID As Long)
         rs.MoveNext
     Wend
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserQuestInfoDB de modDB_CharLoad.bas")
 End Sub
-Public Sub LoadUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal userID As Long)
+Public Sub LoadUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 18/01/2014
 'Loads user quest inventory info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
-    Dim Sql As String
-    Sql = _
+    Dim sql As String
+    sql = _
         "SELECT " & _
             "SLOT, " & _
             "OBJ_INDEX, " & _
             "AMOUNT " & _
         "FROM " & _
             "USER_QUEST_INVENTORY " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
     
     Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
+    Set rs = ExecuteSql(sql)
     
     Dim Slot As Byte
    
@@ -775,25 +840,32 @@ Public Sub LoadUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal userID As 
             rs.MoveNext
         Wend
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserQuestInventoryDB de modDB_CharLoad.bas")
 End Sub
 
-Public Sub LoadUserQuestRecordDB(ByVal UserIndex As Integer, ByVal userID As Long)
+Public Sub LoadUserQuestRecordDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: ZaMa
 'Last Modification: 18/01/2014
 'Loads user quest history info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
-    Dim Sql As String
-    Sql = _
+    Dim sql As String
+    sql = _
         "SELECT " & _
             "QUEST_ID " & _
         "FROM " & _
             "USER_QUEST_RECORD " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
     
     Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
+    Set rs = ExecuteSql(sql)
 
     Dim NumQuestsDone As Integer
     With rs
@@ -808,26 +880,33 @@ Public Sub LoadUserQuestRecordDB(ByVal UserIndex As Integer, ByVal userID As Lon
     End With
     UserList(UserIndex).QuestStats.NumQuestsDone = NumQuestsDone
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserQuestRecordDB de modDB_CharLoad.bas")
 End Sub
 
-Public Sub LoadUserPassivesDB(ByVal UserIndex As Integer, ByVal userID As Long)
+Public Sub LoadUserPassivesDB(ByVal UserIndex As Integer, ByVal UserID As Long)
 '***************************************************
 'Author: Lucas Figelj(Luke)
 'Last Modification: 21/04/2015
 'Loads user passive skills info from DB
 '***************************************************
+On Error GoTo ErrHandler
+  
     
-    Dim Sql As String
-    Sql = _
+    Dim sql As String
+    sql = _
         "SELECT " & _
             "ID_PASSIVE " & _
             ",SLOT " & _
         "FROM " & _
             "USER_PASSIVE_SPELLS " & _
-        "WHERE ID_USER = '" & CStr(userID) & "' "
+        "WHERE ID_USER = '" & CStr(UserID) & "' "
     
     Dim rs As Recordset
-    Set rs = ExecuteSql(Sql)
+    Set rs = ExecuteSql(sql)
     
     Dim Slot As Byte
     
@@ -840,6 +919,11 @@ Public Sub LoadUserPassivesDB(ByVal UserIndex As Integer, ByVal userID As Long)
             rs.MoveNext
         Wend
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadUserPassivesDB de modDB_CharLoad.bas")
 End Sub
 
 #End If ' USE_DB

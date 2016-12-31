@@ -388,26 +388,39 @@ Option Explicit
 
 Private Sub cmdGuildMenu_Click()
     frmGuildManagement.Show
+  
 End Sub
 
 Private Sub cmdReloadGuilds_Click()
     Call LoadGuilds(True)
+  
 End Sub
 
 Private Sub cmdSocketStatus_Click()
     frmSocketStatus.Show
+
 End Sub
 
 Private Sub Form_Load()
     cmdResetSockets.Visible = True
+On Error GoTo ErrHandler
+  
     cmdResetListen.Visible = True
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmServidor.frm")
 End Sub
 
 Private Sub cmdApagarServer_Click()
     ApagarConBackup
+  
 End Sub
 
 Public Sub ApagarConBackup()
+On Error GoTo ErrHandler
+  
     
     Dim N As Integer
     
@@ -436,34 +449,52 @@ Public Sub ApagarConBackup()
     'Chauuu
     Unload frmMain
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ApagarConBackup de frmServidor.frm")
 End Sub
 
 Private Sub cmdCerrar_Click()
     frmServidor.Visible = False
+  
 End Sub
 
 Private Sub cmdCharBackup_Click()
     Me.MousePointer = 11
+On Error GoTo ErrHandler
+  
     Call mdParty.ActualizaExperiencias
     Call GuardarUsuarios
     Me.MousePointer = 0
     MsgBox "Grabado de personajes OK!"
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdCharBackup_Click de frmServidor.frm")
 End Sub
 
 Private Sub cmdConfigIntervalos_Click()
     FrmInterv.Show
+  
 End Sub
 
 Private Sub cmdDebugNpcs_Click()
     frmDebugNpc.Show
+
 End Sub
 
 Private Sub cmdDebugUserlist_Click()
     frmUserList.Show
+
 End Sub
 
 Private Sub cmdLoadWorldBackup_Click()
 'Se asegura de que los sockets estan cerrados e ignora cualquier err
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 
     If frmMain.Visible Then frmMain.txStatus.Caption = "Reiniciando."
@@ -498,10 +529,17 @@ On Error Resume Next
     SockListen = ListenForConnect(Puerto, hWndMsg, "")
     
     If frmMain.Visible Then frmMain.txStatus.Caption = "Escuchando conexiones entrantes ..."
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdLoadWorldBackup_Click de frmServidor.frm")
 End Sub
 
 Private Sub cmdPausarServidor_Click()
     If EnPausa = False Then
+On Error GoTo ErrHandler
+  
         EnPausa = True
         Call SendData(SendTarget.ToAll, 0, PrepareMessagePauseToggle())
         cmdPausarServidor.Caption = "Reanudar el servidor"
@@ -510,75 +548,119 @@ Private Sub cmdPausarServidor_Click()
         Call SendData(SendTarget.ToAll, 0, PrepareMessagePauseToggle())
         cmdPausarServidor.Caption = "Pausar el servidor"
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdPausarServidor_Click de frmServidor.frm")
 End Sub
 
 Private Sub cmdRecargarBalance_Click()
     Call LoadBalance
+  
 End Sub
 
 Private Sub cmdRecargarGuardiasPosOrig_Click()
     Call ReSpawnOrigPosNpcs
+
 End Sub
 
 Private Sub cmdRecargarHechizos_Click()
     Call CargarHechizos
+
 End Sub
 
 Private Sub cmdRecargarMD5s_Click()
     Call MD5sCarga
+
 End Sub
 
 Private Sub cmdRecargarMOTD_Click()
     Call LoadMotd
+
 End Sub
 
 Private Sub cmdRecargarNombresInvalidos_Click()
     Call CargarForbidenWords
+
 End Sub
 
 Private Sub cmdRecargarNPCs_Click()
     Call CargaNpcsDat
+
 End Sub
 
 Private Sub cmdRecargarObjetos_Click()
     Call ResetForums
+On Error GoTo ErrHandler
+  
     Call LoadOBJData
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdRecargarObjetos_Click de frmServidor.frm")
 End Sub
 
 Private Sub cmdRecargarServerIni_Click()
     Call LoadSini
+
 End Sub
 
 Private Sub cmdReiniciar_Click()
 
+On Error GoTo ErrHandler
+  
     If MsgBox("¡¡Atencion!! Si reinicia el servidor puede provocar la pérdida de datos de los usarios. " & _
     "¿Desea reiniciar el servidor de todas maneras?", vbYesNo) = vbNo Then Exit Sub
     
     Me.Visible = False
     Call General.Restart
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdReiniciar_Click de frmServidor.frm")
 End Sub
 
 Private Sub cmdResetListen_Click()
     'Cierra el socket de escucha
+On Error GoTo ErrHandler
+  
     If SockListen >= 0 Then Call apiclosesocket(SockListen)
     
     'Inicia el socket de escucha
     SockListen = ListenForConnect(Puerto, hWndMsg, "")
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdResetListen_Click de frmServidor.frm")
 End Sub
 
 Private Sub cmdResetSockets_Click()
     If MsgBox("¿Está seguro que desea reiniciar los sockets? Se cerrarán todas las conexiones activas.", vbYesNo, "Reiniciar Sockets") = vbYes Then
+On Error GoTo ErrHandler
+  
         Call WSApiReiniciarSockets
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdResetSockets_Click de frmServidor.frm")
 End Sub
 
 Private Sub cmdStatsSlots_Click()
     frmConID.Show
+
 End Sub
 
 Private Sub cmdUnbanAll_Click()
 On Error Resume Next
+On Error GoTo ErrHandler
+  
 
     Dim Fn As String
     Dim cad$
@@ -605,10 +687,17 @@ On Error Resume Next
             Kill Fn
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdUnbanAll_Click de frmServidor.frm")
 End Sub
 
 Private Sub cmdUnbanAllIps_Click()
     Dim I As Long, N As Long
+On Error GoTo ErrHandler
+  
     
     Dim sENtrada As String
     
@@ -622,14 +711,20 @@ Private Sub cmdUnbanAllIps_Click()
         
         MsgBox "Se han habilitado " & N & " ipes"
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdUnbanAllIps_Click de frmServidor.frm")
 End Sub
 
 Private Sub cmdVerTrafico_Click()
     frmTrafic.Show
+
 End Sub
 
 Private Sub cmdWorldBackup_Click()
-On Error GoTo Errhandler
+On Error GoTo ErrHandler
 
     Me.MousePointer = 11
     FrmStat.Show
@@ -639,20 +734,29 @@ On Error GoTo Errhandler
     
     Exit Sub
 
-Errhandler:
+ErrHandler:
     Call LogError("Error en WORLDSAVE")
 End Sub
 
 Private Sub Form_Deactivate()
     frmServidor.Visible = False
+
 End Sub
 
 Private Sub frmAdministracion_Click()
     Me.Visible = False
+On Error GoTo ErrHandler
+  
     frmAdmin.Show
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub frmAdministracion_Click de frmServidor.frm")
 End Sub
 
 Private Sub cmdRecargarAdministradores_Click()
     loadAdministrativeUsers
+
 End Sub
 

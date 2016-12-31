@@ -7,6 +7,7 @@ Begin VB.Form frmConID
    ClientLeft      =   45
    ClientTop       =   330
    ClientWidth     =   4680
+   Icon            =   "frmConID.frx":0000
    LinkTopic       =   "Form1"
    MaxButton       =   0   'False
    ScaleHeight     =   4440
@@ -141,19 +142,22 @@ Option Explicit
 
 Private Sub Command1_Click()
     Unload Me
+
 End Sub
 
 Private Sub Command2_Click()
 
+On Error GoTo ErrHandler
+  
 List1.Clear
 
 Dim c As Integer
-Dim i As Integer
+Dim I As Integer
 
-For i = 1 To MaxUsers
-    List1.AddItem "UserIndex " & i & " -- " & UserList(i).ConnID
-    If UserList(i).ConnID <> -1 Then c = c + 1
-Next i
+For I = 1 To MaxUsers
+    List1.AddItem "UserIndex " & I & " -- " & UserList(I).ConnID
+    If UserList(I).ConnID <> -1 Then c = c + 1
+Next I
 
 If c = MaxUsers Then
     Label1.Caption = "¡No hay slots vacios!"
@@ -161,14 +165,26 @@ Else
     Label1.Caption = "¡Hay " & MaxUsers - c & " slots vacios!"
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command2_Click de frmConID.frm")
 End Sub
 
 Private Sub Command3_Click()
-Dim i As Integer
+Dim I As Integer
+On Error GoTo ErrHandler
+  
 
-For i = 1 To MaxUsers
-    If UserList(i).ConnID <> -1 And UserList(i).ConnIDValida And Not UserList(i).flags.UserLogged Then Call CloseSocket(i)
-Next i
+For I = 1 To MaxUsers
+    If UserList(I).ConnID <> -1 And UserList(I).ConnIDValida And Not UserList(I).flags.UserLogged Then Call CloseSocket(I)
+Next I
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command3_Click de frmConID.frm")
 End Sub
 

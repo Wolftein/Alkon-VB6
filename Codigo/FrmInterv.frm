@@ -1100,6 +1100,8 @@ Attribute VB_Exposed = False
 Option Explicit
 
 Public Sub AplicarIntervalos()
+On Error GoTo ErrHandler
+  
 
 '¿?¿?¿?¿?¿?¿?¿?¿?¿?¿?¿ Intervalos del main loop ¿?¿?¿?¿?¿?¿?¿?¿?¿
 SanaIntervaloSinDescansar = Val(txtSanaIntervaloSinDescansar.Text)
@@ -1120,20 +1122,32 @@ IntervaloOcultar = Val(txtIntervaloOcultar.Text)
 '///////////////// TIMERS \\\\\\\\\\\\\\\\\\\
 
 IntervaloUserPuedeCastear = Val(txtIntervaloLanzaHechizo.Text)
-frmMain.npcataca.interval = Val(txtNPCPuedeAtacar.Text)
-frmMain.TIMER_AI.interval = Val(txtAI.Text)
+frmMain.npcataca.Interval = Val(txtNPCPuedeAtacar.Text)
+frmMain.TIMER_AI.Interval = Val(txtAI.Text)
 IntervaloUserPuedeTrabajar = Val(txtTrabajo.Text)
 IntervaloUserPuedeAtacar = Val(txtPuedeAtacar.Text)
-frmMain.tLluvia.interval = Val(txtIntervaloPerdidaStaminaLluvia.Text)
+frmMain.tLluvia.Interval = Val(txtIntervaloPerdidaStaminaLluvia.Text)
 
 
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AplicarIntervalos de FrmInterv.frm")
 End Sub
 
 Private Sub Command1_Click()
 On Error Resume Next
+On Error GoTo ErrHandler
+  
 Call AplicarIntervalos
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command1_Click de FrmInterv.frm")
 End Sub
 
 Private Sub Command2_Click()
@@ -1159,11 +1173,11 @@ Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloOcultar", str(Inte
 '&&&&&&&&&&&&&&&&&&&&& TIMERS &&&&&&&&&&&&&&&&&&&&&&&
 
 Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloLanzaHechizo", str(IntervaloUserPuedeCastear))
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcAI", frmMain.TIMER_AI.interval)
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcPuedeAtacar", frmMain.npcataca.interval)
+Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcAI", frmMain.TIMER_AI.Interval)
+Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloNpcPuedeAtacar", frmMain.npcataca.Interval)
 Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloTrabajo", str(IntervaloUserPuedeTrabajar))
 Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloUserPuedeAtacar", str(IntervaloUserPuedeAtacar))
-Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloPerdidaStaminaLluvia", frmMain.tLluvia.interval)
+Call WriteVar(IniPath & "Server.ini", "INTERVALOS", "IntervaloPerdidaStaminaLluvia", frmMain.tLluvia.Interval)
 
 
 MsgBox "Los intervalos se han guardado sin problemas."
@@ -1175,5 +1189,6 @@ End Sub
 
 Private Sub ok_Click()
     Me.Visible = False
+
 End Sub
 
