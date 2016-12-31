@@ -120,6 +120,34 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
         ' Comando normal
         
         Select Case Comando
+            Case "/FMSG"
+                If notNullArguments Then
+                    Call SendActiveChat(ArgumentosRaw)
+                Else
+                    Call ShowConsoleMsg("Faltan parámetros. Utilice /FMSG <MENSAJE> .")
+                End If
+                
+            Case "/DUELO"
+                Call WriteDuelos
+                
+            Case "/ACEPTARDUELO"
+                Call WriteAceptarDuelo
+            
+            Case "/RECHAZARDUELO"
+                Call WriteRechazarDuelo
+                
+            Case "/CANCELARDUELO"
+                Call WriteCancelarDuelo
+                
+            Case "/BOVEDACUENTA"
+                If UserEstado = 1 Then 'Muerto
+                    With FontTypes(FontTypeNames.FONTTYPE_INFO)
+                        Call ShowConsoleMsg("¡¡Estás muerto!!", .red, .green, .blue, .bold, .italic)
+                    End With
+                    Exit Sub
+                End If
+                Call WriteAccBankStart(vbNullString)
+                
             Case "/GUARDARPAQUETES"
                 Call WriteRequestPacketSaving
                 If SavingPackets = 0 Then
@@ -139,7 +167,7 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
                     End With
                     Exit Sub
                 End If
-                If frmMain.macrotrabajo.enabled Then Call frmMain.DesactivarMacroTrabajo
+                If frmMain.macrotrabajo.Enabled Then Call frmMain.DesactivarMacroTrabajo
                 Call WriteQuit
                 
             Case "/SALIRCLAN"
@@ -575,6 +603,14 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
             ' BEGIN GM COMMANDS
             '
             
+            Case "/SPAWNBOSS"
+                If notNullArguments Then
+                    Call WriteSpawnBoss(ArgumentosRaw)
+                Else
+                    'Avisar que falta el parametro
+                    Call ShowConsoleMsg("Escriba el número del boss a invocar.")
+                End If
+                
             Case "/GMSG"
                 If notNullArguments Then
                     Call WriteGMMessage(ArgumentosRaw)
@@ -1572,6 +1608,12 @@ Public Sub ParseUserCommand(ByVal RawCommand As String)
             Case "/MODMAPINFO" ' PK, BACKUP
                 If CantidadArgumentos > 1 Then
                     Select Case UCase$(ArgumentosAll(0))
+                        Case "INMOSINEFECTO"
+                            Call WriteChangeMapInfoNoInmo(ArgumentosAll(1) = "1")
+                            
+                        Case "MISMOBANDO"
+                            Call WriteChangeMapInfoMismoBando(ArgumentosAll(1) = "1")
+                            
                         Case "PK" ' "/MODMAPINFO PK"
                             Call WriteChangeMapInfoPK(ArgumentosAll(1) = "1")
                         
@@ -1921,7 +1963,7 @@ End Function
 ' @param text All the comand without the /aemail
 ' @return An bidimensional array with user and mail
 
-Private Function AEMAILSplit(ByRef Text As String) As String()
+Private Function AEMAILSplit(ByRef text As String) As String()
 '***************************************************
 'Author: Lucas Tavolaro Ortuz (Tavo)
 'Useful for AEMAIL BUG FIX
@@ -1934,11 +1976,11 @@ Private Function AEMAILSplit(ByRef Text As String) As String()
     Dim tmpArr(0 To 1) As String
     Dim Pos As Byte
     
-    Pos = InStr(1, Text, "-")
+    Pos = InStr(1, text, "-")
     
     If Pos <> 0 Then
-        tmpArr(0) = mid$(Text, 1, Pos - 1)
-        tmpArr(1) = mid$(Text, Pos + 1)
+        tmpArr(0) = mid$(text, 1, Pos - 1)
+        tmpArr(1) = mid$(text, Pos + 1)
     Else
         tmpArr(0) = vbNullString
     End If

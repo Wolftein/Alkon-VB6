@@ -50,6 +50,7 @@ Public Dialogos As clsDialogs
 Public Audio As clsAudio
 Public Inventario As clsGraphicalInventory
 Public InvBanco(1) As clsGraphicalInventory
+Public AccBank(1) As clsGraphicalInventory
 Public MusicFile() As Integer
 
 'Inventarios de comercio con usuario
@@ -91,6 +92,11 @@ Public MD5 As clsMD5
 Public Const TOO_FAST As Long = 24036
 Public Const REFUSED As Long = 24061
 Public Const TIME_OUT As Long = 24060
+
+
+Public MLightR As Long
+Public MLightG As Long
+Public MLightB As Long
 
 
 'Sonidos
@@ -252,6 +258,8 @@ Public CnTd As Byte
 
 Public Const MAX_BANCOINVENTORY_SLOTS As Byte = 40
 Public UserBancoInventory() As Inventory
+
+Public AccBankInventory() As Inventory
 
 Public Const MAX_QUESTINVENTORY_SLOTS As Byte = 20
 Public UserQuestInventory(1 To MAX_QUESTINVENTORY_SLOTS) As Inventory
@@ -577,6 +585,9 @@ Public Enum eGMCommands
     HigherAdminsMessage
     GetPunishmentTypeList
     AdminChangeGuildAlign
+    ChangeMapInfoNoInmo
+    ChangeMapInfoMismoBando
+    SpawnBoss
 End Enum
 
 '
@@ -784,7 +795,7 @@ Public UserMaxAGU As Byte
 Public UserMinAGU As Byte
 Public UserMaxHAM As Byte
 Public UserMinHAM As Byte
-Public UserGLD As Long
+Public UserGLD As Double
 Public UserLvl As Integer
 Public UserPort As Integer
 Public UserServerIP As String
@@ -1158,6 +1169,13 @@ Public Enum eAutorun
     arEste '6
 End Enum
 
+Public Enum eMapBannerState
+    Inactive
+    Showing
+    FadeIn
+    FadeOut
+End Enum
+
 Public Autorun As eAutorun
 Public Autorun_Activado As Boolean
 
@@ -1169,7 +1187,7 @@ Public Const CAR_COMUNES_CLANES = "    "
 
 Public Const DAT_PATH As String = "\DAT\"
 
-Public Const REDUCTOR_PRECIOVENTA As Byte = 3
+Public Const REDUCTOR_PRECIOVENTA As Single = 1.5
 
 'Modificador de defensa para armaduras de segunda jerarquía.
 Public Const MOD_DEF_SEG_JERARQUIA As Single = 1.25
@@ -1179,3 +1197,18 @@ Public miniMapOpened As Boolean
 
 'Right click
 Public rightClickActivated As Boolean
+
+'Current light schema
+Public currentLight As tDDEXRGBA
+
+Public Type tMapBanner
+    animation As Cls_DDEXColorAnimation
+    font As tFuente
+    Y As Integer
+    X As Integer
+    text As String
+    Opacity As Byte
+    State As eMapBannerState
+End Type
+
+Public MapBanner As tMapBanner

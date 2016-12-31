@@ -1,0 +1,255 @@
+VERSION 1.0 CLASS
+BEGIN
+  MultiUse = -1  'True
+  Persistable = 0  'NotPersistable
+  DataBindingBehavior = 0  'vbNone
+  DataSourceBehavior  = 0  'vbNone
+  MTSTransactionMode  = 0  'NotAnMTSObject
+END
+Attribute VB_Name = "clsGraphicalMap"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = True
+Attribute VB_PredeclaredId = False
+Attribute VB_Exposed = False
+'---------------------------------------------------------------------------------------
+' Module    : clsGraphicalMap
+' Author    : Anagrama
+' Date      : 12/08/2016
+' Purpose   : Dibuja un mapa grafico e interactivo con todos sus chiches.
+'---------------------------------------------------------------------------------------
+
+Option Explicit
+
+Private DDex As Cls_DDEx
+
+Private MapOffsetX As Long
+Private MapOffsetY As Long
+
+Private ownTilePixelWidth As Integer
+Private ownTilePixelHeight As Integer
+
+Private SelectedMap As Integer
+
+Private VerNumeros As Byte
+Private MapType As Byte
+
+Private MapFont As tFuente
+Private MapSelFont As tFuente
+
+Private MapWidth As Byte
+Private MapHeight As Byte
+
+Private WithEvents MapWindow As PictureBox
+Attribute MapWindow.VB_VarHelpID = -1
+
+Public Property Get GetSelectedMap() As Integer
+    GetSelectedMap = SelectedMap
+End Property
+
+Public Property Get GetMapType() As Byte
+    GetMapType = MapType
+End Property
+
+Public Property Let SetMapType(ByVal TIPO As Byte)
+    MapType = TIPO
+    Call RenderMap
+End Property
+
+Public Property Get GetVerNumeros() As Byte
+    GetVerNumeros = VerNumeros
+End Property
+
+Public Property Let SetVerNumeros(ByVal Ver As Byte)
+    VerNumeros = Ver
+    Call RenderMap
+End Property
+
+Public Sub DoScroll(ByVal Direccion As Byte)
+
+    If CanScroll(Direccion) Then
+        If Direccion = 1 Then
+            MapOffsetY = MapOffsetY - 1
+        ElseIf Direccion = 2 Then
+            MapOffsetX = MapOffsetX + 1
+        ElseIf Direccion = 3 Then
+            MapOffsetY = MapOffsetY + 1
+        ElseIf Direccion = 4 Then
+            MapOffsetX = MapOffsetX - 1
+        End If
+
+        Call RenderMap
+    End If
+
+End Sub
+
+Private Function CanScroll(ByVal Direccion As Byte)
+
+    If Direccion = 1 Then
+        CanScroll = MapOffsetY > 0
+    ElseIf Direccion = 2 Then
+        CanScroll = MapOffsetX < MapWidth - 9
+    ElseIf Direccion = 3 Then
+        CanScroll = MapOffsetY < MapHeight - 9
+    ElseIf Direccion = 4 Then
+        CanScroll = MapOffsetX > 0
+    End If
+    
+End Function
+
+Private Function ClickMap(ByVal X As Long, ByVal Y As Long) As Long
+
+    Dim temp As Long
+    Dim temp_x As Long
+    Dim temp_y As Long
+    
+    temp_x = X \ ownTilePixelWidth + 1
+    temp_y = Y \ ownTilePixelHeight + 1
+    
+    If temp_x > 9 Or temp_y > 9 Or temp_x < 1 Or temp_y < 1 Then Exit Function
+
+    ClickMap = GraphicMap(temp_x + MapOffsetX, temp_y + MapOffsetY)
+    
+    If ClickMap > 0 Then
+        Call ShowIntMapInfo(ClickMap)
+    End If
+    
+End Function
+
+Public Sub RenderMap()
+    Dim X As Long
+    Dim Y As Long
+    Dim TempRect As RECT
+    Dim destRect As RECT
+    Dim SrcRect As RECT
+    Dim AtqRect As RECT
+    
+    DDex.LimpiarPantalla
+    
+    With destRect
+        .Bottom = .Top + ownTilePixelHeight
+        .Right = .Left + ownTilePixelWidth
+    End With
+    
+    With TempRect
+        .Bottom = MapWindow.ScaleHeight
+        .Right = MapWindow.ScaleWidth
+    End With
+
+    For X = 1 To 9
+        For Y = 1 To 9
+            If GraphicMap(X + MapOffsetX, Y + MapOffsetY) > 0 Then
+                With SrcRect
+                    .Left = GrhData(IntMapInfo(GraphicMap(X + MapOffsetX, Y + MapOffsetY)).Grh).sX
+                    .Top = GrhData(IntMapInfo(GraphicMap(X + MapOffsetX, Y + MapOffsetY)).Grh).sY
+                    .Right = .Left + ownTilePixelWidth
+                    .Bottom = .Top + ownTilePixelHeight
+                End With
+                With AtqRect
+                    .Right = .Left + 32
+                    .Bottom = .Top + 32
+                End With
+                DDex.DBGrafico GrhData(IntMapInfo(GraphicMap(X + MapOffsetX, Y + MapOffsetY)).Grh).FileNum, (X - 1) * ownTilePixelWidth, (Y - 1) * ownTilePixelHeight, SrcRect
+                With AtqRect
+                    .Left = 96
+                    .Top = 0
+                    .Right = .Left + 32
+                    .Bottom = .Top + 32
+                End With
+                If GraphicMap(X + MapOffsetX, Y + MapOffsetY) = UserMap Then
+                    With SrcRect
+                        .Left = GrhData(4).sX
+                        .Top = GrhData(4).sY
+                        .Right = .Left + 32
+                        .Bottom = .Top + 32
+                    End With
+                    DDex.DBGrafico GrhData(4).FileNum, (X - 1) * ownTilePixelWidth + 16, (Y - 1) * ownTilePixelHeight + 16, SrcRect
+                End If
+                If VerNumeros Then
+                    If GraphicMap(X + MapOffsetX, Y + MapOffsetY) <> SelectedMap Then
+                        DDex.DBTexto GraphicMap(X + MapOffsetX, Y + MapOffsetY), (X - 1) * ownTilePixelWidth + 20, (Y - 1) * ownTilePixelHeight + 20, DDEXRGBA(255, 255, 125, 0), MapFont
+                    Else
+                        DDex.DBTexto GraphicMap(X + MapOffsetX, Y + MapOffsetY), (X - 1) * ownTilePixelWidth + 20, (Y - 1) * ownTilePixelHeight + 20, DDEXRGBA(255, 255, 255, 255), MapSelFont
+                    End If
+                End If
+            End If
+        Next Y
+    Next X
+
+    DDex.MostrarPantalla
+End Sub
+
+
+Friend Sub Initialize(ByRef ddexConfig As DDEXCFG, ByRef MapPic As PictureBox, ByVal MyWidth As Byte, ByVal MyHeight As Byte, _
+                            Optional ByVal FontSize As Integer = 7, Optional ByVal TileWidth As Integer = 64, _
+                            Optional ByVal TileHeight As Integer = 64)
+
+    Set MapWindow = MapPic
+    Set DDex = New Cls_DDEx
+    DDex.Iniciar MapPic.hwnd, "Graficos", ddexConfig
+    DDex.SetGetBytes AddressOf DDEXProxyGetBytes
+    
+    'Make sure auto-redraw is set to true
+    MapWindow.AutoRedraw = True
+    
+    'Set apropiate scale (pixel)
+    MapWindow.ScaleMode = 3
+
+    'Gives the width and height of the map for scrolling purposes.
+    MapWidth = MyWidth
+    MapHeight = MyHeight
+    
+    ownTilePixelHeight = TileHeight
+    ownTilePixelWidth = TileWidth
+    
+    MapOffsetX = 0
+    MapOffsetY = 0
+    
+    MapFont = ModDDEX.CreateFontInDDEX(DDex, "Verdana", 7, True, False, 255, 125, 0, 255)
+    MapSelFont = ModDDEX.CreateFontInDDEX(DDex, "Verdana", 7, True, False, 255, 255, 255, 255)
+    
+    Call CenterMap
+End Sub
+
+Private Sub CenterMap()
+    
+    Dim X As Byte
+    Dim Y As Byte
+    
+    For X = 1 To MapWidth
+        For Y = 1 To MapHeight
+            If GraphicMap(X, Y) = UserMap Then
+                If X > 5 Then
+                    If X < MapWidth - 5 Then
+                        MapOffsetX = X - 5
+                    Else
+                        MapOffsetX = MapWidth - 9
+                    End If
+                End If
+                If Y > 5 Then
+                    If Y < MapHeight - 5 Then
+                        MapOffsetY = Y - 5
+                    Else
+                        MapOffsetY = MapHeight - 9
+                    End If
+                End If
+                Exit For
+            End If
+        Next Y
+    Next X
+    
+End Sub
+
+Private Sub MapWindow_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
+    Dim temp_x As Long
+    Dim temp_y As Long
+
+    If X < 0 Or Y < 0 Or X > MapWindow.Width Or Y > MapWindow.Height Then
+        Exit Sub
+    End If
+
+    SelectedMap = ClickMap(X, Y)
+
+    Call RenderMap
+End Sub
+
+

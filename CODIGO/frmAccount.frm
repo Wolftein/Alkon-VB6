@@ -381,6 +381,9 @@ Public Sub imgEntrarPersonaje_Click()
     If Acc_Data.Acc_Char_Selected > 0 Then
         If Not IntervalAllowConnection(Me, "imgEntrarPersonaje_Click") Then Exit Sub
         
+        'Deactivate death effect.
+        DeathEffect.State = DeathEffectStates.Inactive
+        
         ' Get user name
         UserName = Acc_Data.Acc_Char(Acc_Data.Acc_Char_Selected).Char_Name
         uName = complexNameToSimple(UserName, False)

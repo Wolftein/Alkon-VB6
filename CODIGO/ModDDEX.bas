@@ -4,12 +4,27 @@ Option Explicit
 
 Public ddexConfig As DDEXCFG
 
+Public Type tDDEXEFFECTVALUES
+    r As Single
+    g As Single
+    b As Single
+    a As Single
+End Type
+
 Public Type tDDEXRGBA
     a As Byte
     r As Byte
     g As Byte
     b As Byte
 End Type
+
+Public Type DDEXLIGHTDRAW
+    image As Long
+    type As Byte
+    r As RECT
+    color As tDDEXRGBA
+End Type
+
 
 Public Type DDEXFILEARR
      FileNum As Long
@@ -74,6 +89,8 @@ Public Type tFuentesJuego
     
     Inventarios As tFuente
     
+    MapBanner As tFuente
+    
     'GM As tFuente
     'Ciudadano as
     
@@ -102,7 +119,7 @@ End Type
 
 Public FuentesJuego As tFuentesJuego
 
-
+Public imageBytes() As Byte
 
 Public DDEXColors As tDDEXCONSTCOLORS
 
@@ -112,6 +129,7 @@ Public Type DDEXCFG
     Modo As Byte
     MODO2 As Byte
     memoria As Byte
+    isDefferal As Byte
 End Type
 
 'Public Type RECT
@@ -155,8 +173,120 @@ End Type
 
 Public DDEXBlack As tDDEXRGBA
 
+Public Enum DeathEffectStates
+    Inactive
+    ToGhost
+    ToAlive
+End Enum
+
+Public Type tDeathEffect
+    State As DeathEffectStates
+    animation As Cls_DDEXColorAnimation
+    Time As Long
+End Type
+
+Public DeathEffect As tDeathEffect
+
+Public Enum PresenterEffectsEnum
+    BossAppears = 0
+    ENUMSIZE
+End Enum
+
+Public PresenterEffects(PresenterEffectsEnum.ENUMSIZE - 1) As IPresenterEffect
+
 Public Declare Function CrearParticulas Lib "DDEX.dll" (ByRef c As Any) As Long
 Public Declare Function DibujarParticulas Lib "DDEX.dll" (ByVal p As Long, ByVal x As Long, ByVal y As Long) As Long
+
+Public Sub InitPresenterEffects()
+    Dim I As Integer
+    Set PresenterEffects(PresenterEffectsEnum.BossAppears) = New BossAppearsPresenterEffect
+    
+    For I = 0 To PresenterEffectsEnum.ENUMSIZE - 1
+        PresenterEffects(I).Init
+    Next I
+End Sub
+Public Sub DrawPresenterEffects()
+    Dim I As Integer
+    For I = 0 To PresenterEffectsEnum.ENUMSIZE - 1
+        PresenterEffects(I).Render
+    Next I
+End Sub
+Public Sub DisablePresenterEffects(effect As PresenterEffectsEnum)
+    If effect < PresenterEffectsEnum.ENUMSIZE Then
+        PresenterEffects(effect).Disable
+    End If
+End Sub
+
+Public Sub DisableAllPresenterEffects()
+    Dim I As Integer
+    For I = 0 To PresenterEffectsEnum.ENUMSIZE - 1
+        PresenterEffects(I).Disable
+    Next I
+End Sub
+
+Public Sub EnablePresenterEffect(effect As PresenterEffectsEnum, Optional ByVal Arg1 As String)
+    If effect < PresenterEffectsEnum.ENUMSIZE Then
+        Select Case effect
+            Case PresenterEffectsEnum.BossAppears
+                PresenterEffects(PresenterEffectsEnum.BossAppears).SetArgs = Arg1
+        End Select
+        PresenterEffects(effect).Enabled
+    End If
+End Sub
+
+Public Sub InitDeathEffect()
+    Set DeathEffect.animation = New Cls_DDEXColorAnimation
+    DeathEffect.State = Inactive
+    DeathEffect.Time = 1500
+    Call DeathEffect.animation.Init(DDEXRGBA(1, 1, 1, 1), DDEXRGBA(1, 1, 1, 1), 1000, False)
+End Sub
+
+Public Sub GoAlive()
+    Call DeathEffect.animation.Configure(DDEXRGBA(1, 0, 100, 1), DDEXRGBA(1, 100, 0, 1), DeathEffect.Time, False)
+    DeathEffect.animation.Start
+    DeathEffect.State = ToAlive
+End Sub
+
+Public Sub GoGhost()
+    Call DeathEffect.animation.Configure(DDEXRGBA(1, 100, 0, 1), DDEXRGBA(1, 0, 100, 1), DeathEffect.Time, False)
+    DeathEffect.animation.Start
+    DeathEffect.State = ToGhost
+End Sub
+
+Public Sub ShowDeathEffect()
+    
+    Dim c As tDDEXRGBA
+    Dim T As tDDEXEFFECTVALUES
+    
+    Select Case DeathEffect.State
+    
+        Case DeathEffectStates.Inactive
+        
+        Case DeathEffectStates.ToAlive
+        
+        If DeathEffect.animation.GetColorAndIsComplete(c) Then
+            DeathEffect.State = Inactive
+            MainDDEX.SetScreenEffect
+        Else
+            T.r = c.r / 100
+            T.g = c.g / 100
+            MainDDEX.SetScreenEffectWithValues GREY, T
+        End If
+        
+            DeathEffect.animation.Tick
+        Case DeathEffectStates.ToGhost
+                    
+            c = DeathEffect.animation.GetColor
+            T.r = c.r / 100
+            T.g = c.g / 100
+            
+            MainDDEX.SetScreenEffectWithValues GREY, T
+            
+            DeathEffect.animation.Tick
+    End Select
+
+End Sub
+
 Public Function IniciarParticulas()
     Dim c As CParticula
     c.color.a = 180
@@ -229,8 +359,68 @@ Public Sub DDEXLoad(hwnd As Long)
     
     MainDDEX.SetGetBytes AddressOf DDEXProxyGetBytes
     
+    Set ColorAnimation = New Cls_DDEXColorAnimation
+    Set DayLightAnimation = New Cls_DDEXColorAnimation
+    
+    Call ColorAnimation.Init(DDEXRGBA(255, 200, 200, 200), DDEXRGBA(255, 255, 255, 255), 200, True)
+    Call DayLightAnimation.Init(DDEXRGBA(255, 160, 160, 160), DDEXRGBA(250, 160, 160, 160), 1000, False)
+    
+    Call ColorAnimation.Start
+    Call DayLightAnimation.Start
+    
     Call LoadFontDescription
     
+    Call InitMapBanner
+    Call InitDeathEffect
+    Call InitPresenterEffects
+End Sub
+Public Sub InitMapBanner()
+    MapBanner.font = FuentesJuego.MapBanner
+    Set MapBanner.animation = New Cls_DDEXColorAnimation
+    Call MapBanner.animation.Init(DDEXRGBA(255, 255, 255, 255), DDEXRGBA(0, 255, 255, 255), 500, False)
+    MapBanner.State = Inactive
+End Sub
+Public Sub MapBannerShow(Text As String, Optional ByVal duration As Long = 500)
+    MapBanner.Text = Text
+    MapBanner.State = FadeIn
+    MapBanner.X = (MainViewWidth / 2) - (GetTextSize(MapBanner.font, Text) / 2)
+    MapBanner.Y = 50
+    MapBanner.Opacity = 150
+    Call MapBanner.animation.Configure(DDEXRGBA(0, 0, 0, 0), DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), duration, False)
+    Call MapBanner.animation.Start
+End Sub
+Public Sub MapBannerHide()
+    MapBanner.State = Inactive
+End Sub
+Public Sub MapBannerDraw()
+    Dim c As tDDEXRGBA
+    
+    If MapBanner.State <> Inactive Then
+    
+        Call MapBanner.animation.Tick
+    
+        If MapBanner.animation.GetColorAndIsComplete(c) Then
+            Select Case MapBanner.State
+                 Case Showing
+                    Call MapBanner.animation.Configure(DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), DDEXRGBA(0, 0, 0, 0), 500, False)
+                    Call MapBanner.animation.Start
+                    MapBanner.State = FadeOut
+                 Case FadeIn
+                    Call MapBanner.animation.Configure(DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), 500, False)
+                    Call MapBanner.animation.Start
+                    MapBanner.State = Showing
+                 Case FadeOut
+                    MapBanner.State = Inactive
+            End Select
+        End If
+        
+        c.a = c.r
+        c.r = 255
+        c.g = 255
+        c.b = 255
+        
+        Call MainDDEX.DBTexto(MapBanner.Text, MapBanner.X, MapBanner.Y, c, MapBanner.font)
+    End If
 End Sub
 
 Public Function MakeDefaultDDEx(hwnd As Long) As Cls_DDEx
@@ -252,7 +442,7 @@ Public Sub LoadFontDescription()
     FuentesJuego.NickAdmins = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 180, 180, 180, 255)
     FuentesJuego.NickConcilio = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 255, 50, 0, 255)
     FuentesJuego.NickConsejo = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 0, 195, 255, 255)
-    FuentesJuego.NickNpcs = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 0, 255, 0, 255)
+    FuentesJuego.NickNpcs = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 182, 169, 81, 255)
     
     FuentesJuego.Talk = CreateFontInDDEX(MainDDEX, "Tahoma", 8, False, False, 255, 255, 255, 255)
     FuentesJuego.Fight = CreateFontInDDEX(MainDDEX, "Tahoma", 8, False, False, 255, 0, 0, 255)
@@ -274,6 +464,8 @@ Public Sub LoadFontDescription()
     FuentesJuego.GMSG = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, True, 255, 255, 255, 255)
     
     FuentesJuego.Inventarios = CreateFontInDDEX(MainDDEX, "Verdana", 7, True, False, 255, 255, 255, 255)
+    
+    FuentesJuego.MapBanner = CreateFontInDDEX(MainDDEX, "Tahoma", 20, False, False, 255, 255, 255, 255)
     
 End Sub
 
@@ -351,4 +543,50 @@ Err:
     
 End Function
 
+Public Function GetLightValue(ByVal value As Integer) As Integer
+    Dim m As Integer
+    Dim r As Integer
+    m = value * 50 / 127
+    r = CInt(m - 50)
+    
+    GetLightValue = IIf(r < -50, 0, r)
+End Function
 
+
+Public Sub DDEXProxyGetBytes(ByRef data As DDEXFILEARR)
+    DDEXProxyFreeBytes
+    If GetImageFromNum(data.FileNum, imageBytes) Then
+        data.FileType = 1
+        data.pointer = VarPtr(imageBytes(0))
+        data.size = UBound(imageBytes)
+    Else
+        data.FileType = 0
+    End If
+    
+End Sub
+
+Public Sub DDEXProxyFreeBytes()
+    Erase imageBytes
+End Sub
+
+
+Public Function GetImageFromNum(ByVal FileNum As Long, ByRef data() As Byte) As Boolean
+'*****************************************************************
+'Author: Loopzer
+'Last Modify Date: 19/01/2015
+'Retrieves a byte array from image num
+'*****************************************************************
+    Dim InfoHead As INFOHEADER
+    
+    If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", FileNum & ".BMP", InfoHead) Then
+        'Extract!
+        GetImageFromNum = Extract_File(App.path & "\" & Config_Inicio.DirGraficos & "\", InfoHead, data)
+    Else
+        If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", FileNum & ".PNG", InfoHead) Then
+            'Extract!
+            GetImageFromNum = Extract_File(App.path & "\" & Config_Inicio.DirGraficos & "\", InfoHead, data)
+        Else
+            GetImageFromNum = False
+        End If
+    End If
+End Function

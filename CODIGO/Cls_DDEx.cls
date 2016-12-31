@@ -26,6 +26,19 @@ Option Explicit
 'futura funcion que iniciara la prueba de rendimiento
 Private Declare Function IniciarPrueba Lib "DDEX.dll" () As Long
 
+Private Declare Function SetPresentEffect Lib "DDEX.dll" (ByRef puntero As Any, ByVal effect As Long, ByRef data As Any) As Long
+
+Private Declare Function SetRenderEffect Lib "DDEX.dll" (ByRef puntero As Any, ByVal effect As Long, ByRef data As Any) As Long
+
+Private Declare Function ClearPresentEffect Lib "DDEX.dll" (ByRef puntero As Any, ByVal effect As Long) As Long
+
+Private Declare Function CleanSolidObject Lib "DDEX.dll" (ByRef puntero As Any) As Long
+
+Private Declare Function CleanLight Lib "DDEX.dll" (ByRef puntero As Any) As Long
+
+Private Declare Function SetLight Lib "DDEX.dll" (ByRef puntero As Any, ByRef ld As Any) As Long
+
+Private Declare Function SetMasterLight Lib "DDEX.dll" (ByRef puntero As Any, ByVal redLight As Long, ByVal greenLight As Long, ByVal blueLight As Long) As Long
 
 Private Declare Function DGetHDCFont Lib "DDEX.dll" (ByRef puntero As Any, ByVal fuente As Long) As Long
 
@@ -65,9 +78,15 @@ Private Declare Function LimpiarMotor Lib "DDEX.dll" (ByRef puntero As Any) As L
 
 Private Declare Function DibujarMotor Lib "DDEX.dll" (ByRef puntero As Any) As Long
 
+Private Declare Function FlushBackground Lib "DDEX.dll" (ByRef puntero As Any) As Long
+
+Private Declare Function FlushScreen Lib "DDEX.dll" (ByRef puntero As Any) As Long
+
 Private Declare Function DibujarPantallaEx Lib "DDEX.dll" (ByRef puntero As Any, ByVal ventana As Long, ByRef entrada As Any, ByRef salida As Any) As Long
 
 Private Declare Function DSetGetFileBytes Lib "DDEX.dll" (ByRef puntero As Any, ByVal func As Long) As Long
+
+Private Declare Function DDEXSaveImage Lib "DDEX.dll" Alias "SaveImage" (ByRef puntero As Any, ByVal hwnd As Long, ByRef FileName As Any, ByVal imageType As Long) As Long
 
 Public Enum MODO_MEMORIA
     DX9_MEM_D = 0 'manejo de memoria por defecto
@@ -93,8 +112,37 @@ Public Enum Modo
     OGL_ = 2 'solo es una guia
 End Enum
 
-
-
+Public Enum PRESENT_EFFECTS
+    Default = 0
+    INVERTCOLOR
+    GREY
+    red
+    green
+    blue
+    INVERTTEXTURE
+    RELIEF
+    VIBRATIONFULL
+    VIBRATIONSIMPLE
+    SHAKE
+    DRUNK
+    FLASH
+    RELIEFCOLOR
+    BLUR
+    ENUMSIZE
+End Enum
+Public Enum RENDER_EFFECTS
+    None = 0
+    INVERTCOLORS = 1
+    GREYSCALE = 2
+    REDSCALE = 3
+    GREENSCALE = 4
+    BLUESCALE = 5
+    INVERTTEXTURE = 6
+    RELIEF = 7
+    SWINGING = 8
+    wave = 9
+    Custom = 10
+End Enum
 
 Private Declare Function VB6_ArrayPointer Lib "msvbvm60" Alias "VarPtr" (arr As Any) As Long
 
@@ -115,6 +163,19 @@ Friend Sub SetGetBytes(ByVal func As Long)
     DSetGetFileBytes ByVal VB6_ArrayPointer(puntero), func
     
 End Sub
+Public Sub MasterLight(redLight As Long, greenLight As Long, blueLight As Long)
+
+    SetMasterLight ByVal VB6_ArrayPointer(puntero), redLight, greenLight, blueLight
+
+End Sub
+Public Sub ResetLights()
+     CleanLight ByVal VB6_ArrayPointer(puntero)
+End Sub
+
+Friend Sub AddLight(ld As DDEXLIGHTDRAW)
+     SetLight ByVal VB6_ArrayPointer(puntero), ld
+End Sub
+
 Public Function GetFontHDC(ByVal fuente As Long) As Long
     On Error Resume Next
     
@@ -122,6 +183,18 @@ Public Function GetFontHDC(ByVal fuente As Long) As Long
     
 End Function
 
+Public Function PresentEffect(effect As Long)
+    SetPresentEffect ByVal VB6_ArrayPointer(puntero), effect, ByVal 0
+End Function
+
+Friend Function IniciarDefferal(ByVal hwnd As Long, carpeta As String, cfg As DDEXCFG) As Boolean
+Dim cfg2 As DDEXCFG
+
+cfg2 = cfg
+cfg2.isDefferal = 1
+IniciarDefferal = Iniciar(hwnd, carpeta, cfg2)
+
+End Function
 'carpeta = la carpeta donde se encuentren los graficos
 'soporta BMP y PNG  automaticamente se carga el BMP numero y si no existe lo busca en PNG
 
@@ -129,6 +202,8 @@ Friend Function Iniciar(ByVal hwnd As Long, carpeta As String, cfg As DDEXCFG) A
     On Error Resume Next
     puntero = 0
     Iniciar = True
+    cfg.MODO2 = 1
+    cfg.isDefferal = 0
     If IniciarMotor(puntero, hwnd, ByVal StrPtr(StrConv(carpeta, vbFromUnicode)), cfg) = -1 Then Iniciar = False
     'IniciarMotor ByVal VB6_ArrayPointer(puntero), hwnd, ByVal StrPtr(StrConv(carpeta, vbFromUnicode)), cc
 End Function
@@ -166,6 +241,13 @@ Friend Sub DBTexto(ByVal str As String, ByVal X As Integer, ByVal Y As Integer, 
     If LenB(str) = 0 Then Exit Sub
     DibujarTexto puntero, ByVal StrPtr(StrConv(str, vbFromUnicode)), X, Y, lColor, fuente.IDFuente
 End Sub
+
+Public Sub SaveScreenShot(ByVal hwnd As Long, FileName As String, imageType As Long)
+
+DDEXSaveImage puntero, hwnd, ByVal StrPtr(StrConv(FileName, vbFromUnicode)), imageType
+
+End Sub
+
 Friend Sub DbCaja(X As Long, Y As Long, Ancho As Long, alto As Long, lColor As tDDEXRGBA, Optional angulo As Long = 0)
     Dim r As RECT
     r.Left = X
@@ -197,15 +279,31 @@ End Sub
 Friend Sub MostrarPantallaEx(entrada As RECT, salida As RECT, ventana As Long)
     DibujarPantallaEx ByVal VB6_ArrayPointer(puntero), ventana, entrada, salida
 End Sub
+
+' Dibuja y muestra en pantalla lo dibujado
 Public Sub MostrarPantalla()
+    FlushScreen puntero
     DibujarMotor puntero
     'DibujarMotor ByVal VB6_ArrayPointer(puntero)
 End Sub
+
+' Todo lo que se dibujó hasta ahora se presenta junto con el resto de los efectos (incluídas luces)
+Public Sub DibujarScreen()
+    FlushScreen puntero
+End Sub
+
+' Muestra el buffer dibujado.
+Public Sub MostrarScreen()
+    DibujarMotor puntero
+End Sub
+
 Public Sub GirarPantalla(angulo As Long)
     RotarPantalla ByVal VB6_ArrayPointer(puntero), angulo
 End Sub
 Public Sub LimpiarPantalla()
     LimpiarMotor puntero
+    FlushBackground puntero
+    CleanSolidObject puntero
     'LimpiarMotor ByVal VB6_ArrayPointer(puntero)
 End Sub
 Friend Sub DBEx(archivo As Long, Rec As RECT, ByVal X As Integer, ByVal Y As Integer, c As tDDEXRGBA, Optional angulo As Long = 0)
@@ -220,6 +318,27 @@ End Sub
 Friend Sub DBGrafico(archivo As Long, ByVal X As Long, ByVal Y As Long, RRect As RECT, Optional ColorKey As Boolean = True)
     DibujarRGrafico puntero, archivo, RRect, X, Y
     'DibujarRGrafico ByVal VB6_ArrayPointer(puntero), archivo, RRect, X, Y
+End Sub
+Public Sub SetDrawEffect(Optional effect As Long = 0)
+    SetRenderEffect puntero, effect, 0
+End Sub
+Friend Sub SetDrawEffectWithValues(effect As RENDER_EFFECTS, values As tDDEXEFFECTVALUES)
+    SetRenderEffect puntero, effect, values
+End Sub
+Friend Sub SetScreenEffectWithValues(effect As PRESENT_EFFECTS, values As tDDEXEFFECTVALUES)
+    SetPresentEffect puntero, effect, values
+End Sub
+Public Sub SetScreenEffect(Optional effect As PRESENT_EFFECTS = PRESENT_EFFECTS.Default)
+    If effect = PRESENT_EFFECTS.Default Then
+        ClearPresentEffect puntero, -1
+    Else
+        SetPresentEffect puntero, effect, 0
+    End If
+    
+End Sub
+
+Public Sub RemoveScreenEffect(effect As PRESENT_EFFECTS)
+        ClearPresentEffect puntero, effect
 End Sub
 
 

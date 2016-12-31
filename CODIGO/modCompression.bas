@@ -1,13 +1,10 @@
 Attribute VB_Name = "modCompression"
 Option Explicit
-Declare Function VarPtrArray Lib "msvbvm60.dll" Alias "VarPtr" _
-(Var() As Any) As Long
-            Public imageBytes() As Byte
-Private Declare Function VB6_ArrayPointer Lib "msvbvm60" Alias "VarPtr" (arr As Any) As Long
+
 Public Const GRH_SOURCE_FILE_EXT As String = ".bmp"
 Public Const GRH_RESOURCE_FILE As String = "Graphics.AO"
 Public Const GRH_PATCH_FILE As String = "Graphics.PATCH"
-Public ab2 As DDEXFILEARR
+
 'This structure will describe our binary file's
 'size, number and version of contained files
 Public Type FILEHEADER
@@ -73,10 +70,10 @@ Public Type BITMAPINFO
 End Type
 
 Private Const BI_RGB As Long = 0
-'Private Const BI_RLE8 As Long = 1
-'Private Const BI_RLE4 As Long = 2
+Private Const BI_RLE8 As Long = 1
+Private Const BI_RLE4 As Long = 2
 Private Const BI_BITFIELDS As Long = 3
-'Private Const BI_JPG As Long = 4
+Private Const BI_JPG As Long = 4
 Private Const BI_PNG As Long = 5
 
 
@@ -194,7 +191,7 @@ End Function
 '
 ' @return   True if found.
 
-Private Function Get_InfoHeader(ByRef ResourcePath As String, ByRef FileName As String, ByRef InfoHead As INFOHEADER) As Boolean
+Public Function Get_InfoHeader(ByRef ResourcePath As String, ByRef FileName As String, ByRef InfoHead As INFOHEADER) As Boolean
 '*****************************************************************
 'Author: Nicolas Matias Gonzalez (NIGO)
 'Last Modify Date: 08/21/2007
@@ -210,8 +207,6 @@ On Local Error GoTo ErrHandler
     
     'Set InfoHeader we are looking for
     InfoHead.strFileName = UCase$(FileName)
-    
-    'InfoHead.strFileNameExt = Split(InfoHead.strFileName, ".")(1)
     
 #If SeguridadAlkon Then
     Call Secure_Info_Header(InfoHead)
@@ -266,6 +261,7 @@ Private Sub Compress_Data(ByRef data() As Byte)
     Dim Dimensions As Long
     Dim DimBuffer As Long
     Dim BufTemp() As Byte
+    Dim loopc As Long
     
     Dimensions = UBound(data) + 1
     
@@ -336,6 +332,7 @@ Public Function Compress_Files(ByRef SourcePath As String, ByRef OutputPath As S
 'Compresses all graphic files to a resource file
 '*****************************************************************
     Dim SourceFileName As String
+    Dim SourceFileNamePng As String
     Dim OutputFilePath As String
     Dim SourceFile As Long
     Dim OutputFile As Long
@@ -346,9 +343,11 @@ Public Function Compress_Files(ByRef SourcePath As String, ByRef OutputPath As S
 
 On Local Error GoTo ErrHandler
     OutputFilePath = OutputPath & GRH_RESOURCE_FILE
-    SourceFileName = Dir(SourcePath & "*" & GRH_SOURCE_FILE_EXT, vbNormal)
+    SourceFileName = Dir$(SourcePath & "*" & GRH_SOURCE_FILE_EXT, vbNormal)
     
     ' Create list of all files to be compressed
+    
+    'Get the BMP Files
     While SourceFileName <> ""
         FileHead.lngNumFiles = FileHead.lngNumFiles + 1
         
@@ -363,6 +362,26 @@ On Local Error GoTo ErrHandler
         'Search new file
         SourceFileName = Dir()
     Wend
+    
+    ' Get the PNG Files
+    SourceFileNamePng = Dir$(SourcePath & "*" & ".png", vbNormal)
+    While SourceFileNamePng <> ""
+        FileHead.lngNumFiles = FileHead.lngNumFiles + 1
+        
+        ReDim Preserve InfoHead(FileHead.lngNumFiles - 1)
+        InfoHead(FileHead.lngNumFiles - 1).strFileName = UCase$(SourceFileNamePng)
+        
+#If SeguridadAlkon Then
+        'We want the list ordered considering encryption
+        Call Secure_Info_Header(InfoHead(FileHead.lngNumFiles - 1))
+#End If
+        
+        'Search new file
+        SourceFileNamePng = Dir()
+    Wend
+    
+    
+    
     
     If FileHead.lngNumFiles = 0 Then
         MsgBox "No se encontraron archivos de extención " & GRH_SOURCE_FILE_EXT & " en " & SourcePath & ".", , "Error"
@@ -528,6 +547,11 @@ On Local Error GoTo ErrHandler
         'Decompress all data
         If InfoHead.lngFileSize < InfoHead.lngFileSizeUncompressed Then
             Call Decompress_Data(data, InfoHead.lngFileSizeUncompressed)
+        Else
+            #If SeguridadAlkon Then
+                Call Secure_Compressed_Data(data)
+            #End If
+            
         End If
         
         Extract_File = True
@@ -614,6 +638,11 @@ On Local Error GoTo ErrHandler
     'Extract all of the files from the binary file
     For loopc = 0 To UBound(InfoHead)
         'Extract this file
+        
+        If Trim(UCase(InfoHead(loopc).strFileName)) Like "35554.PNG" Then
+            Debug.Print ""
+        End If
+        
         If Extract_File(ResourcePath, InfoHead(loopc), SourceData) Then
             'Destroy file if it previuosly existed
             If FileExist(OutputPath & InfoHead(loopc).strFileName, vbNormal) Then
@@ -678,39 +707,6 @@ Public Function Get_File_Data(ByRef ResourcePath As String, ByRef FileName As St
         Call MsgBox("No se se encontro el recurso " & FileName)
     End If
 End Function
-Public Sub DDEXProxyGetBytes(ByRef data As DDEXFILEARR)
-    DDEXProxyFreeBytes
-    If GetImageFromNum(data.fileNum, imageBytes) Then
-        data.FileType = 1
-        data.pointer = VarPtr(imageBytes(0))
-        data.size = UBound(imageBytes)
-    Else
-        data.FileType = -1
-    End If
-    
-End Sub
-
-Public Sub DDEXProxyFreeBytes()
-    Erase imageBytes
-End Sub
-
-
-Public Function GetImageFromNum(ByVal fileNum As Long, ByRef data() As Byte) As Boolean
-'*****************************************************************
-'Author: Loopzer
-'Last Modify Date: 19/01/2015
-'Retrieves a byte array from image num
-'*****************************************************************
-    Dim InfoHead As INFOHEADER
-    
-    If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", fileNum & ".BMP", InfoHead) Then
-        'Extract!
-        GetImageFromNum = Extract_File(App.path & "\" & Config_Inicio.DirGraficos & "\", InfoHead, data)
-    Else
-        Call MsgBox("No se se encontro el recurso " & fileNum)
-        GetImageFromNum = False
-    End If
-End Function
 
 ''
 ' Retrieves bitmap file data.
@@ -734,8 +730,10 @@ Public Function Get_Bitmap(ByRef ResourcePath As String, ByRef FileName As Strin
     Dim bitmapSize As Long
     Dim colorCount As Long
     
-    If Trim(FileName) = "9026.BMP" Then
-        Debug.Print ""
+    On Error GoTo ErrHandler:
+    
+    If Trim(FileName) = "35558.PNG" Then
+        Debug.Print ("")
     End If
     
     If Get_InfoHeader(ResourcePath, FileName, InfoHead) Then
@@ -769,6 +767,11 @@ Public Function Get_Bitmap(ByRef ResourcePath As String, ByRef FileName As Strin
     Else
         Call MsgBox("No se encontro el recurso " & FileName)
     End If
+    
+    
+    Exit Function
+ErrHandler:
+    Debug.Print (Err.Description)
 End Function
 
 ''
@@ -779,7 +782,7 @@ End Function
 '
 ' @return   True if are equals.
 
-Private Function Compare_Datas(ByRef Data1() As Byte, ByRef Data2() As Byte) As Boolean
+Private Function Compare_Datas(ByRef data1() As Byte, ByRef data2() As Byte) As Boolean
 '*****************************************************************
 'Author: Nicolas Matias Gonzalez (NIGO)
 'Last Modify Date: 02/11/2007
@@ -788,11 +791,11 @@ Private Function Compare_Datas(ByRef Data1() As Byte, ByRef Data2() As Byte) As 
     Dim length As Long
     Dim act As Long
     
-    length = UBound(Data1) + 1
+    length = UBound(data1) + 1
     
-    If (UBound(Data2) + 1) = length Then
+    If (UBound(data2) + 1) = length Then
         While act < length
-            If Data1(act) Xor Data2(act) Then Exit Function
+            If data1(act) Xor data2(act) Then Exit Function
             
             act = act + 1
         Wend
@@ -863,21 +866,26 @@ On Error Resume Next
     Open ResourcePath & GRH_RESOURCE_FILE For Binary Access Read Lock Write As ResourceFile
     Get ResourceFile, 1, FileHead
     
-#If SeguridadAlkon Then
-    Call Secure_File_Header(FileHead)
-#End If
+    #If SeguridadAlkon Then
+        Call Secure_File_Header(FileHead)
+    #End If
     
-    If ReadNext_InfoHead(ResourceFile, FileHead, InfoHead, ReadFiles) Then
-#If SeguridadAlkon Then
-        Call Secure_Info_Header(InfoHead)
-#End If
-        
-        Call Get_Bitmap(ResourcePath, InfoHead.strFileName, bmpInfo, data())
-        FileName = Trim$(InfoHead.strFileName)
-        fileIndex = CLng(Left$(FileName, Len(FileName) - 4))
-        
-        GetNext_Bitmap = True
-    End If
+    While (ReadNext_InfoHead(ResourceFile, FileHead, InfoHead, ReadFiles)) And Not GetNext_Bitmap
+        #If SeguridadAlkon Then
+            Call Secure_Info_Header(InfoHead)
+        #End If
+        If UCase$(InfoHead.strFileName) Like "*.PNG*" Then
+            Debug.Print "PNG"
+        Else
+            Call Get_Bitmap(ResourcePath, InfoHead.strFileName, bmpInfo, data())
+            FileName = Trim$(InfoHead.strFileName)
+            fileIndex = CLng(Left$(FileName, Len(FileName) - 4))
+            
+            GetNext_Bitmap = True
+            Close ResourceFile
+            Exit Function
+        End If
+    Wend
     
     Close ResourceFile
 End Function
@@ -903,12 +911,14 @@ Public Function Make_Patch(ByRef NewResourcePath As String, ByRef OldResourcePat
     Dim NewFileHead As FILEHEADER
     Dim NewInfoHead As INFOHEADER
     Dim NewReadFiles As Long
+    Dim NewReadNext As Boolean
     
     Dim OldResourceFile As Integer
     Dim OldResourceFilePath As String
     Dim OldFileHead As FILEHEADER
     Dim OldInfoHead As INFOHEADER
     Dim OldReadFiles As Long
+    Dim OldReadNext As Boolean
     
     Dim OutputFile As Integer
     Dim OutputFilePath As String
@@ -1393,11 +1403,6 @@ On Local Error GoTo ErrHandler
     'Check integrity
     If (PatchFileHead.lngNumFiles = WrittenFiles) Then
 #If SeguridadAlkon Then
-        Dim MD5 As clsMD5
-        Set MD5 = New clsMD5
-        MD5.MD5Reset
-        Debug.Print MD5.GetMD5File(OutputFilePath)
-        MD5.MD5Reset
         If MD5.GetMD5File(OutputFilePath) = CheckSum Then
 #End If
             'Replace File
@@ -1463,3 +1468,5 @@ Public Function GetVersion(ByVal ResourceFilePath As String) As Long
     
     GetVersion = FileHead.lngFileVersion
 End Function
+
+

@@ -1,0 +1,138 @@
+VERSION 5.00
+Begin VB.Form frmBancoAccChangePass 
+   BorderStyle     =   0  'None
+   Caption         =   "Boveda"
+   ClientHeight    =   3225
+   ClientLeft      =   0
+   ClientTop       =   0
+   ClientWidth     =   3585
+   LinkTopic       =   "Form1"
+   MaxButton       =   0   'False
+   MinButton       =   0   'False
+   ScaleHeight     =   3225
+   ScaleWidth      =   3585
+   ShowInTaskbar   =   0   'False
+   StartUpPosition =   1  'CenterOwner
+   Begin VB.TextBox txtPass2 
+      BackColor       =   &H80000001&
+      BorderStyle     =   0  'None
+      ForeColor       =   &H00FFFFFF&
+      Height          =   285
+      IMEMode         =   3  'DISABLE
+      Left            =   1400
+      PasswordChar    =   "*"
+      TabIndex        =   2
+      Top             =   1750
+      Width           =   1815
+   End
+   Begin VB.TextBox txtPass1 
+      BackColor       =   &H80000001&
+      BorderStyle     =   0  'None
+      ForeColor       =   &H00FFFFFF&
+      Height          =   285
+      IMEMode         =   3  'DISABLE
+      Left            =   1400
+      PasswordChar    =   "*"
+      TabIndex        =   1
+      Top             =   1200
+      Width           =   1815
+   End
+   Begin VB.TextBox txtToken 
+      BackColor       =   &H80000001&
+      BorderStyle     =   0  'None
+      ForeColor       =   &H00FFFFFF&
+      Height          =   285
+      IMEMode         =   3  'DISABLE
+      Left            =   1400
+      PasswordChar    =   "*"
+      TabIndex        =   0
+      Top             =   660
+      Width           =   1815
+   End
+   Begin VB.Image imgCerrar 
+      Height          =   195
+      Left            =   3280
+      Top             =   150
+      Width           =   195
+   End
+   Begin VB.Image imgCambiar 
+      Height          =   345
+      Left            =   210
+      Top             =   2520
+      Width           =   3195
+   End
+End
+Attribute VB_Name = "frmBancoAccChangePass"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = True
+Attribute VB_Exposed = False
+Option Explicit
+
+Private clsFormulario As clsFormMovementManager
+Private cBotonCerrar As clsGraphicalButton
+Private cBotonCambiar As clsGraphicalButton
+
+Public LastButtonPressed As clsGraphicalButton
+
+Private Sub Form_Load()
+    Set clsFormulario = New clsFormMovementManager
+    clsFormulario.Initialize Me
+    
+    Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaBovedaCuentaCambiarContrasenia.jpg")
+    Call LoadButtons
+End Sub
+
+Sub LoadButtons()
+    Dim GrhPath As String
+    
+    GrhPath = DirInterfaces & SELECTED_UI
+
+    
+    Set cBotonCerrar = New clsGraphicalButton
+    Set cBotonCambiar = New clsGraphicalButton
+    
+    Set LastButtonPressed = New clsGraphicalButton
+
+    Call cBotonCambiar.Initialize(imgCambiar, GrhPath & "BotonBovedaCuentaCambiar.jpg", _
+                                    GrhPath & "BotonBovedaCuentaCambiarRollover.jpg", _
+                                    GrhPath & "BotonBovedaCuentaCambiarClick.jpg", Me)
+
+    Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
+                                    GrhPath & "BotonCruzSalirRollover.jpg", _
+                                    GrhPath & "BotonCruzSalirClick.jpg", Me)
+End Sub
+
+Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+LastButtonPressed.ToggleToNormal
+End Sub
+
+Private Sub imgCambiar_Click()
+    If txtToken.text = vbNullString Then
+        Call MsgBox("Debe ingresar el Token.")
+        Exit Sub
+    End If
+    
+    If Len(txtPass1.text) > 16 Then
+        Call MsgBox("La contraseña no puede tener más de 16 caracteres de largo.")
+        Exit Sub
+    End If
+    
+    If txtPass1.text <> txtPass2.text Then
+        Call MsgBox("La confirmación es diferente a la contraseña.")
+        Exit Sub
+    End If
+    
+    If Not AsciiValidos(txtPass1.text) Then
+        Call MsgBox("No puedes utilizar caracteres inválidos.")
+        Exit Sub
+    End If
+    
+    Call WriteAccBankChangePass(txtToken.text, txtPass1.text)
+    Unload Me
+End Sub
+
+Private Sub imgCerrar_Click()
+    Unload Me
+    frmMain.SetFocus
+End Sub

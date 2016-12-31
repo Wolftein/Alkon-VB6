@@ -220,7 +220,7 @@ On Error Resume Next
     Next loopc
 End Sub
 
-Sub AddtoRichTextBox(ByRef RichTextBox As RichTextBox, ByVal Text As String, _
+Sub AddtoRichTextBox(ByRef RichTextBox As RichTextBox, ByVal text As String, _
     Optional ByVal red As Integer = -1, Optional ByVal green As Integer, _
     Optional ByVal blue As Integer, Optional ByVal bold As Boolean = False, _
     Optional ByVal italic As Boolean = False, Optional ByVal bCrLf As Boolean = True, _
@@ -240,27 +240,27 @@ On Error Resume Next
     With RichTextBox
     
         If .Name <> frmMain.RecTxt(0).Name Then
-            If Len(.Text) > 1000 Then
+            If Len(.text) > 1000 Then
                 'Get rid of first line
-                .SelStart = InStr(1, .Text, vbCrLf) + 1
-                .SelLength = Len(.Text) - .SelStart + 2
+                .SelStart = InStr(1, .text, vbCrLf) + 1
+                .SelLength = Len(.text) - .SelStart + 2
                 .TextRTF = .SelRTF
             End If
                     
-            .SelStart = Len(.Text)
+            .SelStart = Len(.text)
             .SelLength = 0
             .SelBold = bold
             .SelItalic = italic
                     
             If Not red = -1 Then .SelColor = RGB(red, green, blue)
                     
-            If bCrLf And Len(.Text) > 0 Then Text = vbCrLf & Text
-            .SelText = Text
+            If bCrLf And Len(.text) > 0 Then text = vbCrLf & text
+            .SelText = text
             .Refresh
         Else
             
             ' Always to General
-            Call AddtoConsole(frmMain.RecTxt(eConsoleType.General), Text, red, green, blue, bold, italic, bCrLf)
+            Call AddtoConsole(frmMain.RecTxt(eConsoleType.General), text, red, green, blue, bold, italic, bCrLf)
             Call frmMain.NewMessageMainTab(eConsoleType.General)
             
             ' Determine which console to write in
@@ -291,12 +291,17 @@ On Error Resume Next
                 Case eMessageType.Trabajo
                     vbConsoles(eConsoleType.Acciones) = True
                     vbConsoles(eConsoleType.Custom) = (TrabajoMsg = 1)
+                    
+                Case eMessageType.Friends
+                    vbConsoles(eConsoleType.Acciones) = True
+                    vbConsoles(eConsoleType.Custom) = (AmigosMsg = 1)
+                    vbConsoles(eConsoleType.Friends) = True
             End Select
             
             Dim Index As Long
             For Index = 1 To eConsoleType.Last - 1 ' Ignore general
                 If vbConsoles(Index) Then
-                    Call AddtoConsole(frmMain.RecTxt(Index), Text, red, green, blue, bold, italic, bCrLf)
+                    Call AddtoConsole(frmMain.RecTxt(Index), text, red, green, blue, bold, italic, bCrLf)
                     Call frmMain.NewMessageMainTab(Index)
              '       frmMain.RecTxt(Index).Refresh
                 End If
@@ -305,28 +310,28 @@ On Error Resume Next
     End With
 End Sub
 
-Sub AddtoConsole(ByRef RichTextBox As RichTextBox, ByVal Text As String, Optional ByVal red As Integer = -1, Optional ByVal green As Integer, Optional ByVal blue As Integer, Optional ByVal bold As Boolean = False, Optional ByVal italic As Boolean = False, Optional ByVal bCrLf As Boolean = True)
+Sub AddtoConsole(ByRef RichTextBox As RichTextBox, ByVal text As String, Optional ByVal red As Integer = -1, Optional ByVal green As Integer, Optional ByVal blue As Integer, Optional ByVal bold As Boolean = False, Optional ByVal italic As Boolean = False, Optional ByVal bCrLf As Boolean = True)
 '******************************************
 'Author: D'Artagnan
 'Auxiliar sub for adding console messages
 '******************************************
     With RichTextBox
-        If Len(.Text) > 1000 Then
+        If Len(.text) > 1000 Then
             'Get rid of first line
-            .SelStart = InStr(1, .Text, vbCrLf) + 1
-            .SelLength = Len(.Text) - .SelStart + 2
+            .SelStart = InStr(1, .text, vbCrLf) + 1
+            .SelLength = Len(.text) - .SelStart + 2
             .TextRTF = .SelRTF
         End If
         
-        .SelStart = Len(.Text)
+        .SelStart = Len(.text)
         .SelLength = 0
         .SelBold = bold
         .SelItalic = italic
         
         If Not red = -1 Then .SelColor = RGB(red, green, blue)
         
-        If bCrLf And Len(.Text) > 0 Then Text = vbCrLf & Text
-        .SelText = Text
+        If bCrLf And Len(.text) > 0 Then text = vbCrLf & text
+        .SelText = text
         
         RichTextBox.Refresh
     End With
@@ -342,7 +347,7 @@ Public Sub RefreshAllChars()
     Dim loopc As Long
     
     For loopc = 1 To LastChar
-        If charlist(loopc).Active = 1 Then
+        If charlist(loopc).active = 1 Then
             MapData(charlist(loopc).Pos.X, charlist(loopc).Pos.Y).CharIndex = loopc
         End If
     Next loopc
@@ -556,7 +561,7 @@ Sub MoveTo(ByVal Direccion As E_Heading)
         End If
     End If
     
-    If frmMain.macrotrabajo.enabled Then Call frmMain.DesactivarMacroTrabajo
+    If frmMain.macrotrabajo.Enabled Then Call frmMain.DesactivarMacroTrabajo
     
     ' Update 3D sounds!
     Call Audio.MoveListener(UserPos.X, UserPos.Y)
@@ -604,6 +609,8 @@ Private Sub CheckKeys()
     
     'Don't allow any these keys during movement..
     If UserMoving = 0 Then
+        If frmMapa.OnFocus = 1 Then Exit Sub
+        
         If Autorun_Activado Then
             If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or _
                (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0) Or _
@@ -616,7 +623,7 @@ Private Sub CheckKeys()
         If Not UserEstupido Then
             'Move Up
             If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyUp)) < 0) Or IsAutorun(eAutorun.arNorte) Then
-                If frmMain.TrainingMacro.enabled Then frmMain.DesactivarMacroHechizos
+                If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
                 Call MoveTo(NORTH)
                 frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
                 Exit Sub
@@ -624,7 +631,7 @@ Private Sub CheckKeys()
             
             'Move Right
             If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyRight)) < 0) Or IsAutorun(eAutorun.arEste) Then
-                If frmMain.TrainingMacro.enabled Then frmMain.DesactivarMacroHechizos
+                If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
                 Call MoveTo(EAST)
                 frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
                 Exit Sub
@@ -632,7 +639,7 @@ Private Sub CheckKeys()
         
             'Move down
             If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyDown)) < 0) Or IsAutorun(eAutorun.arSur) Then
-                If frmMain.TrainingMacro.enabled Then frmMain.DesactivarMacroHechizos
+                If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
                 Call MoveTo(SOUTH)
                 frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
                 Exit Sub
@@ -640,7 +647,7 @@ Private Sub CheckKeys()
         
             'Move left
             If (GetKeyState(CustomKeys.BindedKey(eKeyType.mKeyLeft)) < 0) Or IsAutorun(eAutorun.arOeste) Then
-                If frmMain.TrainingMacro.enabled Then frmMain.DesactivarMacroHechizos
+                If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
                 Call MoveTo(WEST)
                 frmMain.Coord.Caption = UserMap & " X: " & UserPos.X & " Y: " & UserPos.Y
                 Exit Sub
@@ -662,7 +669,7 @@ Private Sub CheckKeys()
                 Call Audio.MoveListener(UserPos.X, UserPos.Y)
             End If
             
-            If frmMain.TrainingMacro.enabled Then frmMain.DesactivarMacroHechizos
+            If frmMain.TrainingMacro.Enabled Then frmMain.DesactivarMacroHechizos
             'frmMain.Coord.Caption = "(" & UserPos.x & "," & UserPos.y & ")"
             frmMain.Coord.Caption = "X: " & UserPos.X & " Y: " & UserPos.Y
         End If
@@ -753,9 +760,13 @@ Sub SwitchMap(ByVal Map As Integer)
     CurMap = Map
     
     GenerarMiniMapa
+    
+    'Call MapBannerShow("Mazmorra putrefacta")
+    'Call MapBannerShow("Mapa: " & Map)
+    
 End Sub
 
-Function ReadField(ByVal Pos As Integer, ByRef Text As String, ByVal SepASCII As Byte) As String
+Function ReadField(ByVal Pos As Integer, ByRef text As String, ByVal SepASCII As Byte) As String
 '*****************************************************************
 'Gets a field from a delimited string
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
@@ -770,17 +781,17 @@ Function ReadField(ByVal Pos As Integer, ByRef Text As String, ByVal SepASCII As
     
     For I = 1 To Pos
         lastPos = CurrentPos
-        CurrentPos = InStr(lastPos + 1, Text, delimiter, vbBinaryCompare)
+        CurrentPos = InStr(lastPos + 1, text, delimiter, vbBinaryCompare)
     Next I
     
     If CurrentPos = 0 Then
-        ReadField = mid$(Text, lastPos + 1, Len(Text) - lastPos)
+        ReadField = mid$(text, lastPos + 1, Len(text) - lastPos)
     Else
-        ReadField = mid$(Text, lastPos + 1, CurrentPos - lastPos - 1)
+        ReadField = mid$(text, lastPos + 1, CurrentPos - lastPos - 1)
     End If
 End Function
 
-Function FieldCount(ByRef Text As String, ByVal SepASCII As Byte) As Long
+Function FieldCount(ByRef text As String, ByVal SepASCII As Byte) As Long
 '*****************************************************************
 'Gets the number of fields in a delimited string
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
@@ -790,14 +801,14 @@ Function FieldCount(ByRef Text As String, ByVal SepASCII As Byte) As Long
     Dim curPos As Long
     Dim delimiter As String * 1
     
-    If LenB(Text) = 0 Then Exit Function
+    If LenB(text) = 0 Then Exit Function
     
     delimiter = Chr$(SepASCII)
     
     curPos = 0
     
     Do
-        curPos = InStr(curPos + 1, Text, delimiter)
+        curPos = InStr(curPos + 1, text, delimiter)
         Count = Count + 1
     Loop While curPos <> 0
     
@@ -904,7 +915,7 @@ Public Function CurServerIp() As String
     If CurServer <> 0 Then
         CurServerIp = ServersLst(CurServer).Ip
     Else
-        CurServerIp = frmConnect.IPTxt.Text
+        CurServerIp = frmConnect.IPTxt.text
     End If
 End Function
 
@@ -912,7 +923,7 @@ Public Function CurServerPort() As Integer
     If CurServer <> 0 Then
         CurServerPort = ServersLst(CurServer).Puerto
     Else
-        CurServerPort = CInt(frmConnect.PortTxt.Text)
+        CurServerPort = CInt(frmConnect.PortTxt.text)
     End If
 End Function
 
@@ -933,6 +944,11 @@ Sub Main()
     
     'Load ao.dat config file
     Call LoadClientSetup
+    
+    'Set the initial friends arrays to avoid errors.
+    ReDim Amigos(1 To 1) As tAmigos
+    ReDim AmigosPendientes(1 To 1) As tAmigos
+    ReDim AmigosSolicitados(1 To 1) As tAmigos
     
     If ClientSetup.bDinamic Then
         Set SurfaceDB = New clsSurfaceManDyn
@@ -1180,6 +1196,8 @@ Private Sub LoadInitialConfig()
     Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.PicInv)
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, True, "Extras")
     Call modQuests.LoadQuestData
+    Call InitializeMenues
+    Call LoadIntMapInfo
     
     ' Inicializo aca para que se asigne bien el inventario
     Call frmMain.Inicializar
@@ -1198,8 +1216,8 @@ Private Sub LoadInitialConfig()
     
 End Sub
 
-Private Sub SetInitialConfigStatusIcon(ByRef Container As Image, ByVal enabled As Boolean, ByRef loadingText As String)
-    If enabled Then
+Private Sub SetInitialConfigStatusIcon(ByRef Container As image, ByVal Enabled As Boolean, ByRef loadingText As String)
+    If Enabled Then
         Container.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "IconConfigEnabled.gif")
     Else
         Container.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "IconConfigDisabled.gif")
@@ -1226,7 +1244,7 @@ Private Sub LoadTimerIntervals()
     Call MainTimer.SetInterval(TimersIndex.CastAttack, INT_CAST_ATTACK)
     
     frmMain.macrotrabajo.Interval = INT_MACRO_TRABAJO
-    frmMain.macrotrabajo.enabled = False
+    frmMain.macrotrabajo.Enabled = False
     
    'Init timers
     Call MainTimer.Start(TimersIndex.Attack)
@@ -1592,7 +1610,7 @@ Public Sub CleanDialogs()
     'Clean console and dialogs
     Dim Index As Long
     For Index = 0 To eConsoleType.Last - 1
-        frmMain.RecTxt(Index).Text = vbNullString
+        frmMain.RecTxt(Index).text = vbNullString
     Next Index
     
     Call DialogosClanes.RemoveDialogs
@@ -1666,18 +1684,18 @@ End If
 getTagPosition = Len(Nick) + 2
 End Function
 
-Public Sub checkText(ByVal Text As String)
-    If Right$(Text, Len(MENSAJE_FRAGSHOOTER_TE_HA_MATADO)) = MENSAJE_FRAGSHOOTER_TE_HA_MATADO Then
+Public Sub checkText(ByVal text As String)
+    If Right$(text, Len(MENSAJE_FRAGSHOOTER_TE_HA_MATADO)) = MENSAJE_FRAGSHOOTER_TE_HA_MATADO Then
         Call ScreenCapture(True)
         Exit Sub
     End If
-    If Left$(Text, Len(MENSAJE_FRAGSHOOTER_HAS_MATADO)) = MENSAJE_FRAGSHOOTER_HAS_MATADO Then
+    If Left$(text, Len(MENSAJE_FRAGSHOOTER_HAS_MATADO)) = MENSAJE_FRAGSHOOTER_HAS_MATADO Then
         EsperandoLevel = True
         Exit Sub
     End If
     If EsperandoLevel Then
-        If Right$(Text, Len(MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA)) = MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA Then
-            If CInt(mid(Text, Len(MENSAJE_FRAGSHOOTER_HAS_GANADO), (Len(Text) - (Len(MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA) + Len(MENSAJE_FRAGSHOOTER_HAS_GANADO))))) / 2 > ClientSetup.byMurderedLevel Then
+        If Right$(text, Len(MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA)) = MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA Then
+            If CInt(mid(text, Len(MENSAJE_FRAGSHOOTER_HAS_GANADO), (Len(text) - (Len(MENSAJE_FRAGSHOOTER_PUNTOS_DE_EXPERIENCIA) + Len(MENSAJE_FRAGSHOOTER_HAS_GANADO))))) / 2 > ClientSetup.byMurderedLevel Then
                 Call ScreenCapture(True)
             End If
         End If
@@ -1776,9 +1794,9 @@ Public Sub ResetAllInfo()
     SaveGameini
     
     ' Disable timers
-    frmMain.Second.enabled = False
-    frmMain.macrotrabajo.enabled = False
-    frmMain.tmrBlink.enabled = False
+    frmMain.Second.Enabled = False
+    frmMain.macrotrabajo.Enabled = False
+    frmMain.tmrBlink.Enabled = False
     If DisplayingMenu <> 0 Then frmMain.HideMenu
     
     Connected = False
@@ -1873,6 +1891,11 @@ Public Sub ResetAllInfo()
     For I = 1 To NUMATRIBUTOS
         UserAtributos(I) = 0
     Next I
+    
+    ' Resize the friends arrays
+    ReDim Amigos(1 To 1) As tAmigos
+    ReDim AmigosPendientes(1 To 1) As tAmigos
+    ReDim AmigosSolicitados(1 To 1) As tAmigos
     
     ' Clear inventory slots
     Inventario.ClearAllSlots
@@ -2017,6 +2040,7 @@ Public Sub LoadCustomConsole()
     CombateMsg = GetVar(App.path & CustomPath, "CONFIG", "Combate")
     TrabajoMsg = GetVar(App.path & CustomPath, "CONFIG", "Trabajo")
     InfoMsg = GetVar(App.path & CustomPath, "CONFIG", "Info")
+    AmigosMsg = GetVar(App.path & CustomPath, "CONFIG", "Amigos")
 End Sub
 
 Public Function UpdateUserClass(ByVal sClase As String) As eClass

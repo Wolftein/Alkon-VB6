@@ -210,8 +210,8 @@ Begin VB.Form frmMain
    Begin VB.Timer TrainingMacro 
       Enabled         =   0   'False
       Interval        =   3121
-      Left            =   6600
-      Top             =   2520
+      Left            =   8520
+      Top             =   2040
    End
    Begin VB.Timer Macro 
       Interval        =   750
@@ -275,29 +275,6 @@ Begin VB.Form frmMain
       Top             =   2535
       Visible         =   0   'False
       Width           =   2565
-   End
-   Begin VB.TextBox SendCMSTXT 
-      BackColor       =   &H00000000&
-      BeginProperty Font 
-         Name            =   "MS Sans Serif"
-         Size            =   8.25
-         Charset         =   0
-         Weight          =   400
-         Underline       =   0   'False
-         Italic          =   0   'False
-         Strikethrough   =   0   'False
-      EndProperty
-      ForeColor       =   &H000000FF&
-      Height          =   315
-      Left            =   120
-      MaxLength       =   160
-      MultiLine       =   -1  'True
-      TabIndex        =   1
-      TabStop         =   0   'False
-      ToolTipText     =   "Chat"
-      Top             =   1624
-      Visible         =   0   'False
-      Width           =   8205
    End
    Begin RichTextLib.RichTextBox RecTxt 
       Height          =   1485
@@ -383,6 +360,58 @@ Begin VB.Form frmMain
          Strikethrough   =   0   'False
       EndProperty
    End
+   Begin RichTextLib.RichTextBox RecTxt 
+      Height          =   1485
+      Index           =   4
+      Left            =   135
+      TabIndex        =   40
+      TabStop         =   0   'False
+      ToolTipText     =   "Mensajes del servidor"
+      Top             =   130
+      Visible         =   0   'False
+      Width           =   8205
+      _ExtentX        =   14473
+      _ExtentY        =   2593
+      _Version        =   393217
+      BackColor       =   0
+      ReadOnly        =   -1  'True
+      ScrollBars      =   2
+      DisableNoScroll =   -1  'True
+      AutoVerbMenu    =   -1  'True
+      TextRTF         =   $"frmMain.frx":0502
+      BeginProperty Font {0BE35203-8F91-11CE-9DE3-00AA004BB851} 
+         Name            =   "Tahoma"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   700
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+   End
+   Begin VB.TextBox SendCMSTXT 
+      BackColor       =   &H00000000&
+      BeginProperty Font 
+         Name            =   "MS Sans Serif"
+         Size            =   8.25
+         Charset         =   0
+         Weight          =   400
+         Underline       =   0   'False
+         Italic          =   0   'False
+         Strikethrough   =   0   'False
+      EndProperty
+      ForeColor       =   &H000000FF&
+      Height          =   315
+      Left            =   120
+      MaxLength       =   160
+      MultiLine       =   -1  'True
+      TabIndex        =   1
+      TabStop         =   0   'False
+      ToolTipText     =   "Chat"
+      Top             =   1624
+      Visible         =   0   'False
+      Width           =   8205
+   End
    Begin VB.TextBox SendTxt 
       BackColor       =   &H00000000&
       BeginProperty Font 
@@ -405,6 +434,14 @@ Begin VB.Form frmMain
       Top             =   1624
       Visible         =   0   'False
       Width           =   8205
+   End
+   Begin VB.Image imgPestania 
+      Height          =   315
+      Index           =   4
+      Left            =   4920
+      MousePointer    =   99  'Custom
+      Top             =   1638
+      Width           =   1260
    End
    Begin VB.Label lblPorcLvl 
       Alignment       =   2  'Center
@@ -1186,9 +1223,6 @@ Attribute UserMenu.VB_VarHelpID = -1
 'Usado para controlar que no se dispare el binding de la tecla CTRL cuando se usa CTRL+Tecla.
 Dim CtrlMaskOn As Boolean
 
-
-
-
 Private Sub Coord_DblClick()
     miniMapOpened = Not miniMapOpened
     
@@ -1239,7 +1273,7 @@ Public Sub Inicializar()
 
     CtrlMaskOn = False
     DDEXLoad picMain.hwnd
-    tmInv.enabled = True
+    tmInv.Enabled = True
     
     Dialogos.font = FuentesJuego.FuenteBase
     
@@ -1326,7 +1360,7 @@ Private Sub LoadButtons()
     lblCerrar.MouseIcon = picMouseIcon
     lblMinimizar.MouseIcon = picMouseIcon
     CmdLanzar.MouseIcon = picMouseIcon
-    cmdInfo.MouseIcon = picMouseIcon
+    cmdINFO.MouseIcon = picMouseIcon
     Label7.MouseIcon = picMouseIcon
     Label4.MouseIcon = picMouseIcon
     
@@ -1385,6 +1419,16 @@ Private Sub LoadTabs()
         imgPestania(eConsoleType.Custom).MouseIcon = picMouseIcon
     End With
     
+    With MainTabs(eConsoleType.Friends)
+        Set .picNormal = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaAmigosApagado.jpg")
+        Set .picSelected = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaAmigosSeleccionado.jpg")
+        Set .picNewMessages = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaAmigosMensajesNuevos.jpg")
+        Set .picRollover = LoadPicture(DirInterfaces & SELECTED_UI & "PestaniaAmigosRollover.jpg")
+        
+        Set imgPestania(eConsoleType.Friends) = .picNormal
+        imgPestania(eConsoleType.Friends).MouseIcon = picMouseIcon
+    End With
+    
     eeCurrentSelectedTab = eConsoleType.General
 End Sub
 
@@ -1433,13 +1477,13 @@ Public Sub ActivarMacroHechizos()
     End If
     
     TrainingMacro.Interval = INT_MACRO_HECHIS
-    TrainingMacro.enabled = True
+    TrainingMacro.Enabled = True
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Auto lanzar hechizos activado", 0, 200, 200, False, True, True, eMessageType.combate)
     Call ControlSM(eSMType.mSpells, True)
 End Sub
 
 Public Sub DesactivarMacroHechizos()
-    TrainingMacro.enabled = False
+    TrainingMacro.Enabled = False
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Auto lanzar hechizos desactivado", 0, 150, 150, False, True, True, eMessageType.combate)
     Call ControlSM(eSMType.mSpells, False)
 End Sub
@@ -1639,7 +1683,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
                     Call TirarItem
                 
                 Case CustomKeys.BindedKey(eKeyType.mKeyUseObject)
-                    If macrotrabajo.enabled Then Call DesactivarMacroTrabajo
+                    If macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
                         
                     If MainTimer.Check(TimersIndex.UseItemWithU) Then
                         Call UsarItem
@@ -1721,7 +1765,7 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
                 Exit Sub
             End If
             
-            If TrainingMacro.enabled Then
+            If TrainingMacro.Enabled Then
                 DesactivarMacroHechizos
             Else
                 ActivarMacroHechizos
@@ -1735,14 +1779,14 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
                 Exit Sub
             End If
             
-            If macrotrabajo.enabled Then
+            If macrotrabajo.Enabled Then
                 Call DesactivarMacroTrabajo
             Else
                 Call ActivarMacroTrabajo
             End If
         
         Case CustomKeys.BindedKey(eKeyType.mKeyExitGame)
-            If frmMain.macrotrabajo.enabled Then Call DesactivarMacroTrabajo
+            If frmMain.macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
             Call WriteQuit
             
         Case CustomKeys.BindedKey(eKeyType.mKeyAttack)
@@ -1755,8 +1799,8 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
                 If Not MainTimer.Check(TimersIndex.Attack) Or UserDescansar Or UserMeditar Then Exit Sub
             End If
             
-            If TrainingMacro.enabled Then Call DesactivarMacroHechizos
-            If macrotrabajo.enabled Then Call DesactivarMacroTrabajo
+            If TrainingMacro.Enabled Then Call DesactivarMacroHechizos
+            If macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
 
             CancelAutorun
             
@@ -1901,7 +1945,10 @@ Private Sub imgEstadisticas_Click()
 End Sub
 
 Private Sub imgGrupo_Click()
-    Call WriteRequestPartyForm
+    frmMenue.Left = imgGrupo.Left * Screen.TwipsPerPixelX + frmMain.Left
+    frmMenue.Top = imgGrupo.Top * Screen.TwipsPerPixelY + imgGrupo.Height * Screen.TwipsPerPixelY + frmMain.Top
+    Call frmMenue.Show(, frmMain)
+    Call frmMenue.SetMenue(eMenueList.Groups)
 End Sub
 
 Private Sub imgInvScrollDown_Click()
@@ -1966,13 +2013,13 @@ End Sub
 
 Public Sub ActivarMacroTrabajo()
     macrotrabajo.Interval = INT_MACRO_TRABAJO
-    macrotrabajo.enabled = True
+    macrotrabajo.Enabled = True
     Call AddtoRichTextBox(frmMain.RecTxt(0), "Macro Trabajo ACTIVADO", 0, 200, 200, False, True, True, eMessageType.Trabajo)
     Call ControlSM(eSMType.mWork, True)
 End Sub
 
 Public Sub DesactivarMacroTrabajo()
-    macrotrabajo.enabled = False
+    macrotrabajo.Enabled = False
     MacroBltIndex = 0
     UsingSkill = 0
     MousePointer = vbDefault
@@ -2034,7 +2081,7 @@ Select Case Index
             Exit Sub
         End If
         
-        If TrainingMacro.enabled Then
+        If TrainingMacro.Enabled Then
             Call DesactivarMacroHechizos
         Else
             Call ActivarMacroHechizos
@@ -2048,7 +2095,7 @@ Select Case Index
             Exit Sub
         End If
         
-        If macrotrabajo.enabled Then
+        If macrotrabajo.Enabled Then
             Call DesactivarMacroTrabajo
         Else
             Call ActivarMacroTrabajo
@@ -2070,8 +2117,8 @@ ElseIf (Not Comerciando) And (Not MirandoAsignarSkills) And _
     (Not frmMSG.Visible) And (Not MirandoForo) And _
     (Not MirandoEstadisticas) And (Not frmCantidad.Visible) And (Not MirandoParty) Then
              
-    If picInv.Visible Then
-        picInv.SetFocus
+    If PicInv.Visible Then
+        PicInv.SetFocus
     ElseIf hlst.Visible Then
         hlst.SetFocus
     End If
@@ -2081,8 +2128,8 @@ End If
 End Sub
 
 Private Sub RecTxt_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer)
-If picInv.Visible Then
-    picInv.SetFocus
+If PicInv.Visible Then
+    PicInv.SetFocus
 Else
     hlst.SetFocus
 End If
@@ -2121,14 +2168,14 @@ Private Sub SendTxt_KeyDown(KeyCode As Integer, Shift As Integer)
             
             'Como es KeyDown, si mantenes _
              apretado el mensaje llena la consola
-            If CustomMessages.Message(NroMsg) = SendTxt.Text Then
+            If CustomMessages.Message(NroMsg) = SendTxt.text Then
                 Exit Sub
             End If
             
-            CustomMessages.Message(NroMsg) = SendTxt.Text
+            CustomMessages.Message(NroMsg) = SendTxt.text
             
             With FontTypes(FontTypeNames.FONTTYPE_INFO)
-                Call ShowConsoleMsg("¡¡""" & SendTxt.Text & """ fue guardado como mensaje personalizado " & NroMsg + 1 & "!!", .red, .green, .blue, .bold, .italic)
+                Call ShowConsoleMsg("¡¡""" & SendTxt.text & """ fue guardado como mensaje personalizado " & NroMsg + 1 & "!!", .red, .green, .blue, .bold, .italic)
             End With
             
         End If
@@ -2153,16 +2200,20 @@ Private Sub SendTxt_KeyUp(KeyCode As Integer, Shift As Integer)
         If LenB(stxtbuffer) <> 0 Then Call ParseUserCommand(stxtbuffer)
         
         stxtbuffer = ""
-        SendTxt.Text = ""
+        SendTxt.text = ""
         KeyCode = 0
         SendTxt.Visible = False
         
-        If picInv.Visible Then
-            picInv.SetFocus
+        If PicInv.Visible Then
+            PicInv.SetFocus
         Else
             hlst.SetFocus
         End If
     End If
+End Sub
+
+Private Sub Slider1_Click()
+    
 End Sub
 
 Private Sub SpoofCheck_Timer()
@@ -2225,7 +2276,7 @@ Private Sub UsarItem()
     
     If Comerciando Then Exit Sub
     
-    If TrainingMacro.enabled Then DesactivarMacroHechizos
+    If TrainingMacro.Enabled Then DesactivarMacroHechizos
     
     If (Inventario.SelectedItem > 0) And (Inventario.SelectedItem < MAX_INVENTORY_SLOTS + 1) Then _
         Call WriteUseItem(Inventario.SelectedItem)
@@ -2360,8 +2411,8 @@ End If
                     Call WriteLeftClick(tx, tY)
                 Else
                 
-                    If TrainingMacro.enabled Then Call DesactivarMacroHechizos
-                    If macrotrabajo.enabled Then Call DesactivarMacroTrabajo
+                    If TrainingMacro.Enabled Then Call DesactivarMacroHechizos
+                    If macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
                     
                     If Not MainTimer.Check(TimersIndex.Arrows, False) Then 'Check if arrows interval has finished.
                         frmMain.MousePointer = vbDefault
@@ -2534,13 +2585,13 @@ Private Sub Label4_Click()
     InvEqu.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "CentroInventario.jpg")
 
     ' Activo controles de inventario
-    picInv.Visible = True
+    PicInv.Visible = True
     imgInvScrollUp.Visible = True
     imgInvScrollDown.Visible = True
 
     ' Desactivo controles de hechizo
     hlst.Visible = False
-    cmdInfo.Visible = False
+    cmdINFO.Visible = False
     CmdLanzar.Visible = False
     
     imgMoveMagicUp.Visible = False
@@ -2559,14 +2610,14 @@ Private Sub Label7_Click()
     
     ' Activo controles de hechizos
     hlst.Visible = True
-    cmdInfo.Visible = True
+    cmdINFO.Visible = True
     CmdLanzar.Visible = True
     
     imgMoveMagicUp.Visible = True
     imgMoveMagicDown.Visible = True
     
     ' Desactivo controles de inventario
-    picInv.Visible = False
+    PicInv.Visible = False
     imgInvScrollUp.Visible = False
     imgInvScrollDown.Visible = False
 
@@ -2578,7 +2629,7 @@ Private Sub picInv_DblClick()
     
     If Not MainTimer.Check(TimersIndex.UseItemWithDblClick) Then Exit Sub
     
-    If macrotrabajo.enabled Then Call DesactivarMacroTrabajo
+    If macrotrabajo.Enabled Then Call DesactivarMacroTrabajo
     
     Call UsarItem
 End Sub
@@ -2593,7 +2644,7 @@ Private Sub SendTxt_Change()
 'Last Modify Date: 3/06/2006
 '3/06/2006: Maraxus - impedí se inserten caractéres no imprimibles
 '**************************************************************
-    If Len(SendTxt.Text) > 160 Then
+    If Len(SendTxt.text) > 160 Then
         stxtbuffer = "Soy un cheater, avisenle a un gm"
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
@@ -2608,13 +2659,13 @@ Private Sub SendTxt_Change()
             End If
         Next I
         
-        If tempstr <> SendTxt.Text Then
+        If tempstr <> SendTxt.text Then
             'We only set it if it's different, otherwise the event will be raised
             'constantly and the client will crush
-            SendTxt.Text = tempstr
+            SendTxt.text = tempstr
         End If
         
-        stxtbuffer = SendTxt.Text
+        stxtbuffer = SendTxt.text
     End If
 End Sub
 
@@ -2633,12 +2684,12 @@ Private Sub SendCMSTXT_KeyUp(KeyCode As Integer, Shift As Integer)
         End If
 
         stxtbuffercmsg = ""
-        SendCMSTXT.Text = ""
+        SendCMSTXT.text = ""
         KeyCode = 0
         Me.SendCMSTXT.Visible = False
         
-        If picInv.Visible Then
-            picInv.SetFocus
+        If PicInv.Visible Then
+            PicInv.SetFocus
         Else
             hlst.SetFocus
         End If
@@ -2652,7 +2703,7 @@ Private Sub SendCMSTXT_KeyPress(KeyAscii As Integer)
 End Sub
 
 Private Sub SendCMSTXT_Change()
-    If Len(SendCMSTXT.Text) > 160 Then
+    If Len(SendCMSTXT.text) > 160 Then
         stxtbuffercmsg = "Soy un cheater, avisenle a un GM"
     Else
         'Make sure only valid chars are inserted (with Shift + Insert they can paste illegal chars)
@@ -2667,13 +2718,13 @@ Private Sub SendCMSTXT_Change()
             End If
         Next I
         
-        If tempstr <> SendCMSTXT.Text Then
+        If tempstr <> SendCMSTXT.text Then
             'We only set it if it's different, otherwise the event will be raised
             'constantly and the client will crush
-            SendCMSTXT.Text = tempstr
+            SendCMSTXT.text = tempstr
         End If
         
-        stxtbuffercmsg = SendCMSTXT.Text
+        stxtbuffercmsg = SendCMSTXT.text
     End If
 End Sub
 
@@ -2692,7 +2743,7 @@ Private Sub Socket1_Connect()
     Call ConnectionStablished(Socket1.PeerAddress)
 #End If
     
-    Second.enabled = True
+    Second.Enabled = True
 
     Call SetFirstAttempt
 
@@ -2861,7 +2912,7 @@ End Sub
 Private Sub Winsock1_Close()
     Dim I As Long
     
-    Second.enabled = False
+    Second.Enabled = False
     Connected = False
     
     If Winsock1.State <> sckClosed Then _
@@ -2917,7 +2968,7 @@ Private Sub Winsock1_Connect()
     Call ConnectionStablished(Winsock1.RemoteHostIP)
 #End If
     
-    Second.enabled = True
+    Second.Enabled = True
     
     Select Case EstadoLogin
         Case E_MODO.CrearNuevoPj
@@ -2973,7 +3024,7 @@ Private Sub Winsock1_Error(ByVal Number As Integer, Description As String, ByVal
     
     Call MsgBox(Description, vbApplicationModal + vbInformation + vbOKOnly + vbDefaultButton1, "Error")
     frmConnect.MousePointer = 1
-    Second.enabled = False
+    Second.Enabled = False
 
     If Winsock1.State <> sckClosed Then _
         Winsock1.Close
