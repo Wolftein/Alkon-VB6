@@ -634,7 +634,7 @@ ErrHandler:
 End Function
 
 Public Function CrearNPC(NroNPC As Integer, mapa As Integer, OrigPos As WorldPos, _
-                         Optional ByVal CustomHead As Integer) As Integer
+                         Optional ByVal CustomHead As Integer, Optional ByVal IsPet As Boolean = False) As Integer
 '***************************************************
 'Author: Unknown
 'Last Modification: -
@@ -670,7 +670,7 @@ On Error GoTo ErrHandler
     PuedeTierra = IIf(Npclist(nIndex).flags.TierraInvalida = 1, False, True)
     
     'Necesita ser respawned en un lugar especifico
-    If Npclist(nIndex).flags.RespawnOrigPos And InMapBounds(OrigPos.Map, OrigPos.X, OrigPos.Y) Then
+    If (Npclist(nIndex).flags.RespawnOrigPos Or IsPet = True) And InMapBounds(OrigPos.Map, OrigPos.X, OrigPos.Y) Then
         
         Map = OrigPos.Map
         X = OrigPos.X
@@ -730,6 +730,7 @@ On Error GoTo ErrHandler
                     Npclist(nIndex).Pos.X = X
                     Npclist(nIndex).Pos.Y = Y
                     Call MakeNPCChar(True, Map, nIndex, Map, X, Y)
+                    CrearNPC = nIndex
                     Exit Function
                 Else
                     altpos.X = 50
@@ -740,6 +741,7 @@ On Error GoTo ErrHandler
                         Npclist(nIndex).Pos.X = newpos.X
                         Npclist(nIndex).Pos.Y = newpos.Y
                         Call MakeNPCChar(True, newpos.Map, nIndex, newpos.Map, newpos.X, newpos.Y)
+                        CrearNPC = nIndex
                         Exit Function
                     Else
                         Call QuitarNPC(nIndex)

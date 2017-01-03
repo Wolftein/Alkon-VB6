@@ -2539,14 +2539,16 @@ On Error GoTo ErrHandler
             Next PetCounter
         End If
         
-        .NroMascotas = .NroMascotas + 1
-
         Dim NpcIndex As Integer
         Dim petPoss As WorldPos
         
         Call ClosestLegalPos(.Pos, petPoss)
         
-        NpcIndex = CrearNPC(.flags.LastTamedPet, .Pos.Map, petPoss)
+        NpcIndex = CrearNPC(.flags.LastTamedPet, .Pos.Map, petPoss, , True)
+        
+        If NpcIndex = 0 Then Exit Function
+        
+        .NroMascotas = .NroMascotas + 1
         .MascotasIndex(index) = NpcIndex
         .MascotasType(index) = Npclist(NpcIndex).Numero
         
