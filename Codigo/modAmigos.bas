@@ -417,6 +417,9 @@ On Error GoTo ErrHandler
         If ProfileName = vbNullString Then
             Call WriteConsoleMsg(UserIndex, "El usuario " & FriendName & " no ha configurado su nombre de perfil.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
             Exit Sub
+        ElseIf ProfileName = "NO" Then
+            Call WriteConsoleMsg(UserIndex, "El usuario " & FriendName & " no tiene el sistema de amigos activado, intente agregarlo con su nombre de perfil.", FontTypeNames.FONTTYPE_INFO, eMessageType.Amigos)
+            Exit Sub
         End If
         
         FriendAccID = UserList(FriendOnlineIndex).accountId
