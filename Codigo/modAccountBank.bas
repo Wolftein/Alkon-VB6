@@ -150,14 +150,20 @@ On Error GoTo ErrHandler:
             Exit Sub
         End If
         
+        ' Save the Account Gold and password
+        query = "UPDATE ACCOUNT_INFO SET BANK_GOLD = " & CStr(BovedaCuenta(BovAccIndex).Oro) & _
+                ", BANK_PASSWORD = '" & CStr(BovedaCuenta(BovAccIndex).Password) & "' " & _
+                " WHERE ID_ACCOUNT = " & CStr(accountId)
+
+        Call ExecuteSql(query)
+
+        ' Save the account items
         For Slot = 1 To MAX_BANCOINVENTORY_SLOTS
             With .Object(Slot)
                 If .ObjIndex <> 0 Then
                     query = _
-                        "INSERT INTO ACCOUNT_BANK VALUES ('" & _
+                        "INSERT INTO ACCOUNT_BANK (ID_ACCOUNT, SLOT, OBJ_INDEX, AMOUNT) VALUES ('" & _
                             CStr(accountId) & "','" & _
-                            CStr(BovedaCuenta(BovAccIndex).Password) & "','" & _
-                            CStr(BovedaCuenta(BovAccIndex).Oro) & "','" & _
                             CStr(Slot) & "','" & _
                             CStr(.ObjIndex) & "','" & _
                             CStr(.Amount) & "' " & _
@@ -197,19 +203,20 @@ On Error GoTo ErrHandler
     
     BovedaCuenta(BovAccIndex).ID = accountId
     
-    query = "SELECT PASSWORD, ORO " & _
-            "FROM ACCOUNT_BANK " & _
+    ' Get bank password and gold from the ACCOUNT_INFO table
+    query = "SELECT BANK_PASSWORD, BANK_GOLD " & _
+            "FROM ACCOUNT_INFO " & _
             "WHERE ID_ACCOUNT = '" & CStr(accountId) & "' "
-    
+        
     Set rs = ExecuteSql(query)
-    
     If Not rs.EOF Then
-        BovedaCuenta(BovAccIndex).Password = CStr(rs.Fields("PASSWORD"))
-        BovedaCuenta(BovAccIndex).Oro = CLng(rs.Fields("ORO"))
+        BovedaCuenta(BovAccIndex).Password = CStr(rs.Fields("BANK_PASSWORD"))
+        BovedaCuenta(BovAccIndex).Oro = CLng(rs.Fields("BANK_GOLD"))
     Else
         Exit Sub
     End If
     
+    ' Get the account items from the ACCOUNT_BANK table
     query = "SELECT SLOT, OBJ_INDEX, AMOUNT " & _
         "FROM ACCOUNT_BANK " & _
         "WHERE ID_ACCOUNT = '" & CStr(accountId) & "' "
