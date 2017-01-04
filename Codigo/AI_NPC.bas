@@ -2238,6 +2238,7 @@ Sub AIAtaque(ByVal NpcIndex As Integer)
 On Error GoTo ErrorHandler
     With Npclist(NpcIndex)
         '<<<<<<<<<<< Ataques >>>>>>>>>>>>>>>>
+        If .Timers.Check(TimersIndex.MoveAttack, False) = False Then Exit Sub
         
         If .MaestroUser = 0 Then
             'Busca a alguien para atacar
