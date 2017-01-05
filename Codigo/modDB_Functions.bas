@@ -40,7 +40,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateDBCode de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateDBCode de modDB_Functions.bas")
 End Sub
 
 Public Sub ImportStruct(ByVal actualVersion As Integer, ByVal newVersion As Integer)
@@ -57,7 +57,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ImportStruct de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ImportStruct de modDB_Functions.bas")
 End Sub
 
 Public Sub SaveUserDB(ByVal UserIndex As Integer, ByVal SaveTimeOnline As Boolean, _
@@ -885,7 +885,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DeleteUserPrivateMsjDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DeleteUserPrivateMsjDB de modDB_Functions.bas")
 End Sub
 
 Public Sub SaveCriticEventDB(ByRef sEvent As String)
@@ -982,7 +982,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetCharInfo de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetCharInfo de modDB_Functions.bas")
 End Function
 
 Public Sub SetUserLoggedStateDB(ByVal userID As Long, ByVal State As Byte)
@@ -1006,7 +1006,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetUserLoggedStateDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetUserLoggedStateDB de modDB_Functions.bas")
 End Sub
 
 Public Function GetUserID(ByRef sUserName As String) As Long
@@ -1037,7 +1037,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetUserID de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetUserID de modDB_Functions.bas")
 End Function
 
 Public Function GetUserPass(ByRef sUserName As String) As String
@@ -1068,7 +1068,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetUserPass de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetUserPass de modDB_Functions.bas")
 End Function
 
 Public Function GetCharData(ByRef sTable As String, ByRef sField As String, _
@@ -1100,7 +1100,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetCharData de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetCharData de modDB_Functions.bas")
 End Function
 
 Public Function GetUserNameDataByID(ByRef sTable As String, ByRef sField As String, _
@@ -1132,7 +1132,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetUserNameDataByID de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetUserNameDataByID de modDB_Functions.bas")
 End Function
 
 Public Function GetUserNameData(ByRef sTable As String, ByRef sField As String, _
@@ -1164,7 +1164,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetUserNameData de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetUserNameData de modDB_Functions.bas")
 End Function
 
 
@@ -1200,7 +1200,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetCharDataWithName de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetCharDataWithName de modDB_Functions.bas")
 End Function
 
 Public Sub UpdateCharData(ByRef sTable As String, ByRef sField As String, _
@@ -1232,7 +1232,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateCharData de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateCharData de modDB_Functions.bas")
 End Sub
 
 Public Sub UpdateCharInfo(ByRef sField As String, _
@@ -1257,7 +1257,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateCharInfo de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateCharInfo de modDB_Functions.bas")
 End Sub
 
 Public Sub UpdateCharSkills(ByVal userID As Long, ByVal skill As Byte, _
@@ -1287,7 +1287,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateCharSkills de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateCharSkills de modDB_Functions.bas")
 End Sub
 
 Public Function GetPunishmentEndDate(ByVal userID As Long, ByVal punishmentType As Long) As tPunishmentType
@@ -1378,7 +1378,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetPunishmentEndDate de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetPunishmentEndDate de modDB_Functions.bas")
 End Function
 
 Public Sub AddPunishmentDB2(ByVal userID As Long, ByRef PunisherName As String, ByRef Description As String)
@@ -1407,7 +1407,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddPunishmentDB2 de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddPunishmentDB2 de modDB_Functions.bas")
 End Sub
 
 Public Function GetPunishmentTypes(ByVal BaseType As Byte)
@@ -1418,7 +1418,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetPunishmentTypes de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetPunishmentTypes de modDB_Functions.bas")
 End Function
 
 Public Sub AddPunishmentDB(ByVal userID As Long, ByVal punisherID As Long, ByVal punishmentType As Integer, ByRef EndDate As Date, ByRef Reason As String, ByRef AdminNotes As String)
@@ -1450,7 +1450,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddPunishmentDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddPunishmentDB de modDB_Functions.bas")
 End Sub
 
 Public Sub AdjustPunishmentEndDate(ByVal punishmentID As Long, ByRef EndDate As Date)
@@ -1474,7 +1474,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AdjustPunishmentEndDate de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AdjustPunishmentEndDate de modDB_Functions.bas")
 End Sub
 
 
@@ -1504,7 +1504,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetLastPunishmentApplied de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetLastPunishmentApplied de modDB_Functions.bas")
 End Function
 
 
@@ -1531,7 +1531,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ExpellFromCouncilDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ExpellFromCouncilDB de modDB_Functions.bas")
 End Sub
 
 Public Sub SendUserPunishments(ByVal UserIndex As Integer, ByVal userID As Long)
@@ -1586,7 +1586,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserPunishments de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserPunishments de modDB_Functions.bas")
 End Sub
 
 Public Function GetUserPunishmentDB(ByVal userID As Long, ByVal PunishmentIndex As Byte, ByRef PunishmentDescrip As String) As Long
@@ -1628,7 +1628,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetUserPunishmentDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetUserPunishmentDB de modDB_Functions.bas")
 End Function
 
 Public Sub UpdateUserPunishmentDB(ByVal userID As Long, ByVal punishmentID As Long, ByRef NewPunishmentDescrip As String)
@@ -1656,7 +1656,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateUserPunishmentDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateUserPunishmentDB de modDB_Functions.bas")
 End Sub
 
 Public Sub UpdateUserNameDB(ByVal userID As Long, ByRef newName As String)
@@ -1684,7 +1684,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateUserNameDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateUserNameDB de modDB_Functions.bas")
 End Sub
 
 Public Sub ExpellUserFromFactionDB(ByVal userID As Long, ByRef FactionField As String, ByRef Expeller As String, _
@@ -1715,7 +1715,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ExpellUserFromFactionDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ExpellUserFromFactionDB de modDB_Functions.bas")
 End Sub
 
 Public Sub SendUserMessagesDB(ByVal UserIndex As Integer, ByVal userID As Long, _
@@ -1778,7 +1778,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserMessagesDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserMessagesDB de modDB_Functions.bas")
 End Sub
 
 Public Sub AddUserPrivateMsjDB(ByVal userID As Long, ByRef message As String)
@@ -1830,7 +1830,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub AddUserPrivateMsjDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddUserPrivateMsjDB de modDB_Functions.bas")
 End Sub
 
 Public Sub SaveErrorDB(ByRef sError As String)
@@ -1910,7 +1910,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateCharGuildRequest de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateCharGuildRequest de modDB_Functions.bas")
 End Sub
 
 Public Sub SaveUserBanDetailDB(ByVal userID As Long, ByRef sBanedBy As String, ByRef sDetail As String)
@@ -1998,7 +1998,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserIps de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserIps de modDB_Functions.bas")
 End Sub
 
 Public Sub SendUserStatsDB(ByVal UserIndex As Integer, ByRef UserName As String)
@@ -2091,7 +2091,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserStatsDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserStatsDB de modDB_Functions.bas")
 End Sub
 
 Public Sub SendUserSkillsDB(ByVal UserIndex As Integer, ByRef UserName As String)
@@ -2157,7 +2157,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserSkillsDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserSkillsDB de modDB_Functions.bas")
 End Sub
 
 Public Sub SendUserMiniStatsDB(ByVal UserIndex As Integer, ByRef UserName As String)
@@ -2305,7 +2305,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserMiniStatsDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserMiniStatsDB de modDB_Functions.bas")
 End Sub
 
 Public Sub SendCharsDetailsDB(ByVal UserIndex As Integer, ByVal userID As Long, ByRef UserName As String)
@@ -2423,7 +2423,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendCharsDetailsDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendCharsDetailsDB de modDB_Functions.bas")
 End Sub
 
 Public Function GetApplicantInfoDB(ByRef UserName As String, ByVal GuildIndex As Integer, _
@@ -2486,7 +2486,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetApplicantInfoDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetApplicantInfoDB de modDB_Functions.bas")
 End Function
 
 Public Sub SendUserInvTxtFromDB(ByVal UserIndex As Integer, ByVal userID As Long, ByRef UserName As String)
@@ -2546,7 +2546,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserInvTxtFromDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserInvTxtFromDB de modDB_Functions.bas")
 End Sub
 
 Public Sub SendUserBovedaTxtFromDB(ByVal UserIndex As Integer, ByVal userID As Long, ByRef UserName As String)
@@ -2601,7 +2601,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SendUserBovedaTxtFromDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SendUserBovedaTxtFromDB de modDB_Functions.bas")
 End Sub
 
 
@@ -2642,7 +2642,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetUserFactionDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetUserFactionDB de modDB_Functions.bas")
 End Sub
 
 Private Sub SaveUserQuestInventoryDB(ByVal UserIndex As Integer, ByVal ID As Long)
@@ -2752,7 +2752,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveUserQuestInfoDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveUserQuestInfoDB de modDB_Functions.bas")
 End Sub
 
 Public Sub SaveUserQuestRecordDB(ByVal ID As Long, ByVal QuestID As Long)
@@ -2776,7 +2776,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveUserQuestRecordDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveUserQuestRecordDB de modDB_Functions.bas")
 End Sub
 
 Public Function GetPrevGuildsListDB(ByVal userID As Long) As String
@@ -2820,7 +2820,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetPrevGuildsListDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetPrevGuildsListDB de modDB_Functions.bas")
 End Function
 
 Public Function GetPrevPetitionsListDB(ByVal userID As Long) As String
@@ -2864,7 +2864,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetPrevPetitionsListDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetPrevPetitionsListDB de modDB_Functions.bas")
 End Function
 
 Public Function GetCurrentPetitionsListDB(ByVal userID As Long) As String
@@ -2908,7 +2908,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetCurrentPetitionsListDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetCurrentPetitionsListDB de modDB_Functions.bas")
 End Function
 
 Public Sub SaveUserVoteDB(ByVal ID As Long, ByVal PollID As Long, ByVal PollOption As Integer, _
@@ -2936,7 +2936,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveUserVoteDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveUserVoteDB de modDB_Functions.bas")
 End Sub
 
 Public Sub GetUserPollInfo(ByVal userID As Long, ByVal PollID As Integer, _
@@ -2980,7 +2980,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GetUserPollInfo de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GetUserPollInfo de modDB_Functions.bas")
 End Sub
 
 Public Function SaveAccountInfoDB(ByRef accountId As Long, ByRef sName As String, ByRef sEmail As String, _
@@ -3009,12 +3009,14 @@ On Error GoTo ErrHandler
             sEmail & "','" & _
             sPassword & "','" & _
             sSecretQuestion & "','" & _
-            sAnswer & "','" & _
+            EscapeString(sAnswer) & "','" & _
             CStr(dActivationCode) & "','" & _
             CStr(eAccountStatus.ActivationPending) & "','" & _
             CStr(dActivationCode) & "','" & _
             Format(Date, "yyyy-mm-dd") & "','" & _
-            CStr(Time) & "',' " & _
+            CStr(Time) & "','" & _
+            vbNullString & "',' " & _
+            vbNullString & "',' " & _
             vbNullString & "' " & _
         ")"
     
@@ -3111,7 +3113,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetAccountID de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccountID de modDB_Functions.bas")
 End Function
 
 Public Function GetAccountData(ByRef sField As String, _
@@ -3143,7 +3145,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetAccountData de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetAccountData de modDB_Functions.bas")
 End Function
 
 Public Function AccountEmailExists(ByRef sEmail As String) As Boolean
@@ -3175,7 +3177,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function AccountEmailExists de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AccountEmailExists de modDB_Functions.bas")
 End Function
 
 Public Sub UpdateAccountMail(ByVal nAccountID As Long, ByRef sMail As String)
@@ -3195,7 +3197,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateAccountMail de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateAccountMail de modDB_Functions.bas")
 End Sub
 
 Public Sub UpdateCharPassword(ByRef UserName As String, ByRef sNewPassword As String)
@@ -3223,7 +3225,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateCharPassword de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateCharPassword de modDB_Functions.bas")
 End Sub
 
 Public Sub UpdateAccountPassword(ByVal accountId As Long, ByRef sNewPassword As String, ByVal fromMd5Password As Boolean)
@@ -3263,7 +3265,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateAccountPassword de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateAccountPassword de modDB_Functions.bas")
 End Sub
 
 Public Sub GetBanDetails(ByVal nUserID As Long, ByRef sAdminName As String, ByRef sDesc As String, ByRef dEndDate As Date)
@@ -3305,7 +3307,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GetBanDetails de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GetBanDetails de modDB_Functions.bas")
 End Sub
 
 Public Sub GetPunishmentTypeCount()
@@ -3347,7 +3349,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GetPunishmentTypeCount de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub GetPunishmentTypeCount de modDB_Functions.bas")
 End Sub
 
 '***************************************************
@@ -3413,7 +3415,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function FormatDateDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FormatDateDB de modDB_Functions.bas")
 End Function
 
 Public Sub SaveUserPassiveDB(ByVal UserIndex As Integer, ByVal Passive As ePassiveSpells)
@@ -3430,7 +3432,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SaveUserPassiveDB de modDB_Functions.bas")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveUserPassiveDB de modDB_Functions.bas")
 End Sub
 
 #End If ' USE_DB

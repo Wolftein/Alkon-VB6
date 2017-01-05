@@ -22857,10 +22857,6 @@ Private Sub HandleAccountLoginChar(ByVal UserIndex As Integer)
             Call TCP.CloseSocket(UserIndex)
             GoTo Disconnect
         End If
-
-        If .incomingData.length > 0 Then
-            Call OutputDebugString("AO: Error en HandleAccountLogin - El buffer quedó con información dentro después de haber terminado")
-        End If
     End With
     
     Exit Sub

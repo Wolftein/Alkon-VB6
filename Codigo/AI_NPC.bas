@@ -458,7 +458,7 @@ On Error GoTo ErrHandler
     
     With Npclist(NpcIndex)
         
-        If Not .Timers.Check(TimersIndex.Hit) Then Exit Sub
+        If Not .Timers.Check(TimersIndex.Hit, False) Then Exit Sub
         
         If .Target = 0 Then
             Exit Sub
@@ -467,8 +467,8 @@ On Error GoTo ErrHandler
                 (UserList(.Target).flags.Muerto = 1) Or _
                 (.Pos.Map <> UserList(.Target).Pos.Map) Or _
                 (UserList(.Target).flags.EnConsulta = True) Or _
-                (Abs(UserList(.Target).Pos.X - .Pos.X) > RANGO_VISION_X) Or _
-                (Abs(UserList(.Target).Pos.Y - .Pos.Y) > RANGO_VISION_Y) Then
+                (Abs(UserList(.Target).Pos.X - .Pos.X) > RANGO_VISION_X + 2) Or _
+                (Abs(UserList(.Target).Pos.Y - .Pos.Y) > RANGO_VISION_Y + 2) Then
                     .Target = 0
                     Exit Sub
             End If
@@ -497,8 +497,8 @@ On Error GoTo ErrHandler
         If RandomNumber(1, 100) <= ConstantesBosses.BossDVCastPetrificar Then
             For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
                 UI = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
-                If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X Then
-                    If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
+                If Abs(UserList(UI).Pos.X - .Pos.X) <= RANGO_VISION_X + 2 Then
+                    If Abs(UserList(UI).Pos.Y - .Pos.Y) <= RANGO_VISION_Y + 2 Then
                         UserProtected = Not IntervaloPermiteSerAtacado(UI) And UserList(UI).flags.NoPuedeSerAtacado
                         UserProtected = UserProtected Or UserList(UI).flags.Ignorado Or UserList(UI).flags.EnConsulta
                         
@@ -552,6 +552,8 @@ On Error GoTo ErrHandler
                 Call SistemaCombate.NpcAtacaNpc(NpcIndex, NpcTarget(I), False)
             Next I
         End If
+        
+        Call .Timers.Restart(TimersIndex.Hit)
     End With
   
   Exit Sub
@@ -581,9 +583,9 @@ On Error GoTo ErrHandler
                 (UserList(.Target).flags.Muerto = 1) Or _
                 (.Pos.Map <> UserList(.Target).Pos.Map) Or _
                 (UserList(.Target).flags.EnConsulta = True) Or _
-                (Abs(UserList(.Target).Pos.X - .Pos.X) > RANGO_VISION_X) Or _
+                (Abs(UserList(.Target).Pos.X - .Pos.X) > RANGO_VISION_X + 2) Or _
                 (Distancia(.Pos, UserList(.Target).Pos) > ConstantesBosses.BossDVDistance) Or _
-                (Abs(UserList(.Target).Pos.Y - .Pos.Y) > RANGO_VISION_Y) Then
+                (Abs(UserList(.Target).Pos.Y - .Pos.Y) > RANGO_VISION_Y + 2) Then
                     
                 .Target = 0
             End If
@@ -592,8 +594,8 @@ On Error GoTo ErrHandler
         If .Target = 0 Then 'Si no tengo target busco uno
             For I = 1 To ModAreas.ConnGroups(.Pos.Map).CountEntrys
                 UserIndex = ModAreas.ConnGroups(.Pos.Map).UserEntrys(I)
-                If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X Then
-                    If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) <= RANGO_VISION_Y Then
+                If Abs(UserList(UserIndex).Pos.X - .Pos.X) <= RANGO_VISION_X + 2 Then
+                    If Abs(UserList(UserIndex).Pos.Y - .Pos.Y) <= RANGO_VISION_Y + 2 Then
                         UserProtected = Not IntervaloPermiteSerAtacado(UserIndex) And UserList(UserIndex).flags.NoPuedeSerAtacado
                         UserProtected = UserProtected Or UserList(UserIndex).flags.Ignorado Or UserList(UserIndex).flags.EnConsulta
                         
