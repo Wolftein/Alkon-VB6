@@ -113,6 +113,8 @@ End Sub
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
 
@@ -120,9 +122,16 @@ Private Sub Form_Load()
         
     Call LoadButtons
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmGuildFoundation.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirGraficos
@@ -141,6 +150,11 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonCancelarRolloverNombreClan.jpg", _
                                     GrhPath & "BotonCancelarClickNombreClan.jpg", Me)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmGuildFoundation.frm")
 End Sub
 
 
@@ -157,14 +171,23 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmGuildFoundation.frm")
 End Sub
 
 Private Sub imgSiguiente_Click()
 
-    If Len(txtClanName.Text) <= 30 Then
-        If Not AsciiValidos(txtClanName.Text) Then
+On Error GoTo ErrHandler
+  
+    If Len(txtClanName.text) <= 30 Then
+        If Not AsciiValidos(txtClanName.text) Then
             MsgBox "Nombre invalido."
             Exit Sub
         End If
@@ -173,13 +196,18 @@ Private Sub imgSiguiente_Click()
         Exit Sub
     End If
     
-    ClanName = complexNameToSimple(txtClanName.Text, True) 'string común
+    ClanName = complexNameToSimple(txtClanName.text, True) 'string común
     ClanName = Trim$(ClanName)
-    secClanName = txtClanName.Text 'string con caracteres especiales
-    Site = txtWeb.Text
+    secClanName = txtClanName.text 'string con caracteres especiales
+    Site = txtWeb.text
     Unload Me
     frmGuildDetails.Show , frmMain
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgSiguiente_Click de frmGuildFoundation.frm")
 End Sub
 
 Private Sub txtWeb_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)

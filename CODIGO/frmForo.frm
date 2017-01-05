@@ -240,20 +240,36 @@ Private FondosListaMsg(0 To 2) As Picture
 
 Private Sub Form_Unload(Cancel As Integer)
     MirandoForo = False
+On Error GoTo ErrHandler
+  
     Privilegios = 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Unload de frmForo.frm")
 End Sub
 
 Private Sub imgDejarAnuncio_Click()
     Lectura = False
+On Error GoTo ErrHandler
+  
     VerListaMsg = False
     Sticky = True
     
     'Switch to proper background
     ToogleScreen
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgDejarAnuncio_Click de frmForo.frm")
 End Sub
 
 Private Sub imgDejarMsg_Click()
     If Not cBotonDejarMsg.IsEnabled Then Exit Sub
+On Error GoTo ErrHandler
+  
     
     Dim PostStyle As Byte
     
@@ -266,10 +282,10 @@ Private Sub imgDejarMsg_Click()
                 PostStyle = GetNormalPost
             End If
 
-            Call WriteForumPost(txtTitulo.Text, txtPost.Text, PostStyle)
+            Call WriteForumPost(txtTitulo.text, txtPost.text, PostStyle)
             
             ' Actualizo localmente
-            Call clsForos.AddPost(ForoActual, txtTitulo.Text, UserName, txtPost.Text, Sticky)
+            Call clsForos.AddPost(ForoActual, txtTitulo.text, UserName, txtPost.text, Sticky)
             Call UpdateList
             
             VerListaMsg = True
@@ -283,6 +299,11 @@ Private Sub imgDejarMsg_Click()
     
     'Switch to proper background
     ToogleScreen
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgDejarMsg_Click de frmForo.frm")
 End Sub
 
 Private Sub imgCerrar_Click()
@@ -294,18 +315,34 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmForo.frm")
 End Sub
 
 Private Sub imgListaMsg_Click()
+On Error GoTo ErrHandler
+  
     VerListaMsg = True
     ToogleScreen
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgListaMsg_Click de frmForo.frm")
 End Sub
 
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
@@ -328,9 +365,16 @@ Private Sub Form_Load()
     ' Si no es armada o gm, no puede ver el tab de armadas.
     If (Privilegios And eForumVisibility.ieREAL_MEMBER) = 0 Then imgTab(1).Visible = False
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmForo.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
 
     Dim GrhPath As String
     GrhPath = DirGraficos
@@ -371,6 +415,11 @@ Private Sub LoadButtons()
                                             GrhPath & "BotonListaMsgRolloverForo.jpg", _
                                             GrhPath & "BotonListaMsgClickForo.jpg", Me)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmForo.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -379,6 +428,8 @@ End Sub
 
 Private Sub imgTab_Click(Index As Integer)
 
+On Error GoTo ErrHandler
+  
     Call Audio.PlayWave(SND_CLICK)
     
     If Index <> ForoActual Then
@@ -394,9 +445,16 @@ Private Sub imgTab_Click(Index As Integer)
             ToogleScreen
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgTab_Click de frmForo.frm")
 End Sub
 
 Private Sub ToogleScreen()
+On Error GoTo ErrHandler
+  
     
     Dim PostOffset As Integer
     
@@ -422,7 +480,7 @@ Private Sub ToogleScreen()
                 ' Normal post?
                 If PostOffset < STICKY_FORUM_OFFSET Then
                     lblTitulo.Caption = Foros(ForoActual).GeneralTitle(PostOffset)
-                    txtPost.Text = Foros(ForoActual).GeneralPost(PostOffset)
+                    txtPost.text = Foros(ForoActual).GeneralPost(PostOffset)
                     lblAutor.Caption = Foros(ForoActual).GeneralAuthor(PostOffset)
                 
                 ' Sticky post
@@ -430,14 +488,14 @@ Private Sub ToogleScreen()
                     PostOffset = PostOffset - STICKY_FORUM_OFFSET
                     
                     lblTitulo.Caption = Foros(ForoActual).StickyTitle(PostOffset)
-                    txtPost.Text = Foros(ForoActual).StickyPost(PostOffset)
+                    txtPost.text = Foros(ForoActual).StickyPost(PostOffset)
                     lblAutor.Caption = Foros(ForoActual).StickyAuthor(PostOffset)
                 End If
             End With
         Else
             lblAutor.Caption = UserName
-            txtTitulo.Text = vbNullString
-            txtPost.Text = vbNullString
+            txtTitulo.text = vbNullString
+            txtPost.text = vbNullString
             
             txtTitulo.SetFocus
         End If
@@ -446,9 +504,16 @@ Private Sub ToogleScreen()
         Me.Picture = FondosDejarMsg(ForoActual)
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ToogleScreen de frmForo.frm")
 End Sub
 
 Private Function PuedeDejarAnuncios() As Boolean
+On Error GoTo ErrHandler
+  
     
     ' No puede
     If CanPostSticky = 0 Then Exit Function
@@ -460,12 +525,24 @@ Private Function PuedeDejarAnuncios() As Boolean
     
     PuedeDejarAnuncios = True
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function PuedeDejarAnuncios de frmForo.frm")
 End Function
 
 Private Sub lstTitulos_Click()
+On Error GoTo ErrHandler
+  
     VerListaMsg = False
     Lectura = True
     ToogleScreen
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub lstTitulos_Click de frmForo.frm")
 End Sub
 
 Private Sub lstTitulos_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -473,9 +550,16 @@ Private Sub lstTitulos_MouseMove(Button As Integer, Shift As Integer, X As Singl
 End Sub
 
 Private Sub txtPost_Change()
+On Error GoTo ErrHandler
+  
     If Lectura Then Exit Sub
     
-    Call cBotonDejarMsg.EnableButton(Len(txtTitulo.Text) <> 0 And Len(txtPost.Text) <> 0)
+    Call cBotonDejarMsg.EnableButton(Len(txtTitulo.text) <> 0 And Len(txtPost.text) <> 0)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtPost_Change de frmForo.frm")
 End Sub
 
 Private Sub txtPost_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -483,12 +567,21 @@ Private Sub txtPost_MouseMove(Button As Integer, Shift As Integer, X As Single, 
 End Sub
 
 Private Sub txtTitulo_Change()
+On Error GoTo ErrHandler
+  
     If Lectura Then Exit Sub
     
-    Call cBotonDejarMsg.EnableButton(Len(txtTitulo.Text) <> 0 And Len(txtPost.Text) <> 0)
+    Call cBotonDejarMsg.EnableButton(Len(txtTitulo.text) <> 0 And Len(txtPost.text) <> 0)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtTitulo_Change de frmForo.frm")
 End Sub
 
 Private Sub UpdateList()
+On Error GoTo ErrHandler
+  
     Dim PostIndex As Long
     
     lstTitulos.Clear
@@ -507,9 +600,16 @@ Private Sub UpdateList()
         Next PostIndex
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateList de frmForo.frm")
 End Sub
 
 Private Function GetStickyPost() As Byte
+On Error GoTo ErrHandler
+  
     Select Case ForoActual
         Case 0
             GetStickyPost = eForumMsgType.ieGENERAL_STICKY
@@ -522,9 +622,16 @@ Private Function GetStickyPost() As Byte
             
     End Select
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetStickyPost de frmForo.frm")
 End Function
 
 Private Function GetNormalPost() As Byte
+On Error GoTo ErrHandler
+  
     Select Case ForoActual
         Case 0
             GetNormalPost = eForumMsgType.ieGeneral
@@ -537,4 +644,9 @@ Private Function GetNormalPost() As Byte
             
     End Select
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetNormalPost de frmForo.frm")
 End Function

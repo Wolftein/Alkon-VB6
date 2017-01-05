@@ -110,7 +110,14 @@ Private Sub Class_Initialize()
 'Last Modification: 07/28/07
 'Initializes the dialog instance
 '***************************************************
+On Error GoTo ErrHandler
+  
     dialogCount = 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsDialogs.cls")
 End Sub
 
 ''
@@ -131,6 +138,8 @@ Private Function BinarySearch(ByVal CharIndex As Integer) As Integer
 'Returns the index of the dialog in the list, or the negation
 'of the position were it should be if not found (for binary insertion)
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim min As Long
     Dim max As Long
     Dim mid As Long
@@ -155,6 +164,11 @@ Private Function BinarySearch(ByVal CharIndex As Integer) As Integer
     'Not found, return the negation of the position where it should be
     '(all higher values are to the right of the list and lower values are to the left)
     BinarySearch = Not min
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function BinarySearch de clsDialogs.cls")
 End Function
 
 ''
@@ -176,25 +190,27 @@ Friend Sub CreateDialog(ByRef chat As String, ByVal CharIndex As Integer, ByRef 
 'Changed life time of the dialogs to a variable amount,
 'depending on the number of chars
 '**************************************************************
-    Dim Slot As Integer
-    Dim i As Long
+On Error GoTo ErrHandler
+  
+    Dim slot As Integer
+    Dim I As Long
     
-    Slot = BinarySearch(CharIndex)
+    slot = BinarySearch(CharIndex)
     
-    If Slot < 0 Then
+    If slot < 0 Then
         If dialogCount = MAX_DIALOGS Then Exit Sub  'Out of space! Should never happen....
         
         'We need to add it. Get insertion index and move list backwards.
-        Slot = Not Slot
+        slot = Not slot
         
-        For i = dialogCount To Slot + 1 Step -1
-            dialogs(i) = dialogs(i - 1)
-        Next i
+        For I = dialogCount To slot + 1 Step -1
+            dialogs(I) = dialogs(I - 1)
+        Next I
         
         dialogCount = dialogCount + 1
     End If
     
-    With dialogs(Slot)
+    With dialogs(slot)
         .CharIndex = CharIndex
         .color = color
         .renderable = False
@@ -203,6 +219,11 @@ Friend Sub CreateDialog(ByRef chat As String, ByVal CharIndex As Integer, ByRef 
         .lifeTime = MS_ADD_EXTRA + (MS_PER_CHAR * Len(chat))
         .Sube = 8
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CreateDialog de clsDialogs.cls")
 End Sub
 
 ''
@@ -220,6 +241,8 @@ Private Function FormatChat(ByRef chat As String) As String()
 'Last Modify Date: 07/28/07
 'Formats a dialog into different text lines.
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim word As String
     Dim curPos As Long
     Dim length As Long
@@ -280,6 +303,11 @@ Private Function FormatChat(ByRef chat As String) As String()
     ReDim Preserve chatLines(curLine) As String
     
     FormatChat = chatLines
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FormatChat de clsDialogs.cls")
 End Function
 
 ''
@@ -295,17 +323,24 @@ Public Sub UpdateDialogPos(ByVal X As Integer, ByVal Y As Integer, ByVal CharInd
 'Last Modify Date: 07/28/07
 'Updates a dialog's position.
 '**************************************************************
-    Dim Slot As Integer
+On Error GoTo ErrHandler
+  
+    Dim slot As Integer
     
-    Slot = BinarySearch(CharIndex)
+    slot = BinarySearch(CharIndex)
     
-    If Slot >= 0 Then
-        With dialogs(Slot)
+    If slot >= 0 Then
+        With dialogs(slot)
             .X = X
             .Y = Y - (UBound(.textLine()) * 3)
             .renderable = True
         End With
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateDialogPos de clsDialogs.cls")
 End Sub
 
 ''
@@ -317,15 +352,17 @@ Public Sub Render()
 'Last Modification: 08/29/07 by Rapsodius
 'Changed the way it gets rid of older dialogs.
 '**************************************************************
-    Dim i As Long
-    Dim j As Long
+On Error GoTo ErrHandler
+  
+    Dim I As Long
+    Dim J As Long
     Dim offset As Integer
     Dim removedDialogs As Long
     
-    For i = 0 To dialogCount - 1
+    For I = 0 To dialogCount - 1
         'Decrease index to prevent jumping over a dialog
         'Crappy VB will cache the limit of the For loop, so even if it changed, it won't matter
-        With dialogs(i - removedDialogs)
+        With dialogs(I - removedDialogs)
             If (GetTickCount() - .startTime) >= .lifeTime Then
                 Call RemoveDialog(.CharIndex)
                 
@@ -340,16 +377,21 @@ Public Sub Render()
                 
                 
                 'Render it
-                For j = 0 To UBound(.textLine())
-                    Call RenderTextCenteredDDex(.X, .Y + offset, .textLine(j), .color, FuentesJuego.FuenteBase)
+                For J = 0 To UBound(.textLine())
+                    Call RenderTextCenteredDDex(.X, .Y + offset, .textLine(J), .color, FuentesJuego.FuenteBase)
                     offset = offset + userFont.Tamanio + 5
-                Next j
+                Next J
                 
                 'Won't render it unless it's updated in next frmae
                 .renderable = False
             End If
         End With
-    Next i
+    Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Render de clsDialogs.cls")
 End Sub
 
 ''
@@ -363,18 +405,25 @@ Public Sub RemoveDialog(ByVal CharIndex As Integer)
 'Last Modify Date: 07/28/07
 'Removes the dialog from the requested char.
 '**************************************************************
-    Dim Slot As Integer
-    Dim i As Long
+On Error GoTo ErrHandler
+  
+    Dim slot As Integer
+    Dim I As Long
     
-    Slot = BinarySearch(CharIndex)
+    slot = BinarySearch(CharIndex)
     
-    If Slot < 0 Then Exit Sub
+    If slot < 0 Then Exit Sub
     
-    For i = Slot To MAX_DIALOGS - 2
-        dialogs(i) = dialogs(i + 1)
-    Next i
+    For I = slot To MAX_DIALOGS - 2
+        dialogs(I) = dialogs(I + 1)
+    Next I
     
     dialogCount = dialogCount - 1
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveDialog de clsDialogs.cls")
 End Sub
 
 ''
@@ -386,7 +435,14 @@ Public Sub RemoveAllDialogs()
 'Last Modify Date: 07/28/07
 'Removes all dialogs from all chars.
 '**************************************************************
+On Error GoTo ErrHandler
+  
     dialogCount = 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveAllDialogs de clsDialogs.cls")
 End Sub
 
 ''

@@ -36,14 +36,23 @@ End Sub
 
 Private Sub Form_Load()
     
+On Error GoTo ErrHandler
+  
 Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
     Call LoadButtons
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmEsperandoDuelo.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -59,6 +68,11 @@ Private Sub LoadButtons()
 
     Me.Picture = LoadPicture(GrhPath & "VentanaEsperandoDuelo.jpg")
     Me.Icon = frmMain.Icon
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmEsperandoDuelo.frm")
 End Sub
 
 Private Sub imgCancelar_Click()

@@ -137,15 +137,24 @@ Public LastButtonPressed As clsGraphicalButton
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaNoticiasClan.jpg")
     
     LoadButtons
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmGuildNews.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -157,6 +166,11 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonNoticiasClanAceptarRollover.jpg", _
                                     GrhPath & "BotonNoticiasClanAceptarClick.jpg", Me)
    
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmGuildNews.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -172,15 +186,29 @@ Private Sub imgAceptar_Click()
 End Sub
 
 Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
+On Error GoTo ErrHandler
+  
     If KeyCode = vbKeyEscape Or KeyCode = vbKeyReturn Then
         KeyCode = 0
         CerrarVentana
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_KeyDown de frmGuildNews.frm")
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmGuildNews.frm")
 End Sub
 
 Private Sub imgAceptar_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)

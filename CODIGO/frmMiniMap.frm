@@ -70,29 +70,52 @@ Private nAvailableSizes(0 To 7) As Integer
 Private nCurrentSize As Integer
 
 Private Sub UpdateSize()
+On Error GoTo ErrHandler
+  
     Me.Width = ScaleX(nAvailableSizes(nCurrentSize), vbPixels, vbTwips)
     Me.Height = ScaleY(nAvailableSizes(nCurrentSize), vbPixels, vbTwips)
     
     Call Me.Cls
     Call MiniMapUpdateSizeModifier
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateSize de frmMiniMap.frm")
 End Sub
 
 Private Sub imgSizeDecrease_Click()
     If nCurrentSize > 0 Then
+On Error GoTo ErrHandler
+  
         nCurrentSize = nCurrentSize - 1
         Call UpdateSize
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgSizeDecrease_Click de frmMiniMap.frm")
 End Sub
 
 Private Sub imgSizeIncrease_Click()
     If nCurrentSize < UBound(nAvailableSizes) Then
+On Error GoTo ErrHandler
+  
         nCurrentSize = nCurrentSize + 1
         Call UpdateSize
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgSizeIncrease_Click de frmMiniMap.frm")
 End Sub
 
 Private Sub Form_Load()
     Dim sInterfacesDir As String
+On Error GoTo ErrHandler
+  
     
     Call SetWindowLong(Me.hwnd, GWL_EXSTYLE, GetWindowLong(Me.hwnd, GWL_EXSTYLE) Or WS_EX_LAYERED)
     Call SetLayeredWindowAttributes(Me.hwnd, 0, (75 / 100) * 255, LWA_ALPHA)
@@ -110,9 +133,16 @@ Private Sub Form_Load()
     Call btnSizeIncrease.Initialize(imgSizeIncrease, sInterfacesDir & "PlusDisabled.bmp", _
                                     sInterfacesDir & "PlusEnabled.bmp", sInterfacesDir & "PlusEnabled.bmp", Me)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmMiniMap.frm")
 End Sub
 
 Public Sub Load()
+On Error GoTo ErrHandler
+  
     nAvailableSizes(0) = 100
     nAvailableSizes(1) = 150
     nAvailableSizes(2) = 175
@@ -124,6 +154,11 @@ Public Sub Load()
     
     nCurrentSize = 3
     Call UpdateSize
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Load de frmMiniMap.frm")
 End Sub
 
 Private Sub Form_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)

@@ -130,14 +130,23 @@ End Enum
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
     Call LoadBackGround
     Call LoadButtons
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmPeaceProp.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -167,14 +176,26 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonClanOfertaRechazarClick.jpg", Me)
 
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmPeaceProp.frm")
 End Sub
 
 Private Sub LoadBackGround()
+On Error GoTo ErrHandler
+  
     If TipoProp = TIPO_PROPUESTA.ALIANZA Then
         Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaClanOfertaAlianza.jpg")
     Else
         Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaClanOfertaPaz.jpg")
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadBackGround de frmPeaceProp.frm")
 End Sub
 
 Public Property Let ProposalType(ByVal nValue As TIPO_PROPUESTA)
@@ -183,6 +204,8 @@ End Property
 
 Private Sub imgAceptar_Click()
 
+On Error GoTo ErrHandler
+  
     If TipoProp = PAZ Then
         Call WriteGuildAcceptPeace(lista.List(lista.ListIndex))
     Else
@@ -191,6 +214,11 @@ Private Sub imgAceptar_Click()
     
     CerrarVentana
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgAceptar_Click de frmPeaceProp.frm")
 End Sub
 
 Private Sub imgCerrar_Click()
@@ -202,20 +230,36 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmPeaceProp.frm")
 End Sub
 
 Private Sub imgDetalle_Click()
+On Error GoTo ErrHandler
+  
     If TipoProp = PAZ Then
         Call WriteGuildPeaceDetails(lista.List(lista.ListIndex))
     Else
         Call WriteGuildAllianceDetails(lista.List(lista.ListIndex))
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgDetalle_Click de frmPeaceProp.frm")
 End Sub
 
 Private Sub imgRechazar_Click()
 
+On Error GoTo ErrHandler
+  
     If TipoProp = PAZ Then
         Call WriteGuildRejectPeace(lista.List(lista.ListIndex))
     Else
@@ -225,4 +269,9 @@ Private Sub imgRechazar_Click()
     Me.Hide
     
     Unload Me
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgRechazar_Click de frmPeaceProp.frm")
 End Sub

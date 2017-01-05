@@ -955,6 +955,8 @@ Private Const BAR_LEFT_POS As Integer = 361 'pixeles
 
 Private Sub Iniciar_Labels()
 'Iniciamos los labels con los valores de los atributos y los skills
+On Error GoTo ErrHandler
+  
 Dim I As Integer
 Dim Ancho As Integer
 
@@ -998,10 +1000,17 @@ With UserEstadisticas
     Label6(5).Caption = .PenaCarcel
 End With
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Iniciar_Labels de FrmEstadisticas.frm")
 End Sub
 
 Private Sub Form_Load()
     
+On Error GoTo ErrHandler
+  
     MirandoEstadisticas = True
     
     ' Handles Form movement (drag and drop).
@@ -1013,9 +1022,16 @@ Private Sub Form_Load()
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaEstadisticas.jpg")
     
     Call LoadButtons
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de FrmEstadisticas.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     
     Dim GrhPath As String
     
@@ -1028,6 +1044,11 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonEstadisticasSalirRollover.jpg", _
                                     GrhPath & "BotonEstadisticasSalirClick.jpg", Me)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de FrmEstadisticas.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -1051,6 +1072,13 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de FrmEstadisticas.frm")
 End Sub

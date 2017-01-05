@@ -932,6 +932,8 @@ Private Dir As E_Heading
 Private Sub Form_Load()
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaCrearPersonaje.jpg")
     
+On Error GoTo ErrHandler
+  
     Cargando = True
     Call LoadCharInfo
     Call CargarEspecialidades
@@ -957,9 +959,16 @@ Private Sub Form_Load()
     Call ProtectForm(Me)
 #End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub CargarEspecialidades()
+On Error GoTo ErrHandler
+  
 
     ReDim vEspecialidades(1 To NroClases)
     
@@ -974,9 +983,16 @@ Private Sub CargarEspecialidades()
     vEspecialidades(eClass.Warrior) = "Durabilidad y Armas"
     vEspecialidades(eClass.Paladin) = "Combate Con Armas"
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarEspecialidades de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub IniciarGraficos()
+On Error GoTo ErrHandler
+  
 
     Dim GrhPath As String
     GrhPath = DirInterfaces & SELECTED_UI
@@ -1023,9 +1039,16 @@ Private Sub IniciarGraficos()
     Set picHalfStar = LoadPicture(GrhPath & "EstrellaMitad.jpg")
     Set picGlowStar = LoadPicture(GrhPath & "EstrellaBrillante.jpg")
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub IniciarGraficos de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub CargarCombos()
+On Error GoTo ErrHandler
+  
     Dim I As Integer
     
     lstProfesion.Clear
@@ -1046,16 +1069,23 @@ Private Sub CargarCombos()
         lstRaza.AddItem ListaRazas(I)
     Next I
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarCombos de frmCrearPersonaje.frm")
 End Sub
 
 Function CheckData() As Boolean
+On Error GoTo ErrHandler
+  
 #If Account = 0 Then
-    If txtPasswd.Text <> txtConfirmPasswd.Text Then
+    If txtPasswd.text <> txtConfirmPasswd.text Then
         MsgBox "Los passwords que tipeo no coinciden, por favor vuelva a ingresarlos."
         Exit Function
     End If
     
-    If Not CheckMailString(txtMail.Text) Then
+    If Not CheckMailString(txtMail.text) Then
         MsgBox "Direccion de mail invalida."
         Exit Function
     End If
@@ -1088,9 +1118,16 @@ Function CheckData() As Boolean
     
     CheckData = True
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CheckData de frmCrearPersonaje.frm")
 End Function
 
 Private Sub DirPJ_Click(Index As Integer)
+On Error GoTo ErrHandler
+  
     Select Case Index
         Case 0
             Dir = CheckDir(Dir + 1)
@@ -1099,6 +1136,11 @@ Private Sub DirPJ_Click(Index As Integer)
     End Select
     
     Call UpdateHeadSelection
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DirPJ_Click de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -1106,6 +1148,8 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub HeadPJ_Click(Index As Integer)
+On Error GoTo ErrHandler
+  
     Select Case Index
         Case 0
             UserHead = CheckCabeza(UserHead + 1)
@@ -1115,9 +1159,16 @@ Private Sub HeadPJ_Click(Index As Integer)
     
     Call UpdateHeadSelection
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub HeadPJ_Click de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub UpdateHeadSelection()
+On Error GoTo ErrHandler
+  
     Dim Head As Integer
     
     Head = UserHead
@@ -1136,14 +1187,21 @@ Private Sub UpdateHeadSelection()
     
     'Head = Head - 1
     'Call DrawHead(CheckCabeza(Head), 0)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateHeadSelection de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub imgCrear_Click()
 
+On Error GoTo ErrHandler
+  
     Dim I As Integer
     Dim CharAscii As Byte
     
-    UserName = complexNameToSimple(txtNombre.Text, True)
+    UserName = complexNameToSimple(txtNombre.text, True)
             
     If Right$(UserName, 1) = " " Then
         UserName = RTrim$(UserName)
@@ -1176,6 +1234,11 @@ Private Sub imgCrear_Click()
     Else
         Call Login
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCrear_Click de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub imgEspecialidad_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -1275,6 +1338,8 @@ Private Sub imgVolver_Click()
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Call Audio.PlayMIDI("2.mid", -1, 1)
     bShowTutorial = False
     
@@ -1287,45 +1352,87 @@ Private Sub CerrarVentana()
 #If Account = 1 Then
     frmAccount.Visible = True
 #End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub lstGenero_Click()
     UserSexo = lstGenero.ListIndex + 1
+On Error GoTo ErrHandler
+  
     Call DarCuerpoYCabeza
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub lstGenero_Click de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub lstHogar_Click()
     Dim strText As String
-    strText = lstHogar.Text
+On Error GoTo ErrHandler
+  
+    strText = lstHogar.text
     If strText = "Arghâl" Then
         strText = "Arghal"
     End If
     imgOrigin.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "Origin" & strText & ".bmp")
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub lstHogar_Click de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub lstProfesion_Click()
 On Error Resume Next
 '    Image1.Picture = LoadPicture(App.path & "\graficos\" & lstProfesion.Text & ".jpg")
 '
+On Error GoTo ErrHandler
+  
     UserClase = lstProfesion.ListIndex + 1
     
     Call UpdateStats
     Call UpdateEspecialidad(UserClase)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub lstProfesion_Click de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub UpdateEspecialidad(ByVal eClase As eClass)
+On Error GoTo ErrHandler
+  
     lblEspecialidad.Caption = vEspecialidades(eClase)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateEspecialidad de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub lstRaza_Click()
     UserRaza = lstRaza.ListIndex + 1
+On Error GoTo ErrHandler
+  
     Call DarCuerpoYCabeza
     
     Call UpdateStats
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub lstRaza_Click de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub picHead_Click(Index As Integer)
     ' No se mueve si clickea al medio
+On Error GoTo ErrHandler
+  
     If Index = 2 Then Exit Sub
     
     Dim Counter As Integer
@@ -1347,10 +1454,17 @@ Private Sub picHead_Click(Index As Integer)
     
     Call UpdateHeadSelection
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub picHead_Click de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub tAnimacion_Timer()
     Dim SR As RECT
+On Error GoTo ErrHandler
+  
     Dim Grh As Long
     Dim X As Long
     Dim Y As Long
@@ -1391,9 +1505,16 @@ Private Sub tAnimacion_Timer()
         
         Call DrawTransparentGrhtoHdc(picPj.hdc, X, Y, Grh, SR, vbBlack)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub tAnimacion_Timer de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub DrawHead(ByVal Head As Integer, ByVal PicIndex As Integer)
+On Error GoTo ErrHandler
+  
 
     Dim SR As RECT
     Dim Grh As Long
@@ -1416,13 +1537,21 @@ Private Sub DrawHead(ByVal Head As Integer, ByVal PicIndex As Integer)
         Call DrawTransparentGrhtoHdc(picHead(PicIndex).hdc, X, Y, Grh, SR, vbBlack)
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DrawHead de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub txtNombre_Change()
-    txtNombre.Text = LTrim$(txtNombre.Text)
+    txtNombre.text = LTrim$(txtNombre.text)
+  
 End Sub
 
 Private Sub DarCuerpoYCabeza()
+On Error GoTo ErrHandler
+  
 
     Dim bVisible As Boolean
     Dim PicIndex As Integer
@@ -1507,9 +1636,16 @@ Private Sub DarCuerpoYCabeza()
     currentGrh = BodyData(UserBody).Walk(Dir).GrhIndex
     If currentGrh > 0 Then _
         tAnimacion.Interval = Round(GrhData(currentGrh).Speed / GrhData(currentGrh).NumFrames)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DarCuerpoYCabeza de frmCrearPersonaje.frm")
 End Sub
 
 Private Function CheckCabeza(ByVal Head As Integer) As Integer
+On Error GoTo ErrHandler
+  
 
 Select Case UserSexo
     Case eGenero.Hombre
@@ -1619,10 +1755,17 @@ Select Case UserSexo
         UserSexo = lstGenero.ListIndex + 1
         CheckCabeza = CheckCabeza(Head)
 End Select
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CheckCabeza de frmCrearPersonaje.frm")
 End Function
 
 Private Function CheckDir(ByRef Dir As E_Heading) As E_Heading
 
+On Error GoTo ErrHandler
+  
     If Dir > E_Heading.WEST Then Dir = E_Heading.NORTH
     If Dir < E_Heading.NORTH Then Dir = E_Heading.WEST
     
@@ -1632,9 +1775,16 @@ Private Function CheckDir(ByRef Dir As E_Heading) As E_Heading
     If currentGrh > 0 Then _
         tAnimacion.Interval = Round(GrhData(currentGrh).Speed / GrhData(currentGrh).NumFrames)
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CheckDir de frmCrearPersonaje.frm")
 End Function
 
 Private Sub LoadHelp()
+On Error GoTo ErrHandler
+  
     vHelp(eHelp.iePasswd) = "La contraseña que utilizarás para conectar tu personaje al juego."
     vHelp(eHelp.ieMail) = "Es sumamente importante que ingreses una dirección de correo electrónico válida, ya que en el caso de perder la contraseña de tu personaje, se te enviará cuando lo requieras, a esa dirección."
     vHelp(eHelp.ieNombre) = "Sé cuidadoso al seleccionar el nombre de tu personaje. Argentum es un juego de rol, un mundo mágico y fantástico, y si seleccionás un nombre obsceno o con connotación política, los administradores borrarán tu personaje y no habrá ninguna posibilidad de recuperarlo."
@@ -1660,23 +1810,45 @@ Private Sub LoadHelp()
     vHelp(eHelp.ieClase) = "La clase influirá en las características principales que tenga tu personaje, asi como en las magias e items que podrá utilizar. Las estrellas que ves abajo te mostrarán en qué habilidades se destaca la misma."
     vHelp(eHelp.ieGenero) = "Indica si el personaje será masculino o femenino. Esto influye en los items que podrá equipar."
     vHelp(eHelp.ieAlineacion) = "Indica si el personaje seguirá la senda del mal o del bien. (Actualmente deshabilitado)"
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadHelp de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub ClearLabel()
+On Error GoTo ErrHandler
+  
     LastButtonPressed.ToggleToNormal
     lblHelp = ""
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ClearLabel de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub txtNombre_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
     lblHelp.Caption = vHelp(eHelp.ieNombre)
+  
 End Sub
 
 Public Sub UpdateStats()
+On Error GoTo ErrHandler
+  
     Call UpdateRazaMod
     Call UpdateStars
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateStats de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub UpdateRazaMod()
+On Error GoTo ErrHandler
+  
     Dim SelRaza As Integer
     Dim I As Integer
        
@@ -1690,9 +1862,16 @@ Private Sub UpdateRazaMod()
         lblAtributoFinal(eAtributos.Constitucion).Caption = Val(18 + .Constitucion)
     End With
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateRazaMod de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub UpdateStars()
+On Error GoTo ErrHandler
+  
     Dim NumStars As Double
     
     If UserClase = 0 Then Exit Sub
@@ -1724,9 +1903,16 @@ Private Sub UpdateStars()
                 ModClase(UserClase).DañoProyectiles * ModClase(UserClase).Hit + 0.119 * ModClase(UserClase).AtaqueProyectiles * _
                 Val(lblAtributoFinal(eAtributos.Agilidad).Caption)
     Call SetStars(imgArcoStar, NumStars * 2)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateStars de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub SetStars(ByRef ImgContainer As Object, ByVal NumStars As Integer)
+On Error GoTo ErrHandler
+  
     Dim FullStars As Integer
     Dim HasHalfStar As Boolean
     Dim Index As Integer
@@ -1779,9 +1965,16 @@ Private Sub SetStars(ByRef ImgContainer As Object, ByVal NumStars As Integer)
         Next Index
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetStars de frmCrearPersonaje.frm")
 End Sub
 
 Private Sub LoadCharInfo()
+On Error GoTo ErrHandler
+  
     Dim SearchVar As String
     Dim I As Integer
     
@@ -1821,5 +2014,10 @@ Private Sub LoadCharInfo()
         End With
     Next I
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadCharInfo de frmCrearPersonaje.frm")
 End Sub
 

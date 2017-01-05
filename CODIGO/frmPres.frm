@@ -66,13 +66,22 @@ Private Sub Form_KeyUp(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub Form_Load()
+On Error GoTo ErrHandler
+  
     Me.Width = 800 * Screen.TwipsPerPixelX
     Me.Height = 600 * Screen.TwipsPerPixelY
     puedo = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmPres.frm")
 End Sub
 
 Private Sub Timer1_Timer()
 Static ticks As Long
+On Error GoTo ErrHandler
+  
 
 Dim PresPath As String
 
@@ -91,4 +100,9 @@ Else
     Unload Me
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Timer1_Timer de frmPres.frm")
 End Sub

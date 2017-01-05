@@ -100,9 +100,16 @@ Private Sub Class_Initialize()
 'Last Modification: 04/27/06
 'Initializes the queue with the default queueCapacity
 '***************************************************
+On Error GoTo ErrHandler
+  
     ReDim data(DATA_BUFFER - 1) As Byte
     
     queueCapacity = DATA_BUFFER
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Initialize de clsByteQueue.cls")
 End Sub
 
 ''
@@ -114,7 +121,14 @@ Private Sub Class_Terminate()
 'Last Modification: 04/27/06
 'Clean up
 '***************************************************
+On Error GoTo ErrHandler
+  
     Erase data
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsByteQueue.cls")
 End Sub
 
 ''
@@ -130,6 +144,8 @@ Public Sub CopyBuffer(ByRef source As clsByteQueue)
 'Last Modification: 04/27/06
 'A Visual Basic equivalent of a Copy Contructor
 '***************************************************
+On Error GoTo ErrHandler
+  
     If source.length = 0 Then
         'Clear the list and exit
         Call RemoveData(length)
@@ -151,6 +167,11 @@ Public Sub CopyBuffer(ByRef source As clsByteQueue)
     
     ' Write buffer
     Call WriteBlock(buf, source.length)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CopyBuffer de clsByteQueue.cls")
 End Sub
 
 ''
@@ -167,11 +188,18 @@ Private Function min(ByVal val1 As Long, ByVal val2 As Long) As Long
 'Last Modification: 04/27/06
 'It's faster than iif and I like it better
 '***************************************************
+On Error GoTo ErrHandler
+  
     If val1 < val2 Then
         min = val1
     Else
         min = val2
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function min de clsByteQueue.cls")
 End Function
 
 ''
@@ -193,6 +221,8 @@ Private Function WriteData(ByRef buf() As Byte, ByVal dataLength As Long) As Lon
 'If the queueCapacity allows it copyes a byte buffer to the queue, if not it throws NOT_ENOUGH_DATA
 '***************************************************
     'Check if there is enough free space
+On Error GoTo ErrHandler
+  
     If queueCapacity - queueLength - dataLength < 0 Then
         Call Err.Raise(NOT_ENOUGH_SPACE)
         Exit Function
@@ -204,6 +234,11 @@ Private Function WriteData(ByRef buf() As Byte, ByVal dataLength As Long) As Lon
     'Update length of data
     queueLength = queueLength + dataLength
     WriteData = dataLength
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteData de clsByteQueue.cls")
 End Function
 
 ''
@@ -227,6 +262,8 @@ Private Function ReadData(ByRef buf() As Byte, ByVal dataLength As Long) As Long
 'If enough memory is available, it copies the requested number of bytes to the buffer
 '***************************************************
     'Check if we can read the number of bytes requested
+On Error GoTo ErrHandler
+  
     If dataLength > queueLength Then
         Call Err.Raise(NOT_ENOUGH_DATA)
         Exit Function
@@ -235,6 +272,11 @@ Private Function ReadData(ByRef buf() As Byte, ByVal dataLength As Long) As Long
     'Copy data to buffer
     Call CopyMemory(buf(0), data(0), dataLength)
     ReadData = dataLength
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadData de clsByteQueue.cls")
 End Function
 
 ''
@@ -253,6 +295,8 @@ Private Function RemoveData(ByVal dataLength As Long) As Long
 'Moves forward the queue overwriting the first dataLength bytes
 '***************************************************
     'Figure out how many bytes we can remove
+On Error GoTo ErrHandler
+  
     RemoveData = min(dataLength, queueLength)
     
     'Remove data - prevent rt9 when cleaning a full queue
@@ -261,6 +305,11 @@ Private Function RemoveData(ByVal dataLength As Long) As Long
     
     'Update length
     queueLength = queueLength - RemoveData
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RemoveData de clsByteQueue.cls")
 End Function
 
 ''
@@ -277,11 +326,18 @@ Public Function WriteByte(ByVal value As Byte) As Long
 'Last Modification: 04/27/06
 'Writes a byte to the queue
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(0) As Byte
     
     buf(0) = value
     
     WriteByte = WriteData(buf, 1)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteByte de clsByteQueue.cls")
 End Function
 
 ''
@@ -298,12 +354,19 @@ Public Function WriteInteger(ByVal value As Integer) As Long
 'Last Modification: 04/27/06
 'Writes an integer to the queue
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(1) As Byte
     
     'Copy data to temp buffer
     Call CopyMemory(buf(0), value, 2)
     
     WriteInteger = WriteData(buf, 2)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteInteger de clsByteQueue.cls")
 End Function
 
 ''
@@ -320,12 +383,19 @@ Public Function WriteLong(ByVal value As Long) As Long
 'Last Modification: 04/27/06
 'Writes a long to the queue
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(3) As Byte
     
     'Copy data to temp buffer
     Call CopyMemory(buf(0), value, 4)
     
     WriteLong = WriteData(buf, 4)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteLong de clsByteQueue.cls")
 End Function
 
 ''
@@ -342,12 +412,19 @@ Public Function WriteSingle(ByVal value As Single) As Long
 'Last Modification: 10/28/07
 'Writes a single to the queue
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(3) As Byte
     
     'Copy data to temp buffer
     Call CopyMemory(buf(0), value, 4)
     
     WriteSingle = WriteData(buf, 4)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteSingle de clsByteQueue.cls")
 End Function
 
 ''
@@ -364,12 +441,19 @@ Public Function WriteDouble(ByVal value As Double) As Long
 'Last Modification: 10/28/07
 'Writes a double to the queue
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(7) As Byte
     
     'Copy data to temp buffer
     Call CopyMemory(buf(0), value, 8)
     
     WriteDouble = WriteData(buf, 8)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteDouble de clsByteQueue.cls")
 End Function
 
 ''
@@ -386,11 +470,18 @@ Public Function WriteBoolean(ByVal value As Boolean) As Long
 'Last Modification: 04/27/06
 'Writes a byte to the queue
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(0) As Byte
     
     If value Then buf(0) = 1
     
     WriteBoolean = WriteData(buf, 1)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteBoolean de clsByteQueue.cls")
 End Function
 
 ''
@@ -407,6 +498,8 @@ Public Function WriteASCIIStringFixed(ByVal value As String) As Long
 'Last Modification: 04/27/06
 'Writes a fixed length ASCII string to the queue
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf() As Byte
     ReDim buf(Len(value) - 1) As Byte
     
@@ -414,6 +507,11 @@ Public Function WriteASCIIStringFixed(ByVal value As String) As Long
     Call CopyMemory(buf(0), ByVal StrPtr(StrConv(value, vbFromUnicode)), Len(value))
     
     WriteASCIIStringFixed = WriteData(buf, Len(value))
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteASCIIStringFixed de clsByteQueue.cls")
 End Function
 
 ''
@@ -430,6 +528,8 @@ Public Function WriteUnicodeStringFixed(ByVal value As String) As Long
 'Last Modification: 04/27/06
 'Writes a fixed length UNICODE string to the queue
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf() As Byte
     ReDim buf(LenB(value)) As Byte
     
@@ -437,6 +537,11 @@ Public Function WriteUnicodeStringFixed(ByVal value As String) As Long
     Call CopyMemory(buf(0), ByVal StrPtr(value), LenB(value))
     
     WriteUnicodeStringFixed = WriteData(buf, LenB(value))
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteUnicodeStringFixed de clsByteQueue.cls")
 End Function
 
 ''
@@ -453,6 +558,8 @@ Public Function WriteASCIIString(ByVal value As String) As Long
 'Last Modification: 04/27/06
 'Writes a variable length ASCII string to the queue
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf() As Byte
     ReDim buf(Len(value) + 1) As Byte
     
@@ -465,6 +572,11 @@ Public Function WriteASCIIString(ByVal value As String) As Long
     End If
     
     WriteASCIIString = WriteData(buf, Len(value) + 2)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteASCIIString de clsByteQueue.cls")
 End Function
 
 ''
@@ -481,6 +593,8 @@ Public Function WriteUnicodeString(ByVal value As String) As Long
 'Last Modification: 04/27/06
 'Writes a variable length UNICODE string to the queue
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf() As Byte
     ReDim buf(LenB(value) + 1) As Byte
     
@@ -493,6 +607,11 @@ Public Function WriteUnicodeString(ByVal value As String) As Long
     End If
     
     WriteUnicodeString = WriteData(buf, LenB(value) + 2)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteUnicodeString de clsByteQueue.cls")
 End Function
 
 ''
@@ -512,9 +631,16 @@ Public Function WriteBlock(ByRef value() As Byte, Optional ByVal length As Long 
 'Writes a byte array to the queue
 '***************************************************
     'Prevent from copying memory outside the array
+On Error GoTo ErrHandler
+  
     If length > UBound(value()) + 1 Or length < 0 Then length = UBound(value()) + 1
     
     WriteBlock = WriteData(value, length)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WriteBlock de clsByteQueue.cls")
 End Function
 
 ''
@@ -532,12 +658,19 @@ Public Function ReadByte() As Byte
 'Last Modification: 04/27/06
 'Reads a byte from the queue and removes it
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(0) As Byte
     
     'Read the data and remove it
     Call RemoveData(ReadData(buf, 1))
     
     ReadByte = buf(0)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadByte de clsByteQueue.cls")
 End Function
 
 ''
@@ -555,6 +688,8 @@ Public Function ReadInteger() As Integer
 'Last Modification: 04/27/06
 'Reads an integer from the queue and removes it
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(1) As Byte
     
     'Read the data and remove it
@@ -562,6 +697,11 @@ Public Function ReadInteger() As Integer
     
     'Copy data to temp buffer
     Call CopyMemory(ReadInteger, buf(0), 2)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadInteger de clsByteQueue.cls")
 End Function
 
 ''
@@ -579,6 +719,8 @@ Public Function ReadLong() As Long
 'Last Modification: 04/27/06
 'Reads a long from the queue and removes it
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(3) As Byte
     
     'Read the data and remove it
@@ -586,6 +728,11 @@ Public Function ReadLong() As Long
     
     'Copy data to temp buffer
     Call CopyMemory(ReadLong, buf(0), 4)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadLong de clsByteQueue.cls")
 End Function
 
 ''
@@ -603,6 +750,8 @@ Public Function ReadSingle() As Single
 'Last Modification: 10/28/07
 'Reads a single from the queue and removes it
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(3) As Byte
     
     'Read the data and remove it
@@ -610,6 +759,11 @@ Public Function ReadSingle() As Single
     
     'Copy data to temp buffer
     Call CopyMemory(ReadSingle, buf(0), 4)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadSingle de clsByteQueue.cls")
 End Function
 
 ''
@@ -627,6 +781,8 @@ Public Function ReadDouble() As Double
 'Last Modification: 10/28/07
 'Reads a double from the queue and removes it
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(7) As Byte
     
     'Read the data and remove it
@@ -634,6 +790,11 @@ Public Function ReadDouble() As Double
     
     'Copy data to temp buffer
     Call CopyMemory(ReadDouble, buf(0), 8)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadDouble de clsByteQueue.cls")
 End Function
 
 ''
@@ -651,12 +812,19 @@ Public Function ReadBoolean() As Boolean
 'Last Modification: 04/27/06
 'Reads a Boolean from the queue and removes it
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(0) As Byte
     
     'Read the data and remove it
     Call RemoveData(ReadData(buf, 1))
     
     If buf(0) = 1 Then ReadBoolean = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadBoolean de clsByteQueue.cls")
 End Function
 
 ''
@@ -676,6 +844,8 @@ Public Function ReadASCIIStringFixed(ByVal length As Long) As String
 'Last Modification: 04/27/06
 'Reads a fixed length ASCII string from the queue and removes it
 '***************************************************
+On Error GoTo ErrHandler
+  
     If length <= 0 Then Exit Function
     
     If queueLength >= length Then
@@ -689,6 +859,11 @@ Public Function ReadASCIIStringFixed(ByVal length As Long) As String
     Else
         Call Err.Raise(NOT_ENOUGH_DATA)
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadASCIIStringFixed de clsByteQueue.cls")
 End Function
 
 ''
@@ -708,6 +883,8 @@ Public Function ReadUnicodeStringFixed(ByVal length As Long) As String
 'Last Modification: 04/27/06
 'Reads a fixed length UNICODE string from the queue and removes it
 '***************************************************
+On Error GoTo ErrHandler
+  
     If length <= 0 Then Exit Function
     
     If queueLength >= length * 2 Then
@@ -721,6 +898,11 @@ Public Function ReadUnicodeStringFixed(ByVal length As Long) As String
     Else
         Call Err.Raise(NOT_ENOUGH_DATA)
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadUnicodeStringFixed de clsByteQueue.cls")
 End Function
 
 ''
@@ -739,6 +921,8 @@ Public Function ReadASCIIString() As String
 'Last Modification: 04/27/06
 'Reads a variable length ASCII string from the queue and removes it
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(1) As Byte
     Dim length As Integer
     
@@ -769,6 +953,11 @@ Public Function ReadASCIIString() As String
     Else
         Call Err.Raise(NOT_ENOUGH_DATA)
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadASCIIString de clsByteQueue.cls")
 End Function
 
 ''
@@ -787,6 +976,8 @@ Public Function ReadUnicodeString() As String
 'Last Modification: 04/27/06
 'Reads a variable length UNICODE string from the queue and removes it
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(1) As Byte
     Dim length As Integer
     
@@ -814,6 +1005,11 @@ Public Function ReadUnicodeString() As String
     Else
         Call Err.Raise(NOT_ENOUGH_DATA)
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadUnicodeString de clsByteQueue.cls")
 End Function
 
 ''
@@ -835,8 +1031,15 @@ Public Function ReadBlock(ByRef block() As Byte, ByVal dataLength As Long) As Lo
 'Reads a byte array from the queue and removes it
 '***************************************************
     'Read the data and remove it
+On Error GoTo ErrHandler
+  
     If dataLength > 0 Then _
         ReadBlock = RemoveData(ReadData(block(), dataLength))
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ReadBlock de clsByteQueue.cls")
 End Function
 
 ''
@@ -853,12 +1056,19 @@ Public Function PeekByte() As Byte
 'Last Modification: 04/27/06
 'Reads a byte from the queue but doesn't removes it
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(0) As Byte
     
     'Read the data and remove it
     Call ReadData(buf, 1)
     
     PeekByte = buf(0)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekByte de clsByteQueue.cls")
 End Function
 
 ''
@@ -875,6 +1085,8 @@ Public Function PeekInteger() As Integer
 'Last Modification: 04/27/06
 'Reads an integer from the queue but doesn't removes it
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(1) As Byte
     
     'Read the data and remove it
@@ -882,6 +1094,11 @@ Public Function PeekInteger() As Integer
     
     'Copy data to temp buffer
     Call CopyMemory(PeekInteger, buf(0), 2)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekInteger de clsByteQueue.cls")
 End Function
 
 ''
@@ -898,6 +1115,8 @@ Public Function PeekLong() As Long
 'Last Modification: 04/27/06
 'Reads a long from the queue but doesn't removes it
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(3) As Byte
     
     'Read the data and remove it
@@ -905,6 +1124,11 @@ Public Function PeekLong() As Long
     
     'Copy data to temp buffer
     Call CopyMemory(PeekLong, buf(0), 4)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekLong de clsByteQueue.cls")
 End Function
 
 ''
@@ -921,6 +1145,8 @@ Public Function PeekSingle() As Single
 'Last Modification: 10/28/07
 'Reads a single from the queue but doesn't removes it
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(3) As Byte
     
     'Read the data and remove it
@@ -928,6 +1154,11 @@ Public Function PeekSingle() As Single
     
     'Copy data to temp buffer
     Call CopyMemory(PeekSingle, buf(0), 4)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekSingle de clsByteQueue.cls")
 End Function
 
 ''
@@ -944,6 +1175,8 @@ Public Function PeekDouble() As Double
 'Last Modification: 10/28/07
 'Reads a double from the queue but doesn't removes it
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(7) As Byte
     
     'Read the data and remove it
@@ -951,6 +1184,11 @@ Public Function PeekDouble() As Double
     
     'Copy data to temp buffer
     Call CopyMemory(PeekDouble, buf(0), 8)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekDouble de clsByteQueue.cls")
 End Function
 
 ''
@@ -967,12 +1205,19 @@ Public Function PeekBoolean() As Boolean
 'Last Modification: 04/27/06
 'Reads a Boolean from the queue but doesn't removes it
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(0) As Byte
     
     'Read the data and remove it
     Call ReadData(buf, 1)
     
     If buf(0) = 1 Then PeekBoolean = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekBoolean de clsByteQueue.cls")
 End Function
 
 ''
@@ -991,6 +1236,8 @@ Public Function PeekASCIIStringFixed(ByVal length As Long) As String
 'Last Modification: 04/27/06
 'Reads a fixed length ASCII string from the queue but doesn't removes it
 '***************************************************
+On Error GoTo ErrHandler
+  
     If length <= 0 Then Exit Function
     
     If queueLength >= length Then
@@ -1004,6 +1251,11 @@ Public Function PeekASCIIStringFixed(ByVal length As Long) As String
     Else
         Call Err.Raise(NOT_ENOUGH_DATA)
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekASCIIStringFixed de clsByteQueue.cls")
 End Function
 
 ''
@@ -1022,6 +1274,8 @@ Public Function PeekUnicodeStringFixed(ByVal length As Long) As String
 'Last Modification: 04/27/06
 'Reads a fixed length UNICODE string from the queue but doesn't removes it
 '***************************************************
+On Error GoTo ErrHandler
+  
     If length <= 0 Then Exit Function
     
     If queueLength >= length * 2 Then
@@ -1035,6 +1289,11 @@ Public Function PeekUnicodeStringFixed(ByVal length As Long) As String
     Else
         Call Err.Raise(NOT_ENOUGH_DATA)
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekUnicodeStringFixed de clsByteQueue.cls")
 End Function
 
 ''
@@ -1052,6 +1311,8 @@ Public Function PeekASCIIString() As String
 'Last Modification: 04/27/06
 'Reads a variable length ASCII string from the queue but doesn't removes it
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(1) As Byte
     Dim length As Integer
     
@@ -1083,6 +1344,11 @@ Public Function PeekASCIIString() As String
     Else
         Call Err.Raise(NOT_ENOUGH_DATA)
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekASCIIString de clsByteQueue.cls")
 End Function
 
 ''
@@ -1100,6 +1366,8 @@ Public Function PeekUnicodeString() As String
 'Last Modification: 04/27/06
 'Reads a variable length UNICODE string from the queue but doesn't removes it
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim buf(1) As Byte
     Dim length As Integer
     
@@ -1129,6 +1397,11 @@ Public Function PeekUnicodeString() As String
     Else
         Call Err.Raise(NOT_ENOUGH_DATA)
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekUnicodeString de clsByteQueue.cls")
 End Function
 
 ''
@@ -1148,8 +1421,15 @@ Public Function PeekBlock(ByRef block() As Byte, ByVal dataLength As Long) As Lo
 'Reads a byte array from the queue but doesn't removes it
 '***************************************************
     'Read the data
+On Error GoTo ErrHandler
+  
     If dataLength > 0 Then _
         PeekBlock = ReadData(block(), dataLength)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function PeekBlock de clsByteQueue.cls")
 End Function
 
 ''

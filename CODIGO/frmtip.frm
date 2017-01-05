@@ -119,17 +119,31 @@ Option Explicit
 
 Private Sub Command1_Click()
 If frmtip.Check1.value = vbChecked Then
+On Error GoTo ErrHandler
+  
     tipf = "1"
 Else
     tipf = "0"
 End If
 
 CerrarVentana
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Command1_Click de frmtip.frm")
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmtip.frm")
 End Sub
 
 Private Sub Form_Deactivate()

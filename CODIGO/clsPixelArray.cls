@@ -117,7 +117,14 @@ Private Sub Class_Terminate()
 'Date: 24/08/2014
 'Free allocated memory.
 '******************************************
+On Error GoTo ErrHandler
+  
     Call CopyMemory(ByVal VarPtrArray(abBitValues), 0&, 4)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsPixelArray.cls")
 End Sub
 
 Public Function GetPixel(ByVal X As Long, ByVal Y As Long) As Long
@@ -126,6 +133,8 @@ Public Function GetPixel(ByVal X As Long, ByVal Y As Long) As Long
 'Date: 24/08/2014
 'A faster implementation of Windows API's GetPixel().
 '******************************************
+On Error GoTo ErrHandler
+  
     Dim nIndex As Long
     
     ' Make sure it's a valid position.
@@ -137,6 +146,11 @@ Public Function GetPixel(ByVal X As Long, ByVal Y As Long) As Long
         GetPixel = RGB(abBitValues(nIndex + 2, Y), abBitValues(nIndex + 1, Y), _
                        abBitValues(nIndex, Y))
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetPixel de clsPixelArray.cls")
 End Function
 
 Public Sub LoadDC(ByVal hdc As Long, Optional ByVal nWidth As Long, Optional ByVal nHeight As Long)
@@ -147,6 +161,8 @@ Public Sub LoadDC(ByVal hdc As Long, Optional ByVal nWidth As Long, Optional ByV
 'Consider passing width and height values when possible.
 'Otherwise, they might be automatically calculated.
 '******************************************
+On Error GoTo ErrHandler
+  
     Dim hMemoryDC As Long
     Dim hDIBSection As Long
     Dim lpBuffer As Long  ' Points to the pixels array.
@@ -197,6 +213,11 @@ Public Sub LoadDC(ByVal hdc As Long, Optional ByVal nWidth As Long, Optional ByV
     hdcBitmap = hdc
     nBitmapWidth = nWidth
     nBitmapHeight = nHeight
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadDC de clsPixelArray.cls")
 End Sub
 
 Public Sub Refresh(Optional ByVal nRectX As Long, Optional ByVal nRectY As Long, _
@@ -207,6 +228,8 @@ Public Sub Refresh(Optional ByVal nRectX As Long, Optional ByVal nRectY As Long,
 'Update device context.
 '******************************************
     ' Convert from lower-left to upper-left if necessary.
+On Error GoTo ErrHandler
+  
     Call SetDIBitsToDevice(hdcBitmap, nRectX, nRectY, _
                            IIf(nRectWidth, nRectWidth, nBitmapWidth), _
                            IIf(nRectHeight, nRectHeight, nBitmapHeight), _
@@ -214,6 +237,11 @@ Public Sub Refresh(Optional ByVal nRectX As Long, Optional ByVal nRectY As Long,
                            IIf(nRectY, nBitmapHeight - nRectY - nRectHeight, 0), _
                            0, nBitmapHeight, abBitValues(0, 0), bmi, _
                            DIB_RGB_COLORS)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Refresh de clsPixelArray.cls")
 End Sub
 
 Public Sub SetPixel(ByVal X As Long, ByVal Y As Long, ByVal crColor As Long)
@@ -223,6 +251,8 @@ Public Sub SetPixel(ByVal X As Long, ByVal Y As Long, ByVal crColor As Long)
 'A faster implementation of Windows API's SetPixel().
 'Set the specified color at the (X, Y) pixel.
 '******************************************
+On Error GoTo ErrHandler
+  
     Dim nIndex As Long
     
     nIndex = X * 3
@@ -232,6 +262,11 @@ Public Sub SetPixel(ByVal X As Long, ByVal Y As Long, ByVal crColor As Long)
         abBitValues(nIndex + 1, Y) = (crColor And &HFF00&) \ 256  ' Green
         abBitValues(nIndex, Y) = (crColor And &HFF0000) \ 65536   ' Blue
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetPixel de clsPixelArray.cls")
 End Sub
 
 Public Function ValidCoords(ByVal X As Long, ByVal Y As Long) As Boolean
@@ -241,6 +276,13 @@ Public Function ValidCoords(ByVal X As Long, ByVal Y As Long) As Boolean
 'Return True if the (X, Y) point is inside the screen limits.
 'False othersie.
 '******************************************
+On Error GoTo ErrHandler
+  
     ValidCoords = X >= 0 And X < nBitmapWidth And Y >= 0 And Y < nBitmapHeight
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ValidCoords de clsPixelArray.cls")
 End Function
 

@@ -115,21 +115,37 @@ Private MisMSG(0 To MAX_GM_MSG) As String
 Private Apunt(0 To MAX_GM_MSG) As Integer
 
 Public Sub CrearGMmSg(Nick As String, msg As String)
+On Error GoTo ErrHandler
+  
 If List1.ListCount < MAX_GM_MSG Then
         List1.AddItem Nick & "-" & List1.ListCount
         MisMSG(List1.ListCount - 1) = msg
         Apunt(List1.ListCount - 1) = List1.ListCount - 1
 End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CrearGMmSg de frmMSG.frm")
 End Sub
 
 Private Sub Form_Deactivate()
     Me.Visible = False
+On Error GoTo ErrHandler
+  
     List1.Clear
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Deactivate de frmMSG.frm")
 End Sub
 
 Private Sub Form_Load()
 
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
@@ -138,9 +154,16 @@ Private Sub Form_Load()
     Me.Picture = LoadPicture(App.path & "\graficos\VentanaShowSos.jpg")
     
     Call LoadButtons
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmMSG.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirGraficos
@@ -153,6 +176,11 @@ Private Sub LoadButtons()
     Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCerrarShowSos.jpg", _
                                     GrhPath & "BotonCerrarRolloverShowSos.jpg", _
                                     GrhPath & "BotonCerrarClickShowSos.jpg", Me)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmMSG.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -168,20 +196,41 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Me.Visible = False
     List1.Clear
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmMSG.frm")
 End Sub
 
 Private Sub list1_Click()
+On Error GoTo ErrHandler
+  
     Dim ind As Integer
     ind = Val(ReadField(2, List1.List(List1.ListIndex), Asc("-")))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub list1_Click de frmMSG.frm")
 End Sub
 
 Private Sub List1_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
+On Error GoTo ErrHandler
+  
     If Button = vbRightButton Then
         PopUpMenu menU_usuario
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub List1_MouseDown de frmMSG.frm")
 End Sub
 
 Private Sub List1_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -189,6 +238,8 @@ Private Sub List1_MouseMove(Button As Integer, Shift As Integer, X As Single, Y 
 End Sub
 
 Private Sub mnuBorrar_Click()
+On Error GoTo ErrHandler
+  
     If List1.ListIndex < 0 Then Exit Sub
     'Pablo (ToxicWaste)
     Dim aux As String
@@ -198,23 +249,42 @@ Private Sub mnuBorrar_Click()
     'Call WriteSOSRemove(List1.List(List1.listIndex))
     
     List1.RemoveItem List1.ListIndex
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub mnuBorrar_Click de frmMSG.frm")
 End Sub
 
 Private Sub mnuIR_Click()
     'Pablo (ToxicWaste)
+On Error GoTo ErrHandler
+  
     Dim aux As String
     aux = mid$(ReadField(1, List1.List(List1.ListIndex), Asc("-")), 10, Len(ReadField(1, List1.List(List1.ListIndex), Asc("-"))))
     Call WriteGoToChar(aux)
     '/Pablo (ToxicWaste)
     'Call WriteGoToChar(ReadField(1, List1.List(List1.listIndex), Asc("-")))
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub mnuIR_Click de frmMSG.frm")
 End Sub
 
 Private Sub mnutraer_Click()
     'Pablo (ToxicWaste)
+On Error GoTo ErrHandler
+  
     Dim aux As String
     aux = mid$(ReadField(1, List1.List(List1.ListIndex), Asc("-")), 10, Len(ReadField(1, List1.List(List1.ListIndex), Asc("-"))))
     Call WriteSummonChar(aux)
     'Pablo (ToxicWaste)
     'Call WriteSummonChar(ReadField(1, List1.List(List1.listIndex), Asc("-")))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub mnutraer_Click de frmMSG.frm")
 End Sub

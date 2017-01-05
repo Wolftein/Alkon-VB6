@@ -86,6 +86,8 @@ Private Function General_Drive_Get_Free_Bytes(ByVal DriveName As String) As Curr
 'Last Modify Date: 6/07/2004
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim retval As Long
     Dim FB As Currency
     Dim BT As Currency
@@ -94,6 +96,11 @@ Private Function General_Drive_Get_Free_Bytes(ByVal DriveName As String) As Curr
     retval = GetDiskFreeSpace(Left$(DriveName, 2), FB, BT, FBT)
     
     General_Drive_Get_Free_Bytes = FB * 10000 'convert result to actual size in bytes
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function General_Drive_Get_Free_Bytes de modCompression.bas")
 End Function
 
 ''
@@ -109,6 +116,8 @@ Private Sub Sort_Info_Headers(ByRef InfoHead() As INFOHEADER, ByVal First As Lon
 'Last Modify Date: 08/20/2007
 'Sorts the info headers by their file name using QuickSort.
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     Dim aux As INFOHEADER
     Dim min As Long
     Dim max As Long
@@ -137,6 +146,11 @@ Private Sub Sort_Info_Headers(ByRef InfoHead() As INFOHEADER, ByVal First As Lon
     
     If First < max Then Call Sort_Info_Headers(InfoHead, First, max)
     If min < Last Then Call Sort_Info_Headers(InfoHead, min, Last)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Sort_Info_Headers de modCompression.bas")
 End Sub
 
 ''
@@ -160,6 +174,8 @@ Private Function BinarySearch(ByRef ResourceFile As Integer, ByRef InfoHead As I
 'Last Modify Date: 08/21/2007
 'Searches for the specified InfoHeader
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     Dim ReadingHead As Long
     Dim ReadInfoHead As INFOHEADER
     
@@ -180,6 +196,11 @@ Private Function BinarySearch(ByRef ResourceFile As Integer, ByRef InfoHead As I
             End If
         End If
     Loop
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function BinarySearch de modCompression.bas")
 End Function
 
 ''
@@ -258,6 +279,8 @@ Private Sub Compress_Data(ByRef data() As Byte)
 'Last Modify Date: 10/13/2004
 'Compresses binary data avoiding data loses
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     Dim Dimensions As Long
     Dim DimBuffer As Long
     Dim BufTemp() As Byte
@@ -284,6 +307,11 @@ Private Sub Compress_Data(ByRef data() As Byte)
 #If SeguridadAlkon Then
     Call Secure_Compressed_Data(data)
 #End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Compress_Data de modCompression.bas")
 End Sub
 
 ''
@@ -298,6 +326,8 @@ Private Sub Decompress_Data(ByRef data() As Byte, ByVal OrigSize As Long)
 'Last Modify Date: 10/13/2004
 'Decompresses binary data
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     Dim BufTemp() As Byte
     
     ReDim BufTemp(OrigSize - 1)
@@ -313,6 +343,11 @@ Private Sub Decompress_Data(ByRef data() As Byte, ByVal OrigSize As Long)
     data = BufTemp
     
     Erase BufTemp
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Decompress_Data de modCompression.bas")
 End Sub
 
 ''
@@ -521,7 +556,8 @@ On Local Error GoTo ErrHandler
 Exit Function
 
 ErrHandler:
-    Close ResourceFile
+  Close ResourceFile
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Get_File_RawData de modCompression.bas")
 End Function
 
 ''
@@ -698,6 +734,8 @@ Public Function Get_File_Data(ByRef ResourcePath As String, ByRef FileName As St
 'Last Modify Date: 08/21/2007
 'Retrieves a byte array with the specified file data
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     Dim InfoHead As INFOHEADER
     
     If Get_InfoHeader(ResourcePath, FileName, InfoHead) Then
@@ -706,6 +744,11 @@ Public Function Get_File_Data(ByRef ResourcePath As String, ByRef FileName As St
     Else
         Call MsgBox("No se se encontro el recurso " & FileName)
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Get_File_Data de modCompression.bas")
 End Function
 
 ''
@@ -782,26 +825,33 @@ End Function
 '
 ' @return   True if are equals.
 
-Private Function Compare_Datas(ByRef data1() As Byte, ByRef data2() As Byte) As Boolean
+Private Function Compare_Datas(ByRef Data1() As Byte, ByRef Data2() As Byte) As Boolean
 '*****************************************************************
 'Author: Nicolas Matias Gonzalez (NIGO)
 'Last Modify Date: 02/11/2007
 'Compare two byte arrays to detect any difference
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     Dim length As Long
     Dim act As Long
     
-    length = UBound(data1) + 1
+    length = UBound(Data1) + 1
     
-    If (UBound(data2) + 1) = length Then
+    If (UBound(Data2) + 1) = length Then
         While act < length
-            If data1(act) Xor data2(act) Then Exit Function
+            If Data1(act) Xor Data2(act) Then Exit Function
             
             act = act + 1
         Wend
         
         Compare_Datas = True
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Compare_Datas de modCompression.bas")
 End Function
 
 ''
@@ -825,6 +875,8 @@ Private Function ReadNext_InfoHead(ByRef ResourceFile As Integer, ByRef FileHead
 'Last Modify Date: 08/24/2007
 'Reads the next InfoHeader
 '*****************************************************************
+On Error GoTo ErrHandler
+  
 
     If ReadFiles < FileHead.lngNumFiles Then
         'Read header
@@ -835,6 +887,11 @@ Private Function ReadNext_InfoHead(ByRef ResourceFile As Integer, ByRef FileHead
     End If
     
     ReadFiles = ReadFiles + 1
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ReadNext_InfoHead de modCompression.bas")
 End Function
 
 ''
@@ -855,6 +912,8 @@ Public Function GetNext_Bitmap(ByRef ResourcePath As String, ByRef ReadFiles As 
 'Last Modify Date: 12/02/2007
 'Reads the next InfoHeader
 '*****************************************************************
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 
     Dim ResourceFile As Integer
@@ -888,6 +947,11 @@ On Error Resume Next
     Wend
     
     Close ResourceFile
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetNext_Bitmap de modCompression.bas")
 End Function
 
 ''
@@ -1164,8 +1228,11 @@ End Function
 ' @return   True if no error occurred.
 #If SeguridadAlkon Then
 Public Function Apply_Patch(ByRef ResourcePath As String, ByRef PatchPath As String, ByVal CheckSum As String, ByRef prgBar As ProgressBar) As Boolean
+On Error GoTo ErrHandler
 #Else
+  
 Public Function Apply_Patch(ByRef ResourcePath As String, ByRef PatchPath As String, ByRef prgBar As ProgressBar) As Boolean
+On Error GoTo ErrHandler
 #End If
 '*****************************************************************
 'Author: Nicolas Matias Gonzalez (NIGO)
@@ -1437,7 +1504,14 @@ Private Function AlignScan(ByVal inWidth As Long, ByVal inDepth As Integer) As L
 'Author: Unknown
 'Last Modify Date: Unknown
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     AlignScan = (((inWidth * inDepth) + &H1F) And Not &H1F&) \ &H8
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AlignScan de modCompression.bas")
 End Function
 
 ''
@@ -1453,6 +1527,8 @@ Public Function GetVersion(ByVal ResourceFilePath As String) As Long
 'Last Modify Date: 11/23/2008
 '
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     Dim ResourceFile As Integer
     Dim FileHead As FILEHEADER
     
@@ -1467,6 +1543,11 @@ Public Function GetVersion(ByVal ResourceFilePath As String) As Long
     Close ResourceFile
     
     GetVersion = FileHead.lngFileVersion
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetVersion de modCompression.bas")
 End Function
 
 

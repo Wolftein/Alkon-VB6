@@ -86,9 +86,16 @@ End Sub
 
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     LoadCustomConsole
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmConfigMsg.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -97,6 +104,8 @@ End Sub
 
 Private Sub Form_Load()
 
+On Error GoTo ErrHandler
+  
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaConfigurarConsola.jpg")
     Call LoadButtons
     
@@ -120,9 +129,16 @@ Private Sub Form_Load()
     If trabajoEnabled Then imgChckTrabajo.Picture = picCheckBox
     If infoEnabled Then imgChckInfo.Picture = picCheckBox
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmConfigMsg.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
 
     Dim GrhPath As String
     GrhPath = DirInterfaces & SELECTED_UI
@@ -143,9 +159,16 @@ Private Sub LoadButtons()
     Set picCheckBox = LoadPicture(GrhPath & "BotonCheckbox.jpg")
     
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmConfigMsg.frm")
 End Sub
 
 Private Sub imgChckClan_Click()
+On Error GoTo ErrHandler
+  
     clanEnabled = Not clanEnabled
     
     If clanEnabled Then
@@ -153,9 +176,16 @@ Private Sub imgChckClan_Click()
     Else
         Set imgChckClan.Picture = Nothing
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChckClan_Click de frmConfigMsg.frm")
 End Sub
 
 Private Sub imgChckCombate_Click()
+On Error GoTo ErrHandler
+  
     combateEnabled = Not combateEnabled
     
     If combateEnabled Then
@@ -163,9 +193,16 @@ Private Sub imgChckCombate_Click()
     Else
         Set imgChckCombate.Picture = Nothing
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChckCombate_Click de frmConfigMsg.frm")
 End Sub
 
 Private Sub imgChckInfo_Click()
+On Error GoTo ErrHandler
+  
     infoEnabled = Not infoEnabled
     
     If infoEnabled Then
@@ -173,9 +210,16 @@ Private Sub imgChckInfo_Click()
     Else
         Set imgChckInfo.Picture = Nothing
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChckInfo_Click de frmConfigMsg.frm")
 End Sub
 
 Private Sub imgChckParty_Click()
+On Error GoTo ErrHandler
+  
     partyEnabled = Not partyEnabled
     
     If partyEnabled Then
@@ -183,9 +227,16 @@ Private Sub imgChckParty_Click()
     Else
         Set imgChckParty.Picture = Nothing
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChckParty_Click de frmConfigMsg.frm")
 End Sub
 
 Private Sub imgChckTrabajo_Click()
+On Error GoTo ErrHandler
+  
     trabajoEnabled = Not trabajoEnabled
     
     If trabajoEnabled Then
@@ -193,10 +244,17 @@ Private Sub imgChckTrabajo_Click()
     Else
         Set imgChckTrabajo.Picture = Nothing
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChckTrabajo_Click de frmConfigMsg.frm")
 End Sub
 
 Private Sub imgGuardar_Click()
         
+On Error GoTo ErrHandler
+  
 
     Call WriteVar(App.path & CustomPath, "CONFIG", "Clan", CInt(clanEnabled) * -1)
     Call WriteVar(App.path & CustomPath, "CONFIG", "Party", CInt(partyEnabled) * -1)
@@ -206,6 +264,11 @@ Private Sub imgGuardar_Click()
     
     Call CerrarVentana
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgGuardar_Click de frmConfigMsg.frm")
 End Sub
 
 Private Sub imgSalir_Click()

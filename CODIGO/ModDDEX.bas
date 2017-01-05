@@ -198,33 +198,63 @@ Public Declare Function CrearParticulas Lib "DDEX.dll" (ByRef c As Any) As Long
 Public Declare Function DibujarParticulas Lib "DDEX.dll" (ByVal p As Long, ByVal x As Long, ByVal y As Long) As Long
 
 Public Sub InitPresenterEffects()
+On Error GoTo ErrHandler
+  
     Dim I As Integer
     Set PresenterEffects(PresenterEffectsEnum.BossAppears) = New BossAppearsPresenterEffect
     
     For I = 0 To PresenterEffectsEnum.ENUMSIZE - 1
         PresenterEffects(I).Init
     Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitPresenterEffects de ModDDEX.bas")
 End Sub
 Public Sub DrawPresenterEffects()
+On Error GoTo ErrHandler
+  
     Dim I As Integer
     For I = 0 To PresenterEffectsEnum.ENUMSIZE - 1
         PresenterEffects(I).Render
     Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DrawPresenterEffects de ModDDEX.bas")
 End Sub
 Public Sub DisablePresenterEffects(effect As PresenterEffectsEnum)
+On Error GoTo ErrHandler
+  
     If effect < PresenterEffectsEnum.ENUMSIZE Then
         PresenterEffects(effect).Disable
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DisablePresenterEffects de ModDDEX.bas")
 End Sub
 
 Public Sub DisableAllPresenterEffects()
+On Error GoTo ErrHandler
+  
     Dim I As Integer
     For I = 0 To PresenterEffectsEnum.ENUMSIZE - 1
         PresenterEffects(I).Disable
     Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DisableAllPresenterEffects de ModDDEX.bas")
 End Sub
 
 Public Sub EnablePresenterEffect(effect As PresenterEffectsEnum, Optional ByVal Arg1 As String)
+On Error GoTo ErrHandler
+  
     If effect < PresenterEffectsEnum.ENUMSIZE Then
         Select Case effect
             Case PresenterEffectsEnum.BossAppears
@@ -232,28 +262,56 @@ Public Sub EnablePresenterEffect(effect As PresenterEffectsEnum, Optional ByVal 
         End Select
         PresenterEffects(effect).Enabled
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnablePresenterEffect de ModDDEX.bas")
 End Sub
 
 Public Sub InitDeathEffect()
+On Error GoTo ErrHandler
+  
     Set DeathEffect.animation = New Cls_DDEXColorAnimation
     DeathEffect.State = Inactive
     DeathEffect.Time = 1500
     Call DeathEffect.animation.Init(DDEXRGBA(1, 1, 1, 1), DDEXRGBA(1, 1, 1, 1), 1000, False)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitDeathEffect de ModDDEX.bas")
 End Sub
 
 Public Sub GoAlive()
+On Error GoTo ErrHandler
+  
     Call DeathEffect.animation.Configure(DDEXRGBA(1, 0, 100, 1), DDEXRGBA(1, 100, 0, 1), DeathEffect.Time, False)
     DeathEffect.animation.Start
     DeathEffect.State = ToAlive
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GoAlive de ModDDEX.bas")
 End Sub
 
 Public Sub GoGhost()
+On Error GoTo ErrHandler
+  
     Call DeathEffect.animation.Configure(DDEXRGBA(1, 100, 0, 1), DDEXRGBA(1, 0, 100, 1), DeathEffect.Time, False)
     DeathEffect.animation.Start
     DeathEffect.State = ToGhost
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub GoGhost de ModDDEX.bas")
 End Sub
 
 Public Sub ShowDeathEffect()
+On Error GoTo ErrHandler
+  
     
     Dim c As tDDEXRGBA
     Dim T As tDDEXEFFECTVALUES
@@ -285,9 +343,16 @@ Public Sub ShowDeathEffect()
             DeathEffect.animation.Tick
     End Select
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ShowDeathEffect de ModDDEX.bas")
 End Sub
 
 Public Function IniciarParticulas()
+On Error GoTo ErrHandler
+  
     Dim c As CParticula
     c.color.a = 180
     
@@ -309,8 +374,15 @@ Public Function IniciarParticulas()
     c.Ancho = 20
     c.alto = 200
     IniciarParticulas = CrearParticulas(c)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IniciarParticulas de ModDDEX.bas")
 End Function
 Public Function IniciarParticulas2()
+On Error GoTo ErrHandler
+  
     Dim c As CParticula
     c.color.a = 180
     
@@ -332,14 +404,28 @@ Public Function IniciarParticulas2()
     c.Ancho = 20
     c.alto = 200
     IniciarParticulas2 = CrearParticulas(c)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IniciarParticulas2 de ModDDEX.bas")
 End Function
 Public Function DDEXRGBA(a As Byte, r As Byte, g As Byte, b As Byte) As tDDEXRGBA
+On Error GoTo ErrHandler
+  
     DDEXRGBA.a = a
     DDEXRGBA.r = r
     DDEXRGBA.g = g
     DDEXRGBA.b = b
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function DDEXRGBA de ModDDEX.bas")
 End Function
 Public Sub DDEXInit()
+On Error GoTo ErrHandler
+  
     
     DDEXColors.White = DDEXRGBA(255, 255, 255, 255)
     DDEXColors.Black = DDEXRGBA(255, 0, 0, 0)
@@ -350,8 +436,15 @@ Public Sub DDEXInit()
     DDEXBlack = DDEXRGBA(255, 255, 255, 255)
     
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DDEXInit de ModDDEX.bas")
 End Sub
 Public Sub DDEXLoad(hwnd As Long)
+On Error GoTo ErrHandler
+  
   If Not MainDDEX.Iniciar(hwnd, "Graficos", ddexConfig) Then
         MsgBox "Error al iniciar video"
         End
@@ -373,14 +466,28 @@ Public Sub DDEXLoad(hwnd As Long)
     Call InitMapBanner
     Call InitDeathEffect
     Call InitPresenterEffects
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DDEXLoad de ModDDEX.bas")
 End Sub
 Public Sub InitMapBanner()
+On Error GoTo ErrHandler
+  
     MapBanner.font = FuentesJuego.MapBanner
     Set MapBanner.animation = New Cls_DDEXColorAnimation
     Call MapBanner.animation.Init(DDEXRGBA(255, 255, 255, 255), DDEXRGBA(0, 255, 255, 255), 500, False)
     MapBanner.State = Inactive
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitMapBanner de ModDDEX.bas")
 End Sub
 Public Sub MapBannerShow(Text As String, Optional ByVal duration As Long = 500)
+On Error GoTo ErrHandler
+  
     MapBanner.Text = Text
     MapBanner.State = FadeIn
     MapBanner.X = (MainViewWidth / 2) - (GetTextSize(MapBanner.font, Text) / 2)
@@ -388,11 +495,25 @@ Public Sub MapBannerShow(Text As String, Optional ByVal duration As Long = 500)
     MapBanner.Opacity = 150
     Call MapBanner.animation.Configure(DDEXRGBA(0, 0, 0, 0), DDEXRGBA(MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity, MapBanner.Opacity), duration, False)
     Call MapBanner.animation.Start
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MapBannerShow de ModDDEX.bas")
 End Sub
 Public Sub MapBannerHide()
+On Error GoTo ErrHandler
+  
     MapBanner.State = Inactive
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MapBannerHide de ModDDEX.bas")
 End Sub
 Public Sub MapBannerDraw()
+On Error GoTo ErrHandler
+  
     Dim c As tDDEXRGBA
     
     If MapBanner.State <> Inactive Then
@@ -421,16 +542,30 @@ Public Sub MapBannerDraw()
         
         Call MainDDEX.DBTexto(MapBanner.Text, MapBanner.X, MapBanner.Y, c, MapBanner.font)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MapBannerDraw de ModDDEX.bas")
 End Sub
 
 Public Function MakeDefaultDDEx(hwnd As Long) As Cls_DDEx
    Dim ddex_ As Cls_DDEx
    
+On Error GoTo ErrHandler
+  
    Set ddex_ = New Cls_DDEx
    Call ddex_.Iniciar(hwnd, "Graficos", ddexConfig)
    Set MakeDefaultDDEx = ddex_
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MakeDefaultDDEx de ModDDEX.bas")
 End Function
 Public Sub LoadFontDescription()
+On Error GoTo ErrHandler
+  
     FuentesJuego.FuenteBase = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 255, 255, 255, 255)
     FuentesJuego.NickCriminal = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 255, 0, 0, 255)
     FuentesJuego.NickCiudadano = CreateFontInDDEX(MainDDEX, "Tahoma", 8, True, False, 0, 128, 255, 255)
@@ -467,9 +602,16 @@ Public Sub LoadFontDescription()
     
     FuentesJuego.MapBanner = CreateFontInDDEX(MainDDEX, "Tahoma", 20, False, False, 255, 255, 255, 255)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadFontDescription de ModDDEX.bas")
 End Sub
 
 Public Function GetFontByPrivs(ByVal privs As Integer) As tFuente
+On Error GoTo ErrHandler
+  
     Select Case privs
         Case 1
             GetFontByPrivs = FuentesJuego.NickConsejero
@@ -482,6 +624,11 @@ Public Function GetFontByPrivs(ByVal privs As Integer) As tFuente
         Case 7
             GetFontByPrivs = FuentesJuego.NickConsejo
     End Select
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetFontByPrivs de ModDDEX.bas")
 End Function
 
 
@@ -544,16 +691,25 @@ Err:
 End Function
 
 Public Function GetLightValue(ByVal value As Integer) As Integer
+On Error GoTo ErrHandler
+  
     Dim m As Integer
     Dim r As Integer
     m = value * 50 / 127
     r = CInt(m - 50)
     
     GetLightValue = IIf(r < -50, 0, r)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetLightValue de ModDDEX.bas")
 End Function
 
 
 Public Sub DDEXProxyGetBytes(ByRef data As DDEXFILEARR)
+On Error GoTo ErrHandler
+  
     DDEXProxyFreeBytes
     If GetImageFromNum(data.FileNum, imageBytes) Then
         data.FileType = 1
@@ -563,10 +719,22 @@ Public Sub DDEXProxyGetBytes(ByRef data As DDEXFILEARR)
         data.FileType = 0
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DDEXProxyGetBytes de ModDDEX.bas")
 End Sub
 
 Public Sub DDEXProxyFreeBytes()
+On Error GoTo ErrHandler
+  
     Erase imageBytes
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DDEXProxyFreeBytes de ModDDEX.bas")
 End Sub
 
 
@@ -576,6 +744,8 @@ Public Function GetImageFromNum(ByVal FileNum As Long, ByRef data() As Byte) As 
 'Last Modify Date: 19/01/2015
 'Retrieves a byte array from image num
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     Dim InfoHead As INFOHEADER
     
     If Get_InfoHeader(App.path & "\" & Config_Inicio.DirGraficos & "\", FileNum & ".BMP", InfoHead) Then
@@ -589,4 +759,9 @@ Public Function GetImageFromNum(ByVal FileNum As Long, ByRef data() As Byte) As 
             GetImageFromNum = False
         End If
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetImageFromNum de ModDDEX.bas")
 End Function

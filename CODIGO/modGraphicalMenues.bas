@@ -24,9 +24,16 @@ End Type
 Public Menue(1 To 1) As tMenue
 
 Public Sub InitializeMenues()
+On Error GoTo ErrHandler
+  
     ReDim Menue(1).Button(1 To 2) As Byte
     Menue(1).Button(1) = eMenueType.Party
     Menue(1).Button(2) = eMenueType.Friends
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitializeMenues de modGraphicalMenues.bas")
 End Sub
 
 

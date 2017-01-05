@@ -152,8 +152,15 @@ Public LastButtonPressed As clsGraphicalButton
 
 Private Sub imgClose_Click()
     Call frmMain.Socket1.Disconnect
+On Error GoTo ErrHandler
+  
     Unload Me
     frmConnect.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgClose_Click de frmAccountCreate.frm")
 End Sub
 
 Private Sub Form_Load()
@@ -162,6 +169,8 @@ Private Sub Form_Load()
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -176,6 +185,11 @@ Private Sub LoadButtons()
     Call cCloseButton.Initialize(Me.imgClose, GrhPath & "RegresarRollover.gif", _
                                  GrhPath & "RegresarRollover.gif", _
                                  GrhPath & "RegresarRollover.gif", Me)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmAccountCreate.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -183,11 +197,13 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub imgCreateAccount_Click()
-    If ValidInput(txtName.Text, txtPassword.Text, txtRePassword.Text, _
-                  txtEmail.Text, txtSecurityCode.Text) Then
-        If txtPassword.Text = txtRePassword.Text Then
-            If CheckMailString(txtEmail.Text) Then
-                If Not txtSecurityCode.Text = txtName.Text Then
+On Error GoTo ErrHandler
+  
+    If ValidInput(txtName.text, txtPassword.text, txtRePassword.text, _
+                  txtEmail.text, txtSecurityCode.text) Then
+        If txtPassword.text = txtRePassword.text Then
+            If CheckMailString(txtEmail.text) Then
+                If Not txtSecurityCode.text = txtName.text Then
                     Call modAccount.Set_Acc_Data_To_Create
                 
                     ' Already connected.
@@ -204,4 +220,9 @@ Private Sub imgCreateAccount_Click()
     Else
         Call MsgBox("Complete todos los campos.")
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCreateAccount_Click de frmAccountCreate.frm")
 End Sub

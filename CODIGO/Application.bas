@@ -38,5 +38,12 @@ Public Function IsAppActive() As Boolean
 'Last Modify Date: 03/03/2007
 'Checks if this is the active application or not
 '***************************************************
+On Error GoTo ErrHandler
+  
     IsAppActive = (GetActiveWindow <> 0)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function IsAppActive de Application.bas")
 End Function

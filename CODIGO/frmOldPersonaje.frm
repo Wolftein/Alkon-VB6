@@ -152,6 +152,8 @@ Private Const textoSalir = "Volver a la pantalla principal" & vbNewLine & "para 
 
 Private Sub Form_Load()
 Dim j
+On Error GoTo ErrHandler
+  
 For Each j In Image1()
     j.Tag = "0"
 Next
@@ -165,10 +167,17 @@ Image1(2).Picture = LoadPicture(App.path & "\Graficos\bteclas.jpg")
 
 
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmOldPersonaje.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
 If Image1(0).Tag = "1" Then
+On Error GoTo ErrHandler
+  
             Me.lblInfo.Visible = False
             Me.lblInfo.Caption = vbNullString
             Image1(0).Tag = "0"
@@ -187,10 +196,17 @@ If Image1(2).Tag = "1" Then
             Image1(2).Picture = LoadPicture(App.path & "\Graficos\bteclas.jpg")
 End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Form_MouseMove de frmOldPersonaje.frm")
 End Sub
 
 Private Sub Image1_Click(Index As Integer)
 
+On Error GoTo ErrHandler
+  
 Call Audio.PlayWave(SND_CLICK)
 
 Select Case Index
@@ -240,10 +256,17 @@ Select Case Index
         Me.PasswordTxt.SetFocus
         
 End Select
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Image1_Click de frmOldPersonaje.frm")
 End Sub
 
 Private Sub Image1_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
 Select Case Index
+On Error GoTo ErrHandler
+  
     Case 0
         If Image1(0).Tag = "0" Then
             Me.lblInfo.Visible = True
@@ -270,10 +293,22 @@ Select Case Index
         End If
         
 End Select
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Image1_MouseMove de frmOldPersonaje.frm")
 End Sub
 
 Private Sub PasswordTxt_KeyDown(KeyCode As Integer, Shift As Integer)
     If KeyCode = vbKeyReturn Then
+On Error GoTo ErrHandler
+  
         Call Image1_Click(0)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub PasswordTxt_KeyDown de frmOldPersonaje.frm")
 End Sub

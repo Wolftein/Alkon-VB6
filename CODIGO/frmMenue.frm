@@ -111,6 +111,8 @@ Public LastButtonPressed As clsGraphicalButton
 Private MaxHeight As Long
 
 Public Sub SetMenue(ByVal MyMenue As Byte)
+On Error GoTo ErrHandler
+  
     frmMenue.Height = 0
     MaxHeight = 0
     
@@ -120,10 +122,17 @@ Public Sub SetMenue(ByVal MyMenue As Byte)
     
     Me.Visible = True
     
-    TimerMenue.enabled = True
+    TimerMenue.Enabled = True
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetMenue de frmMenue.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     Dim I As Integer
     
@@ -340,6 +349,11 @@ Private Sub LoadButtons()
     Else
         imgMenue10.Visible = False
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmMenue.frm")
 End Sub
 
 Private Sub Form_LostFocus()
@@ -347,6 +361,8 @@ Private Sub Form_LostFocus()
 End Sub
 
 Private Sub MenueClick(ByVal Index As Byte)
+On Error GoTo ErrHandler
+  
     Select Case Menue(ActualMenue).Button(Index)
         Case eMenueType.Friends
             If ProfileName = "NO" Then
@@ -364,6 +380,11 @@ Private Sub MenueClick(ByVal Index As Byte)
     End Select
     
     Unload Me
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MenueClick de frmMenue.frm")
 End Sub
 
 Private Sub imgMenue1_Click()
@@ -406,8 +427,10 @@ Private Sub imgMenue10_Click()
     Call MenueClick(10)
 End Sub
 Private Sub TimerMenue_Timer()
+On Error GoTo ErrHandler
+  
     If Me.Visible = False Then
-        TimerMenue.enabled = False
+        TimerMenue.Enabled = False
         Exit Sub
     End If
     
@@ -415,7 +438,12 @@ Private Sub TimerMenue_Timer()
         Me.Height = Me.Height + MaxHeight / 10
         If Me.Height >= MaxHeight Then
             Me.Height = MaxHeight
-            TimerMenue.enabled = False
+            TimerMenue.Enabled = False
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TimerMenue_Timer de frmMenue.frm")
 End Sub

@@ -65,6 +65,8 @@ Public Property Let SetVerNumeros(ByVal Ver As Byte)
 End Property
 
 Public Sub DoScroll(ByVal Direccion As Byte)
+On Error GoTo ErrHandler
+  
 
     If CanScroll(Direccion) Then
         If Direccion = 1 Then
@@ -80,9 +82,16 @@ Public Sub DoScroll(ByVal Direccion As Byte)
         Call RenderMap
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoScroll de clsGraphicalMap.cls")
 End Sub
 
 Private Function CanScroll(ByVal Direccion As Byte)
+On Error GoTo ErrHandler
+  
 
     If Direccion = 1 Then
         CanScroll = MapOffsetY > 0
@@ -94,9 +103,16 @@ Private Function CanScroll(ByVal Direccion As Byte)
         CanScroll = MapOffsetX > 0
     End If
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function CanScroll de clsGraphicalMap.cls")
 End Function
 
 Private Function ClickMap(ByVal X As Long, ByVal Y As Long) As Long
+On Error GoTo ErrHandler
+  
 
     Dim temp As Long
     Dim temp_x As Long
@@ -113,9 +129,16 @@ Private Function ClickMap(ByVal X As Long, ByVal Y As Long) As Long
         Call ShowIntMapInfo(ClickMap)
     End If
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ClickMap de clsGraphicalMap.cls")
 End Function
 
 Public Sub RenderMap()
+On Error GoTo ErrHandler
+  
     Dim X As Long
     Dim Y As Long
     Dim TempRect As RECT
@@ -176,12 +199,19 @@ Public Sub RenderMap()
     Next X
 
     DDex.MostrarPantalla
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RenderMap de clsGraphicalMap.cls")
 End Sub
 
 
 Friend Sub Initialize(ByRef ddexConfig As DDEXCFG, ByRef MapPic As PictureBox, ByVal MyWidth As Byte, ByVal MyHeight As Byte, _
                             Optional ByVal FontSize As Integer = 7, Optional ByVal TileWidth As Integer = 64, _
                             Optional ByVal TileHeight As Integer = 64)
+On Error GoTo ErrHandler
+  
 
     Set MapWindow = MapPic
     Set DDex = New Cls_DDEx
@@ -208,9 +238,16 @@ Friend Sub Initialize(ByRef ddexConfig As DDEXCFG, ByRef MapPic As PictureBox, B
     MapSelFont = ModDDEX.CreateFontInDDEX(DDex, "Verdana", 7, True, False, 255, 255, 255, 255)
     
     Call CenterMap
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsGraphicalMap.cls")
 End Sub
 
 Private Sub CenterMap()
+On Error GoTo ErrHandler
+  
     
     Dim X As Byte
     Dim Y As Byte
@@ -237,12 +274,19 @@ Private Sub CenterMap()
         Next Y
     Next X
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CenterMap de clsGraphicalMap.cls")
 End Sub
 
 Private Sub MapWindow_MouseUp(Button As Integer, Shift As Integer, X As Single, Y As Single)
     Dim temp_x As Long
     Dim temp_y As Long
 
+On Error GoTo ErrHandler
+  
     If X < 0 Or Y < 0 Or X > MapWindow.Width Or Y > MapWindow.Height Then
         Exit Sub
     End If
@@ -250,6 +294,11 @@ Private Sub MapWindow_MouseUp(Button As Integer, Shift As Integer, X As Single, 
     SelectedMap = ClickMap(X, Y)
 
     Call RenderMap
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MapWindow_MouseUp de clsGraphicalMap.cls")
 End Sub
 
 

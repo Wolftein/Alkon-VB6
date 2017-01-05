@@ -46,35 +46,84 @@ Public LastDragDrop As clsGraphicalInventory
 Private lFrameTimer As Long
 
 Public Function DirGraficos() As String
+On Error GoTo ErrHandler
+  
     DirGraficos = App.path & "\" & Config_Inicio.DirGraficos & "\"
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DirGraficos de General.bas")
 End Function
 
 Public Function DirInterfaces() As String
+On Error GoTo ErrHandler
+  
     DirInterfaces = App.path & "\" & Config_Inicio.DirGraficos & "\Interfaces\"
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DirInterfaces de General.bas")
 End Function
 
 Public Function DirSound() As String
+On Error GoTo ErrHandler
+  
     DirSound = App.path & "\" & Config_Inicio.DirSonidos & "\"
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DirSound de General.bas")
 End Function
 
 Public Function DirMidi() As String
+On Error GoTo ErrHandler
+  
     DirMidi = App.path & "\" & Config_Inicio.DirMusica & "\"
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DirMidi de General.bas")
 End Function
 
 Public Function DirMapas() As String
+On Error GoTo ErrHandler
+  
     DirMapas = App.path & "\" & Config_Inicio.DirMapas & "\"
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DirMapas de General.bas")
 End Function
 
 Public Function DirExtras() As String
+On Error GoTo ErrHandler
+  
     DirExtras = App.path & "\EXTRAS\"
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function DirExtras de General.bas")
 End Function
 
 Public Function RandomNumber(ByVal LowerBound As Long, ByVal UpperBound As Long) As Long
     'Initialize randomizer
+On Error GoTo ErrHandler
+  
     Randomize Timer
     
     'Generate random number
     RandomNumber = (UpperBound - LowerBound) * Rnd + LowerBound
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RandomNumber de General.bas")
 End Function
 
 Public Function GetRawName(ByRef sName As String) As String
@@ -84,6 +133,8 @@ Public Function GetRawName(ByRef sName As String) As String
 'Last Modified By: -
 'Returns the char name without the clan name (if it has it).
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Pos As Integer
     
@@ -95,9 +146,16 @@ Public Function GetRawName(ByRef sName As String) As String
         GetRawName = sName
     End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetRawName de General.bas")
 End Function
 
 Sub CargarAnimArmas()
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 
     Dim loopc As Long
@@ -115,8 +173,15 @@ On Error Resume Next
         InitGrh WeaponAnimData(loopc).WeaponWalk(3), Val(GetVar(arch, "ARMA" & loopc, "Dir3")), 0
         InitGrh WeaponAnimData(loopc).WeaponWalk(4), Val(GetVar(arch, "ARMA" & loopc, "Dir4")), 0
     Next loopc
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarAnimArmas de General.bas")
 End Sub
 Sub CargarDialogos()
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 '***************************************************
 'Author: Juan Dalmasso (CHOTS)
@@ -141,8 +206,15 @@ Dim archivoC As String
     Next I
     
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarDialogos de General.bas")
 End Sub
 Sub CargarColores()
+On Error GoTo ErrHandler
+  
 On Error Resume Next
     Dim archivoC As String
     
@@ -176,10 +248,17 @@ On Error Resume Next
     ColoresPJ(48).r = CByte(GetVar(archivoC, "AT", "R"))
     ColoresPJ(48).g = CByte(GetVar(archivoC, "AT", "G"))
     ColoresPJ(48).b = CByte(GetVar(archivoC, "AT", "B"))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarColores de General.bas")
 End Sub
 
 #If SeguridadAlkon Then
 Sub InitMI()
+On Error GoTo ErrHandler
+  
     Dim alternativos As Integer
     Dim CualMITemp As Integer
     
@@ -197,10 +276,17 @@ Sub InitMI()
         Set MI(CualMI) = Nothing
     End If
     CualMI = CualMITemp
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitMI de General.bas")
 End Sub
 #End If
 
 Sub CargarAnimEscudos()
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 
     Dim loopc As Long
@@ -218,6 +304,11 @@ On Error Resume Next
         InitGrh ShieldAnimData(loopc).ShieldWalk(3), Val(GetVar(arch, "ESC" & loopc, "Dir3")), 0
         InitGrh ShieldAnimData(loopc).ShieldWalk(4), Val(GetVar(arch, "ESC" & loopc, "Dir4")), 0
     Next loopc
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarAnimEscudos de General.bas")
 End Sub
 
 Sub AddtoRichTextBox(ByRef RichTextBox As RichTextBox, ByVal text As String, _
@@ -234,6 +325,8 @@ Sub AddtoRichTextBox(ByRef RichTextBox As RichTextBox, ByVal text As String, _
 'Juan Martín Sotuyo Dodero (Maraxus) 03/29/2007 : Replaced ToxicWaste's code for extra performance.
 '08/02/12 (D'Artagnan) - Multiple consoles.
 '******************************************
+On Error GoTo ErrHandler
+  
 
 On Error Resume Next
 
@@ -308,6 +401,11 @@ On Error Resume Next
             Next Index
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddtoRichTextBox de General.bas")
 End Sub
 
 Sub AddtoConsole(ByRef RichTextBox As RichTextBox, ByVal text As String, Optional ByVal red As Integer = -1, Optional ByVal green As Integer, Optional ByVal blue As Integer, Optional ByVal bold As Boolean = False, Optional ByVal italic As Boolean = False, Optional ByVal bCrLf As Boolean = True)
@@ -315,6 +413,8 @@ Sub AddtoConsole(ByRef RichTextBox As RichTextBox, ByVal text As String, Optiona
 'Author: D'Artagnan
 'Auxiliar sub for adding console messages
 '******************************************
+On Error GoTo ErrHandler
+  
     With RichTextBox
         If Len(.text) > 1000 Then
             'Get rid of first line
@@ -335,6 +435,11 @@ Sub AddtoConsole(ByRef RichTextBox As RichTextBox, ByVal text As String, Optiona
         
         RichTextBox.Refresh
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub AddtoConsole de General.bas")
 End Sub
 
 'TODO : Never was sure this is really necessary....
@@ -344,6 +449,8 @@ Public Sub RefreshAllChars()
 'Goes through the charlist and replots all the characters on the map
 'Used to make sure everyone is visible
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     Dim loopc As Long
     
     For loopc = 1 To LastChar
@@ -351,18 +458,32 @@ Public Sub RefreshAllChars()
             MapData(charlist(loopc).Pos.X, charlist(loopc).Pos.Y).CharIndex = loopc
         End If
     Next loopc
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RefreshAllChars de General.bas")
 End Sub
 
 Sub SaveGameini()
     'Grabamos los datos del usuario en el Game.ini
+On Error GoTo ErrHandler
+  
     Config_Inicio.Name = "BetaTester"
     Config_Inicio.Password = "DammLamers"
     Config_Inicio.Puerto = UserPort
     
     Call EscribirGameIni(Config_Inicio)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveGameini de General.bas")
 End Sub
 
 Function AsciiValidos(ByRef cad As String) As Boolean
+On Error GoTo ErrHandler
+  
     Dim car As Byte
     Dim I As Long
     Dim J As Long
@@ -386,10 +507,17 @@ Function AsciiValidos(ByRef cad As String) As Boolean
         If Not AsciiValidos Then Exit Function
     Next I
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function AsciiValidos de General.bas")
 End Function
 
 Function CheckUserData() As Boolean
     'Validamos los datos del user
+On Error GoTo ErrHandler
+  
     Dim loopc As Long
     Dim CharAscii As Integer
         
@@ -425,9 +553,16 @@ Function CheckUserData() As Boolean
     Next loopc
     
     CheckUserData = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CheckUserData de General.bas")
 End Function
 
 Sub UnloadAllForms()
+On Error GoTo ErrHandler
+  
 On Error Resume Next
 
 #If SeguridadAlkon Then
@@ -439,12 +574,19 @@ On Error Resume Next
     For Each mifrm In Forms
         Unload mifrm
     Next
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UnloadAllForms de General.bas")
 End Sub
 
 Function LegalCharacter(ByVal KeyAscii As Integer, ByVal inLogin As Boolean) As Boolean
 '*****************************************************************
 'Only allow characters that are Win 95 filename compatible
 '*****************************************************************
+On Error GoTo ErrHandler
+  
 Dim I As Long
 
     'if backspace allow
@@ -480,6 +622,11 @@ Dim I As Long
     'else everything is cool
     LegalCharacter = True
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function LegalCharacter de General.bas")
 End Function
 
 Sub SetConnected()
@@ -487,6 +634,8 @@ Sub SetConnected()
 'Sets the client to "Connect" mode
 '*****************************************************************
     'Set Connected
+On Error GoTo ErrHandler
+  
     Connected = True
     
     Call SaveGameini
@@ -513,13 +662,25 @@ Sub SetConnected()
     'Protect the main form
     Call ProtectForm(frmMain)
 #End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetConnected de General.bas")
 End Sub
 
 Sub CargarTip()
+On Error GoTo ErrHandler
+  
     Dim N As Integer
     N = RandomNumber(1, UBound(Tips))
     
     frmtip.tip.Caption = Tips(N)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CargarTip de General.bas")
 End Sub
 
 Sub MoveTo(ByVal Direccion As E_Heading)
@@ -531,6 +692,8 @@ Sub MoveTo(ByVal Direccion As E_Heading)
 ' 12/08/2007: Tavo    - Si el usuario esta paralizado no se puede mover.
 ' 06/28/2008: NicoNZ - Saqué lo que impedía que si el usuario estaba paralizado se ejecute el sub.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim LegalOk As Boolean
     
     If Cartel Then Cartel = False
@@ -565,6 +728,11 @@ Sub MoveTo(ByVal Direccion As E_Heading)
     
     ' Update 3D sounds!
     Call Audio.MoveListener(UserPos.X, UserPos.Y)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub MoveTo de General.bas")
 End Sub
 
 Sub RandomMove()
@@ -573,13 +741,22 @@ Sub RandomMove()
 'Last Modify Date: 06/03/2006
 ' 06/03/2006: AlejoLp - Ahora utiliza la funcion MoveTo
 '***************************************************
+On Error GoTo ErrHandler
+  
     Call MoveTo(RandomNumber(NORTH, WEST))
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RandomMove de General.bas")
 End Sub
 
 Private Sub CheckKeys()
 '*****************************************************************
 'Checks keys and respond
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     Static LastMovement As Long
     
     'No input allowed while Argentum is not the active window and Autorun is disabled
@@ -674,6 +851,11 @@ Private Sub CheckKeys()
             frmMain.Coord.Caption = "X: " & UserPos.X & " Y: " & UserPos.Y
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CheckKeys de General.bas")
 End Sub
 
 'TODO : Si bien nunca estuvo allí, el mapa es algo independiente o a lo sumo dependiente del engine, no va acá!!!
@@ -682,6 +864,8 @@ Sub SwitchMap(ByVal Map As Integer)
 'Formato de mapas optimizado para reducir el espacio que ocupan.
 'Diseñado y creado por Juan Martín Sotuyo Dodero (Maraxus) (juansotuyo@hotmail.com)
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim Y As Long
     Dim X As Long
     Dim tempint As Integer
@@ -764,6 +948,11 @@ Sub SwitchMap(ByVal Map As Integer)
     'Call MapBannerShow("Mazmorra putrefacta")
     'Call MapBannerShow("Mapa: " & Map)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SwitchMap de General.bas")
 End Sub
 
 Function ReadField(ByVal Pos As Integer, ByRef text As String, ByVal SepASCII As Byte) As String
@@ -772,6 +961,8 @@ Function ReadField(ByVal Pos As Integer, ByRef text As String, ByVal SepASCII As
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 11/15/2004
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     Dim I As Long
     Dim lastPos As Long
     Dim CurrentPos As Long
@@ -789,6 +980,11 @@ Function ReadField(ByVal Pos As Integer, ByRef text As String, ByVal SepASCII As
     Else
         ReadField = mid$(text, lastPos + 1, CurrentPos - lastPos - 1)
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ReadField de General.bas")
 End Function
 
 Function FieldCount(ByRef text As String, ByVal SepASCII As Byte) As Long
@@ -797,6 +993,8 @@ Function FieldCount(ByRef text As String, ByVal SepASCII As Byte) As Long
 'Author: Juan Martín Sotuyo Dodero (Maraxus)
 'Last Modify Date: 07/29/2007
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     Dim Count As Long
     Dim curPos As Long
     Dim delimiter As String * 1
@@ -813,13 +1011,27 @@ Function FieldCount(ByRef text As String, ByVal SepASCII As Byte) As Long
     Loop While curPos <> 0
     
     FieldCount = Count
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FieldCount de General.bas")
 End Function
 
 Function FileExist(ByVal File As String, ByVal FileType As VbFileAttribute) As Boolean
+On Error GoTo ErrHandler
+  
     FileExist = (Dir$(File, FileType) <> "")
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function FileExist de General.bas")
 End Function
 
 Sub WriteClientVer()
+On Error GoTo ErrHandler
+  
     Dim hFile As Integer
         
     hFile = FreeFile()
@@ -833,9 +1045,16 @@ Sub WriteClientVer()
     Put #hFile, , CInt(App.Revision)
     
     Close #hFile
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteClientVer de General.bas")
 End Sub
 
 Public Function IsIp(ByVal Ip As String) As Boolean
+On Error GoTo ErrHandler
+  
     Dim I As Long
     
     For I = 1 To UBound(ServersLst)
@@ -844,6 +1063,11 @@ Public Function IsIp(ByVal Ip As String) As Boolean
             Exit Function
         End If
     Next I
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsIp de General.bas")
 End Function
 
 Public Sub CargarServidores()
@@ -878,6 +1102,8 @@ errorH:
 End Sub
 
 Public Sub InitServersList()
+On Error GoTo ErrHandler
+  
 On Error Resume Next
     Dim I As Integer
     Dim Cont As Integer
@@ -901,34 +1127,62 @@ On Error Resume Next
     Next I
     
     CurServer = 1
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InitServersList de General.bas")
 End Sub
 
 Public Function CurServerPasRecPort() As Integer
+On Error GoTo ErrHandler
+  
     If CurServer <> 0 Then
         CurServerPasRecPort = 7667
     Else
         CurServerPasRecPort = CInt(frmConnect.PortTxt)
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CurServerPasRecPort de General.bas")
 End Function
 
 Public Function CurServerIp() As String
+On Error GoTo ErrHandler
+  
     If CurServer <> 0 Then
         CurServerIp = ServersLst(CurServer).Ip
     Else
         CurServerIp = frmConnect.IPTxt.text
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CurServerIp de General.bas")
 End Function
 
 Public Function CurServerPort() As Integer
+On Error GoTo ErrHandler
+  
     If CurServer <> 0 Then
         CurServerPort = ServersLst(CurServer).Puerto
     Else
         CurServerPort = CInt(frmConnect.PortTxt.text)
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CurServerPort de General.bas")
 End Function
 
 Sub Main()
 ' Compila sin ejecutar nada..
+On Error GoTo ErrHandler
+  
 #If SOLO_COMPILAR = 1 Then
     End
 #End If
@@ -1006,10 +1260,17 @@ Sub Main()
         Call Resolution.SetResolution(Config_Inicio.SavedResolution)
         Call StartGame
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Main de General.bas")
 End Sub
 
 Public Sub StartGame()
     ' Load constants, classes, flags, graphics.
+On Error GoTo ErrHandler
+  
     LoadInitialConfig
 
 #If Testeo <> 1 Then
@@ -1078,6 +1339,11 @@ Public Sub StartGame()
     Loop
     
     Call CloseClient
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub StartGame de General.bas")
 End Sub
 
 Private Sub LoadInitialConfig()
@@ -1086,6 +1352,8 @@ Private Sub LoadInitialConfig()
 'Last Modification: 15/03/2011
 '15/03/2011: ZaMa - Initialize classes lazy way.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     frmCargando.Show
     frmCargando.Refresh
@@ -1191,9 +1459,9 @@ Private Sub LoadInitialConfig()
     
     'Inicializamos el inventario gráfico
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, False, "Extras")
-    Call Inventario.Initialize(ClientSetup.ddexConfig, frmMain.PicInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
+    Call Inventario.Initialize(ClientSetup.ddexConfig, frmMain.picInv, MAX_INVENTORY_SLOTS, , , , , , , , , True)
     Call Audio.MusicMP3Play(App.path & "\MP3\" & MP3_Inicio & ".mp3", 1)
-    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.PicInv)
+    Call frmMain.UserMenu.Initialize(frmMain.picMenu, frmMain.picInv)
     Call SetInitialConfigStatusIcon(frmCargando.imgExtras, True, "Extras")
     Call modQuests.LoadQuestData
     Call InitializeMenues
@@ -1214,9 +1482,16 @@ Private Sub LoadInitialConfig()
     
     Unload frmCargando
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadInitialConfig de General.bas")
 End Sub
 
 Private Sub SetInitialConfigStatusIcon(ByRef Container As image, ByVal Enabled As Boolean, ByRef loadingText As String)
+On Error GoTo ErrHandler
+  
     If Enabled Then
         Container.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "IconConfigEnabled.gif")
     Else
@@ -1225,6 +1500,11 @@ Private Sub SetInitialConfigStatusIcon(ByRef Container As image, ByVal Enabled A
     
     frmCargando.lblStatus = loadingText
     DoEvents
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetInitialConfigStatusIcon de General.bas")
 End Sub
 
 Private Sub LoadTimerIntervals()
@@ -1233,6 +1513,8 @@ Private Sub LoadTimerIntervals()
 'Last Modification: 15/03/2011
 'Set the intervals of timers
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Call MainTimer.SetInterval(TimersIndex.Attack, INT_ATTACK)
     Call MainTimer.SetInterval(TimersIndex.Work, INT_WORK)
@@ -1256,13 +1538,25 @@ Private Sub LoadTimerIntervals()
     Call MainTimer.Start(TimersIndex.Arrows)
     Call MainTimer.Start(TimersIndex.CastAttack)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadTimerIntervals de General.bas")
 End Sub
 
 Sub WriteVar(ByVal File As String, ByVal Main As String, ByVal Var As String, ByVal value As String)
 '*****************************************************************
 'Writes a var to a text file
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     writeprivateprofilestring Main, Var, value, File
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub WriteVar de General.bas")
 End Sub
 
 Function GetVar(ByVal File As String, ByVal Main As String, ByVal Var As String) As String
@@ -1270,6 +1564,8 @@ Function GetVar(ByVal File As String, ByVal Main As String, ByVal Var As String)
 'Gets a Var from a text file
 '*****************************************************************
     Dim sSpaces As String ' This will hold the input that the program will retrieve
+On Error GoTo ErrHandler
+  
     
     sSpaces = Space$(500) ' This tells the computer how long the longest string can be. If you want, you can change the number 100 to any number you wish
     
@@ -1277,6 +1573,11 @@ Function GetVar(ByVal File As String, ByVal Main As String, ByVal Var As String)
     
     GetVar = RTrim$(sSpaces)
     GetVar = Left$(GetVar, Len(GetVar) - 1)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetVar de General.bas")
 End Function
 
 '[CODE 002]:MatuX
@@ -1322,25 +1623,46 @@ End Function
 
 'TODO : como todo lo relativo a mapas, no tiene nada que hacer acá....
 Function HayAgua(ByVal X As Integer, ByVal Y As Integer) As Boolean
+On Error GoTo ErrHandler
+  
     HayAgua = ((MapData(X, Y).Graphic(1).GrhIndex >= 1505 And MapData(X, Y).Graphic(1).GrhIndex <= 1520) Or _
             (MapData(X, Y).Graphic(1).GrhIndex >= 5665 And MapData(X, Y).Graphic(1).GrhIndex <= 5680) Or _
             (MapData(X, Y).Graphic(1).GrhIndex >= 13547 And MapData(X, Y).Graphic(1).GrhIndex <= 13562)) And _
                 MapData(X, Y).Graphic(2).GrhIndex = 0
                 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function HayAgua de General.bas")
 End Function
 
 Public Sub ShowSendTxt()
+On Error GoTo ErrHandler
+  
     If Not frmCantidad.Visible Then
         frmMain.SendTxt.Visible = True
         frmMain.SendTxt.SetFocus
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ShowSendTxt de General.bas")
 End Sub
 
 Public Sub ShowSendCMSGTxt()
+On Error GoTo ErrHandler
+  
     If Not frmCantidad.Visible Then
         frmMain.SendCMSTXT.Visible = True
         frmMain.SendCMSTXT.SetFocus
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ShowSendCMSGTxt de General.bas")
 End Sub
 
 ''
@@ -1354,6 +1676,8 @@ Public Sub LeerLineaComandos()
 'Last modified: 25/11/2008 (BrianPr)
 '
 '*************************************************
+On Error GoTo ErrHandler
+  
     Dim T() As String
     Dim I As Long
     
@@ -1382,6 +1706,11 @@ Public Sub LeerLineaComandos()
     If App.LogMode <> 0 Then Call AoUpdate(UpToDate, NoRes, TestEnvironment)
 #End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LeerLineaComandos de General.bas")
 End Sub
 
 ''
@@ -1397,7 +1726,7 @@ Private Sub AoUpdate(ByVal UpToDate As Boolean, ByVal NoRes As Boolean, ByVal Te
 'Last modified: 25/11/2008
 '
 '*************************************************
-On Error GoTo error
+On Error GoTo Error
     Dim extraArgs As String
     If Not UpToDate Then
         'No recibe update, ejecutar AU
@@ -1424,7 +1753,7 @@ On Error GoTo error
     End If
 Exit Sub
 
-error:
+Error:
     If Err.Number = 75 Then 'Si el archivo AoUpdateTMP.exe está en uso, entonces esperamos 5 ms y volvemos a intentarlo hasta que nos deje.
         Sleep 5
         Resume
@@ -1440,6 +1769,8 @@ Private Sub LoadClientSetup()
 'Last Modify Date: 11/19/09
 '11/19/09: Pato - Is optional show the frmGuildNews form
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim fHandle As Integer
     
     If FileExist(App.path & "\init\ao.dat", vbArchive) Then
@@ -1483,6 +1814,11 @@ Private Sub LoadClientSetup()
     DialogosClanes.CantidadDialogos = ClientSetup.bCantMsgs
     
     rightClickActivated = Not ClientSetup.bRightClick
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadClientSetup de General.bas")
 End Sub
 
 Private Sub SaveClientSetup()
@@ -1491,6 +1827,8 @@ Private Sub SaveClientSetup()
 'Last Modify Date: 03/11/10
 '
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim fHandle As Integer
     
     fHandle = FreeFile
@@ -1505,6 +1843,11 @@ Private Sub SaveClientSetup()
     Open App.path & "\init\ao.dat" For Binary As fHandle
         Put fHandle, , ClientSetup
     Close fHandle
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SaveClientSetup de General.bas")
 End Sub
 
 Private Sub InicializarNombres()
@@ -1513,6 +1856,8 @@ Private Sub InicializarNombres()
 'Last Modify Date: 11/27/2005
 'Inicializa los nombres de razas, ciudades, clases, skills, atributos, etc.
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Ciudades(eCiudad.cUllathorpe) = "Ullathorpe"
     Ciudades(eCiudad.cNix) = "Nix"
     Ciudades(eCiudad.cBanderbill) = "Banderbill"
@@ -1559,6 +1904,11 @@ Private Sub InicializarNombres()
     AtributosNames(eAtributos.Inteligencia) = "Inteligencia"
     AtributosNames(eAtributos.Carisma) = "Carisma"
     AtributosNames(eAtributos.Constitucion) = "Constitucion"
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InicializarNombres de General.bas")
 End Sub
 
 Private Sub InicializarDats()
@@ -1567,6 +1917,8 @@ Private Sub InicializarDats()
 'Last Modify Date: 03/05/2012
 'Inicializa los dats de objetos, npcs y quests.
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim sPath As String
     
     ' Obj.dat
@@ -1595,6 +1947,11 @@ Private Sub InicializarDats()
     
     ' Quest System
     'Call modQuests.LoadQuestNPCData
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InicializarDats de General.bas")
 End Sub
 
 
@@ -1608,6 +1965,8 @@ Public Sub CleanDialogs()
 'Removes all text from the console and dialogs
 '**************************************************************
     'Clean console and dialogs
+On Error GoTo ErrHandler
+  
     Dim Index As Long
     For Index = 0 To eConsoleType.Last - 1
         frmMain.RecTxt(Index).text = vbNullString
@@ -1616,6 +1975,11 @@ Public Sub CleanDialogs()
     Call DialogosClanes.RemoveDialogs
     
     Call Dialogos.RemoveAllDialogs
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CleanDialogs de General.bas")
 End Sub
 
 Public Sub CloseClient()
@@ -1625,6 +1989,8 @@ Public Sub CloseClient()
 'Frees all used resources, cleans up and leaves
 '**************************************************************
     ' Allow new instances of the client to be opened
+On Error GoTo ErrHandler
+  
     Call PrevInstance.ReleaseInstance
     
     EngineRun = False
@@ -1660,16 +2026,30 @@ Public Sub CloseClient()
     Config_Inicio.tip = tipf
     Call EscribirGameIni(Config_Inicio)
     End
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CloseClient de General.bas")
 End Sub
 
 Public Function esGM(CharIndex As Integer) As Boolean
+On Error GoTo ErrHandler
+  
 esGM = False
 If charlist(CharIndex).priv >= 1 And charlist(CharIndex).priv <= 5 Or charlist(CharIndex).priv = 25 Then _
     esGM = True
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function esGM de General.bas")
 End Function
 
 Public Function getTagPosition(ByVal Nick As String) As Integer
+On Error GoTo ErrHandler
+  
 Dim buf As Integer
 buf = InStr(Nick, "<")
 If buf > 0 Then
@@ -1682,9 +2062,16 @@ If buf > 0 Then
     Exit Function
 End If
 getTagPosition = Len(Nick) + 2
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function getTagPosition de General.bas")
 End Function
 
 Public Sub checkText(ByVal text As String)
+On Error GoTo ErrHandler
+  
     If Right$(text, Len(MENSAJE_FRAGSHOOTER_TE_HA_MATADO)) = MENSAJE_FRAGSHOOTER_TE_HA_MATADO Then
         Call ScreenCapture(True)
         Exit Sub
@@ -1701,9 +2088,16 @@ Public Sub checkText(ByVal text As String)
         End If
     End If
     EsperandoLevel = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub checkText de General.bas")
 End Sub
 
 Public Function getStrenghtColor(ByVal iFuerza As Integer) As Long
+On Error GoTo ErrHandler
+  
 
     Dim m As Long
     Dim green As Byte
@@ -1719,9 +2113,16 @@ Public Function getStrenghtColor(ByVal iFuerza As Integer) As Long
     
     getStrenghtColor = RGB(red, green, 0)
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function getStrenghtColor de General.bas")
 End Function
 
 Public Function getDexterityColor(ByVal iAgilidad As Integer) As Long
+On Error GoTo ErrHandler
+  
     
     Dim m As Long
     Dim green As Byte
@@ -1731,9 +2132,16 @@ Public Function getDexterityColor(ByVal iAgilidad As Integer) As Long
     
     getDexterityColor = RGB(255, green, 0)
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function getDexterityColor de General.bas")
 End Function
 
 Public Function getCharIndexByName(ByVal Name As String) As Integer
+On Error GoTo ErrHandler
+  
 Dim I As Long
 For I = 1 To LastChar
     If charlist(I).Nombre = Name Then
@@ -1741,6 +2149,11 @@ For I = 1 To LastChar
         Exit Function
     End If
 Next I
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function getCharIndexByName de General.bas")
 End Function
 
 Public Function EsAnuncio(ByVal ForumType As Byte) As Boolean
@@ -1749,6 +2162,8 @@ Public Function EsAnuncio(ByVal ForumType As Byte) As Boolean
 'Last Modification: 22/02/2010
 'Returns true if the post is sticky.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Select Case ForumType
         Case eForumMsgType.ieCAOS_STICKY
             EsAnuncio = True
@@ -1761,6 +2176,11 @@ Public Function EsAnuncio(ByVal ForumType As Byte) As Boolean
             
     End Select
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function EsAnuncio de General.bas")
 End Function
 
 Public Function ForumAlignment(ByVal yForumType As Byte) As Byte
@@ -1769,6 +2189,8 @@ Public Function ForumAlignment(ByVal yForumType As Byte) As Byte
 'Last Modification: 01/03/2010
 'Returns the forum alignment.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Select Case yForumType
         Case eForumMsgType.ieCAOS, eForumMsgType.ieCAOS_STICKY
             ForumAlignment = eForumType.ieCAOS
@@ -1781,6 +2203,11 @@ Public Function ForumAlignment(ByVal yForumType As Byte) As Byte
             
     End Select
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ForumAlignment de General.bas")
 End Function
 
 Public Sub ResetAllInfo()
@@ -1789,6 +2216,8 @@ Public Sub ResetAllInfo()
 'Last Modification: 14/06/2011
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     ' Save config.ini
     SaveGameini
@@ -1907,6 +2336,11 @@ Public Sub ResetAllInfo()
     ' Connection screen midi
     Call Audio.PlayMIDI("2.mid", -1, 1)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetAllInfo de General.bas")
 End Sub
 
 Public Sub InicializarAutorun()
@@ -1915,9 +2349,16 @@ Public Sub InicializarAutorun()
 'Last Modification: 07/06/2011
 'Put the AutoRun mode in "nada", which means that the Character is not using it
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Autorun = arNada
     Autorun_Activado = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub InicializarAutorun de General.bas")
 End Sub
 
 Public Sub SetAutorun(ByRef Direccion As eAutorun)
@@ -1926,8 +2367,15 @@ Public Sub SetAutorun(ByRef Direccion As eAutorun)
 'Last Modification: 07/06/2011
 'Put the AutoRun mode in the direction passed by parameter
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Autorun = Direccion
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetAutorun de General.bas")
 End Sub
 
 Public Function IsAutorun(ByRef Direccion As eAutorun) As Boolean
@@ -1936,8 +2384,15 @@ Public Function IsAutorun(ByRef Direccion As eAutorun) As Boolean
 'Last Modification: 07/06/2011
 'Returns TRUE if Autorun is setted with the direction passed by parameter
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     IsAutorun = (Autorun = Direccion)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsAutorun de General.bas")
 End Function
 
 Public Sub ActivateAutorun()
@@ -1946,8 +2401,15 @@ Public Sub ActivateAutorun()
 'Last Modification: 07/06/2011
 'Activates the Autorun, when a character clicks, it call the Sub "SetAutorun()"
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Call frmMain.ActivarAutorun
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ActivateAutorun de General.bas")
 End Sub
 
 Public Function ObtenerDireccion(ByVal clickX As Integer, ByVal clickY As Integer, ByVal posX As Integer, ByVal posY As Integer) As eAutorun
@@ -1956,6 +2418,8 @@ Public Function ObtenerDireccion(ByVal clickX As Integer, ByVal clickY As Intege
 'Last Modification: 08/06/2011
 'Return the direction where the character is going to run at, depending on the screen click
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim diferenciaX As Double
     Dim diferenciaY As Double
     Dim Resultado As eAutorun
@@ -1985,6 +2449,11 @@ Public Function ObtenerDireccion(ByVal clickX As Integer, ByVal clickY As Intege
     End If
     
     ObtenerDireccion = Resultado
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ObtenerDireccion de General.bas")
 End Function
 
 Public Sub CancelAutorun()
@@ -1993,10 +2462,17 @@ Public Sub CancelAutorun()
 'Last Modification: 07/06/2011
 'Put the AutoRun mode in "nada" and call the method in frmMain, which put the message in console
 '***************************************************
+On Error GoTo ErrHandler
+  
     If Autorun_Activado = False Then Exit Sub
     
     Autorun = arNada
     Call frmMain.DesactivarAutorun
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CancelAutorun de General.bas")
 End Sub
 
 Function complexNameToSimple(ByVal str As String, ByVal isGuild As Boolean) As String
@@ -2005,6 +2481,8 @@ Function complexNameToSimple(ByVal str As String, ByVal isGuild As Boolean) As S
 'Last Modification: 06/12/2011
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 Dim I As Long
 Dim aux As String
 
@@ -2026,6 +2504,11 @@ Dim aux As String
     End If
     
     complexNameToSimple = str
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function complexNameToSimple de General.bas")
 End Function
 
 Public Sub LoadCustomConsole()
@@ -2034,6 +2517,8 @@ Public Sub LoadCustomConsole()
 'Last Modification: 01/27/2012
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     AdminMsg = 1
     GuildMsg = GetVar(App.path & CustomPath, "CONFIG", "Clan")
     PartyMsg = GetVar(App.path & CustomPath, "CONFIG", "Party")
@@ -2041,6 +2526,11 @@ Public Sub LoadCustomConsole()
     TrabajoMsg = GetVar(App.path & CustomPath, "CONFIG", "Trabajo")
     InfoMsg = GetVar(App.path & CustomPath, "CONFIG", "Info")
     AmigosMsg = GetVar(App.path & CustomPath, "CONFIG", "Amigos")
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadCustomConsole de General.bas")
 End Sub
 
 Public Function UpdateUserClass(ByVal sClase As String) As eClass
@@ -2049,6 +2539,8 @@ Public Function UpdateUserClass(ByVal sClase As String) As eClass
 'Last Modification: 29/03/2012
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
 
 If UCase$(sClase) = "MAGO" Then
     UpdateUserClass = eClass.Mage
@@ -2070,9 +2562,14 @@ ElseIf UCase$(sClase) = "TRABAJADOR" Then
     UpdateUserClass = eClass.Worker
 End If
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function UpdateUserClass de General.bas")
 End Function
 
-Public Function ValidInput(ParamArray args() As Variant) As Boolean
+Public Function ValidInput(ParamArray Args() As Variant) As Boolean
 '***************************************************
 'Author: D'Artagnan
 'Last Modification: 07/11/2014
@@ -2080,15 +2577,22 @@ Public Function ValidInput(ParamArray args() As Variant) As Boolean
 'False otherwise.
 'Use ValidInput(arg1, arg2, ...).
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim I As Long
     
-    For I = 0 To UBound(args)
-        If LenB(args(I)) = 0 Then
+    For I = 0 To UBound(Args)
+        If LenB(Args(I)) = 0 Then
             Exit Function
         End If
     Next I
     
     ValidInput = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ValidInput de General.bas")
 End Function
 
 
@@ -2098,6 +2602,8 @@ Function Color_to_RGBA(color As Long) As tDDEXRGBA
 'Last Modification: 25/01/2015
 'Get a RGBA representation of a long Color
 '***************************************************
+On Error GoTo ErrHandler
+  
   Dim rgbaColor As tDDEXRGBA
   With rgbaColor
     .r = color Mod 256
@@ -2107,6 +2613,11 @@ Function Color_to_RGBA(color As Long) As tDDEXRGBA
   End With
   
   Color_to_RGBA = rgbaColor
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Color_to_RGBA de General.bas")
 End Function
 
 Public Function IsSecondaryArmour(ByVal nObjectIndex As Integer) As Boolean
@@ -2116,14 +2627,23 @@ Public Function IsSecondaryArmour(ByVal nObjectIndex As Integer) As Boolean
 'Return True if the specified object index belongs
 'to a secondary armour. False otherwise.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim sKey As String
     
     sKey = "OBJ" & CStr(nObjectIndex)
     IsSecondaryArmour = clsObjs.GetValue(sKey, "Real") = "2" Or _
                         clsObjs.GetValue(sKey, "Caos") = "2"
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsSecondaryArmour de General.bas")
 End Function
 
 Public Function RandomString(cb As Integer) As String
+On Error GoTo ErrHandler
+  
 
     Randomize
     Dim rgch As String
@@ -2134,6 +2654,11 @@ Public Function RandomString(cb As Integer) As String
     For I = 1 To cb
         RandomString = RandomString & mid$(rgch, Int(Rnd() * Len(rgch) + 1), 1)
     Next
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function RandomString de General.bas")
 End Function
 
 Public Sub RequestNewAudio(ByVal hwnd As Long, ByVal uMsg As Long, ByVal idEvent As Long, ByVal dwTime As Long)
@@ -2171,6 +2696,8 @@ Err:
 End Sub
 
 Public Sub RemoveSavedPacket(ByVal slot As Integer)
+On Error GoTo ErrHandler
+  
     Dim I As Integer
 
     If slot = UBound(SavedPackets) Then
@@ -2182,9 +2709,16 @@ Public Sub RemoveSavedPacket(ByVal slot As Integer)
         SavedPackets(I).Time = SavedPackets(I + 1).Time
     Next I
     ReDim Preserve SavedPackets(1 To UBound(SavedPackets) - 1) As tSavedPackets
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveSavedPacket de General.bas")
 End Sub
 
 Public Sub LogPackets()
+On Error GoTo ErrHandler
+  
     Dim I As Integer
     Dim FileName As String
     Dim oFile As Integer
@@ -2206,5 +2740,29 @@ Public Sub LogPackets()
         Next I
     Close #oFile
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LogPackets de General.bas")
 End Sub
 
+Public Sub LogError(ByVal errStr As String)
+On Error GoTo ErrHandler
+  
+    Dim path As String
+    Dim oFile As Integer
+    
+    path = App.path & "\Errores" & Day(Now) & Month(Now) & Year(Now) & "-" & _
+                    Hour(Now) & Minute(Now) & Second(Now) & ".log"
+    oFile = FreeFile
+    
+    Open path For Append As #oFile
+        Print #oFile, Time & " - " & errStr
+    Close #oFile
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LogError de General.bas")
+End Sub

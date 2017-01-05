@@ -390,6 +390,8 @@ Private midX As Integer
 Private midY As Integer
 
 Sub CargarCabezas()
+On Error GoTo ErrHandler
+  
     Dim N As Integer
     Dim I As Long
     Dim Numheads As Integer
@@ -420,9 +422,16 @@ Sub CargarCabezas()
     Next I
     
     Close #N
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarCabezas de TileEngine.bas")
 End Sub
 
 Sub CargarCascos()
+On Error GoTo ErrHandler
+  
     Dim N As Integer
     Dim I As Long
     Dim NumCascos As Integer
@@ -454,9 +463,16 @@ Sub CargarCascos()
     Next I
     
     Close #N
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarCascos de TileEngine.bas")
 End Sub
 
 Sub CargarCuerpos()
+On Error GoTo ErrHandler
+  
     Dim N As Integer
     Dim I As Long
     Dim NumCuerpos As Integer
@@ -490,9 +506,16 @@ Sub CargarCuerpos()
     Next I
     
     Close #N
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarCuerpos de TileEngine.bas")
 End Sub
 
 Sub CargarFxs()
+On Error GoTo ErrHandler
+  
     Dim N As Integer
     Dim I As Long
     Dim NumFxs As Integer
@@ -514,9 +537,16 @@ Sub CargarFxs()
     Next I
     
     Close #N
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarFxs de TileEngine.bas")
 End Sub
 
 Sub CargarTips()
+On Error GoTo ErrHandler
+  
     Dim N As Integer
     Dim I As Long
     Dim NumTips As Integer
@@ -538,9 +568,16 @@ Sub CargarTips()
     Next I
     
     Close #N
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarTips de TileEngine.bas")
 End Sub
 
 Sub CargarArrayLluvia()
+On Error GoTo ErrHandler
+  
     Dim N As Integer
     Dim I As Long
     Dim Nu As Integer
@@ -562,12 +599,19 @@ Sub CargarArrayLluvia()
     Next I
     
     Close #N
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CargarArrayLluvia de TileEngine.bas")
 End Sub
 
 Sub ConvertCPtoTP(ByVal viewPortX As Integer, ByVal viewPortY As Integer, ByRef tx As Byte, ByRef tY As Byte)
 '******************************************
 'Converts where the mouse is in the main window to a tile position. MUST be called eveytime the mouse moves.
 '******************************************
+On Error GoTo ErrHandler
+  
 midX = (WindowTileWidth / 2)
 midY = (WindowTileHeight / 2)
 
@@ -575,9 +619,16 @@ midY = (WindowTileHeight / 2)
     tY = (UserPos.Y - midY) + viewPortY \ TilePixelHeight
    If tx <= 0 Then tx = 1
    If tY <= 0 Then tY = 1
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ConvertCPtoTP de TileEngine.bas")
 End Sub
 
 Sub MakeChar(ByVal CharIndex As Integer, ByVal Body As Integer, ByVal Head As Integer, ByVal Heading As Byte, ByVal X As Integer, ByVal Y As Integer, ByVal Arma As Integer, ByVal Escudo As Integer, ByVal Casco As Integer)
+On Error GoTo ErrHandler
+  
 On Error Resume Next
     'Apuntamos al ultimo Char
     If CharIndex > LastChar Then LastChar = CharIndex
@@ -625,9 +676,16 @@ On Error Resume Next
     
     'Plot on map
     MapData(X, Y).CharIndex = CharIndex
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MakeChar de TileEngine.bas")
 End Sub
 
 Sub ResetCharInfo(ByVal CharIndex As Integer)
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     
     With charlist(CharIndex)
@@ -656,12 +714,19 @@ Sub ResetCharInfo(ByVal CharIndex As Integer)
         .Pos.Y = 0
         .UsandoArma = False
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ResetCharInfo de TileEngine.bas")
 End Sub
 
 Sub EraseChar(ByVal CharIndex As Integer)
 '*****************************************************************
 'Erases a character from CharList and map
 '*****************************************************************
+On Error GoTo ErrHandler
+  
 On Error Resume Next
     charlist(CharIndex).active = 0
     
@@ -682,12 +747,19 @@ On Error Resume Next
     
     'Update NumChars
     NumChars = NumChars - 1
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EraseChar de TileEngine.bas")
 End Sub
 
 Public Sub InitGrh(ByRef Grh As Grh, ByVal GrhIndex As Integer, Optional ByVal Started As Byte = 2)
 '*****************************************************************
 'Sets up a grh. MUST be done before rendering
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     Grh.GrhIndex = GrhIndex
     If GrhIndex = 0 Then Exit Sub
     
@@ -712,12 +784,19 @@ Public Sub InitGrh(ByRef Grh As Grh, ByVal GrhIndex As Integer, Optional ByVal S
     
     Grh.FrameCounter = 1
     Grh.Speed = GrhData(Grh.GrhIndex).Speed
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitGrh de TileEngine.bas")
 End Sub
 
 Sub MoveCharbyHead(ByVal CharIndex As Integer, ByVal nHeading As E_Heading)
 '*****************************************************************
 'Starts the movement of a character in nHeading direction
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     Dim addX As Integer
     Dim addY As Integer
     Dim X As Integer
@@ -770,9 +849,16 @@ Sub MoveCharbyHead(ByVal CharIndex As Integer, ByVal nHeading As E_Heading)
             Call EraseChar(CharIndex)
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MoveCharbyHead de TileEngine.bas")
 End Sub
 
 Public Sub DoFogataFx()
+On Error GoTo ErrHandler
+  
     Dim location As Position
     
     If bFogata Then
@@ -785,6 +871,11 @@ Public Sub DoFogataFx()
         bFogata = HayFogata(location)
         If bFogata And FogataBufferIndex = 0 Then FogataBufferIndex = Audio.PlayWave("fuego.wav", location.X, location.Y, LoopStyle.Enabled)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoFogataFx de TileEngine.bas")
 End Sub
 
 Public Function EstaPCarea(ByVal CharIndex As Integer) As Boolean
@@ -793,12 +884,21 @@ Public Function EstaPCarea(ByVal CharIndex As Integer) As Boolean
 'Last Modification: 09/21/2010
 ' 09/21/2010: C4b3z0n - Changed from Private Funtion tu Public Function.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With charlist(CharIndex).Pos
         EstaPCarea = .X > UserPos.X - MinXBorder And .X < UserPos.X + MinXBorder And .Y > UserPos.Y - MinYBorder And .Y < UserPos.Y + MinYBorder
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function EstaPCarea de TileEngine.bas")
 End Function
 
 Sub DoPasosFx(ByVal CharIndex As Integer)
+On Error GoTo ErrHandler
+  
     If Not UserNavegando Then
         With charlist(CharIndex)
             If Not .muerto And EstaPCarea(CharIndex) And (.priv = 0 Or .priv > 5) Then
@@ -815,9 +915,16 @@ Sub DoPasosFx(ByVal CharIndex As Integer)
 ' TODO : Actually we would have to check if the CharIndex char is in the water or not....
         Call Audio.PlayWave(SND_NAVEGANDO, charlist(CharIndex).Pos.X, charlist(CharIndex).Pos.Y)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DoPasosFx de TileEngine.bas")
 End Sub
 
 Sub MoveCharbyPos(ByVal CharIndex As Integer, ByVal nX As Integer, ByVal nY As Integer)
+On Error GoTo ErrHandler
+  
 On Error Resume Next
     Dim X As Integer
     Dim Y As Integer
@@ -869,12 +976,19 @@ On Error Resume Next
     If (nY < MinLimiteY) Or (nY > MaxLimiteY) Or (nX < MinLimiteX) Or (nX > MaxLimiteX) Then
         Call EraseChar(CharIndex)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MoveCharbyPos de TileEngine.bas")
 End Sub
 
 Sub MoveScreen(ByVal nHeading As E_Heading)
 '******************************************
 'Starts the screen moving in a direction
 '******************************************
+On Error GoTo ErrHandler
+  
     Dim X As Integer
     Dim Y As Integer
     Dim tx As Integer
@@ -914,9 +1028,16 @@ Sub MoveScreen(ByVal nHeading As E_Heading)
                 MapData(UserPos.X, UserPos.Y).Trigger = 2 Or _
                 MapData(UserPos.X, UserPos.Y).Trigger = 4, True, False)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub MoveScreen de TileEngine.bas")
 End Sub
 
 Private Function HayFogata(ByRef location As Position) As Boolean
+On Error GoTo ErrHandler
+  
     Dim j As Long
     Dim k As Long
     
@@ -933,12 +1054,19 @@ Private Function HayFogata(ByRef location As Position) As Boolean
             End If
         Next k
     Next j
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HayFogata de TileEngine.bas")
 End Function
 
 Function NextOpenChar() As Integer
 '*****************************************************************
 'Finds next open char slot in CharList
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     Dim loopc As Long
     Dim Dale As Boolean
     
@@ -949,6 +1077,11 @@ Function NextOpenChar() As Integer
     Loop
     
     NextOpenChar = loopc
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function NextOpenChar de TileEngine.bas")
 End Function
 
 ''
@@ -1057,6 +1190,8 @@ Function LegalPos(ByVal X As Integer, ByVal Y As Integer) As Boolean
 'Checks to see if a tile position is legal
 '*****************************************************************
     'Limites del mapa
+On Error GoTo ErrHandler
+  
     If X < MinXBorder Or X > MaxXBorder Or Y < MinYBorder Or Y > MaxYBorder Then
         Exit Function
     End If
@@ -1076,6 +1211,11 @@ Function LegalPos(ByVal X As Integer, ByVal Y As Integer) As Boolean
     End If
     
     LegalPos = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function LegalPos de TileEngine.bas")
 End Function
 
 Function MoveToLegalPos(ByVal X As Integer, ByVal Y As Integer) As Boolean
@@ -1086,6 +1226,8 @@ Function MoveToLegalPos(ByVal X As Integer, ByVal Y As Integer) As Boolean
 '10/05/2009: ZaMa - Now you can't change position with a casper which is in the shore.
 '01/08/2009: ZaMa - Now invisible admins can't change position with caspers.
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     Dim CharIndex As Integer
     
     'Limites del mapa
@@ -1136,17 +1278,29 @@ Function MoveToLegalPos(ByVal X As Integer, ByVal Y As Integer) As Boolean
     End If
     
     MoveToLegalPos = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function MoveToLegalPos de TileEngine.bas")
 End Function
 
 Function InMapBounds(ByVal X As Integer, ByVal Y As Integer) As Boolean
 '*****************************************************************
 'Checks to see if a tile position is in the maps bounds
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     If X < XMinMapSize Or X > XMaxMapSize Or Y < YMinMapSize Or Y > YMaxMapSize Then
         Exit Function
     End If
     
     InMapBounds = True
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function InMapBounds de TileEngine.bas")
 End Function
 
 Private Sub DDrawGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByVal Center As Byte, ByVal Animate As Byte)
@@ -1210,6 +1364,8 @@ Error:
 End Sub
 
 Sub DDrawTransGrhIndextoSurface(ByVal GrhIndex As Integer, ByVal X As Integer, ByVal Y As Integer, ByVal Center As Byte)
+On Error GoTo ErrHandler
+  
     Dim SourceRect As RECT
     
     With GrhData(GrhIndex)
@@ -1232,6 +1388,11 @@ Sub DDrawTransGrhIndextoSurface(ByVal GrhIndex As Integer, ByVal X As Integer, B
         'Draw
         Call MainDDEX.DBGrafico(.FileNum, X, Y, SourceRect)
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DDrawTransGrhIndextoSurface de TileEngine.bas")
 End Sub
 
 Sub DDrawTransGrhtoSurface(ByRef Grh As Grh, ByVal X As Integer, ByVal Y As Integer, ByVal Center As Byte, ByVal Animate As Byte, Optional ByVal killAtEnd As Byte = 1)
@@ -1390,6 +1551,8 @@ Function GetBitmapDimensions(ByVal BmpFile As String, ByRef bmWidth As Long, ByR
 '*****************************************************************
 'Gets the dimensions of a bmp
 '*****************************************************************
+On Error GoTo ErrHandler
+  
     Dim BMHeader As BITMAPFILEHEADER
     Dim BINFOHeader As BITMAPINFOHEADER
     
@@ -1402,15 +1565,27 @@ Function GetBitmapDimensions(ByVal BmpFile As String, ByRef bmWidth As Long, ByR
     
     bmWidth = BINFOHeader.biWidth
     bmHeight = BINFOHeader.biHeight
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetBitmapDimensions de TileEngine.bas")
 End Function
 
 Sub DrawGrhtoHdc(ByVal hdc As Long, ByVal GrhIndex As Integer, ByRef SourceRect As RECT, ByRef destRect As RECT)
 '*****************************************************************
 'Draws a Grh's portion to the given area of any Device Context
 '*****************************************************************
+On Error GoTo ErrHandler
+  
 MainDDEX.DBGrafico GrhData(GrhIndex).FileNum, destRect.Left, destRect.Top, SourceRect, False
 MainDDEX.MostrarPantallaEx destRect, destRect, hdc
 '    Call SurfaceDB.Surface(GrhData(GrhIndex).FileNum).BltToDC(hdc, SourceRect, destRect)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DrawGrhtoHdc de TileEngine.bas")
 End Sub
 
 Public Sub DrawTransparentGrhtoHdc(ByVal dsthdc As Long, ByVal dstX As Long, ByVal dstY As Long, ByVal GrhIndex As Integer, ByRef SourceRect As RECT, ByVal TransparentColor As Long)
@@ -1420,6 +1595,8 @@ Public Sub DrawTransparentGrhtoHdc(ByVal dsthdc As Long, ByVal dstX As Long, ByV
 'This method is SLOW... Don't use in a loop if you care about
 'speed!
 '*************************************************************
+On Error GoTo ErrHandler
+  
     Dim color As Long
     Dim X As Long
     Dim Y As Long
@@ -1441,6 +1618,11 @@ Public Sub DrawTransparentGrhtoHdc(ByVal dsthdc As Long, ByVal dstX As Long, ByV
     Next X
     
     Call Surface.ReleaseDC(srchdc)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DrawTransparentGrhtoHdc de TileEngine.bas")
 End Sub
 
 Public Sub DrawImageInPicture(ByRef PictureBox As PictureBox, ByRef Picture As StdPicture, ByVal X1 As Single, ByVal Y1 As Single, Optional Width1, Optional Height1, Optional x2, Optional y2, Optional Width2, Optional Height2)
@@ -1449,8 +1631,15 @@ Public Sub DrawImageInPicture(ByRef PictureBox As PictureBox, ByRef Picture As S
 'Last Modify Date: 12/28/2009
 'Draw Picture in the PictureBox
 '*************************************************************
+On Error GoTo ErrHandler
+  
 
 Call PictureBox.PaintPicture(Picture, X1, Y1, Width1, Height1, x2, y2, Width2, Height2)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DrawImageInPicture de TileEngine.bas")
 End Sub
 
 
@@ -1473,6 +1662,8 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
     Dim maxX        As Integer  'End X pos on current map
     Dim ScreenX     As Integer  'Keeps track of where to place tile on screen
     Dim ScreenY     As Integer  'Keeps track of where to place tile on screen
+On Error GoTo ErrHandler
+  
     Dim minXOffset  As Integer
     Dim minYOffset  As Integer
     Dim PixelOffsetXTemp As Integer 'For centering grhs
@@ -1731,6 +1922,11 @@ Sub RenderScreen(ByVal tilex As Integer, ByVal tiley As Integer, ByVal PixelOffs
         End If
     End If
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RenderScreen de TileEngine.bas")
 End Sub
 
 Public Function RenderSounds()
@@ -1739,6 +1935,8 @@ Public Function RenderSounds()
 'Last Modify Date: 3/30/2008
 'Actualiza todos los sonidos del mapa.
 '**************************************************************
+On Error GoTo ErrHandler
+  
     
     If Not Audio.SoundActivated Then Exit Function
     
@@ -1763,6 +1961,11 @@ Public Function RenderSounds()
     End If
     
     DoFogataFx
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function RenderSounds de TileEngine.bas")
 End Function
 
 
@@ -1844,6 +2047,8 @@ Error:
 End Sub
 
 Function HayUserAbajo(ByVal X As Integer, ByVal Y As Integer, ByVal GrhIndex As Integer) As Boolean
+On Error GoTo ErrHandler
+  
     If GrhIndex > 0 Then
         HayUserAbajo = _
             charlist(UserCharIndex).Pos.X >= X - (GrhData(GrhIndex).TileWidth \ 2) _
@@ -1851,6 +2056,11 @@ Function HayUserAbajo(ByVal X As Integer, ByVal Y As Integer, ByVal GrhIndex As 
                 And charlist(UserCharIndex).Pos.Y >= Y - (GrhData(GrhIndex).TileHeight - 1) _
                 And charlist(UserCharIndex).Pos.Y <= Y
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function HayUserAbajo de TileEngine.bas")
 End Function
 
 Sub LoadGraphics()
@@ -1860,6 +2070,8 @@ Sub LoadGraphics()
 'Initializes the SurfaceDB and sets up the rain rects
 '**************************************************************
     'New surface manager :D
+On Error GoTo ErrHandler
+  
     Call SurfaceDB.Initialize(DirectDraw, ClientSetup.bUseVideo, DirGraficos, ClientSetup.byMemory)
     
     'Set up te rain rects
@@ -1872,6 +2084,11 @@ Sub LoadGraphics()
     RLluvia(4).Left = 0:     RLluvia(5).Left = 128:   RLluvia(6).Left = 256:   RLluvia(7).Left = 384
     RLluvia(4).Right = 128:  RLluvia(5).Right = 256:  RLluvia(6).Right = 384:  RLluvia(7).Right = 512
     RLluvia(4).Bottom = 256: RLluvia(5).Bottom = 256: RLluvia(6).Bottom = 256: RLluvia(7).Bottom = 256
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub LoadGraphics de TileEngine.bas")
 End Sub
 
 Public Function InitTileEngine(ByVal setDisplayFormhWnd As Long, ByVal setMainViewTop As Integer, ByVal setMainViewLeft As Integer, ByVal setTilePixelHeight As Integer, ByVal setTilePixelWidth As Integer, ByVal setWindowTileHeight As Integer, ByVal setWindowTileWidth As Integer, ByVal setTileBufferSize As Integer, ByVal pixelsToScrollPerFrameX As Integer, pixelsToScrollPerFrameY As Integer, ByVal engineSpeed As Single) As Boolean
@@ -2048,6 +2265,8 @@ Public Sub DeinitTileEngine()
 'Last Modification: 08/14/07
 'Destroys all DX objects
 '***************************************************
+On Error GoTo ErrHandler
+  
 On Error Resume Next
     'Mini map
     Set SupMiniMap = Nothing
@@ -2060,6 +2279,11 @@ On Error Resume Next
     Set DirectDraw = Nothing
     
     Set DirectX = Nothing
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DeinitTileEngine de TileEngine.bas")
 End Sub
 
 Sub ShowNextFrame(ByVal DisplayFormTop As Integer, ByVal DisplayFormLeft As Integer, ByVal MouseViewX As Integer, ByVal MouseViewY As Integer)
@@ -2069,6 +2293,8 @@ Sub ShowNextFrame(ByVal DisplayFormTop As Integer, ByVal DisplayFormLeft As Inte
 'Last modified by: Juan Martín Sotuyo Dodero (Maraxus)
 'Updates the game's model and renders everything.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Static OffsetCounterX As Single
     Static OffsetCounterY As Single
     
@@ -2161,11 +2387,18 @@ Sub ShowNextFrame(ByVal DisplayFormTop As Integer, ByVal DisplayFormLeft As Inte
         timerElapsedTime = GetElapsedTime()
         timerTicksPerFrame = timerElapsedTime * engineBaseSpeed
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ShowNextFrame de TileEngine.bas")
 End Sub
 
 #If ConAlfaB Then
 
 Public Sub EfectoNoche(ByRef Surface As DirectDrawSurface7)
+On Error GoTo ErrHandler
+  
     Dim dArray() As Byte
     Dim ddsdDest As DDSURFACEDESC2
     Dim Modo As Long
@@ -2206,26 +2439,47 @@ HayErrorAlpha:
         Surface.Unlock RRect
         DstLock = False
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EfectoNoche de TileEngine.bas")
 End Sub
 
 #End If
 
 Public Sub RenderText(ByVal lngXPos As Integer, ByVal lngYPos As Integer, ByRef strText As String, ByRef color As tDDEXRGBA, ByRef ddexfont As tFuente)
+On Error GoTo ErrHandler
+  
     If strText <> "" Then
         'MainDDEX.DBTexto strText, lngXPos, lngYPos, DDEXBlack, DDEXDefFont
         MainDDEX.DBTextoSombreado strText, lngXPos, lngYPos, color, ddexfont.IDFuente, -1, -1, DDEXColors.Black
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RenderText de TileEngine.bas")
 End Sub
 Public Function GetTextSize(ByRef ddexfont As tFuente, text As String) As Long
+On Error GoTo ErrHandler
+  
     Dim ret As size
     If text <> "" Then
         Call GetTextExtentPoint32(ddexfont.hdc, text, Len(text), ret)
     End If
     
     GetTextSize = ret.cx
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetTextSize de TileEngine.bas")
 End Function
 
 Public Sub RenderTextCenteredDDex(ByVal lngXPos As Integer, ByVal lngYPos As Integer, ByRef strText As String, ByRef color As tDDEXRGBA, ByRef ddexfont As tFuente)
+On Error GoTo ErrHandler
+  
     Dim hdc As Long
     Dim ret As size
     
@@ -2242,6 +2496,11 @@ Public Sub RenderTextCenteredDDex(ByVal lngXPos As Integer, ByVal lngYPos As Int
         
        MainDDEX.DBTextoSombreado strText, lngXPos, lngYPos, color, ddexfont.IDFuente, -1, -1, DDEXColors.Black
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RenderTextCenteredDDex de TileEngine.bas")
 End Sub
 
 'Public Sub RenderTextCentered(ByVal lngXPos As Integer, ByVal lngYPos As Integer, ByRef strText As String, ByVal lngColor As Long, ByRef font As tFuente)
@@ -2271,6 +2530,8 @@ Private Function GetElapsedTime() As Single
 'Last Modify Date: 10/07/2002
 'Gets the time that past since the last call
 '**************************************************************
+On Error GoTo ErrHandler
+  
     Dim start_time As Currency
     Static end_time As Currency
     Static timer_freq As Currency
@@ -2288,6 +2549,11 @@ Private Function GetElapsedTime() As Single
     
     'Get next end time
     Call QueryPerformanceCounter(end_time)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetElapsedTime de TileEngine.bas")
 End Function
 
 Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, ByVal PixelOffsetY As Integer)
@@ -2298,6 +2564,8 @@ Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, B
 '16/09/2010: ZaMa - Ya no se dibujan los bodies cuando estan invisibles.
 '25/05/2011: Amraphen - Agregado movimiento de armas al golpear.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim moved As Boolean
     Dim attacked As Boolean
     Dim Pos As Integer
@@ -2486,6 +2754,11 @@ Private Sub CharRender(ByVal CharIndex As Long, ByVal PixelOffsetX As Integer, B
         End If
         
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CharRender de TileEngine.bas")
 End Sub
 
 Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal Loops As Integer, Optional ByVal Slot As Byte = 255)
@@ -2495,6 +2768,8 @@ Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal
 'Sets an FX to the character.
 '11/10/2016: Anagrama - It now has layers.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     Dim MyIndex As Byte
     
@@ -2529,6 +2804,11 @@ Public Sub SetCharacterFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal
             .fX(MyIndex).FxGrh.Loops = Loops
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetCharacterFx de TileEngine.bas")
 End Sub
 
 Public Sub SetCharacterGlowFx(ByVal CharIndex As Integer, ByVal fX As Integer, ByVal Loops As Integer)
@@ -2537,6 +2817,8 @@ Public Sub SetCharacterGlowFx(ByVal CharIndex As Integer, ByVal fX As Integer, B
 'Last Modify Date: 12/03/04
 'Sets an FX to the character.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With charlist(CharIndex)
         .glowFxIndex = fX
         
@@ -2546,6 +2828,11 @@ Public Sub SetCharacterGlowFx(ByVal CharIndex As Integer, ByVal fX As Integer, B
             .glowfX.Loops = Loops
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetCharacterGlowFx de TileEngine.bas")
 End Sub
 
 Public Sub CleanViewPort()
@@ -2554,13 +2841,22 @@ Public Sub CleanViewPort()
 'Last Modify Date: 12/03/04
 'Fills the viewport with black.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim r As RECT
     Call BackBufferSurface.BltColorFill(r, vbBlack)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub CleanViewPort de TileEngine.bas")
 End Sub
 Public Sub Draw_Account_Grh(ByVal c_Slot As Byte, ByVal X As Byte, ByVal Y As Byte, ByVal file_Index As Long, ByRef N_Rect As RECT, ByRef AUX_Rect As RECT)
  
 '
 ' @ Dibuja un grh en el formulario de cuentas.
+On Error GoTo ErrHandler
+  
  
  
 With BackBufferSurface
@@ -2573,12 +2869,24 @@ With BackBufferSurface
  
 End With
  
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Draw_Account_Grh de TileEngine.bas")
 End Sub
 
 Public Sub DrawScreenIcons()
+On Error GoTo ErrHandler
+  
     If UserBersekerEnabled Then
         Dim a As Grh
         a.GrhIndex = GrhFogata
         Call DDrawTransGrhtoSurface(a, 505, 375, 1, 1)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DrawScreenIcons de TileEngine.bas")
 End Sub

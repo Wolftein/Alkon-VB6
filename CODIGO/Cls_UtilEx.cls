@@ -42,11 +42,18 @@ Private Declare Function OleCreatePictureIndirect Lib "olepro32.dll" _
 
 
 Public Function ByteArrayToIcon(byteArray() As Byte) As StdPicture
+On Error GoTo ErrHandler
+  
 Dim l As Long
     l = UtilEx_IconFromMemoryBitmap(byteArray())
 
 Set ByteArrayToIcon = GetPicture(l, vbPicTypeIcon, True)
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ByteArrayToIcon de Cls_UtilEx.cls")
 End Function
 
 
@@ -54,6 +61,8 @@ End Function
 Private Function GetPicture(hImage As Long, _
                                         dwPicType As PictureTypeConstants, _
                                         fDestroyHandle As Boolean) As StdPicture
+On Error GoTo ErrHandler
+  
   Dim pd As PICTDESC
   Dim IID_IDispatch As GUID
 
@@ -76,5 +85,10 @@ Private Function GetPicture(hImage As Long, _
   ' Create the Picture object
   Call OleCreatePictureIndirect(pd, IID_IDispatch, fDestroyHandle, GetPicture)
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetPicture de Cls_UtilEx.cls")
 End Function
 

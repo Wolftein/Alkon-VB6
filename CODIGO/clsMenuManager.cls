@@ -59,6 +59,8 @@ Public Sub Initialize(ByRef picDisplay As PictureBox, ByRef Source As PictureBox
 'Last Modify Date: 07/05/2011
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Set picMenu = picDisplay
     Set Container = Source
     
@@ -90,6 +92,11 @@ Public Sub Initialize(ByRef picDisplay As PictureBox, ByRef Source As PictureBox
     'Create menu surface
     Set InvSurface = DirectDraw.CreateSurface(SurfaceDesc)
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsMenuManager.cls")
 End Sub
 
 Friend Sub Show(ByRef Menu As tMenu, ByVal X As Integer, ByVal Y As Integer)
@@ -98,6 +105,8 @@ Friend Sub Show(ByRef Menu As tMenu, ByVal X As Integer, ByVal Y As Integer)
 'Last Modify Date: 07/05/2011
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim OptionCounter As Long
     
     ' Store menu
@@ -121,6 +130,11 @@ Friend Sub Show(ByRef Menu As tMenu, ByVal X As Integer, ByVal Y As Integer)
         ' Show it
         .Visible = True
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Show de clsMenuManager.cls")
 End Sub
 
 Public Sub Hide()
@@ -129,8 +143,15 @@ Public Sub Hide()
 'Last Modify Date: 07/05/2011
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     picMenu.Visible = False
     RaiseEvent MenuHide
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Hide de clsMenuManager.cls")
 End Sub
 
 Private Sub picMenu_Click()
@@ -139,11 +160,18 @@ Private Sub picMenu_Click()
 'Last Modify Date: 07/05/2011
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If OptionIndex > 0 Then
         RaiseEvent OptionClicked(MenuActual.Actions(OptionIndex).ActionIndex)
         picMenu.Visible = False
         RaiseEvent MenuHide
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub picMenu_Click de clsMenuManager.cls")
 End Sub
 
 Private Sub picMenu_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -152,6 +180,8 @@ Private Sub picMenu_MouseMove(Button As Integer, Shift As Integer, X As Single, 
 'Last Modify Date: 07/05/2011
 'Render focus option.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Index As Integer
     Index = Int(Y / OPTION_HEIGHT) + 1
@@ -171,6 +201,11 @@ Private Sub picMenu_MouseMove(Button As Integer, Shift As Integer, X As Single, 
         OptionIndex = Index
         InPicArea = True
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub picMenu_MouseMove de clsMenuManager.cls")
 End Sub
 
 Private Sub RenderOption(ByVal Index As Byte, ByVal Focus As Boolean)
@@ -179,6 +214,8 @@ Private Sub RenderOption(ByVal Index As Byte, ByVal Focus As Boolean)
 'Last Modify Date: 07/05/2011
 '
 '*************************************************
+On Error GoTo ErrHandler
+  
    Dim destRect As RECT
    Dim SrcRect As RECT
    Dim TempRect As RECT
@@ -223,6 +260,11 @@ Private Sub RenderOption(ByVal Index As Byte, ByVal Focus As Boolean)
     picMenu.Refresh
    
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub RenderOption de clsMenuManager.cls")
 End Sub
 
 Private Sub Container_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -231,12 +273,19 @@ Private Sub Container_MouseMove(Button As Integer, Shift As Integer, X As Single
 'Last Modify Date: 25/05/2011
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     If InPicArea Then
         If picMenu.Visible Then
             If OptionIndex <> 0 Then Call RenderOption(OptionIndex, False)
             InPicArea = False
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Container_MouseMove de clsMenuManager.cls")
 End Sub
 
 Private Sub Container_Click()
@@ -245,12 +294,26 @@ Private Sub Container_Click()
 'Last Modify Date: 25/05/2011
 '
 '***************************************************
+On Error GoTo ErrHandler
+  
     picMenu.Visible = False
     RaiseEvent MenuHide
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Container_Click de clsMenuManager.cls")
 End Sub
 
 Private Sub Class_Terminate()
 On Error Resume Next
+On Error GoTo ErrHandler
+  
     Call SetWindowLong(picMenu.hwnd, GWL_EXSTYLE, GetWindowLong(picMenu.hwnd, GWL_EXSTYLE) And Not WS_EX_LAYERED)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Class_Terminate de clsMenuManager.cls")
 End Sub
 

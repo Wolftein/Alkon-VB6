@@ -427,17 +427,26 @@ Private Const MayIndex = "!@#$%^&*()_+|QWERTYUIOP{}ASDFGHJKL:""ZXCVBNM<>?"
 Private Modo As e_modo_keypad
 
 Private Sub Form_Activate()
-Dim i As Integer
-Dim j As Integer
-    i = RandomNumber(-2000, 2000)
-    j = RandomNumber(-350, 350)
-    Me.Top = Me.Top + j
-    Me.Left = Me.Left + i
+Dim I As Integer
+On Error GoTo ErrHandler
+  
+Dim J As Integer
+    I = RandomNumber(-2000, 2000)
+    J = RandomNumber(-350, 350)
+    Me.Top = Me.Top + J
+    Me.Left = Me.Left + I
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Activate de frmKeypad.frm")
 End Sub
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
@@ -451,9 +460,16 @@ Private Sub Form_Load()
     Me.Picture = MinMayBack(e_modo_keypad.MINUSCULA)
     
     Modo = MINUSCULA
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmKeypad.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirGraficos
@@ -472,6 +488,11 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonMinRollover.jpg", _
                                     GrhPath & "BotonMinClick.jpg", Me)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmKeypad.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -487,26 +508,47 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmConnect.Visible Then frmConnect.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmKeypad.frm")
 End Sub
 
 Private Sub imgEspacio_Click()
     Call Audio.PlayWave(SND_CLICK)
-    Me.txtPassword.Text = Me.txtPassword.Text & " "
+    Me.txtPassword.text = Me.txtPassword.text & " "
+On Error GoTo ErrHandler
+  
     Me.txtPassword.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgEspacio_Click de frmKeypad.frm")
 End Sub
 
 Private Sub imgKeyPad_Click(Index As Integer)
     Call Audio.PlayWave(SND_CLICK)
     
+On Error GoTo ErrHandler
+  
     If Modo = MAYUSCULA Then
-        Me.txtPassword.Text = Me.txtPassword.Text & mid$(MayIndex, Index + 1, 1)
+        Me.txtPassword.text = Me.txtPassword.text & mid$(MayIndex, Index + 1, 1)
     Else
-        Me.txtPassword.Text = Me.txtPassword.Text & mid$(MinIndex, Index + 1, 1)
+        Me.txtPassword.text = Me.txtPassword.text & mid$(MinIndex, Index + 1, 1)
     End If
     
     Me.txtPassword.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgKeyPad_Click de frmKeypad.frm")
 End Sub
 
 Private Sub imgKeyPad_MouseMove(Index As Integer, Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -514,28 +556,49 @@ Private Sub imgKeyPad_MouseMove(Index As Integer, Button As Integer, Shift As In
 End Sub
 
 Private Sub imgMay_Click()
+On Error GoTo ErrHandler
+  
     If Modo = MAYUSCULA Then Exit Sub
     
     'Call Audio.PlayWave(SND_CLICK)
     Me.Picture = MinMayBack(e_modo_keypad.MAYUSCULA)  'LoadPicture(App.path & "\graficos\KeyPadMay.bmp")
     Modo = MAYUSCULA
     Me.txtPassword.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgMay_Click de frmKeypad.frm")
 End Sub
 
 Private Sub imgMin_Click()
     If Modo = MINUSCULA Then Exit Sub
+On Error GoTo ErrHandler
+  
     
     'Call Audio.PlayWave(SND_CLICK)
     Me.Picture = MinMayBack(e_modo_keypad.MINUSCULA) 'LoadPicture(App.path & "\graficos\KeyPadMin.bmp")
     Modo = MINUSCULA
     Me.txtPassword.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgMin_Click de frmKeypad.frm")
 End Sub
 
 Private Sub txtPassword_KeyPress(KeyAscii As Integer)
     If KeyAscii = 13 Then
-        frmConnect.txtPasswd.Text = Me.txtPassword.Text
+On Error GoTo ErrHandler
+  
+        frmConnect.txtPasswd.text = Me.txtPassword.text
         CerrarVentana
     Else
-        Me.txtPassword.Text = vbNullString
+        Me.txtPassword.text = vbNullString
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtPassword_KeyPress de frmKeypad.frm")
 End Sub

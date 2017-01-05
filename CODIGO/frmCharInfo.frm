@@ -417,6 +417,8 @@ Public frmType As CharInfoFrmType
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
@@ -424,9 +426,16 @@ Private Sub Form_Load()
     
     Call LoadButtons
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmCharInfo.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -460,6 +469,11 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonClanMemberInfoAceptarRollover.jpg", _
                                     GrhPath & "BotonClanMemberInfoAceptarClick.jpg", Me)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmCharInfo.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -467,10 +481,17 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub imgAceptar_Click()
+On Error GoTo ErrHandler
+  
     Call WriteGuildAcceptNewMember(Nombre)
     Unload frmGuildLeader
     Call WriteRequestGuildLeaderInfo
     CerrarVentana
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgAceptar_Click de frmCharInfo.frm")
 End Sub
 
 Private Sub imgCerrar_Click()
@@ -478,10 +499,17 @@ Private Sub imgCerrar_Click()
 End Sub
 
 Private Sub imgEchar_Click()
+On Error GoTo ErrHandler
+  
     Call WriteGuildKickMember(Nombre)
     Unload frmGuildLeader
     Call WriteRequestGuildLeaderInfo
     CerrarVentana
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgEchar_Click de frmCharInfo.frm")
 End Sub
 
 Private Sub imgPeticion_Click()
@@ -489,9 +517,16 @@ Private Sub imgPeticion_Click()
 End Sub
 
 Private Sub imgRechazar_Click()
+On Error GoTo ErrHandler
+  
     frmCommet.T = RECHAZOPJ
     frmCommet.Nombre = Nombre.Caption
     frmCommet.Show vbModeless, frmCharInfo
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgRechazar_Click de frmCharInfo.frm")
 End Sub
 
 Private Sub txtMiembro_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -503,6 +538,13 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmCharInfo.frm")
 End Sub

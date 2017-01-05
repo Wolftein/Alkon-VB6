@@ -92,11 +92,18 @@ Public Sub EnableURLDetect(ByVal hWndRichTextbox As Long, ByVal hWndOwner As Lon
 'Enables url detection in richtexbox.
 'D'Artagnan: Now we use four hooks for all consoles
 '***************************************************
+On Error GoTo ErrHandler
+  
     SendMessage hWndRichTextbox, EM_SETEVENTMASK, 0, ByVal ENM_LINK Or SendMessage(hWndRichTextbox, EM_GETEVENTMASK, 0, 0)
     SendMessage hWndRichTextbox, EM_AUTOURLDETECT, 1, ByVal 0
     
     hWndParent = hWndOwner
     hWndRTB(Console) = hWndRichTextbox
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub EnableURLDetect de modConsole.bas")
 End Sub
 
 Public Sub DisableURLDetect()
@@ -106,11 +113,18 @@ Public Sub DisableURLDetect()
 'Disables url detection in richtexbox.
 'D'Artagnan: Disable url detection in all consoles
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim i As Integer
     For i = 0 To 3
         SendMessage hWndRTB(i), EM_AUTOURLDETECT, 0, ByVal 0
     Next i
     StopCheckingLinks
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DisableURLDetect de modConsole.bas")
 End Sub
 
 Public Sub StartCheckingLinks()
@@ -119,12 +133,19 @@ Public Sub StartCheckingLinks()
 'Last Modification: 18/11/2010
 'Starts checking links (in console range)
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     If App.LogMode = 0 Then Exit Sub
     
     If lOldProc = 0 Then
         lOldProc = SetWindowLong(hWndParent, GWL_WNDPROC, AddressOf WndProc)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub StartCheckingLinks de modConsole.bas")
 End Sub
 
 Public Sub StopCheckingLinks()
@@ -133,6 +154,8 @@ Public Sub StopCheckingLinks()
 'Last Modification: 18/11/2010
 'Stops checking links (out of console range)
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     If App.LogMode = 0 Then Exit Sub
     
@@ -140,6 +163,11 @@ Public Sub StopCheckingLinks()
         SetWindowLong hWndParent, GWL_WNDPROC, lOldProc
         lOldProc = 0
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub StopCheckingLinks de modConsole.bas")
 End Sub
 
 Public Function WndProc(ByVal hWnd As Long, ByVal uMsg As Long, ByVal wParam As Long, ByVal lParam As Long) As Long
@@ -149,6 +177,8 @@ Public Function WndProc(ByVal hWnd As Long, ByVal uMsg As Long, ByVal wParam As 
 'Get "Click" event on link and open browser.
 'D'Artagnan: Get click event of all consoles
 '***************************************************
+On Error GoTo ErrHandler
+  
     Dim uHead As NMHDR
     Dim eLink As ENLINK
     Dim eText As TEXTRANGE
@@ -186,5 +216,10 @@ Public Function WndProc(ByVal hWnd As Long, ByVal uMsg As Long, ByVal wParam As 
     End If
     
     WndProc = CallWindowProc(lOldProc, hWnd, uMsg, wParam, lParam)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function WndProc de modConsole.bas")
 End Function
 

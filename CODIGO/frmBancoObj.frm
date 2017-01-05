@@ -301,6 +301,8 @@ Public NoPuedeMover As Boolean
 
 Private Sub dragBankInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                                        ByVal moveType As eMoveType)
+On Error GoTo ErrHandler
+  
     Select Case moveType
         
         Case eMoveType.InventoryToTarget
@@ -308,15 +310,29 @@ Private Sub dragBankInventory_dragDone(ByVal originalSlot As Integer, ByVal newS
     End Select
     
     Me.Refresh
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub dragBankInventory_dragDone de frmBancoObj.frm")
 End Sub
 
 Private Sub dragBankInventory_updateSlotInfo(ByVal nSlot As Integer)
     ' Current slot.
+On Error GoTo ErrHandler
+  
     Call PicBancoInv_Click
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub dragBankInventory_updateSlotInfo de frmBancoObj.frm")
 End Sub
 
 Private Sub dragUserInventory_dragDone(ByVal originalSlot As Integer, ByVal newSlot As Integer, _
                                        ByVal moveType As eMoveType)
+On Error GoTo ErrHandler
+  
     Select Case moveType
         
         Case eMoveType.InventoryToTarget
@@ -324,49 +340,91 @@ Private Sub dragUserInventory_dragDone(ByVal originalSlot As Integer, ByVal newS
     End Select
     
     Me.Refresh
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub dragUserInventory_dragDone de frmBancoObj.frm")
 End Sub
 
 Private Sub dragUserInventory_updateSlotInfo(ByVal nSlot As Integer)
     ' Current slot.
+On Error GoTo ErrHandler
+  
     Call PicInv_Click
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub dragUserInventory_updateSlotInfo de frmBancoObj.frm")
 End Sub
 
 Private Sub cantidad_Change()
 
-    If Val(cantidad.Text) < 1 Then
-        cantidad.Text = 1
+On Error GoTo ErrHandler
+  
+    If Val(cantidad.text) < 1 Then
+        cantidad.text = 1
     End If
     
-    If Val(cantidad.Text) > MAX_INVENTORY_OBJS Then
-        cantidad.Text = MAX_INVENTORY_OBJS
+    If Val(cantidad.text) > MAX_INVENTORY_OBJS Then
+        cantidad.text = MAX_INVENTORY_OBJS
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cantidad_Change de frmBancoObj.frm")
 End Sub
 
 Private Sub cantidad_KeyPress(KeyAscii As Integer)
     If (KeyAscii <> 8) Then
+On Error GoTo ErrHandler
+  
         If (KeyAscii <> 6) And (KeyAscii < 48 Or KeyAscii > 57) Then
             KeyAscii = 0
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cantidad_KeyPress de frmBancoObj.frm")
 End Sub
 
 Private Sub CantidadOro_Change()
-    If Val(CantidadOro.Text) < 1 Then
-        cantidad.Text = 1
+    If Val(CantidadOro.text) < 1 Then
+On Error GoTo ErrHandler
+  
+        cantidad.text = 1
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CantidadOro_Change de frmBancoObj.frm")
 End Sub
 
 Private Sub CantidadOro_KeyPress(KeyAscii As Integer)
     If (KeyAscii <> 8) Then
+On Error GoTo ErrHandler
+  
         If (KeyAscii <> 6) And (KeyAscii < 48 Or KeyAscii > 57) Then
             KeyAscii = 0
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CantidadOro_KeyPress de frmBancoObj.frm")
 End Sub
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me, , False
 
@@ -381,10 +439,17 @@ Private Sub Form_Load()
     Me.Picture = LoadPicture(App.path & "\Graficos\Boveda.jpg")
     
     Call LoadButtons
-    tmInv.enabled = True
+    tmInv.Enabled = True
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmBancoObj.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
 
     Dim GrhPath As String
     
@@ -406,6 +471,11 @@ Private Sub LoadButtons()
     imgFlecha(0).MouseIcon = picMouseIcon
     imgFlecha(1).MouseIcon = picMouseIcon
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmBancoObj.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -413,42 +483,58 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub Form_Unload(Cancel As Integer)
+On Error GoTo ErrHandler
+  
     Set dragBankInventory = Nothing
     Set dragUserInventory = Nothing
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Unload de frmBancoObj.frm")
 End Sub
 
 Private Sub imgFlecha_Click(Index As Integer)
     
+On Error GoTo ErrHandler
+  
     Call Audio.PlayWave(SND_CLICK)
     
     If InvBanco(Index).SelectedItem = 0 Then Exit Sub
     
-    If Not IsNumeric(cantidad.Text) Then Exit Sub
+    If Not IsNumeric(cantidad.text) Then Exit Sub
     
     Select Case Index
         Case 0
             LastIndex1 = InvBanco(0).SelectedItem
             LasActionBuy = True
-            Call WriteBankExtractItem(InvBanco(0).SelectedItem, cantidad.Text)
+            Call WriteBankExtractItem(InvBanco(0).SelectedItem, cantidad.text)
             
        Case 1
             LastIndex2 = InvBanco(1).SelectedItem
             LasActionBuy = False
-            Call WriteBankDeposit(InvBanco(1).SelectedItem, cantidad.Text)
+            Call WriteBankDeposit(InvBanco(1).SelectedItem, cantidad.text)
     End Select
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgFlecha_Click de frmBancoObj.frm")
 End Sub
 
 
 Private Sub imgDepositarOro_Click()
-    Call WriteBankDepositGold(Val(CantidadOro.Text))
+    Call WriteBankDepositGold(Val(CantidadOro.text))
 End Sub
 
 Private Sub imgRetirarOro_Click()
-    Call WriteBankExtractGold(Val(CantidadOro.Text))
+    Call WriteBankExtractGold(Val(CantidadOro.text))
 End Sub
 
 Private Sub PicBancoInv_Click()
+On Error GoTo ErrHandler
+  
     If dragBankInventory.Dragging Then Exit Sub
     
     If InvBanco(0).SelectedItem <> 0 Then
@@ -481,6 +567,11 @@ Private Sub PicBancoInv_Click()
         Label1(1).Visible = False
         Label1(2).Visible = False
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PicBancoInv_Click de frmBancoObj.frm")
 End Sub
 
 Private Sub PicBancoInv_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -488,6 +579,8 @@ Private Sub PicBancoInv_MouseMove(Button As Integer, Shift As Integer, X As Sing
 End Sub
 
 Private Sub PicInv_Click()
+On Error GoTo ErrHandler
+  
     If dragUserInventory.Dragging Then Exit Sub
         
     If InvBanco(1).SelectedItem <> 0 And InvBanco(1).SelectedItem <= InvBanco(1).MaxObjs Then
@@ -519,6 +612,11 @@ Private Sub PicInv_Click()
         Label1(1).Visible = False
         Label1(2).Visible = False
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PicInv_Click de frmBancoObj.frm")
 End Sub
 
 Private Sub PicInv_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -534,6 +632,8 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Call dragBankInventory.Release
     Call dragUserInventory.Release
     
@@ -542,9 +642,21 @@ Private Sub CerrarVentana()
     
     Call WriteBankEnd
     NoPuedeMover = False
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmBancoObj.frm")
 End Sub
 
 Private Sub tmInv_Timer()
     If Not InvBanco(0) Is Nothing Then InvBanco(0).DrawInventory
+On Error GoTo ErrHandler
+  
     If Not InvBanco(1) Is Nothing Then InvBanco(1).DrawInventory
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub tmInv_Timer de frmBancoObj.frm")
 End Sub

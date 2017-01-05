@@ -723,6 +723,8 @@ Private cBotonTac As Picture
 Private Sub Form_Load()
     
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
@@ -733,9 +735,16 @@ Private Sub Form_Load()
     Call LoadButtons
 
     Call TabInitialize
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmCustomKeys.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -805,6 +814,11 @@ Private Sub LoadButtons()
                                     GrhPath & "BotonConfig9Click.jpg", Me, GrhPath & "BotonConfig9Disabled.jpg")
                                     
     imgTic.MouseIcon = picMouseIcon
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmCustomKeys.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -812,81 +826,167 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub ShowConfig()
+On Error GoTo ErrHandler
+  
 
     Dim I As Long
 
     For I = 1 To CustomKeys.KeyCount
-        Text1(I).text = CustomKeys.ReadableName(CustomKeys.BindedKey(I))
+        text1(I).text = CustomKeys.ReadableName(CustomKeys.BindedKey(I))
     Next I
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ShowConfig de frmCustomKeys.frm")
 End Sub
 
 Private Sub imgTab1_Click()
+On Error GoTo ErrHandler
+  
     Call TabClick(1)
     
     Call cBotonTab1.EnableButton(False)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgTab1_Click de frmCustomKeys.frm")
 End Sub
 
 Private Sub imgTab2_Click()
+On Error GoTo ErrHandler
+  
     Call TabClick(2)
     
     Call cBotonTab2.EnableButton(False)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgTab2_Click de frmCustomKeys.frm")
 End Sub
 
 Private Sub imgTab3_Click()
+On Error GoTo ErrHandler
+  
     Call TabClick(3)
     
     Call cBotonTab3.EnableButton(False)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgTab3_Click de frmCustomKeys.frm")
 End Sub
 
 Private Sub imgTab4_Click()
+On Error GoTo ErrHandler
+  
     Call TabClick(4)
     
     Call cBotonTab4.EnableButton(False)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgTab4_Click de frmCustomKeys.frm")
 End Sub
 
 Private Sub imgTab5_Click()
+On Error GoTo ErrHandler
+  
     Call TabClick(5)
     
     Call cBotonTab5.EnableButton(False)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgTab5_Click de frmCustomKeys.frm")
 End Sub
 
 Private Sub imgTab6_Click()
+On Error GoTo ErrHandler
+  
     Call TabClick(6)
     
     Call cBotonTab6.EnableButton(False)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgTab6_Click de frmCustomKeys.frm")
 End Sub
 
 Private Sub imgTab7_Click()
+On Error GoTo ErrHandler
+  
     Call TabClick(7)
     
     Call cBotonTab7.EnableButton(False)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgTab7_Click de frmCustomKeys.frm")
 End Sub
 
 Private Sub imgTab8_Click()
+On Error GoTo ErrHandler
+  
     Call TabClick(8)
     
     Call cBotonTab8.EnableButton(False)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgTab8_Click de frmCustomKeys.frm")
 End Sub
 
 Private Sub imgTab9_Click()
+On Error GoTo ErrHandler
+  
     Call TabClick(9)
     
     Call cBotonTab9.EnableButton(False)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgTab9_Click de frmCustomKeys.frm")
 End Sub
 
 Private Sub imgTabDefault_Click()
+On Error GoTo ErrHandler
+  
     Call TabClick(0)
     
     Call cBotonTabDefault.EnableButton(False)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgTabDefault_Click de frmCustomKeys.frm")
 End Sub
 
 Private Sub imgTic_Click()
+On Error GoTo ErrHandler
+  
     SelectedConfig = CustomKeys.CurrentConfig
     imgTic.Picture = cBotonTac
     Call Audio.PlayWave(SND_CLICK)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgTic_Click de frmCustomKeys.frm")
 End Sub
 
 Private Sub TabInitialize()
+On Error GoTo ErrHandler
+  
 
     SelectedConfig = CustomKeys.CurrentConfig
     InitialConfig = SelectedConfig
@@ -920,22 +1020,36 @@ Private Sub TabInitialize()
 
     Call ShowConfig
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TabInitialize de frmCustomKeys.frm")
 End Sub
 
 Private Sub imgDefaultKeys_Click()
 
+On Error GoTo ErrHandler
+  
     Call CustomKeys.LoadDefaults(CustomKeys.CurrentConfig)
 
     Call ShowConfig
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgDefaultKeys_Click de frmCustomKeys.frm")
 End Sub
 
 Private Sub imgGuardar_Click()
 
+On Error GoTo ErrHandler
+  
     Dim I As Long
     Dim sMsg As String
     
     For I = 1 To CustomKeys.KeyCount
-        If LenB(Text1(I).text) = 0 Then
+        If LenB(text1(I).text) = 0 Then
             Call MsgBox("Hay una o más teclas no válidas, por favor verifique.", vbCritical Or vbOKOnly Or vbApplicationModal Or vbDefaultButton1, "Argentum Online")
             Exit Sub
         End If
@@ -957,9 +1071,16 @@ Private Sub imgGuardar_Click()
     
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgGuardar_Click de frmCustomKeys.frm")
 End Sub
 
 Private Sub TabClick(ByVal Index As Integer)
+On Error GoTo ErrHandler
+  
 
     Select Case CurrentTab
         Case 0
@@ -997,9 +1118,16 @@ Private Sub TabClick(ByVal Index As Integer)
 
     Call Audio.PlayWave(SND_CLICK)
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub TabClick de frmCustomKeys.frm")
 End Sub
 
 Private Sub Text1_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer)
+On Error GoTo ErrHandler
+  
     Dim I As Long
     
     ' Can't change default combination
@@ -1008,13 +1136,13 @@ Private Sub Text1_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer
     If LenB(CustomKeys.ReadableName(KeyCode)) = 0 Then Exit Sub
     'If key is not valid, we exit
     
-    Text1(Index).text = CustomKeys.ReadableName(KeyCode)
-    Text1(Index).SelStart = Len(Text1(Index).text)
+    text1(Index).text = CustomKeys.ReadableName(KeyCode)
+    text1(Index).SelStart = Len(text1(Index).text)
     
     For I = 1 To CustomKeys.KeyCount
         If I <> Index Then
             If CustomKeys.BindedKey(I) = KeyCode Then
-                Text1(Index).text = "" 'If the key is already assigned, simply reject it
+                text1(Index).text = "" 'If the key is already assigned, simply reject it
                 Call Beep 'Alert the user
                 KeyCode = 0
                 
@@ -1025,6 +1153,11 @@ Private Sub Text1_KeyDown(Index As Integer, KeyCode As Integer, Shift As Integer
     
     CustomKeys.BindedKey(Index) = KeyCode
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Text1_KeyDown de frmCustomKeys.frm")
 End Sub
 
 Private Sub Text1_KeyPress(Index As Integer, KeyAscii As Integer)

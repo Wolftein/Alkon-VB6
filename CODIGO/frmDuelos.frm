@@ -70,13 +70,22 @@ Public LastButtonPressed As clsGraphicalButton
 
 Private Sub Form_Load()
 Set clsFormulario = New clsFormMovementManager
+On Error GoTo ErrHandler
+  
     clsFormulario.Initialize Me
     
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaDuelos.jpg")
     Call ActivarBotones
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmDuelos.frm")
 End Sub
 
 Sub ActivarBotones()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -114,6 +123,11 @@ Sub ActivarBotones()
     Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
                                     GrhPath & "BotonCruzSalirRollover.jpg", _
                                     GrhPath & "BotonCruzSalirClick.jpg", Me)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ActivarBotones de frmDuelos.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -121,30 +135,66 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub img1vs1_Click()
+On Error GoTo ErrHandler
+  
     frmDuelo1v1.Show , frmMain
     Unload Me
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub img1vs1_Click de frmDuelos.frm")
 End Sub
 
 Private Sub img2vs2_Click()
+On Error GoTo ErrHandler
+  
     frmDuelo2v2.Show , frmMain
     Unload Me
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub img2vs2_Click de frmDuelos.frm")
 End Sub
 
 Private Sub img3vs3_Click()
+On Error GoTo ErrHandler
+  
     frmDuelo3v3.Show , frmMain
     Unload Me
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub img3vs3_Click de frmDuelos.frm")
 End Sub
 
 Private Sub img4vs4_Click()
+On Error GoTo ErrHandler
+  
     frmDuelo4v4.Show , frmMain
     Unload Me
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub img4vs4_Click de frmDuelos.frm")
 End Sub
 
 Private Sub imgCerrar_Click()
     Unload Me
+  
 End Sub
 
 Private Sub imgPublico1vs1_Click()
     Call WriteDueloPublico
+On Error GoTo ErrHandler
+  
     Unload Me
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgPublico1vs1_Click de frmDuelos.frm")
 End Sub

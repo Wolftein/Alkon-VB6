@@ -45,6 +45,8 @@ Public textura As Integer
 
 
 Sub InitCartel(Ley As String, Grh As Integer)
+On Error GoTo ErrHandler
+  
 If Not Cartel Then
     Leyenda = Ley
     textura = Grh
@@ -65,10 +67,17 @@ If Not Cartel Then
 Else
     Exit Sub
 End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub InitCartel de Carteles.bas")
 End Sub
 
 
 Private Function DarFormato(s As String, i As Integer, k As Integer, anti As Integer)
+On Error GoTo ErrHandler
+  
 If anti + i <= Len(s) + 1 Then
     If ((i >= MAXLONG) And mid$(s, anti + i, 1) = " ") Or (anti + i = Len(s)) Then
         LeyendaFormateada(k) = mid(s, anti, i + 1)
@@ -80,27 +89,48 @@ If anti + i <= Len(s) + 1 Then
     End If
     Call DarFormato(s, i, k, anti)
 End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function DarFormato de Carteles.bas")
 End Function
 
 Private Function XOffSetFromTexture(ID As Integer) As Integer
+On Error GoTo ErrHandler
+  
     If ID = 4987 Then
         XOffSetFromTexture = 20
     End If
     If ID = 514 Then
         XOffSetFromTexture = 30
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function XOffSetFromTexture de Carteles.bas")
 End Function
 
 Private Function YOffSetFromTexture(ID As Integer) As Integer
+On Error GoTo ErrHandler
+  
     If ID = 4987 Then
         YOffSetFromTexture = 20
     End If
     If ID = 514 Then
         YOffSetFromTexture = 66
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function YOffSetFromTexture de Carteles.bas")
 End Function
 
 Sub DibujarCartel()
+On Error GoTo ErrHandler
+  
 If Not Cartel Then Exit Sub
 Dim X As Integer, Y As Integer
 X = XPosCartel + XOffSetFromTexture(textura)
@@ -112,5 +142,10 @@ For j = 0 To UBound(LeyendaFormateada)
     RenderText X, Y + desp, LeyendaFormateada(j), Color_to_RGBA(vbWhite), FuentesJuego.FuenteBase
     desp = desp + (frmMain.font.size) + 5
 Next
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub DibujarCartel de Carteles.bas")
 End Sub
 

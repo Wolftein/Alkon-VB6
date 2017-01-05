@@ -797,6 +797,8 @@ Private vsHelp(1 To NUMSKILLS) As String
 
 Private Sub Form_Load()
     
+On Error GoTo ErrHandler
+  
     MirandoAsignarSkills = True
     
     ' Handles Form movement (drag and drop).
@@ -805,7 +807,7 @@ Private Sub Form_Load()
     
     Dim lSkill As Long
     For lSkill = 1 To NUMSKILLS
-        Text1(lSkill).Caption = UserSkills(lSkill).Both
+        text1(lSkill).Caption = UserSkills(lSkill).Both
     Next lSkill
     
     Alocados = SkillPoints
@@ -820,19 +822,26 @@ Private Sub Form_Load()
     Call LoadButtons
     
     Call LoadHelp
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmSkills3.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
-    Dim i As Long
+    Dim I As Long
     
     GrhPath = DirInterfaces & SELECTED_UI
 
-    For i = 1 To NUMSKILLS
-        Set cBotonMas(i) = New clsGraphicalButton
-        Set cBotonMenos(i) = New clsGraphicalButton
-        Set cSkillNames(i) = New clsGraphicalButton
-    Next i
+    For I = 1 To NUMSKILLS
+        Set cBotonMas(I) = New clsGraphicalButton
+        Set cBotonMenos(I) = New clsGraphicalButton
+        Set cSkillNames(I) = New clsGraphicalButton
+    Next I
     
     Set cBtonAceptar = New clsGraphicalButton
     Set cBotonCancelar = New clsGraphicalButton
@@ -990,13 +999,20 @@ Private Sub LoadButtons()
     Call cBotonMenos(17).Initialize(imgMenos17, GrhPath & "BotonSkillsMenos.jpg", _
                                     GrhPath & "BotonSkillsMenosRollover.jpg", _
                                     GrhPath & "BotonSkillsMenosClick.jpg", Me)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmSkills3.frm")
 End Sub
 
 Private Sub SumarSkillPoint(ByVal SkillIndex As Integer)
+On Error GoTo ErrHandler
+  
     If Alocados > 0 Then
 
-        If Val(Text1(SkillIndex).Caption) < MAXSKILLPOINTS Then
-            Text1(SkillIndex).Caption = Val(Text1(SkillIndex).Caption) + 1
+        If Val(text1(SkillIndex).Caption) < MAXSKILLPOINTS Then
+            text1(SkillIndex).Caption = Val(text1(SkillIndex).Caption) + 1
             flags(SkillIndex) = flags(SkillIndex) + 1
             Alocados = Alocados - 1
         End If
@@ -1004,24 +1020,43 @@ Private Sub SumarSkillPoint(ByVal SkillIndex As Integer)
     End If
     
     puntos.Caption = Alocados
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SumarSkillPoint de frmSkills3.frm")
 End Sub
 
 Private Sub RestarSkillPoint(ByVal SkillIndex As Integer)
+On Error GoTo ErrHandler
+  
     If Alocados < SkillPoints Then
         
-        If Val(Text1(SkillIndex).Caption) > 0 And flags(SkillIndex) > 0 Then
-            Text1(SkillIndex).Caption = Val(Text1(SkillIndex).Caption) - 1
+        If Val(text1(SkillIndex).Caption) > 0 And flags(SkillIndex) > 0 Then
+            text1(SkillIndex).Caption = Val(text1(SkillIndex).Caption) - 1
             flags(SkillIndex) = flags(SkillIndex) - 1
             Alocados = Alocados + 1
         End If
     End If
     
     puntos.Caption = Alocados
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RestarSkillPoint de frmSkills3.frm")
 End Sub
 
 Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
+On Error GoTo ErrHandler
+  
     LastButtonPressed.ToggleToNormal
     lblHelp.Caption = ""
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_MouseMove de frmSkills3.frm")
 End Sub
 
 Private Sub Form_Unload(Cancel As Integer)
@@ -1029,25 +1064,27 @@ Private Sub Form_Unload(Cancel As Integer)
 End Sub
 
 Private Sub imgAceptar_Click()
+On Error GoTo ErrHandler
+  
     Dim skillChanges(NUMSKILLS) As Byte
-    Dim i As Long
+    Dim I As Long
     
-    For i = 1 To NUMSKILLS
-        If CByte(Text1(i).Caption) > UserSkills(i).Both Then
+    For I = 1 To NUMSKILLS
+        If CByte(text1(I).Caption) > UserSkills(I).Both Then
             If MsgBox("La asignación de puntos es irreversible, ¿desea continuar?", vbYesNo) = vbYes Then
                 Exit For
             Else
                 Exit Sub
             End If
         End If
-    Next i
+    Next I
 
-    For i = 1 To NUMSKILLS
-        skillChanges(i) = CByte(Text1(i).Caption) - UserSkills(i).Both
+    For I = 1 To NUMSKILLS
+        skillChanges(I) = CByte(text1(I).Caption) - UserSkills(I).Both
         
         'Actualizamos nuestros datos locales
-        UserSkills(i).Assigned = UserSkills(i).Assigned + skillChanges(i)
-    Next i
+        UserSkills(I).Assigned = UserSkills(I).Assigned + skillChanges(I)
+    Next I
     
     Call WriteModifySkills(skillChanges())
     
@@ -1056,6 +1093,11 @@ Private Sub imgAceptar_Click()
     SkillPoints = Alocados
     
     CerrarVentana
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgAceptar_Click de frmSkills3.frm")
 End Sub
 
 Private Sub imgApunialar_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -1071,8 +1113,15 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmSkills3.frm")
 End Sub
 
 Private Sub imgCarpinteria_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -1252,6 +1301,8 @@ Private Sub imgMenos9_Click()
 End Sub
 
 Private Sub LoadHelp()
+On Error GoTo ErrHandler
+  
     
     vsHelp(eSkill.Magia) = "Magia:" & vbCrLf & _
                             "- Representa la habilidad de un personaje de las áreas mágica." & vbCrLf & _
@@ -1341,6 +1392,11 @@ Private Sub LoadHelp()
                                 "- Es la habilidad del personaje para entrar en combate sin arma alguna salvo sus propios brazos." & vbCrLf & _
                                 "- Indica la probabilidad de éxito para impactar a un enemigo estando desarmado. El Bandido y Ladrón tienen habilidades extras asociadas a esta habilidad."
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadHelp de frmSkills3.frm")
 End Sub
 
 Private Sub imgMineria_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -1372,10 +1428,19 @@ Private Sub lblHelp_MouseMove(Button As Integer, Shift As Integer, X As Single, 
 End Sub
 
 Private Sub ShowHelp(ByVal eeSkill As eSkill)
+On Error GoTo ErrHandler
+  
     lblHelp.Caption = vsHelp(eeSkill)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ShowHelp de frmSkills3.frm")
 End Sub
 
 Private Sub ValidarSkills()
+On Error GoTo ErrHandler
+  
 
     bPuedeMagia = True
     bPuedeMeditar = True
@@ -1394,19 +1459,24 @@ Private Sub ValidarSkills()
     End Select
     
     ' Magia
-    imgMas1.enabled = bPuedeMagia
-    imgMenos1.enabled = bPuedeMagia
+    imgMas1.Enabled = bPuedeMagia
+    imgMenos1.Enabled = bPuedeMagia
 
     ' Meditar
-    imgMas5.enabled = bPuedeMeditar
-    imgMenos5.enabled = bPuedeMeditar
+    imgMas5.Enabled = bPuedeMeditar
+    imgMenos5.Enabled = bPuedeMeditar
 
     ' Escudos
-    imgMas10.enabled = bPuedeEscudo
-    imgMenos10.enabled = bPuedeEscudo
+    imgMas10.Enabled = bPuedeEscudo
+    imgMenos10.Enabled = bPuedeEscudo
 
     ' Proyectiles
-    imgMas17.enabled = bPuedeCombateDistancia
-    imgMenos17.enabled = bPuedeCombateDistancia
+    imgMas17.Enabled = bPuedeCombateDistancia
+    imgMenos17.Enabled = bPuedeCombateDistancia
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ValidarSkills de frmSkills3.frm")
 End Sub
 

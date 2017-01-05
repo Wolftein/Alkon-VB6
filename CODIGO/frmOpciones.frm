@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.ocx"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "MSCOMCTL.ocx"
 Begin VB.Form frmOpciones 
    BackColor       =   &H8000000A&
    BorderStyle     =   0  'None
@@ -299,6 +299,8 @@ Private Sub Form_MouseMove(Button As Integer, Shift As Integer, X As Single, Y A
 End Sub
 
 Private Sub imgChkAlMorir_Click()
+On Error GoTo ErrHandler
+  
     ClientSetup.bDie = Not ClientSetup.bDie
     
     If ClientSetup.bDie Then
@@ -306,9 +308,16 @@ Private Sub imgChkAlMorir_Click()
     Else
         Set imgChkAlMorir.Picture = Nothing
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkAlMorir_Click de frmOpciones.frm")
 End Sub
 
 Private Sub imgChkDesactivarFragShooter_Click()
+On Error GoTo ErrHandler
+  
     ClientSetup.bActive = Not ClientSetup.bActive
     
     If ClientSetup.bActive Then
@@ -316,9 +325,16 @@ Private Sub imgChkDesactivarFragShooter_Click()
     Else
         imgChkDesactivarFragShooter.Picture = picCheckBox
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkDesactivarFragShooter_Click de frmOpciones.frm")
 End Sub
 
 Private Sub imgChkRequiredLvl_Click()
+On Error GoTo ErrHandler
+  
     ClientSetup.bKill = Not ClientSetup.bKill
     
     If ClientSetup.bKill Then
@@ -326,33 +342,61 @@ Private Sub imgChkRequiredLvl_Click()
     Else
         Set imgChkRequiredLvl.Picture = Nothing
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkRequiredLvl_Click de frmOpciones.frm")
 End Sub
 
 Private Sub txtCantMensajes_Change()
-    txtCantMensajes.Text = Val(txtCantMensajes.Text)
+On Error GoTo ErrHandler
+  
+    txtCantMensajes.text = Val(txtCantMensajes.text)
     
-    If txtCantMensajes.Text > 0 Then
-        DialogosClanes.CantidadDialogos = txtCantMensajes.Text
+    If txtCantMensajes.text > 0 Then
+        DialogosClanes.CantidadDialogos = txtCantMensajes.text
     Else
-        txtCantMensajes.Text = 5
+        txtCantMensajes.text = 5
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtCantMensajes_Change de frmOpciones.frm")
 End Sub
 
 Private Sub txtLevel_Change()
+On Error GoTo ErrHandler
+  
     If Not IsNumeric(txtLevel) Then txtLevel = 0
     txtLevel = Trim$(txtLevel)
     ClientSetup.byMurderedLevel = CByte(txtLevel)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtLevel_Change de frmOpciones.frm")
 End Sub
 
 Private Sub imgChkConsola_Click()
+On Error GoTo ErrHandler
+  
     DialogosClanes.Activo = False
     
     imgChkConsola.Picture = picCheckBox
     Set imgChkPantalla.Picture = Nothing
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkConsola_Click de frmOpciones.frm")
 End Sub
 
 Private Sub imgChkEfectosSonido_Click()
 
+On Error GoTo ErrHandler
+  
     If loading Then Exit Sub
     
     Call Audio.PlayWave(SND_CLICK)
@@ -367,17 +411,31 @@ Private Sub imgChkEfectosSonido_Click()
         Set imgChkEfectosSonido.Picture = Nothing
     End If
             
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkEfectosSonido_Click de frmOpciones.frm")
 End Sub
 
 Private Sub imgChkMostrarNews_Click()
+On Error GoTo ErrHandler
+  
     ClientSetup.bGuildNews = True
     
     imgChkMostrarNews.Picture = picCheckBox
     Set imgChkNoMostrarNews.Picture = Nothing
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkMostrarNews_Click de frmOpciones.frm")
 End Sub
 
 Private Sub imgChkMusica_Click()
 
+On Error GoTo ErrHandler
+  
     If loading Then Exit Sub
     
     Call Audio.PlayWave(SND_CLICK)
@@ -386,36 +444,57 @@ Private Sub imgChkMusica_Click()
             
     If Not bMusicActivated Then
         Audio.MusicActivated = False
-        Slider1(0).enabled = False
+        Slider1(0).Enabled = False
         Set imgChkMusica.Picture = Nothing
     Else
         If Not Audio.MusicActivated Then  'Prevent the music from reloading
             Audio.MusicActivated = True
-            Slider1(0).enabled = True
+            Slider1(0).Enabled = True
             Slider1(0).value = Audio.MusicVolume
         End If
         
         imgChkMusica.Picture = picCheckBox
     End If
 
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkMusica_Click de frmOpciones.frm")
 End Sub
 
 Private Sub imgChkNoMostrarNews_Click()
+On Error GoTo ErrHandler
+  
     ClientSetup.bGuildNews = False
     
     imgChkNoMostrarNews.Picture = picCheckBox
     Set imgChkMostrarNews.Picture = Nothing
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkNoMostrarNews_Click de frmOpciones.frm")
 End Sub
 
 Private Sub imgChkPantalla_Click()
+On Error GoTo ErrHandler
+  
     DialogosClanes.Activo = True
     
     imgChkPantalla.Picture = picCheckBox
     Set imgChkConsola.Picture = Nothing
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkPantalla_Click de frmOpciones.frm")
 End Sub
 
 Private Sub imgChkSonidos_Click()
 
+On Error GoTo ErrHandler
+  
     If loading Then Exit Sub
     
     Call Audio.PlayWave(SND_CLICK)
@@ -426,16 +505,21 @@ Private Sub imgChkSonidos_Click()
         Audio.SoundActivated = False
         RainBufferIndex = 0
         frmMain.IsPlaying = PlayLoop.plNone
-        Slider1(1).enabled = False
+        Slider1(1).Enabled = False
         
         Set imgChkSonidos.Picture = Nothing
     Else
         Audio.SoundActivated = True
-        Slider1(1).enabled = True
+        Slider1(1).Enabled = True
         Slider1(1).value = Audio.SoundVolume
         
         imgChkSonidos.Picture = picCheckBox
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgChkSonidos_Click de frmOpciones.frm")
 End Sub
 
 Private Sub imgConfigTeclas_Click()
@@ -445,9 +529,16 @@ Private Sub imgConfigTeclas_Click()
 End Sub
 
 Private Sub imgManual_Click()
+On Error GoTo ErrHandler
+  
     If Not loading Then _
         Call Audio.PlayWave(SND_CLICK)
     Call ShellExecute(0, "Open", "http://wiki.comunidadargentum.com", "", App.path, SW_SHOWNORMAL)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgManual_Click de frmOpciones.frm")
 End Sub
 
 Private Sub imgMapa_Click()
@@ -459,10 +550,17 @@ Private Sub imgMsgPersonalizado_Click()
 End Sub
 
 Private Sub imgRadio_Click()
+On Error GoTo ErrHandler
+  
     If Not loading Then _
         Call Audio.PlayWave(SND_CLICK)
 
     Call ShellExecute(0, "Open", "http://www.radioargentum.com/repro.html", "", App.path, SW_SHOWNORMAL)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgRadio_Click de frmOpciones.frm")
 End Sub
 
 Private Sub imgSalir_Click()
@@ -474,16 +572,30 @@ Private Sub Form_KeyDown(KeyCode As Integer, Shift As Integer)
 End Sub
 
 Private Sub CerrarVentana()
+On Error GoTo ErrHandler
+  
     Unload Me
     If frmMain.Visible Then frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub CerrarVentana de frmOpciones.frm")
 End Sub
 
 Private Sub imgSoporte_Click()
     
+On Error GoTo ErrHandler
+  
     If Not loading Then _
         Call Audio.PlayWave(SND_CLICK)
     
     Call ShellExecute(0, "Open", "http://www.aostaff.com.ar/soporte/", "", App.path, SW_SHOWNORMAL)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgSoporte_Click de frmOpciones.frm")
 End Sub
 
 Private Sub imgTutorial_Click()
@@ -492,6 +604,8 @@ End Sub
 
 Private Sub Form_Load()
     ' Handles Form movement (drag and drop).
+On Error GoTo ErrHandler
+  
     Set clsFormulario = New clsFormMovementManager
     clsFormulario.Initialize Me
     
@@ -501,9 +615,16 @@ Private Sub Form_Load()
     loading = True      'Prevent sounds when setting check's values
     LoadUserConfig
     loading = False     'Enable sounds when setting check's values
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmOpciones.frm")
 End Sub
 
 Private Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -557,13 +678,20 @@ Private Sub LoadButtons()
     Call cBotonRadio.EnableButton(False)
                                         
     Set picCheckBox = LoadPicture(GrhPath & "BotonOpcionesSalir.jpg")
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmOpciones.frm")
 End Sub
 
 Private Sub LoadUserConfig()
+On Error GoTo ErrHandler
+  
 
     ' Load music config
     bMusicActivated = Audio.MusicActivated
-    Slider1(0).enabled = bMusicActivated
+    Slider1(0).Enabled = bMusicActivated
     
     If bMusicActivated Then
         imgChkMusica.Picture = picCheckBox
@@ -574,7 +702,7 @@ Private Sub LoadUserConfig()
     
     ' Load Sound config
     bSoundActivated = Audio.SoundActivated
-    Slider1(1).enabled = bSoundActivated
+    Slider1(1).Enabled = bSoundActivated
     
     If bSoundActivated Then
         imgChkSonidos.Picture = picCheckBox
@@ -587,7 +715,7 @@ Private Sub LoadUserConfig()
     bSoundEffectsActivated = Audio.SoundEffectsActivated
     If bSoundEffectsActivated Then imgChkEfectosSonido.Picture = picCheckBox
     
-    txtCantMensajes.Text = CStr(DialogosClanes.CantidadDialogos)
+    txtCantMensajes.text = CStr(DialogosClanes.CantidadDialogos)
     
     If DialogosClanes.Activo Then
         imgChkPantalla.Picture = picCheckBox
@@ -606,22 +734,41 @@ Private Sub LoadUserConfig()
     If Not ClientSetup.bActive Then imgChkDesactivarFragShooter.Picture = picCheckBox
     
     txtLevel = ClientSetup.byMurderedLevel
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadUserConfig de frmOpciones.frm")
 End Sub
 
 Private Sub Slider1_Change(Index As Integer)
+On Error GoTo ErrHandler
+  
     Select Case Index
         Case 0
             Audio.MusicVolume = Slider1(0).value
         Case 1
             Audio.SoundVolume = Slider1(1).value
     End Select
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Slider1_Change de frmOpciones.frm")
 End Sub
 
 Private Sub Slider1_Scroll(Index As Integer)
+On Error GoTo ErrHandler
+  
     Select Case Index
         Case 0
             Audio.MusicVolume = Slider1(0).value
         Case 1
             Audio.SoundVolume = Slider1(1).value
     End Select
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Slider1_Scroll de frmOpciones.frm")
 End Sub

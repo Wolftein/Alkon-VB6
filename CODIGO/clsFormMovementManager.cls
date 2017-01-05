@@ -52,10 +52,17 @@ Public Sub Initialize(ByRef tForm As Form, Optional ByVal VerticalLimit As Integ
 'Sets the reference to the form
 '10/11/14: D'Artagnan - New parameter: bRightClickEnabled.
 '***************************************************
+On Error GoTo ErrHandler
+  
     Set Formulario = tForm
     
     bRightClick = bRightClickEnabled
     LimitY = VerticalLimit
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsFormMovementManager.cls")
 End Sub
 
 Private Sub Formulario_MouseDown(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -64,12 +71,19 @@ Private Sub Formulario_MouseDown(Button As Integer, Shift As Integer, X As Singl
 'Last Modify Date: 29/12/09
 'Implements the mouse down event of the form.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If LimitY > 0 Then
         If Y > LimitY Then Exit Sub
     End If
 
     DragX = X
     Dragy = Y
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Formulario_MouseDown de clsFormMovementManager.cls")
 End Sub
 
 Private Sub Formulario_MouseMove(Button As Integer, Shift As Integer, X As Single, Y As Single)
@@ -79,6 +93,8 @@ Private Sub Formulario_MouseMove(Button As Integer, Shift As Integer, X As Singl
 'Implements the mouse move event of the form.
 '10/11/14: D'Artagnan - Validate right click.
 '***************************************************
+On Error GoTo ErrHandler
+  
     If LimitY > 0 Then
         If Y > LimitY Then Exit Sub
     End If
@@ -87,4 +103,9 @@ Private Sub Formulario_MouseMove(Button As Integer, Shift As Integer, X As Singl
         Formulario.Left = Formulario.Left + (X - DragX)
         Formulario.Top = Formulario.Top + (Y - Dragy)
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Formulario_MouseMove de clsFormMovementManager.cls")
 End Sub

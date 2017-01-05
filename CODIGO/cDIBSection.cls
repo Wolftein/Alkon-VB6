@@ -54,8 +54,8 @@ Private Type BITMAPINFO
     bmiColors As RGBQUAD
 End Type
 Private Declare Function CreateCompatibleDC Lib "gdi32" (ByVal hdc As Long) As Long
-Private Declare Function GetDC Lib "user32" (ByVal hWnd As Long) As Long
-Private Declare Function GetDesktopWindow Lib "user32" () As Long
+Private Declare Function GetDC Lib "User32" (ByVal hwnd As Long) As Long
+Private Declare Function GetDesktopWindow Lib "User32" () As Long
 ' Note - this is not the declare in the API viewer - modify lplpVoid to be
 ' Byref so we get the pointer back:
 Private Declare Function CreateDIBSection Lib "gdi32" _
@@ -65,11 +65,11 @@ Private Declare Function CreateDIBSection Lib "gdi32" _
     lplpVoid As Long, _
     ByVal handle As Long, _
     ByVal dw As Long) As Long
-Private Declare Function BitBlt Lib "gdi32" (ByVal hDestDC As Long, ByVal x As Long, ByVal y As Long, ByVal nWidth As Long, ByVal nHeight As Long, ByVal hSrcDC As Long, ByVal xSrc As Long, ByVal ySrc As Long, ByVal dwRop As Long) As Long
+Private Declare Function BitBlt Lib "gdi32" (ByVal hDestDC As Long, ByVal X As Long, ByVal Y As Long, ByVal nWidth As Long, ByVal nHeight As Long, ByVal hSrcDC As Long, ByVal xSrc As Long, ByVal ySrc As Long, ByVal dwRop As Long) As Long
 Private Declare Function SelectObject Lib "gdi32" (ByVal hdc As Long, ByVal hObject As Long) As Long
 Private Declare Function DeleteObject Lib "gdi32" (ByVal hObject As Long) As Long
 Private Declare Function DeleteDC Lib "gdi32" (ByVal hdc As Long) As Long
-Private Declare Function ReleaseDC Lib "user32" (ByVal hWnd As Long, ByVal hdc As Long) As Long
+Private Declare Function ReleaseDC Lib "User32" (ByVal hwnd As Long, ByVal hdc As Long) As Long
 Private Const BI_RGB = 0&
 Private Const DIB_RGB_COLORS = 0 '  color table in RGBs
 
@@ -86,10 +86,10 @@ Private Declare Function GetObjectAPI Lib "gdi32" Alias "GetObjectA" (ByVal hObj
 Private Declare Function CreateCompatibleBitmap Lib "gdi32" (ByVal hdc As Long, ByVal nWidth As Long, ByVal nHeight As Long) As Long
 
 ' Clipboard functions:
-Private Declare Function OpenClipboard Lib "user32" (ByVal hWnd As Long) As Long
-Private Declare Function CloseClipboard Lib "user32" () As Long
-Private Declare Function SetClipboardData Lib "user32" (ByVal wFormat As Long, ByVal hMem As Long) As Long
-Private Declare Function EmptyClipboard Lib "user32" () As Long
+Private Declare Function OpenClipboard Lib "User32" (ByVal hwnd As Long) As Long
+Private Declare Function CloseClipboard Lib "User32" () As Long
+Private Declare Function SetClipboardData Lib "User32" (ByVal wFormat As Long, ByVal hMem As Long) As Long
+Private Declare Function EmptyClipboard Lib "User32" () As Long
 Private Const CF_BITMAP = 2
 
 ' Handle to the current DIBSection:
@@ -106,6 +106,8 @@ Private m_tBI As BITMAPINFO
 Public Function CopyToClipboard( _
         Optional ByVal bAsDIB As Boolean = True _
     ) As Boolean
+On Error GoTo ErrHandler
+  
 Dim lhDCDesktop As Long
 Dim lhDC As Long
 Dim lhBmpOld As Long
@@ -161,6 +163,11 @@ Dim lFmt As Long
         End If
         DeleteDC lhDCDesktop
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CopyToClipboard de cDIBSection.cls")
 End Function
 
 Public Function CreateDIB( _
@@ -169,6 +176,8 @@ Public Function CreateDIB( _
         ByVal lHeight As Long, _
         ByRef hDib As Long _
     ) As Boolean
+On Error GoTo ErrHandler
+  
     With m_tBI.bmiHeader
         .biSize = Len(m_tBI.bmiHeader)
         .biWidth = lWidth
@@ -185,10 +194,17 @@ Public Function CreateDIB( _
             m_lPtr, _
             0, 0)
     CreateDIB = (hDib <> 0)
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CreateDIB de cDIBSection.cls")
 End Function
 Public Function CreateFromPicture( _
         ByRef picThis As StdPicture _
     )
+On Error GoTo ErrHandler
+  
 Dim lhDC As Long
 Dim lhDCDesktop As Long
 Dim lhBmpOld As Long
@@ -210,11 +226,18 @@ Dim lhWnd As Long
             End If
         End If
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function CreateFromPicture de cDIBSection.cls")
 End Function
 Public Function Create( _
         ByVal lWidth As Long, _
         ByVal lHeight As Long _
     ) As Boolean
+On Error GoTo ErrHandler
+  
     ClearUp
     m_hDC = CreateCompatibleDC(0)
     If (m_hDC <> 0) Then
@@ -226,6 +249,11 @@ Public Function Create( _
             m_hDC = 0
         End If
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Create de cDIBSection.cls")
 End Function
 Public Property Get BytesPerScanLine() As Long
     ' Scans must align on dword boundaries:
@@ -247,9 +275,16 @@ Public Sub LoadPictureBlt( _
         Optional ByVal lSrcHeight As Long = -1, _
         Optional ByVal eRop As RasterOpConstants = vbSrcCopy _
     )
+On Error GoTo ErrHandler
+  
     If lSrcWidth < 0 Then lSrcWidth = m_tBI.bmiHeader.biWidth
     If lSrcHeight < 0 Then lSrcHeight = m_tBI.bmiHeader.biHeight
     BitBlt m_hDC, 0, 0, lSrcWidth, lSrcHeight, lhDC, lSrcLeft, lSrcTop, eRop
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadPictureBlt de cDIBSection.cls")
 End Sub
 
 
@@ -263,9 +298,16 @@ Public Sub PaintPicture( _
         Optional ByVal lSrcTop As Long = 0, _
         Optional ByVal eRop As RasterOpConstants = vbSrcCopy _
     )
+On Error GoTo ErrHandler
+  
     If (lDestWidth < 0) Then lDestWidth = m_tBI.bmiHeader.biWidth
     If (lDestHeight < 0) Then lDestHeight = m_tBI.bmiHeader.biHeight
     BitBlt lhDC, lDestLeft, lDestTop, lDestWidth, lDestHeight, m_hDC, lSrcLeft, lSrcTop, eRop
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub PaintPicture de cDIBSection.cls")
 End Sub
 
 Public Property Get hdc() As Long
@@ -280,8 +322,10 @@ End Property
 Public Sub RandomiseBits( _
         Optional ByVal bGray As Boolean = False _
     )
+On Error GoTo ErrHandler
+  
 Dim bDib() As Byte
-Dim x As Long, y As Long
+Dim X As Long, Y As Long
 Dim lC As Long
 Dim tSA As SAFEARRAY2D
 Dim xEnd As Long
@@ -303,22 +347,22 @@ Dim xEnd As Long
     
     xEnd = (Width - 1) * 3
     If (bGray) Then
-        For y = 0 To m_tBI.bmiHeader.biHeight - 1
-            For x = 0 To xEnd Step 3
+        For Y = 0 To m_tBI.bmiHeader.biHeight - 1
+            For X = 0 To xEnd Step 3
                 lC = Rnd * 255
-                bDib(x, y) = lC
-                bDib(x + 1, y) = lC
-                bDib(x + 2, y) = lC
-            Next x
-        Next y
+                bDib(X, Y) = lC
+                bDib(X + 1, Y) = lC
+                bDib(X + 2, Y) = lC
+            Next X
+        Next Y
     Else
-        For x = 0 To xEnd Step 3
-            For y = 0 To m_tBI.bmiHeader.biHeight - 1
-                bDib(x, y) = 0
-                bDib(x + 1, y) = Rnd * 255
-                bDib(x + 2, y) = Rnd * 255
-            Next y
-        Next x
+        For X = 0 To xEnd Step 3
+            For Y = 0 To m_tBI.bmiHeader.biHeight - 1
+                bDib(X, Y) = 0
+                bDib(X + 1, Y) = Rnd * 255
+                bDib(X + 2, Y) = Rnd * 255
+            Next Y
+        Next X
     End If
     
     ' Clear the temporary array descriptor
@@ -326,9 +370,16 @@ Dim xEnd As Long
     ' for safety do it anyway)
     CopyMemory ByVal VarPtrArray(bDib), 0&, 4
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RandomiseBits de cDIBSection.cls")
 End Sub
 
 Public Sub ClearUp()
+On Error GoTo ErrHandler
+  
     If (m_hDC <> 0) Then
         If (m_hDIb <> 0) Then
             SelectObject m_hDC, m_hBmpOld
@@ -337,12 +388,19 @@ Public Sub ClearUp()
         DeleteDC m_hDC
     End If
     m_hDC = 0: m_hDIb = 0: m_hBmpOld = 0: m_lPtr = 0
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ClearUp de cDIBSection.cls")
 End Sub
 
 Public Function Resample( _
         ByVal lNewHeight As Long, _
         ByVal lNewWidth As Long _
     ) As cDIBSection
+On Error GoTo ErrHandler
+  
 Dim cDib As cDIBSection
     Set cDib = New cDIBSection
     If cDib.Create(lNewWidth, lNewHeight) Then
@@ -355,9 +413,16 @@ Dim cDib As cDIBSection
         End If
         Set Resample = cDib
     End If
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Resample de cDIBSection.cls")
 End Function
 
 Private Function ResampleDib(ByRef cDibTo As cDIBSection) As Boolean
+On Error GoTo ErrHandler
+  
 Dim bDibFrom() As Byte
 Dim bDibTo() As Byte
 
@@ -391,7 +456,7 @@ Dim tSATo As SAFEARRAY2D
 Dim xScale As Single
 Dim yScale As Single
 
-Dim x As Long, y As Long, xEnd As Long, xOut As Long
+Dim X As Long, Y As Long, xEnd As Long, xOut As Long
 
 Dim fX As Single, fY As Single
 Dim ifY As Long, ifX As Long
@@ -407,14 +472,14 @@ Dim ir2 As Long, ig2 As Long, ib2 As Long
     
     xEnd = cDibTo.Width - 1
         
-    For y = 0 To cDibTo.Height - 1
+    For Y = 0 To cDibTo.Height - 1
         
-        fY = y * yScale
+        fY = Y * yScale
         ifY = Int(fY)
         dy = fY - ifY
         
-        For x = 0 To xEnd
-            fX = x * xScale
+        For X = 0 To xEnd
+            fX = X * xScale
             ifX = Int(fX)
             dX = fX - ifX
             
@@ -440,14 +505,14 @@ Dim ir2 As Long, ig2 As Long, ib2 As Long
             If (b > 255) Then
                 b = 255
             End If
-            xOut = x * 3
-            bDibTo(xOut, y) = b
-            bDibTo(xOut + 1, y) = g
-            bDibTo(xOut + 2, y) = r
+            xOut = X * 3
+            bDibTo(xOut, Y) = b
+            bDibTo(xOut + 1, Y) = g
+            bDibTo(xOut + 2, Y) = r
             
-        Next x
+        Next X
         
-    Next y
+    Next Y
 
     ' Clear the temporary array descriptor
     ' (This does not appear to be necessary, but
@@ -456,6 +521,11 @@ Dim ir2 As Long, ig2 As Long, ib2 As Long
     CopyMemory ByVal VarPtrArray(bDibTo), 0&, 4
 
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function ResampleDib de cDIBSection.cls")
 End Function
 
 Private Sub Class_Terminate()

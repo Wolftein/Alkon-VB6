@@ -68,15 +68,24 @@ Dim SelectedList As Byte
 
 Private Sub Form_Load()
     Set clsFormulario = New clsFormMovementManager
+On Error GoTo ErrHandler
+  
     clsFormulario.Initialize Me
     
     Me.Picture = LoadPicture(DirInterfaces & SELECTED_UI & "VentanaAmigosSolicitudes.jpg")
     Call LoadButtons
     
     Call UpdateLists
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmAmigosSolicitudes.frm")
 End Sub
 
 Sub LoadButtons()
+On Error GoTo ErrHandler
+  
     Dim GrhPath As String
     
     GrhPath = DirInterfaces & SELECTED_UI
@@ -99,10 +108,17 @@ Sub LoadButtons()
     Call cBotonCerrar.Initialize(imgCerrar, GrhPath & "BotonCruzSalir.jpg", _
                                     GrhPath & "BotonCruzSalirRollover.jpg", _
                                     GrhPath & "BotonCruzSalirClick.jpg", Me)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadButtons de frmAmigosSolicitudes.frm")
 End Sub
 
 Private Sub imgAceptar_Click()
     If SelectedList = 0 Then
+On Error GoTo ErrHandler
+  
         If lstSolicitudesRecibidas.ListIndex >= 0 Then
             Call WriteFriendMessage(1, AmigosPendientes(lstSolicitudesRecibidas.ListIndex + 1).FriendName, 0, AmigosPendientes(lstSolicitudesRecibidas.ListIndex + 1).FriendIndex)
         End If
@@ -111,15 +127,29 @@ Private Sub imgAceptar_Click()
             Call WriteFriendMessage(1, AmigosSolicitados(lstSolicitudesEnviadas.ListIndex + 1).FriendName, 0, AmigosSolicitados(lstSolicitudesEnviadas.ListIndex + 1).FriendIndex)
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgAceptar_Click de frmAmigosSolicitudes.frm")
 End Sub
 
 Private Sub imgCerrar_Click()
     Unload Me
+On Error GoTo ErrHandler
+  
     frmMain.SetFocus
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgCerrar_Click de frmAmigosSolicitudes.frm")
 End Sub
 
 Private Sub imgRechazar_Click()
     If SelectedList = 0 Then
+On Error GoTo ErrHandler
+  
         If lstSolicitudesRecibidas.ListIndex >= 0 Then
             Call WriteFriendMessage(2, AmigosPendientes(lstSolicitudesRecibidas.ListIndex + 1).FriendName, 0, AmigosPendientes(lstSolicitudesRecibidas.ListIndex + 1).FriendIndex)
         End If
@@ -128,9 +158,16 @@ Private Sub imgRechazar_Click()
             Call WriteFriendMessage(2, AmigosSolicitados(lstSolicitudesEnviadas.ListIndex + 1).FriendName, 0, AmigosSolicitados(lstSolicitudesEnviadas.ListIndex + 1).FriendIndex)
         End If
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub imgRechazar_Click de frmAmigosSolicitudes.frm")
 End Sub
 
 Public Sub UpdateLists()
+On Error GoTo ErrHandler
+  
     Dim I As Byte
     
     SelectedList = 0
@@ -149,6 +186,11 @@ Public Sub UpdateLists()
             lstSolicitudesEnviadas.AddItem AmigosSolicitados(I).FriendName
         Next I
     End If
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateLists de frmAmigosSolicitudes.frm")
 End Sub
 
 Private Sub lstSolicitudesEnviadas_Click()

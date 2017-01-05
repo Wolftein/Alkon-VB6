@@ -134,6 +134,8 @@ Public Sub ClearQuestSlot(ByVal Slot As Byte)
 'Last modified: 26/01/2011 by ZaMa
 'Cleans the whole quest slot.
 '***************************************************
+On Error GoTo ErrHandler
+  
     With QuestList(Slot)
         .Index = 0
         .Name = vbNullString
@@ -143,6 +145,11 @@ Public Sub ClearQuestSlot(ByVal Slot As Byte)
         .Time.Obtained = 0
         Erase .Stages
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub ClearQuestSlot de modQuest.bas")
 End Sub
 
 Public Sub UpdateStagesObjProgress(ByVal ObjIndex As Integer, ByRef ObjName As String, ByVal NormalItem As Boolean)
@@ -151,6 +158,8 @@ Public Sub UpdateStagesObjProgress(ByVal ObjIndex As Integer, ByRef ObjName As S
 'Last modified: 29/01/2011 by ZaMa
 'Checks all active quests and update the obtained amount of required items in all inventories.
 '***************************************************
+On Error GoTo ErrHandler
+  
     
     Dim Amount As Long
     Dim QuestSlot As Long
@@ -183,6 +192,11 @@ Public Sub UpdateStagesObjProgress(ByVal ObjIndex As Integer, ByRef ObjName As S
         End With
     Next QuestSlot
     
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub UpdateStagesObjProgress de modQuest.bas")
 End Sub
 
 Private Function ObjInventoryAmount(ByVal ObjIndex As Integer) As Long
@@ -191,6 +205,8 @@ Private Function ObjInventoryAmount(ByVal ObjIndex As Integer) As Long
 'Last modified: 29/01/2011 by ZaMa
 'Returns then amount of given item in normal inventory.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Slot As Long
     Dim Amount As Long
@@ -205,6 +221,11 @@ Private Function ObjInventoryAmount(ByVal ObjIndex As Integer) As Long
     
     ObjInventoryAmount = Amount
     
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ObjInventoryAmount de modQuest.bas")
 End Function
 
 Private Function ObjQuestInventoryAmount(ByVal ObjIndex As Integer) As Long
@@ -213,6 +234,8 @@ Private Function ObjQuestInventoryAmount(ByVal ObjIndex As Integer) As Long
 'Last modified: 29/01/2011 by ZaMa
 'Returns then amount of given item in quest inventory.
 '***************************************************
+On Error GoTo ErrHandler
+  
 
     Dim Slot As Long
     Dim Amount As Long
@@ -227,6 +250,11 @@ Private Function ObjQuestInventoryAmount(ByVal ObjIndex As Integer) As Long
     
     ObjQuestInventoryAmount = Amount
 
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function ObjQuestInventoryAmount de modQuest.bas")
 End Function
 
 

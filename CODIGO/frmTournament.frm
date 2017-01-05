@@ -630,15 +630,24 @@ Private vbEditArenaChanges() As Boolean
 
 Private Sub chkEjecutarAlMorir_Click()
     vbEditChanges(eTournamentEdit.ieKillAfterLoose) = True
+On Error GoTo ErrHandler
+  
     cmdGuardarConfig.Enabled = True
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub chkEjecutarAlMorir_Click de frmTournament.frm")
 End Sub
 
 Private Sub cmdGuardarConfig_Click()
 'TODO_TORNEO: revisar q se modifico y mandarlo al server
-
+  
 End Sub
 
 Private Sub Form_Load()
+On Error GoTo ErrHandler
+  
     iArenaIndex = 1
     Call DiscardChanges
     
@@ -647,10 +656,17 @@ Private Sub Form_Load()
     
     ' Lists
     'TODO_TORNEO: cargar clases e items
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Form_Load de frmTournament.frm")
 End Sub
 
 Private Sub Load_cboMaps()
     
+On Error GoTo ErrHandler
+  
     With cboMaps
         .Clear
         .AddItem "Inicial": .ItemData(.NewIndex) = eMapType.ieInicial
@@ -661,6 +677,11 @@ Private Sub Load_cboMaps()
         .AddItem "Arena 4": .ItemData(.NewIndex) = eMapType.ieArena4
         .AddItem "Arena 5": .ItemData(.NewIndex) = eMapType.ieArena5
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Load_cboMaps de frmTournament.frm")
 End Sub
 
 Public Sub Load_lstCompetitors()
@@ -679,15 +700,17 @@ ErrHandler:
 End Sub
 
 Public Sub UpdateConfig()
+On Error GoTo ErrHandler
+  
 
     Dim lTemp As Long
     With Tournament
         ' General
-        txtMinNivel.Text = .MinLevel
-        txtMAxNivel.Text = .MaxLevel
-        txtNroParticipantes.Text = .MaxCompetitors
-        txtNumRounds.Text = .NumRoundsToWin
-        txtOroRequerido.Text = .RequiredGold
+        txtMinNivel.text = .MinLevel
+        txtMAxNivel.text = .MaxLevel
+        txtNroParticipantes.text = .MaxCompetitors
+        txtNumRounds.text = .NumRoundsToWin
+        txtOroRequerido.text = .RequiredGold
         chkEjecutarAlMorir.value = .KillAfterLoose
         
         ' Classes
@@ -707,9 +730,16 @@ Public Sub UpdateConfig()
         ' Maps
         UpdateMapsInfo
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateConfig de frmTournament.frm")
 End Sub
 
 Private Function IsPermitedClass(ByVal Clase As Long) As Boolean
+On Error GoTo ErrHandler
+  
     
     Dim lTemp As Long
     
@@ -721,9 +751,16 @@ Private Function IsPermitedClass(ByVal Clase As Long) As Boolean
             End If
         Next lTemp
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsPermitedClass de frmTournament.frm")
 End Function
 
 Private Function IsForbiddenITem(ByVal ItemIndex As Integer) As Boolean
+On Error GoTo ErrHandler
+  
     
     Dim lTemp As Long
     
@@ -735,54 +772,82 @@ Private Function IsForbiddenITem(ByVal ItemIndex As Integer) As Boolean
             End If
         Next lTemp
     End With
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function IsForbiddenITem de frmTournament.frm")
 End Function
 
 Private Sub DiscardChanges()
+On Error GoTo ErrHandler
+  
     ReDim vbEditChanges(0 To eTournamentEdit.ieLastOption - 1)
     ReDim vbEditMapChanges(0 To eMapType.ieLastOption - 1)
     ReDim vbEditArenaChanges(1 To MAX_ARENAS)
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub DiscardChanges de frmTournament.frm")
 End Sub
 
 Private Sub cmdAgregarPArticipantePelea_Click()
     
+On Error GoTo ErrHandler
+  
     With lstParticipantes
         If .ListIndex = -1 Then Exit Sub
             
         Dim sParticipante As String
         sParticipante = .List(.ListIndex)
             
-        If txtParticipante1.Text = sParticipante Or txtParticipante2.Text = sParticipante Then
+        If txtParticipante1.text = sParticipante Or txtParticipante2.text = sParticipante Then
             Call MsgBox("Ya se ingresó el participante!", vbInformation)
             Exit Sub
         End If
         
-        If LenB(txtParticipante1.Text) = 0 Then
-            txtParticipante1.Text = sParticipante
+        If LenB(txtParticipante1.text) = 0 Then
+            txtParticipante1.text = sParticipante
             
-        ElseIf LenB(txtParticipante2.Text) = 0 Then
-            txtParticipante1.Text = sParticipante
+        ElseIf LenB(txtParticipante2.text) = 0 Then
+            txtParticipante1.text = sParticipante
         Else
             ' No llega nunca aca porque se bloquea el boton, pero por las dudas..
             Call MsgBox("Ya se ingresaron los dos participantes!", vbInformation)
         End If
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdAgregarPArticipantePelea_Click de frmTournament.frm")
 End Sub
 
 Private Sub cmdQuitarParticipante1_Click()
-    txtParticipante1.Text = vbNullString
+    txtParticipante1.text = vbNullString
 End Sub
 
 Private Sub cmdQuitarParticipante2_Click()
-    txtParticipante2.Text = vbNullString
+    txtParticipante2.text = vbNullString
 End Sub
 
 Private Sub lstClasesPermitidas_Click()
+On Error GoTo ErrHandler
+  
     vbEditChanges(eTournamentEdit.iePermitedClass) = True
     cmdGuardarConfig.Enabled = True
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub lstClasesPermitidas_Click de frmTournament.frm")
 End Sub
 
 Private Sub lstItemsProhibidos_Click()
 
+On Error GoTo ErrHandler
+  
     With lstItemsProhibidos
         If .ListIndex = -1 Then Exit Sub
         
@@ -799,9 +864,16 @@ Private Sub lstItemsProhibidos_Click()
         cmdGuardarConfig.Enabled = True
     
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub lstItemsProhibidos_Click de frmTournament.frm")
 End Sub
 
 Private Sub RemoveForbiddenItem(ByVal ObjIndex As Integer)
+On Error GoTo ErrHandler
+  
     
     Dim lCounter As Long
     With lstItemsProhibidosSel
@@ -812,6 +884,11 @@ Private Sub RemoveForbiddenItem(ByVal ObjIndex As Integer)
             End If
         Next lCounter
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub RemoveForbiddenItem de frmTournament.frm")
 End Sub
 
 Private Sub optArena_Click(Index As Integer)
@@ -819,28 +896,63 @@ Private Sub optArena_Click(Index As Integer)
 End Sub
 
 Private Sub txtMAxNivel_Change()
+On Error GoTo ErrHandler
+  
     vbEditChanges(eTournamentEdit.ieMaxLevel) = True
     cmdGuardarConfig.Enabled = True
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtMAxNivel_Change de frmTournament.frm")
 End Sub
 
 Private Sub txtMinNivel_Change()
+On Error GoTo ErrHandler
+  
     vbEditChanges(eTournamentEdit.ieMinLevel) = True
     cmdGuardarConfig.Enabled = True
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtMinNivel_Change de frmTournament.frm")
 End Sub
 
 Private Sub txtNroParticipantes_Change()
     vbEditChanges(eTournamentEdit.ieMaxCompetitor) = True
+On Error GoTo ErrHandler
+  
     cmdGuardarConfig.Enabled = True
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtNroParticipantes_Change de frmTournament.frm")
 End Sub
 
 Private Sub txtNumRounds_Change()
     vbEditChanges(eTournamentEdit.ieNumRoundsToWin) = True
+On Error GoTo ErrHandler
+  
     cmdGuardarConfig.Enabled = True
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtNumRounds_Change de frmTournament.frm")
 End Sub
 
 Private Sub txtOroRequerido_Change()
     vbEditChanges(eTournamentEdit.ieRequiredGold) = True
+On Error GoTo ErrHandler
+  
     cmdGuardarConfig.Enabled = True
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub txtOroRequerido_Change de frmTournament.frm")
 End Sub
 
 Private Sub txtParticipante1_Change()
@@ -852,10 +964,17 @@ Private Sub txtParticipante2_Change()
 End Sub
 
 Private Sub EnableFightButtons()
+On Error GoTo ErrHandler
+  
     Dim bReady As Boolean
-    bReady = (LenB(txtParticipante1.Text) <> 0 And LenB(txtParticipante2.Text) <> 0)
+    bReady = (LenB(txtParticipante1.text) <> 0 And LenB(txtParticipante2.text) <> 0)
     cmdComenzarPelea.Enabled = bReady
     cmdAgregarParticipantePelea.Enabled = Not bReady
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub EnableFightButtons de frmTournament.frm")
 End Sub
 
 Private Sub cmdActualizarListaParticipantes_Click()
@@ -863,13 +982,27 @@ Private Sub cmdActualizarListaParticipantes_Click()
 End Sub
 
 Private Sub cmdComenzarPelea_Click()
-    Call WriteTournamentFight(txtParticipante1.Text, txtParticipante2.Text, iArenaIndex)
+On Error GoTo ErrHandler
+  
+    Call WriteTournamentFight(txtParticipante1.text, txtParticipante2.text, iArenaIndex)
     Call ResetFightControls
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub cmdComenzarPelea_Click de frmTournament.frm")
 End Sub
 
 Private Sub ResetFightControls()
-    txtParticipante1.Text = vbNullString
-    txtParticipante2.Text = vbNullString
+On Error GoTo ErrHandler
+  
+    txtParticipante1.text = vbNullString
+    txtParticipante2.text = vbNullString
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub ResetFightControls de frmTournament.frm")
 End Sub
 
 Private Sub cmdConfiguracionActual_Click()
@@ -881,15 +1014,24 @@ Private Sub cboMaps_Click()
 End Sub
 
 Private Sub UpdateMapsInfo()
+On Error GoTo ErrHandler
+  
     With cboMaps
         If .ListIndex = -1 Then Exit Sub
         bLoading = True
         LoadMapInfo .ItemData(.ListIndex)
         bLoading = False
     End With
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub UpdateMapsInfo de frmTournament.frm")
 End Sub
 
 Private Sub LoadMapInfo(ByVal iType As Integer)
+On Error GoTo ErrHandler
+  
     
     Select Case iType
         Case eMapType.ieInicial, eMapType.ieFinal
@@ -898,15 +1040,15 @@ Private Sub LoadMapInfo(ByVal iType As Integer)
             
             If iType = eMapType.ieInicial Then
                 With Tournament.WaitingMap
-                    txtMap.Text = .Map
-                    txtPosX.Text = .X
-                    txtPosY.Text = .Y
+                    txtMap.text = .Map
+                    txtPosX.text = .X
+                    txtPosY.text = .Y
                 End With
             Else
                 With Tournament.FinalMap
-                    txtMap.Text = .Map
-                    txtPosX.Text = .X
-                    txtPosY.Text = .Y
+                    txtMap.text = .Map
+                    txtPosX.text = .X
+                    txtPosY.text = .Y
                 End With
             End If
         
@@ -918,16 +1060,23 @@ Private Sub LoadMapInfo(ByVal iType As Integer)
             ArenaIndex = GetArenaIndex(iType)
             
             With Tournament.Arenas(ArenaIndex)
-                txtMap.Text = .Map
-                txtUser1X.Text = .UserPos1.X
-                txtUser1Y.Text = .UserPos1.Y
-                txtUser2X.Text = .UserPos2.X
-                txtUser2Y.Text = .UserPos2.Y
+                txtMap.text = .Map
+                txtUser1X.text = .UserPos1.X
+                txtUser1Y.text = .UserPos1.Y
+                txtUser2X.text = .UserPos2.X
+                txtUser2Y.text = .UserPos2.Y
             End With
     End Select
+  
+  Exit Sub
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub LoadMapInfo de frmTournament.frm")
 End Sub
 
 Private Function GetArenaIndex(ByVal iType As Integer) As Byte
+On Error GoTo ErrHandler
+  
     
     Dim Index As Byte
     Select Case iType
@@ -944,4 +1093,9 @@ Private Function GetArenaIndex(ByVal iType As Integer) As Byte
     End Select
     
     GetArenaIndex = Index
+  
+  Exit Function
+  
+ErrHandler:
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetArenaIndex de frmTournament.frm")
 End Function
