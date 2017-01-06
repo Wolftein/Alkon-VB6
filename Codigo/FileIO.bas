@@ -885,6 +885,7 @@ On Error GoTo ErrHandler
         .ExpFalloSkill = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ExpFalloSkill"))
         .ModDefSegJerarquia = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "ModDefSegJerarquia"))
         .MinCrearPartyLevel = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "MinCrearPartyLevel"))
+        .IntMoveAttack = Val(GetVar(DatPath & "Balance.dat", "GENERAL", "IntMoveAttack"))
     End With
     
     'Modificadores de Clase

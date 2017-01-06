@@ -1350,6 +1350,7 @@ On Error GoTo ErrHandler
         With .Intervalos
             .Walk = NpcData(NpcNumber).Intervalos.Walk
             .Hit = NpcData(NpcNumber).Intervalos.Hit
+            .MoveAttack = ConstantesBalance.IntMoveAttack
         End With
 
         Set .Timers = New clsTimers

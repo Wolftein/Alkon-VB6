@@ -1944,6 +1944,7 @@ End Type
 Public Type tIntervalos
     Walk As Integer
     Hit As Integer
+    MoveAttack As Integer
 End Type
 
 Public Type NPCStats
@@ -2699,6 +2700,7 @@ Public Type tConstantesBalance
     ExpFalloSkill As Byte
     ModDefSegJerarquia As Single
     MinCrearPartyLevel As Byte
+    IntMoveAttack As Integer
 End Type
 
 Public ConstantesBalance As tConstantesBalance

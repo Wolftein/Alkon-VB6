@@ -27,6 +27,7 @@ Dim Timer(1 To CANTIDADTIMERS) As Timer
 Public Enum TimersIndex
     Walk = 1
     Hit = 2
+    MoveAttack = 3
 End Enum
 
 Private Declare Function GetTickCount Lib "kernel32" () As Long
@@ -38,6 +39,7 @@ On Error GoTo ErrHandler
     
     Call SetInterval(1, Npclist(NpcIndex).Intervalos.Walk)
     Call SetInterval(2, Npclist(NpcIndex).Intervalos.Hit)
+    Call SetInterval(3, Npclist(NpcIndex).Intervalos.MoveAttack)
     
     For I = 1 To CANTIDADTIMERS
         If Timer(I).Interval > 0 Then Call Start(I)
@@ -46,7 +48,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsTimers.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Initialize de clsTimers.cls")
 End Sub
 
 ''
@@ -71,7 +73,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub SetInterval de clsTimers.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub SetInterval de clsTimers.cls")
 End Sub
 
 ''
@@ -96,7 +98,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function GetInterval de clsTimers.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function GetInterval de clsTimers.cls")
 End Function
 
 ''
@@ -120,7 +122,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Start de clsTimers.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Start de clsTimers.cls")
 End Sub
 
 ''
@@ -147,7 +149,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Continue de clsTimers.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Continue de clsTimers.cls")
 End Sub
 
 ''
@@ -173,7 +175,7 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Pause de clsTimers.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Pause de clsTimers.cls")
 End Sub
 
 ''
@@ -211,7 +213,7 @@ On Error GoTo ErrHandler
   Exit Function
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Function Check de clsTimers.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Function Check de clsTimers.cls")
 End Function
 
 ''
@@ -234,6 +236,6 @@ On Error GoTo ErrHandler
   Exit Sub
   
 ErrHandler:
-  Call LogError("Error"  & Err.Number & "(" & Err.Description & ") en Sub Restart de clsTimers.cls")
+  Call LogError("Error" & Err.Number & "(" & Err.Description & ") en Sub Restart de clsTimers.cls")
 End Sub
 
